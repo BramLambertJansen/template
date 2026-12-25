@@ -66,6 +66,7 @@
     "test/rails/new-resource-parts.test.ts",
     "test/rails/new-resource-security.test.ts",
     "test/rails/new-resource.test.ts",
+    "test/rails/pgtap-repo.test.ts",
     "test/scripts/check-image-inputs.test.ts",
     "test/scripts/check-image-versie.test.ts",
     "test/scripts/code-map.test.ts",
@@ -334,7 +335,10 @@
       "db/init/**",
       "db/migrations/**",
       "db/test.env",
-      "db/tests/**",
+      {
+        "path": "db/tests/**",
+        "except": ["db/tests/app/**"]
+      },
       "docs/adr/_*.md",
       "docs/app-skills/_*.md",
       "docs/gouden-pad.md",
@@ -412,6 +416,7 @@
       ".github/CODEOWNERS",
       ".github/workflows/codeql.yml",
       "db/ids.json",
+      "db/tests/app/**",
       "CLAUDE.app.md",
       "deploy/**",
       "designs/**",

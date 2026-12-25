@@ -935,6 +935,11 @@
       "class": "parsed-dutch"
     },
     {
+      "file": "scripts/kit/check-policies.mjs",
+      "text": "tabel",
+      "class": "parsed-dutch"
+    },
+    {
       "file": "scripts/kit/check-roadmap.mjs",
       "text": "../../rails/hooks/lib/rolhek.mjs",
       "class": "other-track",

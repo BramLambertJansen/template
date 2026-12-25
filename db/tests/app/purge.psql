@@ -1,0 +1,3 @@
+-- Own tables with a period for db/tests/purge_expired.sql. Only rows, with literal values:
+--   insert into app_purge (tabel) values ('public.t');
+-- tabel is written as format('%I.%I') gives it; a row for a kit table is refused.

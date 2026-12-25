@@ -31,15 +31,31 @@ export function policiesZonderTest(policies, testSources) {
 }
 
 /**
- * The pgTAP files with their name.
+ * The files below `dir` with this extension, as paths relative to it with `/`; none without the directory.
+ * @param {string} dir
+ * @param {string} extension
+ */
+function filesBelow(dir, extension) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map((file) => file.split(path.sep).join('/'))
+    .filter((file) => file.endsWith(extension))
+    .sort();
+}
+
+/**
+ * The pgTAP files with their name: those of db/tests and every `.sql` file of the app in db/tests/app, also below it
+ * (pg_prove runs them through `--recurse`).
  * @param {string} [root]
  * @returns {{ naam: string, tekst: string }[]}
  */
 function pgTapBestanden(root = '.') {
   const dir = path.join(root, 'db/tests');
-  return readdirSync(dir)
-    .filter((file) => file.endsWith('.sql'))
-    .map((file) => ({ naam: file, tekst: readFileSync(path.join(dir, file), 'utf8') }));
+  const own = filesBelow(path.join(dir, 'app'), '.sql').map((file) => `app/${file}`);
+  return [...readdirSync(dir).filter((file) => file.endsWith('.sql')), ...own].map((file) => ({
+    naam: file,
+    tekst: readFileSync(path.join(dir, file), 'utf8'),
+  }));
 }
 
 /** @param {string} [root] */
@@ -300,6 +316,9 @@ function kaleStatements(tekst) {
 /** psql lines that load or skip statements, so that the text does not show which assertions run. */
 const PSQL_STUURT = /^\s*\\(?:i|ir|include|include_relative|if)\b/m;
 
+// An `\ir` line to a row file of db/tests/app/ or db/tests/kit/ loads no assert (spec kit-and-app-parts).
+const ROW_INCLUDE = /^[ \t]*\\ir[ \t]+(?:app|kit)\/[\w-]+\.psql[ \t\r]*$/gm;
+
 /** Whether the number of results of a statement cannot be read from its text. @param {string} statement */
 function isOnzeker(statement) {
   if (!GEEFT_UITVOER.test(statement) || PLAN_OF_FINISH.test(statement)) return false;
@@ -322,12 +341,12 @@ function pgTapPlanVerschil(tekst) {
   if (gepland === geteld) return null;
   return {
     verschil: `plan(${gepland}) but ${geteld} assertions counted`,
-    onzeker: PSQL_STUURT.test(tekst) || statements.some(isOnzeker),
+    onzeker: PSQL_STUURT.test(tekst.replace(ROW_INCLUDE, '')) || statements.some(isOnzeker),
   };
 }
 
 /**
- * The `<root>/db/tests/*.sql` files whose `plan(n)` differs from the counted assertions; none without that directory.
+ * The pgTAP files whose `plan(n)` differs from the counted assertions; none without that directory.
  * @param {string} root
  * @returns {{ naam: string, verschil: string, onzeker: boolean }[]}
  */
@@ -365,4 +384,359 @@ export function pgTapPlanMeldingen(root) {
       ({ naam, verschil }) =>
         `db/tests/${naam}: ${verschil}; not every statement can be counted, check the number by hand`,
     );
+}
+
+// Row files of an app (spec kit-and-app-parts): the `.psql` files in db/tests/app that a kit file reads with `\ir`. They
+// run inside the transaction of that file, so they hold rows only: `insert into … values …;` with literal values. This
+// is the early check on the text; the kit file itself refuses a row for a kit table or function.
+const KIT_TABLES = 'db/tests/kit/tables.psql';
+/** Per row file the lists it may fill; null = sample rows in own tables. @type {ReadonlyMap<string, string[] | null>} */
+const ROW_FILES = new Map([
+  ['functions.psql', ['app_catalogus']],
+  ['security.psql', ['app_owner_uitzonderingen', 'app_predicaat_uitzonderingen', 'app_grant_allowlist']],
+  ['writability.psql', ['app_i_registratie', 'app_d_probe', 'app_d_probe_rij']],
+  ['writability-rows.psql', null],
+  ['purge.psql', ['app_purge']],
+]);
+const ROW_MESSAGE =
+  'a row file in db/tests/app holds only `insert into <list or own table> [(columns)] values …;` with literal values (spec kit-and-app-parts).';
+const CAST_TYPES = [
+  'text',
+  'integer',
+  'bigint',
+  'numeric',
+  'boolean',
+  'uuid',
+  'date',
+  'timestamptz',
+  'interval',
+  'jsonb',
+];
+// Only the white space of Postgres: every other character is a token of its own and so has to fit the grammar.
+const CODE_TOKEN = /([ \t\n\f\v]+)|::|[A-Za-z_][\w$]*|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+|[^]/g;
+
+/** @typedef {{ kind: 'string' | 'name' | 'word' | 'number' | 'punct' | 'other', text: string }} Token */
+/** @typedef {{ tokens: Token[], code: string, quoted: string, status: ScanStatus }} Lexer */
+
+/** Turns the collected code into tokens. @param {Lexer} lexer */
+function flushCode(lexer) {
+  for (const [text, space] of lexer.code.matchAll(CODE_TOKEN)) {
+    if (space !== undefined) continue;
+    const kind = /^[A-Za-z_]/.test(text) ? 'word' : /^\.?\d/.test(text) ? 'number' : 'punct';
+    lexer.tokens.push({ kind, text });
+  }
+  lexer.code = '';
+}
+
+/**
+ * A text or quoted name that closed, or that the end of the file left open.
+ * @param {Lexer} lexer
+ * @returns {Token}
+ */
+function quotedToken(lexer) {
+  const mark = lexer.status.modus === 'code' ? lexer.quoted.charAt(0) : '';
+  const inner = lexer.quoted.slice(1, -1);
+  if (mark === "'") return { kind: 'string', text: inner.replaceAll("''", "'") };
+  if (mark === '"') return { kind: 'name', text: inner.replaceAll('""', '"') };
+  return { kind: 'other', text: lexer.quoted };
+}
+
+/**
+ * One step of the scanner from position `i`, collected as code, quoted text or comment.
+ * @param {Lexer} lexer
+ * @param {string} line
+ * @param {number} i
+ * @returns {number} the next position
+ */
+function lexStep(lexer, line, i) {
+  const before = lexer.status.modus;
+  if (before === 'code' && line.startsWith('--', i)) return line.length;
+  const next = STAPPEN[before](line, i, lexer.status);
+  const after = lexer.status.modus;
+  if (before === 'blok') return next;
+  if (before === 'code' && after === 'code') lexer.code += line.slice(i, next);
+  else if (before === 'code' && after === 'blok') lexer.code += ' ';
+  else {
+    if (before === 'code') flushCode(lexer);
+    lexer.quoted += line.slice(i, next);
+    if (after !== 'code') return next;
+    lexer.tokens.push(quotedToken(lexer));
+    lexer.quoted = '';
+  }
+  return next;
+}
+
+/**
+ * The tokens of a psql file without comments, split into statements at `;`. A `\` in code is a token, also the one of a
+ * psql command. psql ends a line, and so a `--` comment, at `\r` too.
+ * @param {string} text
+ * @returns {{ statements: Token[][], rest: Token[] }} `rest` = what follows the last `;`
+ */
+function sqlStatements(text) {
+  /** @type {Lexer} */
+  const lexer = { tokens: [], code: '', quoted: '', status: { modus: 'code', tag: '', diepte: 0 } };
+  for (const line of text.split(/\r\n|\r|\n/)) {
+    let i = 0;
+    while (i < line.length) i = lexStep(lexer, line, i);
+    if (lexer.status.modus === 'code') lexer.code += '\n';
+    else if (lexer.status.modus !== 'blok') lexer.quoted += '\n';
+  }
+  flushCode(lexer);
+  if (lexer.status.modus !== 'code') lexer.tokens.push({ kind: 'other', text: lexer.quoted });
+  /** @type {Token[][]} */
+  const statements = [];
+  let rest = lexer.tokens;
+  for (let end = rest.findIndex(isEnd); end !== -1; end = rest.findIndex(isEnd)) {
+    statements.push(rest.slice(0, end));
+    rest = rest.slice(end + 1);
+  }
+  return { statements, rest };
+}
+
+/** @param {Token} token */
+const isEnd = (token) => token.kind === 'punct' && token.text === ';';
+
+/**
+ * Takes the next token when it is this keyword or sign.
+ * @param {Token[]} rest
+ * @param {string} text lower case
+ */
+function eat(rest, text) {
+  const token = rest[0];
+  if (token === undefined || (token.kind !== 'word' && token.kind !== 'punct')) return false;
+  if (token.text.toLowerCase() !== text) return false;
+  rest.shift();
+  return true;
+}
+
+/** A type of the list, or an array of it. @param {Token[]} rest */
+function readType(rest) {
+  if (!CAST_TYPES.some((type) => eat(rest, type))) return false;
+  while (eat(rest, '[')) if (!eat(rest, ']')) return false;
+  return true;
+}
+
+/** A plain text, a number with an optional sign, null, true or false. @param {Token[]} rest */
+function readLiteral(rest) {
+  if (rest[0]?.kind === 'string') return rest.shift() !== undefined;
+  const signed = eat(rest, '+') || eat(rest, '-');
+  if (rest[0]?.kind === 'number') return rest.shift() !== undefined;
+  return !signed && ['null', 'true', 'false'].some((word) => eat(rest, word));
+}
+
+/** A literal or an `array[…]` of values, with an optional cast. @param {Token[]} rest @returns {boolean} */
+function readValue(rest) {
+  const read = eat(rest, 'array') ? readArray(rest) : readLiteral(rest);
+  return read && (!eat(rest, '::') || readType(rest));
+}
+
+/** What follows `array`. @param {Token[]} rest @returns {boolean} */
+function readArray(rest) {
+  if (!eat(rest, '[')) return false;
+  if (eat(rest, ']')) return true;
+  do if (!readValue(rest)) return false;
+  while (eat(rest, ','));
+  return eat(rest, ']');
+}
+
+/** One row `(value, …)`: the tokens per value, or null. @param {Token[]} rest */
+function readRow(rest) {
+  if (!eat(rest, '(')) return null;
+  /** @type {Token[][]} */
+  const values = [];
+  do {
+    const from = [...rest];
+    if (!readValue(rest)) return null;
+    values.push(from.slice(0, from.length - rest.length));
+  } while (eat(rest, ','));
+  return eat(rest, ')') ? values : null;
+}
+
+/** The column list after `(`, or null. A quoted column keeps its case. @param {Token[]} rest */
+function readColumns(rest) {
+  /** @type {string[]} */
+  const columns = [];
+  do {
+    const token = rest.shift();
+    if (token?.kind !== 'word' && token?.kind !== 'name') return null;
+    columns.push(token.kind === 'word' ? token.text.toLowerCase() : token.text);
+  } while (eat(rest, ','));
+  return eat(rest, ')') ? columns : null;
+}
+
+/** The unquoted target `name` or `schema.name`, as written, or null. @param {Token[]} rest */
+function readTarget(rest) {
+  const first = rest.shift();
+  if (first?.kind !== 'word') return null;
+  if (!eat(rest, '.')) return first.text;
+  const second = rest.shift();
+  return second?.kind === 'word' ? `${first.text}.${second.text}` : null;
+}
+
+/** The parts of `insert into target [(columns)] values (…), …`, or null for everything else. @param {Token[]} tokens */
+function readInsert(tokens) {
+  const rest = [...tokens];
+  if (!eat(rest, 'insert') || !eat(rest, 'into')) return null;
+  const target = readTarget(rest);
+  const columns = eat(rest, '(') ? readColumns(rest) : undefined;
+  if (target === null || columns === null || !eat(rest, 'values')) return null;
+  /** @type {Token[][][]} */
+  const rows = [];
+  do {
+    const row = readRow(rest);
+    if (row === null) return null;
+    rows.push(row);
+  } while (eat(rest, ','));
+  return rest.length === 0 ? { target, columns, rows } : null;
+}
+
+/** @typedef {NonNullable<ReturnType<typeof readInsert>>} Insert */
+
+/**
+ * The first reason why the target of an insert does not belong in this row file, or null.
+ * @param {string} target
+ * @param {string[] | null} lists
+ * @param {ReadonlySet<string>} kit
+ */
+function targetReason(target, lists, kit) {
+  const name = target.toLowerCase();
+  if (lists !== null) return lists.includes(name) ? null : `insert into ${target}, which is no list of this file`;
+  if (!/^(?:public|app)\./.test(name)) return `sample row into ${target}: only an own table of public or app`;
+  return kit.has(name) ? `sample row into the kit table ${target}` : null;
+}
+
+/** In writability.psql the column `tabel` is a plain text that names no kit table. @param {Insert} insert @param {ReadonlySet<string>} kit */
+function tableNameReason({ target, columns, rows }, kit) {
+  const at = columns === undefined ? 0 : columns.indexOf('tabel');
+  for (const row of rows) {
+    const value = row[at];
+    const name = value?.length === 1 && value[0]?.kind === 'string' ? value[0].text : null;
+    if (name === null) return `${target}: the table name must be a plain '…' without a cast`;
+    if (kit.has(name.toLowerCase())) return `${target} names the kit table ${name}`;
+  }
+  return null;
+}
+
+/**
+ * The reasons why a row file is refused.
+ * @param {string} name the path below db/tests/app
+ * @param {string} text
+ * @param {ReadonlySet<string>} kit
+ */
+function rowFileReasons(name, text, kit) {
+  const lists = ROW_FILES.get(name);
+  if (lists === undefined) return [`not one of the row files ${[...ROW_FILES.keys()].join(', ')}`];
+  const { statements, rest } = sqlStatements(text);
+  const reasons = statements.map((tokens) => {
+    const insert = readInsert(tokens);
+    if (insert === null) return 'a statement that is no plain insert of literal values';
+    const reason = targetReason(insert.target, lists, kit);
+    return reason ?? (name === 'writability.psql' ? tableNameReason(insert, kit) : null);
+  });
+  if (rest.length > 0) reasons.push('something after the last `;`');
+  return reasons.filter((reason) => reason !== null);
+}
+
+const KIT_FILE_MESSAGE =
+  'a .psql file in db/tests/kit holds only `create temp table name (columns)` and inserts of literal values into a table it creates (spec kit-and-app-parts).';
+
+/** A column `name type`, optionally `primary key` or `not null`. @param {Token[]} rest */
+function readColumn(rest) {
+  const name = rest.shift();
+  if (name?.kind !== 'word' || !readType(rest)) return false;
+  if (eat(rest, 'primary')) return eat(rest, 'key');
+  return !eat(rest, 'not') || eat(rest, 'null');
+}
+
+/** The table of a plain `create temp table name (columns)` in lower case, or null. @param {Token[]} tokens */
+function readCreateTemp(tokens) {
+  const rest = [...tokens];
+  if (!['create', 'temp', 'table'].every((word) => eat(rest, word))) return null;
+  const name = rest.shift();
+  if (name?.kind !== 'word' || !eat(rest, '(')) return null;
+  do if (!readColumn(rest)) return null;
+  while (eat(rest, ','));
+  return eat(rest, ')') && rest.length === 0 ? name.text.toLowerCase() : null;
+}
+
+/** Whether a row is one plain '…', the form of a kit table name. @param {Token[][]} row */
+const isName = (row) => row.length === 1 && row[0]?.length === 1 && row[0][0]?.kind === 'string';
+
+/**
+ * The reason why an insert does not belong in a kit file, or null.
+ * @param {Insert | null} insert
+ * @param {ReadonlySet<string>} created
+ */
+function kitInsertReason(insert, created) {
+  if (insert === null) return 'a statement that is no create temp table and no plain insert';
+  const target = insert.target.toLowerCase();
+  if (!created.has(target)) return `insert into ${insert.target}, which this file does not create first`;
+  return target === 'kit_tables' && !insert.rows.every(isName) ? "a kit table that is no plain '…'" : null;
+}
+
+/** The reasons why a kit file is refused. @param {string} text */
+function kitFileReasons(text) {
+  const { statements, rest } = sqlStatements(text);
+  /** @type {Set<string>} */
+  const created = new Set();
+  const reasons = statements.map((tokens) => {
+    const table = readCreateTemp(tokens);
+    if (table === null) return kitInsertReason(readInsert(tokens), created);
+    created.add(table);
+    return null;
+  });
+  if (rest.length > 0) reasons.push('something after the last `;`');
+  return reasons.filter((reason) => reason !== null);
+}
+
+/**
+ * The violations of the `.psql` files below `<root>/<below>`.
+ * @param {string} root
+ * @param {string} below
+ * @param {{ reasons: (name: string, text: string) => string[], message: string }} check
+ */
+function psqlViolations(root, below, { reasons, message }) {
+  const dir = path.join(root, below);
+  return filesBelow(dir, '.psql').flatMap((name) =>
+    reasons(name, readFileSync(path.join(dir, name), 'utf8')).map((reason) => ({
+      key: `${below}/${name}: ${reason}`,
+      message,
+    })),
+  );
+}
+
+/** The kit table names from the `insert into kit_tables … values` of the kit file, in lower case. @param {string} root */
+function kitTableNames(root) {
+  const file = path.join(root, KIT_TABLES);
+  if (!existsSync(file)) return new Set();
+  const names = sqlStatements(readFileSync(file, 'utf8')).statements.flatMap((tokens) => {
+    const insert = readInsert(tokens);
+    if (insert?.target.toLowerCase() !== 'kit_tables') return [];
+    return insert.rows.flatMap((row) => (row[0]?.[0]?.kind === 'string' ? [row[0][0].text.toLowerCase()] : []));
+  });
+  return new Set(names);
+}
+
+/**
+ * Violations in the `.psql` files that a kit file reads with `\ir`. db/tests/app: a file that is none of the row files, or
+ * a row file with anything but rows for its own lists or tables. db/tests/kit: anything but temp tables and their rows.
+ * @param {string} root
+ * @returns {{ key: string, message: string }[]}
+ */
+export function pgTapRowFileViolations(root) {
+  const kit = kitTableNames(root);
+  const app = 'db/tests/app';
+  const violations = [
+    ...psqlViolations(root, app, { reasons: (name, text) => rowFileReasons(name, text, kit), message: ROW_MESSAGE }),
+    ...psqlViolations(root, 'db/tests/kit', {
+      reasons: (_name, text) => kitFileReasons(text),
+      message: KIT_FILE_MESSAGE,
+    }),
+  ];
+  if (kit.size === 0 && filesBelow(path.join(root, app), '.psql').some((name) => name.startsWith('writability')))
+    violations.unshift({
+      key: `${KIT_TABLES}: no kit table name can be read`,
+      message: 'the kit table list is needed to check the writability row files (spec kit-and-app-parts).',
+    });
+  return violations;
 }

@@ -98,7 +98,7 @@ export function floorShape(value, outcomes = FLOOR_OUTCOMES) {
 /**
  * Next to the files the list names: the floor files themselves (spec floor-list), the landing script, the route script that
  * decides who lands (spec minimum-route/AC-4), the module that lets the main session land a skill (spec
- * land-own-skills/AC-16), and the attack corpora and security registry, which are no test files and
+ * land-own-skills/AC-16), and the attack corpora, the security registry, the security exceptions of an app and the kit table list that security.sql runs, which are no test files and
  * so cannot stand in the list (agent-samenvoegen/AC-14).
  */
 export const VLOER_EIGEN = Object.freeze([
@@ -113,6 +113,8 @@ export const VLOER_EIGEN = Object.freeze([
   'test/hooks/rolhek-aanvalscorpus.ts',
   'test/hooks/rolhek-padcorpus.ts',
   'test/security/resources.ts',
+  'db/tests/app/security.psql',
+  'db/tests/kit/tables.psql',
 ]);
 
 /** The git hook files: hard refusals of the landing script (agent-samenvoegen/AC-14). @type {ReadonlySet<string>} */
