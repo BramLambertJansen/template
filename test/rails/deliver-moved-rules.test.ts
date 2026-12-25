@@ -107,10 +107,12 @@ describe('deliver: the rules of the old skill', () => {
     expect(absent.sort()).toStrictEqual(['docs/operations/token-baseline.md', 'gate:fast', 'pnpm gate:push']);
   });
 
-  test('deliver/AC-11: no file is longer than its limit, and a delivery up to the hand-over reads at most 2,100', () => {
+  // CHANGED (pr-text/AC-14): the two bullets on the PR layout are 65 words and pull-request.md had 1 word left of 1,350;
+  // its limit goes to 1,420 and the sum with the core from 2,100 to 2,150 (spec deliver, table of files).
+  test('deliver/AC-11: no file is longer than its limit, and a delivery up to the hand-over reads at most 2,150', () => {
     const limits: [string, number][] = [
       [`${DIR}/SKILL.md`, 800],
-      [`${DIR}/pull-request.md`, 1350],
+      [`${DIR}/pull-request.md`, 1420],
       [`${DIR}/landing.md`, 480],
       [`${DIR}/cleanup.md`, 640],
       [`${DIR}/lessons.md`, 600],
@@ -124,6 +126,6 @@ describe('deliver: the rules of the old skill', () => {
     expect(
       limits.filter(([file, max]) => words(file) > max).map(([file]) => `${file}: ${String(words(file))}`),
     ).toStrictEqual([]);
-    expect(words(`${DIR}/SKILL.md`) + words(`${DIR}/pull-request.md`)).toBeLessThanOrEqual(2100);
+    expect(words(`${DIR}/SKILL.md`) + words(`${DIR}/pull-request.md`)).toBeLessThanOrEqual(2150);
   });
 });
