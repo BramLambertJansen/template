@@ -37,17 +37,17 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role). Name both test changes with their reason in the PR;
-   - the declaration for the security suite, as a printed change (`--- test/security/resources.ts`): one line per route in
-     `routeClassificatie` (scope `eigenaar`) and one line in `resources`, with the samples as `INVULLEN`. `createTweede` is
+   - the declaration for the security suite, as a printed change (`--- test/security/app/resources.ts`): one line per route in
+     `APP_ROUTES` (scope `eigenaar`) and one line in `APP_RESOURCES`, with the samples as `INVULLEN`. `createTweede` is
      mandatory for the cursor check: A and B each get two different rows. `rol` picks an allowed test role
      (`user` if allowed, otherwise the given role); admin actors get real MFA sessions. `update` is only needed
      for an update route or an update grant; if the API field name differs from the column name, `updateRij` gives the column. The
      generator does not write this file (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
-   - the lines `'<naam>:read'` and `'<naam>:write'` for `PERMISSIE_ORACLE`, as a printed change
-     (`--- test/security/fixtures.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
+   - the lines `'<naam>:read'` and `'<naam>:write'` for `APP_ORACLE`, as a printed change
+     (`--- test/security/app/oracle.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
 3. A new resource is always ultra (framework §8): the separate tester writes the tests first
    (pgTAP per policy, integration, e2e), puts the declaration in
-   `test/security/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
+   `test/security/app/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
    column grants to the generated, not yet committed migration (a PR holds at most one new migration,
    `docs/operations/agent-doorloop.md`) and builds the handlers. The steps below then apply per file.
 
@@ -227,8 +227,8 @@ Adding, in one PR:
    them it is a type error. The dev role switcher, the role filter and the invite form then show the role automatically.
 5. **Tests**: a test per disallowed role for every permission (`src/shared/permissions.test.ts`: own rows in `own`, a kit
    permission the role has, `app.use` included, in `ownRoles`, and a `beheer` role in `mfaRoles`); in
-   `test/security/fixtures.ts` the role in `PERMISSIE_ORACLE` at `app.use` and at every permission it gets, and for a role with
-   the beheer flag also in `MFA_ROLLEN` (the actor kinds of the security suite come from the registry automatically; `appUseVerschil` and
+   `test/security/app/oracle.ts` the role on every own permission it gets in `APP_ORACLE`, on every kit permission it gets
+   (`app.use` included) in `APP_ROLE_GRANTS`, and for a role with the beheer flag also in `APP_MFA_ROLES` (the actor kinds of the security suite come from the registry automatically; `appUseVerschil` and
    `beheerVerschil` in `test/security/routes.int.test.ts` are red with the role name until that matches); and `pnpm test:db`:
    `test/auth/roles-register.int.test.ts` fails as long as code and database differ.
 

@@ -17,11 +17,11 @@ writing; if a target already exists, nothing is written.
    `db/migrations/<timestamp>_<name>.sql`, `src/api/routes/<name>.ts`, `src/web/features/<name>/queries.ts`,
    `src/web/features/<name>/<name>-page.tsx`, `src/web/routes/_app/<name>.tsx`), and registers the permissions `<name>:read` and
    `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
-   `src/web/routes.test.tsx`) and to the security declaration (`test/security/resources.ts`, `test/security/fixtures.ts`).
+   `src/web/routes.test.tsx`) and to the security declaration (`test/security/app/resources.ts`, `test/security/app/oracle.ts`).
    Apply those with a reason in the PR.
 3. **A new resource is ultra** (new table, permission and routes): the tester writes the tests first (pgTAP
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
-   `test/security/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
+   `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
    then. A PR holds at most one new migration; add the fields with column grants to the generated, not yet committed
    migration. Besides the files above the generator also touches `docs/operations/privacyregister.md`, `src/shared/ids.ts`
    and `db/ids.json`, `src/shared/limits.ts` and `src/web/copy/ui.ts`; review those changes too.
@@ -161,8 +161,9 @@ in code and in the table `app.roles`, and both must match. Adding, in one PR:
    every admin check in the database.
 4. A line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`).
 5. Tests: a test per disallowed role for every permission (`src/shared/permissions.test.ts`: own rows in `own`, a kit
-   permission the role has, `app.use` included, in `ownRoles`, and a beheer role in `mfaRoles`); the role in
-   `PERMISSIE_ORACLE` (and `MFA_ROLLEN` for a beheer role) in `test/security/fixtures.ts`; `pnpm test:db`.
+   permission the role has, `app.use` included, in `ownRoles`, and a beheer role in `mfaRoles`); in
+   `test/security/app/oracle.ts` the role in `APP_ORACLE` (own permissions) and in `APP_ROLE_GRANTS` (kit permissions,
+   `app.use` included), and a beheer role in `APP_MFA_ROLES`; `pnpm test:db`.
 
 Removing goes the other way round: first give the holders another role (`app.assign_role`), then remove the role from the
 permissions, seed account, `roleLabels` and `src/shared/roles.ts`, and add a migration with

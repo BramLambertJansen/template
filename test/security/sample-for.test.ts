@@ -77,6 +77,6 @@ test.each([
 ])('an unknown string format (%s) still throws with the sample message', (format, schema) => {
   const route = routeMet('GET', '/samples', z.object({ bron: schema }).strict());
   expect(() => fixtures.sampleFor(route)).toThrow(
-    `add a sample to test/security/resources.ts (string format '${format}')`,
+    `add a sample to test/security/app/resources.ts (string format '${format}')`,
   );
 });

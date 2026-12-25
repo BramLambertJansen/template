@@ -7,7 +7,11 @@ import type { Role } from '../../../src/shared/roles.ts';
 type OwnRole = Exclude<Role, BaseRole>;
 
 // Own permission → the roles that have it.
-export const APP_ORACLE = {} as const satisfies Readonly<Record<string, readonly Role[]>>;
+export const APP_ORACLE = {
+  // The files feature (spec bestandsopslag).
+  'files:read': ['user', 'admin'],
+  'files:write': ['user', 'admin'],
+} as const satisfies Readonly<Record<string, readonly Role[]>>;
 
 // Kit permission → own roles that have it, for example { 'app.use': ['auditor'], 'design-system:read': ['auditor'] }.
 export const APP_ROLE_GRANTS = {} as const satisfies Readonly<Record<string, readonly OwnRole[]>>;

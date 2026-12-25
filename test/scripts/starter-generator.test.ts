@@ -10,8 +10,8 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 // kit-app-parts/AC-19: a new resource in an app touches no file that a kit update replaces.
 
 const REPO = path.join(import.meta.dirname, '../..');
-// The generator prints these for the tester; the only exception until AC-35.
-const SECURITY_FILES = ['test/security/fixtures.ts', 'test/security/resources.ts'];
+// The generator prints these for the tester: the app part of the security suite.
+const SECURITY_FILES = ['test/security/app/oracle.ts', 'test/security/app/resources.ts'];
 
 const dirs: string[] = [];
 afterAll(() => {
@@ -54,7 +54,7 @@ describe('pnpm new:resource in an assembled starter', () => {
 
     const planned = await resourcePlan(root, 'invoices', { rollen: ['user'] });
     await schrijf(root, planned);
-    for (const change of planned.gates) {
+    for (const change of [...planned.gates, ...planned.declaratie]) {
       const file = path.join(root, change.pad);
       writeFileSync(file, pasToe(readFileSync(file, 'utf8'), change));
     }

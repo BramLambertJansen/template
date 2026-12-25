@@ -264,7 +264,7 @@ describe('kit files import app files only from a fixed list', () => {
       .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
       .filter((target) => classes.get(target) === 'seed');
 
-    expect([...new Set(found)].sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
+    expect([...new Set(found)].sort()).toEqual([...APP_FILES_THE_KIT_IMPORTS, ...APP_PARTS_THE_KIT_IMPORTS].sort());
   });
 });
 

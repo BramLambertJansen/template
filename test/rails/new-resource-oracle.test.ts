@@ -8,13 +8,30 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
 // suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): next to the declaration for
-// test/security/resources.ts, pnpm new:resource also prints the lines that add <naam>:read and <naam>:write with the
-// roles from --rollen to PERMISSIE_ORACLE (test/security/fixtures.ts). Without those lines security/AC-4 ("the oracle
-// has exactly the keys of permissions.names") is red. The script does not write fixtures.ts; without fixtures.ts in the
-// copy it prints nothing for it.
+// test/security/app/resources.ts, pnpm new:resource also prints the lines that add <naam>:read and <naam>:write with the
+// roles from --rollen to APP_ORACLE (test/security/app/oracle.ts). Without those lines security/AC-4 ("the oracle
+// has exactly the keys of permissions.names") is red. The script does not write oracle.ts; without oracle.ts in the
+// copy it prints nothing for it. The app part in the copy is this test's own text, so no row of the repo plays a part
+// (spec kit-and-app-parts, AC-80).
 
-const FIXTURES = 'test/security/fixtures.ts';
-const RESOURCES = 'test/security/resources.ts';
+const ORACLE = 'test/security/app/oracle.ts';
+const RESOURCES = 'test/security/app/resources.ts';
+const ORACLE_TEKST = `import type { Role } from '../../../src/shared/roles.ts';
+
+export const APP_ORACLE = {
+  'memos:read': ['user', 'admin'],
+  'memos:write': ['admin'],
+} as const satisfies Readonly<Record<string, readonly Role[]>>;
+`;
+const RESOURCES_TEKST = `export const APP_ROUTES = {
+  'GET /memos': { scope: 'admin' },
+};
+
+export const APP_RESOURCES = {
+  memos: { tabel: 'public.memos', sample: { create: {}, createTweede: {} }, lijst: 'GET /memos' },
+};
+`;
+type Deel = 'oracle' | 'resources';
 const PERMISSIES = 'src/shared/permissions.ts';
 
 const NODIG = [
@@ -37,11 +54,18 @@ afterAll(() => {
   for (const map of tijdelijkeMappen) rmSync(map, { recursive: true, force: true });
 });
 
-// A copy with the ordinary files, plus the files of the security suite that the test asks for.
-function kopie(naam: string, extra: readonly string[]): string {
+function schrijfDeel(root: string, pad: string, tekst: string): void {
+  mkdirSync(path.join(root, path.dirname(pad)), { recursive: true });
+  writeFileSync(path.join(root, pad), tekst);
+}
+
+// A copy with the ordinary files, plus the files of the app part of the security suite that the test asks for.
+function kopie(naam: string, delen: readonly Deel[]): string {
   const root = mkdtempSync(path.join(tmpdir(), 'new-resource-oracle-'));
   tijdelijkeMappen.push(root);
-  for (const pad of [...NODIG, ...extra]) cpSync(pad, path.join(root, pad), { recursive: true });
+  for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
+  if (delen.includes('oracle')) schrijfDeel(root, ORACLE, ORACLE_TEKST);
+  if (delen.includes('resources')) schrijfDeel(root, RESOURCES, RESOURCES_TEKST);
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(
     path.join(root, `docs/specs/${naam}.md`),
@@ -82,11 +106,11 @@ function teksten(uitdrukking: ts.Expression): string[] {
   return array.elements.filter(ts.isStringLiteralLike).map((element) => element.text);
 }
 
-// PERMISSIE_ORACLE as key → roles.
+// APP_ORACLE as key → roles.
 function oracleVan(tekst: string): Map<string, string[]> {
   const uit = new Map<string, string[]>();
-  bezoek(bron(FIXTURES, tekst), (node) => {
-    if (!ts.isVariableDeclaration(node) || node.name.getText() !== 'PERMISSIE_ORACLE') return;
+  bezoek(bron(ORACLE, tekst), (node) => {
+    if (!ts.isVariableDeclaration(node) || node.name.getText() !== 'APP_ORACLE') return;
     if (node.initializer === undefined) return;
     const letterlijk = uitgepakt(node.initializer);
     if (!ts.isObjectLiteralExpression(letterlijk)) return;
@@ -134,11 +158,11 @@ interface Uitkomst {
   readonly na: string;
 }
 
-async function bereken(naam: string, rollen: string[], extra: readonly string[] = [FIXTURES]): Promise<Uitkomst> {
-  const root = kopie(naam, extra);
+async function bereken(naam: string, rollen: string[], delen: readonly Deel[] = ['oracle']): Promise<Uitkomst> {
+  const root = kopie(naam, delen);
   const p = await plan(root, naam, { rollen, nu: new Date('2000-01-01T00:00:00Z') });
-  const hunks = p.declaratie.filter(({ pad }) => pad === FIXTURES);
-  const origineel = extra.includes(FIXTURES) ? readFileSync(path.join(root, FIXTURES), 'utf8') : '';
+  const hunks = p.declaratie.filter(({ pad }) => pad === ORACLE);
+  const origineel = delen.includes('oracle') ? ORACLE_TEKST : '';
   let na = origineel;
   for (const hunk of hunks) na = pasToe(na, hunk);
   return {
@@ -153,13 +177,13 @@ async function bereken(naam: string, rollen: string[], extra: readonly string[] 
 }
 
 describe('suitecontract/AC-4: the oracle line in the plan', () => {
-  test('suitecontract/AC-4: the plan holds exactly one change for test/security/fixtures.ts', async () => {
+  test('suitecontract/AC-4: the plan holds exactly one change for test/security/app/oracle.ts', async () => {
     const uit = await bereken('invoices', ['user']);
 
-    expect(uit.hunks.map(({ pad }) => pad)).toStrictEqual([FIXTURES]);
+    expect(uit.hunks.map(({ pad }) => pad)).toStrictEqual([ORACLE]);
   });
 
-  test('suitecontract/AC-4: the search text is exactly once in the current fixtures.ts (uniquely applicable Edit)', async () => {
+  test('suitecontract/AC-4: the search text is exactly once in the current oracle.ts (uniquely applicable Edit)', async () => {
     const uit = await bereken('invoices', ['user']);
 
     expect(uit.hunks).toHaveLength(1);
@@ -170,7 +194,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
     expect(uit.na).not.toBe(uit.origineel);
   });
 
-  test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in PERMISSIE_ORACLE', async () => {
+  test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in APP_ORACLE', async () => {
     const uit = await bereken('invoices', ['user']);
     const oracle = oracleVan(uit.na);
 
@@ -204,7 +228,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
 
   test('suitecontract/AC-4: the result is formatted according to Prettier (pnpm format:check stays green)', async () => {
     const uit = await bereken('invoices', ['user']);
-    const filepath = path.join(uit.root, FIXTURES);
+    const filepath = path.join(uit.root, ORACLE);
     const config = await prettier.resolveConfig(filepath);
 
     expect(uit.na).not.toBe(uit.origineel);
@@ -238,50 +262,50 @@ describe('suitecontract/AC-4: the keys of the oracle equal those of the permissi
   });
 });
 
-describe('suitecontract/AC-4: the script does not write fixtures.ts', () => {
-  test('suitecontract/AC-4: fixtures.ts is not a written file or a gate change; the copy is unchanged', async () => {
+describe('suitecontract/AC-4: the script does not write oracle.ts', () => {
+  test('suitecontract/AC-4: oracle.ts is not a written file or a gate change; the copy is unchanged', async () => {
     const uit = await bereken('invoices', ['user']);
 
-    expect(uit.bestanden).not.toContain(FIXTURES);
-    expect(uit.gates).not.toContain(FIXTURES);
-    expect(readFileSync(path.join(uit.root, FIXTURES), 'utf8')).toBe(uit.origineel);
+    expect(uit.bestanden).not.toContain(ORACLE);
+    expect(uit.gates).not.toContain(ORACLE);
+    expect(readFileSync(path.join(uit.root, ORACLE), 'utf8')).toBe(uit.origineel);
   });
 
-  test('suitecontract/AC-4: without fixtures.ts in the copy the plan holds no change for it', async () => {
+  test('suitecontract/AC-4: without oracle.ts in the copy the plan holds no change for it', async () => {
     const uit = await bereken('invoices', ['user'], []);
 
     expect(uit.hunks).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-4: with fixtures.ts but without resources.ts only fixtures.ts gets a change', async () => {
-    const root = kopie('invoices', [FIXTURES]);
+  test('suitecontract/AC-4: with oracle.ts but without resources.ts only oracle.ts gets a change', async () => {
+    const root = kopie('invoices', ['oracle']);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
 
-    expect(p.declaratie.map(({ pad }) => pad)).toStrictEqual([FIXTURES]);
+    expect(p.declaratie.map(({ pad }) => pad)).toStrictEqual([ORACLE]);
   });
 
-  test('suitecontract/AC-4: with both files the two changes for resources.ts stay and one for fixtures.ts is added', async () => {
-    const root = kopie('invoices', [FIXTURES, RESOURCES]);
+  test('suitecontract/AC-4: with both files the two changes for resources.ts stay and one for oracle.ts is added', async () => {
+    const root = kopie('invoices', ['oracle', 'resources']);
     const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
 
-    expect(sorteer(p.declaratie.map(({ pad }) => pad))).toStrictEqual([FIXTURES, RESOURCES, RESOURCES]);
+    expect(sorteer(p.declaratie.map(({ pad }) => pad))).toStrictEqual([ORACLE, RESOURCES, RESOURCES]);
   });
 });
 
 describe('suitecontract/AC-4: the output of pnpm new:resource --dry-run', () => {
   const script = path.resolve('scripts/kit/new-resource.mjs');
 
-  test('suitecontract/AC-4: prints the change for test/security/fixtures.ts with both permissions and the roles', () => {
-    const root = kopie('invoices', [FIXTURES, RESOURCES]);
+  test('suitecontract/AC-4: prints the change for test/security/app/oracle.ts with both permissions and the roles', () => {
+    const root = kopie('invoices', ['oracle', 'resources']);
 
     const uitvoer = execFileSync(process.execPath, [script, 'invoices', '--rollen', 'user,admin', '--dry-run'], {
       cwd: root,
       encoding: 'utf8',
     });
 
-    expect(uitvoer).toContain(`--- ${FIXTURES}`);
+    expect(uitvoer).toContain(`--- ${ORACLE}`);
     expect(uitvoer).toContain("'invoices:read'");
     expect(uitvoer).toContain("'invoices:write'");
-    expect(readFileSync(path.join(root, FIXTURES), 'utf8')).toBe(readFileSync(FIXTURES, 'utf8'));
+    expect(readFileSync(path.join(root, ORACLE), 'utf8')).toBe(ORACLE_TEKST);
   });
 });
