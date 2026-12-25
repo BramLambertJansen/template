@@ -126,6 +126,10 @@ describe('production bundle', () => {
     // Proof that both starts are found and that the ids are readable.
     expect(entries.length).toBeGreaterThan(0);
     expect(layouts).toHaveLength(1);
+    // Proof that the closure follows static imports: react-dom is in a chunk that the entry only imports.
+    const isReactDom = (id: string) => id.includes('/node_modules/react-dom/');
+    expect(modulesOf(entries).some(isReactDom)).toBe(false);
+    expect(modulesOf(entry).some(isReactDom)).toBe(true);
     expect(modulesOf(entry)).toContain(path.join(root, 'src/core/web/account/queries.ts'));
 
     expect(signInModules(modulesOf(entry)), 'entry').toStrictEqual([]);

@@ -119,6 +119,8 @@ test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft 
   await expect(page).toHaveURL(/\/$/);
   expect((await page.request.get('/api/me')).status()).toBe(200);
   await axeAtBothWidths(page);
+  // The page did not reload by itself: the message is still there.
+  await expect(page.getByRole('alert')).toBeVisible();
 
   await page.unroute(client);
   await page.setViewportSize({ width: 1280, height: 900 });
