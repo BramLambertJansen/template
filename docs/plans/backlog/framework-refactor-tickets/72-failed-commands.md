@@ -40,12 +40,11 @@ What the four rows would have told us:
 The other 14: eight normal answers (a merge conflict, a red check, a wait that ran out of time), four one-off mistakes, and `git branch -m` once in the full and
 once in the ultra run, with the same error. That repeat shows in no table, because the table counts per branch.
 
-**What reading the errors did find.** Two gaps, not fixed here:
+**What reading the errors did find.** Two gaps, both fixed since (github-route/AC-25):
 
-- Saving a job log. The row "Log of a job" on `docs/operations/recepten.md`, the spec `github-route` and the message of the role gate for a refused `pr:log` say to save the
-  log under `$TMPDIR`, but the gate refuses the redirect that needs. Two sessions tried it, one then also `--output`. What works: the Bash tool saves long output itself.
-  The three places change together in one PR; the message is in `rails/hooks/lib/rolhek.mjs`, so that PR is ultra. `starter/.claude/repo.md` gives the same advice; check it then.
-- `docs/operations/agent-doorloop.md` says `git branch -m` has not been measured. In both runs it ended with exit code 128, and git reported that the branch was renamed.
+- Saving a job log. The advice was to save it under `$TMPDIR`, but the role gate refuses the redirect that needs. Two sessions tried it, one also tried `--output`.
+  The advice now is to read the file in which the Bash tool saves long output. `starter/.claude/repo.md` stays: the starter guard lets the redirect through (tried: exit 0).
+- `docs/operations/agent-doorloop.md` said `git branch -m` had not been measured. In both runs it ended with exit code 128, and git reported that the branch was renamed.
 
 **Why the count does not help.** Both came from the error text, not from the number. The event log leaves arguments and error text out on purpose, because they can
 hold a secret, so every row would send an agent to the transcript, where the errors can be read without a count.
