@@ -82,9 +82,10 @@ function withoutParameters(text) {
  */
 function readParameter(s, i) {
   const add = PARAMETER.exec(s.slice(i, i + 256))?.[0] ?? '$';
-  const rest = s.slice(i + add.length, i + add.length + 2);
-  if ((add === '$' && rest.startsWith('{')) || rest === '\\\n')
-    throw new Unparsable('a variable the guard cannot read');
+  const rest = s.slice(i + add.length, i + add.length + 3);
+  // A backslash with a newline drops out, so the name goes on behind it; a name longer than the slice is cut off.
+  const goesOn = add === '$' ? /^(\{|\\\n)/.test(rest) : /^\\\n[\w\\]/.test(rest) && !add.endsWith('}');
+  if (goesOn || add.length > 255) throw new Unparsable('a variable the guard cannot read');
   return {
     add,
     next: i + add.length,
@@ -115,10 +116,12 @@ function readPart(s, i) {
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
 }
 
-/** The text of a part, blanked out when it was quoted, escaped or a variable; `\uE000` ends a `$X` without braces. @param {Part} part @param {string} text */
+/** The text of a part, blanked out when it was quoted, escaped or a variable; `\uE000` ends a `$X` without braces, `\uE001` is a `$` on its own. @param {Part} part @param {string} text */
 function masked(part, text) {
   if (part.lit) return text;
-  return part.open === true && text !== '' ? `${'\0'.repeat(text.length - 1)}\uE000` : '\0'.repeat(text.length);
+  const blank = '\0'.repeat(text.length);
+  if (part.open !== true || text === '') return blank;
+  return blank.slice(1) + (text === '$' ? '\uE001' : '\uE000');
 }
 
 /**
@@ -279,17 +282,20 @@ function oddBraces(mask) {
   return false;
 }
 
+// A name that goes on in what a list puts behind it.
+const ABSORBS = /\uE000(\w|\{-?\d+\.\.)|\uE001[\w{@*#?!-]/;
+
 /** A word with a brace list as the words bash makes of it, each still marked as not literal: every rule reads them. @param {Word} word @param {string} mask @param {string} bareMask @returns {Word[]} */
 function listWords(word, mask, bareMask) {
   if (!mask.includes('{')) return [word];
   const words = oddBraces(mask) ? null : braceWords(word.t, mask);
   // The same lists on the mask itself: what is left there is a sequence, or no list at all.
-  if (words === null || braceWords(mask)?.some(hasSequence))
+  const masks = braceWords(mask);
+  if (words === null || masks?.some(hasSequence))
     throw new Unparsable('braces that the guard does not read: write the words out');
-  if (words.length === 1) return [word];
   // Bash makes the lists before it reads a variable: `$X{a,b}` is `$Xa` and `$Xb`.
-  if (braceWords(mask)?.some((made) => /\uE000[\w{@*#?!-]/.test(made)))
-    throw new Unparsable('a variable against a brace list: write `${X}`');
+  if (masks?.some((made) => ABSORBS.test(made))) throw new Unparsable('a variable against a brace list: write `${X}`');
+  if (words.length === 1) return [word];
   const bares = word.bare === undefined ? null : braceWords(word.bare, bareMask);
   return words
     .map((t, i) => (bares === null ? { ...word, t } : { ...word, t, bare: bares[i] ?? t }))
@@ -2746,12 +2752,14 @@ function cdCompoundReason(cmds, env) {
 
 // Programs that only print or compare their words: `${X:-none}` is ordinary there.
 const PRINTS = new Set(['echo', 'printf', 'test', '[', '[[']);
-// `${X:-a}`, `${X/a/b}`, `${!X}`: more than the value of one variable. `${X}` and `${#X}` are plain.
-const COMPUTED = /\$\{(?!#?(\w+|[@*#?!$-])\})/;
+// `${X:-a}`, `${X/a/b}`, `${!X}`: more than the value of one variable. `${X}`, `${#X}` and `${A[0]}` are plain.
+const COMPUTED = /\$\{(?!#?(\w+(\[(\d+|[@*])\])?|[@*#?!$-])\})/;
+// Every form but a default, an alternative and a part cut off: a subscript or an offset can assign too.
+const SETS = /\$\{(?!#?(\w+(\[(\d+|[@*])\])?(\}|:?[-+]|[%#])|[@*#?!$-]\}))/;
 
-/** `${X:=a}` also sets X, and the text behind an operator can name a secret file. @param {string} t */
+/** `${X:=a}` sets X, and the text behind an operator can name a secret file. @param {string} t */
 function printsUnsafe(t) {
-  if (/\$\{!?\w+(\[[^\]]*\])?:?=/.test(t)) return true;
+  if (SETS.test(t)) return true;
   const inside = [...t.matchAll(/\$\{([^}]*)/g)].flatMap((m) => (m[1] ?? '').split(/[-+?:=\s{$]/));
   return inside.some((part) => secretWord(part, true));
 }
