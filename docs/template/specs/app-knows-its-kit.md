@@ -133,7 +133,7 @@ node scripts/kit/starter-assemble.mjs <targetDir> [--force] --trial [--commit <4
 `$comment`, verbatim: `Whose each file of this release is, by its path in the app: kit (replaced by an update), seed (the app's from birth), merged (the kit's, except entries that the app adds to the lists in appMayAdd), generated (made again by its own command). The kit writes it, nobody edits it by hand. owned.json has no class.`
 
 - `classes` holds every file of the release except the card, itself included. A list of paths and not the patterns of the manifest: a new migration of the app matches the pattern `db/migrations/**` of class kit, but is not from the kit.
-- `appMayAdd` holds per merged file the lists of the manifest, in the order of the manifest. Objects and not arrays, because Prettier rewrites a short array that `JSON.stringify` puts on more lines (tried on 25 December 2026).
+- `appMayAdd` holds per merged file, sorted by path, the lists of the manifest, in the order that the manifest gives them for that file. Objects and not arrays, because Prettier rewrites a short array that `JSON.stringify` puts on more lines (tried on 25 December 2026).
 - Its own class is kit, by a pattern in `.kit/starter.json`, as `.kit/release-notes.md` has. `plan()` adds it as an overlay entry with a text of its own, so every reader of `plan()` sees it.
 
 ### Shipped checks in an app
@@ -235,7 +235,7 @@ Unchanged in text: its AC-1, AC-9, AC-10 and AC-28 (the card is part of "the ass
 |---|---|
 | `test/scripts/starter-assemble.test.ts` | `trial: true` in every call and `--trial` on the command line. The fixture test: 6 overlaid files. "copies nothing outside": the two files, and no other under `.kit/`. The real repository: two more derived files. The tree test and kit-app-parts/AC-40: the two files in the lists, total 5 |
 | `test/scripts/starter-classes.test.ts` | `trial: true` in its two calls of `assemble`; `.kit/classes.json` in the class kit of the fixture `GOOD`, in the kit list of "two patterns of the same class may match one path" (line 76), which replaces that of `GOOD`, in the expected classes and as a row of the real ones |
-| `test/scripts/starter-extensions.test.ts`, `test/scripts/starter-generator.test.ts`, `test/scripts/starter-release-notes.test.ts`, `test/scripts/starter-versions.test.ts`, `test/rails/build-design-skill.test.ts`, `test/rails/starter-release-settings.test.ts` | only `trial: true` |
+| `test/scripts/starter-extensions.test.ts`, `test/scripts/starter-generator.test.ts`, `test/scripts/starter-release-notes.test.ts`, `test/scripts/starter-versions.test.ts`, `test/rails/build-design-skill.test.ts`, `test/rails/starter-release-settings.test.ts`, `test/scripts/helpers/assembled-app.ts` | only `trial: true` |
 | `test/scripts/starter-release-kit.ts` | `assembly()` calls the command line with the tag and commit, or with `--trial --commit` |
 | `test/scripts/starter-release.test.ts`, `test/scripts/starter-release-landed.test.ts`, `test/scripts/starter-release-refusals.test.ts`, `test/scripts/starter-release-trial.test.ts` | their call of `assembly()`; the first also gets AC-10, `starter-release-landed` AC-25 and AC-26, and `starter-release-trial` AC-11 and the new line of starter-release/AC-30 |
 | `test/scripts/starter-release-boundary.test.ts` | the list of files that name the starter has two entries |
