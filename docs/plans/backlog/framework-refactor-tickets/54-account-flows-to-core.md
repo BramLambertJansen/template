@@ -8,7 +8,7 @@
 
 **Status:** plan agreed (owner, 25 December 2026), nothing built. Pieces 1 and 2 can start; piece 3 waits for PR 3 of ticket 51
 
-**Spec:** `docs/template/specs/account-module.md`, PR 3 to PR 7; what differs from it is under "Changes to the spec" below
+**Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
 **Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
 
@@ -27,7 +27,7 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 
 | Piece | What | Blocked by | Done when |
 |---|---|---|---|
-| 1 | The browser loads the sign-in client (`src/core/web/lib/auth.ts`) only where it is needed: the screens that use it import it in their own chunk, sign-out loads it on demand | nothing | the entry stays below 172 kB and `/login` above the entry below 45; sign-out works; a failed sign-out, also when the chunk does not load, shows an error and keeps the session |
+| 1 | The browser loads the sign-in client (`src/core/web/lib/auth.ts`) only where it is needed: the screens that use it import it in their own chunk, sign-out loads it on demand (spec PR 2b) | nothing | AC-35 to AC-38; the entry stays within 175 kB and `/login` above the entry within 45; sign-out works; a failed sign-out, also when the chunk does not load, shows an error and keeps the session |
 | 2 | `safeRedirect` compares whole path segments. Today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe, not an open redirect) | nothing | such a path opens after sign-in; another origin and the login page itself, also with a query or a deeper segment, are still refused |
 | 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22 and AC-33; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
 | 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24; AC-22 and AC-33 for its error codes |
@@ -37,7 +37,7 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 
 PR 4 of ticket 51 and piece 5 both touch `src/web/ui/index.ts`; neither waits, whoever lands second brings it in line.
 
-**Entry size.** Budget 190 kB. Measured on 25 December 2026 (a5cc972c) with the code of `test/ui/bundle-budget.test.ts` in a throwaway copy that puts the `/me` contracts and the options of all
+**Entry size.** Budget 190 kB, from piece 1 on 175. Measured on 25 December 2026 (a5cc972c) with the code of `test/ui/bundle-budget.test.ts` in a throwaway copy that puts the `/me` contracts and the options of all
 account routes in the entry; an estimate, so each piece measures again:
 
 | | Entry | `/login` above the entry (budget 45) |
@@ -50,7 +50,6 @@ account routes in the entry; an estimate, so each piece measures again:
 
 Each lands in the spec with the piece that needs it.
 
-- Piece 1: `AccountWeb.auth` in "Public surface" and the line "Auth client" describe a client that is made in the entry.
 - Piece 3: no live text may name `src/api/routes/accounts.ts` after it (`git grep`: skills, rules, golden path, spec templates, `docs/operations/`, `starter/`), so this change moves here from PR 7. A text that uses
   it as the example goes to `src/api/routes/files.ts`; a text that says where account code lives gets the new path in `src/core/api/account/`. Piece 7 keeps the examples of the web part.
 - Every piece: "Existing tests that change" is a sweep of 22 December 2026. Sweep again; for example `refresh-failure.test.tsx` came later, and stays in `src/web/` because it renders the router of the app.
@@ -58,6 +57,6 @@ Each lands in the spec with the piece that needs it.
 
 ### Open decisions
 
-- **Piece 1, sign-out after a deploy.** An open tab can ask for a chunk that is gone, and the router reloads the page only for the chunk of a route, not for this import. Recommendation: the error then says to reload the page. Settle it on the plan card.
-- **Piece 1, the budget.** Nothing keeps the gain while the budget stays 190. Recommendation: lower `entry` in `src/web/bundle-budget.ts` to 172 in that PR. Settle it on the plan card.
+- **Piece 1, sign-out after a deploy** ✅ settled (owner, 25 December 2026). An open tab can ask for a chunk that is gone, and the router reloads the page only for the chunk of a route, not for this import. The user stays signed in and the error says to reload the page; no automatic reload, no preloading.
+- **Piece 1, the budget** ✅ settled (owner, 25 December 2026). `entry` in `src/web/bundle-budget.ts` goes to 175 in that PR. Not 172: a generated resource adds about 0.45 kB to the entry, so 172 is full at about four resources; 175 still turns red when the client comes back.
 - **Pieces 4 and 6.** A claude-security scan at pieces 4 and 6? The owner chose none for ticket 53. Recommendation: yes, because passwords and links from outside come in there. Ask it on the plan card of those pieces.
