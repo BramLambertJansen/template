@@ -58,6 +58,8 @@ function readDouble(s, start) {
   return { text, end: i + 1, dollar, cont };
 }
 
+const PARAMETER = /^\$\{[^{}'"`$\\\s();|&<>]*\}/;
+
 /** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean }} Part */
 
 /** @param {string} s @param {number} i @returns {Part} */
@@ -76,7 +78,11 @@ function readPart(s, i) {
   }
   if (c === '`' || (c === '$' && (n === '(' || n === "'"))) throw new Unparsable('command substitution');
   if (c === '\\') return { ...plain, add: n === '\n' ? '' : n, next: i + 2, cont: n === '\n' };
-  if (c === '$') return { ...plain, add: c, next: i + 1, dollar: true };
+  if (c === '$') {
+    // `${X}` is one part: bash makes no list of its braces. One with quotes or more in it is read letter by letter.
+    const add = PARAMETER.exec(s.slice(i, i + 256))?.[0] ?? c;
+    return { ...plain, add, next: i + add.length, glob: /[*?[]/.test(add), dollar: true };
+  }
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
 }
 
@@ -207,14 +213,40 @@ function braceWords(text, mask = text) {
   return words;
 }
 
+// A sequence of numbers hides no name.
+const NUMBERS = /\{-?\d+\.\.-?\d+(\.\.-?\d+)?\}/g;
+
+/** `{a..e}`, and every other `..` inside braces: bash also drops the braces of `{..","}`. @param {string} mask */
+function hasSequence(mask) {
+  const rest = mask.replace(NUMBERS, '');
+  const open = rest.indexOf('{');
+  return open >= 0 && rest.slice(open, rest.lastIndexOf('}') + 1).includes('..');
+}
+
+/**
+ * More braces than anyone writes, or a `}` before the first comma while the list goes on (bash makes `ax}` and `ab` of
+ * `a{x},b}`): the guard does not read these.
+ * @param {string} mask
+ */
+function oddBraces(mask) {
+  if (mask.split('{').length > 65) return true;
+  for (let at = mask.indexOf('{'); at >= 0; at = mask.indexOf('{', at + 1)) {
+    const close = mask.indexOf('}', at);
+    const comma = mask.indexOf(',', at);
+    const later = close >= 0 && (comma < 0 || close < comma) ? mask.indexOf(',', close) : -1;
+    if (later >= 0 && mask.includes('}', later)) return true;
+  }
+  return false;
+}
+
 /** A word with a brace list as the words bash makes of it, each still marked as not literal: every rule reads them. @param {Word} word @param {string} mask @returns {Word[]} */
 function listWords(word, mask) {
-  // Bash reads a `}` before the first comma as text when the list goes on: `a{x},b}` is `ax}` and `ab`. Refuse it.
-  if (/\{[^,]*\}.*,.*\}/s.test(mask)) throw new Unparsable('a brace without a comma before a brace list');
-  if (firstList(mask) === null) return [word];
-  const words = braceWords(word.t, mask);
-  if (words === null) throw new Unparsable('a brace list of more than 256 words');
-  return words.filter((t) => t !== '').map((t) => ({ ...word, t }));
+  if (!mask.includes('{')) return [word];
+  const words = oddBraces(mask) ? null : braceWords(word.t, mask);
+  // The same lists on the mask itself: what is left there is a sequence, or no list at all.
+  if (words === null || braceWords(mask)?.some(hasSequence))
+    throw new Unparsable('braces that the guard does not read: write the words out');
+  return words.length === 1 ? [word] : words.filter((t) => t !== '').map((t) => ({ ...word, t }));
 }
 
 /** One word; an empty word is dropped unless it was quoted (`""`), and a number before a redirect is its fd. @param {string} s @param {number} i @param {Scan} sc @returns {number} */
@@ -1546,7 +1578,7 @@ function checkEnv(cmd, out) {
     for (const w of cmd.args) {
       const eq = w.t.indexOf('=');
       const name = (eq < 0 ? w.t : w.t.slice(0, eq)).replace(/\+$/, '');
-      if (name.includes('$')) out.ask.push(`${cmd.program}: the name in "${w.t}" is not literal: confirm`);
+      if (/[$*?[{]/.test(name)) out.ask.push(`${cmd.program}: the name in "${w.t}" is not literal: confirm`);
       if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) set.push({ name, value: eq < 0 ? '' : w.t.slice(eq + 1) });
     }
   }

@@ -166,8 +166,21 @@ describe('gate-launchers/AC-26 a word that is not literal hides no command and n
     'rg {a,\\,,--pre,sh} x',
     'rg {x{--pre,sh} --pre sh x',
     'sort {-o,.git/config} x',
+    'rg --pr{e..e} sh x',
+    'rg {--pr{e..e},x} sh x',
+    'rg --pr{{a,e}..e} sh x',
+    'rg --pr{e..e..1} sh x',
+    'rg "$"{--pre,sh} --pre sh x',
+    'export LEFTHOO{K..K}=0 && git commit -m x',
+    'printf -{v..v} PATH /x',
   ])('gate-launchers/AC-26 %s is refused', (command) => {
     expect(ROLES.filter((role) => verdict(command, role) !== 'deny')).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-26 a word with many braces is refused at once', () => {
+    const start = performance.now();
+    expect(verdict(`cat ${'{}'.repeat(5000)}${','.repeat(5000)}`, undefined)).toBe('deny');
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   test('gate-launchers/AC-26 find with a variable asks', () => {
@@ -175,12 +188,16 @@ describe('gate-launchers/AC-26 a word that is not literal hides no command and n
     expect(verdict('find "$DIR" -name a', undefined)).toBe('ask');
   });
 
-  test.each(['npx vitest {--config,/tmp/x}', 'npx eslint {--fix,x}', 'export $X', 'export "$X"', 'export {$X,A=1}'])(
-    'gate-launchers/AC-26 %s asks',
-    (command) => {
-      expect(verdict(command, undefined)).toBe('ask');
-    },
-  );
+  test.each([
+    'npx vitest {--config,/tmp/x}',
+    'npx eslint {--fix,x}',
+    'export $X',
+    'export "$X"',
+    'export {$X,A=1}',
+    'export A{1..1}=x',
+  ])('gate-launchers/AC-26 %s asks', (command) => {
+    expect(verdict(command, undefined)).toBe('ask');
+  });
 
   test('gate-launchers/AC-26 ordinary words keep their verdict', () => {
     const allowed = [
@@ -190,6 +207,10 @@ describe('gate-launchers/AC-26 a word that is not literal hides no command and n
       "find . -name '*.{ts,tsx}'",
       'cat src/{a,b}.ts',
       "grep -E '{a,b}' x",
+      'cat ${DIR}/{a,b}.ts',
+      'ls ${TMPDIR}/{a,b}',
+      'echo ${A},${B}',
+      'cat a{1..3}',
       'find $TMPDIR/x -name a',
     ];
     expect(allowed.map((command) => [command, verdict(command, undefined)])).toStrictEqual(

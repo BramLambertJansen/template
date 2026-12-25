@@ -220,7 +220,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   value, a duration or a lock file, as AC-19 does in the role gate. `timeout 5 git status` keeps the verdict of `git status`.
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-26** — The starter guard reads a brace list as the words bash makes of it, each still not literal, so every rule sees
-  them; it refuses a list of more than 256 words and one behind a brace without a comma. A word that is not literal is refused as a tool
+  them. It refuses a letter sequence (`{a..e}`), a list of more than 256 words and one behind a brace without a comma. A word that is not literal is refused as a tool
   name of `mise exec` and where it can be an option of `find`. A `$` in a word of `find` (except `$TMPDIR/…`) or in a name behind `export`
   gets the question.
   Test: `test/starter/guard-assignments.test.ts`
