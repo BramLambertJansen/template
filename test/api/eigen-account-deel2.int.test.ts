@@ -509,8 +509,7 @@ describe('closed paths (eigen-account/AC-13), real method and with a session', (
     const response = await browser.get('/api/auth/list-sessions');
 
     expect(response.status).toBe(404);
-    const body = JSON.stringify(await json(response).catch(() => null));
-    expectAbsent(body, /token/i, { recognizes: ['"token":', '"sessionToken":'] });
+    expectAbsent(await response.text(), /token/i, { recognizes: ['"token":', '"sessionToken":'] });
   });
 
   test('GET /api/auth/list-sessions anonymous: 404', async () => {

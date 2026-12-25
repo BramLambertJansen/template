@@ -184,3 +184,31 @@ describe('two landings that cross', () => {
     ]);
   });
 });
+
+describe('a file that mise reads', () => {
+  const read = (name: string) =>
+    `${name}: is not from the kit, and mise reads it: it can change the tools that this check runs with`;
+
+  test.for([
+    ['mise.local.toml'],
+    ['.mise.toml'],
+    ['.miserc.toml'],
+    ['.tool-versions'],
+    ['.config/mise.toml'],
+    ['.config/mise/conf.d/x.toml'],
+    ['mise/config.toml'],
+    ['.mise/config.toml'],
+  ] as const)('check-kit/AC-48: an extra %s is red with its path', ([name]) => {
+    expect(check({ [name]: '[env]\n' })).toEqual(fx.red([read(name)]));
+  });
+
+  test('check-kit/AC-48: a symlink .config is red with its path', () => {
+    expect(check({ '.config': { link: 'docs' } })).toEqual(fx.red([read('.config')]));
+  });
+
+  test('check-kit/AC-48: the mise.toml of the kit and an own docs/mise.toml are no difference', () => {
+    expect(fx.birth()['mise.toml']).toBeDefined();
+
+    expect(check({ 'docs/mise.toml': '[env]\n' })).toEqual(fx.green());
+  });
+});

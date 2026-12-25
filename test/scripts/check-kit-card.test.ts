@@ -94,8 +94,8 @@ function seventh(change: (tree: fx.Tree) => fx.Tree = (tree) => tree, main: fx.T
   return fx.checked(fx.newApp(change(fx.update(main, r060, r070)), main));
 }
 
-/** 40 kit files in 0.7.0: freed.txt left, alpha.txt and the moved file came. */
-const SEVENTH = () => fx.green('template-v0.7.0', 40);
+/** 41 kit files in 0.7.0: freed.txt left, alpha.txt and the moved file came. */
+const SEVENTH = () => fx.green('template-v0.7.0', 41);
 
 const cardOfTree = (tree: fx.Tree): fx.Card => fx.parseCard(fx.textOf(tree[fx.CARD]));
 
@@ -133,6 +133,18 @@ describe('the seed files of an update', () => {
 
     expect(wanted).not.toBe(fx.cardJson(r070.card));
     expect(given()).toBe(wanted);
+  });
+
+  test.for([
+    ['of the release is missing', 'release', undefined],
+    ['of the release is a list', 'release', []],
+    ['of main is missing', 'main', undefined],
+    ['of main is a text', 'main', 'none'],
+  ] as const)('check-kit/AC-10: expectedCard throws when seedFiles %s', ([, side, seedFiles]) => {
+    const { r060, r070 } = fx.releases();
+    const of = (which: string, card: fx.Card) => fx.cardJson(which === side ? { ...card, seedFiles } : card);
+
+    expect(() => expectedCard(of('release', r070.card), of('main', r060.card))).toThrow();
   });
 
   test('check-kit/AC-11: a new seed file gets the hash of the new release and is green', () => {
@@ -265,6 +277,10 @@ describe('no card to read on main', () => {
     ['names a starter a/b/../c', () => editedCard({ starter: 'a/b/../c' })],
     ['names a starter ../x', () => editedCard({ starter: '../x' })],
     ['names a starter that is an option', () => editedCard({ starter: '--upload-pack=x' })],
+    ['lacks kit', () => editedCard({ kit: undefined })],
+    ['lacks $comment', () => editedCard({ $comment: undefined })],
+    ['lacks kitFiles', () => editedCard({ kitFiles: undefined })],
+    ['lacks seedFiles', () => editedCard({ seedFiles: undefined })],
   ] as const)('check-kit/AC-16: a card on main that %s is red, also when the PR brings a good one', ([, main]) => {
     expect(onMain(main())).toEqual(fx.refusal(MAIN_UNREADABLE));
   });

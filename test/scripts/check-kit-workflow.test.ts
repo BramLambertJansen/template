@@ -92,6 +92,81 @@ function environment(lines: readonly string[], head: string): Record<string, str
   return Object.fromEntries(pairs);
 }
 
+/** One key of a YAML mapping with its value on the line and the lines below it. */
+interface Key {
+  key: string;
+  value: string;
+  body: string[];
+}
+
+/** The keys at this indent, without comments after a value. */
+function keys(lines: readonly string[], indent: number): Key[] {
+  const found: Key[] = [];
+  for (const line of lines) {
+    const at = line.length - line.trimStart().length;
+    if (at !== indent) {
+      found.at(-1)?.body.push(line);
+      continue;
+    }
+    const [key = '', ...rest] = line.trim().split(':');
+    found.push({ key, value: rest.join(':').replace(/ #.*$/, '').trim(), body: [] });
+  }
+  return found;
+}
+
+const names = (list: readonly Key[]): string[] => list.map(({ key }) => key);
+const under = (list: readonly Key[], name: string): string[] => list.find(({ key }) => key === name)?.body ?? [];
+
+/** A step without its name: an action without its pin, a map as its lines, a block of shell as `|`. */
+function step(lines: readonly string[]): Record<string, string | string[]> {
+  return Object.fromEntries(
+    keys(lines, 8)
+      .filter(({ key }) => key !== 'name')
+      .map(({ key, value, body }): [string, string | string[]] => {
+        if (key === 'uses') return [key, value.replace(/@.*$/, '')];
+        if (key === 'with' || key === 'env') return [key, body.map((line) => line.trim())];
+        return [key, value];
+      }),
+  );
+}
+
+/** The steps of the lines below `steps:`; the dash counts as indent. */
+function steps(lines: readonly string[]) {
+  return lines
+    .join('\n')
+    .split(/\n(?= {6}- )/)
+    .map((chunk) => step(chunk.replace(/^ {6}- /, '        ').split('\n')));
+}
+
+describe('kit.yml, the whole of it', () => {
+  test('check-kit/AC-33: one job with exactly these four steps, and nothing that skips or forgives one', () => {
+    if (!inTemplate(ROOT)) return;
+    const top = keys(workflow(), 0);
+    const jobs = keys(under(top, 'jobs'), 2);
+    const job = keys(jobs[0]?.body ?? [], 4);
+
+    expect(names(top)).toEqual(['name', 'on', 'permissions', 'concurrency', 'jobs']);
+    expect(names(jobs)).toEqual(['check-kit']);
+    expect(names(job)).toEqual(['name', 'runs-on', 'timeout-minutes', 'steps']);
+    expect(steps(under(job, 'steps'))).toEqual([
+      {
+        uses: 'actions/checkout',
+        with: ['ref: ${{ github.event.repository.default_branch }}', 'persist-credentials: false', 'fetch-depth: 0'],
+      },
+      {
+        env: [
+          'TOKEN: ${{ github.token }}',
+          'PR_NUMBER: ${{ github.event.pull_request.number }}',
+          'HEAD_SHA: ${{ github.event.pull_request.head.sha }}',
+        ],
+        run: '|',
+      },
+      { uses: 'jdx/mise-action', with: ['version: template', 'install_args: node'] },
+      { env: ['REPO: ${{ github.repository }}'], run: 'node scripts/kit/check-kit.mjs' },
+    ]);
+  });
+});
+
 const made: string[] = [];
 afterAll(() => {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -114,7 +189,8 @@ function fetchStep(lines: readonly string[], fetched: string) {
   const env = { ...environment(lines, EVENT_HEAD), PATH: `${dir}:/usr/bin:/bin` };
   const result = inKooi(`set -eo pipefail\n${script}`, { werkmap: dir, env });
   const log = path.join(dir, 'git.log');
-  return { status: result.status, calls: existsSync(log) ? readFileSync(log, 'utf8') : '' };
+  const calls = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+  return { status: result.status, calls, script };
 }
 
 describe('kit.yml, the run', () => {
@@ -142,8 +218,19 @@ describe('kit.yml, the run', () => {
     const moved = fetchStep(lines, 'b'.repeat(40));
 
     expect(same.status).toBe(0);
-    expect(same.calls).toContain('refs/pull/7/head:refs/check-kit/pr');
-    expect(moved.calls).toContain('refs/pull/7/head:refs/check-kit/pr');
+    // Every git call of the step: no other one may touch the checkout.
+    const header = `AUTHORIZATION: basic ${Buffer.from('x-access-token:none').toString('base64')}`;
+    const calls = [
+      `-c http.https://github.com/.extraheader=${header} fetch --no-tags --quiet origin +refs/pull/7/head:refs/check-kit/pr`,
+      'rev-parse refs/check-kit/pr',
+    ];
+    expect(same.calls).toEqual(calls);
+    // A git called by its path would pass by the stub.
+    expectAbsent(same.script, /\/git(?![\w./-])/, {
+      recognizes: ['/usr/bin/git checkout x', './git reset'],
+      allows: ['https://github.com/'],
+    });
+    expect(moved.calls).toEqual(calls);
     expect(moved.status).not.toBe(0);
   });
 });

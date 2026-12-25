@@ -52,3 +52,31 @@ describe('paths from the PR', () => {
     expect(annotation?.lines.filter((line) => line.endsWith('and 5 more, see the log'))).toHaveLength(1);
   });
 });
+
+describe('text of the card in the PR', () => {
+  test('check-kit/AC-31: odd keys and paths of the card in the PR are escaped, one line each', () => {
+    const card = fx.parseCard(fx.textOf(fx.birth()[fx.CARD]));
+    const value = `sha256:${'0'.repeat(64)}`;
+    const keys = ['a\n::error::key', '##[error]key', 'd\u001bkey'];
+    const paths = ['docs/a\n::error::path', 'docs/##[error]path', 'docs/d\u001bpath'];
+    const kitFiles = { ...card.kitFiles, ...Object.fromEntries(paths.map((name) => [name, value])) };
+    const odd = { ...card, kitFiles, ...Object.fromEntries(keys.map((key) => [key, value])) };
+    const app = fx.newApp({ ...fx.birth(), [fx.CARD]: fx.cardJson(odd) });
+
+    const result = fx.run(app);
+
+    const shownKeys = ['a\\u{a}::error::key', '#\\u{23}[error]key', 'd\\u{1b}key'];
+    const shownPaths = ['docs/a\\u{a}::error::path', 'docs/#\\u{23}[error]path', 'docs/d\\u{1b}path'];
+    expect(fx.outcome(result.status, result.output)).toEqual(
+      fx.red([
+        ...shownKeys.map((key) => `${fx.CARD}: ${key} does not belong there`),
+        ...shownPaths.map((name) => `${fx.CARD}: kitFiles is wrong for ${name}`),
+      ]),
+    );
+    const commands = result.output.split(/[\r\n]+/).filter((line) => line.startsWith('::'));
+    expect(commands).toHaveLength(1);
+    expect(commands[0]?.startsWith(ANNOTATION)).toBe(true);
+    expect(result.output).not.toContain('##[');
+    expect(result.output).not.toContain('\u001b');
+  });
+});

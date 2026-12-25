@@ -178,6 +178,25 @@ describe('which code judges', () => {
     ['exit 2', 'exit2'],
     ['a signal', 'signal'],
   ] as const)('check-kit/AC-42: a comparison that ends with %s is exit 1 with the last line', ([, name]) => {
+    const app = fx.newApp(updatedTo(name));
+
+    expect(fx.checked(app)).toEqual(fx.refusal(UNFINISHED));
+    // It did run, and printed its first line before it ended.
+    expect(existsSync(app.marker)).toBe(true);
+  });
+
+  test('check-kit/AC-49: a newer release whose own card names another starter does not fit and does not run', () => {
+    markerWorks();
+    const app = fx.newApp(updatedTo('otherStarter'));
+
+    expect(fx.checked(app)).toEqual(notFit('template-v0.8.93'));
+    expect(readdirSync(path.dirname(app.marker))).not.toContain(path.basename(app.marker));
+  });
+
+  test.for([
+    ['gives a file an unknown class', 'unknownClass'],
+    ['does not name a file of the release', 'unnamed'],
+  ] as const)('check-kit/AC-50: a release whose list %s is exit 1 with the last line', ([, name]) => {
     expect(fx.checked(fx.newApp(updatedTo(name)))).toEqual(fx.refusal(UNFINISHED));
   });
 
@@ -234,6 +253,20 @@ describe('a PR that cannot be merged', () => {
     ]);
 
     expect(fx.checked(app)).toEqual(fx.refusal(COMBINE));
+  });
+
+  test('check-kit/AC-28: a new file in a folder that main moved as a whole is no conflict', () => {
+    const own = (folder: string): fx.Tree => ({
+      [`${folder}/a.md`]: fx.lines(8, 'a'),
+      [`${folder}/b.md`]: fx.lines(8, 'b'),
+    });
+    const app = fx.appOf([
+      { ref: fx.BIRTH, tree: { ...fx.birth(), ...own('docs/own') } },
+      { ref: fx.MAIN, tree: { ...fx.birth(), ...own('docs/moved') }, parents: [fx.BIRTH] },
+      { ref: fx.PR, tree: { ...fx.birth(), ...own('docs/own'), 'docs/own/c.md': 'new\n' }, parents: [fx.BIRTH] },
+    ]);
+
+    expect(fx.checked(app)).toEqual(fx.green());
   });
 });
 

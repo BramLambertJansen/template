@@ -19,15 +19,16 @@ export const CORE_SCHEMA = 'src/core/api/db/schema.ts';
 export const MAIN = 'refs/heads/main';
 export const PR = 'refs/check-kit/pr';
 export const BIRTH = 'refs/fixture/birth';
-/** The number of kit files of release 0.6.0, counted by hand: 13 named, the core schema and 25 in docs/many/. */
-export const KIT_FILES = 39;
+/** The number of kit files of release 0.6.0, counted by hand: 14 named, the core schema and 25 in docs/many/. */
+export const KIT_FILES = 40;
 
 const CARD_COMMENT =
   'Birth card of this app: the kit release it is made from. The kit writes it, nobody edits it by hand. kitFiles are the files of the kit, seedFiles what the files of the app were at birth. A value is the SHA-256 of the bytes, with +x for an executable file.';
 
 export type Entry = string | { text: string; exec: true } | { link: string } | { gitlink: string };
 export type Tree = Readonly<Record<string, Entry>>;
-type Class = 'kit' | 'seed' | 'merged' | 'generated';
+/** `unknown` is a class that no release has: for the test of a list that gives one. */
+type Class = 'kit' | 'seed' | 'merged' | 'generated' | 'unknown';
 interface ReleaseFile {
   cls: Class;
   text: string;
@@ -99,6 +100,20 @@ function release(tag: string, files: Files): Release {
   return { tag, files: all, card: releaseCard(tag, all) };
 }
 
+/** A release whose own card names another starter; the rest of it fits. */
+const namesOtherStarter = (one: Release): Release => ({ ...one, card: { ...one.card, starter: 'acme/other' } });
+
+/** A release whose list of classes does not name one of its files, with a card made from that list. */
+function unnamed(tag: string, files: Files, name: string): Release {
+  const all = withClasses(files);
+  const list = z.looseObject({ classes: z.record(z.string(), z.string()) });
+  const parsed = list.parse(JSON.parse(all['.kit/classes.json']?.text ?? ''));
+  const text = cardJson({ ...parsed, classes: without(parsed.classes, name) });
+  const listed = { ...all, '.kit/classes.json': kitFile(text) };
+  const unlisted: ReleaseFile = { cls: 'unknown', text: all[name]?.text ?? '' };
+  return { tag, files: listed, card: releaseCard(tag, { ...listed, [name]: unlisted }) };
+}
+
 const entryOf = ({ text, exec }: ReleaseFile): Entry => (exec === true ? { text, exec } : text);
 
 /** The files of a release with its card: what a new app gets. */
@@ -122,6 +137,7 @@ function firstFiles(): Files {
     '.github/workflows/kit.yml': kitFile('name: kit\n'),
     '.github/CODEOWNERS': seedFile('owners\n'),
     'AGENTS.md': kitFile('agents\n'),
+    'mise.toml': kitFile('[tools]\nnode = "26"\n'),
     'docs/kit-note.md': kitFile('note of the kit\n'),
     'scripts/runner.sh': { cls: 'kit', text: '#!/bin/sh\n', exec: true },
     'scripts/freed.txt': kitFile('freed\n'),
@@ -180,6 +196,8 @@ console.log('check:kit: recorded');
 process.exit(${String(code)});
 `;
 
+const SAYS_GREEN = "console.log('check:kit: every kit file is the same');\n";
+
 /** A kit-compare.mjs that writes the marker, so it is proven to run, and then does `rest`. */
 const marked = (marker: string, rest: string): string =>
   `import { writeFileSync } from 'node:fs';
@@ -212,8 +230,11 @@ function buildReleases(marker: string) {
       card: { ...r070.card, tag: 'template-v0.7.5' },
     },
     r080: release('template-v0.8.0', withCompare(evil(marker))),
-    exit2: release('template-v0.8.1', withCompare('process.exit(2);\n')),
-    signal: release('template-v0.8.2', withCompare("process.kill(process.pid, 'SIGKILL');\n")),
+    exit2: release('template-v0.8.1', withCompare(marked(marker, `${SAYS_GREEN}process.exit(2);`))),
+    signal: release(
+      'template-v0.8.2',
+      withCompare(marked(marker, `${SAYS_GREEN}process.kill(process.pid, 'SIGKILL');`)),
+    ),
     record0: release('template-v0.8.3', withCompare(recorder(marker, 0))),
     record1: release('template-v0.8.4', withCompare(recorder(marker, 1))),
     noCompare: release('template-v0.8.5', uncompared),
@@ -226,6 +247,12 @@ function buildReleases(marker: string) {
     ),
     silent: release('template-v0.8.91', withCompare(marked(marker, ''))),
     unprefixed: release('template-v0.8.92', withCompare(marked(marker, "console.log('text-of-the-crash');"))),
+    otherStarter: namesOtherStarter(release('template-v0.8.93', withCompare(evil(marker)))),
+    unknownClass: release('template-v0.8.94', {
+      ...files,
+      'docs/kit-note.md': { cls: 'unknown', text: 'note of the kit\n' },
+    }),
+    unnamed: unnamed('template-v0.8.95', files, 'docs/kit-note.md'),
     r090: release('template-v0.9.0', next),
     r0100: release('template-v0.10.0', next),
   };
@@ -370,7 +397,7 @@ interface Template {
 
 let template: Template | undefined;
 
-/** The starter: one line of releases on `main`, with 0.8.6 beside it. The tag of 0.7.0 is annotated. */
+/** The starter: one line of releases on `main`, with 0.8.6 beside it. The tags of 0.7.0 and 0.8.3 are annotated. */
 function starterStream(releases: Releases): string {
   const { stray, ...landed } = releases;
   const commits: string[] = [];
@@ -382,7 +409,7 @@ function starterStream(releases: Releases): string {
     // The tag of 0.6.0 stays on its own commit; a test moves it to one of these.
     if (['otherCommit', 'fewer', 'movedEvil'].includes(name)) continue;
     const annotated = `tag ${one.tag}\nfrom ${MAIN}\ntagger o <o@example.test> 1700000000 +0000\n${data('release')}`;
-    commits.push(name === 'r070' ? annotated : `reset refs/tags/${one.tag}\nfrom ${MAIN}\n\n`);
+    commits.push(name === 'r070' || name === 'record0' ? annotated : `reset refs/tags/${one.tag}\nfrom ${MAIN}\n\n`);
   }
   const beside = { ref: 'refs/fixture/stray', tree: releaseTree(stray), parents: ['refs/fixture/r060'] };
   commits.push(commitCommand(beside, seen), `reset refs/tags/${stray.tag}\nfrom ${beside.ref}\n\n`);
