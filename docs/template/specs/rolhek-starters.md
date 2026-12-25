@@ -249,7 +249,10 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   - `test/hooks/rolhek-lost-refusals.test.ts`: AC-14;
   - `test/hooks/rolhek-aanvalscorpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
   - `test/hooks/rolhek-leerpunt.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
-    `chroot` stay in it.
+    `chroot` stay in it;
+  - `test/scripts/english-strings-k.test.ts`: it compares the decisions of the corpus with a fixed older gate. A corpus case behind a launcher
+    of the table may differ, but only as a decision that is at least as strict. Every other case must still be equal. Same shape as the
+    exception it already has for the replaced `gh` forms.
 - **Existing tests that stay green unchanged:** `rolhek-gh-allowlist`, `rolhek-zelfladend` (its `env -C` rows), `rolhek-lezen`,
   `rolhek-pr-merge`, `rolhek-github-route-leerpunt`, `rolhek-netwerkvorm*`, `refusal-rule-id`, `shell-lezer-differentieel` and `test/starter/`. No row leaves
   `BASISSEN`, `TOEGESTAAN` or `PADCORPUS`, so `test/hooks/dropped-rows.json` gets no line.

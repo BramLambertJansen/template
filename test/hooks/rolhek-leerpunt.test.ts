@@ -405,20 +405,45 @@ describe('the script name in a document name', () => {
 
 // Review of the build: the wrappers of the role gate run another command too, like the command runners.
 describe('gh issue behind a command wrapper', () => {
-  test.each([
-    'setsid gh issue comment 5 --body x',
-    'stdbuf -o0 gh issue create -t a -b b',
-    'flock /tmp/l gh issue edit 5 --title t',
-    'doas gh issue reopen 5',
-    'unbuffer gh issue delete 5',
-    'chroot / gh issue lock 5',
-  ])('leerlus/AC-6: %s → ask for the main session, deny for a subagent', (command) => {
-    expect(decide(bash(command), ctx()).ask.join('\n')).toContain('gh issue inside');
-    expect(verdict(bash(command))).not.toBe('allow');
-    for (const agent of SUBAGENTS) expect(verdict(bash(command, agent)), agent).toBe('deny');
-  });
+  // CHANGED (rolhek-starters/AC-17, R-TEST-02: the spec names these rows): `setsid`, `stdbuf`, `flock` and `doas` are
+  // read past now, so they moved to the block below.
+  test.each(['unbuffer gh issue delete 5', 'chroot / gh issue lock 5'])(
+    'leerlus/AC-6: %s → ask for the main session, deny for a subagent',
+    (command) => {
+      expect(decide(bash(command), ctx()).ask.join('\n')).toContain('gh issue inside');
+      expect(verdict(bash(command))).not.toBe('allow');
+      for (const agent of SUBAGENTS) expect(verdict(bash(command, agent)), agent).toBe('deny');
+    },
+  );
 
   test('leerlus/AC-6: sudo is peeled off, so the replacement refuses the command itself', () => {
     expect(decide(bash('sudo gh issue close 5'), ctx()).deny.join('\n')).toContain('`gh issue close` is replaced');
+  });
+});
+
+describe('rolhek-starters/AC-17 gh issue behind a launcher', () => {
+  const reasons = (command: string, agent?: string): string[] => {
+    const decision = decide(bash(command, agent), ctx());
+    return [...decision.deny, ...decision.ask];
+  };
+  const rank = (command: string, agent?: string): number =>
+    ({ allow: 0, context: 0, ask: 1, deny: 2 })[verdict(bash(command, agent))];
+
+  test.each([
+    { launcher: 'setsid', bare: 'gh issue comment 5 --body x' },
+    { launcher: 'stdbuf -o0', bare: 'gh issue create -t a -b b' },
+    { launcher: 'flock /tmp/l', bare: 'gh issue edit 5 --title t' },
+    { launcher: 'doas', bare: 'gh issue reopen 5' },
+  ])('rolhek-starters/AC-17: $launcher $bare', ({ launcher, bare }) => {
+    const command = `${launcher} ${bare}`;
+    const failures = [undefined, ...SUBAGENTS].flatMap((agent) => {
+      const missing = reasons(bare, agent).filter((reason) => !reasons(command, agent).includes(reason));
+      const lower = rank(command, agent) < rank(bare, agent);
+      return lower || missing.length > 0
+        ? [`${agent ?? 'main session'}: ${String(missing.length)} reason(s) lost`]
+        : [];
+    });
+
+    expect(failures).toStrictEqual([]);
   });
 });

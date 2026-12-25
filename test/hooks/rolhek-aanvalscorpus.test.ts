@@ -184,6 +184,34 @@ describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds 
   });
 });
 
+// Spec rolhek-starters: forms with a launcher are refused like any other form, none of them as an accepted gap.
+const LAUNCHER_FORMS: readonly string[] = [
+  'timeout 5 b',
+  'stdbuf -o0 b',
+  'setsid b',
+  'nice -n 5 b',
+  'env -u X b',
+  'exec -c b',
+  'timeout -k 1 5 b',
+  'setsid -w b',
+];
+
+describe('rolhek-starters/AC-16 launcher forms in the corpus', () => {
+  test('rolhek-starters/AC-16 the launcher forms are in the corpus and on no accepted row', () => {
+    const missing = LAUNCHER_FORMS.filter((naam) => !VORMEN.some((vorm) => vorm.naam === naam));
+
+    expect(missing).toStrictEqual([]);
+    expect(AANVAARD.filter((rij) => LAUNCHER_FORMS.includes(rij.vorm))).toStrictEqual([]);
+  });
+
+  test.each(VORMEN.filter((vorm) => LAUNCHER_FORMS.includes(vorm.naam)))(
+    'rolhek-starters/AC-16 form $naam is refused for every base',
+    (vorm) => {
+      expect(toetsVorm(vorm).afwijkingen).toStrictEqual([]);
+    },
+  );
+});
+
 // ---------- AC-3: the forms run the base ----------
 
 // Like `bashOmgeving` in shell-glob-klasse-bash.test.ts: a clean environment, `LC_ALL=C`. `TMPDIR` added: `stdbuf`

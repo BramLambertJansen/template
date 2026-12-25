@@ -66,6 +66,18 @@ const DENIED: Row[] = [
     ],
   },
   {
+    // CHANGED (rolhek-starters/AC-14, R-TEST-02: the spec names this row): deny, was "ask or deny".
+    name: 'rolhek-starters/AC-14: a delete of everything behind a word that starts another command and has an option',
+    commands: [
+      'sudo -E rm -rf /',
+      'sudo --user x rm -rf /',
+      'env -u X rm -rf /',
+      'env --unset X rm -rf /',
+      'nice -5 rm -rf /',
+      'exec -c rm -rf /',
+    ],
+  },
+  {
     name: 'a command that another program starts',
     commands: ['find . -exec find {} \\;', 'echo a | xargs sh x', '! npx a b $X', 'env --split-string="ls -l"'],
   },
@@ -116,19 +128,6 @@ const DENIED: Row[] = [
 
 // At least a question: a stricter verdict is not a loss.
 const ASKED: Row[] = [
-  {
-    // A known gap, not the wanted verdict: without the option behind the first word these are refused, and the starter guard
-    // refuses them. The shared engine must refuse them too (stage G).
-    name: 'a delete of everything behind a word that starts another command and has an option',
-    commands: [
-      'sudo -E rm -rf /',
-      'sudo --user x rm -rf /',
-      'env -u X rm -rf /',
-      'env --unset X rm -rf /',
-      'nice -5 rm -rf /',
-      'exec -c rm -rf /',
-    ],
-  },
   {
     name: 'a file that agents load by themselves, behind a shell word',
     commands: ['time rm .npmrc', 'if x; then rm .npmrc; fi', '! unzip a'],
