@@ -393,3 +393,97 @@ describe('gh-endpoint-form/AC-27: the word mutation', () => {
     },
   );
 });
+
+// Spec gh-endpoint-form, "Deleting a repository" (AC-31, AC-32). No row is ever run: `decide` only reads the text.
+const REPO_DELETE =
+  'deleting a repository cannot be undone, so no role does it; the owner does it in the settings on GitHub (R-ROLE-08)';
+const REPOSITORY = ['repos/o/r', 'repositories/9'];
+/** The method forms of a DELETE, each beside the nearest call that `gh` sends as a GET. */
+const DELETE_FORMS: [string, (at: string) => string, (at: string) => string][] = [
+  ['-X DELETE', (at) => `-X DELETE ${at}`, (at) => `-X GET ${at}`],
+  ['-X=DELETE', (at) => `-X=DELETE ${at}`, (at) => `-X=GET ${at}`],
+  ['-XDELETE', (at) => `-XDELETE ${at}`, (at) => `-XGET ${at}`],
+  ['-iX DELETE', (at) => `-iX DELETE ${at}`, (at) => `-iX GET ${at}`],
+  ['--method delete', (at) => `--method delete ${at}`, (at) => `--method get ${at}`],
+  ['--method=DELETE', (at) => `--method=DELETE ${at}`, (at) => `--method=GET ${at}`],
+  ['-X GET -X DELETE', (at) => `-X GET -X DELETE ${at}`, (at) => `-X DELETE -X GET ${at}`],
+  ['-t -R', (at) => `${at} -t -R -X DELETE`, (at) => `${at} -t -R -X GET`],
+];
+const REPOSITORY_SPELLINGS = [
+  'r%65pos/o/r',
+  'repos%2Fo%2Fr',
+  'repos/o%2fr',
+  '/repos/o/r',
+  'repos//o/r',
+  'repos/o/r/',
+  'repos/./o/r',
+  'repos/o/./r',
+  'REPOS/O/R',
+  'https://api.github.com/repos/o/r',
+  'repos/o/r?x=1',
+  'repos/o/r#x',
+  'repos/{owner}/{repo}',
+  'repos/:owner/:repo',
+  'r%65positories/9',
+  'repositories%2F9',
+  '/repositories/9',
+  'repositories//9',
+  'repositories/9/',
+  'repositories/./9',
+  'REPOSITORIES/9',
+  'https://api.github.com/repositories/9',
+  'repositories/9?x=1',
+  'repositories/9#x',
+];
+
+describe('gh-endpoint-form/AC-31: DELETE on a repository', () => {
+  test.each(REPOSITORY.flatMap((at) => DELETE_FORMS.map(([name, call, read]) => ({ at, name, call, read }))))(
+    'gh-endpoint-form/AC-31: $at with $name is refused',
+    ({ at, call, read }) => {
+      refused(`gh api ${call(at)}`, REPO_DELETE, `gh api ${read(at)}`);
+    },
+  );
+
+  test.each(REPOSITORY_SPELLINGS)('gh-endpoint-form/AC-31: -X DELETE on %s is refused', (at) => {
+    refused(`gh api -X DELETE '${at}'`, REPO_DELETE, `gh api -X GET '${at}'`);
+  });
+
+  test.each(
+    REPOSITORY.flatMap((at) => [
+      at,
+      `-X GET ${at}`,
+      `-X DELETE -X GET ${at}`,
+      `${at} -t -XDELETE`,
+      `-X PATCH ${at} -f description=x`,
+      `-X DELETE ${at}/git/refs/heads/x`,
+    ]),
+  )('gh-endpoint-form/AC-31: gh api %s passes', (args) => {
+    passes(`gh api ${args}`);
+  });
+});
+
+describe('gh-endpoint-form/AC-32: gh repo delete', () => {
+  test.each([
+    'gh repo delete',
+    'gh repo delete o/r',
+    'gh repo delete --yes o/r',
+    'gh repo delete o/r --yes',
+    'gh -R o/r repo delete',
+    'gh repo --yes=true delete o/r',
+    'gh repo --yes o/r delete',
+    'gh repo -d -R delete o/r',
+  ])('gh-endpoint-form/AC-32: %s is refused', (command) => {
+    refused(command, REPO_DELETE, 'gh repo clone o/r delete');
+  });
+
+  test.each([
+    'gh repo clone o/delete',
+    'gh repo clone o/r delete',
+    'gh repo create o/r --private',
+    'gh repo edit o/r --template',
+    'gh repo autolink delete 1',
+    'gh help repo delete',
+  ])('gh-endpoint-form/AC-32: %s passes', (command) => {
+    passes(command);
+  });
+});

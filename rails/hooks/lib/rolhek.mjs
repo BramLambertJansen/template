@@ -2954,7 +2954,8 @@ function withoutRepo(args) {
 }
 
 /**
- * For every role, also the main session: self-review, PR labels, merging (WS-04), aliases and unreadable API input.
+ * For every role, also the main session: self-review, PR labels, merging (WS-04), deleting a repository, aliases and
+ * unreadable API input.
  * @param {readonly string[]} rawArgs
  * @param {readonly string[]} [expanded] words with shell expansion (`Command.expanded` from shell.mjs)
  * @returns {string[]}
@@ -2970,7 +2971,7 @@ export function ghForbidden(rawArgs, expanded = []) {
   if (group !== '' && !GH_GROUPS.has(group)) found.push(`gh ${group}: unknown command (possibly an alias), refused for every role`);
   if (group === 'alias' && (action === 'set' || action === 'import')) found.push('gh alias set/import: an alias bypasses the role gate');
   if (group === 'pr' && prAction === 'review') found.push('gh pr review: the agent never approves itself (AGENTS.md)');
-  if (zetLabel(rawArgs)) found.push('only the owner sets a PR label, for every role (R-ROLE-08)');
+  found.push(...ownerOnly(rawArgs));
   const calls = group === 'api' ? apiCalls(rawArgs) : [];
   found.push(...new Set(calls.flatMap((api) => apiForbidden(api, expanded))));
   if ((group === 'pr' && prAction === 'merge') || calls.some(apiMerges))
@@ -2991,6 +2992,7 @@ function apiCalls(rawArgs) {
 /** What `gh api` may not do, for every role; merging stands in `ghForbidden`. @param {ApiCall} api @param {readonly string[]} expanded */
 function apiForbidden(api, expanded) {
   const found = apiUnreadable(api, expanded);
+  if (apiDeletesRepository(api)) found.push(REPO_DELETE_REDEN);
   if (apiVerzetMain(api)) found.push('gh api: deleting or moving main is forbidden, for every role');
   if (apiWritesSelfReview(api)) found.push('gh api: only the owner sets labels, reviews and statuses');
   if (apiLabelsOne(api)) found.push(ONE_LABEL_REDEN);
@@ -2998,6 +3000,29 @@ function apiForbidden(api, expanded) {
   if (apiWritesReviewComment(api))
     found.push('gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)');
   return found;
+}
+
+const REPO_DELETE_REDEN =
+  'deleting a repository cannot be undone, so no role does it; the owner does it in the settings on GitHub (R-ROLE-08)';
+// The repository itself, not an address below it; any letter case, as no other address has this form.
+const ONE_REPOSITORY = /^(?:repos\/[^/]+\/[^/]+|repositories\/[^/]+)$/i;
+
+/**
+ * What only the owner does, read from the command: a PR label, and `gh repo delete`, also behind options; a `delete`
+ * further on does not count (AC-32). @param {readonly string[]} args
+ */
+function ownerOnly(args) {
+  const [group, action] = ghCommandWords(args);
+  const found = zetLabel(args) ? ['only the owner sets a PR label, for every role (R-ROLE-08)'] : [];
+  if (group === 'repo' && action === 'delete') found.push(REPO_DELETE_REDEN);
+  return found;
+}
+
+/** `gh api` that sends DELETE to a repository (AC-31). @param {ApiCall} api */
+function apiDeletesRepository({ endpoint, options }) {
+  const method = options.findLast(({ name }) => name === 'method')?.value ?? '';
+  const [pad = ''] = endpoint.split(/[?#]/, 1);
+  return method.toUpperCase() === 'DELETE' && ONE_REPOSITORY.test(pad);
 }
 
 // `-l`, also in a cluster (`-dl`, `-lbug`), and `--label`, `--add-label`, `--remove-label` (pflag knows no abbreviations).

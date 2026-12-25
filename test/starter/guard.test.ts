@@ -2448,3 +2448,98 @@ describe('gh-endpoint-form/AC-30: a branch name outside the query of the starter
     expect(denies(apiGraphql(fields))).toStrictEqual([]);
   });
 });
+
+// Spec gh-endpoint-form, "Deleting a repository" (AC-33, AC-34). No row is ever run: `decide` only reads the text.
+const SETTINGS = 'gh api: repository settings through the API';
+/** The method forms of AC-31 for `method`, each beside the nearest call that `gh` sends as a GET. */
+const methodForms = (method: string): [string, string][] => {
+  const at = 'repositories/9';
+  return [
+    [`-X ${method} ${at}`, `-X GET ${at}`],
+    [`-X=${method} ${at}`, `-X=GET ${at}`],
+    [`-X${method} ${at}`, `-XGET ${at}`],
+    [`-iX ${method} ${at}`, `-iX GET ${at}`],
+    [`--method ${method.toLowerCase()} ${at}`, `--method get ${at}`],
+    [`--method=${method} ${at}`, `--method=GET ${at}`],
+    [`-X GET -X ${method} ${at}`, `-X ${method} -X GET ${at}`],
+    [`${at} -t -R -X ${method}`, `${at} -t -R -X GET`],
+  ];
+};
+const BY_ID_SPELLINGS = [
+  'r%65positories/9',
+  'repositories%2F9',
+  '/repositories/9',
+  'repositories//9',
+  'repositories/9/',
+  'repositories/./9',
+  'REPOSITORIES/9',
+  'https://api.github.com/repositories/9',
+  'repositories/9?x=1',
+  'repositories/9#x',
+];
+
+describe('gh-endpoint-form/AC-33: the starter guard on repositories/<id>', () => {
+  test.each(['DELETE', 'PATCH'].flatMap(methodForms))('gh-endpoint-form/AC-33: gh api %s is refused', (args, read) => {
+    refusedBeside(`gh api ${args}`, SETTINGS, `gh api ${read}`);
+  });
+
+  test.each(['DELETE', 'PATCH'].flatMap((method) => BY_ID_SPELLINGS.map((at) => ({ method, at }))))(
+    'gh-endpoint-form/AC-33: $method on $at is refused',
+    ({ method, at }) => {
+      refusedBeside(`gh api -X ${method} '${at}'`, SETTINGS, `gh api -X GET '${at}'`);
+    },
+  );
+
+  test('gh-endpoint-form/AC-33: a read of repositories/9 passes', () => {
+    expect(denies('gh api repositories/9')).toStrictEqual([]);
+  });
+});
+
+describe('gh-endpoint-form/AC-36: the starter guard on an option in front of api', () => {
+  const IN_FRONT = 'gh api: an option in front of api is refused, write it behind api (#8)';
+
+  test.each([
+    'gh -XDELETE api repos/o/r',
+    'gh --method=DELETE api repositories/9',
+    'gh -XPATCH api repositories/9 -f description=x',
+    'gh -q api api -X DELETE repos/o/r',
+    'gh -q pr api -X DELETE repos/o/r',
+    'gh -i api repositories/9',
+  ])('gh-endpoint-form/AC-36: %s is refused', (command) => {
+    refusedBeside(command, IN_FRONT, 'gh api -XGET repos/o/r');
+  });
+});
+
+describe('gh-endpoint-form/AC-34: the starter guard on gh repo delete', () => {
+  test.each([
+    'gh repo delete',
+    'gh repo delete o/r',
+    'gh repo delete --yes o/r',
+    'gh repo delete o/r --yes',
+    'gh -R o/r repo delete',
+    'gh repo --yes=true delete o/r',
+    'gh repo --yes o/r delete',
+    'gh repo -d -R delete o/r',
+    // Only today's plain reading finds this one, and only gh's reading the two below.
+    'gh repo --yes delete o/r',
+    'gh repo --a=b --yes o/r delete',
+    'gh repo --yes o/r "" delete',
+  ])('gh-endpoint-form/AC-34: %s is refused', (command) => {
+    refusedBeside(command, 'gh repo delete changes the repository itself', 'gh repo clone o/r delete');
+  });
+
+  test('gh-endpoint-form/AC-34: gh release -Ro/r --yes v1 delete is refused as gh release delete', () => {
+    refusedBeside(
+      'gh release -Ro/r --yes v1 delete',
+      'gh release delete changes the repository itself',
+      'gh release -Ro/r view v1',
+    );
+  });
+
+  test.each(['gh repo view o/delete', 'gh repo clone o/r delete', 'gh repo autolink delete 1'])(
+    'gh-endpoint-form/AC-34: %s passes',
+    (command) => {
+      expect(denies(command)).toStrictEqual([]);
+    },
+  );
+});
