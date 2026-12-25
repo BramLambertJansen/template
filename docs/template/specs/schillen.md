@@ -73,7 +73,8 @@ n/a — no external service.
   router state in core UI, no module variable. Without a provider the frame behaves as now: focus only on a
   change of `routeKey`.
 - **One notification place** (owner, 2026-11-24): `ToastProvider` renders the notifications itself, once for the whole app,
-  after its children, so a notification survives a shell change. The list gets `data-toaster`, so tests can count it
+  after its children, so a notification survives a shell change, except when the signed-in layout goes away or
+  another user is signed in: then `AppLayout` clears them (`src/web/session-switch-messages.test.tsx`). The list gets `data-toaster`, so tests can count it
   without a role or `aria-live` that would cause the double announcement from `src/core/web/ui/toast.tsx`. `Toaster` is then internal: no longer exported from
   `src/core/web/ui/toast.tsx` and `src/web/ui/index.ts`. An app that still imports it fails at the typecheck instead
   of silently showing double notifications. The eight tests that now render `<ToastProvider>` plus `<Toaster />` drop that
@@ -277,7 +278,7 @@ n/a — no external service.
 | A shell inside a shell | the contract test fails on two `main` elements |
 | Printing from `TopbarShell` | bar and navigation hidden, content at full width, light theme |
 | Screens without a shell (`/login`, `/uitnodiging`) | unchanged: `CenteredCard`, no frame; notifications now appear there too, via `ToastProvider` |
-| Notification just before a shell change | stays: `ToastProvider` renders the notifications above all shells (AC-15) |
+| Notification just before a shell change | stays: `ToastProvider` renders the notifications above all shells (AC-15), except when the signed-in layout goes away |
 | Logging in and then the app | focus on the `h1` of the first screen in the app (AC-16) |
 | First screen after loading, also under `StrictMode` and with a `CenteredCard` in the shell | the shell does not move the focus (AC-16) |
 | Notification inside a part with its own `ThemeScope` | follows the theme of the document, not that of the part |

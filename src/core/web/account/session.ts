@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { redirect } from '@tanstack/react-router';
 import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { CanActor, KitPermission, PermissionCheck } from '../../shared/can.ts';
+import { ApiError } from '../lib/api-client.ts';
 import type { GuardConfig } from '../lib/guard.ts';
 import type { AccountRouterContext, AccountWeb, LoginSearch } from './types.ts';
 import { meQuery } from './queries.ts';
@@ -52,8 +54,22 @@ export function createSession(permissions: PermissionCheck<KitPermission>, paths
     role: me.role,
     sessionStrength: permissions.roles.isBeheer(me.role) ? 'mfa' : 'password',
   });
+  // MFA_REQUIRED while there was a session: another tab signed in as someone who has not enrolled two-step verification
+  // yet (or this user just became admin). Then to sign-in without the return path, which may show the previous user's
+  // data. No side effect, because a preload runs this too: the layout of the app clears the session.
+  const loadActor = async ({ queryClient }: AccountRouterContext): Promise<CanActor> => {
+    // Remembered beforehand: the layout may clear the cache while /me is still on its way.
+    const signedIn = hadSession(queryClient);
+    try {
+      return actorFromMe(await queryClient.query(meQuery));
+    } catch (error) {
+      if (signedIn && error instanceof ApiError && error.code === 'MFA_REQUIRED')
+        redirect({ href: loginHref({ sessie: 'verlopen' }, paths.login), throw: true });
+      throw error;
+    }
+  };
   const guardConfig: Omit<GuardConfig<string, AccountRouterContext>, 'permissions'> = {
-    loadActor: async ({ queryClient }) => actorFromMe(await queryClient.query(meQuery)),
+    loadActor,
     loginPath: paths.login,
     loginSearch: ({ queryClient }) => (hadSession(queryClient) ? { sessie: 'verlopen' } : {}),
   };

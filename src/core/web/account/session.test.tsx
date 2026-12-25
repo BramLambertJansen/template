@@ -76,6 +76,14 @@ describe('paths in force in the session', () => {
     expect(await guarded(queryClient)).toBe('/aanmelden?redirect=%2Fbeheer&sessie=verlopen');
   });
 
+  test('account-module/AC-19: an admin without two-step verification who took over the session goes to the chosen login path, without the return path', async () => {
+    serverSays(403, { code: 'MFA_REQUIRED', requestId: 'r1' });
+    const queryClient = createQueryClient();
+    queryClient.setQueryData(meQuery.queryKey, ME, { updatedAt: 0 });
+
+    expect(await guarded(queryClient)).toBe('/aanmelden?sessie=verlopen');
+  });
+
   test('account-module/AC-19: homeFor gives the chosen start per role', () => {
     const account = changed();
 

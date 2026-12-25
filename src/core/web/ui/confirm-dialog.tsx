@@ -142,7 +142,6 @@ export function ConfirmDialog({
           <Button
             variant={destructive ? 'destructive' : 'primary'}
             aria-disabled={busy}
-            className="aria-disabled:opacity-50"
             onClick={() => {
               confirmOnce(onConfirm);
             }}

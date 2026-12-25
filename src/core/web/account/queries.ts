@@ -32,6 +32,15 @@ export function useMe() {
   return useQuery(meQuery);
 }
 
+// For work that outlives its screen: call at the start; the answer says later whether that user is still signed in.
+export function useSameUser() {
+  const queryClient = useQueryClient();
+  return () => {
+    const startedAs = queryClient.getQueryData(meQuery.queryKey)?.id;
+    return () => queryClient.getQueryData(meQuery.queryKey)?.id === startedAs;
+  };
+}
+
 // Log out (spec accounts/AC-10): session gone in the database, whole query cache emptied, to the login screen. If
 // sign-out fails the session still exists: stay on the page with the cache and show the error.
 export function useLogout() {

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { useController, type UseFormReturn } from 'react-hook-form';
+import { useSameUser } from '#core/web/account/queries.ts';
 import { format } from '#core/web/lib/format.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
 import { copy, fileTypeLabels } from '#web/copy/ui.ts';
@@ -59,16 +60,19 @@ function UploadFormBody({ onDone }: { readonly onDone: () => void }) {
   const errorText = useErrorText();
   const mounted = useMounted();
   const form = useZodForm(uploadSchema, {});
+  const sameUser = useSameUser();
   const submit = async ({ file }: UploadValues) => {
+    // The toasts below are only for the user who started the upload (another tab may sign in meanwhile).
+    const stillSignedIn = sameUser();
     try {
       await upload.mutateAsync(file);
     } catch (error) {
       // The form shows the error; once it is closed, only a toast can.
       if (mounted.current) throw error;
-      toast.error(copy.files.uploadFailed(file.name, errorText(error)));
+      if (stillSignedIn()) toast.error(copy.files.uploadFailed(file.name, errorText(error)));
       return;
     }
-    toast.success(copy.files.uploaded);
+    if (stillSignedIn()) toast.success(copy.files.uploaded);
     // Never close a dialog that was opened again in the meantime.
     if (mounted.current) onDone();
   };

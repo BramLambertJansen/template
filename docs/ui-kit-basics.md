@@ -35,7 +35,7 @@ and a failed next page: [ui-kit-correctheid.md](ui-kit-correctheid.md).
 
 ## Busy actions
 
-`Button.busy` and `busyLabel` show the action in progress. `aria-disabled` keeps focus;
+`Button.busy` and `busyLabel` show the action in progress. `aria-disabled` keeps focus and dims the button like a disabled one;
 capture handlers refuse click and Enter/Space before the action or native submit/navigation can take place.
 `asChild` also keeps its element during the label change. Pass a suitable supplied busy label,
 also when the normal button has exclusively an icon. Native `disabled` remains available.
