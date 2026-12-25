@@ -46,7 +46,7 @@ No migration, no new column, no new grant. `auth_service` already updates and de
 Message of the refusal at startup: `sessionIdleSeconds must be a whole number from 300 to 43200`.
 
 **Sessions that exist when an app lowers its time.** Better Auth extends only when `expiresAt - I + R <= now`. A session written under 12 hours
-therefore stays valid up to 12 hours after the app went to 30 minutes, also with the browser closed. `createPurgeExpired(pool, idleSeconds)`,
+therefore stays valid up to 12 hours after the app went to 30 minutes, also with the browser closed. `createPurgeExpired(pool, idleSeconds)`, which `createAuth` calls with its own `sessionIdleSeconds`,
 the second argument optional with `SESSION_IDLE_SECONDS` as the default, gets one extra statement for this. It runs inside the transaction of the session batch
 of `core.purge_auth` (every 60 s), after the lock and before the delete: at most `MAX_PURGE_BATCH` sessions with `expiresAt > now() + I + 60 s` get
 `expiresAt = now() + I`. So there is no extra transaction or commit (jobs/AC-37 counts them), and what is over the batch waits for the next round.
@@ -229,7 +229,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **idle-sign-out/AC-7** — At 1800, a session last extended 100 s ago: `GET /api/me` leaves `expiresAt` as it was. Test: `test/auth/session-idle.int.test.ts` (new)
 - **idle-sign-out/AC-8** — At 1800, a session last extended 1801 s ago: `GET /api/me` gives 401 `UNAUTHENTICATED`. Test: `test/auth/session-idle.int.test.ts` (new)
 - **idle-sign-out/AC-9** — At 1800, a session extended each time it is due stays usable with `createdAt` 6 days ago. (The end after 7 days has its test in `test/auth/session-policy.int.test.ts`.) Test: `test/auth/session-idle.int.test.ts` (new)
-- **idle-sign-out/AC-10** — The cleanup with 1800 sets a session that would end in 11 hours to 1800 s from now. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
+- **idle-sign-out/AC-10** — `purgeExpired` of an auth made by `createAuth` with `sessionIdleSeconds` 1800 sets a session that would end in 11 hours to 1800 s from now. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
 - **idle-sign-out/AC-11** — The same cleanup leaves a session that ends in 1700 s, and one that ends in 1830 s, unchanged. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
 - **idle-sign-out/AC-51** — With the default idle time the cleanup sets a session of 24 hours (`rememberMe: false`) to 12 hours from now. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
 - **idle-sign-out/AC-52** — With 1001 sessions that end too late, the first call shortens 1000 and the second the last one. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
@@ -325,7 +325,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **Ticket 54, piece 4** lands first and touches `options.ts`, `compose.ts` and `src/api/server.ts`. The change there is one field, one check and two
   values; rebase on it before the push.
 - **Existing tests:** every config that a test passes to `composeServer` gets `sessionIdleSeconds` (`src/core/api/server/compose*.test.ts`), because the
-  field is required. `test/api/second-factor-strength.int.test.ts` and `src/core/api/auth/purge.test.ts` keep their constants and their outcome, and so does `test/jobs/purge-auth.int.test.ts`
+  field is required. `test/api/second-factor-strength.int.test.ts` and `src/core/api/auth/purge.test.ts` keep their constants and their outcome. create-server/AC-4
+  (`src/core/api/server/compose.test.ts`) names exactly what `createAuth` gets, so its text and expected object gain `sessionIdleSeconds`. Unchanged stays `test/jobs/purge-auth.int.test.ts`
   (`createPurgeExpired(pool)`, four commits). The harness in
   `test/auth/harness.ts` gets an option to pass the idle time.
 - **Comment:** `src/core/api/auth/auth.ts:94` says "idle 12 hours"; that becomes the idle time of the app.

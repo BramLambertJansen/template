@@ -247,7 +247,7 @@ describe('create-server/AC-3: what buildApp gets', () => {
 });
 
 describe('create-server/AC-4: what createAuth gets', () => {
-  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, loginRequiresMfa, sendMail and sendInvitation', () => {
+  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, sessionIdleSeconds, loginRequiresMfa, sendMail and sendInvitation', () => {
     const h = harness();
 
     const [authConfig] = only(h.parts.createAuth.mock.calls);
@@ -259,6 +259,7 @@ describe('create-server/AC-4: what createAuth gets', () => {
       databaseUrl: ENV.authDatabaseUrl,
       clientIpHeader: ENV.clientIpHeader,
       appName: 'Testapp',
+      sessionIdleSeconds: 43_200,
       loginRequiresMfa: h.policy,
       sendMail: h.mailer,
     });
