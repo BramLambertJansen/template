@@ -530,6 +530,8 @@ describe('gate-launchers/AC-28 a text that bash ends elsewhere is refused', () =
     `(\\\n(1<<2))\n${push}\n2`,
     `(( (1)<<2))\n${push}\n2`,
     `echo ')'; ((1<<2))\n${push}\n2`,
+    `((")"<<2))\n${push}\n2`,
+    `(( a[')']<<2 ))\n${push}\n2`,
     `(((1)<<2))\n${push}\n2`,
     `(( ((1))<<2))\n${push}\n2`,
   ])('gate-launchers/AC-28 %s is refused for every role', (command) => {
@@ -544,6 +546,8 @@ describe('gate-launchers/AC-28 a text that bash ends elsewhere is refused', () =
     'cat a |\\\n  head -3 \\\n  -q &&\\\n  ls',
     '[[ -f a ]] && cat <<\\EOF\na\nEOF',
     'echo $((1<<2))',
+    'cat <<E"O"F\na\nEOF',
+    "((i++)); cat a <<'EOF'\nb\nEOF",
   ])('gate-launchers/AC-28 %s keeps its verdict', (command) => {
     expect(decision(command, '').verdict).toBe('allow');
   });

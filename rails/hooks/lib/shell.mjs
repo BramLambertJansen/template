@@ -29,8 +29,8 @@
 
 // Bash joins the lines before it reads `$(`, an operator or a here-document: a continuation there hides what follows.
 const SPLIT_OPERATOR = /[$<>]\\\n|<<-?[ \t]+\\\n|[&|;()](?:\\\n)+[&|;()<>]/;
-// `EOF`, `\EOF`, `'EOF'` or `"EOF"`: with another form bash can end the body at another line than this reader.
-const PLAIN_DELIMITER = /^(?:\\?[\w.-]+|'[\w .-]+'|"[\w .-]+")$/;
+// `EOF`, `\EOF`, `'EOF'`, `"EOF"` or `E"O"F`: with another form bash can end the body at another line than this reader.
+const PLAIN_DELIMITER = /^(?:\\?[\w.-]|'[\w .-]*'|"[\w .-]*")+$/;
 
 /**
  * Why this reader can end a here-document or an operator elsewhere than bash does, so that a command in it stays out of
@@ -548,6 +548,9 @@ const DELIMITER_AANGEHAALD = /^[^$`\n]*['"\\][^$`\n]*$/;
 // Arithmetic brackets and `[[`: a `<<` in them is a shift or a pattern, no heredoc (ADR 0086).
 const REKEN_CONTEXT = /\(\(|\[\[|\$\[/;
 
+// A bracket in quotes is text for bash; counted with and without them, so that a misread quote hides no `((`.
+const QUOTED_TEXT = /\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"/g;
+
 /** Whether a `((` in the text still has both of its brackets open at the end. @param {string} before */
 function insideArithmetic(before) {
   let open = 0;
@@ -577,7 +580,7 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
         strip: previous.value === '<<-',
         quoted: /['"\\]/.test(raw),
         letterlijk: DELIMITER_AANGEHAALD.test(raw) && !REKEN_CONTEXT.test(script.slice(0, index)),
-        unsure: insideArithmetic(script.slice(0, index)) ? '`<<` inside `((`' : PLAIN_DELIMITER.test(raw) ? undefined : 'a here-document delimiter that is no plain name',
+        unsure: insideArithmetic(script.slice(0, index)) || insideArithmetic(script.slice(0, index).replace(QUOTED_TEXT, '')) ? '`<<` inside `((`' : PLAIN_DELIMITER.test(raw) ? undefined : 'a here-document delimiter that is no plain name',
       });
     tokens.push({ kind: 'word', value: word.value, expands: word.expands, pattern: word.pattern, raw });
     return word.end;
