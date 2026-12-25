@@ -43,7 +43,7 @@ harm, keep the evidence, repair, learn. An app fills in the first table before i
 Do this before you repair, unless waiting makes the harm bigger.
 
 - Save the log of the host for the period: many hosts delete it after days. A user who saw an error can give the text after
-  "Referentie:"; that is the `requestId` in the log ([error reference](../ui-error-reference.md)).
+  "Referentie:"; that is the `requestId` in the log.
 - Read the audit log. It is append-only and stays for a year. There is no screen; in your own terminal, as
   `app_migrator`:
 

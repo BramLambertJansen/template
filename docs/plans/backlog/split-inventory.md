@@ -165,8 +165,8 @@ commit messages do hold links to Claude sessions. The history can stay; the cont
 
 The security suite (`test/security/*.int.test.ts`) does run in the starter, as part of `test:db`.
 
-Known gap: messages of `scripts/db/database-guard.mjs` and `src/core/api/server/compose.ts` point to `docs/operations/eerste-admin.md` and
-`docs/operations/rollen.md`, which do not ship yet.
+The runbooks for operating an app ship: `achtergrondtaken`, `auth-secret`, `eerste-admin`, `mail-outbox` and `rollen` in `docs/operations/` are
+`kit`, `incidents` is `seed` because the app fills in its first table. `test/scripts/starter-runbooks.test.ts` guards their links.
 
 The assembled output is not usable under Claude Code until the guard hook lands (PR #1468, `starter/hooks/guard.mjs`):
 `starter/.claude/settings.json` registers `.claude/hooks/guard.mjs` with `onFailure: block`, so without the file every tool
