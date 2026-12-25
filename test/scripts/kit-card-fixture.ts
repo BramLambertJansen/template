@@ -89,8 +89,9 @@ export function manifest(
       kit: ['AGENTS.md', 'CLAUDE.md', 'Zeta.txt', 'eslint-suppressions.json', 'scripts/**', CLASSES_FILE, ...extra],
       seed: ['alpha.txt', 'src/shared/**', '.github/CODEOWNERS'],
       merged: [
-        { path: 'osv-scanner.toml', appMayAdd: ['IgnoredVulns'] },
+        // Not in the order of the paths, as in the real manifest.
         { path: 'package.json', appMayAdd: ['scripts', 'dependencies', 'devDependencies'] },
+        { path: 'osv-scanner.toml', appMayAdd: ['IgnoredVulns'] },
       ],
       generated: ['src/api/db/schema.ts', 'src/core/api/db/schema.ts'],
     },

@@ -35,10 +35,10 @@ function realRoots(source: ts.SourceFile): Set<string> {
   return new Set([...found].map(([, name = '']) => name));
 }
 
-/** Whether the options name a `repo`; without one the assembler takes this repository. */
+/** Whether the options name a `repo` in place. When this scan cannot see one, the call counts as the real repository. */
 function namesRepo(options: ts.Expression): boolean {
-  if (!ts.isObjectLiteralExpression(options)) return true;
-  return options.properties.some((entry) => ts.isSpreadAssignment(entry) || entry.name.getText() === 'repo');
+  if (!ts.isObjectLiteralExpression(options)) return false;
+  return options.properties.some((entry) => entry.name?.getText() === 'repo');
 }
 
 /** Whether this call of `plan`, `assemble` or `manifestFiles` works on the real root. */
@@ -134,6 +134,8 @@ test('app-knows-its-kit/AC-19: options without a repo stand for the real reposit
     'assemble(root)',
     'assemble(root, { trial: true })',
     'assemble(root, { trial: true, repo: ROOT })',
+    'assemble(root, options)',
+    'assemble(root, { ...options, trial: true })',
   ])
     expect(calls(`${HEAD}${real};`).open, real).toStrictEqual([real]);
   for (const fixture of ['assemble(out, { repo, trial: true })', 'assemble(out, { repo: fakeRepo(), trial: true })'])

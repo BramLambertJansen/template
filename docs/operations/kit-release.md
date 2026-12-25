@@ -24,7 +24,7 @@ A second run before landing changes nothing and prints the open PR. A release br
 
 Read `release.diff` of the trial, the whole of it. Step 3 pushes this content to the starter, which makes it public.
 The trial tree is not trusted code: read it, run nothing from it.
-The birth card `.kit/owned.json` of a trial has no tag: an app never starts from it. In the release that file does name the tag and the commit; it is the only difference with the trial.
+The birth card `.kit/owned.json` of a trial has no tag: an app never starts from it. A release of the same commit differs from the trial only in that tag.
 
 ## Tagging the kit
 

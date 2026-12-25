@@ -37,6 +37,8 @@ describe('who names the release', () => {
   test.each([
     ['no tag and no trial', {}, NONE],
     ['only a commit', { commit: COMMIT }, NONE],
+    ['only a short commit', { commit: SHORT }, NONE],
+    ['a tag of another form without a commit', { tag: '0.6.0' }, badTag('0.6.0')],
     ['a tag without a commit', { tag: TAG }, '--tag needs --commit: the kit commit of that tag'],
     ['a tag with trial', { tag: TAG, trial: true }, EXCLUDE],
     ['the tag 0.6.0', { tag: '0.6.0', commit: COMMIT }, badTag('0.6.0')],

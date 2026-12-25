@@ -86,7 +86,7 @@ describe('the class of a path', () => {
     ['an unknown class', { ...GOOD, kits: [] }],
     ['a pattern that is no text', { ...GOOD, kit: [1] }],
     ['a class that is no list', { ...GOOD, kit: 'core/**' }],
-    ['a pattern with an empty except', { ...GOOD, kit: [{ path: 'core/**', except: [] }] }],
+    ['a pattern with an empty except', { ...GOOD, kit: [{ path: 'core/**', except: [] }, '.kit/classes.json'] }],
     ['a merged file without lists', { ...GOOD, merged: ['package.json'] }],
     ['a merged file with an empty list', { ...GOOD, merged: [{ path: 'package.json', appMayAdd: [] }] }],
     ['a merged file without a path', { ...GOOD, merged: [{ appMayAdd: ['scripts'] }] }],

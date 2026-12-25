@@ -65,10 +65,13 @@ describe('the card and the classes of the real assembly', () => {
     if (!inTemplate(ROOT)) return;
     const target = realTarget();
 
+    // The ignore file is read: a path that it names is ignored.
+    const ignorePath = path.join(target, '.prettierignore');
+    expect((await prettier.getFileInfo(path.join(target, 'pnpm-lock.yaml'), { ignorePath })).ignored).toBe(true);
     for (const rel of [CARD, CLASSES_FILE]) {
       const file = path.join(target, rel);
       expect(existsSync(file), rel).toBe(true);
-      const info = await prettier.getFileInfo(file, { ignorePath: path.join(target, '.prettierignore') });
+      const info = await prettier.getFileInfo(file, { ignorePath });
       expect(info.ignored, rel).toBe(false);
       const options = await prettier.resolveConfig(file, { config: path.join(target, '.prettierrc.json') });
       expect(await prettier.check(readFileSync(file, 'utf8'), { ...options, filepath: file }), rel).toBe(true);
