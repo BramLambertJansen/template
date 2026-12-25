@@ -19,7 +19,7 @@
 - [x] The assembly writes `.kit/owned.json`: starter and kit repository, tag, commit of the kit, release hash, hash per kit file, and the birth hash per seed file. Without a release tag it refuses, except with a flag for
       tests and the canary
 - [x] `check:kit` compares the app with the release in the starter repository. It runs on `pull_request_target` from `main`, reads the PR only as git data and takes
-      its code from that release; it is in the ruleset of the starter
+      its code from that release; it is in the ruleset file that the starter ships
 - [ ] In the starter repository itself the check assembles the kit tag and wants an equal tree; a test with one hand-made edit is red. It
       becomes a required check there only after the release that brings it, because it runs from `main`
 - [ ] Red, each with a test: an edited, missing or extra kit file, an edited `.kit/owned.json`, an older tag, a tag whose release hash changed (also when the kit commit in it is the same and the moved tag

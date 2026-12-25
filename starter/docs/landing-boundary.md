@@ -84,17 +84,18 @@ Compared:
 - `.kit/owned.json`, the birth card: it is what the release gives, and the birth hash of an own file never changes;
 - every file of the kit: the same content and the same executable bit;
 - the folders `src/core/`, `scripts/kit/`, `rails/` and `.claude/hooks/`: they hold only files of the kit;
+- the places where mise reads its configuration, such as `mise.local.toml` and `.config/mise/`: only the `mise.toml` of the kit, because another file could change the tools that this check runs with;
 - the release: never an older one, and never other content under the same tag.
 
 Not compared yet: the merged files (`package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json`), the generated files except `src/core/api/db/schema.ts`, and an own tool config that hides one of the kit, such as an
-`eslint.config.js` in a folder. Every run says so.
+`eslint.config.js` in a folder. Every comparison says so.
 
 When it is red, the log names each file. Put a kit file back as the release has it, and put your own change beside it, in a file of the app or in an extension (`docs/app-skills/`). When the kit lacks something, report it as a kit lesson; do not patch it here.
 A red one that says it could not fetch or could not finish proves nothing: run it again.
 
 ## When check:kit is broken on main
 
-The check runs from `main`. With a broken `.kit/owned.json`, `scripts/kit/check-kit.mjs` or `.github/workflows/kit.yml` there, the PR that repairs it is red too, or gets no check at all. Only the owner can solve that:
+The check runs from `main`. With a broken `.kit/owned.json`, `scripts/kit/check-kit.mjs`, `scripts/kit/kit-card.mjs`, `mise.toml` or `.github/workflows/kit.yml` there, the PR that repairs it is red too, or gets no check at all. Only the owner can solve that:
 
 1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.
 2. Land the PR that puts the file back as the kit release has it.
