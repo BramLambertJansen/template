@@ -201,8 +201,8 @@ The foundation is still in development. You choose hosting and a database provid
 To report a bug or an idea, or to read our AI policy, see [CONTRIBUTING.md]( CONTRIBUTING.md ). For a security weakness, follow [SECURITY.md]( SECURITY.md ).
 ```
 
-The status paragraph no longer lists what is built: the old one still called background jobs future work, while ST-03 is done
-(`docs/roadmap.md:72`). What is true only of the template goes to `## Starting a new app`, which `app:init` removes.
+The status paragraph no longer lists what is built: the old one still called background jobs future work, while they
+are built (`docs/roadmap.md:72`). What is true only of the template goes to `## Starting a new app`, which `app:init` removes.
 
 **`## Running locally`**: the paragraphs "Ports are in `.env.local`…" and "If the local environment does not start properly…" become:
 
@@ -270,38 +270,38 @@ new app gets.
 
 - **github-front/AC-1** — Given `CONTRIBUTING.md`, then its headings are, in order, `# Contributing`, `## Report a bug or an idea`,
   `## Pull requests` and `## AI policy`, and the section "Pull requests" contains "Only collaborators open pull requests."
-  Test: `test/docs/github-front.test.ts` (new)
+  Test: `test/docs/github-front.test.ts`
 - **github-front/AC-2** — Given the section "AI policy", then it contains "Say so and name the tool.", "Report only what you have
   reproduced.", "in your own words", "You are responsible for what you send, not the tool." and "We close reports that nobody
-  checked". Test: `test/docs/github-front.test.ts` (new)
+  checked". Test: `test/docs/github-front.test.ts`
 - **github-front/AC-3** — Given every relative link in `CONTRIBUTING.md` (at least `SECURITY.md`, `AGENTS.md`, `docs/dod.md` and
   `.github/pull_request_template.md`), then its file exists; `check-docs` reads only `docs/` and `README.md`.
-  Test: `test/docs/github-front.test.ts` (new)
+  Test: `test/docs/github-front.test.ts`
 - **github-front/AC-4** — Given `config.yml`, then its only line that is not empty and no comment is `blank_issues_enabled: false`,
-  so there is no contact link. Test: `test/docs/github-front.test.ts` (new)
+  so there is no contact link. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-5** — Given `bug.yml`, then `labels: [bug]` is a line, and its fields are, in order, What happens, What you
   expected, Steps to reproduce, Version or commit and Use of AI, all required except Version or commit; Use of AI has exactly the
-  options `No AI used` and `AI helped, I checked it myself`. Test: `test/docs/github-front.test.ts` (new)
+  options `No AI used` and `AI helped, I checked it myself`. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-6** — Given `idea.yml`, then `labels: [enhancement]` is a line, and its fields are, in order, The problem, The
   proposal, What you do now instead and Use of AI, all required except What you do now instead; Use of AI has the same two options as
-  in AC-5. Test: `test/docs/github-front.test.ts` (new)
+  in AC-5. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-7** — Given `CONTRIBUTING.md`, `config.yml`, `bug.yml` and `idea.yml`, then none holds a web or mail address:
   `expectAbsent` per file with `/https?:\/\/|github\.com|\S@\S/`, which recognizes `https://example.com`, `github.com/owner/repo` and
-  `security@example.com`. Test: `test/docs/github-front.test.ts` (new)
+  `security@example.com`. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-8** — Given `bug.yml` and `idea.yml`, then the first item of `body` is a `markdown` block that contains
-  "do not open an issue", "**Security**" and "**Report a vulnerability**". Test: `test/docs/github-front.test.ts` (new)
+  "do not open an issue", "**Security**" and "**Report a vulnerability**". Test: `test/docs/github-front.test.ts`
 - **github-front/AC-9** — Given `README.md`, then line 5 starts with "The foundation is still in development.", and the text before
-  the first `## ` links `CONTRIBUTING.md` and `SECURITY.md`. Test: `test/docs/github-front.test.ts` (new)
+  the first `## ` links `CONTRIBUTING.md` and `SECURITY.md`. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-10** — Given `README.md`, then it holds a link to `LICENSE`; given the README that `planAppInit` plans for a new app,
   then it holds the link to `CONTRIBUTING.md` and none to `LICENSE`: `expectAbsent` with `/\]\(LICENSE\)/`, which recognizes
-  that link from the template README. Test: `test/docs/github-front.test.ts` (new)
+  that link from the template README. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-11** — Given `README.md`, then it holds no authenticator URI, demo password or port script: `expectAbsent` with
-  `/otpauth:|lokaal-demo-wachtwoord|poorten --env/`, which recognizes each of the three. Test: `test/docs/github-front.test.ts` (new)
+  `/otpauth:|lokaal-demo-wachtwoord|poorten --env/`, which recognizes each of the three. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-12** — Given the section `## Local accounts` of `docs/app-naslag.md`, then it holds both account addresses,
   `SEED_DEMO_WACHTWOORD` and a URI whose `secret`, decoded from base32, equals `SEED_ADMIN_TOTP_SLEUTEL` (both from
-  `src/core/api/dev/seed-accounts.ts`; the addresses are those of `src/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts` (new)
+  `src/core/api/dev/seed-accounts.ts`; the addresses are those of `src/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts`
 - **github-front/AC-13** — Given the README links with an anchor into `docs/app-naslag.md` and `docs/ENVIRONMENT.md`, then the
-  headings `## Reference: daily work`, `## Local accounts` and `## Opzetten` exist there. Test: `test/docs/github-front.test.ts` (new)
+  headings `## Reference: daily work`, `## Local accounts` and `## Opzetten` exist there. Test: `test/docs/github-front.test.ts`
 
 ## Edge cases
 
