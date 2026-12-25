@@ -181,7 +181,7 @@ online and the load still fails, the user sees the error page of the browser. No
 
 **After the end the browser refuses by itself.** Without a mounted clock (a fresh page) the `queryFn` of `meQuery` throws `ApiError('UNAUTHENTICATED', 401)` without a request
 while the key is between `I` and `2I` old. So a guard sends every address to the sign-in screen while the server session still lives, and a reload
-changes nothing. A successful `signIn`, `verifyTotp`, `verifyBackupCode` (`src/core/web/lib/auth.ts`) or `devLoginAs` (`src/core/web/lib/api-client.ts`) removes the key. After `2I` the
+changes nothing. A successful `signIn`, `verifyTotp`, `verifyBackupCode` (`src/core/web/lib/auth.ts`) or `devLoginAs` (`src/core/web/lib/api-client.ts`) removes the key. The answer `'totp'` of `signIn` does not: there is no session yet, and the code step removes it. After `2I` the
 server has ended the session itself, so the refusal stops there; a way of signing in that does not remove the key can never lock a user out
 for longer. Without usable storage there is no key; then the rule for `sessie=verlopen` in `login.tsx` keeps the user on the sign-in screen.
 
@@ -220,79 +220,79 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 
 **Setting and server**
 
-- **idle-sign-out/AC-1** — `isValidSessionIdle` accepts 300, 1800 and 43200 and refuses 299, 43201, 600.5, 0 and `NaN`. Test: `src/core/shared/session-idle.test.ts` (new)
-- **idle-sign-out/AC-2** — `sessionRefreshSeconds` gives 3600 for 43200 (equal to `SESSION_REFRESH_SECONDS`), 150 for 1800 and 25 for 300. Test: `src/core/shared/session-idle.test.ts` (new)
+- **idle-sign-out/AC-1** — `isValidSessionIdle` accepts 300, 1800 and 43200 and refuses 299, 43201, 600.5, 0 and `NaN`. Test: `src/core/shared/session-idle.test.ts`
+- **idle-sign-out/AC-2** — `sessionRefreshSeconds` gives 3600 for 43200 (equal to `SESSION_REFRESH_SECONDS`), 150 for 1800 and 25 for 300. Test: `src/core/shared/session-idle.test.ts`
 - **idle-sign-out/AC-3** — The `IDLE_SIGN_OUT_SECONDS` of the app is valid. Test: `src/shared/limits.test.ts`
-- **idle-sign-out/AC-4** — With `sessionIdleSeconds` 299 or 43201 `composeServer` throws the message above and `createAuth` was not called. Test: `src/core/api/server/compose-session-idle.test.ts` (new)
-- **idle-sign-out/AC-5** — With 1800 `composeServer` passes `sessionIdleSeconds: 1800` to `createAuth`. Test: `src/core/api/server/compose-session-idle.test.ts` (new)
-- **idle-sign-out/AC-6** — At 1800, a session last extended 160 s ago: `GET /api/me` moves `expiresAt` to 1800 s from now and the answer sets the session cookie with `Max-Age=1800`. Test: `test/auth/session-idle.int.test.ts` (new)
-- **idle-sign-out/AC-7** — At 1800, a session last extended 100 s ago: `GET /api/me` leaves `expiresAt` as it was. Test: `test/auth/session-idle.int.test.ts` (new)
-- **idle-sign-out/AC-8** — At 1800, a session last extended 1801 s ago: `GET /api/me` gives 401 `UNAUTHENTICATED`. Test: `test/auth/session-idle.int.test.ts` (new)
-- **idle-sign-out/AC-9** — At 1800, a session extended each time it is due stays usable with `createdAt` 6 days ago. (The end after 7 days has its test in `test/auth/session-policy.int.test.ts`.) Test: `test/auth/session-idle.int.test.ts` (new)
-- **idle-sign-out/AC-10** — `purgeExpired` of an auth made by `createAuth` with `sessionIdleSeconds` 1800 sets a session that would end in 11 hours to 1800 s from now. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
-- **idle-sign-out/AC-11** — The same cleanup leaves a session that ends in 1700 s, and one that ends in 1830 s, unchanged. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
-- **idle-sign-out/AC-51** — With the default idle time the cleanup sets a session of 24 hours (`rememberMe: false`) to 12 hours from now. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
-- **idle-sign-out/AC-52** — With 1001 sessions that end too late, the first call shortens 1000 and the second the last one. Test: `test/jobs/purge-auth-idle.int.test.ts` (new)
+- **idle-sign-out/AC-4** — With `sessionIdleSeconds` 299 or 43201 `composeServer` throws the message above and `createAuth` was not called. Test: `src/core/api/server/compose-session-idle.test.ts`
+- **idle-sign-out/AC-5** — With 1800 `composeServer` passes `sessionIdleSeconds: 1800` to `createAuth`. Test: `src/core/api/server/compose-session-idle.test.ts`
+- **idle-sign-out/AC-6** — At 1800, a session last extended 160 s ago: `GET /api/me` moves `expiresAt` to 1800 s from now and the answer sets the session cookie with `Max-Age=1800`. Test: `test/auth/session-idle.int.test.ts`
+- **idle-sign-out/AC-7** — At 1800, a session last extended 100 s ago: `GET /api/me` leaves `expiresAt` as it was. Test: `test/auth/session-idle.int.test.ts`
+- **idle-sign-out/AC-8** — At 1800, a session last extended 1801 s ago: `GET /api/me` gives 401 `UNAUTHENTICATED`. Test: `test/auth/session-idle.int.test.ts`
+- **idle-sign-out/AC-9** — At 1800, a session extended each time it is due stays usable with `createdAt` 6 days ago. (The end after 7 days has its test in `test/auth/session-policy.int.test.ts`.) Test: `test/auth/session-idle.int.test.ts`
+- **idle-sign-out/AC-10** — `purgeExpired` of an auth made by `createAuth` with `sessionIdleSeconds` 1800 sets a session that would end in 11 hours to 1800 s from now. Test: `test/jobs/purge-auth-idle.int.test.ts`
+- **idle-sign-out/AC-11** — The same cleanup leaves a session that ends in 1700 s, and one that ends in 1830 s, unchanged. Test: `test/jobs/purge-auth-idle.int.test.ts`
+- **idle-sign-out/AC-51** — With the default idle time the cleanup sets a session of 24 hours (`rememberMe: false`) to 12 hours from now. Test: `test/jobs/purge-auth-idle.int.test.ts`
+- **idle-sign-out/AC-52** — With 1001 sessions that end too late, the first call shortens 1000 and the second the last one. Test: `test/jobs/purge-auth-idle.int.test.ts`
 
 **The clock**
 
-- **idle-sign-out/AC-12** — At 1800 the phase is active at 1679 s, warning at 1680 s and 1799 s, and ended at 1800 s. Test: `src/core/web/lib/idle-clock.test.ts` (new)
-- **idle-sign-out/AC-13** — Input in the phase warning or ended does not move `A`. Test: `src/core/web/lib/idle-clock.test.ts` (new)
-- **idle-sign-out/AC-14** — The wall clock jumps past `I` while the monotonic clock stands still (sleep): ended. Test: `src/core/web/lib/idle-clock.test.ts` (new)
-- **idle-sign-out/AC-15** — The wall clock goes back 1 hour while the monotonic clock passes `I`: ended. Test: `src/core/web/lib/idle-clock.test.ts` (new)
-- **idle-sign-out/AC-16** — A stored `A` in the future counts as now; a key of another shape, or with an `I` outside the limits, counts as no key. Test: `src/core/web/lib/idle-clock.test.ts` (new)
-- **idle-sign-out/AC-17** — Against a model of the server that extends only when `R` has passed, with generated input times and extra fetches at `I` = 300, 1800 and 43200, the server session never ends before `A + I`. A variant with a single trailing report fails the same check. Every report gets an answer here. Test: `src/core/web/lib/idle-clock-report.test.ts` (new)
-- **idle-sign-out/AC-18** — During continuous input reports are at least `R` apart. Test: `src/core/web/lib/idle-clock-report.test.ts` (new)
-- **idle-sign-out/AC-19** — A failed report is tried again after `R`, until one succeeds that was sent at or after `A + R`. Test: `src/core/web/lib/idle-clock-report.test.ts` (new)
-- **idle-sign-out/AC-55** — A key that disappears during the phase active does not change `A` or the phase; the next input writes the key again. Test: `src/core/web/lib/idle-clock.test.ts` (new)
-- **idle-sign-out/AC-49** — With a `localStorage` that throws on every call, a clock that ended and is mounted again after signing in starts active with a full idle time. Test: `src/core/web/lib/idle-clock.test.ts` (new)
+- **idle-sign-out/AC-12** — At 1800 the phase is active at 1679 s, warning at 1680 s and 1799 s, and ended at 1800 s. Test: `src/core/web/lib/idle-clock.test.ts`
+- **idle-sign-out/AC-13** — Input in the phase warning or ended does not move `A`. Test: `src/core/web/lib/idle-clock.test.ts`
+- **idle-sign-out/AC-14** — The wall clock jumps past `I` while the monotonic clock stands still (sleep): ended. Test: `src/core/web/lib/idle-clock.test.ts`
+- **idle-sign-out/AC-15** — The wall clock goes back 1 hour while the monotonic clock passes `I`: ended. Test: `src/core/web/lib/idle-clock.test.ts`
+- **idle-sign-out/AC-16** — A stored `A` in the future counts as now; a key of another shape, or with an `I` outside the limits, counts as no key. Test: `src/core/web/lib/idle-clock.test.ts`
+- **idle-sign-out/AC-17** — Against a model of the server that extends only when `R` has passed, with generated input times and extra fetches at `I` = 300, 1800 and 43200, the server session never ends before `A + I`. A variant with a single trailing report fails the same check. Every report gets an answer here. Test: `src/core/web/lib/idle-clock-report.test.ts`
+- **idle-sign-out/AC-18** — During continuous input reports are at least `R` apart. Test: `src/core/web/lib/idle-clock-report.test.ts`
+- **idle-sign-out/AC-19** — A failed report is tried again after `R`, until one succeeds that was sent at or after `A + R`. Test: `src/core/web/lib/idle-clock-report.test.ts`
+- **idle-sign-out/AC-55** — A key that disappears during the phase active does not change `A` or the phase; the next input writes the key again. Test: `src/core/web/lib/idle-clock.test.ts`
+- **idle-sign-out/AC-49** — With a `localStorage` that throws on every call, a clock that ended and is mounted again after signing in starts active with a full idle time. Test: `src/core/web/lib/idle-clock.test.ts`
 
 **The report**
 
-- **idle-sign-out/AC-42** — `/me` was fetched 1 s earlier: a due report still sends its own `GET /api/me`. Test: `src/core/web/account/idle-report.test.tsx` (new)
-- **idle-sign-out/AC-43** — `/me` was fetched 1 s earlier: "Ingelogd blijven" still sends its own `GET /api/me`. Test: `src/core/web/account/idle-report.test.tsx` (new)
-- **idle-sign-out/AC-44** — A `meQuery` fetch is still running: a due report sends a second request and does not wait for the first. Test: `src/core/web/account/idle-report.test.tsx` (new)
-- **idle-sign-out/AC-45** — A report while offline does not count; at `online` one goes out at once, although `R` has not passed since the attempt. Test: `src/core/web/account/idle-report.test.tsx` (new)
-- **idle-sign-out/AC-57** — A report is still waiting when the user signs out from the menu; its answer comes after that: `me` is not in the cache. Test: `src/core/web/account/idle-report.test.tsx` (new)
+- **idle-sign-out/AC-42** — `/me` was fetched 1 s earlier: a due report still sends its own `GET /api/me`. Test: `src/core/web/account/idle-report.test.tsx`
+- **idle-sign-out/AC-43** — `/me` was fetched 1 s earlier: "Ingelogd blijven" still sends its own `GET /api/me`. Test: `src/core/web/account/idle-report.test.tsx`
+- **idle-sign-out/AC-44** — A `meQuery` fetch is still running: a due report sends a second request and does not wait for the first. Test: `src/core/web/account/idle-report.test.tsx`
+- **idle-sign-out/AC-45** — A report while offline does not count; at `online` one goes out at once, although `R` has not passed since the attempt. Test: `src/core/web/account/idle-report.test.tsx`
+- **idle-sign-out/AC-57** — A report is still waiting when the user signs out from the menu; its answer comes after that: `me` is not in the cache. Test: `src/core/web/account/idle-report.test.tsx`
 
 **The warning and leaving**
 
-- **idle-sign-out/AC-20** — `keydown`, `input`, `pointerdown`, `click` and `wheel` each count as input; `mousemove`, `focus`, a repeated `keydown` and a refetch do not. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-21** — The warning is an `alertdialog` with the texts above and the time of `A + I`, the focus is on "Ingelogd blijven", and its text does not change while it is open. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-22** — "Ingelogd blijven" closes the warning, sends `GET /api/me` at once and starts a full idle time. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-23** — Escape does the same as "Ingelogd blijven" (AC-22). Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-37** — "Sluiten" does the same as "Ingelogd blijven" (AC-22). Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-24** — A newer `A` from a `storage` event closes the warning; the tab then writes no `A` of its own and sends no report because of the closing. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-25** — "Uitloggen" with a refusal of the server keeps the warning open with the error text inside it. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-38** — After that refusal the tab leaves at `I` like any other. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-54** — An answer to "Uitloggen" that arrives after the tab started leaving causes no second page load and no other address. Test: `src/core/web/account/idle-sign-out.test.tsx` (new)
-- **idle-sign-out/AC-26** — At the end the tab sends one sign-out, and after its answer does one page load, with `replace`, of the sign-in screen with the return path and `sessie=verlopen`. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-46** — The page load does not happen (the function does nothing): the only text in the document is "Je sessie is verlopen. Log opnieuw in.", the query and mutation caches are empty, and after a `focus` event no request has gone out except the sign-out of AC-26. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-60** — While leaving, the focus is on the heading with that text, also when it was in the warning before. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-47** — On waking the refetch of `meQuery` at `focus` comes before the check of the clock: exactly one sign-out, one page load, and the return path is the screen the user was on. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-48** — A 401 of another query arrives while the tab is leaving: no navigation by `leaveExpiredSession`, and the counts and the return path of AC-47. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-27** — The sign-in client does not load: the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-39** — The server refuses the sign-out with a 500: the page load of AC-26 still happens, and no second sign-out goes out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-40** — The sign-out gets no answer: the page load of AC-26 happens after 5 s. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-61** — `navigator.onLine` is false at the end: no sign-out and no page load; after `online` one of each. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-58** — `IdleSignOut` unmounts while the sign-out is waiting: the page load of AC-26 still happens, once. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-59** — The key is removed while the sign-in client is loading: no sign-out goes out, and the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-56** — `pageshow` with `persisted` in a tab that had left: the page loads itself again. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-28** — The key was removed by a new sign-in in another tab: a tab that ends late leaves without sending a sign-out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx` (new)
-- **idle-sign-out/AC-29** — Without a mounted clock, `meQuery` with a key between `I` and `2I` old throws `UNAUTHENTICATED` without a request; with no key, a fresh key, or one older than `2I` it sends the request. Test: `src/core/web/account/me-query-idle.test.ts` (new)
-- **idle-sign-out/AC-30** — `signIn`, `verifyTotp`, `verifyBackupCode` and `devLoginAs` remove the key on success and leave it on an error. Test: `src/core/web/lib/sign-in-idle-key.test.ts` (new)
+- **idle-sign-out/AC-20** — `keydown`, `input`, `pointerdown`, `click` and `wheel` each count as input; `mousemove`, `focus`, a repeated `keydown` and a refetch do not. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-21** — The warning is an `alertdialog` with the texts above and the time of `A + I`, the focus is on "Ingelogd blijven", and its text does not change while it is open. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-22** — "Ingelogd blijven" closes the warning, sends `GET /api/me` at once and starts a full idle time. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-23** — Escape does the same as "Ingelogd blijven" (AC-22). Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-37** — "Sluiten" does the same as "Ingelogd blijven" (AC-22). Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-24** — A newer `A` from a `storage` event closes the warning; the tab then writes no `A` of its own and sends no report because of the closing. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-25** — "Uitloggen" with a refusal of the server keeps the warning open with the error text inside it. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-38** — After that refusal the tab leaves at `I` like any other. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-54** — An answer to "Uitloggen" that arrives after the tab started leaving causes no second page load and no other address. Test: `src/core/web/account/idle-sign-out.test.tsx`
+- **idle-sign-out/AC-26** — At the end the tab sends one sign-out, and after its answer does one page load, with `replace`, of the sign-in screen with the return path and `sessie=verlopen`. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-46** — The page load does not happen (the function does nothing): the only text in the document is "Je sessie is verlopen. Log opnieuw in.", the query and mutation caches are empty, and after a `focus` event no request has gone out except the sign-out of AC-26. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-60** — While leaving, the focus is on the heading with that text, also when it was in the warning before. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-47** — On waking the refetch of `meQuery` at `focus` comes before the check of the clock: exactly one sign-out, one page load, and the return path is the screen the user was on. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-48** — A 401 of another query arrives while the tab is leaving: no navigation by `leaveExpiredSession`, and the counts and the return path of AC-47. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-27** — The sign-in client does not load: the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-39** — The server refuses the sign-out with a 500: the page load of AC-26 still happens, and no second sign-out goes out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-40** — The sign-out gets no answer: the page load of AC-26 happens after 5 s. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-61** — `navigator.onLine` is false at the end: no sign-out and no page load; after `online` one of each. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-58** — `IdleSignOut` unmounts while the sign-out is waiting: the page load of AC-26 still happens, once. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-59** — The key is removed while the sign-in client is loading: no sign-out goes out, and the page load of AC-26 still happens. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-56** — `pageshow` with `persisted` in a tab that had left: the page loads itself again. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-28** — The key was removed by a new sign-in in another tab: a tab that ends late leaves without sending a sign-out. Test: `src/core/web/account/idle-sign-out-leave.test.tsx`
+- **idle-sign-out/AC-29** — Without a mounted clock, `meQuery` with a key between `I` and `2I` old throws `UNAUTHENTICATED` without a request; with no key, a fresh key, or one older than `2I` it sends the request. Test: `src/core/web/account/me-query-idle.test.ts`
+- **idle-sign-out/AC-30** — `signIn`, `verifyTotp`, `verifyBackupCode` and `devLoginAs` remove the key on success and leave it on an error; the answer `'totp'` leaves it. Test: `src/core/web/lib/sign-in-idle-key.test.ts`
 
 **In the browser, on the real stack**
 
-- **idle-sign-out/AC-31** — A form with unsaved text, no input until the end: the sign-in screen with "Je sessie is verlopen. Log opnieuw in.", no question about unsaved changes, and the text and data of the screen are gone. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-32** — The sign-out request is blocked and the server session lives: a reload, the back button and typing the address of the screen all end at the sign-in screen. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-33** — After signing in again the user is on the screen of the return path. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-34** — Typing in one tab keeps a second tab from the warning. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-41** — An answer to the warning in one tab closes it in the other. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-35** — After "Ingelogd blijven" the focus and the typed text are back in the field. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-36** — In the open warning Tab stays inside, and axe finds no violation. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-53** — Offline at the end, after a reload on another screen than the one after signing in: only "Je sessie is verlopen. Log opnieuw in." is on the screen. Back online, the sign-in screen loads by itself. Test: `e2e/login-idle-sign-out.spec.ts` (new)
-- **idle-sign-out/AC-50** — `localStorage` throws and the sign-out is blocked: the user stays on the sign-in screen, and can sign in there and use the app. Test: `e2e/login-idle-sign-out.spec.ts` (new)
+- **idle-sign-out/AC-31** — A form with unsaved text, no input until the end: the sign-in screen with "Je sessie is verlopen. Log opnieuw in.", no question about unsaved changes, and the text and data of the screen are gone. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-32** — The sign-out request is blocked and the server session lives: a reload, the back button and typing the address of the screen all end at the sign-in screen. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-33** — After signing in again the user is on the screen of the return path. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-34** — Typing in one tab keeps a second tab from the warning. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-41** — An answer to the warning in one tab closes it in the other. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-35** — After "Ingelogd blijven" the focus and the typed text are back in the field. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-36** — In the open warning Tab stays inside, and axe finds no violation. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-53** — Offline at the end, after a reload on another screen than the one after signing in: only "Je sessie is verlopen. Log opnieuw in." is on the screen. Back online, the sign-in screen loads by itself. Test: `e2e/login-idle-sign-out.spec.ts`
+- **idle-sign-out/AC-50** — `localStorage` throws and the sign-out is blocked: the user stays on the sign-in screen, and can sign in there and use the app. Test: `e2e/login-idle-sign-out.spec.ts`
 
 ## Edge cases
 

@@ -36,3 +36,7 @@ test('account-module/AC-32: an own limit above the hard limit or with the name o
 test('account-module/AC-32: an empty APP_LIMITS passes', () => {
   expect(invalidAppLimits(kitLimits, { ...appLimits, APP_LIMITS: {} })).toStrictEqual([]);
 });
+
+test('idle-sign-out/AC-3: the IDLE_SIGN_OUT_SECONDS of the app is valid', () => {
+  expect(kitLimits.isValidSessionIdle(appLimits.IDLE_SIGN_OUT_SECONDS)).toBe(true);
+});
