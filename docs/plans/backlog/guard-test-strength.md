@@ -24,7 +24,9 @@ no other test. The guards do not change here.
 
 **A gap in the role gate itself.** It only asks about `rm -rf /` behind a launcher with an option of its own, such as
 `sudo -E rm -rf /` or `nice -5 rm -rf /`. Without that option it refuses, and the starter guard refuses both. The six rows
-accept a question or a refusal. This is hard core (D23): the engine of stage G has to refuse them.
+accept a question or a refusal. The cause is wider than these rows: `splitCommand` stops at the first option of a launcher, the
+open item "Wrappers with options" in `docs/roadmap.md`. This is hard core (D23): the engine of stage G has to read past those
+options for every rule, not only refuse these six.
 
 **For stage G.** A row states a command and its verdict, never how a guard is built, so each list also holds for the new
 engine, for its own profile: the starter list for the app profile, the role gate list for the kit profile. A row that turns red

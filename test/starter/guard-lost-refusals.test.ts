@@ -247,8 +247,8 @@ describe('MCP tools: every writing word counts', () => {
       'create update delete remove set add submit close assign fork rename archive move copy exec execute trigger dispatch',
       (verb) => `get_issue_${verb}`,
     ),
-  )('asks, although the name also reads: %s', (name) => {
-    expect(mcp(name)).toBe('ask');
+  )('asks or refuses, although the name also reads: %s', (name) => {
+    expect(mcp(name)).not.toBe('allow');
   });
   test('refused: a label in the input', () => {
     expect([mcp('get_thing', { label: 'x' }), mcp('get_thing')]).toEqual(['deny', 'allow']);

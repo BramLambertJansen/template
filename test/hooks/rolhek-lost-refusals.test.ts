@@ -158,9 +158,11 @@ describe('refusals that could disappear unseen', () => {
   test.each(ASKED)('asks or refuses: $name', ({ commands, role }) => {
     expect(commands.filter((command) => bash(command, role) === 'allow')).toEqual([]);
   });
-  test('asks: several edits at once in a protected file', () => {
+  test('asks or refuses: several edits at once in a protected file', () => {
     const edits = [{ old_string: 'x', new_string: 'y' }];
-    expect(verdict({ tool_name: 'MultiEdit', tool_input: { file_path: '/repo/lefthook.yml', edits } })).toBe('ask');
+    expect(verdict({ tool_name: 'MultiEdit', tool_input: { file_path: '/repo/lefthook.yml', edits } })).not.toBe(
+      'allow',
+    );
   });
   test('a read of the own repository passes without a question for the main session only', () => {
     const payload = {
