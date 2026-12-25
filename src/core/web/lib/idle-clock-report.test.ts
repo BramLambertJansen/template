@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, test } from 'vitest';
-import { createIdleClock } from './idle-clock.ts';
+import { createIdleClock, type IdleClock } from './idle-clock.ts';
 
 // Spec idle-sign-out, "The report": when a report is due, against a small model of the server. All times in ms.
 const START = 1_800_000_000_000;
@@ -18,7 +18,7 @@ interface Time {
   now: number;
 }
 
-function realClock(idleSeconds: number, time: Time): Reporter {
+function realClock(idleSeconds: number, time: Time): IdleClock {
   localStorage.clear();
   return createIdleClock({ idleSeconds, wallNow: () => time.now, monotonicNow: () => time.now - START });
 }
@@ -147,6 +147,28 @@ function attempts(seconds: number, options: { input: boolean; answer: (index: nu
   return sent;
 }
 
+// Someone answers the warning 100 s before the end. The report of that answer goes out at once and fails; from then on
+// the clock is asked every second. gotThrough: the attempt (seconds after the answer) that succeeds. Returns the
+// moments of the later attempts, in seconds after the answer.
+function retriesAfterAnswer(seconds: number, gotThrough?: number): number[] {
+  const time: Time = { now: START };
+  const clock = realClock(1800, time);
+  const answeredAt = START + 1_700_000;
+  time.now = answeredAt;
+  expect(clock.phase()).toBe('warning');
+  clock.stay();
+  clock.reportSent();
+  const sent: number[] = [];
+  for (let second = 1; second <= seconds; second += 1) {
+    time.now = answeredAt + second * 1000;
+    if (!clock.reportDue()) continue;
+    const sentAt = clock.reportSent();
+    sent.push(second);
+    if (second === gotThrough) clock.reportAnswered(sentAt);
+  }
+  return sent;
+}
+
 beforeEach(() => {
   localStorage.clear();
 });
@@ -182,5 +204,18 @@ describe('the pace of the reports', () => {
     const sent = attempts(1500, { input: false, answer: (index) => (index === 1 || index === 2 ? null : 0) });
 
     expect(sent).toStrictEqual([0, 150_000, 300_000, 450_000]);
+  });
+});
+
+describe('the report after an answer to the warning', () => {
+  test('idle-sign-out/AC-62: a failed report is due again 5 s after the attempt, and from 2 minutes after the answer after R again', () => {
+    const everyFiveSeconds = Array.from({ length: 23 }, (_, index) => (index + 1) * 5);
+
+    expect(retriesAfterAnswer(500)).toStrictEqual([...everyFiveSeconds, 265, 415]);
+  });
+
+  test('idle-sign-out/AC-62: after one gets through the next one waits R again', () => {
+    // The third retry gets through. It was sent before A + R, so one more is due, R later, and that one fails.
+    expect(retriesAfterAnswer(300, 15)).toStrictEqual([5, 10, 15, 165]);
   });
 });

@@ -55,7 +55,11 @@ export const json = (status: number, body: unknown): Promise<Response> =>
 
 // A reply that waits until the test answers it.
 export function held() {
-  const { promise, resolve } = Promise.withResolvers<Response>();
+  // Without Promise.withResolvers: a test runs as a browser that lacks it (AC-65).
+  let resolve: (response: Response) => void = () => undefined;
+  const promise = new Promise<Response>((settle) => {
+    resolve = settle;
+  });
   return {
     reply: () => promise,
     answer: (status: number, body: unknown) => {

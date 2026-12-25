@@ -76,11 +76,18 @@ describe('the activity report', () => {
 
   test('idle-sign-out/AC-45: a report while offline does not count; at online one goes out at once', async () => {
     const { server, client } = await startWithInput();
+    const inputAt = Date.now();
+    // The first report after the input gets through, before A + R; the one that fails is the next, at or after A + R.
+    await advanceUntil(() => server.count(GET_ME) > 0, 10);
+    expect(server.count(GET_ME)).toBe(1);
+    server.clear();
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     server.on(GET_ME, () => Promise.reject(new TypeError('Failed to fetch')));
     await emit(window, new Event('offline'));
     await advanceUntil(() => server.count(GET_ME) > 0, WITHIN);
     expect(server.count(GET_ME)).toBe(1);
+    // R at 1800 s.
+    expect((server.lastAt(GET_ME) ?? 0) - inputAt).toBeGreaterThanOrEqual(150_000);
     await advance(10);
 
     onLine.mockReturnValue(true);
@@ -93,22 +100,54 @@ describe('the activity report', () => {
     expect(server.calls()).toStrictEqual([GET_ME]);
   });
 
-  test('idle-sign-out/AC-57: an answer to a report after a sign-out from the menu does not put me back', async () => {
-    const { server, client, leaveScreens } = await startWithInput();
+  // A report is waiting and the user signs out from the menu; from then on the server refuses /me, so a fetch of the
+  // screen itself cannot put me back either.
+  async function signOutWithReportWaiting() {
+    const rendered = await startWithInput();
+    const { server } = rendered;
     const report = held();
     server.on(GET_ME, report.reply);
     await advanceUntil(() => server.count(GET_ME) > 0, WITHIN);
     expect(server.count(GET_ME)).toBe(1);
-
-    // The session is gone from here on, so a fetch of the screen itself cannot put me back either.
     server.on(GET_ME, () => json(401, { code: 'UNAUTHENTICATED', requestId: 'r1' }));
     await press('menu-uitloggen');
     expect(server.count(SIGN_OUT)).toBe(1);
-    leaveScreens();
-    await advance(0);
+    return { report, ...rendered };
+  }
+
+  test('idle-sign-out/AC-57: a late answer to a report does not put me back while the screens are still there', async () => {
+    const { report, client } = await signOutWithReportWaiting();
+    expect(screen.getByRole('heading', { level: 1, name: 'Bestanden' })).toBeDefined();
+    expect(client.getQueryData(['me'])).toBeUndefined();
+
     report.answer(200, ME);
     await advance(10);
 
     expect(client.getQueryData(['me'])).toBeUndefined();
+  });
+
+  test('idle-sign-out/AC-57: a late answer to a report does not put me back after the screens are gone', async () => {
+    const { report, client, leaveScreens } = await signOutWithReportWaiting();
+    leaveScreens();
+    await advance(0);
+
+    report.answer(200, ME);
+    await advance(10);
+
+    expect(client.getQueryData(['me'])).toBeUndefined();
+  });
+
+  // The other half of "only while the clock that sent the report is still mounted" (spec, "The report").
+  test('idle-sign-out/AC-57: after the screens are gone a late answer does not replace who signed in since', async () => {
+    const { report, client, leaveScreens } = await signOutWithReportWaiting();
+    leaveScreens();
+    await advance(0);
+    const other = { ...ME, id: 'b2', name: 'Cas', email: 'cas@example.test' };
+    client.setQueryData(['me'], other);
+
+    report.answer(200, ME);
+    await advance(10);
+
+    expect(client.getQueryData(['me'])).toStrictEqual(other);
   });
 });

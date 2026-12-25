@@ -136,12 +136,13 @@ describe('the stored key', () => {
     t.pass(100);
     clock.input();
     localStorage.removeItem(KEY);
-    t.pass(10);
+    // Within 1 s of the last write: only the missing key can make the next input write.
+    t.pass(0.5);
 
     expect([clock.phase(), clock.endsAt()]).toStrictEqual(['active', START + (100 + IDLE) * 1000]);
     clock.input();
 
-    expect(localStorage.getItem(KEY)).toBe(`${String(START + 110_000)}:1800`);
+    expect(localStorage.getItem(KEY)).toBe(`${String(START + 100_500)}:1800`);
   });
 
   test('idle-sign-out/AC-49: with a localStorage that throws on every call, a clock that ended and is mounted again after signing in starts active', () => {

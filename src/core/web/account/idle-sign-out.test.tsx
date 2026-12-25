@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { uiTexts } from '../copy/ui.ts';
 import { accountTexts } from '../copy/account.ts';
 import { coreErrorTexts } from '../copy/errors.ts';
@@ -222,5 +222,82 @@ describe('"Uitloggen" in the warning', () => {
     expect(loadPage).toHaveBeenCalledTimes(1);
     expect(parsedHref(loadPage.mock.calls[0]?.[0])).toStrictEqual(EXPIRED);
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('"Uitloggen" in the warning that succeeds', () => {
+  async function pressSignOut() {
+    const rendered = await openWarning();
+    const signOut = held();
+    rendered.server.on(SIGN_OUT, signOut.reply);
+    rendered.server.clear();
+    await press(texts.signOut);
+    await advance(0);
+    return { signOut, ...rendered };
+  }
+
+  // "Bezig…", both buttons and closing off, and Escape does nothing.
+  async function expectBusy(server: Server) {
+    const dialog = screen.getByRole<HTMLDialogElement>('alertdialog', { name: texts.title });
+    const busy = within(dialog).getByRole('button', { name: uiTexts.busy });
+    const stay = within(dialog).getByRole<HTMLButtonElement>('button', { name: texts.stay });
+    expect(busy.textContent).toBe(uiTexts.busy);
+    expect(busy.getAttribute('aria-disabled')).toBe('true');
+    expect(stay.disabled).toBe(true);
+    const before = stored();
+
+    fireEvent.click(busy);
+    fireEvent.click(stay);
+    expect(fireEvent.keyDown(dialog, { key: 'Escape' })).toBe(false);
+    expect(fireEvent(dialog, new Event('cancel', { cancelable: true }))).toBe(false);
+    // A browser that closes it anyway.
+    act(() => {
+      dialog.close();
+    });
+    await advance(0);
+
+    expect(warning()).not.toBeNull();
+    expect(dialog.open).toBe(true);
+    expect(stored()).toBe(before);
+    expect(server.calls()).toStrictEqual([SIGN_OUT]);
+  }
+
+  test('idle-sign-out/AC-63: one sign-out, one page load of the sign-in screen, and busy until and after it', async () => {
+    const { server, signOut, loadPage, navigate } = await pressSignOut();
+    await expectBusy(server);
+    expect(loadPage).not.toHaveBeenCalled();
+
+    signOut.answer(200, { success: true });
+    await advance(1);
+
+    expect(loadPage).toHaveBeenCalledTimes(1);
+    expect(parsedHref(loadPage.mock.calls[0]?.[0])).toStrictEqual({ path: '/login', search: {} });
+    await expectBusy(server);
+    await advance(130);
+    expect(loadPage).toHaveBeenCalledTimes(1);
+    expect(server.calls()).toStrictEqual([SIGN_OUT]);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  test('idle-sign-out/AC-64: without network after the success only the text stays, and the page loads at online', async () => {
+    const { signOut, client, loadPage } = await pressSignOut();
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await emit(window, new Event('offline'));
+
+    signOut.answer(200, { success: true });
+    await advance(10);
+
+    expect(document.body.textContent).toBe(ENDED);
+    expect(client.getQueryCache().getAll()).toStrictEqual([]);
+    expect(client.getMutationCache().getAll()).toStrictEqual([]);
+    expect(loadPage).not.toHaveBeenCalled();
+
+    onLine.mockReturnValue(true);
+    await emit(window, new Event('online'));
+    await advance(10);
+    await emit(window, new Event('online'));
+
+    expect(loadPage).toHaveBeenCalledTimes(1);
+    expect(parsedHref(loadPage.mock.calls[0]?.[0])).toStrictEqual({ path: '/login', search: {} });
   });
 });

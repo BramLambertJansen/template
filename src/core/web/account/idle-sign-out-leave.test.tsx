@@ -1,5 +1,5 @@
 import { focusManager } from '@tanstack/react-query';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../lib/api-client.ts';
 import { accountTexts } from '../copy/account.ts';
@@ -16,6 +16,7 @@ import {
   KEY,
   ME,
   parsedHref,
+  press,
   renderIdle,
   SIGN_OUT,
   START,
@@ -23,6 +24,13 @@ import {
   type RenderOptions,
 } from './testing.tsx';
 import { expireSession } from './session.ts';
+import { sendSignOut } from './sign-out.ts';
+
+// The real module, wrapped so one test can make the sign-out step throw at once (AC-66).
+vi.mock('./sign-out.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./sign-out.ts')>();
+  return { ...actual, sendSignOut: vi.fn(actual.sendSignOut) };
+});
 
 setupIdleHarness();
 
@@ -61,6 +69,13 @@ describe('the end of the idle time', () => {
   test('idle-sign-out/AC-46: without a page load only the text stays, the caches are empty and nothing else is sent', async () => {
     const { server, client, loadPage } = await start();
     await advance(IDLE - 1);
+    // Something in the mutation cache too, so that "empty" below says something.
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.resolve('saved') })
+      .execute(undefined);
+    expect(client.getMutationCache().getAll()).toHaveLength(1);
+    expect(client.getQueryCache().getAll()).not.toStrictEqual([]);
     server.clear();
 
     await advance(10);
@@ -104,11 +119,25 @@ describe('the end of the idle time', () => {
     await advance(0);
   }
 
+  // The app moves to another address after the leaving has started: the return path stays the one of that start.
+  async function moveOn(router: Awaited<ReturnType<typeof renderIdle>>['router']) {
+    await act(async () => {
+      router.history.push('/elders');
+      await router.load();
+    });
+    expect(router.state.location.href).toBe('/elders');
+  }
+
   test('idle-sign-out/AC-47: the refetch of meQuery notices the end first: one sign-out, one page load, the own screen', async () => {
-    const { server, loadPage } = await start();
+    const { server, loadPage, router } = await start();
+    const signOut = held();
+    server.on(SIGN_OUT, signOut.reply);
     server.clear();
 
     await wake();
+    await advanceUntil(() => server.count(SIGN_OUT) > 0, 2);
+    await moveOn(router);
+    signOut.answer(200, { success: true });
     await advance(20);
 
     expect(server.calls()).toStrictEqual([SIGN_OUT]);
@@ -120,13 +149,14 @@ describe('the end of the idle time', () => {
     const onUnauthenticated = (): void => {
       if (expireSession(client)) leaveExpiredSession();
     };
-    const { server, client, loadPage } = await start({ queryConfig: { onUnauthenticated } });
+    const { server, client, loadPage, router } = await start({ queryConfig: { onUnauthenticated } });
     const signOut = held();
     server.on(SIGN_OUT, signOut.reply);
     server.clear();
     await wake();
     await advanceUntil(() => server.count(SIGN_OUT) > 0, 2);
     expect(server.count(SIGN_OUT)).toBe(1);
+    await moveOn(router);
     // As a late guard could leave it: without the refusal of expireSession this would count as a session.
     client.setQueryData(['me'], ME);
 
@@ -256,5 +286,53 @@ describe('a sign-out that does not work', () => {
     // Either way of loading again counts: the replaceable page load or location.reload().
     expect(loadPage.mock.calls.length - 1 + reload.mock.calls.length).toBe(1);
     expect(document.body.textContent).toBe(ENDED);
+  });
+
+  test('idle-sign-out/AC-56: also after "Uitloggen" in the warning a restored page shows only the text and loads again', async () => {
+    const { server, loadPage } = await start();
+    await advance(IDLE - 60);
+    await press(accountTexts.idleSignOut.signOut);
+    await advance(1);
+    expect(server.count(SIGN_OUT)).toBe(1);
+    expect(loadPage).toHaveBeenCalledTimes(1);
+    expect(heading()).toBeNull();
+    const reload = vi.fn();
+    const { origin, href, pathname, search } = window.location;
+    vi.stubGlobal('location', { origin, href, pathname, search, reload });
+
+    await emit(window, new PageTransitionEvent('pageshow', { persisted: true }));
+    await advance(10);
+
+    expect(loadPage.mock.calls.length - 1 + reload.mock.calls.length).toBe(1);
+    expect(document.body.textContent).toBe(ENDED);
+  });
+
+  test('idle-sign-out/AC-65: without Promise.withResolvers the tab leaves with one sign-out and one page load', async () => {
+    const { server, loadPage } = await start();
+    await advance(IDLE - 1);
+    const original = Object.getOwnPropertyDescriptor(Promise, 'withResolvers');
+    Object.defineProperty(Promise, 'withResolvers', { value: undefined, configurable: true, writable: true });
+
+    try {
+      await advance(20);
+    } finally {
+      if (original !== undefined) Object.defineProperty(Promise, 'withResolvers', original);
+    }
+
+    expectOnePageLoad(loadPage);
+    expect(server.count(SIGN_OUT)).toBe(1);
+  });
+
+  test('idle-sign-out/AC-66: a sign-out step that throws at once still gives the page load', async () => {
+    const { loadPage } = await start();
+    vi.mocked(sendSignOut).mockClear();
+    vi.mocked(sendSignOut).mockImplementationOnce(() => {
+      throw new Error('thrown before there is a promise');
+    });
+
+    await advance(IDLE + 10);
+
+    expect(sendSignOut).toHaveBeenCalledTimes(1);
+    expectOnePageLoad(loadPage);
   });
 });
