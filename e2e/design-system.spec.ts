@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
+import { errorTexts } from '../src/web/copy/errors.ts';
+import { copy } from '../src/web/copy/ui.ts';
+import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { openDesignSystem } from './support/design-system.ts';
+import { signIn } from './support/eigen-account.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
@@ -25,14 +29,7 @@ const VAKKEN = [
 // 1280 px, light and dark: axe, no CSP violations, no horizontal scroll, exactly one main/Hoofdmenu/Profielmenu, and
 // the keyboard conventions (Esc closes, focus back on the button). A user gets the no-access message.
 async function signInAsAdmin(page: Page): Promise<void> {
-  const admin = await createAccount('admin', { totp: true });
-  await page.goto('/login');
-  await page.getByLabel('E-mailadres').fill(admin.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(admin.totpSecret ?? ''));
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await signIn(page, await createAccount('admin', { totp: true }));
 }
 
 test.beforeEach(async ({ context }) => {
@@ -49,8 +46,7 @@ for (const width of [375, 1280]) {
       test.setTimeout(90_000);
       const csp = collectCspViolations(page);
       await signInAsAdmin(page);
-      await page.goto('/design-system');
-      await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
+      await openDesignSystem(page);
 
       for (const vak of VAKKEN) {
         await openVak(page, vak);
@@ -174,9 +170,8 @@ test('design-system/AC-3: de kop "Design system" staat in de echte AppShell, met
   page,
 }) => {
   await signInAsAdmin(page);
-  await page.goto('/design-system');
+  await openDesignSystem(page);
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Profielmenu' })).not.toHaveText('AV');
 });
@@ -188,8 +183,7 @@ test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me
     const { pathname } = new URL(request.url());
     if (pathname.startsWith('/api/')) calls.push(pathname);
   });
-  await page.goto('/design-system');
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
+  await openDesignSystem(page);
   // Spec designsystem-toolbox/AC-8: switching tabs and "Toon" make no call either.
   for (const vak of VAKKEN) await openVak(page, vak);
   const index = page.getByRole('region', { name: 'Componentenindex' });
@@ -204,22 +198,20 @@ test('design-system/AC-2: een user ziet "Je hebt geen toegang tot deze pagina." 
   page,
 }) => {
   const user = await createAccount('user');
-  await page.goto('/login');
-  await page.getByLabel('E-mailadres').fill(user.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await signIn(page, user);
 
   await page.goto('/design-system');
-  await expect(page.getByRole('alert')).toHaveText('Je hebt geen toegang tot deze pagina.');
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toHaveCount(0);
+  // An app can give the text its own words, but not those of the general failure: a crash would then pass here.
+  expect(errorTexts.FORBIDDEN).not.toBe(errorTexts.INTERNAL_ERROR);
+  await expect(page.getByRole('alert')).toHaveText(errorTexts.FORBIDDEN);
+  await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toHaveCount(0);
 });
 
 test('design-system/AC-1: anoniem op /design-system gaat naar /login met redirect', async ({ page }) => {
   await page.goto('/design-system');
 
   await expect(page).toHaveURL(/\/login\?redirect=/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: copy.login.title })).toBeVisible();
 });
 
 test('lijsttoolbar: zoeken met debounce, filter en sortering, wissen houdt sortering en zet focus op zoeken', async ({

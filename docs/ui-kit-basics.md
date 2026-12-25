@@ -157,7 +157,8 @@ a literal value (shadow, border width `1px`), so the look stays the same without
 
 Evidence: `test/ui/componenttokens.test.ts` (limit of six, source test per recipe, no `--p-*` as target, baseline of
 the tokens), `test/ui/contrast-componenttokens.test.ts`, `test/ui/componenttokens-catalogus.test.ts` and
-`e2e/app-thema.spec.ts` (computed style against the baseline `e2e/fixtures/app-thema-baseline.json`).
+`e2e/app-thema-template.spec.ts` (computed style against the baseline `e2e/fixtures/app-thema-baseline.json`;
+template only).
 
 ### Rail on the kit
 
@@ -194,14 +195,14 @@ axis of its own: every theme works in both.
   `DropdownMenu`, because it is in `<body>` via a portal (`src/core/web/ui/dropdown-menu.tsx:28`). A `Dialog` stays
   in the scope (native `<dialog>`).
 - Included: `strak` (angular, no shadow) and `zacht` (rounder, softer shadow, tinted background). An app removes
-  or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-thema.spec.ts` do count on
-  these two and then change along. Every color pair reaches the contrast in every theme, light and dark
+  or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-thema-template.spec.ts` (template
+  only) do count on these two. Every color pair reaches the contrast in every theme, light and dark
   (`test/ui/contrast-themas.test.ts`).
 - On `/design-system`, above the tabs, is a picker "Thema" that shows the examples in a `ThemeScope` (not
   stored; `<html>` does not change). Without themes in the registry there is no picker.
 
 Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themas.test.ts`, `test/ui/contrast-themas.test.ts` and
-`e2e/app-thema.spec.ts` (AC-14, AC-16).
+`e2e/app-thema-template.spec.ts` (AC-14, AC-16).
 
 Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
 (`.claude/skills/adopt-design/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
@@ -214,5 +215,6 @@ from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px,
 against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
 
 Evidence: `test/ui/semantische-tokens.test.ts`, `test/ui/semantische-tokens-3b.test.ts`,
-`test/ui/contrast-status.test.ts`, `e2e/semantische-tokens.spec.ts` and `e2e/semantische-tokens-beweging.spec.ts`
+`test/ui/contrast-status.test.ts`, `e2e/semantische-tokens.spec.ts`, `e2e/semantische-tokens-beweging.spec.ts` and
+`e2e/app-thema-template.spec.ts` (AC-6, template only)
 (`semantische-tokens/AC-*`).

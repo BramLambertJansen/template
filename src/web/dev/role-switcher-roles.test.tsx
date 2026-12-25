@@ -13,6 +13,14 @@ vi.mock('#shared/roles.ts', async () => {
   const { defineRoles } = await import('#core/shared/roles.ts');
   return { roles: defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } }) };
 });
+// Without the grants of the app: a grant to a role that the test registry does not have throws.
+vi.mock('#shared/permissions.ts', async () => {
+  const { definePermissions } = await import('#core/shared/can.ts');
+  const { defineRoles } = await import('#core/shared/roles.ts');
+  const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
+  const permissions = definePermissions(roles, {});
+  return { permissions, can: permissions.can, check: permissions.check };
+});
 vi.mock('#web/copy/ui.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#web/copy/ui.ts')>()),
   roleLabels: {

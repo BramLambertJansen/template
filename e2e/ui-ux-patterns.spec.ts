@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
@@ -99,7 +100,7 @@ test('an expired session leaves a form with unsaved changes for the sign-in scre
   // Headless pages do not change visibility by themselves; this is the event TanStack Query listens to.
   await page.evaluate("window.dispatchEvent(new Event('visibilitychange'))");
 
-  await expect(page.getByText('Je sessie is verlopen. Log opnieuw in.')).toBeVisible();
+  await expect(page.getByText(copy.login.sessionExpired)).toBeVisible();
   await expect(page).toHaveURL(/\/login\?/);
   await expect(name).toHaveCount(0);
   await expect(leave).toHaveCount(0);

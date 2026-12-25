@@ -166,7 +166,7 @@ Criteria.
   there. Its teardown fails the run and names the files when a file in `<git common dir>/agent-meting` whose name is no
   session UUID is new or has grown; the files of live sessions may grow during a run. Known limit: a test that writes under
   a UUID is not seen, and a write from another worktree without this setup, or from a hook called by hand, during the run
-  also fails it (the directory is shared). Test: `test/setup/metrics-watch.test.ts`
+  also fails it (the directory is shared). Test: `test/setup/metrics-watch.test.ts`, `test/setup/metrics-watch-template.test.ts`
 
 The form, the signals and the lesson step (ticket 69). **risk**: the tester writes the test before the build.
 

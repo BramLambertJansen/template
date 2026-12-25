@@ -151,6 +151,24 @@ history, and a search for names, addresses and session links found only invented
 commit messages do hold links to Claude sessions. The history can stay; the content is replaced as a whole by each assembly.
 
 
+**Proof with an app on top (25 December 2026, ticket 51).** One temporary commit on PR #1777 (9b259457, run
+[51789479240](https://github.com/BramLambertJansen/template/actions/runs/51789479240)) assembled the starter in each slow CI job and built an app
+on it: resource `invoices` from the generator, role `auditor`, an own table with a purge period and a job, own texts, an own theme with
+another density and font, and the component `Meter` (steps: spec `kit-and-app-parts`, "PR 4: end proof").
+
+- All checks of the app were green: `lint`, `typecheck`, `test:unit` 4565 tests, `check:catalogus`, `test:db` 1144 pgTAP and 1158
+  integration tests with the security suite, `ui:check` 141 e2e tests in two halves. `check:policies` ran too, but checked nothing and has
+  left the starter since (#1761).
+- After them no kit or merged file had changed, in every job, and no file stood under a kit pattern outside `db/migrations/`. One byte
+  added to `src/web/ui/kit.ts` was reported.
+- Earlier runs found four shipped tests that failed in such an app; they are fixed (the spec's table of changed tests, rows "found by the
+  end proof").
+- App tests the app had to adapt, as it replaced what they expect: `src/shared/permissions.test.ts`, `src/web/routes.test.tsx`,
+  `src/web/copy/errors.test.ts`, `src/api/jobs/index.test.ts`, `e2e/accounts.spec.ts` and `e2e/shell.spec.ts`.
+- Not proven: applying a newer kit to this app (tickets 55 and 56), the image and the smoke test, and `check:migrations` and the app's own
+  `check:snapshot`, which compare with a `main` that the new repository does not have. The install ran `pnpm install --frozen-lockfile`
+  through `scripts/kit/pnpm-installeer.mjs` of the template, not through the app's own `scripts/bootstrap.sh`.
+
 **What stays out of the starter's CI on purpose**
 
 | In the template | Why not in the starter |

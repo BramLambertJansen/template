@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import path from 'node:path';
+import { accountPaths } from '../src/shared/account.ts';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
@@ -7,22 +9,24 @@ import { signIn } from './support/eigen-account.ts';
 // Spec schillen, deel A, against the real stack: SidebarShell and TopbarShell via the shell switch on /design-system
 // (?schil=topbalk&items=9). A style variant (shell tokens, text at 200 %) is not in theme.css and is no inline style
 // (CSP style-src 'self'): the test serves the file with page.route on the same origin and loads it with
-// page.addStyleTag({ url }), as e2e/app-thema.spec.ts does.
+// page.addStyleTag({ url }), as e2e/support/app-thema.ts does.
 
 const FIXTURE_DIR = path.join(import.meta.dirname, 'fixtures/schillen');
 const FIXTURE_PATH = '/__e2e__/schillen/';
 type Fixture = 'schiltokens' | 'tekst-200';
 
+// The example items of the shell switch, in the order of the bar; an app can give them its own texts.
+const items = copy.schillen.voorbeeld;
 const NINE = [
-  'Schillen',
-  'Basis',
-  'Acties',
-  'Formulieren',
-  'Meldingen en status',
-  'Tabellen',
-  'Kaarten',
-  'Navigatie en layout',
-  'Patronen',
+  items.schillen,
+  items.basis,
+  items.acties,
+  items.formulieren,
+  items.meldingen,
+  items.tabellen,
+  items.kaarten,
+  items.layout,
+  items.patronen,
 ];
 
 const topNav = (page: Page) => page.getByRole('navigation', { name: 'Hoofdnavigatie' });
@@ -76,7 +80,7 @@ async function barItemsAtLeast44(page: Page, context: string): Promise<void> {
 }
 
 // Runs in the browser. The node tsconfig of e2e has no DOM types, hence via Reflect and with `unknown` (as
-// readStyles in e2e/app-thema.spec.ts).
+// readStyles in e2e/support/app-thema.ts).
 function readCss(element: unknown, property: string): string {
   const read: unknown = Reflect.get(globalThis, 'getComputedStyle');
   if (typeof read !== 'function') throw new Error('getComputedStyle ontbreekt');
@@ -104,7 +108,7 @@ test.describe('schillen op 375 px', () => {
     const sheet = page.getByRole('dialog', { name: 'Hoofdmenu' });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole('link')).toHaveText(NINE);
-    await sheet.getByRole('link', { name: 'Formulieren', exact: true }).click();
+    await sheet.getByRole('link', { name: items.formulieren, exact: true }).click();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/[?&]vak=formulieren(&|$)/);
     await expect(page).toHaveURL(/[?&]schil=topbalk(&|$)/);
@@ -195,9 +199,11 @@ test.describe('schillen op 1280 px', () => {
     await expect(topNav(page)).toHaveCount(0);
     await expect(page.getByRole('main')).toHaveCount(1);
 
-    await open(page, '/admin?schil=topbalk&items=9');
+    await open(page, `${accountPaths.accounts}?schil=topbalk&items=9`);
     await expect(topNav(page)).toHaveCount(0);
-    await expect(sideNav(page).getByRole('link', { name: 'Dashboard' })).toBeVisible();
+    // The real menu: it has links and none opens the example, so an example menu that leaks to this page is red.
+    await expect(sideNav(page).getByRole('link').first()).toBeVisible();
+    await expect(sideNav(page).locator('a[href*="schil="]')).toHaveCount(0);
   });
 
   test('schillen/AC-9: na een klik op een voorbeelditem blijven schil en items staan en is precies dat item actief', async ({
@@ -205,21 +211,24 @@ test.describe('schillen op 1280 px', () => {
   }) => {
     await signInAsAdmin(page);
     await open(page, '/design-system?schil=topbalk&items=9');
-    await topNav(page).getByRole('link', { name: 'Formulieren', exact: true }).click();
+    await topNav(page).getByRole('link', { name: items.formulieren, exact: true }).click();
     await expect(page).toHaveURL(/[?&]vak=formulieren(&|$)/);
     await expect(page).toHaveURL(/[?&]schil=topbalk(&|$)/);
     await expect(page).toHaveURL(/[?&]items=9(&|$)/);
-    await expect(page.locator('a[aria-current="page"]:visible')).toHaveText(['Formulieren']);
+    await expect(page.locator('a[aria-current="page"]:visible')).toHaveText([items.formulieren]);
 
     await more(page).click();
-    await page.getByRole('menuitem', { name: 'Kaarten', exact: true }).click();
+    await page.getByRole('menuitem', { name: items.kaarten, exact: true }).click();
     await expect(page).toHaveURL(/[?&]q=Card(&|$)/);
     await expect(page).toHaveURL(/[?&]schil=topbalk(&|$)/);
     await expect(page.locator('a[aria-current="page"]:visible')).toHaveCount(0);
     await expect(more(page)).toHaveAttribute('data-active', 'true');
     await more(page).click();
-    await expect(page.getByRole('menuitem', { name: 'Kaarten', exact: true })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('menuitem', { name: 'Tabellen', exact: true })).not.toHaveAttribute(
+    await expect(page.getByRole('menuitem', { name: items.kaarten, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.getByRole('menuitem', { name: items.tabellen, exact: true })).not.toHaveAttribute(
       'aria-current',
       'page',
     );

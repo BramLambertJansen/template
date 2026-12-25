@@ -178,13 +178,13 @@ async function bereken(naam: string, rollen: string[], delen: readonly Deel[] = 
 
 describe('suitecontract/AC-4: the oracle line in the plan', () => {
   test('suitecontract/AC-4: the plan holds exactly one change for test/security/app/oracle.ts', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
 
     expect(uit.hunks.map(({ pad }) => pad)).toStrictEqual([ORACLE]);
   });
 
   test('suitecontract/AC-4: the search text is exactly once in the current oracle.ts (uniquely applicable Edit)', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
 
     expect(uit.hunks).toHaveLength(1);
     for (const { zoek } of uit.hunks) {
@@ -195,11 +195,11 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
   });
 
   test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in APP_ORACLE', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
     const oracle = oracleVan(uit.na);
 
-    expect(oracle.get('invoices:read')).toStrictEqual(['user']);
-    expect(oracle.get('invoices:write')).toStrictEqual(['user']);
+    expect(oracle.get('kit-probe-invoices:read')).toStrictEqual(['user']);
+    expect(oracle.get('kit-probe-invoices:write')).toStrictEqual(['user']);
   });
 
   test.each([
@@ -209,16 +209,16 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
   ])(
     'suitecontract/AC-4: --rollen $rollen gives the roles $verwacht in the oracle (order unimportant)',
     async ({ rollen, verwacht }) => {
-      const uit = await bereken('mixed-notes', rollen);
+      const uit = await bereken('kit-probe-mixed-notes', rollen);
       const oracle = oracleVan(uit.na);
 
-      expect(sorteer(oracle.get('mixed-notes:read') ?? [])).toStrictEqual(sorteer(verwacht));
-      expect(sorteer(oracle.get('mixed-notes:write') ?? [])).toStrictEqual(sorteer(verwacht));
+      expect(sorteer(oracle.get('kit-probe-mixed-notes:read') ?? [])).toStrictEqual(sorteer(verwacht));
+      expect(sorteer(oracle.get('kit-probe-mixed-notes:write') ?? [])).toStrictEqual(sorteer(verwacht));
     },
   );
 
   test('suitecontract/AC-4: the existing oracle lines stay', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
     const voor = oracleVan(uit.origineel);
     const na = oracleVan(uit.na);
 
@@ -227,7 +227,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
   });
 
   test('suitecontract/AC-4: the result is formatted according to Prettier (pnpm format:check stays green)', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
     const filepath = path.join(uit.root, ORACLE);
     const config = await prettier.resolveConfig(filepath);
 
@@ -238,33 +238,33 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
 
 describe('suitecontract/AC-4: the keys of the oracle equal those of the permission table', () => {
   test('suitecontract/AC-4: after the oracle line and writing permissions.ts the keys are equal', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
 
-    expect(permissieNamen(uit.permissies)).toContain('invoices:read');
-    expect(permissieNamen(uit.permissies)).toContain('invoices:write');
+    expect(permissieNamen(uit.permissies)).toContain('kit-probe-invoices:read');
+    expect(permissieNamen(uit.permissies)).toContain('kit-probe-invoices:write');
     expect(verschil(oracleVan(uit.na).keys(), permissieNamen(uit.permissies))).toStrictEqual(basisVerschil(uit));
   });
 
   test('suitecontract/AC-4: the comparison proves something: without the oracle line the keys differ (red in security/AC-4)', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
 
     expect(verschil(oracleVan(uit.origineel).keys(), permissieNamen(uit.permissies))).toStrictEqual(
-      sorteer([...basisVerschil(uit), 'invoices:read', 'invoices:write']),
+      sorteer([...basisVerschil(uit), 'kit-probe-invoices:read', 'kit-probe-invoices:write']),
     );
   });
 
   test('suitecontract/AC-4: also for a name with a hyphen (work-items) the keys are equal', async () => {
-    const uit = await bereken('work-items', ['user', 'admin']);
+    const uit = await bereken('kit-probe-work-items', ['user', 'admin']);
 
-    expect(oracleVan(uit.na).has('work-items:read')).toBe(true);
-    expect(oracleVan(uit.na).has('work-items:write')).toBe(true);
+    expect(oracleVan(uit.na).has('kit-probe-work-items:read')).toBe(true);
+    expect(oracleVan(uit.na).has('kit-probe-work-items:write')).toBe(true);
     expect(verschil(oracleVan(uit.na).keys(), permissieNamen(uit.permissies))).toStrictEqual(basisVerschil(uit));
   });
 });
 
 describe('suitecontract/AC-4: the script does not write oracle.ts', () => {
   test('suitecontract/AC-4: oracle.ts is not a written file or a gate change; the copy is unchanged', async () => {
-    const uit = await bereken('invoices', ['user']);
+    const uit = await bereken('kit-probe-invoices', ['user']);
 
     expect(uit.bestanden).not.toContain(ORACLE);
     expect(uit.gates).not.toContain(ORACLE);
@@ -272,21 +272,21 @@ describe('suitecontract/AC-4: the script does not write oracle.ts', () => {
   });
 
   test('suitecontract/AC-4: without oracle.ts in the copy the plan holds no change for it', async () => {
-    const uit = await bereken('invoices', ['user'], []);
+    const uit = await bereken('kit-probe-invoices', ['user'], []);
 
     expect(uit.hunks).toStrictEqual([]);
   });
 
   test('suitecontract/AC-4: with oracle.ts but without resources.ts only oracle.ts gets a change', async () => {
-    const root = kopie('invoices', ['oracle']);
-    const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    const root = kopie('kit-probe-invoices', ['oracle']);
+    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
 
     expect(p.declaratie.map(({ pad }) => pad)).toStrictEqual([ORACLE]);
   });
 
   test('suitecontract/AC-4: with both files the two changes for resources.ts stay and one for oracle.ts is added', async () => {
-    const root = kopie('invoices', ['oracle', 'resources']);
-    const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    const root = kopie('kit-probe-invoices', ['oracle', 'resources']);
+    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
 
     expect(sorteer(p.declaratie.map(({ pad }) => pad))).toStrictEqual([ORACLE, RESOURCES, RESOURCES]);
   });
@@ -296,16 +296,20 @@ describe('suitecontract/AC-4: the output of pnpm new:resource --dry-run', () => 
   const script = path.resolve('scripts/kit/new-resource.mjs');
 
   test('suitecontract/AC-4: prints the change for test/security/app/oracle.ts with both permissions and the roles', () => {
-    const root = kopie('invoices', ['oracle', 'resources']);
+    const root = kopie('kit-probe-invoices', ['oracle', 'resources']);
 
-    const uitvoer = execFileSync(process.execPath, [script, 'invoices', '--rollen', 'user,admin', '--dry-run'], {
-      cwd: root,
-      encoding: 'utf8',
-    });
+    const uitvoer = execFileSync(
+      process.execPath,
+      [script, 'kit-probe-invoices', '--rollen', 'user,admin', '--dry-run'],
+      {
+        cwd: root,
+        encoding: 'utf8',
+      },
+    );
 
     expect(uitvoer).toContain(`--- ${ORACLE}`);
-    expect(uitvoer).toContain("'invoices:read'");
-    expect(uitvoer).toContain("'invoices:write'");
+    expect(uitvoer).toContain("'kit-probe-invoices:read'");
+    expect(uitvoer).toContain("'kit-probe-invoices:write'");
     expect(readFileSync(path.join(root, ORACLE), 'utf8')).toBe(ORACLE_TEKST);
   });
 });

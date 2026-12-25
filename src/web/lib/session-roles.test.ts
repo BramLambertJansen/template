@@ -13,7 +13,9 @@ vi.mock('#shared/roles.ts', async () => {
 });
 vi.mock('#shared/permissions.ts', async () => {
   const { definePermissions } = await import('#core/shared/can.ts');
-  const { roles } = await import('#shared/roles.ts');
+  const { defineRoles } = await import('#core/shared/roles.ts');
+  // Built here and not read from the mock above: its type is the registry of the app, with the roles the app added.
+  const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
   const permissions = definePermissions(
     roles,
     {},
