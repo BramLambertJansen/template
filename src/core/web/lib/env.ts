@@ -9,7 +9,7 @@ export function readWebEnv<Schema extends z.ZodObject>(
 ): z.output<Schema> {
   const secret = Object.keys(schema.shape).filter((key) => !key.startsWith('VITE_'));
   if (secret.length > 0) {
-    throw new Error(`readWebEnv: alleen VITE_-variabelen in de browser, niet ${secret.join(', ')} (framework §6)`);
+    throw new Error(`readWebEnv: only VITE_ variables in the browser, not ${secret.join(', ')} (framework §6)`);
   }
   return schema.parse(source);
 }

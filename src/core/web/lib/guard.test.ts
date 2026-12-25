@@ -27,30 +27,30 @@ async function outcome(run: Promise<void>): Promise<unknown> {
 }
 
 describe('createGuard', () => {
-  test('een rol met de permissie mag door', async () => {
+  test('a role with the permission may pass', async () => {
     const guard = guardFor(() => Promise.resolve({ role: 'user', sessionStrength: 'password' }));
 
     expect(await outcome(guard('notes:read')({ context: {}, location }))).toBe('ok');
   });
 
   test.each([
-    ['niet ingelogd (null)', () => Promise.resolve(null)],
-    ['401 van /me', () => Promise.reject(new ApiError('UNAUTHENTICATED', 401))],
-    ['admin zonder MFA (MFA_REQUIRED van /me)', () => Promise.reject(new ApiError('MFA_REQUIRED', 403))],
-    ['admin met een password-sessie', () => Promise.resolve<CanActor>({ role: 'admin', sessionStrength: 'password' })],
-  ] as const)('%s: naar inloggen, met de terugweg', async (_, actor) => {
+    ['not signed in (null)', () => Promise.resolve(null)],
+    ['401 from /me', () => Promise.reject(new ApiError('UNAUTHENTICATED', 401))],
+    ['admin without MFA (MFA_REQUIRED from /me)', () => Promise.reject(new ApiError('MFA_REQUIRED', 403))],
+    ['admin with a password session', () => Promise.resolve<CanActor>({ role: 'admin', sessionStrength: 'password' })],
+  ] as const)('%s: to sign-in, with the way back', async (_, actor) => {
     expect(await outcome(guardFor(actor)('beheer:read')({ context: {}, location }))).toBe(
       '/login?redirect=%2Fbeheer%3Ftab%3D2',
     );
   });
 
-  test('een rol zonder de permissie: ForbiddenError voor de ErrorBoundary', async () => {
+  test('a role without the permission: ForbiddenError for the ErrorBoundary', async () => {
     const guard = guardFor(() => Promise.resolve({ role: 'user', sessionStrength: 'password' }));
 
     expect(await outcome(guard('beheer:read')({ context: {}, location }))).toBeInstanceOf(ForbiddenError);
   });
 
-  test('een andere fout (bijv. server onbereikbaar) gaat ongewijzigd door', async () => {
+  test('another error (e.g. server unreachable) passes unchanged', async () => {
     const down = new ApiError('INTERNAL_ERROR', 500);
 
     expect(await outcome(guardFor(() => Promise.reject(down))('notes:read')({ context: {}, location }))).toBe(down);
