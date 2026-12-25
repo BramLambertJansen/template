@@ -94,18 +94,14 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
 
 **Make the copy**, one folder in `$TMPDIR` per run, from a clean worktree: commit a changed skill first. For the old text `<commit>` is the merge base with `main`, otherwise `HEAD`.
 
-- Template: run the block below from the root of the worktree, with `<tar>` outside `<copy>`. The copy gets one first commit, so no remote and no history. It leaves out what holds the answer of a task,
-  whatever the skill: `plugins/evals`, `docs/plans` (its reports quote tasks) and every spec that holds trials, so also `land-own-skills.md` and `skill-trial.md`.
+- Template:
 
 ```sh
-git archive -o <tar> <commit> -- . ':(exclude)plugins/evals' ':(exclude)docs/plans' ':(exclude)docs/template/specs/app-extensions.md' ':(exclude)docs/template/specs/build-skills.md' ':(exclude)docs/template/specs/deliver.md' ':(exclude)docs/template/specs/handoff.md' ':(exclude)docs/template/specs/intake.md' ':(exclude)docs/template/specs/land-own-skills.md' ':(exclude)docs/template/specs/shared-agents.md' ':(exclude)docs/template/specs/sharper-reviewer.md' ':(exclude)docs/template/specs/skill-trial.md'
-mkdir <copy>
-tar -xf <tar> -C <copy>
-git init <copy>
-git -C <copy> add -A -f
-env -C <copy> git commit -q -m "start state"
+node scripts/kit/trial-copy.mjs <copy> <commit>
 ```
 
+  `<copy>` is a new folder outside any repository. It gets one unsigned first commit, without remote or history, and leaves out what holds the answer of a task: `plugins/evals`, `docs/plans` and, whatever the skill,
+  `intake.md` and every spec that holds trials. A task that needs such a file gets it with `--keep <path>`, such as `plugins/evals/debug/tasks.md` for skill-sharpen task 2; the PR names it.
 - A task that needs history, such as a merge conflict: `git init <copy>` and `git -C <copy> pull <path of the worktree> <commit>` instead; the PR then says that the answer was in the copy. Never `git clone`: that
   leaves a remote to the real repository.
 - App: `node scripts/kit/starter-assemble.mjs <copy>`, then `git init <copy>` and a first commit. For the old text, run the script inside a template copy of that commit.
@@ -123,8 +119,8 @@ env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2
 ```
 
 A task that has to run tests needs them allowed, otherwise every run is refused: `pnpm install --frozen-lockfile --offline` in the copy first, and `--allowedTools "Bash(pnpm exec vitest *)" "Bash(git log *)"`
-behind the line above. Allow only what the task needs, and name it in the PR. `.env.example` cannot be read in a copy, so a test that needs it is red there for that reason alone (seen 24 December 2026). Without `plugins/evals`,
-`skill-trial/AC-1` is red in a template copy for that reason alone.
+behind the line above. Allow only what the task needs, and name it in the PR. `.env.example` cannot be read in a copy, so a test that needs it is red there for that reason alone (seen 24 December 2026). In a template copy, every test that reads a left-out path
+is red for that reason alone.
 
 **Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded) and what the run said in between, what was refused, the price and the final message:
 

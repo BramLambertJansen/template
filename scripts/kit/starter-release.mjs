@@ -152,8 +152,8 @@ function kitOrigin() {
   return ask(root, ['config', '--get', 'remote.origin.url']).trim();
 }
 
-/** `git` on the temporary repository, without anything of the caller. @param {string} dir @param {readonly string[]} args */
-function git(dir, args, env = {}) {
+/** `git` in `dir` without anything of the caller, also for `trial-copy.mjs`. @param {string} dir @param {readonly string[]} args */
+export function git(dir, args, env = {}) {
   const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !name.startsWith('GIT_'));
   return execFileSync('git', [...LOCAL_CONFIG, ...args], {
     cwd: dir,
