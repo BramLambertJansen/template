@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
+import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
 import { uxScreenshot } from './support/ux.ts';
 
@@ -10,8 +11,7 @@ const VIEWPORT = { width: 800, height: 700 };
 
 async function openCatalog(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
-  await page.goto('/design-system');
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
+  await openDesignSystem(page);
 }
 
 // Width from the IHDR chunk of a PNG (bytes 16–19, big-endian), after the fixed signature.

@@ -1,6 +1,6 @@
 /* Style variant for e2e (spec app-thema, AC-18 and the baseline measurement): sets only existing semantic tokens on
    :root, as an app does today in src/web/styles/theme.css. --primary reaches 6,8:1 against --primary-foreground (white,
-   light). e2e/app-thema.spec.ts serves this file with page.route and loads it with page.addStyleTag({ url }). */
+   light). e2e/app-thema-template.spec.ts serves this file with page.route and loads it with page.addStyleTag({ url }). */
 :root {
   --radius: 0.75rem;
   --primary: oklch(0.45 0.13 155);

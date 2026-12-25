@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
+import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
 
 // Spec semantische-tokens/AC-16: the open sheet dialog (main menu on a narrow screen) uses --motion-normal (0,2 s);
@@ -8,11 +9,10 @@ import { signIn } from './support/eigen-account.ts';
 // exists below md, so only at 375 px.
 async function openSheet(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
-  await page.goto('/design-system');
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
+  await openDesignSystem(page);
   await page.locator('header').getByRole('button', { name: 'Menu openen' }).click();
   const sheet = page.getByRole('dialog', { name: 'Hoofdmenu' });
-  await expect(sheet.getByRole('link', { name: 'Home' })).toBeVisible();
+  await expect(sheet.getByRole('link').first()).toBeVisible();
   return sheet;
 }
 

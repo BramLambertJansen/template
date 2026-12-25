@@ -1,17 +1,22 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
+import { readStyles } from './support/app-thema.ts';
 import { signIn } from './support/eigen-account.ts';
 
+// The height and the gap follow the theme of the app (--density-control, --density-space); 44 px is the floor (R-UI-06).
 async function expectCompoundControl(input: Locator, action: Locator) {
   await expect(input).toBeVisible();
   await expect(action).toBeVisible();
   const [field, button] = await Promise.all([input.boundingBox(), action.boundingBox()]);
   if (field === null || button === null) throw new Error('Invoerveld en knop moeten zichtbaar zijn.');
-  expect(field.height).toBe(44);
+  const row = await input.locator('..').evaluate(readStyles, ['column-gap']);
+  const gap = Number.parseFloat(row['column-gap'] ?? '');
+  expect(field.height).toBeGreaterThanOrEqual(44);
   expect(button.height).toBe(field.height);
-  expect(button.width).toBe(44);
+  expect(button.width).toBeGreaterThanOrEqual(44);
   expect(button.y).toBe(field.y);
-  expect(button.x - (field.x + field.width)).toBeCloseTo(8);
+  expect(button.x - (field.x + field.width)).toBeCloseTo(gap, 1);
+  expect(gap).toBeGreaterThan(0);
 }
 
 for (const width of [375, 1280]) {

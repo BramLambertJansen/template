@@ -445,6 +445,20 @@ test('gate-launchers/AC-21 sudo runs a path with = in it', () => {
   expect(notDenied('sudo /tmp/a=b/git push origin main')).toStrictEqual([]);
 });
 
+test.each(['$TZ/nice ls', '$TZ/env git status', 'nice $TZ/nice ls', '{git,push,origin,main,/nice} ls', '*/nice ls'])(
+  'gate-launchers/AC-19 the launcher itself has to be literal: %s is refused for every role',
+  (command) => {
+    expect(notDenied(command)).toStrictEqual([]);
+  },
+);
+
+test.each(['sudo -- a.b=/x/git push origin main', 'sudo -E -- x=/git push origin main', 'sudo -- A=1 git status'])(
+  'gate-launchers/AC-21 after -- sudo runs a word with = as the program: %s is refused for every role',
+  (command) => {
+    expect(notDenied(command)).toStrictEqual([]);
+  },
+);
+
 const ASSIGNMENT_FORMS: readonly string[] = [
   'env a.b=1 b',
   'env a-b=1 b',
