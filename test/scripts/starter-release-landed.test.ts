@@ -38,7 +38,7 @@ const landedLine = (sha: string) => `${TAG} landed as ${sha}, equal to the assem
 function landed(change: (dir: string) => void = () => {}) {
   const kit = newKit();
   const old = revision(kit.starter, 'refs/heads/main');
-  const dir = assembly(kit, revision(kit.kit, TAG));
+  const dir = assembly(kit, revision(kit.kit, TAG), TAG);
   change(dir);
   const sha = starterCommit(kit, dir, { parents: [old] });
   setRef(kit.starter, 'refs/heads/main', sha);
@@ -165,6 +165,36 @@ describe('a tag in the starter that does not stand as released', () => {
       refused(
         `${TAG} in the starter is on ${branch}, which is not in the history of its main; a release tag never moves: make a new release`,
       ),
+    );
+  });
+});
+
+/** Puts the kit tag on a next commit of `main` with the same files. */
+function moveKitTag(kit: Kit): void {
+  const next = commitOn(kit, kit.kit, { parent: revision(kit.kit, 'refs/heads/main'), files: {} });
+  setRef(kit.kit, 'refs/heads/main', next);
+  setRef(kit.kit, TAG_REF, next);
+  expect(revision(kit.kit, `${next}^{tree}`)).toBe(revision(kit.kit, `${next}~1^{tree}`));
+}
+
+describe('the kit tag moves to another commit with the same files', () => {
+  test('app-knows-its-kit/AC-25: after the tag in the starter, the release is refused as another tree', () => {
+    const { kit, sha } = landed();
+    setRef(kit.starter, TAG_REF, sha);
+    moveKitTag(kit);
+    expect(run(kit)).toStrictEqual(
+      refused(
+        `${TAG} in the starter holds another tree than the assembly; a release tag never moves: make a new release`,
+      ),
+    );
+  });
+
+  test('app-knows-its-kit/AC-26: after landing and before the tag in the starter, there is no tag step', () => {
+    const { kit } = landed();
+    moveKitTag(kit);
+    expectNoTagStep(
+      kit,
+      'main of the starter has 0.5.0 with another tree than the assembly (1 files); do not tag it: make a new release',
     );
   });
 });

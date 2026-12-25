@@ -38,7 +38,7 @@ function fakeRepo(classes: unknown): string {
   return repo;
 }
 
-const GOOD = { kit: ['core/**'], seed: ['app/**', '.github/CODEOWNERS'] };
+const GOOD = { kit: ['core/**', '.kit/classes.json'], seed: ['app/**', '.github/CODEOWNERS'] };
 
 describe('the class of a path', () => {
   test('plan() gives every path its class, an overlay by its place in the app', () => {
@@ -46,6 +46,7 @@ describe('the class of a path', () => {
       'core/a.ts': 'kit',
       'app/b.ts': 'seed',
       '.github/CODEOWNERS': 'seed',
+      '.kit/classes.json': 'kit',
     });
   });
 
@@ -53,14 +54,14 @@ describe('the class of a path', () => {
     const target = path.join(tmp(), 'out');
     const repo = fakeRepo({ ...GOOD, seed: ['app/**'] });
 
-    expect(() => assemble(target, { repo })).toThrow(/no class: \.github\/CODEOWNERS/);
+    expect(() => assemble(target, { repo, trial: true })).toThrow(/no class: \.github\/CODEOWNERS/);
     expect(() => readFileSync(path.join(target, 'core/a.ts'))).toThrow(/ENOENT/);
   });
 
   test('a path with two classes stops the assembly, with the path and both classes in the message', () => {
     const repo = fakeRepo({ ...GOOD, generated: ['app/b.ts'] });
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(
       /more than one class: app\/b\.ts \(seed, generated\)/,
     );
   });
@@ -73,7 +74,7 @@ describe('the class of a path', () => {
   });
 
   test('two patterns of the same class may match one path', () => {
-    const repo = fakeRepo({ ...GOOD, kit: ['core/**', 'core/a.ts'] });
+    const repo = fakeRepo({ ...GOOD, kit: ['core/**', 'core/a.ts', '.kit/classes.json'] });
 
     expect(plan(repo).classes.get('core/a.ts')).toBe('kit');
   });
@@ -147,6 +148,7 @@ describe('the classes of the real starter', () => {
     ['e2e/rate-limit.spec.ts', 'seed'],
     ['.github/CODEOWNERS', 'seed'],
     ['.kit/release-notes.md', 'kit'],
+    ['.kit/classes.json', 'kit'],
     ['docs/operations/auth-secret.md', 'kit'],
     // The app fills in its first table.
     ['docs/operations/incidents.md', 'seed'],

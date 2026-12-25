@@ -52,7 +52,7 @@ function assembled(template: string[], starter: string[], second: string[] = [])
     writeFileSync(path.join(repo, rel), text);
   }
   const target = path.join(tmp(), 'out');
-  assemble(target, { repo });
+  assemble(target, { repo, trial: true });
   return readFileSync(path.join(target, '.github/workflows/ci.yml'), 'utf8');
 }
 
@@ -149,7 +149,7 @@ describe('the real starter', () => {
     if (!inTemplate(REPO)) return;
 
     const target = path.join(tmp(), 'out');
-    assemble(target, { repo: REPO });
+    assemble(target, { repo: REPO, trial: true });
 
     const starter = versionsIn(path.join(target, '.github/workflows'));
     const template = versionsIn(path.join(REPO, '.github/workflows'));

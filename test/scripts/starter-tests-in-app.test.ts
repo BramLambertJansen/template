@@ -35,13 +35,19 @@ function realRoots(source: ts.SourceFile): Set<string> {
   return new Set([...found].map(([, name = '']) => name));
 }
 
+/** Whether the options name a `repo`; without one the assembler takes this repository. */
+function namesRepo(options: ts.Expression): boolean {
+  if (!ts.isObjectLiteralExpression(options)) return true;
+  return options.properties.some((entry) => ts.isSpreadAssignment(entry) || entry.name.getText() === 'repo');
+}
+
 /** Whether this call of `plan`, `assemble` or `manifestFiles` works on the real root. */
 function onRealRoot(call: ts.CallExpression, roots: Set<string>): boolean {
   const name = call.expression.getText();
   const [first, second] = call.arguments;
   if (name === 'plan' || name === 'manifestFiles') return roots.has(first?.getText() ?? '');
   if (name !== 'assemble') return false;
-  if (second === undefined) return true;
+  if (second === undefined || !namesRepo(second)) return true;
   return [...roots].some((root) => new RegExp(`repo: ${root}\\b`).test(second.getText()));
 }
 
@@ -121,6 +127,18 @@ test('starter-release/AC-25: the condition is false in an app and true in the ki
   writeFileSync(path.join(app, '.claude/gates.json'), '{ "paden": {}, "onderhoud": { "repository": "a/b" } }\n');
   expect(inTemplate(app)).toBe(true);
   rmSync(app, { recursive: true, force: true });
+});
+
+test('app-knows-its-kit/AC-19: options without a repo stand for the real repository, a fixture does not', () => {
+  for (const real of [
+    'assemble(root)',
+    'assemble(root, { trial: true })',
+    'assemble(root, { trial: true, repo: ROOT })',
+  ])
+    expect(calls(`${HEAD}${real};`).open, real).toStrictEqual([real]);
+  for (const fixture of ['assemble(out, { repo, trial: true })', 'assemble(out, { repo: fakeRepo(), trial: true })'])
+    expect(calls(`${HEAD}${fixture};`).all, fixture).toStrictEqual([]);
+  expect(assembling()).toContain('test/scripts/starter-generator.test.ts');
 });
 
 test('starter-release/AC-25: no test assembles the real repository in an app', () => {

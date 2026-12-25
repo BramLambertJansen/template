@@ -122,7 +122,7 @@ describe('a local tag', () => {
     write(kit.work, 'README.md', 'only local\n');
     git(kit.work, ['tag', '-f', TAG, commit(kit.work, ['README.md'])]);
     const main = revision(kit.starter, 'refs/heads/main');
-    const expected = starterCommit(kit, assembly(kit, released), { parents: [main] });
+    const expected = starterCommit(kit, assembly(kit, released, TAG), { parents: [main] });
 
     expect(release(kit, [TAG])).toStrictEqual(printed(PR_LINE));
     const pushed = revision(kit.starter, `refs/heads/${BRANCH}`);

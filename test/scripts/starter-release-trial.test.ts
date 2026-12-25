@@ -11,6 +11,7 @@ import {
   KIT,
   intercept,
   newKit,
+  readCard,
   refs,
   refused,
   release,
@@ -69,6 +70,16 @@ test('starter-release/AC-14: a trial of an untagged commit writes nothing and ke
   expect(header('README.md')).toContain('+the kit after the release');
 });
 
+test('app-knows-its-kit/AC-11: the card in the kept tree has no tag and the commit of the trial', () => {
+  const kit = newKit();
+  const sha = revision(kit.kit, 'refs/heads/main');
+  const result = release(kit, ['--trial', sha]);
+  expect({ status: result.status, stderr: result.stderr }).toStrictEqual({ status: 0, stderr: '' });
+  const tree = /; tree (.+), diff /.exec(result.stdout)?.[1] ?? '';
+  const card = readCard(readFileSync(path.join(tree, '.kit/owned.json'), 'utf8'));
+  expect([card.tag, card.commit]).toStrictEqual([null, sha]);
+});
+
 describe('a trial of a commit with another assembler', () => {
   const file = 'scripts/kit/starter-error.mjs';
 
@@ -96,7 +107,7 @@ describe('a trial of a commit with another assembler', () => {
     const { kit, sha } = changed(false);
     expect(release(kit, ['--trial', sha])).toStrictEqual(
       refused(
-        `${file} differs from ${sha}, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> in a checkout of it`,
+        `${file} differs from ${sha}, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> --trial in a checkout of it`,
       ),
     );
   });
