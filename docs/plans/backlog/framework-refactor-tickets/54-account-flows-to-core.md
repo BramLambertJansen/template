@@ -2,7 +2,7 @@
 
 **What to build:** login, invitation, own account and the rest of account management also come from core.
 
-**Blocked by:** 49, 53
+**Blocked by:** 49, 53; from piece 3 on also PR 3 of 51
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
@@ -29,11 +29,11 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 |---|---|---|---|
 | 1 | The browser loads the sign-in client (`src/core/web/lib/auth.ts`) only where it is needed: the screens that use it import it in their own chunk, sign-out loads it on demand | nothing | the entry stays below 172 kB and `/login` above the entry below 45; sign-out works; a failed sign-out, also when the chunk does not load, shows an error and keeps the session |
 | 2 | `safeRedirect` compares whole path segments. Today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe, not an open redirect) | nothing | such a path opens after sign-in; another origin and the login page itself, also with a query or a deeper segment, are still refused |
-| 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22 and AC-33; the examples no longer point to a file that moved |
-| 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24 |
-| 5 | Own account (spec PR 5) | 4 | AC-25 |
-| 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31 |
-| 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29 and the boxes above |
+| 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22 and AC-33; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
+| 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24; AC-22 and AC-33 for its error codes |
+| 5 | Own account (spec PR 5) | 4 | AC-25; AC-22 and AC-33 for its error codes |
+| 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31; AC-22 and AC-33 for its error codes |
+| 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29 and what is left of the boxes above |
 
 PR 4 of ticket 51 and piece 5 both touch `src/web/ui/index.ts`; neither waits, whoever lands second brings it in line.
 
@@ -51,10 +51,13 @@ account routes in the entry; an estimate, so each piece measures again:
 Each lands in the spec with the piece that needs it.
 
 - Piece 1: `AccountWeb.auth` in "Public surface" and the line "Auth client" describe a client that is made in the entry.
-- Piece 3: the skills, the golden path and the templates of the starter that name `src/api/routes/accounts.ts` as the example change here and not in PR 7, otherwise they point to a file that is gone.
+- Piece 3: every live text that names `src/api/routes/accounts.ts` as the example (`git grep`: skills, rules, golden path, spec templates, `docs/operations/`, `starter/`) goes to `src/api/routes/files.ts` here and
+  not in PR 7, otherwise it points to a file that is gone. Piece 7 keeps the examples of the web part.
 - Every piece: "Existing tests that change" is a sweep of 22 December 2026. Sweep again; for example `refresh-failure.test.tsx` came later, and stays in `src/web/` because it renders the router of the app.
 - Piece 7: the overviews of ST-22 do not exist yet, so nothing moves there.
 
-### Open decision
+### Open decisions
 
-A claude-security scan at pieces 4 and 6? The owner chose none for ticket 53. Recommendation: yes, because passwords and links from outside come in there. Ask it on the plan card of those pieces.
+- **Piece 1, sign-out after a deploy.** An open tab can ask for a chunk that is gone, and no code handles a failed chunk load. Recommendation: the error then says to reload the page. Settle it on the plan card.
+- **Piece 1, the budget.** Nothing keeps the gain while the budget stays 190. Recommendation: lower `entry` in `src/web/bundle-budget.ts` in that PR.
+- **Pieces 4 and 6.** A claude-security scan at pieces 4 and 6? The owner chose none for ticket 53. Recommendation: yes, because passwords and links from outside come in there. Ask it on the plan card of those pieces.
