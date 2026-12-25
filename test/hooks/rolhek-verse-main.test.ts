@@ -228,3 +228,38 @@ describe('rolhek-vooraf/AC-6: fresh main: the form with --no-track', () => {
     expect(verdict('git fetch origin main && git checkout -b feat/x origin/main', 'developer')).toBe('allow');
   });
 });
+
+describe('gate-launchers/AC-13: fresh main reads the same launchers', () => {
+  test.each(['nice -n 5', 'time -p', 'env -i', 'setsid', 'flock /tmp/l'])(
+    'gate-launchers/AC-13 refused: a new branch behind %s without a fetch',
+    (launcher) => {
+      const command = `${launcher} git switch -c feat/x origin/main`;
+
+      for (const role of ROLLEN) expect(decision(command, role).deny.join('\n'), role).toContain(STARTVORM);
+    },
+  );
+
+  test.each(['timeout 60', 'timeout -k 5 60', 'nice -n 5'])(
+    'gate-launchers/AC-13 allowed: a fetch behind %s counts as the fetch',
+    (launcher) => {
+      const command = `${launcher} git fetch origin main && git switch -c feat/x origin/main`;
+
+      expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    },
+  );
+
+  test('gate-launchers/AC-13 refused: a fetch behind env -C ../x does not count', () => {
+    const command = 'env -C ../x git fetch origin main && git switch -c feat/x origin/main';
+
+    for (const role of ROLLEN) expect(decision(command, role).deny.join('\n'), role).toContain(STARTVORM);
+  });
+
+  test.each(['setsid', 'setsid -w', '/usr/bin/setsid', 'nice -n 5 setsid'])(
+    'gate-launchers/AC-13 refused: a fetch behind %s does not count',
+    (launcher) => {
+      const command = `${launcher} git fetch origin main && git switch -c feat/x origin/main`;
+
+      for (const role of ROLLEN) expect(decision(command, role).deny.join('\n'), role).toContain(STARTVORM);
+    },
+  );
+});

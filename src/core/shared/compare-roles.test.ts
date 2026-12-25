@@ -13,11 +13,11 @@ const rows = [
 const EQUAL = { onlyInRegister: [], onlyInRows: [], beheerDiffers: [] };
 
 describe('compareRoles', () => {
-  test('rollenregister/AC-13: gelijk register en rijen: geen verschil', () => {
+  test('rollenregister/AC-13: equal registry and rows: no difference', () => {
     expect(compareRoles(roles, rows)).toStrictEqual(EQUAL);
   });
 
-  test('rollenregister/AC-13: een rol alleen in het register', () => {
+  test('rollenregister/AC-13: a role only in the registry', () => {
     expect(
       compareRoles(
         roles,
@@ -29,14 +29,14 @@ describe('compareRoles', () => {
     });
   });
 
-  test('rollenregister/AC-13: een rol alleen in de rijen', () => {
+  test('rollenregister/AC-13: a role only in the rows', () => {
     expect(compareRoles(roles, [...rows, { name: 'spook', beheer: true }])).toStrictEqual({
       ...EQUAL,
       onlyInRows: ['spook'],
     });
   });
 
-  test('rollenregister/AC-13: een andere beheervlag, in beide richtingen', () => {
+  test('rollenregister/AC-13: a different beheer flag, in both directions', () => {
     const flipped = rows.map((row) =>
       row.name === 'user' || row.name === 'admin' ? row : { ...row, beheer: !row.beheer },
     );

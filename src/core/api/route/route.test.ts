@@ -148,6 +148,6 @@ describe('defineRoute and createApp', () => {
     );
     expect(() =>
       defineContract({ ...base, path: '/api/a', input: z.object({}).strict(), permission: 'notes:read' }),
-    ).toThrow('zonder /api');
+    ).toThrow('without /api');
   });
 });

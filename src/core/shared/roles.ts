@@ -28,11 +28,11 @@ const BASE_ROLES = { user: { beheer: false }, admin: { beheer: true } } as const
 const ROLE_NAME = /^[a-z][a-z0-9_]*$/;
 
 function assertRoleName(name: string): void {
-  if (Object.hasOwn(BASE_ROLES, name)) throw new Error(`defineRoles: '${name}' is een basisrol van core`);
+  if (Object.hasOwn(BASE_ROLES, name)) throw new Error(`defineRoles: '${name}' is a base role of core`);
   if (!ROLE_NAME.test(name))
-    throw new Error(`defineRoles: rolnaam ${JSON.stringify(name)} past niet op ^[a-z][a-z0-9_]*$`);
+    throw new Error(`defineRoles: role name ${JSON.stringify(name)} does not match ^[a-z][a-z0-9_]*$`);
   if (name.length > ROLE_NAME_MAX_LENGTH) {
-    throw new Error(`defineRoles: rolnaam '${name}' is langer dan ${String(ROLE_NAME_MAX_LENGTH)} tekens`);
+    throw new Error(`defineRoles: role name '${name}' is longer than ${String(ROLE_NAME_MAX_LENGTH)} characters`);
   }
 }
 

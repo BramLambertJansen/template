@@ -18,6 +18,14 @@ export const coreErrorCodes = [
   'UPSTREAM_TIMEOUT',
   // File storage (spec bestandsopslag, OV-18): only createFileService (src/core/api/storage) throws it.
   'STORAGE_UNAVAILABLE',
+  // Account management (spec accountbeheer).
+  'ALREADY_ACTIVE',
+  'LAST_ADMIN',
+  // Spec accountbeheer-uitbreiding, ADR 0043.
+  'OWN_ACCOUNT',
+  'ACCOUNT_INVITED',
+  'ACCOUNT_BLOCKED',
+  'ACCOUNT_DEACTIVATED',
 ] as const;
 
 export type CoreErrorCode = (typeof coreErrorCodes)[number];

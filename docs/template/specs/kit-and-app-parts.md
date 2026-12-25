@@ -60,9 +60,9 @@ n/a — no route, contract or error code is added or changed.
 | ids | `src/core/shared/ids.ts` | `src/shared/ids.ts` | nothing | an own `UserId` is the same brand, so harmless |
 | id columns | `scripts/db/kit-ids.json` (new) | `db/ids.json` | the six `app.*` rows; `public.files.id` stays, its brand is app code | `pnpm db:generate` throws |
 | audit actions | the database, prefix `core.` | `src/shared/audit.ts` | nothing | `defineAuditActions` throws, as now |
-| contracts, routes | none until 53 | `src/shared/contracts/index.ts`, `src/api/app.ts` | nothing | `createApp` refuses a double route, as now |
+| contracts, routes | `src/core/shared/account/contracts.ts`, `createAccountApi` in `src/core/api/account/index.ts` | `src/shared/contracts/index.ts`, `src/api/app.ts` | nothing | `createApp` refuses a double route, as now |
 | jobs | the core jobs, numbers 1 to 99 | `src/api/jobs/index.ts`, from 100 | nothing | the runner refuses a double number, as now |
-| services | none until 53 | `src/api/services.ts` | nothing | comes with the first kit service, see "Also affects" |
+| services | `src/core/api/account/services.ts`, since account-module PR 3 | `src/api/services.ts` | nothing | the refusal comes with account-module PR 5 (OV-5 there), see "Also affects" |
 | menu | none: the kit has no menu item | `src/web/lib/nav.ts` | nothing | n/a |
 | error texts | `src/core/web/copy/errors.ts` | `src/web/copy/errors.ts` | nothing; reads through `overrideTexts` | override allowed |
 | screen texts | `src/core/web/copy/design-system.ts` (new) | `src/web/copy/ui.ts` | the groups `designSystem` and `schillen` | override allowed; an unknown key throws |
@@ -450,7 +450,7 @@ Every job does steps 1 to 3 and 5 itself. A job stops after 30 minutes (`.github
 |---|---|---|
 | `test:db` | `pnpm test:db` | 8 minutes |
 | `ui:check` 1/2 and 2/2 | `pnpm ui:check`, each its half | 8 minutes |
-| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:69-72` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`, `check:policies`; then step 6 | 12 minutes |
+| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:69-72` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`; then step 6 | 12 minutes |
 
 The estimates start from the times in ADR 0076; the real ones go in the PR. When a check is red, the script copies `.runner-output/` of the proof app to that of the checkout, because the job uploads only that one (`ci.yml:165`).
 

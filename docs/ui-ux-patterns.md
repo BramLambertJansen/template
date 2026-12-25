@@ -19,6 +19,8 @@ and with working examples on `/design-system`. No new API route, permission, mig
 - `UnsavedChangesGuard` links an explicit `when` to TanStack Router and the existing ConfirmDialog. On internal
   navigation the user can stay or discard changes and continue the original navigation. Reloading/
   closing uses the native browser warning. With `busy` the confirmation may not interrupt a running save.
+  An expired session does not wait for it: the tab goes to the sign-in screen and the input is lost
+  (`leaveExpiredSession`, `src/web/lib/router.ts`).
   Mount the guard as long as the form exists; local cancelling is confirmed explicitly in the detail recipe.
 - A failed background refresh never throws away what `AsyncView` already shows (`src/core/web/ui/async-view.tsx`,
   `retainsData`): on a network or server error and on a 429 the content stays mounted; any other ApiError with a 4xx

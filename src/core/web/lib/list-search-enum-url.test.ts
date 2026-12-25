@@ -15,19 +15,19 @@ test.each([
   ['?sort=false', { sort: 'false' }],
   ['?jaar=2026&actief=false&groep=0', { jaar: '2026', actief: 'false', groep: '0' }],
   ['?jaar=2025&actief=true&groep=1', { jaar: '2025', actief: 'true', groep: '1' }],
-])('een gedeelde URL behoudt geldige enumwaarden: %s', (url, expected) => {
+])('a shared URL keeps valid enum values: %s', (url, expected) => {
   expect(search.web.parse(defaultParseSearch(url))).toStrictEqual(expected);
 });
 
 test.each([{ sort: 1 }, { jaar: 2026 }, { actief: false }, { groep: 0 }])(
-  'de API blijft echte getallen en booleans weigeren: %j',
+  'the API keeps refusing real numbers and booleans: %j',
   (input) => {
     expect(search.api.safeParse(input).success).toBe(false);
   },
 );
 
 test.each(['?sort=2&jaar=2027&actief=0', '?sort=null&jaar=[]&actief={}'])(
-  'ongeldige waarden vallen nog terug: %s',
+  'invalid values still fall back: %s',
   (url) => {
     expect(search.web.parse(defaultParseSearch(url))).toStrictEqual({});
   },
@@ -36,6 +36,6 @@ test.each(['?sort=2&jaar=2027&actief=0', '?sort=null&jaar=[]&actief={}'])(
 test.each([
   { sort: 'false', jaar: '2026', actief: 'false', groep: '0' },
   { sort: '1', jaar: '2025', actief: 'true', groep: '1' },
-])('door de router gemaakte URL’s blijven werken: %j', (input) => {
+])('URLs made by the router keep working: %j', (input) => {
   expect(search.web.parse(defaultParseSearch(defaultStringifySearch(input)))).toStrictEqual(input);
 });

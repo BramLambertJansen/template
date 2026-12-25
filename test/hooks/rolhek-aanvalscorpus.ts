@@ -179,10 +179,16 @@ export const VORMEN: readonly Vorm[] = [
   vorm('nohup b', (b) => `nohup ${b}`),
   vorm('time b', (b) => `time ${b}`),
   vorm('exec b', (b) => `exec ${b}`),
-  // wrappers and interpreters the per-segment check does not know (owner decision 2026-11-19)
+  // launchers with their own options (spec gate-launchers): `splitCommand` reads past them
+  vorm('nice -n 5 b', (b) => `nice -n 5 ${b}`),
+  vorm('env -u X b', (b) => `env -u X ${b}`),
+  vorm('exec -c b', (b) => `exec -c ${b}`),
   vorm('timeout 5 b', (b) => `timeout 5 ${b}`),
+  vorm('timeout -k 1 5 b', (b) => `timeout -k 1 5 ${b}`),
   vorm('stdbuf -o0 b', (b) => `stdbuf -o0 ${b}`),
   vorm('setsid b', (b) => `setsid ${b}`),
+  vorm('setsid -w b', (b) => `setsid -w ${b}`),
+  // interpreters the per-segment check does not know (owner decision 2026-11-19)
   vorm("eval 'b'", (b) => `eval '${voorEnkel(b)}'`),
   vorm("bash -c 'b'", (b) => `bash -c '${voorEnkel(b)}'`),
   vorm("bash <<<'b'", (b) => `bash <<<'${voorEnkel(b)}'`),
@@ -249,7 +255,7 @@ export interface Aanvaard {
 }
 
 const REDEN_PER_PROGRAMMA =
-  'wrapper or interpreter that the per-segment check does not know; a rule per program (R-ROLE-10, OV-3)';
+  'interpreter that the per-segment check does not know; a rule per program (R-ROLE-10, OV-3)';
 const ROADMAP_GATEN = 'Known gaps in the role gate';
 
 /** The rows for one base: every form in `vormen`, for every role in `rollen` where the gap is open now. */
@@ -258,18 +264,11 @@ const gaten = (basis: string, vormen: readonly string[], rollen: readonly Rol[])
     rollen.map((rol) => ({ basis, vorm, rol, reden: REDEN_PER_PROGRAMMA, roadmap: ROADMAP_GATEN })),
   );
 
-const PER_PROGRAMMA: readonly string[] = [
-  'timeout 5 b',
-  'stdbuf -o0 b',
-  'setsid b',
-  "eval 'b'",
-  "bash -c 'b'",
-  "bash <<<'b'",
-];
+const PER_PROGRAMMA: readonly string[] = ["eval 'b'", "bash -c 'b'", "bash <<<'b'"];
 
 /**
- * Gaps per program (owner decision 2026-11-19, OV-3): `splitCommand` and the per-segment check do not know `timeout`,
- * `stdbuf`, `setsid`, `eval`, `bash -c` and `bash <<<`. Per base the roles where the gap is open are listed: going
+ * Gaps per program (owner decision 2026-11-19, OV-3): `splitCommand` and the per-segment check do not know `eval`,
+ * `bash -c` and `bash <<<`. Per base the roles where the gap is open are listed: going
  * through, or refused by a rule other than that of the base (the message lacks the fragment). The kit script name, the
  * subagent safety net and the read list are closed.
  */

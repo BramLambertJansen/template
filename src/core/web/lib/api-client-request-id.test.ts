@@ -23,11 +23,11 @@ async function failure(): Promise<ApiError> {
     if (error instanceof ApiError) return error;
     throw error;
   }
-  throw new Error('call slaagde onverwacht');
+  throw new Error('call succeeded unexpectedly');
 }
 
 describe('ApiError.requestId', () => {
-  test('foutreferentie/AC-1: code, status en requestId uit de foutbody; message blijft de code', async () => {
+  test('foutreferentie/AC-1: code, status and requestId from the error body; message stays the code', async () => {
     respond(Response.json({ code: 'INTERNAL_ERROR', requestId: id }, { status: 500 }));
     const error = await failure();
     expect(error.code).toBe('INTERNAL_ERROR');
@@ -37,44 +37,44 @@ describe('ApiError.requestId', () => {
   });
 
   test.each([
-    ['ontbreekt', {}],
-    ['getal', { requestId: 42 }],
+    ['missing', {}],
+    ['number', { requestId: 42 }],
     ['null', { requestId: null }],
     ['object', { requestId: { id } }],
-    ['leeg', { requestId: '' }],
-    ['65 tekens', { requestId: 'a'.repeat(65) }],
-    ['spatie', { requestId: 'a b' }],
-    ['kleiner-dan', { requestId: '<script>' }],
+    ['empty', { requestId: '' }],
+    ['65 characters', { requestId: 'a'.repeat(65) }],
+    ['space', { requestId: 'a b' }],
+    ['less-than', { requestId: '<script>' }],
     ['slash', { requestId: 'a/b' }],
-    ['regeleinde', { requestId: 'a\nb' }],
-    ['apostrof', { requestId: "a'b" }],
-  ])('foutreferentie/AC-2: requestId %s wordt null, code zoals vandaag', async (_, extra) => {
+    ['line break', { requestId: 'a\nb' }],
+    ['apostrophe', { requestId: "a'b" }],
+  ])('foutreferentie/AC-2: requestId %s becomes null, code as today', async (_, extra) => {
     respond(Response.json({ code: 'NOT_FOUND', ...extra }, { status: 404 }));
     const error = await failure();
     expect(error.requestId).toBeNull();
     expect(error.code).toBe('NOT_FOUND');
   });
 
-  test('foutreferentie/AC-3: een antwoord dat geen JSON is geeft INTERNAL_ERROR zonder requestId', async () => {
+  test('foutreferentie/AC-3: a response that is not JSON gives INTERNAL_ERROR without a requestId', async () => {
     respond(new Response('<html>Bad gateway</html>', { status: 502, headers: { 'content-type': 'text/html' } }));
     const error = await failure();
     expect(error.code).toBe('INTERNAL_ERROR');
     expect(error.requestId).toBeNull();
   });
 
-  test('foutreferentie/AC-5: devLoginAs geeft de requestId mee', async () => {
+  test('foutreferentie/AC-5: devLoginAs passes the requestId on', async () => {
     respond(Response.json({ code: 'INTERNAL_ERROR', requestId: id }, { status: 500 }));
     await expect(client.devLoginAs('user')).rejects.toMatchObject({ status: 500, requestId: id });
   });
 
-  test('de constructor valideert: een ongeldige of ontbrekende id wordt null', () => {
+  test('the constructor validates: an invalid or missing id becomes null', () => {
     expect(new ApiError('INTERNAL_ERROR', 500, '<script>').requestId).toBeNull();
     expect(new ApiError('INTERNAL_ERROR', 500).requestId).toBeNull();
   });
 });
 
 describe('supportReference', () => {
-  test('foutreferentie/AC-6: alleen een ApiError ≥ 500 met geldige id geeft een referentie', () => {
+  test('foutreferentie/AC-6: only an ApiError ≥ 500 with a valid id gives a reference', () => {
     expect(supportReference(new ApiError('INTERNAL_ERROR', 500, id))).toBe(id);
     expect(supportReference(new ApiError('UNAVAILABLE', 503, id))).toBe(id);
     expect(supportReference(new ApiError('CONFLICT', 499, id))).toBeNull();
