@@ -51,7 +51,7 @@ describe('skill tdd', () => {
   const breakStep = (): string => section('See it fail').match(/^5\. .*$/m)?.[0] ?? '';
 
   test('the skill tdd has a step after green in which whoever built the code breaks it and sees a test fail', () => {
-    for (const term of ['all is green', 'assertion', 'missing test', 'green again'])
+    for (const term of ['all is green', 'break every condition', 'must fail', 'missing test', 'green again'])
       expect(breakStep()).toContain(term);
   });
 
