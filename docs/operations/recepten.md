@@ -173,6 +173,8 @@ For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit
 
 - The pre-push stops a push when the branch, HEAD or an outgoing ref moved while the gates ran, or when the pushed branch
   is not the checked-out commit (#1517, `scripts/kit/push-drift.mjs`). Push again from a worktree nobody else uses.
+- It also stops a push before the gates when a skill, agent or hook file differs from the commit (#1741, #1747,
+  `scripts/kit/push-old-files.mjs`): those showed only as red tests after minutes.
 - Before staging (#1104), inspect `git diff --cached --name-status`. Adding a path keeps earlier work staged.
   Before signing, review all of `git diff --cached`. Stop on unrelated changes and leave them intact.
   `git diff` shows unstaged edits, even in a staged file.
