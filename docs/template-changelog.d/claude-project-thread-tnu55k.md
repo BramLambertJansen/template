@@ -17,4 +17,5 @@ kind: changed
 - Take `newPasswordInput` from `src/core/shared/account/schemas.ts`.
 - Pass `paths` in every own call of `createAuth`.
 - `defineAccountPaths` also refuses `/assets` and every path below it: the server answers those itself.
+- In `vite.config.ts` keep the group `zod` under `codeSplitting` next to an own group: without it the browser reports a CSP violation at every start of the built app.
 - Keep the route file of the invitation outside `_app`: it is public, and the registration test refuses it inside a layout with a guard.
