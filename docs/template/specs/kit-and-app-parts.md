@@ -428,7 +428,7 @@ PR 3:
 - **kit-app-parts/AC-77** — A PR that changes `test/security/app/oracle.ts` (new) or `test/security/app/resources.ts` (new) is refused as one that touches a floor file, with the path. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **kit-app-parts/AC-78** — In the assembled starter the two files of `test/security/app/` have class seed, `test/security/join.ts` (new) and `test/security/app-parts.test.ts` (new) have class kit, and `test/security/app-parts-template.test.ts` (new) is not in it. Test: `test/scripts/starter-classes.test.ts`
 - **kit-app-parts/AC-79** — In `ownership.int.test.ts` and `self.int.test.ts` a test that expects a named problem from `classificatieProblemen` gives it only literal lists: its body uses none of the values `routes`, `labels`, `routeClassificatie` and `resources`. The five tests of today are named in the test. Test: `test/security/app-parts.test.ts` (new)
-- **kit-app-parts/AC-80** — `new-resource-oracle.test.ts` and `new-resource-security.test.ts` copy no file of `test/security/` from the repo; they write their own app part into the temporary repo. Test: `test/security/app-parts.test.ts` (new)
+- **kit-app-parts/AC-80** — `new-resource-oracle.test.ts` and `new-resource-security.test.ts` copy no file of `test/security/` from the repo; they write their own app part into the temporary repo. Every `test/security/` path in the two files is under `test/security/app/`, and neither `NODIG` nor an `extra` argument holds one; a comparison with a repo file uses the test's own text instead. Test: `test/security/app-parts.test.ts` (new)
 
 PR 4:
 
@@ -493,7 +493,7 @@ PR 4:
 | `test/security/actorsoorten.test.ts`, `test/security/routes.int.test.ts` | 3 | the text of the two role messages and, in the first, of the message for a permission outside the oracle |
 | `test/security/ownership.int.test.ts`, `self.int.test.ts`, `sample-for.test.ts`, `sample-voor.test.ts` | 3 | the path and constant in the expected messages; titles stay. In the first two, five tests get literal routes, classes and resources (AC-79) |
 | `test/scripts/starter-generator.test.ts` | 3 | `SECURITY_FILES` becomes the two app files, and their changes are applied too (AC-35) |
-| `test/scripts/fixtures/english-conversion/strings/s.json`, `strings/p.json` | 3 | the kept texts with the old paths |
+| `test/scripts/fixtures/english-conversion/strings/s.json`, `strings/p.json` | 3 | the kept texts with the old paths and old constant names |
 | `db/tests/functies.sql`, `security.sql`, `schrijfbaarheid.sql`, `purge_expired.sql` | 2 | exact lists become the kit rows plus the registered app rows; new asserts on kit names and table names; the plan number; in `functies.sql` a blank reason no longer counts as a reason, also in a kit row |
 | `test/scripts/pr-merge-vloer.test.ts`, `test/scripts/floor-files.test.ts` | 2, 3 | extra rows for the new floor files and the rename out of `.sql`; the second compares `VLOER_EIGEN` exactly |
 | `test/scripts/starter-classes.test.ts` | 2 | rows for the new classes |
@@ -519,7 +519,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 
 - The rows, texts and tests of the account code (tickets 53 and 54) and the kit part of contracts, routes and services that come with them.
 - `.kit/owned.json`, `check:kit` and the landing floor (55, 56).
-- Generator tests that use the name `invoices` on a copy of the app's own `src/shared/permissions.ts`: in an app with a resource `invoices` the generator refuses that name, so they are red there, today already and apart from the security part.
+- In PR 3: generator tests that use the name `invoices` on a copy of the app's own `src/shared/permissions.ts`. In an app with a resource `invoices` the generator refuses that name, so they are red there, today already and apart from the security part. PR 4 solves it, because its end proof adds a resource; until then the proof uses another name.
 - Any change in behaviour, text or permission, also when a mistake turns up: a separate PR.
 
 ## Test plan
