@@ -64,15 +64,6 @@ export const copy = {
     qrLabel: 'QR-code voor je authenticator-app',
     keyLabel: 'Sleutel',
   },
-  invitation: {
-    title: 'Wachtwoord instellen',
-    passwordLabel: 'Wachtwoord',
-    repeat: 'Wachtwoord herhalen',
-    help: 'Minstens 12 tekens.',
-    submit: 'Wachtwoord instellen',
-    // Spec accountbeheer-uitbreiding: the same page through a reset link (`/uitnodiging?soort=reset`).
-    resetTitle: 'Nieuw wachtwoord instellen',
-  },
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },

@@ -3,12 +3,14 @@ import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { createLoginPolicy } from '../../src/api/login-policy.ts';
-import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { authGateway, createAuth, inviteUser, sendCoreMail, type Auth } from '../../src/core/api/auth/index.ts';
 import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
+import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
+import { APP_NAME } from '../../src/shared/app.ts';
 
 // Test setup for the auth integration tests (runner, ADR 0044): real database as auth_service, real SMTP to Mailpit.
 export function required(name: string): string {
@@ -18,6 +20,7 @@ export function required(name: string): string {
 }
 
 export const APP_ORIGIN = required('APP_ORIGIN');
+const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
 
 export interface TestAppOptions {
   // Opt-in for tests that hold a lock on purpose: the app connections (api_user and auth_service) then fail after that many
@@ -46,6 +49,7 @@ export function createTestApp(options: TestAppOptions = {}) {
     secret: required('AUTH_SECRET'),
     databaseUrl: connectionUrl(required('AUTH_DATABASE_URL'), options),
     clientIpHeader: required('CLIENT_IP_HEADER'),
+    paths: accountPaths,
     sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
     // Spec eigen-account: the general `sendMail` of AuthConfig (the four mails of the email change). As a spread, so that
     // this also compiles before the developer adds the option; after that it is just the option.
@@ -203,7 +207,7 @@ export async function latestMailTo(email: string): Promise<{ subject: string; te
 }
 
 export function tokenFrom(text: string): string {
-  const match = /\/uitnodiging\?token=([^\s]+)/.exec(text);
+  const match = new RegExp(`${accountPaths.invitation}\\?token=([^\\s]+)`).exec(text);
   if (match?.[1] === undefined) throw new Error('no invitation link in the mail');
   return decodeURIComponent(match[1]);
 }

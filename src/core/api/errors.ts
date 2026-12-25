@@ -44,6 +44,9 @@ const STATUS = new Map<string, ErrorStatus>(
     ACCOUNT_INVITED: 409,
     ACCOUNT_BLOCKED: 409,
     ACCOUNT_DEACTIVATED: 409,
+    INVITATION_INVALID: 409,
+    RESET_LINK_INVALID: 409,
+    AUTH_BUSY: 409,
   } satisfies Record<CoreErrorCode, ErrorStatus>),
 );
 

@@ -41,15 +41,15 @@ const MET_GUARD = "{ beforeLoad: guard('accounts:read'), component: X }";
 const REPO = path.resolve(import.meta.dirname, '../..');
 const lees = (bestand: string) => readFileSync(path.join(REPO, bestand), 'utf8');
 
-// Content of src/web/routes/uitnodiging.tsx: a public route without a guard.
-const UITNODIGING = [
+// A made-up public route without a guard.
+const PUBLIC_ROUTE = [
   "import { createFileRoute } from '@tanstack/react-router';",
   "import { z } from 'zod';",
-  "import { InvitationPage } from '#web/features/invitation/invitation-page.tsx';",
+  "import { WelcomePage } from '#web/features/welcome/welcome-page.tsx';",
   '',
-  "export const Route = createFileRoute('/uitnodiging')({",
+  "export const Route = createFileRoute('/welkom')({",
   '  validateSearch: z.object({ token: z.string().optional().catch(undefined) }),',
-  '  component: InvitationRoute,',
+  '  component: WelcomePage,',
   '});',
   '',
 ].join('\n');
@@ -164,17 +164,17 @@ const AC2: Fixture[] = [
 ];
 
 const AC3: Fixture[] = [
-  { name: 'AC-3 invitation content in _app/x.tsx', file: ROUTE, code: UITNODIGING, rule: 'rails/route-guard' },
+  { name: 'AC-3 invitation content in _app/x.tsx', file: ROUTE, code: PUBLIC_ROUTE, rule: 'rails/route-guard' },
   {
     name: 'AC-3 invitation content in login/index.tsx',
     file: 'src/web/routes/login/index.tsx',
-    code: UITNODIGING,
+    code: PUBLIC_ROUTE,
     rule: 'rails/route-guard',
   },
   {
     name: 'AC-3 invitation content in uitnodiging-nieuw.tsx',
     file: 'src/web/routes/uitnodiging-nieuw.tsx',
-    code: UITNODIGING,
+    code: PUBLIC_ROUTE,
     rule: 'rails/route-guard',
   },
   {
@@ -184,10 +184,10 @@ const AC3: Fixture[] = [
     rule: null,
   },
   {
-    name: 'AC-3 allowed: uitnodiging.tsx without guard',
+    name: 'AC-3 refused: uitnodiging.tsx without guard',
     file: 'src/web/routes/uitnodiging.tsx',
-    code: UITNODIGING,
-    rule: null,
+    code: PUBLIC_ROUTE,
+    rule: 'rails/route-guard',
   },
   {
     name: 'AC-3 allowed: __root.tsx as it is now',
@@ -400,7 +400,7 @@ test.each([
     file: ROUTE,
     code: route('{ component: X }'),
     rule: 'rails/route-guard',
-    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}); exception only login.tsx and uitnodiging.tsx.`,
+    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}); exception only login.tsx.`,
   },
   {
     name: 'AC-5 rails/router reports the literal text',
@@ -500,4 +500,37 @@ test('account-module/AC-11: route-guard accepts the thin route form', async () =
 
 test.each(REFUSED)('account-module/AC-11: route-guard refuses %s', async (_, code) => {
   expect(await railsIn(THIN_ROUTE, code)).toStrictEqual(['rails/route-guard']);
+});
+
+// The invitation screen is public: its options have no beforeLoad, and they open only its own screen.
+const INVITATION_ROUTE = 'src/web/routes/uitnodiging.tsx';
+const INVITATION_IMPORT = "import { InvitationPage } from '#core/web/account/invitation/invitation-page.tsx';";
+const invitationThin = (options: string, imports: readonly string[] = [INVITATION_IMPORT, ROUTES_IMPORT]) =>
+  [
+    "import { createFileRoute } from '@tanstack/react-router';",
+    ...imports,
+    `export const Route = createFileRoute('/uitnodiging')(${options});`,
+    '',
+  ].join('\n');
+
+test.each([INVITATION_ROUTE, 'src/web/routes/welkom.tsx'])(
+  'account-module/AC-11: route-guard accepts the thin form of the invitation in %s',
+  async (file) => {
+    const code = invitationThin('{ ...accountRoutes.invitation, component: InvitationPage }');
+
+    expect(await railsIn(file, code)).toStrictEqual([]);
+  },
+);
+
+test.each([
+  [
+    'the public options of the invitation with AccountsPage',
+    invitationThin('{ ...accountRoutes.invitation, component: AccountsPage }', [PAGE_IMPORT, ROUTES_IMPORT]),
+  ],
+  [
+    'the options of the list with InvitationPage',
+    invitationThin('{ ...accountRoutes.accounts, component: InvitationPage }'),
+  ],
+])('account-module/AC-11: route-guard refuses %s', async (_, code) => {
+  expect(await railsIn(INVITATION_ROUTE, code)).toStrictEqual(['rails/route-guard']);
 });

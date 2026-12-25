@@ -2,6 +2,7 @@ import { betterAuth, type BetterAuthPlugin } from 'better-auth';
 import { createAuthEndpoint } from 'better-auth/api';
 import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { type AuthEndpoint, createAuthOptions, DISABLED_PATHS, DISABLED_PREFIXES, OPEN_ENDPOINTS } from './options.ts';
 
 // Spec eigen-account, "Open and closed endpoints of Better Auth". No database: the pool never connects.
@@ -53,6 +54,7 @@ function options() {
   const config = {
     origin: 'https://app.example.test',
     secret: 'x'.repeat(32),
+    paths: defineAccountPaths({}),
     sendInvitation: async () => {},
     sendMail: async () => {},
   };

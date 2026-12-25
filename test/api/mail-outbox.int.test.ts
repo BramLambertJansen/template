@@ -1,8 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { accountContracts } from '../../src/shared/account.ts';
-import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { accountContracts, accountMailTexts, accountPaths } from '../../src/shared/account.ts';
+import { APP_NAME } from '../../src/shared/app.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import {
   AccountNotFoundError,
   createAuth,
@@ -31,6 +32,7 @@ import { gate } from '../jobs/harness.ts';
 import { createAccountTestApp, json, mailCountNow, mailsTo, NEW_PASSWORD } from './account-harness.ts';
 
 const { inviteContract } = accountContracts;
+const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
 
 // The mail outbox from inviting to sending (spec mail-outbox, part B: outbox/AC-15 to AC-26, AC-34 and AC-38), against
 // the real stack: route, Better Auth, `core.mail` from coreJobs as app_jobs, Mailpit and the database (`pnpm test:db`,
@@ -50,6 +52,7 @@ function authWith(sendInvitation: (invitation: Invitation) => Promise<void>): Au
     secret: required('AUTH_SECRET'),
     databaseUrl: required('AUTH_DATABASE_URL'),
     clientIpHeader: required('CLIENT_IP_HEADER'),
+    paths: accountPaths,
     sendInvitation,
     passwordHashing: testPasswordHashing,
   });
@@ -527,7 +530,7 @@ describe('no personal data in row or log (outbox/AC-25, outbox/AC-38)', () => {
       (await t.migrator.query('select to_jsonb(m) as row from app.mail_outbox m where user_id = $1', [id])).rows,
     );
     const text = `${stored}\n${logged.join('\n')}\n${jobLogged.join('\n')}`;
-    for (const secret of [email, token, '/uitnodiging', 'ECONNREFUSED', '127.0.0.1']) {
+    for (const secret of [email, token, accountPaths.invitation, 'ECONNREFUSED', '127.0.0.1']) {
       expect(text).not.toContain(secret);
     }
   });
@@ -548,7 +551,7 @@ describe('no personal data in row or log (outbox/AC-25, outbox/AC-38)', () => {
       'rejected',
       'relay denied',
       '550 <',
-      '/uitnodiging',
+      accountPaths.invitation,
       'Failed to run background task',
     ]) {
       expect(output).not.toContain(secret);

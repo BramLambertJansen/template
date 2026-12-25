@@ -453,7 +453,6 @@
       "src/api/domain/**",
       "src/api/integrations/**",
       "src/api/jobs/**",
-      "src/api/mail/**",
       "src/api/routes/**",
       "src/shared/**",
       {
