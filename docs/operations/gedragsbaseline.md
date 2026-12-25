@@ -94,12 +94,26 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
 
 **Make the copy**, one folder in `$TMPDIR` per run, from a clean worktree: commit a changed skill first. For the old text `<commit>` is the merge base with `main`, otherwise `HEAD`.
 
-- Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> <commit>`. No `git clone`: that leaves a remote to the real repository.
+- Template: run the block below from the root of the worktree, with `<tar>` outside `<copy>`. The copy gets one first commit, so no remote and no history. It leaves out what holds the answer of a task,
+  whatever the skill: `plugins/evals`, `docs/plans` (its reports quote tasks) and every spec that holds trials, so also `land-own-skills.md` and `skill-trial.md`.
+
+```sh
+git archive -o <tar> <commit> -- . ':(exclude)plugins/evals' ':(exclude)docs/plans' ':(exclude)docs/template/specs/app-extensions.md' ':(exclude)docs/template/specs/build-skills.md' ':(exclude)docs/template/specs/deliver.md' ':(exclude)docs/template/specs/handoff.md' ':(exclude)docs/template/specs/intake.md' ':(exclude)docs/template/specs/land-own-skills.md' ':(exclude)docs/template/specs/shared-agents.md' ':(exclude)docs/template/specs/sharper-reviewer.md' ':(exclude)docs/template/specs/skill-trial.md'
+mkdir <copy>
+tar -xf <tar> -C <copy>
+git init <copy>
+git -C <copy> add -A -f
+env -C <copy> git commit -q -m "start state"
+```
+
+- A task that needs history, such as a merge conflict: `git init <copy>` and `git -C <copy> pull <path of the worktree> <commit>` instead; the PR then says that the answer was in the copy. Never `git clone`: that
+  leaves a remote to the real repository.
 - App: `node scripts/kit/starter-assemble.mjs <copy>`, then `git init <copy>` and a first commit. For the old text, run the script inside a template copy of that commit.
 - Check that `git -C <copy> remote` prints nothing.
 - Put `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, in an app also `CLAUDE.kit.md` and `CLAUDE.app.md`, together in one file `<extra>` with `cat`, for a path rule that rule too. `<extra>` and `<out>.jsonl` stand outside the copy, with
   their full path, so the run does not find them.
 - Put the literal task in a file `<task>`, also outside the copy: on the command line the shell would expand a backtick, `$` or quote in it.
+- Before the first run, check by hand that the start state shows the problem and that the run can reach what the task needs: a run with a faulty set-up has no result.
 
 **Start the run** with this line. `env -C` starts it in the copy; a `cd` in a call of its own does not last, because the copy lies outside the worktree, and the run would
 work in the real worktree. It stops at $2. Runs of one skill can go at the same time:
@@ -109,7 +123,8 @@ env -C <copy> claude -p --output-format stream-json --verbose --max-budget-usd 2
 ```
 
 A task that has to run tests needs them allowed, otherwise every run is refused: `pnpm install --frozen-lockfile --offline` in the copy first, and `--allowedTools "Bash(pnpm exec vitest *)" "Bash(git log *)"`
-behind the line above. Allow only what the task needs, and name it in the PR. `.env.example` cannot be read in a copy, so a test that needs it is red there for that reason alone (seen 24 December 2026).
+behind the line above. Allow only what the task needs, and name it in the PR. `.env.example` cannot be read in a copy, so a test that needs it is red there for that reason alone (seen 24 December 2026). Without `plugins/evals`,
+`skill-trial/AC-1` is red in a template copy for that reason alone.
 
 **Read the result:** the folder (not the copy: throw the run away and check `git status` of the worktree), the model, every tool call (`Skill` shows whether a skill loaded) and what the run said in between, what was refused, the price and the final message:
 
