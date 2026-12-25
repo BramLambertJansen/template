@@ -327,6 +327,8 @@ suite or the whole `gate:fast` by hand before the push: the pre-push and CI run 
 Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
+Once, before the commit for review, `node scripts/kit/touched-tests.mjs` runs the unit tests that the change touches, also
+uncommitted, and names what it leaves out (`scripts/kit/touched-tests.mjs:1`).
 
 If only pnpm does not start and the required Node version and project dependencies are demonstrably available, run
 in Bash, from the repository root, the local TypeScript compiler with the same build mode as `typecheck` in `package.json`.
