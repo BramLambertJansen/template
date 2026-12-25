@@ -2,8 +2,8 @@
 
 The build order for the app. The route (lite, full, ultra) is stated in the PR; this path describes full and ultra work. Order:
 first the intake with the plan card (skill `intake`), then the reviewed brief (full) or the approved spec (ultra), and from there from database to screen. Each step points to the file that demonstrates it; copy from the
-account management feature (`src/api/routes/accounts.ts` and friends; its contracts and list route are in core,
-`src/core/shared/account/` and `src/core/api/account/`).
+files feature (`src/api/routes/files.ts` and friends). Account management is in core
+(`src/core/shared/account/`, `src/core/api/account/`): look there for a list with search and sorting.
 
 ## Start with `pnpm new:resource <name>`
 
