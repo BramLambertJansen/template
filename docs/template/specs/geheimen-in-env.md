@@ -151,28 +151,28 @@ bytes. "Refuses with" means: exactly these lines, each after `- BETTER_AUTH_SECR
 - **geheimen-in-env/AC-11** — Given the variable is not set, empty, `1:S1`, `2:S2,1:S1` or the same with spaces around the entries and
   after the colon, then `parseEnv` succeeds everywhere and returns the same `Env` as without the variable, without a new field. So does an
   entry 1 with the value of `AUTH_SECRET`, and one whose secret is a short part, a colon and a long part (only the first colon splits).
-  Test: `src/core/api/env-rotation.test.ts` (new)
+  Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-12** — Given `S1`, only spaces, `1:S1,` or `1:S1,S2`, then `parseEnv` refuses everywhere with
   `entry <n>: not in the form <version>:<secret>` for the entry without a colon (1, 1, 2, 2). Given `2:S2,1:`, with or without a space after it, it
-  refuses with `entry 2: secret is empty`. Test: `src/core/api/env-rotation.test.ts` (new)
+  refuses with `entry 2: secret is empty`. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-13** — Given entry 1 with version `1x`, `01`, `-1`, `+1`, `1.5`, `1e3`, `1 ` (space before the colon), nothing, or
   `9007199254740993` or `1000000000000000000000`, then `parseEnv` refuses everywhere with
-  `entry 1: version is not a whole number without leading zeros`; `0`, `9007199254740992` and `20261225082516000` pass. Test: `src/core/api/env-rotation.test.ts` (new)
+  `entry 1: version is not a whole number without leading zeros`; `0`, `9007199254740992` and `20261225082516000` pass. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-14** — Given `1:S1,2:S2,1:S2`, then `parseEnv` refuses everywhere with
-  `entry 3: version already used by an earlier entry`. Test: `src/core/api/env-rotation.test.ts` (new)
+  `entry 3: version already used by an earlier entry`. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-15** — Given `1:weak`, then `staging` and `production` refuse with `entry 1: shorter than 32 bytes`; given `1:` and
   `S1` followed by `-Demo`, with `entry 1: contains a demo value`. `local` and `test` accept both.
-  Test: `src/core/api/env-rotation.test.ts` (new)
+  Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-16** — Given `2:S2,1:weak`, or a later entry with a demo value, then `parseEnv` succeeds everywhere: the way out for
-  an environment that AC-15 refuses. Test: `src/core/api/env-rotation.test.ts` (new)
+  an environment that AC-15 refuses. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-17** — Given `1:weak,S2,x:` in `staging` with an `AUTH_SECRET` of 28 bytes, then one error names the `AUTH_SECRET` rule and
   the four broken rules (entry 1 length, entry 2 form, entry 3 version and empty secret). Given `S1` in `local` and no
-  `AUTH_DATABASE_URL`, it names both variables. Test: `src/core/api/env-rotation.test.ts` (new)
+  `AUTH_DATABASE_URL`, it names both variables. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-18** — Given each refused value of AC-12 through AC-15, and `S1:1` (the secret in the place of the version), then the
   message contains no four consecutive characters of a secret and not the refused version text (if not empty), and `error.cause` is `undefined`; the literal
-  `<version>:<secret>` and the position from AC-12 are allowed. Test: `src/core/api/env-rotation.test.ts` (new)
+  `<version>:<secret>` and the position from AC-12 are allowed. Test: `src/core/api/env-rotation.test.ts`
 - **geheimen-in-env/AC-19** — Given a valid `BETTER_AUTH_SECRETS`, then a missing or empty `AUTH_SECRET` is still refused everywhere and one of
-  28 bytes in `staging` and `production`, with the same message as without the variable. Test: `src/core/api/env-rotation.test.ts` (new)
+  28 bytes in `staging` and `production`, with the same message as without the variable. Test: `src/core/api/env-rotation.test.ts`
 
 ## Edge cases
 
@@ -203,7 +203,7 @@ bytes. "Refuses with" means: exactly these lines, each after `- BETTER_AUTH_SECR
 For `BETTER_AUTH_SECRETS` (ultra: secrets of sign-in; owner path, so the owner merges):
 
 - `src/core/api/env.ts` (field in `baseSchema`, a pure function for the shape, `checkSecrets`) and
-  `src/core/api/env-rotation.test.ts` (new). `env-schema.test.ts` and `test/auth/secret-rotation.int.test.ts` stay unchanged.
+  `src/core/api/env-rotation.test.ts`. `env-schema.test.ts` and `test/auth/secret-rotation.int.test.ts` stay unchanged.
 - `docs/operations/auth-secret.md`: the last item of "Not there yet" goes, and the two paragraphs after the steps say what `env()` checks,
   what the message looks like, that a wrong **name** still goes unnoticed (so the check stays), and the safe correction per case:
   - No instance ran with this **entry** yet: correct or drop that entry freely. Remove the whole variable only if no instance ever ran
@@ -249,7 +249,7 @@ secrets; `scripts/admin-create.mjs` and `scripts/seed.mjs`, which do not call `e
 - **Regression**: AC-10 by running the existing suites unchanged (`pnpm test`); the existing `readEnv` tests keep working without
   `APP_ENV`.
 - No integration test: no database or network.
-- **Unit** (`src/core/api/env-rotation.test.ts` (new), `parseEnv`): AC-11 through AC-19, `test.each` over the four environments. The existing
+- **Unit** (`src/core/api/env-rotation.test.ts`, `parseEnv`): AC-11 through AC-19, `test.each` over the four environments. The existing
   `test/auth/secret-rotation.int.test.ts` runs unchanged as regression (`pnpm test:db`).
 
 ## Open questions
