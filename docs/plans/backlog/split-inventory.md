@@ -164,7 +164,9 @@ another density and font, and the component `Meter` (steps: spec `kit-and-app-pa
   end proof").
 - App tests the app had to adapt, as it replaced what they expect: `src/shared/permissions.test.ts`, `src/web/routes.test.tsx`,
   `src/web/copy/errors.test.ts`, `src/api/jobs/index.test.ts`, `e2e/accounts.spec.ts` and `e2e/shell.spec.ts`.
-- Not proven: applying a newer kit to this app (tickets 55 and 56), the image and the smoke test.
+- Not proven: applying a newer kit to this app (tickets 55 and 56), the image and the smoke test, and `check:migrations` and the app's own
+  `check:snapshot`, which compare with a `main` that the new repository does not have. The install ran `pnpm install --frozen-lockfile`
+  through `scripts/kit/pnpm-installeer.mjs` of the template, not through the app's own `scripts/bootstrap.sh`.
 
 **What stays out of the starter's CI on purpose**
 
