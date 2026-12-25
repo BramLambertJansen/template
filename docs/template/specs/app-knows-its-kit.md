@@ -8,7 +8,7 @@ namespace: app-knows-its-kit
 Ticket 55 of the plan `framework-refactor` (D26, D46; `docs/plans/backlog/app-updates.md` §3, §6, §13). Ultra: it decides what an app later trusts as "from the kit", and it changes `.kit/**`. The tester writes the
 tests of the ACs marked **risk** first; the owner lands the PR. No new ADR: the decisions stand in D26, D46 and [ADR 0130](../adr/0130-release-to-the-starter-repository.md).
 
-The ticket goes in four PRs. This spec works out **PR 1** only; PR 2 to 4 get their ACs here later (see "Later PRs").
+The ticket goes in four PRs. This spec works out **PR 1** only; PR 2 is in [check-kit](check-kit.md), and PR 3 and 4 get their ACs later (see "Later PRs").
 
 | PR | Holds | Waits for |
 |---|---|---|
@@ -259,7 +259,7 @@ No allow rule for `node scripts/kit/starter-assemble.mjs` exists and none is add
 
 ### Later PRs
 
-No ACs yet; only what they need from the card and the classes, so that PR 1 does not have to change for them.
+Only what they need from the card and the classes, so that PR 1 does not have to change for them. The ACs of PR 2 are in [check-kit](check-kit.md).
 
 - **PR 2** reads from the card on `main` which starter and tag to fetch, and compares the release hash of the fetched files with the one on `main` before it runs any code from the tag. So that hash is computed from git data alone. It compares `kitFiles` with the
   app, `src/core/api/db/schema.ts` included, and `seedFiles` with the card on `main` or in the tag. A card without a tag names no release.
