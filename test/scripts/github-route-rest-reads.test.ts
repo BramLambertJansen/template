@@ -74,6 +74,8 @@ describe('github-route/AC-20 CI runs', () => {
     const merged = Array.from({ length: 20 }, (_, i) => ({
       number: i,
       head: { ref: `b${String(i)}` },
+      // CHANGED (leesbudget/AC-7, R-TEST-02): the trend counts per period of the PR, so the list also has `created_at`.
+      created_at: '2026-11-30T00:00:00Z',
       merged_at: `2026-12-${String(i + 1).padStart(2, '0')}T00:00:00Z`,
     }));
     const fake = fakeGh(
@@ -85,7 +87,7 @@ describe('github-route/AC-20 CI runs', () => {
     expect(prs?.map((p) => p.ciRood)).toEqual(Array.from({ length: 20 }, () => 1));
     expect(fake.calls()[1]?.slice(0, 2)).toEqual([
       'api',
-      'repos/{owner}/{repo}/actions/runs?branch=b19&per_page=100&page=1',
+      'repos/{owner}/{repo}/actions/runs?branch=b19&per_page=100&page=1&created=2026-11-30T00%3A00%3A00Z..2026-12-20T00%3A00%3A00Z',
     ]);
   });
 });
