@@ -1,12 +1,12 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import * as ui from '#web/ui/index.ts';
+import * as ui from '#web/ui/kit.ts';
 import { DataDisplayExamples } from './data-display-examples.tsx';
 import { exampleTarget } from './example-targets.ts';
 
 afterEach(cleanup);
 
-test('csv-export/AC-11: ExportCsvButton en toCsv komen uit de barrel src/web/ui/index.ts', () => {
+test('csv-export/AC-11: ExportCsvButton en toCsv komen uit de barrel src/web/ui/kit.ts', () => {
   expect(typeof ui.ExportCsvButton).toBe('function');
   expect(ui.toCsv([], [{ header: 'Naam', value: (row: string) => row }])).toBe('﻿Naam');
   // Types exist only at compile time: these assignments fail in typecheck if the barrel does not export them.

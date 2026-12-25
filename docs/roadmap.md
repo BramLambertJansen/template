@@ -558,7 +558,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
     back when: a visual or accessibility bug slips through
   - jscpd, knip, ast-grep;
     back when: review repeatedly finds copies, dead code or a wrong pattern
-  - mutation testing;
+  - a tool for mutation testing (by hand since 25 December 2026, skill `tdd`);
     back when: there is critical calculation or money logic
   - automatic merging by Renovate and OpenTelemetry;
     back when: the base runs stably

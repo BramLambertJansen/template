@@ -130,12 +130,12 @@ async function kolomProblemen(spelers: Spelers, tabel: string, doel: UpdateDoel)
   const mag = okSchema.safeParse(recht.rijen[0]);
   if (!bestaatKolom.success || !bestaatKolom.data.ok) {
     return [
-      `${tabel}: column ${doel.kolom} from ${doel.bron} does not exist in ${tabel}; use the column name (test/security/resources.ts)`,
+      `${tabel}: column ${doel.kolom} from ${doel.bron} does not exist in ${tabel}; use the column name (test/security/app/resources.ts)`,
     ];
   }
   if (!mag.success || !mag.data.ok) {
     return [
-      `${tabel}: B has no UPDATE privilege on '${doel.kolom}': choose an updatable column in ${doel.bron} (test/security/resources.ts)`,
+      `${tabel}: B has no UPDATE privilege on '${doel.kolom}': choose an updatable column in ${doel.bron} (test/security/app/resources.ts)`,
     ];
   }
   return [];
@@ -211,7 +211,7 @@ async function updateDeel(spelers: Spelers, tabel: string, regel: ResourceRegel)
   if (recht.uitkomst === 'onbekend') return { problemen: [recht.probleem], meldingen: [], doel: undefined };
   if (recht.uitkomst === 'recht') {
     const doel = updateDoel(regel);
-    const ontbreekt = `${tabel}: sample.update is missing or empty: the app role has UPDATE privilege, choose an updatable column in sample.update or sample.updateRij (test/security/resources.ts)`;
+    const ontbreekt = `${tabel}: sample.update is missing or empty: the app role has UPDATE privilege, choose an updatable column in sample.update or sample.updateRij (test/security/app/resources.ts)`;
     return { problemen: doel === undefined ? [ontbreekt] : [], meldingen: [], doel };
   }
   // No privilege: sample.update is not needed. Stricter than just skipping: an update without where must fail for A and
@@ -255,7 +255,7 @@ export async function tabelEigenaarVerslag(spelers: Spelers, resources: Resource
   for (const tabel of await eigenaarTabellen(spelers)) {
     const regel = regelVoor(resources, tabel);
     if (regel === undefined) {
-      problemen.push(`${tabel}: owner table without an entry in resources (test/security/resources.ts)`);
+      problemen.push(`${tabel}: owner table without an entry in APP_RESOURCES (test/security/app/resources.ts)`);
       continue;
     }
     const verslag = await eigenTabelVerslag(spelers, tabel, regel);
@@ -320,7 +320,7 @@ export async function spoofDbProblemen(spelers: Spelers, resources: Resources): 
   for (const tabel of await eigenaarTabellen(spelers)) {
     const regel = regelVoor(resources, tabel);
     if (regel === undefined) {
-      problemen.push(`${tabel}: owner table without an entry in resources (test/security/resources.ts)`);
+      problemen.push(`${tabel}: owner table without an entry in APP_RESOURCES (test/security/app/resources.ts)`);
     } else {
       problemen.push(...(await spoofTabelProblemen(spelers, tabel, regel)));
     }
@@ -345,17 +345,17 @@ export function classificatieProblemen(inventaris: Inventaris): string[] {
   const geclassificeerd = new Set(Object.keys(classificatie));
   const ontbreekt = inventaris.routes
     .filter((label) => !geclassificeerd.has(label))
-    .map((label) => `route '${label}' is not in routeClassificatie (test/security/resources.ts)`);
+    .map((label) => `route '${label}' is not in APP_ROUTES (test/security/app/resources.ts)`);
   const zonderResource = Object.entries(classificatie).flatMap(([label, klasse]) =>
     klasse.scope === 'eigenaar' && !Object.hasOwn(resources, klasse.resource)
       ? [
-          `route '${label}' points to resource '${klasse.resource}', which is not in resources (test/security/resources.ts)`,
+          `route '${label}' points to resource '${klasse.resource}', which is not in APP_RESOURCES (test/security/app/resources.ts)`,
         ]
       : [],
   );
   const zonderRegel = inventaris.eigenaarTabellen
     .filter((tabel) => regelVoor(resources, tabel) === undefined)
-    .map((tabel) => `owner table '${tabel}' has no entry in resources (test/security/resources.ts)`);
+    .map((tabel) => `owner table '${tabel}' has no entry in APP_RESOURCES (test/security/app/resources.ts)`);
   const verouderd = Object.keys(classificatie)
     .filter((label) => !inventaris.routes.includes(label))
     .map((label) => `routeClassificatie holds '${label}', but that route is not in the registry`);
@@ -509,7 +509,8 @@ function lijstQVan(o: EigenaarOpzet, naam: string, label: string): z.core.$ZodTy
 // Preparing a resource: the routes per action, and always two different rows for A and for B.
 async function bereid(o: EigenaarOpzet, naam: string): Promise<Context> {
   const regel = Object.entries(o.resources).find(([sleutel]) => sleutel === naam)?.[1];
-  if (regel === undefined) throw new Error(`resource '${naam}' is not in resources (test/security/resources.ts)`);
+  if (regel === undefined)
+    throw new Error(`resource '${naam}' is not in APP_RESOURCES (test/security/app/resources.ts)`);
   if (!tweedeSample.safeParse(regel.sample).success) throw new Error(`${naam}: sample.createTweede is missing`);
   const kaart = new Map<Actie, string>();
   for (const [label, klasse] of Object.entries(o.classificatie)) {
@@ -568,14 +569,14 @@ function zoekVariant(ctx: Context): { readonly q?: string; readonly problemen: s
   if (q === undefined) {
     return {
       problemen: [
-        `${ctx.naam}: the list contract '${ctx.regel.lijst}' has q, but sample.create has no text value; the search variant was not tried (test/security/resources.ts)`,
+        `${ctx.naam}: the list contract '${ctx.regel.lijst}' has q, but sample.create has no text value; the search variant was not tried (test/security/app/resources.ts)`,
       ],
     };
   }
   if (z.safeParse(ctx.lijstQ, q).success) return { q, problemen: [] };
   return {
     problemen: [
-      `${ctx.naam}: the list contract '${ctx.regel.lijst}' refuses in q the search term from sample.create; the search variant was not tried (test/security/resources.ts)`,
+      `${ctx.naam}: the list contract '${ctx.regel.lijst}' refuses in q the search term from sample.create; the search variant was not tried (test/security/app/resources.ts)`,
     ],
   };
 }
@@ -587,7 +588,7 @@ async function zoektermProblemen(ctx: Context, q: string): Promise<string[]> {
   if (eigen === undefined) throw new Error(`${ctx.naam}: A has no row`);
   if (idsUit(await lijstItems(ctx, 'A', { q })).includes(eigen)) return [];
   return [
-    `${ctx.naam}: the list of A with q '${q}' does not find the row from sample.create, so the search variant proves nothing; put the searched field as the first text value in sample.create (test/security/resources.ts)`,
+    `${ctx.naam}: the list of A with q '${q}' does not find the row from sample.create, so the search variant proves nothing; put the searched field as the first text value in sample.create (test/security/app/resources.ts)`,
   ];
 }
 
@@ -604,7 +605,7 @@ async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
     tekens.some((teken) => eerste.includes(teken) || !tweede.includes(teken))
   ) {
     return [
-      `${ctx.naam}: use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/resources.ts)`,
+      `${ctx.naam}: use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/app/resources.ts)`,
     ];
   }
 
@@ -675,7 +676,7 @@ async function idProblemen(ctx: Context): Promise<string[]> {
   for (const actie of ['read', 'update', 'delete'] as const) {
     if (!ctx.kaart.has(actie)) continue;
     const invoer = actie === 'update' ? ctx.regel.sample.update : {};
-    if (invoer === undefined) throw new Error(`${ctx.naam}: sample.update is missing (test/security/resources.ts)`);
+    if (invoer === undefined) throw new Error(`${ctx.naam}: sample.update is missing (test/security/app/resources.ts)`);
     const echt = await stuur(ctx, 'B', { actie, id: aId, invoer });
     const onbekend = await stuur(ctx, 'B', { actie, id: randomUUID(), invoer });
     problemen.push(...nietGevonden(ctx.naam, actie, { echt, onbekend }));
@@ -744,7 +745,7 @@ async function geldigeBasis(ctx: Context, doel: Parameters<typeof stuur>[2]): Pr
   const antwoord = await stuur(ctx, 'A', doel);
   if (antwoord.status === 200) return [];
   return [
-    `${ctx.naam}: ${doel.actie} without a spoof field gave ${String(antwoord.status)} ${codeVan(antwoord) ?? '?'}; sample.spoof/sample.update must be a valid input (test/security/resources.ts)`,
+    `${ctx.naam}: ${doel.actie} without a spoof field gave ${String(antwoord.status)} ${codeVan(antwoord) ?? '?'}; sample.spoof/sample.update must be a valid input (test/security/app/resources.ts)`,
   ];
 }
 
@@ -753,7 +754,9 @@ async function spoofResourceProblemen(o: EigenaarOpzet, naam: string): Promise<s
   const { spoof } = ctx.regel.sample;
   const update = ctx.regel.sample.update ?? {};
   if (spoof === undefined)
-    throw new Error(`${naam}: sample.spoof is missing, a valid and unique create input (test/security/resources.ts)`);
+    throw new Error(
+      `${naam}: sample.spoof is missing, a valid and unique create input (test/security/app/resources.ts)`,
+    );
   const [aId] = ctx.ids.A;
   const metUpdate = aId !== undefined && ctx.kaart.has('update');
   const problemen = await geldigeBasis(ctx, { actie: 'create', invoer: spoof });

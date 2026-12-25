@@ -127,11 +127,6 @@
       "count": 1
     }
   },
-  "src/web/copy/errors.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
   "src/web/features/account/account-deel2.test.tsx": {
     "complexity": {
       "count": 1
@@ -341,19 +336,9 @@
       "count": 1
     }
   },
-  "test/ui/public.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
   "test/ui/semantische-tokens.test.ts": {
     "rails/afwezigheid": {
       "count": 1
-    }
-  },
-  "test/ui/typografie-en-layout.test.ts": {
-    "rails/afwezigheid": {
-      "count": 2
     }
   }
 }

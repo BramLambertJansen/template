@@ -168,20 +168,20 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
 
   test('security/AC-11: a route that is not in routeClassificatie is red with the name of the route', () => {
     const problemen = classificatieProblemen({
-      routes: [...labels, 'GET /new/:id'],
-      classificatie: routeClassificatie,
-      resources,
+      routes: ['GET /accounts', 'GET /new/:id'],
+      classificatie: { 'GET /accounts': { scope: 'admin' } },
+      resources: {},
       eigenaarTabellen: [],
     });
 
-    expect(problemen).toStrictEqual(["route 'GET /new/:id' is not in routeClassificatie (test/security/resources.ts)"]);
+    expect(problemen).toStrictEqual(["route 'GET /new/:id' is not in APP_ROUTES (test/security/app/resources.ts)"]);
   });
 
   test('security/AC-11: an outdated entry in routeClassificatie (route not in the registry) is red', () => {
     const problemen = classificatieProblemen({
-      routes: labels,
-      classificatie: { ...routeClassificatie, 'GET /gone': { scope: 'admin' } },
-      resources,
+      routes: ['GET /accounts'],
+      classificatie: { 'GET /accounts': { scope: 'admin' }, 'GET /gone': { scope: 'admin' } },
+      resources: {},
       eigenaarTabellen: [],
     });
 
@@ -192,25 +192,26 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
     const problemen = classificatieProblemen({
       routes: ['GET /invoices'],
       classificatie: { 'GET /invoices': { scope: 'eigenaar', resource: 'invoices', actie: 'list' } },
-      resources,
+      resources: {},
       eigenaarTabellen: [],
     });
 
     expect(problemen).toStrictEqual([
-      "route 'GET /invoices' points to resource 'invoices', which is not in resources (test/security/resources.ts)",
+      "route 'GET /invoices' points to resource 'invoices', which is not in APP_RESOURCES (test/security/app/resources.ts)",
     ]);
   });
 
   test('security/AC-11: an owner table without an entry in resources is red with the name of the table', () => {
+    const probes = { tabel: 'public.security_probes', sample: { create: {}, createTweede: {} }, lijst: 'GET /probes' };
     const problemen = classificatieProblemen({
-      routes: labels,
-      classificatie: routeClassificatie,
-      resources,
+      routes: [],
+      classificatie: {},
+      resources: { security_probes: probes },
       eigenaarTabellen: ['public.security_probes', 'public.invoices'],
     });
 
     expect(problemen).toStrictEqual([
-      "owner table 'public.invoices' has no entry in resources (test/security/resources.ts)",
+      "owner table 'public.invoices' has no entry in APP_RESOURCES (test/security/app/resources.ts)",
     ]);
   });
 
@@ -218,7 +219,7 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
     const problemen = await tabelEigenaarProblemen(ep.spelers, {});
 
     expect(problemen).toContain(
-      'public.security_probes: owner table without an entry in resources (test/security/resources.ts)',
+      'public.security_probes: owner table without an entry in APP_RESOURCES (test/security/app/resources.ts)',
     );
   });
 

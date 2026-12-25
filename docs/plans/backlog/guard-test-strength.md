@@ -42,4 +42,5 @@ per rule. No check watches these two files for a row that disappears, so the rev
   command might; for those 970 it was not measured whether a test notices.
 - For four parts of the shell reader and the role gate the try-out did not finish, and 14 parts of the role gate cannot be
   switched off without breaking the whole gate.
-- It is one probe on one day. D39 (no mutation testing as a standing practice) stays as it is.
+- It is one probe on one day. D39 (no mutation testing as a standing practice) stood when this was written; since 25 December 2026 the
+  builder breaks new code once by hand (`tdd`), still without a tool.

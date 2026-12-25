@@ -69,7 +69,17 @@ actual validation and error handling.
 ## Extending and checking
 
 For a new UI part, the source index, barrel export and a reachable example remain mandatory (ADR 0048).
-In addition, add the location, the tab (`vak`) and a short operating instruction in
+
+An **own component of an app** goes in `src/web/ui/`, with its export in [index.ts](../src/web/ui/index.ts) and one entry
+in [examples.tsx](../src/web/features/app-examples/examples.tsx): the component names, the `id` of its Section, one
+sentence and the content ([app-example.ts](../src/web/features/design-system/app-example.ts)). It shows in the last tab,
+`Eigen onderdelen`, which exists only with at least one entry. The code of the examples can be downloaded without signing
+in and every example is mounted on each visit, so only invented data, and no requests or effects. No kit file changes. A test names a wrong entry, and
+`check:catalogus` refuses an own export with the name of a kit export. Own examples count in `bundleBudgetKb.catalogus`
+([bundle-budget.ts](../src/web/bundle-budget.ts)).
+
+For a **kit component**, export it in [kit.ts](../src/web/ui/kit.ts); `index.ts` passes it on, and kit screens import
+from `kit.ts`. In addition, add the location, the tab (`vak`) and a short operating instruction in
 [example-targets.ts](../src/web/features/design-system/example-targets.ts), and put the section in the right tab in
 [vak-panels.tsx](../src/web/features/design-system/vak-panels.tsx), with `description` and `framed`. The target is the
 `id` of a Section; it only becomes programmatically focusable with an explicit id. New Section calls without an id do

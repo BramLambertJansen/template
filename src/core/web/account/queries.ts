@@ -27,6 +27,9 @@ export const meQuery = queryOptions({
   refetchOnWindowFocus: 'always',
 });
 
+// Apart from the errors of the sign-out itself: nothing was sent, and the text tells the user to reload.
+class SignInClientNotLoadedError extends Error {}
+
 // The guard has already loaded the user.
 export function useMe() {
   return useQuery(meQuery);
@@ -44,20 +47,26 @@ export function useSameUser() {
 // Log out (spec accounts/AC-10): session gone in the database, whole query cache emptied, to the login screen. If
 // sign-out fails the session still exists: stay on the page with the cache and show the error.
 export function useLogout() {
-  const { auth, paths } = useAccount();
+  const { paths, texts } = useAccount();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const toast = useToast();
   const errorText = useErrorText();
   return useMutation({
-    mutationFn: () => auth().signOut(),
+    mutationFn: async () => {
+      // Not at the top: this file is in the entry, and the client with better-auth must stay out of it.
+      const { createAuthApi } = await import('../lib/auth.ts').catch((cause: unknown) => {
+        throw new SignInClientNotLoadedError('the sign-in client did not load', { cause });
+      });
+      await createAuthApi(window.location.origin).signOut();
+    },
     onSuccess: async () => {
       queryClient.clear();
       // href instead of to: core does not know the app's typed routes.
       await navigate({ href: paths.login });
     },
     onError: (error) => {
-      toast.error(errorText(error));
+      toast.error(error instanceof SignInClientNotLoadedError ? texts.signOut.notLoaded : errorText(error));
     },
   });
 }

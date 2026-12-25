@@ -3,7 +3,7 @@ import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } fr
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
-import * as ui from '#web/ui/index.ts';
+import * as ui from '#web/ui/kit.ts';
 import { DesignSystemPage } from './design-system-page.tsx';
 import { exampleTarget } from './example-targets.ts';
 
@@ -27,7 +27,7 @@ function setup() {
   );
 }
 
-test('relatieve-tijd/AC-9: RelativeTime komt uit de barrel src/web/ui/index.ts', () => {
+test('relatieve-tijd/AC-9: RelativeTime komt uit de barrel src/web/ui/kit.ts', () => {
   expect(typeof ui.RelativeTime).toBe('function');
 });
 

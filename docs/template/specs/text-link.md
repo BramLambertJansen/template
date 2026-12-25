@@ -42,7 +42,7 @@ n/a — no API route, permission, error code, migration, provider or dependency.
   Test: `src/core/web/ui/text-link.test.tsx`
 - **text-link/AC-4** — The link color `--primary` reaches 4,5:1 on `--background` and on `--card`, in light and dark, also in
   the example themes. Test: `test/ui/contrast.test.ts`, `test/ui/contrast-themas.test.ts`
-- **text-link/AC-5** — TextLink is in the barrel `src/web/ui/index.ts` and has an example on `/design-system`
+- **text-link/AC-5** — TextLink is in the barrel `src/web/ui/kit.ts` and has an example on `/design-system`
   (section Acties, `example-text-link`). Test: `src/web/features/design-system/text-link-example.test.tsx`
 - **text-link/AC-6** — In the browser the example on `/design-system` is at least 44 px high (measured with
   `boundingBox`, R-UI-06) and narrower than the section around it (does not stretch), at 375 and 1280 px. Test: `e2e/text-link.spec.ts`

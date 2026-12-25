@@ -33,12 +33,13 @@ A test earns its place when a real fault turns it red. "Tests" in the repo file 
 2. Red counts when the assertion on the named break fails. An import, a type, a typo or a failed setup is not red: repair the test and run again. Missing code first gets an empty form with the right names and types; if you may write only tests, ask for that form.
 3. Green at once: the behavior exists already, or the test sees nothing. Break the code on purpose, see red, put it back; if you may write only tests, leave the code alone and report that it was green at once.
 4. Then write just enough code to make it green. Never bend the test to the code.
+5. Built it yourself: when all is green, break every condition, limit and refusal in your code, one at a time, also those nobody asked for. Turn it around or take it out; of a list each item, of a pattern each part and what ties it to the start or end. A test must fail on its assertion; a break that does not compile proves nothing. Nothing turns red: write the missing test. No input can show it: report it, and take it out only when it protects nothing. A guard that keeps files outside the worktree from being deleted or overwritten: only in the cage (`scripts/kit/kooi.mjs`). Put the code back with an edit, never with git, which drops your other work too, and see all green again.
 
 A test you cannot run here: say so, and name the line that will fail and why. Never report it as seen red.
 
 ## Report
 
-Per test: the break, the message it failed with, and the result now. "Not run" is an answer; silence is not.
+Per test: the break, the message it failed with, and the result now. Built it yourself: also how many breaks you made in step 5, which stayed green at first and which you could not show. "Not run" is an answer; silence is not.
 
 ## Sources
 

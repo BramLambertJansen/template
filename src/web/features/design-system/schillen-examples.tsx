@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { copy } from '#web/copy/ui.ts';
 import { schilKeuze, SCHIL_PATH, type SchilKeuze } from '#web/features/layout/schil-voorbeeld.ts';
-import { RadioGroup, Section } from '#web/ui/index.ts';
+import { RadioGroup, Section } from '#web/ui/kit.ts';
 
 const STANDAARD: SchilKeuze = { schil: 'sidebar', items: 3 };
 

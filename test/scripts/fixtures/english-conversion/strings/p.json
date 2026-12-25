@@ -6837,12 +6837,18 @@
     },
     {
       "file": "test/rails/new-resource-oracle.test.ts",
+      "text": "export const APP_ROUTES = {\n  'GET /memos': { scope: 'admin' },\n};\n\nexport const APP_RESOURCES = {\n  memos: { tabel: 'public.memos', sample: { create: {}, createTweede: {} }, lijst: 'GET /memos' },\n};\n",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/new-resource-oracle.test.ts",
       "text": "---\\nstatus: goedgekeurd\\nnamespace: ",
       "class": "parsed-dutch"
     },
     {
       "file": "test/rails/new-resource-oracle.test.ts",
-      "text": "suitecontract\u002fAC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in PERMISSIE_ORACLE",
+      "text": "suitecontract\u002fAC-4: after applying, <naam>:read and <naam>:write with the roles from --rollen are in APP_ORACLE",
       "class": "parsed-dutch"
     },
     {
@@ -6856,8 +6862,8 @@
       "class": "parsed-dutch"
     },
     {
-      "file": "test/rails/new-resource-oracle.test.ts",
-      "text": "PERMISSIE_ORACLE",
+      "file": "test/rails/new-resource-security.test.ts",
+      "text": "export const APP_ROUTES = {\n  'GET /memos': { scope: 'eigenaar', resource: 'memos', actie: 'list' },\n  'GET /memo-totals': { scope: 'admin' },\n};\n\nexport const APP_RESOURCES = {\n  memos: { tabel: 'public.memos', sample: { create: {}, createTweede: {} }, lijst: 'GET /memos' },\n};\n\nexport const APP_SAMPLES = {\n  'GET /memo-totals': { params: {}, invoer: {} },\n};\n",
       "class": "other-track",
       "owner": "phase-7"
     },
@@ -6885,7 +6891,7 @@
     },
     {
       "file": "test/rails/new-resource-security.test.ts",
-      "text": "docs/gouden-pad.md names test/security/resources.ts",
+      "text": "docs/gouden-pad.md names test/security/app/resources.ts",
       "class": "other-track",
       "owner": "phase-8"
     },
@@ -6975,12 +6981,6 @@
     },
     {
       "file": "test/rails/new-resource-security.test.ts",
-      "text": "the plan holds two changes for test/security/resources.ts: routeClassificatie and resources",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/new-resource-security.test.ts",
       "text": "docs/gouden-pad.md",
       "class": "other-track",
       "owner": "phase-8"
@@ -6988,12 +6988,6 @@
     {
       "file": "test/rails/new-resource-security.test.ts",
       "text": "routeClassificatie",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/rails/new-resource-security.test.ts",
-      "text": "probeRouteClassificatie",
       "class": "other-track",
       "owner": "phase-7"
     },
