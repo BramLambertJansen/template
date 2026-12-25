@@ -20,7 +20,8 @@ test('the base image is an exact Postgres 17 patch with a digest', () => {
 
 test('installing pgTAP cannot move the server or the client off the version of the image', () => {
   const packages = installedPackages();
-  expect(packages).toContain('postgresql-17-pgtap');
+  // A pgTAP build that asks for a newer server would otherwise stop every fresh build.
+  expect(packages.filter((name) => /^postgresql-17-pgtap=\d/.test(name))).toHaveLength(1);
   // The official image sets PG_VERSION to its exact package version; apt refuses to upgrade past it.
   expect(packages).toContain('postgresql-17=$PG_VERSION');
   expect(packages).toContain('postgresql-client-17=$PG_VERSION');
