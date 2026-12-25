@@ -118,7 +118,7 @@ const ACTING = new Set<ts.SyntaxKind>([
 
 /** The file that a `node` script starts; nothing for another command, a chain or a dependency. */
 function startedFile(command: string): string | undefined {
-  if (/&&|;|\|/.test(command)) return undefined;
+  if (/[&;|]/.test(command)) return undefined;
   const [program, ...words] = command.trim().split(/\s+/);
   if (program !== 'node') return undefined;
   const file = words.find((word) => !word.startsWith('-'));
@@ -161,25 +161,22 @@ describe('the package scripts of the starter', () => {
     expect(hollowScripts(scripts, read)).toStrictEqual([]);
   });
 
-  test('starter-hollow-scripts/AC-5: the scripts with a checked file are exactly these', () => {
+  test('starter-hollow-scripts/AC-5: the scripts with a checked file are exactly these, with their whole command', () => {
     if (!inTemplate(REPO)) return;
-    const checked = Object.entries(assembledApp().scripts).flatMap(([name, command]) => {
-      const file = startedFile(command);
-      return file === undefined ? [] : [[name, file]];
-    });
+    const checked = Object.entries(assembledApp().scripts).filter(([, command]) => startedFile(command) !== undefined);
 
     expect(Object.fromEntries(checked)).toStrictEqual({
-      dev: 'scripts/dev.mjs',
-      start: 'src/api/server.ts',
-      'check:catalogus': 'scripts/kit/catalogus.mjs',
-      'check:secdef': 'scripts/kit/check-secdef.mjs',
-      'check:migrations': 'scripts/kit/check-migrations.mjs',
-      'db:seed': 'scripts/seed.mjs',
-      'admin:create': 'scripts/admin-create.mjs',
-      'integration:switch': 'scripts/integration-switch.mjs',
-      'new:resource': 'scripts/kit/new-resource.mjs',
-      'github:ruleset': 'scripts/github-ruleset.mjs',
-      'pr:merge': 'scripts/kit/pr-merge.mjs',
+      dev: 'node scripts/dev.mjs',
+      start: 'node src/api/server.ts',
+      'check:catalogus': 'node scripts/kit/catalogus.mjs',
+      'check:secdef': 'node scripts/kit/check-secdef.mjs',
+      'check:migrations': 'node scripts/kit/check-migrations.mjs',
+      'db:seed': 'node --env-file=.env.local scripts/seed.mjs',
+      'admin:create': 'node --env-file-if-exists=.env.local scripts/admin-create.mjs',
+      'integration:switch': 'node --env-file-if-exists=.env.local scripts/integration-switch.mjs',
+      'new:resource': 'node scripts/kit/new-resource.mjs',
+      'github:ruleset': 'node scripts/github-ruleset.mjs',
+      'pr:merge': 'node scripts/kit/pr-merge.mjs',
     });
   });
 
@@ -259,6 +256,7 @@ describe('the check of hollow scripts itself', () => {
       ['scripts/a.sh db', undefined],
       ['node --max-old-space-size=4096 node_modules/x/bin/x.js .', undefined],
       ['node a.mjs && node b.mjs', undefined],
+      ['node a.mjs & node b.mjs', undefined],
       ['node a.mjs || true', undefined],
       ['node a.mjs; node b.mjs', undefined],
       ['node a.mjs | tee log', undefined],
