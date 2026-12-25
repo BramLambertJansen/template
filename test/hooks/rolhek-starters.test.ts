@@ -250,6 +250,15 @@ describe('rolhek-starters/AC-9 the lock file of flock is a write target', () => 
     },
   );
 
+  test('rolhek-starters/AC-9 the git mv exception of the archive never covers a lock file', () => {
+    const move = 'git mv docs/adr/0001-a.md docs/adr/archief/0001-a.md';
+    const archive = (command: string): number =>
+      decision(command, '').ids.filter((id) => id === 'archive-immutable').length;
+
+    expect(archive(move)).toBe(0);
+    expect(archive(`flock docs/adr/archief/0001-a.md ${move}`)).toBe(1);
+  });
+
   test('rolhek-starters/AC-9 flock /tmp/l git status is allowed for the main session', () => {
     expect(decision('flock /tmp/l git status', '').reasons).toStrictEqual([]);
   });

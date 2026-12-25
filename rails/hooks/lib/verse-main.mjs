@@ -10,7 +10,7 @@ export const VERSE_MAIN_MELDING =
   'command (framework §8). The owner creates a branch on another base.';
 
 // Keywords before a command (`{ git …; }`, `! git …`, `if git …`); the command after them counts as usual.
-const SHELL_KEYWORDS = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until', 'time']);
+const SHELL_KEYWORDS = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until']);
 const SEPARATORS = new Set([';', '&&', '||', '|', '&', '|&', '\n', '(', ')']);
 const ORIGIN_MAIN = new Set(['origin/main', 'refs/remotes/origin/main']);
 const MAIN_REFSPECS = new Set(['main', 'refs/heads/main']);
@@ -123,27 +123,16 @@ function fetchesMain(subcommand, rest) {
 }
 
 /**
+ * `elders`: a launcher runs git in another directory (`env -C ../x git fetch`).
  * @param {Segment} segment
- * @returns {{ subcommand: string, rest: string[] } | null}
+ * @returns {{ subcommand: string, rest: string[], elders: boolean } | null}
  */
 function gitCall(segment) {
   const words = segment.words.slice(segment.words.findIndex((word) => !SHELL_KEYWORDS.has(word)));
-  const { argv } = splitCommand(withoutTimeout(splitCommand(words).argv));
+  const { argv, chdir } = splitCommand(words);
   if (programName(argv[0] ?? '') !== 'git') return null;
   const { subcommand, rest } = gitSubcommand(argv.slice(1));
-  return { subcommand, rest };
-}
-
-/**
- * `timeout [opties] <duur> cmd …` → `cmd …`: under WSL a fetch with a timeout is common, and this way a branch
- * command behind timeout does not escape the rule either.
- * @param {readonly string[]} words
- */
-function withoutTimeout(words) {
-  if (programName(words[0] ?? '') !== 'timeout') return words;
-  let index = 1;
-  while ((words[index] ?? '').startsWith('-')) index += ['-s', '-k', '--signal', '--kill-after'].includes(words[index] ?? '') ? 2 : 1;
-  return words.slice(index + 1);
+  return { subcommand, rest, elders: chdir !== null };
 }
 
 /**
@@ -168,7 +157,7 @@ function staleIn(parts) {
     const start = newBranchStart(git.subcommand, git.rest);
     if (start !== null && !(fetched && ORIGIN_MAIN.has(start))) found.push(VERSE_MAIN_MELDING);
     // After `||` bash skips the fetch when the previous command succeeded; so it does not count.
-    if (fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
+    if (!git.elders && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
   }
   return found;
 }

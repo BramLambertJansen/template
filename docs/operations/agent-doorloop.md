@@ -266,8 +266,10 @@ git branch -D <naam> worktree-<map>
 For all roles, `rails/hooks/lib/verse-main.mjs` requires the pair above. This is the only allowed `&&` here.
 Neither `;` nor `||` qualifies. The gate runs offline. Failed fetches stop the switch. Only the owner creates
 branches from other bases. SessionStart still reports lag.
-Known limits include wrappers with options (`env -i`, `nice -n 1`), `setsid`, `stdbuf` and `flock` (the gate
-unwraps `timeout`), mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
+The gate reads past the launchers in the table of
+`rails/hooks/lib/shell.mjs` (`env -i`, `nice -n 1`, `timeout 9`, `setsid`, `flock`, …; spec rolhek-starters) and refuses an
+option outside that table; a fetch behind a launcher that changes the directory (`env -C ../x`) does not count. Known limits
+include mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
 and `git update-ref refs/heads/<x>`. The gate treats `git worktree add <pad>` without `--detach` as branching
 from HEAD. Name an existing branch explicitly with `git worktree add <pad> <branch>`.
 
@@ -545,18 +547,18 @@ with `merge` next to `gh`, `graphql` or `/pulls/` (use `git commit -F <bestand>`
 `pr review … --approve`, also `grep 'pr merge'` (use `-F <bestand>`/`--body-file`). Also `git commit -m "$(cat <<EOF…)"`
 and `gh pr create --body "$(…)"` give an ask or deny (substitution and heredoc); write the message to a file and
 use `git commit -F <bestand>` or `pnpm pr:create <title-file> <body-file>`. Further closed for every role: `pr review`
-next to a separate `gh`, also without `--approve` and behind a wrapper (`env -i gh pr review …`, `timeout 9 gh pr review …`;
+next to a separate `gh`, also without `--approve` and behind a program that runs a command (`unbuffer gh pr review …`;
 deliberate false positive: `grep 'pr review' gh`), `pr merge`
 and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after
 `-u NAAM`/`-C MAP`/`--unset`/`--chdir` and with escapes such as `-S'\_gh'`; failing closed, so also `-uS`), a git alias with `!` (`-c alias.x=!…`,
 `git config alias.x '!…'`) or via `--config-env`, and xargs or find `-exec` with `gh`, `git`, a shell, `eval` or a wrapper such as `env`, `command`, `nice` or `timeout`
 as command word (also without a visible `gh` after it; deliberate false positive: `xargs nice prettier` and
 `git ls-files -z | xargs -0 git add`). PR labels, `@file`/`--input` and `gh alias` are refused by `ghForbidden` only where
-`splitCommand` (`rails/hooks/lib/shell.mjs`) sees `gh` as the command word; behind a wrapper with options
-(`env -i gh …`, `nice -n 1 gh …`, `timeout 9 gh …`, `stdbuf`, `setsid`) that does not apply to the main session.
+`splitCommand` (`rails/hooks/lib/shell.mjs`) sees `gh` as the command word, also behind a launcher of its table; an
+option outside the table is refused for every role.
 `splitCommand` also peels off shell keywords and function heads (`{`, `!`, `if`/`then`/`elif`/`else`, `while`/`until`/`do`,
 `function NAAM`), so that the rules per segment test `{ b; }`, `if b; then …` and a function body as if they run. A `cd`
-is only certain with `cd x && …` without `(` or `)` in the whole command, without a keyword, assignment or wrapper before the
+is only certain with `cd x && …` without `(` or `)` in the whole command, without a keyword, assignment or launcher before the
 `cd` and not after `||` or a pipe; otherwise the self-loading test and the reviewer's read test check every segment after it in every
 possible directory, above 32 directories as an unknown directory (`naCd`, `uniekeMappen` and `perMap` in `rails/hooks/lib/rolhek.mjs`, spec
 `rolhek-aanvalscorpus`). Write and delete targets (`bashTarget`) still count from the cwd of the payload (see the roadmap).
@@ -568,7 +570,7 @@ formatting. The same rule covers `node scripts/kit/format-check.mjs --write` (al
 `pnpm format:check --write` (also `run … -- --write`; `wholeRepoFormat` in `rails/hooks/lib/rolhek.mjs`). `pnpm format` runs `scripts/kit/format-check.mjs --write`: the same selection as `pnpm format:check`, so an
 unreadable untracked overlay is skipped and named on stderr while an unreadable tracked file still fails. For cp/mv/ln/install the path check also follows `-t` and `--target-directory`.
 `git update-ref --stdin` (also abbreviated) is refused because the refs to change are not in the command.
-This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a wrapper with options before gh (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (a) and (b) are in `docs/roadmap.md`. A boundary that stops these detours does not
+This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a program outside the launcher table before gh, such as `unbuffer` (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (b) and (c) are in `docs/roadmap.md`. A boundary that stops these detours does not
 exist: the agent has the owner's login, so GitHub only stops a mistake (ruleset: a PR with green checks;
 ADR 0093, R-ROLE-10). Sandbox and CI stay necessary for unclassified programs.
 

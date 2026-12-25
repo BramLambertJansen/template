@@ -315,25 +315,6 @@ function bovenZelfladend(doel, ctx) {
 }
 
 /**
- * Options a wrapper (`env -C map`, `sudo -u x`) left behind in argv: removed, with `-C`/`--chdir` as the new directory.
- * @param {readonly string[]} argv @param {ZelfCtx} ctx
- * @returns {{ argv: readonly string[], ctx: ZelfCtx }}
- */
-function zonderOmhulsel(argv, ctx) {
-  let index = 0;
-  let cwd = ctx.cwd;
-  while ((argv[index] ?? '').startsWith('-')) {
-    const optie = argv[index] ?? '';
-    const metWaarde = /^-[a-zA-Z]*[CuagUhpDr]$/.test(optie) || /^--(?:chdir|unset|argv0|user|group)$/.test(optie);
-    const vast = /^-[a-zA-Z]*C(.+)$/.exec(optie);
-    const map = /^--chdir=/.test(optie) ? optie.slice('--chdir='.length) : /^-[a-zA-Z]*C$|^--chdir$/.test(optie) ? argv[index + 1] : vast?.[1];
-    if (map !== undefined) cwd = path.posix.resolve(cwd, map);
-    index += metWaarde ? 2 : 1;
-  }
-  return { argv: argv.slice(index), ctx: { ...ctx, cwd } };
-}
-
-/**
  * A refusal: ask for the main session, deny for a subagent.
  * @param {string} melding @param {string} role @param {ZelfBesluit} besluit
  */
@@ -376,25 +357,27 @@ function gitBesluit(argv, { ctx, omgelegd, role }, besluit) {
  * session. `ctx.cwd` is the directory after an earlier `cd` in the same command.
  * `ruim`: `Command.ruim`; then a glob class in every word and every redirect matches any character (review B3, #622,
  * owner decision 7 November 2026).
- * @param {{ argv: readonly string[], redirects: readonly string[], role: string, ruim?: boolean }} commando
+ * `chdir`: the directory a launcher starts the command in; redirects and `locks` are read from before it.
+ * @param {{ argv: readonly string[], redirects: readonly string[], role: string, ruim?: boolean,
+ *   locks?: readonly string[], chdir?: string | null }} commando
  * @param {ZelfCtx} basisCtx @param {ZelfBesluit} besluit
  */
-export function zelfladend({ argv: ruw, redirects, role, ruim = false }, basisCtx, besluit) {
-  const kaal = zonderOmhulsel(ruw, { ...basisCtx, ruim });
-  const { argv } = kaal;
-  const { ctx, omgelegd } = gitWerkmap(argv, kaal.ctx);
-  if (ctx.cwdOnbekend === true && (redirects.length > 0 || schrijfWoorden(argv).length > 0 || gitWerkmapZonderPaden(argv, ctx) !== null)) {
+export function zelfladend({ argv, redirects, role, ruim = false, locks = [], chdir = null }, basisCtx, besluit) {
+  const buiten = gitWerkmap(argv, { ...basisCtx, ruim });
+  const { ctx, omgelegd } = chdir === null ? buiten : gitWerkmap(argv, { ...basisCtx, ruim, cwd: path.posix.resolve(basisCtx.cwd, chdir) });
+  const geopend = [...redirects, ...locks];
+  if (ctx.cwdOnbekend === true && (geopend.length > 0 || schrijfWoorden(argv).length > 0 || gitWerkmapZonderPaden(argv, ctx) !== null)) {
     const melding = 'after a `cd` to a directory known only at run time ($, backtick, or more than 32 possible directories), the role gate does not see where paths land (spec rolhek-vooraf AC-3)';
     // A target with a `.git` part can hit `.git/**` from an unknown directory: deny for every role, as in a known
     // directory (R-ROLE-03; spec rolhek-aanvalscorpus, review B5).
     // The same split as `doelen` (`--target-directory=.git/hooks`), then per path part.
-    const gitDoel = [...redirects, ...schrijfWoorden(argv)]
+    const gitDoel = [...geopend, ...schrijfWoorden(argv)]
       .flatMap((woord) => [woord, ...woord.split(SCHEIDING)])
       .some((deel) => deel.split('/').some((stuk) => stukRegex(stuk, ruim).test('.git')));
     if (gitDoel) refuse(besluit, 'git-dir-write', `${melding}; a target with .git is forbidden, for every role (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
-  for (const rel of doelen([...redirects, ...schrijfWoorden(argv)], ctx)) {
+  for (const rel of new Set([...doelen(geopend, buiten.ctx), ...doelen(schrijfWoorden(argv), ctx)])) {
     const melding = `${rel} is a self-loading path (spec rolhek-vooraf AC-3): Claude Code, git or pnpm loads it itself, bypassing the role gate`;
     // A glob that bash makes match `.git` (`.gi[t]`, `.gi[[:alpha:]]`) also falls under `.git/**` (AC-3, #618).
     if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) refuse(besluit, 'git-dir-write', `${melding}; forbidden, for every role (R-ROLE-03)`);

@@ -242,11 +242,11 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   SMTP text in contract or screen; restarting gives no duplicate mail or concurrent job round and refuses a succeeded row
   (race test); e2e with axe on every overview; an app audit action and an app mail kind appear without a core change.
   trigger: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (owner request, 2026-11-30)
-- [ ] **Wrappers with options and xargs option values in the role gate.** `splitCommand` (`rails/hooks/lib/shell.mjs`) stops at the first option of a
-  wrapper and does not know `setsid`, `timeout` and `stdbuf`, so `env -i gh …`, `nice -n 1 gh …` and `timeout 9 gh …` escape, for the main session, the rules for
-  the label, `@file`/`--input` and `gh alias`; `xargsCall` (`rails/hooks/lib/rolhek.mjs`) reads, for a long option or a cluster with a value
-  (`--arg-file F`, `-0a F`, `-rn 1`), the option value as the command word. Skip options of wrappers and read those xargs forms, with tests per form;
-  `coreutils --coreutils-prog=env` belongs to the same class, as does a gh flag between `pr` and `review` (`gh pr -b x review 1 --comment`): `ghForbidden` reads group and action by position instead of via `ghCommandWords`.
+- [ ] **Xargs option values, `coreutils --coreutils-prog` and a `gh` flag between group and action in the role gate.** `xargsCall`
+  (`rails/hooks/lib/rolhek.mjs`) reads, for a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), the option
+  value as the command word; `coreutils --coreutils-prog=env` belongs to the same class, as does a gh flag between `pr` and `review`
+  (`gh pr -b x review 1 --comment`): `ghForbidden` reads group and action by position instead of via `ghCommandWords`. Read these
+  forms, with tests per form.
   trigger: `rails/hooks/lib/rolhek.mjs` (delta review round 2 of fix/rolhek-gh-allowlist)
 - [ ] **Role gate refuses an assignment `CLAUDE_CODE_REMOTE=`.** `worktree-install` and `pr:verify --zonder-werkmap` behave
   differently in the cloud and recognise it by this variable; an agent can set it locally itself. As with `CI=`, a
@@ -262,11 +262,11 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   `git checkout <ref> <pad>` without `--`; `git -c core.pager=<cmd>` and other `-c` settings that start a program; `git -C <map>` and `cd x && …` within one command (paths count from the cwd of the payload); awk with `-f`, a variable target, `system()` or
   `| "cmd"`, abbreviated long gawk options (`--sour=`, `--fi=`, `--incl=`; one helper for abbreviations of long options in `shell.mjs`) and
   awk output via options (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`); `git restore <map>` and `git checkout -- <map>` for a
-  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); wrappers and interpreters
-  that the per-segment test does not know (`timeout 5 b`, `stdbuf -o0 b`, `setsid b`, `eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
+  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); interpreters
+  that the per-segment test does not know (`eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
   the accepted list of spec rolhek-aanvalscorpus, AC-5). The write side of these gaps (interpreters,
   scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) fell for subagents under the effect test; that has been withdrawn (ADR 0091:
-  accepted risk, on a protected path the path test of the merge script, ADR 0093), so this item applies to every role again. Wrappers with options and xargs option values are in the item above. Per gap choose between refusing and reporting, with tests.
+  accepted risk, on a protected path the path test of the merge script, ADR 0093), so this item applies to every role again. Xargs option values are in the item above. Per gap choose between refusing and reporting, with tests.
   trigger: `rails/hooks/lib/shell.mjs` (review of PR 6a `fix/rolhek-gaten`; owner decision 2026-11-01: the list of known gaps from R-ROLE-10 to the roadmap)
 - [ ] **Follow-up compact knowledge base (V1–V5 and remaining points).** The rulebook, the instructions, the role gate, the abolition of task mandate and
   gate label and the ADR archive are built (#385–#404); what remains, each as its own small PR with owner review:
