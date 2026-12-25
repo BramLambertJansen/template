@@ -25,3 +25,14 @@ test('SECURITY.md sends a report to private vulnerability reporting and names no
   expect(text).toMatch(/do not open a public issue/i);
   expectAbsent(text, /github\.com\/|\S@\S/, { recognizes: ['https://github.com/owner/repo', 'security@example.com'] });
 });
+
+test('the starter does not ship the LICENSE of the template', () => {
+  if (!IS_TEMPLATE) return;
+  const manifest: unknown = JSON.parse(read('.kit/starter.json'));
+  const listed =
+    typeof manifest === 'object' && manifest !== null && 'rootFiles' in manifest && Array.isArray(manifest.rootFiles)
+      ? manifest.rootFiles
+      : [];
+  expect(listed).toContain('tsconfig.json');
+  expect(listed).not.toContain('LICENSE');
+});

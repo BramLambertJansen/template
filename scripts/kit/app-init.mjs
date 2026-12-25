@@ -2,11 +2,11 @@
 // (phase 5.2) as a script, so every new app does it the same way. Once, directly after connecting to the template; it
 // refuses when the app is already renamed. Touches only the files of the table in nieuwe-app.md, plus the two places with
 // the app name (src/shared/app.ts for mails, src/web/index.html for the page title) and docs/app.md, the facts of the app
-// that CLAUDE.md imports (spec app-agentregels). With --owner the handle goes in one place,
+// that CLAUDE.md imports (spec app-agentregels). It removes LICENSE: that covers the template, an app chooses its own. With --owner the handle goes in one place,
 // `goedkeurders` in .claude/gates.json; .github/CODEOWNERS is generated from it and from the path table (ADR 0089,
 // scripts/kit/codeowners.mjs), not by text replacement.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 // The template version the app starts on (spec release-versie). When the file is missing, the script does not load and
@@ -263,6 +263,14 @@ function schrijf(file, inhoud) {
   writeFileSync(file, inhoud);
 }
 
+/** Removes the licence of the template from the copy; git still has it. @param {string} root @param {boolean} dryRun */
+function removeLicence(root, dryRun) {
+  const file = path.join(root, 'LICENSE');
+  if (!existsSync(file)) return;
+  if (!dryRun) rmSync(file);
+  console.info(`${dryRun ? '(dry-run) ' : ''}✓ LICENSE (removed: it covers the template)`);
+}
+
 function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -290,6 +298,7 @@ function main() {
       if (!values['dry-run']) schrijf(path.join(root, pad), inhoud);
       console.info(`${values['dry-run'] ? '(dry-run) ' : ''}✓ ${pad}`);
     }
+    removeLicence(root, values['dry-run']);
     if (!values['dry-run'])
       // Like the runbook (docs/nieuwe-app.md, 5.2): `-a` misses a new file, such as docs/app.md in a copy without docs/.
       console.info(

@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
@@ -169,4 +169,30 @@ test('release-versie/AC-4: without src/core/shared/template-version.ts the CLI s
   expect(result.stderr).toContain(VERSION_FILE);
   expect(result.stdout).toBe('');
   expect(git(dir, ['status', '--porcelain'])).toBe('');
+});
+
+// Owner decision of 25 December 2026 (ticket 45): the MIT licence covers the template, an app chooses its own.
+test('app:init removes the LICENSE of the template from a new app, and a dry run leaves it', () => {
+  const dir = repo([...MODULES, VERSION_FILE]);
+  writeFileSync(path.join(dir, 'LICENSE'), 'MIT License\n');
+  const dry = spawnSync(process.execPath, ['scripts/kit/app-init.mjs', 'uren', 'Uren', '--dry-run'], {
+    cwd: dir,
+    encoding: 'utf8',
+    timeout: 30_000,
+  });
+  expect(dry.stdout).toContain('(dry-run) ✓ LICENSE (removed: it covers the template)');
+  expect(existsSync(path.join(dir, 'LICENSE'))).toBe(true);
+
+  const result = cli(dir);
+
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout).toContain('✓ LICENSE (removed: it covers the template)');
+  expect(existsSync(path.join(dir, 'LICENSE'))).toBe(false);
+});
+
+test('app:init works in a copy without a LICENSE and does not name it', () => {
+  const result = cli(repo([...MODULES, VERSION_FILE]));
+
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout.split('\n').filter((line) => line.includes('LICENSE'))).toStrictEqual([]);
 });
