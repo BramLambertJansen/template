@@ -83,7 +83,8 @@ leading digits of a version (`1x` and `01` are 1, `2026-12-25` is 2026).
 
 With another correction the app starts, but whoever set up TOTP under the refused entry gets a 500. The old value is still refused, so
 do not put it back; bring its **secret** back through the right row of the table. After a wrong `1:<new>` that is
-`2:<new>,1:<weak>`: TOTP set up during the wrong correction is lost, see "The old secret is gone". After a wrong `2:<secret>` it is
+`2:<new>,1:<weak>`: TOTP set up during the wrong correction is lost. An administrator sets it up again with `--reset-mfa`; for an ordinary user there is
+no way yet ("Not there yet"). Leave `AUTH_SECRET` as it is. After a wrong `2:<secret>` it is
 `1:<secret>,2:<secret>`, and nothing is lost.
 
 ## Check
