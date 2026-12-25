@@ -1,4 +1,5 @@
 import { runServer } from '#core/api/server.ts';
+import { accountMailTexts, accountPaths } from '#shared/account.ts';
 import { APP_NAME } from '#shared/app.ts';
 import { FILE_LIMITS, IDLE_SIGN_OUT_SECONDS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
@@ -7,7 +8,6 @@ import { appEnv } from './env.ts';
 import { appJobs } from './jobs/index.ts';
 import { SEED_ACCOUNTS } from './dev/seed-accounts.ts';
 import { createLoginPolicy } from './login-policy.ts';
-import { invitationMail } from './mail/invitation.ts';
 import { createServices } from './services.ts';
 
 // The entry point of the app (spec create-server, ADR 0040): only what belongs to the app. The wiring between the core
@@ -18,7 +18,7 @@ const { FILES_LOCAL_DIR } = appEnv();
 await runServer({
   appName: APP_NAME,
   devLogin: { roles, seedAccounts: SEED_ACCOUNTS },
-  invitationMail,
+  account: { paths: accountPaths, mailTexts: accountMailTexts },
   loginRequiresMfa: createLoginPolicy,
   createServices,
   buildApp,

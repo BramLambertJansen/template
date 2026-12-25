@@ -29,6 +29,7 @@ const KIT = String(veld(veld(gatesOfTheCode, 'template'), 'repository'));
 
 /** The files that make the assembly: `starter-assemble.mjs` and everything it imports, repo-relative. @type {readonly string[]} */
 export const ASSEMBLER_FILES = [
+  'scripts/kit/kit-card.mjs',
   'scripts/kit/starter-assemble.mjs',
   'scripts/kit/starter-error.mjs',
   'scripts/kit/starter-extensions.mjs',
@@ -311,13 +312,17 @@ function requireStarter(box, commit, name) {
     throw refusal(`${name} has no starter; the first release with one comes after template-v0.4.0`);
 }
 
-/** The assembly of `commit` by the code that runs, which must be the assembler of that commit. @param {Box} box @param {string} commit @param {string} name */
+/**
+ * The assembly of `commit` by the code that runs, which must be the assembler of that commit. Its card names the tag, or
+ * no tag for a trial.
+ * @param {Box} box @param {string} commit @param {string} name the tag or SHA
+ */
 function assembleCommit(box, commit, name) {
   const file = ASSEMBLER_FILES.find((rel) => content(box, commit, rel) !== readFileSync(path.join(CODE, rel), 'utf8'));
   if (file !== undefined) {
     if (!inHistory(box, commit, 'refs/kit/main'))
       throw refusal(
-        `${file} differs from ${name}, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> in a checkout of it`,
+        `${file} differs from ${name}, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> --trial in a checkout of it`,
       );
     throw refusal(
       `${file} differs from ${name}; run it in a worktree there: git fetch origin main, then git worktree add --detach <dir> ${commit}`,
@@ -325,7 +330,8 @@ function assembleCommit(box, commit, name) {
   }
   git(box.source, ['checkout', '-q', '--detach', commit]);
   try {
-    assemble(box.tree, { repo: box.source });
+    const named = TAG.test(name) ? { tag: name } : { trial: true };
+    assemble(box.tree, { repo: box.source, commit, ...named });
   } catch (error) {
     if (error instanceof AssembleError) throw refusal(`the assembly refuses: ${error.message}`);
     throw error;

@@ -3,7 +3,7 @@ import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
 import { buildApp } from '../../src/api/app.ts';
 import { createLoginPolicy } from '../../src/api/login-policy.ts';
-import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { createServices } from '../../src/api/services.ts';
 import { authGateway, createAuth } from '../../src/core/api/auth/index.ts';
 import type { TestPasswordHashing } from '../../src/core/api/auth/password-hashing.ts';
@@ -11,6 +11,8 @@ import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import { APP_ORIGIN, Browser, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from './harness.ts';
+import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
+import { APP_NAME } from '../../src/shared/app.ts';
 
 // Spec test-password-hashing, AC-1 to AC-3, against the real stack (`pnpm test:db`, R-TEST-01). Each app here builds its own
 // createAuth, so the test does not depend on what test/auth/harness.ts passes: AC-1 without `passwordHashing` (the
@@ -19,6 +21,7 @@ const PASSWORD = 'ab-'.repeat(6);
 const NEW_PASSWORD = 'cd-'.repeat(6);
 const WRONG = 'xy-'.repeat(6);
 const TEST_PREFIX = 'test-scrypt$';
+const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
 
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 const pools: pg.Pool[] = [migrator];
@@ -33,6 +36,7 @@ function appWith(passwordHashing?: TestPasswordHashing) {
     secret: required('AUTH_SECRET'),
     databaseUrl: required('AUTH_DATABASE_URL'),
     clientIpHeader: required('CLIENT_IP_HEADER'),
+    paths: accountPaths,
     sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
     sendMail,
     loginRequiresMfa: createLoginPolicy(withUser),

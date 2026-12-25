@@ -224,6 +224,11 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   name of `mise exec` and where it can be an option of `find`. A `$` in a word of `find` (except `$TMPDIR/…`) or in a name behind `export`
   gets the question.
   Test: `test/starter/guard-assignments.test.ts`
+- **gate-launchers/AC-27** — In the starter guard a variable hides no file and no option, also for a program that only reads. A value that
+  bash computes (`${X:-a}`, `${X/a/b}`, `${!X}`) is refused; `echo`, `printf` and `test` may use one that names no secret file and sets
+  nothing. A variable that the same command sets, and `$_`, get the question. A word with a variable also gets the verdict of the word
+  without it. A plain `$X`, `${X}`, `${A[0]}` or `${A[@]}` keeps its verdict; one that the guard cannot delimit (`$"a"`, an unclosed `${`, `$X{a,b}`) is refused. A here-document with an unquoted delimiter is held to the same rule, and there and inside double quotes a line continuation that can hide a substitution is refused. So are a delimiter that is no plain name, a line continuation inside an operator and `<<` next to `((`.
+  Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
   Test: `test/hooks/rolhek-lost-refusals.test.ts`
@@ -244,6 +249,10 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **gate-launchers/AC-19** — Behind every launcher of the table, also `ionice`, each word has to be literal:
   `<launcher> ls *.md` is refused for every role, as `time ls *.md` is now.
   Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-28** — The role gate refuses, for every role and with the id `hidden-command`, a text that bash can end elsewhere than
+  the reader does: a line continuation inside an operator, a here-document delimiter that is no plain name (`EOF`, `\EOF`, `'EOF'`,
+  `"EOF"`, also in parts), a line continuation in a here-document without quotes around its delimiter, and `<<` inside `((`. A here-document with a quoted
+  delimiter and an ordinary command over several lines keep their verdict. Test: `test/hooks/gate-launchers.test.ts`
 
 ## Edge cases
 
@@ -301,7 +310,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   reader than `splitCommand`, with its own false positives; none is trivial.
 - Programs that take a command but are not in the table. They keep the treatment they have now.
 - `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
-- Any other change in `starter/hooks/guard.mjs` than AC-24 to AC-26, and one engine for both guards (stage G, D23).
+- Any other change in `starter/hooks/guard.mjs` than AC-24 to AC-27, and one engine for both guards (stage G, D23).
 
 ## Test plan
 

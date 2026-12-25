@@ -64,7 +64,7 @@ function refusal(run: () => unknown): string {
 /** Assembles `repo` and tells what stopped it and whether a file was written. */
 function assembly(repo: string): { message: string; written: boolean } {
   const target = path.join(tmp(), 'out');
-  const message = refusal(() => assemble(target, { repo }));
+  const message = refusal(() => assemble(target, { repo, trial: true }));
   return { message, written: existsSync(path.join(target, 'core/a.ts')) };
 }
 

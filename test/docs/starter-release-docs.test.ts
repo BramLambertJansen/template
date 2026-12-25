@@ -46,3 +46,17 @@ test('starter-release/AC-27: the kit tag by link with git as fallback, and the d
   expect(page.indexOf('Read `release.diff`')).toBeGreaterThan(-1);
   expect(page.indexOf('Read `release.diff`')).toBeLessThan(page.indexOf(link));
 });
+
+test.each(['docs/how-it-works.md', 'docs/operations/gedragsbaseline.md'])(
+  'app-knows-its-kit/AC-20: %s gives the command of the assembler with --trial',
+  (file) => {
+    const commands = [...read(file).matchAll(/`node scripts\/kit\/starter-assemble\.mjs[^`]*`/g)].map(([found]) => found);
+    expect(commands.length).toBeGreaterThan(0);
+    expect(commands.filter((command) => !command.includes(' --trial'))).toStrictEqual([]);
+  },
+);
+
+test('app-knows-its-kit/AC-20: the page says that the card of a trial has no tag and that no app starts from it', () => {
+  const page = read(PAGE).replace(/\s+/g, ' ');
+  expect(page).toContain('`.kit/owned.json` of a trial has no tag: an app never starts from it');
+});

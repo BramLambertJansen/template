@@ -11,6 +11,7 @@ import { APP_ORIGIN, Browser, required, uniqueEmail } from '../auth/harness.ts';
 import { outboxRows, rejection, seedAccount, seedRow, setSendAfter } from '../jobs/mail-harness.ts';
 import { closeMailWorkerHarness, deliverQueued, quiesceOutbox, runMailRound } from '../jobs/mail-worker-harness.ts';
 import { createAccountTestApp, json, mailCountNow, mailsTo, NEW_PASSWORD } from './account-harness.ts';
+import { accountPaths } from '../../src/shared/account.ts';
 
 const { inviteContract } = accountContracts;
 
@@ -34,6 +35,7 @@ function smtpDown(): Auth {
     secret: required('AUTH_SECRET'),
     databaseUrl: required('AUTH_DATABASE_URL'),
     clientIpHeader: required('CLIENT_IP_HEADER'),
+    paths: accountPaths,
     sendInvitation: () => Promise.resolve(),
     sendMail: unreachable,
     passwordHashing: testPasswordHashing,
@@ -101,7 +103,8 @@ async function resetMails(email: string) {
 
 // The reset link has `&soort=reset`; tokenFrom from the harness would take that along.
 function resetTokenFrom(text: string): string {
-  const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(text);
+  const afterPath = text.split(`${APP_ORIGIN}${accountPaths.invitation}`)[1] ?? '';
+  const match = /^\?token=([^&\s]+)&soort=reset/.exec(afterPath);
   if (match?.[1] === undefined) throw new Error('no reset link (soort=reset) in the mail');
   return decodeURIComponent(match[1]);
 }
@@ -194,7 +197,7 @@ describe('reset link via the outbox (outbox/AC-39)', () => {
 
     const mails = await resetMails(user.email);
     expect(mails).toHaveLength(1);
-    expect(mails[0]?.text).toContain(`${APP_ORIGIN}/uitnodiging?token=`);
+    expect(mails[0]?.text).toContain(`${APP_ORIGIN}${accountPaths.invitation}?token=`);
     expect(mails[0]?.text).toContain('&soort=reset');
     expect((await singleRow(user.userId)).sent_at).not.toBeNull();
     expect((await applyReset(resetTokenFrom(mails[0]?.text ?? ''))).status).toBe(200);
@@ -435,7 +438,7 @@ describe('SMTP outage and recovery (outbox/AC-43)', () => {
         .rows,
     );
     const text = `${stored}\n${logged.join('\n')}\n${jobLogged.join('\n')}`;
-    for (const secret of [user.email, '/uitnodiging', 'soort=reset', 'ECONNREFUSED', '127.0.0.1']) {
+    for (const secret of [user.email, accountPaths.invitation, 'soort=reset', 'ECONNREFUSED', '127.0.0.1']) {
       expect(text).not.toContain(secret);
     }
 

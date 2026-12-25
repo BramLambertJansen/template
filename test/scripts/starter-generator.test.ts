@@ -47,7 +47,7 @@ describe('pnpm new:resource in an assembled starter', () => {
 
     const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
     dirs.push(root);
-    assemble(root);
+    assemble(root, { trial: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
     writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
     const before = hashes(root);
@@ -80,7 +80,7 @@ describe('pnpm new:resource and the security suite in an assembled starter', () 
 
     const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
     dirs.push(root);
-    assemble(root);
+    assemble(root, { trial: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
     writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
     const before = hashes(root);

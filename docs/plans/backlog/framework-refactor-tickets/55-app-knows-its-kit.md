@@ -6,11 +6,17 @@
 
 **Lands:** the owner (`.kit/**`, `starter/**`, `.github/**`). Risk work: a separate tester
 
-**Status:** waits
+**Status:** in progress, cut in four pieces (agreed by the owner on 25 December 2026), each its own PR, all ultra:
+
+1. The birth card `.kit/owned.json` and the classes `.kit/classes.json` in the release; no assembly without a release tag, except a trial. Spec:
+   `../../../template/specs/app-knows-its-kit.md`. Built, the owner lands it
+2. `check:kit` in an app: kit files, card and tag, on `pull_request_target`
+3. Merged files, the scripts of required checks and tool configs that shadow the kit's file. Waits for 2
+4. The same check in the starter repository itself. Waits for 2
 
 **Source:** `../app-updates.md` §6 and §13; D26, D46
 
-- [ ] The assembly writes `.kit/owned.json`: starter and kit repository, tag, commit of the kit, release hash, hash per kit file, and the birth hash per seed file. Without a release tag it refuses, except with a flag for
+- [x] The assembly writes `.kit/owned.json`: starter and kit repository, tag, commit of the kit, release hash, hash per kit file, and the birth hash per seed file. Without a release tag it refuses, except with a flag for
       tests and the canary
 - [ ] `check:kit` compares the app with the release in the starter repository. It runs on `pull_request_target` from `main`, reads the PR only as git data and takes
       its code from that release; it is in the ruleset of the starter
@@ -22,7 +28,8 @@
       required check runs, a nested `eslint.config.js`. The spec checks which other tool configs can shadow the kit's file in the same way
 - [ ] `src/core/api/db/schema.ts` has the class generated but is the same in every app: `check:kit` compares it as a kit file. Without that an app that changes a kit table regenerates and commits it, and
       `check:snapshot` is green again; its red message also says to commit the result, which is wrong for this file in an app
-- [ ] The release carries the classes of 49 and the code of the check (§13)
+- [x] The release carries the classes of 49 (§13)
+- [ ] The release carries the code of the check (§13)
 - [ ] Green, each with a test: an app with changed seed files and its own files; an added entry in each merged file; an update to a tag in which the kit
       changed a seed file, where the birth hash stays
 - [ ] The message names the file and the way out: extend, or file a lesson

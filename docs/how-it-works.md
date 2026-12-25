@@ -16,7 +16,7 @@ from the history are translated in `docs/glossary.md`.
 | **App code** | The part of the product an app owns | `src/api/`, `src/web/`, `src/shared/` |
 | **Agent setup** | What makes agents build the right way: instructions, agents, skills, rules, hooks, settings | `AGENTS.md`, `CLAUDE.md`, `.claude/` |
 | **Factory** | What exists only to maintain the template itself | most of `scripts/kit/`, `rails/`, `docs/template/`, `test/hooks/`, `test/rails/`, `test/docs/` |
-| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41). A kit release goes there as one PR with `pnpm starter:release` ([kit release](operations/kit-release.md)) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
+| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41). A kit release goes there as one PR with `pnpm starter:release` ([kit release](operations/kit-release.md)) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir> --trial` |
 | **App** | A repository made from the starter. None exists yet | — |
 
 ## Who does what

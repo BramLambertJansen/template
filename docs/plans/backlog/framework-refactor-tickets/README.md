@@ -67,8 +67,8 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 to 4a on main (#1733, #1737, #1766, #1776), the last part 4b (kit tests, end proof) built |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
-| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 and 2 on main (#1773, #1772), piece 3 built |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
+| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 to 3 on main (#1773, #1772, #1779), piece 4 built |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) built, the owner lands it |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | 55 | 7 (F2) | waits |

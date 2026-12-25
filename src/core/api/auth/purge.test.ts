@@ -4,6 +4,7 @@ import type { Pool } from 'pg';
 import { describe, expect, test } from 'vitest';
 import { AUTH_RATE_LIMIT_WINDOW_SECONDS } from '../../shared/limits.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { createAuthOptions } from './options.ts';
 
 // Spec achtergrondtaken (namespace jobs), jobs/AC-36 (unit part): Better Auth uses AUTH_RATE_LIMIT_WINDOW_SECONDS as
@@ -42,6 +43,7 @@ describe('rate limit of Better Auth', () => {
       {
         origin: 'https://app.example.test',
         secret: 'x'.repeat(32),
+        paths: defineAccountPaths({}),
         sendInvitation: () => Promise.resolve(),
         appName: 'Example',
       },

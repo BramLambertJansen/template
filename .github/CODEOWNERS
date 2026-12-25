@@ -98,5 +98,6 @@
 /scripts/kit/issue-leerpunt.mjs        @bramlambertjansen
 /scripts/kit/starter-release.mjs       @bramlambertjansen
 /scripts/kit/starter-release-notes.mjs @bramlambertjansen
+/scripts/kit/kit-card.mjs              @bramlambertjansen
 /scripts/kit/starter-tags-ruleset.json @bramlambertjansen
 /scripts/kit/github-rest.mjs           @bramlambertjansen

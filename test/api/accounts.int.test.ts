@@ -16,6 +16,7 @@ import {
   required,
   tokenFrom,
   uniqueEmail,
+  invitationGreeting,
 } from '../auth/harness.ts';
 import { actorOf } from '../jobs/mail-harness.ts';
 import { createAccountTestApp } from './account-harness.ts';
@@ -138,7 +139,7 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
     // The row is in the test transaction (not committed): the mail the worker would send goes via sendCoreMail.
     await deliverInvitation(auth, id);
     const mail = await latestMailTo(email);
-    expect(mail.text).toContain('Hallo Nieuwe Collega,');
+    expect(mail.text).toContain(invitationGreeting('Nieuwe Collega'));
     expect(tokenFrom(mail.text)).not.toBe('');
   });
 

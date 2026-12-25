@@ -9,8 +9,6 @@
     "src/api/jobs/files.ts",
     "src/api/jobs/index.test.ts",
     "src/api/login-policy.test.ts",
-    "src/api/mail/invitation.test.ts",
-    "src/api/mail/invitation.ts",
     "src/api/privacy.ts",
     "src/api/services-files.test.ts",
     "src/api/services.ts",
@@ -61,24 +59,6 @@
       "class": "other-track",
       "owner": "phase-7"
     },
-    {
-      "file": "src/api/mail/invitation.test.ts",
-      "text": "uitnodiging: onderwerp, tekst en HTML met de link",
-      "class": "ui-text"
-    },
-    { "file": "src/api/mail/invitation.test.ts", "text": "Uitnodiging voor ", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.test.ts", "text": "Je bent uitgenodigd voor ", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.test.ts", "text": ". Stel via deze link je wachtwoord in:", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.test.ts", "text": "Je bent uitgenodigd voor App-template.", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.ts", "text": "Uitnodiging voor ", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.ts", "text": "Je bent uitgenodigd voor ", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.ts", "text": ". Stel via deze link je wachtwoord in:", "class": "ui-text" },
-    { "file": "src/api/mail/invitation.ts", "text": "De link werkt ", "class": "ui-text" },
-    {
-      "file": "src/api/mail/invitation.ts",
-      "text": " dagen en één keer. Verwachtte je deze mail niet, dan kun je hem negeren.",
-      "class": "ui-text"
-    },
     { "file": "src/api/privacy.ts", "text": "bestanden", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/api/services.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/api/services.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
@@ -120,7 +100,6 @@
     },
     { "file": "src/shared/limits.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
     { "file": "src/shared/limits.test.ts", "text": "schrijven", "class": "other-track", "owner": "phase-7" },
-    { "file": "src/shared/schemas/auth.test.ts", "text": "De wachtwoorden zijn niet gelijk.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul een geldig e-mailadres in.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul je wachtwoord in.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul de 6 cijfers in.", "class": "ui-text" },
@@ -151,6 +130,14 @@
   ],
   "deferred": [],
   "removed": [
+    {
+      "file": "src/api/mail/invitation.ts",
+      "reason": "moved to src/core/api/account/invitation-mail.ts and src/core/shared/account/mail-texts.ts (spec account-module)"
+    },
+    {
+      "file": "src/api/mail/invitation.test.ts",
+      "reason": "moved to src/core/api/account/invitation-mail.test.ts (spec account-module)"
+    },
     {
       "file": "src/api/routes/accounts-list-query.test.ts",
       "reason": "moved to src/core/api/account/ (spec account-module)"

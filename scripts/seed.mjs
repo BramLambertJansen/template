@@ -6,6 +6,7 @@ import { createAuth } from '../src/core/api/auth/index.ts';
 import { ensureAccount } from '../src/core/api/dev/ensure-account.ts';
 import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../src/core/api/dev/seed-accounts.ts';
 import { SEED_ACCOUNTS } from '../src/api/dev/seed-accounts.ts';
+import { accountPaths } from '../src/shared/account.ts';
 import { roles } from '../src/shared/roles.ts';
 import { guardDatabase } from './db/database-guard.mjs';
 
@@ -34,6 +35,7 @@ const auth = createAuth({
   origin: required('APP_ORIGIN'),
   secret: required('AUTH_SECRET'),
   databaseUrl: authUrl,
+  paths: accountPaths,
   sendInvitation: async () => undefined,
 });
 const migrator = new pg.Pool({ connectionString: migratorUrl, max: 1 });

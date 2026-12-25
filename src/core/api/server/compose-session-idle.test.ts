@@ -1,12 +1,13 @@
 import { describe, expect, test, vi } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { defineRoles, type RoleOf } from '../../shared/roles.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
-import type { Auth, CreateAuthConfig, Invitation } from '../auth/index.ts';
+import type { Auth, CreateAuthConfig } from '../auth/index.ts';
 import type { WithJob, WithUser } from '../db/types.ts';
 import type { Env } from '../env.ts';
 import { createApp } from '../http/create-app.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
-import type { Mail, SendMail } from '../mail/smtp.ts';
+import type { SendMail } from '../mail/smtp.ts';
 import { composeServer, type ServerConfig } from './compose.ts';
 
 // Spec idle-sign-out: composeServer checks the idle time of the app and passes it to createAuth. Faked parts, as in
@@ -59,7 +60,7 @@ function config(sessionIdleSeconds: number): ServerConfig<object, RoleOf<typeof 
         planner: { email: 'planner@idle.test', name: 'Planner' },
       },
     },
-    invitationMail: (invitation: Invitation): Mail => ({ to: invitation.email, subject: 's', text: invitation.url }),
+    account: { paths: defineAccountPaths({}), mailTexts: {} },
     loginRequiresMfa: () => () => Promise.resolve(false),
     createServices: () => ({}),
     buildApp: (deps) => createApp<object>({ ...deps, roles }),

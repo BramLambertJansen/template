@@ -39,20 +39,6 @@ export const generateBackupCodesInput = z
   })
   .strict();
 
-export const newPasswordInput = z
-  .object({
-    wachtwoord: z
-      .string()
-      .min(MIN_PASSWORD_LENGTH, `Minstens ${String(MIN_PASSWORD_LENGTH)} tekens.`)
-      .max(MAX_PASSWORD_LENGTH, `Hooguit ${String(MAX_PASSWORD_LENGTH)} tekens.`),
-    herhaal: z.string(),
-  })
-  .strict()
-  .refine((value) => value.wachtwoord === value.herhaal, {
-    path: ['herhaal'],
-    error: 'De wachtwoorden zijn niet gelijk.',
-  });
-
 // Spec eigen-account: change password. The new password follows the same limits as when setting it.
 export const changePasswordInput = z
   .object({

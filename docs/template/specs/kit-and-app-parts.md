@@ -94,7 +94,7 @@ export function invalidAppLimits(
   own: Readonly<Record<string, unknown>> & { readonly APP_LIMITS: Readonly<Record<string, number>> },
 ): string[];
 
-// src/core/web/copy/override.ts
+// src/core/web/copy/override.ts; since account-module PR 4 the code is in src/core/shared/override-texts.ts and this path passes it on
 export type TextsOf<T>; // the shape of T; a text is `string`, a function keeps its parameters and returns `string`
 export type TextOverrides<T>; // the same shape, every key optional at every depth
 export function overrideTexts<const T extends object>(kit: T, own: TextOverrides<T>): TextsOf<T>;

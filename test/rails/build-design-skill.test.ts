@@ -115,7 +115,7 @@ function namingProblems(agents: string, reviewer: string): string[] {
 function assembledStarter(): string {
   if (starter === '') {
     starter = path.join(tmp(), 'app');
-    assemble(starter, { repo: ROOT });
+    assemble(starter, { repo: ROOT, trial: true });
   }
   return starter;
 }
