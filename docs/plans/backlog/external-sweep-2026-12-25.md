@@ -20,7 +20,8 @@ Most of the rest is already in our skills, or answers a problem we have not had.
 Ideas 1, 2, 3 and 5 go through `skill-sharpen`, with a lesson and a trial. This report is not the yes for them.
 
 **One decision for the owner.** Mutation testing was parked until "three retros name weak tests" (D39, tickets README). That point is reached. The advice is
-idea 1 and no tool: see below.
+idea 1 and no tool: see below. Decided the same day: yes, as a fixed step, and no tool. It went before idea 2; its
+trial removed the answer from the copies by hand.
 
 ## The five ideas
 

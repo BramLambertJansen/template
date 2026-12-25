@@ -45,4 +45,27 @@ describe('skill tdd', () => {
       expectAbsent(text, /trivial assertion/i, { recognizes: ['(no empty or trivial assertion)'] });
     }
   });
+
+  // Owner decision of 25 December 2026 (D39 revised): the parts are there. Only the safety rules are tested on what they say (R-TEST-02).
+  const section = (name: string): string => read(SKILL).split(`\n## ${name}\n`)[1]?.split('\n## ')[0] ?? '';
+  const breakStep = (): string => section('See it fail').match(/^5\. .*$/m)?.[0] ?? '';
+
+  test('the skill tdd has a step after green in which whoever built the code breaks it and sees a test fail', () => {
+    for (const term of ['all is green', 'assertion', 'missing test', 'green again'])
+      expect(breakStep()).toContain(term);
+  });
+
+  test('the skill tdd keeps the break step away from a role that writes only tests', () => {
+    expect(breakStep()).toMatch(/^5\. Built it yourself: /);
+  });
+
+  test('the skill tdd takes a condition out only when it protects nothing, breaks a guard on files only in the cage, and never restores code with git', () => {
+    expect(breakStep()).toMatch(/take it out only when it protects nothing/);
+    expect(breakStep()).toMatch(/deleted or overwritten: only in the cage/);
+    expect(breakStep()).toMatch(/Put the code back with an edit, never with git/);
+  });
+
+  test('the report of the skill tdd has a place for the breaks, what stayed green and what could not be shown', () => {
+    for (const term of ['step 5', 'stayed green', 'could not show']) expect(section('Report')).toContain(term);
+  });
 });

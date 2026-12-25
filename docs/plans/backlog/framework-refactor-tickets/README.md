@@ -131,7 +131,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
-| Mutation testing | D39 | three retros name weak tests: reached on 25 December 2026; the sweep advises a step in `tdd` and no tool, the owner decides |
+| Mutation testing | D39 | decided on 25 December 2026: a step in `tdd`, no tool |
 | Design track; ready-made modules for apps | D14, O6 | the owner starts it |
 
 What lapsed instead of waiting (Ponytail as a working mode, Sonnet as consultant, a smaller helper model, folding a role) stands in D52 and ticket 28.
