@@ -317,7 +317,7 @@ TLS and sender of `admin:create` (ticket 35):
 - The mutations `invite` and `reinvite` invalidate the query `accounts`. After logging out the whole query cache is cleared.
 - Framework §3 gets the exception for `/api/dev/login-as` (with an ADR); `src/shared/permissions.ts` gets `me:read`, `accounts:read`, `accounts:invite`.
 - Error codes `INVALID_CREDENTIALS`, `INVALID_TOTP`, `INVITATION_INVALID`, `ALREADY_ACTIVE`, `LAST_ADMIN`, `MFA_REQUIRED`, `RATE_LIMITED` in the registry;
-  texts in `src/web/copy/errors.ts`. Limits in `src/shared/limits.ts`: password ≥ 12, page size 25, invitation 7 days.
+  texts in `src/web/copy/errors.ts`, and of the codes that moved to core (spec [account-module](account-module.md)) in `src/core/web/copy/errors.ts`. Limits in `src/shared/limits.ts`: password ≥ 12, page size 25, invitation 7 days.
 - **Emergency recovery (AC-29 to AC-43)**, risk work and critical (auth, `security definer`, audit log); the owner lands it:
   - `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, a new migration, `db/schema.snapshot.sql` (generated, from CI). `check:migrations`,
     `check:secdef` and the function catalog `db/tests/functies.sql` (one row, class `intern`) apply; no policy, permission, route, error code, UI text
