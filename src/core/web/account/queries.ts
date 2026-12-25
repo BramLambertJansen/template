@@ -99,6 +99,8 @@ export function useWarningSignOut() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => sendSignOut(),
+    // Offline it fails now; React Query would otherwise pause it and send it later, when nobody asks for it anymore.
+    networkMode: 'always',
     onSuccess: () => {
       leaveSignedOut(queryClient, paths.login);
     },
