@@ -342,7 +342,8 @@ Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #108
 branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
 often turned CI red: a new file without a class in `.kit/starter.json`, a text that an English-conversion fixture keeps, and a kit
 component without an example (`scripts/kit/push-by-path.mjs`); when a fixture of those tests is unreadable, the whole `gate:fast`. CI runs the whole `gate:fast`, and
-only CI is evidence. It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
+only CI is evidence. Before the gates it refuses skill, agent or hook files that differ from the commit and warns about
+`.claude/settings.json` (`scripts/kit/push-old-files.mjs`). It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
 the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ skipped: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; before that change the hook refused every push of an agent there, lesson #607).
 Locally green with that line is no evidence for the cage and role gate tests; only CI is, where skipping is red

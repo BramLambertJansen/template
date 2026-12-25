@@ -41,8 +41,8 @@ import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 
 export const GEBRUIK = 'Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
 
-const BESCHERMDE_MAPPEN = ['.claude/skills/', '.claude/agents/', '.claude/hooks/'];
-const BESCHERMDE_BESTANDEN = ['.claude/settings.json', '.claude/settings.local.json'];
+export const BESCHERMDE_MAPPEN = ['.claude/skills/', '.claude/agents/', '.claude/hooks/'];
+export const BESCHERMDE_BESTANDEN = ['.claude/settings.json', '.claude/settings.local.json'];
 const GEEN = '000000';
 const BIJZONDER = ['120000', '160000'];
 
