@@ -43,7 +43,7 @@ exactly (rule 7), and each part counts at its own base.
   the parser-keyword scan read their messages as keywords. Phase 6 kept 1668 string units as `other-track` with owner
   `phase-7` (Dutch only through an identifier inside the string) in 19 fixtures under
   `test/scripts/fixtures/english-conversion/strings/`.
-- App-facing names: an app imports `src/core/**`, registers resources in `test/security/resources.ts` (R-TEST-04) and
+- App-facing names: an app imports `src/core/**`, registers resources in `test/security/app/resources.ts` (R-TEST-04) and
   gets generated code from `scripts/kit/templates/*.tmpl` and `scripts/kit/new-resource.mjs`. Dutch exports there:
   `lezen` and `schrijven` (`src/core/shared/limits.ts`), `Schil` and `naam` (`src/core/web/ui/testing.tsx`), `soort`
   (`src/core/api/auth/reset-password.ts`), and 66 in `test/security/*.ts` and `test/setup/vermogen.ts` (for example the

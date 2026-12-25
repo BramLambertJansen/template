@@ -241,7 +241,7 @@
     },
     {
       "path": "test/security",
-      "exclude": ["test/security/actorsoorten.test.ts"]
+      "exclude": ["test/security/actorsoorten.test.ts", "test/security/app-parts-template.test.ts"]
     },
     {
       "path": "test/setup",
@@ -366,6 +366,7 @@
       "src/web/features/design-system/**",
       "src/web/routes/_app/design-system.tsx",
       "src/web/ui/component-metadata.ts",
+      "src/web/ui/kit.ts",
       "src/web/ui/section*",
       "src/web/ui/token-swatch*",
       "src/web/ui/type-sample*",
@@ -405,7 +406,10 @@
       "test/outbound/**",
       "test/rails/**",
       "test/scripts/**",
-      "test/security/**",
+      {
+        "path": "test/security/**",
+        "except": ["test/security/app/**"]
+      },
       "test/setup/**",
       "test/support/**",
       "test/api/mail-outbox.int.test.ts",
@@ -429,6 +433,7 @@
       ".github/workflows/codeql.yml",
       "db/ids.json",
       "db/tests/app/**",
+      "test/security/app/**",
       "CLAUDE.app.md",
       "deploy/**",
       "designs/**",

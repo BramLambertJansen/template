@@ -4,7 +4,6 @@ import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { CanActor, KitPermission } from '../../shared/can.ts';
 import type { accountTexts } from '../copy/account.ts';
 import type { TextsOf } from '../copy/override.ts';
-import type { AuthApi } from '../lib/auth.ts';
 import type { createGuard, GuardConfig } from '../lib/guard.ts';
 
 // What the app registers and what the screens read (createAccountWeb). Apart from it, so the modules that createAccountWeb
@@ -44,8 +43,6 @@ export interface AccountWeb {
   readonly contracts: AccountContracts;
   // A role without a name shows its own name.
   readonly roleLabel: (role: string) => string;
-  // Made on first use.
-  readonly auth: () => AuthApi;
   readonly loginHref: (search: LoginSearch) => string;
   readonly safeRedirect: (target: string | undefined) => string | null;
   readonly homeFor: (actor: CanActor) => string;

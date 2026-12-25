@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { routes } from '../../src/api/app.ts';
 import {
   classificatieProblemen,
   eigenaarApiProblemen,
@@ -9,7 +8,6 @@ import {
   strictProblemen,
   tabelEigenaarProblemen,
 } from './controles.ts';
-import { routeLabel } from './fixtures.ts';
 import {
   EIGENAAR_ROUTES,
   EIGENAAR_ROUTES_LOS,
@@ -18,7 +16,7 @@ import {
   probeClassificatieProblemen,
   type EigenaarProbe,
 } from './probe-eigenaar.ts';
-import { resources, routeClassificatie } from './resources.ts';
+import { resources } from './resources.ts';
 
 // The suite tests itself (spec security-suite, AC-13): the probe resource from the generator template is green, and every
 // deliberately broken variant turns the matching check red. The proof is to call the check function on the broken variant
@@ -167,14 +165,12 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
 
   test('security/AC-13: a route outside routeClassificatie turns AC-11 red', () => {
     const problemen = classificatieProblemen({
-      routes: [...routes.map(routeLabel), 'DELETE /new/:id'],
-      classificatie: routeClassificatie,
-      resources,
+      routes: ['GET /accounts', 'DELETE /new/:id'],
+      classificatie: { 'GET /accounts': { scope: 'admin' } },
+      resources: {},
       eigenaarTabellen: [],
     });
 
-    expect(problemen).toStrictEqual([
-      "route 'DELETE /new/:id' is not in routeClassificatie (test/security/resources.ts)",
-    ]);
+    expect(problemen).toStrictEqual(["route 'DELETE /new/:id' is not in APP_ROUTES (test/security/app/resources.ts)"]);
   });
 });

@@ -8,8 +8,8 @@ import type { AppServices } from '../../src/api/services.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { createApp, type App } from '../../src/core/api/http/create-app.ts';
 import { createFileService } from '../../src/core/api/storage/index.ts';
-import type { Roles } from '../../src/core/shared/roles.ts';
-import { roles, type Role } from '../../src/shared/roles.ts';
+import type { BaseRole, Roles } from '../../src/core/shared/roles.ts';
+import { roles } from '../../src/shared/roles.ts';
 import { rateLimitCategory, type Method } from '../../src/core/shared/contract.ts';
 import { MAX_BODY_BYTES, SESSION_ABSOLUTE_SECONDS, type RateLimitCategory } from '../../src/core/shared/limits.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
@@ -19,6 +19,8 @@ import { permissions } from '../../src/shared/permissions.ts';
 import { APP_ORIGIN, Browser, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
 import { createAccountTestApp, PASSWORD } from '../api/account-harness.ts';
 import { createLocalFiles, type LocalFiles } from '../support/files.ts';
+import { APP_MFA_ROLES, APP_ORACLE, APP_ROLE_GRANTS } from './app/oracle.ts';
+import { joinOracle } from './join.ts';
 
 // Fixtures of the generic security suite (spec security-suite): actors, the permission oracle, sample input from the
 // zod schema and the probe resource with its probe app. Test code only; everything runs against the real stack
@@ -32,9 +34,9 @@ export const routeLabel = (route: AppRoute): string => `${route.contract.method}
 // The permission oracle: per permission the allowed roles, literally from the specs (accountbeheer, eigen-account,
 // design-system) and framework §6. Deliberately handwritten and NOT derived from check(): otherwise the suite tests the
 // implementation against itself. src/shared/permissions.test.ts has its own, local table; those two expectations are
-// independent.
+// independent. Here the rows of the kit; the app writes its own in app/oracle.ts (spec kit-and-app-parts).
 // ---------------------------------------------------------------------------------------------------------------------
-export const PERMISSIE_ORACLE = {
+const KIT_ORACLE = {
   'app.use': ['user', 'admin'],
   'me:read': ['user', 'admin'],
   'me:update': ['user', 'admin'],
@@ -42,19 +44,24 @@ export const PERMISSIE_ORACLE = {
   'accounts:invite': ['admin'],
   'accounts:manage': ['admin'],
   'design-system:read': ['admin'],
-  'files:read': ['user', 'admin'],
-  'files:write': ['user', 'admin'],
-} as const satisfies Record<string, readonly Role[]>;
-
-// A kind from actorSoorten(bron): 'geenSessie', 'zonderRol', a role name, or '<rol>Mfa'/'<rol>ZonderMfa' for a role from
-// MFA_ROLLEN. A string, because the registry is broadly typed (spec suite-volgt-contract, design 7). This line stays
-// directly after PERMISSIE_ORACLE: scripts/kit/new-resource.mjs (oracleInhoud) uses it as an anchor.
-export type ActorSoort = string;
+} as const satisfies Readonly<Record<string, readonly BaseRole[]>>;
 
 // The admin roles that require MFA, by hand (owner decision OV-7): NOT derived from roles.isBeheer, otherwise the suite
-// tests the implementation against itself. beheerVerschil() keeps this list equal to the counts-as-admin flag of the
-// registry.
-export const MFA_ROLLEN = ['admin'] as const satisfies readonly Role[];
+// tests the implementation against itself. beheerVerschil() keeps the joined list equal to the counts-as-admin flag of
+// the registry.
+const KIT_MFA_ROLES = ['admin'] as const satisfies readonly BaseRole[];
+
+const joined = joinOracle(roles, {
+  kit: { oracle: KIT_ORACLE, mfaRoles: KIT_MFA_ROLES },
+  app: { oracle: APP_ORACLE, roleGrants: APP_ROLE_GRANTS, mfaRoles: APP_MFA_ROLES },
+});
+
+export const PERMISSIE_ORACLE: Readonly<Record<string, readonly string[]>> = joined.oracle;
+export const MFA_ROLLEN: readonly string[] = joined.mfaRollen;
+
+// A kind from actorSoorten(bron): 'geenSessie', 'zonderRol', a role name, or '<rol>Mfa'/'<rol>ZonderMfa' for a role from
+// MFA_ROLLEN. A string, because the registry is broadly typed (spec suite-volgt-contract, design 7).
+export type ActorSoort = string;
 
 // Where the suite reads its expectation from: the role registry, the oracle and the MFA roles. Unit tests pass a fake source.
 export interface Bron {
@@ -96,7 +103,7 @@ function soortRegel(soort: ActorSoort, bron: Bron): SoortRegel {
 function oracleRollen(permissie: string, bron: Bron): readonly string[] {
   const rollen = new Map(Object.entries(bron.oracle)).get(permissie);
   if (rollen === undefined)
-    throw new Error(`permission '${permissie}' is not in PERMISSIE_ORACLE (test/security/fixtures.ts)`);
+    throw new Error(`permission '${permissie}' is not in APP_ORACLE (test/security/app/oracle.ts)`);
   return rollen;
 }
 
@@ -180,7 +187,7 @@ export function oracleSleutelsVerschil(): { readonly alleenInOracle: string[]; r
 // ---------------------------------------------------------------------------------------------------------------------
 // Sample input and invalid variants, derived from the zod schema of the contract (zod v4 introspection).
 // ---------------------------------------------------------------------------------------------------------------------
-const SAMPLE_BOODSCHAP = 'add a sample to test/security/resources.ts';
+const SAMPLE_BOODSCHAP = 'add a sample to test/security/app/resources.ts';
 export const SAMPLE_EMAIL_PREFIX = 'securitytest-sample';
 // Fixed uuid (version 4, RFC variant) that z.uuid() accepts; deterministic, so repeatable tests.
 const SAMPLE_UUID = '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b';

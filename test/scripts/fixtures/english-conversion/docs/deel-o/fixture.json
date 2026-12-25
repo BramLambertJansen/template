@@ -82,7 +82,6 @@
         "task": "Log van een job",
         "local": [
           "gh api \"repos/{owner}/{repo}/actions/jobs/<job-id>/logs\"",
-          "$TMPDIR",
           "##[error]",
           "gh",
           "--allow-escape-sequences"

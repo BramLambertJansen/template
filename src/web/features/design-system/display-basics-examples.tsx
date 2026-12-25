@@ -1,6 +1,6 @@
 import { cents } from '#core/shared/money.ts';
 import { format } from '#core/web/lib/format.ts';
-import { Avatar, Image, Inline, Section, Stack, StatTile, Text } from '#web/ui/index.ts';
+import { Avatar, Image, Inline, Section, Stack, StatTile, Text } from '#web/ui/kit.ts';
 
 // Examples of spec ui-weergave-basis, local sample data only (R-WEB-08).
 function AvatarSection() {

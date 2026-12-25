@@ -44,11 +44,12 @@ function repo(basis: Record<string, string>, nu: Record<string, string> = {}): s
   return dir;
 }
 
+// One run over the real repo takes 96 s where git runs through a wrapper (a cloud session), hence the limit.
 function leespad(cwd: string, args: string[] = [], env: Record<string, string> = {}) {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
-    timeout: 60_000,
+    timeout: 240_000,
     env: { ...process.env, ...env },
   });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
@@ -315,7 +316,7 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     const tekst = leespad(root);
     expect(regel(tekst.stdout, 'nieuwe-feature')).toMatch(/\(files \d+, facts \d+, path rules \d+;/);
     // Two full runs over the repo: 20 s alone, above the 60 s of this block in a full gate:fast run on a slow machine.
-  }, 120_000);
+  }, 500_000);
 
   test('meting-stuurt/AC-4 feitenBytes equals the output of feiten.mjs', async () => {
     const { werkmapCode } = await import('../../scripts/kit/leespad-feiten.mjs');

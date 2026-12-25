@@ -1,17 +1,7 @@
 import { useState } from 'react';
 import { z } from 'zod';
 import { ApiError } from '#core/web/lib/api-client.ts';
-import {
-  Button,
-  Combobox,
-  Dialog,
-  Field,
-  Form,
-  FormComboboxField,
-  Section,
-  Select,
-  useZodForm,
-} from '#web/ui/index.ts';
+import { Button, Combobox, Dialog, Field, Form, FormComboboxField, Section, Select, useZodForm } from '#web/ui/kit.ts';
 
 const options = [
   { value: 'user', label: 'Gebruiker' },
