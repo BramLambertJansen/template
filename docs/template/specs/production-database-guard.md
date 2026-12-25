@@ -140,7 +140,7 @@ Texts, verbatim (`<script>` is `admin:create`, `account:recover`, `integration:s
 One build PR; the owner lands it (`scripts/**`, `.kit/**`):
 
 - `docs/framework.md` R-REL-01, added before `(fw)`: "; the database scripts under `scripts/` refuse a database that is not
-  local or test; only `admin:create`, `integration:switch` and `db-migrate.sh` accept another one, after a person types the
+  local or test; only `admin:create`, `account:recover`, `integration:switch` and `db-migrate.sh` accept another one, after a person types the
   host name in their own terminal (a safety net, spec production-database-guard)".
 - `docs/framework.md` R-DB-07 (and its copy in `.claude/rules/database.md`): "never by hand on production" gets the exception of a
   person with `scripts/db-migrate.sh` as a step of an approved release.

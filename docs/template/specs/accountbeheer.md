@@ -162,7 +162,7 @@ on `admin:create`: a forgotten flag would make someone admin.
     values. It neither imports `pg` nor names a `DATABASE_URL` variable, so the scan of production-database-guard AC-8 keeps seeing every entry point.
   - Behaviour and every output text of `admin:create` stay the same.
 - **Blocked or deactivated:** the command runs, does not lift it, and says so before step 2. It reads `blocked_at` and `deactivated_at` of the account it
-  just looked up; with both set it says `blocked`, like the account list.
+  just looked up; with both set it says `blocked`, through `accountRejection` (`src/core/api/auth/session-policy.ts`), so the order is decided in one place.
 - **Admin:** keeps the role, and has to set up TOTP again before any admin permission works. For a `user` TOTP stays optional.
 - **`AUTH_SECRET`:** the steps read no stored TOTP secret, so the command also works when the secret that encrypted it is gone.
 
@@ -185,14 +185,22 @@ Output, verbatim (`<email>` filled in). Step 2, "stopped halfway" with its reaso
 | Abuse | What stops it, or what is left |
 |---|---|
 | Someone poses as the person (the main risk) | Only the operator can stop this, before the command: reach the person through a contact detail that was known before the request, never by answering the request or with a number from it (runbook) |
-| The attacker already reads the mailbox | The operator asks whether the mailbox is still only theirs; in doubt do not run it. Left: the command cannot see this |
+| The attacker already reads the mailbox | The operator asks whether the mailbox is still only theirs; in doubt do not run it. The operator also compares the current address with the known one: someone with a session may have changed it. Left: the command cannot see this |
 | The attacker knows the old password, or has a session or an open link | Steps 2 and 4 end all of them; TOTP goes only after the password. Left: the accepted fraction of a second with `/change-password` above |
 | An agent or a script runs it on a real database | The database guard: only a person in their own terminal, who types the host name |
 | An operator misuses it | Whoever has `MIGRATOR_DATABASE_URL` can already do more. Left as a trace: the row `core.account.reset_mfa` (without a name, OV-5) and the mail to the person |
 
 **Undo.** There is none for the account: the old password, TOTP secret and recovery codes are gone. After a run for the wrong address that person sets
-a new password through the mail. If the request turns out to be false: block the account on `/admin/accounts` (ends its sessions), reach
-the real person, run the command again while the account is blocked, and only then unblock. The feature itself has no migration; reverting the PR removes it.
+a new password through the mail. If the request turns out to be false, the
+attacker reads that mailbox, so a new link alone lets them in again:
+
+1. Block the account on `/admin/accounts`; that ends its sessions.
+2. Reach the real person through the known contact detail. Run the command again only once they confirm that the mailbox is theirs alone again. Cannot
+   they get it back? Then the account stays blocked: changing its address is out of scope.
+3. Unblock only after the person confirms, through that same contact detail, that they set the new password themselves. Link expired (1 hour)? Run again,
+   still blocked.
+
+The feature itself has no migration; reverting the PR removes it.
 
 ## Routes and error codes
 
@@ -364,11 +372,14 @@ Recovery of any account with `account:recover`:
 - **accounts/AC-52** — Given an `admin` with a password and TOTP, when the command runs, then exit code 0, TOTP is off, the role is still `admin` and there is no new
   audit row about the role. Test: `test/auth/account-recover.int.test.ts` (new)
 - **accounts/AC-53** — Given a blocked `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "blocked" text; `blocked_at` is
-  unchanged, and the password set through the new mail gives no session. Test: `test/auth/account-recover.int.test.ts` (new)
+  unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_BLOCKED`. With `deactivated_at` set as well the first line
+  is the same. Test: `test/auth/account-recover.int.test.ts` (new)
 - **accounts/AC-54** — Given a deactivated `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "deactivated" text;
-  `deactivated_at` is unchanged, and the password set through the new mail gives no session. Test: `test/auth/account-recover.int.test.ts` (new)
+  `deactivated_at` is unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_DEACTIVATED`. Test: `test/auth/account-recover.int.test.ts` (new)
 - **accounts/AC-55** — Given an invited `user` without a password and with an open invitation link, when the command runs, then the old link gives 400 `INVALID_TOKEN`,
   there is one new invitation mail, the role is still `user`, and the account still has no credential account. Test: `test/auth/account-recover.int.test.ts` (new)
+- **accounts/AC-60** — Given a `user` whose TOTP secret was encrypted with another `AUTH_SECRET` than the command gets, when the command runs, then exit code 0, TOTP is
+  off and the reset mail is there. Test: `test/auth/account-recover.int.test.ts` (new)
 - **accounts/AC-56** — Given `scripts/account-recover.mjs` (new) without `--email`, with an empty one, with `--reset-mfa`, with `--name x` or with a loose argument next to a valid
   `--email`, and a refused database URL, then exit code 2 and stderr is only the usage text. Test: `test/scripts/account-recover.test.ts` (new)
 - **accounts/AC-57** — Given that script without a terminal and database URLs on `db.example.invalid`, then exit code 1 and stderr is only
@@ -394,7 +405,7 @@ Recovery of any account with `account:recover`:
 | Session expired (idle 12 h, absolute 7 d) | to `/login` with a message | `UNAUTHENTICATED` |
 | Admin loses his TOTP phone and has no recovery code | `pnpm admin:create --email … --reset-mfa` (runbook); no UI | — |
 | A `user` loses his TOTP phone and has no recovery code | `pnpm account:recover --email …` after the check of the person (runbook); no UI | — |
-| `account:recover`, and the link expires unused or does not work | run the same command again, or an admin sends a reset link | — |
+| `account:recover`, and the link expires unused or does not work | run the same command again; for an active account an admin can also send a reset link | — |
 | `account:recover` on an account without TOTP | the password is disabled, everything open ended and the link mailed; no audit row | — |
 | `account:recover` for someone who no longer has the mailbox | not possible: the link goes only to the address of the account | — |
 | Both flags, and the reset link expires unused | the old password stays unusable; run again with `--reset-password`, or another admin sends a reset link | — |
@@ -431,7 +442,7 @@ Recovery of any account with `account:recover`:
 - **TLS and sender (AC-44 to AC-46), risk work (recovery path):** `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, and in `docs/operations/eerste-admin.md` the section "The mail server check" (TLS, no
   query) and the list of environment variables (`MAIL_FROM`, the same value as the API). No existing assertion changes. The changelog fragment of create-server names that
   `admin:create` now needs TLS and refuses a query for every mail server that is not local, also with a local target.
-- **`account:recover` (AC-47 to AC-59)**, risk work (recovery path, R-WORK-04); no migration, route, permission, error code or UI text; the owner lands it:
+- **`account:recover` (AC-47 to AC-60)**, risk work (recovery path, R-WORK-04); no migration, route, permission, error code or UI text; the owner lands it:
   - Files: `scripts/account-recover.mjs` (new), `scripts/db/recovery-steps.mjs` (new), `test/auth/account-recover.int.test.ts` (new), `test/scripts/account-recover.test.ts` (new).
     Changed: `scripts/admin-create.mjs` (only the move) and the comment above `checkMailTarget` in `scripts/db/database-guard.mjs`.
   - `package.json` and `starter/package.json`: `"account:recover": "node --env-file-if-exists=.env.local scripts/account-recover.mjs"`. `.kit/starter.json`,
@@ -446,10 +457,12 @@ Recovery of any account with `account:recover`:
   - `docs/operations/auth-secret.md`: "The API refuses the value" and "The old secret is gone" name the command for an ordinary user with TOTP, one account at a
     time; "After a leak" uses it for ordinary users with TOTP and keeps the reset link for those without; "Not there yet" keeps only the
     re-encryption, and the sentences that point there for this gap go.
-  - `docs/operations/incidents.md`: the row "One account is abused" gets the way back: `account:recover` first, then unblock. `docs/README.md`: the row of the administrator
+  - `docs/operations/incidents.md`: the row "One account is abused" gets the way back, with the conditions of "Undo" (mailbox theirs alone, unblock only after they confirm the new password). `docs/README.md`: the row of the administrator
     runbook also names recovering a user.
   - `docs/framework.md` R-DB-16, its copy in `.claude/rules/api.md`, the writers in `.claude/rules/database.md`, and the comment and reason in
     `db/tests/functies.sql`: `app.audit_second_factor_reset` is called by both commands.
+  - `docs/framework.md` R-REL-01 and the same sentence in spec `production-database-guard`: `account:recover` joins the closed list of commands that accept
+    another database. Spec `create-server` (TLS rule and shared sender) and ticket 44 name it too.
   - `docs/plans/backlog/second-factor-reencryption.md`: part B is decided (option 1) and points here; part A stays open. Changelog fragment with "Bij een
     update": the new command and its line in `package.json`.
   - Specs `production-database-guard`, `starter-hollow-scripts`, `audit-log`, `eigen-account` and `accountbeheer-uitbreiding`, and ADR 0043 and 0113, name the command
@@ -485,7 +498,7 @@ and re-encrypting TOTP secrets (`docs/plans/backlog/second-factor-reencryption.m
   - AC-36, the `null` cases of AC-38 and the second half of AC-40 are guards: they describe what holds today.
   - pgTAP: its own file, so `db/tests/audit_log.sql` and its plan stay as they are. Another `session_user` cannot be tested there (no superuser);
     the missing execute rights cover it.
-- **`account:recover`:** a separate tester writes AC-47 to AC-59 first, with `scripts/account-recover.mjs` (new) as a stub.
+- **`account:recover`:** a separate tester writes AC-47 to AC-60 first, with `scripts/account-recover.mjs` (new) as a stub.
   - Integration (`pnpm test:db`) through `recoverySetup` of the existing harness, with the longer timeout and the release in a `finally` as above. AC-53 and AC-54 set the
     column on the migrator connection.
   - The unit file runs the script as a process with its own complete environment, like `test/scripts/mail-target.test.ts`, so it needs no database.
