@@ -45,7 +45,7 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json`; `rails/hooks/lib/bilingual.mjs:109-110` says the
   generators keep writing Dutch until phase 6. `.github/CODEOWNERS:1-5` is generated from `KOP` in
   `scripts/kit/codeowners.mjs:24-30`.
-- Snapshots: only `src/api/mail/__snapshots__/invitation.test.ts.snap` (withdrawn; in `src/core/api/account/` since account-module PR 4) and
+- Snapshots: only `src/api/mail/__snapshots__/invitation.test.ts.snap` (withdrawn), in `src/core/api/account/` since account-module PR 4, and
   `src/core/api/mail/__snapshots__/layout.test.ts.snap`; their keys are test names. The mail tests of
   `src/core/api/mail` and of the invitation mail render mail text (spec `ui-language` deel C), so their test names and
   snapshot keys are kept as `ui-text` in parts G and D and move with deel C.

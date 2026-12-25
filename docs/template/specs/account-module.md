@@ -178,7 +178,7 @@ export function createAccountApi(config: {
 // src/core/api/server/compose.ts: replaces `invitationMail` (PR 4) and `loginRequiresMfa` (PR 6)
 readonly account: {
   readonly paths: AccountPaths;
-  readonly mailTexts?: AccountMailTexts; // TextOverrides<typeof invitationMailTexts>
+  readonly mailTexts: AccountMailTexts; // {} for the kit texts; required, so an app that forgets to pass its own does not compile; TextOverrides<typeof invitationMailTexts>
 };
 
 // src/core/api/auth: AuthConfig (and so CreateAuthConfig) gets `readonly paths: AccountPaths` (PR 4), required, so a caller that forgets it does not compile.
@@ -316,7 +316,7 @@ export type AccountMailTexts = TextOverrides<typeof invitationMailTexts>;
 // src/core/api/account/invitation-mail.ts (new): lays the own texts over those of the kit once, when it is made
 export function createInvitationMail(config: {
   readonly appName: string;
-  readonly texts?: AccountMailTexts | undefined;
+  readonly texts: AccountMailTexts;
 }): (invitation: Invitation) => Mail;
 
 // src/core/web/account/invitation/search.ts (new): the schema of the route of today, both keys with .catch(undefined)
@@ -340,6 +340,7 @@ export function InvitationPage(): ReactNode;
   `account: { paths: accountPaths, mailTexts: accountMailTexts }`.
 - **Links.** `INVITATION_PATH` goes; its only user is `invitationLink` in `src/core/api/auth/options.ts`, which takes `config.paths.invitation`. `&soort=reset`, the encoding of the token and the reset mail stay. `createMailing` keeps
   `EMAIL_CONFIRM_PATH` and `MailingConfig` does not change until PR 5, although `AuthConfig` already has all `paths`.
+- **`mailTexts` and `texts` are required**, with `{}` for the kit wording: an optional field that a caller forgets would send the kit text of an app with its own, without an error.
 - **`paths` is required.** Core tests pass `defineAccountPaths({})`; the scripts, `test/` and `e2e/support/` pass `accountPaths`. The scripts can load `src/shared/account.ts`: it reaches only `src/shared` and `src/core/shared`, by the `imports` of `package.json`, without an environment
   variable. They run from a checkout and are not in the image; `src/api/server.ts` is, together with both folders.
 - **Screen.** What changes is only where it gets its input:
@@ -559,15 +560,15 @@ PR 3 to PR 7:
   as second argument of `overrideTexts`, because an old text below the spread wins without an error. An app that skips the change in `src/api/services.ts` gets no error and keeps running its old copy: the fragment says so.
 - **Old path, PR 4** (sweep of 25 December 2026, on names, folders and texts that place the behaviour). The mail file and the screen file are named outside history only in the files below.
   - Rails: `ACCOUNT_SCREENS`, the exception list and the message of `route-guard` ("exception only login.tsx.") in `eslint.config.js` and `starter/eslint.config.js.overlay`.
-  - Registers: the glob for `src/api/mail/` in `.kit/starter.json`, which would match nothing; `src/api/mail/invitation.ts` in the list of app files in `test/scripts/starter-classes.test.ts`.
-  - Conversion lists: `comments/b.json` (`src/web/features/invitation/invitation-page.tsx` to `removed`, with its row in `acIds`), `comments/d.json` and `strings/d.json` (`src/api/mail/invitation.ts` and its test to `removed`, with their `kept` rows in the second); in `strings/d.json` also the `kept` row of
-    `src/shared/schemas/auth.test.ts`, whose text moves. `src/web/routes/uitnodiging.tsx` and `src/shared/schemas/auth.ts` stay listed. The comment in `test/scripts/english-strings-d.test.ts` that names the mail folder. `strings/g.json`, `strings/o.json`, `strings/s.json` and the frozen samples stay.
+  - Registers: the glob for `src/api/mail/` in `.kit/starter.json`, which would match nothing; `src/api/mail/invitation.ts` (withdrawn) in the list of app files in `test/scripts/starter-classes.test.ts`.
+  - Conversion lists: `comments/b.json` (`src/web/features/invitation/invitation-page.tsx` (withdrawn) to `removed`, with its row in `acIds`), `comments/d.json` and `strings/d.json` (`src/api/mail/invitation.ts` (withdrawn) and its test to `removed`, with their `kept` rows in the second); in `strings/d.json` also the `kept` row of
+    `src/shared/schemas/auth.test.ts`, whose text moves. `src/web/routes/uitnodiging.tsx` and `src/shared/schemas/auth.ts` stay listed. The comment in `test/scripts/english-strings-d.test.ts` that names the mail folder. `strings/g.json`, `strings/o.json`, `strings/s.json`, `strings/t.json` (its row on the subject has class `ui-text`, which the stale check skips) and the frozen samples stay.
   - Comments that write `/uitnodiging` as the fixed path of the link: `mailing.ts` and `options.ts` in `src/core/api/auth/`, `src/core/api/mail/password-reset.ts`. The one in `src/web/routes/_app/email-bevestigen.tsx` stays true until PR 5.
   - Specs, edited with this one: `create-server`, `proza-checks` (the message, the scope and AC-3), `kit-and-app-parts` (the place of `overrideTexts`), `english-conversion-strings`, `ui-language`, `wachtwoordherstel` and `accountbeheer` (the place of the error texts). `accountbeheer-uitbreiding`, `mail-outbox`, `eigen-account`,
     `schillen` and `offline-en-print` name only the default path or files that stay.
 - **Not touched by PR 4** (checked): `.claude/gates.json` and `CODEOWNERS` (no row names a moved file), `.kit/floor.json`, `eslint-suppressions.json`, dependency-cruiser, `docs/operations/`, `docs/gouden-pad.md` and its starter version, the skills, `Dockerfile` and `scripts/check-image.sh`, `src/web/bundle-budget.ts` (the texts were
   already in the entry; only a small search schema comes in), `scripts/kit/new-resource.mjs`, and `src/web/lib/auth.ts`, which login and own account still use. `.claude/rules/web.md` R-EXC-03: see "Text for the rulebook".
-- **Changelog fragment, PR 4**, "When updating": in `src/shared/account.ts` add `accountMailTexts`, with own wording of the invitation mail; in `src/api/server.ts` replace `invitationMail` by `account`; delete the folder `src/api/mail/` and `src/web/features/invitation/`; make `src/web/routes/uitnodiging.tsx` the thin form;
+- **Changelog fragment, PR 4**, "When updating": in `src/shared/account.ts` add `accountMailTexts`, with own wording of the invitation mail; in `src/api/server.ts` replace `invitationMail` by `account`; delete `src/api/mail/invitation.ts` (withdrawn) with its test and snapshot (own mails in that folder stay) and `src/web/features/invitation/invitation-page.tsx` (withdrawn); make `src/web/routes/uitnodiging.tsx` the thin form;
   remove the group `invitation` from `src/web/copy/ui.ts` and the three codes from `src/shared/errors.ts` with their texts, with own wording as second argument of `overrideTexts`; keep `login.visibilityLabel`; take `newPasswordInput` from core; pass `paths` in every own call of `createAuth`. It also names what is new: the path and the mail texts.
 - `docs/ui-kit-basics.md`, PR 5: the path of `Section`.
 - `src/web/bundle-budget.ts`, PR 2b: `entry` 175, `loginBovenEntry` stays 45, and its comment gets the new measurement. The file is seed, so an existing app keeps its own number; the changelog fragment names the new one and the removed `AccountWeb.auth`, plus two ways an app turns red on update:
@@ -599,12 +600,13 @@ PR 3 to PR 7:
 | `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
 | `src/web/copy/woordenlijst.test.ts` | 2 | does not see the kit screen texts: they are added, otherwise the word list loses them |
 | `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
-| `test/rails/eslint-route.test.ts` | 4, 6 | the rows that allow `uitnodiging.tsx` (PR 4) and `login.tsx` (PR 6) by name turn into refusals, and the literal message loses that name. PR 4 adds rows to AC-11: the thin form of the invitation is accepted, its public options with `AccountsPage` and the options of the list with `InvitationPage` are refused |
+| `test/rails/eslint-route.test.ts` | 4, 6 | the rows that allow `uitnodiging.tsx` (PR 4) and `login.tsx` (PR 6) by name turn into refusals, and the literal message loses that name. PR 4: the fixture with the old content of the invitation route becomes a made-up public route, and AC-11 gets rows: the thin form of the invitation is accepted, its public options with `AccountsPage` and the options of the list with `InvitationPage` are refused |
 | `src/core/shared/account/paths.test.ts` | 4 | its exact defaults and its list of keys get `invitation` |
 | `src/web/account-registration.test.tsx` | 4 | `COMPONENTS` and `NAMES` get the invitation screen, which has no `beforeLoad`; the controls stay |
+| `src/web/routes.test.tsx` | 4 | opens the invitation at `accountPaths.invitation` instead of the written-out path, so it holds in an app with another path; no assertion |
 | `src/core/api/errors.test.ts`, `src/core/web/copy/errors.test.ts` | 4 | the lists of AC-22 and AC-33 get the three codes |
 | `src/shared/schemas/auth.test.ts` | 4 | its two tests on setting a password move to `src/core/shared/account/schemas.test.ts` (new), title and assertions unchanged; the third stays |
-| `test/scripts/starter-classes.test.ts` | 4 | the fixed list of app files that a kit test may import loses `src/api/mail/invitation.ts` |
+| `test/scripts/starter-classes.test.ts` | 4 | the fixed list of app files that a kit test may import loses `src/api/mail/invitation.ts` (withdrawn) |
 | `src/core/api/errors.test.ts` | 3 | uses `LAST_ADMIN` as the example of an app code; it becomes a core code, so an own code is added to keep the default 409 covered |
 | `src/core/api/account/registry.test.ts` | 3 | the first test of AC-30 pins exactly `GET /me` and `GET /accounts`; it keeps only that those two are among the routes, as the counterpart of the two refusals of AC-30, which stay; AC-43 holds the exact list of eleven |
 | `src/core/api/account/accounts-cursor.test.ts` | 3 | its own route kit gets the type argument `AccountServices`, otherwise it no longer fits `DefineAccountRoute`; no assertion |
@@ -614,7 +616,7 @@ PR 3 to PR 7:
 | callers of `createAuth` or its options: `blocked`, `endpoints`, `purge`, `options-reset` and `runtime-warning-log` in `src/core/api/auth/`; `test/auth/harness.ts`, `auth`, `password-hashing` and `invitee-guard-pool` there; `mail-outbox` and `mail-outbox-reset` in `test/api/`; `e2e/support/accounts.ts` and `rate-limit.ts` there | 4 | the required field `paths`; no assertion |
 | `test/auth/harness.ts`, `admin-create-recovery-harness.ts`, `password-hashing` and `invitee-guard-pool` there; `test/api/mail-outbox.int.test.ts` | 4 | make the mail with `createInvitationMail` and the texts of `src/shared/account.ts` instead of the function of the app; no assertion |
 | `test/auth/harness.ts` (`tokenFrom`), `auth` and `admin-create-recovery` there; `account-reset-link`, `mail-outbox` and `mail-outbox-reset` in `test/api/`; `e2e/support/accounts.ts` | 4 | write out `/uitnodiging`: they take `accountPaths.invitation`, same value. `auth` also writes out the subject of the invitation and takes the one in force from `createInvitationMail`. The checks that no log holds the link would otherwise prove nothing in an app with another path. Titles stay |
-| `src/api/mail/invitation.test.ts`, `src/api/login-policy.test.ts` | 4, 6 | move to core; app name and registry come in as arguments instead of an import or a mock; assertions stay. The title of the first is the key of its snapshot: it stays outside a `describe`, and the snapshot file moves along byte for byte |
+| `src/api/mail/invitation.test.ts` (withdrawn), `src/api/login-policy.test.ts` | 4, 6 | move to core; app name and registry come in as arguments instead of an import or a mock; assertions stay. The title of the first is the key of its snapshot: it stays outside a `describe`, and the snapshot file moves along byte for byte |
 | `src/web/copy/eigen-account.test.ts` | 5 | the assertions on `copy.account` move to the kit texts; those on the menu and the error text stay |
 
 Only an import path changes in the tests of the contracts and schemas, in `test/rails/web-role-guide.test.ts` and in the integration tests that import `src/shared/contracts/`, `src/shared/limits.ts` or the login policy.
@@ -673,7 +675,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
   and keeps its error classes. That nothing changed is proven by the existing tests, without a changed assertion: in `test/api/` `accounts*`, `account-blocking`, `account-lifecycle`, `account-revoke`, `account-reset-link`, `account-delete`, `mail-outbox*` and `rate-limit`, and `test/security/`.
 - PR 4: the stubs are `override-texts.ts` (the moved code, because the mail texts need its types), `mail-texts.ts`, `invitation-mail.ts`, `schemas.ts`, `search.ts` and `invitation-page.tsx` with their final signatures and no work in them, and the fields `paths` and `account`. Red before the build: AC-23, AC-24, AC-45 to AC-53, the new rows of AC-10, AC-11, AC-12, AC-22 and AC-33, and `create-server/AC-4`.
   The screen tests render the real page in a memory router with a login route and stub only `fetch`. That nothing changed is proven without a changed assertion by the moved snapshot, `src/web/routes.test.tsx`, `accounts`, `account-reset-link` and `account-revoke` in `e2e/`, and `account-reset-link`, `account-revoke`, `mail-outbox*` and `admin-create*` in `test/`.
-- PR 4, the step with the assembled starter: the changed path is `invitation` and the overridden text the subject of the mail. The integration tests of `admin:create` and `e2e/accounts.spec.ts` run there, so script and server are seen to use the same path and subject.
+- PR 4, the step with the assembled starter: the changed path is `invitation` and the overridden text the subject of the mail. The integration tests of `admin:create` run there and compare the subject with the one in force, and a mail that the running server sends is read once in Mailpit, so script and server are both seen to use that path and subject.
 - PR 4, before landing: a claude-security scan of the branch (owner, 25 December 2026).
 - Return path PR: tester first too, without a stub, because `safeRedirect` exists. Only AC-39 fails before the build, except its example `/auth`; AC-39a already holds and guards against a comparison that is too narrow. No existing assertion changes; `session-redirect.test.ts` keeps proving the refusal of another origin. No browser test: with the default paths
   no route of the app other than the login page starts with `/login`, so `e2e/` cannot show the difference.
