@@ -1,8 +1,0 @@
-interface MeterProps {
-  readonly label: string;
-  readonly value: number;
-}
-
-export function Meter({ label, value }: MeterProps) {
-  return <meter aria-label={label} className="w-full" min={0} max={100} value={value} />;
-}
