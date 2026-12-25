@@ -27,7 +27,7 @@ Must exist:
       (R-SEC-08 states the norm, nothing reports them)
 - [ ] Staging, a release route and the check on the deployed schema (ST-10)
 - [x] A runbook for incidents (`docs/operations/incidents.md`), and one for rotating `AUTH_SECRET`
-      (`docs/operations/auth-secret.md`), through the versioned secrets of Better Auth. Still open: checking
+      (`docs/operations/auth-key-rotation.md`), through the versioned secrets of Better Auth. Still open: checking
       `BETTER_AUTH_SECRETS` in `env()`, and a way to re-encrypt or clear a second factor
 - [ ] Production passwords never reach the machine of an agent, and the database takes no connection from it. The guard on
       the database scripts (#1623) is a safety net against accidents, not this boundary (spec `production-database-guard`,

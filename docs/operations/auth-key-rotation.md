@@ -2,7 +2,7 @@
 
 For whoever manages the secrets of an environment. A new value in `AUTH_SECRET` alone locks out everyone with a second
 factor. Better Auth has versioned secrets for this; they work today through an environment variable, without a code change.
-`test/auth/secret-rotation.int.test.ts` proves on a real database what happens to sessions, TOTP and recovery codes, also when
+`test/auth/key-rotation.int.test.ts` proves on a real database what happens to sessions, TOTP and recovery codes, also when
 going back. The rest of this page was read from the code of better-auth 1.7.30: check it again after an update.
 
 ## What the secret protects
