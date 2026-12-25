@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { assemble, AssembleError } from '../../scripts/kit/starter-assemble.mjs';
 import * as fx from './kit-card-fixture.ts';
@@ -23,6 +24,15 @@ function thrownBy(run: () => unknown): unknown {
 function expectRefusal(error: unknown, message: string): void {
   expect(error).toBeInstanceOf(AssembleError);
   expect(error).toHaveProperty('message', message);
+}
+
+interface Assembler {
+  readonly assemble: (target: string, options: { repo: string; trial: true }) => unknown;
+  readonly AssembleError: new (message: string) => Error;
+}
+
+function isAssembler(value: unknown): value is Assembler {
+  return typeof value === 'object' && value !== null && 'assemble' in value && 'AssembleError' in value;
 }
 
 const EXCLUDE = 'a release and a trial exclude each other: give --tag with --commit, or --trial';
@@ -80,6 +90,51 @@ describe('who names the release', () => {
     expect(result.status, result.stderr).toBe(0);
     expect(fx.field(target, CARD, 'tag')).toBe(TAG);
     expect(fx.field(target, CARD, 'commit')).toBe(COMMIT);
+  });
+});
+
+// The assembler reads the name beside its own code, so each case runs a copy of it with another gates.json.
+describe('an assembler that does not know the name of the kit', () => {
+  const NAMELESS =
+    '.claude/gates.json: "template.repository" must be a non-empty text, so the card cannot name the kit';
+  const CASES: [string, string | undefined][] = [
+    ['no gates.json', undefined],
+    ['a gates.json that is no JSON', '{'],
+    ['a gates.json without template', '{}\n'],
+    ['a template without repository', '{ "template": {} }\n'],
+    ['an empty repository', '{ "template": { "repository": "" } }\n'],
+    ['a repository that is no text', '{ "template": { "repository": 7 } }\n'],
+  ];
+
+  function namelessRepo(gates: string | undefined): string {
+    const repo = fx.commandRepo();
+    if (gates === undefined) rmSync(path.join(repo, '.claude/gates.json'));
+    else fx.put(repo, '.claude/gates.json', gates);
+    return repo;
+  }
+
+  test.each(CASES)('check-kit/AC-35: assemble() refuses %s before it makes the target', async (_name, gates) => {
+    const repo = namelessRepo(gates);
+    const target = path.join(fx.tmp(), 'out');
+    const module = pathToFileURL(path.join(repo, 'scripts/kit/starter-assemble.mjs')).href;
+    const copy: unknown = await import(/* @vite-ignore */ module);
+    if (!isAssembler(copy)) throw new Error('the copy is no assembler');
+
+    const error = thrownBy(() => copy.assemble(target, { repo, trial: true }));
+
+    expect(error).toBeInstanceOf(copy.AssembleError);
+    expect(error).toHaveProperty('message', NAMELESS);
+    expect(readdirSync(path.dirname(target))).not.toContain('out');
+  });
+
+  test.each(CASES)('check-kit/AC-35: the command line refuses %s with exit 1 and no target', (_name, gates) => {
+    const target = path.join(fx.tmp(), 'out');
+
+    const result = fx.commandLine(namelessRepo(gates), [target, '--trial']);
+
+    expect(result.stderr).toBe(`starter-assemble: ${NAMELESS}\n`);
+    expect(result.status).toBe(1);
+    expect(readdirSync(path.dirname(target))).not.toContain('out');
   });
 });
 
