@@ -46,11 +46,12 @@ function repository(files: Readonly<Record<string, string>>, origin = true): str
 }
 
 /** Runs the command in `dir` with a runner that only records what Vitest would get. */
-function dryRun(dir: string) {
+async function dryRun(dir: string) {
   const lines: string[] = [];
   const args: string[] = [];
-  const code = touchedTests(dir, {
+  const code = await touchedTests(dir, {
     run: (opdracht) => {
+      lines.push('<run>');
       args.push(...opdracht.args);
       return 0;
     },
@@ -60,9 +61,9 @@ function dryRun(dir: string) {
 }
 
 /** The real Vitest of this repository on a tiny project; its bin with node, `pnpm exec` would touch node_modules. */
-function withVitest(dir: string) {
+async function withVitest(dir: string) {
   let output = '';
-  const code = touchedTests(dir, {
+  const code = await touchedTests(dir, {
     run: (opdracht) => {
       const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('VITEST')));
       const bin = path.join(dir, 'node_modules/vitest/vitest.mjs');
@@ -81,7 +82,7 @@ function withVitest(dir: string) {
   return { code, output };
 }
 
-/** A project whose one test imports src/a.ts, leaves a marker and expects 1. */
+/** A project whose one test imports ./a.ts (never its full path), leaves a marker and expects 1. */
 function project(): string {
   const dir = repository({
     'package.json': '{ "private": true, "type": "module" }\n',
@@ -91,11 +92,11 @@ function project(): string {
       "  { cacheDir: '.cache', test: { name: 'web', include: ['src/**/*.test.tsx'] } },",
       '] } };',
     ].join('\n'),
-    'src/a.ts': 'export const a = 1;\n',
-    'test/a.test.ts': [
+    'test/lib/a.ts': 'export const a = 1;\n',
+    'test/lib/a.test.ts': [
       "import { writeFileSync } from 'node:fs';",
       "import { expect, test } from 'vitest';",
-      "import { a } from '../src/a.ts';",
+      "import { a } from './a.ts';",
       "test('the value of a stays one', () => {",
       "  writeFileSync('ran', 'yes');",
       '  expect(a).toBe(1);',
@@ -107,7 +108,7 @@ function project(): string {
 }
 
 describe('touched-tests', () => {
-  test('a unit test that names a changed file by its full path runs', () => {
+  test('a unit test that names a changed file by its full path runs', async () => {
     const dir = repository({
       'docs/x.md': 'x\n',
       'test/named.test.ts': "const file = 'docs/x.md';\n",
@@ -116,31 +117,31 @@ describe('touched-tests', () => {
     });
     write(dir, { 'docs/x.md': 'changed\n' });
 
-    const run = dryRun(dir);
+    const run = await dryRun(dir);
 
     expect(run.output.split('\n')[0]).toBe('touched-tests: 1 changed files, 2 tests name one');
     expect(run.args).toEqual(expect.arrayContaining(['related', 'test/named.test.ts', 'src/named.test.tsx']));
     expect(run.args).not.toContain('test/other.test.ts');
   });
 
-  test('a unit test that imports a changed file runs', () => {
+  test('a unit test that imports a changed file runs', async () => {
     const dir = project();
-    write(dir, { 'src/a.ts': 'export const a = 1; // changed\n' });
+    write(dir, { 'test/lib/a.ts': 'export const a = 1; // changed\n' });
 
-    const run = withVitest(dir);
+    const run = await withVitest(dir);
 
     expect(run.code, run.output).toBe(0);
     expect(existsSync(path.join(dir, 'ran'))).toBe(true);
   }, 60_000);
 
-  test('committed, uncommitted, untracked and deleted files all count as changed', () => {
+  test('committed, uncommitted, untracked and deleted files all count as changed', async () => {
     const dir = repository({ 'src/committed.ts': 'a\n', 'src/dirty.ts': 'a\n', 'src/deleted.ts': 'a\n' });
     write(dir, { 'src/committed.ts': 'b\n' });
     commit(dir);
     write(dir, { 'src/dirty.ts': 'b\n', 'src/untracked é.ts': 'b\n' });
     rmSync(path.join(dir, 'src/deleted.ts'));
 
-    const run = dryRun(dir);
+    const run = await dryRun(dir);
 
     expect(run.output).toContain('touched-tests: 4 changed files, 0 tests name one');
     expect(run.args).toEqual(
@@ -148,7 +149,7 @@ describe('touched-tests', () => {
     );
   });
 
-  test('an integration or e2e test that names a changed file is printed as not run here', () => {
+  test('an integration or e2e test that names a changed file is printed as not run here', async () => {
     const dir = repository({
       'src/a.ts': 'a\n',
       'test/db.int.test.ts': "const file = 'src/a.ts';\n",
@@ -156,7 +157,7 @@ describe('touched-tests', () => {
     });
     write(dir, { 'src/a.ts': 'b\n' });
 
-    const run = dryRun(dir);
+    const run = await dryRun(dir);
 
     expect(run.output).toContain('not run here: e2e/page.spec.ts');
     expect(run.output).toContain('not run here: test/db.int.test.ts');
@@ -164,14 +165,22 @@ describe('touched-tests', () => {
     expect(run.args).not.toContain('e2e/page.spec.ts');
   });
 
-  test('a red test gives exit code 1 and its name', () => {
+  test('a red test gives exit code 1 and its name', async () => {
     const dir = project();
-    write(dir, { 'src/a.ts': 'export const a = 2;\n' });
+    write(dir, { 'test/lib/a.ts': 'export const a = 2;\n' });
 
-    const run = withVitest(dir);
+    const run = await withVitest(dir);
 
     expect(run.output).toContain('the value of a stays one');
     expect(run.code).toBe(1);
+
+    // A deleted file: only the import reaches the test, which then goes red.
+    rmSync(path.join(dir, 'test/lib/a.ts'));
+    const gone = await withVitest(dir);
+
+    expect(gone.output).toContain('0 tests name one');
+    expect(gone.output).toContain('test/lib/a.test.ts');
+    expect(gone.code).toBe(1);
   }, 60_000);
 
   test('a clean fresh branch from main says that nothing changed and exits 0', () => {
@@ -186,21 +195,21 @@ describe('touched-tests', () => {
     expect(r.status).toBe(0);
   });
 
-  test('a fresh branch with only an untracked file counts that file and no file of the last landed PR', () => {
+  test('a fresh branch with only an untracked file counts that file and no file of the last landed PR', async () => {
     const dir = repository({ 'src/a.ts': 'a\n' }, false);
     write(dir, { 'src/a.ts': 'the last landed PR\n' });
     commit(dir);
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     write(dir, { 'src/new.ts': 'new\n' });
 
-    const run = dryRun(dir);
+    const run = await dryRun(dir);
 
     expect(run.output).toContain('touched-tests: 1 changed files, 0 tests name one');
     expect(run.args).toContain('src/new.ts');
     expect(run.args).not.toContain('src/a.ts');
   });
 
-  test('the by-path tests of the pre-push for a changed file run too', () => {
+  test('the by-path tests of the pre-push for a changed file run too', async () => {
     const dir = repository({
       'src/a.ts': 'a\n',
       [STRINGS]: JSON.stringify({ files: ['src/a.ts'] }),
@@ -208,19 +217,67 @@ describe('touched-tests', () => {
     });
     write(dir, { 'src/a.ts': 'b\n' });
 
-    const run = dryRun(dir);
+    const run = await dryRun(dir);
 
     expect(run.args).toContain(PART);
   });
 
-  test('an unreadable fixture of those tests is named, and the exit code is 1', () => {
+  test('an unreadable fixture of those tests is named, and the exit code is 1', async () => {
     const dir = repository({ 'src/a.ts': 'a\n', [STRINGS]: '{', [PART]: '// part\n' });
     write(dir, { 'src/a.ts': 'b\n' });
 
-    const run = dryRun(dir);
+    const run = await dryRun(dir);
 
     expect(run.output).toContain(`${STRINGS} is unreadable`);
     expect(run.code).toBe(1);
+  });
+
+  test('a changed file that would make Vitest run the whole suite is not passed on, and the output says that the pre-push and CI run it', async () => {
+    const triggers = {
+      'package.json': '{ "private": true, "type": "module" }\n',
+      'vite.config.ts': 'export default {};\n',
+      'vitest.config.mjs': [
+        "import { name } from './config/name.mjs';",
+        "export default { test: { globalSetup: ['./setup/global.ts'], projects: [",
+        "  { test: { name, setupFiles: ['./setup/each.ts'] } },",
+        '] } };',
+      ].join('\n'),
+      'config/name.mjs': "export const name = 'unit';\n",
+      'setup/global.ts': 'export default () => {};\n',
+      'setup/each.ts': "import './deeper.ts';\n",
+      'setup/deeper.ts': 'export {};\n',
+    };
+    const dir = repository({ ...triggers, 'src/a.ts': 'a\n', 'test/named.test.ts': "const file = 'package.json';\n" });
+    write(dir, { 'src/a.ts': 'b\n' });
+    for (const [file, text] of Object.entries(triggers)) write(dir, { [file]: `${text}\n` });
+
+    const run = await dryRun(dir);
+
+    expect(run.args).toEqual(expect.arrayContaining(['src/a.ts', 'test/named.test.ts']));
+    for (const file of Object.keys(triggers)) expect(run.args).not.toContain(file);
+    const line = run.output.split('\n').find((text) => text.includes('pre-push and CI'));
+    for (const file of Object.keys(triggers)) expect(line).toContain(file);
+  });
+
+  test('the names of the chosen tests that name a changed file are printed before the run', async () => {
+    const dir = repository({ 'src/a.ts': 'a\n', 'test/named.test.ts': "const file = 'src/a.ts';\n" });
+    write(dir, { 'src/a.ts': 'b\n' });
+
+    const run = await dryRun(dir);
+
+    const lines = run.output.split('\n');
+    expect(lines).toContain('names a changed file: test/named.test.ts');
+    expect(lines.indexOf('names a changed file: test/named.test.ts')).toBeLessThan(lines.indexOf('<run>'));
+  });
+
+  test('a changed integration or e2e test is itself printed as not run here', async () => {
+    const dir = repository({ 'test/db.int.test.ts': '// a\n' });
+    write(dir, { 'test/db.int.test.ts': '// b\n', 'e2e/new.spec.ts': '// new\n' });
+
+    const run = await dryRun(dir);
+
+    expect(run.output).toContain('not run here: test/db.int.test.ts');
+    expect(run.output).toContain('not run here: e2e/new.spec.ts');
   });
 
   test('without origin/main it prints the reason and exits 1', () => {

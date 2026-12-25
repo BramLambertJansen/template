@@ -327,6 +327,8 @@ suite or the whole `gate:fast` by hand before the push: the pre-push and CI run 
 Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
+Once, before the commit for review, `node scripts/kit/touched-tests.mjs` runs the unit tests that the change touches, also
+uncommitted, and names what it leaves out (`scripts/kit/touched-tests.mjs:1`).
 
 If only pnpm does not start and the required Node version and project dependencies are demonstrably available, run
 in Bash, from the repository root, the local TypeScript compiler with the same build mode as `typecheck` in `package.json`.
@@ -337,8 +339,6 @@ node node_modules/typescript/bin/tsc -b
 
 The build mode follows the project references and so also checks `rails/`. On a type error the compiler gives a diagnostic
 and a non-zero exit code. Restore pnpm for the pre-push check.
-
-While building, `node scripts/kit/touched-tests.mjs` runs the unit tests that a change touches, also uncommitted, and names the integration and e2e tests it does not run (`scripts/kit/touched-tests.mjs:1`).
 
 Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #1087): the fast gates scoped to the
 branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
