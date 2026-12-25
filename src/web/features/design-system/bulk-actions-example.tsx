@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { BulkActions, Button, DataTable, Notice, Section } from '#web/ui/index.ts';
+import { BulkActions, Button, DataTable, Notice, Section } from '#web/ui/kit.ts';
 
 const rows = [
   { id: 'anna', name: 'Anna de Vries' },

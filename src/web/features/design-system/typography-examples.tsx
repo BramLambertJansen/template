@@ -1,4 +1,4 @@
-import { Card, CardContent, Heading, Inline, Section, Stack, StatusBadge, Text } from '#web/ui/index.ts';
+import { Card, CardContent, Heading, Inline, Section, Stack, StatusBadge, Text } from '#web/ui/kit.ts';
 
 function Items() {
   return (

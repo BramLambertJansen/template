@@ -1,4 +1,4 @@
-import { AsyncView, Button, Section } from '#web/ui/index.ts';
+import { AsyncView, Button, Section } from '#web/ui/kit.ts';
 import { useNextPageExampleQuery } from './queries.ts';
 
 // Spec web-kit-correctheid: "Meer laden" fails the first time; the loaded rows stay and "Opnieuw proberen" fetches

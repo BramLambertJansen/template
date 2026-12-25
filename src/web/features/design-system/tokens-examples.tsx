@@ -1,4 +1,4 @@
-import { DescriptionList, Heading, Section, Stack, Text, TokenSwatch, TypeSample } from '#web/ui/index.ts';
+import { DescriptionList, Heading, Section, Stack, Text, TokenSwatch, TypeSample } from '#web/ui/kit.ts';
 
 // Spec semantische-tokens (3c): the tokens visible on /design-system. Every colour and every typography variant is
 // there verbatim (check:catalogus and test/ui/tokens-catalogus.test.ts); the list per token with source is in

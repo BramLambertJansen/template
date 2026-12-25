@@ -1,4 +1,4 @@
-import { Section, Stack, TextLink } from '#web/ui/index.ts';
+import { Section, Stack, TextLink } from '#web/ui/kit.ts';
 
 // Spec text-link/AC-5: TextLink in the catalogue, tab Acties.
 export function TextLinkSection() {

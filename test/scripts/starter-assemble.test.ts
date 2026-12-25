@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
-import { assemble, globToRegExp, manifestFiles, overlayTarget } from '../../scripts/kit/starter-assemble.mjs';
+import { assemble, globToRegExp, manifestFiles, overlayTarget, plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Repo split step 3: scripts/kit/starter-assemble.mjs builds the starter from .kit/starter.json plus starter/.
@@ -490,5 +490,51 @@ describe('symlinks', () => {
     expect(() => assemble(path.join(repo, '..foo'), { repo })).toThrow(/inside the repo/);
     expect(() => assemble(`${repo}-sibling`, { repo })).not.toThrow();
     rmSync(`${repo}-sibling`, { recursive: true, force: true });
+  });
+});
+
+describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a)', () => {
+  const FILE = 'eslint-suppressions.json';
+  const entry = (count: number) => ({ 'some/rule': { count } });
+  const entries = { 'sub/b.txt': entry(2), 'gone.txt': entry(1), 'c.txt': entry(4), 'a.txt': entry(3) };
+
+  function suppressedRepo(rootFiles: string[]): string {
+    const repo = tmp();
+    const manifest = { files: ['a.txt', 'sub/b.txt'], rootFiles, classes: { kit: ['**'] } };
+    put(repo, '.kit/starter.json', JSON.stringify(manifest));
+    for (const rel of ['a.txt', 'sub/b.txt', 'gone.txt', 'starter/c.txt']) put(repo, rel, rel);
+    put(repo, FILE, JSON.stringify(entries));
+    return repo;
+  }
+
+  test('kit-app-parts/AC-40: only the entries of files in the starter travel; an unnamed file changes nothing', () => {
+    const target = path.join(tmp(), 'out');
+    const without = path.join(tmp(), 'out');
+
+    assemble(target, { repo: suppressedRepo([FILE]) });
+    const result = assemble(without, { repo: suppressedRepo([]) });
+
+    const kept = { 'sub/b.txt': entry(2), 'c.txt': entry(4), 'a.txt': entry(3) };
+    expect(readFileSync(path.join(target, FILE), 'utf8')).toBe(`${JSON.stringify(kept, null, 2)}\n`);
+    expect(listAll(without).sort()).toEqual(['a.txt', 'c.txt', 'sub/b.txt']);
+    expect(result.total).toBe(3);
+  });
+
+  test('kit-app-parts/AC-87: the entries for seed files are exactly the three of the account code', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
+    const target = path.join(tmp(), 'out');
+
+    assemble(target, { repo: REAL_REPO });
+
+    const landed: unknown = JSON.parse(readFileSync(path.join(target, FILE), 'utf8'));
+    const { classes } = plan(REAL_REPO);
+    const files = typeof landed === 'object' && landed !== null ? Object.keys(landed) : [];
+    const seed = files.filter((rel) => classes.get(rel) === 'seed');
+    expect(seed.sort()).toEqual([
+      'src/shared/schemas/account-length-messages.test.ts',
+      'src/web/features/account/account-deel2.test.tsx',
+      'test/api/eigen-account-deel2.int.test.ts',
+    ]);
   });
 });

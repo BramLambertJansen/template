@@ -355,6 +355,7 @@
       "src/web/features/design-system/**",
       "src/web/routes/_app/design-system.tsx",
       "src/web/ui/component-metadata.ts",
+      "src/web/ui/kit.ts",
       "src/web/ui/section*",
       "src/web/ui/token-swatch*",
       "src/web/ui/type-sample*",

@@ -9,7 +9,7 @@ paths:
 
 Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
-- **R-UI-02** shadcn base kit in `src/core/web/ui`; app components and variants in `src/web/ui`, the only import source for `features/`; the account module imports the base kit directly; variants in one CVA recipe, derive, do not fork; a base component for every app through a PR in the template; a shell (`SidebarShell`, `TopbarShell`) is built on `ShellFrame` (0040, spec schillen)
+- **R-UI-02** shadcn base kit in `src/core/web/ui`; app components and variants in `src/web/ui`, the only import source for `features/`; kit components through `src/web/ui/kit.ts`, own ones in `src/web/ui/index.ts`; the account module imports the base kit directly; variants in one CVA recipe, derive, do not fork; a base component for every app through a PR in the template; a shell (`SidebarShell`, `TopbarShell`) is built on `ShellFrame` (0040, spec schillen)
 - **R-UI-03** Search first with `node scripts/kit/feiten.mjs componenten`; extend the recipe; if nothing fits: stop and propose a variant (AGENTS, rules)
 - **R-UI-01** Tokens in three layers: primitive (never directly), semantic and component (both app layer in `src/web/styles/theme.css`; at most six component tokens per component, on `:root, [data-app-theme]`); list through `node scripts/kit/feiten.mjs tokens` (0040, spec app-thema)
 - **R-WEB-01** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`, its own or, for a screen of the account module, through the spread of `accountRoutes`; UI state (filters, tabs, pagination) in the URL; no global store, `matchMedia`, `userAgent`, `isMobile` (lint rules rails/route-guard, rails/router, rails/web-globaal) (fw, 0124)
@@ -23,7 +23,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-CODE-07** Amounts in whole cents (`Cents`); time `timestamptz`/ISO string; formatting only through `lib/format.ts`; limits only from `limits.ts` (a CHECK with the same value gets an equality test) (0040)
 - **R-WEB-07** Screen work is done after `pnpm ui:check` (375 and 1280 px, axe); a feature follows `docs/gouden-pad.md` (dod)
 - **R-UI-06** WCAG 2.2 AA, responsive with breakpoints and container queries, `prefers-reduced-motion`, one focus ring and a touch target of 44 px (never switch off), a contrast test per recipe variant (fw)
-- **R-UI-07** Every component and every finite string variant has an example on `/design-system`; public components in `src/web/ui/index.ts`; no exceptions list (0048)
+- **R-UI-07** Every component and every finite string variant has an example on `/design-system`; public components of the kit in `src/web/ui/kit.ts`, own ones in `src/web/ui/index.ts` with their example in `src/web/features/app-examples/examples.tsx`; no exceptions list (0048)
 - **R-WEB-08** `/design-system` behind `guard('design-system:read')`, lazy, only sample data (real data needs an ADR); `/design`, dev role switcher only in dev (0048)
 
 How (not a norm):

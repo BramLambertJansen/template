@@ -16,7 +16,7 @@ import {
   Section,
   Textarea,
   useZodForm,
-} from '#web/ui/index.ts';
+} from '#web/ui/kit.ts';
 import { useEmptyExampleQuery } from './queries.ts';
 
 const schema = z

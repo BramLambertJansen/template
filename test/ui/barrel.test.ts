@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// The app barrel src/web/ui/index.ts is the only import source for features (framework §7). Every public export of the
+// The app barrel src/web/ui/index.ts is the only import source for features (framework §7); it passes every name of
+// src/web/ui/kit.ts on. Every public export of the
 // components from the specs ui-kit-basics (AC-9) and ui-collections (AC-1) must be reachable through it, values and types.
 const root = new URL('../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
@@ -21,7 +22,7 @@ const EXISTING = ['Input', 'Select', 'Button', 'Form', 'FormField', 'Field', 'As
 
 function barrelNames(): Set<string> {
   const names = new Set<string>();
-  for (const match of read('src/web/ui/index.ts').matchAll(/^export \{([^}]*)\}/gm))
+  for (const match of read('src/web/ui/kit.ts').matchAll(/^export \{([^}]*)\}/gm))
     for (const part of (match[1] ?? '').split(',')) names.add(part.trim().replace(/^type\s+/, ''));
   names.delete('');
   return names;

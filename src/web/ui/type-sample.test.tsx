@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { TypeSample, type TypeSampleProps } from './index.ts';
+import { TypeSample, type TypeSampleProps } from './kit.ts';
 import * as sourceModule from './type-sample.tsx';
 
 // semantische-tokens/AC-21 (3c). Static import from the barrel, so the real props types are checked; the glob only
@@ -12,7 +12,7 @@ const source = import.meta.glob('./type-sample.tsx');
 afterEach(cleanup);
 
 function sample(props: TypeSampleProps, text: string) {
-  expect(TypeSample, 'TypeSample in src/web/ui/index.ts').toBeTypeOf('function');
+  expect(TypeSample, 'TypeSample in src/web/ui/kit.ts').toBeTypeOf('function');
   render(<TypeSample {...props} />);
   return [...screen.getByText(text, { exact: true }).classList];
 }
@@ -22,9 +22,9 @@ const sizeClasses = (classes: readonly string[]) => classes.filter((cls) => /^te
 const weightClasses = (classes: readonly string[]) =>
   classes.filter((cls) => /^font-(normal|medium|semibold|bold|light)$/.test(cls));
 
-test('semantische-tokens/AC-21: TypeSample staat in src/web/ui/type-sample.tsx en in src/web/ui/index.ts', () => {
+test('semantische-tokens/AC-21: TypeSample staat in src/web/ui/type-sample.tsx en in src/web/ui/kit.ts', () => {
   expect(Object.keys(source)).toStrictEqual(['./type-sample.tsx']);
-  expect(TypeSample, 'export uit index.ts').toBeTypeOf('function');
+  expect(TypeSample, 'export uit kit.ts').toBeTypeOf('function');
   expect(TypeSample).toBe(sourceModule.TypeSample);
 });
 
