@@ -85,7 +85,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | done (#1702) |
 | 70 | The three briefs on the new routes | n/a | n/a | lapsed (D52) |
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
-| 72 | Failed commands in the friction table | none | n/a | stopped: the counts name nothing useful |
+| 72 | Failed commands in the friction table | none | n/a | stopped: the counts do not show what to fix |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
 | 74 | How we make and try a skill | none | 7 (F3) | done |
 | 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | done (#1706); one check by hand left |

@@ -4,9 +4,9 @@
 
 **Blocked by:** None
 
-**Lands:** n/a, nothing is built
+**Lands:** the owner (two lines in `docs/operations/**`); no script is built
 
-**Status:** stopped on 25 December 2026 at its first step: the counts of five real sessions name nothing useful
+**Status:** stopped on 25 December 2026 at its first step: the counts of five real sessions do not show what to fix
 
 **Source:** D28, D50; ADR 0127 point 7
 
@@ -17,28 +17,34 @@
 
 ## What the counts showed
 
-Counted on 25 December 2026 in the transcripts of five cloud sessions of 21 to 23 December, with the key function of the event log (`bashSleutel` in
-`rails/hooks/lib/meting.mjs`). One lite session is read whole; of two full or ultra runs and two ordinary ticket sessions only the last part.
+Counted on 25 December 2026 in the transcripts of five cloud sessions of 21 to 23 December: the lite session whole, of the other four only the last part.
+Bash calls are grouped as the event log does it (`bashSleutel` in `rails/hooks/lib/meting.mjs`), other tools by their name. "Refused" is the role gate.
+Two calls of the full run never ran, because nobody answered their approval; they count as neither.
 
 | Session | Calls | Refused | Failed | Same key failed twice or more |
 |---|---|---|---|---|
-| lite run (whole) | 138 | 1 | 5 | `pnpm` 2 |
-| full run | 88 | 2 | 4 | none |
-| ultra run | 112 | 7 | 6 | `gh api` 3 |
+| lite run | 138 | 1 | 5 | `pnpm` 2 |
+| full run | 88 | 1 | 3 | none |
+| ultra run | 112 | 5 | 8 | `gh api` 3, `pnpm check:budget` 2 |
 | ticket session A | 97 | 4 | 1 | none |
 | ticket session B | 147 | 2 | 6 | `grep` 2 |
-| Total | 582 | 16 | 22 | 3 rows |
+| Total | 582 | 13 | 23 | 4 rows |
 
-None of the three rows points at something to fix:
+What the four rows would have told us:
 
-- `gh api` 3: the same unknown option `--output` on three calls. The right form is already on `docs/operations/recepten.md` ("Log of a job"), and
-  the row does not show that the option was the cause.
-- `pnpm` 2: a red test and a red `ratchet`, called with `pnpm -C <dir>`. The key keeps only `pnpm`, so the rule "leave tests out" cannot recognize them.
+- `gh api` 3: the option `--output`, which does not exist, on three calls to save a job log. A real problem, but the row names only `gh api`.
+- `pnpm check:budget` 2: a red check, so the ticket would have left it out.
+- `pnpm` 2: a test and a `ratchet` that ended red, called with `pnpm -C <dir>`. The key keeps only `pnpm`, so the rule "leave checks out" cannot recognize them.
 - `grep` 2: a missing file, both times because the role gate had refused the command that had to write it. The friction table counts those refusals already.
 
-Most of the other failures are normal answers: a merge conflict, a red check, a wait that ran out of time.
+The other 14: eight normal answers (a merge conflict, a red check, a wait that ran out of time), four one-off mistakes, and `git branch -m` once in the full and
+once in the ultra run, with the same error. That repeat shows in no table, because the table counts per branch.
 
-**Why not store more.** The cause is only in the arguments and the error text. The event log leaves those out on purpose, because they can hold a secret.
+**What reading the errors did find.** Two gaps, fixed with this ticket: the row "Log of a job" on `docs/operations/recepten.md` did not say how to save the log (two sessions
+tried a redirect, one also `--output`), and `docs/operations/agent-doorloop.md` did not know that `git branch -m` gives a harmless notice.
 
-**What stays.** The refusals per rule, and the signal lines in the retro, where an agent names the wrong form with its cause. Two PRs with the same signal are
-found by `skill-sharpen`. Look at this again only when signal lines keep naming command forms that failed and nobody can say how often.
+**Why the count does not help.** Both came from the error text, not from the number. The event log leaves arguments and error text out on purpose, because they can
+hold a secret, so a row would send an agent back to the transcript, which is gone after a cloud session.
+
+**What stays.** The refusals per rule, and the signal lines in the retro, where an agent names the command that went wrong; `skill-sharpen` finds the ones that come
+back. Look at this again only when signal lines keep naming failed commands and nobody can say how often.

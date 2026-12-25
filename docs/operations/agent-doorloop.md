@@ -234,7 +234,8 @@ no terminal in the cloud (spec cloud-werkmap-herstel). During a running merge (`
 from `MERGE_HEAD` also counts there: that way the agent can, after bringing in a new lockfile, first install and then commit the merge
 (AC-9). Updating after a merge on the fixed cloud branch: see the
 recipe card (`git merge --ff-only origin/main`). For the same reason as with `--no-track`,
-`git branch -D` gives the notice `could not lock config file` there; the branch is deleted all the same (`-m` has not been measured).
+`git branch -D` gives the notice `could not lock config file` there; the branch is deleted all the same. `git branch -m`
+gives it too (exit code 128): the branch is renamed, only its settings in `.git/config` stay under the old name.
 
 Before the first commit in a new worktree the owner trusts the `mise.toml` of that worktree (lesson #682). Without
 that step the pre-commit job `secrets` fails on `mise exec` (`mise.toml` not trusted); the agent cannot do it itself, because
