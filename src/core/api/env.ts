@@ -49,6 +49,37 @@ const databaseUrl = url.refine(
   'not a postgres URL',
 );
 
+// Entries as Better Auth splits them: on commas, then on the first colon. Without a colon there is no secret.
+function splitRotationSecrets(value: string): { version: string; secret: string | undefined }[] {
+  return value.split(',').map((part) => {
+    const entry = part.trim();
+    const colon = entry.indexOf(':');
+    if (colon === -1) return { version: entry, secret: undefined };
+    return { version: entry.slice(0, colon), secret: entry.slice(colon + 1).trim() };
+  });
+}
+
+// Stricter than the library, which keeps only the leading digits (`1x` and `01` are 1).
+const isVersion = (value: string): boolean => /^\d+$/.test(value) && String(Number(value)) === value;
+
+// A message holds the position, never the value or version: in a wrong shape that text can be the secret.
+function checkRotationShape(value: string, ctx: z.RefinementCtx): void {
+  const used = new Set<string>();
+  splitRotationSecrets(value).forEach(({ version, secret }, index) => {
+    const issue = (rule: string): void => {
+      ctx.addIssue({ code: 'custom', message: `entry ${String(index + 1)}: ${rule}` });
+    };
+    if (secret === undefined) {
+      issue('not in the form <version>:<secret>');
+      return;
+    }
+    if (!isVersion(version)) issue('version is not a whole number without leading zeros');
+    else if (used.has(version)) issue('version already used by an earlier entry');
+    else used.add(version);
+    if (secret === '') issue('secret is empty');
+  });
+}
+
 const baseSchema = z.object({
   // Only read for the APP_ENV rule below; the Dockerfile sets it to production.
   NODE_ENV: z.string().optional(),
@@ -77,6 +108,9 @@ const baseSchema = z.object({
   JOBS_DATABASE_URL: databaseUrl,
   AUTH_BASE_URL: origin,
   AUTH_SECRET: z.string().min(1),
+  // Rotation secrets (spec geheimen-in-env). Better Auth reads the variable itself, so Env has no field; the shape
+  // rules sit here so that they also report when another variable is missing.
+  BETTER_AUTH_SECRETS: z.preprocess(unsetIfEmpty, z.string().superRefine(checkRotationShape).optional()),
   SMTP_URL: url,
   // Sender of every mail; its rule is below, the default is in senderAddress (mail/sender.ts).
   MAIL_FROM: z.preprocess(unsetIfEmpty, z.string().optional()),
@@ -124,10 +158,21 @@ export function secretIssues(value: string, appEnv: AppEnvName, rules: SecretRul
   return issues;
 }
 
+// Only entry 1 signs and encrypts: a weak later entry must stay, or what it encrypted is lost.
+function checkSigningSecret(raw: RawEnv, issue: Issue): void {
+  const signing = splitRotationSecrets(raw.BETTER_AUTH_SECRETS ?? '')[0]?.secret;
+  if (signing !== undefined && signing !== '') {
+    for (const message of secretIssues(signing, raw.APP_ENV, { minBytes: MIN_SECRET_BYTES })) {
+      issue('BETTER_AUTH_SECRETS', `entry 1: ${message}`);
+    }
+  }
+}
+
 function checkSecrets(raw: RawEnv, issue: Issue): void {
   for (const message of secretIssues(raw.AUTH_SECRET, raw.APP_ENV, { minBytes: MIN_SECRET_BYTES })) {
     issue('AUTH_SECRET', message);
   }
+  checkSigningSecret(raw, issue);
   for (const key of ['DATABASE_URL', 'AUTH_DATABASE_URL', 'JOBS_DATABASE_URL'] as const) {
     // An invalid URL already has a message from the field itself; zod runs this check anyway.
     if (!URL.canParse(raw[key])) continue;

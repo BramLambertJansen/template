@@ -1,6 +1,6 @@
 # Mail outbox: finding and repairing invitations
 
-Runbook for ADR 0050 point 4 and the spec [mail-outbox](../template/specs/mail-outbox.md). Inviting and inviting again put, in
+Runbook for ADR 0050 point 4 and the spec mail-outbox. Inviting and inviting again put, in
 the admin's transaction, only `{kind, user_id}` into `app.mail_outbox` (`app.enqueue_mail`, `src/core/api/account/actions.ts`). The
 job `core.mail` (number 3, `src/core/api/jobs/mail-job.ts`) runs every 5 s (`MAIL_JOBS_INTERVAL_SECONDS`), claims per round
 at most 10 rows, each with its own lease of 5 min, creates the link only when sending (`sendCoreMail`,

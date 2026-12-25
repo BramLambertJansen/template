@@ -9,7 +9,7 @@ First check the server: `show server_version;` gives the same major as the tag i
 A lower patch misses security fixes: upgrade before you create the roles, or choose a provider that offers the patch. After a new patch in
 the template the same check holds for the environments that already run.
 
-`test/docs/rollen-runbook.test.ts` keeps this table equal to `db/init/01-roles.sql`.
+In the template `test/docs/rollen-runbook.test.ts` keeps this table equal to `db/init/01-roles.sql`.
 
 ## Overview
 

@@ -56,13 +56,36 @@ Try it in staging first. For a leak in production: go straight on.
 4. Check the result (next section).
 5. Store both secrets wherever the app keeps its secrets for a restore: a backup from before the rotation needs the old one.
 
-`env()` does not know `BETTER_AUTH_SECRETS`: the rules for `AUTH_SECRET` (at least 32 bytes, no demo value) are not enforced
-on it, and a typing error in the **name** changes nothing without any message. For a
-short secret Better Auth only logs a warning. So the check below is not optional.
+A typing error in the **name** of the variable changes nothing and gives no message, so the check below is not optional.
 
-With a wrong shape, a double version or an empty value the API stops right at the start, with a `BetterAuthError` that names
-`BETTER_AUTH_SECRETS` or `secrets`. Correct the value and start again. Did no instance start with the variable yet? Then you may
-still remove it to get the app back first.
+### The API refuses the value
+
+`env()` stops the start with a line like `BETTER_AUTH_SECRETS: entry 1: shorter than 32 bytes`, never with the value. It checks the
+shape of every entry, and in staging and production also the strength of the first one (at least 32 bytes, no demo value).
+How to correct it depends on whether an instance ever ran with that entry:
+
+| Situation | Correction |
+|---|---|
+| No instance ran with this entry | Correct or drop that entry freely. Remove the whole variable only if no instance ever ran with it |
+| It ran, and entry 1 is too short or a demo value | Never replace that secret under its own version. Put a new secret with a **new version** in front and keep the weak one behind it: `1:<weak>` becomes `2:<new>,1:<weak>`. Everyone signs in again |
+| It ran, and a version is refused (in any entry) | Write the number the stored rows carry (query below), without changing the secret: `01:<secret>` becomes `1:<secret>` |
+
+The versions in the stored rows, as `app_migrator` in your own terminal:
+
+```sql
+select distinct split_part(value, '$', 3) as version
+from better_auth."twoFactor", unnest(array[secret, "backupCodes"]) as value
+where value like '$ba$%';
+```
+
+No rows: any number will do. More than one number: match them to the entries by the order of your rotations; the library reads only the
+leading digits of a version (`1x` and `01` are 1, `2026-12-25` is 2026).
+
+With another correction the app starts, but whoever set up TOTP under the refused entry gets a 500. The old value is still refused, so
+do not put it back; bring its **secret** back through the right row of the table. After a wrong `1:<new>` that is
+`2:<new>,1:<weak>`: TOTP set up during the wrong correction is lost. An administrator sets it up again with `--reset-mfa`; for an ordinary user there is
+no way yet ("Not there yet"). Leave `AUTH_SECRET` as it is. After a wrong `2:<secret>` it is
+`1:<secret>,2:<secret>`, and nothing is lost.
 
 ## Check
 
@@ -120,6 +143,6 @@ factor only sign in again; for an ordinary user with one there is no way yet ("N
 
 - No command re-encrypts the stored TOTP secrets, so the old secret stays until everyone has set up TOTP again.
 - No screen or command clears the second factor of an ordinary user without making them admin.
-- `env()` does not check `BETTER_AUTH_SECRETS`.
 
-Each is a change in sign-in and so needs its own spec and decision (R-WORK-04).
+Each is a change in sign-in and so needs its own spec and decision (R-WORK-04); in the template the proposal is in
+`docs/plans/backlog/second-factor-reencryption.md`.
