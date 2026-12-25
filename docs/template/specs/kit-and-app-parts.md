@@ -735,7 +735,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
   The review package will report `DROP` for `test/security/resources.ts` (`scripts/kit/guard-shrink.mjs`), because the files rows leave that file. That is expected; AC-31 proves that no row is lost.
 - PR 4a: stubs are `kit.ts` with `export {}`, `app-example.ts` with a function that throws "not built", an empty `examples.tsx`, and `hiddenKitNames` and `kitExports` that throw; `index.ts` and `vakken.ts` stay as they are until the build. The catalogue tests write their own small source tree, as `test/rails/catalogus.test.ts` does; AC-39 and AC-84 replace `examples.tsx` with `vi.mock`, as `own-texts.test.tsx` does with the texts.
   AC-86 is red on the stub and green after the build. For AC-83 the tester shows red with the empty `kit.ts`.
-- PR 4b: AC-41, AC-89 and AC-91 are guards that are green from the start; the tester reports them as such. AC-92 is red before the build with the 39 tests above. AC-43 has no red state in the product: the tester shows it can fail by taking the skip link out of the shell in a local run or a temporary commit.
+- PR 4b: AC-41, AC-89 and AC-91 are guards that are green from the start; the tester reports them as such. AC-92 is red before the build with 42 tests in 9 files (the tester counted them). AC-43 has no red state in the product: the tester shows it can fail by taking the skip link out of the shell in a local run or a temporary commit.
 - PR 4b, moved e2e tests: the CI job shows the same number of e2e tests as on `main`, plus those of `kit-shell.spec.ts`; both numbers go in the PR.
 - **End proof, PR 4b:** the steps under "PR 4: end proof", after the build and before the final review.
 
