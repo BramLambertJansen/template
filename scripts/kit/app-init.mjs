@@ -263,10 +263,24 @@ function schrijf(file, inhoud) {
   writeFileSync(file, inhoud);
 }
 
-/** Removes the licence of the template from the copy; git still has it. @param {string} root @param {boolean} dryRun */
+/**
+ * Removes the licence of the template from the copy; a licence with another text is of the app and stays.
+ * @param {string} root @param {boolean} dryRun
+ */
 function removeLicence(root, dryRun) {
   const file = path.join(root, 'LICENSE');
   if (!existsSync(file)) return;
+  let template;
+  try {
+    template = execFileSync('git', ['show', 'template/main:LICENSE'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return;
+  }
+  if (readFileSync(file, 'utf8') !== template) return;
   if (!dryRun) rmSync(file);
   console.info(`${dryRun ? '(dry-run) ' : ''}✓ LICENSE (removed: it covers the template)`);
 }

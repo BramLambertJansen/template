@@ -103,7 +103,7 @@ test('the start instruction says before its first section that no real app start
 });
 
 test('the setup playbook says before its first section that no real app starts yet and that the agent stops', () => {
-  const playbook = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
+  const playbook = readFileSync(new URL(`../../docs/${secondDocument}`, import.meta.url), 'utf8');
   const opening = playbook.slice(0, playbook.indexOf('\n## '));
   expect(opening).toContain('**Do not start a real app yet.**');
   expect(opening).toMatch(/\bF1\b[\s\S]*\bF2\b/);

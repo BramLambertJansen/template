@@ -12,4 +12,4 @@ soort: gewijzigd
 ### Bij een update
 
 - The template now has a `LICENSE` file (MIT) that covers the template, not your app. Delete the file when the update brings it in, or
-  replace it by the licence of your app.
+  replace it by the licence of your app. Someone other than the copyright holder of the template keeps the MIT notice for the template part.

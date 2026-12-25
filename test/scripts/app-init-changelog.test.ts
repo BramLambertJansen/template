@@ -171,10 +171,19 @@ test('release-versie/AC-4: without src/core/shared/template-version.ts the CLI s
   expect(git(dir, ['status', '--porcelain'])).toBe('');
 });
 
-// Owner decision of 25 December 2026 (ticket 45): the MIT licence covers the template, an app chooses its own.
-test('app:init removes the LICENSE of the template from a new app, and a dry run leaves it', () => {
+/** A linked copy whose template has a LICENSE. */
+function repoWithLicence(): string {
   const dir = repo([...MODULES, VERSION_FILE]);
   writeFileSync(path.join(dir, 'LICENSE'), 'MIT License\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-q', '-m', 'licence']);
+  git(dir, ['update-ref', 'refs/remotes/template/main', 'HEAD']);
+  return dir;
+}
+
+// Owner decision of 25 December 2026 (ticket 45): the MIT licence covers the template, an app chooses its own.
+test('app:init removes the LICENSE of the template from a new app, and a dry run leaves it', () => {
+  const dir = repoWithLicence();
   const dry = spawnSync(process.execPath, ['scripts/kit/app-init.mjs', 'uren', 'Uren', '--dry-run'], {
     cwd: dir,
     encoding: 'utf8',
@@ -188,6 +197,16 @@ test('app:init removes the LICENSE of the template from a new app, and a dry run
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toContain('✓ LICENSE (removed: it covers the template)');
   expect(existsSync(path.join(dir, 'LICENSE'))).toBe(false);
+});
+
+test('app:init leaves a LICENSE that the app already chose', () => {
+  const dir = repoWithLicence();
+  writeFileSync(path.join(dir, 'LICENSE'), 'All rights reserved\n');
+
+  const result = cli(dir);
+
+  expect(result.status, result.stderr).toBe(0);
+  expect(readFileSync(path.join(dir, 'LICENSE'), 'utf8')).toBe('All rights reserved\n');
 });
 
 test('app:init works in a copy without a LICENSE and does not name it', () => {
