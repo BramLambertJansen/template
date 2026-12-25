@@ -131,7 +131,7 @@ accepted false positive goes into R-ROLE-11.
 of `rails/hooks/lib/rolhek.mjs`, where a rule is created; `docs/operations/review-checklists.md` has no room left
 within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
 
-**Merge queue (lesson #1754, route ultra).** The WS-04 rule of the table above also refuses, for every role, the GraphQL mutation
+**Merge queue (lesson #1754, route ultra).** The WS-04 refusals (segment rule and text rule) also refuse, for every role, the GraphQL mutation
 `enqueuePullRequest`: it puts a PR in the merge queue, so the PR can land without the owner. It gets the same treatment as
 `mergePullRequest`, `enablePullRequestAutoMerge` and `mergeBranch`: one more name in `MERGE_MUTATION`
 (`rails/hooks/lib/rolhek.mjs:3046`), no new rule and no new message. `main` has no merge queue today, so this is preventive.
@@ -214,7 +214,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 | AC-3 and the cage (R-TOOL-03) | no cage: the base is `echo` to stderr, nothing outside the temporary directory is deleted or overwritten | n/a |
 | Unknown subagent | gets the reviewer role; a base for "every role" names `general-purpose` separately | n/a |
 | Found gap whose closure refuses a common command | stop and ask the owner (OV-2) | n/a |
-| `enqueuePullRequest` in a commit message or PR text on the command line | refused, as in AC-8; route: a file (`git commit -F`), or the Grep tool for a search | n/a |
+| `enqueuePullRequest` in a commit message or PR text on the command line | refused, as in AC-8; route: a file (`git commit -F`); for a search the Grep tool, or a part of the word (`git grep -n -F -e enqueuePull -- docs`) | n/a |
 
 ## Also affects
 
@@ -255,7 +255,8 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 
 - AC-1 to AC-5 are in one test file. Every describe or test name holds `rolhek-aanvalscorpus/AC-n`.
 - AC-6 to AC-9: the tester first adds the tests and the name in `MUTATIONS`; AC-6, AC-7 and AC-8 are red on an assertion, AC-9 is green.
-  Then the developer adds the name in `MERGE_MUTATION`.
+  Each of the four has a new test with its id in the name; the titles of the existing tests stay. Then the developer adds the name in
+  `MERGE_MUTATION`, or the main session where the role gate refuses the developer that path.
 - The build starts with the tester: first the corpus and the tests. What is red on `main` is in the PR, classified per gap:
   structural, or per program. Then the developer closes the structural gaps.
 
@@ -272,5 +273,5 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   (R-ROLE-11) or an accepted gap.
 - **OV-3 ✅ decided** (owner 2026-11-19) — The forms also include wrappers and interpreters that the per-segment test
   does not know. A gap that can only be closed with a rule per program goes to the accepted list and the roadmap.
-- **OV-4 ✅ decided** (owner, lesson #1754) — Only the missing name is added. The gap of AC-9 and `curl -d @file` stay open and
+- **OV-4 ✅ decided** (owner 2026-12-25, lesson #1754) — Only the missing name is added. The gap of AC-9 and `curl -d @file` stay open and
   recorded, and the false positive of AC-8 is accepted.
