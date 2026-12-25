@@ -9,18 +9,14 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ShellSessionProvider } from '#core/web/ui/shell-frame.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
-import { createAppRouter } from '#web/lib/router.ts';
-import { expireSession } from '#web/lib/session.ts';
+import { createAppRouter, leaveExpiredSession } from '#web/lib/router.ts';
 import { themes } from './styles/themes.ts';
 import './styles/app.css';
 
 // Composition root of the frontend (ADR 0040): query client, router, error texts, notices (ToastProvider renders them).
 const queryClient = createQueryClient({
-  // 401 from a query or mutation → log in with the return path (framework §5). Only if there was a session in this tab:
-  // then it has expired (spec: "Je sessie is verlopen."); on a first visit the guard already redirects.
   onUnauthenticated: () => {
-    if (!expireSession(queryClient)) return;
-    void router.navigate({ to: '/login', search: { redirect: router.state.location.href, sessie: 'verlopen' } });
+    leaveExpiredSession(router);
   },
 });
 const router = createAppRouter(queryClient);
