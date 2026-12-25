@@ -496,7 +496,7 @@ PR 3 to PR 7:
 | `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
 | `test/rails/eslint-route.test.ts` | 4, 6 | the rows that allow `uitnodiging.tsx` (PR 4) and `login.tsx` (PR 6) by name turn into refusals, and the literal message loses that name |
 | `src/core/api/errors.test.ts` | 3 | uses `LAST_ADMIN` as the example of an app code; it becomes a core code, so an own code is added to keep the default 409 covered |
-| `src/core/api/account/registry.test.ts` | 3 | the first test of AC-30 pins exactly `GET /me` and `GET /accounts`; it becomes AC-43 with the eleven routes. The two refusals of AC-30 stay |
+| `src/core/api/account/registry.test.ts` | 3 | the first test of AC-30 pins exactly `GET /me` and `GET /accounts`; it keeps only that those two are among the routes, as the counterpart of the two refusals of AC-30, which stay; AC-43 holds the exact list of eleven |
 | `src/core/api/account/accounts-cursor.test.ts` | 3 | its own route kit gets the type argument `AccountServices`, otherwise it no longer fits `DefineAccountRoute`; no assertion |
 | `test/scripts/expand-kit.test.ts` | 3 | the goldens `specTemplate`, `specMini`, `specSkeletonTemplate` and `newResourceSkeleton` in `expand/deel-j/golden.json` follow the new example path; `newResourceBuild` stays |
 | `src/core/api/server/compose.test.ts` | 4, 6 | `create-server/AC-4` asserts the exact configuration of `createAuth` and the mail and policy of the app: `paths` and the kit mail (PR 4), the kit policy (PR 6) |

@@ -480,7 +480,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behavior that no longer exists. The change goes
   into the PR of part D, with the Test paths of accounts/AC-16 unchanged.
 
-Not protected, but included: `src/core/api/account/actions.ts`, `src/core/api/account/services.ts`, `src/core/shared/account/contracts.ts`, `src/core/web/account/accounts/`
+Also included (the paths under `src/core/` are owner paths): `src/core/api/account/actions.ts`, `src/core/api/account/services.ts`, `src/core/shared/account/contracts.ts`, `src/core/web/account/accounts/`
 (`account-row.tsx`, `accounts-page.tsx`, `row-actions.tsx`), `src/web/copy/ui.ts`, `db/ids.json`, generated `db/schema.snapshot.sql` and
 `src/api/db/schema.ts`, `docs/operations/mail-outbox.md`, `docs/template/specs/audit-log.md` (edge cases about the mail in the table
 Randgevallen, "mail versturen faalt na `beforeMail`" and "service slaagt, commit faalt", dropped), `CHANGELOG.md`, `docs/roadmap.md` ST-03.
