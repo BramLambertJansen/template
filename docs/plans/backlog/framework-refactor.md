@@ -345,6 +345,7 @@ work at the end (ticket 28).
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces. Two acceptance criteria for the app profile: landing a PR gives no prompt, and only after the landing floor of an
   app exists (F2). Tickets 40, 43 and 48 come first.
+  Refusals that no other test noticed, and one gap to close: [`guard-test-strength.md`](guard-test-strength.md).
 - **H. Split, English, issues.** Two repos (weigh `cruft` or `copier` for app updates and a plugin marketplace for
   skills and agents; the update channel `docs/template-changelog.md` is replaced here, not in G), English for what
   remains (with ticket 25: reuse or remove the conversion tooling, see stage D), open items to issues (D12), with a
