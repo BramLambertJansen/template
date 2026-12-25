@@ -14,7 +14,7 @@ Every release of the kit stands in `BramLambertJansen/app-starter` as its produc
 the owner lands and tags.
 
 Words here: the **kit** is `BramLambertJansen/template`, the **starter** is `BramLambertJansen/app-starter`, the **assembly** of a commit is what
-`assemble()` of `scripts/kit/starter-assemble.mjs` makes from that commit.
+`assemble()` of `scripts/kit/starter-assemble.mjs` makes from that commit: for a release with its tag and commit, for a trial without a tag.
 
 ## Roles and who sees what
 
@@ -79,8 +79,8 @@ one push `<commit>:refs/heads/release/<tag>` without force. The kit's URL is tha
    temporary repository it fetches `main` and the tag. A local tag, ref or object counts for nothing: it can be stale or moved.
 2. **Judge the tag.** It exists on GitHub, its commit (an annotated tag is peeled) is in the history of `main`, the tree has `.kit/starter.json`,
    and `TEMPLATE_VERSION` and the newest release in `docs/template-changelog.md` both equal its version (ADR 0094 point 1).
-3. **Assemble.** The commit is checked out into the temporary directory and assembled by the code that runs, with `repo` pointed there. Nothing of the tag is executed; it is data.
-   The assembler files (the list `ASSEMBLER_FILES`: `starter-assemble.mjs` and everything it imports) must equal those of the commit, so that the tag alone reproduces the tree (ticket 55). When
+3. **Assemble.** The commit is checked out into the temporary directory and assembled by the code that runs, with `repo` pointed there and with the tag and its commit, or as a trial with the SHA. Nothing of the tag is executed; it is data.
+   The assembler files (the list `ASSEMBLER_FILES`: `starter-assemble.mjs` and everything it imports) must equal those of the commit, so that the tag and its commit reproduce the tree, card included (app-knows-its-kit). When
    they differ, the refusal says to run it from a worktree on that commit, by the SHA read from GitHub and after a fetch, never by a local tag. The files there equal their merge-base, so the anchor
    check passes. A trial of a commit that is not on `main` and changes the assembler is not possible: such code is not trusted yet.
 4. **Make the commit.** Tree = exactly the assembly, added with `--force` so a `.gitignore` in it hides nothing; the executable bit is kept. Parent = `main` of the starter. So a
@@ -109,12 +109,13 @@ directory, no hooks, and no terminal prompt. The temporary directory goes at the
 
 **Trial run.** `--trial <sha>` takes any commit that is on GitHub in the kit, does steps 1, 3 and 4 without the rules on tag and version, compares with `main` of the starter and
 keeps its temporary directory. It makes no push and no `gh` call. Use: after the release PR has landed and before the tag, because a tag cannot be taken back.
+The card in its tree has no tag, so that tree differs from the release in this one file.
 
 **`.kit/` in the release.** `plan()` adds the entries of `releaseFiles(repo)` in `starter-release-notes.mjs`: a list of `{ from, to, text }` for files that the
-assembly derives, which a later ticket (55, 58) extends. A file that stands in the kit as it is, such as the list of 57, goes through `files` in the manifest.
-Now one entry, `.kit/release-notes.md`, class `kit`: the heading `# Release notes of the kit` and, verbatim and newest first, every section of `docs/template-changelog.md` with a
-version above `0.4.0`. Older releases have no starter, and their steps describe the old merge route. Without a changelog (test fixtures) there is no entry. Because
-the assembly itself writes it, `assemble()` alone reproduces the released tree.
+assembly derives, which a later ticket (58) extends. `plan()` itself adds `.kit/classes.json`, and `assemble()` writes `.kit/owned.json` (app-knows-its-kit). A file that stands in the kit as it is, such as the list of 57, goes through `files` in the manifest.
+`releaseFiles` gives one entry, `.kit/release-notes.md`, class `kit`: the heading `# Release notes of the kit` and, verbatim and newest first, every section of `docs/template-changelog.md` with a
+version above `0.4.0`. Older releases have no starter, and their steps describe the old merge route. Without a changelog (test fixtures) there is no entry. Because the assembly itself writes it, and the card and the classes of
+app-knows-its-kit, `assemble()` with the tag and its commit reproduces the released tree.
 
 ### Output
 
@@ -217,7 +218,7 @@ Every script test runs offline: local bare repositories under the names of the k
 - **starter-release/AC-21** (risk) — Given the main session under the anchor check of github-route/AC-2, then the role gate allows exactly the two forms; one named test per case for the rest: another form (extra word, other tag form, short SHA, pipe, `node scripts/kit/starter-release.mjs`)
   gets the form message, every subagent the subagent message, an `origin` that is not the anchor's repository the existing `EIGEN_REPO` refusal, and a branch that changes a checked file the branch fallback, whose `git worktree add` form the role gate does not refuse to the main session. Test: `test/hooks/rolhek-starter-release.test.ts`
 - **starter-release/AC-22** (risk) — Given a checkout whose `origin` is the starter while the anchor names the kit, then `pr:create`, `pr:reply` and `pr:merge` make no write and refuse with `<script>: origin is not the repository that .claude/gates.json on main names`; and no file under `scripts/` or `rails/` except
-  `scripts/kit/starter-release.mjs` names `BramLambertJansen/app-starter`. Test: `test/scripts/starter-release-boundary.test.ts`
+  `scripts/kit/starter-release.mjs` and `scripts/kit/kit-card.mjs` names `BramLambertJansen/app-starter`. Test: `test/scripts/starter-release-boundary.test.ts`
 - **starter-release/AC-23** (risk) — Given `.claude/settings.json`, then `excludedCommands` holds `pnpm starter:release *` and neither `allow` nor `ask` names it; the assembly holds no `starter-release` file and
   its `package.json` and settings do not name the command. Test: `test/rails/starter-release-settings.test.ts`
 - **starter-release/AC-24** (risk) — Given `scripts/kit/starter-tags-ruleset.json`, then it is an active ruleset on tags, for `refs/tags/template-v*`, with the rules `update` and `deletion` and no bypass, and it is not in the assembly. The tests of AC-23 and this one that assemble use the shared condition of AC-25. Test: `test/rails/starter-release-settings.test.ts`
@@ -262,7 +263,8 @@ Every line starts with `starter:release: ` and goes to stderr.
 | No `.kit/starter.json` | `<tag> has no starter; the first release with one comes after template-v0.4.0` | exit 1 |
 | Version differs | `<tag> is not a release: TEMPLATE_VERSION is <x>, the newest release in the changelog <y>` | exit 1 |
 | Assembler differs, commit in the history of `main` (a tag, or a trial) | `<file> differs from <tag or SHA>; run it in a worktree there: git fetch origin main, then git worktree add --detach <dir> <sha>` | exit 1 |
-| Assembler differs, trial of a commit outside `main` | `<file> differs from <sha>, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> in a checkout of it` | exit 1 |
+| Assembler differs, trial of a commit outside `main` | `<file> differs from <sha>, which is not on main: a trial is possible after landing; its tree alone: node scripts/kit/starter-assemble.mjs <dir> --trial in a checkout of it` | exit 1 |
+| The kit tag moved after its release to another commit, also one with the same files | refused as another tree, because the card names the commit (app-knows-its-kit/AC-25 and AC-26) | exit 1 |
 | The assembly refuses | `the assembly refuses: <message of AssembleError>` | exit 1 |
 | Tag there, another tree or on no commit | `<tag> in the starter holds another tree than the assembly; a release tag never moves: make a new release` | exit 1 |
 | Tag there, equal tree, commit not on `main` | `<tag> in the starter is on <sha>, which is not in the history of its main; a release tag never moves: make a new release` | exit 1 |
@@ -292,7 +294,7 @@ Every line starts with `starter:release: ` and goes to stderr.
 
 ## Out of scope
 
-- `.kit/owned.json`, the classes in the release and `check:kit` (55), adopted extensions (57), replaced migrations (58), `kit:update` (59), the notice of a release (60).
+- `check:kit` (55), adopted extensions (57), replaced migrations (58), `kit:update` (59), the notice of a release (60).
 - Landing or tagging by the agent, in either repository; a workflow or token that releases by itself.
 - A line in `renovate.json` that names the starter: the file ships to every app. Renovate goes off by not selecting the repository.
 

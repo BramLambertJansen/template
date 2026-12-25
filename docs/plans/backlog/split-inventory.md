@@ -114,7 +114,7 @@ Still open: `check-docs` (does the starter get a small docs check?), `ruleset-co
 
 ## 6. Assembling the starter
 
-Step 3 tool: `node scripts/kit/starter-assemble.mjs <targetDir> [--force]`. It copies every file of `.kit/starter.json`
+Step 3 tool: `node scripts/kit/starter-assemble.mjs <targetDir> [--force]` with `--trial`, or `--tag` and `--commit` for a release. It copies every file of `.kit/starter.json`
 into the target (paths kept), then overlays `starter/` last: `starter/github/**` goes to `.github/**`,
 `starter/hooks/**` to `.claude/hooks/**`, everything else to the same relative path at the root (so
 `starter/docs/gouden-pad.md` replaces `docs/gouden-pad.md`). It refuses a non-empty target without `--force` and a

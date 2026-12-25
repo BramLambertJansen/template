@@ -310,18 +310,34 @@ export function commitOn(kit: Kit, gitDir: string, { parent, files, message = 't
   return sha;
 }
 
+const card = z.looseObject({
+  starter: z.string(),
+  tag: z.string().nullable(),
+  commit: z.string().nullable(),
+  kitFiles: z.record(z.string(), z.string()),
+});
+
+/** The birth card (spec app-knows-its-kit) from its text. */
+export const readCard = (text: string) => card.parse(JSON.parse(text));
+
 export const setRef = (gitDir: string, ref: string, sha: string): void => {
   git(gitDir, ['update-ref', ref, sha]);
 };
 
-/** The assembly of a kit commit, made by the assembler of that commit (equal to the real one in this fixture). */
-export function assembly(kit: Kit, sha: string): string {
+/**
+ * The assembly of a kit commit, made by the assembler of that commit (equal to the real one in this fixture): the release
+ * `tag`, or a trial without one.
+ */
+export function assembly(kit: Kit, sha: string, tag?: string): string {
   const base = temporary();
   const source = path.join(base, 'source');
   const out = path.join(base, 'out');
   git(base, ['clone', '-q', '--no-checkout', kit.kit, source]);
   git(source, ['checkout', '-q', '--detach', sha]);
-  execFileSync(process.execPath, [path.join(source, 'scripts/kit/starter-assemble.mjs'), out], { stdio: 'pipe' });
+  const named = tag === undefined ? ['--trial', '--commit', sha] : ['--tag', tag, '--commit', sha];
+  execFileSync(process.execPath, [path.join(source, 'scripts/kit/starter-assemble.mjs'), out, ...named], {
+    stdio: 'pipe',
+  });
   return out;
 }
 

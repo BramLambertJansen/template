@@ -21,7 +21,7 @@ export interface AppRun {
 export function assembleApp(): string {
   const app = realpathSync(mkdtempSync(path.join(tmpdir(), 'assembled-app-')));
   apps.push(app);
-  assemble(app, { repo: REPO });
+  assemble(app, { repo: REPO, trial: true });
   symlinkSync(path.join(REPO, 'node_modules'), path.join(app, 'node_modules'));
   return app;
 }
