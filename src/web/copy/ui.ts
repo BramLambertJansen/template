@@ -1,3 +1,4 @@
+import { accountTexts } from '#core/web/copy/account.ts';
 import { designSystemTexts } from '#core/web/copy/design-system.ts';
 import { overrideTexts } from '#core/web/copy/override.ts';
 import type { FILE_LIMITS } from '#shared/limits.ts';
@@ -6,14 +7,8 @@ import type { Role } from '#shared/roles.ts';
 // Dutch screen texts, including accessible names and validation. Specs and feature descriptions fix the corresponding
 // behaviour.
 // Name per role: Record<Role, …>, so a new role in the registry (src/shared/roles.ts) without a name is a type error
-// (accounts, role switcher).
+// (accounts, role switcher); a role without a name (only in the database) shows its own name.
 export const roleLabels = { user: 'Gebruiker', admin: 'Beheerder' } as const satisfies Record<Role, string>;
-
-// The name of a role as the API gives it (text); a role without a name (only in the database) shows its own name.
-export function roleLabel(rol: string): string {
-  const labels: Readonly<Record<string, string>> = roleLabels;
-  return labels[rol] ?? rol;
-}
 
 // Name per allowed file type (spec bestandsopslag): a complete map of FILE_LIMITS.allowedTypes, so a new type without a
 // name is a type error. {typen} in the help text follows the order of allowedTypes.
@@ -25,6 +20,8 @@ export const fileTypeLabels = { 'application/pdf': 'PDF' } as const satisfies Re
 export const copy = {
   // The texts of the kit screens (/design-system); put an own text in the second argument.
   ...overrideTexts(designSystemTexts, {}),
+  // The texts of the account screens; put an own text in the second argument.
+  ...overrideTexts(accountTexts, {}),
   login: {
     title: 'Inloggen',
     email: 'E-mailadres',
@@ -80,96 +77,6 @@ export const copy = {
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
-  accounts: {
-    title: 'Accounts',
-    name: 'Naam',
-    email: 'E-mailadres',
-    role: 'Rol',
-    status: 'Status',
-    lastLogin: 'Laatst ingelogd',
-    unknownLogin: 'Onbekend',
-    // Heading of the column with the menu per row; for screen readers only.
-    actions: 'Acties',
-    roleName: roleLabel,
-    statuses: {
-      actief: 'Actief',
-      uitgenodigd: 'Uitgenodigd',
-      geblokkeerd: 'Geblokkeerd',
-      gedeactiveerd: 'Gedeactiveerd',
-    },
-    // Spec mail-outbox, part C: status of the invitation mail next to 'Uitgenodigd'.
-    invitationQueued: 'Uitgenodigd · mail in de wachtrij',
-    invitationFailed: 'Uitgenodigd · mail mislukt',
-    reinvite: 'Opnieuw uitnodigen',
-    // Spec accountbeheer-uitbreiding: menu per row and the block dialog.
-    rowActions: (naam: string) => `Acties voor ${naam}`,
-    block: 'Blokkeren',
-    unblock: 'Deblokkeren',
-    deactivate: 'Deactiveren',
-    activate: 'Activeren',
-    blockDialog: {
-      title: (naam: string) => `${naam} blokkeren?`,
-      description: (naam: string) =>
-        `${naam} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert.`,
-    },
-    blocked: (naam: string) => `${naam} is geblokkeerd.`,
-    unblocked: (naam: string) => `${naam} is gedeblokkeerd.`,
-    deactivateDialog: {
-      title: (naam: string) => `${naam} deactiveren?`,
-      description:
-        'Dit account krijgt direct geen toegang meer. De gegevens blijven bewaard. Activeren heft een eventuele blokkade niet op.',
-    },
-    deactivated: (naam: string) => `${naam} is gedeactiveerd.`,
-    activated: (naam: string) => `${naam} is geactiveerd. Een eventuele blokkade blijft gelden.`,
-    // Spec accountbeheer-uitbreiding: revoke an invitation; ALREADY_ACTIVE has its own text here (the general one stays
-    // for inviting again).
-    revoke: 'Uitnodiging intrekken',
-    revokeDialog: {
-      title: 'Uitnodiging intrekken?',
-      description: (email: string) => `De link aan ${email} werkt niet meer en het account verdwijnt uit de lijst.`,
-      confirm: 'Intrekken',
-      alreadyActive: 'Dit account is inmiddels actief; de uitnodiging is al gebruikt.',
-    },
-    revoked: (email: string) => `De uitnodiging aan ${email} is ingetrokken.`,
-    // Spec accountbeheer-uitbreiding: send a reset link (ConfirmDialog, not red); ACCOUNT_DEACTIVATED has its own
-    // text here (the general one stays the login error).
-    resetLink: 'Resetlink sturen',
-    resetLinkDialog: {
-      title: 'Resetlink sturen?',
-      description: (naam: string) =>
-        `${naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan.`,
-      confirm: 'Link sturen',
-      deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
-    },
-    resetLinkSent: (email: string) => `Resetlink voor ${email} staat klaar om te versturen.`,
-    // Spec privacy, part C: delete account (last row action, destructive); cancel is the default text of ConfirmDialog.
-    delete: 'Verwijderen',
-    deleteDialog: {
-      title: (naam: string) => `Account van ${naam} verwijderen?`,
-      description:
-        'Alle gegevens van dit account worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt. Auditregels blijven tot hun bewaartermijn verloopt.',
-      confirm: 'Definitief verwijderen',
-    },
-    deleted: (naam: string) => `${naam} is verwijderd.`,
-    invite: 'Account uitnodigen',
-    empty: 'Nog geen accounts.',
-    more: 'Meer laden',
-    // Spec lijstpagina: all visible text for searching, filtering and sorting.
-    search: 'Zoeken',
-    searchHint: 'Zoek op naam of e-mailadres.',
-    allRoles: 'Alle rollen',
-    allStatuses: 'Alle statussen',
-    sort: 'Sorteren',
-    sorts: {
-      newest: 'Nieuwste eerst',
-      oldest: 'Oudste eerst',
-      'name-asc': 'Naam A–Z',
-      'name-desc': 'Naam Z–A',
-    },
-    emptyFiltered: 'Geen accounts gevonden. Pas je zoekopdracht of filters aan.',
-    loading: 'Bezig met laden…',
-    shown: (count: number, more: boolean) => `${String(count)} accounts getoond.${more ? ' Er zijn er meer.' : ''}`,
-  },
   // Spec bestandsopslag, "Hergebruik en UX": all texts verbatim.
   files: {
     title: 'Bestanden',
@@ -201,16 +108,6 @@ export const copy = {
       submit: 'Uploaden',
       cancel: 'Annuleren',
     },
-  },
-  inviteDialog: {
-    title: 'Account uitnodigen',
-    name: 'Naam',
-    email: 'E-mailadres',
-    role: 'Rol',
-    submit: 'Uitnodiging versturen',
-    cancel: 'Annuleren',
-    sent: (email: string) => `Uitnodiging voor ${email} staat klaar om te versturen.`,
-    exists: 'Er bestaat al een account met dit e-mailadres.',
   },
   // Spec eigen-account: /account, verbatim from the table "Alle zichtbare tekst".
   account: {

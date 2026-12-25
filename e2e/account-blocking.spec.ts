@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Blocking and unblocking an account in the UI (spec accountbeheer-uitbreiding, accounts/AC-11, accounts/AC-12,
 // accounts/AC-14 and the web part of accounts/AC-23; ADR 0043) against the real stack: CSP on, axe at 375 and 1280 px.
@@ -44,7 +45,7 @@ test('AC-11 en AC-12: blokkeren met bevestiging, de user is uitgelogd en ziet de
 
   await signInAsAdmin(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   const row = page.getByRole('row').filter({ hasText: user.email });
   await expect(row).toContainText('Actief');
   await row.getByRole('button', { name: 'Acties voor Bea Blokkade' }).click();
@@ -85,7 +86,7 @@ test('AC-11: annuleren in de dialoog blokkeert niet', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   const user = await createAccount('user', { name: 'Cor Annuleer' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   const row = page.getByRole('row').filter({ hasText: user.email });
   await row.getByRole('button', { name: 'Acties voor Cor Annuleer' }).click();
   await page.getByRole('menuitem', { name: 'Blokkeren', exact: true }).click();
@@ -102,7 +103,7 @@ test('AC-14: de eigen actieve rij heeft geen menuknop, andere actieve rijen wel'
   const admin = await createAccount('admin', { totp: true, name: 'Dirk Eigen' });
   const other = await createAccount('user', { name: 'Eva Ander' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   const ownRow = page.getByRole('row').filter({ hasText: admin.email });
   const otherRow = page.getByRole('row').filter({ hasText: other.email });
 

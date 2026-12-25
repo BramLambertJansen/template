@@ -10,7 +10,7 @@ paths:
 Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
 - **R-ARCH-01** App extends by registering, never by changing core; if something does not fit: propose an extension point in the template; fix a core error in the template (0040)
-- **R-WORK-09** Route only through `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, one file per resource, contract with `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts`, pure logic without I/O in `src/api/domain`; new error code text in `src/web/copy/errors.ts` (AGENTS, rules)
+- **R-WORK-09** Route only through `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, one file per resource, contract with `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts` (account module: `src/core/shared/account/`), pure logic without I/O in `src/api/domain`; new error code text in `src/web/copy/errors.ts` (AGENTS, rules)
 - **R-CODE-03** Parse at every boundary with zod through `defineRoute()` or `definePartnerRoute()` (`.strict()`); env schema only in `src/core/api/env.ts` (fw)
 - **R-DB-03** `withUser(actor, tx => …)` the only entry: one transaction per request (GET read only), checks `current_user = session_user`, sets role, `app.user_id`, `app.session_strength`, `app.request_id` (server `requestId`) with `set_config(…, true)` (0042, 0051)
 - **R-DB-04** Only `withUser()` translates database errors (23505 `ALREADY_EXISTS`, 23503 `NOT_FOUND`, 42501 `FORBIDDEN`); a route does not catch them, uses `ctx.actor`, no query outside `tx`, no second connection (0042)

@@ -7,12 +7,9 @@ import {
 } from '#core/shared/limits.ts';
 
 // Limits of the app (ADR 0040); never above a hard limit from core (test in limits.test.ts).
-export const ACCOUNTS_PAGE_SIZE = 25;
-export const APP_LIMITS = { ACCOUNTS_PAGE_SIZE } as const;
+// Own page sizes and other limits up to MAX_PAGE_SIZE; the limits of the account module are kit limits.
+export const APP_LIMITS = {} as const;
 export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
-
-// Accounts (spec accountbeheer): name on inviting; the email address has the hard limit from core (spec e-maillengte).
-export const MAX_NAME_LENGTH = 100;
 
 // Rate limit per user per window of 60 s (spec rate-limit, OV-1); per category at most the hard limit from core.
 export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };

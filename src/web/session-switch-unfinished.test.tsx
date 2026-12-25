@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
+import { accountPaths } from '#shared/account.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
@@ -93,7 +94,7 @@ async function expectSignIn(tab: Awaited<ReturnType<typeof show>>) {
 }
 
 test('After a switch to an admin without two-step verification, the tab shows the sign-in screen without data or path of the previous user', async () => {
-  const tab = await show('/admin/accounts');
+  const tab = await show(accountPaths.accounts);
   await screen.findByText('Geheim Persoon');
 
   tab.become();

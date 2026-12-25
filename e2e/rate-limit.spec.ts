@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { createInvitedAccount, mailCount } from './support/rate-limit.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Rate limit against the real stack (spec rate-limit/AC-6): the real limit of `duur` (10 per 60 s), no test button or
 // separate e2e limit. CSP on, axe at 375 and 1280 px with the RATE_LIMITED message visible.
@@ -30,7 +31,7 @@ test('AC-6: na 10 keer "Opnieuw uitnodigen" geeft de 11e de melding, en er staan
   const admin = await createAccount('admin', { totp: true });
   const invited = await createInvitedAccount();
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   // Spec accountbeheer-uitbreiding: "Opnieuw uitnodigen" is an item in the row's menu "Acties voor {naam}".
   const actions = page
     .getByRole('row')

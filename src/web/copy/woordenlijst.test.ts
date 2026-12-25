@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { accountTexts } from '#core/web/copy/account.ts';
 import { coreErrorTexts } from '#core/web/copy/errors.ts';
 import { uiTexts } from '#core/web/copy/ui.ts';
 import { errorTexts } from './errors.ts';
@@ -65,6 +66,7 @@ describe('woordenlijst', () => {
       ...texts(roleLabels, 'roleLabels'),
       ...texts(errorTexts, 'errorTexts'),
       ...texts(uiTexts, 'uiTexts'),
+      ...texts(accountTexts, 'accountTexts'),
       ...texts(coreErrorTexts, 'coreErrorTexts'),
     ];
 

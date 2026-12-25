@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef } from 'react';
 import { useController, type UseFormReturn } from 'react-hook-form';
+import { useSameUser } from '#core/web/account/queries.ts';
 import { format } from '#core/web/lib/format.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
 import { copy, fileTypeLabels } from '#web/copy/ui.ts';
 import { Button, Dialog, Field, Form, Input, useErrorText, useToast, useZodForm } from '#web/ui/index.ts';
-import { useSameUser } from '../session/queries.ts';
 import { useUploadFile } from './queries.ts';
 import { uploadSchema, type UploadValues } from './upload-schema.ts';
 

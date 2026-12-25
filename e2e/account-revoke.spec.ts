@@ -8,6 +8,7 @@ import {
   type TestAccount,
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // accounts/AC-15 and accounts/AC-19: UI revocation with CSP and axe. API: test/api/account-revoke.int.test.ts.
 
@@ -53,7 +54,7 @@ test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de 
   const email = `intrekken-${String(Date.now())}@template.test`;
   await signInAsAdmin(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await inviteViaUi(page, 'Ivo Intrekken', email);
   const link = await invitationLink(email);
   const row = page.getByRole('row').filter({ hasText: email });
@@ -98,7 +99,7 @@ test('accounts/AC-15: filter Status Uitgenodigd met één rij: na intrekken is d
   const admin = await createAccount('admin', { totp: true });
   const email = `leeg-${String(Date.now())}@template.test`;
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await inviteViaUi(page, 'Lea Leeg', email);
   await page.getByLabel('Zoeken').fill(email);
   await page.getByLabel('Status', { exact: true }).selectOption({ label: 'Uitgenodigd' });
@@ -128,7 +129,7 @@ test('accounts/AC-15: annuleren in de dialoog trekt niets in; de focus keert ter
   const admin = await createAccount('admin', { totp: true });
   const email = `annuleren-${String(Date.now())}@template.test`;
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await inviteViaUi(page, 'Anke Annuleer', email);
   const row = page.getByRole('row').filter({ hasText: email });
   const menuButton = row.getByRole('button', { name: 'Acties voor Anke Annuleer' });
@@ -152,7 +153,7 @@ test('accounts/AC-15: intrekken terwijl de genodigde al accepteerde: ALREADY_ACT
   const email = `al-actief-${String(Date.now())}@template.test`;
   await signInAsAdmin(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await inviteViaUi(page, 'Aad Actief', email);
   const link = await invitationLink(email);
   const row = page.getByRole('row').filter({ hasText: email });

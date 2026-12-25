@@ -3,22 +3,12 @@ import {
   confirmEmailContract,
   exportContract,
   exportKern,
-  meContract,
   renameContract,
   revokeOtherSessionsContract,
   revokeSessionContract,
   sessionsListContract,
 } from '#shared/contracts/me.ts';
 import { defineRoute } from '../kit.ts';
-
-// The actor comes from the session and the role from the database (createApp); no own query needed.
-export const meRoute = defineRoute(meContract, ({ actor }) => ({
-  id: actor.userId,
-  name: actor.name,
-  email: actor.email,
-  role: actor.role,
-  twoFactor: actor.twoFactorEnabled,
-}));
 
 // Spec eigen-account: always the own account (ctx.actor), via Better Auth (better_auth."user" belongs to auth_service).
 export const renameRoute = defineRoute(renameContract, async ({ actor, input, services }) => {

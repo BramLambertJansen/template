@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Deleting an account in the UI (spec privacy, part C, privacy/AC-18) against the real stack: CSP on, axe at 375 and
 // 1280 px with the menu and dialog open. The texts are in the spec verbatim ("Reuse and UX"). The API side is in
@@ -29,7 +30,7 @@ test('privacy/AC-18: Verwijderen met bevestiging; de rij verdwijnt, de statusreg
   const target = await createAccount('user', { name: 'Vera Verwijder' });
   await signInAsAdmin(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(target.email);
   const row = page.getByRole('row').filter({ hasText: target.email });
   await expect(row).toHaveCount(1);
@@ -63,7 +64,7 @@ test('privacy/AC-18: annuleren verwijdert niets; de focus keert terug op de knop
   const admin = await createAccount('admin', { totp: true });
   const target = await createAccount('user', { name: 'Anton Annuleer' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(target.email);
   const row = page.getByRole('row').filter({ hasText: target.email });
   const menuButton = row.getByRole('button', { name: 'Acties voor Anton Annuleer' });
@@ -82,7 +83,7 @@ test('privacy/AC-18: annuleren verwijdert niets; de focus keert terug op de knop
 test('privacy/AC-18: bij het eigen account staat Verwijderen niet in het menu', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true, name: 'Eva Eigen' });
   await signInAsAdmin(page, admin);
-  await page.goto('/admin/accounts');
+  await page.goto(accountPaths.accounts);
   await page.getByLabel('Zoeken').fill(admin.email);
   const row = page.getByRole('row').filter({ hasText: admin.email });
   await expect(row).toHaveCount(1);

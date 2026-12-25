@@ -24,7 +24,7 @@ As a result there are now typography classes in features:
 
 - `src/web/features/account/sessions-section.tsx` (`SessionRow`): `font-medium` on the device name and
   `ml-2 text-muted-foreground` on the label "Dit apparaat";
-- `src/web/features/accounts/accounts-page.tsx`: `text-sm text-muted-foreground` on the `aria-live` line
+- `src/core/web/account/accounts/accounts-page.tsx`: `text-sm text-muted-foreground` on the `aria-live` line
   "… accounts getoond.".
 
 The lint rail can only come once these components exist. `Container` from `.claude/rules/web.md` is not built in this
@@ -73,7 +73,7 @@ Feature places:
 - `src/core/web/ui/empty-state.test.tsx` — shape of a unit test for a kit component.
 - `src/web/features/design-system/ui-basics-examples.tsx` — examples per component and variant on `/design-system`.
 - `src/web/features/design-system/example-targets.ts` — location and explanation per kit part in the catalog.
-- `src/web/features/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen); is itself adjusted here.
+- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen); is itself adjusted here.
 
 ## Acceptance criteria
 
@@ -109,7 +109,7 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
 - **typografie-en-layout/AC-9** — Given the account list with results, then the status line still has
   `aria-live="polite"` and the text "Bezig met laden…" or "N accounts getoond." (with " Er zijn er meer." when there is a next
   page), and `accounts-page.tsx` no longer contains `text-sm` or `text-muted-foreground`.
-  Test: `src/web/features/accounts/accounts-status-line.test.tsx`
+  Test: `src/web/accounts-status-line.test.tsx`
 - **typografie-en-layout/AC-10** — `Text`, `Heading`, `Stack` and `Inline` are in `src/web/ui/index.ts`, each has a
   reachable example on `/design-system` with every finite string variant, and `pnpm check:catalogus` is green. `Heading`
   shows all three levels (numeric variant; not enforced by the catalog, but by the component index test or an

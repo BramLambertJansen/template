@@ -19,3 +19,6 @@
       proves it
 - [ ] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
 - [ ] The roadmap line of ST-17 is ticked with its proof
+- [ ] `safeRedirect` compares whole path segments: today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe,
+      not an open redirect; a change in behaviour, so not in 53)
+- [ ] `scripts/kit/feiten-secties.mjs` finds the handler file of a moved account route without a list by hand (`inCore`)
