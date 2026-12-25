@@ -156,7 +156,7 @@ on `admin:create`: a forgotten flag would make someone admin.
 - **Order of the checks:** arguments, database guard (`local-and-test`, person route), mail server check, `MAIL_FROM`, and only then a connection. All
   with `account:recover` as the script name; the other words of those texts stay the same.
 - **Shared, not copied:** the steps, their errors and the set-up of sender, mailer and `createAuth` move from `scripts/admin-create.mjs` to
-  `scripts/db/recovery-steps.mjs` (new), used by both commands. The caller passes its script name, the text of step 4 and the command to repeat after a
+  `scripts/db/recovery-steps.mjs`, used by both commands. The caller passes its script name, the text of step 4 and the command to repeat after a
   failed mail. Role, new accounts and flags stay in `admin-create.mjs`.
   - Each command itself imports and calls `guardDatabase` and makes its own migrator pool; the module gets the pool and the URLs as
     values. It neither imports `pg` nor names a `DATABASE_URL` variable, so the scan of production-database-guard AC-8 keeps seeing every entry point.
@@ -243,7 +243,7 @@ The first screens and routes of the template had no existing shape to copy (see 
 
 For `account:recover`:
 
-- `scripts/admin-create.mjs` — the order of the checks, the steps and their errors, which move to the shared module.
+- `scripts/admin-create.mjs` — the order of the checks; the steps and their errors are in `scripts/db/recovery-steps.mjs`.
 - `test/auth/admin-create-recovery.int.test.ts` — running the real script, holding a lock, counting mails and audit rows.
 
 ## Reuse and UX
@@ -358,36 +358,36 @@ Recovery of any account with `account:recover`:
 - **accounts/AC-47** — Given a `user` with a password and TOTP, a session, a login that waits for its second step and an open reset link, when
   `account:recover` runs, then exit code 0; the old password gives the same 401 as a wrong one, the session gives 401, the waiting login gets no session
   with a correct code, the earlier link gives 400 `INVALID_TOKEN`, and TOTP is off. There is one new mail, the reset mail, and after
-  setting a password with it that password alone gives a session. The output has the verbatim lines of steps 2, 4 and 5, in that order. Test: `test/auth/account-recover.int.test.ts` (new)
+  setting a password with it that password alone gives a session. The output has the verbatim lines of steps 2, 4 and 5, in that order. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-48** — Given the account of AC-47, when the command has run, then its role is still `user`, there is exactly one new audit row about the account,
-  the `core.account.reset_mfa` of AC-34, and `/api/accounts` gives that person `FORBIDDEN`. Test: `test/auth/account-recover.int.test.ts` (new)
+  the `core.account.reset_mfa` of AC-34, and `/api/accounts` gives that person `FORBIDDEN`. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-49** — Given an address without an account, when the command runs, then exit code 1 and stderr is only the "no account" text; there is still no
-  account with that address and no mail to it. Test: `test/auth/account-recover.int.test.ts` (new)
+  account with that address and no mail to it. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-50** — Given the account of AC-47 and a transaction that holds its `twoFactor` row, when the command runs, then exit code 1 and the "stopped
   halfway" text; the old password gives 401, TOTP is still on, and there is no mail and no row `core.account.reset_mfa`. After the release the same command
-  gives exit code 0, one such row and the reset mail. Test: `test/auth/account-recover.int.test.ts` (new)
+  gives exit code 0, one such row and the reset mail. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-51** — Given a `user` with a password and TOTP, when the command runs with an unreachable mail server, then exit code 1 and the "failed mail" text
   that names `account:recover`; the old password gives 401 and TOTP is off. The same command with a working mail server then gives exit code 0
-  and one reset mail, and there is still one row `core.account.reset_mfa`. Test: `test/auth/account-recover.int.test.ts` (new)
+  and one reset mail, and there is still one row `core.account.reset_mfa`. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-52** — Given an `admin` with a password and TOTP, when the command runs, then exit code 0, TOTP is off, the role is still `admin` and there is no new
-  audit row about the role. Test: `test/auth/account-recover.int.test.ts` (new)
+  audit row about the role. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-53** — Given a blocked `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "blocked" text; `blocked_at` is
   unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_BLOCKED`. With `deactivated_at` set as well the first line
-  is the same. Test: `test/auth/account-recover.int.test.ts` (new)
+  is the same. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-54** — Given a deactivated `user` with a password and TOTP, when the command runs, then exit code 0 and the first line is the "deactivated" text;
-  `deactivated_at` is unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_DEACTIVATED`. Test: `test/auth/account-recover.int.test.ts` (new)
+  `deactivated_at` is unchanged, setting a password through the new mail succeeds, and signing in with it gives 403 `ACCOUNT_DEACTIVATED`. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-55** — Given an invited `user` without a password and with an open invitation link, when the command runs, then the old link gives 400 `INVALID_TOKEN`,
-  there is one new invitation mail, the role is still `user`, and the account still has no credential account. Test: `test/auth/account-recover.int.test.ts` (new)
+  there is one new invitation mail, the role is still `user`, and the account still has no credential account. Test: `test/auth/account-recover.int.test.ts`
 - **accounts/AC-60** — Given a `user` whose TOTP secret was encrypted with another `AUTH_SECRET` than the command gets, when the command runs, then exit code 0, TOTP is
-  off and the reset mail is there. Test: `test/auth/account-recover.int.test.ts` (new)
-- **accounts/AC-56** — Given `scripts/account-recover.mjs` (new) without `--email`, with an empty one, with `--reset-mfa`, with `--name x` or with a loose argument next to a valid
-  `--email`, and a refused database URL, then exit code 2 and stderr is only the usage text. Test: `test/scripts/account-recover.test.ts` (new)
+  off and the reset mail is there. Test: `test/auth/account-recover.int.test.ts`
+- **accounts/AC-56** — Given `scripts/account-recover.mjs` without `--email`, with an empty one, with `--reset-mfa`, with `--name x` or with a loose argument next to a valid
+  `--email`, and a refused database URL, then exit code 2 and stderr is only the usage text. Test: `test/scripts/account-recover.test.ts`
 - **accounts/AC-57** — Given that script without a terminal and database URLs on `db.example.invalid`, then exit code 1 and stderr is only
-  the "not local or test" text of the database guard with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts` (new)
+  the "not local or test" text of the database guard with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts`
 - **accounts/AC-58** — Given that script with local database URLs on a closed port, `APP_ORIGIN=https://app.example.invalid` and a local `SMTP_URL`, then exit code 1 and
-  stderr is only the "is not local" text of the mail server check with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts` (new)
+  stderr is only the "is not local" text of the mail server check with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts`
 - **accounts/AC-59** — Given that script with local database URLs on a closed port, a local `APP_ORIGIN` and `SMTP_URL`, and `MAIL_FROM=not-an-address`, then exit code 1 and
-  stderr is only the `MAIL_FROM` text with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts` (new)
+  stderr is only the `MAIL_FROM` text with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts`
 
 ## Edge cases
 
@@ -443,10 +443,10 @@ Recovery of any account with `account:recover`:
   query) and the list of environment variables (`MAIL_FROM`, the same value as the API). No existing assertion changes. The changelog fragment of create-server names that
   `admin:create` now needs TLS and refuses a query for every mail server that is not local, also with a local target.
 - **`account:recover` (AC-47 to AC-60)**, risk work (recovery path, R-WORK-04); no migration, route, permission, error code or UI text; the owner lands it:
-  - Files: `scripts/account-recover.mjs` (new), `scripts/db/recovery-steps.mjs` (new), `test/auth/account-recover.int.test.ts` (new), `test/scripts/account-recover.test.ts` (new).
+  - Files: `scripts/account-recover.mjs`, `scripts/db/recovery-steps.mjs`, `test/auth/account-recover.int.test.ts`, `test/scripts/account-recover.test.ts`.
     Changed: `scripts/admin-create.mjs` (only the move) and the comment above `checkMailTarget` in `scripts/db/database-guard.mjs`.
   - `package.json` and `starter/package.json`: `"account:recover": "node --env-file-if-exists=.env.local scripts/account-recover.mjs"`. `.kit/starter.json`,
-    `files`: both scripts and `test/scripts/account-recover.test.ts` (new), which therefore imports no factory test helper.
+    `files`: both scripts and `test/scripts/account-recover.test.ts`, which therefore imports no factory test helper.
   - Existing tests that change, because each holds an exact list (R-TEST-02): `test/scripts/starter-started-scripts.test.ts` (AC-5, one entry) and
     `test/rails/database-guard-scripts.test.ts` (one entry, `helper`). `test/auth/admin-create-recovery-harness.ts` may get an optional role and script
     name. No assertion about `admin:create` changes.
@@ -498,7 +498,7 @@ and re-encrypting TOTP secrets (`docs/plans/backlog/second-factor-reencryption.m
   - AC-36, the `null` cases of AC-38 and the second half of AC-40 are guards: they describe what holds today.
   - pgTAP: its own file, so `db/tests/audit_log.sql` and its plan stay as they are. Another `session_user` cannot be tested there (no superuser);
     the missing execute rights cover it.
-- **`account:recover`:** a separate tester writes AC-47 to AC-60 first, with `scripts/account-recover.mjs` (new) as a stub.
+- **`account:recover`:** a separate tester writes AC-47 to AC-60 first, with `scripts/account-recover.mjs` as a stub.
   - Integration (`pnpm test:db`) through `recoverySetup` of the existing harness, with the longer timeout and the release in a `finally` as above. AC-53 and AC-54 set the
     column on the migrator connection.
   - The unit file runs the script as a process with its own complete environment, like `test/scripts/mail-target.test.ts`, so it needs no database.

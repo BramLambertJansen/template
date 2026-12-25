@@ -173,6 +173,7 @@ describe('the package scripts of the starter', () => {
       'check:migrations': 'node scripts/kit/check-migrations.mjs',
       'db:seed': 'node --env-file=.env.local scripts/seed.mjs',
       'admin:create': 'node --env-file-if-exists=.env.local scripts/admin-create.mjs',
+      'account:recover': 'node --env-file-if-exists=.env.local scripts/account-recover.mjs',
       'integration:switch': 'node --env-file-if-exists=.env.local scripts/integration-switch.mjs',
       'new:resource': 'node scripts/kit/new-resource.mjs',
       'github:ruleset': 'node scripts/github-ruleset.mjs',

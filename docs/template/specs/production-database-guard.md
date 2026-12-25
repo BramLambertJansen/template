@@ -54,7 +54,7 @@ the compose service `postgres` are not on the list: no script connects to them.
 | Script | Variables | Guard |
 |---|---|---|
 | `scripts/admin-create.mjs` | `AUTH_DATABASE_URL`, `MIGRATOR_DATABASE_URL` | local and test; person route |
-| `scripts/account-recover.mjs` (new) | `AUTH_DATABASE_URL`, `MIGRATOR_DATABASE_URL` | local and test; person route (spec [accountbeheer](accountbeheer.md), AC-57) |
+| `scripts/account-recover.mjs` | `AUTH_DATABASE_URL`, `MIGRATOR_DATABASE_URL` | local and test; person route (spec [accountbeheer](accountbeheer.md), AC-57) |
 | `scripts/integration-switch.mjs` | `MIGRATOR_DATABASE_URL` | local and test; person route |
 | `scripts/db-migrate.sh`, through the new `scripts/db/migrate.mjs` | `MIGRATOR_DATABASE_URL` | local and test; person route only for `up`, `migrate` and `status` |
 | `scripts/db-introspect.mjs` | `MIGRATOR_DATABASE_URL` | local and test; reachable outside the runner by setting two variables |
