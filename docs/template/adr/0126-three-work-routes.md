@@ -11,6 +11,9 @@ Revised: 2026-12-24: the starter has the skill `security-review` too (ticket 84,
 
 Revised: 2026-12-24: by [0129](0129-land-own-skills.md), point 3 and the row "Lands": a text change of nine skills is full and lands by the main session
 
+Revised: 2026-12-25: point 3 and Consequences: a PR that only moves pinned versions, no major, may be lite too (spec minimum-route, "Pins only"); cause: PR #1789,
+28 lines of pins that formally needed a spec, a tester and two extra readers
+
 Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
 [0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
 `framework-refactor`, 18 and 23 December 2026; ticket 65. Point 4 is a proposal in that ticket: the owner decides on it by landing.
@@ -37,7 +40,8 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 3. **The work sets the route, the path sets who lands it.** Critical work is no longer a kind of work: R-WORK-05 names the paths on
    which the owner decides. There and in rules and agent instructions, only a small text change that alters no rule, decision, right or
    instruction may be lite. A change to what guards the work is ultra, also when it is only text;
-   a typo or link there that changes no meaning falls under the exception before it.
+   a typo or link there that changes no meaning falls under the exception before it. The second exception, on every path: a PR that only moves
+   pinned versions with their digests, SHAs and lockfile, no major and nothing else, may be lite; the reviewer agrees, in doubt not, and the owner lands it.
 4. **On lite the main session builds.** The role gate refuses the developer existing tests and specs and allows them to the main
    session (R-ROLE-01), so one protection is lost. In its place the reviewer treats every changed existing test or spec without a
    reason in the PR as blocking, next to the `Signals` lines. The reviewer stays fresh and separate (R-ROLE-05).
@@ -57,5 +61,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 - The starter has the skill `security-review` too (ticket 84).
 - Accepted risk: on lite one session writes the test and the code, and may change an existing test. The review is the only
   independent check there.
+- Accepted risk: a pins-only PR gets no tester, extra readers or security review. The waiting time of 7 days, digests and SHAs, CI, the reviewer and
+  the owner remain.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.
 - Accepted risk: no script sees whether a card was shown or got a yes; the trial runs of spec intake are the proof.

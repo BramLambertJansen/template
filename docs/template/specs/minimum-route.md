@@ -10,7 +10,8 @@ namespace: minimum-route
 A script reads the lowest allowed route from paths, and the landing script refuses every PR on ultra
 ([ADR 0126](../adr/0126-three-work-routes.md), ticket 66, D16, D42, D48).
 
-Two build PRs, both ultra, in order: **PR 1** landing (AC-1 to AC-5), **PR 2** script (AC-6 to AC-13).
+Three build PRs, all ultra, in order: **PR 1** landing (AC-1 to AC-5), **PR 2** script (AC-6 to AC-13), **PR 3** the way down for pins
+(AC-14 to AC-17).
 
 ## Roles and who sees what
 
@@ -89,7 +90,7 @@ minimum route: full
 full: CLAUDE.md: write voorReview (CLAUDE.md)
 judge: ultra when it changes a rule about roles, review or rights: CLAUDE.md
 not in a path: check the risk list of R-WORK-04 (auth, rights, RLS, money, concurrency, existing rows, dependency, trust boundary, security, hard recovery); in doubt the higher route
-way down: only a small text change that alters no rule, decision, right or instruction (R-WORK-03); say so in the route line, the reviewer checks it
+way down: only a small text change that alters no rule, decision, right or instruction, or a PR that only moves pins, no major (R-WORK-03); say so in the route line, the reviewer checks it
 ```
 
 Paths in input order, each once; every path above lite has a line with its own level, also when the whole is higher. `not in a path` is always there, `way down` only above lite.
@@ -106,6 +107,21 @@ Paths in input order, each once; every path above lite has a line with its own l
 - **Up, never down:** the script stops when an earlier package of this branch (every file in `.reviewpakket/`
   named `<slug>-<sha7>.md` or `<slug>-<sha7>-fix-<sha7>.md`, as `headPackages` reads them, and whose heading names this branch) has a
   `Chosen:` route and `--route` is lower or missing. After the merge the cleanup of `opleveren` removes the packages of the branch.
+
+### Pins only, the second way down (binding, PR 3)
+
+A PR may be lite whatever the minimum when its whole diff only moves pins:
+
+- **A pin** is the exact version of a dependency, tool, image or GitHub Action that is already there, with its digest or SHA and the version
+  comment beside it. The lockfile may only follow; a version locked within an unchanged range counts as a pin.
+- **Not:** a major (as Renovate names it), another name, registry or source, a range, a version younger than 7 days (OV-4), or any other changed
+  line: code, configuration, test, text.
+- **Who:** the main session says `pins only` in the route line; the reviewer agrees on the real diff, in doubt not. A digest or SHA that Renovate did
+  not write is compared with its source; when that cannot be done, the minimum holds. The owner lands it.
+
+This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. A malicious or broken version is still held back by the
+7 days (Renovate, and pnpm at install), `trustPolicy`, digests and SHAs, the full CI with osv-scanner, the reviewer and the owner. None of these reads
+the code of the new version; the route of today did not ask for that either.
 
 ## Acceptance criteria
 
@@ -180,6 +196,19 @@ PR 2:
   or the Signals reason refuses then. An ultra minimum gives only its own reason of these three (those of AC-2 stay), and without a valid route line only the comparison is left out.
   Test: `test/scripts/pr-merge-route.test.ts`
 
+PR 3:
+
+- **minimum-route/AC-14** — For `.github/workflows/ci.yml` the CLI prints `minimum route: ultra` and the `way down` line above, verbatim: the script names
+  both cases and applies neither. Test: `test/scripts/feiten-route.test.ts`
+- **minimum-route/AC-15** — R-WORK-03 names both cases, and for pins: no major, no code, configuration or test change, the owner lands it. In R-WORK-04 the
+  word "dependency" points to that exception. Test: `test/rails/minimum-route-docs.test.ts`
+- **minimum-route/AC-16** — `compose.yaml` has exactly one image `mcr.microsoft.com/playwright`, pinned by digest, and its tag is `v<version>-<distribution>` with the
+  exact version of `@playwright/test` in `package.json`. Test: `test/scripts/renovate-config.test.ts`
+- **minimum-route/AC-17** — One rule in `renovate.json` matches the managers `github-actions` and `npm`, only for `minor`, `patch`, `pin` and `digest`, and its one
+  `prBodyNotes` entry is this line, which `declaresGrowth` accepts:
+  `Factory-growth: only longer version numbers and digests; a commit by hand that adds more changes this line`.
+  Test: `test/scripts/renovate-config.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -193,6 +222,10 @@ PR 2:
 | Packages made on a detached HEAD | all named `detached`, so an earlier one can stop an unrelated one: delete it by hand | n/a |
 | Typo in `README.md` (no row) | full; the way down applies | n/a |
 | The branch lowers a row in `.claude/gates.json` | that file itself is ultra, also when its own row is gone (`VLOER`) | n/a |
+| An update needs a code, settings or test change, also as a commit by hand on the Renovate branch | no longer pins only: the minimum holds | n/a |
+| The Playwright or dbmate image stays behind, because its registry gives no release date | the PR is red until someone sets tag and digest by hand; still pins only, its age is that of the same version in `package.json` or `mise.toml` | n/a |
+| A commit by hand grows the factory on a branch with the note of AC-17 | `check:budget` stays green, because the line counts for the whole PR; it still prints the files that grew, and the reviewer blocks a reason that is no longer true | n/a |
+| A major that grows a counted file | no note: whoever finishes it writes the line | n/a |
 
 ## Also affects
 
@@ -206,11 +239,22 @@ PR 2:
   `reviewer.md` (3886 of 3900 bytes) and `review-checklists.md` (4595 of 4600) are full (`test/rails/review-checklists.test.ts:35`, `:64`): cut text there.
 - Both: a changelog fragment, a `Factory-growth:` line, `.kit/parser-keywords.json`. The main session edits `.claude/` with the
   owner's approval. Checks: `check-docs`, `check:budget`, `pnpm ratchet`.
+- PR 3, texts: `WAY_DOWN` in `scripts/kit/route.mjs`; R-WORK-03 and R-WORK-04; `docs/how-it-works.md` (step 2 and the paragraph on protected files);
+  `docs/glossary.md` (critical work); ADR 0126 point 3. The skill `intake` is shared with the starter, so its line adds only "or another case that "Routes" in
+  the repo file names"; `.claude/repo.md` already points to R-WORK-03. Spec intake: the row `## Plan card`; its AC-5 stays true.
+- PR 3, no change: R-WORK-02, `reviewer.md`, `review-checklists.md` and the skill `deliver` say only "the way down".
+- PR 3, Playwright: the rule in `renovate.json` and the comment in `scripts/check-image.sh` no longer say that Renovate keeps the two equal, but that a test does and
+  that the image is set by hand.
+- PR 3, existing tests (R-TEST-02): the constant `WAY_DOWN` in `test/scripts/feiten-route.test.ts` and `test/scripts/reviewpakket-route.test.ts`, because the sentence changes.
+- PR 3, budget: of the files with pins only `.github/workflows/` and `package.json` count; `compose.yaml`, `Dockerfile` and `mise.toml` are in `.kit/starter.json`,
+  so the groups dbmate and node need no note. `renovate.json` goes to the starter: the line also appears in an app, where the check only reports.
 - The role gate (`rails/hooks/lib/rolhek.mjs`) allows the new argument forms: no settings or `allowed-tools` change.
 
 ## Out of scope
 
 - A deleted test: `pr:merge` already refuses it and `## Signals` names it. `pr:merge` recomputing the minimum; the script applying the way down; the starter (ticket 56); intake (ticket 68).
+- PR 3: `check:budget` itself, and the starter rules (`starter/AGENTS.md`, `starter/.claude/repo.md`): an app has no script that gives the minimum and its own route
+  list, so it keeps the stricter rule until the template has used this one.
 
 ## Test plan
 
@@ -224,3 +268,5 @@ PR 2:
   Recommendation: keep; it errs upward and touches only apps.
 - **OV-2 ✅ decided** — `pr:merge` compares the route line with the reviewed route (AC-13); else a PR reviewed as ultra can land as lite.
 - **OV-3 ✅ decided** — files under `starter/` weigh as the place they get in an app; no new row in `.claude/gates.json`, so no write right changes.
+- **OV-4** — A security update skips the 7 days of Renovate. May it still be lite as pins only?
+  Recommendation: no, it keeps the minimum: the waiting time is the main guard against a malicious release.
