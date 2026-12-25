@@ -5,7 +5,8 @@
 
 ## In short
 
-Five ideas solve something that went wrong here. Four are a few lines of text, one is a throwaway script for stage G. None needs a plugin or a package.
+Five ideas solve something that went wrong here. Three are a few lines of text, one is a throwaway script for stage G, and one is a list that a
+command should make. None needs a plugin or a package.
 Most of the rest is already in our skills, or answers a problem we have not had.
 
 | # | Idea | Problem here | Lowest form | Who lands it | When |
@@ -46,8 +47,8 @@ idea 1 and no tool: see below.
   #1734 (the agent found its own task in the copy), two in #1709 (an empty copy, a start state that did not fit) and one in #1722 (it stopped at the intake).
   Together about $6.60.
 - **Today.** `docs/operations/gedragsbaseline.md` keeps the task file outside the copy, but the copy still holds `plugins/evals/` and the spec.
-- **Change.** Two lines: remove `plugins/evals/`, the spec and the ticket of the skill, then start the copy with a new `git init`, because pulled history
-  still holds them; and before the first run check by hand that the start state shows the problem and that the
+- **Change.** Two lines: remove `plugins/evals/`, the spec and the ticket of the skill from the copy and from its history (a copy without the old
+  `.git`), except where the task needs that history, such as a merge conflict; and before the first run check by hand that the start state shows the problem and that the
   run can reach what it needs.
 
 ### 3. List the rules of a text before you shorten or move it
