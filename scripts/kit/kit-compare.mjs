@@ -6,10 +6,10 @@ import { isFile, objectIn, releasedValues, treeEntries } from './kit-card.mjs';
 
 // Every file that ships in these folders is the kit's, so another one in them is not from the kit.
 const KIT_FOLDERS = ['src/core/', 'scripts/kit/', 'rails/', '.claude/hooks/'];
-// The places in the root where mise reads its configuration: an own file there can change the tools that this check runs
-// with. The same places as MISE_FILES in rails/hooks/lib/runner-authority.mjs, which does not ship.
+// The places in the root where mise reads its configuration and lock files: an own file there can change the tools that this
+// check runs with. Wider than MISE_FILES in rails/hooks/lib/runner-authority.mjs, which does not ship.
 const MISE_PLACES =
-  /^(?:\.?mise[^/]*\.toml|\.tool-versions|\.config\/mise[^/]*\.toml|(?:mise|\.mise|\.config\/mise)(?:\/.*)?|\.config)$/s;
+  /^(?:\.?mise[^/]*|\.tool-versions|\.config\/mise[^/]*|(?:mise|\.mise|\.config\/mise)\/.*|\.config)$/s;
 const PATH_LIMIT = 200;
 const ANNOTATED = 20;
 const PUT_BACK =
