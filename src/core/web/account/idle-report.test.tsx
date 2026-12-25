@@ -15,7 +15,7 @@ import {
   renderIdle,
   SIGN_OUT,
   setupIdleHarness,
-} from './idle-sign-out.test.harness.tsx';
+} from './testing.tsx';
 
 setupIdleHarness();
 

@@ -22,7 +22,7 @@ import {
   START,
   setupIdleHarness,
   type Server,
-} from './idle-sign-out.test.harness.tsx';
+} from './testing.tsx';
 
 setupIdleHarness();
 

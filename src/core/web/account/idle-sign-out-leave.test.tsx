@@ -21,7 +21,7 @@ import {
   START,
   setupIdleHarness,
   type RenderOptions,
-} from './idle-sign-out.test.harness.tsx';
+} from './testing.tsx';
 import { expireSession } from './session.ts';
 
 setupIdleHarness();

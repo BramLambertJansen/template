@@ -1,13 +1,14 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { Me } from '../../shared/account/contracts.ts';
-import { notBuilt } from '../../shared/not-built.ts';
 import { useErrorText } from '../ui/error-texts.tsx';
 import { useToast } from '../ui/toast.tsx';
+import { ApiError } from '../lib/api-client.ts';
 import type { IdleClock } from '../lib/idle-clock.ts';
 import { api } from './api.ts';
+import { isLeaving, isMountedClock, leaveSignedOut, refusesMe } from './idle-leave.ts';
 import { useAccount } from './provider.tsx';
-import { SignInClientNotLoadedError } from './sign-out.ts';
+import { sendSignOut, SignInClientNotLoadedError } from './sign-out.ts';
 
 // The logged-in user (GET /api/me) and logging out (spec accounts/AC-10).
 
@@ -18,22 +19,39 @@ function forgetPreviousUser(client: QueryClient): void {
   client.getMutationCache().clear();
 }
 
+// Every answer of /me goes through here before it enters the cache.
+function noticeUser(client: QueryClient, me: Me): Me {
+  const previous = client.getQueryData<Me>(['me']);
+  if (previous !== undefined && previous.id !== me.id) forgetPreviousUser(client);
+  return me;
+}
+
 export const meQuery = queryOptions({
   queryKey: ['me'],
   queryFn: async ({ client }) => {
-    const me = await api.call('GET /me', {});
-    const previous = client.getQueryData<Me>(['me']);
-    if (previous !== undefined && previous.id !== me.id) forgetPreviousUser(client);
-    return me;
+    // After the idle time the browser refuses by itself, also while the server session still lives.
+    if (refusesMe(client)) throw new ApiError('UNAUTHENTICATED', 401);
+    return noticeUser(client, await api.call('GET /me', {}));
   },
   // Back on the tab: check at once, not only after the staleTime.
   refetchOnWindowFocus: 'always',
 });
 
-// The activity report of the idle clock (spec idle-sign-out); never rejects. Stub: sends nothing yet.
-export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void> {
-  notBuilt(client, clock);
-  return Promise.resolve();
+// The activity report of the idle clock (spec idle-sign-out): a GET /api/me of its own, because meQuery answers from the
+// cache, joins a running fetch or waits while offline. It extends the session on the server. Never rejects.
+export async function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void> {
+  const sentAt = clock.reportSent();
+  try {
+    const me = await api.call('GET /me', {});
+    clock.reportAnswered(sentAt);
+    // A late answer must not put a user back who signed out meanwhile.
+    if (!isMountedClock(client, clock) || client.getQueryData(['me']) === undefined) return;
+    client.setQueryData<Me>(['me'], noticeUser(client, me));
+  } catch (error) {
+    // 401 or 403: meQuery fetches again and the existing ways out do the rest. Anything else: the report did not count.
+    const refused = error instanceof ApiError && (error.status === 401 || error.status === 403);
+    if (refused && isMountedClock(client, clock)) await client.invalidateQueries({ queryKey: ['me'], exact: true });
+  }
 }
 
 // The guard has already loaded the user.
@@ -59,20 +77,30 @@ export function useLogout() {
   const toast = useToast();
   const errorText = useErrorText();
   return useMutation({
-    mutationFn: async () => {
-      // Not at the top: this file is in the entry, and the client with better-auth must stay out of it.
-      const { createAuthApi } = await import('../lib/auth.ts').catch((cause: unknown) => {
-        throw new SignInClientNotLoadedError('the sign-in client did not load', { cause });
-      });
-      await createAuthApi(window.location.origin).signOut();
-    },
+    mutationFn: () => sendSignOut(),
     onSuccess: async () => {
+      // The idle time is already taking this tab to the sign-in screen.
+      if (isLeaving(queryClient)) return;
       queryClient.clear();
       // href instead of to: core does not know the app's typed routes.
       await navigate({ href: paths.login });
     },
     onError: (error) => {
+      if (isLeaving(queryClient)) return;
       toast.error(error instanceof SignInClientNotLoadedError ? texts.signOut.notLoaded : errorText(error));
+    },
+  });
+}
+
+// "Uitloggen" in the warning before the automatic sign-out: the same request, then a full page load of the sign-in
+// screen. No toast: the warning shows the error itself.
+export function useWarningSignOut() {
+  const { paths } = useAccount();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => sendSignOut(),
+    onSuccess: () => {
+      leaveSignedOut(queryClient, paths.login);
     },
   });
 }

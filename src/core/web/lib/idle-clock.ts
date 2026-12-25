@@ -1,6 +1,6 @@
 // The clock of the automatic sign-out, without React (spec idle-sign-out): phase, the stored key, when a report is due.
-// Stub (test plan of that spec): the signatures are final, nothing is built yet.
-import { notBuilt } from '../../shared/not-built.ts';
+// Small: meQuery pulls it into the entry.
+import { isValidSessionIdle, SESSION_IDLE_WARNING_SECONDS, sessionRefreshSeconds } from '../../shared/limits.ts';
 
 export type IdlePhase = 'active' | 'warning' | 'ended';
 
@@ -21,28 +21,147 @@ export interface IdleClock {
   readonly reportAnswered: (sentAt: number) => void;
 }
 
-const nothing = (): void => undefined;
+// The one localStorage key: `<A in epoch ms>:<I in seconds>`, no token and no user (R-AUTH-02).
+const STORAGE_KEY = 'app-last-input';
+const WRITE_EVERY_MS = 1000;
 
-export function createIdleClock(options: IdleClockOptions): IdleClock {
-  notBuilt(options);
-  return {
-    phase: () => 'active',
-    endsAt: () => 0,
-    input: nothing,
-    stay: nothing,
-    mustSignOut: () => false,
-    reportDue: () => false,
-    reportSent: () => 0,
-    reportAnswered: nothing,
-  };
+interface Stored {
+  readonly at: number;
+  readonly idleSeconds: number;
 }
 
-// The key is between I and 2I old.
-export function idleKeyRefuses(now?: number): boolean {
-  notBuilt(now);
-  return false;
+// null: no key, or text of another shape (someone edited it). undefined: storage does not work.
+function readKey(): Stored | null | undefined {
+  try {
+    const parts = /^(\d+):(\d+)$/.exec(localStorage.getItem(STORAGE_KEY) ?? '');
+    const idleSeconds = Number(parts?.[2]);
+    return parts === null || !isValidSessionIdle(idleSeconds) ? null : { at: Number(parts[1]), idleSeconds };
+  } catch {
+    return undefined;
+  }
+}
+
+function writeKey({ at, idleSeconds }: Stored): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, `${String(at)}:${String(idleSeconds)}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The key is between I and 2I old: the session ended in this browser. After 2I the server has ended it itself.
+export function idleKeyRefuses(now: number = Date.now()): boolean {
+  const stored = readKey();
+  if (stored === null || stored === undefined) return false;
+  const age = now - stored.at;
+  return age >= stored.idleSeconds * 1000 && age < 2 * stored.idleSeconds * 1000;
 }
 
 export function clearIdleKey(): void {
-  // Stub: there is no key yet.
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage does not work, so there is no key either.
+  }
+}
+
+interface Clocks {
+  readonly wallNow: () => number;
+  readonly monotonicNow: () => number;
+}
+
+// A, shared with the other tabs through the key; without usable storage it lives only here, in the mounted clock.
+function createLastInput(idleSeconds: number, { wallNow, monotonicNow }: Clocks) {
+  let at = wallNow();
+  let learned = monotonicNow();
+  let seen: number | undefined; // the stored value this tab last read or wrote
+  let written = Number.NEGATIVE_INFINITY;
+  let writeFailed = false;
+  const write = () => {
+    writeFailed = !writeKey({ at, idleSeconds });
+    if (writeFailed) return;
+    seen = at;
+    written = monotonicNow();
+  };
+  // Takes over a value that changed. The same value again is no news, also when the clock of the device went back.
+  const read = () => {
+    const stored = readKey();
+    if (stored === null || stored === undefined || stored.at === seen) return stored;
+    seen = stored.at;
+    at = Math.min(stored.at, wallNow());
+    learned = monotonicNow();
+    return stored;
+  };
+  const set = (now: boolean) => {
+    at = wallNow();
+    learned = monotonicNow();
+    // At most one write per second while typing; a key that is gone is written again at once.
+    if (now || monotonicNow() - written >= WRITE_EVERY_MS || readKey() === null) write();
+  };
+  const stored = readKey();
+  // On mount: opening a tab is no input, so a key of at most 2I old stays.
+  if (stored === null || stored === undefined || wallNow() - stored.at > 2 * idleSeconds * 1000) write();
+  else read();
+  return {
+    read,
+    set,
+    at: () => at,
+    // The larger of the two: the monotonic clock stands still during sleep, the wall clock can go back.
+    elapsed: () => Math.max(wallNow() - at, monotonicNow() - learned),
+    writeFailed: () => writeFailed,
+  };
+}
+
+// Due while the last successful report was sent before A + R, and at least R after the previous attempt.
+function createReports(refreshMs: number, lastInput: () => number, { wallNow, monotonicNow }: Clocks) {
+  let attempt: { wall: number; mono: number } | undefined;
+  let answered = Number.NEGATIVE_INFINITY;
+  const waited = () =>
+    attempt === undefined || Math.max(wallNow() - attempt.wall, monotonicNow() - attempt.mono) >= refreshMs;
+  return {
+    // `answered > wallNow()`: the clock of the device went back, so that moment says nothing anymore.
+    due: (backOnline = false) =>
+      (answered > wallNow() || answered < lastInput() + refreshMs) && (backOnline || waited()),
+    sent: () => {
+      attempt = { wall: wallNow(), mono: monotonicNow() };
+      return attempt.wall;
+    },
+    answered: (sentAt: number) => {
+      answered = Math.max(answered, sentAt);
+    },
+  };
+}
+
+export function createIdleClock(options: IdleClockOptions): IdleClock {
+  const { idleSeconds, wallNow = () => Date.now(), monotonicNow = () => performance.now() } = options;
+  const clocks = { wallNow, monotonicNow };
+  const lastInput = createLastInput(idleSeconds, clocks);
+  const reports = createReports(sessionRefreshSeconds(idleSeconds) * 1000, lastInput.at, clocks);
+  const phase = (): IdlePhase => {
+    lastInput.read();
+    const elapsed = lastInput.elapsed();
+    if (elapsed >= idleSeconds * 1000) return 'ended';
+    return elapsed >= (idleSeconds - SESSION_IDLE_WARNING_SECONDS) * 1000 ? 'warning' : 'active';
+  };
+  return {
+    phase,
+    endsAt: () => lastInput.at() + idleSeconds * 1000,
+    input: () => {
+      if (phase() === 'active') lastInput.set(false);
+    },
+    stay: () => {
+      if (phase() === 'warning') lastInput.set(true);
+    },
+    mustSignOut: () => {
+      const stored = lastInput.read();
+      if (stored === undefined) return true;
+      // A removed key is a new sign-in in another tab, unless this tab could never write it.
+      if (stored === null) return lastInput.writeFailed();
+      return lastInput.elapsed() >= idleSeconds * 1000;
+    },
+    reportDue: reports.due,
+    reportSent: reports.sent,
+    reportAnswered: reports.answered,
+  };
 }

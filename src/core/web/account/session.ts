@@ -4,6 +4,7 @@ import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { CanActor, KitPermission, PermissionCheck } from '../../shared/can.ts';
 import { ApiError } from '../lib/api-client.ts';
 import type { GuardConfig } from '../lib/guard.ts';
+import { isLeaving } from './idle-leave.ts';
 import type { AccountRouterContext, AccountWeb, LoginSearch } from './types.ts';
 import { meQuery } from './queries.ts';
 
@@ -16,9 +17,9 @@ function hadSession(queryClient: QueryClient): boolean {
 }
 
 // An established 401 must never send back into the app through a fresh actor cache. Also clear data of the previous
-// account.
+// account. Not while the tab leaves after the idle time: then nothing else navigates.
 export function expireSession(queryClient: QueryClient): boolean {
-  if (!hadSession(queryClient)) return false;
+  if (isLeaving(queryClient) || !hadSession(queryClient)) return false;
   queryClient.clear();
   return true;
 }
