@@ -554,7 +554,7 @@ and `gh pr create --body "$(…)"` give an ask or deny (substitution and heredoc
 use `git commit -F <bestand>` or `pnpm pr:create <title-file> <body-file>`. Further closed for every role: `pr review`
 next to a separate `gh`, also without `--approve` and behind a program that runs a command (`unbuffer gh pr review …`;
 deliberate false positive: `grep 'pr review' gh`), `pr merge`
-and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after
+and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge or a place in the merge queue also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after
 `-u NAAM`/`-C MAP`/`--unset`/`--chdir` and with escapes such as `-S'\_gh'`; failing closed, so also `-uS`), a git alias with `!` (`-c alias.x=!…`,
 `git config alias.x '!…'`) or via `--config-env`, and xargs or find `-exec` with `gh`, `git`, a shell, `eval` or a wrapper such as `env`, `command`, `nice` or `timeout`
 as command word (also without a visible `gh` after it; deliberate false positive: `xargs nice prettier` and
