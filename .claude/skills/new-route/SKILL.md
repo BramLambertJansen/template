@@ -15,7 +15,7 @@ Look up the permissions, error codes and contracts that exist ("Facts" in the re
 2. **Permission and code.** Permission in `src/shared/permissions.ts` with a test per forbidden role; who lands that: "Landing" in the repo file. Error code in `src/shared/errors.ts`, with its text in `src/web/copy/errors.ts`.
 3. **Contract** with zod and `.strict()` in `src/shared/contracts/<resource>.ts`, included in `src/shared/contracts/index.ts`.
 4. **Tests before the handler**, in `test/api/<resource>.int.test.ts`: per forbidden role `FORBIDDEN`, an admin without MFA `MFA_REQUIRED`, invalid input `VALIDATION`, and every criterion. With a new or widened permission the tester writes them, otherwise the developer, in a new test file.
-5. **Handler** with `defineRoute(contract, handler)` in `src/api/routes/<resource>.ts` (shape: `src/api/routes/accounts.ts`), included in `src/api/app.ts`. Use `ctx.actor` and `tx`; do not look up the user yourself and do not catch Postgres errors. An error to the outside is only `{ code, requestId }`. Then walk through the four points below.
+5. **Handler** with `defineRoute(contract, handler)` in `src/api/routes/<resource>.ts` (shape: `src/api/routes/files.ts`), included in `src/api/app.ts`. Use `ctx.actor` and `tx`; do not look up the user yourself and do not catch Postgres errors. An error to the outside is only `{ code, requestId }`. Then walk through the four points below.
 6. **Proof while building.** `pnpm exec vitest run <file>`, `pnpm test:db` for the integration tests, and `pnpm typecheck`.
 
 ## With the handler

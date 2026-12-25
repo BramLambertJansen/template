@@ -463,7 +463,7 @@ PR 3 to PR 7:
 - **Not touched by PR 3** (checked): `.claude/gates.json` and `CODEOWNERS` (`src/core/**` covers the new files), `.kit/starter.json` (core is kit; the class of the account tests in `test/api/` is AC-29, PR 7), the list of app files in `starter-classes.test.ts`, ESLint, dependency-cruiser,
   the anchors of `scripts/kit/new-resource.mjs` in `src/api/app.ts` (the import of `AppServices` and the list `routes` stay), `AppServices` stubs in `test/security/`, and every file in `e2e/`.
 - **Changelog fragment, PR 3**, "When updating": delete the old route file with its import and nine names in `src/api/app.ts`; let `AppServices` extend `AccountServices` and spread `createAccountServices(auth)`; remove the six codes from `src/shared/errors.ts` and their texts from `src/web/copy/errors.ts`, with own wording
-  as second argument of `overrideTexts`, because an old text below the spread wins without an error.
+  as second argument of `overrideTexts`, because an old text below the spread wins without an error. An app that skips the change in `src/api/services.ts` gets no error and keeps running its old copy: the fragment says so.
 - `docs/ui-kit-basics.md`, PR 5: the path of `Section`.
 - `src/web/bundle-budget.ts`, PR 2b: `entry` 175, `loginBovenEntry` stays 45, and its comment gets the new measurement. The file is seed, so an existing app keeps its own number; the changelog fragment names the new one and the removed `AccountWeb.auth`, plus two ways an app turns red on update:
   its own layout or entry imports `src/web/lib/auth.ts` statically (AC-35; use `useLogout` or a dynamic import), and `/login` above the entry grows by about 13 kB (measure `loginBovenEntry` again).

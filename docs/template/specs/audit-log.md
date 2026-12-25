@@ -261,7 +261,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
 
 - `src/core/api/db/with-user.ts`, `types.ts`, `test-transaction.ts`; `src/core/api/http/create-app.ts`; `src/core/api/route/kit.ts`;
   new `src/core/shared/audit.ts` — protected path `src/core/`, owner approval.
-- `src/api/kit.ts` (protected), new `src/shared/audit.ts`, `src/api/routes/accounts.ts`.
+- `src/api/kit.ts` (protected), new `src/shared/audit.ts`, `src/core/api/account/actions.ts`.
 - `src/core/shared/limits.ts`: `MAX_AUDIT_DETAILS_BYTES = 2048` and `MAX_AUDIT_TARGET_ID_LENGTH = 128`, with a reference to the CHECK in
   the migration (one source in TypeScript; the pgTAP test AC-16 proves the limit in the database).
 - `db/tests/functies.sql` and `db/tests/invarianten.sql`: rows added in the same PR as the migration (catalog, allowlist); new

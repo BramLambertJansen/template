@@ -62,7 +62,7 @@ n/a — no route, contract or error code is added or changed.
 | audit actions | the database, prefix `core.` | `src/shared/audit.ts` | nothing | `defineAuditActions` throws, as now |
 | contracts, routes | none until 53 | `src/shared/contracts/index.ts`, `src/api/app.ts` | nothing | `createApp` refuses a double route, as now |
 | jobs | the core jobs, numbers 1 to 99 | `src/api/jobs/index.ts`, from 100 | nothing | the runner refuses a double number, as now |
-| services | none until 53 | `src/api/services.ts` | nothing | comes with the first kit service, see "Also affects" |
+| services | `src/core/api/account/services.ts`, since account-module PR 3 | `src/api/services.ts` | nothing | the refusal comes with account-module PR 5 (OV-5 there), see "Also affects" |
 | menu | none: the kit has no menu item | `src/web/lib/nav.ts` | nothing | n/a |
 | error texts | `src/core/web/copy/errors.ts` | `src/web/copy/errors.ts` | nothing; reads through `overrideTexts` | override allowed |
 | screen texts | `src/core/web/copy/design-system.ts` (new) | `src/web/copy/ui.ts` | the groups `designSystem` and `schillen` | override allowed; an unknown key throws |

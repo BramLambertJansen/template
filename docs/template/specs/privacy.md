@@ -99,7 +99,7 @@ the owner in the build PR). A rule in `db/tests/functies.sql` for both new funct
 | GET | `/api/me/export` | `app.use` | `UNAUTHENTICATED`, `RATE_LIMITED`, `MFA_REQUIRED` |
 | DELETE | `/api/accounts/:id` | `accounts:manage` | `UNAUTHENTICATED`, `CSRF_REJECTED`, `FORBIDDEN`, `MFA_REQUIRED`, `RATE_LIMITED`, `VALIDATION`, `NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN` |
 
-No new error code and no new permission: `OWN_ACCOUNT` (`src/shared/errors.ts:11`) and `LAST_ADMIN` (`:9`) exist; ADR 0051 names
+No new error code and no new permission: `OWN_ACCOUNT` and `LAST_ADMIN` (`src/core/shared/errors.ts`) exist; ADR 0051 names
 `CANNOT_DELETE_SELF`, this spec uses the existing code (OV-1).
 
 - **Export**: contract in `src/shared/contracts/me.ts` (`exportContract`, input `z.object({}).strict()`, `rateLimit: 'duur'`). Output
@@ -107,7 +107,7 @@ No new error code and no new permission: `OWN_ACCOUNT` (`src/shared/errors.ts:11
   `src/api/routes/me.ts`: `app.export_me()` and then every registered exporter, in the same `tx`.
 - **Delete**: contract in `src/core/shared/account/contracts.ts` (`deleteAccountContract`, input `accountIdInput`, the existing shape
   `z.string().min(1).max(MAX_ID_LENGTH)`, `src/core/shared/account/contracts.ts`; output `z.null()`). Handler in
-  `src/api/routes/accounts.ts`: `ctx.privacy.deleteAccount(id)`, which runs `select app.delete_account(id)` and then every registered
+  `src/core/api/account/actions.ts`: `ctx.privacy.deleteAccount(id)`, which runs `select app.delete_account(id)` and then every registered
   eraser, in the same `tx`.
   No external call; objects in storage disappear via `app.file_deletions` and the job of file storage part C.
 
@@ -149,7 +149,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `src/api/routes/accounts.ts` — route with `tx`, database function that gives P0001 codes (deactivate, line 207)
+- `src/core/api/account/actions.ts` — route with `tx`, database function that gives P0001 codes (deactivate)
 - `src/core/shared/account/contracts.ts` — `accountIdInput` and the contract shape of `deactivateContract`
 - `db/migrations/20261021120000_account_lifecycle.sql` — security definer function that writes in `better_auth`, with lock and audit
 - `src/core/web/account/accounts/revoke-invitation-dialog.tsx` — confirming an action after which the row disappears, with focus afterwards
