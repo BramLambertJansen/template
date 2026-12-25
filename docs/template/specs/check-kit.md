@@ -146,7 +146,7 @@ The tests do not ship: an app cannot change this code, and the check runs that o
 **Files**
 
 - **check-kit/AC-1** (risk) — Given an app with a changed and a deleted seed file, changed merged and generated files, and own files in `src/api/routes/`, `db/migrations/`, `db/tests/`, `scripts/`, `test/scripts/`, `.claude/skills/app-x/` and `.github/workflows/`, then green, with the number of kit files. Test: `test/scripts/check-kit-files.test.ts` (new)
-- **check-kit/AC-2** (risk) — Given a kit file with one changed byte, then red with its path; one named test each for a product file, `.github/workflows/kit.yml`, `scripts/kit/check-kit.mjs` and `.kit/classes.json`. Test: `test/scripts/check-kit-files.test.ts` (new)
+- **check-kit/AC-2** (risk) — Given a kit file with one changed byte, then red with its path; one named test each for a product file, the workflow `kit.yml` of the app, `scripts/kit/check-kit.mjs` and `.kit/classes.json`. Test: `test/scripts/check-kit-files.test.ts` (new)
 - **check-kit/AC-3** (risk) — Given a kit file that is deleted, renamed, or replaced by a directory of that name, then red as missing; one named test per case. Test: `test/scripts/check-kit-files.test.ts` (new)
 - **check-kit/AC-4** (risk) — Given a kit file that loses or gets the executable bit with the same bytes, then red; one named test per direction. Test: `test/scripts/check-kit-files.test.ts` (new)
 - **check-kit/AC-5** (risk) — Given a symlink or a submodule in the place of a kit file, then red with that word; one named test per case. Test: `test/scripts/check-kit-files.test.ts` (new)
@@ -193,7 +193,7 @@ The tests do not ship: an app cannot change this code, and the check runs that o
 - **check-kit/AC-31** (risk) — Given extra files with a newline and `::error::`, with `##[error]`, with an escape character, with `%0A`, and with 300 characters in their names, then the output has one line per file, each as "Output" writes it, and no line starts with `::` except the one annotation. Test: `test/scripts/check-kit-output.test.ts` (new)
 - **check-kit/AC-41** — Given 25 edited files, then the log names 25 and the annotation 20 and `and 5 more, see the log`. Test: `test/scripts/check-kit-output.test.ts` (new)
 - **check-kit/AC-32** (risk) — Given the real assembly as a tagged release, and an app that is a copy of it, then the check is green, the release hash from git equals the one in the card, `scripts/kit/check-kit.mjs`, `kit-compare.mjs`, `kit-card.mjs` and `.github/workflows/kit.yml` are in `kitFiles`, and the "Not compared yet" line names exactly
-  `.github/ruleset.json`, `osv-scanner.toml`, `package.json`, `pnpm-workspace.yaml`, `db/schema.snapshot.sql`, `pnpm-lock.yaml`, `src/api/db/schema.ts` and `src/web/routeTree.gen.ts`. Test: `test/scripts/check-kit-real.test.ts` (new)
+  the `ruleset.json` in `.github/`, `osv-scanner.toml`, `package.json`, `pnpm-workspace.yaml`, `db/schema.snapshot.sql`, `pnpm-lock.yaml`, `src/api/db/schema.ts` and `src/web/routeTree.gen.ts`. Test: `test/scripts/check-kit-real.test.ts` (new)
 - **check-kit/AC-33** (risk) — Given `starter/github/workflows/kit.yml`, then it runs only on `pull_request_target`, its only permission is `contents: read`, it has one checkout, of the default branch by name and without kept credentials, one `node` call, as last step, no install, no `secrets.`, and no `${{` inside a `run`. Test: `test/scripts/check-kit-workflow.test.ts` (new)
 - **check-kit/AC-34** — Given `starter/github/ruleset.json`, then `check:kit` is a required check of GitHub Actions, and the required checks are exactly the job names of the workflows that run on `pull_request` or `pull_request_target`. Test: `test/scripts/starter-assemble.test.ts`
 - **check-kit/AC-35** (risk) — Given a `.claude/gates.json` beside the assembler without `template.repository`, or none, then `assemble()` and the command line refuse with the line of Edge cases and the target does not exist; one named test per case. Test: `test/scripts/kit-card-refusals.test.ts`
@@ -246,14 +246,14 @@ The lines of the comparison, one per file, in the order of `.sort()`, each after
 - **Broken on `main`** (AC-16): with a broken card, `check-kit.mjs` or `kit.yml` there, the PR that repairs it is red too, or gets no check at all, and nobody can bypass the ruleset. The way out is the owner's, in `starter/docs/landing-boundary.md` under `When check:kit is broken on main`:
   1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.
   2. Land the PR that puts the file back as the kit release has it.
-  3. In a checkout of that `main`: `node scripts/github-ruleset.mjs <owner>/<repo>`. It writes the whole `.github/ruleset.json` to GitHub, so `check:kit` is required again.
+  3. In a checkout of that `main`: `node scripts/github-ruleset.mjs <owner>/<repo>`. It writes the whole ruleset file of the app to GitHub, so `check:kit` is required again.
 - **A PR of Renovate on a kit file** (an action, an image, `mise.toml`) is red, as the design wants (§3): those versions come with a release. Switching that off in `renovate.json` belongs to ticket 60.
 - **A branch whose name looks like a SHA** may not start `pull_request_target` (GitHub docs). The required check then stays missing and the PR cannot land: closed, not open.
 - **Commits inside the PR** are not judged one by one: the ruleset allows only squash.
 
 ## Also affects
 
-**Kit.** `scripts/kit/kit-card.mjs` (`cardText()`), `scripts/kit/starter-assemble.mjs`; `.kit/starter.json` (three scripts under `files`, `.github/workflows/kit.yml` under class kit); `.claude/gates.json` with `.github/CODEOWNERS` (AC-37); `scripts/kit/starter-overlays.mjs` with the two scripts it derives.
+**Kit.** `scripts/kit/kit-card.mjs` (`cardText()`), `scripts/kit/starter-assemble.mjs`; `.kit/starter.json` (three scripts under `files`, the workflow `kit.yml` in `.github/workflows/` under class kit); `.claude/gates.json` with `.github/CODEOWNERS` (AC-37); `scripts/kit/starter-overlays.mjs` with the two scripts it derives.
 
 The two texts of box 5 of the ticket, in the overlay only; the kit's own scripts keep theirs:
 
