@@ -110,3 +110,33 @@ describe('minimum-route/AC-12: the texts on the chosen route and the minimum', (
     );
   });
 });
+
+describe('minimum-route/AC-15: the two ways down in the routes', () => {
+  test('minimum-route/AC-15: R-WORK-03 names both cases, with the conditions on pins', () => {
+    const text = rule('R-WORK-03');
+    expect(text).toMatch(/\bsmall text change\b/i);
+    const from = text.search(/\bpins?\b/i);
+    expect(from, 'R-WORK-03 names pins').toBeGreaterThanOrEqual(0);
+    const pins = text.slice(from);
+
+    expect(pins).toMatch(/\bsame name\b[^.;]*\bsource\b/i);
+    expect(pins).toMatch(/\bno (a )?range\b/i);
+    expect(pins).toMatch(/\bno (a )?major\b/i);
+    expect(pins).toMatch(/\b(at least )?(7|seven)[ -]days\b/i);
+    expect(pins).toMatch(/\bno\b[^.;]*\bcode\b[^.;]*\bconfiguration\b[^.;]*\btests?\b/i);
+    expect(pins).toMatch(/\bowner\b[^.;]*\b(lands|merges)\b/i);
+  });
+
+  test('minimum-route/AC-15: R-WORK-04 excepts a pins-only PR from its whole ultra list', () => {
+    const text = rule('R-WORK-04');
+    const ultra = text.slice(text.search(/\bUltra\b/));
+    const pins = /\bpins[- ]only\b|\bonly (moves )?pins\b/i;
+    const exception = /\b(except|excepted|unless|apart from|other than|never|not)\b/i;
+    // Either before the list starts, or in a sentence of its own that speaks about the whole list.
+    const head = ultra.slice(0, Math.max(0, ultra.indexOf('risk work')));
+    const whole = /\b(whole|entire|this|the) (ultra )?list\b|\b(none|nothing|whatever|any) (of|in|on)\b/i;
+    const own = ultra.split(/(?<=\.) /).filter((sentence) => pins.test(sentence) && whole.test(sentence));
+
+    expect((pins.test(head) && exception.test(head)) || own.length > 0, ultra).toBe(true);
+  });
+});

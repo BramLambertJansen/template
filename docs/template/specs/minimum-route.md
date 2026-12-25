@@ -118,7 +118,7 @@ A PR may be lite whatever the minimum when its whole diff only moves pins:
 - **Not:** a major (as Renovate names it), another name, registry or source, a range, a version younger than 7 days, security update or not (OV-4), or any other
   changed line: code, configuration, test, text.
 - **Who:** the main session says `pins only` in the route line; the reviewer agrees on the real diff, in doubt not. For a version,
-  digest or SHA that Renovate did not write the main session compares it with its source, with the release date, and puts command and output in the PR;
+  digest or SHA that Renovate did not write, and in every PR with the label `security`, the main session compares it with its source, with the release date, and puts command and output in the PR;
   the reviewer checks that evidence. Without it the minimum holds. The owner lands it, also during the temporary exception of R-REPO-01.
 
 This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. A malicious or broken version is still held back by the
