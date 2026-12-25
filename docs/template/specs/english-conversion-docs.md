@@ -437,7 +437,7 @@ Deel O to W — the other docs
   its setup section and writes the English origin line `Built on [` (in an app copy the README tests assert that app
   form), the README link into `START-NIEUWE-APP.md` resolves to the English heading of the supported
   operating systems, the setup step 6 of `START-NIEUWE-APP.md` still runs its bash block, the headings of
-  `docs/nieuwe-app.md` that tests split on are found in English, the sentence assertions on the workflow push read
+  `docs/nieuwe-app.md` and `docs/operations/template-app.md` that tests split on are found in English, the sentence assertions on the workflow push read
   English key words, and each file has a verbatim file; each changed assertion is red on the Dutch base. Test:
   `test/docs/english-docs-setup.test.ts`, `test/docs/nieuwe-app-script-docs.test.ts`,
   `test/docs/workflow-push-docs.test.ts`, `test/docs/setup-platforms.test.ts`, `test/docs/start-nieuwe-app.test.ts`,

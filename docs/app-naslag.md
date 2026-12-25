@@ -1,7 +1,7 @@
 # Reference for an app on the template
 
-Reference for after the setup; the setup playbook is [nieuwe-app.md](nieuwe-app.md) and points here per heading. Pulling in a
-template update is still described in the playbook ("Een template-update binnenhalen").
+Reference for the template itself and for an app made from it by the [old route](operations/template-app.md). An app from the starter has its own docs;
+only [Local accounts](#local-accounts) holds there too, and the setup playbook [nieuwe-app.md](nieuwe-app.md) points to it.
 
 ## Reference: daily work
 

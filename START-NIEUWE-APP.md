@@ -3,12 +3,14 @@
 **Do not start a real app yet.** Three parts of the [refactor](docs/plans/backlog/framework-refactor.md) come first: the way of working (F1),
 the updates from the template to an app (F2) and one trial build (ticket 42). Stop and tell the user. Go on only when the user says that this is a trial.
 
-You start a new application from [BramLambertJansen/template](https://github.com/BramLambertJansen/template).
-Do not work in the template and do not make a fork: create a new GitHub repository from the template, clone it to the
-development machine, connect the template history and deliver the checked app repo for feature development.
+You start a new application from [BramLambertJansen/app-starter](https://github.com/BramLambertJansen/app-starter).
+Do not work in the starter or the template and do not make a fork: create a new GitHub repository from the starter, clone it to the
+development machine, put the name and the owner in it, protect `main` and deliver the checked app repo for feature development.
+
+A newer version of the starter does not reach the app yet: there is no update route. Say so before the repo is created.
 
 This is the short entry point before the app repo exists. The [setup playbook](docs/nieuwe-app.md) is the only detailed
-source for the execution; only the one-time installation before the first agent session is below. Use the current version on `template/main`; report contradictions and do not invent a second setup path.
+source for the execution; only the one-time installation before the first agent session is below. Use the current version on `main` of the template; report contradictions and do not invent a second setup path.
 
 ## Supported operating systems
 
@@ -39,23 +41,22 @@ Confirm the name, repo name, description and target folder briefly. Ask for clar
 unclear or taken. If the owner chooses private, check before the repo exists whether the GitHub plan supports that (playbook
 Phase 4.1, *Private visibility*); otherwise it only shows at the first push. Save the intake and the current phase in
 `SETUP-PROGRESS.md` in the setup folder. The description and origin go
-into the README of the app later; the description also goes to the GitHub repo. `app:init` only handles the existing
-rename step, not the description. Do not ask yet for a full backlog, hosting provider or production secrets. Propose a
+into the README of the app later; the description also goes to the GitHub repo. Do not ask yet for a full backlog, hosting provider or production secrets. Propose a
 repo name from the answers; you never invent an app name.
 
-This template contains no chosen trial app or app data. Only when the owner orders ST-09 do you also follow the
+The starter contains no chosen trial app or app data. Only when the owner orders ST-09 do you also follow the
 [generic practice protocol](docs/operations/st-09-praktijkproef.md). Do not choose an app or data model on behalf of the owner.
 
 ## Order and owner steps
 
 | Step | Execution | When to go on? |
 | --- | --- | --- |
-| Intake and preflight | Agent checks answers, environment, existing tools, GitHub login and plan when private, template setting, leftovers of an earlier round with the same name and all five local ports | Missing choices are answered; an existing installation is not redone |
+| Intake and preflight | Agent checks answers, environment, existing tools, GitHub login and plan when private, the starter and its release, leftovers of an earlier round with the same name and all five local ports | Missing choices are answered; an existing installation is not redone |
 | Machine and access | Following the playbook; the owner does the necessary installation, login and approval | Result checked per owner task |
-| App repo | GitHub first through the template feature, then clone to `~/code/<slug>` | Correct new repo, origin and source version established |
-| History and name | Compare the source tree, connect once, `app:init`, add the description | Tree equal, merge with two parents, own app name and description |
-| Push and protection | First establish CodeQL availability; the owner does the first main push and the designated security steps; for that the agent gives the numbered block of playbook Phase 6.1 and does not leave the owner to work out what to type | Stop when CodeQL is missing or unknown; actual push and settings checked |
-| Bootstrap and stack | The owner first installs with the machine check and then starts the app | Machine check green; then full doctor, migrations and database evidence green |
+| App repo | GitHub first, made from the starter, then clone to `~/code/<slug>` | Correct new repo, origin and release of the starter established |
+| Name and owner | The agent fills in the name, the description and the owner, in one commit | Only the files of playbook Phase 5 changed |
+| Push and protection | The owner does the first main push and sets the ruleset; for that the agent gives the numbered blocks of playbook Phase 6 and does not leave the owner to work out what to type | Actual push, settings and ruleset checked |
+| Bootstrap and stack | The agent picks free ports; the owner installs the toolchain and then starts the app | Git hooks in place, app running, migrations and database evidence green |
 | Agent and browser | Check the runtime boundaries; browser, login and MFA check following the playbook | Executor and result recorded; checks not done stay open |
 | Wrap-up | Location, URLs, evidence, limitations and the opening task for the new session in the app folder | Stop; feature work starts in that new session |
 
@@ -69,12 +70,11 @@ and state before you resume. Do not reinstall parts that work.
 
 ## Boundaries
 
-- Check the environment first, not clone and rebuild the template first. The new app comes into being through GitHub with the template feature.
-- Before the one-time `-s ours` merge, compare the tree of the new repo with `template/main`, as the playbook prescribes.
-  On a difference, stop and present a repair choice: that merge does not take content differences along.
+- Check the environment first, not clone and rebuild the starter first. The new app comes into being through GitHub, from the starter.
+- Never merge the starter or the template into the app, not at the start and not later.
 - The owner does the first setup push to main and later merges. No force push, no bypassing checks and no silently making it public.
 - GitHub settings are not copied along. Report only protection that was actually checked.
-- No app functionality, chosen trial app, app seeds or app data in the template. App specifications and app results belong in the new app repo.
+- No app functionality, chosen trial app, app seeds or app data in the starter or the template. App specifications and app results belong in the new app repo.
 - Distinguish work instruction from enforcement: `.claude/` hooks prove nothing about the sandbox of another agent.
 
 ## First agent session
@@ -134,7 +134,7 @@ skip the matching installation step.
 7. **Give the task.** In the Claude session that opened, paste this task and press Enter:
 
    ```text
-   Start een nieuwe app vanuit BramLambertJansen/template. Volg START-NIEUWE-APP.md en daarna nieuwe-app.md.
+   Start een nieuwe app vanuit BramLambertJansen/app-starter. Volg START-NIEUWE-APP.md en daarna nieuwe-app.md.
    Vraag alleen de ontbrekende appnaam en korte beschrijving. Voer de setup stap voor stap uit, wacht bij eigenaarstaken
    op mijn reactie en controleer het resultaat voordat je doorgaat. Begin nog niet aan features.
    ```

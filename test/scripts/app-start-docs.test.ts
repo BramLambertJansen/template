@@ -9,6 +9,7 @@ const portsSection = document.split('### 7.1 Ports and `.env.local`')[1]?.split(
 // Since spec nieuwe-app-script (AC-15) the setup script does the port check and no longer a grep in the playbook: the
 // playbook refers to `poorten`, and the script guards database, mail (two ports), API and web.
 test('the port preflight checks database, mail, API and web before a second app starts', () => {
-  expect(portsSection).toContain('scripts/kit/nieuwe-app.mjs poorten');
+  // CHANGED (plan §9 candidate 14): the playbook follows the starter; the app does not hold the script.
+  expect(portsSection).toContain('~/setup/nieuwe-app.mjs poorten');
   expect(Object.values(STANDAARD_POORTEN).toSorted((a, b) => a - b)).toStrictEqual([5173, 8787, 54322, 54324, 54325]);
 });

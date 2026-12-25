@@ -120,7 +120,7 @@ describe('check names', () => {
 
   test('the setup playbook names exactly the mandatory checks from the ruleset payload', () => {
     const { status, payload } = run(['eigenaar/app']);
-    const playbook = readFileSync(path.join(ROOT, 'docs/nieuwe-app.md'), 'utf8');
+    const playbook = readFileSync(path.join(ROOT, 'docs/operations/template-app.md'), 'utf8'); // CHANGED (plan §9 candidate 14): this ruleset belongs to the old route
     // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; were '**Ruleset op `main` (overdracht).**'
     // and ', alle van GitHub Actions)'.
     const rulesetSection = playbook.split('**Ruleset on `main` (owner step).**')[1]?.split('\n\n')[0] ?? '';

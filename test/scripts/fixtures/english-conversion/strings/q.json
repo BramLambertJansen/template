@@ -1698,6 +1698,12 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/scripts/app-start-docs.test.ts",
+      "text": "~/setup/nieuwe-app.mjs poorten",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/scripts/bewaking-git-root.test.ts",
       "text": "../../rails/hooks/lib/meting.mjs",
       "class": "other-track",

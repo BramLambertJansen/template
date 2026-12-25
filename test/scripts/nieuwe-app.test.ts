@@ -336,6 +336,50 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     expect(stapStatus(resultaat, 'template')).toBe('fout');
   });
 
+  describe('outside a repo', () => {
+    // The real script with HOME in the fixture: next to it stands no START-NIEUWE-APP.md, so ~/setup counts.
+    const inSetup = (start: string | null): Fixture => {
+      const fx = fixture({
+        gh: (db) => ({
+          ...db,
+          api: {
+            ...db.api,
+            'repos/owner/starter': { is_template: true, full_name: 'owner/starter' },
+            'repos/owner/template': { is_template: false, full_name: 'owner/template' },
+          },
+        }),
+      });
+      mkdirSync(path.join(fx.home, 'setup'));
+      if (start !== null) writeFileSync(path.join(fx.home, 'setup', 'START-NIEUWE-APP.md'), start);
+      return fx;
+    };
+    const run = (fx: Fixture) => draai(fx, ['preflight'], { cwd: path.join(fx.home, 'setup') });
+    const LINK = 'curl -fsSL https://raw.githubusercontent.com/owner/template/main/docs/nieuwe-app.md\n';
+
+    test('nieuwe-app-script/AC-12 outside a repo preflight checks the repo in "You start a new application from [owner/repo]" of START-NIEUWE-APP.md, not that of the download links', () => {
+      const r = run(
+        inSetup(
+          `# Start\n\n${LINK}\nYou start a new application from [owner/starter](https://github.com/owner/starter).\n`,
+        ),
+      );
+      expect(r.status, r.uit).toBe(0);
+      expect(r.stdout).toContain('✓ owner/starter is a template repo');
+      const real = readFileSync(path.join(ROOT, 'START-NIEUWE-APP.md'), 'utf8');
+      expect(run(inSetup(real)).stdout).toContain('BramLambertJansen/app-starter');
+    });
+
+    test('nieuwe-app-script/AC-12 outside a repo preflight fails without START-NIEUWE-APP.md and with one that lacks that sentence', () => {
+      for (const start of [null, `# Start\n\n${LINK}`]) {
+        const r = run(inSetup(start));
+        expect(r.status, r.uit).toBe(1);
+        expect(r.stdout).toContain(
+          '✗ starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter',
+        );
+        expect(r.stdout).toContain('→ run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo');
+      }
+    });
+  });
+
   test('nieuwe-app-script/AC-12 plan is fout at null with --zichtbaarheid private, and only then', () => {
     const fx = fixture({
       gh: (db) => ({ ...db, api: { ...db.api, user: { login: 'tester', plan: { name: null } } } }),

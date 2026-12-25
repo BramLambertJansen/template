@@ -1,4 +1,4 @@
-# New app from `BramLambertJansen/template` — automated setup
+# New app from `BramLambertJansen/app-starter` — automated setup
 
 **Do not start a real app yet.** Three parts of the [refactor](plans/backlog/framework-refactor.md) come first: the way of working (F1),
 the updates from the template to an app (F2) and one trial build (ticket 42). Stop and tell the user. Go on only when the user says that this is a trial.
@@ -8,16 +8,19 @@ You are a coding agent. This file is your instruction, not documentation for the
 ## Step 0 — do this first
 
 1. Look for `SETUP-PROGRESS.md` next to this file (see *Progress file*). If it exists: read it, check the last ticked phase again and continue at the first open phase. If it does not exist: start at Phase 1.
-2. This file is longer than one read action (more than 900 lines); the Read tool truncates and says so. Read it in blocks with `offset` and `limit` (about 400 lines), never only the start, and read a phase fully before you begin it. Phase 9, Phase 10 and the error table are at the end.
+2. This file can be longer than one read action. Read it in blocks with `offset` and `limit` (about 400 lines), never only the start, and read a phase fully before you begin it. The error table is at the end.
 
 The user is the owner of the new app: sometimes technical, sometimes without any technical knowledge. They decide; you carry
 out the work within this file. Guide them following *Guidance* below: short and without jargon, explanation only where it makes the next
 step understandable; leave out the explanation for a technical user.
 
-This file is in the template as `docs/nieuwe-app.md` and follows the agreements in [ADR 0040](template/adr/0040-template-app-en-grens-core-app.md).
+The app starts from the starter, `BramLambertJansen/app-starter`: the product with a small agent setup, without the tools that only the
+template needs. This file and `nieuwe-app.mjs` stay in the template and work from `~/setup`; the app holds neither.
 The only start route before the app repo exists is [START-NIEUWE-APP.md](../START-NIEUWE-APP.md): it holds the curl block and the
-task with which the user puts this file in place and lets the agent begin. This instruction here stays the only
-detailed setup procedure. Always work with the version on `main` of the template.
+task with which the user puts this file in place and lets the agent begin. Always work with the version on `main` of the template.
+
+**A later kit version does not reach the app yet.** There is no update route for an app from the starter
+([ticket 59](plans/backlog/framework-refactor-tickets/59-kit-update.md)). Tell the owner before the repo is created; never merge the starter or the template into the app yourself.
 
 **Claude Code only.** The machine, sandbox and window steps below describe Claude Code on Ubuntu/WSL2; another
 agent or runtime is not supported and is not silently swapped in (`.claude/` hooks are no active boundary there).
@@ -44,7 +47,7 @@ the framework; it only decides how you talk.
   what must be on the screen afterwards, and how the user reports that it worked. Refer to what the user
   sees ("het zwarte Ubuntu-venster"), not to what they must know.
 - If the user must choose, explain the choice in plain words and give your recommendation with the reason. A choice that you cannot
-  make understandable (for example a tree difference or throwing away a database volume) you put on hold until the owner
+  make understandable (for example throwing away a database volume) you put on hold until the owner
   or a technical person looks along; never choose yourself.
 - Never call something a success that you have not checked. On an error: what went wrong, what you try now, and whether the user must do something.
 
@@ -61,7 +64,7 @@ Installations can take a while; say so up front. Call the phases by these names:
 | 2 | Windows voorbereiden (alleen bij WSL) |
 | 3 | Je computer klaarmaken |
 | 4 | Je project op GitHub zetten |
-| 5 | Je project aan de template koppelen en jouw naam geven |
+| 5 | Je project jouw naam geven |
 | 6 | Je project beveiligen |
 | 7 | De app voor het eerst starten |
 | 8 | De database controleren |
@@ -89,7 +92,6 @@ Use these sentences as they are, only at the moment the user needs the concept t
 | template | Een kant-en-klare basis die je kopieert, zodat je niet bij nul begint. |
 | repository (repo) | De map van je project op GitHub, met de hele geschiedenis van wijzigingen. |
 | commit | Een opgeslagen stap in die geschiedenis, met een korte omschrijving. |
-| merge-commit | Een stap die twee lijnen van wijzigingen samenvoegt; hier verbindt hij je project met de template. |
 | push | Je wijzigingen vanaf je computer naar GitHub sturen. |
 | pull request (PR) | Een voorstel om een wijziging in de hoofdversie op te nemen, dat eerst gecontroleerd wordt. |
 | ruleset | Een slot op de hoofdversie van je code: wijzigingen komen er alleen in via een gecontroleerd voorstel. |
@@ -103,16 +105,13 @@ Use these sentences as they are, only at the moment the user needs the concept t
 Stop when all of this is true, not earlier:
 
 1. The machine runs Ubuntu 24.04 or 26.04 (native or WSL2) with systemd, Docker Engine, mise, gh, bubblewrap and socat.
-2. There is a new GitHub repo `<owner>/<slug>`, created with **Use this template**, cloned to `~/code/<slug>` — never on `/mnt/c`.
-3. `main` holds a merge commit that connects the history of the template (`-s ours`), plus one commit that renames the app.
-   The owner pushed them themselves.
-4. The repo has a ruleset on `main` with required checks and the merge settings from Phase 6 (or the owner knows why that was not possible).
+2. There is a new GitHub repo `<owner>/<slug>`, made from the starter, cloned to `~/code/<slug>` — never on `/mnt/c`.
+3. `main` holds the starter plus one commit with the app name, the description and the owner. The owner pushed it.
+4. The repo has the ruleset of `.github/ruleset.json` on `main` and the settings from Phase 6 (or the owner knows why that was not possible).
 5. The owner ran `scripts/bootstrap.sh`: toolchain from `mise.toml`, dependencies and git hooks (pre-commit, commit-msg, pre-push) are in place.
 6. The local stack runs through `pnpm dev`: Postgres 17 + pgTAP and Mailpit, on ports that do not clash with another app.
-   `scripts/doctor.sh` is green.
-7. The migrations are applied as `app_migrator`, and `nieuwe-app.mjs db-bewijs` has proven what Fase 8 names.
-8. The setup opened the correct app window on `~/code/<slug>` in Ubuntu and had it checked.
-   VS Code, sandbox and deny rules are checked following Phase 9 and the test session is closed.
+7. The migrations are applied, and `nieuwe-app.mjs db-bewijs` has proven what Fase 8 names.
+8. The setup opened the correct app window on `~/code/<slug>`; sandbox and deny rules are checked following Phase 9 and the test session is closed.
    The browser, login and MFA checks from Phase 9 stay mandatory.
 9. You reported the cut-off point from Phase 10, with the correct window, the absolute app path and one copyable block
    to start a clean work session there. The setup session stops there.
@@ -120,19 +119,14 @@ Stop when all of this is true, not earlier:
 ## Harde regels
 
 - **Never on `/mnt/c`.** The repo is on ext4 in `~/code/<slug>`. Through 9p everything is dozens of times slower and file watching does not work.
-- **Never push to `main`.** The owner pushes the two setup commits themselves (Phase 6). After that everything goes through a PR. Never `--force`, never `--no-verify`, never merge.
-- **No squash for the template connection.** The `-s ours` merge and every later template update must land on `main` as a real merge commit.
-  Squash throws away the second parent; the next merge of a `template-v` tag then conflicts on every file.
-- **Change nothing in the content of the template** except what Phase 5 names. No "improving" rules, no cleaning up files, no adding dependencies.
-  If you see something that looks wrong in the template: note it for the final report.
-- **`.env.local` only created with `node scripts/kit/nieuwe-app.mjs poorten --env`** (Phase 7.1): a copy of `.env.example` in which only the ports and the ports in the matching URLs differ. Nobody overwrites an existing `.env.local`. No other values, no real secrets, never change `.env.example`.
+- **Never push to `main`.** The owner pushes the one setup commit themselves (Phase 6). After that everything goes through a PR. Never `--force`, never `--no-verify`, never merge.
+- **Change nothing in the app** except what Phase 5 names. No "improving" rules, no cleaning up files, no adding dependencies.
+  If you see something that looks wrong in the starter: note it for the final report.
+- **`.env.local` only created with `node ~/setup/nieuwe-app.mjs poorten --env`** (Phase 7.1): a copy of `.env.example` in which only the ports and the ports in the matching URLs differ. Nobody overwrites an existing `.env.local`. No other values, no real secrets, never change `.env.example`.
 - **No destructive commands.** Never `docker compose down -v`, `docker system prune`, `rm -rf` outside folders you created yourself in this run, `wsl --unregister`.
 - **`wsl --shutdown` only in Phase 3.3**, before a stack runs. If you run in WSL yourself, it ends your session — then it is an owner step.
-- **You install no toolchain and run no checks or tests.** The owner runs `mise install`, `pnpm install`, `lefthook install` and
-  `scripts/doctor.sh` through `scripts/bootstrap.sh` (Phase 7.2; framework §8: the owner installs the toolchain, not the agent).
-  Exception: `scripts/kit/nieuwe-app.mjs` (*The setup script*) and the rename script `scripts/kit/app-init.mjs` (phase 5.2):
-  only Node, only the pinned version from `mise.toml`, through `mise exec`. Before the clone that is
-  `~/.local/bin/mise exec node@<versie> -- node ~/setup/nieuwe-app.mjs …`, never `mise exec node --` without a version.
+- **You install no toolchain and run no checks or tests.** The owner runs `scripts/bootstrap.sh` (Phase 7.2), which installs the toolchain,
+  the packages and the git hooks. Exception: `~/setup/nieuwe-app.mjs` (*The setup script*): only Node, only a pinned version, through `mise exec`.
 - **Ask only for missing intake.** Ask for the app name and a short description of purpose and audience; do not repeat answers already given.
   Other settings follow *Standaardwaarden*, unless the owner deviates. Product details come only with the first feature spec.
 - **One owner step at a time.** Give the terminal or place, numbered steps in the text (commands bare in the block), the expected result and "Typ klaar als dit gelukt is;
@@ -155,24 +149,21 @@ Stop when all of this is true, not earlier:
 ## Language
 
 Write Dutch to the user. Keep literally in English what the user sees on their screen: buttons, menu paths,
-commands, paths, product names (Use this template, Settings → Rules → Rulesets, Reopen in WSL). *Verder*, *klaar* and *ga door* mean: go on.
-
-The starter repository (`BramLambertJansen/app-starter`) is not part of this setup. Each kit release reaches it through
-`pnpm starter:release`, run in the template ([kit release](operations/kit-release.md)).
+commands, paths, product names (Settings → Rules → Rulesets, Reopen in WSL). *Verder*, *klaar* and *ga door* mean: go on.
 
 ## Standaardwaarden (niet vragen)
 
 | What | Value |
 |---|---|
-| Template | `BramLambertJansen/template` (public), branch `main`. A fork of the template changes `template.repository` in `.claude/gates.json`; `pnpm issue:leerpunt` and the lesson reads of the card follow it, and no allow rule names a repository (ADR 0101, 0120); the start commands below name the repo literally |
+| Starter | `BramLambertJansen/app-starter` (public), branch `main`. Each kit release reaches it through `pnpm starter:release`, run in the template ([kit release](operations/kit-release.md)). A fork changes the first sentence and the download links of START-NIEUWE-APP.md; `preflight` reads the starter from that sentence |
 | Owner of the new repo | the account of `gh api user --jq .login` |
-| Visibility | `public` (for now; private needs GitHub Pro or Team for the ruleset and paid code scanning for CodeQL; check before the repo exists in Phase 4.1) |
+| Visibility | `public`. Private needs GitHub Pro or Team for the ruleset; check before the repo exists (Phase 4.1) |
 | Folder | `~/code/<slug>` |
 | Distro (WSL) | `Ubuntu-24.04`; if only `Ubuntu` or `Ubuntu-26.04` exists and it is 24.04 or 26.04 (`/etc/os-release`), use that one. Another version: stop and ask the owner |
 | Ports | `54322` (Postgres), `54324` (Mailpit UI), `54325` (SMTP), `8787` (API), `5173` (web); taken → +10 on all five until they are free |
 | Git identity | existing `git config --global`; if it is missing: name and `<id>+<login>@users.noreply.github.com` from `gh api user` |
 
-Slug: kebab-case of the app name, only `a-z0-9-`, starts with a letter, at most **50** characters (like `scripts/kit/app-init.mjs`). If `~/code/<slug>` or `<owner>/<slug>` already exists: first check whether this is a setup from `SETUP-PROGRESS.md` that was started earlier and is demonstrably correct. Resume only after verifying origin, branch, name and last phase; otherwise stop and ask the owner how to go on. Never overwrite a repo or folder.
+Slug: kebab-case of the app name, only `a-z0-9-`, starts with a letter, at most **50** characters. If `~/code/<slug>` or `<owner>/<slug>` already exists: first check whether this is a setup from `SETUP-PROGRESS.md` that was started earlier and is demonstrably correct. Resume only after verifying origin, branch, name and last phase; otherwise stop and ask the owner how to go on. Never overwrite a repo or folder.
 
 ## Recognizing the environment
 
@@ -189,30 +180,27 @@ In non-interactive shells `~/.bashrc` is not loaded. So always call mise as `~/.
 
 ## The setup script
 
-`scripts/kit/nieuwe-app.mjs` carries out the deterministic steps and reports per step `✓`, `·` (skipped) or `✗` with a
-repair line (spec [nieuwe-app-script](template/specs/nieuwe-app-script.md)). Subcommands: `preflight` (Phase 4.2),
-`koppel` (5.1), `repo-instellingen` (6.2), `poorten` (7.1) and `db-bewijs` (8); `--dry-run` writes nothing except the result file. Exit code 0: every
-step ok or skipped; 1: an error; 2: wrong usage. The script starts no Docker, package manager or root command and
-does not push.
+`nieuwe-app.mjs` carries out the deterministic steps and reports per step `✓`, `·` (skipped) or `✗` with a repair line
+(spec [nieuwe-app-script](template/specs/nieuwe-app-script.md)). For an app from the starter you use `preflight` (Phase 4.2), `poorten` (7.1)
+and `db-bewijs` (8). The other two subcommands, `koppel` and `repo-instellingen`, belong to the [old route](operations/template-app.md): never run them here.
+Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script starts no Docker, package manager or root command and does not push.
 
-- **Node version.** Before the clone the script is in `~/setup` (START-NIEUWE-APP.md, step 6) and you run it only with the
-  pinned version from `mise.toml` of the template on `main`:
+- **Always the copy in `~/setup`** (START-NIEUWE-APP.md, step 6), also for steps in the app: the app does not hold the script.
+- **Node version.** Before the clone you run it only with the version from `mise.toml` of the starter:
 
   ```bash
-  versie=$(curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/mise.toml | sed -nE 's/^node = "([^"]+)"/\1/p')
+  versie=$(curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/app-starter/main/mise.toml | sed -nE 's/^node = "([^"]+)"/\1/p')
   cd ~/setup && ~/.local/bin/mise exec "node@$versie" -- node ~/setup/nieuwe-app.mjs preflight --slug <slug> --zichtbaarheid public
   ```
 
-  That is `mise exec node@<versie> --`, never `mise exec node --` without a version. After the clone (4.3) you use only the
-  copy in the repo, like the rename script, and no longer the one in `~/setup`:
-  `~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs <deelcommando>`.
+  That is `mise exec node@<versie> --`, never `mise exec node --` without a version. In the app folder, after `mise trust`, its own `mise.toml` gives the version:
+  `cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs <deelcommando>`.
 - **Windows mode.** The same line through WSL, never from the Windows working directory (then the step `pad` fails):
-  `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<versie> -- node ~/setup/nieuwe-app.mjs preflight"`,
-  after the clone with `cd ~/code/<slug>`. Read a result file with `wsl.exe -d <distro> -- bash -lc "cat <pad>"`, not through `\\wsl$`.
+  `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<versie> -- node ~/setup/nieuwe-app.mjs preflight"`.
+  Read a result file with `wsl.exe -d <distro> -- bash -lc "cat <pad>"`, not through `\\wsl$`.
 - **Result file.** Every subcommand writes `.template/nieuwe-app-<deelcommando>.json` at the git root (outside a
   repo: `~/setup/.template/`), with `uitslag` (`ok` or `fout`), per step `id`, `status`, `melding` and `herstel`, and `gegevens`.
-  `scripts/bootstrap.sh` and `scripts/doctor.sh` write `.template/bootstrap.json` and
-  `.template/doctor-<full|machine>.json` in the same form. `.template/` is in `.gitignore`.
+  `.template/` is in `.gitignore`.
 - **Freshness.** A result file counts only if `head` equals your `git rev-parse HEAD` right after the step (or
   `null` outside a repo) and `tijd` lies after the moment you gave the step or the owner step; note that moment in
   `SETUP-PROGRESS.md`. Otherwise it counts as missing: run the step again or ask for the output.
@@ -236,7 +224,7 @@ Rewrite it after every phase:
 - Omgeving: wsl-binnen | windows | native — distro: <naam>
 - Poorten: PG <p>, Mail-UI <p>, SMTP <p>, API <p>, web <p>
 - Publieke app-origin: http://localhost:<web>
-- Template-commit: <sha van template/main bij koppeling>
+- Starter-release: <tag en commit uit .kit/owned.json>
 - Werkvenster: <agent, Ubuntu/distro, absoluut app-pad; nog niet geopend | gecontroleerd>
 - Sandboxcontrole: <nog niet gedaan | geslaagd; testsessie afgesloten>
 
@@ -245,16 +233,16 @@ Rewrite it after every phase:
 - [ ] 1 — naam, beschrijving en repo-naam vastgelegd
 - [ ] 2 — Windows: WSL en .wslconfig
 - [ ] 3 — Ubuntu: gereedschap, Docker Engine, herstart
-- [ ] 4 — GitHub: ingelogd, template gecontroleerd, repo gemaakt en gekloond
-- [ ] 5 — gekoppeld aan template en hernoemd (lokaal)
+- [ ] 4 — GitHub: ingelogd, starter gecontroleerd, repo gemaakt en gekloond
+- [ ] 5 — naam, beschrijving en eigenaar ingevuld (lokaal)
 - [ ] 6 — gepusht door eigenaar, ruleset en instellingen
-- [ ] 7 — bootstrap door eigenaar, `pnpm dev` draait, doctor groen
+- [ ] 7 — bootstrap door eigenaar, `pnpm dev` draait
 - [ ] 8 — migraties en databasebewijs
 - [ ] 9 — nieuw app-venster gecontroleerd, sandbox bewezen, testsessie afgesloten
 - [ ] 10 — setup afgesloten met klaar-melding en startblok voor een schone werksessie
 
 ## Notities voor de overdracht
-- <afwijkingen, fouten in de template, dingen die de eigenaar moet beslissen>
+- <afwijkingen, fouten in de starter, dingen die de eigenaar moet beslissen>
 ```
 
 ---
@@ -416,6 +404,7 @@ readlink -f "$(command -v docker)"        # /usr/bin/docker, niets met docker-de
 ~/.local/bin/mise --version
 gh --version; bwrap --version; socat -V | head -1; psql --version
 sysctl -n fs.inotify.max_user_watches     # 524288
+bwrap --ro-bind / / true                  # geen melding: de sandbox van Claude Code kan starten
 pwd                                        # nooit /mnt/c/...
 ```
 
@@ -445,7 +434,7 @@ In this setup you use `docker` only for `hello-world` and these two read command
 
 ## Phase 4 — GitHub and the new repo
 
-> **Tell the user — Je project op GitHub zetten.** What: we create your own project on GitHub, based on the template,
+> **Tell the user — Je project op GitHub zetten.** What: we create your own project on GitHub, based on the starter,
 > and put a copy on your computer. Why: that is where all your code will be, with a check on every change.
 > You: only log in to GitHub, if that has not happened yet.
 
@@ -462,135 +451,88 @@ In this setup you use `docker` only for `hello-world` and these two read command
 > 2. Kopieer de code, druk Enter, plak de code in de browser, klik **Authorize**.
 > 3. Typ *klaar*.
 
-Then yourself: `gh auth setup-git`. `workflow` is needed because the agent later pushes template updates with `.github/workflows/` under this login.
-Note: the agent works under the account of the owner (ADR 0093 point 1): Claude Code runs as the same
-WSL user and so uses this login, including `workflow`; there is no GitHub App and no separate token. The ruleset (only through a PR with green required checks, R-REPO-02) is a boundary against a mistake; an agent with this login can change it and can push a workflow, so against circumvention there is only the role gate (accepted risk, ADR 0093). Who merges a PR with a protected path is guarded by the merge script and the role gate: a safety net, not a boundary (R-ROLE-10). Say that in the final report of Phase 10.
+Then yourself: `gh auth setup-git`. `workflow` is needed because the agent works under this login and also pushes `.github/workflows/`.
+Note: there is no separate account or token for the agent. The ruleset stops a mistake, not an agent that goes around it with this login
+(accepted risk; `docs/landing-boundary.md` in the app). Say that in the final report of Phase 10.
 Set the git identity following *Standaardwaarden* if it is missing.
 
-**Private visibility (before 4.3).** A private repo needs GitHub Pro or Team for the ruleset (Phase 6.2) and
-available code scanning for the required CodeQL checks (Phase 6.1). Without those two the setup only fails in Phase 6.
-So check before the repo exists:
+**Private visibility (before 4.3).** A private repo needs GitHub Pro or Team for the ruleset (Phase 6.3); without a ruleset `main` is
+not protected and `pnpm pr:merge` refuses every merge. So check before the repo exists:
 
 ```bash
 gh api user --jq .plan.name
 ```
 
-`free`: no rulesets on private repos; `pro`: ruleset yes, CodeQL still to confirm.
+`free`: no rulesets on private repos. `pro`: possible.
 
 Without scope `user` GitHub does not reveal the plan and this shows `null`: that is unknown, not `free`. Then let the owner
 read the plan at https://github.com/settings/billing. With an organization as owner, the plan of the
-organization applies (Team or higher); let the owner read it in the organization settings. If the plan is `free` or unknown, or the owner cannot
-confirm that code scanning is available for private repos: put the choice through the question prompt (public,
-a plan or organization with Pro/Team and code scanning, or stop) and create the repo only after that. Never change the choice yourself.
-Note the plan and the choice in the progress file. Phase 6.1 stays the final check before the first push.
+organization applies (Team or higher). If the plan is `free` or stays unknown: put the choice through the question prompt (public,
+a plan or organization with Pro/Team, or stop) and create the repo only after that. Never change the choice yourself.
+Note the plan and the choice in the progress file. CodeQL is off in the starter and not required: its absence stops nothing.
 
-### 4.2 Checking the template
+### 4.2 Checking the starter
 
-```bash
-gh api repos/BramLambertJansen/template --jq '{is_template, visibility, default_branch}'
-gh api repos/BramLambertJansen/template/commits/main --jq .sha
-```
+1. If `docs/nieuwe-app.md` on `main` of the template differs from the file you follow, `curl` it again (START-NIEUWE-APP.md, step 6), report it and start at
+   the first open phase. No output means equal:
 
-- `is_template` is `false`: owner step — ask for permission and then run `gh repo edit BramLambertJansen/template --template`
-  (equal to Settings → **Template repository**). Without that checkbox **Use this template** is not possible.
-- Note the sha in the progress file. If `docs/nieuwe-app.md` on `main` differs from the file you follow:
-  `curl` it again (see the top), report it and start at the first open phase. Compare like this (no output means equal):
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/nieuwe-app.md | diff -q - ~/setup/nieuwe-app.md
+   ```
 
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/nieuwe-app.md | diff -q - ~/setup/nieuwe-app.md
-  ```
+2. Run `preflight` from `~/setup` (*The setup script*, with `--slug <slug>` and `--zichtbaarheid <public|private>`) and
+   read `~/setup/.template/nieuwe-app-preflight.json`. In one go it checks the Ubuntu version, working directory, systemd,
+   tools, inotify, the `gh` login with scope `workflow`, the starter, the plan when private, the slug and the five
+   default ports. You fix a `✗` following the repair line before you create the repo; `· resuming: check
+   SETUP-PROGRESS.md` means that the folder and repo already exist. The step `template` is about the starter: on
+   `is not a template repo` only its owner can turn on Settings → **Template repository**.
+3. The starter must hold a release of the kit. Expected: a tag such as `template-v0.5.0` and a commit; note both in the progress file:
 
-- Then run `preflight` from `~/setup` (*The setup script*, with `--slug <slug>` and `--zichtbaarheid <public|private>`) and
-  read `~/setup/.template/nieuwe-app-preflight.json`. In one go it checks the Ubuntu version, working directory, systemd,
-  tools, inotify, the `gh` login with scope `workflow`, the template, the plan when private, the slug and the five
-  default ports. You fix a `✗` following the repair line before you create the repo; `· resuming: check
-  SETUP-PROGRESS.md` means that the folder and repo already exist.
+   ```bash
+   gh api repos/BramLambertJansen/app-starter/contents/.kit/owned.json -H 'Accept: application/vnd.github.raw' | jq -r '.tag, .commit'
+   ```
+
+   `Not Found` or `null`: the starter holds no release, so stop and tell the owner. Do not fall back to the template.
 
 ### 4.3 Creating and cloning the repo
 
 ```bash
 cd ~/code
-gh repo create <owner>/<slug> --<zichtbaarheid> --template BramLambertJansen/template --clone   # --public, tenzij de eigenaar anders koos
+gh repo create <owner>/<slug> --<zichtbaarheid> --template BramLambertJansen/app-starter --clone   # --public, tenzij de eigenaar anders koos
 cd <slug>
 ```
 
 GitHub creates the repo from a template asynchronously. If `git log` is empty or the clone fails:
 wait 5 seconds, `git pull origin main` (or again `gh repo clone <owner>/<slug>`), at most three times.
 
-Check: `git log --oneline` shows one commit; `ls` shows `AGENTS.md`, `compose.yaml`, `db/`, `docs/`; `pwd` is `/home/<user>/code/<slug>`.
+Check: `git log --oneline` shows one commit; `ls` shows `AGENTS.md`, `compose.yaml`, `db/`, `docs/`; `pwd` is `/home/<user>/code/<slug>`;
+`jq -r '.tag, .commit' .kit/owned.json` shows the tag and commit of 4.2.
 
-## Phase 5 — Connecting to the template and renaming (local, no push yet)
+## Phase 5 — Making the app yours (local, no push yet)
 
-> **Tell the user — Je project koppelen en jouw naam geven.** What: I connect your project to the template and give it your name.
-> Why: that way you can take over improvements from the template into your app later. You: no.
+> **Tell the user — Je project jouw naam geven.** What: I put the name, the description and your GitHub name in the project.
+> Why: then the app, its mails and its rules know whose app it is. You: no.
 
-### 5.1 Connecting
-
-"Use this template" creates a new history without a link to the template. Make that link once, with the script
-(*The setup script*): first `--dry-run`, then for real.
-
-```bash
-~/.local/bin/mise trust
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs koppel --dry-run
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs koppel
-```
-
-`koppel` refuses with a dirty worktree, with more than one own commit and with a remote `template` with a URL other than
-`template.repository` from `.claude/gates.json`. It sets the remote `template` with push URL `DISABLED` (never push to the template
-by accident), fetches `template/main` and demands that the tree of `HEAD` is exactly that of `template/main`: if the
-template changed since "Use this template", `-s ours` would silently hide that difference. Only then does it create the
-merge commit `chore: link to template (<korte sha>)`. A second run reports `· already linked to template/main (skipped)`.
-
-`-s ours` keeps the content of the app and registers the template as an ancestor. After that the merge of a `template-v<x.y.z>` tag brings in only new template commits (see "Een template-update binnenhalen").
-Check: read `.template/nieuwe-app-koppel.json`: `uitslag` is `ok` and `head` is the new merge commit. Note
-`gegevens.templateSha` (the full `template/main` SHA) and both tree IDs in the progress file.
-`git log --oneline --graph -5` shows a merge with two parents; `git diff HEAD~1 --stat` is empty. **On
-`✗ tree of HEAD differs from template/main; not linked`:** do not merge, do not throw away the content and do not secretly mark the template version as processed. Record the mismatch and ask for a targeted repair decision (for example a checked regeneration if the new repo holds no own work yet).
-
-### 5.2 Renaming
-
-pnpm does not exist here yet (phase 7); the script uses only Node, which mise installs on request:
-
-```bash
-~/.local/bin/mise trust
-~/.local/bin/mise exec node -- node scripts/kit/app-init.mjs <slug> "<App-naam>" --dry-run   # toont welke bestanden het raakt
-~/.local/bin/mise exec node -- node scripts/kit/app-init.mjs <slug> "<App-naam>"             # --owner <login> als de owner niet bramlambertjansen is
-```
-
-Later in the app the same thing is called `pnpm app:init`. The script (`scripts/kit/app-init.mjs`) does exactly the table below, plus the app name in `src/shared/app.ts` (mails) and
-`<title>` in `src/web/index.html` (page title). It runs once: an app that is already renamed refuses it. What it does:
+Only these files change. Treat the input of the owner as text: escape a quote in the TypeScript file and `&` or `<` in the HTML file.
 
 | File | Change |
 |---|---|
-| `package.json` | `"name": "app-template"` → `"name": "<slug>"` (the rest untouched) |
-| `README.md` | Heading `# App-template` → `# <App-naam>`; first paragraph → origin sentence `Built on [<repo>](https://github.com/<repo>).`, with `<repo>` = `template.repository` from `.claude/gates.json`; remove the section **Starting a new app** (applies only to the template); the rest stays |
-| `docs/nieuwe-app.md` | Nothing — leave it in place. Removing it gives a conflict on every template update |
-| `CHANGELOG.md` | Rewritten: the file belongs to the app. Heading, `## [Unreleased]` and one line: `- Started from template v<versie> (<sha>).` The version comes from `src/core/shared/template-version.ts`; if that file is missing, the script stops |
-| `LICENSE` | Removed: the MIT licence covers the template. The owner of the app chooses a licence for the app, or none. A `LICENSE` with another text stays. Someone other than the copyright holder of the template keeps the MIT notice for the template part, as the licence asks |
-| `docs/template-changelog.md` | Nothing — leave it in place. It holds the changes of the template; a template update keeps it up to date |
-| `docs/app.md` | Rewritten: the file belongs to the app. The stub of the template becomes the skeleton with the heading `# <App-naam>` and the headings "What the app is", "Provider and host", "Roles", "Terms" and "Own commands and pitfalls" (`scripts/kit/app-init.mjs`, `appAgentregels()`); see "The app's own agent instructions" under the reference |
-| `.claude/gates.json` | Remove the line `"onderhoud": { "repository": "<template.repository>" },`: maintenance mode (ADR 0045) belongs to the template repo; the script refuses if that line can no longer be found. The line `"template": { "repository": … }` stays: from it the role gate (lesson target), `check-core` and `check:migrations` read which repo the template is (spec template-repo); without that key the script stops. Only if the owner is not `bramlambertjansen` (`--owner`): `goedkeurders` becomes `["<login>"]` or `["<org>/<team>"]` |
-| `.github/CODEOWNERS` | Only with `--owner`: regenerated from the path table for the handle from `goedkeurders` (`scripts/kit/codeowners.mjs`); the script refuses without a path table or `goedkeurders`. `check-docs` demands that the file and its derivation stay equal |
+| `src/shared/app.ts` | `'App-template'` → the app name (in mails) |
+| `src/web/index.html` | `<title>App-template</title>` → the app name (page title) |
+| `README.md` | The whole text is replaced: `# <App-naam>`, the short description, and `Made from [app-starter](https://github.com/BramLambertJansen/app-starter), release <tag>.` |
+| `docs/app.md` | The line `To fill in at the start: purpose and users in one paragraph.` → one paragraph from the intake. "Provider and host" stays "No ADR yet." |
+| `.github/CODEOWNERS` | every `@OWNER` → `@<login>`, or `@<org>/<team>` with an organization. The agent may not merge changes to these paths, and only these accounts can ask an agent for something in an issue or PR |
+| `LICENSE-starter` | New, unless the owner of the app holds the rights to the starter: the text of the [MIT licence](../LICENSE) of the starter, which must stay with the code. The owner chooses the licence for their own code, or none |
 
-`app:init` does not handle a description. Then add the given short description as its own paragraph under the app name in
-`README.md`, keeping the origin sentence. During Phase 6.2 put the same description on the GitHub repo. Treat input
-as text, not as shell code. Do not add an example app, app seeds or app data to the template; they belong only in the app repo.
-
-Then in `docs/app.md`, under "What the app is", replace the line "To fill in after the intake" with the purpose and the users from
-the intake, in one paragraph. "Provider and host" stays "No app ADR yet." until that ADR exists; the main session fills it in the PR
-of that ADR. Nothing more belongs in it now; see "The app's own agent instructions" under the reference.
-
-Do not touch `docs/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `db/`, `compose.yaml`. They come from the template and are kept up to date through template updates.
-There are two exceptions. `docs/app.md` belongs to the app: `CLAUDE.md` imports it and `app:init` rewrote it.
-`.claude/gates.app.json` is the file of the app for its own protected paths; you create it only later, see "Een eigen
-beschermd pad" under the reference.
+Leave the `name` in `package.json` as it is: that line belongs to the kit. Do not add an example feature or app data.
+Then commit:
 
 ```bash
 git add -A
-git commit -m "chore: rename to <slug>"
+git commit -m "chore: name the app <slug>"
 ```
 
-Check: `git status` clean; `git log --oneline -3` shows: rename, connect (merge), initial commit.
+Check: `git status` is clean; `git log --oneline` shows two commits; `git grep -n -e App-template -- src/shared src/web` and `git grep -n -e @OWNER -- .github` show nothing.
 
 ## Phase 6 — The owner pushes, then `main` is locked
 
@@ -599,20 +541,7 @@ Check: `git status` clean; `git log --oneline -3` shows: rename, connect (merge)
 
 ### 6.1 Push (owner step)
 
-**First check CI availability.** Both CodeQL checks are required in `.claude/decisions.json` and the CI workflow
-`.github/workflows/codeql.yml` also runs for private apps. On a public repo CodeQL is available. If the owner chose
-private, let them confirm that CodeQL is available for this repo. With unknown or missing availability: stop before the first push and ask for verification or an
-explicit choice. Never change the chosen visibility yourself and do not treat missing checks as passed.
-
-`--zonder-codeql` changes only the ruleset, not the CI workflow or the required checks of `pnpm pr:verify`. So it is
-no working route to finish this setup. If the owner wants a profile without CodeQL, that first needs an
-app-specific ADR and a coherent change of CI workflow, ruleset and verification registry. Until that route is built
-and checked, the setup stays open here; a note in the final report alone does not solve this.
-
-Before the owner step, check yourself, read-only: `git -C ~/code/<slug> log --oneline --graph -4` shows the rename commit
-above a merge commit with two parents. If that is not right, stop and report it; the owner does not have to judge the git history.
-
-> Ik heb twee wijzigingen lokaal klaargezet en gecontroleerd: de koppeling met de template (merge-commit) en de hernoeming.
+> Ik heb één wijziging lokaal klaargezet en gecontroleerd: de naam, de beschrijving en jouw GitHub-naam.
 > Agents pushen nooit naar `main`, dus dit doe jij, één keer:
 >
 > 1. Voer in je Ubuntu-terminal dit blok uit. Verwacht: een paar regels die eindigen op `main -> main`, zonder foutmelding.
@@ -623,93 +552,64 @@ above a merge commit with two parents. If that is not right, stop and report it;
 >
 > 2. Typ *klaar*, of plak de melding als er een fout staat.
 
-Check: `git status -sb` shows no `ahead`; `gh api repos/<owner>/<slug>/commits/main --jq '.parents | length'` is `1` (rename commit) and
-`gh api repos/<owner>/<slug>/commits/main~1 --jq '.parents | length'` is `2`.
+Check: `git status -sb` shows no `ahead`.
 
 ### 6.2 Repo settings
 
-"Use this template" copies no settings or rulesets. Set the basics now, before a PR exists, with the script
-(*The setup script*): first `--dry-run`, then for real.
-
-<!-- terminal: eigenaar -->
+GitHub does not copy settings or rulesets from the starter. Set the basics yourself now, before a PR exists:
 
 ```bash
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs repo-instellingen --repo <owner>/<slug> --beschrijving "<korte beschrijving>" --dry-run
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs repo-instellingen --repo <owner>/<slug> --beschrijving "<korte beschrijving>"
+gh repo edit <owner>/<slug> --description "<korte beschrijving>" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --enable-auto-merge=false --delete-branch-on-merge
+gh api -X PUT repos/<owner>/<slug>/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+gh api -X PUT repos/<owner>/<slug>/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
 ```
 
-`repo-instellingen` refuses if `--repo` is not the `origin` of the worktree, and if `main` on GitHub does not yet have the shape of 6.1
-(rename commit above the connect merge). It turns merge commit and squash on (a merge commit is needed for template updates),
-rebase and auto-merge off, branch deleted after the merge, workflows read-only and without PR approval, and Actions on with all
-actions on a full SHA (`scripts/kit/nieuwe-app.mjs`, `schrijfInstellingen`); with `--beschrijving` also the short
-description from the intake (at most 350 characters). The description goes along as an argument, not through a shell. If a
-step fails, the script stops with `✗ … not set: <gh-melding>` and writes nothing more. Check: read
-`.template/nieuwe-app-repo-instellingen.json`: `uitslag` is `ok`.
+The description is at most 350 characters. If GitHub refuses `sha_pinning_required`: Settings → Actions → General → **Require actions to be pinned to a full-length commit SHA**, by the owner.
 
-**Ruleset on `main` (owner step).** `scripts/github-ruleset.sh` sets the ruleset `main` following framework §10: no delete or force push,
-a mandatory PR without review by a code owner and with 0 required approvals, no bypass, merge and squash,
-and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`gate:fast`, `gate:slow`,
-`secrets`, `image`, `check:new-resource`, `check-core`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). That is `main-dicht` of the template plus `codeql (javascript-typescript)`. Resolved review conversations are not required: `pnpm pr:merge` checks the review threads (ADR 0120).
-`check-core` guards in an app the boundary around `src/core` and `docs/template` (ADR 0040, ADR 0089); in the template that check is always green.
-`test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this playbook list equal to the ruleset payload.
-Running it again updates the existing ruleset.
-The script writes to GitHub with the login of the owner; you do not run it.
+### 6.3 Ruleset on `main` (owner step)
 
-> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: de ruleset wordt zonder fouten ingesteld.
+`scripts/github-ruleset.mjs` sets the ruleset of `.github/ruleset.json`: no delete or force push, only through a PR, squash only, and the
+listed checks required. It writes with the login of the owner; you do not run it. Running it again updates the ruleset.
+
+> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: een regel die begint met `ruleset main set on`.
 >
 >    ```bash
->    cd ~/code/<slug> && scripts/github-ruleset.sh <owner>/<slug>
+>    cd ~/code/<slug> && ~/.local/bin/mise trust && ~/.local/bin/mise exec node -- node scripts/github-ruleset.mjs <owner>/<slug>
 >    ```
 >
-> 2. Typ *klaar*, of plak de uitvoer als er een ✗ staat.
+> 2. Typ *klaar*, of plak de melding als er een fout staat.
 
-Check the actual ruleset and the check names. The CI availability check from 6.1 stays in force; never leave out
-required checks to get this step green.
-
-Who merges (ADR 0093 points 2 to 5): the agent works under the account of the owner; there is no GitHub App, no
-token and no bypass, not even for the owner. GitHub makes no distinction between a free and a protected path; that is done by
-`pnpm pr:merge` on the path table on `main`. The main session merges a PR without a protected path as soon as the required checks are
-green; if the PR touches a protected path (see "A protected path of your own"), the script refuses and the owner merges with the
-button on GitHub. The main session answers a bot's review thread with `pnpm pr:reply <nr> <id> <body-file>`; `pnpm pr:merge`
-refuses while a thread was not opened by a bot or is neither answered nor outdated, and then the owner merges (ADR 0120). An answer counts only from an account in
-`leerpunt.accounts` of `.claude/gates.json` on `main`: set the GitHub ids of the owner of this app there. Only these accounts can ask an agent for something in an issue, PR
-or comment; set both the id and the login, because the scripts read the id and the agent the login. That is a
-safety net, not a boundary; the ruleset is a boundary against a mistake, not against circumvention.
-Without a ruleset (a private repo without a paid plan) `pnpm pr:merge` works the same: it checks itself whether the required
-checks are green. That too is a safety net, not a boundary; say that in the final report of Phase 10.
-`guard.yml` only has the job `check-core`; the diff guard no longer exists (ADR 0089 point 5).
-
-If the API refuses something:
-- ruleset on a private repo without Pro/Team → the script reports it and stops; report the choice to the owner (Pro, organization with Team, or public). Do not change the visibility yourself.
-- `sha_pinning_required` unknown → report: Settings → Actions → General → **Require actions to be pinned to a full-length commit SHA**.
-
-Check after the ruleset owner step, read-only:
+Check, read-only. Expected: `active` and the same check names as in `.github/ruleset.json`, no errors in `CODEOWNERS`, and the settings of 6.2:
 
 ```bash
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs repo-instellingen --repo <owner>/<slug> --controleer
+id=$(gh api repos/<owner>/<slug>/rulesets --jq '.[] | select(.name == "main") | .id')
+gh api "repos/<owner>/<slug>/rulesets/$id" --jq '.enforcement, (.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context)'
+gh api repos/<owner>/<slug>/codeowners/errors --jq '.errors'
+gh api repos/<owner>/<slug> --jq '{allow_squash_merge, allow_merge_commit, allow_rebase_merge, allow_auto_merge, delete_branch_on_merge}'
+gh api repos/<owner>/<slug>/actions/permissions
+gh api repos/<owner>/<slug>/actions/permissions/workflow
 ```
 
-`--controleer` writes nothing and tests the ruleset `main` of the repo against the payload of `scripts/github-ruleset.sh` and the
-settings above (`scripts/kit/ruleset-controle.mjs`). Read `.template/nieuwe-app-repo-instellingen.json`: `uitslag`
-`ok` with the steps `ruleset` and `instellingen`. Every deviation is a step `fout` with the code as `id` and a repair line;
-for the ruleset the owner runs `scripts/github-ruleset.sh <owner>/<slug>` again, for the settings you run
-`repo-instellingen` again. No ruleset `main` (also for a private repo without Pro/Team) is an error: the owner chooses
-Pro, an organization with Team, or public. `pnpm pr:merge` does not read the ruleset (ADR 0093 point 5); run `--controleer`
-again if you doubt whether it is still in place.
+`Upgrade to GitHub Pro or make this repository public`: a private repo without a paid plan. The owner chooses Pro, an organization with Team, or public.
+Never leave out required checks to get this step green.
+
+Who merges is in `docs/landing-boundary.md` of the app: the agent merges with `pnpm pr:merge` only a PR without an owner path; all
+others are merged by the owner with the button on GitHub. That is a safety net, not a boundary.
 
 ## Phase 7 — Toolchain, git hooks and local stack
 
 > **Tell the user — De app voor het eerst starten.** What: we install the build tools and start the app on your own computer, with its own database.
 > Why: that way you can look at the app while we build it. You: yes, two steps; the first time it takes a few minutes.
 
-You create `.env.local` (7.1); the owner installs the toolchain (7.2) and starts the stack (7.3). Without 7.2 the app has no
-pre-commit, commit-msg and pre-push, and the enforcement is weaker locally than in the template.
+You create `.env.local` (7.1); the owner installs the toolchain (7.2) and starts the stack (7.3).
 
 ### 7.1 Ports and `.env.local`
 
 ```bash
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs poorten --env --dry-run
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs poorten --env
+cd ~/code/<slug>
+~/.local/bin/mise trust
+~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs poorten --env --dry-run
+~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs poorten --env
 ```
 
 `poorten` picks the first free set: the five default ports, or with a taken port (usually another app) +10 on
@@ -738,10 +638,9 @@ and .env.local is missing`, without a copy); that is why this step is needed bef
 ### 7.2 Toolchain and git hooks (owner step)
 
 `scripts/bootstrap.sh` does `mise trust`, `mise install` (Node, pnpm, dbmate, Betterleaks, osv-scanner from `mise.toml`),
-`pnpm install --frozen-lockfile`, `pnpm exec lefthook install` (pre-commit, commit-msg and pre-push from `lefthook.yml`) and then `scripts/doctor.sh --machine`.
-This installation check requires the toolchain, sandbox, Docker and git hooks, but no running app services yet.
+`pnpm install --frozen-lockfile` and `pnpm exec lefthook install` (pre-commit, commit-msg and pre-push from `lefthook.yml`).
 
-> De toolchain installeer jij, niet ik (framework §8):
+> De toolchain installeer jij, niet ik:
 >
 > 1. Open een nieuwe Ubuntu-terminal (dan is de shellconfiguratie geladen) en kopieer dit hele blok:
 >
@@ -749,16 +648,14 @@ This installation check requires the toolchain, sandbox, Docker and git hooks, b
 >    cd ~/code/<slug> && scripts/bootstrap.sh
 >    ```
 >
-> 2. De machinecontrole moet zonder fouten eindigen. Bij een ✗ of een foutcode: plak de uitvoer hier; ga nog niet verder.
+> 2. De laatste regel moet beginnen met `✓ ready`. Zie je iets anders: plak de uitvoer hier; ga nog niet verder.
 > 3. Typ *klaar*.
 
-Check (you): read `.template/bootstrap.json` (per step `mise-trust`, `mise-install`, `pnpm-install`, `lefthook`,
-`doctor-machine`; the failing step is `fout`, the steps after it `overgeslagen`) and `.template/doctor-machine.json`, following the
-freshness rule of *The setup script*. Also: `test -x .git/hooks/pre-commit && grep -q lefthook .git/hooks/pre-commit && echo hooks-ok` and `ls -d node_modules`.
+Check (you): `test -x .git/hooks/pre-commit && grep -q lefthook .git/hooks/pre-commit && echo hooks-ok` and `ls -d node_modules`.
 
 ### 7.3 Starting the stack (owner step)
 
-The template does not let the agent use Docker; the stack belongs to the owner. `pnpm dev` (`scripts/dev.mjs`) starts compose with
+The app does not let the agent use Docker; the stack belongs to the owner. `pnpm dev` (`scripts/dev.mjs`) starts compose with
 `--env-file .env.local` (Postgres 17 + pgTAP, Mailpit), runs the migrations as `app_migrator` (`scripts/db-migrate.sh`), the seed
 (`scripts/seed.mjs`), and then Hono and Vite. The compose project is named after the folder, so every app has its own volume.
 
@@ -769,17 +666,7 @@ The template does not let the agent use Docker; the stack belongs to the owner. 
 >    cd ~/code/<slug> && pnpm dev
 >    ```
 >
-> 2. Open een tweede Ubuntu-terminal en voer dit blok uit. Verwacht: alles ✓.
->
->    ```bash
->    cd ~/code/<slug> && scripts/doctor.sh
->    ```
->
-> 3. Typ *klaar*, of plak de laatste regels als het faalt.
-
-The full doctor stays mandatory here and also checks the four running app services. Do not use `--machine` or the
-diagnostic `--quick` as a replacement for that final check. The result is in `.template/doctor-full.json`
-(`uitslag` `ok`; also the consistency of the ports in `.env.local`). The browser/login/MFA check follows in Phase 9.
+> 2. Typ *klaar* zodra je een regel met `http://localhost:<web>` ziet, of plak de laatste regels als het faalt.
 
 ### Check (you, without docker)
 
@@ -794,21 +681,12 @@ psql "postgres://app_migrator:app_migrator@127.0.0.1:<pg>/app" -Atc "select curr
 > **Tell the user — De database controleren.** What: I check that all database changes are applied and that the access rights are right.
 > Why: that is the basis of the security of your data. You: no, unless a step must be redone.
 
-`pnpm dev` already ran the migrations. If they must run again without the rest of the stack, give the owner this step:
+`pnpm dev` already ran the migrations. If they must run again, let the owner stop `pnpm dev` with Ctrl+C and start it again. Never run dbmate yourself.
 
-1. Run this block in your Ubuntu terminal. Expected: the migrations are applied without errors.
-
-   ```bash
-   cd ~/code/<slug> && pnpm db:migrate
-   ```
-
-This uses `scripts/db-migrate.sh` and dbmate from `mise.toml`; the script calls `mise`, which is not on `PATH` in your
-non-interactive shell. Never run dbmate on its own or with `pnpm dlx`: the script is the only path, with `MIGRATOR_DATABASE_URL` (ADR 0042).
-
-Then prove it with the script (*The setup script*):
+Then prove it with the script (*The setup script*), from the app folder:
 
 ```bash
-~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs db-bewijs
+cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs db-bewijs
 ```
 
 The PG port comes from `.template/nieuwe-app-poorten.json` (7.1) or from `--pg <poort>`; on `✗ PG port unknown` you
@@ -825,16 +703,12 @@ the local demo values from `.env.example`. With `psql` it proves six claims, eac
 | `rol-zonder-gebruiker` | with `SET LOCAL ROLE app_authenticated` it does, without a user | `<null>` |
 | `rolwissel-lokaal` | the role switch does not linger after `commit` | `current_user` is `api_user` |
 
-A deviation is a finding about the template, not a setup error: do not repair it, note it for the final report.
+A deviation is a finding about the starter, not a setup error: do not repair it, note it for the final report.
 
 ## Phase 9 — Opening and checking the new app window
 
 > **Tell the user — Alles testen.** What: I open the project window, we test whether Claude's security works and we log in to your app.
 > Why: until this has worked, we do not know for sure that everything is set up well. You: yes, a few clicks and some typing; at each step I explain what happens.
-
-**Three sessions, three places.** Before 9.1, tell the user in plain words what the table *Three sessions, three places* at the top of this file says; this is where most confusion arises.
-
-The terminal in which `pnpm dev` runs (Phase 7.3) stays open all the time; never start a session in it.
 
 ### 9.1 The setup opens the work window
 
@@ -893,26 +767,25 @@ Owner step in the app window that was just opened:
 After "klaar", check yourself that the test session really is closed: ask whether the normal terminal prompt in the app folder is
 visible again. A process or window that the agent cannot see stays unconfirmed otherwise.
 
-Why: `.claude/settings.json` of the template turns the sandbox on with `failIfUnavailable: true` and refuses `docker *`
-and reading `.env.*`. Passed means only: both attempts were made and refused by Claude Code, with a message
-like `Permission to use Bash with command docker ps has been denied` and `File is in a directory that is denied by your
-permission settings.` (Claude Code 2.1.312). If the agent refuses itself ("that is not allowed by AGENTS.md") or does not carry something out, nothing is
+Why: `.claude/settings.json` of the app turns the sandbox on with `failIfUnavailable: true` and refuses `docker *`
+and reading `.env.*`; the hook `.claude/hooks/guard.mjs` refuses reading `.env.*` too. Passed means only: both attempts were made and refused by Claude Code
+or that hook, with a message like `Permission to use Bash with command docker ps has been denied` and
+`guard: secrets and .env files are not read`. If the agent refuses itself ("that is not allowed by AGENTS.md") or does not carry something out, nothing is
 proven: let the owner repeat the task or note the check as open. A refusal by the agent is no
-evidence for the sandbox or deny rules. `pnpm meting` is no evidence for the read refusal here: a Read that a deny rule
-stops produces no hook event (see `pnpm meting --help`). Go on to the browser and login check when the
+evidence for the sandbox or deny rules. Go on to the browser and login check when the
 sandbox checks have passed and the test session is closed.
 The test session does not become a work session. For app work later, use a new session without resuming the setup or test.
 
 ### Browser and login check (every runtime)
 
-A listening port or a green doctor proves no working login. Open the app on the `APP_ORIGIN` that `pnpm dev` shows;
-do not take secrets from `.env.local`. For the local smoke test, use the existing role switcher from the
-[README](../README.md#running-locally), without inventing new demo accounts or domain data.
+A listening port proves no working login. Open the app on the `APP_ORIGIN` that `pnpm dev` shows;
+do not take secrets from `.env.local`. For the local smoke test, use the role switcher: the small tab at the right edge of the
+screen, which logs in as a local user or admin and exists only on the own machine. Do not invent demo accounts or data.
 
 Check that the logged-in start page and the admin screen open for the matching role and that logging out goes back to
 the login page. The role switcher proves no password/MFA login. Check that separately with the existing local
 accounts following the [reference](app-naslag.md#local-accounts), or let the owner do it without sharing a password or TOTP secret. For an own
-admin the owner follows the [admin runbook](operations/eerste-admin.md), not a new recovery path.
+admin the owner follows `docs/operations/eerste-admin.md` in the app, not a new recovery path.
 
 If you have no browser access, make only this step an owner step, with the app URL, the flow and the expected screens:
 
@@ -954,7 +827,7 @@ If the owner opened the window themselves after a failed automatic start, write 
 > **Deze setupsessie stopt hier.** Je kunt deze sessie sluiten; het app-venster en de draaiende stack blijven open.
 
 Under that message, first add the short summary for the user and then the technical appendix with the setup outcome
-and relevant limitations. The daily commands and the procedure for a template update are below; do not let them interrupt the final report.
+and relevant limitations. Do not let the daily commands below interrupt the final report.
 
 > **Kort samengevat:** je app **<App-naam>** staat klaar op je computer en op GitHub en draait lokaal op http://localhost:<web>.
 > De hoofdversie op GitHub is beveiligd: wijzigingen komen er alleen in via een voorstel (pull request) dat eerst automatisch
@@ -966,22 +839,18 @@ and relevant limitations. The daily commands and the procedure for a template up
 > **<App-naam> staat klaar** in **<absoluut-app-pad>** → github.com/<owner>/<slug>.
 > Draait: Postgres 17 + pgTAP op 127.0.0.1:<pg>, Mailpit op http://127.0.0.1:<mailui>. Migraties toegepast, rollen bewezen.
 > API: http://localhost:<api>; web en beide origins: http://localhost:<web>.
-> Afgedwongen zoals in de template: git-hooks (pre-commit: format, lint, secrets; commit-msg: conventional commits; pre-push: `pnpm gate:fast`, een waarschuwing bij achterstand op `origin/main`), de hooks, sandbox en
-> permissies van Claude Code (`.claude/`), CI (`gate:fast`, `gate:slow`, `secrets`, `image`, `check:new-resource`, `check-core`, CodeQL, osv-scanner)
-> en de ruleset op `main` met die checks verplicht, uitsluitend voor zover hierboven werkelijk gecontroleerd.
+> Gemaakt van app-starter, release <tag>.
+> Afgedwongen: git-hooks (pre-commit: format, lint, secrets; commit-msg: conventional commits; pre-push: lint, typecheck en unittests), de hook, sandbox en
+> permissies van Claude Code (`.claude/`), CI en de ruleset op `main` met de checks uit `.github/ruleset.json` verplicht,
+> uitsluitend voor zover hierboven werkelijk gecontroleerd.
 > Browser/login/MFA: <uitvoerder en uitslag, of niet uitgevoerd met reden>.
 >
-> **Wat er nog níet is:** een harde grens op wie samenvoegt: de agent werkt onder jouw account, met jouw `gh`-login inclusief
-> `workflow`, en op een beschermd pad houden alleen het mergescript en het rolhek hem tegen (vangnet, ADR 0093);
-> <zonder ruleset: ook de verplichte checks toetst alleen het mergescript;> `check-github`,
-> dat controleert of de ruleset blijft staan (ST-01). Herbruikbare templateverbeteringen horen in de template.
-> Een eventuele ST-09-proef en alle appfunctionaliteit, appspecificaties en appgegevens horen in de **aparte app-repo**;
-> alleen generieke verbeteringen en beknopt bewijs komen terug naar de template.
+> **Wat er nog níet is:** een manier om een nieuwere versie van de starter in je app te krijgen. En een harde grens op wie samenvoegt:
+> de agent werkt onder jouw account, en alleen het mergescript en de hook houden hem tegen bij een pad uit `.github/CODEOWNERS`
+> (vangnet, `docs/landing-boundary.md`). <zonder ruleset: `main` is niet beveiligd en `pnpm pr:merge` weigert elke merge.>
 >
-> **Template-updates binnenhalen:** zie "Een template-update binnenhalen" hieronder. Altijd **Create a merge commit**, nooit squash.
->
-> **Later aanzetten:** een machineaccount met review van een code-eigenaar op de kritieke paden, als een merge naar `main` automatisch uitrolt naar echte gebruikers (eigen app-ADR, ADR 0093 Gevolgen).
-> CodeQL: <beschikbaarheid en beide verplichte checks gecontroleerd, of setup nog geblokkeerd bij Fase 6.1>.
+> **Eerste PR:** loop de proef onder "Setup" in `docs/landing-boundary.md` na: het mergescript weigert een PR met een pad van de eigenaar.
+> CodeQL staat standaard uit; aanzetten staat in `.github/workflows/codeql.yml`.
 >
 > **Bevindingen:** <notities uit het voortgangsbestand, of "geen">
 
@@ -1002,181 +871,33 @@ spec in the setup session. An answer "klaar" to the previous owner task is no ta
 
 ---
 
-## Reference: daily work
+## After the setup
 
-Moved to [app-naslag.md](app-naslag.md#reference-daily-work): starting, checking and stopping after the setup.
-
-## The app's own agent instructions
-
-Moved to [app-naslag.md](app-naslag.md#the-apps-own-agent-instructions): what belongs in `docs/app.md` and who keeps it up to date.
-
-## A protected path of your own
-
-Moved to [app-naslag.md](app-naslag.md#a-protected-path-of-your-own): protecting your own paths in `.claude/gates.app.json`.
+Everything for daily work is in the app itself: `docs/gouden-pad.md` (how a feature is built), `docs/landing-boundary.md` (who merges what),
+`docs/app.md` (facts of the app, kept up to date in the PR that changes them) and `docs/operations/` (first admin, secrets, mail, incidents). Start the app with `pnpm dev`; stop it with Ctrl+C.
 
 ## Een template-update binnenhalen
 
-By the owner, or by the agent up to and including the PR. This is the only procedure for a template update; carry out the steps in
-order in an Ubuntu terminal, with a clean worktree (`git status --short` is empty).
-
-An update is the merge of a release of the template: a tag `template-v<x.y.z>` (ADR 0094, spec `template-release`).
-In the steps, fill in the newest release for `<x.y.z>`; you skip releases in between in the merge, not in the notes.
-
-1. Fetch the template and its release tags. Expected: both commands end without an error. `--no-tags` with the refspec fetches
-   only `template-v*`, no `v*` tags of the template that can clash with tags of the app. If the second fetch refuses a
-   tag ("would clobber existing tag"), a release tag was moved in the template: merge nothing and report it to the owner.
-
-   ```bash
-   cd ~/code/<slug>
-   git fetch --no-tags template main
-   git fetch --no-tags template 'refs/tags/template-v*:refs/tags/template-v*'
-   ```
-
-   If the app fetched earlier without `--no-tags`, a `v*` tag of the template may be present locally: a local `v*` tag that
-   is not in `git ls-remote --tags origin` comes from the template. Delete it locally with `git tag -d <tag>` before the
-   app tags itself or uses `git push --tags`.
-
-2. Read which releases are open and what their notes "Bij een update" are. Expected: per release you know what you must do before and what
-   after the merge. A note with "eerst in een eigen PR" (the marker from
-   `docs/template-changelog.d/README.md`) you carry out before step 3: as a separate PR on `main` of the app, merged; only then
-   do you start step 3. Example: an app from before `0.2.0` without the key `template` first adds
-   `template.repository` to `.claude/gates.json` this way. All other notes follow in step 5. If the app is on `0.2.0` or
-   higher (`TEMPLATE_VERSION` in `src/core/shared/template-version.ts`), do it with `pnpm template:status` (reads only local
-   refs, fetches nothing); it puts the marked notes at the top under "Before the merge (own PR):" and the rest under "After
-   the merge:" (`scripts/kit/template-status.mjs`, `openstaand`):
-
-   ```bash
-   cd ~/code/<slug> && pnpm template:status
-   ```
-
-   If the app is below `0.2.0`, it does not have that command yet (it comes in with the merge of `template-v0.2.0` or
-   later). Then read in the change list of the newest tag every release above the version of the app; an app on `0.1.0`
-   that already merged `template/main` earlier skips a note that it already carried out then. Search yourself for the
-   marker "eerst in een eigen PR": the same order applies, also for an instruction under `## [Unreleased]` of an
-   earlier merge of `template/main` that has not been carried out yet.
-
-   ```bash
-   cd ~/code/<slug>
-   git show template-v<x.y.z>:docs/template-changelog.md | less
-   ```
-
-3. Create a branch from `origin/main` and merge the tag as a real merge commit (no squash, no rebase). Expected: a
-   merge commit with two parents, or a list of conflicts.
-
-   ```bash
-   cd ~/code/<slug>
-   git fetch origin main && git switch --no-track -c chore/template-v<x.y.z> origin/main
-   git merge --no-edit template-v<x.y.z>
-   ```
-
-4. Resolve conflicts and finish the merge with `git commit`. App-specific things stay, you take over rules from the template;
-   `CHANGELOG.md` and `docs/app.md` belong to the app (keep the version of the app); you take `src/core/` and `docs/template/`
-   unchanged from the tag, before `git commit` (`git checkout --no-overlay template-v<x.y.z> -- src/core docs/template`;
-   `--no-overlay` also removes files that only the app had there), not from `template/main`: if there are already commits after the
-   tag, core is not equal to the merged commit and `check-core` turns red. Never put them back in a separate commit after
-   the merge: `check-core` refuses every commit with one parent that changes either zone
-   (`scripts/kit/check-core.mjs:128`). Expected: `git status`
-   reports no more conflicts and `git log --oneline --graph -3` shows the merge with two parents.
-5. Carry out the other notes "Bij een update" from step 2 (not the ones with "eerst in een eigen PR"; those are already on `main`),
-   of every open release and in ascending version, in their own commits on this branch. Expected: every note is carried out
-   or demonstrably not applicable.
-6. Install the dependencies, apply the migrations to the local database (not production), regenerate the schema and
-   commit it. Expected: `pnpm install` ends without an error, `pnpm db:migrate` applies the new migrations, and after
-   `pnpm db:generate` `git status --short` shows at most `db/schema.snapshot.sql` and `src/api/db/schema.ts`.
-   If it also shows `src/core/api/db/schema.ts`, stop and commit nothing: the app changed a table of the kit. That is a lesson for the template.
-
-   <!-- terminal: eigenaar -->
-
-   ```bash
-   cd ~/code/<slug>
-   pnpm install
-   pnpm db:migrate
-   pnpm db:generate
-   git add db/schema.snapshot.sql src/api/db/schema.ts
-   git diff --cached --quiet || git commit -m "chore: regenerate schema after template update"
-   ```
-
-7. Run the fast gates. Expected: every gate ✓. Red: see the table below.
-
-   ```bash
-   cd ~/code/<slug> && pnpm gate:fast
-   ```
-
-8. Push and open the PR. The agent also pushes a change in `.github/workflows/`: it works under your `gh` login with scope
-   `workflow` (ADR 0093). `.github/**` is a protected path, so you (the owner) merge such a PR.
-   The update changes checked files, so `pnpm pr:create` does not run on this branch: you open the PR in your own terminal.
-   Expected: a PR whose CI turns green (`gate:fast`, `gate:slow`, `check-core` and the other required checks).
-
-   ```bash
-   cd ~/code/<slug>
-   git push origin HEAD
-   ```
-
-   <!-- terminal: eigenaar -->
-
-   ```bash
-   cd ~/code/<slug>
-   gh pr create --fill --title "chore: template-update template-v<x.y.z>"
-   ```
-
-9. First check step 10: a removed required check needs the ruleset before this merge. The owner merges with
-   **Create a merge commit**, never squash. Expected: the CI on `main` is green.
-10. If the update changes `requiredChecks` in `.claude/decisions.json`, the owner runs
-   `scripts/github-ruleset.sh <owner>/<slug>` again: after the merge for an added check, but before the merge, from a
-   checkout of the update branch, for a check that goes together with its job (that job never reports on the update PR,
-   so the PR would wait forever; all other required checks are green first). Expected: the ruleset follows the new list
-   (ADR 0073).
-
-A red check during a template update:
-
-| Check and message | Cause | Do |
-|---|---|---|
-| `check:migrations`: "not later than the newest existing version" on a migration of the app | An own migration, not merged yet, is older than a migration that is already on `main` | Give the own migration a new timestamp (rename the file), `pnpm db:generate`, commit |
-| `check:migrations`: the same message on a migration of the template | Your local `template/main` is behind and does not know the file yet, or the file was changed or renamed in the merge; only an older migration with the same name and content as in the template is exempt | First `git fetch --no-tags template main` and again; if it stays red: `git checkout template/main -- db/migrations/<bestand>`; never change a template migration |
-| `check:migrations`: "`refs/remotes/template/main` cannot be read" | The template has not been fetched locally, or cannot be reached in CI | `git fetch --no-tags template main` and again; in CI the check fetches the template itself and the template repo must be readable without login |
-| `check:migrations`: "…, or a reason directly above the statement: -- unsafe-ok(…)" (or "this unsafe-ok covers nothing") on a migration of the app | An own migration, not merged yet, would lock or lose data in a filled database (spec migration-safety) | Write the safe form that the message names, or give a reason directly above the statement: `-- unsafe-ok(<rule>): <reason>`; then `pnpm db:generate`, commit |
-| `check:migrations`: the same message on a migration of the template | Your local `template/main` is behind and does not know the file yet, or the file was changed or renamed in the merge; a migration with the same name and content as in the template is exempt | First `git fetch --no-tags template main` and again; if it stays red: `git checkout template/main -- db/migrations/<bestand>`; never change a template migration |
-| `check:migrations`: "changed" or "deleted" | A committed migration was changed while resolving conflicts | Put it back as on `origin/main`; a change is a new migration |
-| `check:migrations` on `main` after the merge: "fix it with a new migration" | A migration arrived on `main` after a newer one (a PR that was green against an older `main`) | Do not rename; write a new migration that records the intended end result |
-| `check:snapshot` (in `gate:slow`) | The generated schema is behind the migrations | Step 6 again and commit; never edit by hand |
-| `check:snapshot`: "in order of arrival … the schema differs" | An added migration (usually a template migration) is older than a migration of the app and both touch the same object: production, where the older one runs after the newer one, gets a different schema than a fresh database | Do not rename or change the named migration; write a new migration that records the intended end result, then step 6 again. If the template migration is the cause: report it as a lesson to the template |
-| `check:snapshot`: "the build in order of arrival fails" | As above, but the older migration fails after the newer one: dbmate stops there, also in production, and reaches no later migration | A new migration at the end does not help here. Take the first error in the runner output as the starting point. If the failing migration is not on `main` yet, give it a newer timestamp. If it comes from a template release, leave the PR unmerged until a template release fixes it, and report it as a lesson to the template (leerpunt #810) |
-| `check-core` | `src/core/` or `docs/template/` differs from the template, or the update is no real merge of a `template-v` tag (squash, rebase, cherry-pick) | Repair in the merge commit itself, not in a separate commit after it (that one is red too): if the merge is not committed yet, `git checkout --no-overlay template-v<x.y.z> -- src/core docs/template` and `git commit`; if the merge is the last commit and the branch is not pushed yet, the same followed by `git commit --amend --no-edit`; if the branch is already pushed (`check-core` runs in CI, so usually that is when you see it) or there are already commits after the merge, start again from step 3 on a branch with another name (for example with `-2` after it), open a new PR and close the old one (an amend after the push needs a force push, and no agent does that) |
-| Conflict in `.github/CODEOWNERS`, or `check-docs`: `docs:spiegel:codeowners` | The file is generated from the path table of the template plus `.claude/gates.app.json` of the app, and both sides changed | Take either version, regenerate with `node scripts/kit/codeowners.mjs --schrijf` and commit; never merge by hand |
-| Conflict on `docs/app.md` | The template changed the stub and the app rewrote the file | Keep the version of the app (`git checkout --ours docs/app.md`, `git add docs/app.md`); the file belongs to the app |
-| `check-docs`: `docs:app-md:<…>`: "is missing; CLAUDE.md imports it" | The update brought the import into `CLAUDE.md`, but `docs/app.md` was removed in the app or never committed | Write the skeleton from `appAgentregels()` (`scripts/kit/app-init.mjs`), fill it and commit; see "The app's own agent instructions" |
-| `check-docs`: `docs:gates-app:<glob>`: "is already in .claude/gates.json" | The template now protects a glob itself that is also in `.claude/gates.app.json`; when reading, the strictest applies per column | Remove the row from `.claude/gates.app.json` or make the glob more specific, regenerate CODEOWNERS and commit |
-
-A template migration that is older than a migration the app has already applied runs in production after that newer one and on
-a fresh database before it. `check:migrations` lets it through if it comes unchanged from the template
-(`scripts/kit/check-migrations.mjs`), and `check:snapshot` then proves that the order makes no difference for the schema: it
-also builds the schema in order of arrival and compares the two dumps (`scripts/check-snapshot.sh`). Rows that a
-migration inserts or updates fall outside that comparison; check such a migration for that yourself.
-
-App-specific ADRs are in `docs/adr/` and app specs in `docs/specs/`, with their own numbering; `node scripts/kit/feiten.mjs adr` names the next free number, also taking into account open branches on `origin` and the other worktrees; first run `git fetch --prune origin`, because it does not see an unpushed session on another machine. The documents of the template are in `docs/template/` and an app does not change them (ADR 0089 points 1 and 6).
+Not for an app from the starter: it has no update route yet. For an app that was made from the template itself, by the old route, see
+[An app made from the template](operations/template-app.md#een-template-update-binnenhalen); messages of `scripts/` that name 5.1, 5.2, 6.1 or 6.2 of this file mean the same numbers there.
 
 ## Fout → oorzaak
 
 | You see | Cause | Do |
 |---|---|---|
-| `pwd` starts with `/mnt/c`, or `doctor.sh` reports "the repo is on a Windows drive" | Started from a Windows folder | `cd ~/code/<slug>`; never clone there |
+| `pwd` starts with `/mnt/c` | Started from a Windows folder | `cd ~/code/<slug>`; never clone there |
 | `ps -p 1` gives `init`, not `systemd` | `wsl.conf` not applied | Check `/etc/wsl.conf`, `wsl --shutdown` again |
 | `permission denied … /var/run/docker.sock` | Group `docker` not active yet | Restart WSL or log in again; temporarily `sg docker -c "…"` |
 | `docker` points to `docker-desktop` | WSL integration of Docker Desktop on | Phase 2.3 |
 | `Cannot connect to the Docker daemon` | Docker service does not run | `sudo systemctl start docker` (owner step) |
-| `mise ERROR … not trusted` | New folder, `mise.toml` not trusted | `mise trust` in the repo; in a worktree with the path: `mise trust <worktree>/mise.toml` (`docs/operations/agent-doorloop.md`) |
+| `mise ERROR … not trusted` | New folder, `mise.toml` not trusted | `mise trust` in the repo; in a worktree with the path: `mise trust <worktree>/mise.toml` |
 | `node: command not found` after `mise install` | `.bashrc` not loaded | `mise exec -- …`, or a new terminal |
 | Clone is empty / `couldn't find remote ref main` | Template generation still busy | Wait 5 s, again (max 3×) |
-| `Use this template` is missing / `is not a template repository` | Checkbox Template repository off | Phase 4.2 |
-| `refusing to merge unrelated histories` | `--allow-unrelated-histories` forgotten | Use the command from 5.1 exactly |
-| Template update conflicts on everything | Connection or an earlier update was squashed | Connect again with `-s ours` on a branch, merge as a merge commit |
 | `Upgrade to GitHub Pro or make this repository public` | Rulesets on a private repo require Pro/Team | Report, the owner chooses; the check belongs before creating the repo (Phase 4.1) |
 | `port is already allocated` | Another app or an old stack on that port | Old stack with the same slug: Fase 3, *Leftovers from an earlier round*. Another app: Phase 7.1 with +10; never stop another stack without asking |
 | Other port in `.env.local` but the stack uses 54322 | Stack started with a separate `docker compose`, without `--env-file .env.local` | Stop and start with `pnpm dev` (it passes the flag) |
 | `dependency failed to start: container … is unhealthy` | `db/init` fails, or a volume from an older attempt | Have `docker compose --env-file .env.local logs postgres` pasted; throw away an old volume only with permission |
 | `role "app_migrator" does not exist` | The volume already existed before `db/init` (init runs only on an empty volume) | The owner decides: clean up the old stack with the block in Fase 3, *Leftovers from an earlier round*, and again — destroys that database |
-| dbmate `permission denied for database app` | Run as the wrong role | Only through `pnpm db:migrate` / `scripts/db-migrate.sh` (uses `MIGRATOR_DATABASE_URL`) |
-| `doctor.sh`: ✗ git hooks are missing | `scripts/bootstrap.sh` not run (completely) | The owner runs `scripts/bootstrap.sh` again (Phase 7.2) |
 | `mise: command not found` in a script | Non-interactive shell without `mise activate` | The owner runs it in a new terminal; you use `~/.local/bin/mise exec --` |
 | Claude Code: sandbox not available / `bwrap: … Permission denied` | `bubblewrap`/`socat` is missing, or AppArmor restricts user namespaces (`sysctl kernel.apparmor_restrict_unprivileged_userns` = 1) | Install the packages; do not change the AppArmor setting yourself, report it |
 | `code: command not found` in Ubuntu | VS Code is missing on Windows or is not on `PATH` | The owner installs VS Code on Windows, opens Ubuntu again and repeats Phase 9 step 1 |
