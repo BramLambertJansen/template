@@ -218,3 +218,112 @@ describe('gate-launchers/AC-26 a word that is not literal hides no command and n
     );
   });
 });
+
+// AC-27: what bash puts in place of a variable is read or refused, also for a program that only reads.
+describe('gate-launchers/AC-27 a variable hides no file and no option from the rules for readers', () => {
+  test.each([
+    'cat ${X:-.env}',
+    'cat "${X:-.env}"',
+    'cat ${X-.env}',
+    'cat ${X:=notes.txt}',
+    'cat ${X:+.env}',
+    'cat ${!X}',
+    'cat ${X/a/b}',
+    'cat ${X:0:4}',
+    'cat < ${X:-.env}',
+    'rg ${X:---pre} sh x',
+    'timeout 5 cat ${X:-.env}',
+    'find . -name x -exec cat ${X:-.env} {} +',
+    'echo ${X:-.env} | xargs cat',
+    'echo ${X:-config/.env.local}',
+    'echo ${X:=notes.txt}; cat $X',
+    'cat .env$X',
+    'cat .e${X}nv',
+    `cat .e$X"nv"`,
+    `cat ".e$X"nv`,
+    'cat {.e$X"nv",a}',
+    'cat .e$1nv',
+    'rg --p${X}re sh x',
+    'rg $X--pre sh x',
+    'cat $".env"',
+    'cat .e$""nv',
+    'rg $"--pre" sh x',
+    'echo ${X[0]:=.en}; cat ${X}v',
+    'echo ${!X:=.en}',
+    'cat .env$X{a,b}',
+    'rg --pre$X{1..1} sh x',
+    'rg {--pre$X,a}{1..1} sh x',
+    'printf -v$X{1..1} PATH /x',
+    'echo ${X[Y[0]]:=.en}; cat ${X}v',
+    'echo ${X[Y=1]}',
+    'echo ${X:Y=1}',
+    'cd . <<EOF\n${X:=.en}\nEOF\ncat ${X}v',
+    'echo <<EOF\n$[X=25519]\nEOF\ncat id_ed$X',
+    'echo "$\\\n(git push origin main)"',
+    'cat <<EOF\n$\\\n(git push origin main)\nEOF',
+    "cat <<EOF\nfoo\\\nEOF\necho '\nEOF\ngit push origin main\necho '",
+    'cat <<E\\\nOF\n$(git push origin main)\nEOF',
+    'cat <<\\\nEOF\n$(git push origin main)\nEOF',
+    "cat <\\\n<EOF\necho '\nEOF\ngit push origin main\necho '",
+    'cat <<"\\E"\nE\necho \'\n\\E\ngit push origin main\necho \'',
+    'cat <\\\n(git push origin main)',
+    '(\\\n(1<<2))\ngit push origin main\n2',
+    '((1<<2))\ngit push origin main\n2',
+    'echo $[X=25519]; cat id_ed$X',
+    'echo "$[X=25519]"; cat id_ed$X',
+    'echo ${X:-${Y:=.en}}; cat ${Y}v',
+    `cat .e$${'X'.repeat(300)}"nv"`,
+    'cat .e$X\\\nY"nv"',
+    'cat .e{$X,a}nv',
+    'cat .env{$,a}X',
+    `cat .e\${${'X'.repeat(300)}}nv`,
+    'cat .e${X\\\n}nv',
+    'cat .e$\\\nX"nv"',
+    'echo ${X:-a .env} | xargs cat',
+  ])('gate-launchers/AC-27 %s is refused', (command) => {
+    expect(ROLES.filter((role) => verdict(command, role) !== 'deny')).toStrictEqual([]);
+  });
+
+  test.each([
+    'TZ=.env; cat $TZ',
+    'TZ=.env && cat "${TZ}"',
+    'TZ=--pre; rg $TZ sh x',
+    'export TZ=x; cat $TZ',
+    'cat $TZ/x; TZ=y',
+    'echo a; cat $_',
+    'find $TMPDIR/* -delete',
+  ])('gate-launchers/AC-27 %s asks', (command) => {
+    expect(verdict(command, undefined)).toBe('ask');
+  });
+
+  test('gate-launchers/AC-27 an ordinary variable keeps its verdict', () => {
+    const allowed = [
+      'cat $X',
+      'cat a |\\\n  head -3 \\\n  -q',
+      'cat <<\\EOF\n$(x)\nEOF',
+      'cat <<EOF\n$X ${X} ${X:-a}\nEOF',
+      "cat <<'EOF'\n${X:=a} \\\n$[1]\nEOF",
+      'cat "${X}/a.txt"',
+      'echo "$X" ${#X} $? $1',
+      'echo "${X:-none}"',
+      '[ -n "${X:-}" ]',
+      'test -z "${X-}"',
+      'TZ=UTC pnpm test',
+      "rg '${X:-a}' src",
+      'rg \\$X src',
+      'cat $TMPDIR/x',
+      'grep "x$" a',
+      'grep x$ a',
+      'echo "${A[@]}" "${#A[@]}" "${X%.ts}" "${X##*/}"',
+      'cat "${A[0]}"',
+      'cat $X-{a,b}',
+      'cat $X\\\n',
+      'cat $X/{a,b} ${X}{a,b} "$X"{a,b}',
+      'echo "${X:-${Y:-none}}"',
+      'echo "a $X \\\n b"',
+    ];
+    expect(allowed.map((command) => [command, verdict(command, undefined)])).toStrictEqual(
+      allowed.map((command) => [command, 'allow']),
+    );
+  });
+});

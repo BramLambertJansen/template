@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { ASSIGNMENT, gitSubcommand, globTekstRegex, heredocsBeide, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -967,6 +967,10 @@ function gitMapMelding(file) {
  */
 function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(command), onzeker = false }, ctx, decision) {
   refuse(decision, 'raw-command', ...rawForbidden(command, { role, onzeker, plek: { cwd: ctx.cwd, root: ctx.root, feiten } }));
+  const hiddenBy = hiddenLines(command);
+  if (hiddenBy !== null)
+    refuse(decision, 'hidden-command', `${hiddenBy}: the role gate does not see where the text ends, so not what runs; ` +
+      "forbidden, for every role. Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line");
   refuse(decision, 'stale-branch-start', ...staleBranchStart(command));
   refuse(decision, 'reviewer-operators', ...reviewerOperatoren(command, role));
   // The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
