@@ -7,4 +7,4 @@ dbmate = "2.39.0"
 # Secret scanning (framework §6) in pre-commit and CI, always with -c scripts/kit/betterleaks.toml.
 betterleaks = "1.10.1"
 # Known vulnerabilities in pnpm-lock.yaml (framework §6), locally and in .github/workflows/osv.yml, always with osv-scanner.toml.
-osv-scanner = "2.7.1"
+osv-scanner = "2.8.0"
