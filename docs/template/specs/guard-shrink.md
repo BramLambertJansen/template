@@ -204,7 +204,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 - `docs/how-it-works.md` (the Floor row), the checkboxes of ticket 48, and a new changelog fragment `docs/template-changelog.d/claude-project-thread-d6nkez.md`.
 - `pnpm check:budget`: a new kit script is growth, so the PR body needs a `Factory-growth:` line.
 - Not affected: `.kit/starter.json` lists none of these files or skills, so nothing ships to the starter and no new file needs a class;
-  `rails/hooks/**` and `pnpm pr:merge` read the new line as any other. `gebouwd-zonder-nummer/AC-14` stays true: it names the first two headings.
+  `rails/hooks/**` and `pnpm pr:merge` read the new line as any other. `gebouwd-zonder-nummer/AC-14` stays true: it names the first headings.
 - The build edits `.claude/skills/**`, where the sandbox can refuse a write: the main session does it with Edit. No `allowed-tools` changes.
 
 Existing tests that change (R-TEST-02, reason: this spec):
