@@ -719,8 +719,11 @@ const SLEUTELWOORDEN = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'w
  * (`A=1 cmd`) and wrappers (`env`, `sudo`). A keyword also drops out after an assignment or wrapper, where bash does not
  * read it as a keyword: then the role gate at most refuses more (R-ROLE-11).
  * `pathWrappers`: removed wrappers with a path (`/usr/bin/env`, `./env`); that can be any program.
+ * `closed`: removed launchers behind which nothing is released. `chdir`: the directory a launcher starts the command in.
+ * `locks`: lock files of `flock`. `unknown`: the first option outside the launcher table (spec rolhek-starters).
  * @param {readonly string[]} words
- * @returns {{ assignments: string[], argv: string[], pathWrappers: string[] }}
+ * @returns {{ assignments: string[], argv: string[], pathWrappers: string[], closed: string[], chdir: string | null,
+ *   locks: string[], unknown: { launcher: string, option: string } | null }}
  */
 export function splitCommand(words) {
   let index = 0;
@@ -738,7 +741,7 @@ export function splitCommand(words) {
     // `function NAAM`: the name drops out too; the body (`{ b`) follows in the same segment.
     index += 1;
   }
-  return { assignments, argv: words.slice(index), pathWrappers };
+  return { assignments, argv: words.slice(index), pathWrappers, closed: [], chdir: null, locks: [], unknown: null };
 }
 
 /** @typedef {{ writes: string[], deletes: string[], trees?: string[], indexOnly?: boolean }} Targets */

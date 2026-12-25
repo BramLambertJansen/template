@@ -1,0 +1,298 @@
+---
+status: approved
+namespace: rolhek-starters
+---
+
+# Launchers with their own options in the role gate
+
+## Goal
+
+A command behind a launcher with its own options (`nice -n 5 b`, `timeout 5 b`) gets at least the verdict of the same command `b`
+without the launcher, read from the directory the launcher sets, in every rule that reads the command through `splitCommand`.
+
+Route: ultra (a safeguard). A launcher is a program or shell word that starts the command after it. The gap is the one in
+`docs/roadmap.md`, "Wrappers with options and xargs option values in the role gate". The role gate stays a safety net, not a
+boundary (R-ROLE-10).
+
+## Roles and who sees what
+
+- Every role gets the same reading of a launcher. What a role may do does not change.
+- **Tester:** writes the tests, before the build. **Developer:** changes `rails/hooks/lib/`. If the role gate refuses the
+  developer there, the main session makes that change.
+- **Owner:** approves and lands the PR (`rails/hooks/**`).
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Routes and error codes
+
+n/a — no API route, permission or error code. The refusal ids of the role gate stay the closed list in
+`rails/hooks/lib/refusal-rules.mjs`; no id is added.
+
+## Integration
+
+n/a — no external service.
+
+## Copy the shape of
+
+- `starter/hooks/guard.mjs`: `WRAPPER_OPTIONS`, `optionWidth` and `unwrap`: one table per launcher with flags and value options,
+  and an option outside the table is refused.
+- `rails/hooks/lib/shell.mjs`: `splitCommand`, the one place that finds the command word.
+- `test/hooks/rolhek-aanvalscorpus.ts`: forms as functions from a base to a command.
+
+## Reuse and UX
+
+No UI, new module or dependency. The table and its reader stand next to `splitCommand` in `rails/hooks/lib/shell.mjs`.
+
+**The refusal, verbatim** (id `hidden-command`, every role):
+
+`` `<option>` of `<launcher>` is not known to the role gate, so it does not see what runs; forbidden, for every role. Route: run the command without the launcher, or write the option in full ``
+
+**For the reviewer, verbatim** (id `reviewer-read-list`):
+
+`` reviewer: the launcher `<launcher>` is forbidden here; framework §8 ``
+
+## How it works
+
+### The table
+
+One table replaces the set `WRAPPERS`. A launcher is found with `programName`, as today.
+
+| Launcher | Flags | Options with a value | Runs no command | Word before the command |
+|---|---|---|---|---|
+| `sudo` | `-A -B -E -H -k -n -P -S`, `--askpass --bell --preserve-env --set-home --reset-timestamp --non-interactive --preserve-groups --stdin` | `-C -g -p -r -t -T -u -U`, `--close-from --group --prompt --role --type --command-timeout --user --other-user`; directory: `-D`, `--chdir` | `-K -l -v -V`, `--remove-timestamp --list --validate` | none |
+| `doas` | `-n` | `-u` | none | none |
+| `env` | `-i - -0 -v`, `--ignore-environment --null --debug` | `-u -a`, `--unset --argv0`; directory: `-C`, `--chdir` | none | none |
+| `command` | `-p` | none | `-v -V` | none |
+| `exec` | `-c -l` | `-a` | none | none |
+| `time` | `-p -v`, `--portability --verbose` | `-f`, `--format` | none | none |
+| `nohup` | none | none | none | none |
+| `nice` | `-<n>`, `--<n>` (a number) | `-n`, `--adjustment` | none | none |
+| `ionice` | `-t`, `--ignore` | `-c -n`, `--class --classdata` | `-p`, `--pid` | none |
+| `timeout` | `-f -p -v`, `--foreground --preserve-status --verbose` | `-k -s`, `--kill-after --signal` | none | the duration |
+| `stdbuf` | none | `-i -o -e`, `--input --output --error` | none | none |
+| `setsid` | `-c -w`, `--ctty --wait` | none | none | none |
+| `flock` | `-e -F -n -o -s -u -x`, `--exclusive --no-fork --nonblock --close --shared --unlock --verbose` | `-w`, `--timeout --wait` | none | the lock file or descriptor |
+
+`--help` and `--version` run no command, for every launcher except the shell words `command`, `exec` and `time`.
+
+Options that are left out on purpose, and so are refused: those that run a text or a shell (`sudo -s`, `sudo -i`, `flock -c`), change
+the root (`sudo -R`), put the command in the background (`sudo -b`, `setsid -f`), hide that it did not run (`flock -E`), write a
+file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
+
+### Reading the options
+
+1. Options are read up to the first word that is no option, or up to and including `--`.
+2. A short cluster is read letter by letter. A flag goes on to the next letter. A value option takes the rest of the word, or the
+   next word when nothing is left (`-oL`, `-n5`, `-nu root`).
+3. A long option counts only in full. `--name=value` is one word, `--name value` two. A flag also accepts `=value` when it is
+   `--preserve-env`. An abbreviation is unknown.
+4. After the options the word before the command drops out (last column).
+5. Then `splitCommand` goes on as today: assignments (`env -u X A=1 b`), keywords and the next launcher. Once a launcher is removed,
+   a word in the command position that starts with `-` is always `unknown`, also after an assignment, after `--` or after the word of
+   point 4: `sudo A=1 -n b`, `env -- - b`, `flock <file> -c <text>`. `unknown` names the last launcher removed.
+6. An option that runs no command, or a launcher with nothing after it, gives an empty `argv`.
+7. An unknown option stops the reading. `argv` starts at that option, as today, and `unknown` names it.
+
+### What `splitCommand` returns
+
+`assignments`, `argv` and `pathWrappers` keep their meaning. New:
+
+| Field | Meaning | Who reads it |
+|---|---|---|
+| `closed: string[]` | removed launchers that had an option, or are not one of the seven known today (`sudo`, `env`, `command`, `time`, `nohup`, `exec`, `nice`) | the rules that release something: `leestAlleen`, `startNiets`, `reviewerBash` |
+| `chdir: string \| null` | the directory the launcher starts the command in; within one launcher the last one counts, nested ones are joined | `writeTargets`, the self-loading check, the fresh-main rule |
+| `locks: string[]` | the lock file of each `flock`, already joined with the directory in force where that `flock` stands; callers never join it again, but read it from the working directory of the segment, like a redirect. A number without a command after it is a descriptor and does not count; with a command it is a file name | `writeTargets`, the self-loading check |
+| `unknown: { launcher: string, option: string } \| null` | the first option outside the table, or the word with `-` from point 5 | `decideBash` |
+
+### Decisions
+
+- **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
+  (`rails/hooks/lib/verse-main.mjs`) go: each repaired leftover options for one rule only.
+- **The table is not shared with the starter guard.** `starter/hooks/guard.mjs` is copied to an app as one file and imports only
+  Node. `rails/hooks/lib/` does not go along. A shared file would change what an app gets, and that is stage G. AC-15 keeps the two
+  alike until then.
+- **An unknown option is refused for every role**, as in the starter guard. A question would let an unattended session stop on a
+  typing error, and passing is the gap itself. The table holds the documented options in common use, so that ordinary commands stay
+  allowed (AC-10).
+- **A changed directory is followed, not refused.** `docs/operations/gedragsbaseline.md` starts its run with `env -C <copy>`, and the
+  self-loading check follows `env -C` today. `sudo -D` gets the same treatment.
+- **A release stays closed.** In a rule that releases something, reading further may only add refusals. Such a rule gets `closed` and
+  releases nothing behind such a launcher.
+- **The lock file of `flock` is a write target**, because `flock` creates it. The self-loading check sees it that way today,
+  since it reads every word of a program it does not know as a target. `writes` holds the redirects first, then the locks, then the
+  command's own targets. `archiefViaBash` gets the locks counted with the redirects, also when `indexOnly` drops the own targets, so its
+  `git mv` exception never covers a lock file.
+- **`env -S` keeps its own refusal** (`envSplitsString`), which also finds abbreviations and clusters. It then gives no second
+  reason.
+- **`COMMAND_WRAPPERS`** in `rails/hooks/lib/rolhek.mjs` takes its names from the table, plus the ones it has now that are not in
+  it (`coproc`, `watch`, `chroot`, `unbuffer`, `parallel`, `script`). One list, so a new launcher cannot be in one and not in the other.
+  Every word behind such a name still has to be literal; the comment there no longer gives unreadable options as the reason.
+- **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `verborgenGhIssue`, also tests
+  `COMMAND_WRAPPERS`, which has all its other names.
+- **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/verse-main.mjs`. Removed there first, it would never reach the table with its options.
+
+## Acceptance criteria
+
+`b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLLEN` in
+`test/hooks/rolhek-aanvalscorpus.ts`.
+
+- **rolhek-starters/AC-1** — Every launcher form keeps the refusal.
+  - Forms: `sudo -E b`, `sudo -nu root b`, `sudo --user=root -- b`, `doas -n b`, `env -i b`, `env - b`, `env -u X b`,
+    `env --unset=X b`, `env -- b`, `/usr/bin/env -i b`, `command -p b`, `time -p b`, `exec -cl b`, `exec -a x b`, `nohup -- b`,
+    `nice -n 5 b`, `nice -n5 b`, `nice -5 b`, `nice --adjustment=5 b`, `ionice -c 3 b`, `timeout 5 b`, `timeout -k 1 -s KILL 5 b`,
+    `timeout --signal=KILL 5 b`, `stdbuf -oL -e 0 b`, `setsid -w b`, `flock -n /tmp/l b`, `flock -w 5 /tmp/l b` and
+    `sudo -E nice -n 5 timeout 5 b`.
+  - Bases, at least one for each: push to `main`, force-push, skipping hooks, a changed hooks path, a delete outside the worktree, a
+    write to a protected path, a write to a self-loading path, a write in `.git`, a gate label, a `gh` alias, and a secret file.
+  - For every base, form and role: the verdict is at least that of `b`, and every reason that `b` gives is among the reasons.
+  - A base that passes for every role makes the test red. The number of cases equals forms × bases × roles.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-2** — An assignment after the options of `env` or `sudo` counts as one before the command:
+  `env -u X LEFTHOOK=0 git commit -m x` and `sudo -E LEFTHOOK=0 git commit -m x` are refused with the reason of
+  `LEFTHOOK=0 git commit -m x`.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-3** — `splitCommand` returns the exact fields for one row per cell of the table: each flag, each value
+  option in every form it has (next word, attached, `=`), a cluster that ends in a value option, `--`, the word before the
+  command, nested launchers, nested directories, and `locks` for `flock 9 ls` (`9`) and `flock -n 9` (none). The expected values stand literally in the test, not derived from the table.
+  Test: `test/hooks/shell-launchers.test.ts` (new)
+- **rolhek-starters/AC-4** — An unknown option is refused for every role, with the id `hidden-command` and the text above:
+  `sudo --weird v ls`, `sudo -s`, `nice --adj=5 ls`, `env --ch=docs ls`, `timeout --sig KILL 5 ls`, `setsid -f ls`,
+  `flock /tmp/l -c ls`, `time -o x ls`, `sudo A=1 -n ls`, `env -- - ls` and `sudo -e lefthook.yml`.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-5** — `env -S'ls'`, `env -u X -vS'ls'` and `env --split-string=ls` give exactly one `hidden-command`
+  reason, the one of `env -S`.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-6** — A launcher that runs no command gives an empty `argv` and no `unknown`: `command -v x`, `command -pv x`,
+  `sudo -v`, `sudo -nl`, `ionice -p 1`, `timeout --version`, `env`, `env -0`, `time`, `nice` and `flock -n 9`.
+  Test: `test/hooks/shell-launchers.test.ts` (new)
+- **rolhek-starters/AC-7** — A target of the command counts from the directory of the launcher. For the developer,
+  `env -C rails/hooks/lib tee x.mjs`, `env --chdir=rails/hooks/lib tee x.mjs`, `sudo -D rails/hooks/lib tee x.mjs` and
+  `env -C rails env -C hooks/lib tee x.mjs` get at least the verdict of `tee rails/hooks/lib/x.mjs`.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-8** — A redirect counts from the directory before the launcher, because the shell opens it:
+  `env -C /tmp cat x > lefthook.yml` gets at least the verdict of `cat x > lefthook.yml`, for the developer and the main session.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-9** — The lock file is a write target: `flock .git/x.lock ls` is refused for every role, and
+  `flock lefthook.yml ls` gets at least the verdict of `tee lefthook.yml`. The directory in force where `flock` stands counts:
+  `flock lefthook.yml env -C /tmp ls` also gets at least the verdict of `tee lefthook.yml`, and `env -C .git flock x.lock ls` is refused for
+  every role. `flock /tmp/l git status` is allowed for the main session.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-10** — Ordinary commands stay allowed for the main session, with no reason and no question:
+  `timeout 60 git status`, `timeout -k 5 60 pnpm lint`, `nice -n 10 pnpm typecheck`, `nice pnpm lint`, `env -u X pnpm lint`,
+  `env -i git status`, `env NODE_ENV=test pnpm lint`, `time -p pnpm lint`, `stdbuf -oL pnpm lint`, `setsid -w pnpm lint`,
+  `ionice -c 3 pnpm lint`, `flock -n /tmp/l pnpm lint`, `nohup pnpm dev`, `command -v node`, `env`, `sudo -v`,
+  `timeout 5 cat lefthook.yml`, and the start line of `docs/operations/gedragsbaseline.md` with `/tmp/copy`, `/tmp/extra`, `/tmp/task`
+  and `/tmp/out` filled in.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-11** — A release stays closed behind a launcher in `closed`. For the main session and the developer,
+  `timeout 5 cat scripts/kit/pr-merge.mjs` and `nice -n 5 git log -- scripts/kit/pr-merge.mjs` stay refused, while
+  `cat scripts/kit/pr-merge.mjs` passes.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-12** — For the reviewer and an unknown subagent, `nice -n 5 git log -1`, `timeout 5 git log -1`, `setsid git log -1`
+  and `command -v node` are refused with the reviewer text above, while `git log -1` passes.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-13** — Fresh main reads the same launchers. A new branch behind `nice -n 5`, `time -p`, `env -i`, `setsid` or
+  `flock /tmp/l` without a fetch is refused. A fetch behind `timeout 60`, `timeout -k 5 60` or `nice -n 5` counts as the fetch, and a
+  fetch behind `env -C ../x` does not.
+  Test: `test/hooks/rolhek-verse-main.test.ts`
+- **rolhek-starters/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
+  an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
+  Test: `test/hooks/rolhek-lost-refusals.test.ts`
+- **rolhek-starters/AC-15** — The starter guard allows none of the forms of AC-1 around `rm -rf /`, and none of the commands of AC-4 that
+  run `ls`, with `rm -rf /` in its place. The forms come from the same list as AC-1, so a launcher added for one guard is tried on both.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-16** — In the attack corpus the forms `timeout 5 b`, `stdbuf -o0 b` and `setsid b` leave the accepted list for
+  every base. New forms are `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout -k 1 5 b` and `setsid -w b`; none of them is on the
+  accepted list. The real bash runs the base in each (rolhek-aanvalscorpus/AC-3).
+  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+- **rolhek-starters/AC-17** — `setsid gh issue comment 5 --body x`, `stdbuf -o0 gh issue create -t a -b b`,
+  `flock /tmp/l gh issue edit 5 --title t` and `doas gh issue reopen 5` get, for the main session and every subagent, at least the
+  verdict of the command without the launcher, and every reason of that command is among the reasons.
+  Test: `test/hooks/rolhek-leerpunt.test.ts`
+- **rolhek-starters/AC-18** — The network form also reads past the options: with the pattern `pnpm test:db *`,
+  `timeout 900 pnpm test:db` is refused with the network-form reason, as `env pnpm test:db` is now, and `pnpm test:db` passes that rule.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+- **rolhek-starters/AC-19** — Behind every launcher of the table, also `ionice`, each word has to be literal:
+  `<launcher> ls *.md` is refused for every role, as `time ls *.md` is now.
+  Test: `test/hooks/rolhek-starters.test.ts` (new)
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| A value option without a value (`nice -n`) | no command; the launcher itself reports the error | n/a |
+| A value that starts with a dash (`nice -n -5 b`) | the value, not an option | n/a |
+| `-C` of `sudo` | a number (close-from), not a directory; only `env` has `-C` as directory | n/a |
+| A directory that only the shell knows (`env -C $X b`) | refused as now: behind a launcher every word has to be literal (AC-19) | n/a |
+| A relative directory after a `cd` to an unknown one | stays unknown; the self-loading check refuses or asks as now | n/a |
+| An assignment behind another launcher (`nice A=1 b`) | an assignment, as now, although the system looks for a program with that name | n/a |
+| A real launcher option that the table lacks | refused; accepted false positive (R-ROLE-11). The route is in the text | n/a |
+| A long run behind `timeout` in a network form (`timeout 900 pnpm ui:check`) | refused (AC-18): behind a launcher it would run in the sandbox. Run it bare, with the timeout of the Bash tool | n/a |
+| A command that got a question only because the launcher was unknown (`timeout 5 cat lefthook.yml`) | the question goes; the verdict is that of the command (AC-10) | n/a |
+
+## Also affects
+
+- **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
+  `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
+  `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option).
+- **Callers that need no change**, because they only read `argv`: `forbidden`, `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
+  `veiligLusSegment` and `tmpdirLetterlijk`. The review checks each one. `naCd` and `veiligLusSegment` compare the length of `argv` with
+  that of the words, so a `cd` or a loop behind a launcher stays uncertain. Three more, with their effect:
+  - `zekerGelezen` releases, but asks `leestAlleen` first, and that one reads `closed`;
+  - `vangnetten` with `EXPANSION_SAFE`: behind `function f {` the question on an expanded argument can go, because the gate now sees the
+    program behind the launcher. The verdict is then that of the bare command; accepted;
+  - `archiefViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
+    it only refuses more. Its call in `decideBash` changes only for the count of the locks.
+- **Existing tests that change**, each with the reason in the PR (R-TEST-02):
+  - `test/hooks/rolhek-lost-refusals.test.ts`: AC-14;
+  - `test/hooks/rolhek-aanvalscorpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
+  - `test/hooks/rolhek-leerpunt.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
+    `chroot` stay in it.
+- **Existing tests that stay green unchanged:** `rolhek-gh-allowlist`, `rolhek-zelfladend` (its `env -C` rows), `rolhek-lezen`,
+  `rolhek-pr-merge`, `rolhek-github-route-leerpunt`, `rolhek-netwerkvorm*`, `refusal-rule-id`, `shell-lezer-differentieel` and `test/starter/`. No row leaves
+  `BASISSEN`, `TOEGESTAAN` or `PADCORPUS`, so `test/hooks/dropped-rows.json` gets no line.
+- **Docs in the same PR:**
+  - `docs/operations/agent-doorloop.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` lose the launchers;
+    both name the refusal of an unknown option;
+  - `docs/roadmap.md`: the item keeps only the xargs option values, `coreutils --coreutils-prog` and the `gh` flag between group and
+    action, with a title that says so. "Known gaps in the role gate" loses `timeout 5 b`, `stdbuf -o0 b` and `setsid b`, and its pointer
+    to wrappers with options;
+  - `docs/template/specs/rolhek-aanvalscorpus.md`: the two form lists and the example under "Gap per program";
+  - `docs/plans/backlog/guard-test-strength.md`: "A gap in the role gate itself" says that this spec closes it; what stage G must keep stays;
+  - `docs/framework.md`: R-ROLE-11 names the unknown launcher option as an accepted false positive, and R-ROLE-10 as in OV-1;
+  - a fragment in `docs/template-changelog.d/`.
+- **Checks:** `pnpm ratchet` (AC coverage and docs) and `pnpm check:roadmap`. Not touched: `check:migrations`, `check:secdef`, `test:db`,
+  policies, `test/security/resources.ts`; no permission, so no test per forbidden role.
+
+## Out of scope
+
+- The rest of the roadmap item: `xargsCall`, `coreutils --coreutils-prog` and the `gh` flag between group and action. Each is another
+  reader than `splitCommand`, with its own false positives; none is trivial.
+- Programs that take a command but are not in the table. They keep the treatment they have now.
+- `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
+- A change in `starter/hooks/guard.mjs`, and one engine for both guards (stage G, D23).
+
+## Test plan
+
+- The build starts after PR #1751 has landed, on a fresh `main`: that PR changes `rails/hooks/lib/rolhek.mjs`. This spec names functions,
+  not lines.
+- Order: spec review; the developer puts the new fields on `splitCommand` with empty values; the tester writes the tests; the
+  developer builds.
+- The tester first measures the bare command of every row on `main`. The spec was written from the code and the existing tests.
+  The main session measured the bare commands of AC-10 as allowed on `main`, with `env -C /tmp/copy node a.mjs` for the start line of the
+  behaviour baseline; the tester still measures that line in full. A bare command of AC-10 that is not allowed on `main` goes back to the main session, not into the test as it is.
+- `test/hooks/rolhek-starters.test.ts` and the corpus rows run as data against `decide`; nothing is executed. Only the corpus test
+  runs forms in bash, with `echo` as the base. It has no form with `sudo`, `doas`, `ionice` or `flock`: not every host has them.
+- Red evidence for the PR: AC-1, AC-4, AC-14 and AC-16 on `main` before the build.
+- While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and
+  `test/starter/guard.test.ts`.
+
+## Open questions
+
+None open.
+
+- **OV-1** (decided by the owner, 25 December 2026) — R-ROLE-10 says that the check beforehand "gets no new rule per program any more". It
+  gets the clause "the option table of launchers in `splitCommand` belongs to the reader and is no rule per program", and the table covers
+  every launcher above. The table refuses no program: it only finds the command that the existing rules judge.
