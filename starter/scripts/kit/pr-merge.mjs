@@ -244,6 +244,19 @@ export function numberFrom(args) {
   return Number(args[0]);
 }
 
+/**
+ * The environment for `gh` and `git` (spec kit-script-input). @param {Record<string, string | undefined>} env
+ * @returns {Record<string, string | undefined>}
+ */
+export function programEnv(env) {
+  return { ...env };
+}
+
+/** `<owner>/<repo>` of an origin on github.com, else null. @param {string} url @returns {string | null} */
+export function originRepository(url) {
+  return url === '' ? null : '';
+}
+
 /** @param {string} endpoint @returns {unknown} */
 function gh(endpoint) {
   try {

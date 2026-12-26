@@ -247,6 +247,11 @@ export function shown(raw) {
   return characters.length > PATH_LIMIT ? `${escaped}…` : escaped;
 }
 
+/** A text that may hold more than a path, on one line of the log and never cut (spec kit-script-input). @param {string} text */
+export function oneLine(text) {
+  return text;
+}
+
 /**
  * What check:kit prints: the lines for the log, then the same text once as an annotation, which may be shorter.
  * @param {'notice' | 'error'} level @param {readonly string[]} lines @param {readonly string[]} [annotated]
