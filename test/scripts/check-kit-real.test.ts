@@ -138,6 +138,7 @@ describe('the real assembly', () => {
         'scripts/kit/kit-compare.mjs',
         'scripts/kit/kit-merged.mjs',
         'scripts/kit/kit-card.mjs',
+        'scripts/kit/kit-release.mjs',
         '.github/workflows/kit.yml',
       ]),
     );
@@ -199,6 +200,7 @@ const TIED_SCRIPTS = [
   'check:secdef',
   'check:snapshot',
   'format:check',
+  'kit:update',
   'lint',
   'new:resource',
   'pr:merge',

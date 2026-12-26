@@ -278,7 +278,7 @@ The notes:
 | A comment that does not come along | `<file>: your comment does not come along: <line>` |
 | An adopted addition | `docs/app-skills/<name>.md: the kit took over an addition to <name>. Look whether yours can go.` |
 
-What is printed, sections without lines left out:
+What is printed, sections without lines left out, with one newline at the end:
 
 ```text
 kit:update: <old tag> to <new tag> fits this app. Nothing was written.
@@ -300,7 +300,7 @@ Make again after the update:
 This only shows the update. It says nothing about the checks of the app: they run after it.
 ```
 
-With blocks the first line is `kit:update: <old tag> to <new tag> does not fit this app yet (blocks: <n>). Nothing was written.`, `Blocks (<n>):` is the first section, and the last line is `What to do: solve the blocks on this branch, commit, and run this again.` The card is not listed: it changes at every update. `<sha>` is the first seven characters.
+With blocks the first line is `kit:update: <old tag> to <new tag> does not fit this app yet (blocks: <n>). Nothing was written.`, `Blocks (<n>):` is the first section, and the last line is, in place of the one above, `What to do: solve the blocks on this branch, commit, and run this again.` The card is not listed: it changes at every update. `<sha>` is the first seven characters.
 
 A path, key, name, version or line that comes from a file goes through `shown()`; a whole line of `differencesOf()` is safe already. A message that is printed for an error goes through `oneLine()`. No text of git or Node is printed.
 
@@ -397,7 +397,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-57** (risk) — Given an app and a new release that each have a `kit-plan-show.mjs` that leaves its own mark, then only that of the new release runs. Test: `test/scripts/kit-update-command.test.ts` (new)
 - **kit-update/AC-58** (risk) — Given `GH_TOKEN`, `NODE_OPTIONS`, `GIT_DIR`, `npm_config_x`, `HOME` and a proxy in the environment, and a release that writes down how it is started, then exactly the arguments of the contract, only `PATH` and `TMPDIR` in the environment, the temporary folder as working directory, and there `scripts/kit/` of the new release and no other file of it. Test: `test/scripts/kit-update-command.test.ts` (new)
 - **kit-update/AC-59** (risk) — Given a run that fits, one with a block, one that is refused and one whose update code crashes, then for each every file of the worktree and of the git directory is the same before and after, and the temporary folder is gone. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-60** (risk) — Given an `origin` elsewhere, and `GIT_CONFIG_COUNT` that sends `https://github.com/` to a starter with another release, then the only address that is fetched is that of `STARTER`, and the other starter is not used. Test: `test/scripts/kit-update-command.test.ts` (new)
+- **kit-update/AC-60** (risk) — Given an `origin` elsewhere, and `GIT_CONFIG_COUNT` that sends `https://github.com/` to a starter with another release, then the only address that is fetched is that of `STARTER`, and the other starter is not used; and given `GH_TOKEN` and `GITHUB_TOKEN`, then no `git` that the launcher starts for the fetch has them. Test: `test/scripts/kit-update-command.test.ts` (new)
 - **kit-update/AC-61** (risk) — Given a `git` in `node_modules/.bin`, one for an empty `PATH` entry and one in a folder `tools/` (example) of the app that stands on `PATH` by its full path, all before the ordinary one, then none of them is started, by the launcher or by the update code. Test: `test/scripts/kit-update-command.test.ts` (new)
 - **kit-update/AC-62** — Given staged, changed and untracked files, then the output is that of the commit; also on `main` and in a linked worktree. Test: `test/scripts/kit-update-command.test.ts` (new)
 - **kit-update/AC-63** (risk) — Given no argument, two, `--` before the tag, `v0.7.0`, `template-v0.7`, `template-v00.7.0` or a tag with a newline, then R1 and no `git` is started; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
@@ -464,7 +464,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 | check-kit, "Broken on `main`" | `kit-release.mjs` joins the files that break the check |
 | check-kit/AC-29 and AC-32 | `scripts/kit/kit-release.mjs` (new) joins the modules they list |
 
-**Existing tests that change**, all in 1b, because the behaviour or the list of files does: `test/scripts/check-kit-fixture.ts` and `test/scripts/check-kit-starter-fixture.ts` (`kit-release.mjs` in their releases, so one kit file more in the counts of `check-kit-fixture.ts` and `test/scripts/check-kit-starter.test.ts`), the lists of modules in `test/scripts/check-kit-release.test.ts` and `test/scripts/check-kit-starter-trust.test.ts`, `TIED_SCRIPTS` and the list of AC-32 in `test/scripts/check-kit-real.test.ts`, and both lists in `test/scripts/starter-started-scripts.test.ts`. Nothing else in the tests of `check:kit` changes, in 1a nothing at all: that is the proof that its verdicts stay the same.
+**Existing tests that change**, all in 1b, because the behaviour or the list of files does: `test/scripts/check-kit-fixture.ts` and `test/scripts/check-kit-starter-fixture.ts` (`kit-release.mjs` in their releases, so one kit file more in the counts of `check-kit-fixture.ts`, `test/scripts/check-kit-card.test.ts` and `test/scripts/check-kit-starter.test.ts`), the lists of modules in `test/scripts/check-kit-release.test.ts` and `test/scripts/check-kit-starter-trust.test.ts`, `TIED_SCRIPTS` and the list of AC-32 in `test/scripts/check-kit-real.test.ts`, and both lists in `test/scripts/starter-started-scripts.test.ts`. Nothing else in the tests of `check:kit` changes, in 1a nothing at all: that is the proof that its verdicts stay the same.
 
 **Docs, 1b.** `starter/docs/landing-boundary.md`: `scripts/kit/kit-release.mjs` (new) joins the list in "When check:kit is broken on main", and after "The kit check" comes the section below. Not in the files that every session loads: their budget is full.
 

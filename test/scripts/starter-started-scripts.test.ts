@@ -183,6 +183,7 @@ describe('the package scripts of the starter', () => {
       'github:ruleset': 'node scripts/github-ruleset.mjs',
       'pr:merge': 'node scripts/kit/pr-merge.mjs',
       'schema:from-ci': 'node scripts/kit/schema-from-ci.mjs',
+      'kit:update': 'node scripts/kit/kit-update.mjs',
     });
   });
 
@@ -218,6 +219,7 @@ const TIED = [
   'check:secdef',
   'check:snapshot',
   'format:check',
+  'kit:update',
   'lint',
   'new:resource',
   'pr:merge',
