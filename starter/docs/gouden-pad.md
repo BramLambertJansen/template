@@ -33,7 +33,7 @@ writing; if a target already exists, nothing is written.
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/specs/<name>.md` from `docs/specs/_template.md` (routes, error codes, texts, ACs,
    test plan).
 2. **Migration** with RLS (enabled and forced), explicit grants and policies using `(select app.current_user_id())`, or a
-   view owned by `app_definer`. pgTAP per policy by name: `db/tests/`. A new function gets a row in
+   view owned by `app_definer`. Names that start with `kit_` are the kit's (skill `migration`, step 1). pgTAP per policy by name: `db/tests/`. A new function gets a row in
    `db/tests/app/functions.psql`. `db/tests/schrijfbaarheid.sql` guards mandatory insert fields and read visibility for
    deletes by `app_definer`: a trigger as an insert source or a newly detected delete table needs an executed probe, in
    `db/tests/app/writability.psql` with its sample rows in `db/tests/app/writability-rows.psql`. A table with a period

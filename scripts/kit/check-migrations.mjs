@@ -18,13 +18,16 @@
 // - anything else: no exception. A file that only the worktree lacks counts as the template, otherwise one PR could delete
 //   it and add a card of its own. A file beside a card in "bestaand" is one that an app from the starter added itself,
 //   and it would name a template of its own choice.
+// Names and versions that are kept for the kit (spec kit-names, scripts/kit/kit-names.mjs): `reservedVerdict` judges
+// the added migrations, with the same exception in an app. Which side a repository is on says "bestaand" alone.
 import { execFileSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { downDeel, statements, upDeel } from './check-secdef.mjs';
 import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
-import { CARD, entriesOf, fileValue, objectIn } from './kit-card.mjs';
+import { CARD, entriesOf, fileValue, objectIn, shown } from './kit-card.mjs';
+import { reservedLines } from './kit-names.mjs';
 import { migrationSafetyLines } from './migration-safety.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
@@ -582,33 +585,77 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
 }
 
 /**
+ * @param {string} root
+ * @param {string} bestaand
+ * @returns {string[]} the paths of the added migrations, sorted
+ */
+function addedMigrations(root, bestaand) {
+  return ouderToegevoegd(root, bestaand)
+    .toegevoegd.filter((pad) => path.posix.dirname(pad) === DIR && pad.endsWith('.sql'))
+    .toSorted();
+}
+
+/**
+ * What is left of the findings in an app once a migration that is unchanged from the template or the kit is taken out.
+ * The template ref or the birth card is read only when there is a finding.
+ * @param {string} root
+ * @param {Pick<Vergelijking, 'bestaand' | 'templateRef'>} vergelijking
+ * @param {readonly { pad: string, fouten: string[] }[]} rood the migrations with a finding
+ * @returns {{ rood: readonly { pad: string, fouten: string[] }[], templateOntbreekt: boolean }}
+ */
+function ownFindings(root, { bestaand, templateRef }, rood) {
+  const source = rood.length > 0 ? exemptionSource(root, bestaand) : 'none';
+  if (source === 'none') return { rood, templateOntbreekt: false };
+  if (source === 'card') {
+    const kitFiles = cardKitFiles(root) ?? new Map();
+    return { rood: rood.filter(({ pad }) => !asOnCard(root, kitFiles, pad)), templateOntbreekt: false };
+  }
+  if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined)
+    return { rood, templateOntbreekt: true };
+  return { rood: rood.filter(({ pad }) => !inTemplate(root, templateRef, pad)), templateOntbreekt: false };
+}
+
+/**
  * The safety rules on the added migrations (spec migration-safety). In an app a migration that is unchanged from the
- * template or the kit is exempt; the template ref or the birth card is read only when an added migration has an error.
+ * template or the kit is exempt.
  * @param {string} root
  * @param {Pick<Vergelijking, 'bestaand' | 'templateRef'>} vergelijking
  * @returns {Oordeel}
  */
-function veiligheid(root, { bestaand, templateRef }) {
-  const rood = ouderToegevoegd(root, bestaand)
-    .toegevoegd.filter((pad) => path.posix.dirname(pad) === DIR && pad.endsWith('.sql'))
-    .toSorted()
+function veiligheid(root, vergelijking) {
+  const rood = addedMigrations(root, vergelijking.bestaand)
     .map((pad) => {
       const bestand = { naam: path.posix.basename(pad), sql: readFileSync(path.join(root, pad), 'utf8') };
       return { pad, fouten: migrationSafetyLines([bestand]) };
     })
     .filter(({ fouten }) => fouten.length > 0);
-  const alle = rood.flatMap(({ fouten }) => fouten);
-  const source = alle.length > 0 ? exemptionSource(root, bestaand) : 'none';
-  if (source === 'none') return { fouten: alle, templateOntbreekt: false };
-  if (source === 'card') {
-    const kitFiles = cardKitFiles(root) ?? new Map();
-    const own = rood.filter(({ pad }) => !asOnCard(root, kitFiles, pad));
-    return { fouten: own.flatMap(({ fouten }) => fouten), templateOntbreekt: false };
-  }
-  if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined)
-    return { fouten: alle, templateOntbreekt: true };
-  const eigen = rood.filter(({ pad }) => !inTemplate(root, templateRef, pad));
-  return { fouten: eigen.flatMap(({ fouten }) => fouten), templateOntbreekt: false };
+  const own = ownFindings(root, vergelijking, rood);
+  return { fouten: own.rood.flatMap(({ fouten }) => fouten), templateOntbreekt: own.templateOntbreekt };
+}
+
+/**
+ * The side that the comparison commit puts the repository on (spec kit-names), so no branch chooses it: a birth card,
+ * or one that cannot be seen to be absent, makes an app.
+ * @param {string} root
+ * @param {string} bestaand
+ * @returns {import('./kit-names.mjs').Side}
+ */
+function sideOf(root, bestaand) {
+  const gates = gitOf(root, ['show', `${bestaand}:${GATES}`]);
+  if (commitHasCard(root, bestaand) || gates === undefined) return 'app';
+  return isTemplateGates(gates, ['onderhoud', 'maintenance']) ? 'kit' : 'app';
+}
+
+/**
+ * The line that closes the findings of a migration in an app: it may be one of the kit that was changed.
+ * @param {string} pad
+ * @param {boolean} opMain
+ */
+function closingLine(pad, opMain) {
+  const advice = opMain
+    ? 'do not change it or put it back: the owner decides'
+    : 'put the file and the card back as the kit release has them';
+  return `${shown(pad)}: did a kit release bring this migration? Then ${advice}`;
 }
 
 /**
@@ -657,6 +704,33 @@ export function migratieOordeel(root = '.', base = BASE, templateRef = TEMPLATE_
 }
 
 /**
+ * The names and versions that are kept for the kit (spec kit-names), judged on the added migrations.
+ * @param {string} [root]
+ * @param {string} [base]
+ * @param {string} [templateRef]
+ * @returns {Oordeel}
+ */
+export function reservedVerdict(root = '.', base = BASE, templateRef = TEMPLATE_REF) {
+  const { bestaand, opMain = false } = vergelijkingspunt(root, base) ?? {};
+  const added = bestaand === undefined ? [] : addedMigrations(root, bestaand);
+  if (bestaand === undefined || added.length === 0) return { fouten: [], templateOntbreekt: false };
+  const side = sideOf(root, bestaand);
+  const migrations = added.map((pad) => ({
+    naam: path.posix.basename(pad),
+    sql: readFileSync(path.join(root, pad), 'utf8'),
+  }));
+  const versions = readdirSync(path.join(root, DIR)).flatMap((naam) => NAAM.exec(naam)?.[1] ?? []);
+  const rood = reservedLines(side, migrations, { onMain: opMain, versions }).map(({ naam, lines }) => ({
+    pad: `${DIR}/${naam}`,
+    fouten: lines,
+  }));
+  if (side === 'kit') return { fouten: rood.flatMap(({ fouten }) => fouten), templateOntbreekt: false };
+  const own = ownFindings(root, { bestaand, templateRef }, rood);
+  const fouten = own.rood.flatMap(({ pad, fouten: eigen }) => [...eigen, closingLine(pad, opMain)]);
+  return { fouten, templateOntbreekt: own.templateOntbreekt };
+}
+
+/**
  * @param {string} [root]
  * @param {string} [base]
  * @param {string} [templateRef]
@@ -680,21 +754,43 @@ function vertrouwdeTemplateUrl() {
   }
 }
 
+/**
+ * Both verdicts on the repository in the working directory.
+ * @param {string} [templateRef]
+ * @returns {Oordeel}
+ */
+function cliVerdict(templateRef) {
+  const order = migratieOordeel('.', BASE, templateRef);
+  const names = reservedVerdict('.', BASE, templateRef);
+  return {
+    fouten: [...order.fouten, ...names.fouten],
+    templateOntbreekt: order.templateOntbreekt || names.templateOntbreekt,
+  };
+}
+
+/**
+ * The verdicts again with the template fetched from `url`; `fouten` with one line more when it cannot be fetched.
+ * @param {string} url
+ * @param {readonly string[]} fouten those without the template
+ * @returns {string[]}
+ */
+function judgeWithFetched(url, fouten) {
+  try {
+    git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${OPGEHAALDE_REF}`]);
+  } catch {
+    return [...fouten, `${url} cannot be fetched (private or unreachable)`];
+  }
+  return cliVerdict(OPGEHAALDE_REF).fouten;
+}
+
 /** The CLI entry: only when the local template ref is needed and missing (as in CI), fetch the template itself. */
 function main() {
-  let { fouten, templateOntbreekt } = migratieOordeel();
+  let { fouten, templateOntbreekt } = cliVerdict();
   if (templateOntbreekt) {
     const url = vertrouwdeTemplateUrl();
-    if (url === undefined) {
+    if (url === undefined)
       fouten = [...fouten, `template.repository is missing or invalid in origin/main:.claude/gates.json`];
-    } else {
-      try {
-        git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${OPGEHAALDE_REF}`]);
-        ({ fouten } = migratieOordeel('.', BASE, OPGEHAALDE_REF));
-      } catch {
-        fouten = [...fouten, `${url} cannot be fetched (private or unreachable)`];
-      }
-    }
+    else fouten = judgeWithFetched(url, fouten);
   }
   fouten = [...fouten, ...vormFouten('.')];
   if (fouten.length > 0) {

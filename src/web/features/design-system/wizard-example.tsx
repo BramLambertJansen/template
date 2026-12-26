@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
+import { accountPaths } from '#shared/account.ts';
 import {
   Button,
   DescriptionList,
@@ -161,7 +162,7 @@ export function WizardExample({ send = () => Promise.resolve() }: { readonly sen
           }}
         />
       )}
-      <NavLink href="/admin/accounts">Terug naar accounts</NavLink>
+      <NavLink href={accountPaths.accounts}>Terug naar accounts</NavLink>
       <UnsavedChangesGuard
         when={!sent && registration.dirty}
         busy={registration.busy}

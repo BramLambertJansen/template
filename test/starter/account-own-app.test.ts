@@ -8,10 +8,14 @@ import { makeOwnApp } from './fixtures/own-app.ts';
 // Spec account-module, "Closing (PR 7)": the kit tests of the account module hold in an app that chose its own paths,
 // texts, roles, start screens, menu and limit. Those that need a database or a browser are not run here.
 
-// The 49 without those that need a database (`*.int.test.ts`) or a browser (`e2e/`), with the registration test.
+// The 49 without those that need a database (`*.int.test.ts`) or a browser (`e2e/`), with the
+// registration test and the catalogue links.
 const RUNNABLE = [
   ...frozen.tests.filter((file) => !file.startsWith('e2e/') && !file.endsWith('.int.test.ts')),
   'src/web/account-registration.test.tsx',
+  // The links of the catalogue to the accounts screen (AC-103).
+  'src/web/features/design-system/account-links.test.tsx',
+  'src/web/features/design-system/wizard-example-busy.test.tsx',
 ];
 const REPO = path.join(import.meta.dirname, '../..');
 const TIMEOUT_MS = 300_000;

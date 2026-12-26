@@ -5,6 +5,7 @@ soort: gewijzigd
 - The tests of the account module are `kit` (spec account-module, "Closing (PR 7)"; `.kit/starter.json`, `test/starter/account-classes.test.ts`). They take paths, texts, role labels and limits from the app and the kit.
 - `loginRequiresMfa` is a required field of `AuthConfig` (`src/core/api/auth/options.ts`).
 - The web examples in the golden path, the starter golden path and the skill `new-screen` point to the files feature.
+- The example links of the design system to the account screens follow `accountPaths` (`src/web/features/design-system/`): with an own path they led nowhere.
 
 ### Bij een update
 
