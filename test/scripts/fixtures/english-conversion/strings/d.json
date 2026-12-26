@@ -18,8 +18,7 @@
     "src/shared/file-limits.test.ts",
     "src/shared/limits.test.ts",
     "src/shared/permissions.test.ts",
-    "src/shared/roles.test.ts",
-    "src/shared/schemas/auth.ts"
+    "src/shared/roles.test.ts"
   ],
   "acIds": {
     "src/api/app-health-build.test.ts": [{ "ns": "release-versie", "ac": 8 }],
@@ -51,14 +50,14 @@
       "owner": "phase-7"
     },
     { "file": "src/shared/limits.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
-    { "file": "src/shared/limits.test.ts", "text": "schrijven", "class": "other-track", "owner": "phase-7" },
-    { "file": "src/shared/schemas/auth.ts", "text": "Vul een geldig e-mailadres in.", "class": "ui-text" },
-    { "file": "src/shared/schemas/auth.ts", "text": "Vul je wachtwoord in.", "class": "ui-text" },
-    { "file": "src/shared/schemas/auth.ts", "text": "Vul de 6 cijfers in.", "class": "ui-text" },
-    { "file": "src/shared/schemas/auth.ts", "text": "Vul een herstelcode in.", "class": "ui-text" }
+    { "file": "src/shared/limits.test.ts", "text": "schrijven", "class": "other-track", "owner": "phase-7" }
   ],
   "deferred": [],
   "removed": [
+    {
+      "file": "src/shared/schemas/auth.ts",
+      "reason": "moved to src/core/shared/account/schemas.ts (spec account-module)"
+    },
     {
       "file": "src/api/login-policy.test.ts",
       "reason": "moved to src/core/api/account/login-policy.test.ts (spec account-module)"

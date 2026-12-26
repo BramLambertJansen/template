@@ -61,8 +61,6 @@
     "src/web/features/layout/queries.ts",
     "src/web/features/layout/schil-voorbeeld.ts",
     "src/web/features/layout/twee-schillen.test.tsx",
-    "src/web/features/login/login-page.tsx",
-    "src/web/features/login/queries.ts",
     "src/web/index.html",
     "src/web/lib/api.ts",
     "src/web/lib/nav-guard.test.tsx",
@@ -329,12 +327,6 @@
         "ac": 12
       }
     ],
-    "src/web/features/login/login-page.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 4
-      }
-    ],
     "src/web/lib/session-roles.test.ts": [
       {
         "ns": "rollenregister",
@@ -394,6 +386,14 @@
     }
   ],
   "removed": [
+    {
+      "file": "src/web/features/login/login-page.tsx",
+      "reason": "moved to src/core/web/account/login/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/login/queries.ts",
+      "reason": "moved to src/core/web/account/login/ (spec account-module)"
+    },
     {
       "file": "src/web/features/account/account-deel2.test.tsx",
       "reason": "moved to src/web/ (spec account-module)"

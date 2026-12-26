@@ -1,11 +1,7 @@
 import { defineErrorCodes, type ErrorCodeOf } from '#core/shared/errors.ts';
 
-// Error codes of the app (spec accountbeheer, eigen-account). Texts: src/web/copy/errors.ts.
+// Error codes of the app; those of the account module are in core. Texts: src/web/copy/errors.ts.
 export const errors = defineErrorCodes([
-  'INVALID_CREDENTIALS',
-  'INVALID_TOTP',
-  // Backup codes (ADR 0113).
-  'INVALID_BACKUP_CODE',
   // Spec bestandsopslag (part B; ADR 0040 point 10 and 13): checked in the handler against FILE_LIMITS and with stat on
   // complete.
   'FILE_TYPE_NOT_ALLOWED',

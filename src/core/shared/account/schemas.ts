@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../limits.ts';
 
 // Forms around login (spec accountbeheer). The server checks again (Better Auth, ADR 0043); the same limits
-// from limits.ts (test in auth.test.ts).
+// from limits.ts (test in schemas.test.ts).
 export const loginInput = z
   .object({
     email: z

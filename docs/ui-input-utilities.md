@@ -11,7 +11,7 @@ The four components are available via `src/web/ui/index.ts`. The reachable examp
   The eye button gets its accessible name via hidden text, so the password label points only at the field.
   `visibilityLabel` can replace the default text “Wachtwoord tonen”. Disabled also disables the toggle.
   The visibility is local and disappears on unmount; a form reset clears the value via RHF. The sign-in screen uses
-  this component while keeping the existing behavior (`src/web/features/login/login-page.tsx`).
+  this component while keeping the existing behavior (`src/core/web/account/login/login-page.tsx`).
 - `DateInput` uses Input with `type="date"`. The browser takes care of the date display and calendar; form values are
   `YYYY-MM-DD` or an empty string. There is no conversion to Date, UTC or Europe/Amsterdam. Pass `min`, `max`, `step`,
   disabled and readOnly where needed. Validation in Form stays with the zod schema; native limits do not replace it.

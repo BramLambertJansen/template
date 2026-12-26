@@ -223,6 +223,7 @@ const ACCOUNT_SCREENS = [
     component: 'EmailConfirmPage',
     source: '#core/web/account/own-account/email-confirm-page.tsx',
   },
+  { screen: 'login', component: 'LoginPage', source: '#core/web/account/login/login-page.tsx' },
 ];
 const named = (source, name) =>
   `ImportDeclaration[importKind!='type'][source.value='${source}'] > ImportSpecifier[importKind!='type'][imported.name='${name}'][local.name='${name}']`;
@@ -278,9 +279,10 @@ const railConfigs = [
   restrict(
     'route-guard',
     ['src/web/routes/**/*.{ts,tsx}'],
-    ['src/web/routes/login.tsx'],
+    [],
     "Every screen route in src/web/routes sets `beforeLoad: guard('<permissie>')` in createFileRoute(…)({ … }), with guard from " +
-      "'#web/lib/session.ts' (R-WEB-01, R-EXC-03); exception only login.tsx.",
+      "'#web/lib/session.ts', or is the thin form of a screen of the account module: " +
+      '`{ ...accountRoutes.<screen>, component: <Page> }` (R-WEB-01, R-EXC-03).',
     ROUTE_GUARD_SELECTORS,
   ),
   restrict(

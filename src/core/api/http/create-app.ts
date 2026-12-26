@@ -256,6 +256,16 @@ function assertRoutePaths(routes: readonly { readonly contract: Pick<Contract, '
   }
 }
 
+// One role registry (spec account-module, AC-31): with `roles` every route is made with that very registry, compared by
+// identity. Without `roles` there is nothing to compare with.
+function assertOneRegistry<Services>({ roles, routes = [] }: BaseConfig<Services>): void {
+  if (roles === undefined) return;
+  const other = routes.find((route) => route.roles !== roles);
+  if (other === undefined) return;
+  const { method, path } = other.contract;
+  throw new Error(`createApp: route ${method} ${path} was made with another role registry than \`roles\``);
+}
+
 // Startup checks: rate limits, only routes from the kit, partner routes, duplicate and reserved paths (spec
 // route-valkuilen) and the file limits (AC-6: the message names the key).
 function checkConfig<Services>(config: BaseConfig<Services>): void {
@@ -270,6 +280,7 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
     assertPartnerRoute(route, config.integrations);
   }
   assertRoutePaths(config.routes ?? []);
+  assertOneRegistry(config);
   assertPrivacyConfig(config.privacy);
   const { files } = config;
   if (files === undefined) return;
