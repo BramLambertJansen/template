@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
- *   cdpath?: string, unrooted?: boolean }} Env */
+ *   cdpath?: string, unrooted?: boolean, lesson?: () => LessonEnv }} Env */
+/** For #34: the files behind `pnpm issue:leerpunt` are those of `origin/main`, and the kit repositories that the birth card names. @typedef {{ unchanged: boolean, kits: string[] }} LessonEnv */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
  *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[] }} Cmd */
 
