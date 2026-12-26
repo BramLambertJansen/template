@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { safeRequestId } from '../../shared/request-id.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
+import { clearIdleKey } from './idle-clock.ts';
 
 // The only place with fetch (framework §5). Typed on the route contracts from src/shared: the web code imports nothing from src/api.
 // Same-origin with cookie; the browser sends the CSRF headers itself (Sec-Fetch-Site), the client always sets Content-Type (ADR 0041).
@@ -146,6 +147,8 @@ export function createApiClient<Contracts extends readonly AnyContract[]>() {
       body: JSON.stringify({ rol }),
     });
     if (!response.ok) throw await apiError(response);
+    // A new session starts with a new idle time (spec idle-sign-out).
+    clearIdleKey();
   }
 
   return { call, health, buildInfo, devLoginAs };

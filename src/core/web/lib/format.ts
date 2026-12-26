@@ -14,6 +14,8 @@ const dateTime = new Intl.DateTimeFormat(LOCALE, {
   minute: '2-digit',
   timeZone: TIME_ZONE,
 });
+// A time of day without a date (spec idle-sign-out).
+const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: TIME_ZONE });
 const euro = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' });
 const number = new Intl.NumberFormat(LOCALE);
 const relativeTime = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
@@ -63,6 +65,7 @@ function bytes(value: number): string {
 export const format = {
   date: (iso: string): string => date.format(parse(iso)),
   dateTime: (iso: string): string => dateTime.format(parse(iso)),
+  time: (iso: string): string => time.format(parse(iso)),
   cents: (amount: Cents): string => euro.format(amount / 100),
   number: (value: number): string => number.format(value),
   relative,
