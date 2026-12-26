@@ -1,4 +1,4 @@
-// check:secdef (AGENTS.md "`security definer` only with `set search_path = ''`, fully qualified names, owner
+// check:secdef (R-DB-09 "`security definer` only with `set search_path = ''`, fully qualified names, owner
 // `app_definer`", framework §6): reads db/migrations in order, without a database. Every `create function`/
 // `create procedure` with `security definer`:
 //  1. has in the header `set search_path = ''` (or `to ''`), nothing else;

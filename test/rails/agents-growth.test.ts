@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
 // Every session loads AGENTS.md (#1182: 9215 of 9216 bytes, three days after it was trimmed): in the template it may
@@ -166,6 +167,8 @@ const MOVED = {
 
 describe('AGENTS.md points to the path rules', () => {
   test('`AGENTS.md` is under 90 % of its limit, and the paths it names per path rule file are in the `paths:` of that file', () => {
+    if (!inTemplate(ROOT)) return; // An app may let its own file grow.
+
     // 90 % of 9 KB.
     expect(Buffer.byteLength(text('AGENTS.md'))).toBeLessThan(8295);
     const named = namedPaths();
@@ -177,9 +180,13 @@ describe('AGENTS.md points to the path rules', () => {
   });
 
   test('the moved lines are gone from `AGENTS.md` and each of their R-ids stands as a rule in the path rule file that `AGENTS.md` points to', () => {
+    if (!inTemplate(ROOT)) return;
+
     const agents = text('AGENTS.md');
     for (const [file, ids] of Object.entries(MOVED)) {
       expect(agents).toContain(`\`${file}\``);
+      // Contracts are written in src/shared, so the rule on their form (R-CODE-03) loads there too.
+      if (ids.includes('R-CODE-03')) expect(frontMatterPaths(file)).toContain('src/shared/contracts/**');
       for (const id of ids) {
         expectAbsent(agents, new RegExp(id), { recognizes: [id] });
         expect(text(file), `${id} in ${file}`).toContain(`\n- **${id}** `);

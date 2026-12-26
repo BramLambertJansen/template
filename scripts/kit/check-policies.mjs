@@ -1,4 +1,4 @@
-// check-policies (AGENTS.md "per policy a pgTAP test by name", framework §6): every RLS policy in the database has in
+// check-policies (R-DB-05 "per policy a pgTAP test by name", framework §6): every RLS policy in the database has in
 // db/tests/*.sql an assert whose description starts with the policy name ('<naam>: …'). The list of policies comes from
 // pg_policies of the migrated test database (test/datapad/policies.int.test.ts, in pnpm test:db).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
