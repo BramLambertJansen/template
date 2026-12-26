@@ -62,6 +62,8 @@ export async function openRecovery({ script, databaseUrls, authUrl }) {
     // needs sendMail, otherwise sendResetPassword refuses (no fallback to the invitation).
     sendMail,
     appName: APP_NAME,
+    // This process handles no sign-in (it creates accounts and sends mail), so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   });
   return { auth, context: await auth.$context };
 }

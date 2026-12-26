@@ -279,8 +279,8 @@ For `account:recover`:
 ## Acceptance criteria
 
 - **accounts/AC-1** — Given an anonymous visitor, when he opens another route, then he lands on `/login` without a sidebar or topbar. Test: `e2e/accounts.spec.ts`
-- **accounts/AC-2** — Given a `user`, when he logs in, then he sees `/` with the sidebar "Home" and the profile menu on the right in the topbar. Test: `e2e/accounts.spec.ts`
-- **accounts/AC-3** — Given an admin with TOTP, when he enters his password and code, then he sees `/admin` with the link "Accounts". Test: `e2e/accounts.spec.ts`
+- **accounts/AC-2** — Given a `user`, when he logs in, then he sees `/` with the sidebar "Home" and the profile menu on the right in the topbar. Test: `e2e/start-screens.spec.ts`
+- **accounts/AC-3** — Given an admin with TOTP, when he enters his password and code, then he sees `/admin` with the link "Accounts". Test: `e2e/accounts.spec.ts`, `e2e/start-screens.spec.ts`
 - **accounts/AC-4** — Given an admin without TOTP, when he logs in with his password, then he first gets "Tweestapsverificatie instellen"
   and his admin routes give `MFA_REQUIRED` until the code is correct. Test: `test/api/me.int.test.ts`
 - **accounts/AC-5** — Given an admin with MFA, when he invites "Nieuwe Gebruiker" with `nieuw@template.test` as "Gebruiker", then there is a mail in Mailpit and

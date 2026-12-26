@@ -107,7 +107,7 @@ Decisions of the owner (2026-10-10, passed on by the coordinator): for every que
 **Changed existing tests** (each with a reason in the PR, label `gate-wijziging`, owner approval):
 - `test/ui/bundle.test.ts` — reason: "spec design-system: de catalogus hoort nu in de productiebundel; het dev-only-bewijs blijft voor de rolwisselaar".
 - `e2e/design-system.spec.ts` — signs in as admin with MFA first; the test "profielmenu … toont de initialen AV" changes, because the demo shell with "Anna de Vries" is dropped.
-- `e2e/accounts.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" is dropped in name and behavior.
+- `e2e/start-screens.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" is dropped in name and behavior.
 - `src/web/dev/design-system-page.test.tsx` — moves to `src/web/features/design-system/`; content the same.
 - `src/core/shared/permissions.test-helper.ts` — one line `'design-system:read': ['admin']` in `kitExpected`.
 - `test/rails/catalogus.test.ts` — only if it pins the path of the catalog or the exception list.
@@ -180,7 +180,7 @@ components or variants beyond the addition of ADR 0028. The dev role switcher. A
 - **Rails:** `pnpm check:catalogus` (AC-9).
 - **E2E (`pnpm ui:check`, real stack, CSP on):** `e2e/design-system.spec.ts` signs in as admin with MFA first, then axe at 375 and 1280 px
   in light and dark, CSP, no horizontal scrolling, one `main` (AC-3, AC-5), dialog and menu keyboard (existing), no extra
-  `/api/` call (AC-10); a `user` sees the no-access message (AC-2); `e2e/accounts.spec.ts` dashboard link (AC-8).
+  `/api/` call (AC-10); a `user` sees the no-access message (AC-2); `e2e/start-screens.spec.ts` dashboard link (AC-8).
 - **Production build:** the e2e runs against the Vite dev server (`playwright.config.ts`); that the page exists in production is proven by the
   bundle test (AC-6). An e2e against `vite preview` does not exist and is out of scope for this spec.
 

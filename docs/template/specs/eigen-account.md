@@ -223,9 +223,9 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 ## Acceptance criteria
 
-- **eigen-account/AC-1** — Given a signed-in `user`, when they choose "Mijn account" in the profile menu, then they see `/account` with the four sections. Test: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-1** — Given a signed-in `user`, when they choose "Mijn account" in the profile menu, then they see `/account` with the four sections. Test: `e2e/start-screens.spec.ts`
 - **eigen-account/AC-2** — Given `/account`, when they change their name to "Nieuwe Naam", then the message shows "Je naam is opgeslagen." and
-  the profile menu (initials) and `/api/me` show the new name. Test: `e2e/eigen-account.spec.ts`
+  the profile menu (initials) and `/api/me` show the new name. Test: `e2e/eigen-account.spec.ts`, `e2e/start-screens.spec.ts`
 - **eigen-account/AC-3** — Given two sessions of the same user, when they set a new password with the correct current password,
   then the other session is gone (next request 401), they stay signed in themselves, the response contains no `token` and only the new password works. Test: `e2e/eigen-account.spec.ts`
 - **eigen-account/AC-4** — Given an admin with an MFA session, when they change their password, then their new session has strength `mfa` and

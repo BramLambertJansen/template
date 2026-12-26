@@ -44,7 +44,7 @@ export interface AuthConfig {
   readonly sendMail?: SendMail | undefined;
   // Name in those mails; without it the host name of the origin (core does not know the name of the app).
   readonly appName?: string | undefined;
-  readonly loginRequiresMfa?: ((userId: string) => Promise<boolean>) | undefined;
+  readonly loginRequiresMfa: (userId: string) => Promise<boolean>;
   // Idle time of a session in seconds (spec idle-sign-out); without it SESSION_IDLE_SECONDS. The cookie follows:
   // Better Auth sets its Max-Age to the same value.
   readonly sessionIdleSeconds?: number;

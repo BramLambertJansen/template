@@ -133,7 +133,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   without login under one fixed prefix with verifier, time window, size limit, rate limit per IP and inbox, and a check that fails every route outside
   `defineRoute` and outside the list of §3 (exception next to R-EXC-02, §3).
   trigger: `docs/template/adr/0077-externe-koppelingen-via-poorten.md` (owner request, 3 and 4 November 2026)
-- [ ] **ST-17 (P1) — account management as a template module** (after ST-16). Now every app owns the routes, contracts and screens of account management and
+- [x] **ST-17 (P1) — account management as a template module** (after ST-16). Now every app owns the routes, contracts and screens of account management and
   own account as starter code, so every template improvement to them conflicts on a template update.
   **Work:** one module in core with layers api, shared and web, maintained by the template; the app registers routes, services, permissions and screens in
   its composition roots and chooses path and navigation. Core gets its own generated schema from the core migrations and imports nothing from
@@ -142,6 +142,9 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   **Dependencies:** ST-16; decision PR with ADR (A1: contract between zones) that revises R-LAYER-01, R-DB-12 with ADR 0042 and R-WEB-05, then spec and build.
   **Done when:** HTTP paths, contracts, error codes and texts unchanged; existing contract and integration tests green; core imports no app code;
   the browser bundle contains no API code; a template update in the trial app does not conflict in account files.
+  **State:** spec [account-module](template/specs/account-module.md) built, the module is in core and its tests are `kit`.
+  Evidence: `test/starter/account-classes.test.ts` (AC-29, AC-94, AC-95), `test/starter/account-own-app.test.ts` (AC-99). The
+  admin overviews of ST-22 stay under ST-22.
   trigger: the rebuild review §4.3, owner decision 2026-11-06 (file removed; added in commit 39e4148b, ST-16 and ST-17 in `docs/roadmap-archief.md`)
 - [ ] **ST-01 (P0) — actually activate GitHub protection** (phase 1, part 6). GitHub only allows work on `main` via a PR
   with green required checks. Built: `scripts/github-ruleset.sh` with `test/scripts/github-ruleset.test.ts` (#104), `guard.yml` with only the job

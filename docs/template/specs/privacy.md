@@ -196,7 +196,7 @@ n/a — no external service.
   e-mail, creation date and role, `kern.sessies` all his stored session rows (also an expired one) with time and user agent, and no field with a session token,
   password hash, TOTP secret or recovery code. An admin without MFA gets `MFA_REQUIRED`. Test: `test/api/me-export.int.test.ts`
 - **privacy/AC-4** — Given two users A and B, each with sessions, mails, files and audit rows, then the export of A holds no
-  row of B, not in `app.bestanden` either. Test: `test/api/me-export.int.test.ts`
+  row of B, not in `app.bestanden` either. Test: `test/api/me-export.int.test.ts`, `test/api/files-export.int.test.ts`
 - **privacy/AC-5** — Given an audit row in which admin B blocked account A, then that row is in the export of A with
   `actor: "ander"`, without the ID of B and with `details` `{}`, also if the row had an ID in `details`; a row that A wrote himself
   is in it with `actor: "zelf"` and its `details`. Test: `db/tests/export_me.sql`

@@ -37,6 +37,8 @@ const auth = createAuth({
   databaseUrl: authUrl,
   paths: accountPaths,
   sendInvitation: async () => undefined,
+  // This process handles no sign-in (it creates accounts), so the policy is never asked.
+  loginRequiresMfa: () => Promise.resolve(false),
 });
 const migrator = new pg.Pool({ connectionString: migratorUrl, max: 1 });
 

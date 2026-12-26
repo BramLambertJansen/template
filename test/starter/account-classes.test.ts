@@ -6,6 +6,7 @@ import { accountTexts } from '#core/web/copy/account.ts';
 import { defineAccountPaths } from '#core/shared/account/paths.ts';
 import { roleLabels } from '#web/copy/ui.ts';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { assembleApp, removeApps } from '../scripts/helpers/assembled-app.ts';
 import { accountContent, textFragments, textValues } from '../scripts/helpers/e2e-app-content.ts';
 import frozen from './fixtures/account-tests.json' with { type: 'json' };
@@ -131,6 +132,7 @@ let classes = new Map<string, string>();
 // The assembly stops while a file has no class, so only the tests that read the starter assemble it.
 function useStarter(): void {
   beforeAll(() => {
+    if (!inTemplate(REPO)) return;
     app = assembleApp();
     classes = plan(REPO).classes;
   }, 60_000);

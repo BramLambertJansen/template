@@ -306,23 +306,22 @@ layout component is invisible to it and it reports that as an error; give the ro
    search and sorting: `src/core/api/account/accounts.ts`).
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
-8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/core/web/account/accounts/queries.ts`.
+8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/files/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`. An own component of an app is
    exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`; a new kit component
    is exported in `src/web/ui/kit.ts`, with its example in `src/web/features/design-system/`. The list and dialog example is the
-   account module in core: `src/core/web/account/accounts/accounts-page.tsx`, `invite-dialog.tsx` (it imports `src/core/web/ui`
-   and reads its texts with `useAccount()`; an app screen does not). A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
+   files feature: `src/web/features/files/files-page.tsx`, `upload-dialog.tsx` there. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order
    names in `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long, and the route
    builds the cursor with `search.encodeCursor` (`src/core/api/account/accounts.ts`).
    A list with "Meer laden" is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
    page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain
-   `Table` only for a fixed table without pagination or load button. The accounts page still builds its table by hand and is no example for this.
+   `Table` only for a fixed table without pagination or load button.
 10. **Route** with guard: `src/web/routes/_app/bestanden.tsx` (a screen of the account module has a thin route file instead:
     `src/web/routes/_app/admin/accounts.tsx`, spec [account-module](template/specs/account-module.md)); menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
-11. **E2E** per AC with axe at 375 and 1280 px: `e2e/accounts.spec.ts`. After an action that a test repeats, wait for its
+11. **E2E** per AC with axe at 375 and 1280 px: `e2e/files.spec.ts`. After an action that a test repeats, wait for its
     unique result (the new row, for example), not for a toast: toasts stack, so a strict `getByRole('status')` locator
     resolves to two elements from the second time on (lesson #1572; shape: `uploadViaUi` in `e2e/files.spec.ts`).
 

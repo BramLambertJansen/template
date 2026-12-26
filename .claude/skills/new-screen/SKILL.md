@@ -17,7 +17,7 @@ Look up the components and permissions that exist ("Facts" in the repo file), an
 2. **Screen** in `src/web/features/<resource>/` with components from `src/web/ui/index.ts`; in that folder only layout classes. Loading, empty and error through `<AsyncView>`, forms through `<Form>`.
 3. **Text.** All visible text in `src/web/copy/ui.ts`, in the language of the app, by the word list in `src/web/copy/woordenlijst.test.ts`.
 4. **Route** in `src/web/routes/` under the layout route where the screen belongs (existing: `_app`), with `beforeLoad: guard('<permission>')`; the router gives it the ErrorBoundary, do not switch that off. A menu item per role in the navigation list of that shell in `src/web/lib/nav.ts`. Another shell: the part on a second shell in `docs/gouden-pad.md` ("A second shell", in the template still "Een tweede schil").
-5. **E2E** in `e2e/` per acceptance criterion, with `scanAxe` at 375 and 1280 px and without horizontal scrolling (shape: `e2e/accounts.spec.ts`). For the reviewer: `uxScreenshot(page, testInfo, name)` from `e2e/support/ux.ts`, at both widths.
+5. **E2E** in `e2e/` per acceptance criterion, with `scanAxe` at 375 and 1280 px and without horizontal scrolling (shape: `e2e/files.spec.ts`). For the reviewer: `uxScreenshot(page, testInfo, name)` from `e2e/support/ux.ts`, at both widths.
 6. **Proof while building.** `pnpm exec vitest run <path>`, `pnpm typecheck`, `pnpm check:catalogus` and `pnpm ui:check`.
 
 ## Sources

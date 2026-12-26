@@ -1,4 +1,6 @@
+import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { assembleApp, removeApps, runAppTests, type AppRun } from '../scripts/helpers/assembled-app.ts';
 import frozen from './fixtures/account-tests.json' with { type: 'json' };
 import { makeOwnApp } from './fixtures/own-app.ts';
@@ -11,12 +13,14 @@ const RUNNABLE = [
   ...frozen.tests.filter((file) => !file.startsWith('e2e/') && !file.endsWith('.int.test.ts')),
   'src/web/account-registration.test.tsx',
 ];
+const REPO = path.join(import.meta.dirname, '../..');
 const TIMEOUT_MS = 300_000;
 
 describe('the tests of the account module in an assembled app with own choices', () => {
   let app = '';
 
   beforeAll(async () => {
+    if (!inTemplate(REPO)) return;
     app = assembleApp();
     await makeOwnApp(app);
   }, TIMEOUT_MS);
@@ -26,6 +30,8 @@ describe('the tests of the account module in an assembled app with own choices',
   test(
     'account-module/AC-99: they pass, and the routes test of the app fails on the changes',
     async () => {
+      if (!inTemplate(REPO)) return;
+
       const kit: AppRun = await runAppTests(app, RUNNABLE);
 
       expect(kit.status, kit.output).toBe(0);
