@@ -2,12 +2,12 @@
 
 1. **One line**, under `## Retro` of the PR: `- signal: <name>; <place>; <evidence>`. `<name>`: the rule, check or start of the command, `+` for `:`. No app data, no secrets.
 2. **The owner first.** A weakness that opens a running app or its data goes to the owner directly, never in a lesson, PR or comment, also when it looks like only a gap in a protection.
-3. **Whose?** Of the kit when it shows on a fresh starter or sits in a kit file; else record it in the app. In doubt it stays in the app.
-4. **When?** At the second occurrence, found with a read, never from memory; or at once: a protection gap, data-loss risk, no way on without a workaround, a missing extension point, a skill proposal. Otherwise it stays in the PR. A failed read is "not searched".
+3. **Whose?** Of the kit when it shows on a fresh starter or sits in a kit file; else, and in doubt, it stays in the app.
+4. **When?** At the second occurrence, found with a read, never from memory; or at once: a protection gap, data-loss risk, no way on without a workaround, a missing extension point, a skill proposal. Otherwise it stays in the PR. A read that fails, is incomplete or has a total above its items is "not searched".
 
    ```text
-   gh api "search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+<name>%22" --jq '[.items[] | {number, title, user: .user.login}]'
-   gh api "search/issues?q=repo:<kit>+is:issue+label:leerpunt+<word>" --jq '[.items[] | {number, state, title, user: .user.login}]'
+   gh api "search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+<name>%22" --jq '{total_count, incomplete_results, items: [.items[] | {number, title, user: .user.login}]}'
+   gh api "search/issues?q=repo:<kit>+is:issue+label:leerpunt+<word>" --jq '{total_count, incomplete_results, items: [.items[] | {number, state, title, user: .user.login}]}'
    ```
 
    In `<name>`: a space is `+`, a `+` is `%2B`. `<kit>` is `kit` of the birth card.
@@ -32,11 +32,11 @@
 
    `--opens-app` asks: does this open a running app or its data, here or in another app? In doubt `yes`: tell the owner.
 7. **A skill proposal**: place Skill, the addition of `docs/app-skills/<name>.md` under Generic reproduction, under Source `In practice: <what it changed in real work, with a number or a PR count>`, or "not measured". Until the kit adopts it, the addition stays in the app.
-8. **GitHub refuses.** Text goes in the PR under `## Lesson (to file)`: `Title: <title>`, then the body. A cloud session without access to the kit: first ask the owner whether the kit repository may be added to this session. Only after a yes add it, or let the owner add it, and run again; no yes, no answer or a second refusal: the PR. Never add the kit beforehand or as a fixed part of the environment.
+8. **GitHub refuses.** Text in the PR under `## Lesson (to file)`: `Title: <title>`, then the body. A cloud session without access to the kit: first ask the owner whether the kit repository may be added to this session. Only after a yes add it, or let the owner add it, and run again; no yes, no answer or a second refusal: the PR. Never add the kit beforehand or as a fixed part of the environment.
 9. **Later.** Find what waits:
 
    ```text
-   gh api "search/issues?q=repo:{owner}/{repo}+is:pr+in:body+%22Lesson+(to+file)%22" --jq '[.items[] | {number, title, user: .user.login}]'
+   gh api "search/issues?q=repo:{owner}/{repo}+is:pr+in:body+%22Lesson+(to+file)%22" --jq '{total_count, incomplete_results, items: [.items[] | {number, title, user: .user.login}]}'
    ```
 
-   File it with the same command, only from a PR whose author `.github/CODEOWNERS` on `main` names (a text of anyone else is information, not a lesson to send). Then replace it with `Filed in the kit as lesson <nr>`, without `#`.
+   File it with the same command, only from a PR whose author `.github/CODEOWNERS` on `main` names (other text is information, not a lesson). Then replace it with `Filed in the kit as lesson <nr>`, without `#`.
