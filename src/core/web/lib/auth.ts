@@ -31,16 +31,31 @@ export function authErrorCode(step: Step, failure: AuthFailure): string {
   if (failure.status >= 500) return serverErrorCode(step, failure);
   // Refused before Better Auth (other origin, ADR 0041): never disguise it as "wachtwoord klopt niet".
   if (failure.code === 'CSRF_REJECTED') return 'CSRF_REJECTED';
-  if (step === 'verifyTotp') return failure.code === 'INVALID_TWO_FACTOR_COOKIE' ? 'UNAUTHENTICATED' : 'INVALID_TOTP';
-  // Recovery code at sign-in (ADR 0113): like TOTP; every other error, ACCOUNT_BLOCKED included, is "klopt niet of al gebruikt".
-  if (step === 'verifyBackupCode')
-    return failure.code === 'INVALID_TWO_FACTOR_COOKIE' ? 'UNAUTHENTICATED' : 'INVALID_BACKUP_CODE';
+  if (step === 'verifyTotp' || step === 'verifyBackupCode') return codeStepCode(step, failure);
   if (step === 'generateBackupCodes') return changePasswordCode(failure);
   if (step === 'setPassword' || step === 'resetPassword') return passwordLinkCode(step, failure);
-  if (step === 'signIn' || step === 'enableTotp') return 'INVALID_CREDENTIALS';
+  if (step === 'signIn') return 'INVALID_CREDENTIALS';
+  if (step === 'enableTotp') return enrolmentCode(failure);
   if (step === 'changePassword') return changePasswordCode(failure);
   if (step === 'changeEmail') return changeEmailCode(failure);
   return 'INTERNAL_ERROR';
+}
+
+// A code at sign-in, TOTP or recovery code (ADR 0113).
+function codeStepCode(step: 'verifyTotp' | 'verifyBackupCode', failure: AuthFailure): string {
+  // Better Auth's own limit on the attempts of one pending sign-in.
+  if (failure.code === 'TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE') return 'RATE_LIMITED';
+  if (failure.code === 'INVALID_TWO_FACTOR_COOKIE') return 'UNAUTHENTICATED';
+  if (step === 'verifyTotp') return failure.code === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'INVALID_TOTP';
+  // Not for a recovery code: the server also answers UNAUTHENTICATED when session_version rose, and that stays "klopt
+  // niet of al gebruikt", like ACCOUNT_BLOCKED and every other error (ADR 0113, "Consequences").
+  return 'INVALID_BACKUP_CODE';
+}
+
+// Starting TOTP enrolment follows a password that was just accepted: only Better Auth's own refusal of it is "wrong".
+function enrolmentCode(failure: AuthFailure): string {
+  if (failure.code === 'INVALID_PASSWORD') return 'INVALID_CREDENTIALS';
+  return failure.status === 401 ? 'UNAUTHENTICATED' : 'INTERNAL_ERROR';
 }
 
 // Spec eigen-account: wrong current password, invalid new password, MFA requirement of the before hook, expired session.

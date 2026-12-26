@@ -1,5 +1,5 @@
 import { useSearch } from '@tanstack/react-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { backupCodeInput, loginInput, totpInput } from '../../../shared/account/schemas.ts';
 import { ApiError } from '../../lib/api-client.ts';
 import { createAuthApi } from '../../lib/auth.ts';
@@ -18,10 +18,11 @@ import { loginSearch } from './search.ts';
 // Login (spec accountbeheer) in steps within one route: password → code (admin with TOTP) or enrolment (admin without
 // TOTP). Password, TOTP key and recovery codes stay in the memory of this page, never in the URL or storage. Recovery
 // codes (ADR 0113): after the first correct code at enrolment the screen "Herstelcodes"; at login a recovery code can
-// replace TOTP.
+// replace TOTP. When the pending sign-in or the session is gone at a code, the password form returns with that notice.
 
 type Step =
-  | { readonly kind: 'credentials' }
+  // `ended`: back here because the sign-in or session was gone.
+  | { readonly kind: 'credentials'; readonly ended: boolean }
   | { readonly kind: 'totp' }
   | { readonly kind: 'backupCode' }
   | { readonly kind: 'setup'; readonly totpURI: string; readonly backupCodes: readonly string[] }
@@ -58,22 +59,41 @@ function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish:
   );
 }
 
+interface CodeStep {
+  // Only that a code was accepted, never the code. Kept by the page, so it holds when the user switches forms.
+  readonly accepted: RefObject<boolean>;
+  readonly finish: () => Promise<void>;
+  readonly onEnded: () => void;
+}
+
+// The submit of every code form. An accepted code has used up the pending sign-in, so a retry only does what follows.
+async function submitCode(send: () => Promise<void>, { accepted, finish, onEnded }: CodeStep): Promise<void> {
+  try {
+    if (!accepted.current) {
+      await send();
+      accepted.current = true;
+    }
+    await finish();
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === 'UNAUTHENTICATED')) throw error;
+    onEnded();
+  }
+}
+
 // autoFocus only if the field is the first on the screen (at enrolment the QR code comes first).
 function CodeForm({
   submitLabel,
-  finish,
+  step,
   autoFocus = true,
 }: {
   submitLabel: string;
-  finish: () => Promise<void>;
+  step: CodeStep;
   autoFocus?: boolean;
 }) {
   const { texts } = useAccount();
   const form = useZodForm(totpInput, { code: '' });
-  const submit = async ({ code }: { code: string }) => {
-    await createAuthApi(window.location.origin).verifyTotp(code);
-    await finish();
-  };
+  const submit = ({ code }: { code: string }) =>
+    submitCode(() => createAuthApi(window.location.origin).verifyTotp(code), step);
   return (
     <Form form={form} onSubmit={submit} submitLabel={submitLabel}>
       <FormField form={form} name="code" label={texts.totp.code}>
@@ -86,13 +106,11 @@ function CodeForm({
 }
 
 // Log in with a recovery code instead of TOTP; the same completion as after a TOTP code.
-function BackupCodeForm({ finish, onStep }: { finish: () => Promise<void>; onStep: (step: Step) => void }) {
+function BackupCodeForm({ step, onStep }: { step: CodeStep; onStep: (step: Step) => void }) {
   const { texts } = useAccount();
   const form = useZodForm(backupCodeInput, { code: '' });
-  const submit = async ({ code }: { code: string }) => {
-    await createAuthApi(window.location.origin).verifyBackupCode(code);
-    await finish();
-  };
+  const submit = ({ code }: { code: string }) =>
+    submitCode(() => createAuthApi(window.location.origin).verifyBackupCode(code), step);
   return (
     <div className="flex flex-col gap-4">
       <Form form={form} onSubmit={submit} submitLabel={texts.backupCode.submit}>
@@ -112,7 +130,7 @@ function BackupCodeForm({ finish, onStep }: { finish: () => Promise<void>; onSte
   );
 }
 
-function TotpSetup({ totpURI, finish }: { totpURI: string; finish: () => Promise<void> }) {
+function TotpSetup({ totpURI, step }: { totpURI: string; step: CodeStep }) {
   const { texts } = useAccount();
   const [showKey, setShowKey] = useState(false);
   const secret = new URL(totpURI).searchParams.get('secret') ?? '';
@@ -135,16 +153,24 @@ function TotpSetup({ totpURI, finish }: { totpURI: string; finish: () => Promise
           {texts.totpSetup.showKey}
         </Button>
       )}
-      <CodeForm submitLabel={texts.totpSetup.submit} finish={finish} autoFocus={false} />
+      <CodeForm submitLabel={texts.totpSetup.submit} step={step} autoFocus={false} />
     </div>
   );
 }
 
-// The order is fixed; only the first notice that the address asks for shows.
-function SignInCard({ onStep, finish }: { onStep: (step: Step) => void; finish: () => Promise<void> }) {
+// One notice: an ended sign-in goes first; otherwise the first that the address asks for, in a fixed order.
+function SignInCard({
+  ended,
+  onStep,
+  finish,
+}: {
+  ended: boolean;
+  onStep: (step: Step) => void;
+  finish: () => Promise<void>;
+}) {
   const { texts } = useAccount();
   const { ingesteld, gewijzigd, sessie } = loginSearch.parse(useSearch({ strict: false }));
-  const notice =
+  const fromAddress =
     ingesteld === true
       ? texts.login.passwordSet
       : gewijzigd === true
@@ -152,10 +178,19 @@ function SignInCard({ onStep, finish }: { onStep: (step: Step) => void; finish: 
         : sessie === 'verlopen'
           ? texts.login.sessionExpired
           : null;
+  const notice = ended ? texts.login.sessionExpired : fromAddress;
+  const status = useRef<HTMLParagraphElement>(null);
+
+  // The form the user was on is gone: the focus goes to the reason (spec accountbeheer, accessibility). As an effect it
+  // runs after the autoFocus of the email field.
+  useEffect(() => {
+    if (ended) status.current?.focus();
+  }, [ended]);
+
   return (
     <CenteredCard title={texts.login.title}>
       <div className="flex flex-col gap-6">
-        {notice === null ? null : <Notice>{notice}</Notice>}
+        {notice === null ? null : <Notice focusRef={ended ? status : undefined}>{notice}</Notice>}
         <Credentials onStep={onStep} finish={finish} />
       </div>
     </CenteredCard>
@@ -166,14 +201,20 @@ function SignInCard({ onStep, finish }: { onStep: (step: Step) => void; finish: 
 export function LoginPage(): ReactNode {
   const { texts } = useAccount();
   const { redirect } = loginSearch.parse(useSearch({ strict: false }));
-  const [step, setStep] = useState<Step>({ kind: 'credentials' });
+  const [step, setStep] = useState<Step>({ kind: 'credentials', ended: false });
   const finish = useFinishLogin(redirect);
+  const accepted = useRef(false);
+  const onEnded = () => {
+    accepted.current = false;
+    setStep({ kind: 'credentials', ended: true });
+  };
+  const codeStep: CodeStep = { accepted, finish, onEnded };
 
   if (step.kind === 'totp') {
     return (
       <CenteredCard title={texts.totp.title} description={texts.totp.explanation}>
         <div className="flex flex-col gap-4">
-          <CodeForm submitLabel={texts.totp.submit} finish={finish} />
+          <CodeForm submitLabel={texts.totp.submit} step={codeStep} />
           <Button
             variant="ghost"
             onClick={() => {
@@ -189,7 +230,7 @@ export function LoginPage(): ReactNode {
   if (step.kind === 'backupCode') {
     return (
       <CenteredCard title={texts.backupCode.title} description={texts.backupCode.explanation}>
-        <BackupCodeForm finish={finish} onStep={setStep} />
+        <BackupCodeForm step={codeStep} onStep={setStep} />
       </CenteredCard>
     );
   }
@@ -202,7 +243,7 @@ export function LoginPage(): ReactNode {
     };
     return (
       <CenteredCard title={texts.totpSetup.title} description={texts.totpSetup.explanation}>
-        <TotpSetup totpURI={step.totpURI} finish={showCodes} />
+        <TotpSetup totpURI={step.totpURI} step={{ ...codeStep, finish: showCodes }} />
       </CenteredCard>
     );
   }
@@ -213,5 +254,5 @@ export function LoginPage(): ReactNode {
       </CenteredCard>
     );
   }
-  return <SignInCard onStep={setStep} finish={finish} />;
+  return <SignInCard ended={step.ended} onStep={setStep} finish={finish} />;
 }
