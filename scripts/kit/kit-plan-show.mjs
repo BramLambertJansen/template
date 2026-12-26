@@ -68,8 +68,10 @@ function newRelease({ releases, to }) {
   try {
     const release = releaseOf(releases, to);
     if (release.fits) return release;
-  } catch {
-    // The same answer as a card that does not fit.
+  } catch (error) {
+    // A program that could not start, or whose output did not fit, says nothing about the release: no answer.
+    if (error instanceof Error && 'code' in error && typeof error.code === 'string') throw error;
+    // Anything else is the same answer as a card that does not fit.
   }
   const card = treeEntries(releases, to, CARD).get(CARD);
   const tag = card === undefined ? undefined : objectIn(blobText(releases, card.oid))?.get('tag');
@@ -78,9 +80,15 @@ function newRelease({ releases, to }) {
   );
 }
 
-/** N1 and N2: without them `HEAD` is not what landing would give. @param {Call} call */
+/** N1, N5 and N2: without them `HEAD` is not what landing would give. @param {Call} call */
 function branchOfMain({ app, main, head }) {
   if (gitAnswer(['--git-dir', app, 'merge-base', '--is-ancestor', main, head]) === null) {
+    // Without the history between them, git cannot tell that the branch holds origin/main.
+    if (gitAnswer(['--git-dir', app, 'rev-parse', '--is-shallow-repository']) === 'true') {
+      throw new Stop(
+        'this checkout holds only a part of the history. Run git fetch --unshallow origin, then this again.',
+      );
+    }
     throw new Stop('this branch misses commits of origin/main. Start a new branch from it.');
   }
   const [onMain, onHead] = [main, head].map((commit) => treeEntries(app, commit, CARD).get(CARD));

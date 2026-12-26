@@ -131,14 +131,25 @@ export function releaseAt(gitDir, tag) {
 const isOrdinary = (file) =>
   !BAD_CHARACTER.test(file) && file.split('/').every((part) => !['', '.', '..', '.git'].includes(part.toLowerCase()));
 
-/** The release hash from the git objects, or null when the release holds more than files on ordinary paths. */
+/** The release hash from the git objects, or null when the release holds more than files. */
 function hashOf(/** @type {string} */ gitDir, /** @type {Release['files']} */ files) {
-  if (![...files].every(([file, entry]) => isFile(entry) && isOrdinary(file))) return null;
+  if (![...files.values()].every((entry) => isFile(entry))) return null;
   return releaseHash(releasedValues(gitDir, files));
+}
+
+/** Whether a release differs from the one on the card of the app. */
+function differs(
+  /** @type {Map<string, unknown> | null} */ card,
+  /** @type {string | null} */ hash,
+  /** @type {Card} */ known,
+) {
+  const fields = /** @type {const} */ (['starter', 'kit', 'tag', 'commit']);
+  return hash !== known.releaseHash || fields.some((field) => card?.get(field) !== known[field]);
 }
 
 /**
  * Why a release may not be trusted, or null. `moved`: it is not the release that the app of `known` has under this tag.
+ * Paths must be ordinary, except in the release that this app has already: that one is judged as it was taken.
  * @param {string} gitDir @param {Release} release
  * @param {{ starter: string, tag: string, known: Card | null }} expected `known` is the card of an app that has this release
  * @returns {'moved' | 'unfit' | null}
@@ -147,11 +158,10 @@ export function releaseProblem(gitDir, release, { starter, tag, known }) {
   const entry = release.files.get(CARD);
   const card = entry !== undefined && isFile(entry) ? objectIn(blobText(gitDir, entry.oid)) : null;
   const hash = hashOf(gitDir, release.files);
-  const fields = /** @type {const} */ (['starter', 'kit', 'tag', 'commit']);
-  if (known?.tag === tag && (hash !== known.releaseHash || fields.some((field) => card?.get(field) !== known[field]))) {
-    return 'moved';
-  }
-  const fits = hash !== null && card?.get('releaseHash') === hash && hasForm(card.get('commit'), SHA);
+  const had = known?.tag === tag ? known : null;
+  if (had !== null && differs(card, hash, had)) return 'moved';
+  const ordinary = had !== null || [...release.files.keys()].every(isOrdinary);
+  const fits = ordinary && hash !== null && card?.get('releaseHash') === hash && hasForm(card.get('commit'), SHA);
   return fits && card.get('tag') === tag && card.get('starter') === starter ? null : 'unfit';
 }
 

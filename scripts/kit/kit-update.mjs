@@ -11,7 +11,7 @@ import { tagIsOlder, Unreachable, writeScripts } from './kit-release.mjs';
 
 /** @typedef {import('./kit-release.mjs').Card} Card */
 /** @typedef {import('./kit-release.mjs').Release} Release */
-/** @typedef {{ gitDir: string, head: string, main: string, card: Card & { tag: string }, asked: string }} App */
+/** @typedef {{ root: string, gitDir: string, head: string, main: string, card: Card & { tag: string }, asked: string }} App */
 
 const SHOW = 'scripts/kit/kit-plan-show.mjs';
 // All that the fetch gets from the environment: no token, and no `GIT_CONFIG_*` that could change the address.
@@ -23,11 +23,11 @@ const FETCH_VARIABLES = [
 const RELEASE_NOTES = `.kit/release-notes.md of ${STARTER} whether another release has to come first; otherwise report it as a kit lesson.`;
 const USAGE = 'give one kit release: pnpm kit:update template-v<x.y.z>.';
 const NO_CHECKOUT =
-  'this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again.';
+  'this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again. Still the same: is the folder yours? git refuses one of another user.';
 const NO_CARD = `origin/main has no birth card that can be read (${CARD}). See docs/landing-boundary.md, "When check:kit is broken on main".`;
 const TRIAL = 'this app was made from a trial: its birth card names no release. Start again from a release.';
 const UNFINISHED =
-  'the command could not finish: is git there, and can a temporary folder be made? Run it again. Still the same: report it as a kit lesson.';
+  'the command could not finish: is git there, and can a temporary folder be made outside this checkout? Run it again. Still the same: report it as a kit lesson.';
 
 /** A line of the spec that ends the run. */
 class Refusal extends Error {}
@@ -78,7 +78,16 @@ function appOf(tag) {
       `${tag} is not newer than ${card.tag}, the release of this app. An app never goes to an older release.`,
     );
   }
-  return { gitDir, head, main, card, asked: tag };
+  return { root, gitDir, head, main, card, asked: tag };
+}
+
+/** A new folder outside the checkout: a `TMPDIR` inside it is refused before anything is made. @param {string} root */
+function temporaryFolder(root) {
+  // The real path: a relative `TMPDIR` or a link could lead into the checkout, and the update code gets it as its own place.
+  const temporary = realpathSync(tmpdir());
+  if (temporary === root || temporary.startsWith(`${root}${path.sep}`))
+    throw new Error('TMPDIR lies inside the checkout');
+  return mkdtempSync(path.join(temporary, 'kit-update-'));
 }
 
 /** Both releases in a new repository that holds nothing of the app. @param {string} gitDir @param {string[]} tags */
@@ -91,7 +100,9 @@ function fetched(gitDir, tags) {
     fetchReleases(gitDir, { repository: STARTER, tags, env });
   } catch (error) {
     if (!(error instanceof Unreachable)) throw error;
-    throw new Refusal(`${STARTER} cannot be fetched from github.com. Check the connection and run this again.`);
+    throw new Refusal(
+      `${STARTER} cannot be fetched from github.com. Check the connection, and whether your .gitconfig sends github.com elsewhere, and run this again.`,
+    );
   }
   const releases = tags.map((tag) => ({ tag, release: releaseAt(gitDir, tag) }));
   const absent = releases.find(({ release }) => release === 'absent');
@@ -155,8 +166,7 @@ function launch(args) {
   const [tag = ''] = args;
   if (args.length !== 1 || !TAG.test(tag)) throw new Refusal(USAGE);
   const app = appOf(tag);
-  // The real path: the update code gets it as its own place.
-  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'kit-update-')));
+  const dir = temporaryFolder(app.root);
   try {
     return updateCode(dir, app);
   } finally {

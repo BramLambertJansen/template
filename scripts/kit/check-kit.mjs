@@ -115,7 +115,8 @@ function judgeRelease(release, main, tag) {
       `kit release ${tag} is no longer the one this app has: its content changed in ${main.starter}. Nothing of it was run. The owner looks at that tag.`,
     );
   }
-  if (problem === 'unfit') {
+  // Every other answer refuses, so that a new one cannot pass.
+  if (problem !== null) {
     throw new Refusal(`kit release ${tag} does not fit its own birth card. Do not use it; report it as a kit lesson.`);
   }
 }
