@@ -14,7 +14,7 @@ In an app made from the starter, `pnpm kit:update <tag>` prints everything that 
 
 So the owner knows beforehand whether an update fits. Piece 2 carries out exactly this plan, so there is one computation and not two.
 
-Words: **kit**, **starter**, **birth card** (`.kit/owned.json`) and **birth hash** as in [app-knows-its-kit](app-knows-its-kit.md); **shared file**, **tied script**, **tied package** and **own config** as in [check-kit-shared](check-kit-shared.md). **Old release**: the one that the card on `origin/main` names. **New release**: the one asked for. **Launcher**: `scripts/kit/kit-update.mjs` (new) in the app. **Update code**: what the launcher starts from the new release.
+Words: **kit**, **starter**, **birth card** (`.kit/owned.json`) and **birth hash** as in [app-knows-its-kit](app-knows-its-kit.md); **shared file**, **tied script**, **tied package** and **own config** as in [check-kit-shared](check-kit-shared.md). **Old release**: the one that the card on `origin/main` names. **New release**: the one asked for. **Launcher**: `scripts/kit/kit-update.mjs` in the app. **Update code**: what the launcher starts from the new release.
 
 ## Roles and who sees what
 
@@ -54,15 +54,15 @@ n/a — GitHub is no partner of the app here, but the place where the starter st
 
 | Module in `scripts/kit/` | Runs from | Does |
 |---|---|---|
-| `kit-update.mjs` (new) | the app | the launcher: finds, fetches and judges both releases, starts the update code |
-| `kit-release.mjs` (new) | the app | what the launcher and `check-kit.mjs` share: fetch and judge a release |
-| `kit-plan-show.mjs` (new) | the new release | the update code of piece 1: reads the three trees, calls the plan, prints it |
-| `kit-plan.mjs` (new) | the new release | `planUpdate()`, pure: actions and blocks as data |
-| `kit-plan-shared.mjs` (new) | the new release | `mergeShared()`, pure: the three-way merge of a shared file |
+| `kit-update.mjs` | the app | the launcher: finds, fetches and judges both releases, starts the update code |
+| `kit-release.mjs` | the app | what the launcher and `check-kit.mjs` share: fetch and judge a release |
+| `kit-plan-show.mjs` | the new release | the update code of piece 1: reads the three trees, calls the plan, prints it |
+| `kit-plan.mjs` | the new release | `planUpdate()`, pure: actions and blocks as data |
+| `kit-plan-shared.mjs` | the new release | `mergeShared()`, pure: the three-way merge of a shared file |
 
 They import only `node:` modules and each other, `kit-card.mjs`, `kit-compare.mjs` and `kit-merged.mjs`.
 
-**Moved, not copied.** `check-kit.mjs` now holds the fetch and the judgment of a release for itself, and it runs as soon as it is imported. These parts go to `kit-release.mjs`; the check keeps its messages, its environment for the fetch and its order:
+**Moved, not copied.** `check-kit.mjs` now holds the fetch and the judgment of a release for itself, and it runs as soon as it is imported. These parts go to `kit-release.mjs`; the check keeps its messages, its environment for the fetch and its order. It gets the two rules for a new release that it did not have, a full commit and ordinary paths, because it writes `scripts/kit/` of that release to disk too:
 
 ```text
 programPath(PATH, root)                              the ordinary absolute folders outside root, or null when none is left
@@ -72,6 +72,7 @@ fetchReleases(gitDir, { repository, tags, env })     one fetch of main and the t
 releaseAt(gitDir, tag)                               { commit, files }, 'absent' or 'stray'
 releaseProblem(gitDir, release, { starter, tag, known })   null, 'moved' or 'unfit'; `known` is a card or null
 writeScripts(gitDir, release, folder)                scripts/kit/ of the release on disk
+gitAnswer(args), isRepository(value)                 two helpers that the check and the update code also use
 ```
 
 `programPath` follows the rule of `programEnv` in `starter/scripts/kit/pr-merge.mjs`, which ships by itself and keeps its own, and also leaves out every folder in the repository of the app, compared by real path.
@@ -383,40 +384,40 @@ Whether an agent may start an update without a question is for the owner, at pie
 
 **What is printed** (`kit-plan-show.mjs`, with the call of the contract typed out in the test)
 
-- **kit-update/AC-51** (risk) — Given an update that fits, with a line in every section, then exit 0 and exactly the text of "The messages". Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-52** (risk) — Given an update with every kind of block, then exit 1 and exactly the text with all of them. Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-53** (risk) — Given a newline with `::error::`, `##[error]`, an escape character and 300 characters, each in a path, a script name, a package name, a version, a comment line and the name of an adopted addition, then the output has one line for it, written as `shown()` gives it. Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-54** (risk) — Given a branch without the last commit of `origin/main`, then exit 1 with N1; given another card on `HEAD`, or a symlink there, then N2. Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-55** (risk) — Given a missing argument, or an old or new commit that is not in the repository, then exit 2 and an empty stdout; each. Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-79** (risk) — Given a new release whose release hash is right, with a missing entry in `kitFiles`, a wrong value in `seedFiles`, or a file that `.kit/classes.json` does not name, then exit 1 with N3; each. Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-87** (risk) — Given a byte `E9` in the `name` of `package.json` and in a comment of `pnpm-workspace.yaml`, then exit 1 with N4; each. Test: `test/scripts/kit-plan-show.test.ts` (new)
+- **kit-update/AC-51** (risk) — Given an update that fits, with a line in every section, then exit 0 and exactly the text of "The messages". Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-52** (risk) — Given an update with every kind of block, then exit 1 and exactly the text with all of them. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-53** (risk) — Given a newline with `::error::`, `##[error]`, an escape character and 300 characters, each in a path, a script name, a package name, a version, a comment line and the name of an adopted addition, then the output has one line for it, written as `shown()` gives it. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-54** (risk) — Given a branch without the last commit of `origin/main`, then exit 1 with N1; given another card on `HEAD`, or a symlink there, then N2. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-55** (risk) — Given a missing argument, or an old or new commit that is not in the repository, then exit 2 and an empty stdout; each. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-79** (risk) — Given a new release whose release hash is right, with a missing entry in `kitFiles`, a wrong value in `seedFiles`, or a file that `.kit/classes.json` does not name, then exit 1 with N3; each. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-87** (risk) — Given a byte `E9` in the `name` of `package.json` and in a comment of `pnpm-workspace.yaml`, then exit 1 with N4; each. Test: `test/scripts/kit-plan-show.test.ts`
 
 **The launcher** (`kit-update.mjs`, in an app on disk)
 
-- **kit-update/AC-56** (risk) — Given an update that fits and one with a block, then stdout is that of the update code, with exit 0 and 1. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-57** (risk) — Given an app and a new release that each have a `kit-plan-show.mjs` that leaves its own mark, then only that of the new release runs. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-58** (risk) — Given `GH_TOKEN`, `NODE_OPTIONS`, `GIT_DIR`, `npm_config_x`, `HOME` and a proxy in the environment, and a release that writes down how it is started, then exactly the arguments of the contract, only `PATH` and `TMPDIR` in the environment, the temporary folder as working directory, and there `scripts/kit/` of the new release and no other file of it. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-59** (risk) — Given a run that fits, one with a block, one that is refused and one whose update code crashes, then for each every file of the worktree and of the git directory is the same before and after, and the temporary folder is gone. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-60** (risk) — Given an `origin` elsewhere, and `GIT_CONFIG_COUNT` that sends `https://github.com/` to a starter with another release, then the only address that is fetched is that of `STARTER`, and the other starter is not used; and given `GH_TOKEN` and `GITHUB_TOKEN`, then no `git` that the launcher starts for the fetch has them. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-61** (risk) — Given a `git` in `node_modules/.bin`, one for an empty `PATH` entry and one in a folder `tools/` (example) of the app that stands on `PATH` by its full path, all before the ordinary one, then none of them is started, by the launcher or by the update code. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-62** — Given staged, changed and untracked files, then the output is that of the commit; also on `main` and in a linked worktree. Test: `test/scripts/kit-update-command.test.ts` (new)
-- **kit-update/AC-63** (risk) — Given no argument, two, `--` before the tag, `v0.7.0`, `template-v0.7`, `template-v00.7.0` or a tag with a newline, then R1 and no `git` is started; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-64** (risk) — Given an app on `template-v0.9.0`, then `0.8.9` and `0.9.0` give R6 without a fetch, and `0.10.0` is accepted. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-65** (risk) — Given another card in the worktree, then the old release is that of `origin/main`. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-66** (risk) — Given no `origin/main`, no card, a card that is a symlink or lacks a field, a trial, or another starter on the card, then R2 to R5 without a fetch; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-67** (risk) — Given a starter that cannot be reached, no old tag, no new tag, and an old and a new tag beside `main`, then R7 to R9; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-68** (risk) — Given an old tag that now has another file, or a card with another commit, then R10; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-69** (risk) — Given a new release with a changed file and its old card, a card that names another tag, another starter or no full commit, no card, a symlink among its files, or a path that is not ordinary (`../x`, `.GIT/config`, one with a backslash, one with a newline), then R11; each, and none of its code runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-70** (risk) — Given a new release without `kit-plan-show.mjs`, then R12. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-71** (risk) — Given update code that ends with 2, by a signal, with 1 after an uncaught error, with 0 and no text, or with 0 and other first words, then R13 and nothing of its stdout or stderr; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-80** (risk) — Given a `PATH` with only `node_modules/.bin`, a `PATH` without a `git`, or a `TMPDIR` that does not exist, then R14 and nothing of the text of Node; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
+- **kit-update/AC-56** (risk) — Given an update that fits and one with a block, then stdout is that of the update code, with exit 0 and 1. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-57** (risk) — Given an app and a new release that each have a `kit-plan-show.mjs` that leaves its own mark, then only that of the new release runs. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-58** (risk) — Given `GH_TOKEN`, `NODE_OPTIONS`, `GIT_DIR`, `npm_config_x`, `HOME` and a proxy in the environment, and a release that writes down how it is started, then exactly the arguments of the contract, only `PATH` and `TMPDIR` in the environment, the temporary folder as working directory, and there `scripts/kit/` of the new release and no other file of it. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-59** (risk) — Given a run that fits, one with a block, one that is refused and one whose update code crashes, then for each every file of the worktree and of the git directory is the same before and after, and the temporary folder is gone. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-60** (risk) — Given an `origin` elsewhere, and `GIT_CONFIG_COUNT` that sends `https://github.com/` to a starter with another release, then the only address that is fetched is that of `STARTER`, and the other starter is not used; and given `GH_TOKEN` and `GITHUB_TOKEN`, then no `git` that the launcher starts for the fetch has them. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-61** (risk) — Given a `git` in `node_modules/.bin`, one for an empty `PATH` entry and one in a folder `tools/` (example) of the app that stands on `PATH` by its full path, all before the ordinary one, then none of them is started, by the launcher or by the update code. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-62** — Given staged, changed and untracked files, then the output is that of the commit; also on `main` and in a linked worktree. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-63** (risk) — Given no argument, two, `--` before the tag, `v0.7.0`, `template-v0.7`, `template-v00.7.0` or a tag with a newline, then R1 and no `git` is started; each. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-64** (risk) — Given an app on `template-v0.9.0`, then `0.8.9` and `0.9.0` give R6 without a fetch, and `0.10.0` is accepted. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-65** (risk) — Given another card in the worktree, then the old release is that of `origin/main`. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-66** (risk) — Given no `origin/main`, no card, a card that is a symlink or lacks a field, a trial, or another starter on the card, then R2 to R5 without a fetch; each. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-67** (risk) — Given a starter that cannot be reached, no old tag, no new tag, and an old and a new tag beside `main`, then R7 to R9; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-68** (risk) — Given an old tag that now has another file, or a card with another commit, then R10; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-69** (risk) — Given a new release with a changed file and its old card, a card that names another tag, another starter or no full commit, no card, a symlink among its files, or a path that is not ordinary (`../x`, `.GIT/config`, one with a backslash, one with a newline), then R11; each, and none of its code runs. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-70** (risk) — Given a new release without `kit-plan-show.mjs`, then R12. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-71** (risk) — Given update code that ends with 2, by a signal, with 1 after an uncaught error, with 0 and no text, or with 0 and other first words, then R13 and nothing of its stdout or stderr; each. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-80** (risk) — Given a `PATH` with only `node_modules/.bin`, a `PATH` without a `git`, or a `TMPDIR` that does not exist, then R14 and nothing of the text of Node; each. Test: `test/scripts/kit-update-trust.test.ts`
 
 **What ships**
 
-- **kit-update/AC-72** — Given the real assembly, then the five modules are in it with class `kit` and import only what "The modules" says, `package.json` has `"kit:update": "node scripts/kit/kit-update.mjs"`, and none of the five holds the name of the kit repository or names a doc that is not in the assembly. Test: `test/scripts/kit-update-ships.test.ts` (new)
-- **kit-update/AC-73** (risk) — Given `kit-update.mjs`, `kit-release.mjs` and `kit-plan-show.mjs`, then the path table gives each the level `besluit-pr` by its own entry, and `.github/CODEOWNERS` names each. Test: `test/scripts/kit-update-ships.test.ts` (new)
-- **kit-update/AC-74** (risk) — Given `starter/.claude/settings.json`, then no entry of `allow` or `excludedCommands` names `kit:update`; and the guard of the starter asks before `pnpm kit:update template-v9.9.9`. Test: `test/scripts/kit-update-ships.test.ts` (new)
-- **kit-update/AC-75** — Given `starter/docs/landing-boundary.md`, then it has the section of "Also affects". Test: `test/scripts/kit-update-ships.test.ts` (new)
+- **kit-update/AC-72** — Given the real assembly, then the five modules are in it with class `kit` and import only what "The modules" says, `package.json` has `"kit:update": "node scripts/kit/kit-update.mjs"`, and none of the five holds the name of the kit repository or names a doc that is not in the assembly. Test: `test/scripts/kit-update-ships.test.ts`
+- **kit-update/AC-73** (risk) — Given `kit-update.mjs`, `kit-release.mjs` and `kit-plan-show.mjs`, then the path table gives each the level `besluit-pr` by its own entry, and `.github/CODEOWNERS` names each. Test: `test/scripts/kit-update-ships.test.ts`
+- **kit-update/AC-74** (risk) — Given `starter/.claude/settings.json`, then no entry of `allow` or `excludedCommands` names `kit:update`; and the guard of the starter asks before `pnpm kit:update template-v9.9.9`. Test: `test/scripts/kit-update-ships.test.ts`
+- **kit-update/AC-75** — Given `starter/docs/landing-boundary.md`, then it has the section of "Also affects". Test: `test/scripts/kit-update-ships.test.ts`
 
 ## Edge cases
 
@@ -462,11 +463,11 @@ Whether an agent may start an update without a question is for the owner, at pie
 | [starter-hollow-scripts](starter-hollow-scripts.md), AC-5 | the same name in its list |
 | [check-kit](check-kit.md), "Reuse and UX" | `check-kit.mjs` also imports `kit-release.mjs`, which holds the fetch and the judgment of a release |
 | check-kit, "Broken on `main`" | `kit-release.mjs` joins the files that break the check |
-| check-kit/AC-29 and AC-32 | `scripts/kit/kit-release.mjs` (new) joins the modules they list |
+| check-kit/AC-29 and AC-32 | `scripts/kit/kit-release.mjs` joins the modules they list |
 
 **Existing tests that change**, all in 1b, because the behaviour or the list of files does: `test/scripts/check-kit-fixture.ts` and `test/scripts/check-kit-starter-fixture.ts` (`kit-release.mjs` in their releases, so one kit file more in the counts of `check-kit-fixture.ts`, `test/scripts/check-kit-card.test.ts` and `test/scripts/check-kit-starter.test.ts`), the lists of modules in `test/scripts/check-kit-release.test.ts` and `test/scripts/check-kit-starter-trust.test.ts`, `TIED_SCRIPTS` and the list of AC-32 in `test/scripts/check-kit-real.test.ts`, and both lists in `test/scripts/starter-started-scripts.test.ts`. Nothing else in the tests of `check:kit` changes, in 1a nothing at all: that is the proof that its verdicts stay the same.
 
-**Docs, 1b.** `starter/docs/landing-boundary.md`: `scripts/kit/kit-release.mjs` (new) joins the list in "When check:kit is broken on main", and after "The kit check" comes the section below. Not in the files that every session loads: their budget is full.
+**Docs, 1b.** `starter/docs/landing-boundary.md`: `scripts/kit/kit-release.mjs` joins the list in "When check:kit is broken on main", and after "The kit check" comes the section below. Not in the files that every session loads: their budget is full.
 
 ```text
 ## Updating the kit

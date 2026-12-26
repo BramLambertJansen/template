@@ -47,7 +47,7 @@ n/a as app integration. The job reads two repositories with git: the app, with t
 
 ## Reuse and UX
 
-Command line and CI, no screen. Two new modules in `scripts/kit/`, both only with `node:` modules and `kit-card.mjs`; `kit-compare.mjs` also imports `kit-merged.mjs`:
+Command line and CI, no screen. Two new modules in `scripts/kit/`, both only with `node:` modules and `kit-card.mjs`; `kit-compare.mjs` also imports `kit-merged.mjs`, and `check-kit.mjs` also imports `kit-release.mjs`, which holds the fetch and the judgment of a release ([kit-update](kit-update.md)):
 
 | Module | Runs from | Does |
 |---|---|---|
@@ -189,7 +189,7 @@ The tests do not ship: an app cannot change this code, and the check runs that o
 - **check-kit/AC-50** (risk) — Given a release whose `.kit/classes.json` gives a file an unknown class, or does not name a file of the release, with a card made from the same list, then exit 1 with the last line of the first table; one named test per case. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-27** (risk) — Given a newer tag without `scripts/kit/kit-compare.mjs`, then red. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-28** (risk) — Given a PR that conflicts with `main`, or shares no history with it, then red; one named test per case. A new file in a folder that `main` moved as a whole is no conflict. Test: `test/scripts/check-kit-release.test.ts`
-- **check-kit/AC-29** (risk) — Given a PR that changes `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `scripts/kit/kit-merged.mjs` and `scripts/kit/kit-card.mjs` so that each would write a marker when it runs, then there is no marker, and the files and `HEAD` of the checkout are unchanged. Test: `test/scripts/check-kit-release.test.ts`
+- **check-kit/AC-29** (risk) — Given a PR that changes `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `scripts/kit/kit-merged.mjs`, `scripts/kit/kit-release.mjs` and `scripts/kit/kit-card.mjs` so that each would write a marker when it runs, then there is no marker, and the files and `HEAD` of the checkout are unchanged. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-30** (risk) — Given the starter itself, also with other capitals, and a kit that cannot be fetched, then red with the name of the kit, and nothing is fetched from the starter. Test: `test/scripts/check-kit-release.test.ts`, one named test per spelling
 - **check-kit/AC-39** (risk) — Given an app whose PR names the app itself as `starter` in the card, then red with that field, and nothing is fetched from another repository than the starter on `main`. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-40** (risk) — Given a git call that fails for a reason that no other line names, then red with the last line of the first table and without the text of git. Test: `test/scripts/check-kit-release.test.ts`
@@ -198,7 +198,7 @@ The tests do not ship: an app cannot change this code, and the check runs that o
 
 - **check-kit/AC-31** (risk) — Given extra files with a newline and `::error::`, with `##[error]`, with an escape character, with `%0A`, and with 300 characters in their names, and given the same kinds of text as a key and as a path in `kitFiles` of the card in the PR, then the output has one line per difference, each as "Output" writes it, and no line starts with `::` except the one annotation. Test: `test/scripts/check-kit-output.test.ts`
 - **check-kit/AC-41** — Given 25 edited files, then the log names 25 and the annotation 20 and `and 5 more, see the log`. Test: `test/scripts/check-kit-output.test.ts`
-- **check-kit/AC-32** (risk) — Given the real assembly as a tagged release, and an app that is a copy of it, then the check is green, the release hash from git equals the one in the card, `scripts/kit/check-kit.mjs`, `kit-compare.mjs`, `kit-merged.mjs`, `kit-card.mjs` and the workflow `kit.yml` of the app are in `kitFiles`, and the "Not compared" line names exactly
+- **check-kit/AC-32** (risk) — Given the real assembly as a tagged release, and an app that is a copy of it, then the check is green, the release hash from git equals the one in the card, `scripts/kit/check-kit.mjs`, `kit-compare.mjs`, `kit-merged.mjs`, `kit-card.mjs`, `scripts/kit/kit-release.mjs` and the workflow `kit.yml` of the app are in `kitFiles`, and the "Not compared" line names exactly
   `db/schema.snapshot.sql`, `pnpm-lock.yaml`, `src/api/db/schema.ts` and `src/web/routeTree.gen.ts`. Test: `test/scripts/check-kit-real.test.ts`
 - **check-kit/AC-33** (risk) — Given `starter/github/workflows/kit.yml`, then it runs only on `pull_request_target`, its only permission is `contents: read`, it has one checkout, of the default branch by name and without kept credentials, one `node` call, as last step, no install but Node through mise, no `secrets.`, no `if:` and no `continue-on-error`, no `${{` inside a `run`, the whole history, a refusal when the fetched head is not that of the event, a time limit of 5 minutes and one run at a time per PR. Test: `test/scripts/check-kit-workflow.test.ts`
 - **check-kit/AC-34** — Given `starter/github/ruleset.json`, then `check:kit` is a required check of GitHub Actions, and the required checks are exactly the job names of the workflows that run on `pull_request` or `pull_request_target`. Test: `test/scripts/starter-assemble.test.ts`
@@ -225,7 +225,7 @@ In the order in which they are judged. `check:kit: ` stands before each message 
 | Tag is not there | `<starter> has no release <tag>.` | 20 |
 | Tag outside the history of `main` | `<tag> is not in the history of main of <starter>. Nothing of it was run.` | 21 |
 | Same tag, other content | `kit release <tag> is no longer the one this app has: its content changed in <starter>. Nothing of it was run. The owner looks at that tag.` | 22, 23 |
-| Release that does not fit its card, or has no card or an unreadable one | `kit release <tag> does not fit its own birth card. Do not use it; report it as a kit lesson.` | 24, 43, 44 |
+| Release that does not fit its card, has no card or an unreadable one, or since [kit-update](kit-update.md) names no full commit or has a path that is not ordinary | `kit release <tag> does not fit its own birth card. Do not use it; report it as a kit lesson.` | 24, 43, 44 |
 | Release without the comparison | `kit release <tag> does not hold this check. Take a newer release.` | 27 |
 | Anything unexpected | `the check could not finish, so nothing is proven. Run it again. Still red: see docs/landing-boundary.md, "When check:kit is broken on main".` | 40, 42 |
 
@@ -249,7 +249,7 @@ The lines of the comparison, one per difference, first those of the card and the
   Asking for up-to-date branches would close this, but every open PR of an app would then have to update after each landing. Two updates cannot cross: they change the same line of the card and conflict (tried).
 - **Limit: a file that a newer release drops.** Outside the four folders it stays in the app without red, also an old workflow: a path that the release does not name is an own file. Taking it out is the work of `kit:update` (ticket 59), which knows the old card.
 - **Limit: the birth hashes on `main`.** `main` is their only record, so one that changed there by another route than a PR stays unseen. So does another `starter`: when the card there names the app itself, every run judges the app as the starter, and is red with its own files. Everything else in the card is compared with the release at every PR.
-- **Broken on `main`** (AC-16): with a broken card, `check-kit.mjs`, `kit-card.mjs`, `mise.toml` or `kit.yml` there, the PR that repairs it is red too, or gets no check at all, and nobody can bypass the ruleset. The way out is the owner's, in `starter/docs/landing-boundary.md` under `When check:kit is broken on main`:
+- **Broken on `main`** (AC-16): with a broken card, `check-kit.mjs`, `kit-card.mjs`, `kit-release.mjs`, `mise.toml` or `kit.yml` there, the PR that repairs it is red too, or gets no check at all, and nobody can bypass the ruleset. The way out is the owner's, in `starter/docs/landing-boundary.md` under `When check:kit is broken on main`:
   1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.
   2. Land the PR that puts the file back as the kit release has it.
   3. In a checkout of that `main`: `node scripts/github-ruleset.mjs <owner>/<repo>`. It writes the whole ruleset file of the app to GitHub, so `check:kit` is required again.

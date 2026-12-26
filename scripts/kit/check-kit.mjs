@@ -3,26 +3,22 @@
 // and starts the comparison of that release (kit-compare.mjs).
 // In the starter repository (spec check-kit-starter) a PR is a whole kit release: the assembler of the kit tag runs, and
 // the result of the PR must be exactly the tree that it makes.
-// Only `node:` modules and kit-card.mjs. The messages are the tables "Edge cases" of the two specs.
-import { Buffer } from 'node:buffer';
-import { execFileSync, spawnSync } from 'node:child_process';
+// Only `node:` modules, kit-card.mjs and kit-release.mjs, which fetches and judges a release. The messages are the tables
+// "Edge cases" of the two specs.
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { blobs, blobText, CARD, checkText, entriesOf, gitBytes, isFile, objectIn } from './kit-card.mjs';
-import { redText, releasedValues, releaseHash, SHA, TAG, treeEntries, treeLines } from './kit-card.mjs';
+import { blobText, CARD, checkText, gitBytes, isFile, objectIn, redText, TAG, treeEntries } from './kit-card.mjs';
+import { treeLines } from './kit-card.mjs';
+import { cardIn, fetchReleases, gitAnswer, isRepository, releaseAt, releaseProblem } from './kit-release.mjs';
+import { tagIsOlder, Unreachable, writeScripts } from './kit-release.mjs';
 
 const PR = 'refs/check-kit/pr';
 const COMPARE = 'scripts/kit/kit-compare.mjs';
 const ASSEMBLE = 'scripts/kit/starter-assemble.mjs';
 // Above every `.gitattributes`: the bytes of the kit and of its assembly go in and out as they are.
 const AS_THEY_ARE = '* -text -filter -ident -working-tree-encoding\n';
-const FETCH_TIMEOUT_MS = 120_000;
-const HASH = /^sha256:[0-9a-f]{64}$/;
-const VALUE = /^sha256:[0-9a-f]{64}(?:\+x)?$/;
-const REPOSITORY = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-// The fetch keeps the URL rewriting and certificates of the machine, never its hooks or credentials: what it reads is public.
-const NETWORK_CONFIG = ['core.hooksPath=/dev/null', 'core.fsmonitor=false', 'credential.helper=', 'core.askPass='];
 const REPOSITORY_VARIABLES = new Set(
   ['DIR', 'WORK_TREE', 'INDEX_FILE', 'OBJECT_DIRECTORY', 'COMMON_DIR', 'NAMESPACE'].map((name) => `GIT_${name}`),
 );
@@ -42,48 +38,9 @@ const UNFINISHED =
 /** A line of the spec that ends the run. */
 class Refusal extends Error {}
 
-/** @typedef {{ starter: string, kit: string, tag: string | null, commit: string | null, releaseHash: string }} MainCard */
+/** @typedef {import('./kit-release.mjs').Card} MainCard */
 /** @typedef {{ gitDir: string, main: string, pr: string }} App */
 /** @typedef {{ gitDir: string, commit: string, files: Map<string, import('./kit-card.mjs').TreeEntry> }} Release */
-
-/** True when a git call ended with exit status 1, which for the calls here means "no". @param {unknown} error */
-const saysNo = (error) => error instanceof Error && 'status' in error && error.status === 1;
-
-/** The output of a git call, or null when it says no. @param {readonly string[]} args */
-function gitAnswer(args) {
-  try {
-    return gitBytes(args).toString('utf8').trim();
-  } catch (error) {
-    if (saysNo(error)) return null;
-    throw error;
-  }
-}
-
-/** Whether a value is a map of paths to file values. @param {unknown} value */
-function isFileMap(value) {
-  const entries = entriesOf(value);
-  return entries !== null && [...entries.values()].every((one) => typeof one === 'string' && VALUE.test(one));
-}
-
-/** @param {unknown} value @param {RegExp} form @returns {value is string} */
-const hasForm = (value, form) => typeof value === 'string' && form.test(value);
-
-/** `<owner>/<repo>` that can go into a URL. @param {unknown} value @returns {value is string} */
-const isRepository = (value) =>
-  hasForm(value, REPOSITORY) && value.split('/').every((part) => part !== '.' && part !== '..');
-
-/** The card with every field in its form, or null. @param {string} text @returns {MainCard | null} */
-function cardIn(text) {
-  const card = objectIn(text);
-  if (card === null) return null;
-  const [starter, kit, tag, commit, hash] = ['starter', 'kit', 'tag', 'commit', 'releaseHash'].map((f) => card.get(f));
-  if (!isRepository(starter) || typeof kit !== 'string' || kit === '' || !hasForm(hash, HASH)) return null;
-  if (typeof card.get('$comment') !== 'string') return null;
-  if (!isFileMap(card.get('kitFiles')) || !isFileMap(card.get('seedFiles'))) return null;
-  if (tag !== null && !hasForm(tag, TAG)) return null;
-  if (commit === null) return tag === null ? { starter, kit, tag, commit, releaseHash: hash } : null;
-  return hasForm(commit, SHA) ? { starter, kit, tag, commit, releaseHash: hash } : null;
-}
 
 /** @param {App} app @returns {MainCard} */
 function mainCard({ gitDir, main }) {
@@ -112,17 +69,6 @@ function resultTree({ gitDir, main, pr }) {
   return tree;
 }
 
-/** The three numbers of a tag. @param {string} tag */
-const versionOf = (tag) => tag.slice('template-v'.length).split('.').map(BigInt);
-
-/** @param {string} tag @param {string} than */
-function isOlder(tag, than) {
-  const other = versionOf(than);
-  const numbers = versionOf(tag);
-  const at = numbers.findIndex((number, index) => number !== other[index]);
-  return at !== -1 && (numbers[at] ?? 0n) < (other[at] ?? 0n);
-}
-
 /** The tag of the card in the result, the only part of it that is used here. @param {string} gitDir @param {string} tree @param {string} mainTag */
 function resultTag(gitDir, tree, mainTag) {
   const entry = treeEntries(gitDir, tree, CARD).get(CARD);
@@ -130,31 +76,13 @@ function resultTag(gitDir, tree, mainTag) {
   const card = isFile(entry) ? objectIn(blobText(gitDir, entry.oid)) : null;
   if (card === null) throw new Refusal(PR_UNREADABLE);
   const tag = card.get('tag');
-  if (!hasForm(tag, TAG)) throw new Refusal(NO_TAG);
-  if (isOlder(tag, mainTag)) {
+  if (typeof tag !== 'string' || !TAG.test(tag)) throw new Refusal(NO_TAG);
+  if (tagIsOlder(tag, mainTag)) {
     throw new Refusal(
       `this PR goes back from kit release ${mainTag} to ${tag}. An app never goes to an older release.`,
     );
   }
   return tag;
-}
-
-/** One fetch of `main` and the tag of a repository; a tag that is not there is an absent ref. @param {string} gitDir @param {string} name @param {string} tag */
-function fetchStarter(gitDir, name, tag) {
-  const inherited = Object.entries(process.env).filter(([variable]) => !REPOSITORY_VARIABLES.has(variable));
-  const config = NETWORK_CONFIG.flatMap((setting) => ['-c', setting]);
-  const refspecs = ['+refs/heads/main:refs/starter/main', `+refs/tags/${tag}*:refs/starter/tags/${tag}*`];
-  const args = ['--git-dir', gitDir, 'fetch', '-q', '--no-tags', '--no-recurse-submodules'];
-  try {
-    execFileSync('git', [...config, ...args, `https://github.com/${name}.git`, ...refspecs], {
-      env: { ...Object.fromEntries(inherited), GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '' },
-      stdio: 'ignore',
-      timeout: FETCH_TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-    });
-  } catch {
-    throw new Refusal(`${name} cannot be fetched, so nothing was compared. Run the check again later.`);
-  }
 }
 
 /**
@@ -164,49 +92,31 @@ function fetchStarter(gitDir, name, tag) {
 function fetchRelease(dir, name, tag) {
   const gitDir = path.join(dir, 'release');
   gitBytes(['init', '-q', '--bare', '--template=', gitDir]);
-  fetchStarter(gitDir, name, tag);
-  const repository = ['--git-dir', gitDir];
-  const commit = gitAnswer([...repository, 'rev-parse', '--verify', '-q', `refs/starter/tags/${tag}^{commit}`]);
-  if (commit === null) throw new Refusal(`${name} has no release ${tag}.`);
-  if (gitAnswer([...repository, 'merge-base', '--is-ancestor', commit, 'refs/starter/main']) === null) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([one]) => !REPOSITORY_VARIABLES.has(one)));
+  try {
+    fetchReleases(gitDir, { repository: name, tags: [tag], env });
+  } catch (error) {
+    if (!(error instanceof Unreachable)) throw error;
+    throw new Refusal(`${name} cannot be fetched, so nothing was compared. Run the check again later.`);
+  }
+  const release = releaseAt(gitDir, tag);
+  if (release === 'absent') throw new Refusal(`${name} has no release ${tag}.`);
+  if (release === 'stray') {
     throw new Refusal(`${tag} is not in the history of main of ${name}. Nothing of it was run.`);
   }
-  return { gitDir, commit, files: treeEntries(gitDir, commit) };
-}
-
-/** The release hash from the git objects, or null when the release holds more than files. @param {Release} release */
-function hashOf({ gitDir, files }) {
-  if (![...files.values()].every(isFile)) return null;
-  return releaseHash(releasedValues(gitDir, files));
+  return { gitDir, ...release };
 }
 
 /** Refuses a release that may not be trusted. @param {Release} release @param {MainCard} main @param {string} tag */
 function judgeRelease(release, main, tag) {
-  const entry = release.files.get(CARD);
-  const card = entry !== undefined && isFile(entry) ? objectIn(blobText(release.gitDir, entry.oid)) : null;
-  const hash = hashOf(release);
-  const fields = /** @type {const} */ (['starter', 'kit', 'tag', 'commit']);
-  if (tag === main.tag && (hash !== main.releaseHash || fields.some((field) => card?.get(field) !== main[field]))) {
+  const problem = releaseProblem(release.gitDir, release, { starter: main.starter, tag, known: main });
+  if (problem === 'moved') {
     throw new Refusal(
       `kit release ${tag} is no longer the one this app has: its content changed in ${main.starter}. Nothing of it was run. The owner looks at that tag.`,
     );
   }
-  const fits = hash !== null && card?.get('releaseHash') === hash;
-  if (!fits || card?.get('tag') !== tag || card.get('starter') !== main.starter) {
+  if (problem === 'unfit') {
     throw new Refusal(`kit release ${tag} does not fit its own birth card. Do not use it; report it as a kit lesson.`);
-  }
-}
-
-/** Writes `scripts/kit/` of the release below `dir`. @param {Release} release @param {string} dir */
-function writeScripts({ gitDir, files }, dir) {
-  const scripts = [...files].filter(([file]) => file.startsWith('scripts/kit/'));
-  const bytes = blobs(
-    gitDir,
-    scripts.map(([, entry]) => entry.oid),
-  );
-  for (const [at, [file]] of scripts.entries()) {
-    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-    writeFileSync(path.join(dir, file), bytes[at] ?? Buffer.alloc(0));
   }
 }
 
@@ -217,7 +127,7 @@ function writeScripts({ gitDir, files }, dir) {
  */
 function compare(dir, release, { gitDir, main, result }) {
   if (!release.files.has(COMPARE)) return null;
-  writeScripts(release, dir);
+  writeScripts(release.gitDir, release, dir);
   const flags = { app: gitDir, main, result, release: release.gitDir, commit: release.commit };
   const args = Object.entries(flags).flatMap(([name, value]) => [`--${name}`, value]);
   const run = spawnSync(process.execPath, [path.join(dir, COMPARE), ...args], {
