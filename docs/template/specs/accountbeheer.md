@@ -209,8 +209,8 @@ The feature itself has no migration; reverting the PR removes it.
 | Method | Path | Permission | Error codes |
 |---|---|---|---|
 | POST | `/api/auth/sign-in/email` (Better Auth) | public (§3) | `INVALID_CREDENTIALS`, `RATE_LIMITED` |
-| POST | `/api/auth/two-factor/verify-totp` (Better Auth) | half logged in | `INVALID_TOTP`, `RATE_LIMITED` |
-| POST | `/api/auth/two-factor/enable` (Better Auth) | logged in | `INVALID_TOTP` |
+| POST | `/api/auth/two-factor/verify-totp` (Better Auth) | half logged in, or logged in while enrolling | `INVALID_TOTP`, `UNAUTHENTICATED` (web: back to the password form with the notice "Je sessie is verlopen. Log opnieuw in."), `RATE_LIMITED` (also after the attempt limit of one sign-in) |
+| POST | `/api/auth/two-factor/enable` (Better Auth) | logged in | `INVALID_CREDENTIALS` (only a wrong password), `UNAUTHENTICATED`, `RATE_LIMITED`; anything else `INTERNAL_ERROR` |
 | POST | `/api/auth/two-factor/get-totp-uri` (Better Auth) | logged in; with TOTP on an `mfa` session (spec [eigen-account](eigen-account.md), AC-19) | `MFA_REQUIRED`; the rest: spec eigen-account |
 | POST | `/api/auth/reset-password` (Better Auth; accepting an invitation) | public (§3), token | `INVITATION_INVALID`, `VALIDATION` |
 | POST | `/api/auth/sign-out` (Better Auth) | logged in | — |
