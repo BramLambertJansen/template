@@ -4,19 +4,27 @@
 // Order: an added migration is strictly later than the newest version at the fork point, otherwise it runs in production
 // after a newer one and on a fresh database before it. When HEAD is on origin/main with a clean worktree, "bestaand" is
 // the first parent of HEAD (check afterwards on every commit on main; without a parent no comparison;
-// scripts/kit/basis.mjs). Exception, only in an app (no
-// `onderhoud.repository` in `.claude/gates.json`): an older migration that is in the template with the same name and
-// content (locally refs/remotes/template/main; when that is missing, the CLI entry fetches the template from
-// `template.repository` in `origin/main:.claude/gates.json`, spec template-repo). When origin/main or a needed template
-// cannot be read, the check fails: unreadable counts as an error.
+// scripts/kit/basis.mjs). When origin/main cannot be read, the check fails: unreadable counts as an error.
 // An added migration that locks or loses data in a filled database gives a reason (spec migration-safety,
-// scripts/kit/migration-safety.mjs); the same template exception applies to it.
+// scripts/kit/migration-safety.mjs).
+// Exception to the order and to those reasons, only in an app: a migration that came with the template or the kit,
+// unchanged. Nothing else is exempt. `.claude/gates.json` says where that is read, one source per repository:
+// - there, without `onderhoud.repository`, and no birth card in "bestaand": the template ref, same name and content (locally refs/remotes/template/main;
+//   when that is missing, the CLI entry fetches the template from `template.repository` in
+//   `origin/main:.claude/gates.json`, spec template-repo). A needed template that cannot be read is an error too;
+// - absent, in the worktree and in "bestaand": the birth card `.kit/owned.json` of the worktree, same path and value (spec
+//   kit-migrations). Nothing is fetched. This proves only "as the card says"; check:kit proves that the card is that of
+//   the release, so the two count together;
+// - anything else: no exception. A file that only the worktree lacks counts as the template, otherwise one PR could delete
+//   it and add a card of its own. A file beside a card in "bestaand" is one that an app from the starter added itself,
+//   and it would name a template of its own choice.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { downDeel, statements, upDeel } from './check-secdef.mjs';
 import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
+import { CARD, entriesOf, fileValue, objectIn } from './kit-card.mjs';
 import { migrationSafetyLines } from './migration-safety.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
@@ -25,6 +33,7 @@ export const BASE = 'refs/remotes/origin/main';
 export const NAAM = /^(\d{14})_[a-z0-9_]+\.sql$/;
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const OPGEHAALDE_REF = 'refs/check-migrations/template';
+const GATES = '.claude/gates.json';
 
 /** @typedef {{ status: string, pad: string }} Wijziging */
 /** @typedef {{ fouten: string[], templateOntbreekt: boolean }} Oordeel `templateOntbreekt`: the template ref was needed and cannot be read. */
@@ -398,16 +407,80 @@ function wijzigingenSinds(root, commit) {
 }
 
 /**
- * The template itself has `onderhoud.repository` (or `maintenance.repository`) in `.claude/gates.json` (`pnpm app:init`
- * removes that line). An unreadable or invalid file, or one with both names of the maintenance key, counts as the
- * template: then the exception does not apply. Both names of another key do not (see scripts/kit/gates-lezen.mjs).
+ * Does `commit` have a folder `.claude` without `gates.json`? A failed read, no `.claude`, or one that is a file,
+ * symlink or submodule there is no proof: false.
+ * @param {string} root
+ * @param {string} commit
+ */
+function commitLacksGates(root, commit) {
+  const paths = (gitOf(root, ['ls-tree', '-z', '--name-only', commit, '--', '.claude/']) ?? '').split('\0');
+  return paths.some((file) => file.startsWith('.claude/')) && !paths.includes(GATES);
+}
+
+/**
+ * Does `commit` have a birth card? A failed read counts as one.
+ * @param {string} root
+ * @param {string} commit
+ */
+function commitHasCard(root, commit) {
+  return gitOf(root, ['ls-tree', '-z', '--name-only', commit, '--', CARD]) !== '';
+}
+
+/**
+ * Where an added migration is recognized as one of the template or the kit (spec kit-migrations): in the template ref, on
+ * the birth card, or nowhere. The template itself has `onderhoud.repository` (or `maintenance.repository`) in
+ * `.claude/gates.json` (`pnpm app:init` removes that line). An unreadable or invalid file, or one with both names of the
+ * maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs). With a
+ * birth card in `bestaand` the file is no source either: an app from the starter added it.
+ * @param {string} root
+ * @param {string} bestaand
+ * @returns {'none' | 'templateRef' | 'card'}
+ */
+function exemptionSource(root, bestaand) {
+  const gates = path.join(root, GATES);
+  try {
+    const folder = lstatSync(path.join(root, '.claude')).isDirectory();
+    if (folder && lstatSync(gates, { throwIfNoEntry: false }) === undefined)
+      return commitLacksGates(root, bestaand) ? 'card' : 'none';
+    if (isTemplateGates(readFileSync(gates, 'utf8'), ['onderhoud', 'maintenance'])) return 'none';
+    return commitHasCard(root, bestaand) ? 'none' : 'templateRef';
+  } catch {
+    return 'none';
+  }
+}
+
+/**
+ * `kitFiles` of the birth card in the worktree, null when the card cannot be read.
  * @param {string} root
  */
-function isTemplate(root) {
+function cardKitFiles(root) {
   try {
-    return isTemplateGates(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'), ['onderhoud', 'maintenance']);
+    return entriesOf(objectIn(readFileSync(path.join(root, CARD), 'utf8'))?.get('kitFiles'));
   } catch {
-    return true;
+    return null;
+  }
+}
+
+/**
+ * Is the file in the worktree a regular file with exactly the value of its entry on the card?
+ * @param {string} root
+ * @param {ReadonlyMap<string, unknown>} kitFiles
+ * @param {string} pad
+ */
+function asOnCard(root, kitFiles, pad) {
+  // One open file for the check and the read, so both are about the same file.
+  let fd;
+  try {
+    fd = openSync(path.join(root, pad), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ELOOP') return false; // a symlink
+    throw error;
+  }
+  try {
+    const stat = fstatSync(fd);
+    return stat.isFile() && kitFiles.get(pad) === fileValue(readFileSync(fd), (stat.mode & 0o100) !== 0);
+  } finally {
+    closeSync(fd);
   }
 }
 
@@ -454,6 +527,32 @@ export function ouderToegevoegd(root, bestaand) {
 }
 
 /**
+ * The order rule in an app from the starter: the lines for the older migrations that the birth card does not exempt.
+ * @param {string} root
+ * @param {readonly string[]} ouder at least one
+ * @param {{ nieuwste: string, opMain: boolean, herstel: string }} context
+ * @returns {string[]}
+ */
+function cardOrderLines(root, ouder, { nieuwste, opMain, herstel }) {
+  const kitFiles = cardKitFiles(root);
+  if (kitFiles === null)
+    return [
+      `the birth card (${CARD}) cannot be read, so it cannot be seen whether ${ouder.toSorted().join(', ')} (not later than the newest existing version ${nieuwste}) comes from the kit; put the card back as the kit release has it, or: ${herstel}`,
+    ];
+  const repair = opMain
+    ? 'it is on main already, so do not change it or put it back: the owner decides'
+    : 'put the file and the card back as the kit release has them, nobody edits a migration of the kit or gives it a new timestamp';
+  return ouder
+    .filter((pad) => !asOnCard(root, kitFiles, pad))
+    .map((pad) => {
+      const why = kitFiles.has(pad)
+        ? `and this migration of the kit is not as the birth card (${CARD}) has it; ${repair}`
+        : `and the birth card (${CARD}) does not have it as a migration of the kit; ${herstel}`;
+      return `${pad}: the version is not later than the newest existing version ${nieuwste}, ${why}`;
+    });
+}
+
+/**
  * The order rule: every added migration is strictly later than the newest version in `bestaand`.
  * @param {string} root
  * @param {Vergelijking} vergelijking
@@ -466,7 +565,10 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
     ? 'renaming is no longer possible on main, fix it with a new migration'
     : 'give your own migration, not merged yet, a new timestamp (rename the file)';
   let ouder = geselecteerd;
-  if (ouder.length > 0 && !isTemplate(root)) {
+  const source = ouder.length > 0 ? exemptionSource(root, bestaand) : 'none';
+  if (source === 'card')
+    return { fouten: cardOrderLines(root, ouder, { nieuwste, opMain, herstel }), templateOntbreekt: false };
+  if (source === 'templateRef') {
     if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined) {
       const fout = `${templateRef} cannot be read, so it cannot be seen whether ${ouder.join(', ')} (not later than the newest existing version ${nieuwste}) comes unchanged from the template; fetch the template (git fetch template main), or: ${herstel}`;
       return { fouten: [fout], templateOntbreekt: true };
@@ -480,8 +582,8 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
 }
 
 /**
- * The safety rules on the added migrations (spec migration-safety). In an app a migration that is unchanged in the
- * template is exempt; the template ref is read only when an added migration has an error.
+ * The safety rules on the added migrations (spec migration-safety). In an app a migration that is unchanged from the
+ * template or the kit is exempt; the template ref or the birth card is read only when an added migration has an error.
  * @param {string} root
  * @param {Pick<Vergelijking, 'bestaand' | 'templateRef'>} vergelijking
  * @returns {Oordeel}
@@ -496,7 +598,13 @@ function veiligheid(root, { bestaand, templateRef }) {
     })
     .filter(({ fouten }) => fouten.length > 0);
   const alle = rood.flatMap(({ fouten }) => fouten);
-  if (alle.length === 0 || isTemplate(root)) return { fouten: alle, templateOntbreekt: false };
+  const source = alle.length > 0 ? exemptionSource(root, bestaand) : 'none';
+  if (source === 'none') return { fouten: alle, templateOntbreekt: false };
+  if (source === 'card') {
+    const kitFiles = cardKitFiles(root) ?? new Map();
+    const own = rood.filter(({ pad }) => !asOnCard(root, kitFiles, pad));
+    return { fouten: own.flatMap(({ fouten }) => fouten), templateOntbreekt: false };
+  }
   if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined)
     return { fouten: alle, templateOntbreekt: true };
   const eigen = rood.filter(({ pad }) => !inTemplate(root, templateRef, pad));
@@ -594,7 +702,7 @@ function main() {
     process.exit(1);
   }
   console.info(
-    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17, no added migration that locks or loses data without a reason`,
+    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17, no added migration that locks or loses data without a reason (in an app an unchanged migration of the template or the kit is exempt from the order and the reason)`,
   );
 }
 

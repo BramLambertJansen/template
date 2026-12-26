@@ -8,8 +8,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# What to do when a migration of a release is the cause: the last part of the messages of a failing build.
+kit_case="if this PR brings a migration of the kit, also when the one that fails is your own and already on main, the update waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp"
+
 rm -rf .runner-output/gen
-scripts/runner.sh gen "$@"
+if ! scripts/runner.sh gen "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sql ]]; then
+  # The runner also fails without a migration being the cause (an image that cannot be pulled), so the message says "if".
+  echo "✗ check:snapshot: the build in version order fails, so nothing is compared. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If a migration fails that is your own and not on main yet, repair it; $kit_case." >&2
+  exit 1
+fi
 # Not compared: the \restrict key (random per dump) and the two comment lines with the version of Postgres and
 # pg_dump. A patch release of the image (17.11 → 17.12) does not change the schema and may not turn CI red.
 ONSTABIEL='^\\(un)?restrict |^-- Dumped (from database|by pg_dump) version '
@@ -34,14 +41,14 @@ hernoemingen="$(node scripts/kit/migratie-volgorde.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
   while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"
-  herstel="record the intended end result in a new migration"
+  herstel="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"
   rm -rf .runner-output/volgorde
   mkdir -p .runner-output/volgorde
   cp .runner-output/gen/schema.snapshot.stabiel.sql .runner-output/volgorde/versievolgorde.sql
   rm -rf .runner-output/gen
-  if ! scripts/runner.sh gen-volgorde "$@" || [[ ! -f .runner-output/gen/schema.snapshot.sql ]]; then
+  if ! scripts/runner.sh gen-volgorde "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sql ]]; then
     # dbmate does not reach a later migration: it stops at the failing migration, also in production.
-    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is not on main yet, give it a newer timestamp; if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out." >&2
+    echo "✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then $namen) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is your own and not on main yet, give it a newer timestamp; $kit_case." >&2
     exit 1
   fi
   grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/volgorde/binnenkomst.sql

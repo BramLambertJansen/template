@@ -27,6 +27,7 @@ No migration, table, grant or policy. Only a static check in `pnpm check:migrati
 
 - Only migrations **added** since the comparison point (`vergelijkingspunt`, `ouderToegevoegd`). In an app, one that is unchanged in the
   template is exempt (`inTemplate`): the app may not change it. The template ref is read only when an added migration has an error.
+  An app made from the starter has no template ref: there the birth card says what is unchanged (spec [kit-migrations](kit-migrations.md)).
 - Only the up section (`upDeel`), read with `lexPostgres` and split at `;`. The text in the body of a `create function` or
   `create procedure` does not run then, so it is free; rules 4 and 8 say when a call counts.
 - One error per rule per statement, on the line where the statement starts.
@@ -221,9 +222,6 @@ The check reads text, not an SQL tree, and does not know how full a table is. Th
 - `add column` with a domain as its type (it can rewrite the table), a constraint on a domain, `alter column … set expression`, `create table … partition
   of` or `attach partition` on an existing parent, `attach partition` of an existing table to a new parent, `detach partition`, `reindex`, `cluster`, `set logged`, `set unlogged`, `set access method`, `set tablespace`, `lock table`, `create rule`; `validate constraint` after a policy or trigger statement.
 - `add primary key using index` on a column that is not yet `not null` reads the whole table.
-- An app made from the starter has no `.claude/gates.json`, so it counts as the template (`isTemplate`) and the exemption does not apply. Every kit migration of today
-  passes in the version the app starts with; a later kit migration that breaks a rule carries its own reason. It would be stuck only when a later kit adds a rule
-  that a kit migration it has not taken yet breaks. That belongs to ticket 58 (`.kit/owned.json` as the source of what is the kit's).
 
 ## Also affects
 

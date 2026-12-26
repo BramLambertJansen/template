@@ -71,7 +71,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) on main (#1797), piece 2 (`check:kit` for kit files, card and tag) on main (#1801), piece 3 (shared files, tied scripts, own configs) on main (#1805); piece 4 (the starter itself) on main (#1813), its last proof waits for the next release |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
-| 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | cut in four pieces, 1 to 3 can start; piece 4 only when first needed |
+| 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | cut in four pieces, piece 1 built, the owner lands it; 2 and 3 can start; piece 4 only when first needed |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 pieces 1 to 3 | 7 (F2) | waits |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | waits |
 | 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | waits |

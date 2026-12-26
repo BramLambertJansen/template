@@ -22,7 +22,7 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
 - **The rule for older kit migrations already exists**, but is off in a starter app. `check:migrations` lets an older
   migration through when the template has the same file. A starter has no `.claude/gates.json`, so the check takes the app
   for the template and refuses. Tried in the assembled app: refused without that file, green with it. The second build of
-  `check:snapshot` then gets its list as it should; the build itself was not run.
+  `check:snapshot` then gets its list as it should; the build itself was not run. Since ticket 58, piece 1, the birth card decides there (spec `kit-migrations`).
 - **`check:catalogus` turns red** when the kit adds a component and `src/web/ui/index.ts` belongs to the app: a component
   must be in that file and on `/design-system`.
 
