@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
-need the owner: 51 and 63, then the rest of F2. Alongside: 29, 31 and 45; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner: the rest of F2 (51 and 63 are done). Alongside: 29, 31 and 45; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -64,7 +64,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
-| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 to 4a on main (#1733, #1737, #1766, #1776), the last part 4b (kit tests, end proof) built |
+| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | done (#1733, #1737, #1766, #1776, #1777) |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
 | 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | done (#1773, #1772, #1779, #1798, #1806, #1812, and piece 7) |
@@ -76,7 +76,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 60 | Notice of a new kit release | 55 | 7 (F2) | waits |
 | 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | waits |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | waits |
-| 63 | Release to the starter repository | 41, 50 | 7 (F2) | open |
+| 63 | Release to the starter repository | 41, 50 | 7 (F2) | done (#1735); 0.5.0 is the first release there |
 | 64 | What landing and the retro cost today | none | 7 (F1) | done |
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 7 (F1) | done |
 | 66 | The minimum route from a script | 65 | 7 (F1) | done: the landing script (#1677) and the route script (#1680) |
