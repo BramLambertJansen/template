@@ -18,7 +18,7 @@ function linked(page: string): string[] {
 }
 
 describe('runbooks in the starter', () => {
-  test.each(['achtergrondtaken', 'auth-secret', 'eerste-admin', 'incidents', 'mail-outbox', 'rollen'])(
+  test.each(['achtergrondtaken', 'auth-key-rotation', 'eerste-admin', 'incidents', 'mail-outbox', 'rollen'])(
     '%s ships',
     (name) => {
       expect(runbooks).toContain(`docs/operations/${name}.md`);
@@ -26,7 +26,7 @@ describe('runbooks in the starter', () => {
   );
 
   test('the reader of links finds them', () => {
-    expect(linked('docs/operations/incidents.md')).toContain('docs/operations/auth-secret.md');
+    expect(linked('docs/operations/incidents.md')).toContain('docs/operations/auth-key-rotation.md');
   });
 
   test.each(runbooks)('%s links only to files that ship', (page) => {

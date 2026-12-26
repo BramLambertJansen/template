@@ -458,7 +458,7 @@ Recovery of any account with `account:recover`:
     account that is not an admin: first a recovery code; the check of the person (see "Abuse"), noted with who asked, who ran it and how it was
     checked; the command; what the person does next (password, TOTP and new recovery codes on `/account`); a failure and a false request (see "Undo"). Its
     texts about `admin:create` in "A database that is not local or test" and "The mail server check" then name both commands.
-  - `docs/operations/auth-secret.md`: "The API refuses the value" and "The old secret is gone" name the command for an ordinary user with TOTP, one account at a
+  - `docs/operations/auth-key-rotation.md`: "The API refuses the value" and "The old secret is gone" name the command for an ordinary user with TOTP, one account at a
     time; "After a leak" uses it for ordinary users with TOTP and keeps the reset link for those without; "Not there yet" keeps only the
     re-encryption, and the sentences that point there for this gap go.
   - `docs/operations/incidents.md`: the row "One account is abused" gets the way back, with the conditions of "Undo" (mailbox theirs alone, unblock only after they confirm the new password). `docs/README.md`: the row of the administrator

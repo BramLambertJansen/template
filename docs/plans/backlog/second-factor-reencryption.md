@@ -2,7 +2,7 @@
 
 **Status:** part A is a proposal, the owner decides (bottom of this page). Part B is built as option 1: `pnpm account:recover`, spec `accountbeheer`. Belongs to
 [ticket 44](framework-refactor-tickets/44-before-production-data.md); found while writing the runbook
-[rotating `AUTH_SECRET`](../../operations/auth-secret.md).
+[rotating `AUTH_SECRET`](../../operations/auth-key-rotation.md).
 
 ## Two gaps, not one
 
@@ -44,7 +44,7 @@ already keeps everyone working. Sketch, for the spec that comes first:
 - Can be stopped and run again. A row it cannot read stays as it is, is counted, and gives exit code 1.
 - Never prints a secret, a code or an address; the audit log gets one line with the counts.
 - The runbook then ends with: run it, see 0 on the old version, wait until no backup from before the rotation is kept, remove the secret.
-- Proof: an integration test next to `test/auth/secret-rotation.int.test.ts`: after `--write` an app with **only** the new secret accepts
+- Proof: an integration test next to `test/auth/key-rotation.int.test.ts`: after `--write` an app with **only** the new secret accepts
   TOTP and recovery codes from before, and a code used halfway stays used.
 
 ## B. Clearing a second factor without making someone admin
