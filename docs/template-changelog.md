@@ -372,6 +372,15 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   comment, so a migration cannot change an existing retention period there (no `on conflict`, `select`, `returning`,
   function call or escape string). The window is read with a lexer that follows Postgres, so a nested comment or a `$`
   in a name no longer hides a statement (spec migratiepoorten, AC-5; `scripts/kit/check-migrations.mjs`).
+- CI runs `gate:slow` in six parts instead of four (spec `docs/template/specs/ci-in-delen.md`, Werking 4; ADR 0076 point
+  4): `test:db 1/2`, `test:db 2/2`, `ui:check 1/3`, `ui:check 2/3`, `ui:check 3/3` and `check:snapshot`. `UI_DEEL` now
+  takes `1/3`, `2/3` or `3/3` (`playwright.config.ts`); the new `DB_DEEL` (`1/2` or `2/2`) passes `vitest --shard` to the
+  int runner (`compose.yaml`), and `scripts/runner.sh` runs pgTAP only without `DB_DEEL` or with `1/2`. Without either
+  variable everything runs, as before. The required check `gate:slow` keeps its name.
+- CI runs `gate:slow` in four parts again: `test:db`, `ui:check 1/2`, `ui:check 2/2` and `check:snapshot` (spec
+  `docs/template/specs/ci-in-delen.md`, withdrawal note; ADR 0076 point 4). The six-part split from earlier the same day
+  is withdrawn because it did not shorten the PR wait. `DB_DEEL` no longer exists and `UI_DEEL` takes `1/2` or `2/2`
+  again.
 - `pnpm pr:log <nr>` shows the closing list of a red `early-tests (unit)` job, before the causes of vitest
   (spec ci-log point 10). A failed teardown next to a red test keeps the excerpt.
 - `pnpm pr:log <nr>` shows per red CI job the cause with its `file:line` when every red tool is recognised completely;
