@@ -232,7 +232,7 @@ Starts after PR 1 and after PR #1753 (ticket 53). That PR moves `me:read` and `a
 **What stays unguarded**
 
 - The class, resource and sample of an **own** route: `admin` or `eigen-account` on a route with rows per owner skips the A-against-B tests, as now. In the template the owner's review of the two app files is the boundary; that is why they are floor files.
-- **Landing in an app:** the landing script of the starter refuses every PR on these two files, also an ordinary added row ([app-landing-floor](app-landing-floor.md)).
+- **Landing in an app:** the landing script of the starter refuses every PR on these two files, also an ordinary added row ([app-landing-floor](app-landing-floor.md)). It stops mistakes and is no boundary: an agent can edit its copy.
 - The files rows, although `public.files` is a kit table: they are app rows, so an app can weaken them. A missing resource row for the table is still red.
 - An `APP_SAMPLES` row for a route that does not exist: it is ignored without a message, as now. With a typing error in the route the suite uses the derived sample. An `APP_RESOURCES` row for a table that does not exist and that no route names is ignored too; a real owner table without a row stays red.
 - A role too many in `APP_ORACLE` or `APP_ROLE_GRANTS`: the suite then has no refusal case for that pair. Only `src/shared/permissions.test.ts` compares the table exactly. This holds for a role without `beheer` and for a permission that no route uses; for a `beheer` role on a route security/AC-5 is red.
