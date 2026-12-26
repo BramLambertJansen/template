@@ -27,6 +27,10 @@ This template is meant for building web apps with coding agents. The documentati
 | Understand the architecture or the rules | [Framework](framework.md) |
 | Review a PR | [Definition of Done](dod.md) |
 | Run checks and collect CI results | [Agent workflow with evidence](operations/agent-doorloop.md#development-and-runner-checks) |
+| Follow the steps of a route: lite, full or ultra | [Steps per route](operations/agent-doorloop.md#steps-per-route) |
+| Read what a measurement of a session or PR means | [Measuring](operations/measurements.md) |
+| Know what the role gate refuses and what the hooks do not see | [Limits of the role gate and the hooks](operations/gate-limits.md) |
+| Change a shared skill or agent, handle a changed source skill or correct an accepted ADR | [Upkeep of shared skills, agents and ADRs](operations/maintaining-skills.md) |
 | Know how the tests run in parallel | [Test execution](operations/testuitvoering.md) |
 | Try a new skill, or prove that a changed text solves a lesson | [Trying a skill, and proving a text fix](operations/gedragsbaseline.md) |
 | Measure tokens per role or run the baseline task | [Token baseline](operations/token-baseline.md) |

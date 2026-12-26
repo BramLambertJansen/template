@@ -17,7 +17,9 @@ const VERBATIM = path.join(FIXTURES, 'rulebook/verbatim');
 const DOORLOOP = 'docs/operations/agent-doorloop.md';
 const RECEPTEN = 'docs/operations/recepten.md';
 const CHECKLISTS = 'docs/operations/review-checklists.md';
-const SOURCES = [DOORLOOP, RECEPTEN, CHECKLISTS];
+// CHANGED (plan §9 candidate 14, piece 2): three pages split off agent-doorloop.md keep the check their text had there.
+const SPLIT_OFF = ['docs/operations/measurements.md', 'docs/operations/gate-limits.md', 'docs/operations/maintaining-skills.md'];
+const SOURCES = [DOORLOOP, ...SPLIT_OFF, RECEPTEN, CHECKLISTS];
 
 interface Unit {
   kind: string;
