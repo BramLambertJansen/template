@@ -126,12 +126,13 @@ function kitIndex(facts) {
 }
 /** @typedef {ReturnType<typeof kitIndex>} Index */
 
-/** `<a folder of the kit>/<placeholders>`, with an ending at most. @param {string} path @param {Index} index */
+/** `<a folder of the kit>/<placeholders>`, with an ending at most: the placeholders, or null. @param {string} path @param {Index} index */
 function placeholder(path, index) {
   const parts = path.split('/');
   let at = parts.length;
   while (at > 0 && PLACEHOLDER.test(parts[at - 1] ?? '')) at -= 1;
-  return at > 0 && at < parts.length && index.parents.has(parts.slice(0, at).join('/'));
+  if (at === 0 || at === parts.length || !index.parents.has(parts.slice(0, at).join('/'))) return null;
+  return parts.slice(at).join('/');
 }
 
 /** `docs/app-skills/<name>.md` for a skill or agent of the kit. @param {string} path @param {Index} index */
@@ -141,13 +142,13 @@ function extension(path, index) {
   return index.paths.has(`.claude/skills/${name}`) || index.paths.has(`.claude/agents/${name}.md`);
 }
 
-/** @param {string} path @param {Index} index */
+/** What of an accepted path is not of the kit: '' or its placeholders; null for a path that is refused. @param {string} path @param {Index} index */
 function acceptedPath(path, index) {
   const lower = path.toLowerCase().replace(ALIAS, 'src/$1/');
   const key = trimEnd(lower.startsWith('./') ? lower.slice(2) : lower, (last) => last === '/');
-  if (index.paths.has(key) || key === '.kit/owned.json' || lower === '/dev/null') return true;
-  if (!path.includes('/')) return index.names.has(key);
-  return placeholder(key, index) || extension(key, index);
+  if (index.paths.has(key) || key === '.kit/owned.json' || lower === '/dev/null') return '';
+  if (!path.includes('/')) return index.names.has(key) ? '' : null;
+  return extension(key, index) ? '' : placeholder(key, index);
 }
 
 /** The four forms of a path: a known start, from the root, a file ending, a bare file name. @param {string} word @param {Index} index */
@@ -162,11 +163,15 @@ function isPath(word, index) {
   return known || rooted || ENDING.test(path);
 }
 
-/** A page of the kit or the starter on `https://github.com/`. @param {string} link @param {Index} index */
+/** A page of the kit or the starter on `https://github.com/`: what stands behind the repository and is no path of the kit, or null. @param {string} link @param {Index} index */
 function kitPage(link, index) {
   const lower = link.toLowerCase();
-  if (lower.includes('/..') || lower.includes('%2e')) return false;
-  return index.pages.some((page) => lower === page || lower.startsWith(`${page}/`));
+  if (lower.includes('/..') || lower.includes('%2e')) return null;
+  const page = index.pages.find((start) => lower === start || lower.startsWith(`${start}/`));
+  if (page === undefined) return null;
+  const rest = link.slice(page.length);
+  const file = /^\/(?:blob|tree)\/[^/]+\/(.+)$/.exec(rest)?.[1];
+  return file !== undefined && acceptedPath(bare(file), index) === '' ? rest.slice(0, -file.length) : rest;
 }
 
 /** A run of letters, digits, dots and dashes that is a host or an IPv4 address of someone. @param {string} run @param {boolean} hasPath */
@@ -192,15 +197,22 @@ function looseLink(word) {
   );
 }
 
-/** One word: what it becomes, and the rule it breaks. @param {string} raw @param {Index} index @returns {{ text: string, rule?: LeakRule }} */
+/**
+ * One word: what it becomes for the other rules, the rule it breaks, and `own`: what of an accepted link or path is not of
+ * the kit, which only the rule `app name` reads.
+ * @param {string} raw @param {Index} index @returns {{ text: string, own?: string, rule?: LeakRule }}
+ */
 function judgeWord(raw, index) {
   const word = unmarked(raw);
-  if (/:\/\/|www\./i.test(word))
-    return kitPage(word, index) ? { text: raw.replace(word, '/') } : { text: raw, rule: 'foreign link' };
+  if (/:\/\/|www\./i.test(word)) {
+    const own = kitPage(word, index);
+    return own === null ? { text: raw, rule: 'foreign link' } : { text: raw.replace(word, '/'), own };
+  }
   if (looseLink(word)) return { text: raw, rule: 'foreign link' };
   const path = bare(word);
   if (!isPath(path, index)) return { text: raw };
-  return acceptedPath(path, index) ? { text: raw.replace(path, '/') } : { text: raw, rule: 'path not in the kit' };
+  const own = acceptedPath(path, index);
+  return own === null ? { text: raw, rule: 'path not in the kit' } : { text: raw.replace(path, '/'), own };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -313,15 +325,19 @@ function headingOf(line) {
 function judgeLine(line, reader) {
   /** @type {Set<LeakRule>} */
   const found = new Set();
-  const rest = line.replace(WORD, (raw) => {
-    const { text, rule } = judgeWord(raw, reader.index);
+  let named = '';
+  let end = 0;
+  const rest = line.replace(WORD, (raw, /** @type {number} */ at) => {
+    const { text, own = '', rule } = judgeWord(raw, reader.index);
     if (rule !== undefined) found.add(rule);
+    named += line.slice(end, at) + text + own;
+    end = at + raw.length;
     return text;
   });
   if (hasEmail(rest)) found.add('email address');
   if (hasSecret(reader.commit === null ? rest : rest.replace(reader.commit, ' '))) found.add('secret');
   if (isStackLine(rest)) found.add('stack trace');
-  return { found, rest };
+  return { found, named: named + line.slice(end) };
 }
 
 /** Per broken rule the body lines; the name of the app may start on one line and end on another. @param {string} body @param {Reader} reader */
@@ -333,9 +349,9 @@ function bodyRules(body, reader) {
     const line = plain(raw);
     const heading = headingOf(line);
     section = heading ?? section;
-    const { found, rest } = judgeLine(line, reader);
+    const { found, named } = judgeLine(line, reader);
     for (const rule of found) broken.get(rule)?.push(at + 1);
-    return heading === null ? ownText(rest, section) : FIXED;
+    return heading === null ? ownText(named, section) : FIXED;
   });
   broken.set('app name', nameLines(own, reader.names));
   return broken;
@@ -343,8 +359,8 @@ function bodyRules(body, reader) {
 
 /** @param {string} title @param {Reader} reader @returns {Set<LeakRule>} */
 function titleRules(title, reader) {
-  const { found, rest } = judgeLine(plain(title), reader);
-  if (nameLines([rest.replace(/^Lesson: /, '')], reader.names).length > 0) found.add('app name');
+  const { found, named } = judgeLine(plain(title), reader);
+  if (nameLines([named.replace(/^Lesson: /, '')], reader.names).length > 0) found.add('app name');
   return found;
 }
 

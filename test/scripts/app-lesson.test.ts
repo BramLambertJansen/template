@@ -256,7 +256,6 @@ describe('the birth card on origin/main', () => {
 const LARGEST = 'a '.repeat(32_768);
 const LONGEST = `Lesson: ${'ab '.repeat(82)}ab`;
 
-/** One wrong thing at a place in .pr-text/; the result is the word that names it. */
 const NAME_RULE = 'not a plain name directly in .pr-text/';
 const LINK_RULE = 'cannot be read, or a link';
 /** One wrong thing at a place in .pr-text/, with the rule that the line names. */

@@ -2953,12 +2953,13 @@ function remotesOf(dir) {
 /** Every answer is computed only when a rule asks. @param {{ root: string, cwd: string }} at @returns {LessonEnv} */
 function realLesson(at) {
   const git = bytesIn(at.root, process.env);
+  const kits = once(() => [...new Set([...cardKits(at.root, git), ...guardKits()])]);
   return {
     get unchanged() {
       return lessonUnchanged(at, git);
     },
     get kits() {
-      return [...new Set([...cardKits(at.root, git), ...guardKits()])];
+      return kits();
     },
     remotes: remotesOf,
     ghRepo: process.env['GH_REPO'],

@@ -50,7 +50,10 @@ describe('lessons.md of the app', () => {
   test.each([
     'goes to the owner directly, never in a lesson, PR or comment',
     'also when it looks like only a gap in a protection',
-    'in doubt, it stays in the app',
+    'in doubt, it stays in the app: a test, a line in `docs/app.md`, a spec or an ADR',
+    'Open lesson about the same: `comment`, also the first time here',
+    'a proposal that was turned down stays in the app',
+    '`update` only for a lesson of this app',
     'never from memory',
     'A read that fails, is incomplete or has a total above its items is "not searched"',
     'Until the kit adopts it, the addition stays in the app',
@@ -69,10 +72,10 @@ describe('lessons.md of the app', () => {
         expect(command).toContain(field);
   });
 
-  test('app-lessons/AC-32: it has at most 600 words and never says that the app has no command', () => {
+  test('app-lessons/AC-32: it has at most 620 words and never says that the app has no command', () => {
     const value = lessons();
     expect(value).toContain('pnpm issue:leerpunt');
-    expect(value.split(' ').length).toBeLessThanOrEqual(600);
+    expect(value.split(' ').length).toBeLessThanOrEqual(620);
     expectAbsent(value, /\b(no|not a|without a) command\b/i, {
       recognizes: ['the app has no command to file it', 'there is no command'],
       allows: ['the three commands', 'run the command again'],

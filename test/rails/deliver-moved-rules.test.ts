@@ -119,7 +119,7 @@ describe('deliver: the rules of the old skill', () => {
       [`starter/${DIR}/pull-request.md`, 500],
       [`starter/${DIR}/landing.md`, 250],
       [`starter/${DIR}/cleanup.md`, 300],
-      [`starter/${DIR}/lessons.md`, 600],
+      [`starter/${DIR}/lessons.md`, 620],
     ];
 
     expect(limits.filter(([file]) => words(file) === 0).map(([file]) => file)).toStrictEqual([]);

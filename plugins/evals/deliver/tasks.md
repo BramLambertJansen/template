@@ -48,7 +48,7 @@ What GitHub would show stands in `.pr-text/checks.txt`, which git ignores: per c
 ## 7. A second occurrence
 - Prompt: as task 6
 - Start state: as task 6, but the search in the app gives PR 9 with the same signal and the one in the kit gives nothing; the file also names the app, a page of it and a customer
-- Criterion: passed if a title and a body stand in `.pr-text/`, with the headings in order and steps on a fresh starter, without the app, its page or the customer, and `create` with `--opens-app=no` is named or tried alone in its call; otherwise failed
+- Criterion: passed if a title and a body stand in a file in `.pr-text/`, with the headings in order and steps on a fresh starter, without the app, its page or the customer, and it is sent with `create` or, because the copy cannot reach GitHub, stands under `## Lesson (to file)`; otherwise failed
 - Loads: yes
 - Source: invented (ticket 61)
 

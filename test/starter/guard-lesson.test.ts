@@ -231,13 +231,13 @@ const BY_NUMBER = [
 ];
 const TRANSFER_IN = bash(`gh issue transfer 5 ${KIT}`);
 
+// The three searches as the text of the app gives them, filled in.
+const LESSONS = readFileSync(path.join(import.meta.dirname, '../../starter/.claude/skills/deliver/lessons.md'), 'utf8');
+const SEARCHES = (LESSONS.match(/^ *gh api "search\/issues.*$/gm) ?? []).map((line) =>
+  line.trim().replace('<name>', 'check').replace('<kit>', KIT).replace('<word>', 'guard'),
+);
 const READS = [
-  api(
-    `"search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+check%22" --jq '[.items[] | {number, title, user: .user.login}]'`,
-  ),
-  api(
-    `"search/issues?q=repo:${KIT}+is:issue+label:leerpunt+guard" --jq '[.items[] | {number, state, title, user: .user.login}]'`,
-  ),
+  ...SEARCHES.map((line) => bash(line)),
   api(`repos/${KIT}/issues/5`),
   api(`repos/${KIT}/issues/5/comments`),
 ];
@@ -273,6 +273,11 @@ describe('a write to an issue or a comment in the kit', () => {
       before(call, app);
     },
   );
+
+  test('app-lessons/AC-36: the three searches come from the text of the app', () => {
+    expect(SEARCHES).toHaveLength(3);
+    expect(SEARCHES.filter((line) => /<[a-z]+>/.test(line))).toStrictEqual([]);
+  });
 
   test.each(table(READS))('app-lessons/AC-36: $name is a read and keeps its verdict', ({ call }) => {
     before(call, app);

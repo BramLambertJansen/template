@@ -2,7 +2,7 @@
 
 1. **One line**, under `## Retro` of the PR: `- signal: <name>; <place>; <evidence>`. `<name>`: the rule, check or start of the command, `+` for `:`. No app data, no secrets.
 2. **The owner first.** A weakness that opens a running app or its data goes to the owner directly, never in a lesson, PR or comment, also when it looks like only a gap in a protection.
-3. **Whose?** Of the kit when it shows on a fresh starter or sits in a kit file; else, and in doubt, it stays in the app.
+3. **Whose?** Of the kit when it shows on a fresh starter or sits in a kit file; else, and in doubt, it stays in the app: a test, a line in `docs/app.md`, a spec or an ADR.
 4. **When?** At the second occurrence, found with a read, never from memory; or at once: a protection gap, data-loss risk, no way on without a workaround, a missing extension point, a skill proposal. Otherwise it stays in the PR. A read that fails, is incomplete or has a total above its items is "not searched".
 
    ```text

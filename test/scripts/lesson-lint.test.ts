@@ -553,7 +553,7 @@ describe('the line of the leaks', () => {
   );
 
   test('app-lessons/AC-23: the title is named first, and the line stays short with a thousand lines', () => {
-    // A stack trace is a whole line, so the title can break the other five.
+    // The frame of BROKEN is a whole line, so in the title the other five stand; the test above has a stack trace there.
     const inTitle = BROKEN.slice(0, 5);
     const every = inTitle.map(([, match]) => match).join(' , ');
     const body = Array.from({ length: 1000 }, () => BROKEN.map(([, match]) => match).join('\n')).join('\n');
@@ -591,6 +591,23 @@ describe('real lessons', () => {
 });
 
 describe('a plain word as the name of the app', () => {
+  test('app-lessons/AC-17: the name counts in the part of an accepted path or link that is not of the kit', () => {
+    if (!inTemplate(ROOT)) return;
+    const values = [
+      'src/api/routes/<dental-planner>.ts',
+      '`test/scripts/<Dental_Planner>.test.ts`',
+      `https://github.com/${KIT}/compare/main...acme-studio:fix`,
+      `[the diff](https://github.com/${STARTER}/tree/dental-planner)`,
+    ];
+    expect(verdicts(values)).toStrictEqual(values.map((value) => [value, ['app name']]));
+    const kit = [
+      `https://github.com/${KIT}/commit/${'12cd'.repeat(10)}`,
+      `https://github.com/${KIT}/blob/main/.claude/review/README.md#sources`,
+      `https://github.com/${KIT}/issues/5`,
+    ];
+    expect(verdicts(kit, ['review'])).toStrictEqual(passing(kit));
+  });
+
   test('app-lessons/AC-25: an app named review can name the folder of the kit, not the bare word', () => {
     if (!inTemplate(ROOT)) return;
     expect(rules('Read .claude/review/README.md first.', ['review'])).toStrictEqual([]);
