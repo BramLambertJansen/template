@@ -7,6 +7,8 @@ export const kitPermissions = {
   'design-system:read': { roles: ['admin'] },
   // The account module (ADR 0124): the own user (spec accountbeheer) and account management.
   'me:read': { roles: ['user', 'admin'] },
+  // Spec eigen-account: the user's own account (name, sessions, email confirmation); always the account from the session.
+  'me:update': { roles: ['user', 'admin'] },
   'accounts:read': { roles: ['admin'] },
   'accounts:invite': { roles: ['admin'] },
   // Spec accountbeheer-uitbreiding (OV-2, ADR 0043): block and unblock.

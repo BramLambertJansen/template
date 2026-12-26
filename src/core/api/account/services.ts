@@ -8,6 +8,8 @@ import {
   sendResetLink,
   type Auth,
   type InvitationLifecycle,
+  type OwnSession,
+  type SessionOwner,
 } from '../auth/index.ts';
 import { AppError } from '../errors.ts';
 
@@ -30,9 +32,23 @@ export interface AccountServices {
     // row in the mail outbox (spec mail-outbox, part D) and checks the status in app.accounts first.
     readonly sendResetLink: (userId: string) => Promise<void>;
   };
+  // The own account (spec eigen-account); userId always comes from ctx.actor.
+  readonly profile: {
+    readonly rename: (userId: string, name: string) => Promise<void>;
+    // Step 1 or 2 of an email change; headers: those of the request (Better Auth reads the session from them).
+    readonly confirmEmail: (
+      who: SessionOwner & { readonly name: string },
+      token: string,
+      headers: Headers,
+    ) => Promise<'oud' | 'nieuw'>;
+  };
   readonly sessions: {
     // All sessions of an account, after blocking (ADR 0043); cleanup as auth_service, the guarantee is in getSession.
     readonly revokeAll: (userId: string) => Promise<void>;
+    // The own sessions (spec eigen-account); who always comes from ctx.actor. Never tokens or IP to the outside.
+    readonly list: (who: SessionOwner) => Promise<OwnSession[]>;
+    readonly revoke: (who: SessionOwner, id: string) => Promise<void>;
+    readonly revokeOthers: (who: SessionOwner) => Promise<void>;
   };
 }
 
@@ -50,6 +66,9 @@ function translated<T>(work: Promise<T>): Promise<T> {
   });
 }
 
+// Stub (spec account-module, PR 5): not built.
+const notBuilt = (): Promise<never> => Promise.reject(new Error('not built'));
+
 export function createAccountServices(auth: Auth): AccountServices {
   return {
     invitations: {
@@ -64,10 +83,19 @@ export function createAccountServices(auth: Auth): AccountServices {
       revoke: (userId) => translated(revokeInvitation(auth, userId)),
       sendResetLink: (userId) => translated(sendResetLink(auth, userId)),
     },
+    profile: { rename: notBuilt, confirmEmail: notBuilt },
     sessions: {
+      list: notBuilt,
+      revoke: notBuilt,
+      revokeOthers: notBuilt,
       revokeAll: async (userId) => {
         await (await auth.$context).internalAdapter.deleteUserSessions(userId);
       },
     },
   };
+}
+
+// Stub (spec account-module, PR 5, OV-5): refuses nothing yet.
+export function requireKitAccountServices<Services>(services: Services): Services {
+  return services;
 }

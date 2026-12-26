@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { AccountsPage } from '#core/web/account/accounts/accounts-page.tsx';
 import type { AccountScreen } from '#core/web/account/create-account-web.ts';
 import { InvitationPage } from '#core/web/account/invitation/invitation-page.tsx';
+import { AccountPage } from '#core/web/account/own-account/account-page.tsx';
+import { EmailConfirmPage } from '#core/web/account/own-account/email-confirm-page.tsx';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { account } from '#web/lib/account.ts';
 import { createAppRouter } from '#web/lib/router.ts';
@@ -53,9 +55,14 @@ function problems(screens: readonly Screen[], routes: readonly Registered[]): st
 }
 
 // A new module screen is a compile error here.
-const COMPONENTS: Readonly<Record<AccountScreen, unknown>> = { accounts: AccountsPage, invitation: InvitationPage };
+const COMPONENTS: Readonly<Record<AccountScreen, unknown>> = {
+  accounts: AccountsPage,
+  invitation: InvitationPage,
+  account: AccountPage,
+  emailConfirm: EmailConfirmPage,
+};
 
-const NAMES: readonly AccountScreen[] = ['accounts', 'invitation'];
+const NAMES: readonly AccountScreen[] = ['accounts', 'invitation', 'account', 'emailConfirm'];
 
 function screens(): Screen[] {
   return NAMES.map((name) => ({

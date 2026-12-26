@@ -1,3 +1,4 @@
+import type { AccountPaths } from '../../shared/account/paths.ts';
 import {
   addressTakenMail,
   confirmOldAddressMail,
@@ -34,6 +35,7 @@ export interface MailingConfig {
   readonly sendMail?: SendMail | undefined;
   // Without it: the host name of the origin.
   readonly appName?: string | undefined;
+  readonly paths: Pick<AccountPaths, 'emailConfirm'>;
 }
 
 export function createMailing(config: MailingConfig): Mailing | null {

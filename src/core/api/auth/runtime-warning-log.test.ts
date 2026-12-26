@@ -76,7 +76,7 @@ function confirmationFixture(sendMail: SendMail) {
       api: { verifyEmail },
       claimOnce: () => Promise.resolve(true),
       endOpenAccess,
-      mailing: createMailing({ origin, sendMail }),
+      mailing: createMailing({ origin, sendMail, paths: defineAccountPaths({}) }),
       $context: Promise.resolve({
         internalAdapter: {
           findUserById: () => Promise.resolve({ email: oldEmail }),

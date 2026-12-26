@@ -6,24 +6,10 @@ import {
   filesListContract,
   startFileContract,
 } from './files.ts';
-import {
-  confirmEmailContract,
-  exportContract,
-  renameContract,
-  revokeOtherSessionsContract,
-  revokeSessionContract,
-  sessionsListContract,
-} from './me.ts';
 
 // All route contracts of the app; the web client is typed on them (src/web/lib/api.ts).
 export const contracts = [
   ...accountContracts.all,
-  renameContract,
-  sessionsListContract,
-  revokeSessionContract,
-  revokeOtherSessionsContract,
-  confirmEmailContract,
-  exportContract,
   startFileContract,
   completeFileContract,
   filesListContract,

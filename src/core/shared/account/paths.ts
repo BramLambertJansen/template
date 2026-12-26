@@ -2,6 +2,8 @@
 export interface AccountPaths {
   readonly login: string;
   readonly invitation: string;
+  readonly account: string;
+  readonly emailConfirm: string;
   readonly accounts: string;
   // An app screen, the start after login.
   readonly home: string;
@@ -12,6 +14,8 @@ export interface AccountPaths {
 const DEFAULTS: AccountPaths = {
   login: '/login',
   invitation: '/uitnodiging',
+  account: '/account',
+  emailConfirm: '/email-bevestigen',
   accounts: '/admin/accounts',
   home: '/',
   adminHome: '/admin',
