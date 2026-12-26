@@ -177,8 +177,8 @@ describe('the classes of the account tests in the assembled starter', () => {
     }).toEqual({ unlisted: [], stale: [], listed: Object.keys(SEED_ACCOUNT_TESTS).toSorted() });
   });
 
-  test('account-module/AC-94: each of the 48 frozen tests is kit and recognised by the scan', () => {
-    expect(new Set(frozen.tests).size).toBe(48);
+  test('account-module/AC-94: each of the 49 frozen tests is kit and recognised by the scan', () => {
+    expect(new Set(frozen.tests).size).toBe(49);
     const wrong = frozen.tests.flatMap((file) => {
       if (!existsSync(path.join(app, file))) return [`${file}: not in the starter`];
       const problems = classes.get(file) === 'kit' ? [] : [`${file}: class ${String(classes.get(file))}`];
@@ -208,7 +208,7 @@ const EXCEPTIONS = [
 describe('what an account test writes out', () => {
   useStarter();
 
-  test('account-module/AC-96: none of the 48 writes a default path, and no browser test a text of the module', () => {
+  test('account-module/AC-96: none of the 49 writes a default path, and no browser test a text of the module', () => {
     const found = frozen.tests
       .flatMap((file) => findingsOf(file, read(file)))
       .filter((finding) => finding.kind === 'path' || finding.kind === 'text');

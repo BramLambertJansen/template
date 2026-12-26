@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccount } from './support/accounts.ts';
-import { axeAtBothWidths } from './support/eigen-account.ts';
+import { axeAtBothWidths, expectPath } from './support/eigen-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
@@ -46,7 +46,7 @@ test('an admin whose /me fails after a correct code presses again and lands on /
   await page.unroute('**/api/me');
   await page.getByRole('button', { name: copy.totp.submit }).click();
 
-  await expect(page).toHaveURL(/\/admin$/);
+  await expectPath(page, accountPaths.adminHome);
   expect(verified).toBe(1);
 });
 
@@ -71,5 +71,5 @@ test('an admin without the cookie of the pending sign-in gets the password form 
   await givePassword(page, admin);
   await giveCode(page, admin.totpSecret);
 
-  await expect(page).toHaveURL(/\/admin$/);
+  await expectPath(page, accountPaths.adminHome);
 });

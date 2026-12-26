@@ -402,6 +402,7 @@
       "e2e/lijstpagina*.spec.ts",
       "e2e/login-idle-sign-out.spec.ts",
       "e2e/login-password-visibility.spec.ts",
+      "e2e/login-second-step.spec.ts",
       "e2e/mail-outbox.spec.ts",
       "e2e/me-export.spec.ts",
       "e2e/ontwerp-ux.spec.ts",
