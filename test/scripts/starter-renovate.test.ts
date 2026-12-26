@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { STARTER, cardText, kitRepository } from '../../scripts/kit/kit-card.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Renovate in an app (spec check-kit-shared, "Renovate in the app"): what starter/renovate.json makes Renovate do. The
 // manager and the rules are applied here as Renovate does: every matchString over the whole file, the rules in order.
@@ -214,11 +215,14 @@ function proposed(file: string): string[] {
 }
 
 describe('the files of the assembled app', () => {
-  const classes = [...plan(REPO).classes];
+  const classified = () => [...plan(REPO).classes];
   const readable = (wanted: string[]) =>
-    classes.filter(([file, cls]) => wanted.includes(cls) && managersOf(file).length > 0).map(([file]) => file);
+    classified()
+      .filter(([file, cls]) => wanted.includes(cls) && managersOf(file).length > 0)
+      .map(([file]) => file);
 
   test('starter renovate: every kit file in which Renovate finds a version is skipped', () => {
+    if (!inTemplate(REPO)) return; // An app has files without a class (starter-release/AC-25).
     const kit = readable(['kit']).sort();
 
     // Counted by hand. A new one in the kit: add it here and to the rule in scripts/kit/starter-overlays.mjs.
@@ -235,6 +239,7 @@ describe('the files of the assembled app', () => {
   });
 
   test('starter renovate: no file of the app and not the birth card is skipped', () => {
+    if (!inTemplate(REPO)) return;
     const app = readable(['seed', 'merged']);
     const own = [
       'deploy/host/Dockerfile',
@@ -257,5 +262,6 @@ describe('the files of the assembled app', () => {
 });
 
 test('starter renovate: the test of the two tied versions ships with the starter', () => {
+  if (!inTemplate(REPO)) return;
   expect(plan(REPO).classes.get('test/scripts/tied-versions.test.ts')).toBe('kit');
 });
