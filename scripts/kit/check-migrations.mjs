@@ -9,14 +9,15 @@
 // scripts/kit/migration-safety.mjs).
 // Exception to the order and to those reasons, only in an app: a migration that came with the template or the kit,
 // unchanged. Nothing else is exempt. `.claude/gates.json` says where that is read, one source per repository:
-// - there, without `onderhoud.repository`: the template ref, same name and content (locally refs/remotes/template/main;
+// - there, without `onderhoud.repository`, and no birth card in "bestaand": the template ref, same name and content (locally refs/remotes/template/main;
 //   when that is missing, the CLI entry fetches the template from `template.repository` in
 //   `origin/main:.claude/gates.json`, spec template-repo). A needed template that cannot be read is an error too;
 // - absent, in the worktree and in "bestaand": the birth card `.kit/owned.json` of the worktree, same path and value (spec
 //   kit-migrations). Nothing is fetched. This proves only "as the card says"; check:kit proves that the card is that of
 //   the release, so the two count together;
-// - anything else, also a file that only the worktree lacks: the template itself, no exception. Otherwise one PR could
-//   delete the file and add a card of its own.
+// - anything else: no exception. A file that only the worktree lacks counts as the template, otherwise one PR could delete
+//   it and add a card of its own. A file beside a card in "bestaand" is one that an app from the starter added itself,
+//   and it would name a template of its own choice.
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -417,10 +418,20 @@ function commitLacksGates(root, commit) {
 }
 
 /**
+ * Does `commit` have a birth card? A failed read counts as one.
+ * @param {string} root
+ * @param {string} commit
+ */
+function commitHasCard(root, commit) {
+  return gitOf(root, ['ls-tree', '-z', '--name-only', commit, '--', CARD]) !== '';
+}
+
+/**
  * Where an added migration is recognized as one of the template or the kit (spec kit-migrations): in the template ref, on
  * the birth card, or nowhere. The template itself has `onderhoud.repository` (or `maintenance.repository`) in
  * `.claude/gates.json` (`pnpm app:init` removes that line). An unreadable or invalid file, or one with both names of the
- * maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs).
+ * maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs). With a
+ * birth card in `bestaand` the file is no source either: an app from the starter added it.
  * @param {string} root
  * @param {string} bestaand
  * @returns {'none' | 'templateRef' | 'card'}
@@ -431,7 +442,8 @@ function exemptionSource(root, bestaand) {
     const folder = lstatSync(path.join(root, '.claude')).isDirectory();
     if (folder && lstatSync(gates, { throwIfNoEntry: false }) === undefined)
       return commitLacksGates(root, bestaand) ? 'card' : 'none';
-    return isTemplateGates(readFileSync(gates, 'utf8'), ['onderhoud', 'maintenance']) ? 'none' : 'templateRef';
+    if (isTemplateGates(readFileSync(gates, 'utf8'), ['onderhoud', 'maintenance'])) return 'none';
+    return commitHasCard(root, bestaand) ? 'none' : 'templateRef';
   } catch {
     return 'none';
   }
@@ -679,7 +691,7 @@ function main() {
     process.exit(1);
   }
   console.info(
-    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17, no added migration that locks or loses data without a reason`,
+    `✓ check:migrations: no changed or deleted migrations against origin/main, versions unique, new migrations later than the existing ones, no SQL after migrate:down, RLS nowhere off or unforced outside the form of R-DB-17, no added migration that locks or loses data without a reason (in an app an unchanged migration of the template or the kit is exempt from the order and the reason)`,
   );
 }
 

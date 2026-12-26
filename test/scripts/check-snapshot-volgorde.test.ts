@@ -329,6 +329,59 @@ test('kit-migrations/AC-27: if the build in version order leaves no dump, the ou
   expect(aanroepen(dir)).toStrictEqual(['gen']);
 });
 
+test('kit-migrations/AC-27: if the build in version order leaves an empty dump, the outcome is that of a failed build', () => {
+  const dir = fixture({ hernoemingen: REGELS, gen: '' });
+
+  const result = run(dir);
+
+  expect({ status: result.status, stderr: result.stderr }).toStrictEqual({
+    status: 1,
+    stderr: `${versionOrderMessage(TEMPLATE_CASE)}\n`,
+  });
+  expect(result.stdout).not.toContain('✓ check:snapshot');
+  expect(aanroepen(dir)).toStrictEqual(['gen']);
+});
+
+test('kit-migrations/AC-27: an old dump of an earlier run does not count as the dump of this build', () => {
+  const dir = fixture();
+  expect(run(dir).status).toBe(0);
+  expect(readFileSync(path.join(dir, '.runner-output/gen/schema.snapshot.sql'), 'utf8')).toBe(dump());
+  // From here on the runner ends well and writes nothing.
+  write(dir, 'scripts/runner.sh', '#!/bin/bash\nexit 0\n');
+
+  const result = run(dir);
+
+  expect({ status: result.status, stdout: result.stdout, stderr: result.stderr }).toStrictEqual({
+    status: 1,
+    stdout: '',
+    stderr: `${versionOrderMessage(TEMPLATE_CASE)}\n`,
+  });
+});
+
+test.each([
+  { dump: 'an empty dump', leave: ': > .runner-output/gen/schema.snapshot.sql' },
+  { dump: 'no dump', leave: ':' },
+])(
+  'kit-migrations/AC-28: if the build in order of arrival leaves $dump, the message is that of a failed build',
+  ({ leave }) => {
+    const dir = fixture({ hernoemingen: REGELS });
+    const second = `if [[ "$1" == gen-volgorde ]]; then ${leave}; exit 0; fi\n`;
+    write(
+      dir,
+      'scripts/runner.sh',
+      RUNNER.replace(/^cp /m, () => `${second}cp `),
+    );
+
+    const result = run(dir);
+
+    expect({ status: result.status, stderr: result.stderr }).toStrictEqual({
+      status: 1,
+      stderr: `${arrivalMessage(TEMPLATE_CASE)}\n`,
+    });
+    expect(result.stdout).not.toContain('✓ check:snapshot');
+  },
+);
+
 test('kit-migrations/AC-28: a newer timestamp is advised only for a failing migration that is your own and not on main yet', () => {
   const dir = fixture({ hernoemingen: REGELS });
 

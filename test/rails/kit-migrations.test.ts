@@ -463,6 +463,54 @@ describe('kit-migrations/AC-14: an init app gets the same verdict with and witho
   });
 });
 
+test('kit-migrations/AC-14: the safety line stays when the card has the migration but the template ref has it not', () => {
+  const added = { [OLDER]: DROP };
+  const root = repo({ main: { '.claude/gates.json': INIT_GATES }, added, files: card(entries(added)) });
+  git(root, 'update-ref', TEMPLATE_REF, 'origin/main');
+
+  expect(judge(root)).toStrictEqual(red(templateLine(OLDER), dropLine(OLDER)));
+});
+
+describe('kit-migrations/AC-32: gates.json in an app from the starter gives no other source', () => {
+  const gates = { '.claude/gates.json': INIT_GATES };
+  const cases: { where: string; main: Record<string, string>; files: Record<string, string> }[] = [
+    { where: 'added on the branch', main: {}, files: gates },
+    { where: 'already on main', main: gates, files: {} },
+  ];
+  const appRepo = ({ main, files }: { main: Record<string, string>; files: Record<string, string> }) => {
+    const root = repo({ main: { ...STARTER_CLAUDE, ...main }, added: { [OLDER]: DROP }, files });
+    git(root, 'update-ref', TEMPLATE_REF, 'HEAD');
+    return root;
+  };
+
+  test.each(cases)('kit-migrations/AC-32: red with the message of the template when it is $where', (one) => {
+    const root = appRepo({ ...one, main: { ...one.main, ...card({}) } });
+
+    expect(judge(root)).toStrictEqual(red(templateLine(OLDER), dropLine(OLDER)));
+  });
+
+  test('kit-migrations/AC-32: a comparison commit whose folder .kit cannot be read counts as one with a card', () => {
+    const root = appRepo({ main: { ...gates, '.kit/classes.json': '{}\n' }, files: {} });
+    expect(judge(root)).toStrictEqual(green);
+    const tree = git(root, 'rev-parse', 'origin/main:.kit');
+    rmSync(path.join(root, '.git/objects', tree.slice(0, 2), tree.slice(2)));
+
+    expect(judge(root)).toStrictEqual(red(templateLine(OLDER), dropLine(OLDER)));
+  });
+});
+
+test.each([
+  { repository: 'the template', gates: TEMPLATE_GATES },
+  { repository: 'an init app', gates: INIT_GATES },
+])(
+  'kit-migrations/AC-33: on main the landed deletion of gates.json with a card stays red in $repository',
+  ({ gates }) => {
+    const root = land(deletedGates(gates));
+
+    expect(judge(root)).toStrictEqual(red(templateLine(OLDER, MAIN_FIX), dropLine(OLDER)));
+  },
+);
+
 test.each([
   { age: 'older', name: OLDER },
   { age: 'newer', name: NEWER },
