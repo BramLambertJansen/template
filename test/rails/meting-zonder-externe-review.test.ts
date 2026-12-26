@@ -147,6 +147,8 @@ describe('meting without external review: pnpm meting --trend as a process', { t
     const lijst = Array.from({ length: 20 }, (_x, i) => ({
       number: 500 - i,
       head: { ref: `b${String(500 - i)}` },
+      // CHANGED (leesbudget/AC-7, R-TEST-02): the trend counts per period of the PR, so the list also has `created_at`.
+      created_at: '2026-10-20T08:00:00Z',
       merged_at: '2026-10-20T10:00:00Z',
     }));
     const { gh, log } = nepGh(
