@@ -272,6 +272,19 @@ describe('what an account test writes out', () => {
       "page.getByRole('button', { name: /^Acties voor/ });",
       { kind: 'text', text: 'Acties voor' },
     ],
+    ['a pattern with a word boundary', 'await page.waitForURL(/\\/login\\b/);', { kind: 'path', text: '/login\\b' }],
+    [
+      'a pattern with a group after the path',
+      'await page.waitForURL(/\\/account(\\?|$)/);',
+      { kind: 'path', text: '/account(?|$)' },
+    ],
+    ['a pattern with a choice', 'await page.waitForURL(/\\/login$|x/);', { kind: 'path', text: '/login$|x' }],
+    [
+      'the source of a RegExp with an escape',
+      "const to = new RegExp('/login\\\\?x');",
+      { kind: 'path', text: '/login\\?x' },
+    ],
+    ['the source of a RegExp with an anchor', "const to = new RegExp('/login$');", { kind: 'path', text: '/login$' }],
     ['the start of the app', "await page.goto('/');", { kind: 'route', text: '/' }],
   ])('account-module/AC-98: the scans name file, line and text of %s', (_what, code, expected) => {
     const found = accountContent('e2e/made-up.spec.ts', `// first line\n${code}\n`, TEXT_RULES);
@@ -286,6 +299,8 @@ describe('what an account test writes out', () => {
     ['a text of the module', 'page.getByRole("heading", { name: copy.login.title });'],
     ['the API of the accounts', "await request.get('/api/accounts');"],
     ['a route of the API', "const route = '/accounts/invite';"],
+    ['longer paths in patterns', 'const to = [/\\/accounts(\\?|$)/, /\\/login-x\\b/, /\\/login\\-x/];'],
+    ['longer paths in the source of a RegExp', "const to = ['/accounts$', '/login-x$', '/loginx\\\\b'];"],
     ['the design system', "await page.goto('/design-system');"],
     ['a name', "await page.getByLabel(label).fill('Gert Gebruiker');"],
     ['a fixed text of core', 'page.getByRole("button", { name: uiTexts.cancel });'],

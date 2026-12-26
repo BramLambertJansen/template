@@ -53,23 +53,31 @@ function ownPaths(app: string): void {
   change(app, 'src/web/features/dashboard/dashboard-page.tsx', [['to="/admin/accounts"', 'to="/beheer/mensen"']]);
 }
 
-// Gives every plain text of the module an own form; a text function stays.
+// Gives every text of the module an own form: a plain text, and what a text function returns.
 const PREFIXED = `function prefixed(texts: object): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(texts).flatMap(([key, value]: [string, unknown]): [string, unknown][] => {
       if (typeof value === 'string') return [[key, \`Eigen \${value}\`]];
+      if (typeof value === 'function') {
+        return [[key, (...args: unknown[]) => \`Eigen \${String(Reflect.apply(value, undefined, args))}\`]];
+      }
       return typeof value === 'object' && value !== null ? [[key, prefixed(value)]] : [];
     }),
   );
 }
+`;
 
-export const copy = {`;
-
+// Not covered, because an app cannot override them: the fixed texts of the base kit (uiTexts), validation messages and
+// the subjects of the core mails.
 function ownTexts(app: string): void {
+  change(app, 'src/web/copy/errors.ts', [
+    ['...overrideTexts(coreErrorTexts, {})', '...overrideTexts(coreErrorTexts, prefixed(coreErrorTexts))'],
+    ['export const errorTexts = {', `${PREFIXED}\nexport const errorTexts = {`],
+  ]);
   change(app, 'src/web/copy/ui.ts', [
     ["{ user: 'Gebruiker', admin: 'Beheerder' }", "{ user: 'Medewerker', planner: 'Planner', admin: 'Hoofd' }"],
     ['...overrideTexts(accountTexts, {})', '...overrideTexts(accountTexts, prefixed(accountTexts))'],
-    ['export const copy = {', PREFIXED],
+    ['export const copy = {', `${PREFIXED}\nexport const copy = {`],
     [
       "nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' }",
       "nav: { home: 'Begin', dashboard: 'Beheer', files: 'Stukken' }",

@@ -81,10 +81,7 @@ test('privacy/AC-18: bij het eigen account staat Verwijderen niet in het menu', 
   const row = page.getByRole('row').filter({ hasText: admin.email });
   await expect(row).toHaveCount(1);
 
-  const trigger = row.getByRole('button', { name: copy.accounts.rowActions(admin.name), exact: true });
-  if ((await trigger.count()) > 0) {
-    await trigger.click();
-    await expect(page.getByRole('menuitem', { name: copy.accounts.delete, exact: true })).toHaveCount(0);
-  }
-  await expect(page.getByRole('menuitem', { name: copy.accounts.delete, exact: true })).toHaveCount(0);
+  // The own active row has no actions at all (accounts/AC-14), so no menu that could offer Verwijderen.
+  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row.getByRole('button')).toHaveCount(0);
 });

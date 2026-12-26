@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { assembleApp, removeApps, runAppTests, type AppRun } from '../scripts/helpers/assembled-app.ts';
+import { assembleApp, removeApps, runAppTests, writeInApp, type AppRun } from '../scripts/helpers/assembled-app.ts';
 import frozen from './fixtures/account-tests.json' with { type: 'json' };
 import { makeOwnApp } from './fixtures/own-app.ts';
 
@@ -15,6 +15,20 @@ const RUNNABLE = [
 ];
 const REPO = path.join(import.meta.dirname, '../..');
 const TIMEOUT_MS = 300_000;
+
+// Run inside the changed app: the account web and the error texts it registers are what the screens of the module read.
+const PROBE = 'src/web/own-choices.test.tsx';
+const PROBE_SOURCE = `import { expect, test } from 'vitest';
+import { errorTexts } from './copy/errors.ts';
+import { account } from './lib/account.ts';
+
+test('the own texts and role labels are in force', () => {
+  expect(account.texts.login.title).toBe('Eigen Inloggen');
+  expect(account.texts.accounts.rowActions('Anna')).toBe('Eigen Acties voor Anna');
+  expect(errorTexts.LAST_ADMIN).toBe('Eigen Er moet minstens één beheerder overblijven.');
+  expect([account.roleLabel('user'), account.roleLabel('planner')]).toEqual(['Medewerker', 'Planner']);
+});
+`;
 
 describe('the tests of the account module in an assembled app with own choices', () => {
   let app = '';
@@ -31,6 +45,11 @@ describe('the tests of the account module in an assembled app with own choices',
     'account-module/AC-99: they pass, and the routes test of the app fails on the changes',
     async () => {
       if (!inTemplate(REPO)) return;
+
+      writeInApp(app, PROBE, PROBE_SOURCE);
+      const probe = await runAppTests(app, [PROBE]);
+
+      expect(probe.status, probe.output).toBe(0);
 
       const kit: AppRun = await runAppTests(app, RUNNABLE);
 

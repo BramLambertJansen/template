@@ -173,11 +173,20 @@ const isWritten = (node: ts.Node): node is Written =>
 
 const writtenText = (node: Written): string => (ts.isRegularExpressionLiteral(node) ? plainText(node) : node.text);
 
-/** A path in whole segments: the end, `/`, `?` or `#` follows. A pattern holds it anywhere, other text begins with it. */
+// What can follow a path without making it a longer one: the end, the next part of a URL, or in the source of a pattern
+// an anchor, a group, a choice, a class, an escape or any run of characters.
+const PATH_END = String.raw`(?=$|[/?#$|()[\\]|\.[*+?])`;
+
+/**
+ * A path in whole segments. A pattern holds it anywhere; other text, also the source of a RegExp, begins with it.
+ */
 function holdsPath(node: Written, value: string): boolean {
   if (ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) return false;
-  const whole = `${value}(?=$|[/?#])`;
-  return new RegExp(ts.isRegularExpressionLiteral(node) ? whole : `^${whole}`).test(writtenText(node));
+  const pattern = ts.isRegularExpressionLiteral(node);
+  const source = pattern ? node.text.slice(1, node.text.lastIndexOf('/')) : node.text;
+  // `\/` and `\-` are the character itself, so `\-` goes on with the segment.
+  const plain = source.replace(/\\([/-])/g, '$1');
+  return new RegExp(`${pattern ? '' : String.raw`^\^?`}${value}${PATH_END}`).test(plain);
 }
 
 function holdsText(node: Written, { texts, fragments }: AccountRules): boolean {

@@ -164,7 +164,8 @@ describe('/account: sectie Sessies', () => {
 
     const table = within(await sessionsTable());
     const [, hereRow, phoneRow] = table.getAllByRole('row');
-    expect(within(hereRow ?? document.body).queryByRole('button', { name: revokeName(HERE) })).toBeNull();
+    // No button at all: a way to end the own session under another name would be just as wrong.
+    expect(within(hereRow ?? document.body).queryByRole('button')).toBeNull();
     expect(within(phoneRow ?? document.body).getByRole('button', { name: revokeName(PHONE) })).toBeTruthy();
   });
 
