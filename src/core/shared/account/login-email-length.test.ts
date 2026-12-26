@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { MAX_EMAIL_LENGTH } from '../limits.ts';
-import { loginInput } from './auth.ts';
+import { loginInput } from './schemas.ts';
 
 function emailOfLength(length: number) {
   const prefix = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.`;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
@@ -210,7 +211,7 @@ test('design-system/AC-2: een user ziet "Je hebt geen toegang tot deze pagina." 
 test('design-system/AC-1: anoniem op /design-system gaat naar /login met redirect', async ({ page }) => {
   await page.goto('/design-system');
 
-  await expect(page).toHaveURL(/\/login\?redirect=/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?redirect=`));
   await expect(page.getByRole('heading', { level: 1, name: copy.login.title })).toBeVisible();
 });
 

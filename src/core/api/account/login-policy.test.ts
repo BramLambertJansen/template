@@ -1,14 +1,12 @@
-import { describe, expect, test, vi } from 'vitest';
-import type { Tx, WithUser } from '#core/api/db/types.ts';
-import { unsafeCast } from '#core/shared/unsafe-cast.ts';
+import { describe, expect, test } from 'vitest';
+import { defineRoles } from '../../shared/roles.ts';
+import { unsafeCast } from '../../shared/unsafe-cast.ts';
+import type { Tx, WithUser } from '../db/types.ts';
 import { createLoginPolicy } from './login-policy.ts';
 
 // The login policy (spec rollenregister, AC-6): login demands MFA for every admin role of the app's registry, not
-// only for `admin`. Here with the spec's test registry; withUser is mocked (the role comes from user_roles).
-vi.mock('#shared/roles.ts', async () => {
-  const { defineRoles } = await import('#core/shared/roles.ts');
-  return { roles: defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } }) };
-});
+// only for `admin`. Here with the spec's test registry; withUser is faked (the role comes from user_roles).
+const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } });
 
 function withRole(role: string | null): { withUser: WithUser; calls: { strength: string; readOnly: boolean }[] } {
   const calls: { strength: string; readOnly: boolean }[] = [];
@@ -20,7 +18,7 @@ function withRole(role: string | null): { withUser: WithUser; calls: { strength:
 }
 
 async function requiresMfa(role: string | null): Promise<boolean> {
-  return createLoginPolicy(withRole(role).withUser)('u1');
+  return createLoginPolicy(roles, withRole(role).withUser)('u1');
 }
 
 describe('createLoginPolicy', () => {
@@ -37,7 +35,7 @@ describe('createLoginPolicy', () => {
 
   test('rollenregister/AC-6: the policy reads the role as a password session, read only, for the given user', async () => {
     const { withUser, calls } = withRole('eigenaar');
-    await createLoginPolicy(withUser)('u1');
+    await createLoginPolicy(roles, withUser)('u1');
 
     expect(calls).toStrictEqual([{ strength: 'password', readOnly: true }]);
   });

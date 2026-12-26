@@ -9,6 +9,52 @@ function spelled(value: unknown): unknown {
   return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, spelled(inner)]));
 }
 
+// Spec account-module, "Login (PR 6)": the four groups of the login screen, word for word as they were in the app.
+describe('accountTexts: login', () => {
+  test('account-module/AC-89: the four groups of the login screen hold today’s texts and nothing besides', () => {
+    expect({
+      login: accountTexts.login,
+      totp: accountTexts.totp,
+      backupCode: accountTexts.backupCode,
+      totpSetup: accountTexts.totpSetup,
+    }).toStrictEqual({
+      login: {
+        title: 'Inloggen',
+        email: 'E-mailadres',
+        passwordLabel: 'Wachtwoord',
+        visibilityLabel: 'Wachtwoord tonen',
+        submit: 'Inloggen',
+        passwordSet: 'Je wachtwoord is ingesteld. Log in om verder te gaan.',
+        passwordChanged: 'Je wachtwoord is gewijzigd. Log in om verder te gaan.',
+        sessionExpired: 'Je sessie is verlopen. Log opnieuw in.',
+      },
+      totp: {
+        title: 'Verificatiecode',
+        explanation: 'Voer de 6-cijferige code uit je authenticator-app in.',
+        code: 'Code',
+        submit: 'Bevestigen',
+        useBackupCode: 'Gebruik een herstelcode',
+      },
+      backupCode: {
+        title: 'Herstelcode',
+        explanation: 'Voer een van je herstelcodes in.',
+        code: 'Herstelcode',
+        submit: 'Bevestigen',
+        useTotp: 'Gebruik je authenticator-app',
+      },
+      totpSetup: {
+        title: 'Tweestapsverificatie instellen',
+        explanation: 'Scan de QR-code met je authenticator-app en voer daarna de code in.',
+        showKey: 'Kan je niet scannen? Toon de sleutel',
+        code: 'Code',
+        submit: 'Activeren',
+        qrLabel: 'QR-code voor je authenticator-app',
+        keyLabel: 'Sleutel',
+      },
+    });
+  });
+});
+
 describe('accountTexts: the own account', () => {
   test('account-module/AC-70: title, name and password', () => {
     expect(accountTexts.account.title).toBe('Mijn account');

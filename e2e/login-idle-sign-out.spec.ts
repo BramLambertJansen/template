@@ -9,7 +9,7 @@ import { accountPaths } from '../src/shared/account.ts';
 // load); the server clock does not move, so its session really lives. All times follow from IDLE_SIGN_OUT_SECONDS.
 const ENDED = 'Je sessie is verlopen. Log opnieuw in.';
 const EXPIRED_ACCOUNT = new RegExp(
-  `\\/login\\?(?=.*redirect=${encodeURIComponent(accountPaths.account)})(?=.*sessie=verlopen)`,
+  `${accountPaths.login}\\?(?=.*redirect=${encodeURIComponent(accountPaths.account)})(?=.*sessie=verlopen)`,
 );
 
 test.beforeEach(async ({ context }) => {
@@ -76,7 +76,7 @@ test('idle-sign-out/AC-31: a form with unsaved text ends on the sign-in screen w
 
   await expectSignInScreen(page);
   await expect(page.getByText(ENDED)).toBeVisible();
-  await expect(page).toHaveURL(/\/login\?(?=.*redirect=)(?=.*sessie=verlopen)/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?(?=.*redirect=)(?=.*sessie=verlopen)`));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(detail).toHaveCount(0);
   expect(questions).toStrictEqual([]);
@@ -99,7 +99,9 @@ test('idle-sign-out/AC-32: with a living server session, reload, back and the ad
   await page.goBack();
   await expectSignInScreen(page);
   await page.goto(accountPaths.account);
-  await expect(page).toHaveURL(new RegExp(`\\/login\\?.*redirect=${encodeURIComponent(accountPaths.account)}`));
+  await expect(page).toHaveURL(
+    new RegExp(`${accountPaths.login}\\?.*redirect=${encodeURIComponent(accountPaths.account)}`),
+  );
   await expectSignInScreen(page);
 });
 

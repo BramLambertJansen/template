@@ -61,7 +61,6 @@ function config(sessionIdleSeconds: number): ServerConfig<object, RoleOf<typeof 
       },
     },
     account: { paths: defineAccountPaths({}), mailTexts: {} },
-    loginRequiresMfa: () => () => Promise.resolve(false),
     createServices: () => ({}),
     buildApp: (deps) => createApp<object>({ ...deps, roles }),
   };

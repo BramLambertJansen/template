@@ -178,10 +178,10 @@ const AC3: Fixture[] = [
     rule: 'rails/route-guard',
   },
   {
-    name: 'AC-3 allowed: login.tsx without guard',
+    name: 'AC-3 refused: login.tsx without guard',
     file: 'src/web/routes/login.tsx',
     code: LOGIN,
-    rule: null,
+    rule: 'rails/route-guard',
   },
   {
     name: 'AC-3 refused: uitnodiging.tsx without guard',
@@ -400,7 +400,7 @@ test.each([
     file: ROUTE,
     code: route('{ component: X }'),
     rule: 'rails/route-guard',
-    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}); exception only login.tsx.`,
+    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts', or is the thin form of a screen of the account module: \`{ ...accountRoutes.<screen>, component: <Page> }\` (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}).`,
   },
   {
     name: 'AC-5 rails/router reports the literal text',
@@ -580,3 +580,38 @@ test.each(OWN_SCREENS)(
     expect(await railsIn(file, ownThin(routePath, screen, other))).toStrictEqual(['rails/route-guard']);
   },
 );
+
+// The login screen (spec account-module, PR 6): public, with a beforeLoad of its own in accountRoutes.
+const LOGIN_ROUTE = 'src/web/routes/login.tsx';
+const LOGIN_IMPORT = "import { LoginPage } from '#core/web/account/login/login-page.tsx';";
+const loginThin = (options: string, imports: readonly string[] = [LOGIN_IMPORT, ROUTES_IMPORT]) =>
+  [
+    "import { createFileRoute } from '@tanstack/react-router';",
+    ...imports,
+    `export const Route = createFileRoute('/login')(${options});`,
+    '',
+  ].join('\n');
+
+test.each([LOGIN_ROUTE, 'src/web/routes/aanmelden.tsx'])(
+  'account-module/AC-11: route-guard accepts the thin form of login in %s',
+  async (file) => {
+    expect(await railsIn(file, loginThin('{ ...accountRoutes.login, component: LoginPage }'))).toStrictEqual([]);
+  },
+);
+
+test.each([
+  [
+    'the public options of login with AccountsPage',
+    loginThin('{ ...accountRoutes.login, component: AccountsPage }', [PAGE_IMPORT, LOGIN_IMPORT, ROUTES_IMPORT]),
+  ],
+  [
+    'the options of the list with LoginPage',
+    loginThin('{ ...accountRoutes.accounts, component: LoginPage }', [PAGE_IMPORT, LOGIN_IMPORT, ROUTES_IMPORT]),
+  ],
+])('account-module/AC-11: route-guard refuses %s', async (_, code) => {
+  expect(await railsIn(LOGIN_ROUTE, code)).toStrictEqual(['rails/route-guard']);
+});
+
+test('account-module/AC-27: route-guard has no exception for a route file login.tsx', async () => {
+  expect(await railsIn(LOGIN_ROUTE, LOGIN)).toStrictEqual(['rails/route-guard']);
+});

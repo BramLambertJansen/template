@@ -1,5 +1,6 @@
 import { isRedirect } from '@tanstack/react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { accountPaths } from '#shared/account.ts';
 import { ForbiddenError } from '#core/web/lib/guard.ts';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { actorFromMe, guard } from './session.ts';
@@ -49,6 +50,6 @@ describe('session', () => {
   ] as const)('%s: naar /login met de terugweg', async (_, status, code) => {
     serverSays(status, { code, requestId: 'r1' });
 
-    expect(await outcome('me:read')).toBe('/login?redirect=%2Fadmin%2Faccounts');
+    expect(await outcome('me:read')).toBe(`${accountPaths.login}?redirect=%2Fadmin%2Faccounts`);
   });
 });

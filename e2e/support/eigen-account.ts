@@ -20,7 +20,7 @@ export async function axeAtBothWidths(page: Page): Promise<void> {
 
 // Sign in via the screen; with a TOTP secret also the code.
 export async function signIn(page: Page, account: TestAccount, password = PASSWORD): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel(copy.login.email).fill(account.email);
   await page.getByLabel(copy.login.passwordLabel).fill(password);
   await page.getByRole('button', { name: copy.login.submit }).click();

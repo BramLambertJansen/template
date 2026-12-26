@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { backupCodeInput } from './auth.ts';
+import { backupCodeInput } from './schemas.ts';
 
 // Edge case (spec accountbeheer-uitbreiding): backup code with spaces or lowercase letters: spaces removed;
 // case-sensitive.

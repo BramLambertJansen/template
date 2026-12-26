@@ -59,7 +59,7 @@ describe('/account (spec eigen-account)', () => {
     const { router } = show(accountPaths.account, null);
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/login');
+      expect(router.state.location.pathname).toBe(accountPaths.login);
     });
     expect(router.state.location.search).toEqual({ redirect: accountPaths.account });
   });

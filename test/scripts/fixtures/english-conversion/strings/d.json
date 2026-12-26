@@ -8,7 +8,6 @@
     "src/api/jobs/files.test.ts",
     "src/api/jobs/files.ts",
     "src/api/jobs/index.test.ts",
-    "src/api/login-policy.test.ts",
     "src/api/privacy.ts",
     "src/api/services-files.test.ts",
     "src/api/services.ts",
@@ -20,11 +19,7 @@
     "src/shared/limits.test.ts",
     "src/shared/permissions.test.ts",
     "src/shared/roles.test.ts",
-    "src/shared/schemas/account-length-messages.test.ts",
-    "src/shared/schemas/auth.test.ts",
-    "src/shared/schemas/auth.ts",
-    "src/shared/schemas/backup-code-input.test.ts",
-    "src/shared/schemas/login-email-length.test.ts"
+    "src/shared/schemas/auth.ts"
   ],
   "acIds": {
     "src/api/app-health-build.test.ts": [{ "ns": "release-versie", "ac": 8 }],
@@ -35,7 +30,6 @@
       { "ns": "files", "ac": 32 }
     ],
     "src/api/jobs/index.test.ts": [{ "ns": "files", "ac": 32 }],
-    "src/api/login-policy.test.ts": [{ "ns": "rollenregister", "ac": 6 }],
     "src/api/services-files.test.ts": [{ "ns": "create-server", "ac": 13 }],
     "src/shared/contracts/accounts-cursor.test.ts": [{ "ns": "lijstpagina", "ac": 9 }],
     "src/shared/email-length.test.ts": [{ "ns": "e-maillengte", "ac": 5 }],
@@ -48,13 +42,6 @@
     ]
   },
   "kept": [
-    { "file": "src/api/login-policy.test.ts", "text": "eigenaar", "class": "other-track", "owner": "phase-7" },
-    {
-      "file": "src/api/login-policy.test.ts",
-      "text": "rollenregister/AC-6: logging in as eigenaar, toezicht or admin requires MFA",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
     { "file": "src/api/privacy.ts", "text": "bestanden", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/shared/contracts/rate-limit.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
     {
@@ -68,16 +55,30 @@
     { "file": "src/shared/schemas/auth.ts", "text": "Vul een geldig e-mailadres in.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul je wachtwoord in.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul de 6 cijfers in.", "class": "ui-text" },
-    { "file": "src/shared/schemas/auth.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
-    { "file": "src/shared/schemas/backup-code-input.test.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
-    {
-      "file": "src/shared/schemas/backup-code-input.test.ts",
-      "text": "only spaces: Vul een herstelcode in.",
-      "class": "ui-text"
-    }
+    { "file": "src/shared/schemas/auth.ts", "text": "Vul een herstelcode in.", "class": "ui-text" }
   ],
   "deferred": [],
   "removed": [
+    {
+      "file": "src/api/login-policy.test.ts",
+      "reason": "moved to src/core/api/account/login-policy.test.ts (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/account-length-messages.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/auth.test.ts",
+      "reason": "moved to src/core/shared/account/schemas.test.ts (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/backup-code-input.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/login-email-length.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
     {
       "file": "src/api/mail/invitation.ts",
       "reason": "moved to src/core/api/account/invitation-mail.ts and src/core/shared/account/mail-texts.ts (spec account-module)"

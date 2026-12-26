@@ -37,7 +37,7 @@ test('een 401 wist de oude actor en accountdata vóór navigatie naar inloggen',
       .execute(undefined),
   ).rejects.toThrow();
   await navigation;
-  expect(router.state.location.pathname).toBe('/login');
+  expect(router.state.location.pathname).toBe(accountPaths.login);
   expect(router.state.location.search.sessie).toBe('verlopen');
   expect(client.getQueryData(['accounts'])).toBeUndefined();
   expect(client.getQueryData(meQuery.queryKey)).toBeUndefined();
@@ -63,7 +63,7 @@ test('een 401 bij het herladen van me behoudt de verlopen-sessiemelding in de gu
   const router = createAppRouter(client, createMemoryHistory({ initialEntries: [accountPaths.account] }));
   await router.load();
   await navigation;
-  expect(router.state.location.pathname).toBe('/login');
+  expect(router.state.location.pathname).toBe(accountPaths.login);
   expect(router.state.location.search.sessie).toBe('verlopen');
   client.clear();
 });

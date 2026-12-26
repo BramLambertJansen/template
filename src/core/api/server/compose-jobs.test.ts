@@ -93,7 +93,6 @@ function harness(appJobs?: ServerConfig<Services, RoleOf<typeof roles>>['jobs'],
       },
     },
     account: { paths: defineAccountPaths({}), mailTexts: {} },
-    loginRequiresMfa: () => () => Promise.resolve(false),
     createServices: (): Services => ({ tag: 'services-of-the-test' }),
     buildApp: (deps): App => {
       extra.onBuildApp?.(deps);

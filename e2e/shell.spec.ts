@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 
@@ -10,7 +11,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await expect(page).toHaveTitle(/^Inloggen · /);
 
   const admin = await createAccount('admin', { totp: true });
@@ -55,7 +56,7 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
 // GET /api/health.
 test('release-versie/AC-13: de voet toont de versie uit /api/health en axe vindt niets', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

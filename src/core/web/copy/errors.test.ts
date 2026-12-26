@@ -19,6 +19,9 @@ describe('coreErrorTexts', () => {
     ['WRONG_PASSWORD', wrongCurrentPasswordText],
     ['SESSION_NOT_FRESH', 'Log opnieuw in om dit te wijzigen.'],
     ['EMAIL_LINK_INVALID', 'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.'],
+    ['INVALID_CREDENTIALS', 'E-mailadres of wachtwoord klopt niet.'],
+    ['INVALID_TOTP', 'Deze code klopt niet. Probeer het opnieuw.'],
+    ['INVALID_BACKUP_CODE', 'Deze herstelcode klopt niet of is al gebruikt.'],
   ])('account-module/AC-33: %s has its text', (code, text) => {
     const texts: Readonly<Record<string, string>> = coreErrorTexts;
 
