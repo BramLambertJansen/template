@@ -119,7 +119,7 @@ older issues, PRs, ADRs and specs use those words. Read them as:
 - light (Dutch: licht) → **lite**
 - full (Dutch: volledig), without risk work → **full**
 - risk work (Dutch: risicowerk) → **ultra**; "risk work" stays as the name of the list in R-WORK-04
-- critical work (Dutch: kritiek werk) → a path of R-WORK-05: it sets who lands the PR; code there is ultra, a small text change can be lite
+- critical work (Dutch: kritiek werk) → a path of R-WORK-05: it sets who lands the PR; code there is ultra, a small text change or a PR that only moves pins can be lite
 
 ## Proposed terms
 
