@@ -183,7 +183,7 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 - **An agent can put its own migration on the card.** Then `check:migrations` lets an older one through, and one that breaks a safety rule. Only `check:kit` stops that: the card must be equal to that of the release. Accepted by the owner on
   the plan card of 26 December 2026. It holds as long as `check:kit` is a required check, and the owner lands every PR with a migration.
 - An init app that has a birth card on main counts as an app from the starter with a file of its own (AC-32), so it loses the exemption by the template ref until a PR takes the card away. No kit script puts a card there.
-- In the case of AC-32 the message is that of the template: it advises a new timestamp and does not name `.claude/gates.json`, which is the cause. Remove that file; a migration of the kit never gets a new timestamp.
+- In the case of AC-32 the message is that of the template: it advises a new timestamp and does not name `.claude/gates.json`, which is the cause. Remove that file, and when it is on `main` already, in a PR that lands before the kit release; a migration of the kit never gets a new timestamp.
 - A local branch that forked before `.claude/gates.json` existed counts as an app from the starter. In CI the comparison commit of a PR is the tip of main, so it holds there.
 - The second build compares the schema, not the rows, and it cannot tell whose migration is at fault: the message describes the case, the reader looks at the first error.
 - In an app that lands two PRs in quick succession, the check on main can miss a commit (template-update, "Out of scope").

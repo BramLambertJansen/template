@@ -22,7 +22,7 @@ How the real build of piece 1 is proven in CI: spec `kit-migrations`, Test plan.
 
 - [x] `check:migrations` lets an older added migration through only when its path and hash are in `.kit/owned.json`; an older one of the app stays refused.
       The exemption of spec `migration-safety` (its Known limits) follows the same file, so it also holds in an app made from the starter
-- [ ] Proof with the real build in the runner, once, in a draft PR in the starter repository that never lands: a kit migration older than the newest one on `main`
+- [x] Proof with the real build in the runner, once, in a draft PR in the starter repository that never lands: a kit migration older than the newest one on `main`
       there, with a new core function, gives a green `check:migrations`, `check:snapshot` and `test:db`. A unit test holds the case where that newer one is of the app
 - [x] A kit migration that still clashes is red in `check:snapshot`, in the build in version order as well as in the second one, and the message says that the
       update waits for the kit
