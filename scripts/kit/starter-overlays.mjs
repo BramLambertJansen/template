@@ -7,7 +7,7 @@
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling, and with the advice for a kit update)
 //   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
-//   starter/renovate.json             <- renovate.json (with a last rule for the versions that the kit ties)
+//   starter/renovate.json             <- renovate.json (with a manager for the kit release and the rules of an app)
 //   starter/.claude/agents/{architect,developer,tester}.md <- .claude/agents/ (the shared part, with the frontmatter and the
 //                                        section "In this repository" of the starter file itself; spec shared-agents)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
@@ -358,18 +358,65 @@ export function deriveDependencyCruiserOverlay(source) {
   return text;
 }
 
-// The last rule, in the form that Prettier writes. check:kit refuses another version of these (spec check-kit-shared).
-const TIED_RULE = `    {
+// Renovate in an app (spec check-kit-shared). The manager and the rules in the form that Prettier writes.
+const RELEASE_MANAGER = `    {
+      "description": "The kit release of this app, from its birth card: a newer release tag in the starter repository",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\\\.kit/owned\\\\.json$/"],
+      "matchStrings": [
+        "\\"starter\\": \\"(?<packageName>[^\\"]+)\\",\\\\s*\\"kit\\": \\"[^\\"]+\\",\\\\s*\\"tag\\": \\"(?<currentValue>template-v\\\\d+\\\\.\\\\d+\\\\.\\\\d+)\\""
+      ],
+      "depNameTemplate": "kit release",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^template-v(?<major>\\\\d+)\\\\.(?<minor>\\\\d+)\\\\.(?<patch>\\\\d+)$"
+    }
+`;
+// check:kit refuses another version of what these rules skip. The kit files are named one by one, so that an own workflow
+// or image keeps its updates. The last rule wins over the groups and the waiting time above it.
+const APP_RULES = `    {
       "description": "The kit ties these to a version in one of its files, and check:kit refuses another one: they come with a kit release",
       "matchManagers": ["npm"],
       "matchPackageNames": ["@playwright/test", "better-auth", "pnpm", "node"],
       "enabled": false
+    },
+    {
+      "description": "Files of the kit with a version in them: check:kit refuses a change, so they come with a kit release",
+      "matchFileNames": [
+        "mise.toml",
+        "Dockerfile",
+        "compose.yaml",
+        "db/docker/Dockerfile",
+        ".github/workflows/ci.yml",
+        ".github/workflows/kit.yml",
+        ".github/workflows/osv.yml"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "A newer kit release gets a PR of its own, at once. It only reports: the update itself is not a version bump",
+      "matchDepNames": ["kit release"],
+      "groupName": null,
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null,
+      "separateMajorMinor": false,
+      "commitMessageTopic": "the kit release",
+      "commitMessageExtra": "to {{{newValue}}}",
+      "prBodyNotes": [
+        "> [!IMPORTANT]\\n> This PR only reports a newer kit release. Do not land it: \`check:kit\` stays red on it, because an update is only right as a whole. It closes itself once the update is on \`main\`. Closing it by hand hides this release."
+      ]
     }
 `;
 
 /** @param {string} source the template renovate.json @returns {string} no header: JSON has no comments */
 export function deriveRenovateOverlay(source) {
-  return applyCuts(source, [['    }\n  ]\n}\n', `    },\n${TIED_RULE}  ]\n}\n`]], 'renovate.json');
+  return applyCuts(
+    source,
+    [
+      ['    }\n  ],\n  "packageRules"', `    },\n${RELEASE_MANAGER}  ],\n  "packageRules"`],
+      ['    }\n  ]\n}\n', `    },\n${APP_RULES}  ]\n}\n`],
+    ],
+    'renovate.json',
+  );
 }
 
 const SECTION = '## In this repository';

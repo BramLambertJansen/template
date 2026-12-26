@@ -608,6 +608,11 @@ Never leave out required checks to get this step green. One exception: `check:ki
 Who merges is in `docs/landing-boundary.md` of the app: the agent merges with `pnpm pr:merge` only a PR without an owner path; all
 others are merged by the owner with the button on GitHub. That is a safety net, not a boundary.
 
+Then Renovate, the bot that reports new versions:
+
+> 1. Open https://github.com/apps/renovate, klik **Install** (of **Configure**), kies **Only select repositories** en kies alleen `<owner>/<slug>`. Daarna meldt de bot updates en een nieuwe release van het framework. De PR over zo'n release merge je niet: die meldt hem alleen.
+> 2. Typ *klaar*, of zeg wat je ziet als het er anders uitziet.
+
 ## Phase 7 — Toolchain, git hooks and local stack
 
 > **Tell the user — De app voor het eerst starten.** What: we install the build tools and start the app on your own computer, with its own database.

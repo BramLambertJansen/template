@@ -184,3 +184,15 @@ test('the release page lets check:kit start before the four steps that make it r
   for (const part of ['The likely cause, not proven yet:', POLICY, 'Not tried yet.'])
     expect(text.slice(first, steps), part).toContain(part);
 });
+
+test('starter renovate: the setup of an app has a step that switches Renovate on', () => {
+  expect(section(BOUNDARY, '## Setup (owner, once)')).toContain(
+    '6. Switch Renovate on: install the [Renovate app](https://github.com/apps/renovate) for this repository. It reports a new kit release in a PR that only names the new tag. Never land that PR: `check:kit` stays red on it, and it closes itself once the update is on `main`.',
+  );
+  const [, after = ''] = read('docs/nieuwe-app.md').split('\n### 6.3 ');
+  const owner = (after.split('\n## Phase 7 ')[0] ?? '').replace(/\s+/g, ' ');
+  const ruleset = owner.indexOf('node scripts/github-ruleset.mjs <owner>/<slug>');
+  expect(ruleset).toBeGreaterThan(-1);
+  expect(owner.indexOf('https://github.com/apps/renovate')).toBeGreaterThan(ruleset);
+  expect(owner).toContain('**Only select repositories**');
+});

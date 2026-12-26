@@ -26,6 +26,17 @@
       "matchStrings": ["pnpm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "pnpm",
       "datasourceTemplate": "npm"
+    },
+    {
+      "description": "The kit release of this app, from its birth card: a newer release tag in the starter repository",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.kit/owned\\.json$/"],
+      "matchStrings": [
+        "\"starter\": \"(?<packageName>[^\"]+)\",\\s*\"kit\": \"[^\"]+\",\\s*\"tag\": \"(?<currentValue>template-v\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "depNameTemplate": "kit release",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^template-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     }
   ],
   "packageRules": [
@@ -132,6 +143,32 @@
       "matchManagers": ["npm"],
       "matchPackageNames": ["@playwright/test", "better-auth", "pnpm", "node"],
       "enabled": false
+    },
+    {
+      "description": "Files of the kit with a version in them: check:kit refuses a change, so they come with a kit release",
+      "matchFileNames": [
+        "mise.toml",
+        "Dockerfile",
+        "compose.yaml",
+        "db/docker/Dockerfile",
+        ".github/workflows/ci.yml",
+        ".github/workflows/kit.yml",
+        ".github/workflows/osv.yml"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "A newer kit release gets a PR of its own, at once. It only reports: the update itself is not a version bump",
+      "matchDepNames": ["kit release"],
+      "groupName": null,
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null,
+      "separateMajorMinor": false,
+      "commitMessageTopic": "the kit release",
+      "commitMessageExtra": "to {{{newValue}}}",
+      "prBodyNotes": [
+        "> [!IMPORTANT]\n> This PR only reports a newer kit release. Do not land it: `check:kit` stays red on it, because an update is only right as a whole. It closes itself once the update is on `main`. Closing it by hand hides this release."
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 # The app's CI: the required checks of .github/ruleset.json, one job per check; the job name is the check name. Derived from the
 # template's ci.yml, keeping only what ships in the starter. check:house and test:security
-# join here (and in ruleset.json) when their scripts ship. osv-scanner and check:kit, also required, are in osv.yml and kit.yml. Actions on full SHA; Renovate updates them.
+# join here (and in ruleset.json) when their scripts ship. osv-scanner and check:kit, also required, are in osv.yml and kit.yml. Actions on full SHA; they come with a kit release.
 name: ci
 
 on:
