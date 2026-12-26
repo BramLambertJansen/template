@@ -235,21 +235,27 @@ export const blobText = (gitDir, oid) => blobs(gitDir, [oid]).join('');
 
 const PATH_LIMIT = 200;
 
+/** A character as `\u{…}`. @param {string} one */
+const codePoint = (one) => `\\u{${(one.codePointAt(0) ?? 0).toString(16)}}`;
+
+/** The runner reads `##[` anywhere in a line. @param {string} text */
+const noCommand = (text) => text.replaceAll('##[', '#\\u{23}[');
+
 /** A path or key from the PR, made safe for a line of the log. @param {string} raw */
 export function shown(raw) {
   const characters = [...raw];
-  const escaped = characters
-    .slice(0, PATH_LIMIT)
-    .join('')
-    .replace(/[^ -~]/gu, (one) => `\\u{${(one.codePointAt(0) ?? 0).toString(16)}}`)
-    // The runner reads `##[` anywhere in a line.
-    .replaceAll('##[', '#\\u{23}[');
+  const escaped = noCommand(
+    characters
+      .slice(0, PATH_LIMIT)
+      .join('')
+      .replace(/[^ -~]/gu, codePoint),
+  );
   return characters.length > PATH_LIMIT ? `${escaped}…` : escaped;
 }
 
 /** A text that may hold more than a path, on one line of the log and never cut (spec kit-script-input). @param {string} text */
 export function oneLine(text) {
-  return text;
+  return noCommand(text.replace(/[\p{Cc}\u2028\u2029]/gu, codePoint));
 }
 
 /**
