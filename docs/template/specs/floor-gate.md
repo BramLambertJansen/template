@@ -140,7 +140,7 @@ readers of the list on `main` need no change:
 
 - `scripts/kit/pr-merge.mjs` checks the shape and refuses towards the owner in the transition (edge rows); it never lets
   a PR through because of it.
-- `scripts/kit/pr-preflight.mjs` uses the same function and only prints.
+- `scripts/kit/pr-preflight.mjs` uses the same function and only prints what it gives, also with a body file.
 - `scripts/kit/budget.mjs` reads the files under any outcome name, without a shape check, so eight or ten is the same.
 
 For the gate itself (ticket 24): `package.json` (script `check:floor`), `scripts/kit/gates.mjs` (two fast gates; `test/rails/gates.test.ts` and the

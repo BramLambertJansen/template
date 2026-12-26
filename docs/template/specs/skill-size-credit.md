@@ -54,7 +54,7 @@ Output, a row only when its two numbers differ, each with the prefix `check:budg
 - `skill <name>: <old> -> <new> words`
 - `skill descriptions: <old> -> <new> words in total`
 - When the factory itself does not grow: `a skill grows; <the same ending as for an agent>`. With a raised agent too, one line: `an agent is raised and a skill grows; …`.
-- Growing rows follow the growth lines: `notice: ` outside a pull request and in an app, and also printed by `pnpm pr:preflight`. A row that shrinks is only in `check:budget` and has no `notice: `.
+- Growing rows follow the growth lines: `notice: ` outside a pull request and in an app, and also printed by `pnpm pr:preflight`, there without `notice: ` only when it refuses growth that the body does not declare (pr-body-preflight/AC-3). A row that shrinks is only in `check:budget` and has no `notice: `.
 - With a skill that grows no line starts with `no growth: `.
 
 ### Credit (binding)

@@ -119,7 +119,8 @@ tracked file except product files, lockfile, schema snapshot, floor files, `test
 (`docs/framework.md` does count). On a pull request, net growth in bytes or files, a raised agent model or effort,
 or a skill that gains words or longer skill descriptions together (spec skill-size-credit), fails in the template unless the PR body has a line `Factory-growth: <reason>`; CI hands the body over as `PR_BODY`, and
 a line added after CI ran needs a new push. Elsewhere it is a notice; an app only reports. The line makes growth visible,
-it is no consent. `pnpm pr:preflight` prints the growth of the committed head. Reading budgets are not part of it:
+it is no consent. `pnpm pr:preflight` prints the growth of the committed head and, given the body file, refuses an
+undeclared one (`scripts/kit/pr-preflight.mjs:groei`). Reading budgets are not part of it:
 `pnpm leespad` ratchets them (`scripts/kit/leespad.mjs`). It is a fast gate (`gate:fast`).
 
 `pnpm check:floor` (`scripts/kit/floor-gate.mjs`, spec floor-gate) checks the shape of `.kit/floor.json`, that every listed
@@ -130,7 +131,8 @@ notice. The line makes a drop visible, it is no consent: the landing script stil
 
 `pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
 a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;
-before the PR exists, give the body file: `pnpm check:brief <body-file>`. On `Route: full` a body without a brief
+before the PR exists, give the body file: `pnpm check:brief <body-file>`, or `pnpm pr:preflight <route> <body-file>`, which
+reads the test and spec files from the last commit (`scripts/kit/pr-preflight.mjs:opdracht`). On `Route: full` a body without a brief
 needs a spec under `## Spec`; on another route there is nothing to check without a brief.
 
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):

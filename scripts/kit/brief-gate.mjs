@@ -265,6 +265,20 @@ export function briefGate({ body, read }) {
 const output = (line) =>
   `${PREFIX}${line.replace(/\p{Cc}/gu, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}\n`;
 
+/**
+ * What `check:brief` prints for a body: the lines, and whether they are errors.
+ * @param {string} body @param {(file: string) => string | null} read
+ */
+export function briefLines(body, read) {
+  if (body === '') return { lines: [output('no PR body, nothing to check')], failed: false };
+  const { errors, criteria, spec } = briefGate({ body, read });
+  if (errors.length > 0) return { lines: errors.map(output), failed: true };
+  const without = spec === undefined ? 'nothing to check' : `a spec instead: ${spec}`;
+  const done =
+    criteria === null ? `no brief under ## Spec, ${without}` : `${String(criteria)} done criteria, each with its test`;
+  return { lines: [output(done)], failed: false };
+}
+
 /** @param {string} file */
 function textOf(file) {
   try {
@@ -274,24 +288,13 @@ function textOf(file) {
   }
 }
 
-/** @param {string} line */
-function fail(line) {
-  process.stderr.write(output(line));
-  process.exitCode = 1;
-}
-
 /** @param {string[]} args @param {NodeJS.ProcessEnv} env */
 function main([bodyFile], env) {
   const body = bodyFile === undefined ? (env['PR_BODY'] ?? '') : textOf(bodyFile);
-  if (body === null) return fail(`${bodyFile ?? ''}: cannot be read`);
-  if (body === '') return void process.stdout.write(output('no PR body, nothing to check'));
-  const { errors, criteria, spec } = briefGate({ body, read: textOf });
-  for (const error of errors) fail(error);
-  if (errors.length > 0) return;
-  const without = spec === undefined ? 'nothing to check' : `a spec instead: ${spec}`;
-  const done =
-    criteria === null ? `no brief under ## Spec, ${without}` : `${String(criteria)} done criteria, each with its test`;
-  process.stdout.write(output(done));
+  const { lines, failed } =
+    body === null ? { lines: [output(`${bodyFile ?? ''}: cannot be read`)], failed: true } : briefLines(body, textOf);
+  (failed ? process.stderr : process.stdout).write(lines.join(''));
+  if (failed) process.exitCode = 1;
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))

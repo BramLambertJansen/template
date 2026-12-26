@@ -400,6 +400,14 @@ function report(result, { strict, app, declared }) {
   ];
 }
 
+/**
+ * Growth that a pull request has to name and does not: red in the template, never in an app.
+ * @param {Result} result @param {boolean} template @param {boolean} declared the PR body has the line
+ */
+export function growthRefused(result, template, declared) {
+  return template && !declared && (grows(result.growth) || askedFor(result) !== '');
+}
+
 /** @param {string} root @param {NodeJS.ProcessEnv} env */
 function check(root, env) {
   // Read first: a gates.json that cannot be parsed is red, whatever the repository is.
@@ -412,8 +420,7 @@ function check(root, env) {
     process.stdout.write(`${lines.join('\n')}\n`);
     naarSamenvatting('pnpm check:budget (factory growth)', lines);
     if (!blocks || result === null) return;
-    const open = strict && (grows(result.growth) || askedFor(result) !== '');
-    if (result.unknown.length > 0 || (open && !declared)) process.exitCode = 1;
+    if (result.unknown.length > 0 || (strict && growthRefused(result, blocks, declared))) process.exitCode = 1;
   } catch (error) {
     fail(error);
     if (!blocks) process.exitCode = 0;
