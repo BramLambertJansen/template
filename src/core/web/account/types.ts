@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { z } from 'zod';
 import type { AccountContracts } from '../../shared/account/contracts.ts';
 import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { CanActor, KitPermission } from '../../shared/can.ts';
@@ -6,6 +7,7 @@ import type { accountTexts } from '../copy/account.ts';
 import type { TextsOf } from '../../shared/override-texts.ts';
 import type { createGuard, GuardConfig } from '../lib/guard.ts';
 import type { invitationSearch } from './invitation/search.ts';
+import type { loginSearch } from './login/search.ts';
 import type { emailConfirmSearch } from './own-account/search.ts';
 
 // What the app registers and what the screens read (createAccountWeb). Apart from it, so the modules that createAccountWeb
@@ -16,7 +18,7 @@ export interface AccountRouterContext {
   readonly queryClient: QueryClient;
 }
 
-export type AccountScreen = 'accounts' | 'invitation' | 'account' | 'emailConfirm';
+export type AccountScreen = 'accounts' | 'invitation' | 'account' | 'emailConfirm' | 'login';
 
 // The search of the login screen.
 export interface LoginSearch {
@@ -28,6 +30,12 @@ export interface LoginSearch {
 
 type BeforeLoad = ReturnType<ReturnType<typeof createGuard<KitPermission, AccountRouterContext>>>;
 
+// The beforeLoad of the login screen (skipSignIn). Here and not next to it, so there is no import cycle.
+export type LoginBeforeLoad = (options: {
+  readonly context: AccountRouterContext;
+  readonly search: z.output<typeof loginSearch>;
+}) => Promise<void>;
+
 // The options of the thin route file per screen: `createFileRoute(…)({ ...accountRoutes.accounts, component })`.
 export interface AccountRoutes {
   readonly accounts: {
@@ -38,6 +46,8 @@ export interface AccountRoutes {
   readonly invitation: { readonly validateSearch: typeof invitationSearch };
   readonly account: { readonly beforeLoad: BeforeLoad };
   readonly emailConfirm: { readonly beforeLoad: BeforeLoad; readonly validateSearch: typeof emailConfirmSearch };
+  // Public: no can() guard.
+  readonly login: { readonly beforeLoad: LoginBeforeLoad; readonly validateSearch: typeof loginSearch };
 }
 
 export interface AccountWeb {

@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { CanActor, Decision, PermissionCheck } from '../../shared/can.ts';
 import type { AuditActions, AuditFn } from '../../shared/audit.ts';
 import type { Contract, Method } from '../../shared/contract.ts';
+import type { Roles } from '../../shared/roles.ts';
 import { handlerContext, type HandlerContext, type PrepareContext, type RouteContext } from './context.ts';
 import { AppError } from '../errors.ts';
 import { partnerDef, type PartnerDef, type PartnerHandlerContext, type PartnerStep } from './partner.ts';
@@ -19,6 +20,8 @@ export interface RouteDef<C extends Contract = Contract, Services = unknown> {
   readonly [ROUTE]: true;
   readonly contract: C;
   readonly check: (actor: CanActor) => Decision;
+  // The role registry of the permission table the route was made with (spec account-module, AC-31).
+  readonly roles: Roles;
   // The audit actions of the app the route was made with; createApp builds ctx.audit with them.
   readonly audit: AuditActions;
   // With a GET contract without audit (spec route-valkuilen, point 4); with a broad Contract (createApp) the full
@@ -152,6 +155,7 @@ function createDefineRoute<Permission extends string, Services, Audit extends Au
       [ROUTE]: true as const,
       contract,
       check: (actor: CanActor) => config.permissions.check(actor, contract.permission),
+      roles: config.permissions.roles,
       audit: config.audit,
     };
     if (args.length === 2) {
@@ -200,6 +204,7 @@ function createDefinePartnerRoute<Permission extends string, Services, Audit ext
       [ROUTE]: true,
       contract,
       check: (actor) => config.permissions.check(actor, contract.permission),
+      roles: config.permissions.roles,
       audit: config.audit,
       handler: partnerOnly,
       partner: partnerDef(contract.method, partner, handler),

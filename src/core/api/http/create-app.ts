@@ -93,6 +93,8 @@ export type AppConfig<Services = undefined> = BaseConfig<Services> &
 
 export interface App {
   readonly fetch: (request: Request) => Promise<Response>;
+  // The registry createApp was given (config.roles); absent without one (spec account-module, AC-31).
+  readonly roles?: Roles;
 }
 
 // The raw input is read before the count (no connection held while reading); parsing and validating happen only
@@ -342,5 +344,6 @@ export function createApp<Services>(config: BaseConfig<Services> & { readonly se
   if (config.devLogin !== undefined) app.post('/dev/login-as', devLoginHandler(config.devLogin, config.roles));
   for (const route of routes)
     app.on(route.contract.method, route.contract.path, routeHandler(route, config, rateLimits));
-  return { fetch: async (request) => app.fetch(request) };
+  const api: App = { fetch: async (request) => app.fetch(request) };
+  return config.roles === undefined ? api : { ...api, roles: config.roles };
 }

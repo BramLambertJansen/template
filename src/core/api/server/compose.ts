@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInvitationMail } from '../account/invitation-mail.ts';
+import { createLoginPolicy } from '../account/login-policy.ts';
 import { requireKitAccountServices } from '../account/services.ts';
 import { authGateway, sendCoreMail, type Auth, type AuthGateway, type CreateAuthConfig } from '../auth/index.ts';
 import type { WithJob, WithUser } from '../db/types.ts';
@@ -93,8 +94,9 @@ export interface ServerConfig<Services, Name extends string> {
     readonly paths: AccountPaths;
     readonly mailTexts: AccountMailTexts;
   };
-  // The login policy of the app; gets the guarded withUser.
-  readonly loginRequiresMfa: (withUser: WithUser) => (userId: string) => Promise<boolean>;
+  // The login policy of the app; gets the guarded withUser. Goes when createLoginPolicy is built (spec account-module,
+  // PR 6); until then it still decides.
+  readonly loginRequiresMfa?: (withUser: WithUser) => (userId: string) => Promise<boolean>;
   // deps.files: the file service from config.files (spec create-server, AC-12); without config.files the key is absent.
   readonly createServices: (auth: Auth, deps: { readonly files?: FileService }) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
@@ -262,7 +264,7 @@ export function composeServer<Services, Name extends string>(
     // The mails of an email change (spec eigen-account).
     sendMail,
     appName: config.appName,
-    loginRequiresMfa: config.loginRequiresMfa(withUser),
+    loginRequiresMfa: config.loginRequiresMfa?.(withUser) ?? createLoginPolicy(config.devLogin.roles, withUser),
     sessionIdleSeconds: config.sessionIdleSeconds,
   });
 
