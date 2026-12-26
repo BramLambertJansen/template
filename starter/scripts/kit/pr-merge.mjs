@@ -17,7 +17,7 @@ const MAX_PAGES = 10;
 const GITHUB_ACTIONS = 15368;
 const MAX_NAMED = 5;
 // A test: a name with .test. or .spec., or a .sql or .psql file below db/tests/.
-const TEST = /\.(?:test|spec)\.[^/]*$|^db\/tests\/.*\.p?sql$/iu;
+const TEST = /\.(?:test|spec)\.[^/]*$|^db\/tests\/.*\.p?sql$/isu;
 // The statuses of GitHub that neither remove nor rename a file.
 const KEEPS = ['added', 'modified', 'changed', 'copied', 'unchanged'];
 
@@ -90,7 +90,7 @@ export function patternRegex(pattern) {
   const anchored = pattern.startsWith('/') || pattern.slice(0, -1).includes('/');
   const body = pattern.replace(/^\//, '').replace(/\/$/, '');
   const prefix = anchored ? '^' : '^(?:.*/)?';
-  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'iu');
+  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'isu');
 }
 
 /**

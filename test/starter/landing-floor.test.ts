@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
 import { cardText } from '../../scripts/kit/kit-card.mjs';
 import { FLOOR, ownedPatterns, ownerFiles } from '../../starter/scripts/kit/pr-merge.mjs';
 import { CODEOWNERS, type FakeOptions, judge, MAIN, REPO, STARTER } from './landing-api.ts';
@@ -124,6 +125,7 @@ test('app-landing-floor/AC-6: of a card that cardText() writes only the class ki
 const NEW_FLOOR_PATHS = [
   '.kit/new.json',
   'src/core/api/new.ts',
+  'src/core/a\nline.ts',
   'scripts/kit/new.mjs',
   'rails/new.mjs',
   'db/init/03-new.sql',
@@ -137,7 +139,7 @@ const NEW_FLOOR_PATHS = [
 ];
 
 describe('the floor', () => {
-  test.each(NEW_FLOOR_PATHS)('app-landing-floor/AC-7: %s is an owner path without CODEOWNERS and the card', (file) => {
+  test.each(NEW_FLOOR_PATHS)('app-landing-floor/AC-7: %j is an owner path without CODEOWNERS and the card', (file) => {
     expect(reasons({ files: [file], codeowners: '# none\n' })).toEqual([ownerPath(file)]);
   });
 
@@ -158,7 +160,8 @@ describe('a test that is removed or renamed', () => {
     'db/tests/notes.sql',
     'DB/Tests/notes.SQL',
     'db/tests/sub/rows.psql',
-  ])('app-landing-floor/AC-9: removing %s is refused', (file) => {
+    'db/tests/a\nline.sql',
+  ])('app-landing-floor/AC-9: removing %j is refused', (file) => {
     expect(reasons({ files: [removed(file)] })).toEqual([testGone(file)]);
   });
 
@@ -263,12 +266,16 @@ describe('the texts of an app', () => {
     expect(doc('landing-boundary.md')).toContain(text);
   });
 
-  test.each(['the merge script and the ruleset setup', 'Nothing then guards the files of the kit.', 'both scripts'])(
-    'app-landing-floor/AC-14: the boundary page no longer says "%s"',
-    (old) => {
-      expect(doc('landing-boundary.md')).not.toContain(old);
-    },
-  );
+  test.each([
+    [/the merge script and the ruleset setup/, '`docs/app-skills/**`, the merge script and the ruleset setup.'],
+    [/Nothing then guards the files/, 'when it is broken). Nothing then guards the files of the kit.'],
+    [/both scripts/, '`.npmrc`, `mise.toml`, both scripts, `.github/`, every `.claude/`'],
+  ])('app-landing-floor/AC-14: the boundary page no longer says %s', (old, before) => {
+    expectAbsent(doc('landing-boundary.md'), old, {
+      recognizes: [before],
+      allows: ['the merge script guards the kit'],
+    });
+  });
 
   test('app-landing-floor/AC-14: the line about the tests names this file', () => {
     const tests = /Tests: `test\/starter\/landing-boundary\.test\.ts`.*?(?=Later step|$)/.exec(
