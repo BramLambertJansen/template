@@ -6,6 +6,7 @@ import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
+import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 import { accountPaths } from '#shared/account.ts';
 
@@ -55,8 +56,8 @@ function show(nextCursor: string | null) {
 
 // typografie-en-layout/AC-9
 test.each([
-  [null, '2 accounts getoond.'],
-  ['volgende', '2 accounts getoond. Er zijn er meer.'],
+  [null, copy.accounts.shown(2, false)],
+  ['volgende', copy.accounts.shown(2, true)],
 ])(
   'typografie-en-layout/AC-9: statusregel met aria-live="polite" en tekst via Text (cursor %s)',
   async (cursor, text) => {

@@ -134,7 +134,7 @@ async function completeLogin(
   }
 }
 
-export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa = () => Promise.resolve(false)) {
+export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa) {
   const state = {
     database,
     requiresMfa,

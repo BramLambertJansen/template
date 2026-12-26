@@ -72,12 +72,12 @@ function templateStepProblems(step: string): string[] {
 }
 
 const STARTER_STOP =
-  'Without a local database: stop after the migration and say so; never write the three files by hand.';
+  'Without docker: commit and push the migration, open the PR and wait until `check:snapshot` is red (a PR that conflicts with main gets no CI: solve that first). Then `pnpm schema:from-ci` takes the snapshot and `src/api/db/schema.ts` from its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.';
 
 /** AC-5: what is wrong with step 3 of the starter. */
 function starterStepProblems(step: string): string[] {
   return [
-    ...(step.includes(STARTER_STOP) ? [] : ['does not say to stop without a database']),
+    ...(step.includes(STARTER_STOP) ? [] : ['does not give the route without docker']),
     ...(step.includes('pr:snapshot') ? ['names pr:snapshot'] : []),
   ];
 }
@@ -196,7 +196,7 @@ describe('build-skills', () => {
     ]);
     expect(starterStepProblems(`3. Generate. ${STARTER_STOP}`)).toStrictEqual([]);
     expect(starterStepProblems('3. Run `pnpm pr:snapshot 1`.')).toStrictEqual([
-      'does not say to stop without a database',
+      'does not give the route without docker',
       'names pr:snapshot',
     ]);
     expect(stepThree('## Other\n\n3. no\n\n## Steps\n\n2. two\n3. three\n   more\n4. four')).toBe('3. three more');

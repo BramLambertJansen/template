@@ -25,8 +25,8 @@ Words here: the **kit** is `BramLambertJansen/template`, the **starter** is `Bra
 | Subagent | nothing; the role gate refuses the command |
 | Owner | tags the kit, lands the PR in the starter, puts the same tag there; and the one-time setup in the Test plan |
 
-`pr:create`, `pr:reply` and `pr:merge` stay bound to the repository of `origin`. In a checkout of the starter itself the landing script is another one, `starter/scripts/kit/pr-merge.mjs`: it would
-land a release that touches no owner path, such as one with only `src/core`. It therefore refuses every PR whose head branch starts with `release/template-v`, with the reason
+`pr:create`, `pr:reply` and `pr:merge` stay bound to the repository of `origin`. In a checkout of the starter itself the landing script is another one, `starter/scripts/kit/pr-merge.mjs`. Since
+[app-landing-floor](app-landing-floor.md) its floor refuses a release too, because every release changes `.kit/`; the branch name gives the clearer reason. It refuses every PR whose head branch starts with `release/template-v`, with the reason
 `a kit release (<branch>): the owner lands it in the GitHub UI`. The script ships, so an app has the rule too; no branch there has that name for another reason. It stops a mistake and is no
 boundary: an agent can edit its copy or push the same commit under another name (`starter/docs/landing-boundary.md`).
 

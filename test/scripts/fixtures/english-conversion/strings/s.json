@@ -909,12 +909,6 @@
     },
     {
       "file": "test/api/me-export.int.test.ts",
-      "text": "bestanden",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "test/api/me-export.int.test.ts",
       "text": "zelf",
       "class": "other-track",
       "owner": "database"

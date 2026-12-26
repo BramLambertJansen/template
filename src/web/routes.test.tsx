@@ -10,8 +10,8 @@ import { createAppRouter } from '#web/lib/router.ts';
 import { accountPaths } from '#shared/account.ts';
 
 // The app's file routes (routeTree.gen.ts) with the same router as main.tsx; the API is mocked here (the real flows are
-// in e2e/accounts.spec.ts). Spec accountbeheer: AC-1, AC-2, AC-3 (partly), AC-7; spec design-system: AC-1, AC-2, AC-4,
-// AC-8.
+// in e2e/accounts.spec.ts and e2e/start-screens.spec.ts). Spec accountbeheer: AC-1, AC-2, AC-3 (partly), AC-7; spec
+// design-system: AC-1, AC-2, AC-4, AC-8.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

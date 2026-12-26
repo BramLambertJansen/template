@@ -203,6 +203,7 @@ const TIED_SCRIPTS = [
   'lint',
   'new:resource',
   'pr:merge',
+  'schema:from-ci',
   'test:db',
   'test:unit',
   'typecheck',

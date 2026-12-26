@@ -2,10 +2,16 @@
 
 Who may land what in an app, and what actually enforces it (starter design section 6, decisions 5, 6, 9 and 10).
 
-- **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`, auth,
-  integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`,
-  `.claude/**`, `.github/**`, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, the merge script and the ruleset setup.
-  Dependency bumps (Renovate) therefore wait for the owner.
+- **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`,
+  `src/shared/roles.ts`, the registration of the account module (`src/shared/account.ts`, `src/web/lib/account.ts`),
+  auth, integrations, money paths, the security lists of the app (`test/security/app/`, `db/tests/app/`), the folders of
+  the kit (`.kit/`, `src/core/`, `scripts/kit/`, `rails/`, `db/init/`), `package.json`, `pnpm-lock.yaml`,
+  `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`, `.claude/**`, `.github/**`, `AGENTS.md`,
+  `CLAUDE*.md`, `docs/app-skills/**` and the ruleset setup.
+  Dependency bumps (Renovate) therefore wait for the owner. So does an ordinary added row in a security list, such as
+  one for a new resource.
+- **Owner lands too:** every PR that touches another file of the kit, or that removes or renames a test. The merge
+  script sees both.
 - **Owner lands too:** every PR on route ultra, and every full PR that adds or changes behaviour, also without such a path; the merge script does not
   see this.
 - **Main session lands:** every other PR, with `pnpm pr:merge <number>` (`scripts/kit/pr-merge.mjs`).
@@ -48,6 +54,11 @@ Remaining risk, stated plainly:
    secrets, and workflows that run PR code keep a read-only `GITHUB_TOKEN` (no `checks: write`), but both are settings
    the agent could change.
 5. A PR outside the owner paths is only as safe as CI and review of its code.
+6. The tests of the app itself are guarded by the merge script only, not by CI: a red check would stop the owner too.
+   The script sees a test that is removed or renamed, not one that stays and tests less. The reviewer looks at that.
+7. In a public repository where `check:kit` does not start, the merge script is the only guard on the files of the kit.
+   It does not see an own config that hides one of them, such as an eslint.config.js in a folder: the owner looks for
+   those.
 
 ## Setup (owner, once)
 
@@ -61,6 +72,7 @@ Every new clone first runs `scripts/bootstrap.sh`: toolchain, packages and the g
 4. Check on GitHub (Settings, Rules) that the ruleset `main` is active.
 5. Run `gh api repos/<owner>/<repo>/codeowners/errors` and expect an empty `errors` list; an unreplaced `@OWNER` or
    another bad line shows up here.
+6. Switch Renovate on: install the [Renovate app](https://github.com/apps/renovate) for this repository. It reports a new kit release in a PR that only names the new tag. Never land that PR: `check:kit` stays red on it, and it closes itself once the update is on `main`.
 
 The ruleset: no delete or force push on `main`, PR required, squash only, resolved conversations and the listed checks
 required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
@@ -92,7 +104,7 @@ Compared:
 
 `check:migrations` takes a migration of the kit that is older than yours because the birth card has it. That counts only together with a green `check:kit`, which proves the card.
 
-Not compared: the generated files except `src/core/api/db/schema.ts`. Their own commands make them.
+Not compared: the generated files except `src/core/api/db/schema.ts`. Their own commands make them. Without docker, `pnpm schema:from-ci` takes the two schema files from the CI log; the green `check:snapshot` after that proves them.
 
 In the starter repository itself the check builds that release from the kit and compares every file: nothing there is the app's own.
 
@@ -107,7 +119,7 @@ The likely cause, not proven yet: since 2 December 2026 GitHub [blocks workflows
 1. The owner allows it: Settings, Actions, Policies, an active policy for only `.github/workflows/kit.yml` that allows the event `pull_request_target`. Not tried yet. Allow no other workflow: this one runs no code of the PR, has no secrets and may only read.
    GitHub copies no settings to a new repository, so each public app does this itself.
 2. Push to the PR again. `check:kit` appears among its checks: done.
-3. It still does not appear: open the run on GitHub, read what it says and report it as a kit lesson. Until that is solved, the owner may take `check:kit` out of the required checks (step 1 of "When check:kit is broken on main"). Nothing then guards the files of the kit.
+3. It still does not appear: open the run on GitHub, read what it says and report it as a kit lesson. Until that is solved, the owner may take `check:kit` out of the required checks (step 1 of "When check:kit is broken on main"). Then only the merge script guards the files of the kit, and nothing sees an own config that hides one of them.
    Once it starts, step 3 there makes it required again.
 
 ## When check:kit is broken on main
@@ -130,14 +142,21 @@ refuses (exit 1, one line per reason) when:
 - GitHub's `mergeable_state` is not `clean` (red or missing checks, missing review, conflicts);
 - a required check of the ruleset on `main` has no successful latest run on the head;
 - a changed file (or the old name of a rename) matches a CODEOWNERS pattern on the tip of `main`, or the fixed floor in
-  the script (`db/migrations/`, `src/shared/permissions.ts`, `package.json`, `pnpm-lock.yaml`,
-  `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`, both scripts, `.github/`, every `.claude/`, `AGENTS.md` and
-  `CLAUDE*.md`, `docs/app-skills/`); the floor holds even if the PR rewrites CODEOWNERS, and capitals make no difference;
-- the file list or CODEOWNERS cannot be read, or the list is incomplete (GitHub caps it at 3000 files).
+  the script (`db/migrations/`, `db/init/`, `src/shared/permissions.ts`, `src/shared/roles.ts`, `src/shared/account.ts`,
+  `src/web/lib/account.ts`, `test/security/app/`, `db/tests/app/`, `.kit/`, `src/core/`, `scripts/kit/` and
+  `scripts/github-ruleset.mjs`, `rails/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `osv-scanner.toml`,
+  `.npmrc`, `mise.toml`, `.github/`, every `.claude/`, `AGENTS.md` and `CLAUDE*.md`, `docs/app-skills/`); the floor
+  holds even if the PR rewrites CODEOWNERS, and capitals make no difference;
+- a changed file (or the old name of a rename) is a file of the kit: a key of `kitFiles` in `.kit/owned.json` on the
+  tip of `main`. Capitals make no difference;
+- a test is removed or renamed, also to another test name: a name with `.test.` or `.spec.`, or a `.sql` or `.psql`
+  file in `db/tests/`;
+- the file list, CODEOWNERS or `.kit/owned.json` cannot be read, the list is incomplete (GitHub caps it at 3000
+  files), or `.kit/owned.json` names no file of the kit.
 
 Otherwise it squashes with the head SHA as condition, so a later push cannot slip in. It does not check that `main` is
-green; CI on `main` is followed after the merge. Tests: `test/starter/landing-boundary.test.ts` (a fake `api`, no real
-GitHub calls).
+green; CI on `main` is followed after the merge. Tests: `test/starter/landing-boundary.test.ts` and
+`test/starter/landing-floor.test.ts` (a fake `api`, no real GitHub calls).
 
 Later step (the guard hook lands in another lane): the hook will allow this script and still refuse `gh pr merge` and merges through `gh api` (refusal table row 28).
 

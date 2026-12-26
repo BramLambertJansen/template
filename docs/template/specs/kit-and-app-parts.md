@@ -232,8 +232,7 @@ Starts after PR 1 and after PR #1753 (ticket 53). That PR moves `me:read` and `a
 **What stays unguarded**
 
 - The class, resource and sample of an **own** route: `admin` or `eigen-account` on a route with rows per owner skips the A-against-B tests, as now. In the template the owner's review of the two app files is the boundary; that is why they are floor files.
-- **Landing in an app:** nothing guards the two files there until ticket 56. The starter has its own landing script, and neither its `FLOOR` (`starter/scripts/kit/pr-merge.mjs:20`) nor `starter/github/CODEOWNERS` names `test/security/`. Ticket 56 builds that floor and decides
-  whether the owner also lands an ordinary added row. No app exists yet, so this PR leaves the starter script alone.
+- **Landing in an app:** the landing script of the starter refuses every PR on these two files, also an ordinary added row ([app-landing-floor](app-landing-floor.md)). It stops mistakes and is no boundary: an agent can edit its copy.
 - The files rows, although `public.files` is a kit table: they are app rows, so an app can weaken them. A missing resource row for the table is still red.
 - An `APP_SAMPLES` row for a route that does not exist: it is ignored without a message, as now. With a typing error in the route the suite uses the derived sample. An `APP_RESOURCES` row for a table that does not exist and that no route names is ignored too; a real owner table without a row stays red.
 - A role too many in `APP_ORACLE` or `APP_ROLE_GRANTS`: the suite then has no refusal case for that pair. Only `src/shared/permissions.test.ts` compares the table exactly. This holds for a role without `beheer` and for a permission that no route uses; for a `beheer` role on a route security/AC-5 is red.
@@ -406,15 +405,15 @@ export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefin
 |---|---|---|
 | `e2e/app-thema.spec.ts` | AC-1, AC-18, the `--button-radius` test of AC-2, AC-14 and AC-16 move; the `--control-radius` test and AC-5b stay. Shared measuring helpers go to `e2e/support/app-thema.ts` (new) | `e2e/app-thema-template.spec.ts` (new), with `app-thema-baseline.json`, `semantisch.css` and `button-radius.css`, which leave the starter too |
 | `e2e/semantische-tokens.spec.ts` | AC-6 (44 and 16 px) moves; AC-17 stays | the same new spec |
-| `e2e/design-system.spec.ts`, `design-system-coverage.spec.ts` | `signIn` instead of the written-out login that waits for the heading `Dashboard` or `Home`; `errorTexts.FORBIDDEN`, `errorTexts.ALREADY_EXISTS` and `copy.login.title` | `e2e/shell.spec.ts`, `e2e/accounts.spec.ts` (seed) |
+| `e2e/design-system.spec.ts`, `design-system-coverage.spec.ts` | `signIn` instead of the written-out login that waits for the heading `Dashboard` or `Home`; `errorTexts.FORBIDDEN`, `errorTexts.ALREADY_EXISTS` and `copy.login.title` | `e2e/shell.spec.ts`, `e2e/start-screens.spec.ts` (seed) |
 | these two and `app-thema`, `ontwerp-ux`, `semantische-tokens`, `semantische-tokens-beweging`, `typografie-en-layout`, `ui-kit-basics` | the heading `Design system` becomes `openDesignSystem` or `copy.designSystem.title` | `src/core/web/copy/design-system.test.ts` (AC-15), `e2e/shell.spec.ts` |
-| `e2e/semantische-tokens-beweging.spec.ts` | the link `Home` in the sheet becomes the first link there | `e2e/accounts.spec.ts` |
+| `e2e/semantische-tokens-beweging.spec.ts` | the link `Home` in the sheet becomes the first link there | `e2e/start-screens.spec.ts` |
 | `e2e/schillen.spec.ts` | the texts of `schillen.voorbeeld` come from `copy`; the admin page in another shell is the accounts page (`accountPaths`), and the link `Dashboard` becomes: the menu has links and none of them opens the example (`schil=` in the href), so an example menu that leaks stays red | AC-15, `e2e/shell.spec.ts` |
 | `e2e/ui-collections.spec.ts` | `Dit bestaat al.` becomes `errorTexts.ALREADY_EXISTS` | `src/web/copy/errors.test.ts` (seed), with a new assertion: no test there has the literal today |
 | `e2e/ui-ux-patterns.spec.ts` | `Je sessie is verlopen. Log opnieuw in.` becomes `copy.login.sessionExpired`; the test came with main during the build | `src/web/routes.test.tsx` (seed), with a new assertion: no test there has the literal today |
-| `e2e/support/eigen-account.ts` | `signIn` and `openAccount` read `copy.login`, `copy.totp`, `copy.menu.account` and `copy.account.title` | `e2e/login-*.spec.ts`, `e2e/eigen-account*.spec.ts` (seed) |
+| `e2e/support/eigen-account.ts` | `signIn` reads `copy.login` and `copy.totp` and waits for the path; `openAccount`, with `copy.menu.account` and `copy.account.title`, is in `e2e/start-screens.spec.ts` | `e2e/login-*.spec.ts`, `e2e/eigen-account*.spec.ts` (seed) |
 
-- **Login helper.** `signIn` in `e2e/support/eigen-account.ts` exists and waits for the button `Profielmenu`, a fixed core text; most kit specs use it already. New is only `openDesignSystem(page: Page, search?: string): Promise<void>` in `e2e/support/design-system.ts` (new): it opens `/design-system` with that search part and waits for the h1 in force.
+- **Login helper.** `signIn` in `e2e/support/eigen-account.ts` exists and waits for the path to leave the login screen; `openAccount` is in `e2e/start-screens.spec.ts`; most kit specs use `signIn` already. New is only `openDesignSystem(page: Page, search?: string): Promise<void>` in `e2e/support/design-system.ts` (new): it opens `/design-system` with that search part and waits for the h1 in force.
 - **`e2e/kit-shell.spec.ts` (new)** (kit) repeats, on `/design-system` at 375 and 1280 px, what `e2e/shell.spec.ts` and `e2e/offline-en-print.spec.ts` (seed, unchanged) prove on the home page:
   - after a reload the first Tab lands on the visible link `Naar de inhoud`; Enter puts the focus on `main` and adds no `#` to the URL;
   - from `/design-system?vak=layout` the accounts link of the breadcrumb example, then back: the h1 has the focus and the document title starts with `copy.designSystem.title`;
@@ -641,7 +640,7 @@ PR 4b, kit tests:
   `.claude/skills/spec/SKILL.md:100` (with the owner's approval); the paths in the specs `suite-volgt-contract` (design 2 and 7, suitecontract/AC-4, OV-5) and `security-suite`. `.claude/rules/`, `.claude/agents/` and `starter/AGENTS.md` do not name the files.
 - **Spec account-module:** its PR 2 finds the kit table, grants, `overrideTexts` and `invalidAppLimits` in place; account-module/AC-32 then only adds the two account limits. Its services are spread into the app's own; its PR 5 makes `composeServer` refuse an own service under one of their names (OV-5 there).
   Its PR 1 makes `scripts/db/kit-tables.mjs`; whichever lands second makes AC-27 compare both lists.
-- **Ticket 56:** the landing floor of an app names `src/shared/permissions.ts`, `db/tests/app/security.psql` (new), `db/tests/app/functions.psql` (new) and `test/security/app/`.
+- **Ticket 56:** the landing floor of an app names `src/shared/permissions.ts`, `src/shared/roles.ts` and the whole folders `db/tests/app/` and `test/security/app/`.
 - **Parallel work, no dependency:** ticket 57 edits rule and skill files in `starter/`, ticket 63 adds a release script next to `scripts/kit/starter-assemble.mjs` (PR 4a edits that file). Whoever lands second resolves it.
 - **Checks touched:** `test:db`, `check:snapshot`, `check:catalogus`, `check:new-resource`, `check:floor`, `pnpm ratchet`, `test/ui/bundle-budget.test.ts`.
 

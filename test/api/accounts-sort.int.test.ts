@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { accountContracts } from '../../src/shared/account.ts';
+import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { APP_ORIGIN, createTestApp, required } from '../auth/harness.ts';
 
@@ -25,7 +26,13 @@ afterEach(async () => {
 });
 
 async function list(user: TestUser, query: string) {
-  const app = buildApp({ appOrigin: APP_ORIGIN, auth: user.auth, withUser: db.withUser, services });
+  const app = buildApp({
+    appOrigin: APP_ORIGIN,
+    auth: user.auth,
+    withUser: db.withUser,
+    services,
+    rateLimits: RATE_LIMIT_MAX,
+  });
   const response = await app.fetch(new Request(`${APP_ORIGIN}/api/accounts?${query}`));
   expect(response.status).toBe(200);
   return accountsListContract.output.parse(await response.json());

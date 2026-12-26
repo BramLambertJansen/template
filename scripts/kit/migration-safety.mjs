@@ -3,6 +3,7 @@
 // `alter table`: migration-columns.mjs. A table name that cannot be read, or is written as U&"…", counts as an existing
 // table (red).
 import { upDeel } from './check-secdef.mjs';
+import { shown } from './kit-card.mjs';
 import { actionRules } from './migration-columns.mjs';
 import {
   atomicBody,
@@ -376,6 +377,6 @@ function fileFindings(sql) {
  */
 export function migrationSafetyLines(files) {
   return files.flatMap(({ naam, sql }) =>
-    fileFindings(sql).map(({ line, message }) => `db/migrations/${naam}:${String(line)}: ${message}`),
+    fileFindings(sql).map(({ line, message }) => `${shown(`db/migrations/${naam}`)}:${String(line)}: ${message}`),
   );
 }

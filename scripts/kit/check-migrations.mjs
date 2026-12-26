@@ -26,7 +26,7 @@ import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { downDeel, statements, upDeel } from './check-secdef.mjs';
 import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
-import { CARD, entriesOf, fileValue, objectIn, shown } from './kit-card.mjs';
+import { CARD, entriesOf, fileValue, objectIn, oneLine, shown } from './kit-card.mjs';
 import { reservedLines } from './kit-names.mjs';
 import { migrationSafetyLines } from './migration-safety.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
@@ -52,12 +52,12 @@ export function migratieRegels(wijzigingen, bestanden) {
     .filter(({ status }) => status !== 'A')
     .map(
       ({ status, pad }) =>
-        `${pad}: ${status === 'D' ? 'deleted' : 'changed'}; make a new migration instead (expand/contract)`,
+        `${shown(pad)}: ${status === 'D' ? 'deleted' : 'changed'}; make a new migration instead (expand/contract)`,
     );
   const sql = bestanden.filter((naam) => naam.endsWith('.sql'));
   const naamFouten = sql
     .filter((naam) => !NAAM.test(naam))
-    .map((naam) => `${DIR}/${naam}: name is not <14 digits>_<name>.sql (dbmate new <name>)`);
+    .map((naam) => `${shown(`${DIR}/${naam}`)}: name is not <14 digits>_<name>.sql (dbmate new <name>)`);
   const versies = sql.map((naam) => NAAM.exec(naam)?.[1]).filter((versie) => versie !== undefined);
   const dubbel = [...new Set(versies.filter((versie, i) => versies.indexOf(versie) !== i))].map(
     (versie) => `version ${versie} occurs more than once`,
@@ -357,7 +357,7 @@ export function migratieVormRegels(bestanden) {
   return bestanden.flatMap(({ naam, sql }) =>
     [...downFouten(sql), ...rlsFouten(sql)]
       .toSorted((a, b) => a.regel - b.regel)
-      .map(({ regel, melding }) => `${DIR}/${naam}:${String(regel)}: ${melding}`),
+      .map(({ regel, melding }) => `${shown(`${DIR}/${naam}`)}:${String(regel)}: ${melding}`),
   );
 }
 
@@ -540,7 +540,7 @@ function cardOrderLines(root, ouder, { nieuwste, opMain, herstel }) {
   const kitFiles = cardKitFiles(root);
   if (kitFiles === null)
     return [
-      `the birth card (${CARD}) cannot be read, so it cannot be seen whether ${ouder.toSorted().join(', ')} (not later than the newest existing version ${nieuwste}) comes from the kit; put the card back as the kit release has it, or: ${herstel}`,
+      `the birth card (${CARD}) cannot be read, so it cannot be seen whether ${ouder.toSorted().map(shown).join(', ')} (not later than the newest existing version ${nieuwste}) comes from the kit; put the card back as the kit release has it, or: ${herstel}`,
     ];
   const repair = opMain
     ? 'it is on main already, so do not change it or put it back: the owner decides'
@@ -551,7 +551,7 @@ function cardOrderLines(root, ouder, { nieuwste, opMain, herstel }) {
       const why = kitFiles.has(pad)
         ? `and this migration of the kit is not as the birth card (${CARD}) has it; ${repair}`
         : `and the birth card (${CARD}) does not have it as a migration of the kit; ${herstel}`;
-      return `${pad}: the version is not later than the newest existing version ${nieuwste}, ${why}`;
+      return `${shown(pad)}: the version is not later than the newest existing version ${nieuwste}, ${why}`;
     });
 }
 
@@ -573,13 +573,13 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
     return { fouten: cardOrderLines(root, ouder, { nieuwste, opMain, herstel }), templateOntbreekt: false };
   if (source === 'templateRef') {
     if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined) {
-      const fout = `${templateRef} cannot be read, so it cannot be seen whether ${ouder.join(', ')} (not later than the newest existing version ${nieuwste}) comes unchanged from the template; fetch the template (git fetch template main), or: ${herstel}`;
+      const fout = `${templateRef} cannot be read, so it cannot be seen whether ${ouder.map(shown).join(', ')} (not later than the newest existing version ${nieuwste}) comes unchanged from the template; fetch the template (git fetch template main), or: ${herstel}`;
       return { fouten: [fout], templateOntbreekt: true };
     }
     ouder = ouder.filter((pad) => !inTemplate(root, templateRef, pad));
   }
   const fouten = ouder.map(
-    (pad) => `${pad}: the version is not later than the newest existing version ${nieuwste}; ${herstel}`,
+    (pad) => `${shown(pad)}: the version is not later than the newest existing version ${nieuwste}; ${herstel}`,
   );
   return { fouten, templateOntbreekt: false };
 }
@@ -802,4 +802,11 @@ function main() {
   );
 }
 
-if (import.meta.main) main();
+if (import.meta.main) {
+  try {
+    main();
+  } catch (error) {
+    console.error(`✗ check:migrations\n  - ${oneLine(error instanceof Error ? error.message : String(error))}`);
+    process.exit(1);
+  }
+}

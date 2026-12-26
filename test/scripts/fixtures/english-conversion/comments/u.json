@@ -638,15 +638,7 @@
       },
       {
         "ns": "accounts",
-        "ac": 2
-      },
-      {
-        "ns": "accounts",
         "ac": 3
-      },
-      {
-        "ns": "accounts",
-        "ac": 10
       },
       {
         "ns": "accounts",
@@ -784,10 +776,6 @@
       }
     ],
     "e2e/eigen-account.spec.ts": [
-      {
-        "ns": "eigen-account",
-        "ac": 1
-      },
       {
         "ns": "eigen-account",
         "ac": 2

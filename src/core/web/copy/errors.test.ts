@@ -22,6 +22,8 @@ describe('coreErrorTexts', () => {
     ['INVALID_CREDENTIALS', 'E-mailadres of wachtwoord klopt niet.'],
     ['INVALID_TOTP', 'Deze code klopt niet. Probeer het opnieuw.'],
     ['INVALID_BACKUP_CODE', 'Deze herstelcode klopt niet of is al gebruikt.'],
+    ['RATE_LIMITED', 'Te veel pogingen. Probeer het over een paar minuten opnieuw.'],
+    ['INTERNAL_ERROR', 'Er ging iets mis. Probeer het later opnieuw.'],
   ])('account-module/AC-33: %s has its text', (code, text) => {
     const texts: Readonly<Record<string, string>> = coreErrorTexts;
 

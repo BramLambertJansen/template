@@ -1,6 +1,7 @@
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { accountPaths } from '#shared/account.ts';
 import { WizardExample } from './wizard-example.tsx';
 
 // jsdom lacks native dialog methods; modality and focus restoration are checked by e2e/stappenformulier.spec.ts.
@@ -96,6 +97,6 @@ test('stappenformulier/AC-15 tijdens Bezig… blokkeert de guard verlaten; na de
   expect(router.state.location.pathname).toBe('/');
   fireEvent.click(scope.getByRole('link', { name: 'Terug naar accounts' }));
   await waitFor(() => {
-    expect(router.state.location.pathname).toBe('/admin/accounts');
+    expect(router.state.location.pathname).toBe(accountPaths.accounts);
   });
 });

@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { accountPaths } from '#shared/account.ts';
 import { errorTexts } from '#web/copy/errors.ts';
+import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
 // Spec eigen-account, "When a mail of the email change cannot be sent" (AC-39, AC-40): what the two screens show on a
@@ -16,8 +17,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const ERROR_TEXT = 'Er ging iets mis. Probeer het later opnieuw.';
-const REQUESTED = /We hebben een bevestigingslink gestuurd naar/;
+const { email: emailTexts, confirmEmail } = copy.account;
+// The message after a request names the current address.
+const REQUESTED = emailTexts.requested('anna@example.test');
 
 function reply(status: number, body: unknown): Promise<Response> {
   return Promise.resolve(new Response(JSON.stringify(body), { status }));
@@ -53,12 +55,12 @@ function show(path: string, changeEmail: readonly number[] = []) {
   return { posts };
 }
 
-const addressField = () => screen.findByRole<HTMLInputElement>('textbox', { name: 'Nieuw e-mailadres' });
+const addressField = () => screen.findByRole<HTMLInputElement>('textbox', { name: emailTexts.label });
 
 async function request(address: string): Promise<void> {
   const field = await addressField();
   fireEvent.change(field, { target: { value: address } });
-  fireEvent.click(screen.getByRole('button', { name: 'E-mailadres wijzigen' }));
+  fireEvent.click(screen.getByRole('button', { name: emailTexts.submit }));
 }
 
 test('eigen-account/AC-39: a failed request shows the error, keeps the address and drops the earlier message', async () => {
@@ -68,20 +70,20 @@ test('eigen-account/AC-39: a failed request shows the error, keeps the address a
 
   await request('second@example.test');
 
-  expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
+  expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.INTERNAL_ERROR);
   expect((await addressField()).value).toBe('second@example.test');
   expect(screen.queryByText(REQUESTED)).toBeNull();
 });
 
 test('eigen-account/AC-40: a failed confirmation shows the error, no success text, and the button works again', async () => {
   const { posts } = show(`${accountPaths.emailConfirm}?token=abc`);
-  const button = await screen.findByRole<HTMLButtonElement>('button', { name: 'Bevestigen' });
+  const button = await screen.findByRole<HTMLButtonElement>('button', { name: confirmEmail.submit });
 
   fireEvent.click(button);
 
-  expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
-  expect(screen.queryByText(/Open nu de link die we naar je nieuwe e-mailadres hebben gestuurd/)).toBeNull();
-  expect(screen.queryByText('Je e-mailadres is gewijzigd.')).toBeNull();
+  expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.INTERNAL_ERROR);
+  expect(screen.queryByText(confirmEmail.oldDone)).toBeNull();
+  expect(screen.queryByText(confirmEmail.newDone)).toBeNull();
   await waitFor(() => {
     expect(button.disabled).toBe(false);
   });

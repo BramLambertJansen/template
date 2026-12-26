@@ -233,7 +233,6 @@ describe('the real repo', () => {
       ['feiten.mjs', /feiten/, ['node scripts/kit/feiten.mjs componenten']],
       ['the table-pattern review', /table-pattern review/, ['(table-pattern review, B2)']],
       ['Wat standhoudt', /Wat standhoudt/, ['rows under `Wat standhoudt` and']],
-      ['print_generated', /print_generated/, ['print_generated()', '    print_generated']],
       ['a lesson number', /lesson #\d+/, ['(lesson #810)']],
     ];
     for (const rel of ['scripts/kit/templates/spec.md.tmpl', 'scripts/db-generate.sh', 'scripts/check-snapshot.sh']) {

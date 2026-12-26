@@ -4,10 +4,12 @@
 // would never count an approval and every owner-path PR would be blocked (starter/docs/landing-boundary.md). The payload
 // has no bypass actors, but that holds only when this script runs: an agent with the owner's admin rights can change or
 // delete the ruleset later. Run by the owner with their `gh` login; running again updates the
-// existing ruleset. Never changes the visibility.
+// existing ruleset. Never changes the visibility. `gh` starts only from the absolute folders of PATH that are no
+// node_modules/.bin, and asks github.com (spec kit-script-input).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { programEnv } from './kit/pr-merge.mjs';
 
 const REPO = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
 const GITHUB_ACTIONS = 15368;
@@ -78,7 +80,8 @@ export function applyRuleset(run, { repo, payload }) {
 
 /** @param {string[]} args @param {string} [input] */
 function gh(args, input) {
-  return execFileSync('gh', args, { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'inherit'] });
+  const env = programEnv(process.env);
+  return execFileSync('gh', args, { encoding: 'utf8', env, input, stdio: ['pipe', 'pipe', 'inherit'] });
 }
 
 if (import.meta.main) {

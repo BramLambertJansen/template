@@ -4,10 +4,11 @@
 //   starter/scripts/dev.mjs           <- scripts/dev.mjs (without the messages that point to scripts and docs of the kit)
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
-//   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling, and with the advice for a kit update)
+//   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (with the markers and hint of the starter's own
+//                                        `pnpm schema:from-ci`, and with the advice for a kit update)
 //   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
-//   starter/renovate.json             <- renovate.json (with a last rule for the versions that the kit ties)
+//   starter/renovate.json             <- renovate.json (with a manager for the kit release and the rules of an app)
 //   starter/.claude/agents/{architect,developer,tester}.md <- .claude/agents/ (the shared part, with the frontmatter and the
 //                                        section "In this repository" of the starter file itself; spec shared-agents)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
@@ -191,8 +192,8 @@ export function deriveSpecSkeletonOverlay(source) {
 function shellHeader(text, name) {
   const [shebang = '', ...rest] = text.split('\n');
   const note =
-    `# Starter overlay of scripts/${name} (scripts/kit/starter-assemble.mjs): the template script without the kit-only\n` +
-    '# snapshot-from-CI route. Derived by scripts/kit/starter-overlays.mjs.';
+    `# Starter overlay of scripts/${name} (scripts/kit/starter-assemble.mjs): without docker the files come from the CI\n` +
+    '# log through scripts/kit/schema-from-ci.mjs. Derived by scripts/kit/starter-overlays.mjs.';
   return [shebang, note, ...rest].join('\n');
 }
 
@@ -224,13 +225,47 @@ export function deriveDbGenerateOverlay(source) {
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
           '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)" \\\n' +
           '    "(docs/operations/agent-doorloop.md, \\"Migratie in de cloud\\")." >&2',
-        '(the runner needs it). Start docker and run pnpm db:generate again." >&2',
+        '(the runner needs it). Start docker and run pnpm db:generate again. Without docker: commit and push the ' +
+          'migration, open the PR, wait until check:snapshot is red and run pnpm schema:from-ci." >&2',
       ],
     ],
     'scripts/db-generate.sh',
   );
   return shellHeader(text, 'db-generate.sh');
 }
+
+/**
+ * Stands where the template has its CI log dump: the blocks that `pnpm schema:from-ci` reads, with the starter's own
+ * markers and the ids of the inputs. Written out whole, so a change of the template's dump does not reach the starter.
+ */
+const STARTER_DUMP = String.raw`# Only in CI and only on a difference: every generated file in full in the job log, exactly as ${'`pnpm db:generate`'}
+# writes it (without \restrict, with the version lines), as numbered base64 lines between markers with sha256, after the
+# ids of what they are made from. Without docker, ${'`pnpm schema:from-ci`'} (scripts/kit/schema-from-ci.mjs) takes them from
+# there. stop-commands makes sure a line from a file that starts with ${'`::`'} does not become a workflow command.
+print_generated() {
+  local token file source_file ids
+  grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.db-generate.sql
+  token="schema-$(sha256sum < .runner-output/gen/schema.snapshot.db-generate.sql | cut -c1-16)"
+  echo "::stop-commands::$token"
+  # Without these ids the command refuses the log.
+  if ids="$(git rev-parse HEAD:db/migrations HEAD:db/ids.json HEAD:db/init HEAD:scripts/db HEAD:scripts/db-introspect.mjs 2>/dev/null)"; then
+    echo "schema-from-ci inputs ${"${ids//$'\\n'/ }"}"
+  fi
+  for file in db/schema.snapshot.sql src/api/db/schema.ts src/core/api/db/schema.ts; do
+    case "$file" in
+      db/schema.snapshot.sql) source_file=.runner-output/gen/schema.snapshot.db-generate.sql ;;
+      src/api/db/schema.ts) source_file=.runner-output/gen/schema.ts ;;
+      *) source_file=.runner-output/gen/core-schema.ts ;;
+    esac
+    echo ">>> schema-from-ci begin $file sha256=$(sha256sum < "$source_file" | cut -d' ' -f1)"
+    # Every line of the file as numbered base64 with a fixed prefix: the Actions log interleaves stdout and stderr of a step
+    # per line, so the reader keeps only prefixed lines. Base64 also survives secret masking, ${'`##[`'}, tabs and trailing spaces.
+    base64 < "$source_file" | fold -w 76 | awk -v name="$file" '{ print "schema-from-ci b64 " name " " NR - 1 " " $0 }'
+    echo "<<< schema-from-ci end $file"
+  done
+  echo "::$token::"
+}
+`;
 
 /** @param {string} source the template scripts/check-snapshot.sh @returns {string} */
 export function deriveCheckSnapshotOverlay(source) {
@@ -242,10 +277,11 @@ export function deriveCheckSnapshotOverlay(source) {
   });
   const end = onlyLine(lines, (line) => line === 'fail=0', { what: 'fail=0 line', file });
   if (end <= start) throw new Error(`${file}: the dump comment comes after the fail=0 line`);
-  const text = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
+  const text = [...lines.slice(0, start), ...STARTER_DUMP.split('\n'), ...lines.slice(end)].join('\n');
   const cut = applyCuts(
     text,
     [
+      [' (#1395)', ''],
       [' (gate:slow, framework §6)', ' (gate:slow)'],
       [' (spec template-update, AC-7)', ''],
       [' (lesson #810)', ''],
@@ -259,17 +295,11 @@ export function deriveCheckSnapshotOverlay(source) {
         'herstel="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
       ],
       [
-        '  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then\n' +
-          '    print_generated\n' +
-          '    # Keep the diagnostic on the same stream so Actions cannot insert it inside a snapshot block (#1395).\n' +
-          '    exec 2>&1\n' +
-          '  fi\n',
-        '',
-      ],
-      [
         ' (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>).',
         ", except src/core/api/db/schema.ts: that file is the kit's. When it differs, a migration of this app changed " +
-          'a table of the kit: undo that with a new migration.',
+          'a table of the kit: undo that with a new migration." >&2\n' +
+          '  echo "  Without docker: commit and push, open the PR, and when this check is red there run pnpm schema:from-ci. ' +
+          'It takes the files from the log.',
       ],
     ],
     file,
@@ -358,18 +388,66 @@ export function deriveDependencyCruiserOverlay(source) {
   return text;
 }
 
-// The last rule, in the form that Prettier writes. check:kit refuses another version of these (spec check-kit-shared).
-const TIED_RULE = `    {
+// Renovate in an app (spec check-kit-shared). The manager and the rules in the form that Prettier writes.
+const RELEASE_MANAGER = `    {
+      "description": "The kit release of this app, from its birth card: a newer release tag in the starter repository",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\\\.kit/owned\\\\.json$/"],
+      "matchStrings": [
+        "\\"starter\\": \\"(?<packageName>[^\\"]+)\\",\\\\s*\\"kit\\": \\"[^\\"]+\\",\\\\s*\\"tag\\": \\"(?<currentValue>template-v\\\\d+\\\\.\\\\d+\\\\.\\\\d+)\\""
+      ],
+      "depNameTemplate": "kit release",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^template-v(?<major>\\\\d+)\\\\.(?<minor>\\\\d+)\\\\.(?<patch>\\\\d+)$"
+    }
+`;
+// check:kit refuses another version of what these rules skip. The kit files are named one by one, so that an own workflow
+// or image keeps its updates. The last rule wins over the groups and the waiting time above it.
+const APP_RULES = `    {
       "description": "The kit ties these to a version in one of its files, and check:kit refuses another one: they come with a kit release",
       "matchManagers": ["npm"],
       "matchPackageNames": ["@playwright/test", "better-auth", "pnpm", "node"],
       "enabled": false
+    },
+    {
+      "description": "Files of the kit with a version in them: check:kit refuses a change, so they come with a kit release",
+      "matchFileNames": [
+        "mise.toml",
+        "Dockerfile",
+        "compose.yaml",
+        "db/docker/Dockerfile",
+        ".github/workflows/ci.yml",
+        ".github/workflows/kit.yml",
+        ".github/workflows/osv.yml"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "A newer kit release gets a PR of its own, at once. It only reports: the update itself is not a version bump",
+      "matchDepNames": ["kit release"],
+      "groupName": null,
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null,
+      "separateMajorMinor": false,
+      "ignoreUnstable": false,
+      "commitMessageTopic": "the kit release",
+      "commitMessageExtra": "to {{{newValue}}}",
+      "prBodyNotes": [
+        "> [!IMPORTANT]\\n> This PR only reports a newer kit release. Do not land it: \`check:kit\` stays red on it, because an update is only right as a whole. It closes itself once the update is on \`main\`. Closing it by hand hides this release."
+      ]
     }
 `;
 
 /** @param {string} source the template renovate.json @returns {string} no header: JSON has no comments */
 export function deriveRenovateOverlay(source) {
-  return applyCuts(source, [['    }\n  ]\n}\n', `    },\n${TIED_RULE}  ]\n}\n`]], 'renovate.json');
+  return applyCuts(
+    source,
+    [
+      ['    }\n  ],\n  "packageRules"', `    },\n${RELEASE_MANAGER}  ],\n  "packageRules"`],
+      ['    }\n  ]\n}\n', `    },\n${APP_RULES}  ]\n}\n`],
+    ],
+    'renovate.json',
+  );
 }
 
 const SECTION = '## In this repository';

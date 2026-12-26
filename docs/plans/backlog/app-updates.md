@@ -36,7 +36,7 @@ matches exactly one class. None or two is an error and stops the assembly.
 
 | Class | At birth | At an update | Holds |
 |---|---|---|---|
-| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, the form of an extension (`docs/app-skills/_template.md`), the list of adopted additions (`.kit/adopted-extensions.json`), the release files under `.kit/` (section 13; the assembly itself writes `owned.json`, which has no class), other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code once it is in core (section 5) |
+| **kit** | copied, hash in `.kit/owned.json` | replaced | `src/core/`, kit migrations and `db/init` with its runbook `docs/operations/rollen.md`, `db/docker`, `db/tests`, `scripts/`, `rails/`, `.claude/`, workflows except `codeql.yml`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.kit.md`, golden path, landing boundary, the empty ADR and spec templates, the form of an extension (`docs/app-skills/_template.md`), the list of adopted additions (`.kit/adopted-extensions.json`), the release files under `.kit/` (section 13; the assembly itself writes `owned.json`, which has no class), other config files in the root (also `eslint-suppressions.json`), `/design-system`, tests of all of these; the account code in core with its tests (section 5) |
 | **seed** | copied once | left alone; the PR text shows what the kit changed in it | composition roots (`src/api/app.ts`, `services.ts`), `permissions.ts`, `roles.ts`, `limits.ts`, copy, theme, layout, the home page, the whole files feature (pages, API routes, job, contracts, limits, own rows) with its tests, `codeql.yml`, `deploy/`, `designs/`, the privacy register, `CLAUDE.app.md`, `docs/app.md`, `.env.example`, `.gitignore`, `CODEOWNERS` |
 | **merged** | copied | merged per key or per entry | `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json` |
 | **generated** | copied | made again by its own command | `pnpm-lock.yaml`, `db/schema.snapshot.sql`, `src/core/api/db/schema.ts`, `src/api/db/schema.ts`, `src/web/routeTree.gen.ts` |
@@ -137,7 +137,7 @@ the kit's security tests are kit-owned. For the app's own tests there is only th
 
 - touches a kit-owned path, a merged file or `.kit/`;
 - deletes or renames a test;
-- removes a row from the app part of the security lists, or adds or changes one in an exception list (section 4);
+- changes anything in the app part of the security lists (section 4): whole files, also an ordinary added row (owner, 26 December 2026), so it reads no rows;
 - touches `roles.ts` or the app part of the permissions: an own role can get a kit permission there, and its role decides on MFA;
 - touches `docs/app-skills/` or `CLAUDE.app.md`. Until F3 has its linter, nothing else checks that an extension only adds or narrows.
 
@@ -210,18 +210,18 @@ has the adopted hash is removed, in a commit of its own; an extension without ad
   to R-DB-07 (never change a committed migration), so that rule changes with it, on the owner's approval (58, piece 4: built only when first needed).
 - Kit migrations touch only kit objects and never break seed code that uses them, such as the files feature. A fix in that code
   reaches an app through the PR text. They sit in the same directory as those of the app, because dbmate reads one.
-- **Without docker** an app cannot make its schema again: the starter leaves out the route that takes it from the CI log. That route
-  ships, otherwise a cloud session cannot finish an update with a migration.
+- **Without docker** an app takes its schema from the CI log: the starter ships `pnpm schema:from-ci` (spec `kit-schema-from-ci`), so a
+  cloud session can finish an update with a migration.
 
 ## 10. Noticing a release
 
-`renovate.json` in the app reads the tag in `.kit/owned.json` and looks at the `template-v*` tags of the starter repository. A new release gives a
-PR in the app, and GitHub reports it like any other. That PR only changes the tag, so `check:kit` is red and
-its message names the command, `pnpm kit:update <tag>`, and says to run it on a new branch from `main`. When the real update lands, Renovate closes its own PR. No waiting time and
-no weekly schedule for this one, since the owner makes the release.
+`renovate.json` in the app reads the tag in `.kit/owned.json` and looks at the `template-v<x.y.z>` tags of the starter repository. A new release gives a
+PR in the app, and GitHub reports it like any other. That PR only changes the tag, so `check:kit` is red. Its text says not to land it, and it closes itself when the real update
+lands. No waiting time and no weekly schedule for this one, since the owner makes the release. Built in ticket 60
+([spec check-kit-shared](../../template/specs/check-kit-shared.md), "Renovate in the app"). The exact command, `pnpm kit:update <tag>` on a new branch from `main`, joins the message of `check:kit` in ticket 59, together with the command itself.
 
-The Renovate documentation confirms the parts: a regex manager can use any datasource and takes an `extractVersion`, and
-`github-tags` supplies a release time. That it works for this prefix is shown in ticket 60. Renovate must be switched on per app; that is a step in the setup.
+The kit release is found by a regex manager with the datasource `github-tags`; the versioning reads the whole tag, so a tag of another form is no release.
+Renovate must be switched on per app; that is a step in the setup.
 
 ## 11. Lessons from an app
 

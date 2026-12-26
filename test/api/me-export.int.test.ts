@@ -1,17 +1,16 @@
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
-import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { authGateway } from '../../src/core/api/auth/index.ts';
 import { defineExporter } from '../../src/core/api/privacy/index.ts';
 import { exportContract } from '../../src/core/shared/account/contracts.ts';
-import { UserId } from '../../src/core/shared/ids.ts';
+import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN, Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
 // Export of one's own data (spec privacy, part B: privacy/AC-3, AC-4 and AC-8), against the real database, Better Auth
-// and Mailpit (`pnpm test:db`). Rows the routes cannot make themselves (mails, audit rows of another, files, an expired
+// and Mailpit (`pnpm test:db`). Rows the routes cannot make themselves (mails, audit rows of another, an expired
 // session) the test puts down as owner or as app_definer, like test/api/account-revoke.int.test.ts. Responses are read
 // with local zod schemas: the test checks the behaviour, not the implementation.
 const t = createAccountTestApp();
@@ -57,12 +56,11 @@ interface Seeded {
   readonly naam: string;
   readonly browser: Browser;
   readonly userAgents: readonly string[];
-  readonly filename: string;
   readonly mailAddress: string;
 }
 
 // A user with an active and an expired session (with a recognisable raw user agent), two mails (one with another
-// address in recipient), a file and an audit row of the system about this account.
+// address in recipient) and an audit row of the system about this account.
 async function seeded(label: string): Promise<Seeded> {
   const naam = `Export ${label}`;
   const account = await t.account('user', naam);
@@ -82,15 +80,6 @@ async function seeded(label: string): Promise<Seeded> {
     `insert into app.mail_outbox (kind, user_id, recipient) values ('core.invitation', $1, $2), ('core.password_reset', $1, null)`,
     [account.userId, mailAddress],
   );
-  const filename = `export-${label.toLowerCase()}.pdf`;
-  // As the user themselves, with the same columns as files.int.test.ts: public.files is under FORCE RLS and
-  // app_authenticated may only insert these columns; after that an update sets the file to ready.
-  await t.withUser({ userId: UserId.parse(account.userId), sessionStrength: 'password' }, async (tx) => {
-    await tx.execute(sql`insert into public.files (filename, content_type, size_bytes, upload_expires_at)
-      values (${filename}, 'application/pdf', 2048, now() + interval '1 day')`);
-    await tx.execute(sql`update public.files set status = 'ready', upload_expires_at = null, completed_at = now()
-      where filename = ${filename}`);
-  });
   await auditAsDefiner([
     {
       actor: null,
@@ -99,7 +88,7 @@ async function seeded(label: string): Promise<Seeded> {
       details: { sys: `secret-system-${label}` },
     },
   ]);
-  return { ...account, naam, userAgents, filename, mailAddress };
+  return { ...account, naam, userAgents, mailAddress };
 }
 
 interface AuditSeed {
@@ -217,7 +206,7 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
     expect(body.kern.mails.map((mail) => mail.soort).sort()).toStrictEqual(['core.invitation', 'core.password_reset']);
   });
 
-  test('privacy/AC-3: without mails, files and audit rows: empty lists, no error', async () => {
+  test('privacy/AC-3: without mails and audit rows: empty lists, no error', async () => {
     const user = await t.account('user', 'New Account');
 
     const { body } = await exportOf(user.browser);
@@ -226,32 +215,11 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
     // Only the role assignment at the creation of the account (core.role.assign, without actor).
     expect(body.kern.audit.map((regel) => [regel.actie, regel.actor])).toStrictEqual([['core.role.assign', 'systeem']]);
     expect(body.kern.sessies.length).toBeGreaterThanOrEqual(1);
-    expect(body.app['bestanden']).toStrictEqual([]);
-  });
-
-  test('privacy/AC-3: the template exporter for files: name, type, size, status and creation time of the own file', async () => {
-    const a = await seeded('Chimp');
-
-    const { body } = await exportOf(a.browser);
-
-    const bestanden = z
-      .array(
-        z.looseObject({
-          naam: z.string(),
-          type: z.string(),
-          grootte: z.number(),
-          status: z.string(),
-          aangemaakt: z.string(),
-        }),
-      )
-      .parse(body.app['bestanden']);
-    expect(bestanden).toHaveLength(1);
-    expect(bestanden[0]).toMatchObject({ naam: a.filename, type: 'application/pdf', grootte: 2048, status: 'ready' });
   });
 });
 
 describe('privacy/AC-4: two users, no row of the other', () => {
-  test('privacy/AC-4: the export of A holds no session, mail, file or audit row of B, not in app.bestanden either', async () => {
+  test('privacy/AC-4: the export of A holds no session, mail or audit row of B', async () => {
     const a = await seeded('Dolphin');
     const b = await seeded('Squirrel');
     await auditAsDefiner([
@@ -269,20 +237,16 @@ describe('privacy/AC-4: two users, no row of the other', () => {
       expect.objectContaining({ actie: 'core.account.unblock', actor: 'zelf', doelId: b.userId }),
     ]);
     expect(JSON.stringify({ ...exportA.body, kern: { ...exportA.body.kern, audit: [] } })).not.toContain(b.userId);
-    for (const verboden of [b.email, b.naam, b.filename, b.mailAddress, ...b.userAgents, 'secret-system-Squirrel']) {
+    for (const verboden of [b.email, b.naam, b.mailAddress, ...b.userAgents, 'secret-system-Squirrel']) {
       expect(exportA.text).not.toContain(verboden);
     }
-    for (const verboden of [a.email, a.naam, a.filename, a.mailAddress, ...a.userAgents, 'secret-system-Dolphin']) {
+    for (const verboden of [a.email, a.naam, a.mailAddress, ...a.userAgents, 'secret-system-Dolphin']) {
       expect(exportB.text).not.toContain(verboden);
     }
     expect(exportA.body.kern.account.id).toBe(a.userId);
     expect(exportB.body.kern.account.id).toBe(b.userId);
     expect(exportA.body.kern.sessies).toHaveLength(2);
     expect(exportA.body.kern.mails).toHaveLength(2);
-    const bestandenA = z.array(z.looseObject({ naam: z.string() })).parse(exportA.body.app['bestanden']);
-    const bestandenB = z.array(z.looseObject({ naam: z.string() })).parse(exportB.body.app['bestanden']);
-    expect(bestandenA.map((bestand) => bestand.naam)).toStrictEqual([a.filename]);
-    expect(bestandenB.map((bestand) => bestand.naam)).toStrictEqual([b.filename]);
   });
 
   test('privacy/AC-4 and privacy/AC-5: the row of B about A has actor ander without the ID of B; the own action of A has actor zelf and its doelId', async () => {
@@ -326,6 +290,7 @@ describe('privacy/AC-8: an exporter with an output outside its schema', () => {
       auth: authGateway(t.auth),
       withUser: t.withUser,
       services: createServices(t.auth),
+      rateLimits: RATE_LIMIT_MAX,
       log: (entry) => logged.push(entry),
       privacy: { exporters, erasers: [] },
     });

@@ -28,7 +28,7 @@
 // the owner.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { oneLine, shown } from './kit-card.mjs';
 
 const DIR = 'db/migrations';
 const EIGENAAR = 'app_definer';
@@ -551,23 +551,34 @@ export function viewRegels(migraties) {
   /** @type {Map<string, View>} */
   const views = new Map();
   return migraties.flatMap(({ naam: bestand, sql }) => {
-    const pad = `${DIR}/${bestand}`;
+    const pad = shown(`${DIR}/${bestand}`);
     /** @type {Map<string, string>} */
     const geraakt = new Map();
     const fouten = statements(upDeel(sql)).flatMap((statement) => {
       const waar = `${pad}:${statement.regel}`;
       const { naam, fouten: eigen } = verwerkView(statement.tekst, views);
       if (naam !== null && !geraakt.has(naam)) geraakt.set(naam, waar);
-      return eigen.map((fout) => `${waar}: ${fout}`);
+      return eigen.map((fout) => `${waar}: ${oneLine(fout)}`);
     });
     const eigenaarFouten = [...geraakt]
       .filter(([naam]) => views.get(naam)?.definer === true && views.get(naam)?.eigenaar !== EIGENAAR)
       .map(
         ([naam, waar]) =>
-          `${waar}: ${naam} reads with the rights of its owner, but that is not ${EIGENAAR}; put \`alter view ${naam} owner to ${EIGENAAR}\` in the same migration`,
+          `${waar}: ${oneLine(`${naam} reads with the rights of its owner, but that is not ${EIGENAAR}; put \`alter view ${naam} owner to ${EIGENAAR}\` in the same migration`)}`,
       );
     return [...fouten, ...eigenaarFouten];
   });
+}
+
+/**
+ * What is wrong with the owner of a security definer function that does not belong to app_definer.
+ * @param {string} naam
+ * @param {string | null} eigenaar
+ */
+function ownerFault(naam, eigenaar) {
+  return eigenaar === null
+    ? `${naam} is security definer without owner ${EIGENAAR}; put \`alter function ${naam}(…) owner to ${EIGENAAR}\` in the same migration`
+    : `${naam} is security definer with owner ${eigenaar}; the owner is ${EIGENAAR}`;
 }
 
 /**
@@ -578,7 +589,7 @@ export function secdefRegels(migraties) {
   /** @type {Map<string, Functie>} */
   const functies = new Map();
   return migraties.flatMap(({ naam: bestand, sql }) => {
-    const pad = `${DIR}/${bestand}`;
+    const pad = shown(`${DIR}/${bestand}`);
     /** @type {Map<string, string>} */
     const geraakt = new Map();
     const fouten = statements(upDeel(sql)).flatMap((statement) => {
@@ -589,16 +600,12 @@ export function secdefRegels(migraties) {
         return [
           `${waar}: security definer outside a create function or procedure the check reads (e.g. in a do block or dynamic SQL); write an own create function`,
         ];
-      return eigen.map((fout) => `${waar}: ${naam ?? '?'} ${fout}`);
+      return eigen.map((fout) => `${waar}: ${oneLine(`${naam ?? '?'} ${fout}`)}`);
     });
     const eigenaarFouten = [...geraakt]
       .map(([naam, waar]) => ({ naam, waar, functie: functies.get(naam) }))
       .filter(({ functie }) => functie !== undefined && functie.secdef && functie.eigenaar !== EIGENAAR)
-      .map(({ naam, waar, functie }) =>
-        functie?.eigenaar === null || functie?.eigenaar === undefined
-          ? `${waar}: ${naam} is security definer without owner ${EIGENAAR}; put \`alter function ${naam}(…) owner to ${EIGENAAR}\` in the same migration`
-          : `${waar}: ${naam} is security definer with owner ${functie.eigenaar}; the owner is ${EIGENAAR}`,
-      );
+      .map(({ naam, waar, functie }) => `${waar}: ${oneLine(ownerFault(naam, functie?.eigenaar ?? null))}`);
     return [...fouten, ...eigenaarFouten];
   });
 }
@@ -616,13 +623,18 @@ export function secdefFouten(root = '.') {
   return [...secdefRegels(migraties), ...viewRegels(migraties)];
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const fouten = secdefFouten();
-  if (fouten.length > 0) {
-    console.error(`✗ check:secdef\n${fouten.map((fout) => `  - ${fout}`).join('\n')}`);
+if (import.meta.main) {
+  try {
+    const fouten = secdefFouten();
+    if (fouten.length > 0) {
+      console.error(`✗ check:secdef\n${fouten.map((fout) => `  - ${fout}`).join('\n')}`);
+      process.exit(1);
+    }
+    console.info(
+      `✓ check:secdef: every security definer function in ${DIR} has search_path '', and every security definer function and definer view has names with a schema and owner ${EIGENAAR}`,
+    );
+  } catch (error) {
+    console.error(`✗ check:secdef\n  - ${oneLine(error instanceof Error ? error.message : String(error))}`);
     process.exit(1);
   }
-  console.info(
-    `✓ check:secdef: every security definer function in ${DIR} has search_path '', and every security definer function and definer view has names with a schema and owner ${EIGENAAR}`,
-  );
 }

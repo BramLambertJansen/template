@@ -6,6 +6,7 @@ import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
+import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 import { accountPaths } from '#shared/account.ts';
 
@@ -39,33 +40,35 @@ function show(rol: 'user' | 'admin', tweestap: boolean) {
 }
 
 async function sectionTitles(): Promise<string[]> {
-  await screen.findByRole('textbox', { name: 'Naam' });
+  await screen.findByRole('textbox', { name: copy.account.name.label });
   return screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
 }
+
+const { title, submit } = copy.account.backupCodes;
 
 describe('/account: sectie Herstelcodes (accounts/AC-27)', () => {
   test('accounts/AC-27: een user met tweestap true ziet de sectie Herstelcodes', async () => {
     show('user', true);
 
-    expect(await sectionTitles()).toContain('Herstelcodes');
-    expect(screen.getByRole('button', { name: 'Nieuwe herstelcodes maken' })).toBeTruthy();
+    expect(await sectionTitles()).toContain(title);
+    expect(screen.getByRole('button', { name: submit })).toBeTruthy();
   });
 
   test('accounts/AC-27: een user met tweestap false ziet de sectie niet', async () => {
     show('user', false);
 
-    expect(await sectionTitles()).not.toContain('Herstelcodes');
+    expect(await sectionTitles()).not.toContain(title);
   });
 
   test('accounts/AC-27: een admin met tweestap false ziet de sectie niet (niet de rol beslist)', async () => {
     show('admin', false);
 
-    expect(await sectionTitles()).not.toContain('Herstelcodes');
+    expect(await sectionTitles()).not.toContain(title);
   });
 
   test('accounts/AC-27: een admin met tweestap true ziet de sectie', async () => {
     show('admin', true);
 
-    expect(await sectionTitles()).toContain('Herstelcodes');
+    expect(await sectionTitles()).toContain(title);
   });
 });

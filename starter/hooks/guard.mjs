@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
- *   cdpath?: string, unrooted?: boolean, lesson?: () => LessonEnv }} Env */
+ *   cdpath?: string, unrooted?: boolean, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv }} Env `bareLine`: the whole line; `ownRoot`: the
+ *   session stands in the root of the repository of this guard, or of a worktree of it */
 /** For #34: the files behind `pnpm issue:leerpunt` are those of `origin/main`, and the kit repositories that the birth card names. @typedef {{ unchanged: boolean, kits: string[] }} LessonEnv */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
  *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[] }} Cmd */
@@ -2324,19 +2325,22 @@ function miseInner(args) {
   return execInner(args.slice(dashes));
 }
 
-/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
-function launcherPlan(cmd) {
+/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
+function launcherPlan(cmd, env) {
   const { program: p, args } = cmd;
   const first = args[0]?.t ?? '';
   if (p === 'mise') return miseInner(args);
   if (p === 'npx' || p === 'pnpx') return npxInner(args);
   if (p === 'pnpm' && first === 'exec') return execInner(args.slice(1));
-  return scriptPlan(cmd);
+  return scriptPlan(cmd, env);
 }
 
-/** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
-function scriptPlan({ program: p, args }) {
+/** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
+function scriptPlan({ program: p, args }, env) {
   const first = args[0]?.t ?? '';
+  // Writes files and runs outside the sandbox: only this bare line in the root passes, because another folder or a
+  // clone inside it has a package.json of its own. SAFE_SCRIPT would allow more forms.
+  if (env.bareLine === 'pnpm schema:from-ci' && env.ownRoot?.() === true) return { ok: true };
   const script = first === 'run' ? (args[1]?.t ?? '') : first;
   if (!['pnpm', 'npm', 'yarn'].includes(p) || !SAFE_SCRIPT.test(script))
     return { ask: `${p} ${first} is not a script the guard knows by name` };
@@ -2388,7 +2392,7 @@ function checkAllowed(cmd, env, out) {
       `${cmd.program} keeps a text that runs git, gh, a writer or a shell later: refused (#12)`,
     );
   if (LAUNCHERS.has(cmd.program)) {
-    const plan = launcherPlan(cmd);
+    const plan = launcherPlan(cmd, env);
     if (plan.inner !== undefined) return checkInner(plan.inner, env, out);
     if (plan.deny !== undefined) out.deny.push(plan.deny);
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
@@ -3082,11 +3086,12 @@ function checkVariables(cmd, set, out) {
   }
 }
 
-/** @param {{ input: Record<string, unknown>, role: string }} call @param {Env} env @param {Out} out */
-function decideBash({ input, role }, env, out) {
+/** @param {{ input: Record<string, unknown>, role: string }} call @param {Env} base @param {Out} out */
+function decideBash({ input, role }, base, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
-  if (LESSON_COMMAND.test(command)) return lessonCommandRule(role, env, out);
+  if (LESSON_COMMAND.test(command)) return lessonCommandRule(role, base, out);
+  const env = { ...base, bareLine: command.replace(/^[ \t\n]+|[ \t\n]+$/g, '') };
   const parsed = parseBash(command);
   ghRawNet(command, out);
   if (parsed.unparsable !== null) out.deny.push(`unparsable command, refused: ${parsed.unparsable} (#12)`);
@@ -3173,18 +3178,34 @@ export function decide(payload, base) {
   return out;
 }
 
+/** What git prints in a folder, or null. @param {string} dir @param {string[]} args @param {NodeJS.ProcessEnv} [env] */
+function gitIn(dir, args, env = process.env) {
+  try {
+    return execFileSync('git', ['-C', dir, ...args], {
+      env,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the session stands in the root of the checkout of this guard, or of a linked worktree of it. Asked from the place
+ * of this file and without the GIT_ variables, so neither the session folder nor a `.git` file in it decides.
+ * @param {string} cwd
+ */
+function inOwnRoot(cwd) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+  const listed = gitIn(dirname(fileURLToPath(import.meta.url)), ['worktree', 'list', '--porcelain'], env) ?? '';
+  const roots = listed.split('\n').flatMap((line) => (line.startsWith('worktree ') ? [line.slice(9)] : []));
+  return roots.some((root) => realResolve(root) === realResolve(cwd));
+}
+
 /** @param {string} cwd @returns {Env} */
 function realEnv(cwd) {
-  const git = (/** @type {string[]} */ args) => {
-    try {
-      return execFileSync('git', ['-C', cwd, ...args], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-    } catch {
-      return null;
-    }
-  };
+  const git = (/** @type {string[]} */ args) => gitIn(cwd, args);
   const top = git(['rev-parse', '--show-toplevel']);
   const root = top ?? cwd;
   const migrations = () => {
@@ -3204,6 +3225,7 @@ function realEnv(cwd) {
     migrations,
     branch: () => git(['symbolic-ref', '--short', '-q', 'HEAD']) ?? '',
     lesson: () => realLesson({ root, cwd }),
+    ownRoot: () => inOwnRoot(cwd),
   };
 }
 

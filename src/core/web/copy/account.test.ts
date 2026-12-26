@@ -9,6 +9,123 @@ function spelled(value: unknown): unknown {
   return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, spelled(inner)]));
 }
 
+// Spec account-module, "Closing (PR 7)": the browser tests read these five groups instead of writing them out, so the
+// wording is checked here.
+describe('accountTexts: account management, invitation and sign-out', () => {
+  test('account-module/AC-100: accounts holds today’s texts and nothing besides', () => {
+    expect(spelled(accountTexts.accounts)).toStrictEqual({
+      title: 'Accounts',
+      name: 'Naam',
+      email: 'E-mailadres',
+      role: 'Rol',
+      status: 'Status',
+      lastLogin: 'Laatst ingelogd',
+      unknownLogin: 'Onbekend',
+      actions: 'Acties',
+      statuses: {
+        actief: 'Actief',
+        uitgenodigd: 'Uitgenodigd',
+        geblokkeerd: 'Geblokkeerd',
+        gedeactiveerd: 'Gedeactiveerd',
+      },
+      invitationQueued: 'Uitgenodigd · mail in de wachtrij',
+      invitationFailed: 'Uitgenodigd · mail mislukt',
+      reinvite: 'Opnieuw uitnodigen',
+      rowActions: 'Acties voor X',
+      block: 'Blokkeren',
+      unblock: 'Deblokkeren',
+      deactivate: 'Deactiveren',
+      activate: 'Activeren',
+      blockDialog: {
+        title: 'X blokkeren?',
+        description: 'X wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert.',
+      },
+      blocked: 'X is geblokkeerd.',
+      unblocked: 'X is gedeblokkeerd.',
+      deactivateDialog: {
+        title: 'X deactiveren?',
+        description:
+          'Dit account krijgt direct geen toegang meer. De gegevens blijven bewaard. Activeren heft een eventuele blokkade niet op.',
+      },
+      deactivated: 'X is gedeactiveerd.',
+      activated: 'X is geactiveerd. Een eventuele blokkade blijft gelden.',
+      revoke: 'Uitnodiging intrekken',
+      revokeDialog: {
+        title: 'Uitnodiging intrekken?',
+        description: 'De link aan X werkt niet meer en het account verdwijnt uit de lijst.',
+        confirm: 'Intrekken',
+        alreadyActive: 'Dit account is inmiddels actief; de uitnodiging is al gebruikt.',
+      },
+      revoked: 'De uitnodiging aan X is ingetrokken.',
+      resetLink: 'Resetlink sturen',
+      resetLinkDialog: {
+        title: 'Resetlink sturen?',
+        description:
+          'X krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan.',
+        confirm: 'Link sturen',
+        deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
+      },
+      resetLinkSent: 'Resetlink voor X staat klaar om te versturen.',
+      delete: 'Verwijderen',
+      deleteDialog: {
+        title: 'Account van X verwijderen?',
+        description:
+          'Alle gegevens van dit account worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt. Auditregels blijven tot hun bewaartermijn verloopt.',
+        confirm: 'Definitief verwijderen',
+      },
+      deleted: 'X is verwijderd.',
+      invite: 'Account uitnodigen',
+      empty: 'Nog geen accounts.',
+      more: 'Meer laden',
+      search: 'Zoeken',
+      searchHint: 'Zoek op naam of e-mailadres.',
+      allRoles: 'Alle rollen',
+      allStatuses: 'Alle statussen',
+      sort: 'Sorteren',
+      sorts: { newest: 'Nieuwste eerst', oldest: 'Oudste eerst', 'name-asc': 'Naam A–Z', 'name-desc': 'Naam Z–A' },
+      emptyFiltered: 'Geen accounts gevonden. Pas je zoekopdracht of filters aan.',
+      loading: 'Bezig met laden…',
+      shown: 'X accounts getoond.',
+    });
+    expect(accountTexts.accounts.shown(2, true)).toBe('2 accounts getoond. Er zijn er meer.');
+  });
+
+  test('account-module/AC-100: inviteDialog and invitation hold today’s texts and nothing besides', () => {
+    expect(spelled(accountTexts.inviteDialog)).toStrictEqual({
+      title: 'Account uitnodigen',
+      name: 'Naam',
+      email: 'E-mailadres',
+      role: 'Rol',
+      submit: 'Uitnodiging versturen',
+      cancel: 'Annuleren',
+      sent: 'Uitnodiging voor X staat klaar om te versturen.',
+      exists: 'Er bestaat al een account met dit e-mailadres.',
+    });
+    expect(accountTexts.invitation).toStrictEqual({
+      title: 'Wachtwoord instellen',
+      passwordLabel: 'Wachtwoord',
+      repeat: 'Wachtwoord herhalen',
+      help: 'Minstens 12 tekens.',
+      submit: 'Wachtwoord instellen',
+      resetTitle: 'Nieuw wachtwoord instellen',
+    });
+  });
+
+  test('account-module/AC-100: signOut and idleSignOut hold today’s texts and nothing besides', () => {
+    expect(accountTexts.signOut).toStrictEqual({
+      notLoaded: 'Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.',
+    });
+    expect(spelled(accountTexts.idleSignOut)).toStrictEqual({
+      title: 'Ben je er nog?',
+      description:
+        'Je wordt om X automatisch uitgelogd, omdat je een tijd niets hebt gedaan. Wat je nog niet hebt opgeslagen, gaat dan verloren.',
+      stay: 'Ingelogd blijven',
+      signOut: 'Uitloggen',
+      ended: 'Je sessie is verlopen. Log opnieuw in.',
+    });
+  });
+});
+
 // Spec account-module, "Login (PR 6)": the four groups of the login screen, word for word as they were in the app.
 describe('accountTexts: login', () => {
   test('account-module/AC-89: the four groups of the login screen hold today’s texts and nothing besides', () => {
