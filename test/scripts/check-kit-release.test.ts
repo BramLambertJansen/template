@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import * as fx from './check-kit-fixture.ts';
+import * as ku from './kit-update-fixture.ts';
 
 // Spec check-kit, "Release and trust": which release may be trusted, and which code of which place runs.
 
@@ -128,6 +129,64 @@ describe('a tag that moved', () => {
 
     expect(fx.checked(app)).toEqual(notFit('template-v0.7.5'));
     expect(existsSync(app.marker)).toBe(false);
+  });
+});
+
+type Added = { path?: string; commit?: string | null };
+
+/** A release like 0.6.0 with this comparison and, where asked, one kit file more or another commit on its card. */
+function variant(tag: string, compare: keyof fx.Releases, { path: added, commit }: Added): fx.Release {
+  const source = fx.releases()[compare].files;
+  const listed = z.looseObject({ classes: z.record(z.string(), z.string()) });
+  const classes = listed.parse(JSON.parse(source['.kit/classes.json']?.text ?? ''));
+  const extra = added === undefined ? {} : { [added]: { cls: 'kit' as const, text: 'x\n' } };
+  const text = fx.cardJson({ ...classes, classes: { ...classes.classes, ...(added ? { [added]: 'kit' } : {}) } });
+  const files = { ...source, ...extra, '.kit/classes.json': { cls: 'kit' as const, text } };
+  const card = fx.releaseCard(tag, files);
+  return { tag, files, card: commit === undefined ? card : { ...card, commit } };
+}
+
+/** Puts the release on `main` of the starter of a case, under its tag. */
+function publish(app: fx.Case, one: fx.Release): void {
+  ku.importCommits(app.starter, [{ ref: fx.MAIN, from: `${fx.MAIN}^0`, entries: fx.releaseTree(one), tag: one.tag }]);
+}
+
+describe('a newer release that holds what no release may', () => {
+  test.for([
+    ['no commit', 'template-v0.13.1', { commit: null }],
+    ['a short commit', 'template-v0.13.2', { commit: '0123456789ab' }],
+  ] as const)('check-kit/AC-51: a card with %s is red as unfit and nothing of it runs', ([, tag, added]) => {
+    markerWorks();
+    const app = fx.newApp(toTag(tag));
+    publish(app, variant(tag, 'r080', added));
+
+    expect(fx.checked(app)).toEqual(notFit(tag));
+    expect(readdirSync(path.dirname(app.marker))).not.toContain(path.basename(app.marker));
+  });
+
+  test.for([
+    ['../x', 'template-v0.13.3'],
+    ['.GIT/config', 'template-v0.13.4'],
+  ] as const)('check-kit/AC-51: a release with the path %s is red as unfit and nothing of it runs', ([name, tag]) => {
+    markerWorks();
+    const app = fx.newApp(toTag(tag));
+    const one = variant(tag, 'r080', { path: name });
+    ku.publishWithPath(app.starter, { tag, entries: fx.releaseTree(one) }, name);
+    expect(ku.gitIn(app.starter, ['ls-tree', '-r', '-z', '--name-only', tag]).split('\0')).toContain(name);
+
+    expect(fx.checked(app)).toEqual(notFit(tag));
+    expect(readdirSync(path.dirname(app.marker))).not.toContain(path.basename(app.marker));
+  });
+
+  // A backslash: not an ordinary path, and one that the checkout of an app can still hold.
+  test('check-kit/AC-51: the release that main has, with such a path, is judged as before', () => {
+    const one = variant('template-v0.13.5', 'r060', { path: 'docs/back\\slash.md' });
+    const main = fx.releaseTree(one);
+    const app = fx.newApp({ ...main, 'alpha.txt': 'own\n' }, main);
+    publish(app, one);
+
+    // 43 kit files of 0.6.0 and the one added here.
+    expect(fx.checked(app)).toEqual(fx.green('template-v0.13.5', 44));
   });
 });
 

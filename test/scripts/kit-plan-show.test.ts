@@ -1,7 +1,7 @@
 // Spec kit-update, "What is printed": kit-plan-show.mjs as a launcher starts it, on a repository of an app and one with
 // both releases. The expected texts are typed from the spec, "The messages".
 import { spawnSync } from 'node:child_process';
-import { cpSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import * as fx from './check-kit-fixture.ts';
@@ -70,10 +70,10 @@ function scene({ old = ku.files(), next, releases = {}, main = {}, heads = {} }:
 }
 
 /** The call of the contract between releases. */
-function call(at: Scene, args: readonly string[]) {
+function call(at: Scene, args: readonly string[], folders = '/usr/bin:/bin') {
   const run = spawnSync(process.execPath, [path.join(at.dir, 'scripts/kit/kit-plan-show.mjs'), ...args], {
     cwd: at.dir,
-    env: { PATH: '/usr/bin:/bin', TMPDIR: at.dir },
+    env: { PATH: folders, TMPDIR: at.dir },
     encoding: 'utf8',
   });
   return { status: run.status, stdout: run.stdout };
@@ -423,5 +423,58 @@ describe('a shared file that is not UTF-8', () => {
         `kit:update: ${file} is not in UTF-8, so it cannot be merged. Save it as UTF-8, commit, and run this again. Nothing was written.`,
       ]),
     );
+  });
+});
+
+/** A clone that holds the tip of the branch and the last commit of origin/main, without the history between them. */
+function shallow(at: Scene): Scene {
+  const app = path.join(at.dir, 'shallow.git');
+  ku.gitIn(at.app, ['clone', '-q', '--bare', '--depth', '1', '--branch', 'head', `file://${at.app}`, app]);
+  ku.gitIn(app, ['fetch', '-q', '--depth', '1', `file://${at.app}`, 'main:refs/heads/main']);
+  return { ...at, app };
+}
+
+const N5 =
+  'kit:update: this checkout holds only a part of the history. Run git fetch --unshallow origin, then this again. Nothing was written.';
+
+describe('a shallow clone', () => {
+  test('kit-update/AC-88 whose branch holds origin/main but not the history up to it gives N5', () => {
+    const at = shallow(branches());
+    // Control: in the whole clone the branch holds origin/main, and here both commits are there but not related.
+    ku.gitIn(branches().app, ['merge-base', '--is-ancestor', at.main, 'refs/heads/head']);
+    expect(ku.gitIn(at.app, ['rev-parse', '--is-shallow-repository'])).toBe('true');
+    expect(ku.gitIn(at.app, ['cat-file', '-t', at.main])).toBe('commit');
+
+    expect(show(at)).toEqual(printed(1, [N5]));
+  });
+
+  test('kit-update/AC-88 a whole clone without the commit of origin/main still gives N1', () => {
+    const at = branches();
+    expect(ku.gitIn(at.app, ['rev-parse', '--is-shallow-repository'])).toBe('false');
+
+    expect(show(at, 'behind')).toEqual(printed(1, [N1]));
+  });
+});
+
+/** A git that removes itself at its first read of the new release, so the next one cannot start. */
+function vanishingGit(at: Scene): string {
+  const dir = path.join(at.dir, 'vanishing');
+  mkdirSync(dir);
+  const file = path.join(dir, 'git');
+  const script = `#!/bin/sh\ncase " $* " in *" cat-file -e "*) ;; *${at.to}*) /bin/rm -- "$0" ;; esac\nexec /usr/bin/git "$@"\n`;
+  writeFileSync(file, script);
+  chmodSync(file, 0o755);
+  return dir;
+}
+
+describe('a program that cannot start', () => {
+  test('kit-update/AC-55 a git that goes away while the new release is read is no answer, not N3', () => {
+    const at = everySection();
+    const dir = vanishingGit(at);
+
+    const ran = call(at, argumentsOf(at, ku.revision(at.app, 'refs/heads/head')), dir);
+
+    expect(existsSync(path.join(dir, 'git'))).toBe(false);
+    expect(ran).toEqual({ status: 2, stdout: '' });
   });
 });

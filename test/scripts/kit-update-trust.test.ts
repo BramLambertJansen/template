@@ -1,7 +1,8 @@
 // Spec kit-update, "The launcher" and "The messages": what `pnpm kit:update <tag>` refuses, with R1 to R14, before a byte
 // of a release runs. Every release of the starter here holds a kit-plan-show.mjs that writes a mark when it runs.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import * as fx from './check-kit-fixture.ts';
@@ -61,52 +62,6 @@ const PATHS = [
   ['a path with a newline', 'template-v1.2.14', 'new\nline.md'],
 ] as const;
 
-const git = (dir: string, args: readonly string[], input?: Buffer): string =>
-  execFileSync('git', ['--git-dir', dir, ...args], {
-    ...(input === undefined ? {} : { input }),
-    env: {
-      ...process.env,
-      GIT_AUTHOR_NAME: 'o',
-      GIT_AUTHOR_EMAIL: 'o@example.test',
-      GIT_COMMITTER_NAME: 'o',
-      GIT_COMMITTER_EMAIL: 'o@example.test',
-    },
-    encoding: 'utf8',
-  }).trim();
-
-/** A tree object written byte for byte, so also with names that git refuses elsewhere. */
-function rawTree(dir: string, entries: readonly { mode: string; name: string; oid: string }[]): string {
-  const key = (one: { mode: string; name: string }) => Buffer.from(one.mode === '40000' ? `${one.name}/` : one.name);
-  const bytes = [...entries]
-    .sort((one, other) => Buffer.compare(key(one), key(other)))
-    .flatMap(({ mode, name, oid }) => [Buffer.from(`${mode} ${name}\0`), Buffer.from(oid, 'hex')]);
-  return git(dir, ['hash-object', '-t', 'tree', '--literally', '-w', '--stdin'], Buffer.concat(bytes));
-}
-
-/** Tags a commit on `main` that is the release plus one file at a path that git itself would not add. */
-function publishPath(dir: string, tag: string, name: string): void {
-  const one = release(tag, { [name]: kp.kit('x\n') });
-  const entries = fx.without<kp.AppEntry>(one.entries, name);
-  ku.importCommits(dir, [{ ref: `refs/fixture/plain-${tag}`, entries }]);
-  const blob = git(dir, ['hash-object', '-w', '--stdin'], Buffer.from('x\n'));
-  const root = git(dir, ['ls-tree', '-z', `refs/fixture/plain-${tag}`])
-    .split('\0')
-    .filter(Boolean)
-    .map((line) => {
-      const [meta = '', file = ''] = line.split('\t');
-      const [mode = '', , oid = ''] = meta.split(' ');
-      return { mode: mode.replace(/^0/, ''), name: file, oid };
-    });
-  const [folder = '', inside] = name.split('/');
-  const added =
-    inside === undefined
-      ? { mode: '100644', name, oid: blob }
-      : { mode: '40000', name: folder, oid: rawTree(dir, [{ mode: '100644', name: inside, oid: blob }]) };
-  const commit = git(dir, ['commit-tree', rawTree(dir, [...root, added]), '-p', 'refs/heads/main', '-m', tag]);
-  git(dir, ['update-ref', 'refs/heads/main', commit]);
-  git(dir, ['update-ref', `refs/tags/${tag}`, commit]);
-}
-
 // --- update code that gives no answer (AC-71) ---
 
 const SILENT_ENDS = [
@@ -137,7 +92,7 @@ let built: string | undefined;
 function template(): string {
   if (built !== undefined) return built;
   const at = fx.harness();
-  const old = ku.published(kp.OLD);
+  const old = release(kp.OLD);
   const dir = ku.starterDir(at.base);
   const editedFile = { ...old, entries: { ...old.entries, 'docs/kit-note.md': 'other\n' }, tag: 'moved-file' };
   ku.publish(dir, [
@@ -151,7 +106,7 @@ function template(): string {
     ku.published(NO_SHOW, fx.without<kp.File>(ku.files(), ku.SHOW)),
     ...SILENT_ENDS.map(([, tag, rest]) => ku.published(tag, ku.files(showing(ku.marked(rest))))),
   ]);
-  for (const [, tag, name] of PATHS) publishPath(dir, tag, name);
+  for (const [, tag, name] of PATHS) ku.publishWithPath(dir, release(tag, { [name]: kp.kit('x\n') }), name);
   // Commits without history: beside `main`.
   ku.importCommits(dir, [
     { ref: 'refs/fixture/stray-old', entries: old.entries },
@@ -170,7 +125,7 @@ const gitLog = (at: fx.Harness): string => {
   return existsSync(log) ? readFileSync(log, 'utf8') : '';
 };
 const move = (at: fx.Harness, tag: string, to: string): void => {
-  git(starter(at), ['update-ref', `refs/tags/${tag}`, git(starter(at), ['rev-parse', `${to}^{commit}`])]);
+  ku.gitIn(starter(at), ['update-ref', `refs/tags/${tag}`, ku.gitIn(starter(at), ['rev-parse', `${to}^{commit}`])]);
 };
 
 /** The refusal, and no code of a release ran. */
@@ -190,18 +145,27 @@ function recard(at: fx.Harness, card: string | { link: string } | null): void {
   fx.git(at, rootOf(at), ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
 }
 
-const bornCard = (changes: Partial<fx.Card> = {}): string => fx.cardJson({ ...ku.published(kp.OLD).data, ...changes });
+/** A symlink as card on `origin/main`, made in the index: its target is longer than a disk may take. */
+function linkAsCard(at: fx.Harness, target: string): void {
+  const gitDir = path.join(rootOf(at), '.git');
+  const blob = ku.gitIn(gitDir, ['hash-object', '-w', '--stdin'], Buffer.from(target));
+  fx.git(at, rootOf(at), ['update-index', '--cacheinfo', `120000,${blob},${fx.CARD}`]);
+  fx.git(at, rootOf(at), ['commit', '-q', '-m', 'a symlink as card']);
+  fx.git(at, rootOf(at), ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+}
+
+const bornCard = (changes: Partial<fx.Card> = {}): string => fx.cardJson({ ...release(kp.OLD).data, ...changes });
 
 const R1 = 'give one kit release: pnpm kit:update template-v<x.y.z>.';
 const R2 =
-  'this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again.';
+  'this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again. Still the same: is the folder yours? git refuses one of another user.';
 const R3 =
   'origin/main has no birth card that can be read (.kit/owned.json). See docs/landing-boundary.md, "When check:kit is broken on main".';
 const R4 = 'this app was made from a trial: its birth card names no release. Start again from a release.';
 const R5 = `the birth card on origin/main names acme/other-starter, and releases come only from ${ku.STARTER}.`;
 const R6 = (tag: string, old: string) =>
   `${tag} is not newer than ${old}, the release of this app. An app never goes to an older release.`;
-const R7 = `${ku.STARTER} cannot be fetched from github.com. Check the connection and run this again.`;
+const R7 = `${ku.STARTER} cannot be fetched from github.com. Check the connection, and whether your .gitconfig sends github.com elsewhere, and run this again.`;
 const R8 = (tag: string) => `${ku.STARTER} has no release ${tag}.`;
 const R9 = (tag: string) => `${tag} is not in the history of main of ${ku.STARTER}. Nothing of it was run.`;
 const R10 = `kit release ${kp.OLD} is no longer the one this app has: its content changed in ${ku.STARTER}. Nothing of it was run. The owner looks at that tag.`;
@@ -210,7 +174,7 @@ const R12 = (tag: string) => `kit release ${tag} does not hold the update code. 
 const R13 = (tag: string) =>
   `the update code of ${tag} could not finish, so there is no plan. Run it again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.`;
 const R14 =
-  'the command could not finish: is git there, and can a temporary folder be made? Run it again. Still the same: report it as a kit lesson.';
+  'the command could not finish: is git there, and can a temporary folder be made outside this checkout? Run it again. Still the same: report it as a kit lesson.';
 
 const RECORDED = ku.answered(0, ['kit:update: recorded by new']);
 
@@ -318,11 +282,19 @@ describe('the birth card on origin/main', () => {
       },
     ],
     [
+      'a card that is a symlink whose target reads as a card',
+      'R3',
+      R3,
+      (at: fx.Harness) => {
+        linkAsCard(at, JSON.stringify(release(kp.OLD).data));
+      },
+    ],
+    [
       'a card without a release hash',
       'R3',
       R3,
       (at: fx.Harness) => {
-        const fields = fx.without<unknown>(ku.published(kp.OLD).data, 'releaseHash');
+        const fields = fx.without<unknown>(release(kp.OLD).data, 'releaseHash');
         recard(at, fx.cardJson(fields));
       },
     ],
@@ -356,7 +328,7 @@ describe('what the starter does not have', () => {
       R8(kp.OLD),
       kp.NEW,
       (at: fx.Harness): void => {
-        git(starter(at), ['update-ref', '-d', `refs/tags/${kp.OLD}`]);
+        ku.gitIn(starter(at), ['update-ref', '-d', `refs/tags/${kp.OLD}`]);
       },
     ],
     ['no new tag gives R8', R8('template-v9.9.9'), 'template-v9.9.9', (): void => undefined],
@@ -407,7 +379,7 @@ describe('a new release that does not fit', () => {
 
   test.each(kp.titled2(PATHS))('kit-update/AC-69 %s gives R11 (%s)', (_what, _tag, [, tag, name]) => {
     const at = app();
-    const listed = git(starter(at), ['ls-tree', '-r', '-z', '--name-only', tag]).split('\0');
+    const listed = ku.gitIn(starter(at), ['ls-tree', '-r', '-z', '--name-only', tag]).split('\0');
     expect(listed).toContain(name);
 
     refuses(at, { args: [tag] }, R11(tag));
@@ -452,4 +424,29 @@ describe('anything unexpected', () => {
 
     expect(readdirSync(at.base)).not.toContain('fake-ran');
   });
+});
+
+describe('a TMPDIR inside the checkout', () => {
+  const PLACES = kp.titled([
+    ['by its full path', (at: fx.Harness) => path.join(rootOf(at), 'inside')],
+    ['by a relative path', () => 'inside'],
+  ]);
+
+  test.each(PLACES)(
+    'kit-update/AC-80 a TMPDIR inside the checkout %s gives R14 and writes nothing there',
+    (_what, [, tmpdir]) => {
+      const at = app();
+      const inside = ku.folder(at, 'app/inside');
+      // Making or removing anything in the folder changes its time.
+      const before = new Date('2000-01-01T00:00:00Z');
+      utimesSync(inside, before, before);
+      const files = ku.everyFile(rootOf(at));
+
+      refuses(at, { env: { TMPDIR: tmpdir(at) } }, R14);
+
+      expect(statSync(inside).mtime).toEqual(before);
+      expect(ku.everyFile(rootOf(at))).toEqual(files);
+      expect(fx.fetches(at)).toEqual([]);
+    },
+  );
 });

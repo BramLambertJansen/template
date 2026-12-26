@@ -151,6 +151,8 @@ export interface How {
   env?: Record<string, string>;
   /** The worktree, when it is not `<base>/app`. */
   root?: string;
+  /** The working directory, when it is not the worktree. */
+  cwd?: string;
 }
 
 /** `node scripts/kit/kit-update.mjs` of the app, as `pnpm kit:update` starts it. */
@@ -158,7 +160,7 @@ export function update(at: fx.Harness, how: How = {}): Ran {
   const root = how.root ?? path.join(at.base, 'app');
   const args = how.args ?? [kp.NEW];
   const run = spawnSync(process.execPath, [path.join(root, 'scripts/kit/kit-update.mjs'), ...args], {
-    cwd: root,
+    cwd: how.cwd ?? root,
     env: environment(at, how.env),
     encoding: 'utf8',
     timeout: 60_000,
@@ -193,7 +195,7 @@ const mark = path.join(value('--app'), '../..', 'mark');`;
 /** A kit-plan-show.mjs that writes down how it is started and says that the update fits. */
 export const recorder = (name: string): string =>
   `import { execFileSync } from 'node:child_process';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 ${MARK_AT}
 const releases = value('--releases');
@@ -207,6 +209,7 @@ const files = readdirSync('.', { recursive: true, withFileTypes: true })
 writeFileSync(mark, JSON.stringify({ name: ${JSON.stringify(name)}, argv, env: Object.keys(process.env).sort(),
   path: process.env.PATH, tmpdir: process.env.TMPDIR, cwd: process.cwd(), script: process.argv[1], files, git,
   types: [type('--from'), type('--to')] }));
+appendFileSync(mark + '-runs', ${JSON.stringify(`${name}\n`)});
 console.log('kit:update: recorded by ' + ${JSON.stringify(name)});
 `;
 
@@ -246,4 +249,62 @@ export function folder(at: fx.Harness, rel: string): string {
   const dir = path.join(at.base, rel);
   mkdirSync(dir, { recursive: true });
   return dir;
+}
+
+/** git with an identity, for objects and refs that a test makes by hand. */
+export const gitIn = (gitDir: string, args: readonly string[], input?: Buffer): string =>
+  execFileSync('git', ['--git-dir', gitDir, ...args], {
+    ...(input === undefined ? {} : { input }),
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: 'o',
+      GIT_AUTHOR_EMAIL: 'o@example.test',
+      GIT_COMMITTER_NAME: 'o',
+      GIT_COMMITTER_EMAIL: 'o@example.test',
+    },
+    encoding: 'utf8',
+  }).trim();
+
+/** A tree object written byte for byte, so also with names that git refuses elsewhere. */
+function rawTree(dir: string, entries: readonly { mode: string; name: string; oid: string }[]): string {
+  const key = (one: { mode: string; name: string }) => Buffer.from(one.mode === '40000' ? `${one.name}/` : one.name);
+  const bytes = [...entries]
+    .sort((one, other) => Buffer.compare(key(one), key(other)))
+    .flatMap(({ mode, name, oid }) => [Buffer.from(`${mode} ${name}\0`), Buffer.from(oid, 'hex')]);
+  return gitIn(dir, ['hash-object', '-t', 'tree', '--literally', '-w', '--stdin'], Buffer.concat(bytes));
+}
+
+/**
+ * Tags a commit on `main` that holds these entries, where the one at `name` (at most one folder deep, the text `x`) is
+ * added by hand: git itself would not add such a path.
+ */
+export function publishWithPath(
+  dir: string,
+  { tag, entries }: { tag: string; entries: kp.Entries },
+  name: string,
+): void {
+  const plain = `refs/fixture/plain-${tag}`;
+  importCommits(dir, [{ ref: plain, entries: fx.without<kp.AppEntry>(entries, name) }]);
+  const blob = gitIn(dir, ['hash-object', '-w', '--stdin'], Buffer.from('x\n'));
+  const root = gitIn(dir, ['ls-tree', '-z', plain])
+    .split('\0')
+    .filter(Boolean)
+    .map((line) => {
+      const [meta = '', file = ''] = line.split('\t');
+      const [mode = '', , oid = ''] = meta.split(' ');
+      return { mode: mode.replace(/^0/, ''), name: file, oid };
+    });
+  const [folderName = '', inside] = name.split('/');
+  const added =
+    inside === undefined
+      ? { mode: '100644', name, oid: blob }
+      : {
+          mode: '40000',
+          name: folderName,
+          oid: rawTree(dir, [{ mode: '100644', name: inside, oid: blob }]),
+        };
+  const tree = rawTree(dir, [...root, added]);
+  const commit = gitIn(dir, ['commit-tree', tree, '-p', 'refs/heads/main', '-m', tag]);
+  gitIn(dir, ['update-ref', 'refs/heads/main', commit]);
+  gitIn(dir, ['update-ref', `refs/tags/${tag}`, commit]);
 }

@@ -75,7 +75,7 @@ writeScripts(gitDir, release, folder)                scripts/kit/ of the release
 gitAnswer(args), isRepository(value)                 two helpers that the check and the update code also use
 ```
 
-`programPath` follows the rule of `programEnv` in `starter/scripts/kit/pr-merge.mjs`, which ships by itself and keeps its own, and also leaves out every folder in the repository of the app, compared by real path.
+`programPath` follows the rule of `programEnv` in `starter/scripts/kit/pr-merge.mjs`, which ships by itself and keeps its own, and also leaves out every folder in the checkout that the script stands in, compared by real path.
 
 `kit-compare.mjs` gets one export, taken out of its `compare()`, which goes on using it: `differencesOf({ release, found, read, mainCard })`, a map from path to its lines, for the card, the kit files, the shared files and own files. `release` brings its own files and texts, `found` and `read` are those of the result. So the plan asks the check itself, instead of knowing its rules. `readRelease()` gets an export too.
 
@@ -88,13 +88,13 @@ It holds only what must happen before code of the new release may run. All the r
 1. Exactly one argument, of the form `template-v<x.y.z>` (`TAG` of `kit-card.mjs`).
 2. Put `programPath()` for its own repository in its own environment as `PATH`, because `pnpm` puts `node_modules/.bin` first and `gitBytes()` hands its environment on. Then find the git directory, `HEAD` and `refs/remotes/origin/main` of the repository that the script stands in. It does not fetch `origin`.
 3. Read the birth card from `origin/main`, never from `HEAD` or the worktree. It names a release and not a trial, its `starter` is `STARTER`, and the asked tag is newer than its tag.
-4. Fetch `main` of the starter and both tags, in one fetch, into a new empty repository in a temporary folder outside the app. The address is `https://github.com/<STARTER>.git`, from the constant in the kit file; not from `origin`, the card, an argument or an environment variable.
+4. Fetch `main` of the starter and both tags, in one fetch, into a new empty repository in a temporary folder outside the checkout; a `TMPDIR` inside it is R14. The address is `https://github.com/<STARTER>.git`, from the constant in the kit file; not from `origin`, the card, an argument or an environment variable.
 5. Judge both releases, before a byte of either runs ("What this proves, and what not").
-6. Write `scripts/kit/` of the new release to the temporary folder and start its `kit-plan-show.mjs`. The temporary folder goes at the end, also after a refusal.
+6. Write `scripts/kit/` of the new release to the temporary folder and start its `kit-plan-show.mjs`. The temporary folder goes at the end, also after a refusal. A run that is stopped (Ctrl-C) leaves it behind.
 
 Anything unexpected, in any step, is R14, as `outcome()` in `check-kit.mjs` does it: no `PATH` left, no `git`, no temporary folder. R2 is only for an answer of git itself.
 
-The fetch gets a fixed list of variables: `PATH`, `HOME`, `XDG_CONFIG_HOME`, `TMPDIR`; `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` in both cases; `GIT_SSL_CAINFO`, `GIT_SSL_CAPATH`, `SSL_CERT_FILE` and `SSL_CERT_DIR`. With it `GIT_TERMINAL_PROMPT=0`, and no hooks, credentials or prompt, as `NETWORK_CONFIG` does now. So no token and no `GIT_CONFIG_*`. Tried in a cloud session that sets both: git listed the tags of the public starter without them.
+The fetch gets a fixed list of variables: `PATH`, `HOME`, `XDG_CONFIG_HOME`, `TMPDIR`; `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` in both cases; `GIT_SSL_CAINFO`, `GIT_SSL_CAPATH`, `SSL_CERT_FILE` and `SSL_CERT_DIR`. With it `GIT_TERMINAL_PROMPT=0`, and no hooks, credential helpers or prompt, as `NETWORK_CONFIG` does now. So no token from the environment and no `GIT_CONFIG_*`. What the user set for `https://github.com/` in the own `.gitconfig` or `.netrc` still counts, as for every `git fetch`. Tried in a cloud session that sets both: git listed the tags of the public starter without them.
 It stops after 120 seconds.
 
 **Tests without a switch in the code.** git still reads the `.gitconfig` of the user, for a proxy or a certificate. There the fixture says that `https://github.com/` is a folder on disk (`insteadOf`), as it does for `check:kit`. No option, variable or constant exists for tests.
@@ -230,27 +230,28 @@ A refusal of the launcher goes to stderr as `✗ kit:update: <text> Nothing was 
 | Id | When | `<text>` |
 |---|---|---|
 | R1 | not one argument of the right form | `give one kit release: pnpm kit:update template-v<x.y.z>.` |
-| R2 | no `HEAD` or `origin/main` | `this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again.` |
+| R2 | no `HEAD` or `origin/main` | `this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again. Still the same: is the folder yours? git refuses one of another user.` |
 | R3 | no card there, or not in its form | `origin/main has no birth card that can be read (.kit/owned.json). See docs/landing-boundary.md, "When check:kit is broken on main".` |
 | R4 | a trial | `this app was made from a trial: its birth card names no release. Start again from a release.` |
 | R5 | another starter | `the birth card on origin/main names <starter>, and releases come only from <STARTER>.` |
 | R6 | the same or an older tag | `<tag> is not newer than <old tag>, the release of this app. An app never goes to an older release.` |
-| R7 | the fetch fails | `<STARTER> cannot be fetched from github.com. Check the connection and run this again.` |
+| R7 | the fetch fails | `<STARTER> cannot be fetched from github.com. Check the connection, and whether your .gitconfig sends github.com elsewhere, and run this again.` |
 | R8 | either tag is not there | `<STARTER> has no release <tag>.` |
 | R9 | either is not in the history of `main` | `<tag> is not in the history of main of <STARTER>. Nothing of it was run.` |
 | R10 | the old release is another one | `kit release <old tag> is no longer the one this app has: its content changed in <STARTER>. Nothing of it was run. The owner looks at that tag.` |
 | R11 | the new release does not fit | `kit release <tag> does not fit its own birth card. Do not use it. Look in .kit/release-notes.md of <STARTER> whether another release has to come first; otherwise report it as a kit lesson.` |
 | R12 | no `kit-plan-show.mjs` in it | `kit release <tag> does not hold the update code. Take a newer release.` |
 | R13 | no answer as in the contract | `the update code of <tag> could not finish, so there is no plan. Run it again. Still the same: look in .kit/release-notes.md of <STARTER> whether another release has to come first; otherwise report it as a kit lesson.` |
-| R14 | anything else | `the command could not finish: is git there, and can a temporary folder be made? Run it again. Still the same: report it as a kit lesson.` |
+| R14 | anything else | `the command could not finish: is git there, and can a temporary folder be made outside this checkout? Run it again. Still the same: report it as a kit lesson.` |
 
 The update code stops, with exit 1 and on stdout, before it makes a plan. With N1 and N2 `HEAD` is not what landing would give, so the plan could be wrong; N3 is what `check:kit` refuses before it compares. Both commits are looked up first: one that is not there is no answer (exit 2, AC-55), and not N3:
 
 | Id | When | Text |
 |---|---|---|
 | N1 | `origin/main` is not in the history of `HEAD` | `kit:update: this branch misses commits of origin/main. Start a new branch from it. Nothing was written.` |
+| N5 | the same, in a shallow clone | `kit:update: this checkout holds only a part of the history. Run git fetch --unshallow origin, then this again. Nothing was written.` |
 | N2 | the card on `HEAD` is not that of `origin/main`, in mode or in content | `kit:update: the birth card on this branch is not the one on origin/main. Start a new branch from origin/main. Nothing was written.` |
-| N3 | `readRelease()` of the new release fails, or says that the card does not fit | `kit:update: kit release <new tag> is not whole or does not fit its own birth card. Do not use it; report it as a kit lesson. Nothing was written.` |
+| N3 | `readRelease()` of the new release fails, but for a program that cannot start, which is no answer (exit 2), or says that the card does not fit | `kit:update: kit release <new tag> is not whole or does not fit its own birth card. Do not use it; report it as a kit lesson. Nothing was written.` |
 | N4 | a shared file on `HEAD` has bytes that are not UTF-8 | `kit:update: <path> is not in UTF-8, so it cannot be merged. Save it as UTF-8, commit, and run this again. Nothing was written.` |
 
 The line of a block. There is no `--take-kit` yet, so each says what can be done now:
@@ -391,6 +392,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-55** (risk) — Given a missing argument, or an old or new commit that is not in the repository, then exit 2 and an empty stdout; each. Test: `test/scripts/kit-plan-show.test.ts`
 - **kit-update/AC-79** (risk) — Given a new release whose release hash is right, with a missing entry in `kitFiles`, a wrong value in `seedFiles`, or a file that `.kit/classes.json` does not name, then exit 1 with N3; each. Test: `test/scripts/kit-plan-show.test.ts`
 - **kit-update/AC-87** (risk) — Given a byte `E9` in the `name` of `package.json` and in a comment of `pnpm-workspace.yaml`, then exit 1 with N4; each. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-88** (risk) — Given a shallow clone whose branch does hold the last commit of `origin/main`, but not the history up to it, then exit 1 with N5; given a branch without that commit in a whole clone, still N1. Test: `test/scripts/kit-plan-show.test.ts`
 
 **The launcher** (`kit-update.mjs`, in an app on disk)
 
@@ -399,18 +401,18 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-58** (risk) — Given `GH_TOKEN`, `NODE_OPTIONS`, `GIT_DIR`, `npm_config_x`, `HOME` and a proxy in the environment, and a release that writes down how it is started, then exactly the arguments of the contract, only `PATH` and `TMPDIR` in the environment, the temporary folder as working directory, and there `scripts/kit/` of the new release and no other file of it. Test: `test/scripts/kit-update-command.test.ts`
 - **kit-update/AC-59** (risk) — Given a run that fits, one with a block, one that is refused and one whose update code crashes, then for each every file of the worktree and of the git directory is the same before and after, and the temporary folder is gone. Test: `test/scripts/kit-update-command.test.ts`
 - **kit-update/AC-60** (risk) — Given an `origin` elsewhere, and `GIT_CONFIG_COUNT` that sends `https://github.com/` to a starter with another release, then the only address that is fetched is that of `STARTER`, and the other starter is not used; and given `GH_TOKEN` and `GITHUB_TOKEN`, then no `git` that the launcher starts for the fetch has them. Test: `test/scripts/kit-update-command.test.ts`
-- **kit-update/AC-61** (risk) — Given a `git` in `node_modules/.bin`, one for an empty `PATH` entry and one in a folder `tools/` (example) of the app that stands on `PATH` by its full path, all before the ordinary one, then none of them is started, by the launcher or by the update code. Test: `test/scripts/kit-update-command.test.ts`
+- **kit-update/AC-61** (risk) — Given a `git` in `node_modules/.bin` of the app and in one outside it, one for an empty `PATH` entry, also when the working directory is elsewhere, and one in a folder `tools/` (example) of the app that stands on `PATH` by its full path, all before the ordinary one, then none of them is started, by the launcher or by the update code. Test: `test/scripts/kit-update-command.test.ts`
 - **kit-update/AC-62** — Given staged, changed and untracked files, then the output is that of the commit; also on `main` and in a linked worktree. Test: `test/scripts/kit-update-command.test.ts`
 - **kit-update/AC-63** (risk) — Given no argument, two, `--` before the tag, `v0.7.0`, `template-v0.7`, `template-v00.7.0` or a tag with a newline, then R1 and no `git` is started; each. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-64** (risk) — Given an app on `template-v0.9.0`, then `0.8.9` and `0.9.0` give R6 without a fetch, and `0.10.0` is accepted. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-65** (risk) — Given another card in the worktree, then the old release is that of `origin/main`. Test: `test/scripts/kit-update-trust.test.ts`
-- **kit-update/AC-66** (risk) — Given no `origin/main`, no card, a card that is a symlink or lacks a field, a trial, or another starter on the card, then R2 to R5 without a fetch; each. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-66** (risk) — Given no `origin/main`, no card, a card that is a symlink (also one whose target reads as a card) or lacks a field, a trial, or another starter on the card, then R2 to R5 without a fetch; each. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-67** (risk) — Given a starter that cannot be reached, no old tag, no new tag, and an old and a new tag beside `main`, then R7 to R9; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-68** (risk) — Given an old tag that now has another file, or a card with another commit, then R10; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-69** (risk) — Given a new release with a changed file and its old card, a card that names another tag, another starter or no full commit, no card, a symlink among its files, or a path that is not ordinary (`../x`, `.GIT/config`, one with a backslash, one with a newline), then R11; each, and none of its code runs. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-70** (risk) — Given a new release without `kit-plan-show.mjs`, then R12. Test: `test/scripts/kit-update-trust.test.ts`
 - **kit-update/AC-71** (risk) — Given update code that ends with 2, by a signal, with 1 after an uncaught error, with 0 and no text, or with 0 and other first words, then R13 and nothing of its stdout or stderr; each. Test: `test/scripts/kit-update-trust.test.ts`
-- **kit-update/AC-80** (risk) — Given a `PATH` with only `node_modules/.bin`, a `PATH` without a `git`, or a `TMPDIR` that does not exist, then R14 and nothing of the text of Node; each. Test: `test/scripts/kit-update-trust.test.ts`
+- **kit-update/AC-80** (risk) — Given a `PATH` with only `node_modules/.bin`, a `PATH` without a `git`, a `TMPDIR` that does not exist, or one inside the checkout, by its full path or relative, then R14 and nothing of the text of Node; each. Test: `test/scripts/kit-update-trust.test.ts`
 
 **What ships**
 
@@ -440,6 +442,8 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **It fits is not: it works.** The plan compares files. Whether the code of the app still runs with the new kit is for the checks after the update.
 - **The launcher is a file in the app**, so an edited copy proves nothing. `check:kit` names it in the PR.
 - An app from a release without this command has no launcher (OV-1).
+- **In a linked worktree** the main checkout of the same repository counts as any other folder. Only its `node_modules/.bin` is left out of `PATH`.
+- **An ordinary path** is not yet one that every disk can hold: capitals, `git~1`, a trailing space or `C:` pass. Nothing of a release but `scripts/kit/` is written, in a folder of its own. Piece 2 settles it before it writes in an app (ticket 59).
 
 ## Also affects
 
@@ -499,7 +503,7 @@ The command fetches both releases from the starter repository and runs the scrip
 
 ## Test plan
 
-**Two PRs (OV-3).** 1a is the plan as data: AC-1 to AC-50, AC-76 to AC-78 and AC-81 to AC-86 (59). Nothing runs it and the two modules do not ship yet. 1b is the command: AC-51 to AC-75, AC-79, AC-80 and AC-87 (28).
+**Two PRs (OV-3).** 1a is the plan as data: AC-1 to AC-50, AC-76 to AC-78 and AC-81 to AC-86 (59). Nothing runs it and the two modules do not ship yet. 1b is the command: AC-51 to AC-75, AC-79, AC-80, AC-87 and AC-88 (29).
 
 **Permanent.** The criteria above, offline. `planUpdate()` and `mergeShared()` get trees in memory, because that costs a millisecond and a git repository a second. The launcher and `kit-plan-show.mjs` run as processes, on the harness of `test/scripts/check-kit-fixture.ts` with releases of their own. Before the tests the developer puts the modules there as stubs with the signatures above: an empty plan, and exit code 1.
 AC-29 (on `mergeShared()`) and AC-74 pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-47, AC-49, AC-72 to AC-75, AC-83 and AC-86.

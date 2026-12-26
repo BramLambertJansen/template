@@ -125,11 +125,13 @@ describe('the answer of the update code', () => {
     const releases = ku.starterDir(at.base);
     const args = ['--app', path.join(rootOf(at), '.git'), '--releases', releases, '--from', kp.OLD, '--to', FITS];
     execFileSync(process.execPath, [own, ...args], { cwd: ku.folder(at, 'control') });
-    expect(recordOf(at).name).toBe('app');
-    writeFileSync(path.join(at.base, 'mark'), '');
+    const runs = path.join(at.base, 'mark-runs');
+    expect(readFileSync(runs, 'utf8')).toBe('app\n');
+    writeFileSync(runs, '');
 
     expect(ku.update(at, { args: [RECORDS] })).toEqual(RECORDED);
-    expect(recordOf(at).name).toBe('new');
+    // Every run appends its name, so a script of the app that ran first would show.
+    expect(readFileSync(runs, 'utf8')).toBe('new\n');
   });
 
   test('kit-update/AC-58 the update code gets the arguments of the contract, PATH and TMPDIR, and scripts/kit/', () => {
@@ -243,6 +245,28 @@ describe('where the releases come from', () => {
     expect(ku.update(at, { args: [RECORDS], env })).toEqual(RECORDED);
 
     expect(readFileSync(log, 'utf8')).toBe(' \n');
+  });
+
+  test('kit-update/AC-61 from another working directory, no git of node_modules/.bin, an empty or a relative entry', () => {
+    const at = app();
+    const log = path.join(at.base, 'fake.log');
+    for (const dir of ['other-tools/node_modules/.bin', 'elsewhere', 'elsewhere/relative']) {
+      const fake = path.join(ku.folder(at, dir), 'git');
+      writeFileSync(fake, `#!/bin/sh\necho "$0" >> '${log}'\nexit 1\n`);
+      chmodSync(fake, 0o755);
+    }
+    const cwd = path.join(at.base, 'elsewhere');
+    const planted = [`${at.base}/other-tools/node_modules/.bin`, '', 'relative'];
+    // Control: each of the three entries, alone on PATH, does start its git.
+    for (const entry of planted) spawnSync('git', ['--version'], { cwd, env: { PATH: entry } });
+    expect(readFileSync(log, 'utf8').split('\n').filter(Boolean)).toHaveLength(3);
+    writeFileSync(log, '');
+    const env = { PATH: [...planted, `${at.base}/bin`, '/usr/bin', '/bin'].join(':') };
+
+    expect(ku.update(at, { args: [RECORDS], env, cwd })).toEqual(RECORDED);
+
+    expect(readFileSync(log, 'utf8')).toBe('');
+    expect(recordOf(at).path).toBe(`${at.base}/bin:/usr/bin:/bin`);
   });
 
   test('kit-update/AC-61 a git of the app is started by neither the launcher nor the update code', () => {
