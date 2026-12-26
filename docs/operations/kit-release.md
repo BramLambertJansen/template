@@ -26,6 +26,11 @@ Read `release.diff` of the trial, the whole of it. Step 3 pushes this content to
 The trial tree is not trusted code: read it, run nothing from it.
 The birth card `.kit/owned.json` of a trial has no tag: an app never starts from it. A release of the same commit differs from the trial only in that tag.
 
+## The kit check in the starter
+
+`check:kit` ([spec check-kit](../template/specs/check-kit.md)) comes along with the release for the apps. In the starter itself it checks nothing yet and is green with a warning: read `release.diff`, nothing else compares that tree.
+The live ruleset of the starter does not get `check:kit` yet: that comes with ticket 55, piece 4, and only when the workflow is on `main` there. So do not import `starter/github/ruleset.json` in the starter repository again before that.
+
 ## Tagging the kit
 
 The owner opens a filled-in link of GitHub, checks Target and publishes the release

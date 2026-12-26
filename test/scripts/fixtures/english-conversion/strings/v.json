@@ -374,18 +374,6 @@
     },
     {
       "file": "eslint-suppressions.json",
-      "text": "src/web/features/account/account-deel2.test.tsx",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "eslint-suppressions.json",
-      "text": "test/api/eigen-account-deel2.int.test.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "eslint-suppressions.json",
       "text": "test/hooks/hooks-van-main.test.ts",
       "class": "other-track",
       "owner": "phase-8"

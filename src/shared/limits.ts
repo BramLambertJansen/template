@@ -11,6 +11,9 @@ import {
 export const APP_LIMITS = {} as const;
 export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
 
+// Idle time after which a user is signed out (spec idle-sign-out): the server and the browser both read it.
+export const IDLE_SIGN_OUT_SECONDS = 12 * 60 * 60;
+
 // Rate limit per user per window of 60 s (spec rate-limit, OV-1); per category at most the hard limit from core.
 export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 

@@ -4,6 +4,8 @@ Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
+Revised: 2026-12-25: point 4: idle time per app, at most and by default 12 hours, with a warning (spec idle-sign-out)
+
 Supersedes 0003, 0007 and 0010. Threshold: A4.
 Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences). Worked out in
 0013, 0014,
@@ -28,7 +30,7 @@ form content types; a JSON POST slips through.
    are the column allowlist of `app_definer` (0014) and `blocked_at` (0026).
 4. **Sessions** (was 0003). In the database; `session.cookieCache` off, so that revoking works at once. Cookie with
    `__Host-` prefix, `httpOnly`, `Secure`, `SameSite=Lax`, same-origin; no token in `localStorage`. Absolute 7 days, idle
-   12 hours, `freshAge` 10 minutes for sensitive actions. On a change of password or 2FA: revoke all other sessions.
+   time per app from 5 minutes to 12 hours (default 12 hours) with a warning 2 minutes before, `freshAge` 10 minutes for sensitive actions. On a change of password or 2FA: revoke all other sessions.
    Blocking means: user marked and sessions gone.
 5. **MFA** (was 0003). Own session field `session_strength` (`password` | `mfa`), set only in an after hook on the
    2FA verification. `trustDevice` off; admins do not log in via magic link. `withUser()` passes `session_strength` on to

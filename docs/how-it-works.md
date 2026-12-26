@@ -18,6 +18,7 @@ from the history are translated in `docs/glossary.md`.
 | **Factory** | What exists only to maintain the template itself | most of `scripts/kit/`, `rails/`, `docs/template/`, `test/hooks/`, `test/rails/`, `test/docs/` |
 | **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41). A kit release goes there as one PR with `pnpm starter:release` ([kit release](operations/kit-release.md)) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir> --trial` |
 | **App** | A repository made from the starter. None exists yet | — |
+| **Kit check** | `check:kit`, a required check in an app: the PR combined with `main` is compared with the kit release of the birth card `.kit/owned.json`. An edited, missing or extra kit file is red ([spec check-kit](template/specs/check-kit.md)) | `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `starter/github/workflows/kit.yml` |
 
 ## Who does what
 

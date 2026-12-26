@@ -78,6 +78,7 @@ function harness(env: Env) {
   const server = composeServer(
     {
       appName: 'Testapp',
+      sessionIdleSeconds: 43_200,
       devLogin: { roles, seedAccounts },
       account: { paths: defineAccountPaths({}), mailTexts: {} },
       loginRequiresMfa: () => () => Promise.resolve(true),
