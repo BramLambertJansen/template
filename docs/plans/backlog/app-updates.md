@@ -185,7 +185,7 @@ The first five rows are about kit files.
 | seed file changed, deleted or renamed | any | stays; the PR text names it |
 | new file, kit or seed | path is free | added |
 | new file, kit or seed | path already used by the app | **block**; the app renames its file |
-| migration changed, deleted or renamed | any | **block**, except a replacement that the release lists (section 9) |
+| migration changed, deleted or renamed | any | **block**, except a replacement that the release lists (section 9; from 58 piece 4 on) |
 | seed becomes kit | still as at birth | taken over |
 | seed becomes kit | edited | **block**; the app moves its change to the app part, or the owner uses `--take-kit` |
 | kit becomes seed | unchanged | the seed version of the new tag is written once, its hash is the birth hash, and from then on it is the app's |
@@ -251,7 +251,7 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes na
 | 56 | Landing floor of an app | 40, 55 |
 | 57 | App rules and skill extensions | 40, 49 |
 | 58 | Kit migrations in an app | 55 |
-| 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 pieces 1 to 3 |
 | 60 | Notice of a new kit release | 55 |
 | 61 | Lessons from an app | 17, 55, 69 |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 |

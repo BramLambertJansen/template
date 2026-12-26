@@ -12,7 +12,7 @@
 
 - [ ] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file, a
       changed seed file and an older kit migration. Zero app files change and the checks are green
-- [ ] Every row of the table in §8 has a test. A block names every file at once and leaves the worktree unchanged
+- [ ] Every row of the table in §8 has a test; until 58 piece 4 a changed, deleted or renamed migration always blocks. A block names every file at once and leaves the worktree unchanged
 - [ ] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it. The tied
       keys of §3 take the kit's version, and an app-side change to a script that a required check runs blocks. The other merged files keep the entries of the app
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full

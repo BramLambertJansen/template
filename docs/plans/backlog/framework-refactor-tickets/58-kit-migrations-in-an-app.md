@@ -2,7 +2,7 @@
 
 **What to build:** an app can take a kit migration that is older than its own newest one.
 
-**Blocked by:** 55
+**Blocked by:** nothing any more: what it needs from 55 is on `main`
 
 **Lands:** the owner (a gate). Risk work: a separate tester
 
@@ -32,6 +32,7 @@ Not known yet: how the real build of piece 1 is proven in CI. A cloud session ca
 
 - [ ] The kit has reserved names for new objects and a pattern for migration versions, with a fixed list of the names it already has. `check:migrations` refuses an app
       migration that uses them and a new kit migration that does not
+- [ ] The spec and the rule in the rulebook name what is refused
 
 **Piece 3**
 
@@ -45,3 +46,4 @@ Not known yet: how the real build of piece 1 is proven in CI. A cloud session ca
 - [ ] The kit's own `check:migrations` accepts only a listed replacement, with a red test for one that is not listed. A test builds both routes and finds the same
       schema. R-DB-07 gets this exception in the rulebook and `AGENTS.md`; the PR asks the owner for it by name
 - [ ] The release carries the list of replaced migrations (§13)
+- [ ] `kit:update` lets a listed replacement through instead of blocking, with a test (row "migration changed, deleted or renamed" of §8)
