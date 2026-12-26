@@ -4,6 +4,8 @@
 //    `docs:<bestand>:regels:<n>` (with value, so the ratchet sees growth and shrinkage). Equal to the limit is no
 //    violation.
 //  - Notice from ceil(0,85 × limit): "let op: … op <n> % van de grens; verplaats naar een lagere laag"; never red.
+//  - Growth: in the template `AGENTS.md` may not be larger in bytes than on the base (R-DOC-06), strict, never in the
+//    baseline. Key `docs:AGENTS.md:growth:<bytes>`.
 //  - Shrink: the check on norms and bytes of spec krimp-op-normen (`normen.mjs`, ADR 0067); here only the git side.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
@@ -67,6 +69,29 @@ export function grensMeldingen(lees) {
       ({ file, eenheid, grens, waarde }) =>
         `let op: ${file}: ${String(waarde)} of ${String(grens)} ${eenheid}, at ${String(Math.floor((100 * waarde) / grens))} % of the limit; move to a lower layer (ADR 0065)`,
     );
+}
+
+/**
+ * `AGENTS.md` may not be larger in bytes than on the base: what is added goes out of it net (R-DOC-06). Without a base
+ * `zonderBasis` reports. @param {string} root @returns {Violation[]}
+ */
+export function groeiViolations(root) {
+  const basis = basisVan(root);
+  if (basis === null) return [];
+  const file = 'AGENTS.md';
+  const oud = bestandOpBasis(root, basis, file);
+  if (oud.fout !== null) {
+    const message = `${file}: the growth check cannot read the merge-base; ${oud.fout}`;
+    return [{ key: `docs:${file}:growth:unreadable-base`, message }];
+  }
+  const tekst = nu(root, file);
+  if (oud.tekst === null || tekst === null) return [];
+  const was = Buffer.byteLength(oud.tekst);
+  const is = Buffer.byteLength(tekst);
+  if (is <= was) return [];
+  const uitweg = 'take out at least as much, or put it in a lower layer (type, check, golden path, path rules)';
+  const message = `${file}: ${String(is)} bytes, ${String(was)} on the merge-base; it may not grow (R-DOC-06): ${uitweg}`;
+  return [{ key: `docs:${file}:growth:${String(is)}`, message }];
 }
 
 /** @param {string} root @param {readonly string[]} args */

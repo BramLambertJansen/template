@@ -19,28 +19,20 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 **Layers**
 - `src/core` is template: an app does not change it but registers extensions; core never imports app code (R-LAYER-01, R-LAYER-02, R-ARCH-01).
 - `src/web`: data only via `src/web/lib/api.ts`; no database driver, ORM, provider SDK or import from `src/api`, not even types (R-LAYER-03). `shared` imports nothing from `web` or `api` (R-LAYER-04).
-- Database connections only in `src/core/api/db` and `src/core/api/auth` (R-LAYER-05); use `withUser()` and `withJob()`; the other exports are a closed list (R-LAYER-06).
+- Database connections only in `src/core/api/db` and `src/core/api/auth` (R-LAYER-05); use `withUser()` and `withJob()` (R-LAYER-06).
 - `process.env` only in `src/core/api/env.ts`, `import.meta.env` only in `src/core/web/lib/env.ts`, `MIGRATOR_DATABASE_URL` only in `scripts/`, `test/`, `e2e/`; `VITE_` only public (R-LAYER-08).
 
 **API**
-- Route only via `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, contract from `defineContract` (input `.strict()`); new permission in `src/shared/permissions.ts` with a test per forbidden role (R-WORK-09, R-CODE-03, R-TEST-03).
-- Handler uses `ctx.actor`; do not look up the user yourself, do not catch Postgres errors (R-DB-04). Error to the outside only `{ code, requestId }` (R-SEC-02).
+- Route only via `defineRoute` or `definePartnerRoute`; new permission in `src/shared/permissions.ts` with a test per forbidden role (R-WORK-09, R-TEST-03).
+- Handler uses `ctx.actor`; do not look up the user yourself (R-DB-04).
 
-**Database**
-- Every table: RLS enabled and forced, explicit grants in the same migration, policies with `(select app.current_user_id())`, per policy a pgTAP test by name; no provider functions such as `auth.uid()` (R-DB-05, R-PROV-02).
-- `security definer` only with `set search_path = ''`, fully qualified names, owner `app_definer` (R-DB-09).
-- Never change a committed migration, make a new one (expand/contract); no roles in migrations (R-DB-07, R-DB-01).
-- Never `SET ROLE` or `set_config(…, false)`; `set_config`/`current_setting` only in `src/core/api/db` (R-CODE-08).
+**Per folder**, read before planning or editing: `.claude/rules/database.md` (`db/**`, `src/core/api/db/**`), `.claude/rules/api.md` (`src/api/**`, `src/core/api/**`, `deploy/**`), `.claude/rules/web.md` (`src/web/**`, `src/core/web/**`).
+- Never `SET ROLE` or `set_config(…, false)`; `set_config`/`current_setting` only in `src/core/api/db` (R-CODE-08). No provider functions like `auth.uid()` (R-PROV-02).
 
 **Types and code**
 - No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; the way out is `unsafeCast(value, reden)` (R-CODE-04).
 - Amounts in whole cents (`Cents`), time `timestamptz`/ISO string, limits only from `limits.ts` (R-CODE-07).
 - Functions ≤ 60 lines (`.ts`) or 120 (`.tsx`), max 3 parameters, depth 3 (R-CODE-02).
-
-**Frontend**
-- No raw HTML controls (`<button>`, `<input>`, `<a>` …) outside `src/core/web/ui` and `src/web/ui` (R-UI-05); in `features/` only layout classes, no colors, arbitrary values, `!` or `dark:` (R-UI-04).
-- `useQuery`/`useMutation` only in `queries.ts`, `fetch(` only in the API client, forms via `<Form>` (R-WEB-02, R-WEB-03, R-WEB-04).
-- No global store or `matchMedia`/`userAgent`/`isMobile`; every route has a `can()` guard and an ErrorBoundary (R-WEB-01). If no component fits: stop and propose a variant (R-UI-03).
 
 **Tests**
 - Add tests; change an existing one only when a spec or task changes the behavior, with the reason in the PR; delete or skip only with owner approval; if it seems wrong: put it to the owner (R-TEST-02).

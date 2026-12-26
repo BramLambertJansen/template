@@ -211,7 +211,7 @@ Steps: spec or brief, contract, tests, developer, reviewer (R-WORK-07 to 11; R-W
 
 ## 9. Documentation and token budget
 
-Enforced by: `check-docs` (the limits of `AGENTS.md` and `CLAUDE.md` as a ratchet in `.kit/baseline.json`, shrink check, stub of `docs/app.md`; ADR 0065); measured by `pnpm leespad` and `pnpm meting --trend`.
+Enforced by: `check-docs` (the limits of `AGENTS.md` and `CLAUDE.md` as a ratchet in `.kit/baseline.json`, shrink check, in the template no growth of `AGENTS.md` against the merge-base, stub of `docs/app.md`; ADR 0065); measured by `pnpm leespad` and `pnpm meting --trend`.
 
 - **R-DOC-01** Hard only what every session loads: `AGENTS.md` ≤ 9 KB and 100 lines, `CLAUDE.md` ≤ 50 lines in `check-docs`, a notice from 85 %; existing overruns in `.kit/baseline.json`, which may only go down; over the limit first to a lower layer (type, check, golden path, rules), otherwise raising it as a gate change with a reason in the PR and owner approval. Everything else is a measurement against a target value in `pnpm leespad`, never red: chapter 12 KB, rulebook 40 KB, spec 10 KB, ADR 6 KB, rule 60, `docs/app.md` 60 and skill 200 lines; reading path (with facts output and path rules) new feature ≤ 50 KB, threshold 88 KB (review 34 KB, lite fix 22 KB), "let op" only on growth against the base (0063, 0064, 0065, 0070)
 - **R-DOC-02** A rule that can be a check is an open task in `docs/roadmap.md`; a path rule ends with "Decided, not yet built" (fw)
