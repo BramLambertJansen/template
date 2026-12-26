@@ -7,6 +7,7 @@ Revised: 2026-12-18: point 3, `pnpm pr:snapshot *` is no longer in `permissions.
 `sandbox.excludedCommands` and out of `allow`, so every form the role gate does not allow still prompts
 Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 4: the hardened anchor check, also from a registered worktree root
 Revised: 2026-12-24: changed by [0124](0124-account-module-in-core.md) point 6: point 1, the script also writes `src/core/api/db/schema.ts`, the third generated file, under the same checks
+Revised: 2026-12-26: by [0131](0131-schema-from-ci-in-an-app.md) points 2, 3 and 4: points 3 and 4 do not hold for an app from the starter, which has its own command; nothing changes for the template
 
 Changes [0061](0061-claude-sandbox-werkstraat.md) point 5 (one more command outside the sandbox) and
 [0069](0069-agent-merge-niet-kritiek.md) point 4 (the anchor check also applies to this script, without the mode), along the
