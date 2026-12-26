@@ -89,6 +89,7 @@ describe('originRepository', () => {
     'ssh://git@github.com/acme/app.git',
     'https://someone@github.com/acme/app',
     'https://someone@github.com/acme/app.git',
+    'https://someone:@github.com/acme/app',
   ])('kit-script-input/AC-9: %s gives acme/app', (url) => {
     expect(originRepository(url)).toBe('acme/app');
   });
@@ -99,6 +100,11 @@ describe('originRepository', () => {
       expect(originRepository(url)).toBe('My-org_1/app.web_2-x');
     },
   );
+
+  test('kit-script-input/AC-9: only .git at the end is taken off, not a name that ends in git', () => {
+    expect(originRepository('git@github.com:acme/widgit')).toBe('acme/widgit');
+    expect(originRepository('https://github.com/acme/widgit')).toBe('acme/widgit');
+  });
 
   test.each([
     { which: 'the host www.github.com', url: 'https://www.github.com/acme/app' },
@@ -128,6 +134,20 @@ describe('originRepository', () => {
     { which: 'a space', url: 'git@github.com:acme/ap p' },
     { which: 'a percent sign', url: 'https://github.com/acme/a%70p' },
     { which: 'a line break at the end', url: 'git@github.com:acme/app\n' },
+    { which: 'a line break at the end of a URL', url: 'https://github.com/acme/app\n' },
+    { which: 'a line break inside a URL', url: 'https://github.com/ac\nme/app' },
+    { which: 'a tab inside a URL', url: 'https://github.com/ac\tme/app' },
+    { which: 'the short form in the path of another host', url: 'https://example.test/git@github.com:acme/app' },
+    { which: 'another character for the dot in the host, short form', url: 'git@githubxcom:acme/app' },
+    { which: 'another character for the dot in the host', url: 'https://githubxcom/acme/app' },
+    { which: 'a port', url: 'https://github.com:8443/acme/app' },
+    { which: 'a query', url: 'https://github.com/acme/app?x=1' },
+    { which: 'a fragment', url: 'https://github.com/acme/app#x' },
+    { which: 'a URL without slashes after the protocol', url: 'https:github.com/acme/app' },
+    { which: 'a URL with backslashes', url: 'https:\\\\github.com\\acme\\app' },
+    { which: 'a path that goes up', url: 'https://github.com/x/../acme/app' },
+    { which: 'the repository ..', url: 'git@github.com:acme/..' },
+    { which: 'the repository . in a URL', url: 'https://github.com/acme/.' },
   ])('kit-script-input/AC-10: null for $which', ({ url }) => {
     expect(originRepository(url)).toBeNull();
   });

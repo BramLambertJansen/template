@@ -203,6 +203,15 @@ test('kit-script-input/AC-15: without a readable template ref the line that name
   expectLines(noTemplateRef(strangeFolder));
 });
 
+test('kit-script-input/AC-30: a strange migration that is unchanged from the template gives no line', SLOW, () => {
+  const pad = at(`${strangeFolder.file}/${OLDER}`);
+  const root = repo(APP, { [pad]: '-- migrate:up\ncreate table old ();\n' });
+  expect(migratieOordeel(root, 'origin/main', TEMPLATE_REF).fouten).toHaveLength(1);
+  // The work commit stands in for the template: it holds the same file with the same content.
+  git(root, 'update-ref', TEMPLATE_REF, 'HEAD');
+  expect(migratieOordeel(root, 'origin/main', TEMPLATE_REF).fouten).toStrictEqual([]);
+});
+
 test('kit-script-input/AC-16: without a readable birth card the line that names it is safe', SLOW, () => {
   expectLines(unreadableCard(strangeFolder));
 });

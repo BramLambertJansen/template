@@ -34,7 +34,7 @@ n/a — no new service or call. The existing `gh` calls keep their arguments.
 ## Copy the shape of
 
 - `scripts/kit/github-evidence.mjs` — `SAFE_PATH` and `ZONDER_BIN`: which PATH entries count, and leaving PATH out when none is left
-- `rails/hooks/lib/authority-context.mjs` — `repositoryName`: the accepted forms of an origin
+- `rails/hooks/lib/authority-context.mjs` — `repositoryName`: the forms of an origin and their characters; here read as text, without a URL parser
 - `scripts/kit/kit-names.mjs` — a file name goes through `shown` where the line is made
 - `test/scripts/github-evidence-helpers.test.ts` — two `gh` programs on PATH, and a run that shows which one answers
 - `test/rails/kit-names-check.test.ts` — fixture repositories and a run of the CLI
@@ -52,7 +52,7 @@ Two exported pure functions in `starter/scripts/kit/pr-merge.mjs`. `starter/scri
   - PATH keeps, in order, only the absolute entries that are not a `node_modules/.bin` folder, judged after `path.normalize` and with or without a slash at the end. When none is left, PATH is absent, never empty.
   - `GH_HOST` is `github.com`. The origin is judged as github.com, so the answers come from there too.
   - Every other variable stays, and `env` itself does not change.
-- `originRepository(url)` returns `<owner>/<repo>` for `git@github.com:<owner>/<repo>` and for an `https:` or `ssh:` URL whose hostname is exactly `github.com`, each with or without `.git`. `<owner>` holds only letters, digits, `_` and `-`; `<repo>` these and `.`, as in `repositoryName`. Anything else gives `null`.
+- `originRepository(url)` returns `<owner>/<repo>` for `git@github.com:<owner>/<repo>` for `https://github.com/<owner>/<repo>` and for `ssh://github.com/<owner>/<repo>`, the last two also with `<user>@` or `<user>:<password>@` before the host, each with or without `.git`. The whole text has to have this form: no port, query, fragment or white space. `<owner>` holds only letters, digits, `_` and `-`; `<repo>` these and `.`, but is not `.` or `..`. Anything else gives `null`.
 
 Every `gh` and `git` call of both scripts gets `programEnv(process.env)`, the merge call too. `main()` of the landing script stops on `null` with the existing text `origin is not a GitHub repository`, without the URL and before any `gh` call.
 
@@ -84,8 +84,8 @@ When a check stops on an error, such as a file that cannot be read, its CLI prin
 - **kit-script-input/AC-6** — Given an empty and a relative PATH entry before the ordinary folder, and a `gh` in the working directory and in that relative folder, when the landing script runs, then only the ordinary `gh` is started, for the reads and the merge call. Test: `test/starter/script-programs.test.ts`
 - **kit-script-input/AC-7** — Given a `git` in `node_modules/.bin` first on PATH, when the landing script runs, then it is never started, and origin and HEAD are those of the repository. Test: `test/starter/script-programs.test.ts`
 - **kit-script-input/AC-8** — Given both scripts and `ruleset.json` in the folders of an app and the two `gh` programs and `GH_HOST` of AC-4, when the ruleset script runs, then only the ordinary `gh` is started, for the search and for the write, each with `GH_HOST` `github.com`. Test: `test/starter/script-programs.test.ts`
-- **kit-script-input/AC-9** — `originRepository` gives `acme/app` for each accepted form, with and without `.git`, and for an `https:` URL with a user name. Test: `test/starter/script-programs.test.ts`
-- **kit-script-input/AC-10** — `originRepository` gives `null` for a host that is not exactly `github.com`, another protocol, a local path, an empty text, a path with more or fewer than two parts, and a character outside the allowed set; a named test case for each. Test: `test/starter/script-programs.test.ts`
+- **kit-script-input/AC-9** — `originRepository` gives `acme/app` for each accepted form, with and without `.git`, and for an `https:` URL with a user name; a name that ends in `git` without a dot stays whole. Test: `test/starter/script-programs.test.ts`
+- **kit-script-input/AC-10** — `originRepository` gives `null` for a host that is not exactly `github.com`, another protocol, a local path, an empty text, a path with more or fewer than two parts, a character outside the allowed set, white space, a port, a query, a fragment, a URL that a parser would first have to repair, and `.` or `..` as `<repo>`; a named test case for each. Test: `test/starter/script-programs.test.ts`
 - **kit-script-input/AC-11** — Given an origin that `originRepository` refuses, when the landing script runs, then it exits 1 with exactly `origin is not a GitHub repository` and starts no `gh`. Test: `test/starter/script-programs.test.ts`
 - **kit-script-input/AC-12** — Given a changed and a deleted migration `<strange>`, then each line is safe; a named test case for each. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-13** — Given a migration `<strange>.sql`, then the line about its name is safe. Test: `test/rails/migration-file-names.test.ts`
@@ -103,6 +103,7 @@ When a check stops on an error, such as a file that cannot be read, its CLI prin
 - **kit-script-input/AC-25** — `oneLine` writes a line break, a carriage return, another control character, U+2028 and U+2029 as `\u{…}` and `##[` as `#\u{23}[`, and gives a text of more than 200 characters with `…` and `é` unchanged. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-26** — Given a `security definer` function whose quoted name is `<strange>`, and one whose quoted `search_path` value is `<strange>`, then each line of `secdefRegels` is safe; a named test case for each. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-27** — Given a view whose quoted name is `<strange>` and that reads with the rights of its owner, then each line of `viewRegels` is safe. Test: `test/rails/migration-file-names.test.ts`
+- **kit-script-input/AC-30** — Given AC-14 in an app whose template holds the same file unchanged, then there is no line about it: the comparison uses the real path. Green before the build too. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-28** — Given a migration path of more than 200 characters, then its name line holds the first 200 and `…`, and stays one line. Test: `test/rails/migration-file-names.test.ts`
 - **kit-script-input/AC-29** — Given no `gh` in an ordinary folder of PATH and one in `node_modules/.bin`, when the landing script runs, then it exits 1 with the existing refusal and starts no `gh`. Test: `test/starter/script-programs.test.ts`
 
@@ -112,7 +113,9 @@ When a check stops on an error, such as a file that cannot be read, its CLI prin
 |---|---|---|
 | No PATH entry is left | the system default folders are searched, never the working directory. AC-2 tests this on the function only: a real run would start the `gh` of the machine | n/a |
 | No `gh` in an ordinary folder | the existing refusal: GitHub cannot be read (AC-29) | n/a |
-| Origin in any other form, such as `github.com:<owner>/<repo>` without a user, another user than `git` before `@github.com:`, `http:` or `git:`, or the host `www.github.com` | refused (AC-10, AC-11); `git remote set-url origin` with an accepted form solves it | n/a |
+| Origin in any other form, such as `github.com:<owner>/<repo>` without a user, another user than `git` before `@github.com:`, `http:` or `git:`, the host `www.github.com`, or a URL with a port | refused (AC-10, AC-11); `git remote set-url origin` with an accepted form solves it | n/a |
+| `GIT_*` variables in the environment | kept: origin and HEAD are then those of the repository they name, and every condition holds for the PR found there | n/a |
+| A programming error in a check | also one line and exit 1, without a stack trace; the check stays red | n/a |
 | Path longer than 200 characters | cut, with `…`, as `shown` does everywhere (AC-28) | n/a |
 
 ## Also affects
@@ -120,7 +123,7 @@ When a check stops on an error, such as a file that cannot be read, its CLI prin
 - Template changelog: `docs/template-changelog.d/claude-project-thread-2jylo2.md`, `kind: changed`, with a note under `### When updating` that names the accepted origins and says that every other form is refused. The header comments of both starter scripts say which programs and origins count.
 - `.kit/starter.json`: no change. No new file goes to an app, and the changed files are already placed there.
 - Checks: `check:migrations`, `check:secdef`, `lint`, `typecheck`, `ratchet`. `pnpm test:db`, `test/security/app/resources.ts` and permission tests: n/a, no table or permission.
-- Lint and CodeQL: the host is compared through `URL`, not by searching the text; programs start with an argument list, without a shell; no lint or CodeQL exception.
+- Lint and CodeQL: the origin is matched from start to end, not searched; programs start with an argument list, without a shell; no lint or CodeQL exception.
 - Existing tests stay unchanged, among them `test/starter/landing-boundary.test.ts` (it fixes `mergeArgs`), `test/rails/check-migrations.test.ts` and `test/rails/check-secdef.test.ts`.
 
 ## Out of scope
@@ -130,10 +133,10 @@ When a check stops on an error, such as a file that cannot be read, its CLI prin
 
 ## Test plan
 
-- Tester: both new test files, red before the build, except AC-24. The developer first adds `programEnv`, `originRepository` and `oneLine` with their final signatures.
+- Tester: both new test files, red before the build, except AC-24 and AC-30. The developer first adds `programEnv`, `originRepository` and `oneLine` with their final signatures.
 - The runs of AC-4 to AC-8, AC-11 and AC-29 use a temporary repository and `gh` programs that only write down their arguments and `GH_HOST` and give fixed answers. Nothing reaches GitHub.
 - While building: `pnpm exec vitest run test/starter test/rails/migration-file-names.test.ts`, then the existing tests of the three checks, `pnpm check:migrations`, `pnpm check:secdef`, `pnpm lint`, `pnpm typecheck` and `pnpm ratchet`.
 
 ## Open questions
 
-- **OV-1** — The plan card asks github.com only of the landing script. Does the ruleset script get `GH_HOST` `github.com` too; yes, or only the PATH filter? Recommendation: yes, one shared environment is simpler, and the ruleset holds the id of GitHub Actions on github.com.
+- **OV-1** — The plan card asks github.com only of the landing script. Does the ruleset script get `GH_HOST` `github.com` too; yes, or only the PATH filter? Built as recommended. Recommendation: yes, one shared environment is simpler, and the ruleset holds the id of GitHub Actions on github.com.

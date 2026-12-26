@@ -7,4 +7,4 @@ kind: changed
 
 ### When updating
 
-- `pnpm pr:merge` accepts the origins `git@github.com:<owner>/<repo>`, and `https://` or `ssh://` URLs with the host `github.com`, each with or without `.git`. Every other form is refused; `git remote set-url origin` with an accepted form solves it.
+- `pnpm pr:merge` accepts the origins `git@github.com:<owner>/<repo>`, and `https://` or `ssh://` URLs with the host `github.com` and no port, each with or without `.git`. Every other form is refused; `git remote set-url origin` with an accepted form solves it.

@@ -262,17 +262,13 @@ export function programEnv(env) {
   return { ...rest, ...(folders === '' ? {} : { PATH: folders }), GH_HOST: 'github.com' };
 }
 
+// Read as text, from start to end: a URL parser repairs its input, so another text than `git` uses would be judged.
+const ORIGIN = /^(?:git@github\.com:|(?:https|ssh):\/\/(?:[^\s/?#@\\]+@)?github\.com\/)([\w-]+\/[\w.-]+?)(?:\.git)?$/;
+
 /** `<owner>/<repo>` of an origin on github.com, else null. @param {string} url @returns {string | null} */
 export function originRepository(url) {
-  // A URL parser drops line breaks and tabs, so white space is refused before it reads.
-  if (/\s/.test(url)) return null;
-  const short = /^git@github\.com:([\w-]+\/[\w.-]+?)(?:\.git)?$/.exec(url)?.[1];
-  if (short !== undefined) return short;
-  if (!URL.canParse(url)) return null;
-  const { hostname, protocol, pathname } = new URL(url);
-  const name = pathname.replace(/^\//, '').replace(/\.git$/, '');
-  const onGitHub = hostname === 'github.com' && ['https:', 'ssh:'].includes(protocol);
-  return onGitHub && /^[\w-]+\/[\w.-]+$/.test(name) ? name : null;
+  const name = ORIGIN.exec(url)?.[1] ?? null;
+  return name === null || /\/\.\.?$/.test(name) ? null : name;
 }
 
 /** @param {string} endpoint @returns {unknown} */
