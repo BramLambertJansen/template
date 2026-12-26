@@ -225,6 +225,32 @@ describe('the rule app name', () => {
     refusedBy('app name', ['swinger'], ['wings', 'winge']);
   });
 
+  test('app-lessons/AC-17: a name over a line end is refused, on the line where it starts', () => {
+    const gaps = ['\n', ' \n', '-\n', '\r\n', '\n\n', '**\n> ', '`\n~ ', ' '.repeat(10), '.'.repeat(9) + '\n'];
+    for (const gap of gaps) {
+      const found = leaks({ body: `Fine.\nIt says my${gap}app here.` }, facts(['my-app']));
+      expect(found, JSON.stringify(gap)).toStrictEqual([{ rule: 'app name', title: false, lines: [2] }]);
+    }
+    const twice = leaks({ body: 'my\napp and my\napp\nmy app' }, facts(['my-app']));
+    expect(twice).toStrictEqual([{ rule: 'app name', title: false, lines: [1, 2, 4] }]);
+  });
+
+  test('app-lessons/AC-17: more than ten characters, a word or a heading between the parts is no name', () => {
+    const bodies = ['my' + ' '.repeat(11) + 'app', 'my\n' + '*'.repeat(10) + 'app', 'my own app', 'my\n### Cost\napp'];
+    for (const body of bodies) expect(rules(body, ['my-app']), JSON.stringify(body)).toStrictEqual([]);
+    expect(rules('swinging\nswing', ['wing'])).toStrictEqual([]);
+  });
+
+  test('app-lessons/AC-17: a body of 65,536 bytes of separators and marks is judged quickly', () => {
+    const awkward = ['my' + ' '.repeat(12), 'a1' + '*'.repeat(12), 'my\n', '~', '> ', 'a:'];
+    for (const unit of awkward) {
+      const body = unit.repeat(Math.ceil(65_536 / unit.length)).slice(0, 65_536);
+      const start = performance.now();
+      leaks({ body }, facts(['my-app', 'a1b2c3', 'my my my']));
+      expect(performance.now() - start, JSON.stringify(unit)).toBeLessThan(2000);
+    }
+  });
+
   test('app-lessons/AC-17: a name in the title is found too', () => {
     expect(leaks({ title: 'Lesson: MyApp stops', body: 'Fine.' }, facts(['my-app']))).toStrictEqual([
       { rule: 'app name', title: true, lines: [] },
@@ -378,6 +404,28 @@ describe('the rule path not in the kit', () => {
 
   test('app-lessons/AC-21: a placeholder does not open another folder or another extension file', () => {
     refusedBy('path not in the kit', ['src/web/invoices/<name>.ts', 'docs/app-skills/invoices.md']);
+  });
+
+  test('app-lessons/AC-21: a label with : or = before a path does not hide it', () => {
+    if (!inTemplate(ROOT)) return;
+    refusedBy('path not in the kit', [
+      'cwd:/home/<user>/agenda',
+      'cwd=/home/<user>/agenda',
+      'file:invoicing/drafts',
+      'path:/api/invoices/1',
+      'at:file:~/work/agenda',
+      'dir:./invoices',
+      '**cwd**:/home/<user>/agenda',
+    ]);
+    const kit = [
+      'file:src/api/server.ts',
+      'file=src/api/server.ts',
+      'see:src/api/server.ts:18',
+      'docs/gouden-pad.md:18',
+      'src/api/server.ts:18',
+      'node:fs/promises',
+    ];
+    expect(verdicts(kit)).toStrictEqual(passing(kit));
   });
 
   test('app-lessons/AC-21: what is no path passes', () => {

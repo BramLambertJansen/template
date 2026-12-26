@@ -68,6 +68,8 @@ const HOST_DEEP = new Set(['app', 'dev', 'io', 'co']);
 const PLAIN_HOSTS = new Set(['github.com', 'api.github.com', 'registry.npmjs.org']);
 const LOCAL_ADDRESSES = new Set(['127.0.0.1', '0.0.0.0']);
 const TRAILING = new Set(['.', ':', '!', '?']);
+// `cwd:<path>`: a label of two or more characters, so a drive letter is none, and without a dot, so a file name is none.
+const LABELLED = /^(?:[\w*~>-]{2,}:)+/;
 
 /** @param {string} text @param {(last: string) => boolean} drop */
 function trimEnd(text, drop) {
@@ -93,7 +95,7 @@ function bare(word) {
   const located = word.replace(POSITION, '');
   const hash = located.lastIndexOf('#');
   const anchored = hash > 0 && located.indexOf('/', hash) < 0 ? located.slice(0, hash) : located;
-  return unmarked(anchored.replace(POSITION, ''));
+  return unmarked(unmarked(anchored.replace(POSITION, '')).replace(LABELLED, ''));
 }
 
 /** The paths of the kit, lower case, with what a path rule asks of them. @param {Facts} facts */
@@ -239,7 +241,10 @@ function isStackLine(line) {
   );
 }
 
-/** The pattern of one name: its parts with at most one separator between two; a short name only as a word. @param {string} name */
+// What may stand between two parts of a name: spaces, line ends, `-_./` and marks of Markdown.
+const BETWEEN = String.raw`[\s\-_./*\x60~>]{0,10}`;
+
+/** The pattern of one name: its parts with little between two; a short name only as a word. @param {string} name */
 function namePattern(name) {
   const parts = plain(name)
     .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
@@ -248,24 +253,39 @@ function namePattern(name) {
     .split(/[^\p{L}\p{N}]+/u)
     .filter((part) => part !== '');
   if (parts.length === 0) return null;
-  const spelled = parts.join('[ \\-_./]?');
+  const spelled = parts.join(BETWEEN);
   const long = parts.join('').length >= 5;
-  return new RegExp(long ? spelled : `(?<![\\p{L}\\p{N}])${spelled}(?![\\p{L}\\p{N}])`, 'iu');
+  return new RegExp(long ? spelled : `(?<![\\p{L}\\p{N}])${spelled}(?![\\p{L}\\p{N}])`, 'giu');
+}
+
+/** The lines, from 1, on which a name starts in these lines read together. @param {readonly string[]} lines @param {readonly RegExp[]} names */
+function nameLines(lines, names) {
+  const text = lines.join('\n');
+  const starts = names.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => match.index));
+  const found = new Set();
+  let line = 1;
+  let end = lines[0]?.length ?? 0;
+  for (const start of starts.sort((one, other) => one - other)) {
+    while (start > end) end += 1 + (lines[line++]?.length ?? 0);
+    found.add(line);
+  }
+  return [...found];
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // The fixed text of the form, which the name of an app may be a word of.
 
-const LABEL = /^(?:(?:[-*]|\d{1,3}\.) )?(?:\*\*)?(?:Metrics|Takeover|Fallback):/;
+const LABEL = /^\s*(?:(?:[-*]|\d{1,3}\.) )?(?:\*\*)?(?:Metrics|Takeover|Fallback):/;
+// In place of fixed text: it is no part of a name and nothing that may stand between two parts.
+const FIXED = '#';
 
 /** The line without the fixed text that stands in its own place under `section`. @param {string} line @param {string} section */
 function ownText(line, section) {
-  const text = line.trim();
   const list = { Kind: LESSON_FORM.kinds, 'Proposed place': LESSON_FORM.places }[section];
-  if (list?.includes(text) === true) return '';
-  if (section === 'Rationale') return text.replace(LABEL, '');
-  if (section === 'Source') return text.replace(/^(?:- signal:|In practice:)/, '');
-  return text;
+  if (list?.includes(line.trim()) === true) return FIXED;
+  if (section === 'Rationale') return line.replace(LABEL, FIXED);
+  if (section === 'Source') return line.replace(/^\s*(?:- signal:|In practice:)/, FIXED);
+  return line;
 }
 
 /** The heading that a line is, when it is one of the form. @param {string} line */
@@ -277,8 +297,8 @@ function headingOf(line) {
 
 /** @typedef {{ index: Index, names: RegExp[], commit: RegExp | null }} Reader */
 
-/** The rules one line breaks; `own` gives the text of the line for the rule `app name`. @param {string} line @param {Reader} reader @param {(rest: string) => string} own */
-function lineRules(line, reader, own) {
+/** The rules that one line breaks by itself, and what is left of it for the rule `app name`. @param {string} line @param {Reader} reader */
+function judgeLine(line, reader) {
   /** @type {Set<LeakRule>} */
   const found = new Set();
   const rest = line.replace(WORD, (raw) => {
@@ -286,11 +306,33 @@ function lineRules(line, reader, own) {
     if (rule !== undefined) found.add(rule);
     return text;
   });
-  const named = own(rest);
-  if (reader.names.some((pattern) => pattern.test(named))) found.add('app name');
   if (hasEmail(rest)) found.add('email address');
   if (hasSecret(reader.commit === null ? rest : rest.replace(reader.commit, ' '))) found.add('secret');
   if (isStackLine(rest)) found.add('stack trace');
+  return { found, rest };
+}
+
+/** Per broken rule the body lines; the name of the app may start on one line and end on another. @param {string} body @param {Reader} reader */
+function bodyRules(body, reader) {
+  /** @type {Map<LeakRule, number[]>} */
+  const broken = new Map(RULES.map((rule) => [rule, []]));
+  let section = '';
+  const own = body.split('\n').map((raw, at) => {
+    const line = plain(raw);
+    const heading = headingOf(line);
+    section = heading ?? section;
+    const { found, rest } = judgeLine(line, reader);
+    for (const rule of found) broken.get(rule)?.push(at + 1);
+    return heading === null ? ownText(rest, section) : FIXED;
+  });
+  broken.set('app name', nameLines(own, reader.names));
+  return broken;
+}
+
+/** @param {string} title @param {Reader} reader @returns {Set<LeakRule>} */
+function titleRules(title, reader) {
+  const { found, rest } = judgeLine(plain(title), reader);
+  if (nameLines([rest.replace(/^Lesson: /, '')], reader.names).length > 0) found.add('app name');
   return found;
 }
 
@@ -303,20 +345,11 @@ export function leaks(text, facts) {
     names: facts.names.flatMap((name) => namePattern(name) ?? []),
     commit: commit === null ? null : new RegExp(`(?<![A-Za-z0-9])${commit}(?![A-Za-z0-9])`, 'gi'),
   };
-  const found = new Map(RULES.map((rule) => [rule, { rule, title: false, lines: /** @type {number[]} */ ([]) }]));
-  for (const rule of lineRules(plain(text.title ?? ''), reader, (rest) => rest.replace(/^Lesson: /, ''))) {
-    const leak = found.get(rule);
-    if (leak !== undefined) leak.title = true;
-  }
-  let section = '';
-  for (const [at, raw] of text.body.split('\n').entries()) {
-    const line = plain(raw);
-    const heading = headingOf(line);
-    section = heading ?? section;
-    const own = (/** @type {string} */ rest) => (heading === null ? ownText(rest, section) : '');
-    for (const rule of lineRules(line, reader, own)) found.get(rule)?.lines.push(at + 1);
-  }
-  return [...found.values()].filter((leak) => leak.title || leak.lines.length > 0);
+  const title = titleRules(text.title ?? '', reader);
+  const body = bodyRules(text.body, reader);
+  return RULES.map((rule) => ({ rule, title: title.has(rule), lines: body.get(rule) ?? [] })).filter(
+    (leak) => leak.title || leak.lines.length > 0,
+  );
 }
 
 /** What the line of the command says about the leaks, never a matched text (app-lessons/AC-23). @param {readonly Leak[]} found @returns {string} */

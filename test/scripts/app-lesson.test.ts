@@ -582,6 +582,27 @@ describe.concurrent('a comment that reads as a closing', () => {
   });
 });
 
+describe('the programs that the command starts, without a folder in PATH', () => {
+  test('app-lessons/AC-14: with no folder left PATH is left out, so the folder it runs in is not searched', async () => {
+    const trapped = copyApp(app);
+    const mark = path.join(trapped.base, 'started');
+    for (const dir of ['rel', '.']) traps(path.join(trapped.root, dir), mark);
+    // A text that the linter refuses: the command starts `git` and ends before `gh`.
+    const args = words('comment', { body: 'See https://example.com/x\n' }, trapped);
+    const ran = await sendIn(trapped, args, { path: 'rel:.' });
+    const refused = stopped(1, 'not sent; foreign link (body line 1). Write it without them.');
+    expect({ ...outcome(ran), started: existsSync(mark) }).toStrictEqual({ ...refused, started: false });
+  });
+
+  test.each([{}, { GH_HOST: 'github.example' }])(
+    'app-lessons/AC-14: gh gets GH_HOST=github.com, with %o in the session',
+    async (env) => {
+      const ran = await send(words('comment'), { env });
+      expect(ran.hosts).toStrictEqual(['github.com', 'github.com']);
+    },
+  );
+});
+
 interface Sources {
   readonly remote?: string | null;
   readonly pkg?: string;

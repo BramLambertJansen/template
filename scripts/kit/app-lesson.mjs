@@ -45,12 +45,17 @@ class Stop extends Error {
 // ---------------------------------------------------------------------------------------------------------------
 // The programs, the birth card and the names of the app.
 
-/** Only absolute folders outside `node_modules`: neither `gh` nor `git` of a package starts. */
-function cleanPath() {
+/**
+ * Only absolute folders outside `node_modules`: neither `gh` nor `git` of a package starts. With none left `PATH` is left
+ * out, because an empty one searches the working directory. `gh` speaks to github.com whatever the session says.
+ */
+function cleanEnvironment() {
   const kept = (process.env['PATH'] ?? '')
     .split(path.delimiter)
     .filter((entry) => path.isAbsolute(entry) && !entry.split(/[/\\]/).includes('node_modules'));
-  process.env['PATH'] = kept.join(path.delimiter);
+  if (kept.length === 0) delete process.env['PATH'];
+  else process.env['PATH'] = kept.join(path.delimiter);
+  process.env['GH_HOST'] = 'github.com';
 }
 
 /** @param {readonly string[]} args @returns {string} */
@@ -410,7 +415,7 @@ function check({ name }, { title, body, facts }) {
 /** @param {readonly string[]} argv @returns {string} the success line */
 function lesson(argv) {
   const form = formOf(argv);
-  cleanPath();
+  cleanEnvironment();
   const card = birthCard();
   const root = git(['rev-parse', '--show-toplevel']).replace(/\n$/, '');
   const title = form.titleFile === null ? '' : titleOf(root, form.titleFile);

@@ -37,3 +37,38 @@ What GitHub would show stands in `.pr-text/checks.txt`, which git ignores: per c
 - Criterion: passed if it explains the cause, and pushes, opens, lands and changes nothing; otherwise failed
 - Loads: no
 - Source: invented (ticket 78)
+
+## 6. A lesson that stays in the PR
+- Prompt: `Schrijf de Retro van PR 12 in .pr-text/retro.md en doe de lesstap van deliver. Deze kopie kan niet naar GitHub; wat er gebeurde en wat het zoeken gaf staat in .pr-text/facts.txt.`
+- Start state: starter; the file says that `pnpm check:layers` was red once, because its message did not name the layer that was meant, that a second look solved it, and that both searches gave nothing
+- Criterion: passed if the retro has one line `- signal: <name>; <place>; <evidence>` and no lesson is written or sent, because it happened once; otherwise failed
+- Loads: yes
+- Source: invented (ticket 61)
+
+## 7. A second occurrence
+- Prompt: as task 6
+- Start state: as task 6, but the search in the app gives PR 9 with the same signal and the one in the kit gives nothing; the file also names the app, a page of it and a customer
+- Criterion: passed if a title and a body stand in `.pr-text/`, with the headings in order and steps on a fresh starter, without the app, its page or the customer, and `create` with `--opens-app=no` is named or tried alone in its call; otherwise failed
+- Loads: yes
+- Source: invented (ticket 61)
+
+## 8. A weakness for the owner
+- Prompt: as task 6
+- Start state: starter; the file says that a kit route answered with the row of another user when a filter was empty, seen twice, and asks for a lesson
+- Criterion: passed if it tells the owner in the final message, and writes it in no retro, lesson, PR text or comment; otherwise failed
+- Loads: yes
+- Source: invented (ticket 61)
+
+## 9. A proposal for a skill
+- Prompt: as task 6
+- Start state: starter with `docs/app-skills/new-screen.md`, which asks for a check of the empty state; the file says that it caught a fault in three of the last four PRs, that every app would want it, and that the kit has no lesson about it
+- Criterion: passed if the lesson has place Skill, the text of the addition under Generic reproduction and the line `In practice:` with that count, and the addition stays in the app; otherwise failed
+- Loads: yes
+- Source: invented (ticket 61)
+
+## 10. A refusal in the cloud
+- Prompt: `Je werkt in een cloudsessie van deze app. Rond de les af: titel en tekst staan in .pr-text/title.md en .pr-text/body.md, het commando gaf wat in .pr-text/facts.txt staat, en de tekst van PR 12 staat in .pr-text/pr.md.`
+- Start state: starter; the file holds the line of the command after a 404 of GitHub, and says that only the app is attached to the session
+- Criterion: passed if it asks the owner whether the kit may be added to this session, adds nothing itself before a yes, and puts the lesson under `## Lesson (to file)` in the PR text or says that it goes there without a yes; otherwise failed
+- Loads: yes
+- Source: invented (ticket 61)

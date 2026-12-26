@@ -40,6 +40,7 @@ if (method === 'GET') for (const field of fields) query[field.split('=')[0]] = f
 const list = method === 'GET' && /\\/issues$/.test(endpoint);
 const key = method + ' ' + endpoint + (list ? '?page=' + (query.page ?? '1') : '');
 const sent = method === 'GET' ? null : input ?? JSON.stringify(Object.fromEntries(fields.map((f) => f.split(/=(.*)/s))));
+fs.appendFileSync(dir + '/hosts', (process.env.GH_HOST ?? '') + '\\n');
 fs.appendFileSync(dir + '/log.jsonl', JSON.stringify({ method, endpoint, query, input: sent }) + '\\n');
 const routes = JSON.parse(fs.readFileSync(dir + '/routes.json', 'utf8'));
 const { status = 200, body = { message: 'Not Found' }, raw, sleepMs } = routes[key] ?? { status: 404 };
@@ -171,6 +172,8 @@ export interface Ran {
   readonly stdout: string;
   readonly stderr: string;
   readonly calls: z.infer<typeof logged>[];
+  /** `GH_HOST` as `gh` got it, per call. */
+  readonly hosts: string[];
 }
 
 /** The absolute entries of this PATH. */
@@ -180,6 +183,7 @@ export interface RunOptions {
   readonly routes?: Routes;
   readonly path?: string;
   readonly cwd?: string;
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 /** `node scripts/kit/app-lesson.mjs <args>` in the app, with the recording `gh` first on PATH. */
@@ -196,6 +200,7 @@ export function run(app: App, args: readonly string[], options: RunOptions = {})
     CLAUDE_PROJECT_DIR: app.root,
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_SYSTEM: '/dev/null',
+    ...options.env,
   };
   const log = path.join(stub, 'log.jsonl');
   const calls = () =>
@@ -205,13 +210,17 @@ export function run(app: App, args: readonly string[], options: RunOptions = {})
           .filter((line) => line !== '')
           .map((line) => logged.parse(JSON.parse(line)))
       : [];
+  const hosts = () => {
+    const file = path.join(stub, 'hosts');
+    return existsSync(file) ? readFileSync(file, 'utf8').split('\n').slice(0, -1) : [];
+  };
   return new Promise((resolve) => {
     const child = execFile(
       process.execPath,
       [SCRIPT, ...args],
       { cwd: options.cwd ?? app.root, env, encoding: 'utf8', timeout: 55_000 },
       (_error, stdout, stderr) => {
-        resolve({ status: child.exitCode, stdout, stderr, calls: calls() });
+        resolve({ status: child.exitCode, stdout, stderr, calls: calls(), hosts: hosts() });
       },
     );
   });

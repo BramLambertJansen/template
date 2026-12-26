@@ -1,7 +1,7 @@
 // Spec app-lessons: the guard of an app and `pnpm issue:leerpunt` (number 34 of the KEEP set). Most cases hand the guard
 // a fake environment; the comparison with origin/main runs the entry point on one real git repository.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -19,7 +19,14 @@ const base = {
   migrations: () => [],
   branch: () => 'feat/x',
 };
-const app = { ...base, lesson: () => ({ unchanged: true, kits: [KIT] }) };
+const OWN_URL = 'https://github.com/acme-studio/dental-planner.git';
+/** The remotes per folder of the fake environment; a folder that is not here has none. */
+const REMOTES: Readonly<Record<string, readonly string[]>> = {
+  '/repo': [OWN_URL],
+  '/kit': [OWN_URL, `git@github.com:${KIT}.git`],
+};
+const lesson = { unchanged: true, kits: [KIT], remotes: (dir: string) => [...(REMOTES[dir] ?? [])] };
+const app = { ...base, lesson: () => lesson };
 
 const TEXT_34 =
   'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
@@ -92,6 +99,20 @@ const OTHER: readonly string[] = [
   'node ./scripts/kit/app-lesson.mjs comment 12 .pr-text/body --opens-app=no',
   'bash scripts/kit/app-lesson.mjs',
   'sh scripts/kit/app-lesson.mjs',
+  // A pattern of `pnpm run`, and a file that `node` loads behind an option with a value.
+  'pnpm run "/issue:leerpunt/"',
+  'pnpm run "/^issue/"',
+  'pnpm "/leerpunt$/"',
+  'pnpm -s run "/./"',
+  'pnpm run "/(/"',
+  'node -r ./x.js scripts/kit/app-lesson.mjs',
+  'node --require ./x.js scripts/kit/app-lesson.mjs',
+  'node --import x scripts/kit/app-lesson.mjs',
+  'node --import ./x.mjs scripts/kit/app-lesson.mjs',
+  'node --loader ./x.mjs scripts/kit/app-lesson.mjs',
+  'node -r ./scripts/kit/app-lesson.mjs x.js',
+  'node --import=./scripts/kit/app-lesson.mjs x.js',
+  'node --check -r ./scripts/kit/app-lesson.mjs x.js',
   // Without the answer, or with another one.
   `pnpm issue:leerpunt create ${FILES}`,
   `pnpm issue:leerpunt create ${FILES} --opens-app=maybe`,
@@ -119,6 +140,15 @@ const AS_BEFORE: readonly string[] = [
   'gh pr create --title "docs: pnpm issue:leerpunt" --body x',
 ];
 
+// Reads and other scripts that the rule leaves as they were, whatever that verdict is.
+const UNTOUCHED: readonly string[] = [
+  'node scripts/other.mjs scripts/kit/app-lesson.mjs',
+  'node -r ./x.js scripts/other.mjs scripts/kit/app-lesson.mjs',
+  'node --check scripts/kit/app-lesson.mjs',
+  'pnpm run "/^lint/"',
+  'grep -r "/issue/" scripts/kit',
+];
+
 describe('every other command that runs the script', () => {
   test.each(OTHER)('app-lessons/AC-28: `%s` is refused with the text of number 34', (command) => {
     expect(judge(bash(command)).deny).toContain(TEXT_34);
@@ -127,6 +157,10 @@ describe('every other command that runs the script', () => {
   test('app-lessons/AC-28: another way is refused in a role too', () => {
     for (const role of ['developer', 'tester', 'reviewer'])
       expect(judge(bash(OTHER[0] ?? ''), app, role).deny, role).toContain(TEXT_34);
+  });
+
+  test.each(UNTOUCHED)('app-lessons/AC-28: `%s` is not refused as a lesson', (command) => {
+    expect(judge(bash(command)).deny).not.toContain(TEXT_34);
   });
 
   test.each(AS_BEFORE)('app-lessons/AC-28: `%s` keeps its verdict', (command) => {
@@ -157,6 +191,17 @@ const writesTo = (repository: string): Call[] => [
   bash(`gh issue reopen 5 -R https://github.com/${repository}`),
   bash(`gh issue transfer 5 other/repo -R ${repository}`),
   bash(`gh pr comment 5 -R ${repository} --body x`),
+  bash(`gh pr close 5 -R ${repository} --comment x`),
+  bash(`gh pr close 5 -R ${repository} -dc x`),
+  bash(`gh pr reopen 5 -R ${repository} -c x`),
+  bash(`gh pr reopen 5 --comment=x --repo ${repository}`),
+  api(`-X PATCH repos/${repository}/comments/9 -f body=x`),
+  api(`-X DELETE repos/${repository}/comments/9`),
+  api(`repos/${repository}/commits/abc1234/comments -f body=x`),
+  bash(`GH_REPO=${repository} gh issue create --title x --body y`),
+  bash(`env GH_REPO=github.com/${repository} gh issue comment 5 --body x`),
+  bash(`export GH_REPO=${repository} && gh issue close 5`),
+  bash(`GH_REPO=${repository} gh api "repos/{owner}/{repo}/issues" -f title=x`),
   mcp('create_issue', repository, { title: 'x' }),
   mcp('update_issue', repository, { issue_number: 5 }),
   mcp('add_issue_comment', repository, { issue_number: 5 }),
@@ -201,7 +246,7 @@ describe('a write to an issue or a comment in the kit', () => {
       expect(judge(writesTo(KIT)[0] ?? TRANSFER_IN, app, role).deny, role).toContain(TEXT_34);
   });
 
-  const without = { ...base, lesson: () => ({ unchanged: true, kits: [] }) };
+  const without = { ...base, lesson: () => ({ ...lesson, kits: [] }) };
   const before = (call: Call, env: Parameters<typeof decide>[1]) => {
     expect(judge(call, env).deny).not.toContain(TEXT_34);
     // What the guard answers without this rule: the same as with no card at all.
@@ -230,6 +275,84 @@ describe('a write to an issue or a comment in the kit', () => {
   test('app-lessons/AC-36: a pull request to the kit is no lesson', () => {
     before(bash(`gh pr create -R ${KIT} --title x --body y`), app);
     before(mcp('create_pull_request', KIT, { title: 'x' }), app);
+  });
+});
+
+// Writes that leave the repository to `gh`.
+const UNNAMED: readonly string[] = [
+  'gh issue create --title x --body y',
+  'gh issue comment 5 --body x',
+  'gh issue edit 5 --title x',
+  'gh issue close 5',
+  'gh issue reopen 5 --comment x',
+  'gh issue transfer 5 other/repo',
+  'gh issue transfer 5 https://github.com/other/repo',
+  'gh issue create -R "" --title x --body y',
+  'gh pr comment 5 --body x',
+  'gh pr close 5 -c x',
+  'gh pr reopen 5 --comment x',
+  'gh api "repos/{owner}/{repo}/issues" -f title=x',
+  'gh api repos/:owner/:repo/issues/5/comments -f body=x',
+  'gh api "repos/{owner}/{repo}/comments/9" -X DELETE',
+  'gh api "repos/other/{repo}/issues" -f title=x',
+  'pnpm exec gh issue create --title x --body y',
+];
+const UNCOMMENTED = ['gh pr close 5', 'gh pr reopen 5', 'gh pr close 5 --delete-branch', 'gh issue view 5'];
+const at = (cwd: string) => ({ ...app, cwd });
+const sessionRepo = (ghRepo: string) => ({ ...base, lesson: () => ({ ...lesson, ghRepo }) });
+
+describe('a write that names no repository', () => {
+  test.each(UNNAMED)('app-lessons/AC-36: `%s` in a folder of the app is not refused as a lesson', (command) => {
+    expect(judge(bash(command)).deny).not.toContain(TEXT_34);
+  });
+
+  test.each(UNNAMED)('app-lessons/AC-36: `%s` from a session in a folder with the kit is refused', (command) => {
+    expect(judge(bash(command), at('/kit')).deny).toContain(TEXT_34);
+  });
+
+  test.each(UNNAMED)('app-lessons/AC-36: `%s` after a cd to the kit is refused', (command) => {
+    expect(judge(bash(`cd /kit && ${command}`)).deny).toContain(TEXT_34);
+  });
+
+  test.each(UNNAMED)('app-lessons/AC-36: `%s` in a folder without a readable remote is refused', (command) => {
+    expect(judge(bash(command), at('/none')).deny).toContain(TEXT_34);
+    expect(judge(bash(command), { ...app, unrooted: true }).deny).toContain(TEXT_34);
+    expect(judge(bash(`cd "$KIT" && ${command}`)).deny).toContain(TEXT_34);
+  });
+
+  test.each([
+    'cd /kit; gh issue close 5',
+    '(cd /tmp) && gh issue close 5',
+    'cd /tmp || gh issue close 5',
+    'pnpm --dir /kit exec gh issue close 5',
+  ])('app-lessons/AC-36: `%s` leaves the folder unsure and is refused', (command) => {
+    expect(judge(bash(command)).deny).toContain(TEXT_34);
+  });
+
+  test.each(UNNAMED)('app-lessons/AC-36: `%s` with the kit as GH_REPO of the session is refused', (command) => {
+    expect(judge(bash(command), sessionRepo(`github.com/${KIT}`)).deny).toContain(TEXT_34);
+  });
+
+  test.each(UNNAMED)('app-lessons/AC-36: `%s` goes by the GH_REPO of the session over the folder', (command) => {
+    const env = { ...sessionRepo('acme-studio/dental-planner'), cwd: '/kit' };
+    if (command.includes('other/{repo}')) return;
+    expect(judge(bash(command), env).deny).not.toContain(TEXT_34);
+  });
+
+  test('app-lessons/AC-36: a repository by name counts over the folder', () => {
+    const named = bash(`gh issue comment 5 -R ${OWN} --body x`);
+    expect(judge(named, at('/kit')).deny).not.toContain(TEXT_34);
+    const address = bash(`gh issue transfer https://github.com/${OWN}/issues/5 other/repo`);
+    expect(judge(address, at('/kit')).deny).not.toContain(TEXT_34);
+  });
+
+  test.each(UNCOMMENTED)('app-lessons/AC-36: `%s` without a comment keeps its verdict', (command) => {
+    expect(judge(bash(command), at('/kit')).deny).not.toContain(TEXT_34);
+  });
+
+  test.each(UNNAMED)('app-lessons/AC-36: without a birth card `%s` keeps its verdict', (command) => {
+    const none = { ...base, cwd: '/none', lesson: () => ({ ...lesson, kits: [] }) };
+    expect(judge(bash(command), none).deny).not.toContain(TEXT_34);
   });
 });
 
@@ -308,9 +431,10 @@ function committed(root: string): void {
 }
 
 /** The entry point of the guard on a payload of the main session. */
-function hook(cwd: string, call: Call): 'deny' | 'ask' | 'allow' {
+function hook(cwd: string, call: Call, guard = GUARD): 'deny' | 'ask' | 'allow' {
   const payload = { cwd, tool_name: call.tool, tool_input: call.input };
-  const run = spawnSync(process.execPath, [GUARD], { input: JSON.stringify(payload), encoding: 'utf8' });
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'GH_REPO'));
+  const run = spawnSync(process.execPath, [guard], { input: JSON.stringify(payload), encoding: 'utf8', env });
   if (run.status === 2) return 'deny';
   if (run.status !== 0) throw new Error(`guard: exit ${String(run.status)} ${run.stderr}`);
   return run.stdout === '' ? 'allow' : 'ask';
@@ -378,9 +502,12 @@ describe('the files behind the command, against origin/main', () => {
     expect([untouched, withFile(file, '# new\n')]).toStrictEqual(['allow', 'ask']);
   });
 
-  test.each(['gh', 'git', 'node'])('app-lessons/AC-29: with %s in node_modules/.bin the guard asks', (program) => {
-    expect([untouched, withFile(`node_modules/.bin/${program}`, '#!/bin/sh\n')]).toStrictEqual(['allow', 'ask']);
-  });
+  test.each(['gh', 'git', 'node', 'sh', 'bash'])(
+    'app-lessons/AC-29: with %s in node_modules/.bin the guard asks',
+    (program) => {
+      expect([untouched, withFile(`node_modules/.bin/${program}`, '#!/bin/sh\n')]).toStrictEqual(['allow', 'ask']);
+    },
+  );
 
   test('app-lessons/AC-29: without origin/main the guard asks', () => {
     const lost = repository();
@@ -417,5 +544,56 @@ describe('the files behind the command, against origin/main', () => {
     );
     // The mise part of the list is that of the kit.
     expect([...list].filter((file) => !MERGE_FILES.includes(file))).toStrictEqual([]);
+  });
+});
+
+describe('the repository of a real folder', () => {
+  const WRITE = bash('gh issue create --title x --body y');
+  let guard = '';
+
+  /** A checkout with these remotes, without a birth card of its own. */
+  function checkout(...urls: string[]): string {
+    const root = repository();
+    rmSync(path.join(root, '.kit'), { recursive: true });
+    committed(root);
+    for (const [index, url] of urls.entries()) git(root, 'remote', 'add', `r${String(index)}`, url);
+    return root;
+  }
+
+  beforeAll(() => {
+    // The guard of an app stands in the checkout of the app, with its birth card.
+    const home = repository();
+    guard = path.join(home, '.claude/hooks/guard.mjs');
+    put(home, '.claude/hooks/guard.mjs', readFileSync(GUARD, 'utf8'));
+    committed(home);
+  });
+  afterAll(() => {
+    for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  test.each([
+    `https://github.com/${KIT}.git`,
+    `git@github.com:${KIT}.git`,
+    `ssh://git@github.com/${KIT}`,
+    'http://127.0.0.1:41234/git/ACME/Kit',
+  ])('app-lessons/AC-36: from another checkout with the kit as remote %s the write is refused', (url) => {
+    expect(hook(checkout(OWN_URL, url), WRITE, guard)).toBe('deny');
+  });
+
+  test('app-lessons/AC-36: a remote that git rewrites to the kit is refused', () => {
+    const root = checkout('short:kit');
+    git(root, 'config', `url.https://github.com/${KIT}.insteadOf`, 'short:kit');
+    expect(hook(root, WRITE, guard)).toBe('deny');
+  });
+
+  test('app-lessons/AC-36: the repository that gh took as default counts', () => {
+    const root = checkout(OWN_URL);
+    git(root, 'config', 'remote.r0.gh-resolved', KIT);
+    expect(hook(root, WRITE, guard)).toBe('deny');
+  });
+
+  test('app-lessons/AC-36: with the remote of the app only the write keeps its verdict, without one it is refused', () => {
+    expect(hook(checkout(OWN_URL), WRITE, guard)).toBe('allow');
+    expect(hook(checkout(), WRITE, guard)).toBe('deny');
   });
 });
