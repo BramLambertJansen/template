@@ -143,7 +143,7 @@ frozen-copy safeguard), which an app does not have.
   app and a ready API.
 - Second run: template commit b60c98e8, head ee5b9de there, with `format:check`, the osv exceptions file and `dockerfile.test.ts` added:
   green on all 14 checks (`test:unit` 3958 tests, the other counts the same).
-- CodeQL was red in that repository before this, because it is private; the new assembly makes that workflow manual.
+- CodeQL was red in that repository before this, because it was private then; the new assembly makes that workflow manual.
 - GitHub did not enforce the ruleset there while the repository was private on a free plan (it answered 403). Since ticket 63 it is public and the ruleset is active.
 
 **What stood in `app-starter` since 17 December:** the first assembly on `main`, and two open PRs (an older refresh, and CodeQL off) that PR 3 replaces. `betterleaks git --log-opts=--all` found nothing in the whole
