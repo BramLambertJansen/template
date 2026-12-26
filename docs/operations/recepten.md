@@ -81,12 +81,13 @@ gh pr create --repo <owner>/<repo> --head <branch> --base main --title "$(cat '<
 
 ## What the owner must land
 
-Before the PR exists, the same in both runtimes. The first line says who lands it. It reads committed changes only and
-blocks nothing; `pnpm pr:merge` stays leading.
+Before the PR exists, the same in both runtimes. The first line says who lands it; `pnpm pr:merge` stays leading. It reads
+committed changes only. With the body file it also refuses text that is missing from the body (spec pr-body-preflight,
+`scripts/kit/pr-preflight.mjs:groei`, `:opdracht`); without it, it blocks nothing.
 
 ```sh
 git fetch origin main
-pnpm pr:preflight <route>
+pnpm pr:preflight <route> <body-file>
 ```
 
 `<route>` is `lite`, `full` or `ultra`; without it the script reads paths only and adds that the owner lands ultra.

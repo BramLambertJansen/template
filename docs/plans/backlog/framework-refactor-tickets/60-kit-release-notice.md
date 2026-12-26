@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`renovate.json`, `starter/**`)
 
-**Status:** waits
+**Status:** waits. Ticket 55 piece 3 brought the starter's own `renovate.json`, which skips the tied keys; the kit files remain
 
 **Source:** `../app-updates.md` §3, §10 and §13
 

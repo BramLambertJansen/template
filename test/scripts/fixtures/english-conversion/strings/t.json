@@ -2564,6 +2564,24 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "~/setup/nieuwe-app.mjs",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "node ~/setup/nieuwe-app.mjs poorten --env",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/nieuwe-app-script-docs.test.ts",
+      "text": "nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and the page of the old route points there",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/docs/rolhek-dicht-docs.test.ts",
       "text": ".claude/hooks/rolhek.mjs",
       "class": "other-track",

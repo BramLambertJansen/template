@@ -56,7 +56,8 @@ function uitRuleset(): string[] {
 }
 
 function uitPlaybook(): string[] {
-  const sectie = lees('docs/nieuwe-app.md').split('**Ruleset on `main` (owner step).**')[1]?.split('\n\n')[0] ?? '';
+  const sectie =
+    lees('docs/operations/template-app.md').split('**Ruleset on `main` (owner step).**')[1]?.split('\n\n')[0] ?? '';
   const namen = /\((`[^`]+`(?:,\s*`[^`]+`)*), all from GitHub Actions\)/.exec(sectie)?.[1] ?? '';
   return [...namen.matchAll(/`([^`]+)`/g)].map(([, naam = '']) => naam);
 }
@@ -66,7 +67,7 @@ describe('leerpunt-bewijs-weg/AC-2: nine required checks in all four lists', () 
     ['requiredChecks in decisions.json', requiredChecks],
     ['vereisteChecks in gates.mjs', () => gates.vereisteChecks.map((rij) => rij.check)],
     ['the payload of github-ruleset.sh', uitRuleset],
-    ['the ruleset list in docs/nieuwe-app.md', uitPlaybook],
+    ['the ruleset list in docs/operations/template-app.md', uitPlaybook],
   ] as const)('leerpunt-bewijs-weg/AC-2 %s holds exactly the nine checks', (_naam, namen) => {
     expect(namen().toSorted()).toStrictEqual(NEGEN.toSorted());
   });

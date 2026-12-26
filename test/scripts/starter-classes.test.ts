@@ -150,7 +150,7 @@ describe('the classes of the real starter', () => {
     ['.github/CODEOWNERS', 'seed'],
     ['.kit/release-notes.md', 'kit'],
     ['.kit/classes.json', 'kit'],
-    ['docs/operations/auth-secret.md', 'kit'],
+    ['docs/operations/auth-key-rotation.md', 'kit'],
     // The app fills in its first table.
     ['docs/operations/incidents.md', 'seed'],
   ])('%s is %s', (rel, cls) => {

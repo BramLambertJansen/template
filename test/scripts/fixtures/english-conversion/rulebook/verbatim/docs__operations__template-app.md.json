@@ -1,0 +1,8 @@
+{
+  "units": [
+    "> Ik heb twee wijzigingen lokaal klaargezet en gecontroleerd: de koppeling met de template (merge-commit) en de hernoeming. > Agents pushen nooit naar `main`, dus dit doe jij, één keer: > > 1. Voer in je Ubuntu-terminal dit blok uit. Verwacht: een paar regels die eindigen op `main -> main`, zonder foutmelding. > >    ```bash >    cd ~/code/<slug> && git push origin main >    ``` > > 2. Typ *klaar*, of plak de melding als er een fout staat.",
+    "> 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: de ruleset wordt zonder fouten ingesteld. > >    ```bash >    cd ~/code/<slug> && scripts/github-ruleset.sh <owner>/<slug> >    ``` > > 2. Typ *klaar*, of plak de uitvoer als er een ✗ staat.",
+    "## Een template-update binnenhalen",
+    "## Fout → oorzaak"
+  ]
+}

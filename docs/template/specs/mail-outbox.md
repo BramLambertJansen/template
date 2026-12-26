@@ -493,9 +493,9 @@ Randgevallen, "mail versturen faalt na `beforeMail`" and "service slaagt, commit
 - The reset link by an admin is in scope, as part D (decision OV-14). Until part D is built, it stays synchronous after commit; the
   callback then leaks no SMTP text (outside a context only `MailSendError` without `cause`).
 - A sending status for reset links in the account list: the column `invitation` stays for invitations only.
-- Email change via the outbox (`src/core/api/auth/mailing.ts`) and the leak of the raw SMTP error on an email change
-  (`better-auth/dist/api/routes/update-user.mjs:484`), and a sanitizing `logger` option for all of Better Auth: stay synchronous and
-  unbuilt respectively; a separate spec later (decision OV-13, 2026-11-29).
+- Email change via the outbox (`src/core/api/auth/mailing.ts`): stays synchronous. What happens when such a mail cannot be sent, and that its SMTP
+  error stays out of the log: spec [eigen-account](eigen-account.md), AC-33 to AC-38.
+- A sanitizing `logger` option for all of Better Auth: unbuilt (decision OV-13, 2026-11-29).
 - SMTP timeouts in `createSmtpMailer` (decision OV-12, 2026-11-29).
 - Filtering on invitation status in the list (OV-9).
 - Adapter for hosts that scale to zero; dashboards and alerting (ST-10).
@@ -514,7 +514,8 @@ error code (no separate final status).
 - **OV-12:** the claim identity `(id, attempts)` suffices; no SMTP timeouts, `createSmtpMailer` (`src/core/api/mail/smtp.ts`) stays
   unchanged.
 - **OV-13:** the callback does not rethrow the error (part B, `mail-outcome.ts`). The leak on an email change (`src/core/api/auth/mailing.ts`)
-  and a sanitizing `logger` option stay out of scope and get a separate spec later.
+  and a sanitizing `logger` option stay out of scope and get a separate spec later. For the email change that is spec
+  [eigen-account](eigen-account.md), AC-37 and AC-38 (2026-12-26).
 
 **2026-11-29 (in the session, later):** OV-14 is decided:
 - **OV-14:** option (b): the reset link by an admin goes via the outbox, as a separate part D after C (`core.password_reset`); parts A–C do
@@ -580,7 +581,7 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 - **OV-13 — Raw SMTP error in the Better Auth log.** Codex review: `runInBackgroundOrAwait` logs the callback's error in full, so
   AC-25 was violated even though the worker logs only `SMTP_ERROR`. Chosen: the callback never rethrows the original error (part B).
   Not chosen: a sanitizing `logger` option for all of Better Auth. Outside this spec: the mails of an email change
-  (`src/core/api/auth/mailing.ts`; the confirmation via `better-auth/dist/api/routes/update-user.mjs:484`) have the same leak.
+  (`src/core/api/auth/mailing.ts`); spec [eigen-account](eigen-account.md), AC-37 and AC-38, applies the same solution to them.
 - **OV-1 — Better Auth swallows an SMTP error.** `requestPasswordReset` calls `sendResetPassword` via `runInBackgroundOrAwait`, which catches
   every error and only logs it (`better-auth/dist/api/routes/password.mjs:82`, `context/create-context.mjs:215`). The worker therefore does not
   see an SMTP error, and ADR 0050 point 4 (retry, `failed_at`) then does not work; the current synchronous path does not fail on an SMTP error

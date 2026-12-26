@@ -307,7 +307,7 @@ H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-fir
 guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
 `doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
 `scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
-lessons from the conversion (about 26) and the tracking issues #1382, #1383 and #1387 are triaged by the owner in stage
+lessons from the conversion, all under the tracking issue #1383 (ten left after the merge of 26 December 2026), are triaged by the owner in stage
 H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
 tooling it describes.
 
@@ -451,7 +451,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 11 | The separate decision PR for critical work in an app (R-WORK-05, ADR 0062), together with the `besluit-pr` value of the path table and the reviewer's spec-review mode | F |
 | 12 | One GitHub route, decided in ADR 0120 (accepted): build PRs a, b, c for `pr:create`, `pr:reply` (in place of `pr:resolve`) and `issue:leerpunt`, ahead of stage F. Left for the rulebook PR: the text of R-SEC-09. `pr:cleanup` is in no spec yet; `pr:preflight` is agent-samenvoegen/AC-17 | B, then F |
 | 13 | Role-gate rules that only fight the sandbox, each with a test that the protection holds and the owner's approval per rule | G, with P9 |
-| 14 | Legacy process docs: `docs/operations/agent-doorloop.md` (about 60 KB; nine tests and the skills `opleveren` and `spec` pin its text), `docs/nieuwe-app.md` (about 1,160 lines) and `START-NIEUWE-APP.md`. Rewrite them around the routes and the starter, with proof that starting an app still works | TBD, after F |
+| 14 | Legacy process docs: `docs/operations/agent-doorloop.md` (about 60 KB; nine tests and the skills `opleveren` and `spec` pin its text), `docs/nieuwe-app.md` (about 1,160 lines) and `START-NIEUWE-APP.md`. Rewrite them around the routes and the starter, with proof that starting an app still works. Ticket 92 | F |
 | 15 | Old names left after D16 and D18: light/full/risk work, "werkstraat", Dutch skill names (`opleveren`, `nieuw-scherm`, …), `rails/` as a folder name; one rename PR in F, Dutch identifiers in code wait for H | F, H |
 | 16 | `docs/english-conversion.md`, ADR 0116 and the specs `english-conversion-*`: frozen or withdrawn once D4 holds, so no agent still reads them as binding | H |
 | 17 | `docs/roadmap-archief.md` and the closed roadmap items: out of the tree with D12 | H |

@@ -25,11 +25,13 @@ function sectie(tekst: string, kop: string): string {
 }
 
 const playbook = lees('docs/nieuwe-app.md');
+// CHANGED (plan §9 candidate 14): the playbook follows the starter; the steps for an app made from the template itself are on this page.
+const oudeRoute = lees('docs/operations/template-app.md');
 const naslag = (): string => lees('docs/app-naslag.md');
 
 describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of the command blocks', () => {
   test('nieuwe-app-script/AC-15 5.1 names koppel and the result file, no longer the merge commands', () => {
-    const tekst = sectie(playbook, '### 5.1 Connecting'); // CHANGED (english-conversion-docs/AC-24): was '### 5.1 Koppelen'
+    const tekst = sectie(oudeRoute, '### 5.1 Connecting'); // CHANGED (english-conversion-docs/AC-24): was '### 5.1 Koppelen'
     expect(tekst, '5.1 exists').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs koppel');
     expect(tekst).toContain('.template/nieuwe-app-koppel.json');
@@ -70,8 +72,9 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     // CHANGED (english-conversion-docs/AC-24): was /^- \*\*Jij installeert geen toolchain…/m
     const regel = /^- \*\*You install no toolchain[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
     expect(regel, 'the hard rule exists').not.toBe('');
-    expect(regel).toContain('scripts/kit/nieuwe-app.mjs');
-    expect(regel).toContain('scripts/kit/app-init.mjs');
+    // CHANGED (plan §9 candidate 14): the playbook follows the starter; the app does not hold the scripts.
+    expect(regel).toContain('~/setup/nieuwe-app.mjs');
+    expect(regel).not.toContain('app-init.mjs');
   });
 
   test('nieuwe-app-script/AC-15 the Windows call via wsl.exe -d <distro> -- bash -lc "cd ~/… && …nieuwe-app.mjs…" is in it', () => {
@@ -81,7 +84,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
   test('nieuwe-app-script/AC-15 the hard rule about .env.local names poorten --env and no longer cp or "does not name them"', () => {
     const regel = /^- \*\*`\.env\.local`[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
     expect(regel, 'the hard rule about .env.local exists').not.toBe('');
-    expect(regel).toContain('node scripts/kit/nieuwe-app.mjs poorten --env');
+    expect(regel).toContain('node ~/setup/nieuwe-app.mjs poorten --env'); // CHANGED (plan §9 candidate 14): the app does not hold the script
     expect(regel).not.toContain('`cp`');
     expect(playbook).not.toContain('noemt ze niet');
     expect(playbook).not.toContain('does not name them'); // CHANGED (english-conversion-docs/AC-24): English equivalent
@@ -98,10 +101,10 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       '## Fout → oorzaak',
     ])
       expect(playbook, kop).toContain(`\n${kop}\n`);
-    expect(sectie(playbook, '## Een template-update binnenhalen').length, 'the section has not been emptied').toBeGreaterThan(2000);
+    expect(sectie(oudeRoute, '## Een template-update binnenhalen').length, 'the section has not been emptied').toBeGreaterThan(2000);
   });
 
-  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and in the playbook only as a pointer line', () => {
+  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and the page of the old route points there', () => {
     const doel = naslag();
     // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; AC text holds.
     // CHANGED (english-conversion-docs/AC-24): the playbook's pointer heading is the same English heading; the Dutch
@@ -111,21 +114,21 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       ["## The app's own agent instructions", '## Eigen agentinstructies van de app'],
       ['## A protected path of your own', '## Een eigen beschermd pad'],
     ];
+    // CHANGED (plan §9 candidate 14): the playbook follows the starter; docs/app-naslag.md serves the old route, so its page points there, in its
+    // opening, and the playbook has no pointer headings left.
+    const opening = oudeRoute.slice(0, oudeRoute.indexOf('\n## '));
+    expect(opening, 'the page of the old route points to the reference').toContain('](../app-naslag.md)');
     for (const [kop, nlKop] of paren) {
       expect(sectie(doel, kop).length, `${kop} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22): AC-tekst klopt
       expect(sectie(doel, nlKop), `${nlKop} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
-      const inPlaybook = sectie(playbook, kop); // CHANGED (english-conversion-docs/AC-24): was `|| nlKop`; AC text holds
-      expect(sectie(playbook, nlKop), `${nlKop} is no longer a heading in the playbook`).toBe(''); // CHANGED (english-conversion-docs/AC-24): AC text holds
-      expect(inPlaybook, `${kop} is still a heading in the playbook`).not.toBe('');
-      expect(inPlaybook, `${kop} points to docs/app-naslag.md`).toContain('app-naslag.md');
-      const inhoud = inPlaybook.split('\n').slice(1).filter((regel) => regel.trim() !== '');
-      expect(inhoud, `${kop}: one pointer line`).toHaveLength(1);
+      expect(sectie(playbook, kop), `${kop} is no longer a heading in the playbook`).toBe('');
+      expect(sectie(playbook, nlKop), `${nlKop} is no longer a heading in the playbook`).toBe('');
     }
   });
 
   // Build step 2 (repo-instellingen, the 6.2 sentence of AC-15 and How it works, item 10).
   test('nieuwe-app-script/AC-15 6.2 names repo-instellingen, --controleer and the result file, no longer the command blocks', () => {
-    const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
+    const tekst = sectie(oudeRoute, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst, '6.2 exists').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs repo-instellingen');
     expect(tekst).toContain('--controleer');
@@ -135,7 +138,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
   });
 
   test('nieuwe-app-script/AC-15 6.2 names --controleer as the check of ruleset and settings', () => {
-    const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
+    const tekst = sectie(oudeRoute, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst).toMatch(/repo-instellingen --repo \S+[^\n]*--controleer/);
     const i = tekst.indexOf('--controleer');
     expect(tekst.slice(Math.max(0, i - 400), i + 400), 'the check names the ruleset').toContain('ruleset');

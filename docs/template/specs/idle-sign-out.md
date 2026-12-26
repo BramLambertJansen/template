@@ -41,7 +41,7 @@ No migration, no new column, no new grant. `auth_service` already updates and de
 | `src/shared/limits.ts` | `export const IDLE_SIGN_OUT_SECONDS = 12 * 60 * 60;` An own name, because `invalidAppLimits` refuses an app export with the name of a kit limit and another value; not in `APP_LIMITS`, which stops at 100 |
 | `src/api/server.ts` | `sessionIdleSeconds: IDLE_SIGN_OUT_SECONDS` in the argument of `runServer` |
 | `src/core/api/server/compose.ts` | `ServerConfig.sessionIdleSeconds: number`, **required**: an app that forgets it does not compile, instead of running a server at 12 hours behind a browser at 30 minutes. `composeServer` throws on an invalid value before it creates anything, and passes it to `createAuth` |
-| `src/core/api/auth/options.ts` | `AuthConfig.sessionIdleSeconds?: number`, optional with `SESSION_IDLE_SECONDS` as the default, so the seed, `admin:create` and the test helpers do not change. `session.expiresIn` = that value, `session.updateAge` = `sessionRefreshSeconds(value)`. The cookie follows: Better Auth sets its `Max-Age` to `expiresIn`, and `authGateway` already passes the `Set-Cookie` of an extension on (`src/core/api/auth/auth.ts:94`) |
+| `src/core/api/auth/options.ts` | `AuthConfig.sessionIdleSeconds?: number`, optional with `SESSION_IDLE_SECONDS` as the default, so the seed, `admin:create`, `account:recover` and the test helpers do not change. `session.expiresIn` = that value, `session.updateAge` = `sessionRefreshSeconds(value)`. The cookie follows: Better Auth sets its `Max-Age` to `expiresIn`, and `authGateway` already passes the `Set-Cookie` of an extension on (`src/core/api/auth/auth.ts:94`) |
 
 Message of the refusal at startup: `sessionIdleSeconds must be a whole number from 300 to 43200`.
 

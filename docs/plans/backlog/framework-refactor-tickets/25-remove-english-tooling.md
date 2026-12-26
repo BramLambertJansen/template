@@ -17,9 +17,10 @@ that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
 - [ ] Dead `docs/reviews/` references removed; frozen history left alone
 - [ ] Floor test list before and after in the PR
 - [ ] The owner triages the conversion lessons in stage H: closed as not planned with one line each, or kept open when
-      the tooling is reused: #1423, #1419, #1404, #1402,
-      #1393, #1392, #1387, #1384, #1383, #1382, #1379, #1372, #1349, #1321, #1320, #1318, #1295, #1249, #1246, #1226,
-      #1222, #1206, #1184, #1180, #1179, #1230, #1213
+      the tooling is reused. They are the sub-issues of #1383: #1180, #1184, #1230, #1249, #1318, #1320, #1321, #1349,
+      #1379 and #1387. On 26 December 2026 #1372, #1393, #1404 (now in #1180), #1246, #1392 (#1318), #1206, #1213, #1402
+      (#1230), #1179, #1222, #1295 (#1249), #1226, #1419 and #1423 (#1320) were merged into these, and #1382 and #1384
+      into #1383
 - [ ] When the part tests go, rules 2 and 3 of the push gate go too (`scripts/kit/push-by-path.mjs`, ticket 76)
 - [ ] Also triaged here: #1577 (since ticket 76 red before the push). Until stage H a PR that changes a listed file or string edits its fixture; retiring the
       finished part tests earlier would reopen D4

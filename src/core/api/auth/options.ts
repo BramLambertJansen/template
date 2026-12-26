@@ -3,6 +3,7 @@ import { twoFactor } from 'better-auth/plugins/two-factor';
 import type { Pool } from 'pg';
 import type { SendMail } from '../mail/smtp.ts';
 import { createHooks } from './hooks.ts';
+import { captureMailError } from './mail-outcome.ts';
 import { createAccountLifecycle, type AccountLifecycle } from './account-lifecycle.ts';
 import { createMailing, type Mailing } from './mailing.ts';
 import { createClaimOnce } from './one-time-use.ts';
@@ -151,7 +152,7 @@ const USER_FIELDS = {
 } as const;
 
 // Step 1 goes to the old address, step 2 to the new one (user.email is then the new address); the links point to the
-// SPA.
+// SPA. captureMailError: Better Auth never sees an error of the mail server (mail-outcome.ts).
 function emailChangeOptions(mailing: Mailing | null) {
   if (mailing === null) return { user: { additionalFields: USER_FIELDS } };
   return {
@@ -160,12 +161,13 @@ function emailChangeOptions(mailing: Mailing | null) {
       changeEmail: {
         enabled: true,
         sendChangeEmailConfirmation: ({ user, newEmail, token }: ChangeConfirmation) =>
-          mailing.confirmOld(user, newEmail, token),
+          captureMailError(() => mailing.confirmOld(user, newEmail, token)),
       },
     },
     emailVerification: {
       expiresIn: EMAIL_CHANGE_TTL_SECONDS,
-      sendVerificationEmail: ({ user, token }: { user: MailUser; token: string }) => mailing.verifyNew(user, token),
+      sendVerificationEmail: ({ user, token }: { user: MailUser; token: string }) =>
+        captureMailError(() => mailing.verifyNew(user, token)),
     },
   };
 }

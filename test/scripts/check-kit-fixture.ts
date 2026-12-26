@@ -1,6 +1,6 @@
 // Fixture of spec check-kit: a bare starter with tagged releases and an app on disk, behind their GitHub URLs (every
 // other https or ssh URL is refused). check-kit.mjs runs as the workflow does: in a checkout of `main` of the app, with
-// `REPO`, and the PR as `refs/check-kit/pr`. Each release holds the real check-kit.mjs, kit-compare.mjs and kit-card.mjs.
+// `REPO`, and the PR as `refs/check-kit/pr`. Each release holds the real check-kit.mjs and the kit-*.mjs it needs.
 // The cards are made here, not with the module under test. Both repositories are built with `git fast-import`.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,6 +9,7 @@ import { realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
+import { mergedLines } from '../../scripts/kit/kit-merged.mjs';
 
 const REAL = path.join(import.meta.dirname, '../..');
 export const KIT = 'acme/kit';
@@ -19,8 +20,8 @@ export const CORE_SCHEMA = 'src/core/api/db/schema.ts';
 export const MAIN = 'refs/heads/main';
 export const PR = 'refs/check-kit/pr';
 export const BIRTH = 'refs/fixture/birth';
-/** The number of kit files of release 0.6.0, counted by hand: 14 named, the core schema and 25 in docs/many/. */
-export const KIT_FILES = 40;
+/** The number of kit files of release 0.6.0, counted by hand: 16 named, the core schema and 25 in docs/many/. */
+export const KIT_FILES = 42;
 
 const CARD_COMMENT =
   'Birth card of this app: the kit release it is made from. The kit writes it, nobody edits it by hand. kitFiles are the files of the kit, seedFiles what the files of the app were at birth. A value is the SHA-256 of the bytes, with +x for an executable file.';
@@ -65,11 +66,109 @@ export const fakeCommit = (name: string): string => createHash('sha1').update(na
 const kitFile = (text: string): ReleaseFile => ({ cls: 'kit', text });
 const seedFile = (text: string): ReleaseFile => ({ cls: 'seed', text });
 
+// The kit's part of the four shared files (spec check-kit-shared). The names of the scripts say what ties each one.
+export const KIT_PACKAGE = {
+  name: 'app',
+  private: true,
+  type: 'module',
+  packageManager: 'pnpm@12.30.1',
+  engines: { node: '>=26.11 <27' },
+  sideEffects: ['**/*.css'],
+  browserslist: ['chrome >= 111'],
+  imports: { '#shared/*': './src/shared/*' },
+  scripts: {
+    // Tied by nothing: a comment of a workflow names `dev`, and `check` is only the start of `check:flow`.
+    dev: 'node scripts/dev.mjs',
+    preview: 'vite preview',
+    check: 'vite build',
+    // Tied by the ruleset.
+    lint: 'eslint . && pnpm check:called && pnpm run check:run',
+    typecheck: 'node node_modules/typescript/bin/tsc -b',
+    // Tied by a workflow, by lefthook.yml, by a file in scripts/kit/, and by another tied script.
+    'check:flow': 'vite build --mode flow',
+    'check:hook': 'vite build --mode hook',
+    'new:resource': 'node scripts/kit/kit-card.mjs new',
+    'check:called': 'vite build --mode called',
+    'check:run': 'vite build --mode run',
+  },
+  dependencies: { 'better-auth': '1.7.30', 'kit-ten': '0.10.0', uqr: '0.9.0', zod: '4.6.7' },
+  devDependencies: { '@playwright/test': '1.66.1', lefthook: '2.3.3', typescript: '~6.0.3', vite: '8.4.4' },
+} as const;
+
+/** The plain form of spec check-kit-shared, "package.json", point 1. */
+export const plain = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+
+export const KIT_WORKSPACE = `# Settings of pnpm.
+packages:
+  - "."
+
+# New versions only after 7 days.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+# Exceptions per exact version.
+trustPolicyExclude:
+  - semver@6.3.1
+strictDepBuilds: true
+allowBuilds:
+  lefthook: false
+enableGlobalVirtualStore: false
+`;
+
+export const KIT_ADVISORY = 'GHSA-aaaa-bbbb-cccc';
+
+export const KIT_OSV = `# Exceptions for osv-scanner.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+
+[[IgnoredVulns]]
+id = "${KIT_ADVISORY}"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "A reason of the kit."
+`;
+
+export const requiredCheck = (context: string) => ({ context, integration_id: 15368 });
+
+export const KIT_CHECKS = ['lint', 'typecheck', 'check:kit'].map(requiredCheck);
+
+/** The ruleset of a release with these required checks; `strict` is a value outside that list. */
+export const rulesetOf = (checks: readonly unknown[] = KIT_CHECKS) => ({
+  name: 'main',
+  target: 'branch',
+  enforcement: 'active',
+  bypass_actors: [],
+  conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } },
+  rules: [
+    { type: 'deletion' },
+    { type: 'non_fast_forward' },
+    { type: 'pull_request', parameters: { required_approving_review_count: 0 } },
+    {
+      type: 'required_status_checks',
+      parameters: { strict_required_status_checks_policy: false, required_status_checks: checks },
+    },
+  ],
+});
+
+type MayAdd = Readonly<Record<string, Readonly<Record<string, true>>>>;
+
+export const APP_MAY_ADD: MayAdd = {
+  '.github/ruleset.json': { required_status_checks: true },
+  'osv-scanner.toml': { IgnoredVulns: true },
+  'package.json': { scripts: true, dependencies: true, devDependencies: true },
+  'pnpm-workspace.yaml': { allowBuilds: true, trustPolicyExclude: true, minimumReleaseAgeExclude: true },
+};
+
+/** `appMayAdd` with one list of a shared file fewer. */
+export function mayAddWithout(file: string, list: string): MayAdd {
+  const lists = APP_MAY_ADD[file];
+  if (lists?.[list] === undefined) throw new Error(`no list ${list} in ${file}`);
+  return { ...APP_MAY_ADD, [file]: without(lists, list) };
+}
+
 /** `.kit/classes.json` is one of the files, and names every file and itself. */
-function withClasses(files: Files): Files {
+function withClasses(files: Files, appMayAdd: MayAdd = APP_MAY_ADD): Files {
   const names = [...Object.keys(files).filter((name) => name !== '.kit/classes.json'), '.kit/classes.json'].sort();
   const classes = Object.fromEntries(names.map((name) => [name, files[name]?.cls ?? 'kit']));
-  const appMayAdd = { 'osv-scanner.toml': { IgnoredVulns: true }, 'package.json': { scripts: true } };
   const text = cardJson({ $comment: 'Whose each file of this release is.', classes, appMayAdd });
   return { ...files, '.kit/classes.json': kitFile(text) };
 }
@@ -95,8 +194,8 @@ export function releaseCard(tag: string, files: Files): Card {
   };
 }
 
-function release(tag: string, files: Files): Release {
-  const all = withClasses(files);
+function release(tag: string, files: Files, appMayAdd?: MayAdd): Release {
+  const all = withClasses(files, appMayAdd);
   return { tag, files: all, card: releaseCard(tag, all) };
 }
 
@@ -134,7 +233,10 @@ function firstFiles(): Files {
   const many = Array.from({ length: 25 }, (_, at) => [manyFile(at + 1), kitFile(`file ${String(at + 1)}\n`)] as const);
   return {
     ...Object.fromEntries(many),
-    '.github/workflows/kit.yml': kitFile('name: kit\n'),
+    '.github/workflows/kit.yml': kitFile(
+      'name: kit\n# Locally: pnpm dev\njobs:\n  flow:\n    steps:\n      - run: pnpm check:flow\n',
+    ),
+    'lefthook.yml': kitFile('pre-push:\n  jobs:\n    - name: hook\n      run: pnpm run check:hook\n'),
     '.github/CODEOWNERS': seedFile('owners\n'),
     'AGENTS.md': kitFile('agents\n'),
     'mise.toml': kitFile('[tools]\nnode = "26"\n'),
@@ -144,6 +246,7 @@ function firstFiles(): Files {
     'scripts/kit/check-kit.mjs': realScript('check-kit.mjs'),
     'scripts/kit/kit-compare.mjs': realScript('kit-compare.mjs'),
     'scripts/kit/kit-card.mjs': realScript('kit-card.mjs'),
+    'scripts/kit/kit-merged.mjs': realScript('kit-merged.mjs'),
     'db/migrations/001_kit.sql': kitFile('select 1;\n'),
     'src/core/web/thing.ts': kitFile('export const thing = 1;\n'),
     'rails/rule.mjs': kitFile('export const rule = 1;\n'),
@@ -154,10 +257,48 @@ function firstFiles(): Files {
     [CORE_SCHEMA]: { cls: 'generated', text: 'core schema\n' },
     'src/api/db/schema.ts': { cls: 'generated', text: 'app schema\n' },
     'db/schema.snapshot.sql': { cls: 'generated', text: '-- snapshot\n' },
-    'package.json': { cls: 'merged', text: '{}\n' },
-    'osv-scanner.toml': { cls: 'merged', text: '# none\n' },
+    ...sharedFiles({}),
   };
 }
+
+/** The four shared files of a release; `changes` gives other texts. */
+function sharedFiles(changes: Readonly<Record<string, string>>): Files {
+  const texts = {
+    'package.json': plain(KIT_PACKAGE),
+    'pnpm-workspace.yaml': KIT_WORKSPACE,
+    'osv-scanner.toml': KIT_OSV,
+    '.github/ruleset.json': plain(rulesetOf()),
+    ...changes,
+  };
+  return Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, { cls: 'merged', text } as const]));
+}
+
+/** The scripts that pnpm runs at an install (spec check-kit-shared, "package.json", point 5). */
+export const INSTALL_SCRIPTS = [
+  'pnpm:devPreinstall',
+  'preinstall',
+  'install',
+  'postinstall',
+  'preprepare',
+  'prepare',
+  'postprepare',
+] as const;
+
+export const KIT_PACKAGE_WITH_INSTALLS = {
+  ...KIT_PACKAGE,
+  scripts: {
+    ...KIT_PACKAGE.scripts,
+    ...Object.fromEntries(INSTALL_SCRIPTS.map((name) => [name, 'node scripts/dev.mjs'])),
+  },
+};
+
+/** The shared files of 0.12.0:one value of the kit changed in each. */
+export const NEWER_SHARED = {
+  'package.json': plain({ ...KIT_PACKAGE, dependencies: { ...KIT_PACKAGE.dependencies, zod: '4.7.0' } }),
+  'pnpm-workspace.yaml': KIT_WORKSPACE.replace('minimumReleaseAge: 10080', 'minimumReleaseAge: 20160'),
+  'osv-scanner.toml': KIT_OSV.replace('A reason of the kit.', 'A newer reason of the kit.'),
+  '.github/ruleset.json': plain(rulesetOf([...KIT_CHECKS, requiredCheck('check:new')])),
+};
 
 /** 0.7.0: kit and seed files change, one seed file is new, files change class and one seed file moves into the core. */
 function seventhFiles(files: Files): Files {
@@ -255,6 +396,56 @@ function buildReleases(marker: string) {
     unnamed: unnamed('template-v0.8.95', files, 'docs/kit-note.md'),
     r090: release('template-v0.9.0', next),
     r0100: release('template-v0.10.0', next),
+    ...sharedReleases(files),
+  };
+}
+
+const EXTRA_SHARED = { 'extra-shared.txt': { cls: 'merged', text: 'shared\n' } } as const;
+
+/** Releases that differ from 0.6.0 in one thing of the ruleset, of lefthook.yml or of `appMayAdd`. */
+function oddReleases(files: Files) {
+  const ruleset = rulesetOf();
+  const withRuleset = (value: unknown): Files => ({
+    ...files,
+    ...sharedFiles({ '.github/ruleset.json': plain(value) }),
+  });
+  const noRuleOfChecks = ruleset.rules.filter((rule) => rule.type !== 'required_status_checks');
+  const secondRule = rulesetOf([requiredCheck('own-check')]).rules.slice(-1);
+  const fewer = (tag: string, file: string, list: string) => release(tag, files, mayAddWithout(file, list));
+  return {
+    unlistedShared: release('template-v0.12.4', { ...files, ...EXTRA_SHARED }),
+    noHooks: release('template-v0.12.5', without(files, 'lefthook.yml')),
+    noChecks: release('template-v0.12.6', withRuleset(rulesetOf([]))),
+    noRuleOfChecks: release('template-v0.12.7', withRuleset({ ...ruleset, rules: noRuleOfChecks })),
+    twoRulesOfChecks: release(
+      'template-v0.12.8',
+      withRuleset({ ...ruleset, rules: [...ruleset.rules, ...secondRule] }),
+    ),
+    oneCheck: release('template-v0.12.9', withRuleset(rulesetOf([requiredCheck('lint')]))),
+    noOwnScripts: fewer('template-v0.12.10', 'package.json', 'scripts'),
+    noOwnTrust: fewer('template-v0.12.11', 'pnpm-workspace.yaml', 'trustPolicyExclude'),
+    noOwnAdvisory: fewer('template-v0.12.12', 'osv-scanner.toml', 'IgnoredVulns'),
+    noOwnCheck: fewer('template-v0.12.13', '.github/ruleset.json', 'required_status_checks'),
+  };
+}
+
+/** The releases of spec check-kit-shared, each newer than those above. */
+function sharedReleases(files: Files) {
+  const withShared = (changes: Readonly<Record<string, string>>): Files => ({ ...files, ...sharedFiles(changes) });
+  const noRule = { ...files, ...EXTRA_SHARED };
+  return {
+    ...oddReleases(files),
+    installs: release('template-v0.10.1', withShared({ 'package.json': plain(KIT_PACKAGE_WITH_INSTALLS) })),
+    changedShared: release('template-v0.12.0', withShared(NEWER_SHARED)),
+    unknownShared: release('template-v0.12.1', noRule, { ...APP_MAY_ADD, 'extra-shared.txt': { entries: true } }),
+    unknownList: release('template-v0.12.2', files, {
+      ...APP_MAY_ADD,
+      'package.json': { ...APP_MAY_ADD['package.json'], peerDependencies: true },
+    }),
+    unknownWorkspaceList: release('template-v0.12.3', files, {
+      ...APP_MAY_ADD,
+      'pnpm-workspace.yaml': { ...APP_MAY_ADD['pnpm-workspace.yaml'], overrides: true },
+    }),
   };
 }
 
@@ -432,12 +623,69 @@ const shared = (): Template => (template ??= buildTemplate());
 
 export const releases = (): Releases => shared().releases;
 
+let unpublished: Releases | undefined;
+
+const inMemory = (): Releases => template?.releases ?? (unpublished ??= buildReleases(''));
+
+/** 0.6.0 with other `appMayAdd`, in memory only. */
+export const releaseMayAdd = (appMayAdd: MayAdd): Release =>
+  release('template-v0.6.0', inMemory().r060.files, appMayAdd);
+
+/** 0.6.0 with a workflow of the app or of the kit that runs `command`, in memory only. */
+export function releaseWithWorkflow(cls: 'kit' | 'seed', command: string): Release {
+  const text = `name: app\njobs:\n  app:\n    steps:\n      - run: ${command}\n`;
+  return release('template-v0.6.0', { ...inMemory().r060.files, '.github/workflows/app.yml': { cls, text } });
+}
+
+const classesShape = z.looseObject({ appMayAdd: z.record(z.string(), z.record(z.string(), z.unknown())) });
+
+/**
+ * The lines of mergedLines() for an app on a release with these texts in shared files, in the order of the files. It
+ * reads the files of the release, with `appMayAdd` among them, from memory, so no repository is made.
+ */
+export function mergedOn(changes: Readonly<Record<string, string>>, on: keyof Releases | Release = 'r060'): string[] {
+  const { files } = typeof on === 'string' ? inMemory()[on] : on;
+  const classes = Object.entries(files).flatMap(([name, { cls }]) => (cls === 'unknown' ? [] : [[name, cls] as const]));
+  const { appMayAdd } = classesShape.parse(JSON.parse(files['.kit/classes.json']?.text ?? ''));
+  const found = mergedLines({
+    classes: new Map(classes),
+    appMayAdd: new Map(Object.entries(appMayAdd).map(([name, lists]) => [name, Object.keys(lists)])),
+    release: (name) => files[name]?.text ?? null,
+    result: (name) => changes[name] ?? files[name]?.text ?? null,
+  });
+  return [...found.keys()].sort().flatMap((name) => found.get(name) ?? []);
+}
+
 /** What the app got at its birth: release 0.6.0. */
 export const birth = (): Tree => releaseTree(releases().r060);
 
 export function removeApps(): void {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
   template = undefined;
+  apps.clear();
+  verdicts.clear();
+}
+
+const apps = new Map<string, Case>();
+const verdicts = new Map<string, Outcome>();
+
+/**
+ * The verdict on a PR: one app per `main`, where only the PR ref is replaced, and one run per pair of trees. The check
+ * is deterministic, so a green twin that many cases share runs once.
+ */
+export function judged(pr: Tree, main: Tree = birth()): Outcome {
+  const base = JSON.stringify(main);
+  const key = `${base}${JSON.stringify(pr)}`;
+  const earlier = verdicts.get(key);
+  if (earlier !== undefined) return earlier;
+  let at = apps.get(base);
+  if (at === undefined) {
+    at = newApp(pr, main);
+    apps.set(base, at);
+  } else commits(at, [{ ref: PR, tree: pr, parents: [MAIN] }]);
+  const verdict = checked(at);
+  verdicts.set(key, verdict);
+  return verdict;
 }
 
 export interface Case extends Harness {
@@ -506,9 +754,9 @@ export interface Outcome {
   annotations: { command: string; lines: string[] }[];
 }
 
-const NOT_COMPARED = /^(Not compared yet: )(.*)(, and own tool configs that hide one of the kit\.)$/;
+const NOT_COMPARED = /^(Not compared: )(.*)(\. Their own commands make them\.)$/;
 
-/** The names of the "Not compared yet" line, sorted. */
+/** The names of the "Not compared" line, sorted. */
 function sortedNames(line: string): string {
   const [, head, names, tail] = NOT_COMPARED.exec(line) ?? [];
   if (head === undefined || names === undefined || tail === undefined) return line;
@@ -563,9 +811,8 @@ function expected(status: number, level: string, log: readonly string[]): Outcom
   return { status, log: list, annotations: [{ command: `::${level} title=check%3Akit::`, lines: list }] };
 }
 
-export const notCompared = (
-  names = 'db/schema.snapshot.sql, osv-scanner.toml, package.json, src/api/db/schema.ts',
-): string => `Not compared yet: ${names}, and own tool configs that hide one of the kit.`;
+export const notCompared = (names = 'db/schema.snapshot.sql, src/api/db/schema.ts'): string =>
+  `Not compared: ${names}. Their own commands make them.`;
 
 export const green = (tag = 'template-v0.6.0', files = KIT_FILES): Outcome =>
   expected(0, 'notice', [
@@ -574,20 +821,37 @@ export const green = (tag = 'template-v0.6.0', files = KIT_FILES): Outcome =>
   ]);
 
 const PUT_BACK =
-  'What to do: put a kit file back as the release has it. Your own change goes beside it, in a file of the app or in an extension (docs/app-skills/). Does the kit itself lack something: stop and report it as a kit lesson, do not patch it here.';
+  "What to do: put back what is the kit's: a file, or a key, line or entry in a shared file. Your own change goes beside it, in a file of the app, under a name of its own, or in an extension (docs/app-skills/). Does the kit itself lack something: stop and report it as a kit lesson, do not patch it here.";
 
 const newer = (tag: string): string =>
-  `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`;
+  `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file, the kit's part of each shared file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`;
 
 /** Red with these differences, in this order; `update` is the newer tag that the PR goes to. */
 export function red(findings: readonly string[], to?: string): Outcome {
+  const head = `check:kit: ${String(findings.length)} differences from kit release ${to ?? 'template-v0.6.0'}`;
+  const lines = findings.map((finding) => `- ${finding}`);
+  const tail = [to === undefined ? PUT_BACK : newer(to), notCompared()];
+  const all = expected(1, 'error', [head, ...lines, ...tail]);
+  // The annotation names only the first 20 (check-kit, "Output").
+  if (lines.length <= 20) return all;
+  const more = `and ${String(lines.length - 20)} more, see the log`;
+  const short = expected(1, 'error', [head, ...lines.slice(0, 20), more, ...tail]);
+  return { ...all, annotations: short.annotations };
+}
+
+/** Red for an app that stays on release `tag`, not that of its birth. */
+export function redOn(tag: string, findings: readonly string[], rest = notCompared()): Outcome {
   return expected(1, 'error', [
-    `check:kit: ${String(findings.length)} differences from kit release ${to ?? 'template-v0.6.0'}`,
+    `check:kit: ${String(findings.length)} differences from kit release ${tag}`,
     ...findings.map((finding) => `- ${finding}`),
-    to === undefined ? PUT_BACK : newer(to),
-    notCompared(),
+    PUT_BACK,
+    rest,
   ]);
 }
+
+/** The line for an own config (spec check-kit-shared, "Own configs that hide one of the kit"). */
+export const hides = (file: string, tool: string): string =>
+  `${file}: hides a setting of the kit from ${tool}. Take it out; does the kit lack something, report it as a kit lesson.`;
 
 export const refusal = (message: string): Outcome => expected(1, 'error', [`check:kit: ${message}`]);
 

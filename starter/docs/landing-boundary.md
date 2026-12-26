@@ -3,7 +3,7 @@
 Who may land what in an app, and what actually enforces it (starter design section 6, decisions 5, 6, 9 and 10).
 
 - **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`, auth,
-  integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`,
+  integrations, money paths, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`,
   `.claude/**`, `.github/**`, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**`, the merge script and the ruleset setup.
   Dependency bumps (Renovate) therefore wait for the owner.
 - **Owner lands too:** every PR on route ultra, and every full PR that adds or changes behaviour, also without such a path; the merge script does not
@@ -42,7 +42,7 @@ Remaining risk, stated plainly:
 2. The agent has the owner's admin rights. It can change or delete the ruleset, so "`bypass_actors` stays empty" holds
    only until someone edits it. The guard hook refuses `gh api` calls to `rulesets`, but that is a mistake catcher too.
 3. The agent can push a change to `.github/workflows/*` (the fine-grained token without the Workflows permission is
-   gone), and a workflow on a branch could post fake green check runs as GitHub Actions (app 15368).
+   gone), and a workflow on a branch could post fake green check runs as GitHub Actions (app 15368). The same goes for an own workflow whose job has the name of a required check: `check:kit` does not see it, so the owner looks at job names in a PR on `.github/workflows/`.
 4. Deploy secrets in environments limited to `main` with a required reviewer no longer work as a control: the
    reviewer would be the agent's own account. Do not count on it. The repository holds no repository-level Actions
    secrets, and workflows that run PR code keep a read-only `GITHUB_TOKEN` (no `checks: write`), but both are settings
@@ -76,7 +76,7 @@ outside the owner paths merges with `pnpm pr:merge` on green checks only.
 
 ## The kit check
 
-`check:kit` (`.github/workflows/kit.yml`) is a required check: it proves that no file of the kit was edited. It runs with the workflow and the script of `main`, never those of the PR. It combines the PR with `main` and compares the
+`check:kit` (`.github/workflows/kit.yml`) is a required check: it proves that no file of the kit and no part of the kit in a shared file was edited. It runs with the workflow and the script of `main`, never those of the PR. It combines the PR with `main` and compares the
 result with the kit release that `.kit/owned.json` names, taken from the starter repository. The comparison itself comes from that release.
 
 Compared:
@@ -85,13 +85,14 @@ Compared:
 - every file of the kit: the same content and the same executable bit;
 - the folders `src/core/`, `scripts/kit/`, `rails/` and `.claude/hooks/`: they hold only files of the kit;
 - the places where mise reads its configuration, such as `mise.local.toml` and `.config/mise/`: only the `mise.toml` of the kit, because another file could change the tools that this check runs with;
-- the release: never an older one, and never other content under the same tag.
+- the release: never an older one, and never other content under the same tag;
+- the four files that app and kit share: `package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml` and `.github/ruleset.json`. Yours are the name and description, own packages, newer versions of the kit's packages, own scripts, entries in the lists for exceptions, and own required checks. The rest is the kit's;
+- the scripts that a required check, a git hook or the landing runs, and that nothing runs by itself around them;
+- own configs that hide one of the kit, such as an `eslint.config.js` or a `package.json` in a folder, or `lefthook-local.yml`.
 
-Not compared yet: the merged files (`package.json`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.github/ruleset.json`), the generated files except `src/core/api/db/schema.ts`, and an own tool config that hides one of the kit, such as an
-`eslint.config.js` in a folder. Every comparison says so.
-So the owner looks at one thing in a PR on `package.json`: `packageManager` is a plain version of pnpm, never a `path:`. With a path, mise puts a folder of the app first among the tools that this check runs with.
+Not compared: the generated files except `src/core/api/db/schema.ts`. Their own commands make them.
 
-When it is red, the log names each file. Put a kit file back as the release has it, and put your own change beside it, in a file of the app or in an extension (`docs/app-skills/`). When the kit lacks something, report it as a kit lesson; do not patch it here.
+When it is red, the log names each file. Put a kit file back as the release has it, or the key, line or entry of the kit in a shared file, and put your own change beside it, in a file of the app, under a name of its own, or in an extension (`docs/app-skills/`). When the kit lacks something, report it as a kit lesson; do not patch it here.
 A red one that says it could not fetch or could not finish proves nothing: run it again.
 
 ## When check:kit is broken on main
@@ -113,7 +114,7 @@ refuses (exit 1, one line per reason) when:
 - a required check of the ruleset on `main` has no successful latest run on the head;
 - a changed file (or the old name of a rename) matches a CODEOWNERS pattern on the tip of `main`, or the fixed floor in
   the script (`db/migrations/`, `src/shared/permissions.ts`, `package.json`, `pnpm-lock.yaml`,
-  `pnpm-workspace.yaml`, `.npmrc`, `mise.toml`, both scripts, `.github/`, every `.claude/`, `AGENTS.md` and
+  `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`, both scripts, `.github/`, every `.claude/`, `AGENTS.md` and
   `CLAUDE*.md`, `docs/app-skills/`); the floor holds even if the PR rewrites CODEOWNERS, and capitals make no difference;
 - the file list or CODEOWNERS cannot be read, or the list is incomplete (GitHub caps it at 3000 files).
 
