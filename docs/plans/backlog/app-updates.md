@@ -43,9 +43,9 @@ matches exactly one class. None or two is an error and stops the assembly.
 
 A test has the class of what it tests. The tables and database functions of the files feature stay kit, like every kit migration.
 
-**Merging `package.json`.** Three versions are compared: the kit at the old tag, the kit at the new tag, the app. A key that only one side
-changed takes that change. A dependency that both changed takes the higher version, and the PR names it. Any other key that both
-changed blocks the update. A script or dependency that the app added stays. A script that a required check runs always equals the
+**Merging `package.json`.** Three versions are compared: the kit at the old tag, the kit at the new tag, the app. A key outside the free ones (name, version, description, author
+and the like) always has the kit's value, and `check:kit` refuses another one. A free key that only one side changed takes that
+change. A dependency that both changed takes the higher version, and the PR names it. A free key that both changed blocks the update. A script or dependency that the app added stays. A script that a required check runs always equals the
 kit's; an app-side change to it blocks the update.
 
 **Merging the other three.** An app may only add entries to named lists: `allowBuilds`, `trustPolicyExclude` and the release-age
@@ -54,7 +54,7 @@ stays as the kit has it. Without this an app could not take a dependency that ne
 
 **Versions in kit files.** Renovate in an app skips kit-owned files, because a bump there would be an edit of a kit file.
 Action, image and tool versions arrive with a kit release. Dependencies in `package.json` stay with Renovate in the app, except the keys that must match a version in a kit file:
-`@playwright/test`, `packageManager` and `engines.node`. Those always have the kit's value, and Renovate in the app skips them.
+`@playwright/test`, `better-auth`, `packageManager` and `engines.node`. Those always have the kit's value, and Renovate in the app skips them. A package of the kit also keeps its section (`dependencies` or `devDependencies`).
 
 ## 4. Shared files get a kit part and an app part
 
@@ -118,13 +118,13 @@ compares it with the PR combined with `main`, not with the head of the PR: a PR 
   listed as seed on `main` keeps the birth hash it has there; any other seed file has the hash that the tag gives;
 - a merged file differs from the kit in more than section 3 allows;
 - an unknown file stands in `src/core/`, `scripts/kit/`, `rails/` or `.claude/hooks/`, or an `eslint.config.*` stands anywhere but in the
-  kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried). The folders are built in ticket 55, piece 2; the ESLint configs come in piece 3;
+  kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried). The folders are built in ticket 55, piece 2; this and the other own configs that hide one of the kit in piece 3 ([spec check-kit-shared](../../template/specs/check-kit-shared.md), "Own configs that hide one of the kit");
 - the tag is older than the one on `main`, or its release hash changed. When the PR names the same tag as `main`, the workflow compares the fetched files with the hash on
   `main` **before** it runs any code from that tag, so a moved tag cannot bring its own check;
 - the tag is not of the form `template-v<x.y.z>`, or it is not in the history of `main` of the starter repository. Otherwise a stray tag on a branch there could
   bring its own check.
 
-Piece 2 (spec check-kit) builds this for the kit files, the card and the tag; the merged files come in piece 3.
+Piece 2 (spec check-kit) builds this for the kit files, the card and the tag; piece 3 ([spec check-kit-shared](../../template/specs/check-kit-shared.md)) is built too: the merged files, the tied scripts and the own configs.
 
 An edited local copy of the check proves nothing, because the code comes from the tag. The limit is the known one
 (`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset, here or in the

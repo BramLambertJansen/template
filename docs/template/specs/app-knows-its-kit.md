@@ -14,7 +14,7 @@ The ticket goes in four PRs. This spec works out **PR 1** only; PR 2 is in [chec
 |---|---|---|
 | 1 | the birth card and the classes in the release; no assembly without a release tag, except for tests and trials | — |
 | 2 | `check:kit` in an app: kit files, card and tag, on `pull_request_target` | 1 |
-| 3 | merged files, scripts of required checks, tool configs that shadow the kit's | 2 |
+| 3 | merged files, scripts of required checks, tool configs that shadow the kit's: [check-kit-shared](check-kit-shared.md) | 2 |
 | 4 | the same check in the starter repository: it assembles the kit tag and wants an equal tree | 2 |
 
 ## Goal

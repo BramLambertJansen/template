@@ -53,6 +53,75 @@ describe('paths from the PR', () => {
   });
 });
 
+/** A text of the PR that the log may not print raw, and how check-kit, "Output" writes it. */
+const ODD = [
+  ['a newline with ::error::', 'a\n::error::b', 'a\\u{a}::error::b'],
+  ['##[error]', '##[error]c', '#\\u{23}[error]c'],
+  ['an escape character', 'd\u001be', 'd\\u{1b}e'],
+  ['%0A', 'f%0Ag', 'f%0Ag'],
+  ['300 characters', 'h'.repeat(300), `${'h'.repeat(200)}…`],
+] as const;
+
+/** One run on an app with this shared file: the outcome, and that nothing raw reaches the runner. */
+function judgeShared(file: string, text: string) {
+  const result = fx.run(fx.newApp({ ...fx.birth(), [file]: text }));
+  const commands = result.output.split(/[\r\n]+/).filter((line) => line.startsWith('::'));
+  expect(commands).toHaveLength(1);
+  expect(result.output).not.toContain('##[');
+  expect(result.output).not.toContain('\u001b');
+  return fx.outcome(result.status, result.output);
+}
+
+describe('text of the shared files in the PR', () => {
+  test.each(ODD)('check-kit-shared/AC-44: a key of package.json with %s is one escaped line', (_name, odd, shown) => {
+    const text = fx.plain({ ...fx.KIT_PACKAGE, [odd]: true });
+
+    expect(judgeShared('package.json', text)).toEqual(
+      fx.red([
+        `package.json: ${shown} is not as the kit has it. An app changes only its name, version, description, author, contributors, license, homepage, repository, bugs, keywords, funding, scripts and packages.`,
+      ]),
+    );
+  });
+
+  // The names of own scripts and packages are free, so they give no line at all: they must not turn into one.
+  test.each(ODD)('check-kit-shared/AC-44: an own script and package with %s stay green', (_name, odd) => {
+    const scripts = { ...fx.KIT_PACKAGE.scripts, [odd]: 'echo own' };
+    const devDependencies = { ...fx.KIT_PACKAGE.devDependencies, [odd]: '1.0.0' };
+    const text = fx.plain({ ...fx.KIT_PACKAGE, scripts, devDependencies });
+
+    expect(judgeShared('package.json', text)).toEqual(fx.green());
+  });
+
+  const notAllowed = (line: string) =>
+    `pnpm-workspace.yaml: not allowed: ${line}. An app adds only entries to allowBuilds, trustPolicyExclude and minimumReleaseAgeExclude, each with an exact version (allowBuilds also without).`;
+  const lines: Readonly<Record<string, readonly string[]>> = {
+    'a newline with ::error::': [notAllowed('x a'), notAllowed('::error::b')],
+    // An escape character is a character that hides: it ends the judgment of the file.
+    'an escape character': [
+      'pnpm-workspace.yaml: holds the character U+001B, which can start a new line or hide. Use plain spaces and newlines.',
+    ],
+  };
+
+  test.each(ODD)('check-kit-shared/AC-44: a line of pnpm-workspace.yaml with %s is escaped', (name, odd, shown) => {
+    // Behind `x `, or a line that starts with `#` would be a comment.
+    const text = `${fx.KIT_WORKSPACE}x ${odd}\n`;
+    const cut = name === '300 characters' ? `x ${'h'.repeat(198)}…` : `x ${shown}`;
+
+    expect(judgeShared('pnpm-workspace.yaml', text)).toEqual(fx.red(lines[name] ?? [notAllowed(cut)]));
+  });
+
+  test.each(ODD)('check-kit-shared/AC-44: the name of an own check with %s is escaped', (_name, odd, shown) => {
+    const check = { ...fx.requiredCheck(odd), app_id: 1 };
+    const text = fx.plain(fx.rulesetOf([...fx.KIT_CHECKS, check]));
+
+    expect(judgeShared('.github/ruleset.json', text)).toEqual(
+      fx.red([
+        `.github/ruleset.json: an own required check has a context and integration_id 15368, nothing else: ${shown}`,
+      ]),
+    );
+  });
+});
+
 describe('text of the card in the PR', () => {
   test('check-kit/AC-31: odd keys and paths of the card in the PR are escaped, one line each', () => {
     const card = fx.parseCard(fx.textOf(fx.birth()[fx.CARD]));

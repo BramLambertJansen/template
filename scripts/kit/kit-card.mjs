@@ -233,6 +233,20 @@ export function releasedValues(gitDir, entries) {
 /** The text of one blob. @param {string} gitDir @param {string} oid */
 export const blobText = (gitDir, oid) => blobs(gitDir, [oid]).join('');
 
+const PATH_LIMIT = 200;
+
+/** A path or key from the PR, made safe for a line of the log. @param {string} raw */
+export function shown(raw) {
+  const characters = [...raw];
+  const escaped = characters
+    .slice(0, PATH_LIMIT)
+    .join('')
+    .replace(/[^ -~]/gu, (one) => `\\u{${(one.codePointAt(0) ?? 0).toString(16)}}`)
+    // The runner reads `##[` anywhere in a line.
+    .replaceAll('##[', '#\\u{23}[');
+  return characters.length > PATH_LIMIT ? `${escaped}…` : escaped;
+}
+
 /**
  * What check:kit prints: the lines for the log, then the same text once as an annotation, which may be shorter.
  * @param {'notice' | 'warning' | 'error'} level @param {readonly string[]} lines @param {readonly string[]} [annotated]

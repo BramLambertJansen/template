@@ -38,7 +38,9 @@ describe('the starter layer config', () => {
     const ci = read('starter/github/workflows/ci.yml');
     const ruleset = read('starter/github/ruleset.json');
 
-    expect(pkg).toContain('"check:layers": "depcruise src --config .dependency-cruiser.mjs"');
+    expect(pkg).toContain(
+      '"check:layers": "node node_modules/dependency-cruiser/bin/dependency-cruiser.mjs src --config .dependency-cruiser.mjs"',
+    );
     expect(ci).toMatch(/^ {8}check: \[[^\]]*\bcheck:layers\b[^\]]*\]$/m);
     expect(ruleset).toContain('"context": "check:layers"');
   });

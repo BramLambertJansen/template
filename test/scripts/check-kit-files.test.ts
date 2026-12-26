@@ -12,7 +12,7 @@ const changed = (entries: fx.Tree): fx.Tree => ({ ...fx.birth(), ...entries });
 const check = (entries: fx.Tree) => fx.checked(fx.newApp(changed(entries)));
 
 describe('what the app may change', () => {
-  test('check-kit/AC-1: seed, merged and generated files and own files are green, with the number of kit files', () => {
+  test('check-kit/AC-1: seed and generated files and own files are green, with the number of kit files', () => {
     const own = [
       'src/api/routes/own.ts',
       'db/migrations/900_app.sql',
@@ -25,8 +25,6 @@ describe('what the app may change', () => {
     const pr = fx.without(
       changed({
         'alpha.txt': 'alpha of the app\n',
-        'package.json': '{ "name": "app" }\n',
-        'osv-scanner.toml': '# own\n',
         'src/api/db/schema.ts': 'schema of the app\n',
         'db/schema.snapshot.sql': '-- snapshot of the app\n',
         ...Object.fromEntries(own.map((name) => [name, 'own\n'])),

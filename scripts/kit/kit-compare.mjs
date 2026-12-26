@@ -2,7 +2,8 @@
 // from that release, never from the app. Only `node:` modules and kit-card.mjs. The lines are the table "Edge cases" of the spec.
 import { parseArgs } from 'node:util';
 import { blobText, CARD, cardText, checkText, CLASSES_FILE, CORE_SCHEMA, entriesOf } from './kit-card.mjs';
-import { isFile, objectIn, releasedValues, treeEntries } from './kit-card.mjs';
+import { isFile, objectIn, releasedValues, shown, treeEntries } from './kit-card.mjs';
+import { mergedLines } from './kit-merged.mjs';
 
 // Every file that ships in these folders is the kit's, so another one in them is not from the kit.
 const KIT_FOLDERS = ['src/core/', 'scripts/kit/', 'rails/', '.claude/hooks/'];
@@ -10,25 +11,28 @@ const KIT_FOLDERS = ['src/core/', 'scripts/kit/', 'rails/', '.claude/hooks/'];
 // check runs with. Wider than MISE_FILES in rails/hooks/lib/runner-authority.mjs, which does not ship.
 const MISE_PLACES =
   /^(?:\.?mise[^/]*|\.tool-versions|\.config\/mise[^/]*|(?:mise|\.mise|\.config\/mise)\/.*|\.config)$/s;
-const PATH_LIMIT = 200;
+// The places where a tool of the kit takes an own file instead of the kit's, with the word for the tool. Proven with the
+// tools themselves (spec check-kit-shared, "Own configs that hide one of the kit").
+const OWN_CONFIGS = /** @type {const} */ ([
+  [/(?:^|\/)eslint\.config\.(?:js|mjs|cjs|ts|mts|cts)$/, 'ESLint'],
+  [/(?:^|\/)(?:\.prettierrc(?:\.[^/]*)?|prettier\.config\.[^/]*|package\.yaml|\.editorconfig)$/, 'Prettier'],
+  [/\/package\.json$/, 'Prettier and Node'],
+  [/\/(?:tsconfig|jsconfig)\.json$/, 'the lint rules that need types'],
+  [/^vite\.config\.(?:js|mjs)$/, 'Vite'],
+  [/^(?:src\/web\/)?tsr\.config\.json$/, 'the router plugin of Vite'],
+  [/^(?:\.|\.config\/)?lefthook-local\.[^/]*$/, 'Lefthook'],
+  [/^\.pnpmfile\.(?:cjs|mjs)$/, 'pnpm'],
+  [/^\.(?:gitleaks|betterleaks)ignore$/, 'Betterleaks'],
+  [/^Dockerfile\.dockerignore$/, 'the build of the image'],
+  [/(?:^|\/)node_modules(?:\/|$)/, 'every import'],
+  [/^\.claude\/settings\.local\.json$/, 'Claude Code'],
+]);
 const ANNOTATED = 20;
 const PUT_BACK =
-  'What to do: put a kit file back as the release has it. Your own change goes beside it, in a file of the app or in an extension (docs/app-skills/). Does the kit itself lack something: stop and report it as a kit lesson, do not patch it here.';
+  "What to do: put back what is the kit's: a file, or a key, line or entry in a shared file. Your own change goes beside it, in a file of the app, under a name of its own, or in an extension (docs/app-skills/). Does the kit itself lack something: stop and report it as a kit lesson, do not patch it here.";
 
 /** @typedef {import('./kit-card.mjs').TreeEntry} TreeEntry */
 /** @typedef {import('./kit-card.mjs').FileClass} FileClass */
-
-/** A path or key from the PR, made safe for a line of the log. @param {string} raw */
-function shown(raw) {
-  const characters = [...raw];
-  const escaped = characters
-    .slice(0, PATH_LIMIT)
-    .join('')
-    .replace(/[^ -~]/gu, (one) => `\\u{${(one.codePointAt(0) ?? 0).toString(16)}}`)
-    // The runner reads `##[` anywhere in a line.
-    .replaceAll('##[', '#\\u{23}[');
-  return characters.length > PATH_LIMIT ? `${escaped}…` : escaped;
-}
 
 /** @param {string} text */
 function cardEntries(text) {
@@ -96,28 +100,44 @@ function kitFileProblem(file, released, found) {
   return found.mode === released.mode ? null : 'the executable bit changed';
 }
 
+/** Why a file that the release does not name may not stand there, or null. @param {string} file */
+function ownFileProblem(file) {
+  const folder = KIT_FOLDERS.find((one) => file.startsWith(one));
+  if (folder !== undefined) return `is not from the kit, and ${folder} holds only kit files`;
+  if (MISE_PLACES.test(file)) {
+    return 'is not from the kit, and mise reads it: it can change the tools that this check runs with';
+  }
+  const [, tool] = OWN_CONFIGS.find(([place]) => place.test(file)) ?? [];
+  if (tool === undefined) return null;
+  return `hides a setting of the kit from ${tool}. Take it out; does the kit lack something, report it as a kit lesson.`;
+}
+
 /**
- * The lines of the files, in the order of their paths: kit files that differ, and extra files in a folder of the kit or
- * where mise reads.
- * @param {{ kit: string[], named: ReadonlyMap<string, unknown> }} lists
+ * The lines of the files, in the order of their paths: kit files that differ, shared files that are no plain file, files
+ * of the app where none may stand, and the lines of the content of the shared files.
+ * @param {{ kit: string[], classes: ReadonlyMap<string, FileClass>, shared: ReadonlyMap<string, readonly string[]> }} lists
  * @param {Map<string, TreeEntry>} released @param {Map<string, TreeEntry>} found
  */
-function fileLines({ kit, named }, released, found) {
+function fileLines({ kit, classes, shared }, released, found) {
   /** @type {Map<string, string>} */
   const problems = new Map();
   for (const file of kit) {
     const problem = kitFileProblem(file, released.get(file), found.get(file));
     if (problem !== null) problems.set(file, problem);
   }
-  for (const file of found.keys()) {
-    const folder = KIT_FOLDERS.find((one) => file.startsWith(one));
-    if (named.has(file)) continue;
-    if (folder !== undefined) problems.set(file, `is not from the kit, and ${folder} holds only kit files`);
-    else if (MISE_PLACES.test(file)) {
-      problems.set(file, 'is not from the kit, and mise reads it: it can change the tools that this check runs with');
-    }
+  for (const file of [...classes.keys()].filter((one) => classes.get(one) === 'merged')) {
+    // The bytes of a shared file may differ, the kind of entry and the executable bit may not.
+    const [entry, own] = [released.get(file), found.get(file)];
+    const problem = kitFileProblem(file, entry, own && { ...own, oid: entry?.oid ?? '' });
+    if (problem !== null) problems.set(file, problem);
   }
-  return [...problems.keys()].sort().map((file) => `${shown(file)}: ${problems.get(file) ?? ''}`);
+  for (const file of found.keys()) {
+    const problem = classes.has(file) ? null : ownFileProblem(file);
+    if (problem !== null) problems.set(file, problem);
+  }
+  const lines = new Map(shared);
+  for (const [file, problem] of problems) lines.set(file, [`${shown(file)}: ${problem}`, ...(shared.get(file) ?? [])]);
+  return [...lines.keys()].sort().flatMap((file) => lines.get(file) ?? []);
 }
 
 /** @param {string} gitDir @param {Map<string, TreeEntry>} entries @param {string} file */
@@ -126,6 +146,16 @@ function textOf(gitDir, entries, file) {
   if (entry === undefined || !isFile(entry)) throw new Error(`${file} is no file`);
   return blobText(gitDir, entry.oid);
 }
+
+/**
+ * The text of a regular file of a commit or tree, or null.
+ * @param {string} gitDir @param {Map<string, TreeEntry>} entries
+ * @returns {import('./kit-merged.mjs').ReadText}
+ */
+const reader = (gitDir, entries) => (file) => {
+  const entry = entries.get(file);
+  return entry !== undefined && isFile(entry) ? blobText(gitDir, entry.oid) : null;
+};
 
 /** @param {unknown} value @returns {value is FileClass} */
 const isClass = (value) => value === 'kit' || value === 'seed' || value === 'merged' || value === 'generated';
@@ -142,6 +172,19 @@ function classesIn(text) {
   );
 }
 
+/** Per shared file the lists that the app may add to, as `.kit/classes.json` gives them. @param {string} text */
+function appMayAddIn(text) {
+  const files = entriesOf(cardEntries(text).get('appMayAdd'));
+  if (files === null) throw new Error(`${CLASSES_FILE} has no appMayAdd`);
+  return new Map(
+    [...files].map(([file, value]) => {
+      const lists = entriesOf(value);
+      if (lists === null) throw new Error(`${CLASSES_FILE} has no map of lists for a shared file`);
+      return [file, [...lists.keys()]];
+    }),
+  );
+}
+
 /**
  * The files, classes and card of the release; `fits` says that its card is the one its own files give.
  * @param {string} gitDir @param {string} commit
@@ -149,7 +192,9 @@ function classesIn(text) {
 function readRelease(gitDir, commit) {
   const files = treeEntries(gitDir, commit);
   const card = textOf(gitDir, files, CARD);
-  const classes = classesIn(textOf(gitDir, files, CLASSES_FILE));
+  const classesFile = textOf(gitDir, files, CLASSES_FILE);
+  const classes = classesIn(classesFile);
+  const appMayAdd = appMayAddIn(classesFile);
   // A file without a class could be one that nothing here compares.
   if ([...files.keys()].some((file) => file !== CARD && !classes.has(file))) {
     throw new Error(`${CLASSES_FILE} does not name every file of the release`);
@@ -158,15 +203,13 @@ function readRelease(gitDir, commit) {
   const fields = cardEntries(card);
   const word = (/** @type {string} */ field) => String(fields.get(field));
   const named = { tag: word('tag'), commit: word('commit'), starter: word('starter'), kit: word('kit') };
-  return { files, card, classes, tag: named.tag, fits: cardText(named, values, classes) === card };
+  return { files, card, classes, appMayAdd, tag: named.tag, fits: cardText(named, values, classes) === card };
 }
 
-/** What piece 2 leaves alone: the merged files and the generated files but the core schema. @param {Map<string, FileClass>} classes */
+/** What the check leaves alone: the generated files but the core schema. @param {Map<string, FileClass>} classes */
 function notCompared(classes) {
-  const names = ['merged', 'generated'].flatMap((cls) =>
-    [...classes.keys()].filter((file) => classes.get(file) === cls && file !== CORE_SCHEMA).sort(),
-  );
-  return `Not compared yet: ${names.map(shown).join(', ')}, and own tool configs that hide one of the kit.`;
+  const names = [...classes.keys()].filter((file) => classes.get(file) === 'generated' && file !== CORE_SCHEMA).sort();
+  return `Not compared: ${names.map(shown).join(', ')}. Their own commands make them.`;
 }
 
 /**
@@ -176,7 +219,7 @@ function notCompared(classes) {
 function redText(differences, { tag, newer, rest }) {
   const head = `check:kit: ${String(differences.length)} differences from kit release ${tag}`;
   const whatToDo = newer
-    ? `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`
+    ? `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file, the kit's part of each shared file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`
     : PUT_BACK;
   const lines = differences.map((difference) => `- ${difference}`);
   const more = lines.length - ANNOTATED;
@@ -195,9 +238,15 @@ function compare(call) {
   const found = treeEntries(call.app, call.result);
   const mainCard = textOf(call.app, treeEntries(call.app, call.main, CARD), CARD);
   const kit = [...(entriesOf(cardEntries(release.card).get('kitFiles'))?.keys() ?? [])];
+  const shared = mergedLines({
+    classes: release.classes,
+    appMayAdd: release.appMayAdd,
+    release: reader(call.release, release.files),
+    result: reader(call.app, found),
+  });
   const differences = [
     ...cardLines(expectedCard(release.card, mainCard), textOf(call.app, found, CARD)),
-    ...fileLines({ kit, named: release.classes }, release.files, found),
+    ...fileLines({ kit, classes: release.classes, shared }, release.files, found),
   ];
   const rest = notCompared(release.classes);
   if (differences.length === 0) {
