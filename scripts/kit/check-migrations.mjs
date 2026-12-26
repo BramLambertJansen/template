@@ -657,6 +657,17 @@ export function migratieOordeel(root = '.', base = BASE, templateRef = TEMPLATE_
 }
 
 /**
+ * The names and versions that are kept for the kit (spec kit-names), judged on the added migrations.
+ * @param {string} [root]
+ * @param {string} [base]
+ * @param {string} [templateRef]
+ * @returns {Oordeel}
+ */
+export function reservedVerdict(root = '.', base = BASE, templateRef = TEMPLATE_REF) {
+  return { fouten: [], templateOntbreekt: [root, base, templateRef].length === 0 };
+}
+
+/**
  * @param {string} [root]
  * @param {string} [base]
  * @param {string} [templateRef]

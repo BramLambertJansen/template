@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { manifestFiles, overlayTarget } from '../../scripts/kit/starter-assemble.mjs';
+import { manifestFiles, overlayTarget, plan } from '../../scripts/kit/starter-assemble.mjs';
 
 // Repo split, decision S4 (docs/plans/backlog/split-inventory.md): `.kit/starter.json` lists the files that go to the
 // starter while they still live in this repo. This test fails when a listed file reaches factory code: a repo file under
@@ -143,6 +143,13 @@ describe('starter overlays reach no factory code', () => {
   test.each([...code.keys()])('%s', (file) => {
     expect(fabrieksImports(file, metOverlays, lezer)).toStrictEqual([]);
   });
+});
+
+test('kit-names/AC-37: the module and the list of reserved names are in the assembled starter with class kit', () => {
+  const { classes } = plan(REPO);
+  const files = ['scripts/kit/kit-names.json', 'scripts/kit/kit-names.mjs'];
+
+  expect(files.map((file) => [file, classes.get(file)])).toStrictEqual(files.map((file) => [file, 'kit']));
 });
 
 describe('starter manifest: the check itself', () => {
