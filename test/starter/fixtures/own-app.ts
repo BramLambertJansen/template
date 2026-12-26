@@ -56,7 +56,7 @@ function ownPaths(app: string): void {
 // Gives every plain text of the module an own form; a text function stays.
 const PREFIXED = `function prefixed(texts: object): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(texts).flatMap(([key, value]: [string, unknown]) => {
+    Object.entries(texts).flatMap(([key, value]: [string, unknown]): [string, unknown][] => {
       if (typeof value === 'string') return [[key, \`Eigen \${value}\`]];
       return typeof value === 'object' && value !== null ? [[key, prefixed(value)]] : [];
     }),

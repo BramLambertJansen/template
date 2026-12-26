@@ -184,7 +184,8 @@ function holdsText(node: Written, { texts, fragments }: AccountRules): boolean {
   if (texts.size === 0) return false;
   const value = writtenText(node);
   if (fragments.some((fragment) => value.includes(fragment))) return true;
-  const partOfOne = (): boolean => [...texts].some((known) => known.includes(value));
+  // The fixed parts of the text functions count as texts too: `is ingetrokken` and `/^Acties voor/` are parts of one.
+  const partOfOne = (): boolean => [...texts, ...fragments].some((known) => known.includes(value));
   if (ts.isRegularExpressionLiteral(node)) return (value.match(/\p{L}/gu)?.length ?? 0) >= 4 && partOfOne();
   return texts.has(value) || (value.length >= FRAGMENT_LENGTH && value.includes(' ') && partOfOne());
 }

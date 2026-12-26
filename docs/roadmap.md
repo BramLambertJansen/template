@@ -143,8 +143,9 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   **Done when:** HTTP paths, contracts, error codes and texts unchanged; existing contract and integration tests green; core imports no app code;
   the browser bundle contains no API code; a template update in the trial app does not conflict in account files.
   **State:** spec [account-module](template/specs/account-module.md) built, the module is in core and its tests are `kit`.
-  Evidence: `test/starter/account-classes.test.ts` (AC-29, AC-94, AC-95), `test/starter/account-own-app.test.ts` (AC-99). The
-  admin overviews of ST-22 stay under ST-22.
+  Evidence: `test/starter/account-classes.test.ts` (AC-29, AC-94, AC-95), `test/starter/account-own-app.test.ts` (AC-99). That
+  an update does not conflict in account files follows from their class: an update replaces a `kit` file. The update command
+  itself, with its proof on a real app, is ticket 59. The admin overviews of ST-22 stay under ST-22.
   trigger: the rebuild review §4.3, owner decision 2026-11-06 (file removed; added in commit 39e4148b, ST-16 and ST-17 in `docs/roadmap-archief.md`)
 - [ ] **ST-01 (P0) — actually activate GitHub protection** (phase 1, part 6). GitHub only allows work on `main` via a PR
   with green required checks. Built: `scripts/github-ruleset.sh` with `test/scripts/github-ruleset.test.ts` (#104), `guard.yml` with only the job

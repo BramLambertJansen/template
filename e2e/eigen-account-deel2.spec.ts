@@ -70,6 +70,8 @@ test('eigen-account/AC-6: een andere sessie beëindigen via de dialoog; de eigen
   await axeAtBothWidths(page);
 
   const { device, button } = await revokeButton(table);
+  // A row always names its device; an empty name would let the texts below match without one.
+  expect(device).not.toBe('');
   await button.click();
   const dialog = page.getByRole('alertdialog', { name: sessions.revokeDialog.title, exact: true });
   await expect(dialog).toBeVisible();

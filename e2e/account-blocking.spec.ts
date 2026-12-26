@@ -112,7 +112,8 @@ test('AC-14: de eigen actieve rij heeft geen menuknop, andere actieve rijen wel'
 
   await expect(ownRow).toContainText(copy.accounts.statuses.actief);
   await expect(actionsButton(otherRow, 'Eva Ander')).toBeVisible();
-  await expect(actionsButton(ownRow, 'Dirk Eigen')).toHaveCount(0);
+  // The own active row has no actions at all, so no menu button under any name.
+  await expect(ownRow.getByRole('button')).toHaveCount(0);
   await expect(actionsButton(page, 'Dirk Eigen')).toHaveCount(0);
   await axeAtBothWidths(page);
 });

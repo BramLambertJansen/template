@@ -81,7 +81,7 @@ describe('/account (spec eigen-account)', () => {
     expect((await nameField()).value).toBe('Anna de Vries');
   });
 
-  test('AC-2: naam opslaan: PATCH /api/me, melding en nieuwe initialen in het profielmenu', async () => {
+  test('AC-2: a saved name sends PATCH /api/me and shows the message', async () => {
     const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
 
     fireEvent.change(await nameField(), { target: { value: 'Nieuwe Naam' } });

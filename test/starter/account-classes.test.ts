@@ -69,7 +69,7 @@ const MODULE_FILES = [
   'src/web/lib/account',
   'test/api/account-harness',
 ];
-const ACCOUNT_API = /\/api\/(me|accounts)(?=$|[/?#])/;
+const ACCOUNT_API = /\/api\/(me|accounts)(?=$|[/?#$])/;
 const ACCOUNT_SOURCE = /src\/core\/(api|web|shared)\/account\//;
 const ACCOUNT_ROUTE = /^\/(me|accounts)(?=$|[/?#])/;
 const ALIASES: Record<string, string> = { '#core/': 'src/core/', '#shared/': 'src/shared/', '#web/': 'src/web/' };
@@ -262,6 +262,16 @@ describe('what an account test writes out', () => {
       'page.getByRole("menuitem", { name: copy.menu.logout });',
       { kind: 'group', text: 'copy.menu' },
     ],
+    [
+      'the fixed end of a text function',
+      "await expect(status).toContainText('is ingetrokken');",
+      { kind: 'text', text: 'is ingetrokken' },
+    ],
+    [
+      'a pattern on the start of a text function',
+      "page.getByRole('button', { name: /^Acties voor/ });",
+      { kind: 'text', text: 'Acties voor' },
+    ],
     ['the start of the app', "await page.goto('/');", { kind: 'route', text: '/' }],
   ])('account-module/AC-98: the scans name file, line and text of %s', (_what, code, expected) => {
     const found = accountContent('e2e/made-up.spec.ts', `// first line\n${code}\n`, TEXT_RULES);
@@ -281,6 +291,14 @@ describe('what an account test writes out', () => {
     ['a fixed text of core', 'page.getByRole("button", { name: uiTexts.cancel });'],
   ])('account-module/AC-98: the scans pass %s', (_what, code) => {
     expect(accountContent('e2e/made-up.spec.ts', code, TEXT_RULES)).toEqual([]);
+  });
+});
+
+describe('how the scan recognises an account test', () => {
+  test('account-module/AC-29: a pattern that ends at /api/me is recognised', () => {
+    const code = 'await page.waitForResponse(/\\/api\\/me$/);';
+
+    expect(isAccountTest('e2e/made-up.spec.ts', code)).toBe(true);
   });
 });
 
