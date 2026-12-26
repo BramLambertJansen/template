@@ -71,8 +71,8 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) on main (#1797), piece 2 (`check:kit` for kit files, card and tag) on main (#1801), piece 3 (shared files, tied scripts, own configs) on main (#1805); piece 4 (the starter itself) on main (#1813), its last proof waits for the next release and a setting of the owner |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | built, the owner lands it |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
-| 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | cut in four pieces, pieces 1 and 2 on `main` (#1818, #1822), piece 3 built, the owner lands it; piece 4 only when first needed |
-| 59 | `pnpm kit:update` with the proof from N to N+1 | 55, 57, 58 pieces 1 to 3 | 7 (F2) | waits |
+| 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | pieces 1 to 3 on `main` (#1818, #1822, #1824); piece 4 only when first needed |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | cut in four pieces; piece 1 in progress; piece 4 only when first needed |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | built, the owner lands it |
 | 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | waits |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | waits |

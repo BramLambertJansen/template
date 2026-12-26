@@ -10,7 +10,7 @@
 
 1. An app takes an older kit migration, recognized by the card. Spec: `../../../template/specs/kit-migrations.md`. On `main` (#1818)
 2. Reserved names and a version pattern, so that kit and app cannot clash. Done before the first real app. Spec: `../../../template/specs/kit-names.md`. On `main` (#1822)
-3. The generated schema from the CI log, so that an update can be finished without docker. Spec: `../../../template/specs/kit-schema-from-ci.md`. Built, the owner lands it
+3. The generated schema from the CI log, so that an update can be finished without docker. Spec: `../../../template/specs/kit-schema-from-ci.md`. On `main` (#1824)
 4. A listed replacement of a broken kit migration. Blocked by 1, and built only when a released kit migration first needs it (owner, 26 December 2026): it loosens
    R-DB-07, and the checks come with every release, so it can come later without a break. Until then an app that gets stuck waits for it. 59 does not wait for piece 4
 
