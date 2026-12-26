@@ -38,7 +38,8 @@ writing; if a target already exists, nothing is written.
    deletes by `app_definer`: a trigger as an insert source or a newly detected delete table needs an executed probe, in
    `db/tests/app/writability.psql` with its sample rows in `db/tests/app/writability-rows.psql`. A table with a period
    goes in `db/tests/app/purge.psql`, a security exception in `db/tests/app/security.psql`. These files hold only rows
-   with literal values; the kit files in `db/tests` are not edited. A new table also registers in `app.retention`.
+   with literal values; the kit files in `db/tests` are not edited. The owner lands every change in `db/tests/app/` and
+   `test/security/app/`. A new table also registers in `app.retention`.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
    Without docker: commit and push the migration, open the PR and wait until `check:snapshot` is red (a PR that conflicts
    with main gets no CI: solve that first). Then `pnpm schema:from-ci` takes the snapshot and `src/api/db/schema.ts` from

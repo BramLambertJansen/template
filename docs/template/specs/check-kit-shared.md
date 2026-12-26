@@ -51,7 +51,7 @@ The table of own configs stays in `kit-compare.mjs`, next to `MISE_PLACES`. `sho
 ### All shared files
 
 - What the app may add comes from `appMayAdd` in `.kit/classes.json` of the release. A shared file or a list there for which the code has no rule ends the run as "could not finish": a new one never passes unseen. So does a release from which the tied scripts cannot be read: without `lefthook.yml`, or with a ruleset that has not exactly one rule of required checks, with at least one check.
-- The owner lands every PR on a shared file: all four are in the fixed floor of `starter/scripts/kit/pr-merge.mjs` and in `starter/github/CODEOWNERS`. The rest of that list is ticket 56.
+- The owner lands every PR on a shared file: all four are in the fixed floor of `starter/scripts/kit/pr-merge.mjs` and in `starter/github/CODEOWNERS`. The rest of that list is in [app-landing-floor](app-landing-floor.md).
 - A shared file that is missing, a symlink, a submodule, or has another executable bit gives the line of a kit file.
 - Every rule looks at the result, against the release that the PR names. So an update is judged by the values of the new release.
 

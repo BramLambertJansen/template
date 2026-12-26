@@ -2,7 +2,8 @@
 // decisions 5 and 9). Everything is read through GitHub's REST API; every missing condition gives its own line and
 // exit 1 without a write. Only when everything holds: squash with the head SHA as condition, so a later push cannot
 // slip in. The conditions: the PR itself (open, no draft, base main, no fork, head equals the local HEAD, GitHub
-// says `clean`), the required checks of the ruleset green on the head, and no changed file on an owner path.
+// says `clean`), the required checks of the ruleset green on the head, no changed file on an owner path, no changed file of
+// the kit (kitFiles of the birth card .kit/owned.json on the tip of main) and no removed or renamed test.
 // Owner paths: the patterns of .github/CODEOWNERS on the tip of main plus a fixed floor below, so an edited
 // CODEOWNERS in the PR itself cannot lift the refusal. GitHub does not enforce the owner boundary (the agent works under the
 // owner's account; the ruleset has no code owner review). This script and the guard hook stop mistakes; the agent
@@ -18,6 +19,10 @@ const SHA = /^[0-9a-f]{40}$/;
 const MAX_PAGES = 10;
 const GITHUB_ACTIONS = 15368;
 const MAX_NAMED = 5;
+// A test: a name with .test. or .spec., or a .sql or .psql file below db/tests/.
+const TEST = /\.(?:test|spec)\.[^/]*$|^db\/tests\/.*\.p?sql$/isu;
+// The statuses of GitHub that neither remove nor rename a file.
+const KEEPS = ['added', 'modified', 'changed', 'copied', 'unchanged'];
 
 /** Always the owner's, whatever CODEOWNERS says (patterns as in CODEOWNERS). */
 export const FLOOR = [
@@ -29,13 +34,24 @@ export const FLOOR = [
   '/osv-scanner.toml',
   '/.npmrc',
   '/mise.toml',
-  '/scripts/kit/pr-merge.mjs',
+  '/scripts/kit/',
   '/scripts/github-ruleset.mjs',
   '/.github/',
   '/**/.claude/',
   '/**/AGENTS.md',
   '/**/CLAUDE*.md',
   '/docs/app-skills/',
+  // The folders of the kit: the birth card does not name a new file in them.
+  '/.kit/',
+  '/src/core/',
+  '/rails/',
+  '/db/init/',
+  // Roles, the registration of the account module and the security lists of the app.
+  '/src/shared/roles.ts',
+  '/src/shared/account.ts',
+  '/src/web/lib/account.ts',
+  '/test/security/app/',
+  '/db/tests/app/',
 ];
 
 /** @typedef {(endpoint: string) => unknown} Api */
@@ -77,7 +93,7 @@ export function patternRegex(pattern) {
   const anchored = pattern.startsWith('/') || pattern.slice(0, -1).includes('/');
   const body = pattern.replace(/^\//, '').replace(/\/$/, '');
   const prefix = anchored ? '^' : '^(?:.*/)?';
-  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'iu');
+  return new RegExp(`${prefix}${globSource(body)}(?:/.*)?$`, 'isu');
 }
 
 /**
@@ -167,6 +183,16 @@ function namesOf(item) {
   return [name, previous];
 }
 
+/** @param {unknown} item @returns {string[]} the name of the test that this file of the PR removes or renames */
+function goneTest(item) {
+  const status = text(at(item, 'status'));
+  if (KEEPS.includes(status)) return [];
+  const [name = '', previous] = namesOf(item);
+  const gone = status === 'removed' ? name : status === 'renamed' ? previous : undefined;
+  if (gone === undefined) throw new Error('unknown status, or a rename without a previous name');
+  return TEST.test(gone) ? [gone] : [];
+}
+
 /** All pages of a list; `key` when the items sit under a field. @param {Api} api @param {string} endpoint @param {string} [key] */
 function pages(api, endpoint, key) {
   /** @type {unknown[]} */
@@ -182,21 +208,57 @@ function pages(api, endpoint, key) {
   throw new Error(`Too many items: ${endpoint}`);
 }
 
+/** @param {string} what @param {string[]} files @returns {string[]} */
+function fileReasons(what, files) {
+  return files.length === 0 ? [] : [`${what} (${named(files)}): the owner lands it`];
+}
+
+/** @param {Api} api @param {string} endpoint @returns {string} the content of a file behind the contents API */
+function contentOf(api, endpoint) {
+  return Buffer.from(text(at(api(endpoint), 'content')), 'base64').toString('utf8');
+}
+
+/**
+ * The files against the kit files of the birth card on the tip of main. A card that cannot be read or names no
+ * file of the kit is a reason of its own.
+ * @param {Api} api @param {{ repo: string, mainSha: string, files: string[] }} options @returns {string[]}
+ */
+function kitReasons(api, { repo, mainSha, files }) {
+  /** @type {RegExp[]} */
+  let patterns = [];
+  try {
+    const card = JSON.parse(contentOf(api, `repos/${repo}/contents/.kit/owned.json?ref=${mainSha}`));
+    const kitFiles = at(card, 'kitFiles');
+    if (typeof kitFiles === 'object' && kitFiles !== null && !Array.isArray(kitFiles))
+      patterns = Object.keys(kitFiles).map((file) => patternRegex(`/${file}`));
+  } catch {
+    patterns = [];
+  }
+  if (patterns.length === 0)
+    return ['the birth card on main (.kit/owned.json) cannot be read or names no file of the kit: the owner lands it'];
+  const touched = files.filter((file) => patterns.some((regex) => regex.test(file)));
+  return fileReasons('touches a file of the kit', touched);
+}
+
 /**
  * The path check: the files of the PR (all pages, also old names of a rename) against CODEOWNERS on the tip of
- * main and the floor. Any unreadable input gives a reason, never a crash and never a merge.
+ * main and the floor, against the kit files, and for a test that is removed or renamed. Any unreadable input gives a reason, never a crash and never a merge.
  * @param {Api} api @param {{ repo: string, prNumber: number, mainSha: string }} options @returns {string[]}
  */
 export function pathReasons(api, { repo, prNumber, mainSha }) {
   try {
-    const answer = api(`repos/${repo}/contents/.github/CODEOWNERS?ref=${mainSha}`);
-    const codeowners = Buffer.from(text(at(answer, 'content')), 'base64').toString('utf8');
+    const codeowners = contentOf(api, `repos/${repo}/contents/.github/CODEOWNERS?ref=${mainSha}`);
     if (codeowners.trim() === '') throw new Error('empty CODEOWNERS');
     const items = pages(api, `repos/${repo}/pulls/${String(prNumber)}/files`);
     const total = Number(at(api(`repos/${repo}/pulls/${String(prNumber)}`), 'changed_files'));
     if (!Number.isInteger(total) || items.length < total) throw new Error('file list incomplete');
-    const touched = ownerFiles([...new Set(items.flatMap(namesOf))], { codeowners });
-    return touched.length === 0 ? [] : [`touches an owner path (${named(touched)}): the owner lands it`];
+    const files = [...new Set(items.flatMap(namesOf))];
+    const gone = [...new Set(items.flatMap(goneTest))];
+    return [
+      ...fileReasons('touches an owner path', ownerFiles(files, { codeowners })),
+      ...kitReasons(api, { repo, mainSha, files }),
+      ...fileReasons('removes or renames a test', gone),
+    ];
   } catch {
     return ['the files of the PR or CODEOWNERS on main cannot be read: the owner lands it'];
   }

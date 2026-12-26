@@ -36,7 +36,11 @@ function reasons(branch: string | undefined): string[] {
     if (endpoint.includes('/rules/branches/main')) return RULES;
     if (endpoint.includes('/contents/.github/CODEOWNERS'))
       return { content: Buffer.from(CODEOWNERS).toString('base64') };
-    if (endpoint.includes('/pulls/7/files')) return [{ filename: 'src/core/shared/money.ts' }];
+    if (endpoint.includes('/contents/.kit/owned.json'))
+      return {
+        content: Buffer.from(JSON.stringify({ kitFiles: { 'eslint.config.js': 'sha256:0' } })).toString('base64'),
+      };
+    if (endpoint.includes('/pulls/7/files')) return [{ filename: 'src/api/routes/notes.ts', status: 'modified' }];
     if (endpoint.includes('/pulls/7')) return pull;
     if (endpoint.includes('/check-runs')) return { check_runs: runs };
     throw new Error(`unexpected ${endpoint}`);
