@@ -188,14 +188,14 @@ What each PR in the starter gets:
 |---|---|
 | Release PR | green; the release PR that brings a change of the check is still judged by the one on `main` |
 | Hand-made edit, or one of Renovate or Dependabot | red with its files. Close it: the change goes into the kit. Renovate should be off there (a step of the owner in starter-release, Test plan; an agent cannot read it) |
-| No change, or one that puts a deviating `main` back to what its tag gives, except the card | green |
+| No change, or one that puts a deviating `main` back to what its tag gives, except the card (its `releaseHash` can be put back, the other fields that the check reads cannot) | green |
 | One that puts an edited card on `main` back | red when `starter`, `kit` or `commit` was edited or `tag` raised, because the check goes by the card on `main` (tried). The way out is "When check:kit is broken on main" |
 | Two release PRs open, one lands | the other conflicts on the tag line of the card and is red (tried): close it, and run the command again for a newer tag |
 | A tag older than on `main`, or the tag of `main` moved | red; the way out is a new release |
 
 - **The only normal way to change the starter is a kit release.** A PR that puts back an edited file on `main` is the one exception, and it brings nothing new. A check that is broken itself has the way out of `starter/docs/landing-boundary.md`.
 - **Limit: a green check can be older than `main`.** The ruleset does not ask for an up-to-date branch. A branch from before 0.5.0 that sets a file to its 0.5.0 text is green on 0.5.0; when 0.6.0 lands and gives that file its older text again, the branch still lands without a conflict and changes it (tried).
-  The next PR is red and names the file, and `starter:release` refuses the link for the tag while that tag still has to come. After the tag only the next PR shows it.
+  The next PR that is no release is red and names the file; a release PR replaces the whole tree and so repairs it (AC-6); `starter:release` refuses the link for the tag while that tag still has to come. After the tag only such a next PR shows it.
 - **Limit: a PR from a fork.** It can bring an own workflow with a job named `check:kit`, and GitHub does not say which of the two counts. The real check is red and names that workflow as extra. So the owner lands only a branch `release/template-v…` of the repository itself, or a repair that they asked for.
 - **Limit: another name for the starter.** After a rename the card names the old one, so the check takes the road of an app and refuses the next release PR as `has no release`. The owner lands that one as with a broken check.
 - **Limit: an app whose `main` names itself as `starter`** is judged as the starter: red with every own file. Before, it was green with a warning.
@@ -226,7 +226,7 @@ What each PR in the starter gets:
 **`docs/operations/kit-release.md`, "The kit check in the starter"**, the whole new section; the build makes a link of `spec check-kit-starter`, as the section has for check-kit today:
 
 ````markdown
-In the starter `check:kit` (spec check-kit-starter) assembles the kit tag that the birth card names and wants exactly that tree. So every PR but a release PR is red: close it, and make the change in the kit.
+In the starter `check:kit` (spec check-kit-starter) assembles the kit tag that the birth card names and wants exactly that tree. So every PR that changes something else than a release is red: close it, and make the change in the kit.
 It runs from `main` there: until the release that holds this check has landed, it is green with the warning `NOT CHECKED`.
 It proves that the tree is what the tag gives, not that what the tag gives is right. For that there is only reading `release.diff`.
 
