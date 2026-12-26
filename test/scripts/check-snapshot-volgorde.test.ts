@@ -24,6 +24,7 @@ import { expectAbsent } from '../support/absence.ts';
 // With STUB_FAALT=<doel> the runner ends for that target with exit code 1 and writes nothing.
 const root = path.join(import.meta.dirname, '../..');
 const script = readFileSync(path.join(root, 'scripts/check-snapshot.sh'), 'utf8');
+const starterScript = readFileSync(path.join(root, 'starter/scripts/check-snapshot.sh'), 'utf8');
 const dirs: string[] = [];
 
 const VROEG = '20261008000000_vroeg.sql';
@@ -92,6 +93,8 @@ interface Opzet {
   hernoemingen?: readonly string[];
   // The core schema that the runner generates; default equal to the committed one.
   coreGen?: string;
+  // The check-snapshot.sh under test; default the one of the template.
+  source?: string;
 }
 
 function write(dir: string, name: string, content: string): void {
@@ -109,10 +112,17 @@ function git(dir: string, ...args: string[]): void {
 
 // A git repo with the real check-snapshot.sh, the fixed dumps per target and the simulated runner and helper script.
 function fixture(opzet: Opzet = {}): string {
-  const { repo = dump(), gen = dump(), volgorde = dump(), hernoemingen = [], coreGen = CORE_BESTAND } = opzet;
+  const {
+    repo = dump(),
+    gen = dump(),
+    volgorde = dump(),
+    hernoemingen = [],
+    coreGen = CORE_BESTAND,
+    source = script,
+  } = opzet;
   const dir = mkdtempSync(path.join(tmpdir(), 'check-snapshot-volgorde-'));
   dirs.push(dir);
-  write(dir, 'scripts/check-snapshot.sh', script);
+  write(dir, 'scripts/check-snapshot.sh', source);
   write(dir, 'scripts/runner.sh', RUNNER);
   chmodSync(path.join(dir, 'scripts/runner.sh'), 0o755);
   write(dir, 'scripts/kit/migratie-volgorde.mjs', HULPSCRIPT);
@@ -278,4 +288,83 @@ test('account-module/AC-5: if only the core schema differs from the migrations, 
   expect(result.stdout).toContain('+export interface Accounts { name: string; extra: number }');
   expect(result.stderr).toContain(BESTAANDE_MELDING);
   expect(result.stdout).not.toContain('✓ check:snapshot');
+});
+
+// Spec kit-migrations (docs/template/specs/kit-migrations.md), AC-26 to AC-31: the messages of a failing build, in the
+// script of the template and in that of the starter. Each message is written here by hand from the spec.
+const TEMPLATE_CASE =
+  'if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)';
+const STARTER_CASE =
+  'if this PR brings a migration of the kit, also when the one that fails is your own and already on main, the update waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp';
+const versionOrderMessage = (kitCase: string): string =>
+  `✗ check:snapshot: the build in version order fails, so nothing is compared. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If a migration fails that is your own and not on main yet, repair it; ${kitCase}.`;
+const arrivalMessage = (kitCase: string): string =>
+  `✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then ${VROEG}, ${TUSSEN}) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is your own and not on main yet, give it a newer timestamp; ${kitCase}.`;
+
+test('kit-migrations/AC-26: if the build in version order fails, the script says so and stops', () => {
+  const dir = fixture({ hernoemingen: REGELS });
+
+  const result = run(dir, 'gen');
+
+  expect({ status: result.status, stderr: result.stderr }).toStrictEqual({
+    status: 1,
+    stderr: `runner: gen fails (simulated)\n${versionOrderMessage(TEMPLATE_CASE)}\n`,
+  });
+  expect(result.stdout).not.toContain('✓ check:snapshot');
+  expect(aanroepen(dir)).toStrictEqual(['gen']);
+});
+
+test('kit-migrations/AC-27: if the build in version order leaves no dump, the outcome is that of a failed build', () => {
+  const dir = fixture({ hernoemingen: REGELS });
+  // A runner that logs the target, ends well and writes nothing.
+  write(dir, 'scripts/runner.sh', '#!/bin/bash\nmkdir -p logs\necho "$1" >> logs/runner-aanroepen\n');
+
+  const result = run(dir);
+
+  expect({ status: result.status, stderr: result.stderr }).toStrictEqual({
+    status: 1,
+    stderr: `${versionOrderMessage(TEMPLATE_CASE)}\n`,
+  });
+  expect(result.stdout).not.toContain('✓ check:snapshot');
+  expect(aanroepen(dir)).toStrictEqual(['gen']);
+});
+
+test('kit-migrations/AC-28: a newer timestamp is advised only for a failing migration that is your own and not on main yet', () => {
+  const dir = fixture({ hernoemingen: REGELS });
+
+  const result = run(dir, 'gen-volgorde');
+
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe(`runner: gen-volgorde fails (simulated)\n${arrivalMessage(TEMPLATE_CASE)}\n`);
+});
+
+test('kit-migrations/AC-29: in the starter a failing build in version order waits for the kit', () => {
+  const dir = fixture({ source: starterScript });
+
+  const result = run(dir, 'gen');
+
+  expect({ status: result.status, stderr: result.stderr }).toStrictEqual({
+    status: 1,
+    stderr: `runner: gen fails (simulated)\n${versionOrderMessage(STARTER_CASE)}\n`,
+  });
+});
+
+test('kit-migrations/AC-30: in the starter a failing build in order of arrival names the migrations and waits for the kit', () => {
+  const dir = fixture({ source: starterScript, hernoemingen: REGELS });
+
+  const result = run(dir, 'gen-volgorde');
+
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe(`runner: gen-volgorde fails (simulated)\n${arrivalMessage(STARTER_CASE)}\n`);
+});
+
+test('kit-migrations/AC-31: in the starter two different schemas give the starter text and no advice of a new migration', () => {
+  const dir = fixture({ source: starterScript, hernoemingen: REGELS, volgorde: dump({ kleur: 'blauw' }) });
+
+  const result = run(dir);
+
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe(
+    `✗ check:snapshot: in order of arrival (first the existing migrations, then ${VROEG}, ${TUSSEN}) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; give an older migration of your own, not on main yet, a newer timestamp; ${STARTER_CASE}.\n`,
+  );
 });

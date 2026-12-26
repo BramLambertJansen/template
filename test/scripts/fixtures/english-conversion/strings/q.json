@@ -2526,6 +2526,12 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/scripts/check-snapshot-volgorde.test.ts",
+      "text": "if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/scripts/check-toolchain.test.ts",
       "text": "Toolchain: achterstand of volgende major",
       "class": "other-track",
