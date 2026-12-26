@@ -6,10 +6,6 @@ export const errors = defineErrorCodes([
   'INVALID_TOTP',
   // Backup codes (ADR 0113).
   'INVALID_BACKUP_CODE',
-  // From spec eigen-account.
-  'WRONG_PASSWORD',
-  'SESSION_NOT_FRESH',
-  'EMAIL_LINK_INVALID',
   // Spec bestandsopslag (part B; ADR 0040 point 10 and 13): checked in the handler against FILE_LIMITS and with stat on
   // complete.
   'FILE_TYPE_NOT_ALLOWED',

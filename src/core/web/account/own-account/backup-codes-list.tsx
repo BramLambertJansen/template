@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { copy } from '#web/copy/ui.ts';
-import { Button, List, ListItem, Notice, useErrorText } from '#web/ui/index.ts';
+import { useAccount } from '../provider.tsx';
+import { Button } from '../../ui/button.tsx';
+import { useErrorText } from '../../ui/error-texts.tsx';
+import { List, ListItem } from '../../ui/list.tsx';
+import { Notice } from '../../ui/notice.tsx';
 
 interface BackupCodesListProps {
   readonly codes: readonly string[];
@@ -12,6 +15,7 @@ interface BackupCodesListProps {
 // accountbeheer-uitbreiding).
 export function BackupCodesList({ codes, onDone }: BackupCodesListProps) {
   const errorText = useErrorText();
+  const { texts } = useAccount();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const done = async () => {
@@ -33,7 +37,7 @@ export function BackupCodesList({ codes, onDone }: BackupCodesListProps) {
         ))}
       </List>
       <Button busy={busy} onClick={() => void done()}>
-        {copy.backupCodes.saved}
+        {texts.backupCodes.saved}
       </Button>
     </div>
   );

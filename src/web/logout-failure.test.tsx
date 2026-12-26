@@ -8,6 +8,7 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 import { meQuery } from '#web/lib/session.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // Logging out: only a successful sign-out clears the cache and leaves the page.
 afterEach(() => {
@@ -31,7 +32,7 @@ async function logOut(signOutStatus: number) {
       : json(401, { code: 'UNAUTHENTICATED' });
   });
   const queryClient = createQueryClient();
-  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: ['/account'] }));
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [accountPaths.account] }));
   render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={queryClient}>
@@ -50,7 +51,7 @@ test('een mislukte uitlog toont de fout en laat de pagina en de cache staan', as
   const { router, queryClient } = await logOut(500);
 
   expect((await screen.findByRole('alert')).textContent).toContain(errorTexts.INTERNAL_ERROR);
-  expect(router.state.location.pathname).toBe('/account');
+  expect(router.state.location.pathname).toBe(accountPaths.account);
   expect(queryClient.getQueryData(meQuery.queryKey)?.id).toBe('u1');
   expect(screen.getByRole('textbox', { name: 'Naam' })).toBeDefined();
 });

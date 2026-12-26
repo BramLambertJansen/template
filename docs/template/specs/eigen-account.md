@@ -170,7 +170,7 @@ new password or factor. No automatic retry. Recovery is making the change again,
 | POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | signed in, fresh session; with TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED`, `INTERNAL_ERROR` (mail cannot be sent) |
 | POST | `/api/me/email/bevestigen` `{ token }` → `{ stap: 'oud' \| 'nieuw' }` | `me:update` | `EMAIL_LINK_INVALID`, `VALIDATION`, `INTERNAL_ERROR` (mail 2 cannot be sent) |
 
-- **Name** via an own route (zod from `src/shared/contracts/me.ts`, limit `MAX_NAME_LENGTH`) and `ctx.services.profile.rename`
+- **Name** via an own route (zod from `src/core/shared/account/contracts.ts`, limit `MAX_NAME_LENGTH`) and `ctx.services.profile.rename`
   (`internalAdapter.updateUser`), not via `/update-user`: that also accepts `image` and does not know our limits (OV-2).
 - **Password** via `changePassword` (checks the current one; revoking other sessions is mandatory, framework §6); errors via `authErrorCode`.
 - **Sessions** via own routes and `ctx.services.sessions` (`internalAdapter.listSessions`/`deleteSession`; `/list-sessions` sends tokens to
@@ -359,14 +359,14 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 ## Also affects
 
-- `src/shared/permissions.ts`: `me:update`; contracts in `src/shared/contracts/me.ts`; error codes `WRONG_PASSWORD`, `SESSION_NOT_FRESH`,
-  `EMAIL_LINK_INVALID` with texts in `src/web/copy/errors.ts`; limit `EMAIL_CHANGE_TTL_SECONDS` in `src/core/shared/limits.ts`.
+- `src/core/shared/permissions.ts`: `me:update`; contracts in `src/core/shared/account/contracts.ts`; error codes `WRONG_PASSWORD`, `SESSION_NOT_FRESH`,
+  `EMAIL_LINK_INVALID` with texts in `src/core/web/copy/errors.ts`; limit `EMAIL_CHANGE_TTL_SECONDS` in `src/core/shared/limits.ts`.
 - `src/core/api/auth` (options, hooks, `SessionInfo.sessionId`, services `profile` and `sessions`), `src/core/web/lib/auth.ts` (new steps in
   `authErrorCode`), mail layout (four new mails), `AuthConfig` gets a general `sendMail` next to `sendInvitation`.
 - Mutations invalidate `me` and `me/sessions`; after an email change also `accounts`.
 - **Protected paths:** new ADR (number via `feiten.mjs`) as an addition to ADR 0013 for `changeEmail`, `disabledPaths` and hooks; framework §6:
   `session_strength` is no longer set "only in the after-hook on 2FA verification", but is also carried over on `/change-password`.
-- **English field names (ADR 0116, OV-10):** `src/api/routes/me.ts`, the web (`src/web/features/account/`, `src/web/lib/session.ts`,
+- **English field names (ADR 0116, OV-10):** `src/core/api/account/own-account.ts`, the web (`src/core/web/account/own-account/`, `src/web/lib/session.ts`,
   `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests with hand-made `/api/me` responses, e2e and
   `test/security/` follow the contract in the same PR; a changelog fragment with "Bij een update" names the old and new names for an app's own callers.
 - **Ending what was open and the strength condition (AC-16 to AC-30):** `hooks.ts`, `reset-password.ts` (`createResetSessionBump` gives way to the shared mechanism),

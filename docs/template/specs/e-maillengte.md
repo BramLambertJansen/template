@@ -60,7 +60,7 @@ is measured by the test like `test/api/eigen-account-deel2.int.test.ts` (`mailCo
   session of strength `password` 403 `MFA_REQUIRED`; without a session 401. The length comes after the session requirements.
   Test: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-5** — `MAX_EMAIL_LENGTH` (254) is a hard limit in `src/core/shared/limits.ts`; `src/shared/limits.ts`
-  passes that value on and defines no number of its own. Hook and `changeEmailInput` (`src/shared/schemas/auth.ts`) set the same
+  passes that value on and defines no number of its own. Hook and `changeEmailInput` (`src/core/shared/account/schemas.ts`) set the same
   limit: 254 characters pass, 255 are refused (unit test on the schema, integration test on the hook).
   Test: `src/shared/email-length.test.ts`
 
@@ -74,7 +74,7 @@ is measured by the test like `test/api/eigen-account-deel2.int.test.ts` (`mailCo
 
 ## Reuse and UX
 
-n/a — no UI change; the form (`changeEmailInput` in `src/shared/schemas/auth.ts`) already refuses client-side with
+n/a — no UI change; the form (`changeEmailInput` in `src/core/shared/account/schemas.ts`) already refuses client-side with
 "Hooguit 254 tekens.".
 
 ## Data changes (with grants)

@@ -537,3 +537,46 @@ test.each([
 ])('account-module/AC-11: route-guard refuses %s', async (_, code) => {
   expect(await railsIn(INVITATION_ROUTE, code)).toStrictEqual(['rails/route-guard']);
 });
+
+// The two screens of the own account (spec account-module, PR 5): each set of options opens only its own screen.
+const OWN_SCREENS = [
+  {
+    screen: 'account',
+    component: 'AccountPage',
+    other: 'EmailConfirmPage',
+    file: 'src/web/routes/_app/account.tsx',
+    path: '/_app/account',
+  },
+  {
+    screen: 'emailConfirm',
+    component: 'EmailConfirmPage',
+    other: 'AccountPage',
+    file: 'src/web/routes/_app/email-bevestigen.tsx',
+    path: '/_app/email-bevestigen',
+  },
+] as const;
+
+// Both screens imported, so only the pairing of options and screen can refuse.
+const ownThin = (path: string, screen: string, component: string) =>
+  [
+    "import { createFileRoute } from '@tanstack/react-router';",
+    "import { AccountPage } from '#core/web/account/own-account/account-page.tsx';",
+    "import { EmailConfirmPage } from '#core/web/account/own-account/email-confirm-page.tsx';",
+    ROUTES_IMPORT,
+    `export const Route = createFileRoute('${path}')({ ...accountRoutes.${screen}, component: ${component} });`,
+    '',
+  ].join('\n');
+
+test.each(OWN_SCREENS)(
+  'account-module/AC-11: route-guard accepts the thin form of $screen',
+  async ({ file, path: routePath, screen, component }) => {
+    expect(await railsIn(file, ownThin(routePath, screen, component))).toStrictEqual([]);
+  },
+);
+
+test.each(OWN_SCREENS)(
+  'account-module/AC-11: route-guard refuses the options of $screen with $other',
+  async ({ file, path: routePath, screen, other }) => {
+    expect(await railsIn(file, ownThin(routePath, screen, other))).toStrictEqual(['rails/route-guard']);
+  },
+);

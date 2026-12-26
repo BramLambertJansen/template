@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // Spec eigen-account: /account and the profile menu with the app's file routes; the API is mocked here (the real flows
 // are in e2e/eigen-account.spec.ts).
@@ -55,12 +56,12 @@ function show(path: string, me: { name: string } | null) {
 
 describe('/account (spec eigen-account)', () => {
   test('anoniem: naar /login met de terugweg', async () => {
-    const { router } = show('/account', null);
+    const { router } = show(accountPaths.account, null);
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login');
     });
-    expect(router.state.location.search).toEqual({ redirect: '/account' });
+    expect(router.state.location.search).toEqual({ redirect: accountPaths.account });
   });
 
   test('AC-1: het profielmenu heeft "Mijn account" boven "Uitloggen" en opent /account', async () => {
@@ -73,11 +74,11 @@ describe('/account (spec eigen-account)', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Mijn account' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toBeTruthy();
-    expect(router.state.location.pathname).toBe('/account');
+    expect(router.state.location.pathname).toBe(accountPaths.account);
   });
 
   test('de secties staan in de volgorde van de spec; de naam is ingevuld', async () => {
-    show('/account', { name: 'Anna de Vries' });
+    show(accountPaths.account, { name: 'Anna de Vries' });
 
     await screen.findByRole('heading', { level: 1, name: 'Mijn account' });
     // The sections appear once `me` and the sessions have loaded (timing only: the list of sessions was added).
@@ -88,7 +89,7 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('AC-2: naam opslaan: PATCH /api/me, melding en nieuwe initialen in het profielmenu', async () => {
-    const { calls } = show('/account', { name: 'Anna de Vries' });
+    const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
 
     fireEvent.change(await screen.findByRole('textbox', { name: 'Naam' }), { target: { value: 'Nieuwe Naam' } });
     fireEvent.click(screen.getByRole('button', { name: 'Naam opslaan' }));
@@ -101,7 +102,7 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('wachtwoord: herhaling anders geeft de spectekst en geen request', async () => {
-    const { calls } = show('/account', { name: 'Anna de Vries' });
+    const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
 
     fireEvent.change(await screen.findByLabelText('Huidig wachtwoord'), { target: { value: 'oud-wachtwoord' } });
     fireEvent.change(screen.getByLabelText('Nieuw wachtwoord'), { target: { value: 'nieuw-wachtwoord-1' } });

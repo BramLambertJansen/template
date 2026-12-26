@@ -19,7 +19,7 @@ test('eigen-account/AC-1 en eigen-account/AC-2: via het profielmenu naar /accoun
   const user = await createAccount('user', { name: 'Gert Gebruiker' });
   await signIn(page, user);
   await openAccount(page);
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await axeAtBothWidths(page);
 
   const naam = page.getByRole('textbox', { name: 'Naam' });
@@ -36,7 +36,7 @@ test('eigen-account/AC-1 en eigen-account/AC-2: via het profielmenu naar /accoun
 test('naam leeg: veldfout uit de spec, geen request', async ({ page }) => {
   const user = await createAccount('user');
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await page.getByRole('textbox', { name: 'Naam' }).fill('  ');
   await page.getByRole('button', { name: 'Naam opslaan' }).click();
 
@@ -51,7 +51,7 @@ test('eigen-account/AC-3: wachtwoord wijzigen beëindigt de andere sessie; allee
   const user = await createAccount('user');
   await signIn(page, user);
   const other = await secondDevice(browser, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
 
   await page.getByLabel('Huidig wachtwoord').fill(PASSWORD);
   await page.getByLabel('Nieuw wachtwoord', { exact: true }).fill(NEW_PASSWORD);
@@ -71,7 +71,7 @@ test('eigen-account/AC-4: een admin met MFA wijzigt zijn wachtwoord en houdt /ad
 }) => {
   const admin = await createAccount('admin', { totp: true });
   await signIn(page, admin);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await page.getByLabel('Huidig wachtwoord').fill(PASSWORD);
   await page.getByLabel('Nieuw wachtwoord', { exact: true }).fill(NEW_PASSWORD);
   await page.getByLabel('Nieuw wachtwoord herhalen').fill(NEW_PASSWORD);
@@ -90,7 +90,7 @@ test('eigen-account/AC-5: fout huidig wachtwoord: de spectekst met de focus erop
   const user = await createAccount('user');
   await signIn(page, user);
   const other = await secondDevice(browser, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await page.getByLabel('Huidig wachtwoord').fill(NEW_PASSWORD);
   await page.getByLabel('Nieuw wachtwoord', { exact: true }).fill(NEW_PASSWORD);
   await page.getByLabel('Nieuw wachtwoord herhalen').fill(NEW_PASSWORD);

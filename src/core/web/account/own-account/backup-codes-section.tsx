@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { generateBackupCodesInput } from '#shared/schemas/auth.ts';
-import { copy } from '#web/copy/ui.ts';
-import { Card, CardContent, Form, FormField, PasswordInput, Section, Text, useZodForm } from '#web/ui/index.ts';
+import { generateBackupCodesInput } from '../../../shared/account/schemas.ts';
+import { useAccount } from '../provider.tsx';
+import { Card, CardContent } from '../../ui/card.tsx';
+import { Form, FormField, useZodForm } from '../../ui/form.tsx';
+import { PasswordInput } from '../../ui/password-input.tsx';
+import { Section } from '../../ui/section.tsx';
+import { Text } from '../../ui/text.tsx';
 import { BackupCodesList } from './backup-codes-list.tsx';
 import { useGenerateBackupCodes } from './queries.ts';
 
 const empty = { huidig: '' };
 // Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret (as in
-// src/web/copy/errors.ts).
+// src/core/web/copy/errors.ts).
 const currentField = 'huidig';
 
 // Spec accountbeheer-uitbreiding, accounts/AC-18 and AC-21 (ADR 0113): new recovery codes with the password; the server
 // requires an MFA session. The new codes live only in the state of this component and replace the form
 // until "Ik heb ze bewaard".
 export function BackupCodesSection() {
+  const { account, backupCodes, login } = useAccount().texts;
   const generate = useGenerateBackupCodes();
   const [codes, setCodes] = useState<readonly string[] | null>(null);
   const form = useZodForm(generateBackupCodesInput, empty);
@@ -24,7 +29,7 @@ export function BackupCodesSection() {
     // The codes now live only in this state: gone from the React Query MutationCache.
     generate.reset();
   };
-  const texts = copy.account.backupCodes;
+  const texts = account.backupCodes;
   return (
     <Section title={texts.title}>
       <Card>
@@ -40,18 +45,14 @@ export function BackupCodesSection() {
               >
                 <FormField form={form} name="huidig" label={texts.current}>
                   {(field) => (
-                    <PasswordInput
-                      {...field}
-                      autoComplete="current-password"
-                      visibilityLabel={copy.login.visibilityLabel}
-                    />
+                    <PasswordInput {...field} autoComplete="current-password" visibilityLabel={login.visibilityLabel} />
                   )}
                 </FormField>
               </Form>
             </>
           ) : (
             <>
-              <Text tone="muted">{copy.backupCodes.explanation}</Text>
+              <Text tone="muted">{backupCodes.explanation}</Text>
               <BackupCodesList
                 codes={codes}
                 onDone={() => {

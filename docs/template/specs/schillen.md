@@ -63,7 +63,7 @@ n/a — no external service.
   keeps a ref "a screen has already been shown". Not the provider sets it, but the first screen itself: `ShellFrame` and
   `CenteredCard` call `useMarkScreenShown()`. `ShellFrame` passes down an "inside a frame" context; inside a frame,
   with `CenteredCard preview` and without a provider `useMarkScreenShown` does nothing. This way a `CenteredCard` in a shell
-  (such as `src/web/features/account/email-confirm-page.tsx` under `/_app`) cannot set the ref before the frame reads it:
+  (such as `src/core/web/account/own-account/email-confirm-page.tsx` under `/_app`) cannot set the ref before the frame reads it:
   effects of children run before those of the parent. So only the commit of the first real screen counts as first render,
   even if that comes later than the provider (the guard loads the session async and `AppLayout` renders `null` while it is
   missing, `src/web/features/layout/app-layout.tsx`). The frame reads the ref on its first effect run and records the

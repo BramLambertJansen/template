@@ -5,6 +5,8 @@ import { defineAccountPaths } from './paths.ts';
 const DEFAULTS = {
   login: '/login',
   invitation: '/uitnodiging',
+  account: '/account',
+  emailConfirm: '/email-bevestigen',
   accounts: '/admin/accounts',
   home: '/',
   adminHome: '/admin',
@@ -24,7 +26,7 @@ const WRONG = [
   ['below /assets/', '/assets/aanmelden'],
 ] as const;
 
-const KEYS = ['login', 'invitation', 'accounts', 'home', 'adminHome'] as const;
+const KEYS = ['login', 'invitation', 'account', 'emailConfirm', 'accounts', 'home', 'adminHome'] as const;
 
 describe('defineAccountPaths', () => {
   test("account-module/AC-12: without own values it gives today's paths", () => {

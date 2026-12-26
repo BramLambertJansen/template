@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
+import { changeEmailInput, changePasswordInput } from '#core/shared/account/schemas.ts';
 import { MAX_PASSWORD_LENGTH } from '#core/shared/limits.ts';
 import { MAX_EMAIL_LENGTH } from '../limits.ts';
-import { changeEmailInput, changePasswordInput, loginInput } from './auth.ts';
+import { loginInput } from './auth.ts';
 
 const password = 'a'.repeat(MAX_PASSWORD_LENGTH);
 const email = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(56)}.test`;

@@ -76,6 +76,9 @@ describe('moved error codes', () => {
     'INVITATION_INVALID',
     'RESET_LINK_INVALID',
     'AUTH_BUSY',
+    'WRONG_PASSWORD',
+    'SESSION_NOT_FRESH',
+    'EMAIL_LINK_INVALID',
   ])('account-module/AC-22: %s is a core code with status 409 and no own code', (code) => {
     const core: readonly string[] = coreErrorCodes;
 

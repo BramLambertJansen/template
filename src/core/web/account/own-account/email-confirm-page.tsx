@@ -1,25 +1,32 @@
-import { useState } from 'react';
-import { errorTexts } from '#web/copy/errors.ts';
-import { copy } from '#web/copy/ui.ts';
-import { Button, CenteredCard, Notice, TextLink, useErrorText } from '#web/ui/index.ts';
+import { useSearch } from '@tanstack/react-router';
+import { useState, type ReactNode } from 'react';
+import { useAccount } from '../provider.tsx';
+import { Button } from '../../ui/button.tsx';
+import { CenteredCard } from '../../ui/centered-card.tsx';
+import { useErrorText } from '../../ui/error-texts.tsx';
+import { Notice } from '../../ui/notice.tsx';
+import { TextLink } from '../../ui/text-link.tsx';
 import { useConfirmEmail } from './queries.ts';
+import { emailConfirmSearch } from './search.ts';
 
 type Outcome =
   { readonly kind: 'done'; readonly step: 'oud' | 'nieuw' } | { readonly kind: 'error'; readonly text: string };
 
 // Spec eigen-account, AC-8 and AC-11: the link from the mail opens this screen; confirming is a POST on a click
 // (framework §6: a GET link confirms nothing). Step 1 (old address) sends the link to the new address, step 2 changes
-// the address.
-export function EmailConfirmPage({ token }: { readonly token: string | undefined }) {
+// the address. No props: the token comes from the address.
+export function EmailConfirmPage(): ReactNode {
+  const { token } = emailConfirmSearch.parse(useSearch({ strict: false }));
+  const { paths, texts: all } = useAccount();
   const confirm = useConfirmEmail();
   const errorText = useErrorText();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const texts = copy.account.confirmEmail;
+  const texts = all.account.confirmEmail;
 
   if (token === undefined) {
     return (
       <CenteredCard title={texts.title}>
-        <Notice tone="error">{errorTexts.EMAIL_LINK_INVALID}</Notice>
+        <Notice tone="error">{errorText({ code: 'EMAIL_LINK_INVALID' })}</Notice>
       </CenteredCard>
     );
   }
@@ -42,7 +49,7 @@ export function EmailConfirmPage({ token }: { readonly token: string | undefined
         {finished === 'nieuw' ? (
           <>
             <Notice>{texts.newDone}</Notice>
-            <TextLink href="/account">{texts.toAccount}</TextLink>
+            <TextLink href={paths.account}>{texts.toAccount}</TextLink>
           </>
         ) : null}
         {finished === null ? (

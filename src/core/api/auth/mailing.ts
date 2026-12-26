@@ -1,3 +1,4 @@
+import type { AccountPaths } from '../../shared/account/paths.ts';
 import {
   addressTakenMail,
   confirmOldAddressMail,
@@ -8,8 +9,8 @@ import { passwordResetMail } from '../mail/password-reset.ts';
 import type { SendMail } from '../mail/smtp.ts';
 
 // What an email change sends (spec eigen-account). Present as soon as AuthConfig.sendMail exists; without it
-// `changeEmail` is off. Both links point to the screen of the SPA, which confirms with a POST (framework §6).
-export const EMAIL_CONFIRM_PATH = '/email-bevestigen';
+// `changeEmail` is off. Both links point to the screen of the SPA (path `emailConfirm`), which confirms with a POST
+// (framework §6).
 
 export interface MailAccount {
   readonly name: string;
@@ -34,13 +35,14 @@ export interface MailingConfig {
   readonly sendMail?: SendMail | undefined;
   // Without it: the host name of the origin.
   readonly appName?: string | undefined;
+  readonly paths: Pick<AccountPaths, 'emailConfirm'>;
 }
 
 export function createMailing(config: MailingConfig): Mailing | null {
   const { sendMail } = config;
   if (sendMail === undefined) return null;
   const appName = config.appName ?? new URL(config.origin).hostname;
-  const linkFor = (token: string) => `${config.origin}${EMAIL_CONFIRM_PATH}?token=${encodeURIComponent(token)}`;
+  const linkFor = (token: string) => `${config.origin}${config.paths.emailConfirm}?token=${encodeURIComponent(token)}`;
   return {
     confirmOld: (user, newEmail, token) =>
       sendMail(confirmOldAddressMail({ appName, name: user.name, to: user.email, newEmail, url: linkFor(token) })),

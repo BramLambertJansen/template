@@ -27,6 +27,7 @@ const allowed: Record<string, readonly string[]> = {
   // The kit part of the table (spec kit-and-app-parts); no grant here, so no own role has it.
   'design-system:read': ['admin'],
   'me:read': ['user', 'admin'],
+  'me:update': ['user', 'admin'],
   'accounts:read': ['admin'],
   'accounts:invite': ['admin'],
   'accounts:manage': ['admin'],

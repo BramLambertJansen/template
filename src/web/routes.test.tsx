@@ -206,7 +206,7 @@ describe('/design-system (spec design-system)', () => {
   });
 
   test('web-kit-correctheid/AC-1: user op /email-bevestigen: de kaart binnen de schil, precies één main', async () => {
-    show('/email-bevestigen?token=abc', user);
+    show(`${accountPaths.emailConfirm}?token=abc`, user);
 
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getAllByRole('button', { name: /^Profielmenu/ })).toHaveLength(1);

@@ -13,9 +13,6 @@
     "src/api/services-files.test.ts",
     "src/api/services.ts",
     "src/shared/contracts/accounts-cursor.test.ts",
-    "src/shared/contracts/me-sessions.test.ts",
-    "src/shared/contracts/me.test.ts",
-    "src/shared/contracts/me.ts",
     "src/shared/contracts/rate-limit.test.ts",
     "src/shared/email-length.test.ts",
     "src/shared/errors.test.ts",
@@ -27,7 +24,6 @@
     "src/shared/schemas/auth.test.ts",
     "src/shared/schemas/auth.ts",
     "src/shared/schemas/backup-code-input.test.ts",
-    "src/shared/schemas/change-password.test.ts",
     "src/shared/schemas/login-email-length.test.ts"
   ],
   "acIds": {
@@ -60,37 +56,6 @@
       "owner": "phase-7"
     },
     { "file": "src/api/privacy.ts", "text": "bestanden", "class": "other-track", "owner": "api-contracts" },
-    { "file": "src/api/services.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
-    { "file": "src/api/services.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
-    {
-      "file": "src/shared/contracts/me-sessions.test.ts",
-      "text": "oud",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "src/shared/contracts/me-sessions.test.ts",
-      "text": "nieuw",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    {
-      "file": "src/shared/contracts/me-sessions.test.ts",
-      "text": "the output stap is \"oud\" or \"nieuw\"",
-      "class": "other-track",
-      "owner": "api-contracts"
-    },
-    { "file": "src/shared/contracts/me.test.ts", "text": "Vul een naam in.", "class": "ui-text" },
-    {
-      "file": "src/shared/contracts/me.test.ts",
-      "text": "empty or only spaces: \"Vul een naam in.\"",
-      "class": "ui-text"
-    },
-    { "file": "src/shared/contracts/me.ts", "text": "Vul een naam in.", "class": "ui-text" },
-    { "file": "src/shared/contracts/me.ts", "text": "oud", "class": "other-track", "owner": "api-contracts" },
-    { "file": "src/shared/contracts/me.ts", "text": "nieuw", "class": "other-track", "owner": "api-contracts" },
-    { "file": "src/shared/contracts/me.ts", "text": "zelf", "class": "other-track", "owner": "api-contracts" },
-    { "file": "src/shared/contracts/me.ts", "text": "ander", "class": "other-track", "owner": "api-contracts" },
     { "file": "src/shared/contracts/rate-limit.test.ts", "text": "lezen", "class": "other-track", "owner": "phase-7" },
     {
       "file": "src/shared/contracts/rate-limit.test.ts",
@@ -104,27 +69,10 @@
     { "file": "src/shared/schemas/auth.ts", "text": "Vul je wachtwoord in.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul de 6 cijfers in.", "class": "ui-text" },
     { "file": "src/shared/schemas/auth.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
-    { "file": "src/shared/schemas/auth.ts", "text": "De wachtwoorden zijn niet gelijk.", "class": "ui-text" },
-    { "file": "src/shared/schemas/auth.ts", "text": "Vul je huidige wachtwoord in.", "class": "ui-text" },
     { "file": "src/shared/schemas/backup-code-input.test.ts", "text": "Vul een herstelcode in.", "class": "ui-text" },
     {
       "file": "src/shared/schemas/backup-code-input.test.ts",
       "text": "only spaces: Vul een herstelcode in.",
-      "class": "ui-text"
-    },
-    {
-      "file": "src/shared/schemas/change-password.test.ts",
-      "text": "a different repetition: \"De wachtwoorden zijn niet gelijk.\"",
-      "class": "ui-text"
-    },
-    {
-      "file": "src/shared/schemas/change-password.test.ts",
-      "text": "De wachtwoorden zijn niet gelijk.",
-      "class": "ui-text"
-    },
-    {
-      "file": "src/shared/schemas/change-password.test.ts",
-      "text": "Vul je huidige wachtwoord in.",
       "class": "ui-text"
     }
   ],
@@ -156,6 +104,19 @@
     },
     {
       "file": "src/shared/contracts/accounts.ts",
+      "reason": "moved to src/core/shared/account/contracts.ts (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/me-sessions.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    { "file": "src/shared/contracts/me.test.ts", "reason": "moved to src/core/shared/account/ (spec account-module)" },
+    {
+      "file": "src/shared/schemas/change-password.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/me.ts",
       "reason": "moved to src/core/shared/account/contracts.ts (spec account-module)"
     }
   ]

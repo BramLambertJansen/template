@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
-import { Heading } from '#core/web/ui/heading.tsx';
-import { Text } from '#core/web/ui/text.tsx';
+import { Heading } from './heading.tsx';
+import { Text } from './text.tsx';
 
 interface SectionProps {
   readonly title: string;

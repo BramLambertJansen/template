@@ -19,6 +19,7 @@ import type { SendMail } from '../mail/smtp.ts';
 import { writeJsonLine } from '../obs/request-log.ts';
 import { outboundForbidden } from '../outbound/marker.ts';
 import { createInvitationMail } from '../account/invitation-mail.ts';
+import { createAccountServices } from '../account/services.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
 // Spec create-server (docs/template/specs/create-server.md), AC-2 to AC-8: composeServer(config, env, parts) with
@@ -455,5 +456,105 @@ describe('create-server/AC-8: starting and stopping', () => {
     await expect(options.onStopped()).rejects.toThrow('closing pool failed');
 
     expect(h.fake.closePool).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Spec account-module, "Own account service refused (OV-5)".
+const GROUPS = ['invitations', 'profile', 'sessions'] as const;
+const nothing = () => Promise.resolve();
+
+// The same server with other services; buildApp records what it gets.
+function serving<Own>(own: (auth: Auth) => Own) {
+  const { config } = harness();
+  const fake = fakeAuth();
+  const made: Own[] = [];
+  const createServices = (auth: Auth): Own => {
+    const services = own(auth);
+    made.push(services);
+    return services;
+  };
+  const buildApp = vi.fn((deps: ServerAppDeps<Own>): App => createApp<Own>({ ...deps, roles }));
+  const { parts } = fakeParts(fake);
+  const compose = () => composeServer({ ...config, createServices, buildApp }, ENV, parts);
+  return { compose, buildApp, made };
+}
+
+// A group of its own, with the same function names as the kit.
+const OWN_GROUPS = {
+  invitations: { invite: nothing, reinvite: nothing, revoke: nothing, sendResetLink: nothing },
+  profile: { rename: nothing, confirmEmail: nothing },
+  sessions: { revokeAll: nothing, list: nothing, revoke: nothing, revokeOthers: nothing },
+};
+
+describe('account-module: an own account service', () => {
+  test.each(GROUPS)('account-module/AC-57: an own group %s is refused by name and buildApp is not called', (name) => {
+    const h = serving((auth) => ({ ...createAccountServices(auth), [name]: OWN_GROUPS[name] }));
+
+    expect(h.compose).toThrow(name);
+    // The error says what to do instead.
+    expect(h.compose).toThrow('createAccountServices');
+    expect(h.buildApp).not.toHaveBeenCalled();
+  });
+
+  test('account-module/AC-57: an own group behind a getter of a class is refused too', () => {
+    class Services {
+      get sessions() {
+        return OWN_GROUPS.sessions;
+      }
+    }
+    const h = serving(() => new Services());
+
+    expect(h.compose).toThrow('sessions');
+    expect(h.buildApp).not.toHaveBeenCalled();
+  });
+
+  test('account-module/AC-58: the kit group of sessions spread with an own revokeAll is refused', () => {
+    const h = serving((auth) => {
+      const account = createAccountServices(auth);
+      return { ...account, sessions: { ...account.sessions, revokeAll: nothing } };
+    });
+
+    expect(h.compose).toThrow('sessions');
+    expect(h.buildApp).not.toHaveBeenCalled();
+  });
+
+  test('account-module/AC-73: the kit group of sessions with one function of the app added is refused', () => {
+    const h = serving((auth) => {
+      const account = createAccountServices(auth);
+      return { ...account, sessions: { ...account.sessions, listAll: nothing } };
+    });
+
+    expect(h.compose).toThrow('sessions');
+    expect(h.buildApp).not.toHaveBeenCalled();
+  });
+
+  test('account-module/AC-60: a name with the value undefined counts as present and is refused', () => {
+    const h = serving((auth) => ({ ...createAccountServices(auth), sessions: undefined }));
+
+    expect(h.compose).toThrow('sessions');
+    expect(h.compose).toThrow('createAccountServices');
+    expect(h.buildApp).not.toHaveBeenCalled();
+  });
+
+  test('account-module/AC-59: the kit services next to an own group with another name are accepted as they are', () => {
+    const h = serving((auth) => ({ ...createAccountServices(auth), ownSessions: { listAll: nothing } }));
+
+    expect(h.compose).not.toThrow();
+
+    expect(h.buildApp).toHaveBeenCalledTimes(1);
+    expect(h.buildApp.mock.calls[0]?.[0].services).toBe(only(h.made));
+  });
+
+  test.each([
+    { which: 'undefined', services: undefined },
+    { which: 'an empty object', services: {} },
+    { which: 'only other groups', services: { files: {}, ownSessions: { listAll: nothing } } },
+  ])('account-module/AC-60: services without the three names are accepted: $which', ({ services }) => {
+    const h = serving(() => services);
+
+    expect(h.compose).not.toThrow();
+
+    expect(h.buildApp).toHaveBeenCalledTimes(1);
+    expect(h.buildApp.mock.calls[0]?.[0].services).toBe(services);
   });
 });

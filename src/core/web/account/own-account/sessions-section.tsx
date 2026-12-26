@@ -1,33 +1,25 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { z } from 'zod';
-import { format } from '#core/web/lib/format.ts';
-import type { sessionItem } from '#shared/contracts/me.ts';
-import { copy } from '#web/copy/ui.ts';
-import {
-  AsyncView,
-  Button,
-  Card,
-  CardContent,
-  ConfirmDialog,
-  Notice,
-  Section,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Inline,
-  Text,
-} from '#web/ui/index.ts';
+import type { sessionItem } from '../../../shared/account/contracts.ts';
+import { format } from '../../lib/format.ts';
+import { AsyncView } from '../../ui/async-view.tsx';
+import { Button } from '../../ui/button.tsx';
+import { Card, CardContent } from '../../ui/card.tsx';
+import { ConfirmDialog } from '../../ui/confirm-dialog.tsx';
+import { Inline } from '../../ui/inline.tsx';
+import { Notice } from '../../ui/notice.tsx';
+import { Section } from '../../ui/section.tsx';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table.tsx';
+import { Text } from '../../ui/text.tsx';
+import { useAccount } from '../provider.tsx';
 import { useRevokeOtherSessions, useRevokeSession } from './queries.ts';
 
 type Session = z.output<typeof sessionItem>;
 type Message = { readonly tone: 'info'; readonly text: string } | null;
 
 function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (session: Session) => void }) {
-  const texts = copy.account.sessions;
+  const texts = useAccount().texts.account.sessions;
   return (
     <TableRow>
       <TableCell>
@@ -62,7 +54,7 @@ function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (sessio
 }
 
 function SessionsTable({ items, onRevoke }: { items: readonly Session[]; onRevoke: (session: Session) => void }) {
-  const texts = copy.account.sessions;
+  const texts = useAccount().texts.account.sessions;
   return (
     <Table label={texts.title}>
       <TableHeader>
@@ -95,7 +87,7 @@ export function SessionsSection({ sessions }: { readonly sessions: UseQueryResul
   const [target, setTarget] = useState<Session | null>(null);
   const [othersOpen, setOthersOpen] = useState(false);
   const [message, setMessage] = useState<Message>(null);
-  const texts = copy.account.sessions;
+  const texts = useAccount().texts.account.sessions;
   const confirmRevoke = (session: Session) => {
     revoke.mutateAsync(session.id).then(() => {
       setTarget(null);

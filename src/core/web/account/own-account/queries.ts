@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '#web/lib/api.ts';
-import { auth } from '#web/lib/auth.ts';
-import { meQuery } from '#web/lib/session.ts';
+import { api } from '../api.ts';
+import { createAuthApi } from '../../lib/auth.ts';
+import { meQuery } from '../queries.ts';
 
 // The own account (spec eigen-account). Every mutation invalidates `me` and everything under it (`me/sessions`).
 export const accountKeys = {
@@ -20,7 +20,7 @@ export function useChangePassword() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ huidig, nieuw }: { readonly huidig: string; readonly nieuw: string }) =>
-      auth.changePassword(huidig, nieuw),
+      createAuthApi(window.location.origin).changePassword(huidig, nieuw),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.me }),
   });
 }
@@ -29,7 +29,10 @@ export function useChangePassword() {
 // The mutation keeps its result in the MutationCache; the caller resets it right away, and gcTime 0 cleans up a
 // forgotten remainder.
 export function useGenerateBackupCodes() {
-  return useMutation({ mutationFn: (wachtwoord: string) => auth.generateBackupCodes(wachtwoord), gcTime: 0 });
+  return useMutation({
+    mutationFn: (wachtwoord: string) => createAuthApi(window.location.origin).generateBackupCodes(wachtwoord),
+    gcTime: 0,
+  });
 }
 
 // Own sessions (spec eigen-account): the list hangs under `me`, so every mutation that invalidates `me` refreshes it
@@ -61,7 +64,7 @@ export function useRevokeOtherSessions() {
 
 // Step 1 of an email change: a mail to the old address. The address only changes after both confirmations.
 export function useChangeEmail() {
-  return useMutation({ mutationFn: (newEmail: string) => auth.changeEmail(newEmail) });
+  return useMutation({ mutationFn: (newEmail: string) => createAuthApi(window.location.origin).changeEmail(newEmail) });
 }
 
 // Confirm step 1 or 2 with the token from the mail; after step 2 name, email and account list have changed.

@@ -272,7 +272,7 @@ that asks the same of the code (tried: no violation left; the first two files ru
 | File | Change |
 |---|---|
 | `src/shared/schemas/account-length-messages.test.ts` | drop `expect(result.success).toBe(false)`: the next assertion, on the exact issues, already fails when the parse succeeds |
-| `src/web/features/account/account-deel2.test.tsx` | in the mock `show()`, the default answers of `changeEmail` and `confirm` become defaults of the parameters instead of four `??`; no assertion changes |
+| `src/web/account-deel2.test.tsx` | in the mock `show()`, the default answers of `changeEmail` and `confirm` become defaults of the parameters instead of four `??`; no assertion changes |
 | `test/api/eigen-account-deel2.int.test.ts` | twice `expectAbsent` with the same pattern and the forms `"ipAddress":`, `"userAgent":`, `"token":` and `"token":`, `"sessionToken":`; it also proves that the pattern finds them |
 
 Then `pnpm lint:prune` in the kit. In [kit-and-app-parts](kit-and-app-parts.md), AC-87 becomes: `No entry in the assembled starter names a file of class seed or a file outside the starter.` Its test in `test/scripts/starter-assemble.test.ts` changes with it. Its section "Seed files (OV-2)" and OV-2 there say that none remain, and [account-module](account-module.md) ("Part lists of the English conversion") plans no `kept` row for the new path of `account-deel2.test.tsx` in `eslint-suppressions.json` any more. The conversion fixtures in

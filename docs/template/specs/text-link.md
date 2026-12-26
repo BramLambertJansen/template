@@ -47,7 +47,7 @@ n/a — no API route, permission, error code, migration, provider or dependency.
 - **text-link/AC-6** — In the browser the example on `/design-system` is at least 44 px high (measured with
   `boundingBox`, R-UI-06) and narrower than the section around it (does not stretch), at 375 and 1280 px. Test: `e2e/text-link.spec.ts`
 - **text-link/AC-7** — The confirmation page of a new email address shows "Naar Mijn account" as a TextLink (underlined,
-  `href="/account"`). Test: `src/web/features/account/account-deel2.test.tsx`
+  `href="/account"`). Test: `src/web/account-deel2.test.tsx`
 
 ## Reuse and UX
 

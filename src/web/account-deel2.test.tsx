@@ -8,6 +8,7 @@ import { textLinkClasses } from '#core/web/ui/text-link.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // Spec eigen-account, part 2: the Sessies and E-mailadres sections on /account and the /email-bevestigen page, with
 // verbatim texts from the spec. The API is mocked here (the real flows are in e2e/eigen-account-deel2.spec.ts). jsdom
@@ -73,7 +74,7 @@ function reply(status: number, body: unknown): Promise<Response> {
 }
 
 function show({
-  path = '/account',
+  path = accountPaths.account,
   me = { name: 'Anna de Vries', email: 'anna@example.test' },
   changeEmail = { status: 200, body: { status: true } },
   confirm = { status: 200, body: { stap: 'oud' } },
@@ -295,16 +296,16 @@ describe('/account: sectie E-mailadres', () => {
 
 describe('/email-bevestigen', () => {
   test('anoniem: naar /login met de terugweg (inclusief het token)', async () => {
-    const { router } = show({ path: '/email-bevestigen?token=abc', me: null });
+    const { router } = show({ path: `${accountPaths.emailConfirm}?token=abc`, me: null });
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/login');
     });
-    expect(router.state.location.search).toEqual({ redirect: '/email-bevestigen?token=abc' });
+    expect(router.state.location.search).toEqual({ redirect: `${accountPaths.emailConfirm}?token=abc` });
   });
 
   test('toont de titel en de knop "Bevestigen"; er gaat niets weg zolang je niet klikt (geen GET-bevestiging)', async () => {
-    const { calls } = show({ path: '/email-bevestigen?token=abc' });
+    const { calls } = show({ path: `${accountPaths.emailConfirm}?token=abc` });
 
     expect(await screen.findByRole('heading', { level: 1, name: 'E-mailadres bevestigen' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Bevestigen' })).toBeTruthy();
@@ -312,7 +313,10 @@ describe('/email-bevestigen', () => {
   });
 
   test('stap 1: POST /api/me/email/bevestigen met het token en de tekst over de nieuwe link', async () => {
-    const { calls } = show({ path: '/email-bevestigen?token=abc', confirm: { status: 200, body: { stap: 'oud' } } });
+    const { calls } = show({
+      path: `${accountPaths.emailConfirm}?token=abc`,
+      confirm: { status: 200, body: { stap: 'oud' } },
+    });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bevestigen' }));
 
@@ -324,26 +328,29 @@ describe('/email-bevestigen', () => {
   });
 
   test('AC-8: stap 2: "Je e-mailadres is gewijzigd." met de link "Naar Mijn account"', async () => {
-    show({ path: '/email-bevestigen?token=abc', confirm: { status: 200, body: { stap: 'nieuw' } } });
+    show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { stap: 'nieuw' } } });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bevestigen' }));
 
     expect(await screen.findByText('Je e-mailadres is gewijzigd.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Naar Mijn account' }).getAttribute('href')).toBe('/account');
+    expect(screen.getByRole('link', { name: 'Naar Mijn account' }).getAttribute('href')).toBe(accountPaths.account);
   });
 
   test('text-link/AC-7: "Naar Mijn account" is een TextLink: onderstreept, href /account', async () => {
-    show({ path: '/email-bevestigen?token=abc', confirm: { status: 200, body: { stap: 'nieuw' } } });
+    show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { stap: 'nieuw' } } });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bevestigen' }));
 
     const link = await screen.findByRole('link', { name: 'Naar Mijn account' });
-    expect(link.getAttribute('href')).toBe('/account');
+    expect(link.getAttribute('href')).toBe(accountPaths.account);
     expect(link.className.split(' ')).toEqual(expect.arrayContaining(textLinkClasses.split(' ')));
   });
 
   test('AC-11: EMAIL_LINK_INVALID: de spectekst als melding en de knop blijft bruikbaar', async () => {
-    show({ path: '/email-bevestigen?token=abc', confirm: { status: 409, body: { code: 'EMAIL_LINK_INVALID' } } });
+    show({
+      path: `${accountPaths.emailConfirm}?token=abc`,
+      confirm: { status: 409, body: { code: 'EMAIL_LINK_INVALID' } },
+    });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bevestigen' }));
 
@@ -353,7 +360,7 @@ describe('/email-bevestigen', () => {
   });
 
   test('zonder token in de link: dezelfde foutmelding en geen request', async () => {
-    const { calls } = show({ path: '/email-bevestigen' });
+    const { calls } = show({ path: accountPaths.emailConfirm });
 
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.',

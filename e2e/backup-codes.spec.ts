@@ -9,6 +9,7 @@ import {
 } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Backup codes in the UI (spec accountbeheer-uitbreiding, accounts/AC-17 and accounts/AC-18; ADR 0113) against the real
 // stack: CSP on, axe at 375 and 1280 px. The API side is in test/auth/backup-codes.int.test.ts.
@@ -103,7 +104,7 @@ test('accounts/AC-18: nieuwe herstelcodes op /account met wachtwoord; de oude we
   await page.getByRole('button', { name: 'Ik heb ze bewaard' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
 
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await expect(page.getByRole('heading', { name: 'Herstelcodes' })).toBeVisible();
   await expect(page.getByText('Nieuwe codes maken maakt de oude ongeldig.')).toBeVisible();
   await axeAtBothWidths(page);

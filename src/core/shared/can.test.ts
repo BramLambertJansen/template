@@ -60,6 +60,7 @@ describe('kit permissions and grants (spec kit-and-app-parts)', () => {
       'app.use',
       'design-system:read',
       'me:read',
+      'me:update',
     ]);
     expect(kit.check(password('user'), 'design-system:read')).toStrictEqual(forbidden);
     expect(kit.check(mfa('user'), 'design-system:read')).toStrictEqual(forbidden);
@@ -132,7 +133,7 @@ describe('account permissions in the kit table (spec account-module)', () => {
   // A name that is not a kit permission yet must reach the check, not stop the compiler.
   const kitName = (name: string) => unsafeCast<KitPermission>(name, 'a kit permission named as text');
 
-  test.each(['me:read', 'accounts:read', 'accounts:invite', 'accounts:manage'])(
+  test.each(['me:read', 'me:update', 'accounts:read', 'accounts:invite', 'accounts:manage'])(
     'account-module/AC-15: an own permission named %s throws with that name',
     (name) => {
       expect(() => definePermissions(baseRoles, { [name]: { roles: ['user'] } })).toThrow(name);
@@ -168,11 +169,11 @@ describe('account permissions in the kit table (spec account-module)', () => {
     const granted = definePermissions(
       anyRoles,
       {},
-      { auditor: [kitName('accounts:read')], planner: [kitName('me:read')] },
+      { auditor: [kitName('accounts:read')], planner: [kitName('me:read'), kitName('me:update')] },
     );
-    const gained = ['auditor accounts:read', 'planner me:read'];
+    const gained = ['auditor accounts:read', 'planner me:read', 'planner me:update'];
 
-    for (const name of ['me:read', 'accounts:read', 'accounts:invite', 'accounts:manage']) {
+    for (const name of ['me:read', 'me:update', 'accounts:read', 'accounts:invite', 'accounts:manage']) {
       for (const actor of roles.names.flatMap((role) => [password(role), mfa(role)])) {
         const expected = gained.includes(`${actor.role} ${name}`)
           ? actor.role === 'auditor' && actor.sessionStrength === 'password'
