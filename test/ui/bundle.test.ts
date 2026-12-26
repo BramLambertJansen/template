@@ -160,6 +160,24 @@ describe('production bundle', () => {
     expect(outside).toContain('src/core/web/ui/section.tsx');
   }, 30_000);
 
+  test('account-module/AC-92: of the login folder the entry holds only the search and the beforeLoad', async () => {
+    const chunks = await productionChunks();
+    const entries = chunks.filter((chunk) => chunk.isEntry);
+    const entry = staticClosure(entries, chunks);
+    const relative = (ids: readonly string[]) => ids.map((id) => path.relative(root, id.split('?')[0] ?? id));
+    const held = relative(modulesOf(entry));
+    const outside = relative(modulesOf(chunks.filter((chunk) => !entry.has(chunk))));
+    const folder = 'src/core/web/account/login/';
+
+    expect(entries.length).toBeGreaterThan(0);
+    expect([...new Set(held.filter((id) => id.startsWith(folder)))].sort()).toStrictEqual([
+      `${folder}search.ts`,
+      `${folder}skip-sign-in.ts`,
+    ]);
+    // Proof that the check sees the screen where it is.
+    expect(outside).toContain(`${folder}login-page.tsx`);
+  }, 30_000);
+
   // The entry runs after the chunks it imports. So the setting in the entry comes too late for a schema in a shared chunk:
   // zod then tries `new Function`, which the CSP reports. test/ui/zod-csp-bundle.test.ts proves what the setting does.
   test('account-module/AC-56: the setting of zod is in the chunk of zod itself, after it', async () => {

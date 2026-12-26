@@ -23,7 +23,7 @@ const STATES = ['wachtrij', 'verstuurd', 'mislukt'] as const;
 const notice = (email: string) => `Uitnodiging voor ${email} staat klaar om te versturen.`;
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

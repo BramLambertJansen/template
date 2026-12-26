@@ -1,21 +1,19 @@
-import { useState } from 'react';
-import { BackupCodesList } from '#core/web/account/own-account/backup-codes-list.tsx';
-import { ApiError } from '#core/web/lib/api-client.ts';
-import { backupCodeInput, loginInput, totpInput } from '#shared/schemas/auth.ts';
-import { copy } from '#web/copy/ui.ts';
-import { auth } from '#web/lib/auth.ts';
-import {
-  Button,
-  CenteredCard,
-  Form,
-  FormField,
-  Input,
-  PasswordInput,
-  Notice,
-  QrCode,
-  useZodForm,
-} from '#web/ui/index.ts';
+import { useSearch } from '@tanstack/react-router';
+import { useState, type ReactNode } from 'react';
+import { backupCodeInput, loginInput, totpInput } from '../../../shared/account/schemas.ts';
+import { ApiError } from '../../lib/api-client.ts';
+import { createAuthApi } from '../../lib/auth.ts';
+import { Button } from '../../ui/button.tsx';
+import { CenteredCard } from '../../ui/centered-card.tsx';
+import { Form, FormField, useZodForm } from '../../ui/form.tsx';
+import { Input } from '../../ui/input.tsx';
+import { Notice } from '../../ui/notice.tsx';
+import { PasswordInput } from '../../ui/password-input.tsx';
+import { QrCode } from '../../ui/qr-code.tsx';
+import { BackupCodesList } from '../own-account/backup-codes-list.tsx';
+import { useAccount } from '../provider.tsx';
 import { useFinishLogin } from './queries.ts';
+import { loginSearch } from './search.ts';
 
 // Login (spec accountbeheer) in steps within one route: password → code (admin with TOTP) or enrolment (admin without
 // TOTP). Password, TOTP key and recovery codes stay in the memory of this page, never in the URL or storage. Recovery
@@ -29,14 +27,11 @@ type Step =
   | { readonly kind: 'setup'; readonly totpURI: string; readonly backupCodes: readonly string[] }
   | { readonly kind: 'backupCodes'; readonly codes: readonly string[] };
 
-export interface LoginPageProps {
-  readonly notice: 'ingesteld' | 'gewijzigd' | 'verlopen' | null;
-  readonly redirect: string | undefined;
-}
-
 function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish: () => Promise<void> }) {
+  const { texts } = useAccount();
   const form = useZodForm(loginInput, { email: '', password: '' });
   const submit = async ({ email, password }: { email: string; password: string }) => {
+    const auth = createAuthApi(window.location.origin);
     if ((await auth.signIn(email, password)) === 'totp') {
       onStep({ kind: 'totp' });
       return;
@@ -50,13 +45,13 @@ function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish:
     }
   };
   return (
-    <Form form={form} onSubmit={submit} submitLabel={copy.login.submit}>
-      <FormField form={form} name="email" label={copy.login.email}>
+    <Form form={form} onSubmit={submit} submitLabel={texts.login.submit}>
+      <FormField form={form} name="email" label={texts.login.email}>
         {(field) => <Input {...field} type="email" autoComplete="username" autoFocus />}
       </FormField>
-      <FormField form={form} name="password" label={copy.login.passwordLabel}>
+      <FormField form={form} name="password" label={texts.login.passwordLabel}>
         {(field) => (
-          <PasswordInput {...field} autoComplete="current-password" visibilityLabel={copy.login.visibilityLabel} />
+          <PasswordInput {...field} autoComplete="current-password" visibilityLabel={texts.login.visibilityLabel} />
         )}
       </FormField>
     </Form>
@@ -73,14 +68,15 @@ function CodeForm({
   finish: () => Promise<void>;
   autoFocus?: boolean;
 }) {
+  const { texts } = useAccount();
   const form = useZodForm(totpInput, { code: '' });
   const submit = async ({ code }: { code: string }) => {
-    await auth.verifyTotp(code);
+    await createAuthApi(window.location.origin).verifyTotp(code);
     await finish();
   };
   return (
     <Form form={form} onSubmit={submit} submitLabel={submitLabel}>
-      <FormField form={form} name="code" label={copy.totp.code}>
+      <FormField form={form} name="code" label={texts.totp.code}>
         {(field) => (
           <Input {...field} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus={autoFocus} />
         )}
@@ -91,15 +87,16 @@ function CodeForm({
 
 // Log in with a recovery code instead of TOTP; the same completion as after a TOTP code.
 function BackupCodeForm({ finish, onStep }: { finish: () => Promise<void>; onStep: (step: Step) => void }) {
+  const { texts } = useAccount();
   const form = useZodForm(backupCodeInput, { code: '' });
   const submit = async ({ code }: { code: string }) => {
-    await auth.verifyBackupCode(code);
+    await createAuthApi(window.location.origin).verifyBackupCode(code);
     await finish();
   };
   return (
     <div className="flex flex-col gap-4">
-      <Form form={form} onSubmit={submit} submitLabel={copy.backupCode.submit}>
-        <FormField form={form} name="code" label={copy.backupCode.code}>
+      <Form form={form} onSubmit={submit} submitLabel={texts.backupCode.submit}>
+        <FormField form={form} name="code" label={texts.backupCode.code}>
           {(field) => <Input {...field} autoComplete="off" autoCapitalize="off" spellCheck={false} autoFocus />}
         </FormField>
       </Form>
@@ -109,23 +106,24 @@ function BackupCodeForm({ finish, onStep }: { finish: () => Promise<void>; onSte
           onStep({ kind: 'totp' });
         }}
       >
-        {copy.backupCode.useTotp}
+        {texts.backupCode.useTotp}
       </Button>
     </div>
   );
 }
 
 function TotpSetup({ totpURI, finish }: { totpURI: string; finish: () => Promise<void> }) {
+  const { texts } = useAccount();
   const [showKey, setShowKey] = useState(false);
   const secret = new URL(totpURI).searchParams.get('secret') ?? '';
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-center">
-        <QrCode value={totpURI} label={copy.totpSetup.qrLabel} />
+        <QrCode value={totpURI} label={texts.totpSetup.qrLabel} />
       </div>
       {showKey ? (
         <Notice>
-          {copy.totpSetup.keyLabel}: <code className="break-all">{secret}</code>
+          {texts.totpSetup.keyLabel}: <code className="break-all">{secret}</code>
         </Notice>
       ) : (
         <Button
@@ -134,30 +132,55 @@ function TotpSetup({ totpURI, finish }: { totpURI: string; finish: () => Promise
             setShowKey(true);
           }}
         >
-          {copy.totpSetup.showKey}
+          {texts.totpSetup.showKey}
         </Button>
       )}
-      <CodeForm submitLabel={copy.totpSetup.submit} finish={finish} autoFocus={false} />
+      <CodeForm submitLabel={texts.totpSetup.submit} finish={finish} autoFocus={false} />
     </div>
   );
 }
 
-export function LoginPage({ notice, redirect }: LoginPageProps) {
+// The order is fixed; only the first notice that the address asks for shows.
+function SignInCard({ onStep, finish }: { onStep: (step: Step) => void; finish: () => Promise<void> }) {
+  const { texts } = useAccount();
+  const { ingesteld, gewijzigd, sessie } = loginSearch.parse(useSearch({ strict: false }));
+  const notice =
+    ingesteld === true
+      ? texts.login.passwordSet
+      : gewijzigd === true
+        ? texts.login.passwordChanged
+        : sessie === 'verlopen'
+          ? texts.login.sessionExpired
+          : null;
+  return (
+    <CenteredCard title={texts.login.title}>
+      <div className="flex flex-col gap-6">
+        {notice === null ? null : <Notice>{notice}</Notice>}
+        <Credentials onStep={onStep} finish={finish} />
+      </div>
+    </CenteredCard>
+  );
+}
+
+// No props: the input comes from the address and useAccount().
+export function LoginPage(): ReactNode {
+  const { texts } = useAccount();
+  const { redirect } = loginSearch.parse(useSearch({ strict: false }));
   const [step, setStep] = useState<Step>({ kind: 'credentials' });
   const finish = useFinishLogin(redirect);
 
   if (step.kind === 'totp') {
     return (
-      <CenteredCard title={copy.totp.title} description={copy.totp.explanation}>
+      <CenteredCard title={texts.totp.title} description={texts.totp.explanation}>
         <div className="flex flex-col gap-4">
-          <CodeForm submitLabel={copy.totp.submit} finish={finish} />
+          <CodeForm submitLabel={texts.totp.submit} finish={finish} />
           <Button
             variant="ghost"
             onClick={() => {
               setStep({ kind: 'backupCode' });
             }}
           >
-            {copy.totp.useBackupCode}
+            {texts.totp.useBackupCode}
           </Button>
         </div>
       </CenteredCard>
@@ -165,7 +188,7 @@ export function LoginPage({ notice, redirect }: LoginPageProps) {
   }
   if (step.kind === 'backupCode') {
     return (
-      <CenteredCard title={copy.backupCode.title} description={copy.backupCode.explanation}>
+      <CenteredCard title={texts.backupCode.title} description={texts.backupCode.explanation}>
         <BackupCodeForm finish={finish} onStep={setStep} />
       </CenteredCard>
     );
@@ -178,26 +201,17 @@ export function LoginPage({ notice, redirect }: LoginPageProps) {
       return Promise.resolve();
     };
     return (
-      <CenteredCard title={copy.totpSetup.title} description={copy.totpSetup.explanation}>
+      <CenteredCard title={texts.totpSetup.title} description={texts.totpSetup.explanation}>
         <TotpSetup totpURI={step.totpURI} finish={showCodes} />
       </CenteredCard>
     );
   }
   if (step.kind === 'backupCodes') {
     return (
-      <CenteredCard title={copy.backupCodes.title} description={copy.backupCodes.explanation}>
+      <CenteredCard title={texts.backupCodes.title} description={texts.backupCodes.explanation}>
         <BackupCodesList codes={step.codes} onDone={finish} />
       </CenteredCard>
     );
   }
-  return (
-    <CenteredCard title={copy.login.title}>
-      <div className="flex flex-col gap-6">
-        {notice === 'ingesteld' ? <Notice>{copy.login.passwordSet}</Notice> : null}
-        {notice === 'gewijzigd' ? <Notice>{copy.login.passwordChanged}</Notice> : null}
-        {notice === 'verlopen' ? <Notice>{copy.login.sessionExpired}</Notice> : null}
-        <Credentials onStep={setStep} finish={finish} />
-      </div>
-    </CenteredCard>
-  );
+  return <SignInCard onStep={setStep} finish={finish} />;
 }

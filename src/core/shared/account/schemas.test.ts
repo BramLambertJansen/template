@@ -1,8 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { MIN_PASSWORD_LENGTH } from '../limits.ts';
-import { newPasswordInput } from './schemas.ts';
+import { loginInput, newPasswordInput, totpInput } from './schemas.ts';
 
 describe('form schemas around login', () => {
+  test('TOTP: exactly 6 digits; login: a valid email address and a password', () => {
+    expect(totpInput.safeParse({ code: '123456' }).success).toBe(true);
+    expect(totpInput.safeParse({ code: '12345a' }).success).toBe(false);
+    expect(loginInput.safeParse({ email: 'a@example.test', password: 'x' }).success).toBe(true);
+    expect(loginInput.safeParse({ email: 'no-address', password: 'x' }).success).toBe(false);
+  });
+
   test('setting a password: the limit is MIN_PASSWORD_LENGTH from limits.ts (spec: at least 12)', () => {
     const exact = 'a'.repeat(MIN_PASSWORD_LENGTH);
     const short = 'a'.repeat(MIN_PASSWORD_LENGTH - 1);

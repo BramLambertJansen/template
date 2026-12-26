@@ -45,7 +45,7 @@ async function signIn(page: Page, account: { email: string }, password = PASSWOR
 }
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, admin);
   await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(admin.totpSecret ?? ''));
   await page.getByRole('button', { name: 'Bevestigen' }).click();
@@ -62,7 +62,7 @@ test('accounts/AC-1: anoniem naar /login, zonder sidebar of topbar', async ({ pa
   const csp = collectCspViolations(page);
   await page.goto('/');
 
-  await expect(page).toHaveURL(/\/login\?redirect=/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?redirect=`));
   await expect(heading(page)).toHaveText('Inloggen');
   await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveCount(0);
@@ -75,7 +75,7 @@ test('accounts/AC-2 en accounts/AC-10: een user logt in, ziet Home en logt uit; 
 }) => {
   const csp = collectCspViolations(page);
   const user = await createAccount('user', { name: 'Gert Gebruiker' });
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, user);
 
   await expect(heading(page)).toHaveText('Home');
@@ -96,7 +96,7 @@ test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft 
   page,
 }) => {
   const user = await createAccount('user');
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, user);
   await expect(heading(page)).toHaveText('Home');
 
@@ -128,7 +128,7 @@ test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft 
   await page.getByRole('button', { name: 'Profielmenu' }).click();
   await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
   await expect(heading(page)).toHaveText('Inloggen');
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}$`));
   expect((await page.request.get('/api/me')).status()).toBe(401);
 });
 
@@ -137,7 +137,7 @@ test('accounts/AC-3: een admin met TOTP komt na wachtwoord en code op het dashbo
 }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin', { totp: true });
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, admin);
 
   await expect(heading(page)).toHaveText('Verificatiecode');
@@ -154,7 +154,7 @@ test('accounts/AC-3: een admin met TOTP komt na wachtwoord en code op het dashbo
 
 test('accounts/AC-3: een foute code geeft de spectekst en geen sessie', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, admin);
   await page.getByLabel('Code', { exact: true }).fill('000000');
   await page.getByRole('button', { name: 'Bevestigen' }).click();
@@ -166,7 +166,7 @@ test('accounts/AC-3: een foute code geeft de spectekst en geen sessie', async ({
 test('AC-4: een admin zonder TOTP moet eerst instellen; tot dan MFA_REQUIRED', async ({ page }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin');
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, admin);
 
   await expect(heading(page)).toHaveText('Tweestapsverificatie instellen');
@@ -257,7 +257,7 @@ test('uitnodigen van een bestaand adres: veldfout uit de spec', async ({ page })
 
 test('AC-7: een user op /admin ziet de spectekst en krijgt FORBIDDEN van de API', async ({ page }) => {
   const user = await createAccount('user');
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, user);
   await expect(heading(page)).toHaveText('Home');
 
@@ -278,7 +278,7 @@ test('AC-8: buiten APP_ENV=local bestaat /api/dev/login-as niet', async ({ page,
 
 test('dev-rolwisselaar: op elk scherm een tabje rechts dat een paneel met de rollen opent', async ({ page }) => {
   const user = await createAccount('user');
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   const tab = page.getByRole('button', { name: 'Rol wisselen (alleen lokaal)' });
   await expect(tab).toBeVisible();
 
@@ -301,7 +301,7 @@ test('smal scherm: het hoofdmenu schuift vanaf links over het scherm; Esc, de st
   const csp = collectCspViolations(page);
   const user = await createAccount('user');
   await page.setViewportSize({ width: 375, height: 900 });
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await signIn(page, user);
   await expect(heading(page)).toHaveText('Home');
   const opener = page.getByRole('button', { name: 'Menu openen' });

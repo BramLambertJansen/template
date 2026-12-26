@@ -79,7 +79,7 @@ No new component and no visual change. Design of the sets:
      `src/core/shared/account/mail-texts.{en,nl}.ts` (invitation; the app keeps only its own wording, in `src/shared/account.ts`);
    - app: `src/web/copy/ui.{en,nl}.ts` (`copy`, `roleLabels`, `fileTypeLabels`, theme labels, dev role switcher),
      `src/web/copy/errors.{en,nl}.ts`, `src/shared/copy/validation.{en,nl}.ts` (nieuw; the zod messages of
-     `src/shared/schemas/auth.ts`, `src/core/shared/account/contracts.ts` and `schemas.ts` there).
+     `src/core/shared/account/contracts.ts` and `schemas.ts` there).
 3. **Equal keys by type.** The English file is the source: `export const en = { … } as const`. A shared helper type
    `Texts<T>` (`src/core/shared/language.ts`) widens every string literal to `string`, keeps nested objects and keeps
    function parameter types (as property types, not method syntax, so `strictFunctionTypes` applies), readonly arrays
@@ -147,7 +147,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   message of `src/shared/copy/validation.en.ts`, and with it mocked to `'nl'` with the Dutch message of
   `src/shared/copy/validation.nl.ts` (each case `vi.doMock` of `src/shared/app.ts` after `vi.resetModules()` and a
   dynamic import, so neither case reads the app's real constant); the password-repeat refine gives the message of the
-  same set. Toets: `src/shared/schemas/validation-language.test.ts` (nieuw)
+  same set. Toets: `src/core/shared/account/validation-language.test.ts` (nieuw)
 - **ui-language/AC-7** — Dutch smoke test: with `APP_LANGUAGE` mocked to `'nl'` by a hoisted `vi.mock` of
   `src/shared/app.ts` in the test file (so `copy` and the zod schemas load Dutch) and the screens wrapped in
   `UiLanguageProvider language="nl"` (as `main.tsx` does, which tests do not render), the login screen, the accounts list,

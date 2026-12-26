@@ -105,7 +105,7 @@ n/a — no external service.
 | `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report. `useLogout` and `useWarningSignOut` remove the key after a successful answer, so the other windows notice the sign-out (#1657) |
 | `src/core/web/account/other-window.ts` | Whether the question of another window is still open ("The report") |
 | `src/core/web/account/session.ts` | `expireSession` returns false while the tab is leaving, so `leaveExpiredSession` of the app does nothing then |
-| `src/web/routes/login.tsx` | `beforeLoad` does not look for a session with `sessie=verlopen` in the address: that address always shows the sign-in form |
+| `src/core/web/account/login/skip-sign-in.ts` | the `beforeLoad` of the login screen (in core since account-module) does not look for a session with `sessie=verlopen` in the address: that address always shows the sign-in form |
 
 **What counts as input.** `keydown` (not a held key, `event.repeat`), `input`, `pointerdown`, `click` and `wheel` (OV-1), on `window` in the
 capture phase, passive. `click` and `input` are there for a screen reader, voice control and dictation, which do not always send a key or
@@ -191,7 +191,7 @@ online and the load still fails, the user sees the error page of the browser. No
 while the key is between `I` and `2I` old. So a guard sends every address to the sign-in screen while the server session still lives, and a reload
 changes nothing. A successful `signIn`, `verifyTotp`, `verifyBackupCode` (`src/core/web/lib/auth.ts`) or `devLoginAs` (`src/core/web/lib/api-client.ts`) removes the key. The answer `'totp'` of `signIn` does not: there is no session yet, and the code step removes it. A sign-out from the menu or the warning removes it too. After `2I` the
 server has ended the session itself, so the refusal stops there; a way of signing in that does not remove the key can never lock a user out
-for longer. Without usable storage there is no key; then the rule for `sessie=verlopen` in `login.tsx` keeps the user on the sign-in screen.
+for longer. Without usable storage there is no key; then the rule for `sessie=verlopen` in `src/core/web/account/login/skip-sign-in.ts` keeps the user on the sign-in screen.
 
 **The warning.** `Dialog` with `role="alertdialog"`, not `ConfirmDialog`: that one has a fixed "Annuleren" and puts the focus on it.
 
@@ -350,8 +350,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 - **`Dialog`:** a new option `closeLast` in `src/core/web/ui/dialog.tsx`: the close button comes last in the Tab order, for the focus order above. Default off, so other dialogs do not change; no new variant.
 - **Comment:** `src/core/api/auth/auth.ts:94` says "idle 12 hours"; that becomes the idle time of the app.
 - **Starter:** new files in `src/core/**`, `test/auth/**` and `test/jobs/purge*.ts` are class `kit`, `e2e/login-*.spec.ts` is `seed`, so `.kit/starter.json` does not change.
-  `src/shared/limits.ts`, `src/api/server.ts`, `src/web/routes/_app.tsx` and `src/web/routes/login.tsx` are `seed`: an existing app makes those four edits itself.
-- **Changelog:** a file in `docs/template-changelog.d/` with "When updating": those four edits, the choice of a time, and that an own way of signing in must
+  `src/shared/limits.ts`, `src/api/server.ts` and `src/web/routes/_app.tsx` are `seed`: an existing app makes those three edits itself (the fourth, in `src/web/routes/login.tsx`, moved to core with account-module).
+- **Changelog:** a file in `docs/template-changelog.d/` with "When updating": those three edits, the choice of a time, and that an own way of signing in must
   remove the key `app-last-input`.
 - **Docs:** `docs/app-naslag.md`, a short part on picking the idle time and what a user sees. The plan `docs/plans/backlog/idle-sign-out.md`: piece 1 done.
 - **Bundle:** only `idle-clock.ts` and the texts join it; the warning goes into the chunk of the signed-in screens. The budget is not raised.

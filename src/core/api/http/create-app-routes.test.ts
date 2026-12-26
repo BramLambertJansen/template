@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
+import { defineAuditActions } from '../../shared/audit.ts';
+import { definePermissions } from '../../shared/can.ts';
+import { createContracts } from '../../shared/contract.ts';
 import type { Method } from '../../shared/contract.ts';
+import { defineRoles, type Roles } from '../../shared/roles.ts';
+import { registerIntegrations } from '../integrations/index.ts';
 import { defineContract, defineRoute } from '../route/fixture.test-helper.ts';
+import { createRouteKit } from '../route/kit.ts';
 import { createApp } from './create-app.ts';
 
 // Spec route-valkuilen, points 1 and 2: at startup createApp refuses a duplicate route and a route that a core path
@@ -118,4 +124,63 @@ describe('route-valkuilen/AC-5: the comparison is per segment', () => {
   test('route-valkuilen/AC-5: reserved words further along the path are allowed (GET /x/health)', () => {
     expect(start(route('GET', '/x/health'), route('GET', '/x/:id/auth'))).not.toThrow();
   });
+});
+
+// Spec account-module, "Login (PR 6)": one role registry. A route knows the registry of its permission table.
+describe('account-module/AC-91: a route of another registry than `roles`', () => {
+  const INTEGRATION = 'registry-startup';
+  const integrations = registerIntegrations([
+    {
+      name: INTEGRATION,
+      hosts: ['127.0.0.1'],
+      traits: {
+        auth: 'none',
+        direction: ['read'],
+        cadence: ['on-demand'],
+        sensitivity: 'normal',
+        cost: 'free',
+        source: 'partner',
+      },
+    },
+  ]);
+  const registry = defineRoles({});
+
+  // The two kinds of route, made with the permission table of this registry.
+  function routesOf(roles: Roles) {
+    const permissions = definePermissions(roles, { 'x:read': { roles: ['admin'] } });
+    const contracts = createContracts(permissions);
+    const kit = createRouteKit({ permissions, audit: defineAuditActions({}) });
+    const base = {
+      method: 'POST',
+      input: z.object({}).strict(),
+      output: z.object({}).strict(),
+      permission: 'x:read',
+    } as const;
+    return {
+      defineRoute: kit.defineRoute(contracts.defineContract({ ...base, path: '/plain' }), () => ({})),
+      definePartnerRoute: kit.definePartnerRoute(
+        contracts.defineContract({ ...base, path: '/partner', rateLimit: 'duur' }),
+        { integration: INTEGRATION, call: () => Promise.resolve({}) },
+        () => ({}),
+      ),
+    };
+  }
+
+  test.each([
+    ['defineRoute', 'POST /plain'],
+    ['definePartnerRoute', 'POST /partner'],
+  ] as const)(
+    'account-module/AC-91: a route of %s from another registry with the same roles is refused, naming %s',
+    (kind, methodPath) => {
+      // A good route first, of the other kind: every route of the list is looked at, not only the first.
+      const good = routesOf(registry)[kind === 'defineRoute' ? 'definePartnerRoute' : 'defineRoute'];
+      const create = (roles: Roles) => () =>
+        createApp({ routes: [good, routesOf(roles)[kind]], integrations, roles: registry });
+
+      expect(create(registry)).not.toThrow();
+      expect(create(defineRoles({}))).toThrow(
+        new Error(`createApp: route ${methodPath} was made with another role registry than \`roles\``),
+      );
+    },
+  );
 });

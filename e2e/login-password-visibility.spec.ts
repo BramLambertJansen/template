@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 
@@ -13,7 +14,7 @@ for (const width of [375, 1280]) {
         submissions += 1;
       }
     });
-    await page.goto('/login');
+    await page.goto(accountPaths.login);
     const password = page.getByLabel('Wachtwoord');
     const toggle = page.getByRole('button', { name: 'Wachtwoord tonen', exact: true });
     await expect(password).toHaveAttribute('type', 'password');
@@ -34,7 +35,7 @@ for (const width of [375, 1280]) {
     await toggle.press('Space');
     await expect(password).toHaveAttribute('type', 'text');
     await expect(toggle).toBeFocused();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(new RegExp(`${accountPaths.login}$`));
     expect(submissions).toBe(0);
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(

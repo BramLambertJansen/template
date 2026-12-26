@@ -6,7 +6,7 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779) and 4 (AC-23, AC-24 and AC-45 to AC-56, #1798) are on main; piece 5 is built (AC-25, AC-44 and AC-57 to AC-73), the owner lands it. Piece 6 waits for it
+**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779), 4 (AC-23, AC-24 and AC-45 to AC-56, #1798) and 5 (AC-25, AC-44 and AC-57 to AC-73, #1806) are on main; piece 6 is built (AC-26 to AC-28, AC-31 and AC-74 to AC-93, #1812), the owner lands it. Piece 7 waits for piece 6
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
@@ -32,7 +32,7 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 | 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22, AC-33 and AC-40 to AC-43; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
 | 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24 and AC-45 to AC-56; AC-22 and AC-33 for its error codes |
 | 5 | Own account (spec PR 5); the server refuses an own account service (OV-5 of the spec) | 4 | AC-25, AC-44 and AC-57 to AC-73; AC-22 and AC-33 for its error codes |
-| 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31; AC-22 and AC-33 for its error codes |
+| 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31 and AC-74 to AC-93; AC-22 and AC-33 for its error codes |
 | 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29 and what is left of the boxes above |
 
 **Entry size.** Budget 190 kB, from piece 1 on 175. Measured on 25 December 2026 (a5cc972c) with the code of `test/ui/bundle-budget.test.ts` in a throwaway copy that puts the `/me` contracts and the options of all
@@ -50,11 +50,11 @@ Each lands in the spec with the piece that needs it.
 
 - Piece 3: no live text may name `src/api/routes/accounts.ts` after it (`git grep`: skills, rules, golden path, spec templates, `docs/operations/`, `starter/`), so this change moves here from PR 7. A text that uses
   it as the example goes to `src/api/routes/files.ts`; a text that says where account code lives gets the new path in `src/core/api/account/`. Piece 7 keeps the examples of the web part.
-- Every piece: "Existing tests that change" is a sweep of 22 December 2026. Sweep again; pieces 4 and 5 did.
+- Every piece: "Existing tests that change" is a sweep of 22 December 2026. Sweep again; pieces 4, 5 and 6 did.
 - Piece 7: the overviews of ST-22 do not exist yet, so nothing moves there.
 
 ### Open decisions
 
 - **Piece 1, sign-out after a deploy** ✅ settled (owner, 25 December 2026). An open tab can ask for a chunk that is gone, and the router reloads the page only for the chunk of a route, not for this import. The user stays signed in and the error says to reload the page; no automatic reload, no preloading.
 - **Piece 1, the budget** ✅ settled (owner, 25 December 2026). `entry` in `src/web/bundle-budget.ts` goes to 175 in that PR. Not 172: a generated resource adds about 0.45 kB to the entry, so 172 is full at about four resources; 175 still turns red when the client comes back.
-- **Pieces 4, 5 and 6.** A claude-security scan? Piece 4 ✅ yes (owner, 25 December 2026), piece 5 ✅ yes (owner, 26 December 2026). Piece 6 still open. Recommendation: yes, because passwords come in there. Ask it on its plan card.
+- **Pieces 4, 5 and 6.** A claude-security scan? Piece 4 ✅ yes (owner, 25 December 2026), piece 5 ✅ yes (owner, 26 December 2026), piece 6 ✅ yes (owner, 26 December 2026).

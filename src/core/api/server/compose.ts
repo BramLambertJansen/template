@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInvitationMail } from '../account/invitation-mail.ts';
+import { createLoginPolicy } from '../account/login-policy.ts';
 import { requireKitAccountServices } from '../account/services.ts';
 import { authGateway, sendCoreMail, type Auth, type AuthGateway, type CreateAuthConfig } from '../auth/index.ts';
 import type { WithJob, WithUser } from '../db/types.ts';
@@ -23,6 +24,7 @@ import {
 import type { AccountMailTexts } from '../../shared/account/mail-texts.ts';
 import type { AccountPaths } from '../../shared/account/paths.ts';
 import { assert } from '../../shared/assert.ts';
+import type { Roles } from '../../shared/roles.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { senderAddress } from '../mail/sender.ts';
 import type { SendMail, SmtpMailerOptions } from '../mail/smtp.ts';
@@ -93,8 +95,6 @@ export interface ServerConfig<Services, Name extends string> {
     readonly paths: AccountPaths;
     readonly mailTexts: AccountMailTexts;
   };
-  // The login policy of the app; gets the guarded withUser.
-  readonly loginRequiresMfa: (withUser: WithUser) => (userId: string) => Promise<boolean>;
   // deps.files: the file service from config.files (spec create-server, AC-12); without config.files the key is absent.
   readonly createServices: (auth: Auth, deps: { readonly files?: FileService }) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
@@ -227,6 +227,20 @@ function createSendMail(env: Env, parts: ServerParts): SendMail {
   return parts.createMailer(env.smtpUrl, from, { requireTls });
 }
 
+// The login policy reads the registry of devLogin and the routes that of the app, so an app with another one or none
+// does not start (spec account-module, AC-31).
+function assertSameRegistry(app: App, roles: Roles): void {
+  if (app.roles === roles) return;
+  throw new Error(
+    'composeServer: the app has another role registry than devLogin; pass the same `roles` to createApp and devLogin',
+  );
+}
+
+// connect-src of the SPA: 'self' plus the uploadOrigin of the adapter (AC-5); the local adapter has none.
+function withSpa(app: App, webDir: string, files: FilesConfig | undefined): App {
+  return createWebApp(app, webDir, { uploadOrigin: files?.service.uploadOrigin ?? null });
+}
+
 export function composeServer<Services, Name extends string>(
   config: ServerConfig<Services, Name>,
   env: Env,
@@ -262,7 +276,7 @@ export function composeServer<Services, Name extends string>(
     // The mails of an email change (spec eigen-account).
     sendMail,
     appName: config.appName,
-    loginRequiresMfa: config.loginRequiresMfa(withUser),
+    loginRequiresMfa: createLoginPolicy(config.devLogin.roles, withUser),
     sessionIdleSeconds: config.sessionIdleSeconds,
   });
 
@@ -294,10 +308,8 @@ export function composeServer<Services, Name extends string>(
     ...(env.buildSha === undefined ? {} : { build: env.buildSha }),
     ...(files === undefined ? {} : { files }),
   });
-  // connect-src of the SPA: 'self' plus the uploadOrigin of the adapter (AC-5); the local adapter has none.
-  const uploadOrigin = files?.service.uploadOrigin ?? null;
-
-  const webApp = env.webDir === undefined ? app : createWebApp(app, env.webDir, { uploadOrigin });
+  assertSameRegistry(app, config.devLogin.roles);
+  const webApp = env.webDir === undefined ? app : withSpa(app, env.webDir, files);
   const start = createStart({ parts, env, auth }, webApp, { ...jobDefinitions, withJob });
   return { app, start };
 }

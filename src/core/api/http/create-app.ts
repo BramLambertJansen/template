@@ -93,6 +93,8 @@ export type AppConfig<Services = undefined> = BaseConfig<Services> &
 
 export interface App {
   readonly fetch: (request: Request) => Promise<Response>;
+  // The registry createApp was given (config.roles); absent without one (spec account-module, AC-31).
+  readonly roles?: Roles;
 }
 
 // The raw input is read before the count (no connection held while reading); parsing and validating happen only
@@ -254,6 +256,16 @@ function assertRoutePaths(routes: readonly { readonly contract: Pick<Contract, '
   }
 }
 
+// One role registry (spec account-module, AC-31): with `roles` every route is made with that very registry, compared by
+// identity. Without `roles` there is nothing to compare with.
+function assertOneRegistry<Services>({ roles, routes = [] }: BaseConfig<Services>): void {
+  if (roles === undefined) return;
+  const other = routes.find((route) => route.roles !== roles);
+  if (other === undefined) return;
+  const { method, path } = other.contract;
+  throw new Error(`createApp: route ${method} ${path} was made with another role registry than \`roles\``);
+}
+
 // Startup checks: rate limits, only routes from the kit, partner routes, duplicate and reserved paths (spec
 // route-valkuilen) and the file limits (AC-6: the message names the key).
 function checkConfig<Services>(config: BaseConfig<Services>): void {
@@ -268,6 +280,7 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
     assertPartnerRoute(route, config.integrations);
   }
   assertRoutePaths(config.routes ?? []);
+  assertOneRegistry(config);
   assertPrivacyConfig(config.privacy);
   const { files } = config;
   if (files === undefined) return;
@@ -342,5 +355,6 @@ export function createApp<Services>(config: BaseConfig<Services> & { readonly se
   if (config.devLogin !== undefined) app.post('/dev/login-as', devLoginHandler(config.devLogin, config.roles));
   for (const route of routes)
     app.on(route.contract.method, route.contract.path, routeHandler(route, config, rateLimits));
-  return { fetch: async (request) => app.fetch(request) };
+  const api: App = { fetch: async (request) => app.fetch(request) };
+  return config.roles === undefined ? api : { ...api, roles: config.roles };
 }

@@ -299,7 +299,7 @@ describe('/email-bevestigen', () => {
     const { router } = show({ path: `${accountPaths.emailConfirm}?token=abc`, me: null });
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/login');
+      expect(router.state.location.pathname).toBe(accountPaths.login);
     });
     expect(router.state.location.search).toEqual({ redirect: `${accountPaths.emailConfirm}?token=abc` });
   });

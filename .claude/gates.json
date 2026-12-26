@@ -60,7 +60,6 @@
     ".claude/gates.app.json":                { "schrijven": "altijdVragen", "besluit": "besluit-pr" },
     ".claude/decisions.json":                { "schrijven": "altijdVragen", "besluit": "besluit-pr" },
     "src/api/app.ts":                        { "besluit": "eigenaar" },
-    "src/api/login-policy.ts":               { "besluit": "eigenaar" },
     "src/shared/permissions.ts":             { "besluit": "eigenaar" },
     "src/shared/limits.ts":                  { "besluit": "eigenaar" },
     "src/shared/contracts/**":               { "besluit": "eigenaar" },

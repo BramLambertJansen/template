@@ -1,6 +1,33 @@
 import { z } from 'zod';
 import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../limits.ts';
 
+// Forms around login (spec accountbeheer). The server checks again (Better Auth, ADR 0043); the same limits
+// from limits.ts (test in schemas.test.ts).
+export const loginInput = z
+  .object({
+    email: z
+      .email('Vul een geldig e-mailadres in.')
+      .max(MAX_EMAIL_LENGTH, `Hooguit ${String(MAX_EMAIL_LENGTH)} tekens.`),
+    password: z
+      .string()
+      .min(1, 'Vul je wachtwoord in.')
+      .max(MAX_PASSWORD_LENGTH, `Hooguit ${String(MAX_PASSWORD_LENGTH)} tekens.`),
+  })
+  .strict();
+
+export const totpInput = z.object({ code: z.string().regex(/^\d{6}$/, 'Vul de 6 cijfers in.') }).strict();
+
+// Backup code on login (ADR 0113): spaces removed, otherwise verbatim (the plugin is case-sensitive). The server
+// refuses a code with another shape with INVALID_BACKUP_CODE.
+export const backupCodeInput = z
+  .object({
+    code: z
+      .string()
+      .transform((value) => value.replace(/\s/g, ''))
+      .pipe(z.string().min(1, 'Vul een herstelcode in.')),
+  })
+  .strict();
+
 export const newPasswordInput = z
   .object({
     wachtwoord: z

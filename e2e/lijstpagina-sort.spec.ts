@@ -6,7 +6,7 @@ import { accountPaths } from '../src/shared/account.ts';
 // test/api/accounts-sort.int.test.ts.
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

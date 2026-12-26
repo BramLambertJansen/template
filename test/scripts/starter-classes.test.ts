@@ -189,7 +189,6 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/api/dev/seed-accounts.ts',
   'src/api/integrations/index.ts',
   'src/api/kit.ts',
-  'src/api/login-policy.ts',
   'src/api/services.ts',
   'src/shared/account.ts',
   'src/shared/app.ts',

@@ -31,7 +31,7 @@ n/a — no route, API, permission or error code. Errors of the submit action go 
   reuse the submit button with `uiTexts.busy`, the form message and `fieldForCode` unchanged.
 - `src/core/web/ui/form-error-summary.tsx` — error summary per step via the existing `errorSummary` prop of `Form`.
 - `src/core/web/ui/tabs.tsx` — ids per instance (`useId`), assert on empty/duplicate ids, no focus theft on first render.
-- `src/web/features/login/login-page.tsx` — only as inspiration: steps within one route, values in memory;
+- `src/core/web/account/login/login-page.tsx` — only as inspiration: steps within one route, values in memory;
   this file does not change.
 - `src/web/features/design-system/editable-details-example.tsx` — catalog example with `UnsavedChangesGuard`,
   `NavLink` to leave the page and local storage.
@@ -178,7 +178,7 @@ function length R-CODE-02), typecheck, `check-docs` (AC traceability once `gebou
 
 ## Out of scope
 
-No change to `src/web/features/login/login-page.tsx`, `Form`, `FormErrorSummary`, `UnsavedChangesGuard`,
+No change to `src/core/web/account/login/login-page.tsx`, `Form`, `FormErrorSummary`, `UnsavedChangesGuard`,
 `Notice` or other existing components and tests. No route, API, query, permission, migration, provider, dependency,
 token, configuration or rule set (`docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/**`, `scripts/**`, `rails/**`,
 `.github/**`). Not in this tranche: clickable/skippable steps, steps in the URL or storage (saving a draft),

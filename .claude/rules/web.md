@@ -13,7 +13,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-UI-03** Search first with `node scripts/kit/feiten.mjs componenten`; extend the recipe; if nothing fits: stop and propose a variant (AGENTS, rules)
 - **R-UI-01** Tokens in three layers: primitive (never directly), semantic and component (both app layer in `src/web/styles/theme.css`; at most six component tokens per component, on `:root, [data-app-theme]`); list through `node scripts/kit/feiten.mjs tokens` (0040, spec app-thema)
 - **R-WEB-01** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`, its own or, for a screen of the account module, through the spread of `accountRoutes`; UI state (filters, tabs, pagination) in the URL; no global store, `matchMedia`, `userAgent`, `isMobile` (lint rules rails/route-guard, rails/router, rails/web-globaal) (fw, 0124)
-- **R-EXC-03** A screen route has a `can()` guard; exception `/login`, `/uitnodiging`; spec before route: exception `GET /api/health`, `GET /api/ready` (0049)
+- **R-EXC-03** A screen route has a `can()` guard; exception: the login and the invitation screen of the account module, wherever the app puts them; spec before route: exception `GET /api/health`, `GET /api/ready` (0049, 0124)
 - **R-WEB-03** `fetch(` only in the API client; login only through `src/core/web/lib/auth.ts`; every non-GET request sends `Content-Type` (0040, 0041)
 - **R-WEB-02** `useQuery`/`useMutation` only in `queries.ts` of a feature or of a flow in `src/core/web/account`; a mutation invalidates its own resource plus "Also affects" of the brief or spec; optimistic only when the spec asks for it (rules)
 - **R-WEB-04** Forms through `<Form>`/`<FormField>` with a shared zod schema, validate on leaving a field and then while typing, the submit button off while submitting, server errors through `setError`; loading, empty, error through `<AsyncView>` (fw)
@@ -45,9 +45,9 @@ Button, Input, Field, Card, Dialog (native `<dialog>`, no Radix: CSP), DropdownM
 SidebarShell (also as AppShell), TopbarShell, Sidebar (`visibleNavItems` per role), Topbar and CenteredCard (spec schillen); all through `src/web/ui/index.ts`. `/design-system` in the app behind `guard('design-system:read')`, only sample data (R-WEB-08);
 `src/web/dev/` is empty in the production bundle (only import dynamically). Contrast test `test/ui/contrast.test.ts` (a new
 Button variant = a new row), `scanAxe` in `e2e/support/axe.ts`.
-Built (account management): the auth client `src/core/web/lib/auth.ts` (through `src/web/lib/auth.ts`; sign-out loads it
+Built (account management): the auth client `src/core/web/lib/auth.ts` (`createAuthApi`; sign-out loads it
 on demand, so never import it statically in the layout or entry), the
-account list, the invitation screen, the own account and the email confirmation in `src/core/web/account` (thin route file, texts and paths through `src/web/lib/account.ts`), the other screens in
+login screen, the account list, the invitation screen, the own account and the email confirmation in `src/core/web/account` (thin route file, texts and paths through `src/web/lib/account.ts`), the other screens in
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
 QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.
 `pnpm check:catalogus` discovers UI from both UI folders and demands barrel exports, reachable examples and finite

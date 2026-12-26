@@ -30,7 +30,7 @@ async function readCodes(page: Page): Promise<string[]> {
 
 // An admin without TOTP enrols: password, key, first code; then the "Herstelcodes" screen.
 async function enrolWithTotp(page: Page, admin: TestAccount): Promise<string[]> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();
@@ -47,7 +47,7 @@ async function enrolWithTotp(page: Page, admin: TestAccount): Promise<string[]> 
 // backup code screen so the test can read the result.
 async function submitBackupCode(browser: Browser, admin: TestAccount, code: string): Promise<Page> {
   const page = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

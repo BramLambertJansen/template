@@ -13,8 +13,6 @@
     "src/api/jobs/index.test.ts",
     "src/api/jobs/index.ts",
     "src/api/kit.ts",
-    "src/api/login-policy.test.ts",
-    "src/api/login-policy.ts",
     "src/api/privacy.ts",
     "src/api/routes/files.ts",
     "src/api/server.ts",
@@ -35,9 +33,7 @@
     "src/shared/permissions.test.ts",
     "src/shared/permissions.ts",
     "src/shared/roles.test.ts",
-    "src/shared/roles.ts",
-    "src/shared/schemas/auth.ts",
-    "src/shared/schemas/backup-code-input.test.ts"
+    "src/shared/roles.ts"
   ],
   "acIds": {
     "src/api/app-health-build.test.ts": [
@@ -80,12 +76,6 @@
       {
         "ns": "files",
         "ac": 32
-      }
-    ],
-    "src/api/login-policy.test.ts": [
-      {
-        "ns": "rollenregister",
-        "ac": 6
       }
     ],
     "src/api/routes/files.ts": [
@@ -184,6 +174,22 @@
   "generated": ["src/api/db/schema.ts"],
   "kept": [],
   "removed": [
+    {
+      "file": "src/api/login-policy.ts",
+      "reason": "moved to src/core/api/account/login-policy.ts (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/auth.ts",
+      "reason": "moved to src/core/shared/account/schemas.ts (spec account-module)"
+    },
+    {
+      "file": "src/api/login-policy.test.ts",
+      "reason": "moved to src/core/api/account/login-policy.test.ts (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/backup-code-input.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
     {
       "file": "src/api/mail/invitation.ts",
       "reason": "moved to src/core/api/account/invitation-mail.ts and src/core/shared/account/mail-texts.ts (spec account-module)"

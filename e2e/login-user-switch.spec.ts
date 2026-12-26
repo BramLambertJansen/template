@@ -26,7 +26,7 @@ test('The first tab leaves for the sign-in screen when an unfinished admin signs
   const admin = await createAccount('admin');
   const second = await context.newPage();
   await context.clearCookies();
-  await second.goto('/login');
+  await second.goto(accountPaths.login);
   await second.getByLabel('E-mailadres').fill(admin.email);
   await second.getByLabel('Wachtwoord').fill(PASSWORD);
   await second.getByRole('button', { name: 'Inloggen' }).click();
@@ -37,7 +37,7 @@ test('The first tab leaves for the sign-in screen when an unfinished admin signs
   await page.evaluate("window.dispatchEvent(new Event('visibilitychange'))");
 
   await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
-  await expect(page).toHaveURL(/\/login\?sessie=verlopen$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?sessie=verlopen$`));
   await expect(page.getByText('Geheim.pdf')).toHaveCount(0);
 });
 
@@ -62,7 +62,7 @@ test('two visible windows, sign-out in the second: the first goes to the sign-in
   await second.getByRole('menuitem', { name: 'Uitloggen' }).click();
 
   await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
-  await expect(page).toHaveURL(/\/login\?(?=.*redirect=)(?=.*sessie=verlopen)/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?(?=.*redirect=)(?=.*sessie=verlopen)`));
   await expect(detail).toHaveCount(0);
   expect(questions).toStrictEqual([]);
 });

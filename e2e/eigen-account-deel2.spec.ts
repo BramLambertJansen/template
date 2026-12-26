@@ -149,7 +149,7 @@ test('eigen-account/AC-8: e-mailadres wijzigen met beide links; inloggen met het
   const fresh = await secondDevice(browser, renamed);
   expect(await (await fresh.request.get('/api/me')).json()).toMatchObject({ email: nieuw });
   const stale = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
-  await stale.goto('/login');
+  await stale.goto(accountPaths.login);
   await stale.getByLabel('E-mailadres').fill(user.email);
   await stale.getByLabel('Wachtwoord').fill(PASSWORD);
   await stale.getByRole('button', { name: 'Inloggen' }).click();
@@ -202,7 +202,7 @@ test('eigen-account/AC-11: anoniem met een geldige link: eerst /login, en er ver
   const anonymous = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   await anonymous.goto(link);
 
-  await expect(anonymous).toHaveURL(/\/login\?/);
+  await expect(anonymous).toHaveURL(new RegExp(`${accountPaths.login}\\?`));
   await expect(anonymous.getByRole('button', { name: 'Bevestigen' })).toHaveCount(0);
   expect(await (await page.request.get('/api/me')).json()).toMatchObject({ email: user.email });
 });

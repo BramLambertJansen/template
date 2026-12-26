@@ -24,7 +24,7 @@ async function axeAtBothWidths(page: Page): Promise<void> {
 }
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();
@@ -81,7 +81,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   await target.getByLabel('Wachtwoord herhalen').fill(NEW_PASSWORD);
   await target.getByRole('button', { name: 'Wachtwoord instellen' }).click();
 
-  await expect(target).toHaveURL(/\/login\?gewijzigd=true/);
+  await expect(target).toHaveURL(new RegExp(`${accountPaths.login}\\?gewijzigd=true`));
   await expect(target.getByRole('status')).toHaveText('Je wachtwoord is gewijzigd. Log in om verder te gaan.');
   await axeAtBothWidths(target);
   await target.getByLabel('E-mailadres').fill(user.email);

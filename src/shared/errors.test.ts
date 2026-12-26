@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { errors } from './errors.ts';
 
-test('the app codes from spec accountbeheer are in the register', () => {
+test('the account codes from spec accountbeheer are in the register', () => {
   for (const code of [
     'INVALID_CREDENTIALS',
     'INVALID_TOTP',

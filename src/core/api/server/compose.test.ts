@@ -2,8 +2,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
+import { z } from 'zod';
 import type { AccountMailTexts } from '../../shared/account/mail-texts.ts';
 import { defineAccountPaths } from '../../shared/account/paths.ts';
+import { defineAuditActions } from '../../shared/audit.ts';
+import { definePermissions } from '../../shared/can.ts';
+import { createContracts } from '../../shared/contract.ts';
 import { UserId } from '../../shared/ids.ts';
 import { defineRoles, type RoleOf } from '../../shared/roles.ts';
 import { TEMPLATE_VERSION } from '../../shared/template-version.ts';
@@ -13,6 +17,7 @@ import type { Tx, WithJob, WithUser } from '../db/types.ts';
 import type { SeedAccounts } from '../dev/seed-accounts.ts';
 import type { Env } from '../env.ts';
 import { createApp, type App } from '../http/create-app.ts';
+import { createRouteKit } from '../route/kit.ts';
 import { parseErrorBody } from '../http/error-body.test-helper.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import type { SendMail } from '../mail/smtp.ts';
@@ -28,7 +33,7 @@ import { composeServer, type ServerAppDeps } from './compose.ts';
 // green, e2e proves the real wiring in runServer) deliberately gets no test of its own.
 //
 // Choices where the spec fixes no name (the developer follows them):
-// - config = { appName, devLogin: { roles, seedAccounts }, account, loginRequiresMfa, createServices, buildApp };
+// - config = { appName, devLogin: { roles, seedAccounts }, account, createServices, buildApp };
 // - composeServer is synchronous and builds everything (buildApp too) on the call; the result is { app, start };
 // - ServerAppDeps<Services> is exported from ./compose.ts;
 // - start() calls parts.startServer(app, options) with the signature of startServer from http/serve.ts: app is an
@@ -138,14 +143,12 @@ function harness(env: Env = ENV, mailTexts: AccountMailTexts = {}) {
   const { parts, mailer } = fakeParts(fake);
   const received: ServerAppDeps<Services>[] = [];
   const services: Services = { tag: 'services-of-the-test' };
-  const policy = vi.fn<(userId: string) => Promise<boolean>>(() => Promise.resolve(true));
   const config = {
     appName: 'Testapp',
     sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
     // Another invitation path than the default, so that a default in the wiring stands out.
     account: { paths: defineAccountPaths({ invitation: '/welkom' }), mailTexts },
-    loginRequiresMfa: vi.fn<(withUser: WithUser) => typeof policy>(() => policy),
     createServices: vi.fn<(auth: Auth) => Services>(() => services),
     buildApp: (deps: ServerAppDeps<Services>): App => {
       received.push(deps);
@@ -153,12 +156,27 @@ function harness(env: Env = ENV, mailTexts: AccountMailTexts = {}) {
     },
   };
   const server = composeServer(config, env, parts);
-  return { server, parts, mailer, fake, config, services, policy, received };
+  return { server, parts, mailer, fake, config, services, received };
 }
 
 afterEach(() => {
   vi.useRealTimers();
 });
+
+// parts.withUser gives the role of the user; the list gets, per read of that role, whether it was inside the guard.
+function rolesByUser(parts: ReturnType<typeof fakeParts>['parts'], byUser: Readonly<Record<string, string | null>>) {
+  const guarded: boolean[] = [];
+  const tx = unsafeCast<Tx>({}, 'test: the login policy does not use the transaction');
+  parts.withUser.mockImplementation(async (actor, work) =>
+    work(tx, {
+      get role() {
+        guarded.push(outboundForbidden());
+        return byUser[actor.userId] ?? null;
+      },
+    }),
+  );
+  return guarded;
+}
 
 describe('create-server/AC-2: the dev login exists only with APP_ENV=local', () => {
   test('create-server/AC-2: local gives buildApp a devLogin and POST /api/dev/login-as is not 404', async () => {
@@ -251,11 +269,11 @@ describe('create-server/AC-3: what buildApp gets', () => {
 });
 
 describe('create-server/AC-4: what createAuth gets', () => {
-  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, loginRequiresMfa, sendMail and sendInvitation', () => {
+  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, loginRequiresMfa, sendMail and sendInvitation', async () => {
     const h = harness();
 
     const [authConfig] = only(h.parts.createAuth.mock.calls);
-    const { sendInvitation, ...rest } = authConfig;
+    const { sendInvitation, loginRequiresMfa, ...rest } = authConfig;
 
     expect(rest).toStrictEqual({
       origin: ENV.authBaseUrl,
@@ -265,10 +283,12 @@ describe('create-server/AC-4: what createAuth gets', () => {
       appName: 'Testapp',
       paths: h.config.account.paths,
       sessionIdleSeconds: 43_200,
-      loginRequiresMfa: h.policy,
       sendMail: h.mailer,
     });
     expect(typeof sendInvitation).toBe('function');
+    rolesByUser(h.parts, { 'u-planner': 'planner', 'u-admin': 'admin' });
+    const answers = await Promise.all(['u-planner', 'u-admin'].map(async (id) => loginRequiresMfa?.(id)));
+    expect(answers).toStrictEqual([false, true]);
   });
 
   test('test-password-hashing/AC-6: the config composeServer gives parts.createAuth has no passwordHashing key', () => {
@@ -281,15 +301,14 @@ describe('create-server/AC-4: what createAuth gets', () => {
     expect(Object.hasOwn(authConfig, 'passwordHashing')).toBe(false);
   });
 
-  test('create-server/AC-4: loginRequiresMfa of the app gets the guarded withUser', async () => {
+  test('create-server/AC-4: loginRequiresMfa gets the guarded withUser', async () => {
     const h = harness();
+    const guarded = rolesByUser(h.parts, { 'u-admin': 'admin' });
 
-    const [guardedWithUser] = only(h.config.loginRequiresMfa.mock.calls);
-    const insideTransaction = await guardedWithUser(ACTOR, () => Promise.resolve(outboundForbidden()), {
-      requestId: 'r-policy',
-    });
+    const [{ loginRequiresMfa }] = only(h.parts.createAuth.mock.calls);
+    await loginRequiresMfa?.('u-admin');
 
-    expect(insideTransaction).toBe(true);
+    expect(guarded).toStrictEqual([true]);
     expect(h.parts.withUser).toHaveBeenCalledTimes(1);
   });
 
@@ -556,5 +575,93 @@ describe('account-module: an own account service', () => {
 
     expect(h.buildApp).toHaveBeenCalledTimes(1);
     expect(h.buildApp.mock.calls[0]?.[0].services).toBe(services);
+  });
+});
+
+// Spec account-module, "Login (PR 6)": the login policy is made in core from the registry of devLogin.
+describe('account-module: the login policy', () => {
+  test('account-module/AC-26: every beheer role of devLogin.roles needs MFA, and an own loginRequiresMfa has no effect', async () => {
+    const h = harness();
+    const own = defineRoles({ planner: { beheer: false }, owner: { beheer: true } });
+    const oldPolicy = vi.fn(() => () => Promise.resolve(true));
+    // Through a variable: the compiler refuses the field in a literal.
+    const config = {
+      ...h.config,
+      devLogin: {
+        roles: own,
+        seedAccounts: { ...seedAccounts, owner: { email: 'owner@compose.test', name: 'Owner' } },
+      },
+      buildApp: (deps: ServerAppDeps<Services>): App => createApp<Services>({ ...deps, roles: own }),
+      loginRequiresMfa: oldPolicy,
+    };
+    const { parts } = fakeParts(fakeAuth());
+    const guarded = rolesByUser(parts, { u1: 'admin', u2: 'owner', u3: 'planner', u4: 'user', u5: null });
+
+    composeServer(config, ENV, parts);
+    const [{ loginRequiresMfa }] = only(parts.createAuth.mock.calls);
+    const answers = await Promise.all(['u1', 'u2', 'u3', 'u4', 'u5'].map(async (id) => loginRequiresMfa?.(id)));
+
+    expect(answers).toStrictEqual([true, true, false, false, false]);
+    expect(guarded).toStrictEqual([true, true, true, true, true]);
+    expect(oldPolicy).not.toHaveBeenCalled();
+  });
+});
+
+// Spec account-module, "Login (PR 6)": one role registry. APP_ENV=test, so there is no dev login in deps.
+describe('account-module: a second role registry', () => {
+  const APP_MESSAGE =
+    'composeServer: the app has another role registry than devLogin; pass the same `roles` to createApp and devLogin';
+  // Another object with the same roles: the comparison goes by identity.
+  const again = () => defineRoles({ planner: { beheer: false } });
+
+  function routeOf(registry: typeof roles, path: `/${string}` = '/x') {
+    const permissions = definePermissions(registry, { 'x:read': { roles: ['user'] } });
+    const { defineContract } = createContracts(permissions);
+    const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });
+    const contract = defineContract({
+      method: 'GET',
+      path,
+      input: z.object({}).strict(),
+      output: z.object({}).strict(),
+      permission: 'x:read',
+    });
+    return defineRoute(contract, () => ({}));
+  }
+
+  function composeWith(buildApp: (deps: ServerAppDeps<Services>) => App) {
+    const { config } = harness();
+    const { parts } = fakeParts(fakeAuth());
+    return () => composeServer({ ...config, buildApp }, envWith({ appEnv: 'test' }), parts);
+  }
+
+  test('account-module/AC-31: an app with another registry than devLogin does not start', () => {
+    const compose = composeWith((deps) => createApp<Services>({ ...deps, roles: again() }));
+
+    expect(compose).toThrow(new Error(APP_MESSAGE));
+  });
+
+  test('account-module/AC-31: an app without a registry does not start', () => {
+    const compose = composeWith((deps) => createApp<Services>(deps));
+
+    expect(compose).toThrow(new Error(APP_MESSAGE));
+  });
+
+  test('account-module/AC-31: one route of another registry than devLogin does not start', () => {
+    // A good route first: every route of the list is looked at, not only the first.
+    const compose = composeWith((deps) =>
+      createApp<Services>({ ...deps, roles, routes: [routeOf(roles), routeOf(again(), '/y')] }),
+    );
+
+    expect(compose).toThrow(new Error('createApp: route GET /y was made with another role registry than `roles`'));
+  });
+
+  test('account-module/AC-31: the app and its route with the registry of devLogin start', () => {
+    const compose = composeWith((deps) => createApp<Services>({ ...deps, roles, routes: [routeOf(roles)] }));
+
+    expect(compose).not.toThrow();
+  });
+
+  test('account-module/AC-31: createApp without roles accepts routes of any registry', () => {
+    expect(() => createApp({ routes: [routeOf(again()), routeOf(roles, '/y')] })).not.toThrow();
   });
 });

@@ -15,7 +15,7 @@ async function axeAtBothWidths(page: Page): Promise<void> {
 }
 
 async function signIn(page: Page, account: { email: string }): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(account.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

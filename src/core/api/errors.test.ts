@@ -79,6 +79,9 @@ describe('moved error codes', () => {
     'WRONG_PASSWORD',
     'SESSION_NOT_FRESH',
     'EMAIL_LINK_INVALID',
+    'INVALID_CREDENTIALS',
+    'INVALID_TOTP',
+    'INVALID_BACKUP_CODE',
   ])('account-module/AC-22: %s is a core code with status 409 and no own code', (code) => {
     const core: readonly string[] = coreErrorCodes;
 

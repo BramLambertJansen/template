@@ -60,7 +60,7 @@ test('een geslaagde uitlog gaat naar /login en wist de cache', async () => {
   const { router, queryClient } = await logOut(200);
 
   await waitFor(() => {
-    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.pathname).toBe(accountPaths.login);
   });
   expect(queryClient.getQueryData(meQuery.queryKey)).toBeUndefined();
 });

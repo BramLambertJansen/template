@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
+import { accountPaths } from '#shared/account.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
@@ -61,7 +62,7 @@ async function request(address: string): Promise<void> {
 }
 
 test('eigen-account/AC-39: a failed request shows the error, keeps the address and drops the earlier message', async () => {
-  show('/account', [200, 500]);
+  show(accountPaths.account, [200, 500]);
   await request('first@example.test');
   expect(await screen.findByText(REQUESTED)).toBeTruthy();
 
@@ -73,7 +74,7 @@ test('eigen-account/AC-39: a failed request shows the error, keeps the address a
 });
 
 test('eigen-account/AC-40: a failed confirmation shows the error, no success text, and the button works again', async () => {
-  const { posts } = show('/email-bevestigen?token=abc');
+  const { posts } = show(`${accountPaths.emailConfirm}?token=abc`);
   const button = await screen.findByRole<HTMLButtonElement>('button', { name: 'Bevestigen' });
 
   fireEvent.click(button);

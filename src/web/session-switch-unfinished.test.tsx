@@ -80,7 +80,7 @@ async function show(path: string) {
 async function expectSignIn(tab: Awaited<ReturnType<typeof show>>) {
   await screen.findByRole('button', { name: 'Inloggen' });
   await waitFor(() => {
-    expect(tab.router.state.location.href).toBe('/login?sessie=verlopen');
+    expect(tab.router.state.location.href).toBe(`${accountPaths.login}?sessie=verlopen`);
   });
   expect(document.body.textContent).not.toContain('Geheim');
   expect(document.body.textContent).not.toContain('Anna');

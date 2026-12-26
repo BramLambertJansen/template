@@ -3,6 +3,8 @@ import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { KitPermission, PermissionCheck } from '../../shared/can.ts';
 import { createGuard } from '../lib/guard.ts';
 import { invitationSearch } from './invitation/search.ts';
+import { loginSearch } from './login/search.ts';
+import { skipSignIn } from './login/skip-sign-in.ts';
 import { emailConfirmSearch } from './own-account/search.ts';
 import { createSession } from './session.ts';
 import type { AccountRouterContext, AccountTexts, AccountWeb } from './types.ts';
@@ -38,6 +40,7 @@ export function createAccountWeb(config: {
       invitation: { validateSearch: invitationSearch },
       account: { beforeLoad: guard('me:update') },
       emailConfirm: { beforeLoad: guard('me:update'), validateSearch: emailConfirmSearch },
+      login: { beforeLoad: skipSignIn(session), validateSearch: loginSearch },
     },
     texts,
     paths,

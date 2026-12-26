@@ -5,7 +5,7 @@ import { accountPaths } from '../src/shared/account.ts';
 // List page on /admin/accounts against the real stack (spec lijstpagina): AC-1, AC-2, AC-4, AC-5 and AC-6.
 
 async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(admin.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

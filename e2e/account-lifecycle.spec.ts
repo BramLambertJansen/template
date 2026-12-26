@@ -5,7 +5,7 @@ import { axeAtBothWidths } from './support/eigen-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 
 async function attemptLogin(page: Page, account: TestAccount): Promise<void> {
-  await page.goto('/login');
+  await page.goto(accountPaths.login);
   await page.getByLabel('E-mailadres').fill(account.email);
   await page.getByLabel('Wachtwoord').fill(PASSWORD);
   await page.getByRole('button', { name: 'Inloggen' }).click();

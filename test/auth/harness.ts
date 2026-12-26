@@ -2,7 +2,8 @@ import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
-import { createLoginPolicy } from '../../src/api/login-policy.ts';
+import { createLoginPolicy } from '../../src/core/api/account/login-policy.ts';
+import { roles } from '../../src/shared/roles.ts';
 import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { authGateway, createAuth, inviteUser, sendCoreMail, type Auth } from '../../src/core/api/auth/index.ts';
 import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
@@ -59,7 +60,7 @@ export function createTestApp(options: TestAppOptions = {}) {
     // Spec eigen-account: the general `sendMail` of AuthConfig (the four mails of the email change). As a spread, so that
     // this also compiles before the developer adds the option; after that it is just the option.
     ...{ sendMail },
-    loginRequiresMfa: createLoginPolicy(withUser),
+    loginRequiresMfa: createLoginPolicy(roles, withUser),
     // Spec test-password-hashing: cheap scrypt in the int tests; the real cost is covered by test/auth/password-hashing.int.test.ts.
     passwordHashing: testPasswordHashing,
     ...(options.sessionIdleSeconds === undefined ? {} : { sessionIdleSeconds: options.sessionIdleSeconds }),

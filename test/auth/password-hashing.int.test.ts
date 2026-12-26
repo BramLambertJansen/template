@@ -2,7 +2,8 @@ import { verifyPassword } from 'better-auth/crypto';
 import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
 import { buildApp } from '../../src/api/app.ts';
-import { createLoginPolicy } from '../../src/api/login-policy.ts';
+import { createLoginPolicy } from '../../src/core/api/account/login-policy.ts';
+import { roles } from '../../src/shared/roles.ts';
 import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { createServices } from '../../src/api/services.ts';
 import { authGateway, createAuth } from '../../src/core/api/auth/index.ts';
@@ -39,7 +40,7 @@ function appWith(passwordHashing?: TestPasswordHashing) {
     paths: accountPaths,
     sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
     sendMail,
-    loginRequiresMfa: createLoginPolicy(withUser),
+    loginRequiresMfa: createLoginPolicy(roles, withUser),
     ...(passwordHashing === undefined ? {} : { passwordHashing }),
   });
   closers.push(
