@@ -1,6 +1,7 @@
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { z } from 'zod';
 import { MAX_EMAIL_LENGTH, SESSION_FRESH_SECONDS } from '../../shared/limits.ts';
+import { captureMailError } from './mail-outcome.ts';
 import type { Mailing } from './mailing.ts';
 import { type AccountLifecycle, SECOND_FACTOR_PATHS } from './account-lifecycle.ts';
 import type { ClaimOnce } from './one-time-use.ts';
@@ -119,7 +120,7 @@ async function answerTakenAddress(ctx: HookContext, facts: SessionFacts, mailing
   const newEmail = body.data.newEmail.toLowerCase();
   if (newEmail === facts.user.email.toLowerCase()) return undefined;
   if ((await ctx.context.internalAdapter.findUserByEmail(newEmail)) === null) return undefined;
-  await mailing.taken(facts.user, newEmail);
+  await captureMailError(() => mailing.taken(facts.user, newEmail));
   return ctx.json({ status: true });
 }
 

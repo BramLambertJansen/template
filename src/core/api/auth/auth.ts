@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import pg from 'pg';
 import { UserId } from '../../shared/ids.ts';
 import { logUnexpectedError } from '../http/safe-error-log.ts';
+import { MailSendError, runWithMailOutcome } from './mail-outcome.ts';
 import { createMailing } from './mailing.ts';
 import { createPurgeExpired } from './purge.ts';
 import { createEndOpenAccess } from './end-open-access.ts';
@@ -107,7 +108,11 @@ export function authGateway(auth: Auth, now: () => number = Date.now): AuthGatew
       const path = new URL(request.url).pathname.slice(AUTH_BASE_PATH.length);
       if (DISABLED_PREFIXES.some((prefix) => path.startsWith(prefix)))
         return new Response('Not Found', { status: 404 });
-      return stripTokens(await auth.handler(request));
+      // Every path, so no spelling of one falls outside it. A mail that failed replaces the answer by an error
+      // (spec eigen-account); an open endpoint that sends a mail must be allowed to show that failure.
+      const { value, failed } = await runWithMailOutcome(() => auth.handler(request));
+      if (failed) throw new MailSendError();
+      return stripTokens(value);
     },
     getSession: async (headers) => {
       const { headers: responseHeaders, response } = await auth.api.getSession({ headers, returnHeaders: true });

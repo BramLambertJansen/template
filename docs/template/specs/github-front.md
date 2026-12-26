@@ -225,11 +225,11 @@ You can also give tasks from a phone or browser, through a cloud session of Clau
 **`## Starting a new app`**, the whole section:
 
 ```markdown
-Check the [supported operating systems]( START-NIEUWE-APP.md#supported-operating-systems ) first. Then start through [START-NIEUWE-APP.md]( START-NIEUWE-APP.md ), the only start route. The [setup playbook]( docs/nieuwe-app.md ) has the steps after that, and how an app takes over a template update.
+Check the [supported operating systems]( START-NIEUWE-APP.md#supported-operating-systems ) first. Then start through [START-NIEUWE-APP.md]( START-NIEUWE-APP.md ), the only start route. The [setup playbook]( docs/nieuwe-app.md ) has the steps after that. An app is made from [app-starter]( https://github.com/BramLambertJansen/app-starter ), not from this repository, and cannot take over a newer version yet.
 
-A first app must still prove that starting and template updates go smoothly; open work is on the [roadmap]( docs/roadmap.md ).
+A first app must still prove that starting goes smoothly; open work is on the [roadmap]( docs/roadmap.md ).
 
-The template has the [MIT licence]( LICENSE ). `pnpm app:init` removes that file from a new app, which chooses its own licence or none.
+The template has the [MIT licence]( LICENSE ). An app keeps that text for the code of the starter, and chooses its own licence for its own code, or none.
 ```
 
 The link to `LICENSE` stands only here, because `app:init` removes this section together with the file

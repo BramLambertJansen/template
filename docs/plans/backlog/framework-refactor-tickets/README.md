@@ -105,6 +105,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
+| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: piece 1 (start guide) built, the owner lands it |
 
 ## Planned, no ticket yet
 
@@ -113,7 +114,6 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | What | Source | Ticket when |
 |---|---|---|
 | Decision PR for critical work in an app: keep or drop | §9 candidate 11 | F1 is done; the owner decides |
-| Old process docs around the routes and the starter: `agent-doorloop.md`, `docs/nieuwe-app.md`, `START-NIEUWE-APP.md` | §9 candidate 14 | before the first real app |
 | Old names that 78 and 84 leave: "werkstraat", light/full/risk, `rails/` | §9 candidate 15 | after 84 |
 | The text of R-SEC-09, and a script for cleaning up after a merge (`pr:cleanup`) | §9 candidate 12 | with 78 |
 | The open lesson on the coverage of acceptance criteria (#1128) | §4 stage F | after F1 |

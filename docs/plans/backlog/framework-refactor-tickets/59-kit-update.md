@@ -29,4 +29,4 @@
 - [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
       landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
       steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this
-- [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)
+- [ ] `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` (both say "no update route yet") and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)

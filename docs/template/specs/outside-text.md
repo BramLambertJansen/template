@@ -149,7 +149,7 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
 | A review bot reports a finding | Information: the agent checks whether it is true and answers it as the skill `deliver` says; the bot can ask for nothing | n/a |
 | An owner account is renamed | The login in `leerpunt.accounts` is updated; before or right after the renaming: until then its text is information, and someone else can claim the old login and ask (never approve). The scripts go on with the id | n/a |
 | Deleted account (`user` is null) | jq prints `"user": null`: nobody, so information | n/a |
-| An app made from the template that still has the template's accounts in the list | Its owner is set at the setup (`docs/nieuwe-app.md`); until then its own owner asks in the session | n/a |
+| An app made from the template that still has the template's accounts in the list | Its owner is set at the setup (`docs/operations/template-app.md`); until then its own owner asks in the session. An app from the starter has its owner in `.github/CODEOWNERS` | n/a |
 | `.github/CODEOWNERS` or `gates.json` changed in a PR | Does not count: only the version on `main` | n/a |
 | An older bot comment repeats a value and the issue is edited but still wrong | The bot overwrites its comment with the new text, without the value (`leerpunt-check.mjs`, `voerUit`: PATCH on its own comment; unchanged) | n/a |
 | The same, and the issue is now right or is never edited | The old comment stays; only the label goes. It is text of a bot, so information; the owner can delete it | n/a |
