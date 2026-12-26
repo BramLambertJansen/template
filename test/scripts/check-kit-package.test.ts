@@ -3,7 +3,8 @@ import { z } from 'zod';
 import * as fx from './check-kit-fixture.ts';
 
 // Spec check-kit-shared, "package.json": what an app may do and what is the kit's. Each red case stands next to a green
-// twin that differs only in the thing that makes it red.
+// twin that differs only in the thing that makes it red. The rules are asked in this process; one red and one green case
+// at the end go through check-kit.mjs.
 
 vi.setConfig({ testTimeout: 60_000 });
 afterAll(fx.removeApps);
@@ -19,10 +20,10 @@ const withKeys = (changes: Pkg): Pkg => ({ ...kit(), ...changes });
 /** The kit's package.json with these entries in a section; an entry with `undefined` is gone. */
 const withIn = (name: Section, entries: Pkg): Pkg => withKeys({ [name]: { ...section(name), ...entries } });
 
-/** The verdict on an app of 0.6.0 with this text as package.json. */
-const judge = (text: string) => fx.judged({ ...fx.birth(), 'package.json': text });
+/** The lines for an app of 0.6.0 with this text as package.json; none is green. */
+const judge = (text: string) => fx.mergedOn({ 'package.json': text });
 const pkg = (value: Pkg) => judge(fx.plain(value));
-const red = (...lines: string[]) => fx.red(lines.map((line) => `package.json: ${line}`));
+const red = (...lines: string[]) => lines.map((line) => `package.json: ${line}`);
 
 const closed = (key: string) =>
   `${key} is not as the kit has it. An app changes only its name, version, description, author, contributors, license, homepage, repository, bugs, keywords, funding, scripts and packages.`;
@@ -55,7 +56,7 @@ describe('the free keys', () => {
     ['keywords', ['own']],
     ['funding', 'https://example.test/fund'],
   ])('check-kit-shared/AC-1: %s of the app, changed or added, is green', (key, value) => {
-    expect(pkg(withKeys({ [key]: value }))).toEqual(fx.green());
+    expect(pkg(withKeys({ [key]: value }))).toEqual([]);
   });
 
   test('check-kit-shared/AC-1: every key and every package in another order is green', () => {
@@ -69,7 +70,7 @@ describe('the free keys', () => {
     );
     expect(Object.keys(other)[0]).toBe('devDependencies');
 
-    expect(pkg(other)).toEqual(fx.green());
+    expect(pkg(other)).toEqual([]);
   });
 });
 
@@ -86,7 +87,7 @@ describe('own packages', () => {
       forms.map(([form, value]) => [where, form, value] as const),
     ),
   )('check-kit-shared/AC-2: an own package in %s as %s is green', (where, _form, value) => {
-    expect(pkg(withIn(where, { '@own/thing': value }))).toEqual(fx.green());
+    expect(pkg(withIn(where, { '@own/thing': value }))).toEqual([]);
   });
 });
 
@@ -98,7 +99,7 @@ describe('a newer package of the kit', () => {
     ['0.9.0 to 0.10.0', 'dependencies', { uqr: '0.10.0' }],
     ['~x.y.z raised in that form', 'devDependencies', { typescript: '~6.1.0' }],
   ] as const)('check-kit-shared/AC-3: %s is green', (_name, where, raised) => {
-    expect(pkg(withIn(where, raised))).toEqual(fx.green());
+    expect(pkg(withIn(where, raised))).toEqual([]);
   });
 });
 
@@ -111,7 +112,7 @@ describe('scripts that are not tied', () => {
     ['predev', { predev: 'node own.mjs' }],
     ['dependencies, which no install runs', { dependencies: 'node own.mjs' }],
   ])('check-kit-shared/AC-4: %s is green', (_name, entries) => {
-    expect(pkg(withIn('scripts', entries))).toEqual(fx.green());
+    expect(pkg(withIn('scripts', entries))).toEqual([]);
   });
 });
 
@@ -124,19 +125,20 @@ describe('a key that is the kit’s', () => {
     ['sideEffects', false],
     ['browserslist', ['chrome >= 1']],
   ])('check-kit-shared/AC-5: a changed %s is red with the key', (key, value) => {
-    expect(pkg(kit())).toEqual(fx.green());
+    expect(pkg(kit())).toEqual([]);
 
     expect(pkg(withKeys({ [key]: value }))).toEqual(red(closed(key)));
   });
 
   test('check-kit-shared/AC-5: a removed private is red with the key', () => {
-    expect(pkg(kit())).toEqual(fx.green());
+    expect(pkg(kit())).toEqual([]);
 
     expect(pkg(withKeys({ private: undefined }))).toEqual(red(closed('private')));
   });
 
   test.each([
-    ['devEngines', { packageManager: { name: 'pnpm' } }],
+    // Without a key "packageManager" in it: that word alone would add the line for mise (AC-6).
+    ['devEngines', { runtime: { name: 'node' } }],
     ['prettier', { semi: false }],
     ['exports', { '.': './x.js' }],
     ['overrides', { zod: '1.0.0' }],
@@ -144,7 +146,7 @@ describe('a key that is the kit’s', () => {
     ['pnpm', { overrides: {} }],
   ])('check-kit-shared/AC-5: an added %s is red with the key', (key, value) => {
     // The same value under a free key is green.
-    expect(pkg(withKeys({ funding: value }))).toEqual(fx.green());
+    expect(pkg(withKeys({ funding: value }))).toEqual([]);
 
     expect(pkg(withKeys({ [key]: value }))).toEqual(red(closed(key)));
   });
@@ -165,7 +167,7 @@ describe('a second "packageManager"', () => {
       withKeys({ description: 'sets the packageManager of the app' }),
     ],
   ])('check-kit-shared/AC-6: %s that is exactly that word is red with the line for mise', (_name, bad, good) => {
-    expect(pkg(good)).toEqual(fx.green());
+    expect(pkg(good)).toEqual([]);
 
     expect(pkg(bad)).toEqual(red(SECOND_MANAGER));
   });
@@ -185,7 +187,7 @@ describe('a package.json that is not in its plain form', () => {
     ['no newline at the end', text.slice(0, -1)],
   ])('check-kit-shared/AC-7: %s is red as not in its plain form, and nothing else', (_name, bad) => {
     expect(bad).not.toBe(text);
-    expect(judge(text)).toEqual(fx.green());
+    expect(judge(text)).toEqual([]);
 
     expect(judge(bad)).toEqual(red(NOT_PLAIN));
   });
@@ -203,13 +205,13 @@ const TIED = [
 
 describe('a tied script', () => {
   test.each(TIED)('check-kit-shared/AC-9: tied %s, a changed %s is red with its name', (_why, name) => {
-    expect(pkg(withIn('scripts', { dev: 'echo own' }))).toEqual(fx.green());
+    expect(pkg(withIn('scripts', { dev: 'echo own' }))).toEqual([]);
 
     expect(pkg(withIn('scripts', { [name]: 'echo own' }))).toEqual(red(tied(name)));
   });
 
   test.each(TIED)('check-kit-shared/AC-9: tied %s, a removed %s is red with its name', (_why, name) => {
-    expect(pkg(withIn('scripts', { dev: undefined }))).toEqual(fx.green());
+    expect(pkg(withIn('scripts', { dev: undefined }))).toEqual([]);
 
     expect(pkg(withIn('scripts', { [name]: undefined }))).toEqual(red(tied(name)));
   });
@@ -220,7 +222,7 @@ describe('pre and post of a tied script', () => {
     'check-kit-shared/AC-10: an added %s is red with its name',
     (name) => {
       const untied = name.startsWith('pre') ? 'predev' : 'postdev';
-      expect(pkg(withIn('scripts', { [untied]: 'echo own' }))).toEqual(fx.green());
+      expect(pkg(withIn('scripts', { [untied]: 'echo own' }))).toEqual([]);
 
       expect(pkg(withIn('scripts', { [name]: 'echo own' }))).toEqual(red(byItself(name)));
     },
@@ -229,7 +231,7 @@ describe('pre and post of a tied script', () => {
 
 describe('a script that an install runs', () => {
   test.each(fx.INSTALL_SCRIPTS)('check-kit-shared/AC-11: an added %s is red with its name', (name) => {
-    expect(pkg(withIn('scripts', { [`${name}:own`]: 'echo own' }))).toEqual(fx.green());
+    expect(pkg(withIn('scripts', { [`${name}:own`]: 'echo own' }))).toEqual([]);
 
     expect(pkg(withIn('scripts', { [name]: 'echo own' }))).toEqual(red(byItself(name)));
   });
@@ -237,13 +239,12 @@ describe('a script that an install runs', () => {
   test.each(fx.INSTALL_SCRIPTS)(
     'check-kit-shared/AC-11: %s of a release that has it is green, and with another command red',
     (name) => {
-      const tree = fx.releaseTree(fx.releases().installs);
-      const on = (value: unknown) => fx.judged({ ...tree, 'package.json': fx.plain(value) }, tree);
+      const on = (value: unknown) => fx.mergedOn({ 'package.json': fx.plain(value) }, 'installs');
       const installs = fx.KIT_PACKAGE_WITH_INSTALLS;
-      expect(on(installs)).toEqual(fx.green('template-v0.10.1'));
+      expect(on(installs)).toEqual([]);
 
       const changed = { ...installs, scripts: { ...installs.scripts, [name]: 'echo own' } };
-      expect(on(changed)).toEqual(fx.redOn('template-v0.10.1', [`package.json: ${byItself(name)}`]));
+      expect(on(changed)).toEqual(red(byItself(name)));
     },
   );
 });
@@ -256,7 +257,7 @@ const OF_THE_KIT = [
 
 describe('a package of the kit that is not where the kit has it', () => {
   test.each(OF_THE_KIT)('check-kit-shared/AC-12: %s gone from %s is red', (name, where) => {
-    expect(pkg(kit())).toEqual(fx.green());
+    expect(pkg(kit())).toEqual([]);
 
     expect(pkg(withIn(where, { [name]: undefined }))).toEqual(
       red(`${name} is missing from ${where}, and the kit needs it`),
@@ -268,7 +269,7 @@ describe('a package of the kit that is not where the kit has it', () => {
       [where]: { ...section(where), [name]: undefined },
       [other]: { ...section(other), [name]: version },
     });
-    expect(pkg(withIn(other, { [`${name}-own`]: version }))).toEqual(fx.green());
+    expect(pkg(withIn(other, { [`${name}-own`]: version }))).toEqual([]);
 
     expect(pkg(moved)).toEqual(
       red(`${name} stands in ${other}, and the kit has it in ${where}. pnpm would take the wrong one.`),
@@ -278,7 +279,7 @@ describe('a package of the kit that is not where the kit has it', () => {
   test.each(OF_THE_KIT)(
     'check-kit-shared/AC-12: %s of %s in the other too is red',
     (name, where, { other, version }) => {
-      expect(pkg(withIn(other, { [`${name}-own`]: version }))).toEqual(fx.green());
+      expect(pkg(withIn(other, { [`${name}-own`]: version }))).toEqual([]);
 
       expect(pkg(withIn(other, { [name]: version }))).toEqual(
         red(`${name} stands in ${other}, and the kit has it in ${where}. pnpm would take the wrong one.`),
@@ -298,7 +299,7 @@ describe('an older package of the kit', () => {
       { where: 'devDependencies', name: 'typescript', lower: '~6.0.2', higher: '~6.0.4', kits: '~6.0.3' },
     ],
   ] as const)('check-kit-shared/AC-13: %s is red as older', (_name, { where, name, lower, higher, kits }) => {
-    expect(pkg(withIn(where, { [name]: higher }))).toEqual(fx.green());
+    expect(pkg(withIn(where, { [name]: higher }))).toEqual([]);
 
     expect(pkg(withIn(where, { [name]: lower }))).toEqual(red(older(name, kits)));
   });
@@ -319,9 +320,17 @@ describe('a package of the kit in another form', () => {
     ['~ where the kit has none', '~4.6.8'],
     ['a number that is no text', 5],
   ])('check-kit-shared/AC-14: %s is red as no plain version', (_name, version) => {
-    expect(pkg(withIn('dependencies', { zod: '4.6.8' }))).toEqual(fx.green());
+    expect(pkg(withIn('dependencies', { zod: '4.6.8' }))).toEqual([]);
 
     expect(pkg(withIn('dependencies', { zod: version }))).toEqual(red(notPlainVersion('zod', '4.6.7')));
+  });
+
+  test('check-kit-shared/AC-14: an exact version where the kit has ~ is red as no plain version', () => {
+    expect(pkg(withIn('devDependencies', { typescript: '~6.0.4' }))).toEqual([]);
+
+    expect(pkg(withIn('devDependencies', { typescript: '6.0.4' }))).toEqual(
+      red(notPlainVersion('typescript', '~6.0.3')),
+    );
   });
 });
 
@@ -331,9 +340,20 @@ describe('a tied package', () => {
     ['better-auth', { where: 'dependencies', higher: '1.7.31', kits: '1.7.30' }],
   ] as const)('check-kit-shared/AC-15: a higher %s is red as tied', (name, { where, higher, kits }) => {
     // The same raise of a package that is not tied is green.
-    expect(pkg(withIn('dependencies', { zod: '4.6.8' }))).toEqual(fx.green());
+    expect(pkg(withIn('dependencies', { zod: '4.6.8' }))).toEqual([]);
 
     expect(pkg(withIn(where, { [name]: higher }))).toEqual(red(tiedVersion(name, kits)));
+  });
+
+  // "A tied package with any other version gets its own line, also when it is lower" (Edge cases).
+  test.each([
+    ['a lower @playwright/test', '@playwright/test', { where: 'devDependencies', other: '1.66.0', kits: '1.66.1' }],
+    ['a lower better-auth', 'better-auth', { where: 'dependencies', other: '1.7.29', kits: '1.7.30' }],
+    ['@playwright/test as ^', '@playwright/test', { where: 'devDependencies', other: '^1.66.1', kits: '1.66.1' }],
+  ] as const)('check-kit-shared/AC-15: %s is red as tied', (_case, name, { where, other, kits }) => {
+    expect(pkg(withIn(where, { [name]: kits }))).toEqual([]);
+
+    expect(pkg(withIn(where, { [name]: other }))).toEqual(red(tiedVersion(name, kits)));
   });
 });
 
@@ -352,12 +372,24 @@ describe('an own package with the name of a tool', () => {
       tools.map(([name, version]) => [name, version, where] as const),
     ),
   )('check-kit-shared/AC-16: %s as %s in %s is red with the line for a tool', (name, version, where) => {
-    expect(pkg(withIn(where, { [`${name}-own`]: version }))).toEqual(fx.green());
+    expect(pkg(withIn(where, { [`${name}-own`]: version }))).toEqual([]);
 
     expect(pkg(withIn(where, { [name]: version }))).toEqual(red(toolName(name)));
   });
 
   test('check-kit-shared/AC-16: node-pg is green', () => {
-    expect(pkg(withIn('dependencies', { 'node-pg': '8.0.0' }))).toEqual(fx.green());
+    expect(pkg(withIn('dependencies', { 'node-pg': '8.0.0' }))).toEqual([]);
+  });
+});
+
+describe('package.json through check-kit.mjs', () => {
+  const check = (entries: Pkg) => fx.judged({ ...fx.birth(), 'package.json': fx.plain(withIn('scripts', entries)) });
+
+  test('check-kit-shared/AC-9: a changed tied script is red in the whole check', () => {
+    expect(check({ lint: 'echo own' })).toEqual(fx.red([`package.json: ${tied('lint')}`]));
+  });
+
+  test('check-kit-shared/AC-4: an own script is green in the whole check', () => {
+    expect(check({ 'own:job': 'node own.mjs' })).toEqual(fx.green());
   });
 });

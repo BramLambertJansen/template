@@ -33,6 +33,7 @@
     ".dependency-cruiser.*":                 { "schrijven": "voorReview" },
     "lefthook.yml":                          { "schrijven": "voorReview" },
     "renovate.json":                         { "schrijven": "gate" },
+    "starter/renovate.json":                 { "schrijven": "gate" },
     ".gitattributes":                        { "schrijven": "gate" },
     "src/core/**":                           { "schrijven": "gate" },
     "src/api/kit.ts":                        { "schrijven": "gate" },

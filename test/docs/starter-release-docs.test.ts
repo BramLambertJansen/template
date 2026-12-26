@@ -83,6 +83,24 @@ test.each([
   expect(section(BOUNDARY, '## The kit check').replaceAll('`', '')).toContain(text.replaceAll('`', ''));
 });
 
+test('check-kit-shared/AC-47: the boundary page names what the check compares in shared files and own configs', () => {
+  const kitCheck = section(BOUNDARY, '## The kit check').replaceAll('`', '');
+  for (const text of [
+    "the four files that app and kit share: package.json, pnpm-workspace.yaml, osv-scanner.toml and .github/ruleset.json. Yours are the name and description, own packages, newer versions of the kit's packages, own scripts, entries in the lists for exceptions, and own required checks. The rest is the kit's;",
+    'the scripts that a required check, a git hook or the landing runs, and that nothing runs by itself around them;',
+    'own configs that hide one of the kit, such as an eslint.config.js or a package.json in a folder, or lefthook-local.yml.',
+    'Not compared: the generated files except src/core/api/db/schema.ts. Their own commands make them.',
+  ])
+    expect(kitCheck, text).toContain(text);
+  expect(kitCheck).not.toContain('Not compared yet');
+  // The owner no longer has to look at packageManager: the check does.
+  expect(kitCheck).not.toContain('the owner looks at one thing');
+  expect(kitCheck).not.toContain('packageManager');
+  expect(read(BOUNDARY).replace(/\s+/g, ' ').replaceAll('`', '')).toContain(
+    'The same goes for an own workflow whose job has the name of a required check: check:kit does not see it, so the owner looks at job names in a PR on .github/workflows/.',
+  );
+});
+
 test('check-kit/AC-38: the section for a check:kit that is broken on main has the three steps in order', () => {
   const text = section(BOUNDARY, '## When check:kit is broken on main');
   const steps = [

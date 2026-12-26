@@ -2,6 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } fr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import {
   OVERLAYS,
   deriveCheckSnapshotOverlay,
@@ -45,6 +46,28 @@ describe('starter overlays do not drift from the template', () => {
     const echoes = text.split('\n').filter((line) => line.trimStart().startsWith('echo "'));
     expect(echoes.filter((line) => line.includes(`echo "${message}"`))).toHaveLength(1);
     expect(echoes.filter((line) => line.includes(old))).toEqual([]);
+  });
+
+  test('check-kit-shared/AC-45: the renovate overlay is the derivation, and its last rule leaves the tied versions alone', () => {
+    const derived = derivedOverlays(REPO).find(({ overlay }) => overlay === 'starter/renovate.json');
+    const committed = readFileSync(path.join(REPO, 'starter/renovate.json'), 'utf8');
+    const config = z.looseObject({ packageRules: z.array(z.unknown()) });
+    const template = config.parse(JSON.parse(readFileSync(path.join(REPO, 'renovate.json'), 'utf8')));
+
+    expect(committed).toBe(derived?.text);
+    // The template file with one rule behind the others, nothing else. `pnpm` and `node` are how Renovate names
+    // packageManager and engines.node.
+    const tied = {
+      description:
+        'The kit ties these to a version in one of its files, and check:kit refuses another one: they come with a kit release',
+      matchManagers: ['npm'],
+      matchPackageNames: ['@playwright/test', 'better-auth', 'pnpm', 'node'],
+      enabled: false,
+    };
+    expect(config.parse(JSON.parse(committed))).toStrictEqual({
+      ...template,
+      packageRules: [...template.packageRules, tied],
+    });
   });
 
   test('the eslint overlay has no KIT-ONLY block and no rule that names the AC coverage', () => {

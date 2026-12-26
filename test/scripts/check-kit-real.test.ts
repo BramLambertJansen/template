@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { assemble } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -14,12 +14,13 @@ import * as fx from './check-kit-fixture.ts';
 const ROOT = path.join(import.meta.dirname, '../..');
 const TAG = 'template-v9.9.9';
 
-// The first case also assembles the starter.
 vi.setConfig({ testTimeout: 180_000 });
 afterAll(fx.removeApps);
 
+type RealApp = ReturnType<typeof fx.harness> & { app: string; starter: string; card: ReturnType<typeof fx.parseCard> };
+
 /** The assembly as a tagged release in a bare starter behind the name of its card, and an app that is a clone of it. */
-function assembled() {
+function assembled(): RealApp {
   const at = fx.harness();
   const source = path.join(at.base, 'assembly');
   assemble(source, { repo: ROOT, tag: TAG, commit: 'b'.repeat(40) });
@@ -35,9 +36,17 @@ function assembled() {
   return { ...at, app, starter, card };
 }
 
-let made: ReturnType<typeof assembled> | undefined;
-/** One assembly for the whole file: a case only replaces the PR ref. */
-const realApp = () => (made ??= assembled());
+let made: RealApp | undefined;
+// One assembly for the whole file: a case only replaces the PR ref.
+beforeAll(() => {
+  if (!inTemplate(ROOT)) return;
+  made = assembled();
+}, 180_000);
+
+function realApp(): RealApp {
+  if (made === undefined) throw new Error('the real assembly is only there in the kit');
+  return made;
+}
 
 const read = (file: string): string => readFileSync(path.join(realApp().app, file), 'utf8');
 
@@ -98,9 +107,17 @@ function green(verdict: ReturnType<typeof judged>): void {
   });
 }
 
+/** The lines with the differences sorted: the spec gives no order for lines of one row. */
+function inOrder(lines: readonly string[]): string[] {
+  const found = lines.filter((line) => line.startsWith('- ')).sort();
+  return lines.map((line) => (line.startsWith('- ') ? (found.shift() ?? line) : line));
+}
+
 function red(verdict: ReturnType<typeof judged>, findings: readonly string[]): void {
-  const { output, ...result } = verdict;
-  expect(result, output).toEqual(fx.redOn(TAG, findings, NOT_COMPARED));
+  const { output, status, log, annotations } = verdict;
+  const sorted = annotations.map(({ command, lines }) => ({ command, lines: inOrder(lines) }));
+  const expected = fx.redOn(TAG, [...findings].sort(), NOT_COMPARED);
+  expect({ status, log: inOrder(log), annotations: sorted }, output).toEqual(expected);
 }
 
 const PACKAGE = z.looseObject({
@@ -198,30 +215,29 @@ const OTHER_SCRIPTS = [
   'github:ruleset',
 ];
 
-function withScript(name: string): string {
+function allScriptsChanged(): string {
   const value = appPackage();
-  return fx.plain({ ...value, scripts: { ...value.scripts, [name]: `${value.scripts[name] ?? ''} --own` } });
+  const scripts = Object.entries(value.scripts).map(([name, command]) => [name, `${command} --own`] as const);
+  return fx.plain({ ...value, scripts: Object.fromEntries(scripts) });
 }
 
-describe('each script of the real assembly, changed in turn', () => {
+describe('every script of the real assembly, changed in one PR', () => {
   test('check-kit-shared/AC-40: the two lists below are exactly its scripts', () => {
     if (!inTemplate(ROOT)) return;
 
     expect(Object.keys(appPackage().scripts).sort()).toEqual([...TIED_SCRIPTS, ...OTHER_SCRIPTS].sort());
   });
 
-  test.each(TIED_SCRIPTS)('check-kit-shared/AC-40: a changed %s is red', (name) => {
+  test('check-kit-shared/AC-40: exactly the tied ones are red', () => {
     if (!inTemplate(ROOT)) return;
 
-    red(judged({ 'package.json': withScript(name) }), [
-      `package.json: script ${name} is not as the kit has it, and a check, a hook or the landing runs it. Give your own command another name.`,
-    ]);
-  });
-
-  test.each(OTHER_SCRIPTS)('check-kit-shared/AC-40: a changed %s is green', (name) => {
-    if (!inTemplate(ROOT)) return;
-
-    green(judged({ 'package.json': withScript(name) }));
+    red(
+      judged({ 'package.json': allScriptsChanged() }),
+      TIED_SCRIPTS.map(
+        (name) =>
+          `package.json: script ${name} is not as the kit has it, and a check, a hook or the landing runs it. Give your own command another name.`,
+      ),
+    );
   });
 });
 
@@ -277,15 +293,21 @@ function packageOfApp(name: string) {
   return { where, version: (where === 'dependencies' ? dependencies : devDependencies)[name] ?? '' } as const;
 }
 
-function onePatchHigher(name: string) {
-  const { where, version } = packageOfApp(name);
+function allPackagesOnePatchHigher(): string {
   const value = appPackage();
-  const higher = version.replace(/\d+$/, (patch) => String(Number(patch) + 1));
-  expect(higher).not.toBe(version);
-  return { version, text: fx.plain({ ...value, [where]: { ...value[where], [name]: higher } }) };
+  const raised = (section: Readonly<Record<string, string>>) =>
+    Object.fromEntries(
+      Object.entries(section).map(([name, version]) => {
+        const higher = version.replace(/\d+$/, (patch) => String(Number(patch) + 1));
+        expect(higher, name).not.toBe(version);
+        return [name, higher] as const;
+      }),
+    );
+  const { dependencies, devDependencies } = value;
+  return fx.plain({ ...value, dependencies: raised(dependencies), devDependencies: raised(devDependencies) });
 }
 
-describe('each package of the real assembly, one patch higher', () => {
+describe('every package of the real assembly, one patch higher in one PR', () => {
   test('check-kit-shared/AC-41: the two lists below are exactly its packages', () => {
     if (!inTemplate(ROOT)) return;
     const { dependencies, devDependencies } = appPackage();
@@ -295,19 +317,16 @@ describe('each package of the real assembly, one patch higher', () => {
     );
   });
 
-  test.each(KIT_PACKAGES)('check-kit-shared/AC-41: %s one patch higher is green', (name) => {
+  test('check-kit-shared/AC-41: exactly the tied ones are red', () => {
     if (!inTemplate(ROOT)) return;
 
-    green(judged({ 'package.json': onePatchHigher(name).text }));
-  });
-
-  test.each(TIED_PACKAGES)('check-kit-shared/AC-41: %s one patch higher is red', (name) => {
-    if (!inTemplate(ROOT)) return;
-    const { version, text } = onePatchHigher(name);
-
-    red(judged({ 'package.json': text }), [
-      `package.json: ${name} must be ${version}, the version in a file of the kit. A newer one comes with a kit release.`,
-    ]);
+    red(
+      judged({ 'package.json': allPackagesOnePatchHigher() }),
+      TIED_PACKAGES.map(
+        (name) =>
+          `package.json: ${name} must be ${packageOfApp(name).version}, the version in a file of the kit. A newer one comes with a kit release.`,
+      ),
+    );
   });
 });
 

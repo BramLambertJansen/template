@@ -14,8 +14,8 @@ const OSV = 'osv-scanner.toml';
 const RULESET = '.github/ruleset.json';
 const SHARED = ['package.json', WORKSPACE, OSV, RULESET] as const;
 
-/** The verdict on an app of 0.6.0 with this text in a shared file. */
-const judge = (file: string, text: string) => fx.judged({ ...fx.birth(), [file]: text });
+/** The lines for an app of 0.6.0 with this text in a shared file; none is green. */
+const judge = (file: string, text: string) => fx.mergedOn({ [file]: text });
 
 const missing = (file: string, line: string) => `${file}: the line of the kit is missing or in another place: ${line}`;
 const notInWorkspace = (line: string) =>
@@ -29,12 +29,7 @@ const OTHER_PART = `${RULESET}: only required checks may be added; the rest is a
 const checkForm = (name: string) =>
   `${RULESET}: an own required check has a context and integration_id 15368, nothing else: ${name}`;
 
-/** The spec does not say how `<entry>` is written: an entry that names `word` counts as `word`. */
-const byWord = (verdict: fx.Outcome, word: string): fx.Outcome =>
-  fx.rewritten(verdict, (line) => {
-    const [, head = '', entry = '', tail = ''] = /^(- [^:]+: )(.+)( stands there twice)$/.exec(line) ?? [];
-    return head !== '' && entry.includes(word) ? `${head}${word}${tail}` : line;
-  });
+const twice = (file: string, entry: string) => `${file}: ${entry} stands there twice`;
 
 /** `text` with `by` in the place of `part`, which it must hold exactly once: a case may not change nothing. */
 function swapped(text: string, part: string, by: string): string {
@@ -69,9 +64,9 @@ describe('a file that is no JSON object', () => {
       ['a list', file, '[]\n'] as const,
     ]),
   )('check-kit-shared/AC-8: %s in %s is red as no JSON object', (_name, file, text) => {
-    expect(judge(file, fx.textOf(fx.birth()[file]))).toEqual(fx.green());
+    expect(fx.mergedOn({})).toEqual([]);
 
-    expect(judge(file, text)).toEqual(fx.red([`${file}: is no JSON object`]));
+    expect(judge(file, text)).toEqual([`${file}: is no JSON object`]);
   });
 });
 
@@ -125,7 +120,7 @@ describe('entries of the app in pnpm-workspace.yaml', () => {
       swapped(swapped(fx.KIT_WORKSPACE, '# Settings of pnpm.', '# Ours.'), '# Exceptions per exact version.\n', ''),
     ],
   ])('check-kit-shared/AC-18: %s is green', (_name, text) => {
-    expect(judge(WORKSPACE, text)).toEqual(fx.green());
+    expect(judge(WORKSPACE, text)).toEqual([]);
   });
 });
 
@@ -160,9 +155,16 @@ describe('a line of the kit in pnpm-workspace.yaml', () => {
       [missing(WORKSPACE, lefthook), notInWorkspace(lefthook)],
     ],
   ])('check-kit-shared/AC-19: %s is red with that line', (_name, text, lines) => {
-    expect(judge(WORKSPACE, change('# Settings of pnpm.\n', ''))).toEqual(fx.green());
+    expect(judge(WORKSPACE, change('# Settings of pnpm.\n', ''))).toEqual([]);
 
-    expect(judge(WORKSPACE, text)).toEqual(fx.red(lines));
+    expect(judge(WORKSPACE, text)).toEqual(lines);
+  });
+
+  test('check-kit-shared/AC-19: an entry of the kit changed into a valid own one is red with only that line', () => {
+    const own = '  - semver@6.3.2';
+    expect(judge(WORKSPACE, added([own], '  - semver@6.3.1'))).toEqual([]);
+
+    expect(judge(WORKSPACE, change('  - semver@6.3.1', own))).toEqual([missing(WORKSPACE, '  - semver@6.3.1')]);
   });
 });
 
@@ -179,13 +181,13 @@ describe('a header that takes the entry of the kit', () => {
     ],
   ])('check-kit-shared/AC-20: the header below %s is red', (key, entry, lines) => {
     // Below the entry of the kit instead of above it, the next key follows and nothing moves.
-    expect(judge(WORKSPACE, added([header], entry))).toEqual(fx.green());
+    expect(judge(WORKSPACE, added([header], entry))).toEqual([]);
 
-    expect(judge(WORKSPACE, added([header], key))).toEqual(fx.red(lines));
+    expect(judge(WORKSPACE, added([header], key))).toEqual(lines);
   });
 
   test('check-kit-shared/AC-20: the header between two keys, with an own entry, is green', () => {
-    expect(judge(WORKSPACE, added([header, '  - own@1.0.0'], 'strictDepBuilds: true'))).toEqual(fx.green());
+    expect(judge(WORKSPACE, added([header, '  - own@1.0.0'], 'strictDepBuilds: true'))).toEqual([]);
   });
 });
 
@@ -220,9 +222,9 @@ describe('an extra line in pnpm-workspace.yaml', () => {
   ];
 
   test.each(cases)('check-kit-shared/AC-21: %s is red with that line', (_name, { bad, good, below, goodBelow }) => {
-    expect(judge(WORKSPACE, added([good], goodBelow ?? below))).toEqual(fx.green());
+    expect(judge(WORKSPACE, added([good], goodBelow ?? below))).toEqual([]);
 
-    expect(judge(WORKSPACE, added([bad], below))).toEqual(fx.red([notInWorkspace(bad)]));
+    expect(judge(WORKSPACE, added([bad], below))).toEqual([notInWorkspace(bad)]);
   });
 });
 
@@ -241,7 +243,7 @@ describe('the same entry twice in pnpm-workspace.yaml', () => {
     [
       'a second lefthook with a version',
       inAllow('  lefthook@2.3.3: true'),
-      { good: inAllow('  other@2.3.3: true'), word: 'lefthook' },
+      { good: inAllow('  other@2.3.3: true'), word: 'lefthook@2.3.3' },
     ],
     [
       'the kit’s semver in quotes',
@@ -259,9 +261,9 @@ describe('the same entry twice in pnpm-workspace.yaml', () => {
       { good: added([list, '  - a@1.0.0', '  - b@1.0.0']), word: 'minimumReleaseAgeExclude' },
     ],
   ])('check-kit-shared/AC-22: %s is red as standing there twice', (_name, bad, { good, word }) => {
-    expect(judge(WORKSPACE, good)).toEqual(fx.green());
+    expect(judge(WORKSPACE, good)).toEqual([]);
 
-    expect(byWord(judge(WORKSPACE, bad), word)).toEqual(fx.red([`${WORKSPACE}: ${word} stands there twice`]));
+    expect(judge(WORKSPACE, bad)).toEqual([twice(WORKSPACE, word)]);
   });
 });
 
@@ -283,9 +285,9 @@ describe('a character that can start a line or hide', () => {
   test.each([WORKSPACE, OSV].flatMap((file) => forms.map(([name, hex, text]) => [file, name, { hex, text }] as const)))(
     'check-kit-shared/AC-23: in %s %s is red with the number of the character, and nothing else',
     (file, _name, { hex, text }) => {
-      expect(judge(file, inComment(file, ' '))).toEqual(fx.green());
+      expect(judge(file, inComment(file, ' '))).toEqual([]);
 
-      expect(judge(file, text(file))).toEqual(fx.red([character(file, hex)]));
+      expect(judge(file, text(file))).toEqual([character(file, hex)]);
     },
   );
 });
@@ -299,15 +301,15 @@ describe('a line with U+00A0, which is text', () => {
   ] as const;
 
   test.each(marks)('check-kit-shared/AC-24: %s below trustPolicy is red as not allowed', (_name, mark) => {
-    expect(judge(WORKSPACE, below(mark.good))).toEqual(fx.green());
+    expect(judge(WORKSPACE, below(mark.good))).toEqual([]);
 
-    expect(judge(WORKSPACE, below(mark.bad))).toEqual(fx.red([notInWorkspace(mark.named)]));
+    expect(judge(WORKSPACE, below(mark.bad))).toEqual([notInWorkspace(mark.named)]);
   });
 
   test.each(marks)('check-kit-shared/AC-24: %s at the end of osv-scanner.toml is red', (_name, mark) => {
-    expect(judge(OSV, atEnd(mark.good))).toEqual(fx.green());
+    expect(judge(OSV, atEnd(mark.good))).toEqual([]);
 
-    expect(judge(OSV, atEnd(mark.bad))).toEqual(fx.red([notInOsv(mark.named)]));
+    expect(judge(OSV, atEnd(mark.bad))).toEqual([notInOsv(mark.named)]);
   });
 });
 
@@ -316,7 +318,7 @@ describe('own blocks in osv-scanner.toml', () => {
     ['one', osvWith(`# why\n\n${block(OWN)}`)],
     ['two', osvWith(`# why\n${block(OWN)}`, `\n  # and why\n${block(SECOND)}\n`)],
   ])('check-kit-shared/AC-25: %s after those of the kit is green', (_name, text) => {
-    expect(judge(OSV, text)).toEqual(fx.green());
+    expect(judge(OSV, text)).toEqual([]);
   });
 });
 
@@ -334,9 +336,9 @@ describe('a line of the kit in osv-scanner.toml', () => {
     ['a removed block', change(`\n${rows(HEAD, kitId, kitUntil, reason)}`, ''), HEAD],
     ['an own block before the kit’s', change(`\n\n${HEAD}\n`, `\n\n${block(OWN)}\n${HEAD}\n`), kitId],
   ])('check-kit-shared/AC-26: %s is red with the first kit line that is not in its place', (_name, text, line) => {
-    expect(judge(OSV, osvWith(block(OWN)))).toEqual(fx.green());
+    expect(judge(OSV, osvWith(block(OWN)))).toEqual([]);
 
-    expect(judge(OSV, text)).toEqual(fx.red([missing(OSV, line)]));
+    expect(judge(OSV, text)).toEqual([missing(OSV, line)]);
   });
 });
 
@@ -360,9 +362,9 @@ describe('a block of the app that does not fit', () => {
     ['as [[PackageOverrides]]', rows('[[PackageOverrides]]', 'ignore = true'), '[[PackageOverrides]]'],
     ['and a second one that does not fit', rows(HEAD, 'id = "*"', UNTIL, REASON, 'more'), 'id = "*"'],
   ])('check-kit-shared/AC-27: a block %s is red with the first line that does not fit', (_name, bad, line) => {
-    expect(judge(OSV, osvWith(block(OWN)))).toEqual(fx.green());
+    expect(judge(OSV, osvWith(block(OWN)))).toEqual([]);
 
-    expect(judge(OSV, osvWith(bad))).toEqual(fx.red([notInOsv(line)]));
+    expect(judge(OSV, osvWith(bad))).toEqual([notInOsv(line)]);
   });
 });
 
@@ -371,9 +373,9 @@ describe('the same advisory twice', () => {
     ['the id of the kit’s', osvWith(block(fx.KIT_ADVISORY)), fx.KIT_ADVISORY],
     ['the id of another own block', osvWith(block(OWN), block(OWN)), OWN],
   ])('check-kit-shared/AC-28: a block with %s is red as standing there twice', (_name, bad, id) => {
-    expect(judge(OSV, osvWith(block(OWN), block(SECOND)))).toEqual(fx.green());
+    expect(judge(OSV, osvWith(block(OWN), block(SECOND)))).toEqual([]);
 
-    expect(byWord(judge(OSV, bad), id)).toEqual(fx.red([`${OSV}: ${id} stands there twice`]));
+    expect(judge(OSV, bad)).toEqual([twice(OSV, id)]);
   });
 });
 
@@ -399,7 +401,7 @@ describe('an own required check', () => {
       const text = JSON.stringify(reordered(fx.rulesetOf(checks)), null, 4);
       expect(rulesetProblems(JSON.parse(text))).toEqual([]);
 
-      expect(judge(RULESET, text)).toEqual(fx.green());
+      expect(judge(RULESET, text)).toEqual([]);
     },
   );
 });
@@ -414,9 +416,16 @@ describe('a required check of the kit', () => {
     // Changed: the line of the kit that is missing, and the other one that is not allowed (preamble of the criteria).
     ['with another integration_id for lint', otherId, [checkGone('lint'), checkForm('lint')]],
   ])('check-kit-shared/AC-30: a ruleset %s is red with that check as missing', (_name, checks, lines) => {
-    expect(judge(RULESET, rulesetWith(own))).toEqual(fx.green());
+    expect(judge(RULESET, rulesetWith(own))).toEqual([]);
 
-    expect(judge(RULESET, fx.plain(fx.rulesetOf(checks)))).toEqual(fx.red(lines));
+    expect(judge(RULESET, fx.plain(fx.rulesetOf(checks)))).toEqual(lines);
+  });
+
+  test('check-kit-shared/AC-30: a renamed check of the kit is a valid own one, so only the missing line', () => {
+    const renamed = [...without('lint'), fx.requiredCheck('lint-own')];
+    expect(judge(RULESET, rulesetWith(fx.requiredCheck('lint-own')))).toEqual([]);
+
+    expect(judge(RULESET, fx.plain(fx.rulesetOf(renamed)))).toEqual([checkGone('lint')]);
   });
 });
 
@@ -445,9 +454,9 @@ describe('another part of the ruleset', () => {
       rulesetWith(own),
     ],
   ])('check-kit-shared/AC-31: %s is red as another part of the ruleset', (_name, bad, good) => {
-    expect(judge(RULESET, good)).toEqual(fx.green());
+    expect(judge(RULESET, good)).toEqual([]);
 
-    expect(judge(RULESET, bad)).toEqual(fx.red([OTHER_PART]));
+    expect(judge(RULESET, bad)).toEqual([OTHER_PART]);
   });
 });
 
@@ -458,9 +467,9 @@ describe('the form of an own required check', () => {
     ['with a third key', { ...own, app_id: 1 }, 'own-check'],
     ['with an empty name', fx.requiredCheck(''), ''],
   ])('check-kit-shared/AC-32: a check %s is red with the line for its form', (_name, check, name) => {
-    expect(judge(RULESET, rulesetWith(own))).toEqual(fx.green());
+    expect(judge(RULESET, rulesetWith(own))).toEqual([]);
 
-    expect(judge(RULESET, rulesetWith(check))).toEqual(fx.red([checkForm(name)]));
+    expect(judge(RULESET, rulesetWith(check))).toEqual([checkForm(name)]);
   });
 });
 
@@ -469,9 +478,44 @@ describe('the same required check twice', () => {
     ['one of the kit', rulesetWith(fx.requiredCheck('lint')), 'lint'],
     ['another own one', rulesetWith(own, own), 'own-check'],
   ])('check-kit-shared/AC-33: an own check with the name of %s is red', (_name, bad, name) => {
-    expect(judge(RULESET, rulesetWith(own))).toEqual(fx.green());
+    expect(judge(RULESET, rulesetWith(own))).toEqual([]);
 
-    expect(byWord(judge(RULESET, bad), name)).toEqual(fx.red([`${RULESET}: ${name} stands there twice`]));
+    expect(judge(RULESET, bad)).toEqual([twice(RULESET, name)]);
+  });
+});
+
+/** One red and one green case per shared list file, to prove that check-kit.mjs asks the rules. */
+describe('the lists through check-kit.mjs', () => {
+  const check = (file: string, text: string) => fx.judged({ ...fx.birth(), [file]: text });
+  const changedReason = fx.KIT_OSV.replace('A reason of the kit.', 'Ours.');
+
+  test.each([
+    [
+      'AC-19: a changed line of pnpm-workspace.yaml',
+      {
+        file: WORKSPACE,
+        text: fx.KIT_WORKSPACE.replace('strictDepBuilds: true', 'strictDepBuilds: false'),
+        lines: [missing(WORKSPACE, 'strictDepBuilds: true'), notInWorkspace('strictDepBuilds: false')],
+      },
+    ],
+    [
+      'AC-26: a changed line of osv-scanner.toml',
+      { file: OSV, text: changedReason, lines: [missing(OSV, 'reason = "A reason of the kit."')] },
+    ],
+    [
+      'AC-30: a missing check in ruleset.json',
+      { file: RULESET, text: fx.plain(fx.rulesetOf(fx.KIT_CHECKS.slice(1))), lines: [checkGone('lint')] },
+    ],
+  ])('check-kit-shared/%s is red in the whole check', (_name, { file, text, lines }) => {
+    expect(check(file, text)).toEqual(fx.red(lines));
+  });
+
+  test.each([
+    ['AC-18: an own entry in pnpm-workspace.yaml', WORKSPACE, added(['  - own@1.0.0'], 'trustPolicyExclude:')],
+    ['AC-25: an own block in osv-scanner.toml', OSV, osvWith(block(OWN))],
+    ['AC-29: an own check in ruleset.json', RULESET, rulesetWith(own)],
+  ])('check-kit-shared/%s is green in the whole check', (_name, file, text) => {
+    expect(check(file, text)).toEqual(fx.green());
   });
 });
 

@@ -99,7 +99,7 @@ const cases = (names: readonly string[]) =>
   );
 
 /** The verdict on an app with this own file; in the root `package.json` is the shared file with the key added. */
-function checkOn(file: string) {
+function checkOn(file: string, tool: string) {
   if (file === 'package.json') {
     const text = fx.plain({ ...fx.KIT_PACKAGE, prettier: { semi: false } });
     return {
@@ -109,11 +109,9 @@ function checkOn(file: string) {
       ]),
     };
   }
-  const tool = /ESLint|Prettier|Node|Vite/;
-  return {
-    verdict: fx.byTool(fx.judged({ ...fx.birth(), [file]: '{}\n' }), tool),
-    red: fx.red([fx.hides(file, 'the tool')]),
-  };
+  // A nested package.json is read by Node too.
+  const named = file.endsWith('/package.json') ? 'Prettier and Node' : tool;
+  return { verdict: fx.judged({ ...fx.birth(), [file]: '{}\n' }), red: fx.red([fx.hides(file, named)]) };
 }
 
 // Where each installed tool takes the own file instead of the config of the kit, typed by hand. So a tool that changes
@@ -141,7 +139,7 @@ describe.each(TOOLS)('%s', (tool, takesAnother, { names, inRoot, inSub }) => {
       expect({ takesAnother: await takesAnother(file) }).toEqual({ takesAnother: shadows });
 
       // Where the tool keeps the config of the kit, the spec asks nothing of the check.
-      const judged = shadows ? checkOn(file) : undefined;
+      const judged = shadows ? checkOn(file, tool) : undefined;
       expect(judged?.verdict).toEqual(judged?.red);
     },
   );

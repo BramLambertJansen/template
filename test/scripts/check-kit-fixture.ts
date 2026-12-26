@@ -9,6 +9,7 @@ import { realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
+import { mergedLines } from '../../scripts/kit/kit-merged.mjs';
 
 const REAL = path.join(import.meta.dirname, '../..');
 export const KIT = 'acme/kit';
@@ -585,6 +586,24 @@ const shared = (): Template => (template ??= buildTemplate());
 
 export const releases = (): Releases => shared().releases;
 
+let unpublished: Releases | undefined;
+
+/**
+ * The lines of mergedLines() for an app on a release with these texts in shared files, in the order of the files. It
+ * reads the files of the release from memory, so no repository is made.
+ */
+export function mergedOn(changes: Readonly<Record<string, string>>, on: keyof Releases = 'r060'): string[] {
+  const { files } = (template?.releases ?? (unpublished ??= buildReleases('')))[on];
+  const classes = Object.entries(files).flatMap(([name, { cls }]) => (cls === 'unknown' ? [] : [[name, cls] as const]));
+  const found = mergedLines({
+    classes: new Map(classes),
+    appMayAdd: new Map(Object.entries(APP_MAY_ADD).map(([name, lists]) => [name, Object.keys(lists)])),
+    release: (name) => files[name]?.text ?? null,
+    result: (name) => changes[name] ?? files[name]?.text ?? null,
+  });
+  return [...found.keys()].sort().flatMap((name) => found.get(name) ?? []);
+}
+
 /** What the app got at its birth: release 0.6.0. */
 export const birth = (): Tree => releaseTree(releases().r060);
 
@@ -702,13 +721,6 @@ function normal(list: readonly string[]): string[] {
   return out.map((line) => (isCard(line) ? (cardLines.shift() ?? line) : line));
 }
 
-/** The same outcome with every line of the log and the annotations changed. */
-export const rewritten = ({ status, log, annotations }: Outcome, change: (line: string) => string): Outcome => ({
-  status,
-  log: log.map(change),
-  annotations: annotations.map(({ command, lines: list }) => ({ command, lines: list.map(change) })),
-});
-
 const unescaped = (text: string): string => text.replaceAll('%0D', '\r').replaceAll('%0A', '\n').replaceAll('%25', '%');
 
 export function outcome(status: number | null, output: string): Outcome {
@@ -764,12 +776,15 @@ const newer = (tag: string): string =>
 
 /** Red with these differences, in this order; `update` is the newer tag that the PR goes to. */
 export function red(findings: readonly string[], to?: string): Outcome {
-  return expected(1, 'error', [
-    `check:kit: ${String(findings.length)} differences from kit release ${to ?? 'template-v0.6.0'}`,
-    ...findings.map((finding) => `- ${finding}`),
-    to === undefined ? PUT_BACK : newer(to),
-    notCompared(),
-  ]);
+  const head = `check:kit: ${String(findings.length)} differences from kit release ${to ?? 'template-v0.6.0'}`;
+  const lines = findings.map((finding) => `- ${finding}`);
+  const tail = [to === undefined ? PUT_BACK : newer(to), notCompared()];
+  const all = expected(1, 'error', [head, ...lines, ...tail]);
+  // The annotation names only the first 20 (check-kit, "Output").
+  if (lines.length <= 20) return all;
+  const more = `and ${String(lines.length - 20)} more, see the log`;
+  const short = expected(1, 'error', [head, ...lines.slice(0, 20), more, ...tail]);
+  return { ...all, annotations: short.annotations };
 }
 
 /** Red for an app that stays on release `tag`, not that of its birth. */
@@ -785,14 +800,6 @@ export function redOn(tag: string, findings: readonly string[], rest = notCompar
 /** The line for an own config (spec check-kit-shared, "Own configs that hide one of the kit"). */
 export const hides = (file: string, tool: string): string =>
   `${file}: hides a setting of the kit from ${tool}. Take it out; does the kit lack something, report it as a kit lesson.`;
-
-/** The spec does not say how `<tool>` is written: a name that matches `tool` counts as "the tool". */
-export const byTool = (verdict: Outcome, tool: RegExp): Outcome =>
-  rewritten(verdict, (line) => {
-    const [, head = '', name = '', tail = ''] =
-      /^(.* hides a setting of the kit from )(.+?)(\. Take it out; .*)$/.exec(line) ?? [];
-    return head !== '' && tool.test(name) ? `${head}the tool${tail}` : line;
-  });
 
 export const refusal = (message: string): Outcome => expected(1, 'error', [`check:kit: ${message}`]);
 

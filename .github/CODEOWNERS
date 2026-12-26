@@ -39,6 +39,7 @@
 /.dependency-cruiser.*                 @bramlambertjansen
 /lefthook.yml                          @bramlambertjansen
 /renovate.json                         @bramlambertjansen
+/starter/renovate.json                 @bramlambertjansen
 /.gitattributes                        @bramlambertjansen
 /src/core/                             @bramlambertjansen
 /src/api/kit.ts                        @bramlambertjansen
