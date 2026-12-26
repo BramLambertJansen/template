@@ -14,7 +14,7 @@ import {
   type PrivacyContext,
 } from '../../src/core/api/privacy/index.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
-import { MAX_ID_LENGTH } from '../../src/core/shared/limits.ts';
+import { MAX_ID_LENGTH, RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN, Browser, required } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
@@ -564,6 +564,7 @@ function appWith(erasers: PrivacyConfig['erasers']) {
     auth: authGateway(t.auth),
     withUser: t.withUser,
     services: createServices(t.auth),
+    rateLimits: RATE_LIMIT_MAX,
     privacy: { exporters: [], erasers },
   });
 }

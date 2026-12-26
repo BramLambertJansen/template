@@ -19,6 +19,9 @@ const auth = createAuth({
   databaseUrl: required('AUTH_DATABASE_URL'),
   sendInvitation: () => Promise.resolve(),
   paths: accountPaths,
+  // This process handles no sign-in (it creates accounts), so the policy is never asked. A real one would need the
+  // database as api_user, which this process does not have.
+  loginRequiresMfa: () => Promise.resolve(false),
 });
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { z } from 'zod';
+import { accountPaths } from '#shared/account.ts';
 import {
   Breadcrumbs,
   Button,
@@ -104,7 +105,7 @@ export function BreadcrumbsSection() {
         label="Voorbeeldkruimelpad"
         items={[
           { id: 'home', label: 'Start', href: '/' },
-          { id: 'accounts', label: 'Accounts', href: '/admin/accounts' },
+          { id: 'accounts', label: 'Accounts', href: accountPaths.accounts },
         ]}
         currentPage="Accountgegevens met een lange beschrijving"
       />

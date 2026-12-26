@@ -287,7 +287,7 @@ describe('create-server/AC-4: what createAuth gets', () => {
     });
     expect(typeof sendInvitation).toBe('function');
     rolesByUser(h.parts, { 'u-planner': 'planner', 'u-admin': 'admin' });
-    const answers = await Promise.all(['u-planner', 'u-admin'].map(async (id) => loginRequiresMfa?.(id)));
+    const answers = await Promise.all(['u-planner', 'u-admin'].map(async (id) => loginRequiresMfa(id)));
     expect(answers).toStrictEqual([false, true]);
   });
 
@@ -306,7 +306,7 @@ describe('create-server/AC-4: what createAuth gets', () => {
     const guarded = rolesByUser(h.parts, { 'u-admin': 'admin' });
 
     const [{ loginRequiresMfa }] = only(h.parts.createAuth.mock.calls);
-    await loginRequiresMfa?.('u-admin');
+    await loginRequiresMfa('u-admin');
 
     expect(guarded).toStrictEqual([true]);
     expect(h.parts.withUser).toHaveBeenCalledTimes(1);
@@ -599,7 +599,7 @@ describe('account-module: the login policy', () => {
 
     composeServer(config, ENV, parts);
     const [{ loginRequiresMfa }] = only(parts.createAuth.mock.calls);
-    const answers = await Promise.all(['u1', 'u2', 'u3', 'u4', 'u5'].map(async (id) => loginRequiresMfa?.(id)));
+    const answers = await Promise.all(['u1', 'u2', 'u3', 'u4', 'u5'].map(async (id) => loginRequiresMfa(id)));
 
     expect(answers).toStrictEqual([true, true, false, false, false]);
     expect(guarded).toStrictEqual([true, true, true, true, true]);

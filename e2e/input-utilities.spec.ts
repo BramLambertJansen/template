@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { expectPath, signIn } from './support/eigen-account.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
@@ -60,7 +61,7 @@ for (const width of [375, 1280]) {
       0,
     );
     await breadcrumbs.getByRole('link', { name: 'Accounts', exact: true }).click();
-    await expect(page).toHaveURL(/\/accounts$/);
+    await expectPath(page, accountPaths.accounts);
     expect(csp).toStrictEqual([]);
   });
 }

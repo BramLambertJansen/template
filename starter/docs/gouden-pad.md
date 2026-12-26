@@ -67,7 +67,7 @@ writing; if a target already exists, nothing is written.
    `Eigen onderdelen`); `src/web/ui/kit.ts` is the kit's. A design to adopt: skill `adopt-design`.
 10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
-11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/accounts.spec.ts`).
+11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/files.spec.ts`).
 
 Evidence per PR: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:db` and `pnpm ui:check`, or the CI result on
 the right SHA. On ultra also the outcome of the skill `security-review`.

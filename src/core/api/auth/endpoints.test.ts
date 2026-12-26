@@ -57,6 +57,8 @@ function options() {
     paths: defineAccountPaths({}),
     sendInvitation: async () => {},
     sendMail: async () => {},
+    // This test signs nobody in, so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   };
   return createAuthOptions(config, pool, pool);
 }

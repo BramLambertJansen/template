@@ -33,6 +33,8 @@ const authConfig: AuthConfig = {
   clientIpHeader,
   paths: accountPaths,
   sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
+  // This test is about the invitee guard, not about completed sign-ins, so the policy does not matter.
+  loginRequiresMfa: () => Promise.resolve(false),
 };
 const auth = createAuth({ ...authConfig, databaseUrl: required('AUTH_DATABASE_URL') });
 const createdUserIds: string[] = [];

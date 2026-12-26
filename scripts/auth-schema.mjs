@@ -18,6 +18,8 @@ const options = createAuthOptions(
     secret: 'x'.repeat(32),
     paths: accountPaths,
     sendInvitation: async () => undefined,
+    // This process handles no sign-in (it only reads the schema), so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   },
   pool,
   pool,

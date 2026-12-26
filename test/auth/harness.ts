@@ -10,6 +10,7 @@ import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
+import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
 import { APP_NAME } from '../../src/shared/app.ts';
 
@@ -80,6 +81,8 @@ export function createTestApp(options: TestAppOptions = {}) {
       auth: authGateway(auth),
       withUser,
       services,
+      // The maxima of the kit: an app may lower its RATE_LIMITS, and tests make several calls as one user.
+      rateLimits: RATE_LIMIT_MAX,
       ...(options.files === undefined ? {} : { files: options.files }),
     }),
   };

@@ -39,6 +39,8 @@ function smtpDown(): Auth {
     sendInvitation: () => Promise.resolve(),
     sendMail: unreachable,
     passwordHashing: testPasswordHashing,
+    // This Better Auth only sends mail and handles no sign-in, so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   });
   extraAuths.push(auth);
   return auth;

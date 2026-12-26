@@ -144,9 +144,9 @@ describe('the classes of the real starter', () => {
     ['db/tests/kit/tables.psql', 'kit'],
     ['test/rails/pgtap-repo.test.ts', 'kit'],
     ['eslint.config.js', 'kit'],
-    // These two need the home page or an account page, which an app may replace.
+    // This one needs the home page, which an app may replace.
     ['e2e/shell.spec.ts', 'seed'],
-    ['e2e/rate-limit.spec.ts', 'seed'],
+    ['e2e/rate-limit.spec.ts', 'kit'],
     ['.github/CODEOWNERS', 'seed'],
     ['.kit/release-notes.md', 'kit'],
     ['.kit/classes.json', 'kit'],

@@ -49,7 +49,9 @@ async function setup(newEmail: string) {
     sent.push(mail);
     return Promise.resolve();
   };
-  const config = { origin: ORIGIN, secret: SECRET, paths: defineAccountPaths({}), sendMail };
+  // This test completes no sign-in, so the policy is never asked.
+  const loginRequiresMfa = () => Promise.resolve(false);
+  const config = { origin: ORIGIN, secret: SECRET, paths: defineAccountPaths({}), sendMail, loginRequiresMfa };
   const options = createAuthOptions({ ...config, sendInvitation: () => Promise.resolve() }, emptyPool(), emptyPool());
   const db = { user: [], session: [], account: [], verification: [], rateLimit: [], twoFactor: [] };
   const better = betterAuth({ ...options, database: memoryAdapter(db) });

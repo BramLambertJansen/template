@@ -55,7 +55,14 @@ async function sessionStrength(browser: Browser): Promise<string | undefined> {
 describe('schema', () => {
   test('after the migrations Better Auth has nothing left to migrate', async () => {
     const options = createAuthOptions(
-      { origin: APP_ORIGIN, secret: required('AUTH_SECRET'), sendInvitation: async () => {}, paths: accountPaths },
+      {
+        origin: APP_ORIGIN,
+        secret: required('AUTH_SECRET'),
+        sendInvitation: async () => {},
+        paths: accountPaths,
+        // This test only reads the schema, so the policy is never asked.
+        loginRequiresMfa: () => Promise.resolve(false),
+      },
       db,
       db,
     );

@@ -6,19 +6,19 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779), 4 (AC-23, AC-24 and AC-45 to AC-56, #1798) and 5 (AC-25, AC-44 and AC-57 to AC-73, #1806) are on main; piece 6 is built (AC-26 to AC-28, AC-31 and AC-74 to AC-93, #1812), the owner lands it. Piece 7 waits for piece 6
+**Status:** done. Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779), 4 (AC-23, AC-24 and AC-45 to AC-56, #1798), 5 (AC-25, AC-44 and AC-57 to AC-73, #1806), 6 (AC-26 to AC-28, AC-31 and AC-74 to AC-93, #1812) and 7 (AC-29 and AC-94 to AC-102)
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
 **Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
 
-- [ ] One PR per flow: account actions (API only), invitation with its mail, own account with sessions and export, login with the second step, admin
+- [x] One PR per flow: account actions (API only), invitation with its mail, own account with sessions and export, login with the second step, admin
       screens of ST-22 as far as they exist
-- [ ] Per flow the same conditions as in 53
-- [ ] In an assembled app no account route, screen or test is a seed file, except the files that the spec names under "What the app holds", such as the thin route files; a test on the classes
+- [x] Per flow the same conditions as in 53
+- [x] In an assembled app no account route, screen or test is a seed file, except the files that the spec names under "What the app holds", such as the thin route files; a test on the classes
       proves it
-- [ ] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
-- [ ] The roadmap line of ST-17 is ticked with its proof
+- [x] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
+- [x] The roadmap line of ST-17 is ticked with its proof
 - [x] `scripts/kit/feiten-secties.mjs` finds the handler file of a moved account route without a list by hand (`inCore`)
 
 ## Pieces
@@ -33,7 +33,7 @@ Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra t
 | 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24 and AC-45 to AC-56; AC-22 and AC-33 for its error codes |
 | 5 | Own account (spec PR 5); the server refuses an own account service (OV-5 of the spec) | 4 | AC-25, AC-44 and AC-57 to AC-73; AC-22 and AC-33 for its error codes |
 | 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31 and AC-74 to AC-93; AC-22 and AC-33 for its error codes |
-| 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29 and what is left of the boxes above |
+| 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29, AC-94 to AC-102 and what is left of the boxes above |
 
 **Entry size.** Budget 190 kB, from piece 1 on 175. Measured on 25 December 2026 (a5cc972c) with the code of `test/ui/bundle-budget.test.ts` in a throwaway copy that puts the `/me` contracts and the options of all
 account routes in the entry; an estimate, so each piece measures again:

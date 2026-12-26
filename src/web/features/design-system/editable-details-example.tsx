@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { z } from 'zod';
+import { accountPaths } from '#shared/account.ts';
 import {
   Button,
   ConfirmDialog,
@@ -108,7 +109,7 @@ export function EditableDetailsExample() {
           />
         </Form>
       </EditableSection>
-      <NavLink href="/admin/accounts">Terug naar accounts</NavLink>
+      <NavLink href={accountPaths.accounts}>Terug naar accounts</NavLink>
       <UnsavedChangesGuard
         when={editing && form.formState.isDirty}
         busy={form.formState.isSubmitting}

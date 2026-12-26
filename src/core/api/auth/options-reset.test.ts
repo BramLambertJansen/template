@@ -69,6 +69,8 @@ function fixture(options: FixtureOptions = {}): Fixture {
     appName: 'Voorbeeld',
     paths: defineAccountPaths(invitation === undefined ? {} : { invitation }),
     ...(mail ? { sendMail } : {}),
+    // This test signs nobody in, so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   };
   const sendResetPassword = createAuthOptions(config, pool, pool).emailAndPassword.sendResetPassword;
   type Arg = Parameters<typeof sendResetPassword>[0];
