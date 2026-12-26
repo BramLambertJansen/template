@@ -2,11 +2,11 @@
 // birth card, after lesson-lint.mjs has read the text. The template has its own script under the same name.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readFileSync, readSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
 import { CARD, CLASSES_FILE, entriesOf, gitBytes, objectIn } from './kit-card.mjs';
-import { formProblems, leakLine, leaks, readsAsClosing, signalName } from './lesson-lint.mjs';
+import { formProblems, isName, leakLine, leaks, readsAsClosing, signalName, signalNames } from './lesson-lint.mjs';
 
 const SCRIPT = 'issue:leerpunt';
 const LABEL = 'leerpunt';
@@ -117,12 +117,33 @@ function remoteNames({ kit, starter }) {
   return lower(owner) === lower(kit.split('/')[0] ?? '') ? repository : [...repository, owner];
 }
 
+/**
+ * Whether there is something at `full`. Only ENOENT is "not there": a folder that cannot be read and a link that leads
+ * nowhere refuse.
+ * @param {string} full @param {string} source
+ */
+function entryAt(full, source) {
+  let entry;
+  try {
+    entry = lstatSync(full);
+  } catch (error) {
+    if (entriesOfError(error).code === 'ENOENT') return false;
+    throw noName(source);
+  }
+  try {
+    if (entry.isSymbolicLink()) statSync(full);
+  } catch {
+    throw noName(source);
+  }
+  return true;
+}
+
 /** The text of a file of the worktree, or null when it is not there. @param {string} root @param {string} file */
 function sourceText(root, file) {
-  const full = path.join(root, file);
-  if (!existsSync(full)) return null;
+  const parts = file.split('/');
+  if (!parts.every((_, at) => entryAt(path.join(root, ...parts.slice(0, at + 1)), file))) return null;
   try {
-    return readFileSync(full, 'utf8');
+    return readFileSync(path.join(root, file), 'utf8');
   } catch {
     throw noName(file);
   }
@@ -151,7 +172,15 @@ function sourceNames(root) {
 
 /** What the linter compares with. @param {string} root @param {Card} card */
 function factsOf(root, card) {
-  const names = [...remoteNames(card), ...packageNames(root), ...sourceNames(root)];
+  /** @type {[string, string[]][]} */
+  const sources = [
+    ['remote.origin.url', remoteNames(card)],
+    ['package.json', packageNames(root)],
+    [APP_FILE, sourceNames(root)],
+  ];
+  const unsearchable = sources.find(([, found]) => !found.every(isName));
+  if (unsearchable !== undefined) throw noName(unsearchable[0]);
+  const names = sources.flatMap(([, found]) => found);
   const tracked = git(['-C', root, 'ls-files', '-z']).split('\0');
   const folders = new Set(tracked.filter((file) => file.includes('/')).map((file) => file.split('/')[0] ?? ''));
   return { ...card, names, folders };
@@ -315,8 +344,8 @@ function openLessons(kit) {
   throw new Stop(`too many open lessons to compare; nothing was sent. ${TO_FILE}`, 2);
 }
 
-/** @param {unknown} issue @returns {string | null} */
-const signalOf = (issue) => signalName(String(field(issue, 'body') ?? ''))?.toLowerCase() ?? null;
+/** The signal names of a lesson of the kit, lower case. @param {unknown} issue */
+const signalsOf = (issue) => signalNames(String(field(issue, 'body') ?? '')).map((name) => name.toLowerCase());
 
 /** The open lesson `n` of the kit, or the end of the command. @param {string} kit @param {string} n */
 function openLesson(kit, n) {
@@ -341,9 +370,9 @@ function openLesson(kit, n) {
 
 /** @param {string} kit @param {Text} text */
 function create(kit, text) {
-  const name = signalName(text.body)?.toLowerCase();
+  const name = signalName(text.body)?.toLowerCase() ?? '';
   const same = openLessons(kit)
-    .filter((issue) => signalOf(issue) === name)
+    .filter((issue) => signalsOf(issue).includes(name))
     .map((issue) => Number(field(issue, 'number')));
   if (same.length > 0) {
     const n = String(Math.min(...same));
@@ -377,7 +406,7 @@ function comment({ kit, n }, { body }) {
 
 /** @param {{ kit: string, n: string }} to @param {Text} text */
 function update({ kit, n }, text) {
-  if (signalOf(openLesson(kit, n)) !== signalName(text.body)?.toLowerCase())
+  if (!signalsOf(openLesson(kit, n)).includes(signalName(text.body)?.toLowerCase() ?? ''))
     throw new Stop(`#${n} is about another signal; use comment`);
   /** @type {Call} */
   const call = { method: 'PATCH', template: 'repos/{kit}/issues/{n}', path: `repos/${kit}/issues/${n}` };

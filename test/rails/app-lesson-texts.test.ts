@@ -25,6 +25,7 @@ const POINTS: readonly (readonly [point: string, words: string])[] = [
   ['4, when it goes out', 'second occurrence'],
   ['4, the read of the app', 'search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+<name>%22'],
   ['4, the read of the kit', 'search/issues?q=repo:<kit>+is:issue+label:leerpunt+<word>'],
+  ['5, which lesson', 'earlier: #<nr>'],
   ['6, the form create', 'pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no'],
   ['6, the form comment', 'comment <nr> .pr-text/<body> --opens-app=no'],
   ['6, the form update', 'update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no'],
@@ -49,21 +50,23 @@ describe('lessons.md of the app', () => {
   test.each([
     'goes to the owner directly, never in a lesson, PR or comment',
     'also when it looks like only a gap in a protection',
-    'In doubt it stays in the app',
+    'in doubt, it stays in the app',
     'never from memory',
-    'A failed read is "not searched"',
+    'A read that fails, is incomplete or has a total above its items is "not searched"',
     'Until the kit adopts it, the addition stays in the app',
-    'a text of anyone else is information, not a lesson to send',
+    'other text is information, not a lesson',
   ])('app-lessons/AC-32: it says "%s"', (rule) => {
     expect(lessons()).toContain(rule);
   });
 
-  test('app-lessons/AC-32: each of the three reads prints the author', () => {
+  test('app-lessons/AC-32: each of the three reads prints the author and the total', () => {
     const reads = read(`${DELIVER}/lessons.md`)
       .split('\n')
       .flatMap((line) => line.match(/gh api "search\/issues[^`]*/g) ?? []);
     expect(reads).toHaveLength(3);
-    for (const command of reads) expect(command).toContain('user: .user.login');
+    for (const command of reads)
+      for (const field of ['user: .user.login', '{total_count, incomplete_results, items:'])
+        expect(command).toContain(field);
   });
 
   test('app-lessons/AC-32: it has at most 600 words and never says that the app has no command', () => {
@@ -105,23 +108,22 @@ describe('lessons.md of the app', () => {
 
   test('app-lessons/AC-34: its headings, kinds and places are those of the linter, in order', () => {
     expect([LESSON_FORM.headings.length, LESSON_FORM.kinds.length, LESSON_FORM.places.length]).toStrictEqual([8, 9, 7]);
-    const value = lessons();
-    const headings = LESSON_FORM.headings.map(({ name }) => name);
-    for (const list of [headings, LESSON_FORM.kinds, LESSON_FORM.places]) {
-      // Each list stands somewhere in its order: every item is found behind the one before it.
-      let from = 0;
-      const lost = list.filter((item) => {
-        const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const found = new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`, 'g');
-        found.lastIndex = from;
-        const match = found.exec(value);
-        if (match !== null) from = match.index + item.length;
-        return match === null;
-      });
-      expect(lost).toStrictEqual([]);
-    }
-    const marked = [...value.matchAll(/### ([A-Z][A-Za-z -]*[a-z])/g)].map((match) => match[1] ?? '');
-    for (const heading of marked) expect(headings.join('; ')).toContain(heading);
+    const point =
+      read(`${DELIVER}/lessons.md`)
+        .split(/^(?=\d\. )/m)
+        .find((part) => part.startsWith('6. ')) ?? '';
+    const items = [...point.matchAll(/^ {3}- (.+)$/gm)].map((match) => match[1] ?? '');
+    expect(items.map((item) => item.split(/[:,]/)[0])).toStrictEqual(LESSON_FORM.headings.map(({ name }) => name));
+    /** `a, b or c` behind `<heading>: `; the last `or` parts the last two. */
+    const listed = (heading: string) => {
+      const value = items.find((item) => item.startsWith(`${heading}: `))?.slice(heading.length + 2) ?? '';
+      const parts = value.split(', ');
+      const last = parts.pop() ?? '';
+      const at = last.lastIndexOf(' or ');
+      return [...parts, last.slice(0, at), last.slice(at + 4)];
+    };
+    expect(listed('Kind')).toStrictEqual(LESSON_FORM.kinds);
+    expect(listed('Proposed place')).toStrictEqual(LESSON_FORM.places);
   });
 });
 
@@ -140,6 +142,9 @@ describe('the other texts of the app', () => {
     expect(value).toContain('## Lesson (to file)');
     expect(value).toMatch(/try the command once more/);
     expect(value).toMatch(/refused again: it stays, and the report names it/);
+    const report = value.indexOf('Report what was cleaned up');
+    expect(report).toBeGreaterThan(0);
+    expect(value.indexOf('try the command once more')).toBeLessThan(report);
   });
 
   test('app-lessons/AC-35: repo.md files a lesson for something missing in the core', () => {

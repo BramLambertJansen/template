@@ -48,7 +48,13 @@ export const CLOSING_WORDS = ['achterhaald:', 'outdated:', 'duplicaat van', 'dup
 const RULES = ['app name', 'foreign link', 'email address', 'secret', 'path not in the kit', 'stack trace'];
 
 // Accents and invisible characters, and control characters but the tab.
-const DROPPED = /[\p{M}\p{Cf}\p{Default_Ignorable_Code_Point}]|(?!\t)\p{Cc}/gu;
+// The last is the mark for fixed text (`FIXED`), which no text of a lesson may bring itself.
+const DROPPED = /[\p{M}\p{Cf}\p{Default_Ignorable_Code_Point}\uE000]|(?!\t)\p{Cc}/gu;
+// Every reader of a body ends a line here.
+const LINE_END = /\r\n|[\r\n\u2028\u2029]/;
+
+/** @param {string} text */
+const linesOf = (text) => text.split(LINE_END);
 
 /** One form to compare: NFKC, without accents and invisible characters. Case stays; the patterns ignore it. @param {string} text */
 const plain = (text) => text.normalize('NFKC').normalize('NFD').replace(DROPPED, '');
@@ -69,6 +75,8 @@ const PLAIN_HOSTS = new Set(['github.com', 'api.github.com', 'registry.npmjs.org
 const LOCAL_ADDRESSES = new Set(['127.0.0.1', '0.0.0.0']);
 const TRAILING = new Set(['.', ':', '!', '?']);
 // `cwd:<path>`: a label of two or more characters, so a drive letter is none, and without a dot, so a file name is none.
+// A home folder behind another character (`2>/home/…`) or behind a short option (`-C/home/…`).
+const HOME = /(?:^-[A-Za-z]{1,8}|[^\p{L}\p{N}/])(?:\/(?:home|Users)\/[^/]{1,64}\/|\\Users\\[^\\]{1,64}\\)/u;
 const LABELLED = /^(?:[\w*~>-]{2,}:)+/;
 
 /** @param {string} text @param {(last: string) => boolean} drop */
@@ -144,6 +152,7 @@ function acceptedPath(path, index) {
 
 /** The four forms of a path: a known start, from the root, a file ending, a bare file name. @param {string} word @param {Index} index */
 function isPath(word, index) {
+  if (HOME.test(word)) return true;
   // A backslash separates only in a drive path or before a file name, not in a regular expression.
   const path = RELATIVE.test(word) || ENDING.test(word) ? word.replaceAll('\\', '/') : word;
   if (!path.includes('/')) return ENDING.test(path);
@@ -241,8 +250,8 @@ function isStackLine(line) {
   );
 }
 
-// What may stand between two parts of a name: spaces, line ends, `-_./` and marks of Markdown.
-const BETWEEN = String.raw`[\s\-_./*\x60~>]{0,10}`;
+// What may stand between two parts of a name: up to ten characters that are no letter or digit, a line end too.
+const BETWEEN = String.raw`[^\p{L}\p{N}\uE000]{0,10}`;
 
 /** The pattern of one name: its parts with little between two; a short name only as a word. @param {string} name */
 function namePattern(name) {
@@ -257,6 +266,9 @@ function namePattern(name) {
   const long = parts.join('').length >= 5;
   return new RegExp(long ? spelled : `(?<![\\p{L}\\p{N}])${spelled}(?![\\p{L}\\p{N}])`, 'giu');
 }
+
+/** Whether the rule can look for this name: it has a letter or a digit. @param {string} name */
+export const isName = (name) => namePattern(name) !== null;
 
 /** The lines, from 1, on which a name starts in these lines read together. @param {readonly string[]} lines @param {readonly RegExp[]} names */
 function nameLines(lines, names) {
@@ -277,7 +289,7 @@ function nameLines(lines, names) {
 
 const LABEL = /^\s*(?:(?:[-*]|\d{1,3}\.) )?(?:\*\*)?(?:Metrics|Takeover|Fallback):/;
 // In place of fixed text: it is no part of a name and nothing that may stand between two parts.
-const FIXED = '#';
+const FIXED = '\uE000';
 
 /** The line without the fixed text that stands in its own place under `section`. @param {string} line @param {string} section */
 function ownText(line, section) {
@@ -317,7 +329,7 @@ function bodyRules(body, reader) {
   /** @type {Map<LeakRule, number[]>} */
   const broken = new Map(RULES.map((rule) => [rule, []]));
   let section = '';
-  const own = body.split('\n').map((raw, at) => {
+  const own = linesOf(body).map((raw, at) => {
     const line = plain(raw);
     const heading = headingOf(line);
     section = heading ?? section;
@@ -367,8 +379,8 @@ export function leakLine(found) {
 
 /** The `### ` headings of a body with their value, in order, as the workflow of the kit reads them. @param {string} body */
 function sections(body) {
-  return body
-    .replaceAll('\r\n', '\n')
+  return linesOf(body)
+    .join('\n')
     .split(/^### /m)
     .slice(1)
     .map((part) => {
@@ -473,6 +485,17 @@ export function signalName(body) {
   if (line === undefined || more.length > 0) return null;
   const { name } = signalParts(line);
   return SIGNAL_NAME.test(name) ? name : null;
+}
+
+/**
+ * The name of every line `- signal: <name>; …`, wherever it stands: how an open lesson of the kit is read, which can have
+ * other headings and more than one line.
+ * @param {string} body @returns {string[]}
+ */
+export function signalNames(body) {
+  return linesOf(body)
+    .filter((line) => line.startsWith(SIGNAL_START))
+    .map((line) => signalParts(line).name);
 }
 
 /** Whether the kit would read this comment as a closing. @param {string} body @returns {boolean} */

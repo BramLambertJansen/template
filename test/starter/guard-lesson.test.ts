@@ -113,6 +113,17 @@ const OTHER: readonly string[] = [
   'node -r ./scripts/kit/app-lesson.mjs x.js',
   'node --import=./scripts/kit/app-lesson.mjs x.js',
   'node --check -r ./scripts/kit/app-lesson.mjs x.js',
+  // An option of `pnpm` with a value, an option of `node` with a value, and another case.
+  'pnpm --filter x "/issue/"',
+  'pnpm run --filter x "/issue/"',
+  'pnpm -C . "/issue/"',
+  'pnpm --dir . run "/issue/"',
+  'node --env-file x.js scripts/kit/app-lesson.mjs',
+  'node --watch-path a.ts scripts/kit/app-lesson.mjs',
+  'pnpm run "/ISSUE/"',
+  `pnpm Issue:Leerpunt create ${FILES} --opens-app=no`,
+  `pnpm run ISSUE:LEERPUNT create ${FILES} --opens-app=no`,
+  'node scripts/kit/App-Lesson.MJS',
   // Without the answer, or with another one.
   `pnpm issue:leerpunt create ${FILES}`,
   `pnpm issue:leerpunt create ${FILES} --opens-app=maybe`,
@@ -147,6 +158,9 @@ const UNTOUCHED: readonly string[] = [
   'node --check scripts/kit/app-lesson.mjs',
   'pnpm run "/^lint/"',
   'grep -r "/issue/" scripts/kit',
+  'pnpm exec grep "/issue/" package.json',
+  'pnpm test:unit "/issue/"',
+  'pnpm --filter x run lint "/issue/"',
 ];
 
 describe('every other command that runs the script', () => {
@@ -297,6 +311,8 @@ const UNNAMED: readonly string[] = [
   'gh api "repos/other/{repo}/issues" -f title=x',
   'pnpm exec gh issue create --title x --body y',
 ];
+// `env` can take `GH_REPO` of the session away from one command.
+const EMPTIED = ['env -u GH_REPO', 'env -uGH_REPO', 'env --unset=GH_REPO', 'env --unset GH_REPO', 'env -i', 'env -'];
 const UNCOMMENTED = ['gh pr close 5', 'gh pr reopen 5', 'gh pr close 5 --delete-branch', 'gh issue view 5'];
 const at = (cwd: string) => ({ ...app, cwd });
 const sessionRepo = (ghRepo: string) => ({ ...base, lesson: () => ({ ...lesson, ghRepo }) });
@@ -329,13 +345,20 @@ describe('a write that names no repository', () => {
     expect(judge(bash(command)).deny).toContain(TEXT_34);
   });
 
+  // The session stands in the kit and the folder that the line names is a good one.
+  test.each(['cd /repo || gh issue close 5', '(cd /repo); gh issue close 5', 'cd /repo; gh issue close 5'])(
+    'app-lessons/AC-36: `%s` from a session in the kit is refused',
+    (command) => {
+      expect(judge(bash(command), at('/kit')).deny).toContain(TEXT_34);
+    },
+  );
+
   test.each(UNNAMED)('app-lessons/AC-36: `%s` with the kit as GH_REPO of the session is refused', (command) => {
     expect(judge(bash(command), sessionRepo(`github.com/${KIT}`)).deny).toContain(TEXT_34);
   });
 
   test.each(UNNAMED)('app-lessons/AC-36: `%s` goes by the GH_REPO of the session over the folder', (command) => {
     const env = { ...sessionRepo('acme-studio/dental-planner'), cwd: '/kit' };
-    if (command.includes('other/{repo}')) return;
     expect(judge(bash(command), env).deny).not.toContain(TEXT_34);
   });
 
@@ -346,6 +369,19 @@ describe('a write that names no repository', () => {
     expect(judge(address, at('/kit')).deny).not.toContain(TEXT_34);
   });
 
+  test.each(EMPTIED)('app-lessons/AC-36: after `%s` the folder decides, not GH_REPO of the session', (env) => {
+    const command = bash(`${env} gh issue close 5`);
+    expect(judge(command, sessionRepo(KIT)).deny).not.toContain(TEXT_34);
+    expect(judge(command, { ...sessionRepo(OWN), cwd: '/kit' }).deny).toContain(TEXT_34);
+  });
+
+  test('app-lessons/AC-36: the comment of `gh pr close -dc` is no repository by name', () => {
+    const own = bash(`gh pr close 5 -dc https://github.com/${KIT}/pull/1`);
+    expect(judge(own).deny).not.toContain(TEXT_34);
+    const other = bash(`gh pr close 5 -dc https://github.com/${OWN}/pull/1`);
+    expect(judge(other, at('/kit')).deny).toContain(TEXT_34);
+  });
+
   test.each(UNCOMMENTED)('app-lessons/AC-36: `%s` without a comment keeps its verdict', (command) => {
     expect(judge(bash(command), at('/kit')).deny).not.toContain(TEXT_34);
   });
@@ -354,6 +390,95 @@ describe('a write that names no repository', () => {
     const none = { ...base, cwd: '/none', lesson: () => ({ ...lesson, kits: [] }) };
     expect(judge(bash(command), none).deny).not.toContain(TEXT_34);
   });
+});
+
+const ADDRESSES: readonly ((repo: string) => string)[] = [
+  (repo) => `https://github.com/${repo}`,
+  (repo) => `http://www.github.com/${repo}/`,
+  (repo) => `https://ann:x@github.com:443/${repo}.git`,
+  (repo) => `ssh://git@github.com/${repo}.git`,
+  (repo) => `ssh://git@ssh.github.com:443/${repo}.git/`,
+  (repo) => `git+ssh://git@github.com/${repo}`,
+  (repo) => `git://github.com/${repo}.git`,
+  (repo) => `git@github.com:${repo}.git`,
+  (repo) => `ann@ssh.github.com:${repo}`,
+  (repo) => `github.com/${repo}`,
+];
+/** One write per way to name `address`: an option, an argument, `GH_REPO` of the session and a remote. */
+function namedBy(address: string): readonly (readonly [way: string, call: Call, env: typeof base])[] {
+  const create = bash('gh issue create --title x --body y');
+  const remotes = () => [address];
+  return [
+    ['-R', bash(`gh issue close 5 -R ${address}`), app],
+    ['--repo', bash(`gh issue close 5 --repo=${address}`), app],
+    ['an argument', bash(`gh issue close ${address}/issues/5`), app],
+    ['GH_REPO', create, sessionRepo(address)],
+    ['a remote', create, { ...base, lesson: () => ({ ...lesson, remotes }) }],
+  ];
+}
+
+describe('every form of an address', () => {
+  test.each(ADDRESSES.map((form) => form(KIT)))('app-lessons/AC-36: %s of the kit is refused', (address) => {
+    for (const [way, call, env] of namedBy(address)) expect(judge(call, env).deny, way).toContain(TEXT_34);
+  });
+
+  test.each(ADDRESSES.map((form) => form(OWN)))('app-lessons/AC-36: %s of the app is not', (address) => {
+    for (const [way, call, env] of namedBy(address)) expect(judge(call, env).deny, way).not.toContain(TEXT_34);
+  });
+});
+
+const tool = (name: string, input: Record<string, unknown>, server = 'github'): Call => ({
+  tool: `mcp__${server}__${name}`,
+  input,
+});
+/** The ways in which the fields of a call can name a repository. */
+const fieldsOf = (owner: string, name: string): readonly Record<string, unknown>[] => [
+  { repository: { owner, name } },
+  { repository: { owner: { login: owner }, name } },
+  { repo: { full_name: `${owner}/${name}` } },
+  { repository_url: `https://api.github.com/repos/${owner}/${name}` },
+  { issue_url: `https://api.github.com/repos/${owner}/${name}/issues/5` },
+  { owner, repository: name },
+  { repository: `ssh://git@github.com/${owner}/${name}.git` },
+];
+const [KIT_OWNER = '', KIT_NAME = ''] = KIT.split('/');
+const [OWN_OWNER = '', OWN_NAME = ''] = OWN.split('/');
+const UNREAD: readonly Record<string, unknown>[] = [{}, { issue_number: 5 }, { repo: OWN_NAME }, { owner: OWN_OWNER }];
+
+describe('the fields of an MCP call', () => {
+  test.each([...fieldsOf(KIT_OWNER, KIT_NAME), ...fieldsOf('ACME', 'Kit'), { repo: 'Kit' }])(
+    'app-lessons/AC-36: %j names the kit',
+    (input) => {
+      expect(judge(tool('add_issue_comment', input)).deny).toContain(TEXT_34);
+      expect(judge(tool('create_issue', input, 'tracker')).deny).toContain(TEXT_34);
+    },
+  );
+
+  test.each(fieldsOf(OWN_OWNER, OWN_NAME))('app-lessons/AC-36: %j names the app and keeps its verdict', (input) => {
+    const call = tool('add_issue_comment', input);
+    expect(judge(call).deny).not.toContain(TEXT_34);
+    expect(verdict(call)).toBe(verdict(call, base));
+  });
+
+  test.each(UNREAD)('app-lessons/AC-36: %j on a github server cannot be read and is refused', (input) => {
+    for (const server of ['github', 'GitHub_Enterprise', 'plugin_x_github'])
+      expect(judge(tool('create_issue', input, server)).deny, server).toContain(TEXT_34);
+  });
+
+  test.each(UNREAD)('app-lessons/AC-36: %j on another service keeps its verdict', (input) => {
+    const call = tool('create_issue', input, 'linear');
+    expect(judge(call).deny).not.toContain(TEXT_34);
+    expect(verdict(call)).toBe(verdict(call, base));
+  });
+
+  test.each(['get_issue', 'list_issues', 'search_issues', 'list_issue_comments', 'issue_read'])(
+    'app-lessons/AC-36: %s of the kit keeps its verdict',
+    (name) => {
+      const call = tool(name, { owner: KIT_OWNER, repo: KIT_NAME, issue_number: 5 });
+      expect(judge(call).deny).not.toContain(TEXT_34);
+      expect(verdict(call)).toBe(verdict(call, base));
+    },
+  );
 });
 
 // The list of the guard: what starts other code through pnpm or mise.
@@ -526,7 +651,10 @@ describe('the files behind the command, against origin/main', () => {
   // What MERGE_FILES holds beyond the list of the guard: these decide what a merge or a test run does, not what
   // `pnpm issue:leerpunt` starts. A new entry there is judged here.
   test('app-lessons/AC-29: MERGE_FILES holds nothing for pnpm or mise that the list of the guard misses', () => {
-    const list = new Set([...PNPM_FILES, ...MISE_PATHS]);
+    // Read from the source of the guard, so that nothing is exported for this test alone.
+    const block = /^const START_FILES = \[$([\s\S]*?)^\];$/m.exec(readFileSync(GUARD, 'utf8'))?.[1] ?? '';
+    const list = new Set([...block.matchAll(/'([^']+)'/g)].map((match) => match[1] ?? ''));
+    expect([...list].sort()).toStrictEqual([...PNPM_FILES, ...MISE_PATHS].sort());
     expect(MERGE_FILES.filter((file) => !list.has(file)).sort()).toStrictEqual(
       [
         'compose.override.yaml',
@@ -581,7 +709,8 @@ describe('the repository of a real folder', () => {
   });
 
   test('app-lessons/AC-36: a remote that git rewrites to the kit is refused', () => {
-    const root = checkout('short:kit');
+    // As written the remotes name only the app; `git remote -v` shows the kit.
+    const root = checkout(OWN_URL, 'short:kit');
     git(root, 'config', `url.https://github.com/${KIT}.insteadOf`, 'short:kit');
     expect(hook(root, WRITE, guard)).toBe('deny');
   });

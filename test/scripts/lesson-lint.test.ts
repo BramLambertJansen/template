@@ -132,11 +132,21 @@ describe('the problems of a form', () => {
     const section = SECTIONS.find(([name]) => name === heading) ?? SECTIONS[0];
     if (section === undefined) throw new Error('no section');
     const rest = SECTIONS.filter(([name]) => name !== heading);
-    const moved = heading === 'Template SHA of the app' ? [section, ...rest] : [...rest, section];
-    for (const sections of [withValue(heading, ''), [...SECTIONS, section], moved]) {
-      const found = problems(sections);
-      expect(found.join('; ')).toContain(heading);
-    }
+    // To the far end, so that only this heading stands out of order.
+    const front = ['Proposed place', 'Template SHA of the app'].includes(heading);
+    const moved = front ? [section, ...rest] : [...rest, section];
+    // Without a value, Source has no signal line either; of two, the first one is read.
+    const signal = heading === 'Source' ? [ONE_SIGNAL] : [];
+    expect(problems(withValue(heading, ''))).toStrictEqual([`empty: ${heading}`, ...signal]);
+    expect(
+      problems([
+        ...rest.slice(0, SECTIONS.indexOf(section)),
+        section,
+        section,
+        ...rest.slice(SECTIONS.indexOf(section)),
+      ]),
+    ).toStrictEqual([`twice: ${heading}`]);
+    expect(problems(moved)).toStrictEqual([`order: ${heading}`]);
   });
 
   test('app-lessons/AC-16: an unknown kind and place are named by their heading, not their value', () => {
@@ -249,6 +259,15 @@ describe('the rule app name', () => {
       leaks({ body }, facts(['my-app', 'a1b2c3', 'my my my']));
       expect(performance.now() - start, JSON.stringify(unit)).toBeLessThan(2000);
     }
+  });
+
+  test('app-lessons/AC-17: any signs that are no letter or digit may stand between the parts', () => {
+    const gaps = ['\\_', '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', ', ', '\\', ' | ', '+', ') (', '\uE000'];
+    refusedBy(
+      'app name',
+      gaps.map((gap) => `my${gap}app`),
+      ['my-app'],
+    );
   });
 
   test('app-lessons/AC-17: a name in the title is found too', () => {
@@ -428,6 +447,26 @@ describe('the rule path not in the kit', () => {
     expect(verdicts(kit)).toStrictEqual(passing(kit));
   });
 
+  test('app-lessons/AC-21: a home folder behind another character is a path', () => {
+    refusedBy('path not in the kit', [
+      '2>/home/ann/x',
+      '-C/home/ann/x',
+      'error.log:/home/ann/x',
+      '2>/Users/ann/x',
+      'out>\\Users\\ann\\x',
+      '!/home/<user>/agenda',
+      'a.b+/home/ann/x',
+    ]);
+    const other = ['the/home/ann/x', 'at-home/ann'];
+    expect(verdicts(other)).toStrictEqual(passing(other));
+  });
+
+  test('app-lessons/AC-21: a folder of the kit counts when only the card names it', () => {
+    if (!inTemplate(ROOT)) return;
+    const found = leaks({ body: 'It reads src/invoices here.' }, { ...facts(), folders: new Set<string>() });
+    expect(found.map((leak) => leak.rule)).toStrictEqual(['path not in the kit']);
+  });
+
   test('app-lessons/AC-21: what is no path passes', () => {
     const values = ['origin/main', 'CI/CD', 'deliver/AC-14', 'R-WORK-13', 'actions/checkout', '/compact'];
     expect(verdicts(values)).toStrictEqual(passing(values));
@@ -444,6 +483,7 @@ describe('the rule stack trace', () => {
     'File "<stdin>", line 3',
     '  File "<string>", line 12, in <module>',
     'It points at node:internal/modules/run_main first.',
+    'at src/api/server.ts:12:5',
   ])('app-lessons/AC-22: %j is refused as a stack trace', (line) => {
     expect(rules(line)).toContain('stack trace');
   });
@@ -466,6 +506,24 @@ const BROKEN: readonly (readonly [rule: string, match: string])[] = [
   ['stack trace', 'at run (<anonymous>:1:2)'],
 ];
 
+describe('the line ends', () => {
+  const ENDS = ['\r', '\u2028', '\u2029', '\r\n'];
+
+  test.each(ENDS)('app-lessons/AC-23: %j ends a line, for the leak rules', (end) => {
+    const body = ['Fine.', 'at run (<anonymous>:1:2)', 'my', 'app'].join(end);
+    expect(leaks({ body }, facts(['my-app']))).toStrictEqual([
+      { rule: 'app name', title: false, lines: [3] },
+      { rule: 'stack trace', title: false, lines: [2] },
+    ]);
+  });
+
+  test.each(ENDS)('app-lessons/AC-16: %j ends a line, for the form and the signal name', (end) => {
+    const body = bodyOf(removal()).replaceAll('\n', end);
+    expect(formProblems({ title: TITLE, body })).toStrictEqual([]);
+    expect(signalName(body)).toBe('check+kit');
+  });
+});
+
 describe('the line of the leaks', () => {
   test('app-lessons/AC-23: all six rules in the order of the table, three places each, without a matched text', () => {
     // Five lines per rule: rule n on the lines 5n+1 to 5n+5.
@@ -484,6 +542,15 @@ describe('the line of the leaks', () => {
     expect(Buffer.byteLength(`issue:leerpunt: ${line}\n`)).toBeLessThanOrEqual(512);
     for (const [, match] of BROKEN) expect(line).not.toContain(match);
   });
+
+  test.each(['Traceback (most recent call last)', 'it points at node:internal/modules/run_main'])(
+    'app-lessons/AC-23: a title with %j is named as a stack trace in the title',
+    (words) => {
+      expect(leakLine(leaks({ title: `Lesson: ${words}`, body: 'Fine.' }, facts()))).toBe(
+        'not sent; stack trace (title). Write it without them.',
+      );
+    },
+  );
 
   test('app-lessons/AC-23: the title is named first, and the line stays short with a thousand lines', () => {
     // A stack trace is a whole line, so the title can break the other five.
@@ -532,14 +599,15 @@ describe('a plain word as the name of the app', () => {
 
   const full = { title: TITLE, body: bodyOf(removal()) };
 
-  test.each(['app', 'source', 'lesson', 'template', 'ratio'])(
+  // `signal`, `metrics`, `error` and `simplify` stand in a label, a kind or a place.
+  test.each(['app', 'source', 'lesson', 'template', 'ratio', 'signal', 'metrics', 'error', 'simplify'])(
     'app-lessons/AC-25: a full lesson with %s only in the fixed text of the form passes',
     (name) => {
       expect(leaks(full, facts([name]))).toStrictEqual([]);
     },
   );
 
-  test.each(['source', 'lesson', 'template', 'ratio'])(
+  test.each(['source', 'lesson', 'template', 'ratio', 'signal', 'metrics', 'error', 'simplify'])(
     'app-lessons/AC-25: %s in the own text of a lesson is refused for an app of that name',
     (name) => {
       const own = bodyOf(withValue('Cost', `The ${name} was slow.`, removal()));

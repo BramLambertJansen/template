@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
- *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv }} Env `bareLine`: the whole line; `ownRoot`: the
+ *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv }} Env `bareLine`: the whole line; `ownRoot`: the
  *   session stands in the root of the repository of this guard, or of a worktree of it */
 /**
  * For #34: whether the files behind `pnpm issue:leerpunt` are those of `origin/main`, the kit repositories that the birth
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
  */
 /** `GH_REPO` earlier on the line: `exported` reaches every later command, `assigned` is a shell variable only. @typedef {{ exported?: string | undefined, assigned: string[] }} LineRepo */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
- *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[] }} Cmd */
+ *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[], emptied?: boolean }} Cmd `emptied`: `env` takes `GH_REPO` away */
 
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Shell tokenizer. Reads quotes, escapes, operators, redirects and heredocs; refuses what it cannot read.
@@ -564,6 +564,18 @@ function unwrap(name, rest, assigns) {
   return name === 'timeout' || name === 'flock' ? dropWords(words, 1) : words;
 }
 
+// An option of `env`, alone or with its next word, that takes `GH_REPO` of the session away from the command.
+const EMPTIES_REPO = /^(-|-[0v]*i[0v]*|--ignore-environment|-u=?GH_REPO|--unset=GH_REPO|(-u|--unset) GH_REPO)$/;
+
+/** Whether `env` in front of a command does that. @param {string[]} lead the words before the program */
+function emptiesRepo(lead) {
+  const at = lead.findIndex((word) => basename(word) === 'env');
+  if (at < 0) return false;
+  return lead
+    .slice(at + 1)
+    .some((word, i, all) => EMPTIES_REPO.test(word) || EMPTIES_REPO.test(`${all[i - 1]} ${word}`));
+}
+
 /** @param {Segment} seg @returns {Cmd} */
 export function commandOf(seg) {
   /** @type {{ name: string, value: string }[]} */
@@ -604,7 +616,8 @@ export function commandOf(seg) {
   if (head === undefined) return { ...base, program: '', args: [], bad: null };
   const program = basename(head.t).toLowerCase();
   const args = words.slice(1);
-  return { ...base, program, args, bad: badCommand(head, program, args) };
+  const emptied = emptiesRepo(seg.words.slice(0, seg.words.length - words.length).map((w) => w.t));
+  return { ...base, program, args, emptied, bad: badCommand(head, program, args) };
 }
 
 /** @param {Word} head @param {string} program @param {Word[]} args @returns {string | null} */
@@ -2488,7 +2501,15 @@ const PACKAGE_RUNNERS = new Set([...LAUNCHERS, 'corepack']);
 // The options by which `node` loads a file next to its program: with the value attached, or in the next word.
 const NODE_LOADS_WITH = /^--(?:import|require|loader|experimental-loader)=(.*)$/s;
 const NODE_LOADS = /^(-r|--require|--import|--loader|--experimental-loader)$/;
-const SCRIPT_WORD = /^[^-].*\.([mc]?js|ts|sh)$/;
+// Options of `node` whose value is the next word and no file that it runs.
+const NODE_VALUES = /^(-C|--conditions|--env-file|--env-file-if-exists|--watch-path|--title|--input-type)$/;
+const SCRIPT_WORD = /^[^-].*\.([mc]?js|ts|sh)$/i;
+// The options of `pnpm` whose value is the next word, and the words that can stand in front of a script name.
+const PNPM_VALUES =
+  /^(-C|-F|--dir|--filter|--filter-prod|--reporter|--loglevel|--workspace-concurrency|--resume-from)$/;
+const PNPM_BEFORE = new Set(['run', 'run-script', 'recursive', 'multi', 'm']);
+/** The name of the lesson script, without regard to case. @param {string} word */
+const isLessonName = (word) => word.toLowerCase() === LESSON_NAME;
 
 /** The exact command: refused in a role, and asked when what it starts is not of the kit. @param {string} role @param {Env} env @param {Out} out */
 function lessonCommandRule(role, env, out) {
@@ -2510,7 +2531,8 @@ function nodeFiles(words) {
     else if (NODE_LOADS.test(word)) {
       i += 1;
       loaded.push(words[i] ?? '');
-    } else if (SCRIPT_WORD.test(word)) return { loaded, program: word };
+    } else if (NODE_VALUES.test(word)) i += 1;
+    else if (SCRIPT_WORD.test(word)) return { loaded, program: word };
   }
   return { loaded, program: undefined };
 }
@@ -2519,25 +2541,34 @@ function nodeFiles(words) {
 function scriptsLesson(cmd) {
   const words = cmd.args.map((w) => w.t);
   const node = cmd.program === 'node';
-  if (node && words.some((w, i) => w === `--run=${LESSON_NAME}` || isRunOf(words, i))) return true;
+  const runs = (/** @type {string} */ w, /** @type {number} */ i) =>
+    (w.startsWith('--run=') && isLessonName(w.slice(6))) || (w === '--run' && isLessonName(words[i + 1] ?? ''));
+  if (node && words.some(runs)) return true;
   const { loaded, program } = node ? nodeFiles(words) : { loaded: [], program: words.find((w) => SCRIPT_WORD.test(w)) };
   const checked = node && words.includes('--check');
-  return [...loaded, ...(checked ? [] : [program ?? ''])].some((file) => basename(file) === LESSON_SCRIPT);
+  const files = [...loaded, ...(checked ? [] : [program ?? ''])];
+  return files.some((file) => basename(file).toLowerCase() === LESSON_SCRIPT);
 }
 
-/** @param {string[]} words @param {number} i */
-const isRunOf = (words, i) => words[i] === '--run' && words[i + 1] === LESSON_NAME;
+/** The script that a `pnpm` command names, behind its options. @param {Word[]} args */
+function pnpmScript(args) {
+  for (let i = 0; i < args.length; i += 1) {
+    const word = args[i]?.t ?? '';
+    if (PNPM_VALUES.test(word)) i += 1;
+    else if (!word.startsWith('-') && !PNPM_BEFORE.has(word)) return args[i];
+  }
+  return undefined;
+}
 
 /** `pnpm run /…/` runs every script the pattern selects: whether that is the lesson command, or cannot be read. @param {Cmd} cmd */
 function selectsLesson(cmd) {
   if (cmd.program !== 'pnpm') return false;
-  const run = cmd.args.findIndex((w) => w.t === 'run' || w.t === 'run-script');
-  const script = cmd.args.slice(run + 1).find((w) => !w.t.startsWith('-'));
-  const [, pattern, flags] = /^\/(.*)\/([dgimsuvy]*)$/s.exec(script?.t ?? '') ?? [];
+  const script = pnpmScript(cmd.args);
+  const [, pattern, flags = ''] = /^\/(.*)\/([dgimsuvy]*)$/s.exec(script?.t ?? '') ?? [];
   if (script === undefined || pattern === undefined) return false;
   if (script.dollar || script.glob) return true;
   try {
-    return new RegExp(pattern, flags).test(LESSON_NAME);
+    return new RegExp(pattern, flags.includes('i') ? flags : `${flags}i`).test(LESSON_NAME);
   } catch {
     return true;
   }
@@ -2547,7 +2578,7 @@ function selectsLesson(cmd) {
 function runsLesson(cmd) {
   if (cmd.program === LESSON_SCRIPT) return true;
   if (cmd.program === 'node' || SHELLS.has(cmd.program)) return scriptsLesson(cmd);
-  return PACKAGE_RUNNERS.has(cmd.program) && (cmd.args.some((w) => w.t === LESSON_NAME) || selectsLesson(cmd));
+  return PACKAGE_RUNNERS.has(cmd.program) && (cmd.args.some((w) => isLessonName(w.t)) || selectsLesson(cmd));
 }
 
 /** Whether `owner/repo` is a kit; a placeholder of `gh api` on one side counts as that side. @param {string} repo @param {string[]} kits */
@@ -2572,19 +2603,36 @@ const FILLED_PART = /^(\{(owner|repo)\}|:(owner|repo))$/;
  * @param {Env} env @param {LessonEnv} lesson @param {(repo: string) => boolean} hit
  */
 function defaultIsKit(env, lesson, hit) {
-  const isHit = (/** @type {string} */ value) => /[$`]/.test(value) || hit(repositoryOf(value));
+  const isHit = (/** @type {string} */ value) => /[$`]/.test(value) || reposIn(value).some(hit);
   if (env.line?.assigned.some(isHit) === true) return true;
-  const named = env.line?.exported || lesson.ghRepo;
+  const named = env.noRepo === true ? '' : env.line?.exported || lesson.ghRepo;
   if (named) return isHit(named);
   if (env.unrooted === true || env.unsureCwd === true) return true;
   const remotes = lesson.remotes(env.cwd);
-  return remotes.length === 0 || remotes.some((url) => hit(remoteRepository(url)));
+  return remotes.length === 0 || remotes.some((url) => reposIn(url).some(hit));
 }
 
-/** `owner/repo` of a remote: the last two parts, whatever the host, the protocol or a proxy path. @param {string} url */
-function remoteRepository(url) {
-  const parts = url.split(/[/:\\]/).filter((part) => part !== '');
-  return `${parts.at(-2) ?? ''}/${(parts.at(-1) ?? '').replace(/\.git$/i, '')}`;
+// In front of a path: a scheme and a user, then a host of GitHub with a port; `api.` puts `repos/` behind it.
+const ADDRESS_START = /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[^/@\s]*@)?/i;
+const GITHUB_HOST = /^(?:(?:www|ssh)\.)?github\.com(?::\d+)?[/:]|^api\.github\.com(?::\d+)?\/(?:repos\/)?/i;
+// A word that is an address on GitHub, in any of those forms.
+const GITHUB_ADDRESS = /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[^/@\s]*@)?(?:(?:www|ssh)\.)?github\.com(?::\d+)?[/:]/i;
+
+/**
+ * The `owner/repo` that a name or an address can mean, in every form that `gh` takes: the first two parts behind the
+ * host, and the last two, whatever the host or a proxy path.
+ * @param {string} address
+ */
+function reposIn(address) {
+  const path = address
+    .replace(ADDRESS_START, '')
+    .replace(GITHUB_HOST, '')
+    .replace(/[?#].*$/s, '');
+  const parts = path
+    .split(/[/:\\]/)
+    .filter((part) => part !== '')
+    .map((part) => part.replace(/\.git$/i, ''));
+  return [`${parts[0] ?? ''}/${parts[1] ?? ''}`, `${parts.at(-2) ?? ''}/${parts.at(-1) ?? ''}`];
 }
 
 /** A writing `gh api` call to an issue or a comment in a kit; by the number of a repository it can be any. @param {Word[]} words `api` first @param {{ env: Env, lesson: LessonEnv }} at */
@@ -2608,12 +2656,12 @@ const ISSUE_WRITES = new Set(
 // The options of `gh issue` whose value is a text of the user, not a repository.
 const ISSUE_TEXTS = /^(--(body|body-file|title|comment|reason|assignee|milestone|project|template)|-[bFtcrampT])$/;
 
-/** `owner/repo` of a repository as `gh` takes it: a name, with a host, or an address. @param {string} word */
-function repositoryOf(word) {
-  const path = word.replace(/^[a-z+]+:\/\/|^git@/i, '').replace(/^(www\.)?github\.com[/:]/i, '');
-  const [owner = '', name = ''] = path.split(/[/?#]/);
-  return `${owner}/${name.replace(/\.git$/i, '')}`;
-}
+/** Whether the next word is the text of this option, also as the last letter of a bundle (`-dc`). @param {string} option */
+const takesText = (option) =>
+  ISSUE_TEXTS.test(option) ||
+  (/^-[a-zA-Z]{2,}$/.test(option) &&
+    shortFlags(option, 'bFtcrampTR').length === option.length - 2 &&
+    !option.endsWith('R'));
 
 /** The value of `-R` or `--repo` in this word, or null. @param {string} a @param {string} next */
 function repoOption(a, next) {
@@ -2631,9 +2679,8 @@ function namedRepositories(words, transfer) {
     const before = words[i - 1]?.t ?? '';
     const option = repoOption(word.t, words[i + 1]?.t ?? '');
     if (option !== null) named.push({ ...word, t: option, dollar: word.dollar || words[i + 1]?.dollar === true });
-    else if (word.t.startsWith('-') || ISSUE_TEXTS.test(before) || repoOption(before, '') === '') continue;
-    else if (/^(https?:\/\/)?(www\.)?github\.com\//i.test(word.t) || (transfer && word.t.includes('/')))
-      named.push(word);
+    else if (word.t.startsWith('-') || takesText(before) || repoOption(before, '') === '') continue;
+    else if (GITHUB_ADDRESS.test(word.t) || (transfer && word.t.includes('/'))) named.push(word);
   }
   return named;
 }
@@ -2661,7 +2708,7 @@ function namesSource(words, action) {
   if (action !== 'transfer') return namedRepositories(words, false).some((w) => w.t !== '');
   const a = words.map((w) => w.t);
   const option = a.some((x, i) => (repoOption(x, a[i + 1] ?? '') ?? '') !== '');
-  return option || /^(https?:\/\/)?(www\.)?github\.com\//i.test(a[a.indexOf('transfer') + 1] ?? '');
+  return option || GITHUB_ADDRESS.test(a[a.indexOf('transfer') + 1] ?? '');
 }
 
 /** A writing `gh issue` or commenting `gh pr` command on a kit; a repository in a variable can be it. @param {Word[]} words words after `gh` @param {{ env: Env, lesson: LessonEnv }} at */
@@ -2670,7 +2717,7 @@ function issueWritesKit(words, { env, lesson }) {
   if (action === null) return false;
   const hit = (/** @type {string} */ repo) => isKit(repo, lesson.kits);
   const named = namedRepositories(words, action === 'transfer');
-  if (named.some((w) => w.dollar || w.glob || hit(repositoryOf(w.t)))) return true;
+  if (named.some((w) => w.dollar || w.glob || reposIn(w.t).some(hit))) return true;
   return !namesSource(words, action) && defaultIsKit(env, lesson, hit);
 }
 
@@ -2692,8 +2739,9 @@ const FOLDER_OPTION = /^(-C|--dir|--cwd|--prefix|--chdir)(=|$)|^-C./;
 function ghEnv(cmd, env) {
   const own = cmd.assigns.findLast((a) => a.name === 'GH_REPO')?.value;
   const line = own ? { exported: own, assigned: env.line?.assigned ?? [] } : env.line;
+  const noRepo = !own && cmd.emptied === true;
   const moved = !isGh(cmd.program) && cmd.args.some((w) => FOLDER_OPTION.test(w.t));
-  return { ...env, line, unsureCwd: env.unsureCwd === true || moved };
+  return { ...env, line, noRepo, unsureCwd: env.unsureCwd === true || moved };
 }
 
 /** `GH_REPO` after this command of the line. @param {LineRepo} line @param {Cmd} cmd @returns {LineRepo} */
@@ -2710,20 +2758,60 @@ function afterLine(line, cmd) {
   };
 }
 
-/** An MCP tool that creates or changes an issue or a comment in a kit (#34). @param {{ tool: string, input: Record<string, unknown> }} call @param {Env} env @param {Out} out */
+// The fields of an MCP call that can name the repository; an `owner` next to them goes with a name without one.
+const MCP_REPO_KEYS = ['repository', 'repo', 'repo_full_name', 'repository_full_name', 'full_name'];
+MCP_REPO_KEYS.push('repository_url', 'url', 'issue_url');
+/** @typedef {{ repos: string[], bare: string[] }} Named addresses with an owner, and names without one */
+
+/** A field that holds a name: the text itself, or the `login` or `name` of an object. @param {unknown} value */
+function nameIn(value) {
+  if (typeof value === 'string') return value;
+  const object = asRecord(value) ?? {};
+  return str(object, 'login') || str(object, 'name');
+}
+
+/** @param {Named} found @param {string} owner @param {string} name */
+function addName(found, owner, name) {
+  if (name === '') return;
+  if (name.includes('/')) found.repos.push(...reposIn(name));
+  else if (owner === '') found.bare.push(name);
+  else found.repos.push(`${owner}/${name}`);
+}
+
+/** What the fields of an MCP call say of the repository, also inside an object. @param {Record<string, unknown>} input */
+function mcpRepositories(input) {
+  /** @type {Named} */
+  const found = { repos: [], bare: [] };
+  const owner = nameIn(input['owner']);
+  for (const key of MCP_REPO_KEYS) {
+    const object = asRecord(input[key]);
+    if (object === null) addName(found, owner, nameIn(input[key]));
+    else {
+      const inner = nameIn(object['owner']) || owner;
+      addName(found, inner, str(object, 'name') || str(object, 'repo'));
+      addName(found, inner, str(object, 'full_name') || str(object, 'nameWithOwner'));
+    }
+  }
+  return found;
+}
+
+/**
+ * An MCP tool that creates or changes an issue or a comment in a kit (#34). A server with `github` in its name writes
+ * there, so a repository that cannot be read from its fields is refused too.
+ * @param {{ tool: string, input: Record<string, unknown> }} call @param {Env} env @param {Out} out
+ */
 function lessonMcpRule({ tool, input }, env, out) {
   const words = mcpName(tool).split(/[_-]+/);
   const about = words.some((w) => /^(issues?|comments?|repl(y|ies))$/.test(w));
   const writes = words.some((w) => MCP_OTHER_WRITES.has(w) || MCP_ONLY_WRITES.has(w) || w === 'reply');
   if (!about || (!writes && words.some((w) => MCP_READ.has(w)))) return;
   const kits = env.lesson?.().kits ?? [];
-  const keys = ['repository', 'repo', 'repo_full_name', 'repository_full_name', 'full_name', 'url', 'issue_url'];
-  const named = keys
-    .map((key) => str(input, key))
-    .filter((value) => value.includes('/'))
-    .map(repositoryOf);
-  if ([`${str(input, 'owner')}/${str(input, 'repo')}`, ...named].some((repo) => isKit(repo, kits)))
-    out.deny.push(LESSON_TEXT);
+  if (kits.length === 0) return;
+  const { repos, bare } = mcpRepositories(input);
+  const kitNames = kits.map((kit) => kit.split('/')[1]?.toLowerCase());
+  const hit = repos.some((repo) => isKit(repo, kits)) || bare.some((name) => kitNames.includes(name.toLowerCase()));
+  const unread = repos.length === 0 && /github/i.test(tool.split('__')[1] ?? '');
+  if (hit || unread) out.deny.push(LESSON_TEXT);
 }
 
 // What `pnpm` or `mise` reads to start other code: the list of the kit's own script (MERGE_FILES), for an app.

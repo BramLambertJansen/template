@@ -1,6 +1,6 @@
 // Spec app-lessons: `pnpm issue:leerpunt` in an app, as a child process in a real repository with a recording `gh`.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, linkSync, renameSync, symlinkSync } from 'node:fs';
+import { chmodSync, existsSync, linkSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
@@ -257,22 +257,25 @@ const LARGEST = 'a '.repeat(32_768);
 const LONGEST = `Lesson: ${'ab '.repeat(82)}ab`;
 
 /** One wrong thing at a place in .pr-text/; the result is the word that names it. */
-const BAD_FILES: readonly (readonly [string, (at: App) => string])[] = [
-  ['outside .pr-text/', (at) => put(at, 'notes/body.md', BODY)],
-  ['in a subfolder', (at) => put(at, '.pr-text/sub/body.md', BODY)],
-  ['a name that starts with a dot', (at) => put(at, '.pr-text/.body', BODY)],
-  ['a name that starts with a dash', (at) => put(at, '.pr-text/-body', BODY)],
-  ['a name with a space', (at) => put(at, '.pr-text/a body', BODY)],
-  ['a symbolic link', (at) => link(at, '.pr-text/link.md', symlinkSync)],
-  ['a second hard link', (at) => link(at, '.pr-text/hard.md', linkSync)],
-  ['a named pipe', (at) => pipe(at, '.pr-text/pipe.md')],
-  ['more than 65,536 bytes', (at) => put(at, '.pr-text/big.md', `${LARGEST}a`)],
-  ['no UTF-8', (at) => put(at, '.pr-text/latin.md', new Uint8Array([0x61, 0xff, 0x0a]))],
+const NAME_RULE = 'not a plain name directly in .pr-text/';
+const LINK_RULE = 'cannot be read, or a link';
+/** One wrong thing at a place in .pr-text/, with the rule that the line names. */
+const BAD_FILES: readonly (readonly [string, string, (at: App) => string])[] = [
+  ['outside .pr-text/', NAME_RULE, (at) => put(at, 'notes/body.md', BODY)],
+  ['in a subfolder', NAME_RULE, (at) => put(at, '.pr-text/sub/body.md', BODY)],
+  ['a name that starts with a dot', NAME_RULE, (at) => put(at, '.pr-text/.body', BODY)],
+  ['a name that starts with a dash', NAME_RULE, (at) => put(at, '.pr-text/-body', BODY)],
+  ['a name with a space', NAME_RULE, (at) => put(at, '.pr-text/a body', BODY)],
+  ['a symbolic link', LINK_RULE, (at) => link(at, '.pr-text/link.md', symlinkSync)],
+  ['a second hard link', 'a second hard link', (at) => link(at, '.pr-text/hard.md', linkSync)],
+  ['a named pipe', 'not a regular file', (at) => pipe(at, '.pr-text/pipe.md')],
+  ['more than 65,536 bytes', 'over 65536 bytes', (at) => put(at, '.pr-text/big.md', `${LARGEST}a`)],
+  ['no UTF-8', 'not UTF-8', (at) => put(at, '.pr-text/latin.md', new Uint8Array([0x61, 0xff, 0x0a]))],
 ];
-const BAD_TITLES: readonly (readonly [string, string])[] = [
-  ['an empty title', '\n'],
-  ['a title of two lines', `${TITLE}\nmore\n`],
-  ['a title of 257 characters', `${LONGEST}c\n`],
+const BAD_TITLES: readonly (readonly [string, string, string])[] = [
+  ['an empty title', 'an empty title', '\n'],
+  ['a title of two lines', 'a title of more than one line or with control characters', `${TITLE}\nmore\n`],
+  ['a title of 257 characters', 'a title over 256 characters', `${LONGEST}c\n`],
 ];
 
 function put(at: App, file: string, content: string | Uint8Array): string {
@@ -297,38 +300,52 @@ const withBody = (form: Form, file: string, at: App): string[] => {
   return args;
 };
 
-function expectFileLine(ran: Ran, file: string): void {
-  expect([ran.status, ran.stdout, calls(ran)]).toStrictEqual([1, '', []]);
-  const start = `issue:leerpunt: ${file} is not allowed (`;
-  expect(ran.stderr.slice(0, start.length)).toBe(start);
-  expect(ran.stderr).toMatch(/\([^\n]+\)\n$/);
+function expectFileLine(ran: Ran, file: string, rule: string): void {
+  expect(outcome(ran)).toStrictEqual(stopped(1, `${file} is not allowed (${rule})`));
 }
+
+/** The words of `create` or `update` with `file` as its title. */
+const withTitle = (form: Form, file: string, at: App): string[] => {
+  const args = words(form, {}, at);
+  args[args.length - 3] = file;
+  return args;
+};
+const TITLED = ['create', 'update'] as const;
 
 describe('the files', () => {
   let files: App;
   const made = new Map<string, string>();
   beforeAll(() => {
     files = copyApp(app);
-    for (const [name, make] of BAD_FILES) made.set(name, make(files));
+    for (const [name, , make] of BAD_FILES) made.set(name, make(files));
   });
 
   describe.concurrent('per form', () => {
-    test.each(BAD_FILES.flatMap(([name]) => FORMS.map((form) => ({ name, form }))))(
+    test.each(BAD_FILES.flatMap(([name, rule]) => FORMS.map((form) => ({ name, rule, form }))))(
       'app-lessons/AC-6: $form with a body file that is $name is refused',
-      async ({ name, form }) => {
+      async ({ name, rule, form }) => {
         const file = made.get(name) ?? '';
-        expectFileLine(await sendIn(files, withBody(form, file, files)), file);
+        expectFileLine(await sendIn(files, withBody(form, file, files)), file, rule);
       },
     );
 
-    test.each(
-      BAD_TITLES.flatMap(([name, title]) => (['create', 'update'] as const).map((form) => ({ name, title, form }))),
-    )('app-lessons/AC-6: $form with $name is refused', async ({ title, form }) => {
-      const args = words(form, {}, files);
-      const file = args.at(-3) ?? '';
-      write(files.root, file, title);
-      expectFileLine(await sendIn(files, args), file);
-    });
+    test.each(BAD_FILES.flatMap(([name, rule]) => TITLED.map((form) => ({ name, rule, form }))))(
+      'app-lessons/AC-6: $form with a title file that is $name is refused',
+      async ({ name, rule, form }) => {
+        const file = made.get(name) ?? '';
+        expectFileLine(await sendIn(files, withTitle(form, file, files)), file, rule);
+      },
+    );
+
+    test.each(BAD_TITLES.flatMap(([name, rule, title]) => TITLED.map((form) => ({ name, rule, title, form }))))(
+      'app-lessons/AC-6: $form with $name is refused',
+      async ({ rule, title, form }) => {
+        const args = words(form, {}, files);
+        const file = args.at(-3) ?? '';
+        write(files.root, file, title);
+        expectFileLine(await sendIn(files, args), file, rule);
+      },
+    );
   });
 
   test('app-lessons/AC-6: a body of 65,536 bytes and a title of 256 characters are accepted', async () => {
@@ -369,7 +386,12 @@ describe.concurrent('the leak rules in the command', () => {
   });
 
   // A stack trace is a whole line, which a title with `Lesson: ` in front is not.
-  test.each(LEAKS.slice(0, 5))('app-lessons/AC-7: %s in the title stops create and update', async (rule, broken) => {
+  const IN_TITLE: typeof LEAKS = [
+    ...LEAKS.slice(0, 5),
+    ['stack trace', 'Traceback (most recent call last)'],
+    ['stack trace', 'it points at node:internal/modules/run_main'],
+  ];
+  test.each(IN_TITLE)('app-lessons/AC-7: %s in the title stops create and update: %s', async (rule, broken) => {
     for (const form of ['create', 'update'] as const) {
       const ran = await send(words(form, { title: `Lesson: ${broken}` }));
       expect(outcome(ran), form).toStrictEqual(stopped(1, `not sent; ${rule} (title). Write it without them.`));
@@ -405,6 +427,26 @@ describe.concurrent('a lesson that is open already', () => {
     const mention = { number: 4, body: '### Source\n\nThe signal check+kit came back.\n' };
     const routes = { ...routesFor(TITLE), [LIST]: { body: [{ ...same(3), pull_request: { url: 'u' } }, mention] } };
     expect(outcome(await send(words('create'), { routes }))).toStrictEqual(printed(SENT.create, MADE.create));
+  });
+
+  const dutch = (number: number) => ({
+    number,
+    body: '### Soort\n\nGemiste fout\n\n### Bron\n\n- signal: typecheck; de check; eens\n- signal: check+kit; de check; eens\n',
+  });
+
+  test.each([
+    ['Dutch headings and two signal lines', dutch(5).body],
+    ['the signal line outside Source', '### Cost\n\n- signal: check+kit; the check; once\n'],
+    ['lines that end in a lone return', '### Source\r\r- signal: check+kit; the check; once\r'],
+  ])('app-lessons/AC-8: a lesson with %s counts', async (_case, body) => {
+    const routes = { ...routesFor(TITLE), [LIST]: { body: [{ number: 5, body }] } };
+    const ran = await send(words('create'), { routes });
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(5), [LIST_CALL]));
+  });
+
+  test('app-lessons/AC-11: update goes out on a lesson with this signal as one of two lines', async () => {
+    const routes = { ...routesFor(TITLE), [ISSUE]: issue({ body: dutch(7).body }) };
+    expect(outcome(await send(words('update'), { routes }))).toStrictEqual(printed(SENT.update, MADE.update));
   });
 
   test('app-lessons/AC-9: a list that fails gives exit 2 and no write', async () => {
@@ -492,6 +534,19 @@ describe.concurrent('GitHub refuses', () => {
       expect(outcome(ran)).toStrictEqual(stopped(2, refusedBy(status, CALL[on]), MADE[on]));
     },
   );
+
+  const READ = 'GET repos/{kit}/issues/{n}';
+  test.each(
+    [
+      { name: '401', route: { status: 401, body: { message: 'SECRET-BODY' } }, status: 401 },
+      { name: '403', route: { status: 403, body: { message: 'SECRET-BODY' } }, status: 403 },
+      { name: '500', route: { status: 500, body: { message: 'SECRET-BODY' } }, status: 500 },
+      { name: 'an unreadable answer', route: { raw: 'SECRET-BODY' }, status: 'no answer' },
+    ].flatMap((row) => (['comment', 'update'] as const).map((form) => ({ ...row, form }))),
+  )('app-lessons/AC-12: $name on the read of issue {n} in $form gives the refused line', async (row) => {
+    const ran = await send(words(row.form), { routes: { ...routesFor(TITLE), [ISSUE]: row.route } });
+    expect(outcome(ran)).toStrictEqual(stopped(2, refusedBy(row.status, READ), [ISSUE]));
+  });
 
   test.each(FORMS)('app-lessons/AC-12: 500 on the write of %s gives the may-have-arrived line', async (on) => {
     const ran = await send(words(on), { routes: failing(on, 500) });
@@ -656,15 +711,39 @@ describe('the name of the app', () => {
     expect(await say(named({}), 'The app stops.')).toStrictEqual(printed(SENT.comment, MADE.comment));
   });
 
+  const nameLine = (source: string) =>
+    stopped(1, `the name of this app cannot be read from ${source}, so the text cannot be checked`);
+  const APP = 'src/shared/app.ts';
+
   test.each([
-    ['no origin', { remote: null }],
-    ['a package.json that cannot be read', { pkg: '{ not json' }],
-    ['an app.ts without a readable APP_NAME', { app: null }],
-  ])('app-lessons/AC-18: with %s the name line comes, without a call', async (_case, sources: Sources) => {
-    const ran = await say(named(sources), 'Seen on a fresh starter.');
-    expect([ran.status, ran.stdout, ran.calls]).toStrictEqual([1, '', []]);
-    expect(ran.stderr).toMatch(
-      /^issue:leerpunt: the name of this app cannot be read from .+, so the text cannot be checked\n$/,
-    );
+    ['no origin', { remote: null }, 'remote.origin.url'],
+    ['a package.json that cannot be read', { pkg: '{ not json' }, 'package.json'],
+    ['an app.ts without a readable APP_NAME', { app: null }, APP],
+    ['an empty APP_NAME', { app: '' }, APP],
+    ['an APP_NAME of signs', { app: '-- !!' }, APP],
+    ['an APP_NAME of emoji', { app: '\u{1F389}\u{1F680}' }, APP],
+    ['an empty package name', { pkg: JSON.stringify({ name: '' }) }, 'package.json'],
+    ['a package name of signs behind its scope', { pkg: JSON.stringify({ name: '@acme/---' }) }, 'package.json'],
+  ])('app-lessons/AC-18: with %s the name line comes, without a call', async (_case, sources: Sources, source) => {
+    expect(await say(named(sources), 'Seen on a fresh starter.')).toStrictEqual(nameLine(source));
+  });
+
+  test.each([
+    { name: 'a broken link as app.ts', at: APP, source: APP, target: 'nowhere' },
+    { name: 'a broken link as package.json', at: 'package.json', source: 'package.json', target: 'nowhere' },
+    { name: 'a broken link as the folder of app.ts', at: 'src/shared', source: APP, target: 'nowhere' },
+    { name: 'a folder of app.ts that cannot be read', at: 'src/shared', source: APP, target: 'shared' },
+    { name: 'a file as the folder of app.ts', at: 'src/shared', source: APP, target: '../package.json' },
+  ])('app-lessons/AC-18: with $name the name line comes, without a call', async ({ at, source, target }) => {
+    const copy = named({});
+    rmSync(path.join(copy.root, at), { recursive: true });
+    symlinkSync(target, path.join(copy.root, at));
+    expect(await say(copy, 'Seen on a fresh starter.')).toStrictEqual(nameLine(source));
+  });
+
+  test('app-lessons/AC-18: a source that is not there names nothing', async () => {
+    const copy = named({});
+    for (const file of ['src/shared', 'package.json']) rmSync(path.join(copy.root, file), { recursive: true });
+    expect(await say(copy, 'Seen on a fresh starter.')).toStrictEqual(printed(SENT.comment, MADE.comment));
   });
 });
