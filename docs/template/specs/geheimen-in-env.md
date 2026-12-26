@@ -241,7 +241,7 @@ secret; secrets in the database or via the UI (ADR 0077 point 5); rotation; the 
 value stays in `process.env`; that is inherent to env and `Secret` does not solve it.
 
 For `BETTER_AUTH_SECRETS`: a typing error in the **name** of the variable (the check in the runbook stays); re-encrypting stored TOTP
-secrets; `scripts/admin-create.mjs` and `scripts/seed.mjs`, which do not call `env()` (the library checks the shape there).
+secrets; `scripts/admin-create.mjs`, `scripts/account-recover.mjs` and `scripts/seed.mjs`, which do not call `env()` (the library checks the shape there).
 
 ## Test plan
 

@@ -126,7 +126,7 @@ command refuses another value before any connection.
   sent (SMTP)`; the role has then already been assigned. Repair `SMTP_URL` and run the command again with `--reset-password`.
 - After logging in with TOTP, `/admin` opens. Without TOTP the app first asks "Tweestapsverificatie instellen".
 
-The output and order are in [admin-create.mjs](../../scripts/admin-create.mjs).
+The output and order are in [admin-create.mjs](../../scripts/admin-create.mjs) and [recovery-steps.mjs](../../scripts/db/recovery-steps.mjs).
 
 ## What `admin:create` does not do
 

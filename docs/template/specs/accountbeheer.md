@@ -239,7 +239,7 @@ n/a — no new external service; the invitation mail goes through Better Auth ov
 
 The first screens and routes of the template had no existing shape to copy (see Reuse and UX). For the emergency recovery:
 
-- `src/core/api/auth/end-open-access.ts` — begin, commit and rollback on one client, for step 3 in `scripts/admin-create.mjs`.
+- `src/core/api/auth/end-open-access.ts` — begin, commit and rollback on one client, for step 3 in `scripts/db/recovery-steps.mjs`.
 - `db/migrations/20261104160000_integration_switches.sql` — a definer function that lets `app_migrator` without an actor through and writes its audit row.
 - `scripts/db/database-guard.mjs` — a pure check that returns `null` or the refusal text.
 

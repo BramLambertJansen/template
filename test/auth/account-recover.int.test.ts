@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
+import { accountPaths } from '../../src/shared/account.ts';
 import { NEW_PASSWORD } from '../api/account-harness.ts';
 import { outcome, strengthOf } from '../api/end-open-access-harness.ts';
 import { inviteAndSend, latestMailTo, tokenFrom, uniqueEmail } from './harness.ts';
@@ -84,7 +85,7 @@ async function totpAccount(role: 'admin' | 'user' = 'user') {
 async function resetToken(email: string): Promise<string> {
   const mail = await latestMailTo(email);
   expect(mail.subject).toBe(RESET_SUBJECT);
-  const match = /\/uitnodiging\?token=([^&\s]+)&soort=reset/.exec(mail.text);
+  const match = new RegExp(`${accountPaths.invitation}\\?token=([^&\\s]+)&soort=reset`).exec(mail.text);
   return decodeURIComponent(match?.[1] ?? '');
 }
 
