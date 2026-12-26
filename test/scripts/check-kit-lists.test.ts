@@ -357,6 +357,8 @@ describe('a block of the app that does not fit', () => {
     ['without reason at the end of the file', noReason, HEAD],
     ['with a comment behind a line', rows(HEAD, `${idLine(OWN)} # mine`, UNTIL, REASON), `${idLine(OWN)} # mine`],
     ['with a fifth line', `${block(OWN)}expires = "x"\n`, 'expires = "x"'],
+    ['with an empty reason', fourth('reason = ""'), 'reason = ""'],
+    ['with a reason of only spaces', fourth('reason = "  "'), 'reason = "  "'],
     ['with a """ text', fourth('reason = """Own reason."""'), 'reason = """Own reason."""'],
     ['with id = "*"', rows(HEAD, 'id = "*"', UNTIL, REASON), 'id = "*"'],
     [

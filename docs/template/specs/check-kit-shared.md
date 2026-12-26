@@ -106,7 +106,7 @@ ignoreUntil = 2027-01-31T00:00:00Z
 reason = "One line, without a double quote or a backslash."
 ```
 
-`id` is capitals and digits, a `-`, then letters, digits and `-`; no id twice, those of the kit included. Without this, one `[[PackageOverrides]]` with `ignore = true` made the scanner skip every package (tried).
+`id` is capitals and digits, a `-`, then letters, digits and `-`; no id twice, those of the kit included. `reason` is not empty; how far the end date lies is for the owner, who lands it. Without this, one `[[PackageOverrides]]` with `ignore = true` made the scanner skip every package (tried).
 
 ### `ruleset.json`
 
@@ -203,7 +203,7 @@ In the line for a newer tag, `every kit file and the card as <tag> has them` bec
 - **check-kit-shared/AC-24** (risk) — Given, below `trustPolicy: no-downgrade` and at the end of `osv-scanner.toml`, a line with only U+00A0 and one with U+00A0 before `#`, then each is red as a line that is not allowed. Test: `test/scripts/check-kit-lists.test.ts`
 - **check-kit-shared/AC-25** (risk) — Given one and two own blocks after those of the kit in `osv-scanner.toml`, with comments and blank lines, then each is green. Test: `test/scripts/check-kit-lists.test.ts`
 - **check-kit-shared/AC-26** (risk) — Given in `osv-scanner.toml` a line of the kit that is changed or gone, or an own block before the kit's, then each is red with the first kit line that is not in its place. Test: `test/scripts/check-kit-lists.test.ts`
-- **check-kit-shared/AC-27** (risk) — Given an own block without `ignoreUntil`, without `reason` with a block after it, without `reason` at the end of the file, with a comment behind a line, with a fifth line, with a `"""` text, with `id = "*"`, with `ignoreUntil = 2027-01-31`, or a `[[PackageOverrides]]`, then each is red with the first line that does not fit. Test: `test/scripts/check-kit-lists.test.ts`
+- **check-kit-shared/AC-27** (risk) — Given an own block without `ignoreUntil`, without `reason` with a block after it, without `reason` at the end of the file, with a comment behind a line, with a fifth line, with an empty reason or one of only spaces, with a `"""` text, with `id = "*"`, with `ignoreUntil = 2027-01-31`, or a `[[PackageOverrides]]`, then each is red with the first line that does not fit. Test: `test/scripts/check-kit-lists.test.ts`
 - **check-kit-shared/AC-28** (risk) — Given an own block with the id of the kit's or of another own block, then each is red as standing there twice. Test: `test/scripts/check-kit-lists.test.ts`
 - **check-kit-shared/AC-29** (risk) — Given an own required check first, in the middle or last in the ruleset, and other spaces and order of keys, then each is green, and `rulesetProblems()` of `starter/scripts/github-ruleset.mjs` finds nothing in it. Test: `test/scripts/check-kit-lists.test.ts`
 - **check-kit-shared/AC-30** (risk) — Given a ruleset without a check of the kit, or with another `integration_id` for one, then each is red with that check as missing. Test: `test/scripts/check-kit-lists.test.ts`

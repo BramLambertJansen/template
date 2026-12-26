@@ -50,7 +50,7 @@ const OSV_BLOCK = [
   /^\[\[IgnoredVulns\]\]$/,
   /^id = "[A-Z0-9]+-[A-Za-z0-9-]+"$/,
   /^ignoreUntil = \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/,
-  /^reason = "[^"\\]*"$/,
+  /^reason = "(?! *")[^"\\]+"$/,
 ];
 
 /** @param {string} entry */
