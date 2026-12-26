@@ -21,7 +21,7 @@ const FREE_KEYS =
   'name, version, description, author, contributors, license, homepage, repository, bugs, keywords, funding';
 const OWN_RULES = new Set([...FREE_KEYS.split(', '), 'scripts', ...SECTIONS]);
 // A kit file holds the version of these: compose.yaml the image, purge.test.ts the clean-up time of the code.
-const TIED_PACKAGES = new Set(['@playwright/test', 'better-auth']);
+export const TIED_PACKAGES = new Set(['@playwright/test', 'better-auth']);
 // With an own package of such a name, `pnpm <script>` would start every check with the one of the app.
 const TOOL_PACKAGES = new Set(['node', 'npm', 'npx', 'pnpm', 'corepack']);
 const AT_INSTALL = [
@@ -64,9 +64,13 @@ const section = (object, key) => entriesOf(object.get(key)) ?? new Map();
 /** The value when it is a list, else an empty one. @param {unknown} checks @returns {unknown[]} */
 const listOf = (checks) => (Array.isArray(checks) ? checks : []);
 
-/** The list of the first rule that requires checks. @param {Map<string, unknown>} ruleset */
+/** The rules that require checks. @param {Map<string, unknown> | null} ruleset */
+const checkRules = (ruleset) =>
+  listOf(ruleset?.get('rules')).filter((rule) => entriesOf(rule)?.get('type') === 'required_status_checks');
+
+/** The list of the first rule that requires checks. @param {Map<string, unknown> | null} ruleset */
 function requiredChecks(ruleset) {
-  const rule = listOf(ruleset.get('rules')).find((one) => entriesOf(one)?.get('type') === 'required_status_checks');
+  const [rule] = checkRules(ruleset);
   return listOf(entriesOf(entriesOf(rule)?.get('parameters'))?.get('required_status_checks'));
 }
 
@@ -74,6 +78,20 @@ function requiredChecks(ruleset) {
 function contextOf(check) {
   const context = entriesOf(check)?.get('context');
   return typeof context === 'string' ? context : '';
+}
+
+/**
+ * The names of the required checks of the release. A release from which the tied scripts cannot be read ends the run:
+ * with less to tie, a changed script would pass unseen.
+ * @param {ReadText} release
+ */
+function requiredOfRelease(release) {
+  const ruleset = objectIn(release(RULESET) ?? '');
+  const names = requiredChecks(ruleset).map(contextOf);
+  if (release('lefthook.yml') === null || checkRules(ruleset).length !== 1 || names.length === 0) {
+    throw new Error('the release has no lefthook.yml, or not one rule of required checks with a check');
+  }
+  return new Set(names);
 }
 
 /** The lines of the files of the kit that run scripts: its workflows and git hooks, without comments. @param {MergedInput} input */
@@ -94,8 +112,7 @@ function calls(text, name) {
 
 /** The scripts of the kit that a required check, a git hook or the landing runs. @param {Map<string, unknown>} scripts @param {MergedInput} input */
 function tiedScripts(scripts, input) {
-  const ruleset = objectIn(input.release(RULESET) ?? '');
-  const required = new Set(ruleset === null ? [] : requiredChecks(ruleset).map(contextOf));
+  const required = requiredOfRelease(input.release);
   const lines = callingLines(input);
   const command = (/** @type {string} */ name) => String(scripts.get(name));
   const tied = new Set(
@@ -482,6 +499,8 @@ export function mergedLines(input) {
     const rule = ruleFor(file);
     if (lists.some((list) => !rule.lists.includes(list))) throw new Error(`no rule for a list of ${file}`);
   }
+  // Also when no rule below comes to read them, such as for a package.json that is not in its plain form.
+  requiredOfRelease(input.release);
   /** @type {Map<string, string[]>} */
   const lines = new Map();
   for (const [file, cls] of input.classes) {

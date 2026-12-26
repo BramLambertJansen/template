@@ -1,6 +1,6 @@
 // Fixture of spec check-kit: a bare starter with tagged releases and an app on disk, behind their GitHub URLs (every
 // other https or ssh URL is refused). check-kit.mjs runs as the workflow does: in a checkout of `main` of the app, with
-// `REPO`, and the PR as `refs/check-kit/pr`. Each release holds the real check-kit.mjs, kit-compare.mjs and kit-card.mjs.
+// `REPO`, and the PR as `refs/check-kit/pr`. Each release holds the real check-kit.mjs and the kit-*.mjs it needs.
 // The cards are made here, not with the module under test. Both repositories are built with `git fast-import`.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -157,6 +157,13 @@ export const APP_MAY_ADD: MayAdd = {
   'package.json': { scripts: true, dependencies: true, devDependencies: true },
   'pnpm-workspace.yaml': { allowBuilds: true, trustPolicyExclude: true, minimumReleaseAgeExclude: true },
 };
+
+/** `appMayAdd` with one list of a shared file fewer. */
+export function mayAddWithout(file: string, list: string): MayAdd {
+  const lists = APP_MAY_ADD[file];
+  if (lists?.[list] === undefined) throw new Error(`no list ${list} in ${file}`);
+  return { ...APP_MAY_ADD, [file]: without(lists, list) };
+}
 
 /** `.kit/classes.json` is one of the files, and names every file and itself. */
 function withClasses(files: Files, appMayAdd: MayAdd = APP_MAY_ADD): Files {
@@ -393,11 +400,41 @@ function buildReleases(marker: string) {
   };
 }
 
+const EXTRA_SHARED = { 'extra-shared.txt': { cls: 'merged', text: 'shared\n' } } as const;
+
+/** Releases that differ from 0.6.0 in one thing of the ruleset, of lefthook.yml or of `appMayAdd`. */
+function oddReleases(files: Files) {
+  const ruleset = rulesetOf();
+  const withRuleset = (value: unknown): Files => ({
+    ...files,
+    ...sharedFiles({ '.github/ruleset.json': plain(value) }),
+  });
+  const noRuleOfChecks = ruleset.rules.filter((rule) => rule.type !== 'required_status_checks');
+  const secondRule = rulesetOf([requiredCheck('own-check')]).rules.slice(-1);
+  const fewer = (tag: string, file: string, list: string) => release(tag, files, mayAddWithout(file, list));
+  return {
+    unlistedShared: release('template-v0.12.4', { ...files, ...EXTRA_SHARED }),
+    noHooks: release('template-v0.12.5', without(files, 'lefthook.yml')),
+    noChecks: release('template-v0.12.6', withRuleset(rulesetOf([]))),
+    noRuleOfChecks: release('template-v0.12.7', withRuleset({ ...ruleset, rules: noRuleOfChecks })),
+    twoRulesOfChecks: release(
+      'template-v0.12.8',
+      withRuleset({ ...ruleset, rules: [...ruleset.rules, ...secondRule] }),
+    ),
+    oneCheck: release('template-v0.12.9', withRuleset(rulesetOf([requiredCheck('lint')]))),
+    noOwnScripts: fewer('template-v0.12.10', 'package.json', 'scripts'),
+    noOwnTrust: fewer('template-v0.12.11', 'pnpm-workspace.yaml', 'trustPolicyExclude'),
+    noOwnAdvisory: fewer('template-v0.12.12', 'osv-scanner.toml', 'IgnoredVulns'),
+    noOwnCheck: fewer('template-v0.12.13', '.github/ruleset.json', 'required_status_checks'),
+  };
+}
+
 /** The releases of spec check-kit-shared, each newer than those above. */
 function sharedReleases(files: Files) {
   const withShared = (changes: Readonly<Record<string, string>>): Files => ({ ...files, ...sharedFiles(changes) });
-  const noRule = { ...files, 'extra-shared.txt': { cls: 'merged', text: 'shared\n' } as const };
+  const noRule = { ...files, ...EXTRA_SHARED };
   return {
+    ...oddReleases(files),
     installs: release('template-v0.10.1', withShared({ 'package.json': plain(KIT_PACKAGE_WITH_INSTALLS) })),
     changedShared: release('template-v0.12.0', withShared(NEWER_SHARED)),
     unknownShared: release('template-v0.12.1', noRule, { ...APP_MAY_ADD, 'extra-shared.txt': { entries: true } }),
@@ -588,16 +625,31 @@ export const releases = (): Releases => shared().releases;
 
 let unpublished: Releases | undefined;
 
+const inMemory = (): Releases => template?.releases ?? (unpublished ??= buildReleases(''));
+
+/** 0.6.0 with other `appMayAdd`, in memory only. */
+export const releaseMayAdd = (appMayAdd: MayAdd): Release =>
+  release('template-v0.6.0', inMemory().r060.files, appMayAdd);
+
+/** 0.6.0 with a workflow of the app or of the kit that runs `command`, in memory only. */
+export function releaseWithWorkflow(cls: 'kit' | 'seed', command: string): Release {
+  const text = `name: app\njobs:\n  app:\n    steps:\n      - run: ${command}\n`;
+  return release('template-v0.6.0', { ...inMemory().r060.files, '.github/workflows/app.yml': { cls, text } });
+}
+
+const classesShape = z.looseObject({ appMayAdd: z.record(z.string(), z.record(z.string(), z.unknown())) });
+
 /**
  * The lines of mergedLines() for an app on a release with these texts in shared files, in the order of the files. It
- * reads the files of the release from memory, so no repository is made.
+ * reads the files of the release, with `appMayAdd` among them, from memory, so no repository is made.
  */
-export function mergedOn(changes: Readonly<Record<string, string>>, on: keyof Releases = 'r060'): string[] {
-  const { files } = (template?.releases ?? (unpublished ??= buildReleases('')))[on];
+export function mergedOn(changes: Readonly<Record<string, string>>, on: keyof Releases | Release = 'r060'): string[] {
+  const { files } = typeof on === 'string' ? inMemory()[on] : on;
   const classes = Object.entries(files).flatMap(([name, { cls }]) => (cls === 'unknown' ? [] : [[name, cls] as const]));
+  const { appMayAdd } = classesShape.parse(JSON.parse(files['.kit/classes.json']?.text ?? ''));
   const found = mergedLines({
     classes: new Map(classes),
-    appMayAdd: new Map(Object.entries(APP_MAY_ADD).map(([name, lists]) => [name, Object.keys(lists)])),
+    appMayAdd: new Map(Object.entries(appMayAdd).map(([name, lists]) => [name, Object.keys(lists)])),
     release: (name) => files[name]?.text ?? null,
     result: (name) => changes[name] ?? files[name]?.text ?? null,
   });

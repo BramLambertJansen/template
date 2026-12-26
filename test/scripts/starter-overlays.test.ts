@@ -12,6 +12,7 @@ import {
   deriveSpecSkeletonOverlay,
   derivedOverlays,
 } from '../../scripts/kit/starter-overlays.mjs';
+import * as merged from '../../scripts/kit/kit-merged.mjs';
 
 // The starter overlays are template files with a small cut (scripts/kit/starter-overlays.mjs). They must equal the derivation.
 const REPO = path.join(import.meta.dirname, '../..');
@@ -55,13 +56,16 @@ describe('starter overlays do not drift from the template', () => {
     const template = config.parse(JSON.parse(readFileSync(path.join(REPO, 'renovate.json'), 'utf8')));
 
     expect(committed).toBe(derived?.text);
+    // The packages that check:kit ties, from the check itself; none when it does not export them.
+    const exported: Record<string, unknown> = { ...merged };
+    const names = z.union([z.array(z.string()), z.set(z.string())]).safeParse(exported['TIED_PACKAGES']);
     // The template file with one rule behind the others, nothing else. `pnpm` and `node` are how Renovate names
     // packageManager and engines.node.
     const tied = {
       description:
         'The kit ties these to a version in one of its files, and check:kit refuses another one: they come with a kit release',
       matchManagers: ['npm'],
-      matchPackageNames: ['@playwright/test', 'better-auth', 'pnpm', 'node'],
+      matchPackageNames: [...(names.success ? names.data : []), 'pnpm', 'node'],
       enabled: false,
     };
     expect(config.parse(JSON.parse(committed))).toStrictEqual({

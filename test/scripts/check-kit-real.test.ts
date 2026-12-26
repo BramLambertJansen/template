@@ -136,6 +136,7 @@ describe('the real assembly', () => {
       expect.arrayContaining([
         'scripts/kit/check-kit.mjs',
         'scripts/kit/kit-compare.mjs',
+        'scripts/kit/kit-merged.mjs',
         'scripts/kit/kit-card.mjs',
         '.github/workflows/kit.yml',
       ]),
@@ -153,8 +154,9 @@ function normalWork(): Record<string, string> {
     scripts: { ...value.scripts, 'own:job': 'node own.mjs', 'own:check': 'node own-check.mjs' },
     devDependencies: { ...value.devDependencies, '@own/thing': '^1.0.0' },
   };
+  // Another name per list, so that each replace shows by itself.
   const workspace = read('pnpm-workspace.yaml')
-    .replace('trustPolicyExclude:\n', 'trustPolicyExclude:\n  - own@1.0.0\n')
+    .replace('trustPolicyExclude:\n', 'trustPolicyExclude:\n  - own-trusted@1.0.0\n')
     .replace('allowBuilds:\n', 'allowBuilds:\n  # ours\n  esbuild: false\n');
   const advisory = [
     '[[IgnoredVulns]]',
@@ -168,7 +170,7 @@ function normalWork(): Record<string, string> {
   );
   return {
     'package.json': fx.plain(packages),
-    'pnpm-workspace.yaml': `${workspace}minimumReleaseAgeExclude:\n  - own@1.0.0\n`,
+    'pnpm-workspace.yaml': `${workspace}minimumReleaseAgeExclude:\n  - own-young@1.0.0\n`,
     'osv-scanner.toml': `${read('osv-scanner.toml')}\n# ours\n${advisory}\n`,
     '.github/ruleset.json': ruleset,
   };
@@ -180,7 +182,9 @@ describe('normal work of an app on the real assembly', () => {
     const work = normalWork();
     for (const [file, text] of Object.entries(work)) expect(text, file).not.toBe(read(file));
     expect(work['.github/ruleset.json']).toContain('"context": "own:check"');
-    for (const entry of ['  - own@1.0.0', '  esbuild: false']) expect(work['pnpm-workspace.yaml']).toContain(entry);
+    for (const entry of ['  - own-trusted@1.0.0', '  - own-young@1.0.0', '  esbuild: false']) {
+      expect(work['pnpm-workspace.yaml']).toContain(entry);
+    }
 
     green(judged(work));
   });

@@ -50,7 +50,7 @@ The table of own configs stays in `kit-compare.mjs`, next to `MISE_PLACES`. `sho
 
 ### All shared files
 
-- What the app may add comes from `appMayAdd` in `.kit/classes.json` of the release. A shared file or a list there for which the code has no rule ends the run as "could not finish": a new one never passes unseen.
+- What the app may add comes from `appMayAdd` in `.kit/classes.json` of the release. A shared file or a list there for which the code has no rule ends the run as "could not finish": a new one never passes unseen. So does a release from which the tied scripts cannot be read: without `lefthook.yml`, or with a ruleset that has not exactly one rule of required checks, with at least one check. Three of the shared files were for the owner to land already; `osv-scanner.toml` was not, so an agent could have landed an exception for any vulnerability. It joins the fixed floor of `starter/scripts/kit/pr-merge.mjs` and `starter/github/CODEOWNERS`; the rest of that list is ticket 56.
 - A shared file that is missing, a symlink, a submodule, or has another executable bit gives the line of a kit file.
 - Every rule looks at the result, against the release that the PR names. So an update is judged by the values of the new release.
 
@@ -220,7 +220,9 @@ In the line for a newer tag, `every kit file and the card as <tag> has them` bec
 **Release and update**
 
 - **check-kit-shared/AC-37** (risk) — Given an update to a release that changes a value in each shared file, with the entries of the app kept, then green; with the old value kept, then red with the line for a newer tag; each per shared file. Test: `test/scripts/check-kit-lists.test.ts`
-- **check-kit-shared/AC-38** (risk) — Given a release with a shared file, or a list in `appMayAdd`, that has no rule, then exit 1 as "could not finish". Test: `test/scripts/check-kit-lists.test.ts`
+- **check-kit-shared/AC-38** (risk) — Given a release with a shared file without a rule, named in `appMayAdd` or only of class `merged`, or a list in `appMayAdd` without a rule, then each is exit 1 as "could not finish". Test: `test/scripts/check-kit-lists.test.ts`
+- **check-kit-shared/AC-48** (risk) — Given per shared file a release whose `appMayAdd` misses one list, then an own entry in that list is red; the same entry with the list there is green. Test: `test/scripts/check-kit-lists.test.ts`
+- **check-kit-shared/AC-49** (risk) — Given a release without `lefthook.yml`, or whose ruleset has no required check, no rule for them, or two such rules, then exit 1 as "could not finish"; one named test per case. Test: `test/scripts/check-kit-lists.test.ts`
 - **check-kit-shared/AC-39** (risk) — Given the real assembly and an app on it with an own package, own scripts, an entry in each list, an own ignored advisory and an own required check, then green. Test: `test/scripts/check-kit-real.test.ts`
 - **check-kit-shared/AC-40** (risk) — Given the real assembly and a PR that changes every script of it, then red for exactly `build`, `check:catalogus`, `check:layers`, `check:migrations`, `check:secdef`, `check:snapshot`, `format:check`, `lint`, `new:resource`, `pr:merge`, `test:db`, `test:unit`, `typecheck` and `ui:check`. The list is read by hand from the workflows, the ruleset and `lefthook.yml`. Test: `test/scripts/check-kit-real.test.ts`
 - **check-kit-shared/AC-41** (risk) — Given the real assembly and a PR with every kit package one patch higher, then red for exactly `@playwright/test` and `better-auth`. Test: `test/scripts/check-kit-real.test.ts`
@@ -233,6 +235,7 @@ In the line for a newer tag, `every kit file and the card as <tag> has them` bec
 - **check-kit-shared/AC-45** — Given `starter/renovate.json`, then it equals the derivation from `renovate.json`, its last rule is the one of "Renovate in the app", and its packages are the tied ones with `pnpm` and `node`. Test: `test/scripts/starter-overlays.test.ts`
 - **check-kit-shared/AC-46** (risk) — Given `scripts/kit/kit-merged.mjs`, then the path table gives it the level `besluit-pr` by its own entry, `.github/CODEOWNERS` names it, and it ships as a kit file. Test: `test/scripts/starter-release-boundary.test.ts`
 - **check-kit-shared/AC-47** — Given `starter/docs/landing-boundary.md`, then it has the texts of "Also affects", and no longer asks the owner to look at `packageManager`. Test: `test/docs/starter-release-docs.test.ts`
+- **check-kit-shared/AC-50** (risk) — Given a PR in an app that touches `osv-scanner.toml`, then `pnpm pr:merge` refuses it, also when the `CODEOWNERS` on `main` does not name the file; and `starter/github/CODEOWNERS` names it. Test: `test/starter/landing-boundary.test.ts`
 
 ## Edge cases
 
@@ -279,7 +282,7 @@ One line per difference, each after `- `, first the card and then the files in t
 
 ## Also affects
 
-**Kit.** `scripts/kit/kit-compare.mjs`, `scripts/kit/kit-card.mjs` (`shown()`), `scripts/kit/kit-merged.mjs` (new; under `files` in `.kit/starter.json`, `besluit-pr` in `.claude/gates.json`, `.github/CODEOWNERS`); `starter/package.json` (three scripts); `scripts/kit/starter-overlays.mjs` with `starter/renovate.json` (new; in `.claude/gates.json` and `.github/CODEOWNERS` like `renovate.json`). `check-kit.mjs` and the workflow do not change.
+**Kit.** `scripts/kit/kit-compare.mjs`, `scripts/kit/kit-card.mjs` (`shown()`), `scripts/kit/kit-merged.mjs` (new; under `files` in `.kit/starter.json`, `besluit-pr` in `.claude/gates.json`, `.github/CODEOWNERS`); `starter/package.json` (three scripts); `starter/scripts/kit/pr-merge.mjs` and `starter/github/CODEOWNERS` (`osv-scanner.toml`); `scripts/kit/starter-overlays.mjs` with `starter/renovate.json` (new; in `.claude/gates.json` and `.github/CODEOWNERS` like `renovate.json`). `check-kit.mjs` and the workflow do not change.
 
 **[check-kit](check-kit.md), text that becomes untrue**; the main session changes it in this PR:
 
@@ -309,7 +312,7 @@ One line per difference, each after `- `, first the card and then the files in t
 
 "Not compared yet" becomes `Not compared: the generated files except src/core/api/db/schema.ts. Their own commands make them.` The sentence that asks the owner to look at `packageManager` goes. "Remaining risk", point 3, gets: `The same goes for an own workflow whose job has the name of a required check: check:kit does not see it, so the owner looks at job names in a PR on .github/workflows/.`
 
-**Plan.** `app-updates.md` §3: a key outside the free ones always has the kit's value, instead of "takes that change"; `better-auth` joins the tied keys; the kit's packages keep their section. §6: piece 3 is built, and the row on own configs points here. Ticket 55: piece 2 "On `main` (#1801)", piece 3 "Spec: `../../../template/specs/check-kit-shared.md`. Built, the owner lands it", its boxes on shared files, scripts, `eslint.config.js` and added entries, and the README row. Ticket 60: the overlay and the tied keys are there; the kit files remain.
+**Plan.** `app-updates.md` §3: a key outside the free ones always has the kit's value, instead of "takes that change"; `better-auth` joins the tied keys; the kit's packages keep their section. §6: piece 3 is built, and the row on own configs points here. Ticket 55: piece 2 "On `main` (#1801)", piece 3 "Spec: `../../../template/specs/check-kit-shared.md`. Built, the owner lands it", its boxes on shared files, scripts, `eslint.config.js` and added entries, and the README row. Ticket 56: `osv-scanner.toml` is in the floor already. Ticket 60: the overlay and the tied keys are there; the kit files remain.
 
 **Ticket 59 gets one line:** after its merge, `kit:update` runs the rules of `kit-merged.mjs` of the new tag, so it writes what the check wants:
 

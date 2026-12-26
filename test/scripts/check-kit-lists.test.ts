@@ -219,6 +219,10 @@ describe('an extra line in pnpm-workspace.yaml', () => {
     inAllow('  "@own/x"@1.2.3: true', '  "@own/x@1.2.3": true'),
     inAllow('  own: true#x', '  own: true #x'),
     inTrust('  - \'own@1.2.3"', "  - 'own@1.2.3'"),
+    // Only the form is wrong here: a `*` and a `^` next to a version that fits.
+    inAllow('  "@own/*": true', '  "@own/x": true'),
+    inTrust('  - "@own/*@1.2.3"', '  - "@own/x@1.2.3"'),
+    inTrust('  - own@1.2.3 || ^1.2.4', '  - own@1.2.3 || 1.2.4'),
   ];
 
   test.each(cases)('check-kit-shared/AC-21: %s is red with that line', (_name, { bad, good, below, goodBelow }) => {
@@ -279,6 +283,7 @@ describe('a character that can start a line or hide', () => {
     ['a tab', '0009', (file: string) => inComment(file, '\t')],
     ['U+0085', '0085', (file: string) => inComment(file, '\u{85}')],
     ['U+2028', '2028', (file: string) => inComment(file, '\u{2028}')],
+    ['U+2029', '2029', (file: string) => inComment(file, '\u{2029}')],
     ['U+202E', '202E', (file: string) => inComment(file, '\u{202e}')],
   ] as const;
 
@@ -578,18 +583,110 @@ describe('an update to a release that changes a value in each shared file', () =
   );
 });
 
-describe('a release that the check has no rule for', () => {
-  const UNFINISHED =
-    'the check could not finish, so nothing is proven. Run it again. Still red: see docs/landing-boundary.md, "When check:kit is broken on main".';
+const UNFINISHED =
+  'the check could not finish, so nothing is proven. Run it again. Still red: see docs/landing-boundary.md, "When check:kit is broken on main".';
 
+/** The verdict on an app that is on this release and changes nothing. */
+const unchanged = (name: keyof fx.Releases) => {
+  const tree = fx.releaseTree(fx.releases()[name]);
+  return fx.judged(tree, tree);
+};
+
+describe('a release that the check has no rule for', () => {
   test.each([
-    ['a shared file', 'unknownShared'],
+    ['a shared file named in appMayAdd', 'unknownShared'],
+    ['a shared file that is only of class merged', 'unlistedShared'],
     ['a list of package.json in appMayAdd', 'unknownList'],
     ['a list of pnpm-workspace.yaml in appMayAdd', 'unknownWorkspaceList'],
   ] as const)('check-kit-shared/AC-38: %s without a rule is exit 1 as could not finish', (_name, release) => {
     expect(fx.judged(fx.birth())).toEqual(fx.green());
-    const tree = fx.releaseTree(fx.releases()[release]);
 
-    expect(fx.judged(tree, tree)).toEqual(fx.refusal(UNFINISHED));
+    expect(unchanged(release)).toEqual(fx.refusal(UNFINISHED));
+  });
+});
+
+const ownScript = fx.plain({ ...fx.KIT_PACKAGE, scripts: { ...fx.KIT_PACKAGE.scripts, 'own:job': 'node own.mjs' } });
+const SCRIPTS_CLOSED =
+  'package.json: scripts is not as the kit has it. An app changes only its name, version, description, author, contributors, license, homepage, repository, bugs, keywords, funding, scripts and packages.';
+
+describe('a release whose appMayAdd misses a list', () => {
+  const ownPackage = (where: 'dependencies' | 'devDependencies') =>
+    fx.plain({ ...fx.KIT_PACKAGE, [where]: { ...fx.KIT_PACKAGE[where], '@own/thing': '^1.0.0' } });
+  const closed = (key: string) => SCRIPTS_CLOSED.replace('scripts is not', `${key} is not`);
+
+  test.each([
+    ['scripts', { file: 'package.json', text: ownScript, lines: [SCRIPTS_CLOSED] }],
+    ['dependencies', { file: 'package.json', text: ownPackage('dependencies'), lines: [closed('dependencies')] }],
+    [
+      'devDependencies',
+      { file: 'package.json', text: ownPackage('devDependencies'), lines: [closed('devDependencies')] },
+    ],
+    [
+      'allowBuilds',
+      {
+        file: WORKSPACE,
+        text: added(['  esbuild: true'], 'allowBuilds:'),
+        lines: [notInWorkspace('  esbuild: true')],
+      },
+    ],
+    [
+      'trustPolicyExclude',
+      {
+        file: WORKSPACE,
+        text: added(['  - own@1.0.0'], 'trustPolicyExclude:'),
+        lines: [notInWorkspace('  - own@1.0.0')],
+      },
+    ],
+    [
+      'minimumReleaseAgeExclude',
+      {
+        file: WORKSPACE,
+        text: added(['minimumReleaseAgeExclude:', '  - own@1.0.0']),
+        lines: [notInWorkspace('minimumReleaseAgeExclude:'), notInWorkspace('  - own@1.0.0')],
+      },
+    ],
+    ['IgnoredVulns', { file: OSV, text: osvWith(block(OWN)), lines: [notInOsv(HEAD)] }],
+    ['required_status_checks', { file: RULESET, text: rulesetWith(own), lines: [OTHER_PART] }],
+  ])('check-kit-shared/AC-48: without %s an own entry in that list is red', (list, { file, text, lines }) => {
+    const fewer = fx.releaseMayAdd(fx.mayAddWithout(file, list));
+    expect(judge(file, text)).toEqual([]);
+    expect(fx.mergedOn({}, fewer)).toEqual([]);
+
+    expect(fx.mergedOn({ [file]: text }, fewer)).toEqual(lines);
+  });
+
+  test.each([
+    ['package.json', 'noOwnScripts', { text: ownScript, lines: [SCRIPTS_CLOSED] }],
+    [
+      WORKSPACE,
+      'noOwnTrust',
+      { text: added(['  - own@1.0.0'], 'trustPolicyExclude:'), lines: [notInWorkspace('  - own@1.0.0')] },
+    ],
+    [OSV, 'noOwnAdvisory', { text: osvWith(block(OWN)), lines: [notInOsv(HEAD)] }],
+    [RULESET, 'noOwnCheck', { text: rulesetWith(own), lines: [OTHER_PART] }],
+  ] as const)(
+    'check-kit-shared/AC-48: the whole check takes the lists of %s from the release it fetches',
+    (file, name, { text, lines }) => {
+      const release = fx.releases()[name];
+      const tree = fx.releaseTree(release);
+      expect(fx.judged({ ...fx.birth(), [file]: text })).toEqual(fx.green());
+      expect(unchanged(name)).toEqual(fx.green(release.tag));
+
+      expect(fx.judged({ ...tree, [file]: text }, tree)).toEqual(fx.redOn(release.tag, lines));
+    },
+  );
+});
+
+describe('a release from which the tied scripts cannot be read', () => {
+  test.each([
+    ['without lefthook.yml', 'noHooks'],
+    ['with a ruleset without a required check', 'noChecks'],
+    ['with a ruleset without a rule of required checks', 'noRuleOfChecks'],
+    ['with a ruleset with two rules of required checks', 'twoRulesOfChecks'],
+  ] as const)('check-kit-shared/AC-49: a release %s is exit 1 as could not finish', (_name, release) => {
+    // One rule with one check is enough.
+    expect(unchanged('oneCheck')).toEqual(fx.green('template-v0.12.9'));
+
+    expect(unchanged(release)).toEqual(fx.refusal(UNFINISHED));
   });
 });

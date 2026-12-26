@@ -272,7 +272,7 @@ describe('a PR that cannot be merged', () => {
 
 describe('nothing of the PR runs', () => {
   test('check-kit/AC-29: scripts of the PR that write a marker do not run and the checkout stays as it is', () => {
-    const names = ['check-kit.mjs', 'kit-card.mjs', 'kit-compare.mjs'];
+    const names = ['check-kit.mjs', 'kit-card.mjs', 'kit-compare.mjs', 'kit-merged.mjs'];
     const app = fx.newApp(fx.birth());
     const text = `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(app.marker)}, 'ran');\n`;
     const scripts = Object.fromEntries(names.map((name) => [`scripts/kit/${name}`, text]));

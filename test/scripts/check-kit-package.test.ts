@@ -217,6 +217,19 @@ describe('a tied script', () => {
   });
 });
 
+describe('a workflow of the app', () => {
+  const changed = () => fx.plain(withIn('scripts', { dev: 'node own-dev.mjs' }));
+  const lines = (cls: 'kit' | 'seed') =>
+    fx.mergedOn({ 'package.json': changed() }, fx.releaseWithWorkflow(cls, 'pnpm dev'));
+
+  test('check-kit-shared/AC-9: a workflow of class seed that calls a script does not tie it', () => {
+    // The same workflow of class kit does, so the file is read.
+    expect(lines('kit')).toEqual(red(tied('dev')));
+
+    expect(lines('seed')).toEqual([]);
+  });
+});
+
 describe('pre and post of a tied script', () => {
   test.each(TIED.flatMap(([, name]) => [`pre${name}`, `post${name}`]))(
     'check-kit-shared/AC-10: an added %s is red with its name',
