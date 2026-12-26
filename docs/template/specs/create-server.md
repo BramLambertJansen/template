@@ -35,7 +35,7 @@ No change: no route, permission or screen changes. The behavior of the running s
   between the composed storage and `ctx.services.files` is in core (R-LAYER-02) and not in the app. An app with its own `createServices`
   that ignores `deps` keeps `createFileService(undefined)` (`STORAGE_UNAVAILABLE`), just as now without the replacement in `buildApp`;
   the changelog fragment names that.
-- **Account services** (spec account-module, PR 5). `composeServer` refuses what `createServices` returns when `invitations`, `profile` or `sessions` in it is not the service of the kit: account-module/AC-57 to AC-60.
+- **Account services** (spec account-module, PR 5). `composeServer` refuses what `createServices` returns when `invitations`, `profile` or `sessions` in it is not the service of the kit: account-module/AC-57 to AC-60 and AC-73.
 - **Fixed values stay the same and in core:** readiness with a probe of 2 s and a cache of 1 s, the sender address `no-reply@<host van APP_ORIGIN>` (since ticket 35 only the default, see "Start-up checks for mail and environment"), `writeJsonLine` as the request log.
 - **Unchanged:** `kit.ts`, `login-policy.ts` and the routes; `src/api/app.ts` and `services.ts` stayed unchanged until the extension of
   2026-12-01 (the file service via `createServices`). `env()` stays the only reader of `process.env` (R-LAYER-08).

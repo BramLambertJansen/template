@@ -242,7 +242,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   SMTP text in contract or screen; restarting gives no duplicate mail or concurrent job round and refuses a succeeded row
   (race test); e2e with axe on every overview; an app audit action and an app mail kind appear without a core change.
   trigger: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (owner request, 2026-11-30)
-- [ ] **ST-23 (P1) — own account page with settings that an app can extend.** One page where a user manages their own account and
+- [ ] **ST-23 — own account page with settings that an app can extend.** One page where a user manages their own account and
   personal settings. The page and its fixed sections belong to core; an app adds its own sections or settings without changing core.
   **Exists or moves with ticket 54, piece 5:** the page "Mijn account" in core with name, password, recovery codes, sessions, email address and export of
   own data; an app sets its path and texts. **Left:** a way for an app to add a section with its own permission, route and
