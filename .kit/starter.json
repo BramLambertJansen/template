@@ -46,6 +46,8 @@
     "scripts/kit/kit-card.mjs",
     "scripts/kit/kit-compare.mjs",
     "scripts/kit/kit-merged.mjs",
+    "scripts/kit/kit-names.json",
+    "scripts/kit/kit-names.mjs",
     "scripts/kit/kooi.mjs",
     "scripts/kit/main-achterstand.mjs",
     "scripts/kit/migratie-volgorde.mjs",
