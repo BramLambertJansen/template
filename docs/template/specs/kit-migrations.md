@@ -210,7 +210,7 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 
 ## Out of scope
 
-- Reserved names and a version pattern, so that kit and app cannot clash (piece 2). Until then a version that occurs twice is only reported.
+- Reserved names and a version pattern, so that kit and app cannot clash (piece 2): spec [kit-names](kit-names.md).
 - The generated schema from the CI log in an app (piece 3).
 - A listed replacement of a broken kit migration (piece 4). Until then an app that is stuck waits.
 - `kit:update` (ticket 59), which writes the new files and the card.
