@@ -163,6 +163,14 @@ describe('a new file', () => {
     is(at, { blocks: [kp.taken(file)] });
   });
 
+  test('kit-update/AC-11: a new generated file where the app has another entry is a block taken', () => {
+    const file = 'src/web/routeTree.gen.ts';
+    const of = 'src/web/RouteTree.gen.ts';
+    const at = kp.scene({ old: fx.without(base(), file), app: { [of]: 'mine\n' } });
+
+    is(at, { blocks: [kp.taken(file, of)] });
+  });
+
   const date = 'src/web/lib/Date.ts';
   const sub = fx.fakeCommit('sub');
 
@@ -346,6 +354,12 @@ describe('generated files', () => {
     is(at, expected);
   });
 
+  test('kit-update/AC-22: one that becomes seed and that the app no longer has is written', () => {
+    const at = kp.scene({ next: with_({ [file]: seed('-- second\n') }), app: { [file]: undefined } });
+
+    is(at, { writes: [[file, 'replaced']] });
+  });
+
   const core = fx.CORE_SCHEMA;
   const next = with_({ [core]: generated('core schema, second\n') });
 
@@ -410,6 +424,7 @@ function everyBlock(): kp.Scene {
     'osv-scanner.toml': `${kp.OSV}\n# ours\n`,
     'package.json': fx.plain({ ...kp.PACKAGE, description: 'Mine.' }),
     'src/core/own.ts': 'mine\n',
+    '.claude/hooks/own.mjs': 'mine\n',
   };
   return kp.scene({ old, next, app });
 }
@@ -418,6 +433,7 @@ describe('a plan with blocks', () => {
   test('kit-update/AC-25: every block once and in order, and still every action on the other files', () => {
     is(everyBlock(), {
       blocks: [
+        kp.checkKit('.claude/hooks/own.mjs', 'is not from the kit, and .claude/hooks/ holds only kit files'),
         kp.takenOver('alpha.txt'),
         kp.migration('db/migrations/20260101_kit.sql'),
         kp.edited(NOTE),
@@ -431,6 +447,38 @@ describe('a plan with blocks', () => {
         ['docs/changed.md', 'replaced'],
       ],
       deletes: ['docs/dropped.md'],
+    });
+  });
+
+  test('kit-update/AC-25: the notes are in the order of their paths, whatever they are about', () => {
+    const rows = [...kp.KIT_ROWS, kp.checkRow('own:check')];
+    const ruleset = kp.ruleset([...rows, kp.checkRow('check:new')]);
+    const dependencies = fx.without<string>(kp.PACKAGE.dependencies, 'kit-ten');
+    const merged = fx.plain({ ...kp.PACKAGE, dependencies });
+    const adoption = '.kit/adopted-extensions.json';
+    const at = kp.scene({
+      next: with_({
+        '.github/ruleset.json': shared(ruleset),
+        'package.json': shared(merged),
+        [adoption]: kit(kp.adopted('reviewer')),
+      }),
+      app: { '.github/ruleset.json': kp.ruleset(rows), 'docs/app-skills/reviewer.md': 'mine\n' },
+    });
+
+    is(at, {
+      writes: [[adoption, 'replaced']],
+      texts: [
+        ['.github/ruleset.json', ruleset],
+        ['package.json', merged],
+      ],
+      notes: [
+        kp.note('.github/ruleset.json', 'your own own:check goes: the kit has it now.'),
+        kp.note('docs/app-skills/reviewer.md', 'the kit took over an addition to reviewer. Look whether yours can go.'),
+        kp.note(
+          'package.json',
+          'kit-ten 0.1.0 goes: the kit no longer has it. Add it again when your own code uses it.',
+        ),
+      ],
     });
   });
 
@@ -517,6 +565,21 @@ describe('an addition that the kit took over', () => {
     const at = adoption(before, after, app);
 
     is(at, { writes: [[file, 'replaced']], notes: names.map(told) });
+  });
+});
+
+describe('an addition that the kit took over again', () => {
+  test('kit-update/AC-27: the same name with another hash is a new adoption', () => {
+    const file = '.kit/adopted-extensions.json';
+    const list = (hash: string) => kit(fx.cardJson({ adopted: [{ name: 'reviewer', sha256: kp.valueOf(hash) }] }));
+    const at = kp.scene({
+      old: with_({ [file]: list('first') }),
+      next: with_({ [file]: list('second') }),
+      app: { 'docs/app-skills/reviewer.md': 'mine\n' },
+    });
+    const line = 'the kit took over an addition to reviewer. Look whether yours can go.';
+
+    is(at, { writes: [[file, 'replaced']], notes: [kp.note('docs/app-skills/reviewer.md', line)] });
   });
 });
 

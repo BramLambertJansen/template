@@ -37,6 +37,10 @@ const both = (name: string, version: string) =>
 const dropped = (name: string, version: string) =>
   `${name} ${version} goes: the kit no longer has it. Add it again when your own code uses it.`;
 
+const moves = (name: string) =>
+  `${name} moves to devDependencies, as the kit has it. The production image does not install it.`;
+const scriptGoes = (name: string) => `the script ${name} goes: the kit no longer has it.`;
+
 const deps = (over: Record<string, string>) => ({ ...P.dependencies, ...over });
 /** The keys in the order of `.sort()`, as both sections of packages are written. */
 const sorted = (record: Readonly<Record<string, string>>): Record<string, string> =>
@@ -102,9 +106,12 @@ describe('a closed key or tied script that the app left alone', () => {
     ['a tied script that the kit added', { ...P, scripts: { ...P.scripts, 'check:new': 'node scripts/kit/new.mjs' } }],
     ['a tied script that the kit dropped', { ...P, scripts: fx.without<string>(P.scripts, 'check:hook') }],
   ] as const;
+  const told: Record<string, string> = { 'a tied script that the kit dropped': scriptGoes('check:hook') };
 
-  test.each(cases)('kit-update/AC-30: %s has the value of the new release', (_name, next) => {
-    expect(packages(P, next, mine(P))).toStrictEqual(result(mine(next)));
+  test.each(cases)('kit-update/AC-30: %s has the value of the new release', (name, next) => {
+    const notes = told[name] === undefined ? [] : [told[name]];
+
+    expect(packages(P, next, mine(P))).toStrictEqual(result(mine(next), notes));
   });
 });
 
@@ -180,8 +187,11 @@ describe('a free key or untied script that one side changed', () => {
     (_what, _who, [[, target, was], [, next, app, out]]) => {
       const value = (word: Value): Value => (word === 'old' ? was : word);
 
+      // A script of the kit that goes from the app is named; one that the app had taken out itself does not go.
+      const gone = target === 'dev' && next === undefined && app !== undefined;
+
       expect(packages(P, having(target, value(next), raised), having(target, value(app)))).toStrictEqual(
-        result(having(target, value(out), raised)),
+        result(having(target, value(out), raised), gone ? [scriptGoes('dev')] : []),
       );
     },
   );
@@ -213,6 +223,18 @@ describe('a free key or untied script that both changed', () => {
       notes: [],
       blocks: [kp.both('script report')],
     });
+  });
+});
+
+describe('a block both and a line of check:kit in one file', () => {
+  test('kit-update/AC-33: the line stands beside the block both', () => {
+    const app = { ...P, description: 'Mine.', scripts: { ...P.scripts, lint: 'true' } };
+    const next = { ...P, description: 'The kit.' };
+    const at = kp.scene({ next: with_(PKG, text(next)), app: { [PKG]: text(app) } });
+    const line =
+      'script lint is not as the kit has it, and a check, a hook or the landing runs it. Give your own command another name.';
+
+    expect(kp.seen(at)).toStrictEqual(kp.planned(at, { blocks: [kp.both('description'), kp.checkKit(PKG, line)] }));
   });
 });
 
@@ -362,13 +384,82 @@ describe('a package of the kit that moves to the other section', () => {
 
   test.each(
     kp.titled([
-      ['left alone by the app', '4.6.7', '4.6.7', '4.6.7', []],
-      ['raised by the app only', '4.6.7', '4.9.0', '4.9.0', []],
-      ['raised by both, the app higher', '4.7.0', '4.9.0', '4.9.0', [higher('zod', '4.9.0', ['4.9.0', '4.7.0'])]],
+      ['left alone by the app', '4.6.7', '4.6.7', '4.6.7', [moves('zod')]],
+      ['raised by the app only', '4.6.7', '4.9.0', '4.9.0', [moves('zod')]],
+      [
+        'raised by both, the app higher',
+        '4.7.0',
+        '4.9.0',
+        '4.9.0',
+        [higher('zod', '4.9.0', ['4.9.0', '4.7.0']), moves('zod')],
+      ],
     ]),
   )('kit-update/AC-39: %s, it stands only there', (_name, [, kits, had, out, notes]) => {
     expect(packages(P, moved(kits), app(had))).toStrictEqual(result(moved(out), notes));
   });
+});
+
+describe('what an update takes from where the app runs it', () => {
+  const inDev = (from: typeof P, name: string, version: string) => ({
+    ...from,
+    dependencies: fx.without<string>(from.dependencies, name),
+    devDependencies: sorted({ ...from.devDependencies, [name]: version }),
+  });
+
+  test.each(
+    kp.titled([
+      ['a package of the kit', 'zod', '4.6.7'],
+      ['a tied package', 'better-auth', '1.7.30'],
+    ]),
+  )('kit-update/AC-85: %s that goes to devDependencies is named', (_name, [, pkg, version]) => {
+    const next = inDev(P, pkg, version);
+
+    expect(packages(P, next, P)).toStrictEqual(result(next, [moves(pkg)]));
+  });
+
+  test('kit-update/AC-85: an own package that the kit starts to bring in devDependencies is named', () => {
+    const app = { ...P, dependencies: sorted(deps({ own: '2.0.0' })) };
+    const next = { ...P, devDependencies: sorted({ ...P.devDependencies, own: '2.0.0' }) };
+
+    expect(packages(P, next, app)).toStrictEqual(result(next, [moves('own')]));
+  });
+
+  test.each(['check:hook', 'dev'])('kit-update/AC-85: the script %s that the new release drops is named', (name) => {
+    const next = { ...P, scripts: fx.without<string>(P.scripts, name) };
+
+    expect(packages(P, next, P)).toStrictEqual(result(next, [scriptGoes(name)]));
+  });
+
+  test('kit-update/AC-85: what the app had already moved or taken out is not named', () => {
+    const next = { ...inDev(P, 'zod', '4.6.7'), scripts: fx.without<string>(P.scripts, 'dev', 'check:hook') };
+    const app = { ...inDev(P, 'zod', '4.6.7'), scripts: fx.without<string>(P.scripts, 'dev') };
+
+    expect(packages(P, next, app)).toStrictEqual(result(next, [scriptGoes('check:hook')]));
+  });
+});
+
+describe('a list of pnpm-workspace.yaml that the new release drops', () => {
+  const W = kp.WORKSPACE;
+  const comment = '# Exceptions per exact version.\n';
+  const gone = swapped(aged(W), `${comment}trustPolicyExclude:\n  - semver@6.3.1\n`, '');
+  const app = swapped(W, '  - semver@6.3.1\n', '  - semver@6.3.1\n  - own@1.0.0\n');
+  const kept = 'trustPolicyExclude:\n  - own@1.0.0\n';
+  const young = 'minimumReleaseAgeExclude:\n  - young@1.0.0\n';
+  const listLast = swapped(gone, 'enableGlobalVirtualStore: false\n', '');
+  const cases = [
+    ['another list as the last one of the file', listLast, app, `${listLast}${kept}`],
+    ['an own list above it', gone, swapped(app, comment, `${young}${comment}`), `${gone}${young}${kept}`],
+    ['a setting as the last line', gone, app, `${gone}${kept}`],
+  ] as const;
+
+  test.each(kp.titled(cases))(
+    'kit-update/AC-84: with %s, the own entry stands at the end under its header',
+    (_name, [, next, mine, out]) => {
+      const at = kp.scene({ next: with_(WORKSPACE, next), app: { [WORKSPACE]: mine } });
+
+      expect(kp.seen(at)).toStrictEqual(kp.planned(at, { texts: [[WORKSPACE, out]] }));
+    },
+  );
 });
 
 describe('a package that the kit no longer has', () => {
@@ -421,6 +512,28 @@ describe('a shared file that cannot be merged', () => {
       expect(kp.seen(at)).toStrictEqual(kp.planned(at, { blocks: [kp.checkKit(file, line)] }));
     },
   );
+});
+
+describe('a shared file with another executable bit', () => {
+  const next: Record<string, string> = {
+    [PKG]: text({ ...P, dependencies: deps({ zod: '4.7.0' }) }),
+    [RULESET]: kp.ruleset([...kp.KIT_ROWS, kp.checkRow('check:new')]),
+  };
+  const now: Record<string, string> = { [PKG]: text(P), [RULESET]: kp.RULESET };
+  const line = 'the executable bit changed';
+
+  test.each([PKG, RULESET])('kit-update/AC-41: %s that the kit left alone is a block with its line', (file) => {
+    const at = kp.scene({ app: { [file]: { text: now[file] ?? '', exec: true } } });
+
+    expect(kp.seen(at)).toStrictEqual(kp.planned(at, { blocks: [kp.checkKit(file, line)] }));
+  });
+
+  test.each([PKG, RULESET])('kit-update/AC-41: %s that the kit changed is merged and is a block too', (file) => {
+    const to = next[file] ?? '';
+    const at = kp.scene({ next: with_(file, to), app: { [file]: { text: now[file] ?? '', exec: true } } });
+
+    expect(kp.seen(at)).toStrictEqual(kp.planned(at, { texts: [[file, to]], blocks: [kp.checkKit(file, line)] }));
+  });
 });
 
 const workspace = (old: string, next: string, app: string) =>
@@ -602,6 +715,20 @@ describe('an own entry that the kit now has', () => {
       ],
     ],
     [
+      'a comment above an own empty list',
+      WORKSPACE,
+      `${W}# ours\nminimumReleaseAgeExclude:\n`,
+      aged(W),
+      [comment(WORKSPACE, '# ours')],
+    ],
+    [
+      'a comment between the lines of the kit in osv-scanner.toml',
+      OSV,
+      swapped(kp.OSV, 'ignoreUntil', '# loose\nignoreUntil'),
+      swapped(kp.OSV, 'A reason of the kit.', 'A second reason.'),
+      [comment(OSV, '# loose')],
+    ],
+    [
       'an advisory with a comment above it',
       OSV,
       withAdvisory(`# ours\n${advisory(ID)}`),
@@ -623,6 +750,19 @@ describe('an own entry that the kit now has', () => {
       });
     },
   );
+});
+
+describe('an own comment inside an own block of osv-scanner.toml', () => {
+  test('kit-update/AC-45: the block stays without it, and the comment gets its note', () => {
+    const next = swapped(kp.OSV, 'A reason of the kit.', 'A second reason.');
+    const app = `${kp.OSV}\n${swapped(ownBlock(ID), 'ignoreUntil', '# inside\nignoreUntil')}`;
+
+    expect(kp.merged(OSV, { old: base(), next: with_(OSV, next), app: { [OSV]: app } })).toStrictEqual({
+      text: `${next}\n${ownBlock(ID)}`,
+      notes: [kp.note(OSV, 'your comment does not come along: # inside')],
+      blocks: [],
+    });
+  });
 });
 
 describe('a line, block or check of the kit that the app changed or removed', () => {

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { mergedLines } from '../../scripts/kit/kit-merged.mjs';
 import { planUpdate, type Plan } from '../../scripts/kit/kit-plan.mjs';
 import { assemble } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -321,7 +322,8 @@ function older(files: kp.Files): kp.Files {
     ...fx.without(files, 'docs/gouden-pad.md'),
     'AGENTS.md': kit('old agents\n'),
     'docs/kit-old.md': kit('goes\n'),
-    'package.json': shared(withZod(textIn(files, 'package.json'), '4.6.6')),
+    // Lower than any version that the kit can bring.
+    'package.json': shared(withZod(textIn(files, 'package.json'), '0.0.1')),
     'pnpm-workspace.yaml': shared(swapped(workspace, /^#[^\n]*\n/, '')),
     '.github/ruleset.json': shared(
       swapped(textIn(files, '.github/ruleset.json'), / *\{ "context": "image"[^\n]*\n/, ''),
@@ -329,8 +331,14 @@ function older(files: kp.Files): kp.Files {
   };
 }
 
+/** One patch above the zod of the assembly, whatever that is. */
+const above = (files: kp.Files): string => {
+  const { dependencies } = PACKAGE.parse(JSON.parse(textIn(files, 'package.json')));
+  return (dependencies['zod'] ?? '').replace(/\d+$/, (patch) => String(Number(patch) + 1));
+};
+
 /** The work of the app of AC-48, on the shared files of that older release. */
-function realWork(old: kp.Files): kp.Changes {
+function realWork(old: kp.Files, zod: string): kp.Changes {
   const value = PACKAGE.parse(JSON.parse(textIn(old, 'package.json')));
   return {
     'src/shared/own.ts': 'export const own = 1;\n',
@@ -338,7 +346,7 @@ function realWork(old: kp.Files): kp.Changes {
     'package.json': fx.plain({
       ...value,
       scripts: { ...value.scripts, 'own:job': 'node own.mjs' },
-      dependencies: { ...value.dependencies, zod: '4.6.99' },
+      dependencies: { ...value.dependencies, zod },
       devDependencies: { ...value.devDependencies, '@own/thing': '^1.0.0' },
     }),
     'pnpm-workspace.yaml': swapped(
@@ -387,7 +395,7 @@ describe('the real assembly', () => {
     const files = assembled();
     const before = older(files);
     const next = kp.release(kp.NEW, files);
-    const made = update({ old: kp.release(kp.OLD, before), next, changes: realWork(before) });
+    const made = update({ old: kp.release(kp.OLD, before), next, changes: realWork(before, above(files)) });
 
     expect(made.plan.blocks).toStrictEqual([]);
     expect(made.plan.actions.filter((action) => action.do === 'delete').map((action) => action.path)).toStrictEqual([
@@ -396,8 +404,39 @@ describe('the real assembly', () => {
     isGreen(applied(made), next);
     expect(existsSync(path.join(made.app.dir, 'docs/gouden-pad.md'))).toBe(true);
     const result = PACKAGE.parse(JSON.parse(readFileSync(path.join(made.app.dir, 'package.json'), 'utf8')));
-    expect(result.dependencies['zod']).toBe('4.6.99');
+    expect(above(files)).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(result.dependencies['zod']).toBe(above(files));
   });
+});
+
+/** What kit-merged.mjs says when every advisory of `osv` is read as one that an app added. */
+function advisoryLines(files: kp.Files, osv: string): string[] {
+  const file = 'osv-scanner.toml';
+  const comments = osv.split('\n').filter((line) => line.startsWith('#'));
+  const real = (name: string) => (files[name] === undefined ? null : textIn(files, name));
+  const found = mergedLines({
+    classes: new Map([...Object.entries(files).map(([name, { cls }]) => [name, cls] as const), [file, 'merged']]),
+    appMayAdd: new Map([[file, ['IgnoredVulns']]]),
+    release: (name) => (name === file ? `${comments.join('\n')}\n` : real(name)),
+    result: (name) => (name === file ? osv : real(name)),
+  });
+  return found.get(file) ?? [];
+}
+
+test('kit-update/AC-86: the lists and advisories of the real assembly are in the form that the merge reads', () => {
+  if (!inTemplate(ROOT)) return;
+  const files = assembled();
+  const workspace = textIn(files, 'pnpm-workspace.yaml').split('\n');
+  const lists = ['allowBuilds', 'trustPolicyExclude', 'minimumReleaseAgeExclude'];
+
+  const headers = lists.flatMap((list) => workspace.filter((line) => new RegExp(`^["']?${list}["']? *:`).test(line)));
+
+  // Each list that is there, once and bare.
+  expect(headers).toStrictEqual(['allowBuilds:', 'trustPolicyExclude:']);
+  const osv = textIn(files, 'osv-scanner.toml');
+  expect(advisoryLines(files, osv)).toStrictEqual([]);
+  // The reader is at work: one more advisory in another form is named.
+  expect(advisoryLines(files, `${osv}[[IgnoredVulns]]\nid = GHSA-dddd-eeee-ffff\n`)).toHaveLength(1);
 });
 
 test.each(['scripts/kit/kit-plan.mjs', 'scripts/kit/kit-plan-shared.mjs'])(

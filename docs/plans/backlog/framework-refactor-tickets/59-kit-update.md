@@ -8,7 +8,7 @@
 
 **Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes:
 
-1. The command shows the whole plan of an update and every block at once, and writes nothing. In progress
+1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. In progress
 2. The command does the update: it all goes well or nothing changes, with the proof from tag N to N+1. Blocked by 1. Its plan card asks who may start it in an app
 3. The PR text says what the owner has to know and do. Blocked by 2
 4. The two exceptions: `--take-kit`, and removing an adopted addition. Blocked by 2, and built only when first needed (owner, 26 December 2026): the update code comes from the
@@ -32,6 +32,7 @@
 - [ ] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
 - [ ] `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` (both say "no update route yet") and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)
 - [ ] `check:kit` on a PR that only changes the tag, such as the notice of Renovate, names the exact command: `pnpm kit:update <tag>`, on a new branch from `main` (moved here from ticket 60, because the command did not exist yet). The note of the kit release in `starter/renovate.json` names it too
+- [ ] The writer refuses a path outside the worktree or in `.git`, and a delete never takes a file of the app that differs only in capitals
 
 **Piece 3**
 
