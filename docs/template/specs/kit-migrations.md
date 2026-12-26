@@ -25,7 +25,7 @@ Words: **kit**, **starter** and **birth card** (`.kit/owned.json`) as in [app-kn
 |---|---|
 | Agent or owner who takes a kit release in an app | an older kit migration passes `check:migrations`; when it clashes, `check:snapshot` says that the update waits for the kit |
 | Agent who makes a migration of the app | nothing new: it must be the newest, and the message says so |
-| Init app, the template itself | nothing new in `check:migrations`; in `check:snapshot` a message when the build in version order fails, and clearer advice when the build in order of arrival fails |
+| Init app, the template itself | nothing new in `check:migrations`, unless an init app has a birth card on main (Known limits); in `check:snapshot` a message when the build in version order fails, and clearer advice when the build in order of arrival fails |
 
 No permission, route or screen. An agent has no new right: the owner still lands every PR with a migration.
 
@@ -43,7 +43,7 @@ n/a — no external service and no new network call. An app with a card fetches 
 
 ## Copy the shape of
 
-- `scripts/kit/check-migrations.mjs` — `volgorde` and `veiligheid`, where the exemption is applied, and `isTemplate`
+- `scripts/kit/check-migrations.mjs` — `volgorde` and `veiligheid`, where the exemption is applied, and `exemptionSource`, which says where it is read
 - `scripts/kit/kit-card.mjs` — `CARD`, `objectIn`, `entriesOf` and `fileValue`: the card is read and a file is valued with these, not again
 - `scripts/kit/starter-overlays.mjs` — `deriveCheckSnapshotOverlay`: a cut that must match exactly once
 - `test/rails/migration-safety-added.test.ts` — a fixture repository with main, a branch and the CLI
@@ -70,7 +70,7 @@ One source per repository, decided by `.claude/gates.json`, in the worktree and 
 - **Absent in the comparison commit:** that commit has a folder `.claude` with files in it, and `gates.json` is not one of them. One local git read (`git ls-tree` of `.claude/`). When it fails or gives nothing, the file does not count as absent.
 
 The comparison commit is what makes the difference: `check:kit` does not exist in the template and in an init app, so nothing there backs a card. Without that second look one PR could delete `.claude/gates.json`, add a card with its own
-older migration, and be exempt. Now a card that someone adds in the template or in an init app changes nothing, also not together with that deletion. In all rows without an exemption the message is that of the template, as now.
+older migration, and be exempt. Now a card that a PR adds in the template or in an init app changes nothing, also not together with that deletion. In all rows without an exemption the message is that of the template, as now.
 
 An app from the starter stays one: `.claude/gates.json` that it adds itself does not give it another source, because the template that file names would be of its own choice and `check:kit` does not look at it. The card in the
 comparison commit is the mark (`git ls-tree` finds `.kit/owned.json`); an app cannot take it away, because `check:kit` is red without it. A read that fails counts as a card: no exemption.
@@ -146,7 +146,7 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 - **kit-migrations/AC-11** — Given the template (`.claude/gates.json` with the maintenance key on main), when one branch deletes that file and adds an older migration that breaks a safety rule, with a card that has it, then the migration is red with the message of the template and with its safety line. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-12** — Given an init app (`.claude/gates.json` without that key on main), when one branch does the same as in AC-11, then the outcome is the same, and `templateOntbreekt` is false. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-13** — Given a comparison commit without a folder `.claude`, and a worktree with that folder but without `gates.json`, when a branch adds an older migration that the card has, then it is red with the message of the template. Test: `test/rails/kit-migrations.test.ts`
-- **kit-migrations/AC-14** — Given an init app that keeps its `.claude/gates.json`, when a card has the older added migration, then the verdict is the same as without that card. A named test case for each: green when the template ref has it, red when it has not, `templateOntbreekt` when that ref cannot be read. A fourth case has a migration that breaks a safety rule and is on the card but not in the template ref: its safety line stays. Test: `test/rails/kit-migrations.test.ts`
+- **kit-migrations/AC-14** — Given an init app that keeps its `.claude/gates.json`, when the branch adds a card that has the older added migration and the comparison commit has no card, then the verdict is the same as without that card. A named test case for each: green when the template ref has it, red when it has not, `templateOntbreekt` when that ref cannot be read. A fourth case has a migration that breaks a safety rule and is on the card but not in the template ref: its safety line stays. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-15** — Given an added migration, older or newer, that breaks a safety rule without a reason, when the card has it with the same value, then there is no error. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-16** — Given an added, newer migration that breaks a safety rule without a reason, when the card does not exempt it, then its safety lines stay, and no other line comes with them. A named test case for each: no entry, another value, no readable card. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-17** — Given `HEAD` on `origin/main` with a clean worktree, when the last merge added an older migration that the card has, then it is green. Test: `test/rails/kit-migrations.test.ts`
@@ -182,6 +182,8 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 
 - **An agent can put its own migration on the card.** Then `check:migrations` lets an older one through, and one that breaks a safety rule. Only `check:kit` stops that: the card must be equal to that of the release. Accepted by the owner on
   the plan card of 26 December 2026. It holds as long as `check:kit` is a required check, and the owner lands every PR with a migration.
+- An init app that has a birth card on main counts as an app from the starter with a file of its own (AC-32), so it loses the exemption by the template ref until a PR takes the card away. No kit script puts a card there.
+- In the case of AC-32 the message is that of the template: it advises a new timestamp and does not name `.claude/gates.json`, which is the cause. Remove that file; a migration of the kit never gets a new timestamp.
 - A local branch that forked before `.claude/gates.json` existed counts as an app from the starter. In CI the comparison commit of a PR is the tip of main, so it holds there.
 - The second build compares the schema, not the rows, and it cannot tell whose migration is at fault: the message describes the case, the reader looks at the first error.
 - In an app that lands two PRs in quick succession, the check on main can miss a commit (template-update, "Out of scope").
