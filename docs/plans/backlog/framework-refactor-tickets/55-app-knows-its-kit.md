@@ -11,7 +11,7 @@
 1. The birth card `.kit/owned.json` and the classes `.kit/classes.json` in the release; no assembly without a release tag, except a trial. Spec:
    `../../../template/specs/app-knows-its-kit.md`. On `main` (#1797)
 2. `check:kit` in an app: kit files, card and tag, on `pull_request_target`. Spec: `../../../template/specs/check-kit.md`. On `main` (#1801)
-3. Merged files, the scripts of required checks and tool configs that shadow the kit's file. Spec: `../../../template/specs/check-kit-shared.md`. Built, the owner lands it
+3. Merged files, the scripts of required checks and tool configs that shadow the kit's file. Spec: `../../../template/specs/check-kit-shared.md`. On `main` (#1805)
 4. The same check in the starter repository itself. Waits for 2 in a release
 
 **Source:** `../app-updates.md` §6 and §13; D26, D46
