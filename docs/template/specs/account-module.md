@@ -672,7 +672,6 @@ PR 3 to PR 7:
 
 - Part lists of the English conversion, each PR that moves a listed file: `comments/b.json`, `comments/d.json` and `strings/d.json` under `test/scripts/fixtures/english-conversion/`. The path goes from `files`, `acIds` and `kept` to `removed` as `{ file, reason }`;
   the new path is not listed. `removed` counts only for a file that had Dutch at the base; another one just leaves the list. Parts B and D of the comments also get the test on `removedProblems` that parts I and L have.
-  `strings/v.json`, PR 5: as long as `eslint-suppressions.json` has an entry for `account-deel2.test.tsx`, a new `kept` row for its new path.
 - `rails/hooks/lib/functional-ui.mjs`: no change. The module holds login and account screens, and the light route for functional UI excludes auth (R-WORK-18).
 - Ticket 56: the landing floor of an app also names `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new).
 - Spec `create-server`, PR 4 and PR 6: the text of AC-4 and the list of configuration fields there. PR 4 replaces `invitationMail` by `account`; `loginRequiresMfa` of the app follows in PR 6.
@@ -709,7 +708,7 @@ PR 3 to PR 7:
   remove the group `invitation` from `src/web/copy/ui.ts` and the three codes from `src/shared/errors.ts` with their texts, with own wording as second argument of `overrideTexts`; keep `login.visibilityLabel`; take `newPasswordInput` from core; pass `paths` in every own call of `createAuth`. It also names what is new: the path and the mail texts.
 - **Old path, PR 5** (sweep of 26 December 2026, on names, folders and texts that place the behaviour).
   - Rails: two rows in `ACCOUNT_SCREENS` of `eslint.config.js` and `starter/eslint.config.js.overlay`. `composeServer` gets the check of OV-5.
-  - Registers: the glob `src/web/ui/section*` in `.kit/starter.json`, which would match nothing (core is kit already); the entry of `account-deel2.test.tsx` in `eslint-suppressions.json` takes the new path.
+  - Registers: the glob `src/web/ui/section*` in `.kit/starter.json`, which would match nothing (core is kit already).
   - Conversion lists: `comments/b.json` (twelve files of `src/web/features/account/`, all but `refresh-failure.test.tsx`, and `section.tsx`, `section.test.tsx` and `section-heading.test.tsx` of `src/web/ui/` to `removed`, with their rows in `acIds` and `kept`; for `src/web/copy/ui.ts` the `acIds` row of privacy/AC-10 and the `kept` row of the account texts go). `comments/d.json`:
     `src/api/routes/me.ts` (withdrawn), `me.ts`, `me.test.ts` and `me-sessions.test.ts` of `src/shared/contracts/` and `src/shared/schemas/change-password.test.ts` (withdrawn) to `removed`. `strings/d.json`: the same without the route file, with their `kept` rows; also the two rows of `src/api/services.ts` (`oud`, `nieuw`) and the two of
     `src/shared/schemas/auth.ts` whose text moves. Both route files of the screens stay listed.
@@ -784,7 +783,6 @@ PR 3 to PR 7:
 | `src/core/api/errors.test.ts`, `src/core/web/copy/errors.test.ts` | 5 | the lists of AC-22 and AC-33 get the three codes |
 | `src/core/shared/can.test.ts`, `src/core/shared/can-roles.test.ts`, `src/core/shared/permissions.test-helper.ts`, `src/shared/permissions.test.ts` | 5 | `me:update` goes from the own table to the exact lists of the kit; every role keeps its test |
 | `src/core/api/auth/runtime-warning-log.test.ts` | 5 | passes `paths` to `createMailing`; no assertion |
-| `test/scripts/starter-assemble.test.ts` | 5 | its list of seed entries in the suppressions names the new path of `account-deel2.test.tsx`, as long as that entry exists |
 | `src/web/features/design-system/app-examples.test.tsx` | 5 | imports `Section` from `#web/ui/section.tsx`: takes it from `#web/ui/index.ts`; no assertion |
 | `account-harness` in `test/api/`; `support/eigen-account`, `eigen-account`, `eigen-account-deel2`, `backup-codes` and `me-export` in `e2e/`; `account`, `account-herstelcodes`, `account-deel2`, `refresh-failure`, `logout-failure`, `session-expiry`, `session-user-switch` and `routes` in `src/web/` | 5 | write out `/account` or `/email-bevestigen`: they take `accountPaths`, same value; titles and assertions stay |
 

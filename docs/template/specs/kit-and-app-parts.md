@@ -344,7 +344,7 @@ export const APP_SAMPLES: Readonly<Record<string, RouteSample>> = { /* POST /fil
 
 - `plan()` in `scripts/kit/starter-assemble.mjs` puts the file in the overlay with a `text` of its own: the entries whose file is in `classes`, with their counts and order, two spaces of indent and a final newline. A repo whose manifest does not name the file is unchanged. A new module for this joins `ASSEMBLER_FILES` in `scripts/kit/starter-release.mjs`.
 - **Seed files (OV-2).** ESLint fails on a leftover entry of a cleaned file, and the app may not edit the kit file. So the four violations in `src/web/copy/errors.test.ts`, `test/ui/public.test.ts` and `test/ui/typografie-en-layout.test.ts` go: the bare absence checks become `expectAbsent` with `recognizes` from `test/support/absence.ts`, then `pnpm lint:prune`. The expectation of each stays.
-  Three seed entries remain, all account code (53, 54): `src/shared/schemas/account-length-messages.test.ts`, `account-deel2.test.tsx` (in `src/web/` since account-module PR 5) and `test/api/eigen-account-deel2.int.test.ts`. An entry of a deleted file gives no error.
+  None remain: the last three, of the account code, are solved at the source in [check-kit](check-kit.md). An entry of a deleted file gives no error.
 
 **Imports and tests of the kit**
 
@@ -588,7 +588,7 @@ PR 4a, web:
 - **kit-app-parts/AC-85** — `invalidAppExamples` gives the message of the table for each of the five wrong entries, and an empty list for a right entry and for no entries. Test: `src/web/features/design-system/app-examples.test.tsx`
 - **kit-app-parts/AC-86** — The list of the repo itself, so also of an app, gives no wrong entries; the kit ids it compares with are all ids in the rendered page without the own tab, and an entry with `example-refresh` or `component-search` is refused. A guard: green once the list exists. Test: `src/web/features/design-system/app-examples.test.tsx`
 - **kit-app-parts/AC-40** — `eslint-suppressions.json` in the assembled starter has exactly the entries of the template whose file is in the starter, with the same counts; a repo whose manifest does not name the file assembles as before. Test: `test/scripts/starter-assemble.test.ts`
-- **kit-app-parts/AC-87** — The entries in the assembled starter for files of class seed are exactly the three of the account code, and no entry names a file outside the starter. Test: `test/scripts/starter-assemble.test.ts`
+- **kit-app-parts/AC-87** — No entry in the assembled starter names a file of class seed or a file outside the starter. Test: `test/scripts/starter-assemble.test.ts`
 - **kit-app-parts/AC-44** — The kit imports exactly the two lists of app files: the old list without `src/web/ui/index.ts`, and a second list with `examples.tsx` and the two security files. Test: `test/scripts/starter-classes.test.ts`
 - **kit-app-parts/AC-88** — In the assembled starter `src/web/ui/kit.ts` (new), `app-example.ts` and `app-examples.test.tsx` have class kit, and `src/web/ui/index.ts` and `examples.tsx` class seed. Test: `test/scripts/starter-classes.test.ts`
 
@@ -748,7 +748,7 @@ Lands in `docs/framework.md` and, where mirrored, `.claude/rules/`, only with th
 ## Open questions
 
 - **OV-1** — The fixed texts of the base components (`uiTexts`: "Laden…", "Opnieuw proberen") are in core and no app can change them today. Overridable too? Recommendation: no, not in this ticket; they are not in the table of §4, and it needs a context in some twenty components. A wish comes in as a lesson.
-- **OV-2** — `eslint-suppressions.json` is a kit file, but after AC-40 it still has entries for seed files. An app that cleans up such a file may have to drop its entry in a kit file. Recommendation: in PR 4a solve the violations in the seed files outside the account code, so no entry is left for them; those of the account code go with 53 and 54. Checked: four assertions in three files, so it does not make the PR too large.
+- **OV-2** — `eslint-suppressions.json` is a kit file, but after AC-40 it still has entries for seed files. An app that cleans up such a file may have to drop its entry in a kit file. Recommendation: in PR 4a solve the violations in the seed files outside the account code, so no entry is left for them; those of the account code went later, in [check-kit](check-kit.md). Checked: four assertions in three files, so it does not make the PR too large.
 - **OV-3 ✅ decided** — `better_auth_allowlist` gets no app part; an app that needs more access to the login tables sends a lesson: owner, 24 December 2026.
 - **OV-4 ✅ decided** — four PRs in this order, all ultra and landed by the owner: owner, 24 December 2026. The fourth is cut in two by OV-5; order, route and landing stay.
 - **OV-5 ✅ decided** — PR 4 becomes two PRs: 4a "web" (some 70 files, most with one changed import or line, 700 lines) and then 4b "kit tests and end proof" (some 35 files, 800 lines); both sizes are estimates. 4b needs the own component of 4a for its proof, and each is green on its own. Chosen by the coordinator on the architect's recommendation; the owner decides by landing.

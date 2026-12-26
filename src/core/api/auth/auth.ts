@@ -71,7 +71,7 @@ export function createAuth(config: CreateAuthConfig) {
     endOpenAccess: createEndOpenAccess(pool),
     // Cleanup of expired sessions, verifications and rate-limit rows (ADR 0050 point 3); only for the job
     // core.purge_auth.
-    purgeExpired: createPurgeExpired(pool),
+    purgeExpired: createPurgeExpired(pool, config.sessionIdleSeconds),
   });
 }
 
@@ -91,7 +91,7 @@ export interface SessionInfo {
 
 export interface SessionLookup {
   readonly session: SessionInfo | null;
-  // Better Auth extends the session (idle 12 hours); without this Set-Cookie it still expires in the browser.
+  // Better Auth extends the session (the idle time of the app); without this Set-Cookie it still expires in the browser.
   readonly setCookie: readonly string[];
 }
 

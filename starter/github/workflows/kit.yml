@@ -1,0 +1,45 @@
+# check:kit (spec check-kit): a PR changes no file of the kit. pull_request_target always runs this workflow and the
+# script of the default branch; the PR is only git data here: no checkout of the PR, no install, nothing from the PR is
+# run. One job, `check:kit`, a required check (.github/ruleset.json).
+name: kit
+
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check-kit:
+    name: check:kit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      # By name, not by the base SHA of the event: that one stays behind when the default branch moves on.
+      - uses: actions/checkout@0000000000000000000000000000000000000000 # template
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Fetch the PR only as git objects
+        env:
+          TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" fetch --no-tags --quiet origin \
+            "+refs/pull/${PR_NUMBER}/head:refs/check-kit/pr"
+          [ "$(git rev-parse refs/check-kit/pr)" = "$HEAD_SHA" ] || { echo "::error::the PR has moved on meanwhile; run the check again"; exit 1; }
+      - uses: jdx/mise-action@0000000000000000000000000000000000000000 # template
+        with:
+          version: template
+          install_args: node
+      - name: check:kit
+        env:
+          REPO: ${{ github.repository }}
+        run: node scripts/kit/check-kit.mjs

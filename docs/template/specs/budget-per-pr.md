@@ -15,7 +15,7 @@ longer count (#1559). V6 stays the aim; this check makes growth visible per PR a
 
 | Role | Does | May not |
 |---|---|---|
-| agent | names growth on a `Factory-growth:` line in the PR body | treat that line as consent of the owner |
+| agent or Renovate | names growth on a `Factory-growth:` line in the PR body (Renovate: the note of minimum-route/AC-17) | treat that line as consent of the owner |
 | owner | reads the line on the PRs that land through them | n/a |
 
 The owner paths do not change (`node scripts/kit/feiten.mjs pad <path>`). A PR no longer becomes owner-landed only because of the budget file.

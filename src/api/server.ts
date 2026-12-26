@@ -1,7 +1,7 @@
 import { runServer } from '#core/api/server.ts';
 import { accountMailTexts, accountPaths } from '#shared/account.ts';
 import { APP_NAME } from '#shared/app.ts';
-import { FILE_LIMITS } from '#shared/limits.ts';
+import { FILE_LIMITS, IDLE_SIGN_OUT_SECONDS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
 import { buildApp } from './app.ts';
 import { appEnv } from './env.ts';
@@ -22,6 +22,7 @@ await runServer({
   loginRequiresMfa: createLoginPolicy,
   createServices,
   buildApp,
+  sessionIdleSeconds: IDLE_SIGN_OUT_SECONDS,
   // Background jobs of the app (src/api/jobs): files.delete-blobs only with an available storage
   // (spec bestandsopslag, part C).
   jobs: ({ files }) => appJobs({ files }),

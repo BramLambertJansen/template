@@ -14,7 +14,7 @@ const dirs: string[] = [];
 const NOT_IN_A_PATH =
   'not in a path: check the risk list of R-WORK-04 (auth, rights, RLS, money, concurrency, existing rows, dependency, trust boundary, security, hard recovery); in doubt the higher route';
 const WAY_DOWN =
-  'way down: only a small text change that alters no rule, decision, right or instruction (R-WORK-03); say so in the route line, the reviewer checks it';
+  'way down: only a small text change that alters no rule, decision, right or instruction, or a PR that only moves pins, no major (R-WORK-03); say so in the route line, the reviewer checks it';
 const BELOW = 'The chosen route is below the minimum: blocking, unless the reviewer agrees with the way down';
 const NONE = 'Chosen: none (no --route given): blocking';
 const RULE = 'judge: ultra when it changes a rule about roles, review or rights: CLAUDE.md';

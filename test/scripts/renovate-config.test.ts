@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { declaresGrowth } from '../../scripts/kit/budget.mjs';
 
 // renovate.json follows the toolchain policy (R-PROV-04, ADR 0111): non-majors in three groups, no major in a shared
 // group (a pnpm or dbmate major has its own group for its two sources),
@@ -15,6 +16,7 @@ interface Regel {
   allowedVersions?: unknown;
   matchManagers?: unknown;
   matchDepTypes?: unknown;
+  prBodyNotes?: unknown;
 }
 
 function regels(): Regel[] {
@@ -132,4 +134,34 @@ test('the dbmate from mise.toml and the dbmate image land in the same group', ()
     expect(group('dbmate', 'mise', type), type).toBe('dbmate');
     expect(group('ghcr.io/amacneil/dbmate', 'docker-compose', type), type).toBe('dbmate');
   }
+});
+
+test('minimum-route/AC-16: the Playwright image is pinned by digest and has the version of @playwright/test', () => {
+  const root = path.join(import.meta.dirname, '../..');
+  const version = /"@playwright\/test":\s*"([^"]+)"/.exec(readFileSync(path.join(root, 'package.json'), 'utf8'))?.[1];
+  const compose = readFileSync(path.join(root, 'compose.yaml'), 'utf8');
+  const images = [...compose.matchAll(/image: mcr\.microsoft\.com\/playwright:(\S+)/g)].map((m) => m[1]);
+  expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(images).toHaveLength(1);
+  expect(images[0]).toMatch(/^v\d+\.\d+\.\d+-[a-z]+@sha256:[0-9a-f]{64}$/);
+  expect(images[0]?.split('-')[0]).toBe(`v${version ?? ''}`);
+});
+
+test('minimum-route/AC-17: one rule puts a Factory-growth line in the body of non-major Actions and npm updates', () => {
+  const note =
+    'Factory-growth: only longer version numbers and digests; a commit by hand that adds more changes this line';
+  const found = regels().filter((r) => lijst(r.prBodyNotes).some((n) => n.includes('Factory-growth:')));
+  expect(found).toHaveLength(1);
+  const [rule] = found;
+
+  expect(
+    Object.keys(rule ?? {})
+      .filter((key) => key.startsWith('match'))
+      .sort(),
+  ).toStrictEqual(['matchManagers', 'matchUpdateTypes']);
+  expect(lijst(rule?.matchManagers).sort()).toStrictEqual(['github-actions', 'npm']);
+  expect(lijst(rule?.matchUpdateTypes).sort()).toStrictEqual(['digest', 'minor', 'patch', 'pin']);
+  expect(rule?.prBodyNotes).toStrictEqual([note]);
+  expect(declaresGrowth(note)).toBe(true);
+  expect(declaresGrowth(`This PR contains the following updates:\n\n${note}\n\n---\n\nRelease Notes\n`)).toBe(true);
 });

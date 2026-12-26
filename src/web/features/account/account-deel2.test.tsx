@@ -75,6 +75,8 @@ function reply(status: number, body: unknown): Promise<Response> {
 function show({
   path = '/account',
   me = { name: 'Anna de Vries', email: 'anna@example.test' },
+  changeEmail = { status: 200, body: { status: true } },
+  confirm = { status: 200, body: { stap: 'oud' } },
   ...options
 }: Options = {}) {
   const calls: Call[] = [];
@@ -85,10 +87,8 @@ function show({
     const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
     calls.push({ method, url, body });
     if (me === null) return reply(401, { code: 'UNAUTHENTICATED' });
-    if (url.endsWith('/api/auth/change-email'))
-      return reply(options.changeEmail?.status ?? 200, options.changeEmail?.body ?? { status: true });
-    if (url === '/api/me/email/bevestigen')
-      return reply(options.confirm?.status ?? 200, options.confirm?.body ?? { stap: 'oud' });
+    if (url.endsWith('/api/auth/change-email')) return reply(changeEmail.status, changeEmail.body);
+    if (url === '/api/me/email/bevestigen') return reply(confirm.status, confirm.body);
     if (url === '/api/me/sessions/revoke-others') {
       sessions = sessions.filter((session) => session.current);
       return reply(200, null);
