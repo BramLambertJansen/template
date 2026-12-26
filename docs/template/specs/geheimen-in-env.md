@@ -12,7 +12,7 @@ Never omit a heading; "n/a — reason" is allowed. If an answer is missing, the 
 Core provides `secret()`, the only schema for an integration secret in the app env, with one rule set that also checks `AUTH_SECRET`
 (ADR 0077 points 2 and 5; the work step "`secret()`" of ST-15).
 
-`env()` also checks the optional `BETTER_AUTH_SECRETS` (the versioned secrets for [rotating `AUTH_SECRET`](../../operations/auth-secret.md)):
+`env()` also checks the optional `BETTER_AUTH_SECRETS` (the versioned secrets for [rotating `AUTH_SECRET`](../../operations/auth-key-rotation.md)):
 a wrong shape or a weak new secret stops the startup with one clear message, instead of only a warning in the log.
 
 ## Roles and who sees what
@@ -203,8 +203,8 @@ bytes. "Refuses with" means: exactly these lines, each after `- BETTER_AUTH_SECR
 For `BETTER_AUTH_SECRETS` (ultra: secrets of sign-in; owner path, so the owner merges):
 
 - `src/core/api/env.ts` (field in `baseSchema`, a pure function for the shape, `checkSecrets`) and
-  `src/core/api/env-rotation.test.ts`. `env-schema.test.ts` and `test/auth/secret-rotation.int.test.ts` stay unchanged.
-- `docs/operations/auth-secret.md`: the last item of "Not there yet" goes, and the two paragraphs after the steps say what `env()` checks,
+  `src/core/api/env-rotation.test.ts`. `env-schema.test.ts` and `test/auth/key-rotation.int.test.ts` stay unchanged.
+- `docs/operations/auth-key-rotation.md`: the last item of "Not there yet" goes, and the two paragraphs after the steps say what `env()` checks,
   what the message looks like, that a wrong **name** still goes unnoticed (so the check stays), and the safe correction per case:
   - No instance ran with this **entry** yet: correct or drop that entry freely. Remove the whole variable only if no instance ever ran
     with it: rows of an earlier version need it.
@@ -228,7 +228,7 @@ What can go wrong, and undo:
   loses no second factor (AC-16, and the version rule above), but a new entry 1 signs everyone out. The obvious correction (a new secret
   under the same version, or another number) does lock people out: the runbook says so.
 - The library changes its format in an update: it still checks the variable itself after `env()`, and
-  `test/auth/secret-rotation.int.test.ts` pins the form the runbook uses.
+  `test/auth/key-rotation.int.test.ts` pins the form the runbook uses.
 - Abuse: only whoever sets the env of the host reaches this; what could leak is a secret in the startup log, and AC-18 covers that.
 - Undo: a revert brings the old behaviour back; no data changes.
 - Smaller way: only the strength rule, with the shape left to the library. Rejected: `env()` must split the value anyway, and the library
@@ -241,7 +241,7 @@ secret; secrets in the database or via the UI (ADR 0077 point 5); rotation; the 
 value stays in `process.env`; that is inherent to env and `Secret` does not solve it.
 
 For `BETTER_AUTH_SECRETS`: a typing error in the **name** of the variable (the check in the runbook stays); re-encrypting stored TOTP
-secrets; `scripts/admin-create.mjs` and `scripts/seed.mjs`, which do not call `env()` (the library checks the shape there).
+secrets; `scripts/admin-create.mjs`, `scripts/account-recover.mjs` and `scripts/seed.mjs`, which do not call `env()` (the library checks the shape there).
 
 ## Test plan
 
@@ -251,7 +251,7 @@ secrets; `scripts/admin-create.mjs` and `scripts/seed.mjs`, which do not call `e
   `APP_ENV`.
 - No integration test: no database or network.
 - **Unit** (`src/core/api/env-rotation.test.ts`, `parseEnv`): AC-11 through AC-19, `test.each` over the four environments. The existing
-  `test/auth/secret-rotation.int.test.ts` runs unchanged as regression (`pnpm test:db`).
+  `test/auth/key-rotation.int.test.ts` runs unchanged as regression (`pnpm test:db`).
 
 ## Open questions
 

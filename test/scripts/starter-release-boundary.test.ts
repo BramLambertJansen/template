@@ -5,7 +5,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { ASSEMBLER_FILES } from '../../scripts/kit/starter-release.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { git, removeFixtures } from '../support/github-route-fixture.ts';
 import { ghCalls, scriptEnv, scriptFixture } from '../support/github-route-stub.ts';
 
@@ -63,6 +65,21 @@ const TRUSTED = [
   'starter/github/workflows/kit.yml',
   'starter/github/ruleset.json',
 ];
+
+test('check-kit-shared/AC-46: kit-merged.mjs is besluit-pr by its own entry, owned, and ships as a kit file', () => {
+  const file = 'scripts/kit/kit-merged.mjs';
+  const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
+  const level = padNiveau(file, gates);
+  expect(level.besluit).toBe('besluit-pr');
+  expect(level.bronnen.besluit).toContain(file);
+  const owners = readFileSync('.github/CODEOWNERS', 'utf8').split('\n');
+  expect(owners.filter((line) => !line.startsWith('#')).map((line) => line.split(/\s+/)[0])).toContain(`/${file}`);
+  // Only the template assembles the starter (starter-release/AC-25).
+  if (!inTemplate(process.cwd())) return;
+  const { copy, classes } = plan(process.cwd());
+  expect(copy).toContain(file);
+  expect(classes.get(file)).toBe('kit');
+});
 
 test.each(TRUSTED)('check-kit/AC-37: %s has the level besluit-pr by its own entry, and CODEOWNERS names it', (file) => {
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));

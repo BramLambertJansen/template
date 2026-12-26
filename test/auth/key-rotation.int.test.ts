@@ -4,8 +4,8 @@ import { createAccountTestApp, PASSWORD } from '../api/account-harness.ts';
 import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
 import { Browser, createTestApp, freshTotp, required, uniqueEmail } from './harness.ts';
 
-// The facts under docs/operations/auth-secret.md: what a new AUTH_SECRET does to sessions, TOTP and recovery codes, with
-// and without the versioned secrets of Better Auth (BETTER_AUTH_SECRETS). Real database, nothing mocked: an update of
+// The facts under docs/operations/auth-key-rotation.md: what a new AUTH_SECRET does to sessions, TOTP and recovery codes,
+// with and without the versioned secrets of Better Auth (BETTER_AUTH_SECRETS). Real database, nothing mocked: an update of
 // Better Auth that changes one of these facts makes this file red, and then the runbook changes too.
 const NEW_SECRET = 'rotated-'.repeat(5);
 const VERSIONED = `1:${NEW_SECRET}`;

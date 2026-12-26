@@ -7,6 +7,7 @@
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
 //   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
+//   starter/renovate.json             <- renovate.json (with a last rule for the versions that the kit ties)
 //   starter/.claude/agents/{architect,developer,tester}.md <- .claude/agents/ (the shared part, with the frontmatter and the
 //                                        section "In this repository" of the starter file itself; spec shared-agents)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
@@ -27,6 +28,7 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
   { source: 'scripts/kit/ontwerp-meten.mjs', overlay: 'starter/scripts/kit/ontwerp-meten.mjs' },
   { source: '.dependency-cruiser.mjs', overlay: 'starter/.dependency-cruiser.mjs' },
+  { source: 'renovate.json', overlay: 'starter/renovate.json' },
   { source: '.claude/agents/architect.md', overlay: 'starter/.claude/agents/architect.md' },
   { source: '.claude/agents/developer.md', overlay: 'starter/.claude/agents/developer.md' },
   { source: '.claude/agents/tester.md', overlay: 'starter/.claude/agents/tester.md' },
@@ -349,6 +351,20 @@ export function deriveDependencyCruiserOverlay(source) {
   return text;
 }
 
+// The last rule, in the form that Prettier writes. check:kit refuses another version of these (spec check-kit-shared).
+const TIED_RULE = `    {
+      "description": "The kit ties these to a version in one of its files, and check:kit refuses another one: they come with a kit release",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@playwright/test", "better-auth", "pnpm", "node"],
+      "enabled": false
+    }
+`;
+
+/** @param {string} source the template renovate.json @returns {string} no header: JSON has no comments */
+export function deriveRenovateOverlay(source) {
+  return applyCuts(source, [['    }\n  ]\n}\n', `    },\n${TIED_RULE}  ]\n}\n`]], 'renovate.json');
+}
+
 const SECTION = '## In this repository';
 
 /**
@@ -399,6 +415,7 @@ const DERIVE = {
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,
   'scripts/kit/ontwerp-meten.mjs': deriveMeasureOverlay,
   '.dependency-cruiser.mjs': deriveDependencyCruiserOverlay,
+  'renovate.json': deriveRenovateOverlay,
   '.claude/agents/architect.md': deriveAgentOverlay,
   '.claude/agents/developer.md': deriveAgentOverlay,
   '.claude/agents/tester.md': deriveAgentOverlay,

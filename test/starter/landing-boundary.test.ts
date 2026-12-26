@@ -218,6 +218,22 @@ describe('owner paths for agent instructions', () => {
   });
 });
 
+// Spec check-kit-shared, AC-50: an exception for a vulnerability is the owner's to land.
+describe('owner path for the exceptions of osv-scanner', () => {
+  test('check-kit-shared/AC-50: a PR that touches osv-scanner.toml is refused, also when CODEOWNERS on main does not name it', () => {
+    const codeowners = '# none\n';
+    expect(judge({ files: ['src/ok.ts'], codeowners }).reasons).toEqual([]);
+
+    expect(judge({ files: ['osv-scanner.toml'], codeowners }).reasons).toEqual([
+      expect.stringContaining('touches an owner path (osv-scanner.toml)'),
+    ]);
+  });
+
+  test('check-kit-shared/AC-50: the shipped CODEOWNERS names osv-scanner.toml', () => {
+    expect(CODEOWNERS).toMatch(/^\/osv-scanner\.toml\s+@OWNER$/m);
+  });
+});
+
 describe('merge refusal', () => {
   test('a clean PR outside owner paths is merged', () => {
     expect(judge().reasons).toEqual([]);

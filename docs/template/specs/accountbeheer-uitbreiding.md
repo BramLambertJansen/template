@@ -226,7 +226,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Two reset links requested at the same time | no token row expires later than now + `RESET_LINK_TTL_SECONDS`; one or two mails arrive, and with two both links work until one of them is used (eigen-account/AC-21); accepted | — |
 | Reset mail cannot go out (no `sendMail`, or the token row is already gone) | no mail (fail-closed); the worker records the error (SMTP errors: `SMTP_ERROR` with new attempts, mail-outbox/AC-43); the route gives 200 and the UI reports "staat klaar om te versturen" (mail-outbox/OV-16); recovery is sending a reset link again | — |
 | Recovery code with spaces or lower case | spaces removed; case-sensitive like the plugin | `INVALID_BACKUP_CODE` |
-| All recovery codes used up and phone lost | `pnpm admin:create` (runbook) | — |
+| All recovery codes used up and phone lost | an admin: `pnpm admin:create`; any account, without touching the role: `pnpm account:recover` (runbook, spec [accountbeheer](accountbeheer.md)) | — |
 | Too many attempts with recovery codes | plugin: 5 per challenge; Better Auth: 3 per 10 s per IP on `/two-factor/*` | `RATE_LIMITED` |
 
 ## Also affects

@@ -23,6 +23,7 @@ export const FLOOR = [
   '/package.json',
   '/pnpm-lock.yaml',
   '/pnpm-workspace.yaml',
+  '/osv-scanner.toml',
   '/.npmrc',
   '/mise.toml',
   '/scripts/kit/pr-merge.mjs',

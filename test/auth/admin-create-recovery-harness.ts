@@ -38,19 +38,28 @@ export interface Run {
   readonly stderr: string;
 }
 
-const scriptArgs = (email: string, flags: readonly string[]) => [
-  'scripts/admin-create.mjs',
+const scriptArgs = (email: string, flags: readonly string[], script = 'scripts/admin-create.mjs') => [
+  script,
   '--email',
   email,
   ...flags,
 ];
 
-export function adminCreate(email: string, flags: readonly string[], env: Record<string, string> = {}): Run {
-  return spawnSync(process.execPath, scriptArgs(email, flags), {
+function runScript(args: readonly string[], env: Record<string, string>): Run {
+  return spawnSync(process.execPath, args, {
     env: { ...process.env, ...env },
     encoding: 'utf8',
     timeout: RUN_TIMEOUT,
   });
+}
+
+export function adminCreate(email: string, flags: readonly string[], env: Record<string, string> = {}): Run {
+  return runScript(scriptArgs(email, flags), env);
+}
+
+// `account:recover` (accounts/AC-47 to AC-60) takes the address only.
+export function accountRecover(email: string, env: Record<string, string> = {}): Run {
+  return runScript(scriptArgs(email, [], 'scripts/account-recover.mjs'), env);
 }
 
 // The same without blocking the test, for a test that acts while the script waits.
@@ -77,8 +86,9 @@ export function recoverySetup() {
   const authHolders = new pg.Pool({ connectionString: required('AUTH_DATABASE_URL'), max: 1 });
 
   // The account of AC-29: an admin with a password and TOTP, a session, a waiting login and an open reset link.
-  async function openAccount() {
-    const account = await t.account('admin');
+  // AC-47 takes the same for a `user`.
+  async function openAccount(role: 'admin' | 'user' = 'admin') {
+    const account = await t.account(role);
     const { uri } = await s.enrol(account.browser);
     const waiting = await s.waitingLogin(account.email);
     const link = await s.openLink(account.userId);

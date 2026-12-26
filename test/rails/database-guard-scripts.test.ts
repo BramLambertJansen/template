@@ -12,6 +12,7 @@ const FOLDERS = ['scripts', 'starter/scripts'];
 
 type Entry = { guard: 'helper' | 'migrate.mjs' } | { guard: 'none'; reason: string };
 const SCRIPTS: Record<string, Entry> = {
+  'scripts/account-recover.mjs': { guard: 'helper' },
   'scripts/admin-create.mjs': { guard: 'helper' },
   'scripts/integration-switch.mjs': { guard: 'helper' },
   'scripts/db-migrate.sh': { guard: 'migrate.mjs' },

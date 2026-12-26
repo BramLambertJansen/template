@@ -1,8 +1,8 @@
 # Proposal: retiring an old `AUTH_SECRET` and clearing a lost second factor
 
-**Status:** proposal, nothing is built. The owner decides (bottom of this page). Belongs to
+**Status:** part A is a proposal, the owner decides (bottom of this page). Part B is built as option 1: `pnpm account:recover`, spec `accountbeheer`. Belongs to
 [ticket 44](framework-refactor-tickets/44-before-production-data.md); found while writing the runbook
-[rotating `AUTH_SECRET`](../../operations/auth-secret.md).
+[rotating `AUTH_SECRET`](../../operations/auth-key-rotation.md).
 
 ## Two gaps, not one
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | When | after a rotation of `AUTH_SECRET` | phone lost and no recovery code left; no rotation needed |
 | Who notices | the administrator, once in a while | the user, at once; in any app with real users this happens sooner than A |
-| Today | the old secret stays in the environment until everyone has set up TOTP again | the only command, `pnpm admin:create --reset-mfa`, also makes the account admin |
+| Before | the old secret stays in the environment until everyone has set up TOTP again | the only command, `pnpm admin:create --reset-mfa`, also made the account admin |
 
 ## A. Re-encrypting
 
@@ -44,7 +44,7 @@ already keeps everyone working. Sketch, for the spec that comes first:
 - Can be stopped and run again. A row it cannot read stays as it is, is counted, and gives exit code 1.
 - Never prints a secret, a code or an address; the audit log gets one line with the counts.
 - The runbook then ends with: run it, see 0 on the old version, wait until no backup from before the rotation is kept, remove the secret.
-- Proof: an integration test next to `test/auth/secret-rotation.int.test.ts`: after `--write` an app with **only** the new secret accepts
+- Proof: an integration test next to `test/auth/key-rotation.int.test.ts`: after `--write` an app with **only** the new secret accepts
   TOTP and recovery codes from before, and a code used halfway stays used.
 
 ## B. Clearing a second factor without making someone admin
@@ -62,6 +62,6 @@ really comes from that person. Option 2 can follow when the number of requests a
 ## Owner decisions
 
 - [ ] A: build `pnpm auth:reencrypt` when the first rotation is planned (recommended), now, or never
-- [ ] B: build the command for ordinary accounts before the first real users (recommended), or later
+- [x] B: build the command for ordinary accounts before the first real users: yes (25 December 2026)
 
 Each is a change around sign-in: ultra, with its own spec (R-WORK-04).

@@ -7,5 +7,5 @@ import { permissions } from './permissions.ts';
 // registry of the permission table.
 export const accountPaths = defineAccountPaths({});
 export const accountContracts = createAccountContracts(permissions.roles);
-// Own wording of the invitation mail, for the server and scripts/admin-create.mjs.
+// Own wording of the invitation mail, for the server and the recovery commands.
 export const accountMailTexts: AccountMailTexts = {};

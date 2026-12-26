@@ -92,8 +92,8 @@ One mechanism for every change: `endOpenAccess(userId, keepSessionId | null)` in
 | Email address | step 2 (`nieuw`) of `confirmEmail` succeeds; replaces `revokeOtherSessions` there | the session of the caller |
 | Reset | `/reset-password` succeeds, also the first password through an invitation (OV-12) | none |
 
-The emergency command `admin:create` calls the same function outside a request, with no session that stays, after it disables the password or
-clears 2FA (spec [accountbeheer](accountbeheer.md), "Emergency recovery with `admin:create`").
+The commands `admin:create` and `account:recover` call the same function outside a request, with no session that stays, after they disable the
+password or clear 2FA (spec [accountbeheer](accountbeheer.md), "Emergency recovery with `admin:create`" and the section after it).
 
 No change of the factor, so nothing ends: `verify-totp` as a login step, `verify-totp` with a session while TOTP is already on, a wrong code,
 `/two-factor/enable` (only prepares) and new recovery codes (ADR 0113). The before-hook records the state at the start;

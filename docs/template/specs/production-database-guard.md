@@ -45,7 +45,7 @@ One helper, `scripts/db/database-guard.mjs`, Node built-ins only:
   route, an optional `reason` says why not (added to the refusal), `io` is `{ env, interactive, ask }` (`interactive` a boolean, `ask(question)` a promise of the answer).
 - `guardDatabase({ script, urls, allow, person, reason })` calls it with the real process (`isatty` on stdin and stderr, question on
   stderr), prints `✗ <text>` and exits 1 on a refusal.
-- `checkMailTarget` in the same file uses the host lists for the mail server of `admin:create`: spec [accountbeheer](accountbeheer.md),
+- `checkMailTarget` in the same file uses the host lists for the mail server of `admin:create` and `account:recover`: spec [accountbeheer](accountbeheer.md),
   AC-38 to AC-40.
 
 Hosts: local is `127.0.0.1`, `localhost`, `[::1]` (`.env.example`); test adds `test-db` (`db/test.env`). `test-pooler` and
@@ -54,6 +54,7 @@ the compose service `postgres` are not on the list: no script connects to them.
 | Script | Variables | Guard |
 |---|---|---|
 | `scripts/admin-create.mjs` | `AUTH_DATABASE_URL`, `MIGRATOR_DATABASE_URL` | local and test; person route |
+| `scripts/account-recover.mjs` | `AUTH_DATABASE_URL`, `MIGRATOR_DATABASE_URL` | local and test; person route (spec [accountbeheer](accountbeheer.md), AC-57) |
 | `scripts/integration-switch.mjs` | `MIGRATOR_DATABASE_URL` | local and test; person route |
 | `scripts/db-migrate.sh`, through the new `scripts/db/migrate.mjs` | `MIGRATOR_DATABASE_URL` | local and test; person route only for `up`, `migrate` and `status` |
 | `scripts/db-introspect.mjs` | `MIGRATOR_DATABASE_URL` | local and test; reachable outside the runner by setting two variables |
@@ -68,7 +69,7 @@ the compose service `postgres` are not on the list: no script connects to them.
 URL and connect only inside `test-net`, which has no route out (`compose.yaml`). `scripts/kit/new-resource.mjs` uses no
 database.
 
-Texts, verbatim (`<script>` is `admin:create`, `integration:switch`, `db-migrate <command>`, `db-introspect`, `seed` or `dev`):
+Texts, verbatim (`<script>` is `admin:create`, `account:recover`, `integration:switch`, `db-migrate <command>`, `db-introspect`, `seed` or `dev`):
 
 - `<script> refuses: <NAME> is missing` (also when it is exported but empty)
 - `<script> refuses: <NAME> is not a usable database URL (postgres://user:password@host:port/database; parameters only sslmode, sslrootcert, channel_binding, connect_timeout, application_name)`
@@ -139,7 +140,7 @@ Texts, verbatim (`<script>` is `admin:create`, `integration:switch`, `db-migrate
 One build PR; the owner lands it (`scripts/**`, `.kit/**`):
 
 - `docs/framework.md` R-REL-01, added before `(fw)`: "; the database scripts under `scripts/` refuse a database that is not
-  local or test; only `admin:create`, `integration:switch` and `db-migrate.sh` accept another one, after a person types the
+  local or test; only `admin:create`, `account:recover`, `integration:switch` and `db-migrate.sh` accept another one, after a person types the
   host name in their own terminal (a safety net, spec production-database-guard)".
 - `docs/framework.md` R-DB-07 (and its copy in `.claude/rules/database.md`): "never by hand on production" gets the exception of a
   person with `scripts/db-migrate.sh` as a step of an approved release.
