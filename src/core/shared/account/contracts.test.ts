@@ -8,8 +8,12 @@ import { createAccountContracts } from './contracts.ts';
 const EXPECTED = [
   'DELETE /accounts/:id accounts:manage schrijven',
   'DELETE /accounts/:id/invitation accounts:invite duur',
+  'DELETE /me/sessions/:id me:update schrijven',
   'GET /accounts accounts:read lezen',
   'GET /me me:read lezen',
+  'GET /me/export app.use duur',
+  'GET /me/sessions me:read lezen',
+  'PATCH /me me:update schrijven',
   'POST /accounts/:id/activate accounts:manage schrijven',
   'POST /accounts/:id/block accounts:manage schrijven',
   'POST /accounts/:id/deactivate accounts:manage schrijven',
@@ -17,13 +21,15 @@ const EXPECTED = [
   'POST /accounts/:id/reset-link accounts:manage duur',
   'POST /accounts/:id/unblock accounts:manage schrijven',
   'POST /accounts/invite accounts:invite duur',
+  'POST /me/email/bevestigen me:update duur',
+  'POST /me/sessions/revoke-others me:update schrijven',
 ];
 
 const INVITE = { naam: 'Anna', email: 'anna@example.test' };
 const WITH_PLANNER = defineRoles({ planner: { beheer: false } });
 
 describe('createAccountContracts', () => {
-  test('account-module/AC-13: all holds exactly the eleven moved contracts', () => {
+  test('account-module/AC-13: all holds exactly the seventeen moved contracts', () => {
     const { all } = createAccountContracts(baseRoles);
 
     const listed = all.map(

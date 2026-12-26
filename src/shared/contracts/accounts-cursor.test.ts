@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { encodeCursor, maxCursorLength } from '#core/shared/cursor.ts';
-import { ACCOUNT_SORTS } from '#core/shared/account/contracts.ts';
+import { ACCOUNT_SORTS, renameInput } from '#core/shared/account/contracts.ts';
 import { MAX_CURSOR_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH } from '#core/shared/limits.ts';
 import { accountContracts } from '../account.ts';
-import { renameInput } from './me.ts';
-
 // Spec lijstpagina, cursor budget (lesson #411, AC-9): when sorting by name the accounts list makes a cursor
 // [sort, lower(naam), id]; every name the contracts allow gives a cursor that the list accepts again.
 

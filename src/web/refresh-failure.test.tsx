@@ -67,7 +67,7 @@ async function show(path: string) {
 
 for (const [status, code] of failures) {
   test(`/account houdt getypte invoer en nieuwe herstelcodes bij een mislukte refetch van me (${String(status)})`, async () => {
-    const fail = await show('/account');
+    const fail = await show(accountPaths.account);
     const naam = await screen.findByRole('textbox', { name: 'Naam' });
     fireEvent.change(naam, { target: { value: 'Half getypt' } });
     const section = screen.getByRole('button', { name: copy.account.backupCodes.submit }).closest('form');

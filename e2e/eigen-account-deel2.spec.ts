@@ -12,6 +12,7 @@ import {
   secondDevice,
   signIn,
 } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Spec eigen-account, part 2: sessions and email address on the real stack (CSP on, mails from Mailpit, axe at 375 and
 // 1280 px). /change-email has a rate limit per IP and path (3 per 10 s): each test has its own IP (clientIpHeaders).
@@ -72,7 +73,7 @@ test('eigen-account/AC-6: Annuleren in de dialoog beëindigt niets en geeft de f
   const user = await createAccount('user');
   await signIn(page, user);
   const other = await secondDevice(browser, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   const table = page.getByRole('region', { name: 'Sessies' });
   const trigger = table.getByRole('button', { name: /Beëindigen/ });
   await trigger.click();
@@ -91,7 +92,7 @@ test('eigen-account/AC-7: "Alle andere sessies beëindigen" laat alleen "Dit app
   await signIn(page, user);
   const second = await secondDevice(browser, user);
   const third = await secondDevice(browser, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   const table = page.getByRole('region', { name: 'Sessies' });
   await expect(table.getByRole('row')).toHaveCount(4);
 
@@ -162,7 +163,7 @@ test('eigen-account/AC-9: een bezet adres geeft dezelfde melding; het bezette ad
   const user = await createAccount('user');
   const owner = await createAccount('user');
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   const before = (await mailSubjects(owner.email)).length;
 
   await requestEmailChange(page, owner.email);
@@ -177,7 +178,7 @@ test('eigen-account/AC-9: een bezet adres geeft dezelfde melding; het bezette ad
 test('eigen-account/AC-10: een sessie ouder dan 10 minuten: "Log opnieuw in om dit te wijzigen."', async ({ page }) => {
   const user = await createAccount('user');
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await ageSessionsOf(user.email, 11 * 60);
 
   await requestEmailChange(page, newAddress());
@@ -194,7 +195,7 @@ test('eigen-account/AC-11: anoniem met een geldige link: eerst /login, en er ver
 }) => {
   const user = await createAccount('user');
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await requestEmailChange(page, newAddress());
   const link = await confirmLink(user.email, MAIL.old);
 
@@ -213,7 +214,7 @@ test('eigen-account/AC-11: een andere ingelogde gebruiker: "Deze link is verlope
   const user = await createAccount('user');
   const intruder = await createAccount('user');
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   const nieuw = newAddress();
   await requestEmailChange(page, nieuw);
   const link = await confirmLink(user.email, MAIL.old);
@@ -233,14 +234,14 @@ test('eigen-account/AC-11: een andere ingelogde gebruiker: "Deze link is verlope
 test('axe: /email-bevestigen met een ongeldige link en /account op 375 en 1280 px', async ({ page }) => {
   const user = await createAccount('user');
   await signIn(page, user);
-  await page.goto('/email-bevestigen?token=ongeldig');
+  await page.goto(`${accountPaths.emailConfirm}?token=ongeldig`);
   await page.getByRole('button', { name: 'Bevestigen' }).click();
   await expect(page.getByRole('alert')).toHaveText(
     'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.',
   );
   await axeAtBothWidths(page);
 
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await expect(page.getByRole('region', { name: 'Sessies' })).toBeVisible();
   await axeAtBothWidths(page);
 });

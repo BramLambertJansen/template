@@ -5,7 +5,7 @@ import {
   revokeSessionContract,
   sessionItem,
   sessionsListContract,
-} from './me.ts';
+} from './contracts.ts';
 
 // Spec eigen-account: the contracts of sessions and email confirmation (limits, strict, no tokens in the output).
 describe('revokeSessionContract', () => {

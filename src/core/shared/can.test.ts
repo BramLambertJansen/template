@@ -60,6 +60,7 @@ describe('kit permissions and grants (spec kit-and-app-parts)', () => {
       'app.use',
       'design-system:read',
       'me:read',
+      'me:update',
     ]);
     expect(kit.check(password('user'), 'design-system:read')).toStrictEqual(forbidden);
     expect(kit.check(mfa('user'), 'design-system:read')).toStrictEqual(forbidden);

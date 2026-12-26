@@ -37,8 +37,12 @@ describe('createAccountApi: the routes of the module', () => {
     expect(routes.map(({ contract }) => `${contract.method} ${contract.path}`).sort()).toStrictEqual([
       'DELETE /accounts/:id',
       'DELETE /accounts/:id/invitation',
+      'DELETE /me/sessions/:id',
       'GET /accounts',
       'GET /me',
+      'GET /me/export',
+      'GET /me/sessions',
+      'PATCH /me',
       'POST /accounts/:id/activate',
       'POST /accounts/:id/block',
       'POST /accounts/:id/deactivate',
@@ -46,6 +50,8 @@ describe('createAccountApi: the routes of the module', () => {
       'POST /accounts/:id/reset-link',
       'POST /accounts/:id/unblock',
       'POST /accounts/invite',
+      'POST /me/email/bevestigen',
+      'POST /me/sessions/revoke-others',
     ]);
     // The same object, not a copy with the same method and path.
     const perContract = contracts.all.map((contract) => routes.filter((route) => route.contract === contract).length);

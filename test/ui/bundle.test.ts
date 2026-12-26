@@ -140,6 +140,26 @@ describe('production bundle', () => {
     expect(outside.some(isBetterAuth)).toBe(true);
   }, 30_000);
 
+  test('account-module/AC-71: of the own account the entry holds only the search of the email confirmation', async () => {
+    const chunks = await productionChunks();
+    const entries = chunks.filter((chunk) => chunk.isEntry);
+    const entry = staticClosure(entries, chunks);
+    const held = modulesOf(entry).map((id) => path.relative(root, id.split('?')[0] ?? id));
+    const outside = modulesOf(chunks.filter((chunk) => !entry.has(chunk))).map((id) =>
+      path.relative(root, id.split('?')[0] ?? id),
+    );
+    const folder = 'src/core/web/account/own-account/';
+
+    expect(entries.length).toBeGreaterThan(0);
+    expect([...new Set(held.filter((id) => id.startsWith(folder)))]).toStrictEqual([`${folder}search.ts`]);
+    expect(held).not.toContain('src/core/shared/account/schemas.ts');
+    expect(held).not.toContain('src/core/web/ui/section.tsx');
+    // Proof that the check sees them where they are.
+    expect(outside).toContain(`${folder}account-page.tsx`);
+    expect(outside).toContain('src/core/shared/account/schemas.ts');
+    expect(outside).toContain('src/core/web/ui/section.tsx');
+  }, 30_000);
+
   // The entry runs after the chunks it imports. So the setting in the entry comes too late for a schema in a shared chunk:
   // zod then tries `new Function`, which the CSP reports. test/ui/zod-csp-bundle.test.ts proves what the setting does.
   test('account-module/AC-56: the setting of zod is in the chunk of zod itself, after it', async () => {

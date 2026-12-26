@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
+import { changeEmailInput } from '#core/shared/account/schemas.ts';
 import * as core from '#core/shared/limits.ts';
 import { MAX_EMAIL_LENGTH } from './limits.ts';
-import { changeEmailInput } from './schemas/auth.ts';
 
 // Spec e-maillengte/AC-5: one limit (RFC 5321) in core; the app passes it on and the form imposes the same limit.
 test('e-maillengte/AC-5: MAX_EMAIL_LENGTH is a hard limit of 254 in core and the app passes that value on', () => {

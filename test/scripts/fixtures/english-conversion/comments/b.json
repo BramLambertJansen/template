@@ -16,7 +16,6 @@
     "src/web/dev/role-switcher.test.tsx",
     "src/web/dev/role-switcher.tsx",
     "src/web/dev/switch-role.ts",
-    "src/web/features/account/account-deel2.test.tsx",
     "src/web/features/account/account-page.tsx",
     "src/web/features/account/backup-codes-list.tsx",
     "src/web/features/account/backup-codes-section.tsx",
@@ -114,12 +113,6 @@
         "ac": 27
       }
     ],
-    "src/web/copy/ui.ts": [
-      {
-        "ns": "privacy",
-        "ac": 10
-      }
-    ],
     "src/web/dev/role-switcher-roles.test.tsx": [
       {
         "ns": "rollenregister",
@@ -130,16 +123,6 @@
       {
         "ns": "accounts",
         "ac": 8
-      }
-    ],
-    "src/web/features/account/account-deel2.test.tsx": [
-      {
-        "ns": "text-link",
-        "ac": 7
-      },
-      {
-        "ns": "web-kit-correctheid",
-        "ac": 7
       }
     ],
     "src/web/features/account/backup-codes-section.tsx": [
@@ -451,14 +434,13 @@
       "file": "src/web/copy/ui.ts",
       "text": " Spec bestandsopslag, \"Hergebruik en UX\": all texts verbatim.",
       "class": "quote"
-    },
-    {
-      "file": "src/web/copy/ui.ts",
-      "text": " Spec eigen-account: /account, verbatim from the table \"Alle zichtbare tekst\".",
-      "class": "quote"
     }
   ],
   "removed": [
+    {
+      "file": "src/web/features/account/account-deel2.test.tsx",
+      "reason": "moved to src/web/ (spec account-module)"
+    },
     {
       "file": "src/web/features/invitation/invitation-page.tsx",
       "reason": "moved to src/core/web/account/invitation/ (spec account-module)"

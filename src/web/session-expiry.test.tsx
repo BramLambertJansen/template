@@ -2,6 +2,7 @@ import { createMemoryHistory } from '@tanstack/react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ApiError } from '#core/web/lib/api-client.ts';
+import { accountPaths } from '#shared/account.ts';
 import { createAppRouter } from './lib/router.ts';
 import { expireSession, meQuery } from './lib/session.ts';
 
@@ -16,7 +17,7 @@ test('een 401 wist de oude actor en accountdata vóór navigatie naar inloggen',
   const client = createQueryClient({
     onUnauthenticated: () => {
       if (!expireSession(client)) return;
-      navigation = router.navigate({ to: '/login', search: { sessie: 'verlopen', redirect: '/account' } });
+      navigation = router.navigate({ to: '/login', search: { sessie: 'verlopen', redirect: accountPaths.account } });
     },
   });
   client.setQueryData(meQuery.queryKey, {
@@ -51,7 +52,7 @@ test('een 401 bij het herladen van me behoudt de verlopen-sessiemelding in de gu
   const client = createQueryClient({
     onUnauthenticated: () => {
       if (expireSession(client))
-        navigation = router.navigate({ to: '/login', search: { sessie: 'verlopen', redirect: '/account' } });
+        navigation = router.navigate({ to: '/login', search: { sessie: 'verlopen', redirect: accountPaths.account } });
     },
   });
   client.setQueryData(
@@ -59,7 +60,7 @@ test('een 401 bij het herladen van me behoudt de verlopen-sessiemelding in de gu
     { id: 'u', name: 'Review', email: 'review@example.test', role: 'user', twoFactor: false },
     { updatedAt: Date.now() - 60000 },
   );
-  const router = createAppRouter(client, createMemoryHistory({ initialEntries: ['/account'] }));
+  const router = createAppRouter(client, createMemoryHistory({ initialEntries: [accountPaths.account] }));
   await router.load();
   await navigation;
   expect(router.state.location.pathname).toBe('/login');

@@ -26,8 +26,6 @@
     "src/shared/contracts/accounts-cursor.test.ts",
     "src/shared/contracts/files.ts",
     "src/shared/contracts/index.ts",
-    "src/shared/contracts/me-sessions.test.ts",
-    "src/shared/contracts/me.test.ts",
     "src/shared/contracts/me.ts",
     "src/shared/contracts/rate-limit.test.ts",
     "src/shared/email-length.test.ts",
@@ -41,8 +39,7 @@
     "src/shared/roles.test.ts",
     "src/shared/roles.ts",
     "src/shared/schemas/auth.ts",
-    "src/shared/schemas/backup-code-input.test.ts",
-    "src/shared/schemas/change-password.test.ts"
+    "src/shared/schemas/backup-code-input.test.ts"
   ],
   "acIds": {
     "src/api/app-health-build.test.ts": [
@@ -216,6 +213,18 @@
     {
       "file": "src/shared/contracts/accounts.ts",
       "reason": "moved to src/core/shared/account/contracts.ts (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/me-sessions.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/contracts/me.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
+    },
+    {
+      "file": "src/shared/schemas/change-password.test.ts",
+      "reason": "moved to src/core/shared/account/ (spec account-module)"
     }
   ]
 }

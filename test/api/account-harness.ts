@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { z } from 'zod';
+import { accountPaths } from '../../src/shared/account.ts';
 import {
   APP_ORIGIN,
   Browser,
@@ -166,7 +167,8 @@ export async function countMails(email: string, subject?: string): Promise<numbe
 
 // The link from a confirmation mail: `${APP_ORIGIN}/email-bevestigen?token=…` (spec eigen-account).
 export function confirmTokenFrom(text: string): string {
-  const match = /\/email-bevestigen\?token=([^\s]+)/.exec(text);
+  // A path holds only a-z, 0-9, '-' and '/' (defineAccountPaths), so it needs no escaping in a pattern.
+  const match = new RegExp(`${accountPaths.emailConfirm}\\?token=([^\\s]+)`).exec(text);
   if (match?.[1] === undefined) throw new Error('no confirmation link in the mail');
   return decodeURIComponent(match[1]);
 }

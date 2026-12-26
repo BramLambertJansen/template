@@ -5,8 +5,8 @@ import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { authGateway } from '../../src/core/api/auth/index.ts';
 import { defineExporter } from '../../src/core/api/privacy/index.ts';
+import { exportContract } from '../../src/core/shared/account/contracts.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
-import { exportContract } from '../../src/shared/contracts/me.ts';
 import { APP_ORIGIN, Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
