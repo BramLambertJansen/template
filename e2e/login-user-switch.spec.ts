@@ -62,7 +62,7 @@ test('two visible windows, sign-out in the second: the first goes to the sign-in
   await second.getByRole('menuitem', { name: 'Uitloggen' }).click();
 
   await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
-  await expect(page).toHaveURL(/\/login\?(?=.*redirect=)(?=.*sessie=verlopen)/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?(?=.*redirect=)(?=.*sessie=verlopen)`));
   await expect(detail).toHaveCount(0);
   expect(questions).toStrictEqual([]);
 });
