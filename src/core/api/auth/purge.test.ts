@@ -46,6 +46,8 @@ describe('rate limit of Better Auth', () => {
         paths: defineAccountPaths({}),
         sendInvitation: () => Promise.resolve(),
         appName: 'Example',
+        // This test signs nobody in, so the policy is never asked.
+        loginRequiresMfa: () => Promise.resolve(false),
       },
       pool,
       pool,

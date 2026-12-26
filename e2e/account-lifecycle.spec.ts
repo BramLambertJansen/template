@@ -1,21 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
+import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
-import { axeAtBothWidths } from './support/eigen-account.ts';
+import { axeAtBothWidths, expectPath, signIn } from './support/eigen-account.ts';
+import { uiTexts } from '../src/core/web/copy/ui.ts';
 import { accountPaths } from '../src/shared/account.ts';
+import { errorTexts } from '../src/web/copy/errors.ts';
+import { copy, roleLabels } from '../src/web/copy/ui.ts';
 
+const { statuses } = copy.accounts;
+const BOTH_OFF = `${statuses.geblokkeerd}, ${statuses.gedeactiveerd}`;
+
+// A sign-in that may fail: it fills the form itself.
 async function attemptLogin(page: Page, account: TestAccount): Promise<void> {
   await page.goto(accountPaths.login);
-  await page.getByLabel('E-mailadres').fill(account.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-}
-
-async function adminLogin(page: Page, account: TestAccount): Promise<void> {
-  await attemptLogin(page, account);
-  await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(account.totpSecret ?? ''));
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await page.getByLabel(copy.login.email, { exact: true }).fill(account.email);
+  await page.getByLabel(copy.login.passwordLabel, { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: copy.login.submit, exact: true }).click();
 }
 
 async function filterStatus(page: Page, status: 'geblokkeerd' | 'gedeactiveerd'): Promise<void> {
@@ -24,7 +24,7 @@ async function filterStatus(page: Page, status: 'geblokkeerd' | 'gedeactiveerd')
       const url = new URL(candidate.url());
       return url.pathname === '/api/accounts' && url.searchParams.get('status') === status;
     }),
-    page.getByRole('combobox', { name: 'Status', exact: true }).selectOption(status),
+    page.getByRole('combobox', { name: copy.accounts.status, exact: true }).selectOption(status),
   ]);
   expect(response.status()).toBe(200);
 }
@@ -45,84 +45,93 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   const csp = collectCspViolations(page);
   const userCsp = collectCspViolations(userPage);
   await attemptLogin(userPage, user);
-  await expect(userPage.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expectPath(userPage, accountPaths.home);
   const oldCookies = await userContext.cookies();
-  await adminLogin(page, admin);
+  await signIn(page, admin);
   await page.goto(accountPaths.accounts);
-  await expect(page.getByRole('columnheader', { name: 'Laatst ingelogd' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: copy.accounts.lastLogin, exact: true })).toBeVisible();
 
   const invitedEmail = user.email.replace('user-', 'lifecycle-invited-');
-  await page.getByRole('button', { name: 'Account uitnodigen' }).click();
-  const invitation = page.getByRole('dialog', { name: 'Account uitnodigen' });
-  await invitation.getByLabel('Naam').fill('Lifecycle Uitgenodigd');
-  await invitation.getByLabel('E-mailadres').fill(invitedEmail);
-  await invitation.getByLabel('Rol').selectOption({ label: 'Gebruiker' });
-  await invitation.getByRole('button', { name: 'Uitnodiging versturen' }).click();
+  await page.getByRole('button', { name: copy.accounts.invite, exact: true }).click();
+  const invitation = page.getByRole('dialog', { name: copy.inviteDialog.title, exact: true });
+  await invitation.getByLabel(copy.inviteDialog.name, { exact: true }).fill('Lifecycle Uitgenodigd');
+  await invitation.getByLabel(copy.inviteDialog.email, { exact: true }).fill(invitedEmail);
+  await invitation.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
+  await invitation.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
   await expect(invitation).toBeHidden();
   await page.goto(`${accountPaths.accounts}?q=${encodeURIComponent(invitedEmail)}`);
   const invitedRow = page.getByRole('row').filter({ hasText: invitedEmail });
-  await expect(invitedRow).toContainText('Uitgenodigd');
-  await expect(invitedRow.getByRole('cell', { name: 'Onbekend', exact: true })).toBeVisible();
+  await expect(invitedRow).toContainText(statuses.uitgenodigd);
+  await expect(invitedRow.getByRole('cell', { name: copy.accounts.unknownLogin, exact: true })).toBeVisible();
   await axeAtBothWidths(page);
 
   const accountPath = `${accountPaths.accounts}?q=${encodeURIComponent(user.email)}`;
   await page.goto(accountPath);
   const row = page.getByRole('row').filter({ hasText: user.email });
-  await expect(row).toContainText('Actief');
+  const actions = row.getByRole('button', {
+    name: copy.accounts.rowActions('Lifecycle Gebruiker'),
+    exact: true,
+  });
+  const menuItem = (name: string) => page.getByRole('menuitem', { name, exact: true });
+  await expect(row).toContainText(statuses.actief);
   await expect(row.getByRole('cell').nth(4)).toHaveText(/\d{1,2} \S+ \d{4} om \d{2}:\d{2}/);
   const lastLogin = await row.getByRole('cell').nth(4).innerText();
-  await row.getByRole('button', { name: 'Acties voor Lifecycle Gebruiker' }).click();
-  await page.getByRole('menuitem', { name: 'Deactiveren', exact: true }).click();
-  const deactivation = page.getByRole('alertdialog', { name: 'Lifecycle Gebruiker deactiveren?' });
-  await expect(deactivation.getByRole('button', { name: 'Annuleren' })).toBeFocused();
-  await expect(deactivation).toContainText('Activeren heft een eventuele blokkade niet op.');
+  await actions.click();
+  await menuItem(copy.accounts.deactivate).click();
+  const deactivation = page.getByRole('alertdialog', {
+    name: copy.accounts.deactivateDialog.title('Lifecycle Gebruiker'),
+    exact: true,
+  });
+  await expect(deactivation.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(deactivation).toContainText(copy.accounts.deactivateDialog.description);
   await axeAtBothWidths(page);
-  await deactivation.getByRole('button', { name: 'Deactiveren', exact: true }).click();
+  await deactivation.getByRole('button', { name: copy.accounts.deactivate, exact: true }).click();
   await expect(deactivation).toBeHidden();
-  await expect(page.getByRole('status')).toHaveText('Lifecycle Gebruiker is gedeactiveerd.');
-  await expect(row).toContainText('Gedeactiveerd');
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.deactivated('Lifecycle Gebruiker'));
+  await expect(row).toContainText(statuses.gedeactiveerd);
   await expect(row.getByRole('cell').nth(4)).toHaveText(lastLogin);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
   await attemptLogin(userPage, user);
-  await expect(userPage.getByRole('alert')).toHaveText('E-mailadres of wachtwoord klopt niet.');
+  await expect(userPage.getByRole('alert')).toHaveText(errorTexts.INVALID_CREDENTIALS);
 
-  await row.getByRole('button', { name: 'Acties voor Lifecycle Gebruiker' }).click();
-  await page.getByRole('menuitem', { name: 'Blokkeren', exact: true }).click();
-  const blocking = page.getByRole('alertdialog', { name: 'Lifecycle Gebruiker blokkeren?' });
-  await blocking.getByRole('button', { name: 'Blokkeren', exact: true }).click();
+  await actions.click();
+  await menuItem(copy.accounts.block).click();
+  const blocking = page.getByRole('alertdialog', {
+    name: copy.accounts.blockDialog.title('Lifecycle Gebruiker'),
+    exact: true,
+  });
+  await blocking.getByRole('button', { name: copy.accounts.block, exact: true }).click();
   await expect(blocking).toBeHidden();
-  await expect(row).toContainText('Geblokkeerd, Gedeactiveerd');
+  await expect(row).toContainText(BOTH_OFF);
   await filterStatus(page, 'geblokkeerd');
-  await expect(row).toContainText('Geblokkeerd, Gedeactiveerd');
+  await expect(row).toContainText(BOTH_OFF);
   await filterStatus(page, 'gedeactiveerd');
-  await expect(row).toContainText('Geblokkeerd, Gedeactiveerd');
+  await expect(row).toContainText(BOTH_OFF);
 
   await page.goto(accountPath);
-  await row.getByRole('button', { name: 'Acties voor Lifecycle Gebruiker' }).click();
-  await page.getByRole('menuitem', { name: 'Activeren', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText(
-    'Lifecycle Gebruiker is geactiveerd. Een eventuele blokkade blijft gelden.',
-  );
+  await actions.click();
+  await menuItem(copy.accounts.activate).click();
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.activated('Lifecycle Gebruiker'));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(row).toContainText('Geblokkeerd');
-  await expect(row).not.toContainText('Gedeactiveerd');
+  await expect(row).toContainText(statuses.geblokkeerd);
+  await expect(row).not.toContainText(statuses.gedeactiveerd);
   await attemptLogin(userPage, user);
-  await expect(userPage.getByRole('alert')).toHaveText('E-mailadres of wachtwoord klopt niet.');
+  await expect(userPage.getByRole('alert')).toHaveText(errorTexts.INVALID_CREDENTIALS);
 
-  await row.getByRole('button', { name: 'Acties voor Lifecycle Gebruiker' }).click();
-  await page.getByRole('menuitem', { name: 'Deblokkeren', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Lifecycle Gebruiker is gedeblokkeerd.');
-  await expect(row).toContainText('Actief');
+  await actions.click();
+  await menuItem(copy.accounts.unblock).click();
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Lifecycle Gebruiker'));
+  await expect(row).toContainText(statuses.actief);
   await userContext.addCookies(oldCookies);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
   const recoveredContext = await browser.newContext({ extraHTTPHeaders: clientIpHeaders() });
   const recoveredPage = await recoveredContext.newPage();
   const recoveredCsp = collectCspViolations(recoveredPage);
   await attemptLogin(recoveredPage, user);
-  await expect(recoveredPage.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expectPath(recoveredPage, accountPaths.home);
   expect((await recoveredPage.request.get('/api/me')).status()).toBe(200);
   await page.reload();
-  await expect(row.getByRole('cell').nth(4)).not.toHaveText('Onbekend');
+  await expect(row.getByRole('cell').nth(4)).not.toHaveText(copy.accounts.unknownLogin);
   expect([...csp, ...userCsp, ...recoveredCsp]).toStrictEqual([]);
   await Promise.all([userContext.close(), recoveredContext.close()]);
 });

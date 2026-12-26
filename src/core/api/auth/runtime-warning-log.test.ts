@@ -54,6 +54,8 @@ async function withIdleConnection(verify: (emit: (error: Error) => void) => Prom
     secret: 'abcdefghijklmnop0123456789qrstuvwxyz',
     sendInvitation: () => Promise.resolve(),
     paths: defineAccountPaths({}),
+    // This test signs nobody in, so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   });
   try {
     const index = on.mock.calls.findIndex(([event]) => event === 'error');

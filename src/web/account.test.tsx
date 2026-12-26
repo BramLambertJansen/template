@@ -6,11 +6,12 @@ import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
+import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 import { accountPaths } from '#shared/account.ts';
 
-// Spec eigen-account: /account and the profile menu with the app's file routes; the API is mocked here (the real flows
-// are in e2e/eigen-account.spec.ts).
+// Spec eigen-account: /account with the app's file routes; the API is mocked here (the real flows are in
+// e2e/eigen-account.spec.ts). The profile menu of the app is in src/web/profile-menu.test.tsx.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -30,7 +31,7 @@ function show(path: string, me: { name: string } | null) {
     const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
     calls.push({ method, url, body });
     if (me === null) return Promise.resolve(new Response(JSON.stringify({ code: 'UNAUTHENTICATED' }), { status: 401 }));
-    // The Sessies section (part 2) reads the own sessions; these tests are about name and password.
+    // The sessions section (part 2) reads the own sessions; these tests are about name and password.
     if (url.startsWith('/api/me/sessions')) return Promise.resolve(new Response(JSON.stringify({ items: [] })));
     if (method === 'PATCH' && typeof body === 'object' && body !== null && 'name' in body) {
       naam = String(body.name);
@@ -54,6 +55,8 @@ function show(path: string, me: { name: string } | null) {
   return { router, calls };
 }
 
+const nameField = () => screen.findByRole<HTMLInputElement>('textbox', { name: copy.account.name.label });
+
 describe('/account (spec eigen-account)', () => {
   test('anoniem: naar /login met de terugweg', async () => {
     const { router } = show(accountPaths.account, null);
@@ -64,50 +67,38 @@ describe('/account (spec eigen-account)', () => {
     expect(router.state.location.search).toEqual({ redirect: accountPaths.account });
   });
 
-  test('AC-1: het profielmenu heeft "Mijn account" boven "Uitloggen" en opent /account', async () => {
-    const { router } = show('/', { name: 'Anna de Vries' });
-
-    // Radix opens the menu on keyboard or pointer, not on a bare click.
-    fireEvent.keyDown(await screen.findByRole('button', { name: 'Profielmenu AV' }), { key: 'Enter' });
-    const items = await screen.findAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toStrictEqual(['Mijn account', 'Uitloggen']);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Mijn account' }));
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toBeTruthy();
-    expect(router.state.location.pathname).toBe(accountPaths.account);
-  });
-
   test('de secties staan in de volgorde van de spec; de naam is ingevuld', async () => {
     show(accountPaths.account, { name: 'Anna de Vries' });
 
-    await screen.findByRole('heading', { level: 1, name: 'Mijn account' });
+    await screen.findByRole('heading', { level: 1, name: copy.account.title });
     // The sections appear once `me` and the sessions have loaded (timing only: the list of sessions was added).
-    await screen.findByRole('textbox', { name: 'Naam' });
+    await nameField();
     const sections = within(screen.getByRole('main')).getAllByRole('heading', { level: 2 });
-    expect(sections.map((heading) => heading.textContent).slice(0, 2)).toStrictEqual(['Naam', 'Wachtwoord']);
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Naam' }).value).toBe('Anna de Vries');
+    expect(sections.map((heading) => heading.textContent).slice(0, 2)).toStrictEqual([
+      copy.account.name.title,
+      copy.account.password.title,
+    ]);
+    expect((await nameField()).value).toBe('Anna de Vries');
   });
 
   test('AC-2: naam opslaan: PATCH /api/me, melding en nieuwe initialen in het profielmenu', async () => {
     const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
 
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Naam' }), { target: { value: 'Nieuwe Naam' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Naam opslaan' }));
+    fireEvent.change(await nameField(), { target: { value: 'Nieuwe Naam' } });
+    fireEvent.click(screen.getByRole('button', { name: copy.account.name.submit }));
 
-    expect((await screen.findByRole('status')).textContent).toBe('Je naam is opgeslagen.');
+    expect((await screen.findByRole('status')).textContent).toBe(copy.account.name.saved);
     expect(calls).toContainEqual({ method: 'PATCH', url: '/api/me', body: { name: 'Nieuwe Naam' } });
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Profielmenu NN' }).textContent).toBe('NN');
-    });
   });
 
   test('wachtwoord: herhaling anders geeft de spectekst en geen request', async () => {
     const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
+    const texts = copy.account.password;
 
-    fireEvent.change(await screen.findByLabelText('Huidig wachtwoord'), { target: { value: 'oud-wachtwoord' } });
-    fireEvent.change(screen.getByLabelText('Nieuw wachtwoord'), { target: { value: 'nieuw-wachtwoord-1' } });
-    fireEvent.change(screen.getByLabelText('Nieuw wachtwoord herhalen'), { target: { value: 'nieuw-wachtwoord-2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Wachtwoord wijzigen' }));
+    fireEvent.change(await screen.findByLabelText(texts.current), { target: { value: 'oud-wachtwoord' } });
+    fireEvent.change(screen.getByLabelText(texts.new), { target: { value: 'nieuw-wachtwoord-1' } });
+    fireEvent.change(screen.getByLabelText(texts.repeat), { target: { value: 'nieuw-wachtwoord-2' } });
+    fireEvent.click(screen.getByRole('button', { name: texts.submit }));
 
     expect(await screen.findByText('De wachtwoorden zijn niet gelijk.')).toBeTruthy();
     expect(calls.some((call) => call.url.includes('change-password'))).toBe(false);

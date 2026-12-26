@@ -7,6 +7,7 @@ import { authGateway } from '../../src/core/api/auth/index.ts';
 import { defineExporter } from '../../src/core/api/privacy/index.ts';
 import { exportContract } from '../../src/core/shared/account/contracts.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
+import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN, Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
@@ -226,27 +227,6 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
     // Only the role assignment at the creation of the account (core.role.assign, without actor).
     expect(body.kern.audit.map((regel) => [regel.actie, regel.actor])).toStrictEqual([['core.role.assign', 'systeem']]);
     expect(body.kern.sessies.length).toBeGreaterThanOrEqual(1);
-    expect(body.app['bestanden']).toStrictEqual([]);
-  });
-
-  test('privacy/AC-3: the template exporter for files: name, type, size, status and creation time of the own file', async () => {
-    const a = await seeded('Chimp');
-
-    const { body } = await exportOf(a.browser);
-
-    const bestanden = z
-      .array(
-        z.looseObject({
-          naam: z.string(),
-          type: z.string(),
-          grootte: z.number(),
-          status: z.string(),
-          aangemaakt: z.string(),
-        }),
-      )
-      .parse(body.app['bestanden']);
-    expect(bestanden).toHaveLength(1);
-    expect(bestanden[0]).toMatchObject({ naam: a.filename, type: 'application/pdf', grootte: 2048, status: 'ready' });
   });
 });
 
@@ -279,10 +259,6 @@ describe('privacy/AC-4: two users, no row of the other', () => {
     expect(exportB.body.kern.account.id).toBe(b.userId);
     expect(exportA.body.kern.sessies).toHaveLength(2);
     expect(exportA.body.kern.mails).toHaveLength(2);
-    const bestandenA = z.array(z.looseObject({ naam: z.string() })).parse(exportA.body.app['bestanden']);
-    const bestandenB = z.array(z.looseObject({ naam: z.string() })).parse(exportB.body.app['bestanden']);
-    expect(bestandenA.map((bestand) => bestand.naam)).toStrictEqual([a.filename]);
-    expect(bestandenB.map((bestand) => bestand.naam)).toStrictEqual([b.filename]);
   });
 
   test('privacy/AC-4 and privacy/AC-5: the row of B about A has actor ander without the ID of B; the own action of A has actor zelf and its doelId', async () => {
@@ -326,6 +302,7 @@ describe('privacy/AC-8: an exporter with an output outside its schema', () => {
       auth: authGateway(t.auth),
       withUser: t.withUser,
       services: createServices(t.auth),
+      rateLimits: RATE_LIMIT_MAX,
       log: (entry) => logged.push(entry),
       privacy: { exporters, erasers: [] },
     });

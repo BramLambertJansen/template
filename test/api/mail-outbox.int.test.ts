@@ -63,6 +63,8 @@ function authWith(sendInvitation: (invitation: Invitation) => Promise<void>): Au
     paths: accountPaths,
     sendInvitation,
     passwordHashing: testPasswordHashing,
+    // This Better Auth only sends mail and handles no sign-in, so the policy is never asked.
+    loginRequiresMfa: () => Promise.resolve(false),
   });
   extraAuths.push(auth);
   return auth;

@@ -59,6 +59,8 @@ describe('session.create.before (refuseBlockedUser)', () => {
       secret: 'x'.repeat(40),
       sendInvitation: () => Promise.resolve(),
       paths: defineAccountPaths({}),
+      // This test signs nobody in, so the policy is never asked.
+      loginRequiresMfa: () => Promise.resolve(false),
     },
     unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),
     unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),

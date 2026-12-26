@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
+import { clientIpHeaders, createAccount, endRateLimitWindow, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import {
   ageSessionsOf,
@@ -8,14 +8,18 @@ import {
   MAIL,
   mailSubjects,
   mailText,
-  openAccount,
   secondDevice,
   signIn,
 } from './support/eigen-account.ts';
+import { uiTexts } from '../src/core/web/copy/ui.ts';
 import { accountPaths } from '../src/shared/account.ts';
+import { errorTexts } from '../src/web/copy/errors.ts';
+import { copy } from '../src/web/copy/ui.ts';
 
 // Spec eigen-account, part 2: sessions and email address on the real stack (CSP on, mails from Mailpit, axe at 375 and
 // 1280 px). /change-email has a rate limit per IP and path (3 per 10 s): each test has its own IP (clientIpHeaders).
+const { sessions, email: emailTexts, confirmEmail } = copy.account;
+
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
@@ -27,13 +31,27 @@ function newAddress(): string {
 }
 
 async function requestEmailChange(page: Page, address: string): Promise<void> {
-  const field = page.getByRole('textbox', { name: 'Nieuw e-mailadres' });
+  const field = page.getByRole('textbox', { name: emailTexts.label, exact: true });
   await field.fill(address);
   await field.press('Enter');
 }
 
-const REQUESTED = (email: string) =>
-  `We hebben een bevestigingslink gestuurd naar ${email}. Daarna volgt een link naar het nieuwe adres.`;
+const sessionsRegion = (page: Page) => page.getByRole('region', { name: sessions.title, exact: true });
+const confirmButton = (page: Page) => page.getByRole('button', { name: confirmEmail.submit, exact: true });
+
+// The device that the row of the other session shows (the first cell, without the label of the current session).
+async function otherDevice(table: ReturnType<Page['getByRole']>): Promise<string> {
+  const row = table.getByRole('row').filter({ has: table.page().getByRole('button') });
+  return ((await row.getByRole('cell').first().textContent()) ?? '').trim();
+}
+
+// The button that ends the other session: its accessible name holds the device of its row.
+async function revokeButton(table: ReturnType<Page['getByRole']>) {
+  await expect(table.getByRole('row')).toHaveCount(3);
+  const device = await otherDevice(table);
+  const button = table.getByRole('button', { name: `${sessions.revoke} ${device}`, exact: true });
+  return { device, button };
+}
 
 test('eigen-account/AC-6: een andere sessie beëindigen via de dialoog; de eigen sessie heeft het label "Dit apparaat"', async ({
   browser,
@@ -43,23 +61,24 @@ test('eigen-account/AC-6: een andere sessie beëindigen via de dialoog; de eigen
   const user = await createAccount('user');
   await signIn(page, user);
   const other = await secondDevice(browser, user);
-  await openAccount(page);
+  await page.goto(accountPaths.account);
 
-  const table = page.getByRole('region', { name: 'Sessies' });
+  const table = sessionsRegion(page);
   await expect(table.getByRole('row')).toHaveCount(3);
-  await expect(table.getByText('Dit apparaat')).toHaveCount(1);
-  await expect(table.getByRole('button', { name: /Beëindigen/ })).toHaveCount(1);
+  await expect(table.getByText(sessions.current, { exact: true })).toHaveCount(1);
+  await expect(table.getByRole('button')).toHaveCount(1);
   await axeAtBothWidths(page);
 
-  await table.getByRole('button', { name: /Beëindigen/ }).click();
-  const dialog = page.getByRole('alertdialog', { name: 'Sessie beëindigen?' });
+  const { device, button } = await revokeButton(table);
+  await button.click();
+  const dialog = page.getByRole('alertdialog', { name: sessions.revokeDialog.title, exact: true });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(/^Het apparaat .+ wordt uitgelogd\.$/)).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Annuleren' })).toBeFocused();
+  await expect(dialog.getByText(sessions.revokeDialog.description(device), { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
   await axeAtBothWidths(page);
 
-  await dialog.getByRole('button', { name: 'Beëindigen' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'De sessie is beëindigd.' })).toBeVisible();
+  await dialog.getByRole('button', { name: sessions.revokeDialog.confirm, exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: sessions.revokeDialog.done })).toBeVisible();
   await expect(table.getByRole('row')).toHaveCount(2);
   expect((await other.request.get('/api/me')).status()).toBe(401);
   expect((await page.request.get('/api/me')).status()).toBe(200);
@@ -74,13 +93,12 @@ test('eigen-account/AC-6: Annuleren in de dialoog beëindigt niets en geeft de f
   await signIn(page, user);
   const other = await secondDevice(browser, user);
   await page.goto(accountPaths.account);
-  const table = page.getByRole('region', { name: 'Sessies' });
-  const trigger = table.getByRole('button', { name: /Beëindigen/ });
-  await trigger.click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Annuleren' }).click();
+  const { button } = await revokeButton(sessionsRegion(page));
+  await button.click();
+  await page.getByRole('alertdialog').getByRole('button', { name: uiTexts.cancel, exact: true }).click();
 
   await expect(page.getByRole('alertdialog')).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await expect(button).toBeFocused();
   expect((await other.request.get('/api/me')).status()).toBe(200);
 });
 
@@ -93,18 +111,18 @@ test('eigen-account/AC-7: "Alle andere sessies beëindigen" laat alleen "Dit app
   const second = await secondDevice(browser, user);
   const third = await secondDevice(browser, user);
   await page.goto(accountPaths.account);
-  const table = page.getByRole('region', { name: 'Sessies' });
+  const table = sessionsRegion(page);
   await expect(table.getByRole('row')).toHaveCount(4);
 
-  await page.getByRole('button', { name: 'Alle andere sessies beëindigen' }).click();
-  const dialog = page.getByRole('alertdialog', { name: 'Alle andere sessies beëindigen?' });
-  await expect(dialog.getByText('Je blijft alleen op dit apparaat ingelogd.')).toBeVisible();
+  await page.getByRole('button', { name: sessions.revokeOthers, exact: true }).click();
+  const dialog = page.getByRole('alertdialog', { name: sessions.revokeOthersDialog.title, exact: true });
+  await expect(dialog.getByText(sessions.revokeOthersDialog.description, { exact: true })).toBeVisible();
   await axeAtBothWidths(page);
-  await dialog.getByRole('button', { name: 'Beëindigen' }).click();
+  await dialog.getByRole('button', { name: sessions.revokeOthersDialog.confirm, exact: true }).click();
 
-  await expect(page.getByRole('status').filter({ hasText: 'Je andere sessies zijn beëindigd.' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: sessions.revokeOthersDialog.done })).toBeVisible();
   await expect(table.getByRole('row')).toHaveCount(2);
-  await expect(table.getByText('Dit apparaat')).toHaveCount(1);
+  await expect(table.getByText(sessions.current, { exact: true })).toHaveCount(1);
   expect((await second.request.get('/api/me')).status()).toBe(401);
   expect((await third.request.get('/api/me')).status()).toBe(401);
   expect((await page.request.get('/api/me')).status()).toBe(200);
@@ -118,30 +136,29 @@ test('eigen-account/AC-8: e-mailadres wijzigen met beide links; inloggen met het
   const user = await createAccount('user');
   await signIn(page, user);
   const other = await secondDevice(browser, user);
-  await openAccount(page);
-  await expect(page.getByText(`Huidig e-mailadres: ${user.email}`)).toBeVisible();
+  await page.goto(accountPaths.account);
+  await expect(page.getByText(emailTexts.current(user.email), { exact: true })).toBeVisible();
   const nieuw = newAddress();
 
   await requestEmailChange(page, nieuw);
-  await expect(page.getByRole('status').filter({ hasText: REQUESTED(user.email) })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: emailTexts.requested(user.email) })).toBeVisible();
   const oldMail = await mailText(user.email, MAIL.old);
   expect(oldMail).toContain(nieuw);
 
   await page.goto(await confirmLink(user.email, MAIL.old));
-  await expect(page.getByRole('heading', { level: 1, name: 'E-mailadres bevestigen' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: confirmEmail.title, exact: true })).toBeVisible();
   await axeAtBothWidths(page);
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(
-    page.getByText('Gelukt. Open nu de link die we naar je nieuwe e-mailadres hebben gestuurd.'),
-  ).toBeVisible();
+  await confirmButton(page).click();
+  await expect(page.getByText(confirmEmail.oldDone, { exact: true })).toBeVisible();
+  await endRateLimitWindow(user.email);
   await axeAtBothWidths(page);
 
   await page.goto(await confirmLink(nieuw, MAIL.next));
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByText('Je e-mailadres is gewijzigd.')).toBeVisible();
+  await confirmButton(page).click();
+  await expect(page.getByText(confirmEmail.newDone, { exact: true })).toBeVisible();
   await axeAtBothWidths(page);
-  await page.getByRole('link', { name: 'Naar Mijn account' }).click();
-  await expect(page.getByText(`Huidig e-mailadres: ${nieuw}`)).toBeVisible();
+  await page.getByRole('link', { name: confirmEmail.toAccount, exact: true }).click();
+  await expect(page.getByText(emailTexts.current(nieuw), { exact: true })).toBeVisible();
 
   expect((await other.request.get('/api/me')).status()).toBe(401);
   expect(await mailSubjects(user.email)).toContain(MAIL.changed);
@@ -150,10 +167,10 @@ test('eigen-account/AC-8: e-mailadres wijzigen met beide links; inloggen met het
   expect(await (await fresh.request.get('/api/me')).json()).toMatchObject({ email: nieuw });
   const stale = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   await stale.goto(accountPaths.login);
-  await stale.getByLabel('E-mailadres').fill(user.email);
-  await stale.getByLabel('Wachtwoord').fill(PASSWORD);
-  await stale.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(stale.getByRole('alert')).toHaveText('E-mailadres of wachtwoord klopt niet.');
+  await stale.getByLabel(copy.login.email, { exact: true }).fill(user.email);
+  await stale.getByLabel(copy.login.passwordLabel, { exact: true }).fill(PASSWORD);
+  await stale.getByRole('button', { name: copy.login.submit, exact: true }).click();
+  await expect(stale.getByRole('alert')).toHaveText(errorTexts.INVALID_CREDENTIALS);
   expect(csp).toStrictEqual([]);
 });
 
@@ -168,7 +185,7 @@ test('eigen-account/AC-9: een bezet adres geeft dezelfde melding; het bezette ad
 
   await requestEmailChange(page, owner.email);
 
-  await expect(page.getByRole('status').filter({ hasText: REQUESTED(user.email) })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: emailTexts.requested(user.email) })).toBeVisible();
   const taken = await mailText(user.email, MAIL.taken);
   expect(taken).toContain(owner.email);
   expect(await mailSubjects(user.email)).not.toContain(MAIL.old);
@@ -184,7 +201,7 @@ test('eigen-account/AC-10: een sessie ouder dan 10 minuten: "Log opnieuw in om d
   await requestEmailChange(page, newAddress());
 
   const alert = page.getByRole('alert');
-  await expect(alert).toHaveText('Log opnieuw in om dit te wijzigen.');
+  await expect(alert).toHaveText(errorTexts.SESSION_NOT_FRESH);
   await expect(alert).toBeFocused();
   expect(await mailSubjects(user.email)).not.toContain(MAIL.old);
 });
@@ -203,7 +220,7 @@ test('eigen-account/AC-11: anoniem met een geldige link: eerst /login, en er ver
   await anonymous.goto(link);
 
   await expect(anonymous).toHaveURL(new RegExp(`${accountPaths.login}\\?`));
-  await expect(anonymous.getByRole('button', { name: 'Bevestigen' })).toHaveCount(0);
+  await expect(confirmButton(anonymous)).toHaveCount(0);
   expect(await (await page.request.get('/api/me')).json()).toMatchObject({ email: user.email });
 });
 
@@ -221,11 +238,9 @@ test('eigen-account/AC-11: een andere ingelogde gebruiker: "Deze link is verlope
   const other = await secondDevice(browser, intruder);
 
   await other.goto(link);
-  await other.getByRole('button', { name: 'Bevestigen' }).click();
+  await confirmButton(other).click();
 
-  await expect(other.getByRole('alert')).toHaveText(
-    'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.',
-  );
+  await expect(other.getByRole('alert')).toHaveText(errorTexts.EMAIL_LINK_INVALID);
   expect(await mailSubjects(nieuw)).toStrictEqual([]);
   expect(await (await page.request.get('/api/me')).json()).toMatchObject({ email: user.email });
   expect(await (await other.request.get('/api/me')).json()).toMatchObject({ email: intruder.email });
@@ -235,13 +250,11 @@ test('axe: /email-bevestigen met een ongeldige link en /account op 375 en 1280 p
   const user = await createAccount('user');
   await signIn(page, user);
   await page.goto(`${accountPaths.emailConfirm}?token=ongeldig`);
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByRole('alert')).toHaveText(
-    'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.',
-  );
+  await confirmButton(page).click();
+  await expect(page.getByRole('alert')).toHaveText(errorTexts.EMAIL_LINK_INVALID);
   await axeAtBothWidths(page);
 
   await page.goto(accountPaths.account);
-  await expect(page.getByRole('region', { name: 'Sessies' })).toBeVisible();
+  await expect(sessionsRegion(page)).toBeVisible();
   await axeAtBothWidths(page);
 });

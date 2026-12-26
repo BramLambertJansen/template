@@ -17,6 +17,9 @@ const auth = createAuth({
   databaseUrl: required('AUTH_DATABASE_URL'),
   sendInvitation: () => Promise.resolve(),
   paths: accountPaths,
+  // This process handles no sign-in (it creates accounts), so the policy is never asked. A real one would need the
+  // database as api_user, which this process does not have.
+  loginRequiresMfa: () => Promise.resolve(false),
 });
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 
@@ -131,6 +134,18 @@ export async function setInvitationState(email: string, state: 'wachtrij' | 'ver
     [email],
   );
   if (rowCount !== 1) throw new Error(`geen uitnodigingsrij voor ${email}`);
+}
+
+// Ends the `duur` rate limit window of this account: the server of the browser tests has the limits of the app, which
+// an app may lower to 1. Call it directly after the answer to a `duur` call that another one follows: later the purge may
+// have removed the row. An update, because a policy allows a delete only of an expired window.
+export async function endRateLimitWindow(email: string): Promise<void> {
+  const { rowCount } = await migrator.query(
+    `update app.rate_limits set window_start = window_start - interval '60 seconds'
+     where key = 'duur:' || (select id from better_auth."user" where lower(email) = lower($1))`,
+    [email],
+  );
+  if (rowCount !== 1) throw new Error(`no duur rate limit row for ${email}`);
 }
 
 function idOfFirst(found: unknown): string | null {

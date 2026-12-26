@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { accountContracts } from '../../src/shared/account.ts';
+import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import {
   APP_ORIGIN,
@@ -43,7 +44,13 @@ afterEach(async () => {
 });
 
 function call(user: TestUser, path: string, body?: unknown): Promise<Response> {
-  const app = buildApp({ appOrigin: APP_ORIGIN, auth: user.auth, withUser: db.withUser, services });
+  const app = buildApp({
+    appOrigin: APP_ORIGIN,
+    auth: user.auth,
+    withUser: db.withUser,
+    services,
+    rateLimits: RATE_LIMIT_MAX,
+  });
   const init: RequestInit =
     body === undefined
       ? {}

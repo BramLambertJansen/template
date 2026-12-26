@@ -1,16 +1,18 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { uiTexts } from '../src/core/web/copy/ui.ts';
 import { SESSION_IDLE_WARNING_SECONDS as WARNING } from '../src/core/shared/limits.ts';
 import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 
 // Spec idle-sign-out: the automatic sign-out against the real stack. The browser has a fake clock (also after a page
 // load); the server clock does not move, so its session really lives. All times follow from IDLE_SIGN_OUT_SECONDS.
-const ENDED = 'Je sessie is verlopen. Log opnieuw in.';
 const EXPIRED_ACCOUNT = new RegExp(
   `${accountPaths.login}\\?(?=.*redirect=${encodeURIComponent(accountPaths.account)})(?=.*sessie=verlopen)`,
 );
+const { idleSignOut } = copy;
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
@@ -29,8 +31,9 @@ async function pass(context: BrowserContext, seconds: number): Promise<void> {
 const passTheEnd = (context: BrowserContext) => context.clock.fastForward(IDLE * 1000);
 
 const toWarning = (context: BrowserContext) => pass(context, IDLE - WARNING);
-const warningOn = (page: Page) => page.getByRole('alertdialog', { name: 'Ben je er nog?' });
-const nameOn = (page: Page) => page.getByRole('textbox', { name: 'Naam' });
+const warningOn = (page: Page) => page.getByRole('alertdialog', { name: idleSignOut.title, exact: true });
+const nameOn = (page: Page) => page.getByRole('textbox', { name: copy.account.name.label, exact: true });
+const stayOn = (page: Page) => warningOn(page).getByRole('button', { name: idleSignOut.stay, exact: true });
 
 async function onAccount(page: Page, account?: TestAccount): Promise<TestAccount> {
   const user = account ?? (await createAccount('user'));
@@ -41,16 +44,16 @@ async function onAccount(page: Page, account?: TestAccount): Promise<TestAccount
 }
 
 async function expectSignInScreen(page: Page): Promise<void> {
-  await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: copy.login.submit, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveCount(0);
 }
 
 // On the sign-in screen that is already there, so the return path stays in the address.
 async function signInHere(page: Page, account: TestAccount): Promise<void> {
-  await page.getByLabel('E-mailadres').fill(account.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(page.getByRole('button', { name: 'Profielmenu' })).toBeVisible();
+  await page.getByLabel(copy.login.email, { exact: true }).fill(account.email);
+  await page.getByLabel(copy.login.passwordLabel, { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: copy.login.submit, exact: true }).click();
+  await expect(page).not.toHaveURL((url) => url.pathname === accountPaths.login);
 }
 
 const blockSignOut = (context: BrowserContext) => context.route('**/api/auth/sign-out', (route) => route.abort());
@@ -66,6 +69,7 @@ test('idle-sign-out/AC-31: a form with unsaved text ends on the sign-in screen w
   });
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=patronen');
+  // The example forms of /design-system are of the kit and have fixed texts.
   const detail = page.getByRole('region', { name: 'Detail bekijken en bewerken' });
   await detail.getByRole('button', { name: 'Contactgegevens bewerken' }).click();
   await detail.getByRole('textbox', { name: 'Naam', exact: true }).fill('Half getypt');
@@ -75,7 +79,7 @@ test('idle-sign-out/AC-31: a form with unsaved text ends on the sign-in screen w
   expect((await signedOut).status()).toBe(200);
 
   await expectSignInScreen(page);
-  await expect(page.getByText(ENDED)).toBeVisible();
+  await expect(page.getByText(copy.login.sessionExpired, { exact: true })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?(?=.*redirect=)(?=.*sessie=verlopen)`));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(detail).toHaveCount(0);
@@ -116,7 +120,7 @@ test('idle-sign-out/AC-33: after signing in again the user is on the screen of t
   await signInHere(page, user);
 
   await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mijn account');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.account.title);
 });
 
 test('idle-sign-out/AC-34: typing in one tab keeps a second tab from the warning', async ({ context, page }) => {
@@ -147,7 +151,7 @@ test('idle-sign-out/AC-41: an answer to the warning in one tab closes it in the 
   await expect(warningOn(page)).toBeVisible();
   await expect(warningOn(second)).toBeVisible();
 
-  await warningOn(page).getByRole('button', { name: 'Ingelogd blijven' }).click();
+  await stayOn(page).click();
 
   await expect(warningOn(page)).toBeHidden();
   await expect(warningOn(second)).toBeHidden();
@@ -160,7 +164,7 @@ test('idle-sign-out/AC-35: after "Ingelogd blijven" the focus and the typed text
   await onAccount(page);
   await nameOn(page).fill('Half getypt');
   await toWarning(context);
-  const stay = warningOn(page).getByRole('button', { name: 'Ingelogd blijven' });
+  const stay = stayOn(page);
   await expect(stay).toBeFocused();
 
   await stay.click();
@@ -177,12 +181,11 @@ test('idle-sign-out/AC-36: Tab stays inside the open warning and axe finds no vi
   await onAccount(page);
   await toWarning(context);
   const warning = warningOn(page);
-  const stay = warning.getByRole('button', { name: 'Ingelogd blijven' });
-  await expect(stay).toBeFocused();
+  await expect(stayOn(page)).toBeFocused();
 
-  for (const name of ['Uitloggen', 'Sluiten', 'Ingelogd blijven']) {
+  for (const name of [idleSignOut.signOut, uiTexts.close, idleSignOut.stay]) {
     await page.keyboard.press('Tab');
-    await expect(warning.getByRole('button', { name })).toBeFocused();
+    await expect(warning.getByRole('button', { name, exact: true })).toBeFocused();
   }
 
   await axeAtBothWidths(page);
@@ -200,7 +203,7 @@ test('idle-sign-out/AC-53: offline at the end only the text is there; back onlin
 
   await passTheEnd(context);
 
-  await expect(page.locator('body')).toHaveText(ENDED, { useInnerText: true });
+  await expect(page.locator('body')).toHaveText(idleSignOut.ended, { useInnerText: true });
 
   await context.setOffline(false);
 

@@ -113,6 +113,121 @@ export function appContent(file: string, text: string, texts: AppTexts): string[
   });
 }
 
+/** What a test of the account module may not write out (spec account-module, "Closing (PR 7)"). */
+export interface AccountRules {
+  /** The default paths of the module, without `home`. */
+  readonly paths: readonly string[];
+  /** The texts of the module and the role labels; empty where the texts are not checked. */
+  readonly texts: ReadonlySet<string>;
+  /** The fixed parts of the text functions. */
+  readonly fragments: readonly string[];
+}
+
+export interface AccountFinding {
+  readonly file: string;
+  readonly line: number;
+  /** A default path, a text of the module, a group of `copy` of the app, or a route of the app that is opened. */
+  readonly kind: 'path' | 'text' | 'group' | 'route';
+  readonly text: string;
+}
+
+const APP_GROUPS = new Set(['nav', 'menu', 'home', 'dashboard', 'files']);
+const FRAGMENT_LENGTH = 8;
+const SENTINEL = '\u0000';
+
+/** The fixed parts of every text function, at any depth, from the length at which they tell a text apart. */
+export function textFragments(value: unknown): string[] {
+  if (typeof value === 'function') {
+    const all = Array.from({ length: value.length }, () => SENTINEL);
+    // A second call with the later arguments empty reaches the branch that a flag adds nothing in.
+    const calls = [all, all.map((arg, index) => (index === 0 ? arg : ''))];
+    const parts = calls.flatMap((args) => String(Reflect.apply(value, undefined, args)).split(SENTINEL));
+    return [...new Set(parts.filter((part) => part.length >= FRAGMENT_LENGTH))];
+  }
+  return typeof value === 'object' && value !== null ? Object.values(value).flatMap(textFragments) : [];
+}
+
+/** True for the title of a test or a group: the first argument of `test`, `it` or `describe`, however it is chained. */
+function isTitle(node: ts.Node): boolean {
+  let expression: ts.Node = node;
+  while (ts.isTemplateSpan(expression.parent) || ts.isTemplateExpression(expression.parent))
+    expression = expression.parent;
+  if (ts.isTemplateHead(node)) expression = node.parent;
+  const call = expression.parent;
+  if (!ts.isCallExpression(call) || call.arguments[0] !== expression) return false;
+  let callee: ts.Expression = call.expression;
+  while (ts.isPropertyAccessExpression(callee) || ts.isCallExpression(callee)) callee = callee.expression;
+  return ts.isIdentifier(callee) && ['test', 'it', 'describe'].includes(callee.text);
+}
+
+type Written =
+  ts.StringLiteralLike | ts.RegularExpressionLiteral | ts.TemplateHead | ts.TemplateMiddle | ts.TemplateTail;
+
+/** A string literal, a fixed part of a template, or a pattern. */
+const isWritten = (node: ts.Node): node is Written =>
+  ts.isStringLiteralLike(node) ||
+  ts.isRegularExpressionLiteral(node) ||
+  ts.isTemplateHead(node) ||
+  ts.isTemplateMiddle(node) ||
+  ts.isTemplateTail(node);
+
+const writtenText = (node: Written): string => (ts.isRegularExpressionLiteral(node) ? plainText(node) : node.text);
+
+/** A path in whole segments: the end, `/`, `?` or `#` follows. A pattern holds it anywhere, other text begins with it. */
+function holdsPath(node: Written, value: string): boolean {
+  if (ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) return false;
+  const whole = `${value}(?=$|[/?#])`;
+  return new RegExp(ts.isRegularExpressionLiteral(node) ? whole : `^${whole}`).test(writtenText(node));
+}
+
+function holdsText(node: Written, { texts, fragments }: AccountRules): boolean {
+  if (texts.size === 0) return false;
+  const value = writtenText(node);
+  if (fragments.some((fragment) => value.includes(fragment))) return true;
+  const partOfOne = (): boolean => [...texts].some((known) => known.includes(value));
+  if (ts.isRegularExpressionLiteral(node)) return (value.match(/\p{L}/gu)?.length ?? 0) >= 4 && partOfOne();
+  return texts.has(value) || (value.length >= FRAGMENT_LENGTH && value.includes(' ') && partOfOne());
+}
+
+/** `/` as a whole value, or the files screen of the app. */
+function opensAppRoute(node: Written): boolean {
+  if (holdsPath(node, '/bestanden')) return true;
+  return ts.isStringLiteralLike(node) && /^\/(?:$|[?#])/.test(node.text);
+}
+
+function writtenKinds(node: Written, rules: AccountRules): AccountFinding['kind'][] {
+  const kinds: AccountFinding['kind'][] = [];
+  if (rules.paths.some((value) => holdsPath(node, value))) kinds.push('path');
+  if (holdsText(node, rules)) kinds.push('text');
+  if (opensAppRoute(node)) kinds.push('route');
+  return kinds;
+}
+
+/** `copy.menu`, `copy['menu']` and `const { menu } = copy`: the group of the app that is read, or null. */
+function appGroup(node: ts.Node): string | null {
+  let name: string | null = null;
+  let object: ts.Node | undefined;
+  if (ts.isPropertyAccessExpression(node)) [object, name] = [node.expression, node.name.text];
+  else if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression))
+    [object, name] = [node.expression, node.argumentExpression.text];
+  else if (ts.isBindingElement(node) && ts.isVariableDeclaration(node.parent.parent))
+    [object, name] = [node.parent.parent.initializer, (node.propertyName ?? node.name).getText()];
+  const isCopy = object !== undefined && ts.isIdentifier(object) && object.text === 'copy';
+  return isCopy && name !== null && APP_GROUPS.has(name) ? `copy.${name}` : null;
+}
+
+/** Every place in a test where it writes out what an app can change. Comments and test titles do not count. */
+export function accountContent(file: string, text: string, rules: AccountRules): AccountFinding[] {
+  const source = parse(file, text);
+  return nodesOf(source).flatMap((node) => {
+    const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+    const group = appGroup(node);
+    if (group !== null) return [{ file, line, kind: 'group' as const, text: group }];
+    if (!isWritten(node) || isTitle(node)) return [];
+    return writtenKinds(node, rules).map((kind) => ({ file, line, kind, text: writtenText(node) }));
+  });
+}
+
 const reachesApp = (file: string, specifier: string): boolean => {
   if (specifier.startsWith('#')) return true;
   if (!specifier.startsWith('.')) return false;
