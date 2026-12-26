@@ -121,7 +121,7 @@ The release notes of each later release then name that one, and R11 and R13 poin
 | Release | Judged | Proves | Does not prove |
 |---|---|---|---|
 | old | in the history of `main` of the starter; its files give the release hash of the card on `origin/main`, and its card has the same `starter`, `kit`, `tag` and `commit` | every file but the card is the one this app got: a tag that moved to other files is seen | the lists on its card. The plan does not use them: classes come from `.kit/classes.json`, which the hash covers, and birth hashes from `origin/main` |
-| new | in the history of `main` of the starter; its files give the hash in its own card; that card names this tag, this starter and a full commit of the kit; it holds only plain files | its files belong with the hash on its card: no stray tag, no file changed by hand without the card. The update code then judges the whole card and the classes (N3) | that its tag never moved: this app has not seen it before. That the owner made it: whoever can write to the starter can make a release that fits. That the kit commit on its card is the source |
+| new | in the history of `main` of the starter; its files give the hash in its own card; that card names this tag, this starter and a full commit of the kit; it holds only plain files, on ordinary paths: no empty, `.`, `..` or `.git` part in any capitals, not absolute, no backslash or control character | its files belong with the hash on its card: no stray tag, no file changed by hand without the card. The update code then judges the whole card and the classes (N3) | that its tag never moved: this app has not seen it before. That the owner made it: whoever can write to the starter can make a release that fits. That the kit commit on its card is the source |
 
 - The app never asks the kit, so it cannot compare the kit commit. The starter does, when a release lands there ([check-kit-starter](check-kit-starter.md)).
 - "Only from the starter" is as strong as `https`, GitHub and the settings of the machine. The `.gitconfig` of the user may send the address elsewhere, as for every `git` command.
@@ -190,7 +190,7 @@ The first row that matches counts. "Any" under Old is a file that the old releas
 | A package of the new release that the app has in both sections | the version in `dependencies` counts, as for pnpm; the other one goes and is named. Then the first row below that fits |
 | A tied package | always the version of the kit, also when the app raised it or took it out; a version that the app chose itself is named |
 | A package that the app took out | stays out, and the last step blocks it |
-| A package of the kit | takes the change of one side; both changed: the higher version, named with the other. It stands in the section of the kit and leaves the other one, also when it was the app's own until now |
+| A package of the kit | takes the change of one side; both changed: the higher version, named with the other. It stands in the section of the kit and leaves the other one, also when it was the app's own until now; a move to `devDependencies` is named |
 | A package that the new release no longer has | goes and is named with its version, also when the app had raised it (OV-2) |
 | An own package or script | stays, in any form |
 
@@ -201,7 +201,7 @@ The result has the plain form: the keys and scripts of the kit in its order, the
 
 **`pnpm-workspace.yaml`, `osv-scanner.toml` and `ruleset.json`.** First `mergedLines()` judges the file of the app against the *old* release. Each line is a block, and the file is not merged: a line of the kit was edited, and a merge would quietly put it back. Otherwise the result is the text of the new release with the own entries of the app:
 
-- in `pnpm-workspace.yaml` after the last entry of the kit in the same list; a list that the kit does not have comes at the end, with its header;
+- in `pnpm-workspace.yaml` after the last entry of the kit in the same list; a list that the new release does not have comes at the end, always under its own header, also when the header was the kit's and the kit dropped the list;
 - in `osv-scanner.toml` the own blocks after those of the kit;
 - in `ruleset.json` the own checks after the last one of the kit, one line each in the same layout. Not with `JSON.stringify`: Prettier refuses that form, and `format:check` is required (tried).
 
@@ -248,8 +248,9 @@ The update code stops, with exit 1 and on stdout, before it makes a plan. With N
 | Id | When | Text |
 |---|---|---|
 | N1 | `origin/main` is not in the history of `HEAD` | `kit:update: this branch misses commits of origin/main. Start a new branch from it. Nothing was written.` |
-| N2 | the card on `HEAD` is not that of `origin/main` | `kit:update: the birth card on this branch is not the one on origin/main. Start a new branch from origin/main. Nothing was written.` |
+| N2 | the card on `HEAD` is not that of `origin/main`, in mode or in content | `kit:update: the birth card on this branch is not the one on origin/main. Start a new branch from origin/main. Nothing was written.` |
 | N3 | `readRelease()` of the new release fails, or says that the card does not fit | `kit:update: kit release <new tag> is not whole or does not fit its own birth card. Do not use it; report it as a kit lesson. Nothing was written.` |
+| N4 | a shared file on `HEAD` has bytes that are not UTF-8 | `kit:update: <path> is not in UTF-8, so it cannot be merged. Save it as UTF-8, commit, and run this again. Nothing was written.` |
 
 The line of a block. There is no `--take-kit` yet, so each says what can be done now:
 
@@ -271,6 +272,8 @@ The notes:
 | A tied package | `package.json: <package> becomes <version> of the kit. You had <version>.` |
 | A package in both sections | `package.json: <package> <version> in devDependencies goes: it stood in both sections.` |
 | A dropped package | `package.json: <package> <version> goes: the kit no longer has it. Add it again when your own code uses it.` |
+| A package that goes from `dependencies` to `devDependencies` | `package.json: <package> moves to devDependencies, as the kit has it. The production image does not install it.` |
+| A script of the kit that goes, tied or not | `package.json: the script <name> goes: the kit no longer has it.` |
 | An entry that is now the kit's | `<file>: your own <entry> goes: the kit has it now.` When the lines differ, with after it ` You had <own lines>, the kit has <lines of the kit>.`, joined with `, ` |
 | A comment that does not come along | `<file>: your comment does not come along: <line>` |
 | An adopted addition | `docs/app-skills/<name>.md: the kit took over an addition to <name>. Look whether yours can go.` |
@@ -365,6 +368,8 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-45** (risk) — Given an own entry that the new release has too, then it stands there once, with the value of the kit, and the note names it; each for `allowBuilds` with another value, a list with versions, an advisory and a required check. With another value, `ignoreUntil` or `reason`, or a comment behind the entry, the note shows both; with the same lines it does not. Each own comment line above such an entry, and one that stands above no own entry, gets its own note. Test: `test/scripts/kit-plan-shared.test.ts`
 - **kit-update/AC-46** (risk) — Given a line, block or check of the old release that the app changed or removed in each of the three files, then a block with the line of `check:kit` and no action on it. Test: `test/scripts/kit-plan-shared.test.ts`
 - **kit-update/AC-81** (risk) — Given an own entry between a comment of the kit and its entry, then that comment stands in the result once, where the kit has it, and gets no note; and given a kit that changed only a comment in `pnpm-workspace.yaml`, then the new text with the own entries. Test: `test/scripts/kit-plan-shared.test.ts`
+- **kit-update/AC-84** (risk) — Given a list of the kit in `pnpm-workspace.yaml` with an own entry, and a new release that drops that list, then the header and the own entry at the end and no block; each with the other list as the last one in the file, with an own other list above it, and with a setting as the last line. Test: `test/scripts/kit-plan-shared.test.ts` (new)
+- **kit-update/AC-85** (risk) — Given a package that goes from `dependencies` to `devDependencies`, each of the kit and an own one that the kit starts to bring, and a script of the kit that the new release drops, then the note of each. Test: `test/scripts/kit-plan-shared.test.ts` (new)
 - **kit-update/AC-82** (risk) — Given an own package in both sections that the new release brings, then the version in `dependencies` is compared, the package stands once in the section of the kit, and the note names the other version; each for an ordinary and a tied package. Test: `test/scripts/kit-plan-shared.test.ts`
 
 **Against the real check**
@@ -373,6 +378,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-48** (risk) — Given an app with own files, own additions to all four shared files and a raised kit package, and a new release with one case of every row that gives an action, then no block, and the check is green. Test: `test/scripts/kit-plan-real.test.ts`
 - **kit-update/AC-49** (risk) — Given the real assembly as new release, an old release made from it with files changed, removed and added, and the app of AC-48 on that, then no block, and the check is green. Test: `test/scripts/kit-plan-real.test.ts`
 - **kit-update/AC-50** (risk) — Given a block `edited`, `taken`, `taken over` or `check:kit`, and the other actions carried out, then the check is red on that path; each. So no block is made up. Test: `test/scripts/kit-plan-real.test.ts`
+- **kit-update/AC-86** — Given the real assembly, then each list of `pnpm-workspace.yaml` that an app may add to stands there as a bare `<list>:` when it stands there, once, and every ignored advisory in the form that `kit-merged.mjs` reads. The merge relies on it. Test: `test/scripts/kit-plan-real.test.ts` (new)
 - **kit-update/AC-83** (risk) — Given `kit-plan.mjs` and `kit-plan-shared.mjs`, then the path table gives each the level `besluit-pr` by its own entry, and `.github/CODEOWNERS` names each. Test: `test/scripts/kit-plan-real.test.ts`
 
 **What is printed** (`kit-plan-show.mjs`, with the call of the contract typed out in the test)
@@ -380,9 +386,10 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-51** (risk) — Given an update that fits, with a line in every section, then exit 0 and exactly the text of "The messages". Test: `test/scripts/kit-plan-show.test.ts` (new)
 - **kit-update/AC-52** (risk) — Given an update with every kind of block, then exit 1 and exactly the text with all of them. Test: `test/scripts/kit-plan-show.test.ts` (new)
 - **kit-update/AC-53** (risk) — Given a newline with `::error::`, `##[error]`, an escape character and 300 characters, each in a path, a script name, a package name, a version, a comment line and the name of an adopted addition, then the output has one line for it, written as `shown()` gives it. Test: `test/scripts/kit-plan-show.test.ts` (new)
-- **kit-update/AC-54** (risk) — Given a branch without the last commit of `origin/main`, then exit 1 with N1; given another card on `HEAD`, then N2. Test: `test/scripts/kit-plan-show.test.ts` (new)
+- **kit-update/AC-54** (risk) — Given a branch without the last commit of `origin/main`, then exit 1 with N1; given another card on `HEAD`, or a symlink there, then N2. Test: `test/scripts/kit-plan-show.test.ts` (new)
 - **kit-update/AC-55** (risk) — Given a missing argument, or an old or new commit that is not in the repository, then exit 2 and an empty stdout; each. Test: `test/scripts/kit-plan-show.test.ts` (new)
 - **kit-update/AC-79** (risk) — Given a new release whose release hash is right, with a missing entry in `kitFiles`, a wrong value in `seedFiles`, or a file that `.kit/classes.json` does not name, then exit 1 with N3; each. Test: `test/scripts/kit-plan-show.test.ts` (new)
+- **kit-update/AC-87** (risk) — Given a byte `E9` in the `name` of `package.json` and in a comment of `pnpm-workspace.yaml`, then exit 1 with N4; each. Test: `test/scripts/kit-plan-show.test.ts` (new)
 
 **The launcher** (`kit-update.mjs`, in an app on disk)
 
@@ -399,7 +406,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-66** (risk) — Given no `origin/main`, no card, a card that is a symlink or lacks a field, a trial, or another starter on the card, then R2 to R5 without a fetch; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
 - **kit-update/AC-67** (risk) — Given a starter that cannot be reached, no old tag, no new tag, and an old and a new tag beside `main`, then R7 to R9; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
 - **kit-update/AC-68** (risk) — Given an old tag that now has another file, or a card with another commit, then R10; each, and no code of a release runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
-- **kit-update/AC-69** (risk) — Given a new release with a changed file and its old card, a card that names another tag, another starter or no full commit, no card, or a symlink among its files, then R11; each, and none of its code runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
+- **kit-update/AC-69** (risk) — Given a new release with a changed file and its old card, a card that names another tag, another starter or no full commit, no card, a symlink among its files, or a path that is not ordinary (`../x`, `.GIT/config`, one with a backslash, one with a newline), then R11; each, and none of its code runs. Test: `test/scripts/kit-update-trust.test.ts` (new)
 - **kit-update/AC-70** (risk) — Given a new release without `kit-plan-show.mjs`, then R12. Test: `test/scripts/kit-update-trust.test.ts` (new)
 - **kit-update/AC-71** (risk) — Given update code that ends with 2, by a signal, with 1 after an uncaught error, with 0 and no text, or with 0 and other first words, then R13 and nothing of its stdout or stderr; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
 - **kit-update/AC-80** (risk) — Given a `PATH` with only `node_modules/.bin`, a `PATH` without a `git`, or a `TMPDIR` that does not exist, then R14 and nothing of the text of Node; each. Test: `test/scripts/kit-update-trust.test.ts` (new)
@@ -428,6 +435,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 
 ### Known limits
 
+- Names are compared after `toLowerCase()`: `ß` and `ss` count as two names, although some disks take them as one. An app that already has two files that differ only in capitals does not work on a Mac, and the plan does not look for those.
 - **It fits is not: it works.** The plan compares files. Whether the code of the app still runs with the new kit is for the checks after the update.
 - **The launcher is a file in the app**, so an edited copy proves nothing. `check:kit` names it in the PR.
 - An app from a release without this command has no launcher (OV-1).
@@ -490,10 +498,10 @@ The command fetches both releases from the starter repository and runs the scrip
 
 ## Test plan
 
-**Two PRs (OV-3).** 1a is the plan as data: AC-1 to AC-50, AC-76 to AC-78 and AC-81 to AC-83 (56). Nothing runs it and the two modules do not ship yet. 1b is the command: AC-51 to AC-75, AC-79 and AC-80 (27).
+**Two PRs (OV-3).** 1a is the plan as data: AC-1 to AC-50, AC-76 to AC-78 and AC-81 to AC-86 (59). Nothing runs it and the two modules do not ship yet. 1b is the command: AC-51 to AC-75, AC-79, AC-80 and AC-87 (28).
 
 **Permanent.** The criteria above, offline. `planUpdate()` and `mergeShared()` get trees in memory, because that costs a millisecond and a git repository a second. The launcher and `kit-plan-show.mjs` run as processes, on the harness of `test/scripts/check-kit-fixture.ts` with releases of their own. Before the tests the developer puts the modules there as stubs with the signatures above: an empty plan, and exit code 1.
-AC-29 (on `mergeShared()`) and AC-74 pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-47, AC-49, AC-72 to AC-75 and AC-83.
+AC-29 (on `mergeShared()`) and AC-74 pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-47, AC-49, AC-72 to AC-75, AC-83 and AC-86.
 
 Commands: `pnpm exec vitest run test/scripts/kit-plan.test.ts test/scripts/kit-plan-shared.test.ts test/scripts/kit-plan-real.test.ts test/scripts/kit-plan-show.test.ts test/scripts/kit-update-command.test.ts test/scripts/kit-update-trust.test.ts test/scripts/kit-update-ships.test.ts test/scripts/check-kit*.test.ts test/scripts/starter-started-scripts.test.ts test/scripts/starter-manifest.test.ts test/scripts/starter-release-boundary.test.ts`, then `pnpm typecheck`, `pnpm lint` and `pnpm ratchet`.
 
