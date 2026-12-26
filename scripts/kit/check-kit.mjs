@@ -6,7 +6,7 @@
 // Only `node:` modules and kit-card.mjs. The messages are the tables "Edge cases" of the two specs.
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { blobs, blobText, CARD, checkText, entriesOf, gitBytes, isFile, objectIn } from './kit-card.mjs';
@@ -141,7 +141,7 @@ function resultTag(gitDir, tree, mainTag) {
 
 /** One fetch of `main` and the tag of a repository; a tag that is not there is an absent ref. @param {string} gitDir @param {string} name @param {string} tag */
 function fetchStarter(gitDir, name, tag) {
-  const inherited = Object.entries(process.env).filter(([name]) => !REPOSITORY_VARIABLES.has(name));
+  const inherited = Object.entries(process.env).filter(([variable]) => !REPOSITORY_VARIABLES.has(variable));
   const config = NETWORK_CONFIG.flatMap((setting) => ['-c', setting]);
   const refspecs = ['+refs/heads/main:refs/starter/main', `+refs/tags/${tag}*:refs/starter/tags/${tag}*`];
   const args = ['--git-dir', gitDir, 'fetch', '-q', '--no-tags', '--no-recurse-submodules'];
@@ -321,7 +321,8 @@ function check(dir) {
 /** The outcome of a run; anything unexpected is red and says nothing of what git or Node said. */
 function outcome() {
   try {
-    const dir = mkdtempSync(path.join(tmpdir(), 'check-kit-'));
+    // The real path: started through a symlink, the assembler does nothing and still ends with 0.
+    const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'check-kit-')));
     try {
       return check(dir);
     } finally {
