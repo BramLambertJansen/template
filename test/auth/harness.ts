@@ -32,6 +32,8 @@ export interface TestAppOptions {
   readonly files?: FilesConfig;
   // Idle time of a session (spec idle-sign-out); without it the default of createAuth.
   readonly sessionIdleSeconds?: number;
+  // Mail server of this app (spec eigen-account, AC-33 to AC-36); without it SMTP_URL.
+  readonly smtpUrl?: string;
 }
 
 // Sets lock_timeout as a session parameter in the connection URL (pg passes `options` on in the startup packet).
@@ -43,7 +45,8 @@ export function connectionUrl(url: string, { lockTimeoutMs }: TestAppOptions = {
 }
 
 export function createTestApp(options: TestAppOptions = {}) {
-  const sendMail = createSmtpMailer(required('SMTP_URL'), 'no-reply@template.test', { requireTls: false });
+  const smtpUrl = options.smtpUrl ?? required('SMTP_URL');
+  const sendMail = createSmtpMailer(smtpUrl, 'no-reply@template.test', { requireTls: false });
   const pool = createPool(connectionUrl(required('DATABASE_URL'), options));
   const withUser = createWithUser(pool);
   const auth = createAuth({

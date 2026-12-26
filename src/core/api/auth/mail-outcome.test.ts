@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
-import { captureMailError, MailSendError, runWithMailOutcome } from './mail-outcome.ts';
+import {
+  captureMailError,
+  type MailOutcome,
+  mailMatchesExpectation,
+  MailSendError,
+  runWithMailOutcome,
+} from './mail-outcome.ts';
 
 // The helper around sendResetPassword (spec mail-outbox, part B, OV-13, outbox/AC-38): Better Auth logs every error the
 // callback throws, and an SMTP rejection often carries the address or the envelope. Inside a context captureMailError catches
@@ -121,6 +127,24 @@ describe('captureMailError inside a context', () => {
 
     expect(error).toBeInstanceOf(Error);
     expect(error instanceof Error ? error.message : '').toBe('work failed');
+  });
+});
+
+// Spec eigen-account: a caller that does not expect one kind of mail leaves `expected` out. Typed here with it
+// optional, so that this compiles whether or not the signature already allows it.
+const withoutExpected = unsafeCast<<T>(work: () => T | Promise<T>) => Promise<MailOutcome<T>>>(
+  runWithMailOutcome,
+  'test: call runWithMailOutcome without its second argument',
+);
+
+describe('runWithMailOutcome without an expected mail', () => {
+  test('eigen-account/AC-37: both kinds of mail match and nothing counts as skipped', async () => {
+    const outcome = await withoutExpected(() => [
+      mailMatchesExpectation('invitation'),
+      mailMatchesExpectation('reset'),
+    ]);
+
+    expect(outcome).toStrictEqual({ value: [true, true], failed: false, skipped: false });
   });
 });
 
