@@ -26,7 +26,7 @@ n/a — no API route or error code. The screen route `src/web/routes/_app/design
 - `src/web/features/design-system/design-system-page.tsx` — existing page, PageHeader and example sections.
 - `src/web/features/design-system/component-index.tsx` — search field, status and "Toon" button.
 - `src/web/features/design-system/example-targets.ts` — groups with a focus target; every group gets a `vak`.
-- `src/web/ui/section.tsx` — Section with the optional props `description` and `framed`; existing calls do not change.
+- `src/core/web/ui/section.tsx` — Section with the optional props `description` and `framed`; existing calls do not change.
 - `src/core/web/ui/tabs.tsx` — controlled Tabs (`value`, `onValueChange`); all panels rendered, inactive ones with `hidden`.
 
 ## Acceptance criteria
@@ -83,7 +83,7 @@ Usage sentences in the source code or in `feiten.mjs` (later step); new componen
 
 ## Test plan
 
-- **Unit:** `src/web/features/design-system/*.test.tsx` (AC-1 to AC-5: order, `vak` fallback, Toon sets tab and focus, accordion on `q`, usage sentence per section) and `src/web/ui/section.test.tsx` (`description`, `framed`, default unchanged).
+- **Unit:** `src/web/features/design-system/*.test.tsx` (AC-1 to AC-5: order, `vak` fallback, Toon sets tab and focus, accordion on `q`, usage sentence per section) and `src/core/web/ui/section.test.tsx` (`description`, `framed`, default unchanged).
 - **E2E:** `e2e/design-system*.spec.ts` (AC-1–AC-3, AC-6, AC-8). Changed existing tests: `e2e/design-system.spec.ts`, `e2e/design-system-coverage.spec.ts`, `e2e/typografie-en-layout.spec.ts`, `e2e/ui-collections.spec.ts`, `e2e/ui-data-display.spec.ts`, `e2e/ui-kit-basics.spec.ts`, `e2e/ui-ux-patterns.spec.ts`, `e2e/input-utilities.spec.ts`, `e2e/semantische-tokens.spec.ts`, `e2e/compound-input-controls.spec.ts` first open the right tab through `?vak=` where they look at a section outside Basis. Reason: tabs hide sections outside the active tab (this spec); the assertions stay, except that the URL check in `e2e/ui-ux-patterns.spec.ts` now also expects `vak=patronen`. For AC-9 (B3), `component-index.test.tsx`, `typografie-examples.test.tsx` and `e2e/design-system.spec.ts` no longer check source path and import name on the page, but that they are absent and that the tab is right.
 - **Rails:** `pnpm check:catalogus` and `test/ui/bundle-budget.test.ts` unchanged (AC-7).
 

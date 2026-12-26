@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { changePasswordInput } from '#shared/schemas/auth.ts';
-import { copy } from '#web/copy/ui.ts';
-import { Card, CardContent, Form, FormField, Notice, PasswordInput, Section, useZodForm } from '#web/ui/index.ts';
+import { changePasswordInput } from '../../../shared/account/schemas.ts';
+import { useAccount } from '../provider.tsx';
+import { Card, CardContent } from '../../ui/card.tsx';
+import { Form, FormField, useZodForm } from '../../ui/form.tsx';
+import { Notice } from '../../ui/notice.tsx';
+import { PasswordInput } from '../../ui/password-input.tsx';
+import { Section } from '../../ui/section.tsx';
 import { useChangePassword } from './queries.ts';
 
 const empty = { huidig: '', nieuw: '', herhaal: '' };
 
 // Spec eigen-account, AC-3 through AC-5: the current password is required; the other sessions are always ended.
 export function PasswordSection() {
+  const { account, login } = useAccount().texts;
   const change = useChangePassword();
   const [changed, setChanged] = useState(false);
   const form = useZodForm(changePasswordInput, empty);
@@ -17,7 +22,7 @@ export function PasswordSection() {
     form.reset(empty);
     setChanged(true);
   };
-  const texts = copy.account.password;
+  const texts = account.password;
   return (
     <Section title={texts.title}>
       <Card>
@@ -26,21 +31,17 @@ export function PasswordSection() {
           <Form form={form} onSubmit={submit} submitLabel={texts.submit}>
             <FormField form={form} name="huidig" label={texts.current}>
               {(field) => (
-                <PasswordInput
-                  {...field}
-                  autoComplete="current-password"
-                  visibilityLabel={copy.login.visibilityLabel}
-                />
+                <PasswordInput {...field} autoComplete="current-password" visibilityLabel={login.visibilityLabel} />
               )}
             </FormField>
             <FormField form={form} name="nieuw" label={texts.new} description={texts.help}>
               {(field) => (
-                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={login.visibilityLabel} />
               )}
             </FormField>
             <FormField form={form} name="herhaal" label={texts.repeat}>
               {(field) => (
-                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={login.visibilityLabel} />
               )}
             </FormField>
           </Form>

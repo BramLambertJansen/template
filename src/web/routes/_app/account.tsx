@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { AccountPage } from '#web/features/account/account-page.tsx';
-import { guard } from '#web/lib/session.ts';
+import { AccountPage } from '#core/web/account/own-account/account-page.tsx';
+import { accountRoutes } from '#web/lib/account.ts';
 
-// Spec eigen-account: every logged-in role; an admin without an MFA session is sent by the guard to the TOTP step
-// first.
-export const Route = createFileRoute('/_app/account')({ beforeLoad: guard('me:update'), component: AccountPage });
+// Every logged-in role (guard of the account module); an admin without an MFA session goes to the TOTP step first.
+export const Route = createFileRoute('/_app/account')({ ...accountRoutes.account, component: AccountPage });

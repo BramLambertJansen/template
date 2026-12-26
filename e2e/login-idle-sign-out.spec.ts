@@ -3,11 +3,14 @@ import { SESSION_IDLE_WARNING_SECONDS as WARNING } from '../src/core/shared/limi
 import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
 import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Spec idle-sign-out: the automatic sign-out against the real stack. The browser has a fake clock (also after a page
 // load); the server clock does not move, so its session really lives. All times follow from IDLE_SIGN_OUT_SECONDS.
 const ENDED = 'Je sessie is verlopen. Log opnieuw in.';
-const EXPIRED_ACCOUNT = /\/login\?(?=.*redirect=%2Faccount)(?=.*sessie=verlopen)/;
+const EXPIRED_ACCOUNT = new RegExp(
+  `\\/login\\?(?=.*redirect=${encodeURIComponent(accountPaths.account)})(?=.*sessie=verlopen)`,
+);
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
@@ -32,7 +35,7 @@ const nameOn = (page: Page) => page.getByRole('textbox', { name: 'Naam' });
 async function onAccount(page: Page, account?: TestAccount): Promise<TestAccount> {
   const user = account ?? (await createAccount('user'));
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await expect(nameOn(page)).toBeVisible();
   return user;
 }
@@ -95,7 +98,7 @@ test('idle-sign-out/AC-32: with a living server session, reload, back and the ad
   await expectSignInScreen(page);
   await page.goBack();
   await expectSignInScreen(page);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await expect(page).toHaveURL(/\/login\?.*redirect=%2Faccount/);
   await expectSignInScreen(page);
 });

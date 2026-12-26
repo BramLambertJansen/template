@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
+import { ErrorTextsProvider } from '../../ui/error-texts.tsx';
+import { TestAccountProvider } from '../testing.tsx';
 import { SessionsSection } from './sessions-section.tsx';
 
 afterEach(cleanup);
@@ -31,9 +32,11 @@ function Sessions() {
 function show() {
   render(
     <ErrorTextsProvider texts={{}}>
-      <QueryClientProvider client={new QueryClient()}>
-        <Sessions />
-      </QueryClientProvider>
+      <TestAccountProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <Sessions />
+        </QueryClientProvider>
+      </TestAccountProvider>
     </ErrorTextsProvider>,
   );
 }

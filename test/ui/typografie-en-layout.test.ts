@@ -24,13 +24,13 @@ function barrelNames(): Set<string> {
 }
 
 test('typografie-en-layout/AC-7: Section renders the title with <Heading level={2} id={id}>', () => {
-  const source = read('src/web/ui/section.tsx');
+  const source = read('src/core/web/ui/section.tsx');
   expect(source).toMatch(/<Heading level=\{2\} id=\{id\}>/);
   expectAbsent(source, /<h2\b/, { recognizes: ['<h2>', '<h2 id={id}>'], allows: ['<Heading level={2} id={id}>'] });
 });
 
 test('typografie-en-layout/AC-8: sessions-section.tsx no longer has a font-*, text-* or ml-* class and uses Inline and Text', () => {
-  const source = read('src/web/features/account/sessions-section.tsx');
+  const source = read('src/core/web/account/own-account/sessions-section.tsx');
   expect(classNames(source).filter((name) => /^(font-|text-|ml-)/.test(name))).toStrictEqual([]);
   expect(source).toMatch(/<Inline gap="sm">/);
   expect(source).toMatch(/<Text as="span" weight="medium">/);

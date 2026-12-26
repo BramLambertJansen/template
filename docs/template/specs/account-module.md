@@ -399,27 +399,27 @@ export function createAccountServices(auth: Auth): AccountServices;
 // Throws when `invitations`, `profile` or `sessions` is in `services` and is not an object that createAccountServices made; otherwise returns `services` itself
 export function requireKitAccountServices<Services>(services: Services): Services;
 
-// src/core/api/account/own-account.ts (new): one factory per route, in the form of actions.ts
+// src/core/api/account/own-account.ts: one factory per route, in the form of actions.ts
 export function createRenameRoute, createSessionsListRoute, createRevokeSessionRoute, createRevokeOtherSessionsRoute, createConfirmEmailRoute, createExportRoute; // (defineRoute: DefineAccountRoute) => RouteDef
 
 // src/core/api/auth/mailing.ts: EMAIL_CONFIRM_PATH goes
 export interface MailingConfig { /* origin, sendMail, appName as now */ readonly paths: Pick<AccountPaths, 'emailConfirm'> }
 
-// src/core/web/account/own-account/search.ts (new): the schema of the route of today
+// src/core/web/account/own-account/search.ts: the schema of the route of today
 export const emailConfirmSearch: z.ZodObject; // { token?: string }, with .catch(undefined)
 
 // src/core/web/account/types.ts: AccountScreen gets 'account' | 'emailConfirm'; AccountRoutes gets
 readonly account: { readonly beforeLoad: … }; // guard('me:update')
 readonly emailConfirm: { readonly beforeLoad: …; readonly validateSearch: typeof emailConfirmSearch }; // guard('me:update')
 
-// src/core/web/account/own-account/account-page.tsx and email-confirm-page.tsx (new): no props
+// src/core/web/account/own-account/account-page.tsx and email-confirm-page.tsx: no props
 export function AccountPage(): ReactNode;
 export function EmailConfirmPage(): ReactNode;
-// src/core/web/account/own-account/backup-codes-list.tsx (new): props as now
+// src/core/web/account/own-account/backup-codes-list.tsx: props as now
 ```
 
 - **Files.** The ten files of `src/web/features/account/` go to `src/core/web/account/own-account/` under the same names; `search.ts` is the only addition. The six routes of `src/api/routes/me.ts` (withdrawn) go to `own-account.ts`; `GET /me` stays in `me.ts` of the module. `Section` goes to
-  `src/core/web/ui/section.tsx` (new) and `src/web/ui/kit.ts` exports it from there. The four old places go away: the feature folder, the route file, the contract file and the old `Section`.
+  `src/core/web/ui/section.tsx` and `src/web/ui/kit.ts` exports it from there. The four old places go away: the feature folder, the route file, the contract file and the old `Section`.
 - **Routes.** `createAccountApi` returns seventeen routes, one for each contract of `contracts.all`. `src/api/app.ts` drops the import and the six names, `src/shared/contracts/index.ts` the six contracts. Permission, rate limit, error order and answers stay.
 - **Screens.** What changes is only where they get their input:
 
@@ -468,7 +468,7 @@ export function EmailConfirmPage(): ReactNode;
   | `SESSION_NOT_FRESH` | Log opnieuw in om dit te wijzigen. |
   | `EMAIL_LINK_INVALID` | Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan. |
 
-- **Login page, until PR 6.** It stays in the app and imports `BackupCodesList` from `#core/web/account/own-account/backup-codes-list.tsx` (new). That component reads its text through `useAccount()`, which works there because `AccountProvider` stands in `__root.tsx`. The page keeps `copy.backupCodes.title` and `.explanation`,
+- **Login page, until PR 6.** It stays in the app and imports `BackupCodesList` from `#core/web/account/own-account/backup-codes-list.tsx`. That component reads its text through `useAccount()`, which works there because `AccountProvider` stands in `__root.tsx`. The page keeps `copy.backupCodes.title` and `.explanation`,
   which now come in through the spread, and so show an override of the app too. `src/web/lib/auth.ts` has only the login left as its user.
 - **Text groups the app keeps:** `login`, `totp`, `backupCode` and `totpSetup` until PR 6, and for good everything outside the module, such as `nav`, `menu` (with "Mijn account" in the profile menu) and `home`.
 - **Bundle.** The six contracts and `emailConfirmSearch` enter the entry; the texts were already in it. The screens, their `queries.ts` (it imports the sign-in client, AC-35), `schemas.ts` and `Section` stay out (AC-71). The budget stays 175 kB; the developer measures again and records it in the comment of `src/web/bundle-budget.ts`.
@@ -594,22 +594,22 @@ PR 3 to PR 7:
 - **account-module/AC-54** — With a wrong key in `mailTexts`, `composeServer` throws with that key and does not call `createAuth`. Test: `src/core/api/server/compose.test.ts`
 - **account-module/AC-55** — When the server refuses the token of a reset link with a 400, the screen shows the text of `RESET_LINK_INVALID` in force and not that of the invitation. Test: `src/core/web/account/invitation/invitation-page.test.tsx`
 - **account-module/AC-56** — In the production build the setting of zod (`src/core/web/lib/zod-config.ts`) is in the chunk of zod itself, after it, and that chunk holds nothing else (group `zod` in `vite.config.ts`). Otherwise a schema of core in a shared chunk, such as the search of the invitation, is made before the setting and zod tries `new Function`, which the CSP reports. Test: `test/ui/bundle.test.ts`
-- **account-module/AC-25** — With another `emailConfirm` path both links of an email change point to it; with the default path they equal the links of today. Test: `src/core/api/auth/mailing.test.ts` (new)
+- **account-module/AC-25** — With another `emailConfirm` path both links of an email change point to it; with the default path they equal the links of today. Test: `src/core/api/auth/mailing.test.ts`
 - **account-module/AC-57** — With an own group under `invitations`, `profile` or `sessions` in what `createServices` returns, `composeServer` throws an error with that name and does not call `buildApp`; one case per name. Test: `src/core/api/server/compose.test.ts`
 - **account-module/AC-58** — The same refusal, with the name `sessions`, when the app spreads the group of `createAccountServices` into a new object and replaces only `revokeAll`. Test: `src/core/api/server/compose.test.ts`
 - **account-module/AC-59** — `createAccountServices(auth)` spread next to an own group with another name is accepted, and `buildApp` gets the same object that `createServices` returned. Test: `src/core/api/server/compose.test.ts`
 - **account-module/AC-60** — Services that have none of the three names are accepted, services that are `undefined` included. A name with the value `undefined` counts as present, so it is refused as in AC-57. Test: `src/core/api/server/compose.test.ts`
-- **account-module/AC-61** — `requireKitAccountServices` accepts what `createServices` of the app itself returns, so an app that replaces a group is red in `gate:fast` and not only at startup. Test: `test/auth/account-services.test.ts` (new)
+- **account-module/AC-61** — `requireKitAccountServices` accepts what `createServices` of the app itself returns, so an app that replaces a group is red in `gate:fast` and not only at startup. Test: `test/auth/account-services.test.ts`
 - **account-module/AC-62** — `profile.rename`, `sessions.list` and `sessions.revokeOthers` pass every error on as the same object, the three classes of AC-44 included. Test: `src/core/api/account/services.test.ts`
 - **account-module/AC-63** — An error that AC-44 does not name leaves `sessions.revoke` and `profile.confirmEmail` as the same object. Test: `src/core/api/account/services.test.ts`
-- **account-module/AC-64** — Without a token the screen of `emailConfirm` shows the text of `EMAIL_LINK_INVALID` in force and no button. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx` (new)
-- **account-module/AC-65** — With a `token` that is no text (`?token=1`) it shows the same, and sends no request. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx` (new)
-- **account-module/AC-66** — With another `account` path, the link after step 2 points to that path. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx` (new)
-- **account-module/AC-67** — With `emailConfirm` at `/profiel/e-mail` and login at `/aanmelden`, a signed-out visitor of `/profiel/e-mail?token=abc` lands on `/aanmelden` with a `redirect` that `safeRedirect` returns unchanged and that leads to that address with the token. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx` (new)
-- **account-module/AC-68** — With an overridden `account.title` and an own `login.visibilityLabel`, the own account page shows those two and the kit text everywhere else. Test: `src/core/web/account/own-account/account-page.test.tsx` (new)
-- **account-module/AC-69** — `BackupCodesList` shows `backupCodes.saved` in force. Test: `src/core/web/account/own-account/backup-codes-list.test.tsx` (new)
-- **account-module/AC-70** — The kit groups `account` and `backupCodes` hold today's texts, written out in the test. Test: `src/core/web/copy/account.test.ts` (new)
-- **account-module/AC-71** — In the production build the entry, with everything it imports statically, holds `src/core/web/account/own-account/search.ts` (new) and no other module of that folder, nor `src/core/shared/account/schemas.ts` or `src/core/web/ui/section.tsx` (new); a chunk outside it holds `account-page.tsx`, so the check sees them. Test: `test/ui/bundle.test.ts`
+- **account-module/AC-64** — Without a token the screen of `emailConfirm` shows the text of `EMAIL_LINK_INVALID` in force and no button. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+- **account-module/AC-65** — With a `token` that is no text (`?token=1`) it shows the same, and sends no request. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+- **account-module/AC-66** — With another `account` path, the link after step 2 points to that path. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+- **account-module/AC-67** — With `emailConfirm` at `/profiel/e-mail` and login at `/aanmelden`, a signed-out visitor of `/profiel/e-mail?token=abc` lands on `/aanmelden` with a `redirect` that `safeRedirect` returns unchanged and that leads to that address with the token. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+- **account-module/AC-68** — With an overridden `account.title` and an own `login.visibilityLabel`, the own account page shows those two and the kit text everywhere else. Test: `src/core/web/account/own-account/account-page.test.tsx`
+- **account-module/AC-69** — `BackupCodesList` shows `backupCodes.saved` in force. Test: `src/core/web/account/own-account/backup-codes-list.test.tsx`
+- **account-module/AC-70** — The kit groups `account` and `backupCodes` hold today's texts, written out in the test. Test: `src/core/web/copy/account.test.ts`
+- **account-module/AC-71** — In the production build the entry, with everything it imports statically, holds `src/core/web/account/own-account/search.ts` and no other module of that folder, nor `src/core/shared/account/schemas.ts` or `src/core/web/ui/section.tsx`; a chunk outside it holds `account-page.tsx`, so the check sees them. Test: `test/ui/bundle.test.ts`
 - **account-module/AC-72** — `Object.assign` with an own function on `invitations`, `profile` or `sessions` of `createAccountServices(auth)` throws, and the group keeps its function; one case per group. Test: `src/core/api/account/services.test.ts`
 - **account-module/AC-73** — `composeServer` also refuses, with the name `sessions`, a group that holds every function of the kit unchanged plus one of the app. Test: `src/core/api/server/compose.test.ts`
 - **account-module/AC-26** — The login policy demands MFA for every role with `beheer` in `devLogin.roles`, with the guarded `withUser`; a `loginRequiresMfa` in the server configuration has no effect. Test: `src/core/api/server/compose.test.ts`
@@ -774,7 +774,7 @@ PR 3 to PR 7:
 | `test/auth/harness.ts`, `admin-create-recovery-harness.ts`, `password-hashing` and `invitee-guard-pool` there; `test/api/mail-outbox.int.test.ts` | 4 | make the mail with `createInvitationMail` and the texts of `src/shared/account.ts` instead of the function of the app; no assertion |
 | `test/auth/harness.ts` (`tokenFrom`), `auth` and `admin-create-recovery` there; `account-reset-link`, `mail-outbox` and `mail-outbox-reset` in `test/api/`; `e2e/support/accounts.ts` | 4 | write out `/uitnodiging`: they take `accountPaths.invitation`, same value. `auth` also writes out the subject of the invitation and takes the one in force from `createInvitationMail`. The checks that no log holds the link would otherwise prove nothing in an app with another path. Titles stay |
 | `src/api/mail/invitation.test.ts` (withdrawn), `src/api/login-policy.test.ts` | 4, 6 | move to core; app name and registry come in as arguments instead of an import or a mock; assertions stay. The title of the first is the key of its snapshot: it stays outside a `describe`, and the snapshot file moves along byte for byte |
-| `src/web/copy/eigen-account.test.ts` | 5 | the assertions on `copy.account` move to `src/core/web/copy/account.test.ts` (new), against the kit texts; those on the menu and the error text stay |
+| `src/web/copy/eigen-account.test.ts` | 5 | the assertions on `copy.account` move to `src/core/web/copy/account.test.ts`, against the kit texts; those on the menu and the error text stay |
 | `src/web/account-registration.test.tsx` | 5 | `COMPONENTS` and `NAMES` get both screens |
 | `test/rails/eslint-route.test.ts` | 5 | AC-11 gets rows: the thin form of each screen is accepted, and the options of one with the page of the other refused |
 | `src/core/shared/account/paths.test.ts` | 5 | its exact defaults and its list of keys get `account` and `emailConfirm` |

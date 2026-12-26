@@ -1,5 +1,8 @@
-import { copy } from '#web/copy/ui.ts';
-import { Card, CardContent, DownloadJsonButton, Section, Text } from '#web/ui/index.ts';
+import { useAccount } from '../provider.tsx';
+import { Card, CardContent } from '../../ui/card.tsx';
+import { DownloadJsonButton } from '../../ui/download-json-button.tsx';
+import { Section } from '../../ui/section.tsx';
+import { Text } from '../../ui/text.tsx';
 import { loadExport } from './queries.ts';
 
 // The local date (YYYY-MM-DD) of the browser, for the file name (spec privacy, "Reuse and UX").
@@ -11,7 +14,7 @@ function localDate(at: Date): string {
 
 // Spec privacy, part B (privacy/AC-10): everything the app keeps about the user themselves, as a JSON file.
 export function ExportSection() {
-  const texts = copy.account.export;
+  const texts = useAccount().texts.account.export;
   return (
     <Section title={texts.title}>
       <Card>

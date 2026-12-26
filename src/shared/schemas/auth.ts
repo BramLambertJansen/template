@@ -28,6 +28,3 @@ export const backupCodeInput = z
       .pipe(z.string().min(1, 'Vul een herstelcode in.')),
   })
   .strict();
-
-// Moved to core (spec account-module, PR 5); passed on until the screens of the app move too.
-export { changeEmailInput, changePasswordInput, generateBackupCodesInput } from '#core/shared/account/schemas.ts';

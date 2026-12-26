@@ -22,7 +22,7 @@ Trigger: framework §7 and `.claude/rules/web.md` prescribe that `features/` use
 color and typography come from components, and refer to `Stack`/`Inline`, but those components do not exist.
 As a result there are now typography classes in features:
 
-- `src/web/features/account/sessions-section.tsx` (`SessionRow`): `font-medium` on the device name and
+- `src/core/web/account/own-account/sessions-section.tsx` (`SessionRow`): `font-medium` on the device name and
   `ml-2 text-muted-foreground` on the label "Dit apparaat";
 - `src/core/web/account/accounts/accounts-page.tsx`: `text-sm text-muted-foreground` on the `aria-live` line
   "… accounts getoond.".
@@ -54,7 +54,7 @@ existing Tailwind/theme classes, exported through `src/web/ui/index.ts`. No new 
 | `Stack` | `gap`: `'xs'` \| `'sm'` \| `'md'` \| `'lg'` \| `'xl'` (`'md'`); `as`: `'div'` \| `'section'` \| `'ul'` \| `'ol'` (`'div'`); native props pass through | base `flex flex-col`; gap: xs → `gap-1`, sm → `gap-2`, md → `gap-4`, lg → `gap-6`, xl → `gap-8` |
 | `Inline` | `gap`: same scale (`'sm'`); `align`: `'start'` \| `'center'` \| `'baseline'` (`'center'`); `justify`: `'start'` \| `'between'` \| `'end'` (`'start'`); native `div` props pass through | base `flex flex-row flex-wrap`; gap as `Stack`; align: start → `items-start`, center → `items-center`, baseline → `items-baseline`; justify: start → `justify-start`, between → `justify-between`, end → `justify-end` |
 
-`Section` (`src/web/ui/section.tsx`) renders its title from now on with `<Heading level={2} id={id}>`. The element (`h2`),
+`Section` (`src/core/web/ui/section.tsx`) renders its title from now on with `<Heading level={2} id={id}>`. The element (`h2`),
 the classes (`text-xl font-semibold`), the `useId` link with `aria-labelledby` and the `landmark` behavior stay the same.
 
 Feature places:
@@ -68,8 +68,8 @@ Feature places:
 - `src/core/web/ui/status-badge.tsx` — CVA recipe with `defaultVariants`, `VariantProps`, `cn()` and passed-through native props.
 - `src/core/web/ui/notice.tsx` — finite `tone` variant on existing tokens, documented in the catalog.
 - `src/core/web/ui/page-title.tsx` — heading semantics; `Heading` takes over the style, not the `h1` level.
-- `src/web/ui/section.tsx` — the title link (`useId`, `aria-labelledby`) that must stay the same with `Heading`.
-- `src/web/ui/section.test.tsx` — shape of the accessibility test for the section.
+- `src/core/web/ui/section.tsx` — the title link (`useId`, `aria-labelledby`) that must stay the same with `Heading`.
+- `src/core/web/ui/section.test.tsx` — shape of the accessibility test for the section.
 - `src/core/web/ui/empty-state.test.tsx` — shape of a unit test for a kit component.
 - `src/web/features/design-system/ui-basics-examples.tsx` — examples per component and variant on `/design-system`.
 - `src/web/features/design-system/example-targets.ts` — location and explanation per kit part in the catalog.
@@ -101,11 +101,11 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
 - **typografie-en-layout/AC-7** — Given `Section title="Dialog"`, then there is an `h2` with text "Dialog" and classes
   `text-xl font-semibold`, the region can be found by name "Dialog" and `aria-labelledby` refers to the `id` of that
   `h2`; with `landmark={false}` `aria-labelledby` is absent (as now). The existing `section.test.tsx` stays green unchanged.
-  Test: `src/web/ui/section-heading.test.tsx`
+  Test: `src/core/web/ui/section-heading.test.tsx`
 - **typografie-en-layout/AC-8** — Given the session table with a current session, then the row shows the device name and
   "Dit apparaat" as separate text, and the JSX of `sessions-section.tsx` no longer holds a `font-*`, `text-*` or `ml-*`
   class; the existing tests on "Dit apparaat" (`account-deel2.test.tsx`, `e2e/eigen-account-deel2.spec.ts`)
-  stay green unchanged. Test: `src/web/features/account/sessions-typografie.test.tsx`
+  stay green unchanged. Test: `src/core/web/account/own-account/sessions-typografie.test.tsx`
 - **typografie-en-layout/AC-9** — Given the account list with results, then the status line still has
   `aria-live="polite"` and the text "Bezig met laden…" or "N accounts getoond." (with " Er zijn er meer." when there is a next
   page), and `accounts-page.tsx` no longer contains `text-sm` or `text-muted-foreground`.

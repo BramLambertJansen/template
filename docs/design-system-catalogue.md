@@ -12,7 +12,7 @@ to your app, follow [Een tweede schil](gouden-pad.md#een-tweede-schil).
 The tab names and their URL values are in [vakken.ts](../src/web/features/design-system/vakken.ts). An unknown value
 opens Basis.
 Every example has a title, one sentence on its use and a framed example area
-([Section](../src/web/ui/section.tsx) with `description` and `framed`).
+([Section](../src/core/web/ui/section.tsx) with `description` and `framed`).
 
 The Basis tab shows the tokens: the section "Tokens" (color, typography, density, layers, motion) and the section
 "Componenttokens" with, per token, the component, the default and the computed value in the current theme

@@ -14,14 +14,6 @@ import { roles } from '#shared/roles.ts';
 import { integrations } from './integrations/index.ts';
 import { privacy } from './privacy.ts';
 import {
-  confirmEmailRoute,
-  exportRoute,
-  renameRoute,
-  revokeOtherSessionsRoute,
-  revokeSessionRoute,
-  sessionsListRoute,
-} from './routes/me.ts';
-import {
   completeFileRoute,
   deleteFileRoute,
   downloadFileRoute,
@@ -34,12 +26,6 @@ import type { AppServices } from './services.ts';
 // withUser, services, devLogin).
 export const routes = [
   ...createAccountApi({ permissions, contracts: accountContracts }),
-  renameRoute,
-  sessionsListRoute,
-  revokeSessionRoute,
-  revokeOtherSessionsRoute,
-  confirmEmailRoute,
-  exportRoute,
   startFileRoute,
   completeFileRoute,
   filesListRoute,
