@@ -1,7 +1,16 @@
 // Spec app-lessons: the guard of an app and `pnpm issue:leerpunt` (number 34 of the KEEP set). Most cases hand the guard
 // a fake environment; the comparison with origin/main runs the entry point on one real git repository.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -638,6 +647,25 @@ describe('the files behind the command, against origin/main', () => {
       expect([untouched, withFile(`node_modules/.bin/${program}`, '#!/bin/sh\n')]).toStrictEqual(['allow', 'ask']);
     },
   );
+
+  test.each([
+    { how: 'the script is a link to the same bytes', at: 'scripts/kit/app-lesson.mjs', pipe: false },
+    { how: 'its folder is a link to the same files', at: 'scripts/kit', pipe: false },
+    { how: 'the script is a pipe', at: 'scripts/kit/app-lesson.mjs', pipe: true },
+  ])('app-lessons/AC-29: when $how the guard asks', ({ at, pipe }) => {
+    const full = path.join(root, at);
+    const aside = path.join(root, 'node_modules/aside');
+    mkdirSync(path.dirname(aside), { recursive: true });
+    renameSync(full, aside);
+    try {
+      if (pipe) expect(spawnSync('mkfifo', [full]).status).toBe(0);
+      else symlinkSync(aside, full);
+      expect([untouched, hook(root, COMMAND)]).toStrictEqual(['allow', 'ask']);
+    } finally {
+      rmSync(full);
+      renameSync(aside, full);
+    }
+  });
 
   test('app-lessons/AC-29: without origin/main the guard asks', () => {
     const lost = repository();

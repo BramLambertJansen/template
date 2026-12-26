@@ -10,7 +10,17 @@
 // Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20 and #34) and the questions of #32, #33
 // and #34 are the KEEP set of the design.
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -2862,13 +2872,23 @@ function startFilesOf(root) {
   });
 }
 
+/** The bytes of a regular file that is no link, asked and read from one descriptor; otherwise null. @param {string} full */
+function plainBytes(full) {
+  const fd = openSync(full, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    return fstatSync(fd).isFile() ? readFileSync(fd) : null;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** A regular file, reached through no link, with the bytes of origin/main. @param {string} root @param {string} file @param {(args: string[]) => Buffer | null} git */
 function asOnMain(root, file, git) {
   const full = join(root, file);
   const there = git(['cat-file', 'blob', `refs/remotes/origin/main:${file}`]);
   try {
-    const plainFile = lstatSync(full).isFile() && realpathSync(full) === join(realpathSync(root), file);
-    return there !== null && plainFile && readFileSync(full).equals(there);
+    const here = plainBytes(full);
+    return there !== null && here?.equals(there) === true && realpathSync(full) === join(realpathSync(root), file);
   } catch {
     return false;
   }

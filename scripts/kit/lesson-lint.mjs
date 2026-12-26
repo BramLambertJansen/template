@@ -171,7 +171,8 @@ function kitPage(link, index) {
   if (page === undefined) return null;
   const rest = link.slice(page.length);
   const file = /^\/(?:blob|tree)\/[^/]+\/(.+)$/.exec(rest)?.[1];
-  return file !== undefined && acceptedPath(bare(file), index) === '' ? rest.slice(0, -file.length) : rest;
+  if (file === undefined || acceptedPath(bare(file), index) !== '') return rest;
+  return rest.slice(0, -file.length) + file.replace(bare(file), '');
 }
 
 /** A run of letters, digits, dots and dashes that is a host or an IPv4 address of someone. @param {string} run @param {boolean} hasPath */

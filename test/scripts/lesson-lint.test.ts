@@ -598,6 +598,7 @@ describe('a plain word as the name of the app', () => {
       '`test/scripts/<Dental_Planner>.test.ts`',
       `https://github.com/${KIT}/compare/main...acme-studio:fix`,
       `[the diff](https://github.com/${STARTER}/tree/dental-planner)`,
+      `https://github.com/${KIT}/blob/main/.claude/review/README.md#dental-planner`,
     ];
     expect(verdicts(values)).toStrictEqual(values.map((value) => [value, ['app name']]));
     const kit = [
