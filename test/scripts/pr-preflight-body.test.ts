@@ -338,12 +338,12 @@ describe('pr-body-preflight: the brief', () => {
   test('pr-body-preflight/AC-11: a brief with every test committed exits 0 with the check:brief line last', () => {
     const dir = change(repo(), {
       'test/x.test.ts': testFile('shows x', 'shows y'),
-      'src/z.test.ts': testFile('shows z'),
+      'test/z.test.ts': testFile('shows z'),
     });
     const items: [string, string][] = [
       ['shows x', 'test/x.test.ts'],
       ['shows y', 'test/x.test.ts'],
-      ['shows z', 'src/z.test.ts'],
+      ['shows z', 'test/z.test.ts'],
     ];
 
     expectGoodBrief(dir, brief(items), 'check:brief: 3 done criteria, each with its test');

@@ -7,8 +7,8 @@ Check first that the route and its roles match framework §8; on ultra the skill
 None of the steps, checks and stops below is dropped, and all final checks stay.
 
 - After the reviewed commit: the push and `git fetch origin main`.
-- After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
-- The title and body files, complete except what only exists after CI. The PR itself in the next response:
+- After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm meting --trend` and `pnpm leespad`.
+- The title and body files, complete except what only exists after CI. Next response: `pnpm pr:preflight <route> <body-file>`, its output in the body. Then the PR:
   `pnpm pr:create .pr-text/title.txt .pr-text/body.md` (that ignored directory), with `--draft` last when the task asks for a draft.
 - After green, as the last work of the session: `pnpm meting --pr-tabel --branch <branch>`, the retro and any measurement the
   task asks for, each once. Then update the description once.
@@ -24,7 +24,7 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
 2. **Lessons, before opening the PR.** Search the open lessons the work touches ("Search lessons" on `docs/operations/recepten.md`). If the PR resolves one, the description
    gets `Closes #<nr>` and the section `## Lesson` with evidence. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a
    closing keyword there; the outcome is `deels` or a comment.
-3. **Preflight.** Put the output of `pnpm pr:preflight <route>` (who lands it by path, no gate) in the description. Full with added or changed behavior is the owner's, also when it names the main session. On full also `pnpm check:brief <body-file>`.
+3. **Preflight.** `pnpm pr:preflight <route> <body-file>` says who lands by path and refuses missing text (`pnpm check:brief <body-file>` included). Full with added or changed behavior is the owner's, also when it names the main session.
    On exit 1 fix the named cause. Never split one change to land part of it without the owner.
 4. **The description.**
    - When `guard files touched` in the review package is not `0`, it opens with the lines `Protection:`, `Proof:` and `Undo:` of the PR template; only

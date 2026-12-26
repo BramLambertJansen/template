@@ -86,34 +86,34 @@ Line 27 becomes:
 
 "Refuses" means exit 1 with the lines of "Output"; the landing lines are still on stdout. All in a temporary repository, through the command.
 
-- **pr-body-preflight/AC-1** — Given the template and a committed factory that grows, when the body file has no `Factory-growth:` line, then it refuses. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-2** — Given a raised agent and no factory growth, when the body has no such line, then it refuses. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-3** — Given a growing skill and no factory growth, when the body has no such line, then it refuses. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+- **pr-body-preflight/AC-1** — Given the template and a committed factory that grows, when the body file has no `Factory-growth:` line, then it refuses. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-2** — Given a raised agent and no factory growth, when the body has no such line, then it refuses. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-3** — Given a growing skill and no factory growth, when the body has no such line, then it refuses. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-4** — Given each case of AC-1 to AC-3, when the body has a valid line, then it exits 0 with the declared lines; a line inside an HTML
-  comment does not count. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  comment does not count. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-5** — Given the cases of AC-1 to AC-4 and AC-6, and one without growth, when `check:budget` runs on the same commit with
-  `GITHUB_EVENT_NAME=pull_request` and that body in `PR_BODY`, then its exit code equals that of preflight. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-6** — Given an app whose factory grows, when the body has no such line, then the growth line stands there with `notice: ` and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  `GITHUB_EVENT_NAME=pull_request` and that body in `PR_BODY`, then its exit code equals that of preflight. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-6** — Given an app whose factory grows, when the body has no such line, then the growth line stands there with `notice: ` and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-7** — Given growth that cannot be measured, then stderr has the one line of today (`pr-preflight: factory growth not measured: <cause>`) and it exits 0 with
-  a good brief and 1 with a bad one. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-8** — Given a brief that names a missing test file, or a test without that title, then it refuses, in the template and in an app. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  a good brief and 1 with a bad one. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-8** — Given a brief that names a missing test file, or a test without that title, then it refuses, in the template and in an app. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-9** — Given a brief whose test exists only in the working tree, then it refuses with `does not exist`; a committed test that is deleted only in the
-  working tree still counts. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  working tree still counts. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-10** — Given a body with `Route: full` and a spec path instead of a brief, when that spec is not committed, then it refuses; once committed it
-  exits 0. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-11** — Given a brief whose every line has its committed test, then it exits 0 and the `check:brief` line is last on stdout. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-12** — Given undeclared growth and a bad brief, then one run prints both faults and exits 1. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-11** — Given a brief whose every line has its committed test, then it exits 0 and the `check:brief` line is last on stdout. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-12** — Given undeclared growth and a bad brief, then one run prints both faults and exits 1. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-13** — Given a body file that is missing or a directory, then stdout is empty, stderr is exactly its one line and it exits 1, also without
-  `origin/main`. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  `origin/main`. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-14** — Given the repository of AC-12, when preflight runs without a body file, with and without a route, then it exits 0, the growth lines have `notice: ` and ask for
-  the line, and no line starts with `check:brief: `. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-15** — Given no committed changes, when the body has a bad brief, then stdout has only the `lands: nothing to land` line and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  the line, and no line starts with `check:brief: `. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-15** — Given no committed changes, when the body has a bad brief, then stdout has only the `lands: nothing to land` line and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-16** — In `pull-request.md` the three lines stand as under "Skill text"; under "Together in one response" the body files come before
-  preflight, preflight before `pnpm pr:create`, and no line there runs preflight without `<body-file>`. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-17** — Given declared growth, or growth in an app, when the brief is bad, then the growth lines keep `notice: `, the brief error is on stderr and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-18** — Given undeclared growth, when the body file is empty, then it refuses the growth and stdout ends with `check:brief: no PR body, nothing to check`. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-19** — Given an unknown agent model and no growth, when the body has a good brief, then the line about the model stands there and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts` (new)
-- **pr-body-preflight/AC-20** — Given no `origin/main`, when the body has a bad brief, then stdout is empty, stderr has only the cause of today and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts` (new)
+  preflight, preflight before `pnpm pr:create`, and no line there runs preflight without `<body-file>`. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-17** — Given declared growth, or growth in an app, when the brief is bad, then the growth lines keep `notice: `, the brief error is on stderr and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-18** — Given undeclared growth, when the body file is empty, then it refuses the growth and stdout ends with `check:brief: no PR body, nothing to check`. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-19** — Given an unknown agent model and no growth, when the body has a good brief, then the line about the model stands there and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-20** — Given no `origin/main`, when the body has a bad brief, then stdout is empty, stderr has only the cause of today and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts`
 
 ## Edge cases
 
