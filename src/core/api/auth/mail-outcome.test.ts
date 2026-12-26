@@ -126,7 +126,7 @@ describe('captureMailError inside a context', () => {
 
 // Spec eigen-account: a caller that does not expect one kind of mail leaves `expected` out.
 describe('runWithMailOutcome without an expected mail', () => {
-  test('eigen-account/AC-37: each kind of mail matches and no mail is skipped', async () => {
+  test('every mail matches and nothing counts as skipped', async () => {
     const outcome = await runWithMailOutcome(() => [
       mailMatchesExpectation('invitation'),
       mailMatchesExpectation('reset'),
