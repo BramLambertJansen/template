@@ -43,7 +43,8 @@ n/a — no external service.
   `can()`; `no_plan()` is refused; every `set local role` counts, not only `app_authenticated`.
 - Messages verbatim:
   - `rails/route-guard`: "Every screen route in src/web/routes sets `beforeLoad: guard('<permissie>')` in createFileRoute(…)({ … }),
-    with guard from '#web/lib/session.ts' (R-WEB-01, R-EXC-03); exception only login.tsx."
+    with guard from '#web/lib/session.ts', or is the thin form of a screen of the account module:
+    `{ ...accountRoutes.<screen>, component: <Page> }` (R-WEB-01, R-EXC-03)."
   - `rails/router`: "Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or
     createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (R-WEB-01)."
   - `rails/web-globaal`: "No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS,
@@ -56,7 +57,7 @@ n/a — no external service.
 
 Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail messages is exactly one of
 `{'rails/route-guard'}`, `{'rails/router'}`, `{'rails/web-globaal'}` or empty. Scope: `rails/route-guard`
-`src/web/routes/**/*.{ts,tsx}` without `src/web/routes/login.tsx` (R-EXC-03; `uitnodiging.tsx` is no exception since account-module PR 4, it has the thin route form of account-module/AC-11); `rails/router`
+`src/web/routes/**/*.{ts,tsx}` (R-EXC-03; `uitnodiging.tsx` is no exception since account-module PR 4 and `login.tsx` since PR 6, both have the thin route form of account-module/AC-11); `rails/router`
 `WEB` without `TESTS`; `rails/web-globaal` all of `WEB`, tests included. Without another path, a fixture is in
 `src/web/routes/_app/x.tsx` (example).
 
@@ -69,7 +70,7 @@ Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail 
   `import { other as guard } from '#web/lib/session.ts'`, then `rails/route-guard` reports. Test: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-3** — Given a public route with its own `validateSearch` and no guard in
   `src/web/routes/_app/x.tsx` (example), `src/web/routes/login/index.tsx` (example), `src/web/routes/uitnodiging-nieuw.tsx` (example) or
-  `src/web/routes/uitnodiging.tsx`, then `rails/route-guard` reports; a route without guard in `src/web/routes/login.tsx` gives nothing.
+  `src/web/routes/uitnodiging.tsx`, then `rails/route-guard` reports; so does a route without guard in `src/web/routes/login.tsx`.
   `src/web/routes/__root.tsx` as it is now and `src/web/routes/-delen/x.tsx` (example) with only a component (no
   `createFileRoute`) stay silent; the selectors hook onto a `createFileRoute` call. Test: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-4** — Given `import { guard } from '#web/lib/session.ts'; export const Route =

@@ -6,7 +6,7 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779) and 4 (AC-23, AC-24 and AC-45 to AC-56, #1798) are on main; piece 5 is built (AC-25, AC-44 and AC-57 to AC-73, #1806), the owner lands it. Piece 6 stands on top of it: its spec part is ready (AC-26 to AC-28, AC-31 and AC-74 to AC-93), and the build runs in the same PR. Piece 7 waits for piece 6
+**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779) and 4 (AC-23, AC-24 and AC-45 to AC-56, #1798) are on main; piece 5 is built (AC-25, AC-44 and AC-57 to AC-73, #1806), the owner lands it. Piece 6 stands on top of it and is built (AC-26 to AC-28, AC-31 and AC-74 to AC-93), the owner lands it. Piece 7 waits for piece 6
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 

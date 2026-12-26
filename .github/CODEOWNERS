@@ -65,7 +65,6 @@
 /.claude/gates.app.json                @bramlambertjansen
 /.claude/decisions.json                @bramlambertjansen
 /src/api/app.ts                        @bramlambertjansen
-/src/api/login-policy.ts               @bramlambertjansen
 /src/shared/permissions.ts             @bramlambertjansen
 /src/shared/limits.ts                  @bramlambertjansen
 /src/shared/contracts/                 @bramlambertjansen

@@ -98,7 +98,7 @@ n/a — no new external service; the mails go via the existing mail path (spec [
 - `src/core/api/auth/mailing.ts` — one mail per kind on the base template `src/core/api/mail/layout.ts`.
 - `db/migrations/20261103160000_one_time_use.sql` — function of class `auth`, only for `auth_service`.
 - `test/auth/eenmalig.int.test.ts` — one-time use, also with two simultaneous attempts.
-- `src/web/features/login/login-page.tsx` — `CenteredCard` with a form without AppShell.
+- `src/core/web/account/login/login-page.tsx` — `CenteredCard` with a form without AppShell.
 - `src/web/routes/uitnodiging.tsx` — public screen route in the thin form of the account module (PR 4 there), with ErrorBoundary; its screen `InvitationPage` in core has a token from the URL, a password field and goes on to `/login`.
 - `e2e/account-lifecycle.spec.ts` — e2e with Mailpit: open mail, follow link, log in.
 

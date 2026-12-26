@@ -151,7 +151,7 @@ confirms D1 to D18 with the merge of this spec):
 - D9 UI boundary: UI text is what spec `ui-language` owns: the text modules (`src/web/copy/**`, `src/core/web/copy/**`,
   the future `src/shared/copy/validation`, the mail texts of `src/core/api/mail` and `src/core/shared/account`), the
   design-system catalogue `src/web/features/design-system/**`, the literals it names (`list-toolbar.tsx:164`, `:169`,
-  `:188`, the dev role switcher, the sample theme labels), the zod messages of `src/shared/schemas/**` and
+  `:188`, the dev role switcher, the sample theme labels), the zod messages of `src/core/shared/account/schemas.ts` and
   `src/shared/contracts/**`, and every test literal that equals or selects such a text (its deel D). Phase 6 changes
   none of them; a unit Dutch only through UI text is kept as `ui-text`. Parts B, C and U start after spec
   `ui-language` deel D merged, so their test names and selectors move once (its OV-3); every other part does not wait.

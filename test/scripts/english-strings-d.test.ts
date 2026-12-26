@@ -8,7 +8,7 @@
 // writes `src/shared/app.ts`; the generator writes into `src/shared/contracts/index.ts`, `src/shared/ids.ts`,
 // `src/shared/limits.ts`, `src/shared/permissions.ts`, `src/shared/permissions.test.ts`, `src/shared/roles.ts` and
 // `src/api/app.ts`, and adds files under `src/shared/contracts/` and `src/api/routes/`.
-// Kept classes (D10): `ui-text` is UI text of spec ui-language (D9): the zod messages of `src/shared/schemas` and
+// Kept classes (D10): `ui-text` is UI text of spec ui-language (D9): the zod messages of `src/core/shared/account/schemas.ts` and
 // `src/shared/contracts` and test
 // literals equal to such a text. `other-track` with owner `api-contracts` holds contract values a client sends or reads
 // (the enum values of an email-change step and of the audit actor, the exporter name that keys the export JSON); with

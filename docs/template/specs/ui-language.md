@@ -79,7 +79,7 @@ No new component and no visual change. Design of the sets:
      `src/core/shared/account/mail-texts.{en,nl}.ts` (invitation; the app keeps only its own wording, in `src/shared/account.ts`);
    - app: `src/web/copy/ui.{en,nl}.ts` (`copy`, `roleLabels`, `fileTypeLabels`, theme labels, dev role switcher),
      `src/web/copy/errors.{en,nl}.ts`, `src/shared/copy/validation.{en,nl}.ts` (nieuw; the zod messages of
-     `src/shared/schemas/auth.ts`, `src/core/shared/account/contracts.ts` and `schemas.ts` there).
+     `src/core/shared/account/contracts.ts` and `schemas.ts` there).
 3. **Equal keys by type.** The English file is the source: `export const en = { … } as const`. A shared helper type
    `Texts<T>` (`src/core/shared/language.ts`) widens every string literal to `string`, keeps nested objects and keeps
    function parameter types (as property types, not method syntax, so `strictFunctionTypes` applies), readonly arrays
