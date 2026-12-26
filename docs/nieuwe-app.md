@@ -538,7 +538,7 @@ Check: `git status` is clean; `git log --oneline` shows two commits; `git grep -
 ## Phase 6 — The owner pushes, then `main` is locked
 
 > **Tell the user — Je project beveiligen.** What: you put your project online for the first time; then I put a lock on the main version.
-> Why: from then on nothing enters the main version without being checked automatically first. You: yes, two short tasks.
+> Why: from then on nothing enters the main version without being checked automatically first. You: yes, two short tasks, and one more setting for a public repo.
 
 ### 6.1 Push (owner step)
 
@@ -574,6 +574,14 @@ The description is at most 350 characters. If GitHub refuses `sha_pinning_requir
 listed checks required. It writes with the login of the owner; you do not run it. Running it again updates the ruleset.
 The second command in the block makes squash the only way to land a PR and deletes a branch after it.
 
+A public repo gets one setting first. GitHub [blocks workflows on `pull_request_target` by default](https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/) in public repos, and the required check `check:kit` is one: if it does not start,
+no PR can land. That this is why it did not start in the starter is likely, not proven, and the setting has not been tried yet. Skip this step for a private repo.
+
+> 1. Open op GitHub je nieuwe repo en ga naar Settings → Actions → Policies. Maak een nieuwe, actieve policy voor alleen het bestand `.github/workflows/kit.yml` en sta daarin het event `pull_request_target` toe. Bewaar hem.
+> 2. Typ *klaar*, of zeg wat je ziet als het er anders uitziet.
+
+Then the ruleset:
+
 > 1. Voer in je Ubuntu-terminal dit hele blok uit. Verwacht: een regel die begint met `ruleset main set on`, of `ruleset main updated on` als je het voor de tweede keer doet, en daarna geen fout.
 >
 >    ```bash
@@ -595,7 +603,7 @@ gh api repos/<owner>/<slug>/actions/permissions/workflow
 ```
 
 `Upgrade to GitHub Pro or make this repository public`: a private repo without a paid plan. The owner chooses Pro, an organization with Team, or public.
-Never leave out required checks to get this step green.
+Never leave out required checks to get this step green. One exception: `check:kit` does not appear on the first PR. Then follow `docs/landing-boundary.md` of the app, "When check:kit does not start"; the owner decides.
 
 Who merges is in `docs/landing-boundary.md` of the app: the agent merges with `pnpm pr:merge` only a PR without an owner path; all
 others are merged by the owner with the button on GitHub. That is a safety net, not a boundary.

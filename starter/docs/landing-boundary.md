@@ -56,7 +56,7 @@ Every new clone first runs `scripts/bootstrap.sh`: toolchain, packages and the g
 1. Fill `@OWNER` and the money paths in `.github/CODEOWNERS`; merge that through the first PR. The accounts named there are also the only ones that can ask an
    agent for something in an issue, PR or comment.
 2. Make the job names in `.github/workflows/` equal to the `context` names in `.github/ruleset.json`.
-3. Run `node scripts/github-ruleset.mjs <owner>/<repo>` with your own `gh` login. It refuses a ruleset with a bypass
+3. In a public repository: first allow `check:kit` to start ("When check:kit does not start"). Then run `node scripts/github-ruleset.mjs <owner>/<repo>` with your own `gh` login. It refuses a ruleset with a bypass
    actor or with a check that is not from GitHub Actions; running again updates it.
 4. Check on GitHub (Settings, Rules) that the ruleset `main` is active.
 5. Run `gh api repos/<owner>/<repo>/codeowners/errors` and expect an empty `errors` list; an unreplaced `@OWNER` or
@@ -96,6 +96,17 @@ In the starter repository itself the check builds that release from the kit and 
 
 When it is red, the log names each file. Put a kit file back as the release has it, or the key, line or entry of the kit in a shared file, and put your own change beside it, in a file of the app, under a name of its own, or in an extension (`docs/app-skills/`). When the kit lacks something, report it as a kit lesson; do not patch it here.
 A red one that says it could not fetch or could not finish proves nothing: run it again.
+
+## When check:kit does not start
+
+The run of `kit` ends as `startup_failure` without a job, and the PR waits for a required check that never comes. Seen in the starter repository on 26 December 2026.
+The likely cause, not proven yet: since 2 December 2026 GitHub [blocks workflows on `pull_request_target` by default in public repositories](https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/), and `check:kit` is one. It does not do so in private ones.
+
+1. The owner allows it: Settings, Actions, Policies, an active policy for only `.github/workflows/kit.yml` that allows the event `pull_request_target`. Not tried yet. Allow no other workflow: this one runs no code of the PR, has no secrets and may only read.
+   GitHub copies no settings to a new repository, so each public app does this itself.
+2. Push to the PR again. `check:kit` appears among its checks: done.
+3. It still does not appear: open the run on GitHub, read what it says and report it as a kit lesson. Until that is solved, the owner may take `check:kit` out of the required checks (step 1 of "When check:kit is broken on main"). Nothing then guards the files of the kit.
+   Once it starts, step 3 there makes it required again.
 
 ## When check:kit is broken on main
 
