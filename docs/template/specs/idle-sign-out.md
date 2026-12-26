@@ -102,7 +102,8 @@ n/a — no external service.
 | `src/core/web/account/idle-leave.ts` | The one way out and its state per `QueryClient`, in a `WeakMap`: `meQuery` and `expireSession` both get the client, so no module singleton is needed and every test starts clean with its own client |
 | `src/core/web/account/sign-out.ts` | The sign-out request, taken out of `useLogout`. Its own file, because `queries.ts` imports `idle-leave.ts` and a cycle would follow |
 | `src/core/web/account/idle-sign-out.tsx` | `<IdleSignOut idleSeconds={IDLE_SIGN_OUT_SECONDS}>`: listeners, warning, the text while leaving. It wraps `AppLayout` in `src/web/routes/_app.tsx`, so everything of the signed-in screens is inside it. The route gets a named component in that file: `check:schillen` follows only a name in `component:`, not an inline function |
-| `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report. `useLogout` behaves as it does now |
+| `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report. `useLogout` and `useWarningSignOut` remove the key after a successful answer, so the other windows notice the sign-out (#1657) |
+| `src/core/web/account/other-window.ts` | Whether the question of another window is still open ("The report") |
 | `src/core/web/account/session.ts` | `expireSession` returns false while the tab is leaving, so `leaveExpiredSession` of the app does nothing then |
 | `src/core/web/account/login/skip-sign-in.ts` | the `beforeLoad` of the login screen (in core since account-module) does not look for a session with `sessie=verlopen` in the address: that address always shows the sign-in form |
 
@@ -124,7 +125,7 @@ device that wakes up leaves within 5 s when the tab is visible, and at the first
 about once a minute, or stops them; there the check at `visibilitychange` counts.
 
 **On mount.** No key, or a key older than `2 × I`: write `A` = now. Otherwise keep the stored `A`; opening a tab is no input. A key that disappears while a
-tab is active changes nothing there: the tab goes on with its own `A`, and the next input writes the key again.
+tab is active changes nothing on its clock: the tab goes on with its own `A`, and the next input writes the key again. It does make the tab ask who is signed in ("The report").
 
 **The report.** Due while the last successful report was sent before `A + R`, and at least `R` after the previous attempt. "Ingelogd blijven"
 sends one at once, and at `online` a due report does not wait for `R`. If the report of that answer fails, the tab tries again at a check at least 5 s after the
@@ -137,6 +138,10 @@ offline. A report counts only when its answer has arrived, with the moment of **
 same step as an ordinary answer, so another user is noticed (`forgetPreviousUser`). That happens only while the clock that sent the report is still mounted, the tab is not leaving and `me` is
 still in the cache; otherwise the answer is dropped, or it would put the user back into the cache after a sign-out from the menu. After a 401 or 403 `meQuery` is invalidated, and the existing ways out
 do the rest; any other failure only means that the report did not count.
+
+**Another window signed out or signed in** (#1657). Both remove the key. A `storage` event that says so sends a report at once, also when none is due and also in a tab that stays visible. That question
+stays open, and every check sends another report, until a report sent after the latest signal is answered: with a 200, or with a 401 or 403 after which `meQuery` got an answer too.
+Clearing all of `localStorage` counts as removing the key.
 
 Why until `A + R` and not one trailing report: at a report at time `t` the server either extends (`E = t`) or it did so less than `R` ago
 (`E > t - R`). Only with `t >= A + R` does `E >= A` follow. A report shortly after the last input can fall within `R` of an extension by
@@ -160,7 +165,7 @@ it has already started. The start is synchronous:
    through the existing `useCleanUpOnLeave`. Right after that, when nothing reads it any more, `queryClient.clear()`.
 4. If `navigator.onLine` is false: wait for `online`. The text stays.
 5. Load the sign-in client, then read the key **again**, right before sending. Send the sign-out only if the key still says ended (or storage does not
-   work). A removed or newer key means a new sign-in or new input in another tab: then no sign-out, or it would end that session.
+   work). A removed or newer key means a sign-out, a new sign-in or new input in another tab: then no sign-out, because the session is already gone or it would end the new one.
 6. When the sign-out has answered or failed, and at the latest 5 s after step 5 began, a **full page load** of the sign-in screen with the return path and `sessie=verlopen`:
    `navigate({ href, reloadDocument: true, replace: true, ignoreBlocker: true })`. The router then skips the unsaved-changes guard and its `beforeunload`. If the network is
    gone by then, this waits for `online` too.
@@ -184,7 +189,7 @@ online and the load still fails, the user sees the error page of the browser. No
 
 **After the end the browser refuses by itself.** Without a mounted clock (a fresh page) the `queryFn` of `meQuery` throws `ApiError('UNAUTHENTICATED', 401)` without a request
 while the key is between `I` and `2I` old. So a guard sends every address to the sign-in screen while the server session still lives, and a reload
-changes nothing. A successful `signIn`, `verifyTotp`, `verifyBackupCode` (`src/core/web/lib/auth.ts`) or `devLoginAs` (`src/core/web/lib/api-client.ts`) removes the key. The answer `'totp'` of `signIn` does not: there is no session yet, and the code step removes it. After `2I` the
+changes nothing. A successful `signIn`, `verifyTotp`, `verifyBackupCode` (`src/core/web/lib/auth.ts`) or `devLoginAs` (`src/core/web/lib/api-client.ts`) removes the key. The answer `'totp'` of `signIn` does not: there is no session yet, and the code step removes it. A sign-out from the menu or the warning removes it too. After `2I` the
 server has ended the session itself, so the refusal stops there; a way of signing in that does not remove the key can never lock a user out
 for longer. Without usable storage there is no key; then the rule for `sessie=verlopen` in `src/core/web/account/login/skip-sign-in.ts` keeps the user on the sign-in screen.
 
@@ -319,7 +324,8 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 | `localStorage` refuses and two tabs are open | The tabs do not know of each other's input: the tab without input signs out at its own end, and with it the tab in use, whose next request leads to the sign-in screen. Accepted: it needs a browser that blocks storage | `UNAUTHENTICATED` |
 | "Uitloggen" is still on its way when input in another tab closes the warning, and the sign-out then fails | The user stays signed in and sees the app, without an error text. Accepted: it needs both within the seconds of one request | none shown |
 | A device wakes up in the last 2 minutes | The warning opens with the time that is left. If the device fell asleep right after the last input, the reports that follow that input are missing: the server may have ended the session up to `R` before `A + I`, and the first request leads to the sign-in screen | `UNAUTHENTICATED` |
-| Another user signed in from another tab | The key is new, so this tab does not sign that user out (AC-28); a tab that ends late shows the sign-in form. Data of the previous user goes as today: `meQuery` on return to the tab | none |
+| Another user signed in from another tab | The key is new, so this tab does not sign that user out (AC-28); a tab that ends late shows the sign-in form. Signing in removes the key, and the `storage` event makes this tab send a `GET /api/me` at once, also while it stays visible: another user, a 401 or `MFA_REQUIRED` then clears the data of the previous one (#1657). It repeats at every check until there is an answer. A password without the two-step code leaves the key (AC-30), and without usable storage there is no event: there `meQuery` on return to the tab or the next report notices | none |
+| Someone signs out in another tab from the menu or the warning | The key goes and this tab asks in the same way; the 401 leads to the sign-in screen with the return path | `UNAUTHENTICATED` |
 | A sign-out is still on its way when the user signs in again, in another tab or after the 5 s | Its answer can remove the new cookie; the next request then leads to the sign-in screen once more. Accepted: it needs a sign-out that takes longer than signing in | `UNAUTHENTICATED` |
 | The clock of the device goes forward past the idle time | Signed out too early, the safe side | none |
 | The clock goes back | The monotonic clock still ends it (AC-15); the server has its own clock | none |
@@ -356,7 +362,6 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 
 - "Stay signed in on this device" (piece 2), and with it any difference per role or device.
 - A warning before the end of the 7 days.
-- Telling other tabs at once about an ordinary sign-out from the menu.
 - Files the user already downloaded, and the theme choice in `localStorage`: neither is session data in the page.
 
 ## Test plan
@@ -418,7 +423,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
   export function refusesMe(client: QueryClient): boolean; // for meQuery, with or without a mounted clock
 
   // src/core/web/account/queries.ts
-  export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void>; // never rejects
+  export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<boolean>; // never rejects; whether it was answered
   // src/core/web/account/idle-sign-out.tsx
   export interface IdleSignOutProps {
     readonly idleSeconds: number;

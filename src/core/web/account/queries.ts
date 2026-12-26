@@ -4,7 +4,7 @@ import type { Me } from '../../shared/account/contracts.ts';
 import { useErrorText } from '../ui/error-texts.tsx';
 import { useToast } from '../ui/toast.tsx';
 import { ApiError } from '../lib/api-client.ts';
-import type { IdleClock } from '../lib/idle-clock.ts';
+import { clearIdleKey, type IdleClock } from '../lib/idle-clock.ts';
 import { api } from './api.ts';
 import { isLeaving, isMountedClock, leaveSignedOut, refusesMe } from './idle-leave.ts';
 import { useAccount } from './provider.tsx';
@@ -37,20 +37,33 @@ export const meQuery = queryOptions({
   refetchOnWindowFocus: 'always',
 });
 
+const isRefusal = (error: unknown): boolean =>
+  error instanceof ApiError && (error.status === 401 || error.status === 403);
+
+// After a refused report: meQuery fetches again and the existing ways out do the rest. False if that fetch got no answer
+// (other error, or paused while offline), so the old user can still be on the screen.
+async function askMeQuery(client: QueryClient): Promise<boolean> {
+  await client.invalidateQueries({ queryKey: ['me'], exact: true });
+  const state = client.getQueryState(['me']);
+  return state === undefined || !state.isInvalidated || isRefusal(state.error);
+}
+
 // The activity report of the idle clock (spec idle-sign-out): a GET /api/me of its own, because meQuery answers from the
-// cache, joins a running fetch or waits while offline. It extends the session on the server. Never rejects.
-export async function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void> {
+// cache, joins a running fetch or waits while offline. It extends the session on the server. Never rejects; true if it
+// was answered: a 200, or a 401 or 403 that meQuery got an answer to as well.
+export async function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<boolean> {
   const sentAt = clock.reportSent();
   try {
     const me = await api.call('GET /me', {});
     clock.reportAnswered(sentAt);
     // A late answer must not put a user back who signed out meanwhile.
-    if (!isMountedClock(client, clock) || client.getQueryData(['me']) === undefined) return;
+    if (!isMountedClock(client, clock) || client.getQueryData(['me']) === undefined) return true;
     client.setQueryData<Me>(['me'], noticeUser(client, me));
+    return true;
   } catch (error) {
-    // 401 or 403: meQuery fetches again and the existing ways out do the rest. Anything else: the report did not count.
-    const refused = error instanceof ApiError && (error.status === 401 || error.status === 403);
-    if (refused && isMountedClock(client, clock)) await client.invalidateQueries({ queryKey: ['me'], exact: true });
+    // Anything else than a refusal: the report did not count.
+    if (!isRefusal(error)) return false;
+    return isMountedClock(client, clock) ? askMeQuery(client) : true;
   }
 }
 
@@ -81,6 +94,8 @@ export function useLogout() {
     onSuccess: async () => {
       // The idle time is already taking this tab to the sign-in screen.
       if (isLeaving(queryClient)) return;
+      // The other windows notice the removed key and ask who is signed in.
+      clearIdleKey();
       queryClient.clear();
       // href instead of to: core does not know the app's typed routes.
       await navigate({ href: paths.login });
@@ -102,6 +117,7 @@ export function useWarningSignOut() {
     // Offline it fails now; React Query would otherwise pause it and send it later, when nobody asks for it anymore.
     networkMode: 'always',
     onSuccess: () => {
+      clearIdleKey();
       leaveSignedOut(queryClient, paths.login);
     },
   });

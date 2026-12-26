@@ -85,7 +85,9 @@ Whoever gives no input for the idle time of the app is signed out, in every role
 - Lowering the time also shortens the sessions that already exist, within the next rounds of the cleanup job
   (`src/core/api/auth/purge.ts`). A tab that is open keeps the old time until it reloads.
 - An app with an own way of signing in removes the key `app-last-input` after it succeeds (`clearIdleKey` in
-  `src/core/web/lib/idle-clock.ts`), or the browser can keep refusing until twice the idle time has passed.
+  `src/core/web/lib/idle-clock.ts`), or the browser can keep refusing until twice the idle time has passed. An own way of
+  signing out does the same: the removed key is how the other windows notice, at once, that they have to ask who is
+  signed in (`src/core/web/account/other-window.ts`).
 
 ## A protected path of your own
 

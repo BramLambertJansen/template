@@ -10,6 +10,7 @@ import { useErrorText } from '../ui/error-texts.tsx';
 import { Notice } from '../ui/notice.tsx';
 import { PageTitle } from '../ui/page-title.tsx';
 import { isLeaving, leaveIfEnded, loadAgainIfLeft, mountIdleExit } from './idle-leave.ts';
+import { createOtherWindow } from './other-window.ts';
 import { useAccount } from './provider.tsx';
 import { sendIdleReport, useWarningSignOut } from './queries.ts';
 import { SignInClientNotLoadedError } from './sign-out.ts';
@@ -19,7 +20,7 @@ import { SignInClientNotLoadedError } from './sign-out.ts';
 // A single long timer would not do: a sleeping device pauses it.
 const CHECK_MS = 5000;
 const INPUT_EVENTS = ['keydown', 'input', 'pointerdown', 'click', 'wheel'] as const;
-const CHECK_EVENTS = ['visibilitychange', 'focus', 'pageshow', 'storage'] as const;
+const CHECK_EVENTS = ['visibilitychange', 'focus', 'pageshow'] as const;
 
 interface Watched {
   readonly client: QueryClient;
@@ -29,12 +30,19 @@ interface Watched {
 
 // The listeners and the timer of a mounted clock; returns the undo and the check itself.
 function watch({ client, clock, onWarning }: Watched) {
+  const otherWindow = createOtherWindow();
   const check = (backOnline = false) => {
     if (leaveIfEnded(client)) return;
     onWarning(clock.phase() === 'warning' ? clock.endsAt() : null);
-    if (clock.reportDue(backOnline)) void sendIdleReport(client, clock);
+    // A due report and the question of another window are one request.
+    if (!otherWindow.open() && !clock.reportDue(backOnline)) return;
+    void sendIdleReport(client, clock).then(otherWindow.sending());
   };
   const onCheck = () => {
+    check();
+  };
+  const onStorage = (event: StorageEvent) => {
+    otherWindow.heard(event);
     check();
   };
   const onOnline = () => {
@@ -48,12 +56,14 @@ function watch({ client, clock, onWarning }: Watched) {
   };
   for (const name of INPUT_EVENTS) window.addEventListener(name, onInput, { capture: true, passive: true });
   for (const name of CHECK_EVENTS) window.addEventListener(name, onCheck);
+  window.addEventListener('storage', onStorage);
   window.addEventListener('online', onOnline);
   const timer = setInterval(onCheck, CHECK_MS);
   check();
   const stop = () => {
     for (const name of INPUT_EVENTS) window.removeEventListener(name, onInput, { capture: true });
     for (const name of CHECK_EVENTS) window.removeEventListener(name, onCheck);
+    window.removeEventListener('storage', onStorage);
     window.removeEventListener('online', onOnline);
     clearInterval(timer);
   };
