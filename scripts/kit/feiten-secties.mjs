@@ -254,7 +254,10 @@ function migrations() {
     .filter((version) => version !== undefined)
     .sort();
   const last = versions.at(-1) ?? null;
-  return { laatste: last, volgende: `tijdstempel > ${last ?? '0'} (dbmate new <naam>)` };
+  return {
+    laatste: last,
+    volgende: `tijdstempel > ${last ?? '0'} (dbmate new <naam>; in the kit its last two digits become 60 to 99)`,
+  };
 }
 
 // Routes, permissions and error codes straight from the source (Node runs TypeScript without a build); no copy in

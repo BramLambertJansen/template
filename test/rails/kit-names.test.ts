@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { listedNames, reservedLines } from '../../scripts/kit/kit-names.mjs';
 import { FIRST, up } from './migration-safety-kit';
 
-// Spec kit-names (docs/template/specs/kit-names.md), AC-1 to AC-14 and AC-29: the pure rules. Every expected line is
+// Spec kit-names (docs/template/specs/kit-names.md), AC-1 to AC-14, AC-29, AC-38, AC-39 and AC-41: the pure rules. Every expected line is
 // written here by hand from "The messages" of the spec. A case that must stay green also makes one reserved name after
 // the free use, so that a reader that reads nothing, or stops early, turns it red.
 

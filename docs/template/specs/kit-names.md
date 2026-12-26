@@ -208,6 +208,7 @@ What the reader does not see, and what still catches it:
 - **The search path** is read per file and per statement: a schema that does not exist, a `set local` that ended at a `commit`, and a `set` without `local` in an earlier file are not seen.
 - **A file that git does not know yet** is not judged, as in the order and safety rules: after `dbmate new` or a rename, `git add` it first. CI sees every committed file.
 - **The side on a branch from before `pnpm app:init`** is that of the commit it was cut from, so a local run there judges as the kit. CI builds the merge with main and judges as an app.
+- **An index or an added constraint on a temporary table** of the kit is judged as on any table, so it needs `kit_` too. It is gone after the session, but the message says what to do.
 - **Columns** are no names here. A migration of the kit that adds a column which an app put on the same kit table fails in the build.
 - An init app that lands the maintenance key, or a `.claude/gates.json` that is no valid JSON, on main counts as the kit from then on, as in `kit-migrations`. The owner lands a PR that touches that file.
 - Where `exemptionSource` gives no exemption in an app (an app from the starter with its own `.claude/gates.json`, kit-migrations/AC-32), a migration of the kit is red here too. The way out is the same: take that file away first.

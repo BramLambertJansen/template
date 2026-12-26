@@ -9,7 +9,7 @@ import { plan } from '../../scripts/kit/new-resource.mjs';
 import { errorLine } from './migration-safety-kit';
 import { ROOT } from './template-repo-kit';
 
-// Spec kit-names (docs/template/specs/kit-names.md), AC-15 to AC-28 and AC-36: which repository is judged as what, and
+// Spec kit-names (docs/template/specs/kit-names.md), AC-15 to AC-28, AC-36 and AC-40: which repository is judged as what, and
 // which migrations of an app are those of the kit. Every expected line is written here by hand from "The messages".
 
 const NEWEST = '20261010000000';
