@@ -608,7 +608,7 @@ The fixed lists of app files in `test/scripts/starter-classes.test.ts` do not gr
 
 **How the scan recognises a path or text** (AC-96). It is one more exported function in `test/scripts/helpers/e2e-app-content.ts`, on the parser and the plain text of a pattern that are there; `appContent` and its test do not change. It looks at string literals, the fixed parts of templates and patterns, not at comments or test titles.
 
-- **Path:** a default path of the module, in whole segments: the end, `/`, `?` or `#` follows. A literal or template begins with it; a pattern holds it anywhere. So `/admin/accounts?sort=name-asc` is found, and `/accounts/invite` and `/api/accounts` pass. `home` is left out: `/` is in AC-97.
+- **Path:** a default path of the module, in whole segments: the end, `/`, `?` or `#` follows. A literal or template begins with it; a pattern, also one in the text of a `RegExp`, holds it anywhere, and there an anchor, group, choice, class, escape or `.*` ends the path too. So `/admin/accounts?sort=name-asc` is found, and `/accounts/invite` and `/api/accounts` pass. `home` is left out: `/` is in AC-97.
 - **Text**, only in `e2e/`, against the texts of `accountTexts` and `roleLabels`:
   - a literal that equals one, or that is a part of one from 8 characters with a space in it: `is ingetrokken`, `mail mislukt`;
   - a pattern whose plain text, from 4 letters, is part of one: `/^Acties voor/`;
@@ -1071,7 +1071,7 @@ PR 3 to PR 7:
 | `src/web/session-expiry.test.tsx` | 7 | navigates by `href` to `accountPaths.login` with the same search, and starts at `accountPaths.home`, so it compiles after a rename |
 | `src/web/refresh-failure.test.tsx` | 7 | split. The files list goes to `src/web/files-refresh-failure.test.tsx` (new), unchanged; the field `Naam` from `copy` |
 | `test/auth/harness.ts`; in `test/api/` `account-delete`, `accounts`, `accounts-english-sorts`, `accounts-search-escape` and `accounts-sort` | 7 | pass `rateLimits: RATE_LIMIT_MAX`; no assertion |
-| `test/api/me-export.int.test.ts` | 7 | passes `rateLimits: RATE_LIMIT_MAX`; split. The empty list of files, the exporter of files and the files part of privacy/AC-4 go to `test/api/files-export.int.test.ts` (new); that no text of B is in the export of A stays, file name included |
+| `test/api/me-export.int.test.ts` | 7 | passes `rateLimits: RATE_LIMIT_MAX`; split. The empty list of files, the exporter of files and the files part of privacy/AC-4 go to `test/api/files-export.int.test.ts` (new); that no text of B is in the export of A stays, without the file name, which the new file proves |
 | `test/scripts/starter-classes.test.ts` | 7 | `e2e/rate-limit.spec.ts` is `kit`; the comment above it names only the home page |
 | `src/core/web/copy/account.test.ts` | 7 | gets the five remaining groups (AC-100); nothing else changes |
 | `src/core/api/server/compose.test.ts` | 7 | `loginRequiresMfa?.(id)` loses the `?`, because the field is always there; no assertion |
