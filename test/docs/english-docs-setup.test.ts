@@ -33,7 +33,9 @@ const START_HEADINGS = [
   '## First agent session',
 ];
 const PLAYBOOK_HEADINGS = [
-  '# New app from `BramLambertJansen/template` — automated setup',
+  // CHANGED (plan §9 candidate 14): the title, 4.2, phase 5 and 6.3 follow the starter; 5.1, 5.2 and the three pointer
+  // headings to docs/app-naslag.md went with the old route to docs/operations/template-app.md (OLD_ROUTE_HEADINGS).
+  '# New app from `BramLambertJansen/app-starter` — automated setup',
   '## Step 0 — do this first',
   '## Guidance: also for non-technical users',
   '## What the user hears up front',
@@ -53,14 +55,13 @@ const PLAYBOOK_HEADINGS = [
   '### Leftovers from an earlier round',
   '## Phase 4 — GitHub and the new repo',
   '### 4.1 Logging in',
-  '### 4.2 Checking the template',
+  '### 4.2 Checking the starter',
   '### 4.3 Creating and cloning the repo',
-  '## Phase 5 — Connecting to the template and renaming (local, no push yet)',
-  '### 5.1 Connecting',
-  '### 5.2 Renaming',
+  '## Phase 5 — Making the app yours (local, no push yet)',
   '## Phase 6 — The owner pushes, then `main` is locked',
   '### 6.1 Push (owner step)',
   '### 6.2 Repo settings',
+  '### 6.3 Ruleset on `main` (owner step)',
   '## Phase 7 — Toolchain, git hooks and local stack',
   '### 7.1 Ports and `.env.local`',
   '### 7.2 Toolchain and git hooks (owner step)',
@@ -71,11 +72,9 @@ const PLAYBOOK_HEADINGS = [
   '### 9.2 Temporary test session, then close it',
   '### Browser and login check (every runtime)',
   '## Phase 10 — Cut-off point: setup done, continue in a clean session',
-  // The pointer headings to docs/app-naslag.md carry the English headings of that file (deel U).
-  '## Reference: daily work',
-  "## The app's own agent instructions",
-  '## A protected path of your own',
+  '## After the setup',
 ];
+const OLD_ROUTE_HEADINGS = ['### 5.1 Connecting', '### 5.2 Renaming', '### 6.1 Push (owner step)', '### 6.2 Repo settings'];
 // Kept byte for byte: cited by a non-.md file (D14), plus the fenced template.
 // The Dutch headings live in the fixture, so this test file adds no Dutch unit (check:language).
 const FIXTURE = 'test/scripts/fixtures/english-conversion/docs/deel-w/fixture.json';
@@ -204,8 +203,8 @@ describe('english-conversion-docs/AC-24: the start guide', () => {
 describe('english-conversion-docs/AC-24: docs/nieuwe-app.md', () => {
   test('english-conversion-docs/AC-24: the headings that tests split on are whole lines', () => {
     const held = lines('docs/nieuwe-app.md');
+    expect(missing(OLD_ROUTE_HEADINGS, read('docs/operations/template-app.md'))).toEqual([]);
     for (const heading of [
-      '### 5.1 Connecting',
       '### 7.1 Ports and `.env.local`',
       '### 6.2 Repo settings',
       '## Guidance: also for non-technical users',

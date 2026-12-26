@@ -788,13 +788,14 @@ function stapMachine(v, ctx) {
 }
 
 /**
- * Outside a repo there is no `.claude/gates.json`: then the template comes from the curl block of START-NIEUWE-APP.md next to this
- * script or in ~/setup (step 6 puts both there). No literal repo here: a fork only adjusts those two places.
+ * Outside a repo there is no `.claude/gates.json`: then preflight checks the starter that START-NIEUWE-APP.md names in "You start a
+ * new application from [<owner>/<repo>]", next to this script or in ~/setup (step 6 puts both there). Not the repo of the
+ * download links: those fetch the guide from the template. No literal repo here: a fork only adjusts that page.
  */
-function templateUitStart() {
+function starterUitStart() {
   for (const map of [import.meta.dirname, path.join(homedir(), 'setup')]) {
     const tekst = leesTekst(path.join(map, 'START-NIEUWE-APP.md')) ?? '';
-    const repo = /raw\.githubusercontent\.com\/([\w.-]+\/[\w.-]+)\/main\//.exec(tekst)?.[1];
+    const repo = /^You start a new application from \[([\w.-]+\/[\w.-]+)\]/m.exec(tekst)?.[1];
     if (repo !== undefined) return repo;
   }
   return undefined;
@@ -805,7 +806,7 @@ function stapTemplate(v, gh, repo) {
   if (repo === undefined)
     return v.fout(
       'template',
-      'template repo unknown: no .claude/gates.json and no START-NIEUWE-APP.md next to the script',
+      'starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter',
       'run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo',
     );
   const template = gh('api', `repos/${repo}`, '--jq', '.is_template');
@@ -833,7 +834,7 @@ function stapGithub(v, gh, ctx) {
     v.fout('gh-login', 'the gh login lacks the scope workflow', inlog);
   else v.ok('gh-login', 'gh logged in with scope workflow');
 
-  stapTemplate(v, gh, templateRepo(ctx.gitRoot) ?? templateUitStart());
+  stapTemplate(v, gh, templateRepo(ctx.gitRoot) ?? starterUitStart());
 
   if (tekstOptie(ctx.waarden, 'zichtbaarheid') !== 'private') {
     v.sla('plan', 'visibility public: the plan does not count');

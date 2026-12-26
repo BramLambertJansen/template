@@ -4342,6 +4342,18 @@
       "class": "parsed-dutch"
     },
     {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs/AC-15: template-app.md refers to 0101",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": "leerlus-bewijs/AC-15: template-app.md says a fork changes template.repository and names no gh issue rule",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/rails/leerpunt-bijwerken-settings.test.ts",
       "text": "leerlus-bewijs\u002fAC-12: gates.json has a template.repository",
       "class": "other-track",

@@ -1628,6 +1628,42 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "START-NIEUWE-APP.md",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "curl -fsSL https://raw.githubusercontent.com/owner/template/main/docs/nieuwe-app.md\n",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 outside a repo preflight checks the repo in \"You start a new application from [owner/repo]\" of START-NIEUWE-APP.md, not that of the download links",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "nieuwe-app-script/AC-12 outside a repo preflight fails without START-NIEUWE-APP.md and with one that lacks that sentence",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "✗ starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/nieuwe-app.test.ts",
+      "text": "→ run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/scripts/ongetrackt-melding.test.ts",
       "text": "../../scripts/kit/feiten.mjs",
       "class": "other-track",

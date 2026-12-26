@@ -494,7 +494,7 @@
     },
     {
       "file": "scripts/kit/nieuwe-app.mjs",
-      "text": "template repo unknown: no .claude/gates.json and no START-NIEUWE-APP.md next to the script",
+      "text": "starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter",
       "class": "other-track",
       "owner": "phase-8"
     },

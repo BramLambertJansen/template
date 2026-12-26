@@ -9,7 +9,8 @@ const SKILL = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
 const PULL_REQUEST = readFileSync('.claude/skills/deliver/pull-request.md', 'utf8');
 const framework = readFileSync('docs/framework.md', 'utf8');
 const agents = readFileSync('AGENTS.md', 'utf8');
-const nieuweApp = readFileSync('docs/nieuwe-app.md', 'utf8');
+// CHANGED (plan §9 candidate 14): an app from the starter has no .claude/gates.json; the text is on the page of the old route.
+const nieuweApp = readFileSync('docs/operations/template-app.md', 'utf8');
 
 /** The lesson step of `deliver`, up to the next heading or the end. */
 // CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
@@ -156,12 +157,12 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 
     expect(regel).toMatch(/\bupdate\b/i);
   });
 
-  test('leerlus-bewijs/AC-15: nieuwe-app.md refers to 0101', () => {
+  test('leerlus-bewijs/AC-15: template-app.md refers to 0101', () => {
     expect(nieuweApp).toContain('0101');
   });
 
   // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the four allow rules are gone; was that nieuwe-app.md names them at the fork.
-  test('leerlus-bewijs/AC-15: nieuwe-app.md says a fork changes template.repository and names no gh issue rule', () => {
+  test('leerlus-bewijs/AC-15: template-app.md says a fork changes template.repository and names no gh issue rule', () => {
     const regel = regelMet(nieuweApp, 'A fork of the template changes `template.repository`');
     expect(regel).toContain('pnpm issue:leerpunt');
     expectAbsent(nieuweApp, /Bash\(gh issue/, {

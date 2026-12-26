@@ -1,0 +1,167 @@
+// The guide for a new app follows the starter (plan D46). Not its wording: the files, commands and texts it names must exist
+// in the starter that `starter-assemble` makes, so that a change of the starter that breaks the guide is red here.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
+import { expectAbsent } from '../support/absence.ts';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const OLD_ROUTE = 'docs/operations/template-app.md';
+const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
+const start = read('START-NIEUWE-APP.md');
+const playbook = read('docs/nieuwe-app.md');
+const flat = (text: string): string => text.replace(/\s+/g, ' ');
+
+/** The section from a heading up to the next heading of the same or a higher level. */
+function section(heading: string): string {
+  const level = /^#+/.exec(heading)?.[0].length ?? 1;
+  const lines = playbook.split('\n');
+  const begin = lines.indexOf(heading);
+  expect(begin, heading).toBeGreaterThan(-1);
+  const rest = lines.slice(begin + 1);
+  const end = rest.findIndex((line) => new RegExp(`^#{1,${String(level)}} `).test(line));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+}
+
+/** A file as the starter has it: its own version under starter/, else the one of the template. */
+function starterText(file: string): string {
+  const own = file.startsWith('.') ? `starter/${file.slice(1)}` : `starter/${file}`;
+  try {
+    return read(own);
+  } catch {
+    return read(file);
+  }
+}
+
+test('the start guide and the playbook make the app from the starter and use no step of the old route', () => {
+  expect(playbook).toContain('gh repo create <owner>/<slug> --<zichtbaarheid> --template BramLambertJansen/app-starter --clone');
+  expect(start).toContain('Start een nieuwe app vanuit BramLambertJansen/app-starter.');
+  const old = /app:init|app-init|doctor\.sh|doctor-(?:full|machine)|bootstrap\.json|github-ruleset\.sh|check-core|gate:fast|merge commit|merge-commit(?!=false)|-s ours|template\/main(?!\/)/g;
+  for (const text of [start, playbook]) expect(text.match(old) ?? []).toStrictEqual([]);
+  for (const text of [start, playbook])
+    expectAbsent(text, /nieuwe-app\.mjs (?:koppel|repo-instellingen)/, {
+      recognizes: ['nieuwe-app.mjs koppel --dry-run', 'nieuwe-app.mjs repo-instellingen --repo a/b'],
+      allows: ['nieuwe-app.mjs poorten --env', 'nieuwe-app.mjs preflight'],
+    });
+  expect(flat(playbook)).toContain('`koppel` and `repo-instellingen`, belong to the [old route](operations/template-app.md): never run them here');
+});
+
+test('every app file and every pnpm command that the playbook names exists in the assembled starter', () => {
+  if (!inTemplate(ROOT)) return;
+  const files = [...plan(ROOT).classes.keys()];
+  // Links and raw URLs point at the template; a code span or a command is about the app.
+  const text = playbook.replace(/\]\([^)]*\)/g, ']').replace(/https:\/\/\S+/g, '');
+  const named = new Set(
+    [
+      ...text.matchAll(
+        /(?<![\w/~.-])(?:(?:scripts|docs|src|db|\.github|\.claude|\.kit)\/[\w./-]*[\w/]|AGENTS\.md|CLAUDE\.md|compose\.yaml|mise\.toml|lefthook\.yml|package\.json|\.env\.example)/g,
+      ),
+    ].map(([file]) => file),
+  );
+  // This guide itself; the birth card is written when a release is assembled (app-knows-its-kit).
+  for (const file of ['docs/nieuwe-app.md', '.kit/owned.json']) named.delete(file);
+  expect(named.size).toBeGreaterThan(12);
+  const absent = [...named].filter((file) => !files.some((known) => known === file || known.startsWith(`${file.replace(/\/$/, '')}/`)));
+  expect(absent).toStrictEqual([]);
+
+  const scripts: unknown = JSON.parse(starterText('package.json'));
+  const known = typeof scripts === 'object' && scripts !== null && 'scripts' in scripts ? Object.keys(scripts.scripts ?? {}) : [];
+  const commands = new Set([...text.matchAll(/\bpnpm ([a-z][\w:-]*)/g)].map(([, name = '']) => name));
+  // `starter:release` runs in the template; install and exec are pnpm itself.
+  for (const name of ['starter:release', 'install', 'exec']) commands.delete(name);
+  expect(commands.size).toBeGreaterThan(1);
+  expect([...commands].filter((name) => !known.includes(name))).toStrictEqual([]);
+});
+
+// The agent follows a copy in ~/setup, next to two other files: a relative link in a step leads nowhere.
+test('a step of the playbook needs no file that only the template holds', () => {
+  const steps = playbook.slice(playbook.indexOf('\n## Phase 1 '), playbook.indexOf('\n## After the setup'));
+  expect(steps.length).toBeGreaterThan(10_000);
+  const targets = [...steps.matchAll(/\]\(([^)\s]+)\)/g)].map(([, target = '']) => target);
+  expect(targets.length).toBeGreaterThan(0);
+  expect(targets.filter((target) => !/^(?:https:|#)/.test(target))).toStrictEqual([]);
+  // `app:init` removes LICENSE from an app, so only the template can check the files behind the two addresses.
+  if (!inTemplate(ROOT)) return;
+  for (const file of ['LICENSE', 'docs/app-naslag.md']) {
+    expect(steps).toContain(`https://raw.githubusercontent.com/BramLambertJansen/template/main/${file}`);
+    expect(read(file)).not.toBe('');
+  }
+  expect(read('docs/app-naslag.md')).toContain('\n## Local accounts\n');
+});
+
+test('every text that the playbook lets the agent replace stands in the assembled starter', () => {
+  if (!inTemplate(ROOT)) return;
+  const phase = section('## Phase 5 — Making the app yours (local, no push yet)');
+  const texts: [string, string][] = [
+    ['src/shared/app.ts', "'App-template'"],
+    ['src/web/index.html', '<title>App-template</title>'],
+    ['docs/app.md', 'To fill in at the start: purpose and users in one paragraph.'],
+    ['.github/CODEOWNERS', '@OWNER'],
+  ];
+  for (const [file, text] of texts) {
+    const row = phase.split('\n').find((line) => line.startsWith(`| \`${file}\` |`)) ?? '';
+    expect(row, file).toContain(text);
+    expect(starterText(file), file).toContain(text);
+  }
+});
+
+test('the first push comes before the ruleset and the ruleset before the bootstrap, in the form without pnpm', () => {
+  const at = (text: string): number => playbook.indexOf(text);
+  const push = at('cd ~/code/<slug> && git push origin main');
+  const ruleset = at('~/.local/bin/mise exec node -- node scripts/github-ruleset.mjs <owner>/<slug>');
+  const bootstrap = at('cd ~/code/<slug> && scripts/bootstrap.sh');
+  expect(push).toBeGreaterThan(-1);
+  expect(ruleset).toBeGreaterThan(push);
+  expect(bootstrap).toBeGreaterThan(ruleset);
+  expect(playbook).not.toContain('pnpm github:ruleset');
+});
+
+test('the playbook sets the same workflow and Actions rights as the setup script did, and squash as the only merge method', () => {
+  const settings = section('### 6.2 Repo settings') + section('### 6.3 Ruleset on `main` (owner step)');
+  for (const text of [
+    '--enable-squash-merge ',
+    '--enable-merge-commit=false',
+    '--enable-rebase-merge=false',
+    '--enable-auto-merge=false',
+    '--delete-branch-on-merge',
+    'default_workflow_permissions=read',
+    'can_approve_pull_request_reviews=false',
+    'enabled=true',
+    'allowed_actions=all',
+    'sha_pinning_required=true',
+  ])
+    expect(settings, text).toContain(text);
+});
+
+test('a private repo without a paid plan goes to the owner before the repo exists, and missing CodeQL does not stop the setup', () => {
+  const login = flat(section('### 4.1 Logging in'));
+  expect(login).toContain('**Private visibility (before 4.3).**');
+  expect(login).toContain('put the choice through the question prompt');
+  expect(login).toContain('`pnpm pr:merge` refuses every merge');
+  expect(login).toContain('CodeQL is off in the starter and not required: its absence stops nothing');
+});
+
+test('after the ruleset the playbook checks that it is active, that CODEOWNERS has no errors, and reads the settings back', () => {
+  const step = section('### 6.3 Ruleset on `main` (owner step)');
+  const script = step.indexOf('node scripts/github-ruleset.mjs');
+  for (const text of ['holds only rules that are active', 'rules/branches/main --jq', 'repos/<owner>/<slug>/codeowners/errors', '^(allow|delete)_', '`allow_squash_merge` and `delete_branch_on_merge` true', 'actions/permissions\n', 'actions/permissions/workflow'])
+    expect(step.indexOf(text), text).toBeGreaterThan(script);
+});
+
+test('both guides say that an app from the starter has no update route yet', () => {
+  for (const text of [start, playbook]) {
+    const opening = flat(text.slice(0, text.indexOf('\n## Guidance')));
+    expect(opening).toMatch(/does not reach the app yet/);
+    expect(opening).toMatch(/There is no update route|there is no update route/);
+  }
+});
+
+test('the old route stands on its own page that says not to use it for a new app, and the playbook points there', () => {
+  const page = read(OLD_ROUTE);
+  expect(page.slice(0, page.indexOf('\n## '))).toContain('**Do not use this for a new app.**');
+  for (const heading of ['### 5.1 Connecting', '### 5.2 Renaming', '### 6.1 Push (owner step)', '### 6.2 Repo settings'])
+    expect(page.split('\n'), heading).toContain(heading);
+  expect(section('## Een template-update binnenhalen')).toContain('](operations/template-app.md#een-template-update-binnenhalen)');
+});
