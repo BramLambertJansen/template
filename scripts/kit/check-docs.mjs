@@ -80,6 +80,9 @@
 //      .claude/skills/*/SKILL.md and starter/.claude/skills/*/SKILL.md is one line with ids of plugins/sources.json and
 //      the path of plugins/THIRD-PARTY-NOTICES.md; entry, section and notice name each other, with a pinned commit and
 //      an accepted licence. Template only; in `docsKrimp`, so strict and never in the baseline.
+//  26. `AGENTS.md` is not larger in bytes than on the merge-base with origin/main (R-DOC-06, key
+//      `docs:AGENTS.md:growth:<bytes>`, `groeiViolations` in scripts/kit/leesbudget.mjs). Template only; in `docsKrimp`,
+//      so strict and never in the baseline.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -123,6 +126,7 @@ import {
   normenMeldingenUitGit,
   normenUitGit,
   zonderBasis,
+  groeiViolations,
 } from './leesbudget.mjs';
 import { CHANGELOG, FRAGMENT_MAP, fragmentFout, releaseTeksten } from './template-release.mjs';
 import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
@@ -266,6 +270,7 @@ export async function docsKrimp(root = '.') {
     ...changelogBehoud(root),
     ...dekkingKrimp(root),
     ...creditKrimp(root),
+    ...groeiKrimp(root),
   ]);
 }
 
@@ -275,6 +280,13 @@ function creditKrimp(root) {
   /** @param {string} file */
   const read = (file) => readFileSync(path.join(root, file), 'utf8');
   return inTemplate(files, read) ? creditViolations(files, read) : [];
+}
+
+/** Rule 26, in the template only. @param {string} root @returns {Violation[]} */
+function groeiKrimp(root) {
+  /** @param {string} file */
+  const read = (file) => readFileSync(path.join(root, file), 'utf8');
+  return inTemplate(trackedFiles(root), read) ? groeiViolations(root) : [];
 }
 
 const CREDIT_SOURCES = 'plugins/sources.json';

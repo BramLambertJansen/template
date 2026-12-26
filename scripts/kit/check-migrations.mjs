@@ -1,4 +1,4 @@
-// check:migrations (AGENTS.md "Never change a committed migration", framework §10, spec template-update): against the
+// check:migrations (R-DB-07 "Never change a committed migration", framework §10, spec template-update): against the
 // point where the branch forked from origin/main a migration may only be added; changing, deleting or renaming fails.
 // Every name is `<14 cijfers>_<naam>.sql` and every version number occurs once (dbmate timestamps).
 // Order: an added migration is strictly later than the newest version at the fork point, otherwise it runs in production

@@ -3,6 +3,7 @@ paths:
   - "src/api/**"
   - "src/core/api/**"
   - "deploy/**"
+  - "src/shared/contracts/**"
 ---
 
 # Rules for `src/api` and `src/core/api`
