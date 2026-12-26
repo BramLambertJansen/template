@@ -100,7 +100,7 @@ The linter reads the title and the body of every form. Before it compares, it br
 | `email address` | every `<text>@<host>.<letters>`, an example address and `git@…` too | `pnpm@12.30.1`, `actions/checkout@v7.0.1`, `@hono/node-server` |
 | `secret` | the known beginnings of a key or token (GitHub, OpenAI and Anthropic, AWS, Google, Slack, Stripe, a JWT) and a private key block; a value of eight or more characters with a letter and a digit behind `password`, `secret`, `token` or `key` with `=` or `:`; a word of 32 or more hexadecimal characters; a word of 24 or more characters from `A-Z a-z 0-9 + / =` with a capital, a small letter and a digit | the `commit` of the birth card in full; a commit in 7 characters; `token: a string`; `check-migrations`; `starter-hollow-scripts/AC-5` |
 | `path not in the kit` | see below | see below |
-| `stack trace` | a line that starts with `at ` and ends in `:<line>:<column>`, with or without a bracket; `Traceback (most recent call last)`; `File "<text>", line <n>`; a word that starts with `node:internal/` | the name of an error; `src/api/server.ts:18`; `at 10:30:15` |
+| `stack trace` | a line, also an indented one, that starts with `at `, has a letter or a `/` after it and ends in `:<line>:<column>`, with or without a bracket; `Traceback (most recent call last)`; `File "<text>", line <n>`; a word that starts with `node:internal/` | the name of an error; `src/api/server.ts:18`; `at 10:30:15` |
 
 **A path** is a word that (a) holds a `/` and starts with a top-level folder of the kit or of this worktree (from `git ls-files`), with `#core/`, `#api/`, `#web/` or `#shared/` (read as `src/…`), or with `./`, `../`, `~/` or a drive letter; (b) starts with `/` and has two or more parts;
 (c) holds a `/` and ends in one of the file endings `ts`, `tsx`, `mts`, `js`, `jsx`, `mjs`, `cjs`, `json`, `md`, `sql`, `sh`, `css`, `html`, `yml`, `yaml` or `toml`; or (d) is a bare file name with such an ending. Marks around it, a position (`:18`, `:18-20`) and an anchor drop off first.
@@ -120,7 +120,7 @@ headings, the line with a kind or place from the list, the labels of the rationa
 |---|---|
 | the repository in `remote.origin.url`: the last part without `.git` | the starter or the kit by name, from the card, or `app` |
 | its owner: the part before | the owner of the kit |
-| `name` in `package.json` of the worktree | `app` |
+| `name` in `package.json` of the worktree | `app` (the command leaves it out, before the linter) |
 | `APP_NAME` in `src/shared/app.ts` of the worktree | `App-template` |
 
 A source that is there but cannot be read, or no `origin`, refuses. With every source left out there is no app name: that is a session in the starter itself. A name is cut into parts at every character that is no letter or digit, at a capital after a small letter, and between letters and digits;
@@ -164,13 +164,13 @@ guard: a lesson goes only from the main session, alone in one call, as exactly `
 ```
 
 An issue or comment in the kit goes only through this command, because only it reads the text first. The guard therefore refuses, with the text of number 34 and in every role, a write to an issue or a comment in the repository that the birth card names as `kit`: through `gh api`, also with
-the number of a repository as its address, every writing `gh issue` command or `gh pr comment`, and through an MCP tool that creates or changes an issue or a comment. The name is compared without regard to case, with the card in the worktree and the one on `origin/main`: one that matches is enough. A write through the number of a repository is always refused, also for the app's own, because a number does not say whose it is. A pull request to the kit is no lesson and stays outside this. A read of the kit, and an issue or comment in another repository, are judged as before. Without a readable birth card nothing changes here.
+the number of a repository as its address, every writing `gh issue` command or `gh pr comment`, and through an MCP tool that creates or changes an issue or a comment. The name is compared without regard to case, with the card in the worktree and the one on `origin/main`: one that matches is enough. With a card, a write through the number of a repository is always refused, also for the app's own, because a number does not say whose it is. A pull request to the kit is no lesson and stays outside this. A read of the kit, and an issue or comment in another repository, are judged as before. Without a readable birth card nothing changes here.
 
 `starter/.claude/settings.json` gets `Bash(pnpm issue:leerpunt *)` in `allow` and `pnpm issue:leerpunt *` in `excludedCommands`: `gh` needs its login, as for `gh api *`. A refusal or question of the guard goes before `allow`.
 
 ### Output
 
-One line of at most 512 bytes, without a text from GitHub or from the files. Success on stdout, exit 0: `lesson #<n> <url>` · `comment on #<n> <url>` · `lesson #<n> updated`. The other lines stand under Edge cases.
+One line of at most 512 bytes, without a text from GitHub or from the files. Every other line goes to stderr. Success on stdout, exit 0: `lesson #<n> <url>` · `comment on #<n> <url>` · `lesson #<n> updated`. The other lines stand under Edge cases.
 
 ### The texts of the app (binding)
 
@@ -231,7 +231,7 @@ The linter (`test/scripts/lesson-lint.test.ts`, with a card and class file made 
 - **app-lessons/AC-20** (risk) — Given each form in both columns of the rule `secret`, built in the test from parts so that no token stands in the file, then the same; the `commit` of the card passes, another commit of 40 characters does not. Test: `test/scripts/lesson-lint.test.ts` (new)
 - **app-lessons/AC-21** (risk) — Given per form (a) to (d) a path of the app, and each example under "Refused" of "A path", then refused; each example under "Accepted" and "Not a path" passes. Test: `test/scripts/lesson-lint.test.ts` (new)
 - **app-lessons/AC-22** (risk) — Given each form in both columns of the rule `stack trace`, then the one is refused and the other passes. Test: `test/scripts/lesson-lint.test.ts` (new)
-- **app-lessons/AC-23** (risk) — Given a text that breaks all six rules on many lines, then the line names all six in the order of the table with at most three places each, is at most 512 bytes and holds none of the matched texts. Test: `test/scripts/lesson-lint.test.ts` (new)
+- **app-lessons/AC-23** (risk) — Given a text that breaks all six rules on many lines, then the line names all six in the order of the table with at most three places each (the title counts as one), is at most 512 bytes and holds none of the matched texts. Test: `test/scripts/lesson-lint.test.ts` (new)
 - **app-lessons/AC-24** — Given a frozen fixture of at least ten lessons about the kit, rewritten from closed lessons with the paths they have in an app, and an app name that is not in them, then the linter refuses none; the same ten with one app path or address added are each refused. Test: `test/scripts/lesson-lint.test.ts` (new)
 - **app-lessons/AC-25** — Given an app named `review` and a text with `.claude/review/README.md`, then it passes, and with the bare word `review` it is refused; given an app named `app`, `source`, `lesson`, `template` or `ratio`, then a full lesson that has the word only in the fixed text of the form passes, and with that name in its own text it is refused, except `app`. Test: `test/scripts/lesson-lint.test.ts` (new)
 
@@ -243,7 +243,7 @@ The guard, the settings and the assembly:
 - **app-lessons/AC-29** (risk) — Given one of the three files changed or missing against `origin/main`, no `origin/main`, another command behind `issue:leerpunt` in `package.json`, a script `preissue:leerpunt` or `postissue:leerpunt`, each file of the list for `pnpm` and `mise` changed or new, or each of the three programs in `node_modules/.bin`, then the guard asks; what `MERGE_FILES` has beyond the list of the guard is a list written out in the test; the entry point is run once on a real git repository. Test: `test/starter/guard-lesson.test.ts` (new)
 - **app-lessons/AC-36** (risk) — Given a write to an issue or a comment in the kit of the birth card, one case per way (`gh api` with a method, with a field and with `--input`; an address by number; `gh issue create`, `comment`, `edit`, `close`, `reopen` and `transfer` with `-R`, `--repo` and an address; `gh pr comment`; the MCP tools that create and update an issue and add a comment), also with the name in other case, then refused with the text of number 34; so is `gh issue transfer` with the kit as its last word; the same calls on the app's own repository by name, and both reads of `lessons.md` and a read of one issue of the kit, get the verdict they had before; without a card too. Test: `test/starter/guard-lesson.test.ts` (new)
 - **app-lessons/AC-30** (risk) — Given `starter/.claude/settings.json`, then the script is named exactly twice, as `Bash(pnpm issue:leerpunt *)` in `allow` and `pnpm issue:leerpunt *` in `excludedCommands`. Test: `test/rails/issue-leerpunt-settings.test.ts`
-- **app-lessons/AC-31** — Given the assembled starter, then both files have class `kit`, import only `node:` and `kit-card.mjs`, and `pnpm issue:leerpunt` without words prints the question line there. Test: `test/scripts/app-lesson-starter.test.ts` (new)
+- **app-lessons/AC-31** — Given the assembled starter, then both files have class `kit`, import only `node:`, `kit-card.mjs` and, for the command, `lesson-lint.mjs`, and `pnpm issue:leerpunt` without words prints the question line there. Test: `test/scripts/app-lesson-starter.test.ts` (new)
 
 The texts:
 

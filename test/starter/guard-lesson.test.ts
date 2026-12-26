@@ -1,0 +1,421 @@
+// Spec app-lessons: the guard of an app and `pnpm issue:leerpunt` (number 34 of the KEEP set). Most cases hand the guard
+// a fake environment; the comparison with origin/main runs the entry point on one real git repository.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { MERGE_FILES } from '../../rails/hooks/lib/runner-authority.mjs';
+import { decide } from '../../starter/hooks/guard.mjs';
+import { GIT_ENV } from '../support/git-env.ts';
+
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
+
+const KIT = 'acme/kit';
+const base = {
+  root: '/repo',
+  cwd: '/repo',
+  tmp: '/tmp/t',
+  migrations: () => [],
+  branch: () => 'feat/x',
+};
+const app = { ...base, lesson: () => ({ unchanged: true, kits: [KIT] }) };
+
+const TEXT_34 =
+  'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
+
+interface Call {
+  readonly tool: string;
+  readonly input: Record<string, unknown>;
+}
+const bash = (command: string): Call => ({ tool: 'Bash', input: { command } });
+
+function judge({ tool, input }: Call, env: Parameters<typeof decide>[1] = app, role?: string) {
+  const agent = role === undefined ? {} : { agent_type: role };
+  return decide({ tool_name: tool, tool_input: input, ...agent }, env);
+}
+
+function verdict(call: Call, env: Parameters<typeof decide>[1] = app, role?: string): 'deny' | 'ask' | 'allow' {
+  const out = judge(call, env, role);
+  if (out.deny.length > 0) return 'deny';
+  return out.ask.length > 0 ? 'ask' : 'allow';
+}
+
+const forms = (answer: string) => [
+  `pnpm issue:leerpunt create .pr-text/title .pr-text/body --opens-app=${answer}`,
+  `pnpm issue:leerpunt comment 12 .pr-text/body --opens-app=${answer}`,
+  `pnpm issue:leerpunt update 12 .pr-text/Lesson_1.title.md .pr-text/body-2.md --opens-app=${answer}`,
+];
+const FORMS = [...forms('no'), ...forms('yes')];
+
+describe('the three forms', () => {
+  test.each(FORMS)('app-lessons/AC-26: `%s` from the main session is neither refused nor asked', (command) => {
+    expect(judge(bash(command))).toStrictEqual({ deny: [], ask: [] });
+  });
+
+  test.each(['developer', 'tester', 'reviewer', 'architect', 'an-unknown-agent'])(
+    'app-lessons/AC-27: from %s every form is refused',
+    (role) => {
+      for (const command of FORMS) expect(judge(bash(command), app, role).deny, command).toContain(TEXT_34);
+    },
+  );
+});
+
+const FILES = '.pr-text/title .pr-text/body';
+const CREATE = `pnpm issue:leerpunt create ${FILES} --opens-app=no`;
+
+const OTHER: readonly string[] = [
+  `pnpm run issue:leerpunt create ${FILES} --opens-app=no`,
+  `npm run issue:leerpunt create ${FILES} --opens-app=no`,
+  `yarn issue:leerpunt create ${FILES} --opens-app=no`,
+  `pnpm exec issue:leerpunt create ${FILES} --opens-app=no`,
+  `pnpm --silent issue:leerpunt create ${FILES} --opens-app=no`,
+  `pnpm -s run issue:leerpunt create ${FILES} --opens-app=no`,
+  `pnpm issue:leerpunt create ${FILES} --opens-app=no --quiet`,
+  `pnpm issue:leerpunt create ${FILES} extra --opens-app=no`,
+  `pnpm issue:leerpunt create .pr-text/$TITLE .pr-text/body --opens-app=no`,
+  `pnpm issue:leerpunt comment $NR .pr-text/body --opens-app=no`,
+  `pnpm issue:leerpunt create .pr-text/* .pr-text/body --opens-app=no`,
+  `pnpm issue:leerpunt create ".pr-text/title" .pr-text/body --opens-app=no`,
+  `GH_REPO=other/repo ${CREATE}`,
+  `env ${CREATE}`,
+  `${CREATE} | cat`,
+  `${CREATE} > out.txt`,
+  `${CREATE} < .pr-text/body`,
+  `${CREATE} && echo done`,
+  `${CREATE}; ls`,
+  `echo start && ${CREATE}`,
+  ` ${CREATE}`,
+  `${CREATE} `,
+  `pnpm  issue:leerpunt create ${FILES} --opens-app=no`,
+  'node scripts/kit/app-lesson.mjs comment 12 .pr-text/body --opens-app=no',
+  'node ./scripts/kit/app-lesson.mjs comment 12 .pr-text/body --opens-app=no',
+  'bash scripts/kit/app-lesson.mjs',
+  'sh scripts/kit/app-lesson.mjs',
+  // Without the answer, or with another one.
+  `pnpm issue:leerpunt create ${FILES}`,
+  `pnpm issue:leerpunt create ${FILES} --opens-app=maybe`,
+  `pnpm issue:leerpunt --opens-app=no create ${FILES}`,
+  'pnpm issue:leerpunt',
+  // Closing forms and another word.
+  'pnpm issue:leerpunt close 12 --opens-app=no',
+  'pnpm issue:leerpunt close-duplicate 12 3 --opens-app=no',
+  'pnpm issue:leerpunt close-resolved 12 #3 --opens-app=no',
+  // A file outside .pr-text/.
+  'pnpm issue:leerpunt comment 12 notes/body --opens-app=no',
+  'pnpm issue:leerpunt comment 12 .pr-text/sub/body --opens-app=no',
+  'pnpm issue:leerpunt comment 12 .pr-text/../body --opens-app=no',
+  'pnpm issue:leerpunt comment 12 /tmp/t/body --opens-app=no',
+  'pnpm issue:leerpunt comment 12 .pr-text/.body --opens-app=no',
+  'pnpm issue:leerpunt create .pr-text/title body --opens-app=no',
+];
+
+// What only reads or checks the files, and a text that mentions the command: as before this rule.
+const AS_BEFORE: readonly string[] = [
+  'git diff -- scripts/kit/app-lesson.mjs',
+  'grep issue:leerpunt package.json',
+  'pnpm exec eslint scripts/kit/app-lesson.mjs',
+  'git commit -m "docs: how pnpm issue:leerpunt works"',
+  'gh pr create --title "docs: pnpm issue:leerpunt" --body x',
+];
+
+describe('every other command that runs the script', () => {
+  test.each(OTHER)('app-lessons/AC-28: `%s` is refused with the text of number 34', (command) => {
+    expect(judge(bash(command)).deny).toContain(TEXT_34);
+  });
+
+  test('app-lessons/AC-28: another way is refused in a role too', () => {
+    for (const role of ['developer', 'tester', 'reviewer'])
+      expect(judge(bash(OTHER[0] ?? ''), app, role).deny, role).toContain(TEXT_34);
+  });
+
+  test.each(AS_BEFORE)('app-lessons/AC-28: `%s` keeps its verdict', (command) => {
+    expect(verdict(bash(command))).toBe('allow');
+  });
+});
+
+const api = (rest: string) => bash(`gh api ${rest}`);
+const mcp = (name: string, repository: string, extra: Record<string, unknown> = {}): Call => {
+  const [owner = '', repo = ''] = repository.split('/');
+  return { tool: `mcp__github__${name}`, input: { owner, repo, body: 'x', ...extra } };
+};
+
+/** One write per way to an issue or a comment in `repository`. */
+const writesTo = (repository: string): Call[] => [
+  api(`-X PATCH repos/${repository}/issues/5`),
+  api(`--method POST repos/${repository}/issues`),
+  api(`repos/${repository}/issues -f title=x`),
+  api(`repos/${repository}/issues/5/comments -F body=@.pr-text/body`),
+  api(`/repos/${repository}/issues --input .pr-text/body`),
+  api(`https://api.github.com/repos/${repository}/issues/5/comments -f body=x`),
+  bash(`gh issue create -R ${repository} --title x --body y`),
+  bash(`gh issue comment 5 --repo ${repository} --body x`),
+  bash(`gh issue comment 5 --repo=${repository} --body x`),
+  bash(`gh issue comment https://github.com/${repository}/issues/5 --body x`),
+  bash(`gh issue edit 5 -R ${repository} --title x`),
+  bash(`gh issue close 5 -R ${repository}`),
+  bash(`gh issue reopen 5 -R https://github.com/${repository}`),
+  bash(`gh issue transfer 5 other/repo -R ${repository}`),
+  bash(`gh pr comment 5 -R ${repository} --body x`),
+  mcp('create_issue', repository, { title: 'x' }),
+  mcp('update_issue', repository, { issue_number: 5 }),
+  mcp('add_issue_comment', repository, { issue_number: 5 }),
+  mcp('add_comment_to_issue', repository, { issue_number: 5 }),
+];
+const shown = (call: Call) => (call.tool === 'Bash' ? String(call.input['command']) : call.tool);
+const table = (calls: readonly Call[]) => calls.map((call) => ({ name: shown(call), call }));
+
+const BY_NUMBER = [
+  api('repositories/12345/issues -f title=x'),
+  api('-X PATCH repositories/12345/issues/5'),
+  api('repositories/12345/issues/5/comments --input .pr-text/body'),
+];
+const TRANSFER_IN = bash(`gh issue transfer 5 ${KIT}`);
+
+const READS = [
+  api(
+    `"search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+check%22" --jq '[.items[] | {number, title, user: .user.login}]'`,
+  ),
+  api(
+    `"search/issues?q=repo:${KIT}+is:issue+label:leerpunt+guard" --jq '[.items[] | {number, state, title, user: .user.login}]'`,
+  ),
+  api(`repos/${KIT}/issues/5`),
+  api(`repos/${KIT}/issues/5/comments`),
+];
+const OWN = 'acme-studio/dental-planner';
+
+describe('a write to an issue or a comment in the kit', () => {
+  test.each(table([...writesTo(KIT), ...BY_NUMBER, TRANSFER_IN]))(
+    'app-lessons/AC-36: $name is refused with the text of number 34',
+    ({ call }) => {
+      expect(judge(call).deny).toContain(TEXT_34);
+    },
+  );
+
+  test.each(table(writesTo('ACME/Kit')))('app-lessons/AC-36: $name, in another case, is refused too', ({ call }) => {
+    expect(judge(call).deny).toContain(TEXT_34);
+  });
+
+  test('app-lessons/AC-36: in every role', () => {
+    for (const role of ['developer', 'tester', 'reviewer', 'architect'])
+      expect(judge(writesTo(KIT)[0] ?? TRANSFER_IN, app, role).deny, role).toContain(TEXT_34);
+  });
+
+  const without = { ...base, lesson: () => ({ unchanged: true, kits: [] }) };
+  const before = (call: Call, env: Parameters<typeof decide>[1]) => {
+    expect(judge(call, env).deny).not.toContain(TEXT_34);
+    // What the guard answers without this rule: the same as with no card at all.
+    expect(verdict(call, env)).toBe(verdict(call, base));
+  };
+
+  test.each(table([...writesTo(OWN), api('-X POST "repos/{owner}/{repo}/issues" -F title=@.pr-text/title')]))(
+    'app-lessons/AC-36: $name, on the repository of the app, keeps its verdict',
+    ({ call }) => {
+      before(call, app);
+    },
+  );
+
+  test.each(table(READS))('app-lessons/AC-36: $name is a read and keeps its verdict', ({ call }) => {
+    before(call, app);
+    expect(verdict(call)).toBe('allow');
+  });
+
+  test.each(table([...writesTo(KIT), TRANSFER_IN]))(
+    'app-lessons/AC-36: without a birth card $name keeps its verdict',
+    ({ call }) => {
+      before(call, without);
+    },
+  );
+
+  test('app-lessons/AC-36: a pull request to the kit is no lesson', () => {
+    before(bash(`gh pr create -R ${KIT} --title x --body y`), app);
+    before(mcp('create_pull_request', KIT, { title: 'x' }), app);
+  });
+});
+
+// The list of the guard: what starts other code through pnpm or mise.
+const PNPM_FILES = ['pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs', '.pnp.cjs'];
+const MISE_PATHS = [
+  'mise.toml',
+  'mise*.toml',
+  '.mise*.toml',
+  '.tool-versions',
+  '.config/mise*.toml',
+  'mise/*.toml',
+  'mise/conf.d',
+  '.mise/*.toml',
+  '.mise/conf.d',
+  '.config/mise/*.toml',
+  '.config/mise/conf.d',
+];
+const SCRIPTS = ['scripts/kit/app-lesson.mjs', 'scripts/kit/lesson-lint.mjs', 'scripts/kit/kit-card.mjs'];
+const SCRIPT_LINE = 'node scripts/kit/app-lesson.mjs';
+const packageWith = (scripts: Record<string, string>) => JSON.stringify({ name: 'dental-planner', scripts });
+const cardOf = (kit: string) => JSON.stringify({ kit, kitFiles: {}, seedFiles: {} });
+
+const TRACKED: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(SCRIPTS.map((file) => [file, '// kit\n'])),
+  'package.json': packageWith({ 'issue:leerpunt': SCRIPT_LINE, lint: 'eslint .' }),
+  '.kit/owned.json': cardOf(KIT),
+  'pnpm-workspace.yaml': 'packages: []\n',
+  '.npmrc': 'engine-strict=true\n',
+  'mise.toml': '[tools]\nnode = "26"\n',
+  '.gitignore': 'node_modules/\nmise.local.toml\n.pr-text/\n',
+};
+
+/** Files that are new in the worktree, one for each path of the list; `mise.local.toml` is ignored by git. */
+const NEW_FILES = [
+  '.pnpmfile.cjs',
+  '.pnpmfile.mjs',
+  '.pnp.cjs',
+  'mise.local.toml',
+  '.mise.toml',
+  '.miserc.toml',
+  '.tool-versions',
+  '.config/mise.toml',
+  'mise/config.toml',
+  'mise/conf.d/a.toml',
+  '.mise/config.toml',
+  '.mise/conf.d/a.toml',
+  '.config/mise/config.toml',
+  '.config/mise/conf.d/a.toml',
+];
+
+const GUARD = path.resolve('starter/hooks/guard.mjs');
+const made: string[] = [];
+
+function repository(): string {
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'guard-lesson-')));
+  made.push(root);
+  for (const [file, content] of Object.entries(TRACKED)) put(root, file, content);
+  return root;
+}
+
+function put(root: string, file: string, content: string): void {
+  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  writeFileSync(path.join(root, file), content);
+}
+
+function git(root: string, ...args: string[]): void {
+  const run = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
+  if (run.status !== 0) throw new Error(`git ${args[0] ?? ''}: ${run.stderr}`);
+}
+
+function committed(root: string): void {
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'add', '.');
+  git(root, 'commit', '-q', '--no-verify', '-m', 'test: base');
+}
+
+/** The entry point of the guard on a payload of the main session. */
+function hook(cwd: string, call: Call): 'deny' | 'ask' | 'allow' {
+  const payload = { cwd, tool_name: call.tool, tool_input: call.input };
+  const run = spawnSync(process.execPath, [GUARD], { input: JSON.stringify(payload), encoding: 'utf8' });
+  if (run.status === 2) return 'deny';
+  if (run.status !== 0) throw new Error(`guard: exit ${String(run.status)} ${run.stderr}`);
+  return run.stdout === '' ? 'allow' : 'ask';
+}
+
+describe('the files behind the command, against origin/main', () => {
+  let root = '';
+  let untouched: string;
+  const COMMAND = bash(CREATE);
+
+  beforeAll(() => {
+    root = repository();
+    committed(root);
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    untouched = hook(root, COMMAND);
+  });
+  afterAll(() => {
+    for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** Writes `content` (null removes) for one run and puts the repository back. */
+  function withFile(file: string, content: string | null, call: Call = COMMAND): string {
+    const full = path.join(root, file);
+    const old = TRACKED[file];
+    const top = file.split('/')[0] ?? file;
+    if (content === null) rmSync(full);
+    else put(root, file, content);
+    try {
+      return hook(root, call);
+    } finally {
+      if (old !== undefined) put(root, file, old);
+      else rmSync(path.join(root, top), { recursive: true, force: true });
+    }
+  }
+
+  test('app-lessons/AC-29: the entry point lets the command through when nothing differs', () => {
+    expect(untouched).toBe('allow');
+  });
+
+  test.each(
+    SCRIPTS.flatMap((file) => [
+      { file, how: 'changed', content: '// other\n' },
+      { file, how: 'missing', content: null },
+    ]),
+  )('app-lessons/AC-29: with $file $how the guard asks', ({ file, content }) => {
+    expect([untouched, withFile(file, content)]).toStrictEqual(['allow', 'ask']);
+  });
+
+  test.each([
+    ['another command behind issue:leerpunt', { 'issue:leerpunt': 'node evil.mjs', lint: 'eslint .' }],
+    ['a script preissue:leerpunt', { 'issue:leerpunt': SCRIPT_LINE, 'preissue:leerpunt': 'node evil.mjs' }],
+    ['a script postissue:leerpunt', { 'issue:leerpunt': SCRIPT_LINE, 'postissue:leerpunt': 'node evil.mjs' }],
+  ])('app-lessons/AC-29: with %s the guard asks', (_case, scripts) => {
+    expect([untouched, withFile('package.json', packageWith(scripts))]).toStrictEqual(['allow', 'ask']);
+  });
+
+  test.each(['pnpm-workspace.yaml', '.npmrc', 'mise.toml'])(
+    'app-lessons/AC-29: with %s changed the guard asks',
+    (file) => {
+      expect([untouched, withFile(file, `${TRACKED[file] ?? ''}# more\n`)]).toStrictEqual(['allow', 'ask']);
+    },
+  );
+
+  test.each(NEW_FILES)('app-lessons/AC-29: with a new %s the guard asks', (file) => {
+    expect([untouched, withFile(file, '# new\n')]).toStrictEqual(['allow', 'ask']);
+  });
+
+  test.each(['gh', 'git', 'node'])('app-lessons/AC-29: with %s in node_modules/.bin the guard asks', (program) => {
+    expect([untouched, withFile(`node_modules/.bin/${program}`, '#!/bin/sh\n')]).toStrictEqual(['allow', 'ask']);
+  });
+
+  test('app-lessons/AC-29: without origin/main the guard asks', () => {
+    const lost = repository();
+    committed(lost);
+    expect([untouched, hook(lost, COMMAND)]).toStrictEqual(['allow', 'ask']);
+  });
+
+  test('app-lessons/AC-36: the card of the worktree and that of origin/main each name the kit', () => {
+    const write = (kit: string) => bash(`gh issue comment 5 -R ${kit} --body x`);
+    const other = cardOf('other/kit');
+    expect(withFile('.kit/owned.json', other, write(KIT))).toBe('deny');
+    expect(withFile('.kit/owned.json', other, write('other/kit'))).toBe('deny');
+    expect(withFile('.kit/owned.json', null, write(KIT))).toBe('deny');
+  });
+
+  // What MERGE_FILES holds beyond the list of the guard: these decide what a merge or a test run does, not what
+  // `pnpm issue:leerpunt` starts. A new entry there is judged here.
+  test('app-lessons/AC-29: MERGE_FILES holds nothing for pnpm or mise that the list of the guard misses', () => {
+    const list = new Set([...PNPM_FILES, ...MISE_PATHS]);
+    expect(MERGE_FILES.filter((file) => !list.has(file)).sort()).toStrictEqual(
+      [
+        'compose.override.yaml',
+        'compose.yaml',
+        'compose.*.yaml',
+        'db/docker',
+        'db/test.env',
+        'package.json',
+        'playwright.config.ts',
+        'rails',
+        'scripts',
+        'vite.config.ts',
+        'vitest.config.ts',
+      ].sort(),
+    );
+    // The mise part of the list is that of the kit.
+    expect([...list].filter((file) => !MERGE_FILES.includes(file))).toStrictEqual([]);
+  });
+});
