@@ -325,7 +325,7 @@ One line per difference, each after `- `, first the card and then the files in t
 
 ## Out of scope
 
-- The merge itself at an update (ticket 59), the check in the starter (piece 4), comparing generated files.
+- The merge itself at an update (ticket 59), the check in the starter ([check-kit-starter](check-kit-starter.md)), comparing generated files.
 - Renovate and the versions in kit files (ticket 60).
 - Judging what an own package or an own check does.
 

@@ -114,7 +114,36 @@ test('check-kit/AC-38: the section for a check:kit that is broken on main has th
   expect(parseArgs(['acme/widget'])).toMatchObject({ repo: 'acme/widget' });
 });
 
-test('check-kit/AC-38: the release page says that the live ruleset of the starter has no check:kit yet', () => {
-  const page = read(PAGE).replace(/\s+/g, ' ');
-  expect(page).toContain('The live ruleset of the starter does not get `check:kit` yet');
+test('check-kit-starter/AC-21: the release page says what the check in the starter does and what a red release PR needs', () => {
+  const starter = section(PAGE, '## The kit check in the starter');
+  for (const text of [
+    'In the starter `check:kit` ([spec check-kit-starter](../template/specs/check-kit-starter.md)) assembles the kit tag that the birth card names and wants exactly that tree. So every PR that changes something else than a release is red: close it, and make the change in the kit.',
+    'It runs from `main` there: until the release that holds this check has landed, it is green with the warning `NOT CHECKED`.',
+    'It proves that the tree is what the tag gives, not that what the tag gives is right. For that there is only reading `release.diff`.',
+    'The owner lands only a branch `release/template-v…` of the repository itself, never of a fork, or a repair that they asked for: a PR from outside can bring an own job with the name `check:kit`.',
+    '| `differences from kit release` | someone changed the branch, or the kit tag moved. The owner closes the PR and deletes the branch; then step 3 of "A release" again. Red again: stop, and find the cause in the kit |',
+    '| `cannot be combined with main` | another release landed first. The owner closes the PR and deletes the branch. Is its tag newer than `main`: step 3 of "A release" again |',
+    '| `is not the one on the card of main` | the kit tag of `main` moved: make a new release. Or the card on `main` was edited: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |',
+    '| `cannot be fetched` or `could not finish` | run the job again. Still red: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |',
+    '**Once: make it a required check.** After the first release that holds this check has landed and its tag stands:',
+    'Do not import the file: that makes a new ruleset',
+    'gh api --paginate "repos/BramLambertJansen/app-starter/pulls?state=open" --jq \'.[] | {number, title, ref: .head.ref}\'',
+    "gh api repos/BramLambertJansen/app-starter/rules/branches/main --jq '.[].parameters.required_status_checks[]? | {context, integration_id}'",
+  ])
+    expect(starter, text).toContain(text);
+  const steps = ['| 1. Close what is open |', '| 2. See it red |', '| 3. See it green |', '| 4. Make it required |'];
+  const places = steps.map((step) => starter.indexOf(step));
+  expect(places.every((place) => place >= 0)).toBe(true);
+  expect(places).toStrictEqual([...places].sort((a, b) => a - b));
+  expect(starter).not.toContain('nothing else compares that tree');
+  expect(starter).not.toContain('piece 4');
+});
+
+test('check-kit-starter/AC-22: the boundary page says what the check does in the starter and how that is repaired', () => {
+  expect(section(BOUNDARY, '## The kit check')).toContain(
+    'In the starter repository itself the check builds that release from the kit and compares every file: nothing there is the app\'s own.',
+  );
+  expect(section(BOUNDARY, '## When check:kit is broken on main')).toContain(
+    'In the starter repository itself step 2 is the next release PR, because a repair is made in the kit; only an edited birth card is put back with a PR of its own.',
+  );
 });

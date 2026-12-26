@@ -28,8 +28,34 @@ The birth card `.kit/owned.json` of a trial has no tag: an app never starts from
 
 ## The kit check in the starter
 
-`check:kit` ([spec check-kit](../template/specs/check-kit.md)) comes along with the release for the apps. In the starter itself it checks nothing yet and is green with a warning: read `release.diff`, nothing else compares that tree.
-The live ruleset of the starter does not get `check:kit` yet: that comes with ticket 55, piece 4, and only when the workflow is on `main` there. So do not import `starter/github/ruleset.json` in the starter repository again before that.
+In the starter `check:kit` ([spec check-kit-starter](../template/specs/check-kit-starter.md)) assembles the kit tag that the birth card names and wants exactly that tree. So every PR that changes something else than a release is red: close it, and make the change in the kit.
+It runs from `main` there: until the release that holds this check has landed, it is green with the warning `NOT CHECKED`.
+It proves that the tree is what the tag gives, not that what the tag gives is right. For that there is only reading `release.diff`.
+
+The owner lands only a branch `release/template-v…` of the repository itself, never of a fork, or a repair that they asked for: a PR from outside can bring an own job with the name `check:kit`.
+
+A release PR that is red:
+
+| The log says | What to do |
+|---|---|
+| `differences from kit release` | someone changed the branch, or the kit tag moved. The owner closes the PR and deletes the branch; then step 3 of "A release" again. Red again: stop, and find the cause in the kit |
+| `cannot be combined with main` | another release landed first. The owner closes the PR and deletes the branch. Is its tag newer than `main`: step 3 of "A release" again |
+| `is not the one on the card of main` | the kit tag of `main` moved: make a new release. Or the card on `main` was edited: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |
+| `cannot be fetched` or `could not finish` | run the job again. Still red: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |
+
+**Once: make it a required check.** After the first release that holds this check has landed and its tag stands:
+
+| Step | Who and what | Check afterwards |
+|---|---|---|
+| 1. Close what is open | Main session: list the open PRs with the first command below. Owner: close each one. A PR from before this check keeps its old green `NOT CHECKED`, and could land on it | The same command prints nothing |
+| 2. See it red | Owner: in the starter edit `README.md` in the GitHub UI, on a new branch with a PR | `check:kit` is red and names `README.md: edited` and no other file |
+| 3. See it green | Owner: undo that edit on the same branch | `check:kit` is green with `every file is the same`. Then close the PR and delete the branch |
+| 4. Make it required | Owner: Settings, Rules, Rulesets, `main`; under "Require status checks to pass" add `check:kit` with source GitHub Actions, and save. Do not import the file: that makes a new ruleset | Main session: the second command below lists `check:kit` with `15368` (GitHub Actions), and otherwise the same lines as before |
+
+```sh
+gh api --paginate "repos/BramLambertJansen/app-starter/pulls?state=open" --jq '.[] | {number, title, ref: .head.ref}'
+gh api repos/BramLambertJansen/app-starter/rules/branches/main --jq '.[].parameters.required_status_checks[]? | {context, integration_id}'
+```
 
 ## Tagging the kit
 

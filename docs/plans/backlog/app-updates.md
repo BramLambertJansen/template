@@ -126,6 +126,8 @@ compares it with the PR combined with `main`, not with the head of the PR: a PR 
 
 Piece 2 (spec check-kit) builds this for the kit files, the card and the tag; piece 3 ([spec check-kit-shared](../../template/specs/check-kit-shared.md)) is built too: the merged files, the tied scripts and the own configs.
 
+In the starter repository itself the check does none of the above: it assembles the kit tag and wants an equal tree ([spec check-kit-starter](../../template/specs/check-kit-starter.md)).
+
 An edited local copy of the check proves nothing, because the code comes from the tag. The limit is the known one
 (`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset, here or in the
 starter repository.
@@ -269,9 +271,9 @@ only what an app gets, so a mistake that takes a factory file along is visible t
   no workflow does this by itself.
 - **It carries all that an update needs**, because an app does not fetch from the kit: under `.kit/` the class of every path with the lists an app may add to (`.kit/classes.json`), the release notes
   of all releases that have a starter (above `0.4.0`) with the steps for a changed `db/init`, the adopted extensions and the replaced migrations; and the code of the check and the update.
-- **Nobody edits it by hand.** In the starter repository `check:kit` does not look at a release there, but assembles the kit tag and wants an equal tree. A replaced
+- **Nobody edits it by hand.** In the starter repository `check:kit` does not look at a release there, but assembles the kit tag and wants an equal tree ([spec check-kit-starter](../../template/specs/check-kit-starter.md)). A replaced
   migration (section 9) passes there too. A repair
-  goes into the kit and comes along with the next release.
+  goes into the kit and comes along with the next release. It is a required check there from the release after the one that brings it.
 - **A new app** starts from the newest tag, with "Use this template" right after a release or by copying the tag.
 - **It is public.** The CI of a private app cannot read another private repository without a token. The kit is public already, so the content is
   no secret; its history is looked through first. The owner changes the setting.
