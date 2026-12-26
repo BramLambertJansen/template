@@ -4,6 +4,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
+import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
@@ -408,7 +409,16 @@ describe('generators: output is byte-equal to before phase 2', () => {
     const written = planAppInit(root, { slug: 'golden-app', name: 'Golden App', sha: 'abc1234', owner: 'owner-login' });
     // CHANGED (english-conversion-docs/AC-24): golden `appInit` follows the English origin line `Built on […]` that app:init
     // writes since part W (owner decision 2026-12-06); was dfd20370…607d. Every other byte of the output is unchanged.
-    expect(hashOf(written)).toBe(GOLDEN['appInit']);
+    // CHANGED (template release 0.5.0): the changelog of the app names the current template version, so a release changes the
+    // bytes. The golden is of version 0.4.0: that line is checked here and hashed with that version.
+    const started = (version: string): string => `- Started from template v${version} (abc1234).\n`;
+    const changelog = written.find(({ pad }) => pad === 'CHANGELOG.md');
+    expect(changelog?.inhoud).toContain(started(TEMPLATE_VERSION));
+    const ofGolden = written.map(({ pad, inhoud }) => ({
+      pad,
+      inhoud: inhoud.replace(started(TEMPLATE_VERSION), started('0.4.0')),
+    }));
+    expect(hashOf(ofGolden)).toBe(GOLDEN['appInit']);
     expect(sha256(APP_STUB + appAgentregels('Golden App'))).toBe(GOLDEN['appAgentRules']);
   });
 
