@@ -29,7 +29,7 @@ harm, keep the evidence, repair, learn. An app fills in the first table before i
 | Broken since a release | Roll the code back at the host. The database only goes forward, with a new migration (R-REL-02) |
 | `health` fails | Read the start-up log: `env()` names every wrong variable at once, never its value. For [`BETTER_AUTH_SECRETS`](auth-key-rotation.md#the-api-refuses-the-value) read there first how to correct it. Then restart or roll back |
 | `health` works, `ready` gives 503 | The database is unreachable, slow or refuses the login: look at its console, then [rotating a database password](rollen.md#rotating-a-secret) |
-| One account is abused | An administrator blocks it on `/admin/accounts`; its sessions end at once |
+| One account is abused | An administrator blocks it on `/admin/accounts`; its sessions end at once. To give it back: [A request that turns out to be false](eerste-admin.md#a-request-that-turns-out-to-be-false) |
 | An administrator account is abused | Another administrator blocks it. None left: `pnpm admin:create --email <address> --reset-mfa --reset-password` ([runbook](eerste-admin.md)). Always both flags: with one of them the attacker can still get in |
 | `AUTH_SECRET` leaked, or every session has to end | [Rotating `AUTH_SECRET`](auth-key-rotation.md) |
 | A database password leaked | [Rotating a secret](rollen.md#rotating-a-secret), then close existing connections: they keep working until they end. Could someone have read the data? Then also step 2 of [After a leak](auth-key-rotation.md#after-a-leak) |

@@ -57,12 +57,12 @@ variable and the rule, never the value.
   to follow every nodemailer update. A `?` or `#` in a user name or password is percent-encoded (`%3F`, `%23`).
 - **STARTTLS.** `createSmtpMailer(smtpUrl, from, { requireTls })`; `requireTls` is mandatory in the type, so that no caller sends plaintext by
   omission. `false` leaves the option out; `true` gives nodemailer `requireTLS: true`: without STARTTLS the sending fails before the login and the mail. `composeServer`
-  passes `true` outside `local`/`test`. `admin:create` has its own rule (spec [accountbeheer](accountbeheer.md), "Mail server check").
+  passes `true` outside `local`/`test`. `admin:create` and `account:recover` have their own rule (spec [accountbeheer](accountbeheer.md), "Mail server check").
 - **Production image.** The `Dockerfile` already sets `NODE_ENV=production`; nothing else that starts the server sets it, and `ui:check` runs
   `APP_ENV=test` outside the image.
 - **Sender.** `senderAddress(appOrigin, mailFrom)` in `src/core/api/mail/sender.ts` returns `mailFrom`, or
-  `no-reply@<host of APP_ORIGIN>` when it is not set, and `null` for an unusable value. The env schema, `composeServer` and
-  `admin:create` use it, so the rule and the default exist once.
+  `no-reply@<host of APP_ORIGIN>` when it is not set, and `null` for an unusable value. The env schema, `composeServer`,
+  `admin:create` and `account:recover` use it, so the rule and the default exist once.
 - **`CLIENT_IP_HEADER`, text only.** The comment in `src/core/api/env.ts` and R-SEC-03 say that the host must set this header to exactly one address: with
   two or more, no address counts and all users share one login limit. Proxy chains belong to the first host adapter (ST-10).
 

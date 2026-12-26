@@ -10,6 +10,9 @@ Revised: 2026-11-03 (#469): gewijzigd door [0075](0075-eenmalige-codes-en-geen-s
 onder Gevolgen)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
+Revised: 2026-12-25: names `pnpm account:recover` next to `pnpm admin:create`, for an account that must not become admin (spec
+[accountbeheer](../specs/accountbeheer.md)); no change in decision
+
 Supersedes 0013, 0014,
 0024 and 0026. Threshold: A4. Consolidation without
 a change in substance (owner decision 2026-10-21, 0038 Consequences).
@@ -51,7 +54,7 @@ compact" (0038).
 4. **`session_strength`** (was 0013 points 6–8, 0024 point 5). Session field, `input: false`, default `password`. The after hook on
    `/two-factor/verify-totp` sets a new session to `mfa` (signing in and enrolling alike); after `/two-factor/disable` it becomes
    `password`.
-5. **No `trustDevice`** (was 0013 point 9). A before hook refuses `trustDevice: true`. Whoever lost their TOTP: `pnpm admin:create`.
+5. **No `trustDevice`** (was 0013 point 9). A before hook refuses `trustDevice: true`. Whoever lost their TOTP: 0113 point 6.
 6. **Client IP** (was 0013). Only the header from `CLIENT_IP_HEADER` counts, mandatory outside `local`/`test`; without that
    variable no header at all.
 

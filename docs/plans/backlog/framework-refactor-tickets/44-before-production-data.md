@@ -18,8 +18,9 @@ Owner decisions:
       production data) or move the clause to the roadmap (R-DOC-10)
 - [ ] The personal data export leaves out the IP address of sessions; a test pins that and no reason is recorded. Add the
       address, or record why not
-- [ ] A second factor: a command that clears it for an ordinary user (recommended before the first real users) and one that re-encrypts
-      it after a rotation (recommended when the first is planned); proposal in `docs/plans/backlog/second-factor-reencryption.md`
+- [x] A second factor, lost: `pnpm account:recover` gives an ordinary user access again (spec `accountbeheer`)
+- [ ] A second factor, after a rotation: a command that re-encrypts it (recommended when the first is planned); proposal in
+      `docs/plans/backlog/second-factor-reencryption.md`
 
 Must exist:
 

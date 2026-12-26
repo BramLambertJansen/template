@@ -103,7 +103,7 @@ export async function checkDatabase(request, { env, interactive, ask }) {
   return null;
 }
 
-// The mail server check of admin:create (spec accountbeheer): a value the shell does not set comes unseen from
+// The mail server check of admin:create and account:recover (spec accountbeheer): a value the shell does not set comes unseen from
 // .env.local, and then the link of a real account would end up in a local Mailpit.
 const MAILPIT_HOSTS = new Set([...LOCAL_HOSTS, '0.0.0.0', 'mailpit', 'test-mailpit']);
 

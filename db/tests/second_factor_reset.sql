@@ -1,5 +1,5 @@
--- app.audit_second_factor_reset (spec accountbeheer, accounts/AC-37): the audit row that the emergency command
--- admin:create writes when it clears the second factor. Only app_migrator without an actor. Another session_user cannot
+-- app.audit_second_factor_reset (spec accountbeheer, accounts/AC-37): the audit row that the emergency commands
+-- admin:create and account:recover write when they clear the second factor. Only app_migrator without an actor. Another session_user cannot
 -- be tested here (no superuser); the missing execute rights cover it. All in one rolled-back transaction. A missing
 -- function shows up as failing asserts, not as an aborted script.
 begin;
