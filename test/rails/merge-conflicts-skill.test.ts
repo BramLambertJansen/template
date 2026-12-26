@@ -106,3 +106,12 @@ describe('merge-conflicts skill', () => {
     }
   });
 });
+
+// Spec kit-schema-from-ci, "Also affects": the schema files in an app without docker.
+test('kit-schema-from-ci/AC-39: the golden path of the starter says what to do with schema files without docker', () => {
+  const text = section(GOLDEN_PATH, 'Merge conflicts').replace(/\s+/g, ' ');
+
+  expect(text).toContain(
+    'Schema files: `pnpm db:generate`. Without docker: none of them in conflict, then `pnpm schema:from-ci` after the push and a red `check:snapshot`; one in conflict, then stop and report it.',
+  );
+});
