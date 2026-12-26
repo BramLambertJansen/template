@@ -32,6 +32,10 @@ function startedScripts(rel: string, source: string): string[] {
 
 const EXCEPTIONS = new Map([
   ['compose.yaml: scripts/kit/early-tests.mjs', 'the service early-runner starts only from the kit CI job early-tests'],
+  [
+    'scripts/kit/check-kit.mjs: scripts/kit/starter-assemble.mjs',
+    'run from the fetched kit tag, only in the starter repository itself (spec check-kit-starter)',
+  ],
 ]);
 
 describe('the scripts that the starter starts', () => {
