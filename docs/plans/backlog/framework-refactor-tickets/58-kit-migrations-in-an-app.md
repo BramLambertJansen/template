@@ -8,8 +8,8 @@
 
 **Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes. 2 and 3 can start:
 
-1. An app takes an older kit migration, recognized by the card. Spec: `../../../template/specs/kit-migrations.md`. Built, the owner lands it
-2. Reserved names and a version pattern, so that kit and app cannot clash. Blocked by nothing; done before the first real app
+1. An app takes an older kit migration, recognized by the card. Spec: `../../../template/specs/kit-migrations.md`. On `main` (#1818)
+2. Reserved names and a version pattern, so that kit and app cannot clash. Done before the first real app. Spec: `../../../template/specs/kit-names.md`. Built, the owner lands it
 3. The generated schema from the CI log, so that an update can be finished without docker. Blocked by nothing
 4. A listed replacement of a broken kit migration. Blocked by 1, and built only when a released kit migration first needs it (owner, 26 December 2026): it loosens
    R-DB-07, and the checks come with every release, so it can come later without a break. Until then an app that gets stuck waits for it. 59 does not wait for piece 4
@@ -30,9 +30,9 @@ How the real build of piece 1 is proven in CI: spec `kit-migrations`, Test plan.
 
 **Piece 2**
 
-- [ ] The kit has reserved names for new objects and a pattern for migration versions, with a fixed list of the names it already has. `check:migrations` refuses an app
+- [x] The kit has reserved names for new objects and a pattern for migration versions, with a fixed list of the names it already has. `check:migrations` refuses an app
       migration that uses them and a new kit migration that does not
-- [ ] The spec and the rule in the rulebook name what is refused
+- [x] The spec and the rule in the rulebook name what is refused
 
 **Piece 3**
 

@@ -7,6 +7,7 @@ import {
   controleerNaam,
   fase,
   hunk,
+  migratieVersie,
   namen,
   NewResourceError,
   parseRollen,
@@ -146,7 +147,11 @@ describe('plan', () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const laatste = readdirSync('db/migrations').sort().at(-1)?.slice(0, 14) ?? '';
-    const versie = String(BigInt(laatste) + 1n);
+    const versie = p.bestanden.map(({ pad }) => /^db\/migrations\/(\d{14})_/.exec(pad)?.[1]).find(Boolean) ?? '';
+    // Later than the newest one, close to it, and not a version of the kit (the last two digits 60 to 99).
+    expect(Number(versie)).toBeGreaterThan(Number(laatste));
+    expect(Number(versie) - Number(laatste)).toBeLessThanOrEqual(100);
+    expect(Number(versie.slice(-2))).toBeLessThan(60);
     const verwacht = bestandsplan(namen('kit-probe-invoices'), versie);
 
     expect(p.fase).toBe('bouw');
@@ -254,6 +259,21 @@ describe('plan', () => {
 
     expect(readFileSync(path.join(root, 'src/web/lib/nav.ts'), 'utf8')).toBe(voor);
     expect(existsSync(path.join(root, 'src/shared/contracts/kit-probe-invoices.ts'))).toBe(false);
+  });
+});
+
+// Spec kit-names: the generator counts on from the newest version, and must not make a version of the kit (60 to 99).
+describe('kit-names/AC-35: counting on from a version later than the clock', () => {
+  test.each([
+    { newest: '20990101000059', next: '20990101000100' },
+    { newest: '20990101000060', next: '20990101000100' },
+    { newest: '20990101000000', next: '20990101000001' },
+  ])('kit-names/AC-35: after $newest comes $next', ({ newest, next }) => {
+    const root = mkdtempSync(path.join(tmpdir(), 'new-resource-version-'));
+    mkdirSync(path.join(root, 'db/migrations'), { recursive: true });
+    writeFileSync(path.join(root, `db/migrations/${newest}_m.sql`), '-- migrate:up\n');
+
+    expect(migratieVersie(root, new Date('2000-01-01T00:00:00Z'))).toBe(next);
   });
 });
 
