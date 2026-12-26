@@ -713,13 +713,9 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - `docs/nieuwe-app.md`: the quoted messages with fixed wording that the setup agent says to the owner (the Phase 1
   question, the owner steps, the browser check and the Phase 10 done message) are literally Dutch again, as before the
   English translation of the setup docs; the explanation around them stays English (owner decision 2026-12-08, #1351).
-- Runbooks for incidents (`docs/operations/incidents.md`) and for rotating `AUTH_SECRET` (`docs/operations/auth-secret.md`).
+- Runbooks for incidents (`docs/operations/incidents.md`) and for rotating `AUTH_SECRET` (`docs/operations/auth-key-rotation.md`).
   A new `AUTH_SECRET` alone locks out everyone with a second factor; the runbook uses the versioned secrets of Better Auth
-  (`BETTER_AUTH_SECRETS`), pinned in `test/auth/secret-rotation.int.test.ts`.
-- The runbook for rotating `AUTH_SECRET` is now `docs/operations/auth-key-rotation.md` and its test
-  `test/auth/key-rotation.int.test.ts`. The sandbox hides a file with "secret" in its name from agents, which made the
-  checks before a push fail in a cloud session. The content does not change. The starter
-  ships the page under its new name: an app that links to the old one changes that link.
+  (`BETTER_AUTH_SECRETS`), pinned in `test/auth/key-rotation.int.test.ts`.
 
 ### When updating
 
@@ -750,7 +746,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   first.
 - An app that already uses `BETTER_AUTH_SECRETS` checks its first secret and its version numbers before it deploys, otherwise the
   API does not start. Do not replace a refused secret or number on sight: that locks people out. The safe corrections are in
-  `docs/operations/auth-secret.md`, "The API refuses the value".
+  `docs/operations/auth-key-rotation.md`, "The API refuses the value".
 - Add the line `"account:recover": "node --env-file-if-exists=.env.local scripts/account-recover.mjs"` to the scripts in `package.json`.
 - Own code that calls `account.auth()` no longer type-checks: import `auth` from `src/web/lib/auth.ts` in a screen with its own chunk, and use `useLogout` to sign out.
 - The update turns red when an own layout or entry imports `src/web/lib/auth.ts` statically (`test/ui/bundle.test.ts`): use `useLogout` or a dynamic `import()`.
@@ -830,21 +826,21 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - In `src/web/copy/ui.ts` replace the groups `designSystem` and `schillen` with `...overrideTexts(designSystemTexts, {})` as the first entry of `copy` (own texts go in the second argument); in `src/web/copy/errors.ts` spread `...overrideTexts(coreErrorTexts, {})`. An old group that stays below the spread wins without an error, so new kit texts never arrive.
 - In `src/shared/limits.test.ts` add the test on `invalidAppLimits(kitLimits, appLimits)` from the starter: an own limit with the name of a kit limit then fails.
 - Remove the six `app.*` rows from `db/ids.json`; `pnpm db:generate` refuses a column that is in both files.
-- An app migration whose retention insert between `no force` and `force` uses anything other than literal values, or
-  has a comment inside that window, now fails `pnpm check:migrations`. Run `pnpm check:migrations` after the update;
+- An app migration whose retention insert between `no force` and `force` uses anything other than plain
+  `values` with literal values (so no `on conflict`, `select`, `returning`, function call or `\`), or has a comment inside that window, now fails `pnpm check:migrations`. Run `pnpm check:migrations` after the update;
   only such a window counts. A committed migration does not change (R-DB-07): report a failure to the template owner
   before you merge the update.
-- Nothing turns red by the update itself. If `node scripts/kit/feiten.mjs specs` now shows a spec of the app as `deels`, put
+- The stricter count of built ACs (a test file from its own `Test:` field) turns nothing red by itself. If `node scripts/kit/feiten.mjs specs` now shows a spec of the app as `deels`, put
   the test file that names the id directly after its own `Test:` label in that AC (one path per label).
   If that spec names a roadmap id (`ST-<n>`), touch its line in `docs/roadmap.md` in the same PR, for example by adding the
   test path after the tick: `pnpm check:roadmap` sees the spec as fully built in that PR.
 - A PR that adds the tests of a spec in `docs/specs/` also sets that spec to `status: approved`.
 - A script, alias or note in the app that matches a Dutch message of these kit scripts (for example
   `toolchain ontbreekt`, `Geen merge (ADR 0069)` or `Bij een update naar`) must match the English text now.
-- `pnpm db:generate` writes the header of `src/api/db/schema.ts` in English; the first regeneration after this update
-  changes that one line. `check:snapshot` asks for it: run `pnpm db:generate` (or, in a cloud session, the cloud route of
+- `pnpm db:generate` writes the header of `src/api/db/schema.ts` in English, and the tables of the kit move to
+  `src/core/api/db/schema.ts`, so the first regeneration after this update changes the file. `check:snapshot` asks for it: run `pnpm db:generate` (or, in a cloud session, the cloud route of
   `docs/operations/agent-doorloop.md`) and commit the result.
-- Nothing is required: specs written with the Dutch headings keep passing `pnpm ratchet`. A new spec copied from the
+- The English spec headings ask nothing: specs written with the Dutch headings keep passing `pnpm ratchet`. A new spec copied from the
   templates, or generated by `pnpm new:resource`, is English; do not mix the Dutch and the English name of one heading
   or of the `sjabloon:`/`template:` key in one spec (`pnpm ratchet` refuses both present).
 - Rename the sort values in every own caller of `GET /api/accounts` (screens, links, tests, scripts): `nieuwste` →
@@ -898,7 +894,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - Hono is allowed only in `src/core/api/http` and `src/core/api/obs`, no longer in all of `src/core`.
 - Add the `Route:` line to open PRs; without it the owner lands them.
 - Package an open branch again with `--route`; an older package has no route.
-- Add the two `node` patterns to `sandbox.excludedCommands` when the app keeps its own `.claude/settings.json`.
+- Add `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` to `sandbox.excludedCommands` when the app keeps its own `.claude/settings.json`.
 
 ## [0.4.0] - 2026-12-03
 
