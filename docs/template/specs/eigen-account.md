@@ -216,7 +216,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Mail new address | subject "Bevestig je nieuwe e-mailadres"; text "Bevestig dat dit je nieuwe e-mailadres is voor {appnaam}."; button "E-mailadres bevestigen" |
 | Mail old address, after the change (OV-7) | subject "Je e-mailadres is gewijzigd"; text "Het e-mailadres van je account bij {appnaam} is nu {nieuw e-mailadres}. Je andere sessies zijn beëindigd. Was jij het niet? Neem direct contact op met een beheerder." |
 | `/email-bevestigen` | title "E-mailadres bevestigen"; button "Bevestigen"; after step 1 "Gelukt. Open nu de link die we naar je nieuwe e-mailadres hebben gestuurd."; after step 2 "Je e-mailadres is gewijzigd." with link "Naar Mijn account" |
-| Error texts | `WRONG_PASSWORD` "Je huidige wachtwoord klopt niet."; `SESSION_NOT_FRESH` "Log opnieuw in om dit te wijzigen."; `EMAIL_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan."; `INTERNAL_ERROR` (existing) "Er ging iets mis. Probeer het later opnieuw." |
+| Error texts | `WRONG_PASSWORD` "Je huidige wachtwoord klopt niet."; `SESSION_NOT_FRESH` "Log opnieuw in om dit te wijzigen."; `EMAIL_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan." |
 
 - **Focus order and keyboard:** sections in the order of the table; Enter submits the form of the section that has the focus; after an
   error the focus moves to the message (`role="alert"`); `ConfirmDialog` puts the focus on "Annuleren" and returns it to the button on close.
@@ -303,14 +303,14 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   session still gets a 200 from `GET /get-session`. Test: `test/auth/auth.int.test.ts`
 - **eigen-account/AC-33** — Given a user with sessions in browsers A and B and a mail server that cannot be reached, when A requests a change to a free
   address, then 500 with exactly `code` `INTERNAL_ERROR` and `requestId`; the address and `session_version` are unchanged and A and B keep working.
-  Once the mail server works, the same request gives 200 and the first mail is at the old address. Test: `test/api/email-change-mail-failure.int.test.ts`
+  Once the mail server works, the same request gives 200 and the first mail is at the old address. Test: `test/api/account-mail-failure.int.test.ts`
 - **eigen-account/AC-34** — Given the same mail server, when a user requests a change to a free address and to the address of another account, then both
   answers are the same: status 500, the same keys, `code` `INTERNAL_ERROR` and no `Set-Cookie`, also when the session is due for its refresh.
-  The session keeps working. Test: `test/api/email-change-mail-failure.int.test.ts`
+  The session keeps working. Test: `test/api/account-mail-failure.int.test.ts`
 - **eigen-account/AC-35** — Given link 1 and a mail server that cannot be reached, when the user in browser A confirms that link, then 500 `INTERNAL_ERROR` and
-  not `EMAIL_LINK_INVALID`; the address and `session_version` are unchanged and A and B keep working. Test: `test/api/email-change-mail-failure.int.test.ts`
+  not `EMAIL_LINK_INVALID`; the address and `session_version` are unchanged and A and B keep working. Test: `test/api/account-mail-failure.int.test.ts`
 - **eigen-account/AC-36** — Given the failed step 1 of AC-35 and a mail server that works again, when the user confirms link 1 once more, then `EMAIL_LINK_INVALID` and
-  no mail at the new address; when they then request the same change again, both new links work and the address is changed. Test: `test/api/email-change-mail-failure.int.test.ts`
+  no mail at the new address; when they then request the same change again, both new links work and the address is changed. Test: `test/api/account-mail-failure.int.test.ts`
 - **eigen-account/AC-37** — Given a mail server whose refusal holds the old and the new address, when a change to a free or to a taken address is requested, then
   neither the answer nor any log line holds an address or text of that refusal, and each request gives one line `unexpected error`, with `errorClass`
   `MailSendError`. A free and a taken address are two test cases, because they take different code paths. Test: `src/core/api/auth/email-change-mail-failure.test.ts`

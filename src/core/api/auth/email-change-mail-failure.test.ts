@@ -9,7 +9,7 @@ import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { createApp } from '../http/create-app.ts';
 import type { Mail } from '../mail/smtp.ts';
 import { authGateway, type Auth } from './auth.ts';
-import { MailSendError } from './mail-outcome.ts';
+import { captureMailError, MailSendError } from './mail-outcome.ts';
 import { createMailing } from './mailing.ts';
 import { createAuthOptions } from './options.ts';
 import { confirmEmail } from './profile.ts';
@@ -123,6 +123,17 @@ describe('a mail server that refuses a mail of the email change', () => {
       expect(response.status).toBe(500);
     },
   );
+
+  // The gateway does not look at the path, so no spelling of one falls outside the check.
+  test('a failed mail on any path of the gateway is a MailSendError, not the answer of the endpoint', async () => {
+    const handler = async () => {
+      await captureMailError(() => Promise.reject(refusal(FREE)));
+      return Response.json({ status: true });
+    };
+    const gateway = authGateway(unsafeCast<Auth>({ handler }, 'test: the gateway calls only handler here'));
+
+    await expect(gateway.handler(new Request(`${ORIGIN}/api/auth/another-path`))).rejects.toBeInstanceOf(MailSendError);
+  });
 
   test('eigen-account/AC-38: confirming step 1 rejects with a bare MailSendError and Better Auth logs nothing', async () => {
     const { auth, user, session, cookie, sent, changeEmail, refuse } = await setup(FREE);

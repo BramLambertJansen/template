@@ -52,11 +52,12 @@ function show(path: string, changeEmail: readonly number[] = []) {
   return { posts };
 }
 
-async function request(address: string): Promise<HTMLInputElement> {
-  const field = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Nieuw e-mailadres' });
+const addressField = () => screen.findByRole<HTMLInputElement>('textbox', { name: 'Nieuw e-mailadres' });
+
+async function request(address: string): Promise<void> {
+  const field = await addressField();
   fireEvent.change(field, { target: { value: address } });
   fireEvent.click(screen.getByRole('button', { name: 'E-mailadres wijzigen' }));
-  return field;
 }
 
 test('eigen-account/AC-39: a failed request shows the error, keeps the address and drops the earlier message', async () => {
@@ -64,10 +65,10 @@ test('eigen-account/AC-39: a failed request shows the error, keeps the address a
   await request('first@example.test');
   expect(await screen.findByText(REQUESTED)).toBeTruthy();
 
-  const field = await request('second@example.test');
+  await request('second@example.test');
 
   expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
-  expect(field.value).toBe('second@example.test');
+  expect((await addressField()).value).toBe('second@example.test');
   expect(screen.queryByText(REQUESTED)).toBeNull();
 });
 

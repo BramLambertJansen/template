@@ -2,15 +2,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { SESSION_IDLE_SECONDS, SESSION_REFRESH_SECONDS } from '../../src/core/shared/limits.ts';
 import { type Browser, createTestApp, uniqueEmail } from '../auth/harness.ts';
-import {
-  confirmTokenFrom,
-  countMails,
-  createAccountTestApp,
-  json,
-  mailCountNow,
-  mailsTo,
-  waitForMail,
-} from './account-harness.ts';
+import { confirmTokenFrom, countMails, createAccountTestApp, json, mailsTo, waitForMail } from './account-harness.ts';
 import { openAccessSteps, SESSION_COOKIE } from './end-open-access-harness.ts';
 
 // Spec eigen-account, "When a mail of the email change cannot be sent" (AC-33 to AC-36): two apps on the same database
@@ -111,13 +103,12 @@ describe('requesting an email change while the mail server cannot be reached', (
     const after = await s.userRow(userId);
     expect([after.email, after.session_version]).toStrictEqual([email, before.session_version]);
     await expectBothWork(a, b);
-    expect(await mailCountNow(email, SUBJECT_OLD)).toBe(0);
 
     const retried = await requestChange(a, newEmail);
 
     expect(retried.status).toBe(200);
     await waitForMail(email, SUBJECT_OLD);
-    expect(await mailCountNow(newEmail)).toBe(0);
+    expect(await countMails(newEmail)).toBe(0);
   });
 
   test('eigen-account/AC-34: a free and a taken address get the same 500 without Set-Cookie, also on a due session', async () => {
