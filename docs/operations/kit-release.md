@@ -45,6 +45,11 @@ A release PR that is red:
 | `is not in the history of main` | the tag stands on a commit outside `main` of the kit: do not land it. The owner closes the PR and deletes the branch; then a new release from `main` |
 | `cannot be fetched` or `could not finish` | run the job again. Still red: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |
 
+**First: it has to start.** On 26 December 2026 it did not, in the starter: each run of `kit` ended as `startup_failure`, without a job and so without a check on the PR.
+The likely cause, not proven yet: since 2 December 2026 GitHub [blocks workflows on `pull_request_target` by default in public repositories](https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/).
+Owner, in the starter: open such a run and read what it says. Does it name `pull_request_target`: Settings, Actions, Policies, an active policy for only `.github/workflows/kit.yml` that allows the event `pull_request_target`. Not tried yet. Does it say something else: stop, and find that cause first.
+The steps below wait until `check:kit` appears on a PR: a required check that never starts blocks every PR.
+
 **Once: make it a required check.** After the first release that holds this check has landed and its tag stands:
 
 | Step | Who and what | Check afterwards |

@@ -258,6 +258,8 @@ gh api repos/BramLambertJansen/app-starter/rules/branches/main --jq '.[].paramet
 ```
 ````
 
+Later, between the table of red PRs and "Once: make it a required check", the page got "First: it has to start": GitHub may not start the workflow in a public repository. That text stands only on the page.
+
 **`starter/docs/landing-boundary.md`**, which apps and the starter share. "The kit check", after "Compared" and its list: `In the starter repository itself the check builds that release from the kit and compares every file: nothing there is the app's own.` "When check:kit is broken on main", after the three steps: `In the starter repository itself step 2 is the next release PR, because a repair is made in the kit; only an edited birth card is put back with a PR of its own.` The steps and the list of files that can be broken fit both and stay.
 
 **Other docs.** The header of `scripts/kit/check-kit.mjs`; `docs/how-it-works.md`, row "Kit check" (`in the starter it assembles the kit tag and wants an equal tree`); `app-updates.md` §6 (a sentence that points here) and §13; ticket 55 (piece 4 with this spec, and its box) and its row in the README of the tickets; a changelog fragment.
@@ -277,7 +279,7 @@ gh api repos/BramLambertJansen/app-starter/rules/branches/main --jq '.[].paramet
 
 1. Commit this spec. Then `kit-card.mjs` with the final signatures of `entryProblem()`, `redText()` and `treeLines()` as stubs, the tester's ACs marked risk, and the build. First move the two functions out of `kit-compare.mjs`, with every existing test of `check:kit` green and unchanged.
 2. Before the review, once on the real repositories: a clone of the starter on `template-v0.5.0`, a PR ref without a change and one with an edit, with `REPO` of the starter. The two outputs go in the PR.
-3. **On GitHub**, because no test proves the trigger, the token or the annotation: the four steps of "Once: make it a required check". The first release PR with this check on `main` there is the one after that. The outputs go in ticket 55, and its box is ticked then.
+3. **On GitHub**, because no test proves the trigger, the token or the annotation: the four steps of "Once: make it a required check", once the check starts at all ("First: it has to start"). The first release PR with this check on `main` there is the one after that. The outputs go in ticket 55, and its box is ticked then.
 
 Tried on 26 December 2026 with git 2.43 and Node 26.15, with a prototype of these steps:
 
