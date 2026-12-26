@@ -7,7 +7,7 @@ import { draai, git, nieuweMap, ROOT, schrijf } from './app-padtabel-fixture';
 // pr-preflight.test.ts. Without `onderhoud` the fixture is an app.
 const SCRIPT = path.join(ROOT, 'scripts/kit/pr-preflight.mjs');
 const VLOER = readFileSync(path.join(ROOT, '.kit/floor.json'), 'utf8');
-const USAGE = 'pr-preflight: usage: pnpm pr:preflight [lite|full|ultra]\n';
+const USAGE = 'pr-preflight: usage: pnpm pr:preflight [lite|full|ultra [<body-file>]]\n';
 const OWNER_ULTRA = 'lands: the owner (route ultra)';
 const AFTER_ULTRA = 'route ultra: the owner lands it';
 const UNKNOWN = 'on route ultra the owner lands it';
@@ -156,6 +156,8 @@ describe('minimum-route/AC-3: any other argument list', () => {
     [['--route', 'ultra']],
     [['ultra', 'ultra']],
     [['lite', 'full']],
+    [['src/core/x.ts']],
+    [['full', 'src/core/x.ts', 'extra']],
   ])('minimum-route/AC-3: %j is refused with the usage line', (args) => {
     const uit = preflight(owned(), args);
 
