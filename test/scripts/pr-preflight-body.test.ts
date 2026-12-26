@@ -503,18 +503,24 @@ function unsureTemplate(): string {
 const BY_MODE = 'lands: the owner (mode)';
 
 describe('pr-body-preflight: a gates.json that leaves the template open', () => {
-  test('pr-body-preflight/AC-21: with a body file it is one line on gates.json and exit 1', () => {
-    const result = judge(unsureTemplate(), brief(GOOD_BRIEF));
+  /** The run on route `full`, with stderr as its lines. */
+  function judged(body: string) {
+    const { status, stdout, stderr } = judge(unsureTemplate(), body);
+    return { status, stdout, stderr: stderr.trimEnd().split('\n') };
+  }
 
-    expect({
-      status: result.status,
-      landing: result.stdout.split('\n')[0],
-      stderr: result.stderr.trimEnd().split('\n'),
-    }).toStrictEqual({
-      status: 1,
-      landing: BY_MODE,
-      stderr: [expect.stringMatching(/^pr-preflight: \.claude\/gates\.json/)],
-    });
+  const GATES_LINE: unknown = expect.stringMatching(/^pr-preflight: \.claude\/gates\.json/);
+
+  test('pr-body-preflight/AC-21: with a body file it is one line on gates.json and exit 1', () => {
+    const stdout = text([BY_MODE, ONE_PROVEN]);
+
+    expect(judged(brief(GOOD_BRIEF))).toStrictEqual({ status: 1, stdout, stderr: [GATES_LINE] });
+  });
+
+  test('pr-body-preflight/AC-21: a bad brief is still judged after the line on gates.json', () => {
+    const stderr = [GATES_LINE, BAD_ERROR, NOTE];
+
+    expect(judged(brief(BAD_BRIEF))).toStrictEqual({ status: 1, stdout: text([BY_MODE]), stderr });
   });
 
   test('pr-body-preflight/AC-21: without a body file it exits 0 as today', () => {

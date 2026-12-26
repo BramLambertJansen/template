@@ -115,7 +115,7 @@ Line 27 becomes:
 - **pr-body-preflight/AC-19** — Given an unknown agent model and no growth, when the body has a good brief, then the line about the model stands there and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-20** — Given no `origin/main`, when the body has a bad brief, then stdout is empty, stderr has only the cause of today and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-21** — Given a growing factory and a `.claude/gates.json` whose invalid `onderhoud` leaves open whether this is the template, when the body has a good brief, then stderr has one line that starts with
-  `pr-preflight: .claude/gates.json` and it exits 1; without a body file it exits 0 as today. Test: `test/scripts/pr-preflight-body.test.ts`
+  `pr-preflight: .claude/gates.json` and it exits 1, and the brief is still judged; without a body file it exits 0 as today. Test: `test/scripts/pr-preflight-body.test.ts`
 
 ## Edge cases
 
@@ -130,7 +130,7 @@ Line 27 becomes:
 
 ## Also affects
 
-- Specs, updated with this one: minimum-route/AC-3, agent-samenvoegen/AC-17, budget-per-pr/AC-7 and its output list, the output list of skill-size-credit, floor-gate (preflight "only prints" the floor shape).
+- Specs, updated with this one: minimum-route/AC-3, agent-samenvoegen/AC-17, budget-per-pr/AC-7 and its output list, the output list of skill-size-credit, floor-gate (preflight "only prints" the floor shape), deliver row 10.
 - Code: `scripts/kit/pr-preflight.mjs` (also its header: "informs and never blocks", usage), `scripts/kit/budget.mjs`, `scripts/kit/brief-gate.mjs`;
   `.kit/parser-keywords.json` when its check asks for it.
 - Docs, by the developer: `docs/operations/recepten.md` ("What the owner must land": the command and "blocks nothing"),

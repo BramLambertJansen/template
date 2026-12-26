@@ -189,22 +189,31 @@ function opdracht(body) {
   process.exitCode = 1;
 }
 
+/** A thrown error as one line with its source, and exit 1. @param {unknown} fout */
+function meldFout(fout) {
+  const tekst = opEenRegel(fout);
+  const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
+  console.error(`pr-preflight: ${benoemd}`);
+  process.exitCode = 1;
+}
+
 /** @param {string | undefined} route @param {string | null} body of the PR, null without a body file */
 function meld(route, body) {
+  let uit;
   try {
-    const uit = regels(route);
-    for (const regel of uit) console.info(regel);
-    // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
-    if (uit[0]?.startsWith(NIETS)) return;
+    uit = regels(route);
+  } catch (fout) {
+    return meldFout(fout);
+  }
+  for (const regel of uit) console.info(regel);
+  // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
+  if (uit[0]?.startsWith(NIETS)) return;
+  try {
     groei(body);
   } catch (fout) {
-    const tekst = opEenRegel(fout);
-    const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
-    console.error(`pr-preflight: ${benoemd}`);
-    process.exitCode = 1;
-    return;
+    meldFout(fout);
   }
-  // Outside the try: a fault in the brief check keeps its own cause.
+  // A fault in the growth never skips the brief, and one in the brief check keeps its own cause.
   if (body !== null) opdracht(body);
 }
 
