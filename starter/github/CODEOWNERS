@@ -5,13 +5,26 @@
 # hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real
 # control.
 # The merge script reads this file on main and refuses a PR that touches any of these paths, plus a fixed floor
-# of its own (migrations, permissions, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, osv-scanner.toml, .npmrc, mise.toml, both scripts, .github/,
-# every .claude/, AGENTS.md and CLAUDE*.md, docs/app-skills/). Every floor entry must also be a line here.
+# of its own: FLOOR in scripts/kit/pr-merge.mjs. Every floor entry must also be a line here. It also refuses a PR that
+# touches a file of the kit (.kit/owned.json on main) or removes or renames a test.
 
 # Database: migrations and the RLS boundary.
 /db/migrations/                        @OWNER
+/db/init/                              @OWNER
 # Permissions.
 /src/shared/permissions.ts             @OWNER
+/src/shared/roles.ts                   @OWNER
+# The registration of the account module.
+/src/shared/account.ts                 @OWNER
+/src/web/lib/account.ts                @OWNER
+# The security lists of the app.
+/test/security/app/                    @OWNER
+/db/tests/app/                         @OWNER
+# The folders of the kit.
+/.kit/                                 @OWNER
+/src/core/                             @OWNER
+/scripts/kit/                          @OWNER
+/rails/                                @OWNER
 # Auth.
 /src/core/api/auth/                    @OWNER
 # Integrations (partner routes and external services).
@@ -27,7 +40,6 @@
 /osv-scanner.toml                      @OWNER
 /.npmrc                                @OWNER
 /mise.toml                             @OWNER
-/scripts/kit/pr-merge.mjs              @OWNER
 /scripts/github-ruleset.mjs            @OWNER
 /**/.claude/                           @OWNER
 /.github/                              @OWNER
