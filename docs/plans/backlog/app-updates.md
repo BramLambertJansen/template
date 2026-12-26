@@ -137,7 +137,7 @@ the kit's security tests are kit-owned. For the app's own tests there is only th
 
 - touches a kit-owned path, a merged file or `.kit/`;
 - deletes or renames a test;
-- removes a row from the app part of the security lists, or adds or changes one in an exception list (section 4);
+- changes anything in the app part of the security lists (section 4): whole files, also an ordinary added row (owner, 26 December 2026), so it reads no rows;
 - touches `roles.ts` or the app part of the permissions: an own role can get a kit permission there, and its role decides on MFA;
 - touches `docs/app-skills/` or `CLAUDE.app.md`. Until F3 has its linter, nothing else checks that an extension only adds or narrows.
 

@@ -109,7 +109,7 @@ All in the script are judged through `judgeMerge()` with a fake `api`, for a PR 
 
 **`starter/docs/landing-boundary.md`.**
 
-- "Owner lands": the paths become `migrations, src/shared/permissions.ts, src/shared/roles.ts, the registration of the account module (src/shared/account.ts, src/web/lib/account.ts), auth, integrations, money paths, the security lists of the app (test/security/app/, db/tests/app/), the folders of the kit (.kit/, src/core/, scripts/kit/, rails/, db/init/),` and then the present list from `package.json` on, without "the merge script and". Each path is a code span. After the sentence about Renovate comes: `So does an ordinary added row in a security list, such as one for a new resource.`
+- "Owner lands": the paths become `migrations, src/shared/permissions.ts, src/shared/roles.ts, the registration of the account module (src/shared/account.ts, src/web/lib/account.ts), auth, integrations, money paths, the security lists of the app (test/security/app/, db/tests/app/), the folders of the kit (.kit/, src/core/, scripts/kit/, rails/, db/init/),` and then the present list from `package.json` on, which ends in "`docs/app-skills/**` and the ruleset setup". Each path is a code span. After the sentence about Renovate comes: `So does an ordinary added row in a security list, such as one for a new resource.`
 - A new item after it: `- **Owner lands too:** every PR that touches another file of the kit, or that removes or renames a test. The merge script sees both.`
 - "Remaining risk" gains two items:
   - `6. The tests of the app itself are guarded by the merge script only, not by CI: a red check would stop the owner too. The script sees a test that is removed or renamed, not one that stays and tests less. The reviewer looks at that.`
@@ -129,7 +129,7 @@ All in the script are judged through `judgeMerge()` with a fake `api`, for a PR 
 
 | Test | Change | Why |
 |---|---|---|
-| `test/starter/landing-boundary.test.ts` | the fake `api` serves a card and a `status` per file; the item of the rename gets `status: 'renamed'` | the script now reads both |
+| `test/starter/landing-boundary.test.ts` | the fake `api` serves a card and a `status` per file; the item of the rename gets `status: 'renamed'`, the broken file items get `status: 'modified'`, so that they are still refused for their name | the script now reads both |
 | `test/starter/landing-release.test.ts` | the fake `api` serves a card and a `status`; the file of the PR is `src/api/routes/notes.ts` instead of `src/core/shared/money.ts` | that file is now on an owner path |
 
 No expected outcome in them changes. The two tests over `FLOOR` cover the new entries by themselves.
