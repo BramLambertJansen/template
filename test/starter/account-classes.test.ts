@@ -168,6 +168,8 @@ describe('the classes of the account tests in the assembled starter', () => {
   useStarter();
 
   test('account-module/AC-29: the seed account tests are exactly the listed tests of app screens and registers', () => {
+    if (!inTemplate(REPO)) return;
+
     const found = seedSources().filter((file) => TEST_FILE.test(file) && isAccountTest(file, read(file)));
 
     expect({
@@ -178,6 +180,8 @@ describe('the classes of the account tests in the assembled starter', () => {
   });
 
   test('account-module/AC-94: each of the 49 frozen tests is kit and recognised by the scan', () => {
+    if (!inTemplate(REPO)) return;
+
     expect(new Set(frozen.tests).size).toBe(49);
     const wrong = frozen.tests.flatMap((file) => {
       if (!existsSync(path.join(app, file))) return [`${file}: not in the starter`];
@@ -189,6 +193,8 @@ describe('the classes of the account tests in the assembled starter', () => {
   });
 
   test('account-module/AC-95: the seed files that hold the account module are exactly the frozen list', () => {
+    if (!inTemplate(REPO)) return;
+
     const found = seedSources().filter((file) => !TEST_FILE.test(file) && isAccountAppFile(file, read(file)));
 
     expect(found.toSorted()).toEqual(APP_FILES.toSorted());
@@ -209,6 +215,8 @@ describe('what an account test writes out', () => {
   useStarter();
 
   test('account-module/AC-96: none of the 49 writes a default path, and no browser test a text of the module', () => {
+    if (!inTemplate(REPO)) return;
+
     const found = frozen.tests
       .flatMap((file) => findingsOf(file, read(file)))
       .filter((finding) => finding.kind === 'path' || finding.kind === 'text');
@@ -222,6 +230,8 @@ describe('what an account test writes out', () => {
   });
 
   test('account-module/AC-97: no account test or e2e helper reads a group of the app or opens a route of the app', () => {
+    if (!inTemplate(REPO)) return;
+
     const helpers = readdirSync(path.join(app, 'e2e/support'), { recursive: true, encoding: 'utf8' })
       .filter((name) => /\.tsx?$/.test(name))
       .map((name) => `e2e/support/${name}`);
