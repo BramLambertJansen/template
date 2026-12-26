@@ -178,6 +178,14 @@ describe('the answer of the update code', () => {
       [...ku.MODULES.map((name) => `scripts/kit/${name}`), 'scripts/kit/extra/deeper.txt'].sort(),
     );
   });
+
+  test('kit-update/AC-58 a relative TMPDIR goes on as its real path', () => {
+    const at = app();
+
+    expect(ku.update(at, { args: [RECORDS], env: { TMPDIR: 'tmp' }, cwd: at.base })).toEqual(RECORDED);
+
+    expect(recordOf(at).tmpdir).toBe(`${at.base}/tmp`);
+  });
 });
 
 describe('a run writes nothing', () => {

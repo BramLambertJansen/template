@@ -19,7 +19,7 @@
 **Piece 1**
 
 - [x] Every row of the table in §8 has a test; until 58 piece 4 a changed, deleted or renamed migration always blocks. A block names every file at once and leaves the worktree unchanged
-- [x] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it. The tied
+- [x] `package.json` is merged per key; a dependency that both changed takes the higher version and the command names it. The tied
       keys of §3 take the kit's version, and an app-side change to a script that a required check runs blocks. The other merged files keep the entries of the app
 - [x] A kit file that the new release drops goes out of the app, also outside the kit's own folders, such as an old workflow: `check:kit` does not see it there (spec check-kit, Edge cases)
 - [x] The update code comes from the new tag; the app holds only the small starter script
@@ -38,7 +38,7 @@
 
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full
       `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0127 point 5)
-- [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
+- [ ] The PR text has the release notes between the tags, the kit changes in seed files and what the plan names under "To know", such as a dependency that takes the higher version; the PR lands with the owner
 - [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
       landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
       steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this
