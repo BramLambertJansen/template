@@ -206,7 +206,7 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
     expect(body.kern.mails.map((mail) => mail.soort).sort()).toStrictEqual(['core.invitation', 'core.password_reset']);
   });
 
-  test('privacy/AC-3: without mails, files and audit rows: empty lists, no error', async () => {
+  test('privacy/AC-3: without mails and audit rows: empty lists, no error', async () => {
     const user = await t.account('user', 'New Account');
 
     const { body } = await exportOf(user.browser);
