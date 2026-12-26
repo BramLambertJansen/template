@@ -94,8 +94,8 @@ function seventh(change: (tree: fx.Tree) => fx.Tree = (tree) => tree, main: fx.T
   return fx.checked(fx.newApp(change(fx.update(main, r060, r070)), main));
 }
 
-/** 42 kit files in 0.7.0: freed.txt left, alpha.txt and the moved file came. */
-const SEVENTH = () => fx.green('template-v0.7.0', 42);
+/** 43 kit files in 0.7.0: freed.txt left, alpha.txt and the moved file came. */
+const SEVENTH = () => fx.green('template-v0.7.0', 43);
 
 const cardOfTree = (tree: fx.Tree): fx.Card => fx.parseCard(fx.textOf(tree[fx.CARD]));
 

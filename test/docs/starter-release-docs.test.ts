@@ -73,10 +73,14 @@ function section(file: string, heading: string): string {
 test.each([
   ['the birth card and the files of the kit are compared', '`.kit/owned.json`'],
   ['an own file in a folder of the kit is refused', '`src/core/`, `scripts/kit/`, `rails/` and `.claude/hooks/`'],
-  ['what is not compared yet', 'Not compared yet: the merged files'],
+  [
+    'what is not compared',
+    'Not compared: the generated files except src/core/api/db/schema.ts. Their own commands make them.',
+  ],
   ['the way out for a red one', 'Put a kit file back as the release has it'],
 ])('check-kit/AC-38: the section on check:kit says that or what: %s', (_name, text) => {
-  expect(section(BOUNDARY, '## The kit check')).toContain(text);
+  // Without the marks of code: the spec gives the words, not the markup.
+  expect(section(BOUNDARY, '## The kit check').replaceAll('`', '')).toContain(text.replaceAll('`', ''));
 });
 
 test('check-kit/AC-38: the section for a check:kit that is broken on main has the three steps in order', () => {

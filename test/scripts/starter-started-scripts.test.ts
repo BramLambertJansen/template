@@ -185,12 +185,13 @@ describe('the package scripts of the starter', () => {
     const others = Object.entries(assembledApp().scripts).filter(([, command]) => startedFile(command) === undefined);
 
     expect(Object.fromEntries(others)).toStrictEqual({
-      build: 'tsc -b && vite build',
+      build: 'node node_modules/typescript/bin/tsc -b && vite build',
       preview: 'vite preview',
       lint: 'node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0',
       'format:check': 'prettier --check .',
-      typecheck: 'tsc -b',
-      'check:layers': 'depcruise src --config .dependency-cruiser.mjs',
+      typecheck: 'node node_modules/typescript/bin/tsc -b',
+      'check:layers':
+        'node node_modules/dependency-cruiser/bin/dependency-cruiser.mjs src --config .dependency-cruiser.mjs',
       'check:snapshot': 'scripts/check-snapshot.sh',
       'test:unit': 'vitest run --project unit --project web',
       'test:db': 'scripts/runner.sh db',
@@ -198,6 +199,43 @@ describe('the package scripts of the starter', () => {
       'ui:check': 'scripts/runner.sh ui',
       'db:generate': 'scripts/db-generate.sh',
     });
+  });
+});
+
+// Spec check-kit-shared: an own package can bring a command with any name, so a tied script starts no command that only
+// happens to come from a package of the kit. A command with the name of its own package always wins.
+const TIED = [
+  'build',
+  'check:catalogus',
+  'check:layers',
+  'check:migrations',
+  'check:secdef',
+  'check:snapshot',
+  'format:check',
+  'lint',
+  'new:resource',
+  'pr:merge',
+  'test:db',
+  'test:unit',
+  'typecheck',
+  'ui:check',
+];
+
+describe('the commands of the tied scripts of the starter', () => {
+  test.each(TIED)('check-kit-shared/AC-43: %s starts only node, a file of the kit or a package of the kit', (name) => {
+    if (!inTemplate(REPO)) return;
+    const { classes } = plan(REPO);
+    const dependencies = z.record(z.string(), z.string());
+    const shape = PACKAGE.extend({ dependencies, devDependencies: dependencies });
+    const pkg = shape.parse(JSON.parse(assembledApp().read('package.json') ?? '{}'));
+    const packages = new Set(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }));
+    const commands = (pkg.scripts[name] ?? '').split(/&&|\|\|?|;|&/).map((part) => part.trim().split(/\s+/)[0] ?? '');
+
+    expect(commands.filter(Boolean).length, name).toBeGreaterThan(0);
+    const other = commands.filter((command) => {
+      return command !== 'node' && classes.get(command) !== 'kit' && !packages.has(command);
+    });
+    expect(other).toEqual([]);
   });
 });
 

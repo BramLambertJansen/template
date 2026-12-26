@@ -120,15 +120,15 @@ Red when the release does not name the file. An entry in a folder that holds onl
 |---|---|---|
 | `eslint.config.{js,mjs,cjs,ts,mts,cts}`, every folder | ESLint, `lint` and the hook | tried: each one, nested, switched the rails off |
 | `.prettierrc`, `.prettierrc.*`, `prettier.config.*`, `package.yaml`, `.editorconfig`, every folder | Prettier, `format:check` and the hook | tried: nested each one wins; in the root `.prettierrc` and `package.yaml` go before `.prettierrc.json` |
-| `package.json` in a folder | Prettier (key `prettier`), Node (`imports`, `type`) | tried: `#shared/*` in `src/api` then pointed to other code |
-| `tsconfig.json`, `jsconfig.json` in a folder | the lint rules that need types | tried: with `noResolve` a real violation turned green |
+| `package.json` in a folder | Prettier and Node, by the keys `prettier`, `imports` and `type` | tried: `#shared/*` in `src/api` then pointed to other code |
+| `tsconfig.json`, `jsconfig.json` in a folder | the lint rules that need types, `lint` | tried: with `noResolve` a real violation turned green |
 | `vite.config.js`, `vite.config.mjs` in the root | Vite, `typecheck`, `image` and `ui:check` | tried: both go before `vite.config.ts` |
-| `tsr.config.json` in `src/web/` and in the root | the router plugin, in the same checks and in `new:resource` | tried: it sets what `vite.config.ts` leaves out. In `src/web/`, the root of Vite, it dropped a page from the build with exit 0; the one in the root counts only for `new:resource` |
-| `lefthook-local.*`, `.lefthook-local.*`, `.config/lefthook-local.*` | the git hooks | tried: the secret scan was gone |
-| `.pnpmfile.cjs`, `.pnpmfile.mjs` in the root | `pnpm install` in every job | tried: both are run |
+| `tsr.config.json` in `src/web/` and in the root | the router plugin of Vite, in the same checks and in `new:resource` | tried: it sets what `vite.config.ts` leaves out. In `src/web/`, the root of Vite, it dropped a page from the build with exit 0; the one in the root counts only for `new:resource` |
+| `lefthook-local.*`, `.lefthook-local.*`, `.config/lefthook-local.*` | Lefthook, the git hooks | tried: the secret scan was gone |
+| `.pnpmfile.cjs`, `.pnpmfile.mjs` in the root | pnpm, `pnpm install` in every job | tried: both are run |
 | `.gitleaksignore`, `.betterleaksignore` in the root | Betterleaks, `secrets` and the hook | tried: a found key turned green |
-| `Dockerfile.dockerignore` in the root | the build of `image` | read (Docker docs): it goes before `.dockerignore` |
-| `node_modules`, as a folder or an entry, everywhere | everything that imports | tried: a nested one replaced a package of the kit |
+| `Dockerfile.dockerignore` in the root | the build of the image, `image` | read (Docker docs): it goes before `.dockerignore` |
+| `node_modules`, as a folder or an entry, everywhere | every import, in all checks | tried: a nested one replaced a package of the kit |
 | `.claude/settings.local.json` | Claude Code | read (its docs): it goes before `.claude/settings.json` and can switch hooks off |
 
 **Not refused, because they hide nothing** (AC-35): `vitest.config.*`, `vitest.workspace.*` and `playwright.config.*` with another extension, `.lefthook.yml` and `lefthook.toml`, `.npmrc` with settings (pnpm 12 ignored them; a registry of the app goes there), a nested `.prettierignore`, `.gitattributes`, `.gitleaksignore`, and `.gitleaks.toml` (all tried).
@@ -167,7 +167,7 @@ In the line for a newer tag, `every kit file and the card as <tag> has them` bec
 
 ## Acceptance criteria
 
-As in [check-kit](check-kit.md): each test runs `check-kit.mjs` offline as the workflow does. "Red" is exit 1 with the line of Edge cases and no other difference; "green" is exit 0. Where a line of `pnpm-workspace.yaml` or a required check of the kit is *changed*, or a kit entry moved to another list where it does not fit, there are two lines: the kit's that is missing, and the other one that is not allowed. "Each" means one named test per case. The tests do not ship.
+"Red" is the line of Edge cases and no other difference; "green" is no difference. The ACs on the content of a shared file (1 to 16, 18 to 33) call `mergedLines()` with the text of the release and of the result, because that costs a millisecond and a whole run a second; per shared file one red and one green case, and every other AC, run `check-kit.mjs` offline as the workflow does ([check-kit](check-kit.md)), with exit 1 or 0. Where a line of `pnpm-workspace.yaml` or a required check of the kit is *changed*, or a kit entry moved to another list where it does not fit, there are two lines: the kit's that is missing, and the other one that is not allowed. When the new text is a valid entry of the app, such as a renamed check, only the first. "Each" means one named test per case. The tests do not ship.
 
 **`package.json`, what an app may do**
 
@@ -222,8 +222,8 @@ As in [check-kit](check-kit.md): each test runs `check-kit.mjs` offline as the w
 - **check-kit-shared/AC-37** (risk) — Given an update to a release that changes a value in each shared file, with the entries of the app kept, then green; with the old value kept, then red with the line for a newer tag; each per shared file. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-38** (risk) — Given a release with a shared file, or a list in `appMayAdd`, that has no rule, then exit 1 as "could not finish". Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-39** (risk) — Given the real assembly and an app on it with an own package, own scripts, an entry in each list, an own ignored advisory and an own required check, then green. Test: `test/scripts/check-kit-real.test.ts`
-- **check-kit-shared/AC-40** (risk) — Given the real assembly and each of its scripts changed in turn, then red for exactly `build`, `check:catalogus`, `check:layers`, `check:migrations`, `check:secdef`, `check:snapshot`, `format:check`, `lint`, `new:resource`, `pr:merge`, `test:db`, `test:unit`, `typecheck` and `ui:check`. The list is read by hand from the workflows, the ruleset and `lefthook.yml`. Test: `test/scripts/check-kit-real.test.ts`
-- **check-kit-shared/AC-41** (risk) — Given the real assembly and each kit package one patch higher, then red for exactly `@playwright/test` and `better-auth`. Test: `test/scripts/check-kit-real.test.ts`
+- **check-kit-shared/AC-40** (risk) — Given the real assembly and a PR that changes every script of it, then red for exactly `build`, `check:catalogus`, `check:layers`, `check:migrations`, `check:secdef`, `check:snapshot`, `format:check`, `lint`, `new:resource`, `pr:merge`, `test:db`, `test:unit`, `typecheck` and `ui:check`. The list is read by hand from the workflows, the ruleset and `lefthook.yml`. Test: `test/scripts/check-kit-real.test.ts`
+- **check-kit-shared/AC-41** (risk) — Given the real assembly and a PR with every kit package one patch higher, then red for exactly `@playwright/test` and `better-auth`. Test: `test/scripts/check-kit-real.test.ts`
 - **check-kit-shared/AC-42** (risk) — Given the real assembly, then `compose.yaml` holds the version of `@playwright/test` and `src/core/api/auth/purge.test.ts` that of `better-auth`, and no other kit file outside `docs/` holds the version of a kit package on a line that is no comment. Test: `test/scripts/check-kit-real.test.ts`
 - **check-kit-shared/AC-43** (risk) — Given each command in a tied script of the starter, then it is `node`, a file of the kit, or the name of a kit package; so no `tsc` and no `depcruise`. Test: `test/scripts/starter-started-scripts.test.ts`
 
@@ -235,6 +235,8 @@ As in [check-kit](check-kit.md): each test runs `check-kit.mjs` offline as the w
 - **check-kit-shared/AC-47** — Given `starter/docs/landing-boundary.md`, then it has the texts of "Also affects", and no longer asks the owner to look at `packageManager`. Test: `test/docs/starter-release-docs.test.ts`
 
 ## Edge cases
+
+`<tool>` is the word in the second column of "Own configs" before the first comma. `<entry>` is `<package>` or `<package>@<versions>` without quotes, the name of a list, the id of an advisory or the name of a check. `<hex>` is at least four capitals or digits (`U+000D`). An exact version where the kit has a `~` is another form; a tied package with any other version gets its own line, also when it is lower.
 
 One line per difference, each after `- `, first the card and then the files in the order of `.sort()`; within a file in the order of this table. `<x>` always goes through `shown()`.
 
@@ -297,7 +299,7 @@ One line per difference, each after `- `, first the card and then the files in t
 
 [app-knows-its-kit](app-knows-its-kit.md), lines 11 and 17: PR 3 is worked out here.
 
-**Existing tests that change**, because the behaviour does: `test/scripts/check-kit-fixture.ts` (shared files with real content instead of `{}` and `# none`, `appMayAdd` for all four, the two texts of "Output", and `kit-merged.mjs` in its releases, so one kit file more), the count in `test/scripts/check-kit-card.test.ts`, `test/scripts/check-kit-files.test.ts` (AC-1), `test/scripts/check-kit-real.test.ts` (AC-32), `test/docs/starter-release-docs.test.ts` (AC-38), and the old commands: `build`, `typecheck` and `check:layers` in the list of starter-hollow-scripts/AC-6 (`test/scripts/starter-started-scripts.test.ts:188-193`), and `check:layers` in `test/scripts/starter-layers.test.ts:41`. `tsc -b` in starter-hollow-scripts/AC-4 (`docs/template/specs/starter-hollow-scripts.md:47`, line 254 of the test) is a sample of a form without a file and stays; AC-6 there names only the scripts, so its text stays too.
+**Existing tests that change**, because the behaviour does: `test/scripts/check-kit-fixture.ts` (shared files with real content and `lefthook.yml` instead of `{}` and `# none`, `appMayAdd` for all four, the two texts of "Output", and `kit-merged.mjs` in its releases, so one kit file more), the count in `test/scripts/check-kit-card.test.ts`, `test/scripts/check-kit-files.test.ts` (AC-1), `test/scripts/check-kit-real.test.ts` (AC-32), `test/docs/starter-release-docs.test.ts` (AC-38), and the old commands: `build`, `typecheck` and `check:layers` in the list of starter-hollow-scripts/AC-6 (`test/scripts/starter-started-scripts.test.ts:188-193`), and `check:layers` in `test/scripts/starter-layers.test.ts:41`. `tsc -b` in starter-hollow-scripts/AC-4 (`docs/template/specs/starter-hollow-scripts.md:47`, line 254 of the test) is a sample of a form without a file and stays; AC-6 there names only the scripts, so its text stays too.
 
 **`starter/docs/landing-boundary.md`, "The kit check".** Under "Compared" come three points:
 
