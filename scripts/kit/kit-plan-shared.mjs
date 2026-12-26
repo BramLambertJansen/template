@@ -34,6 +34,9 @@ function textIn(release, file) {
 /** @param {unknown} value the entries of an object, or none */
 const entries = (value) => entriesOf(value) ?? new Map();
 
+/** A value of package.json for a line. Not String(): an object with a `toString` of its own would end the run. */
+const written = (/** @type {unknown} */ value) => shown(typeof value === 'string' ? value : JSON.stringify(value));
+
 // --- package.json ---
 
 /** The side that changed a value, or null when both changed it to something else. Undefined is "not there". */
@@ -92,9 +95,7 @@ function placed(top) {
 function versionOf({ name, was, is, has }, notes) {
   if (TIED_PACKAGES.has(name)) {
     if (has !== undefined && has !== is && has !== was) {
-      notes.push(
-        note(PACKAGE, `${shown(name)} becomes ${shown(String(is))} of the kit. You had ${shown(String(has))}.`),
-      );
+      notes.push(note(PACKAGE, `${shown(name)} becomes ${written(is)} of the kit. You had ${written(has)}.`));
     }
     return is;
   }
@@ -104,16 +105,23 @@ function versionOf({ name, was, is, has }, notes) {
   const higher = typeof has === 'string' && typeof is === 'string' ? higherVersion(has, is) : null;
   // Not comparable: that of the app stays, and the check of the new release says what to write.
   if (higher === null) return has;
-  const line = `${shown(name)} becomes ${shown(higher)}, the higher one. You had ${shown(String(has))}, the kit has ${shown(String(is))}.`;
+  const line = `${shown(name)} becomes ${shown(higher)}, the higher one. You had ${written(has)}, the kit has ${written(is)}.`;
   notes.push(note(PACKAGE, line));
   return higher;
 }
 
-/** @param {string} name @param {string} version */
+/** @param {string} name @param {unknown} version */
 const droppedNote = (name, version) =>
   note(
     PACKAGE,
-    `${shown(name)} ${shown(version)} goes: the kit no longer has it. Add it again when your own code uses it.`,
+    `${shown(name)} ${written(version)} goes: the kit no longer has it. Add it again when your own code uses it.`,
+  );
+
+/** @param {string} name */
+const movedNote = (name) =>
+  note(
+    PACKAGE,
+    `${shown(name)} moves to devDependencies, as the kit has it. The production image does not install it.`,
   );
 
 /**
@@ -122,7 +130,7 @@ const droppedNote = (name, version) =>
  */
 function drop(sections, name, notes) {
   for (const where of SECTIONS) {
-    if (sections[where].has(name)) notes.push(droppedNote(name, String(sections[where].get(name))));
+    if (sections[where].has(name)) notes.push(droppedNote(name, sections[where].get(name)));
     sections[where].delete(name);
   }
 }
@@ -146,13 +154,14 @@ function mergePackages({ was, is, own }, notes) {
       continue;
     }
     if (dependencies.has(name) && devDependencies.has(name)) {
-      const gone = shown(String(devDependencies.get(name)));
+      const gone = written(devDependencies.get(name));
       notes.push(note(PACKAGE, `${shown(name)} ${gone} in devDependencies goes: it stood in both sections.`));
     }
     const has = dependencies.has(name) ? dependencies.get(name) : devDependencies.get(name);
     // A package that the app took out stays out; the check of the new release names it.
     if (has === undefined && before.has(name) && !TIED_PACKAGES.has(name)) continue;
     const version = versionOf({ name, was: before.get(name)?.version, is: kit.version, has }, notes);
+    if (kit.where === 'devDependencies' && dependencies.has(name)) notes.push(movedNote(name));
     dependencies.delete(name);
     devDependencies.delete(name);
     sections[kit.where].set(name, version);
@@ -168,6 +177,15 @@ function mergeable(/** @type {string | null} */ text) {
   return sections.every((key) => !own.has(key) || entriesOf(own.get(key)) !== null) ? own : null;
 }
 
+/**
+ * The scripts of the kit that go from the app: in the old release and in the app, not in the result.
+ * @param {{ was: Map<string, unknown>, own: Map<string, unknown> }} scripts @param {Map<string, unknown>} values
+ */
+const goneScripts = ({ was, own }, values) =>
+  [...was.keys()]
+    .filter((name) => own.has(name) && !values.has(name))
+    .map((name) => note(PACKAGE, `the script ${shown(name)} goes: the kit no longer has it.`));
+
 /** The scripts after the update; the check of the new release says which are tied. */
 function mergeScripts(
   /** @type {Trees} */ { old, next, app },
@@ -176,10 +194,12 @@ function mergeScripts(
   const scripts = entries(is.get('scripts'));
   const input = { classes: next.classes, appMayAdd: next.appMayAdd, release: next.read, result: app.read };
   const tied = tiedScripts(scripts, input);
-  return mergeValues(
-    { was: entries(was.get('scripts')), is: scripts, has: entries(own.get('scripts')) },
-    { closed: (name) => tied.has(name), both: (name) => bothBlock(`script ${shown(name)}`, old.tag) },
-  );
+  const sides = { was: entries(was.get('scripts')), is: scripts, has: entries(own.get('scripts')) };
+  const merged = mergeValues(sides, {
+    closed: (name) => tied.has(name),
+    both: (name) => bothBlock(`script ${shown(name)}`, old.tag),
+  });
+  return { ...merged, notes: goneScripts({ was: sides.was, own: sides.has }, merged.values) };
 }
 
 /** @param {Release} release */
@@ -203,8 +223,7 @@ function mergePackage(trees) {
     { closed: (key) => !isFreeKey(key), both: (key) => bothBlock(shown(key), trees.old.tag) },
   );
   const scripts = mergeScripts(trees, tops);
-  /** @type {Note[]} */
-  const notes = [];
+  const notes = [...scripts.notes];
   const sections = mergePackages(tops, notes);
   const values = new Map(keys.values);
   values.set('scripts', Object.fromEntries(scripts.values));
@@ -285,8 +304,8 @@ const listed = (/** @type {{ list: string, name: string, text: string }} */ { li
   `${list}\n${list === 'allowBuilds' ? name : text}`;
 
 /**
- * What of the own lines comes along, per list: the header of a list that the kit does not have, and the entries with their
- * comments. What the kit has now is named.
+ * What of the own lines comes along, per list with an own entry: the entries with their comments, and the app's own header
+ * of a list that the kit does not have. What the kit has now is named.
  * @param {string} file @param {Texts} texts
  */
 function ownEntries(file, texts) {
@@ -314,6 +333,11 @@ function ownEntries(file, texts) {
     if (theirs !== undefined || (entry === null && headers.has(list))) loose.push(...above);
     else (entry === null ? found.header : found.entries).push(...above, line);
   }
+  for (const [list, { header, entries: added }] of lists) {
+    if (added.length > 0) continue;
+    loose.push(...header.slice(0, -1));
+    lists.delete(list);
+  }
   return { lists, notes: [...notes, ...lostNotes(file, loose)] };
 }
 
@@ -328,9 +352,9 @@ function placedInWorkspace(/** @type {string} */ file, /** @type {Texts} */ text
   /** @type {string[]} */
   const atEnd = [];
   for (const [list, { header, entries: added }] of lists) {
-    if (added.length === 0) continue;
     const at = places[keyed.findLastIndex((one) => one.list === list)];
-    if (at === undefined) atEnd.push(...header, ...added);
+    // A list that the new release does not have needs a header, also when that was the kit's until now.
+    if (at === undefined) atEnd.push(...(header.length > 0 ? header : [`${list}:`]), ...added);
     else after.set(at, added);
   }
   const merged = lines.flatMap((line, at) => [line, ...(after.get(at) ?? [])]);
