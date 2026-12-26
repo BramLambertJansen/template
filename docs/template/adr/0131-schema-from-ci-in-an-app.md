@@ -3,7 +3,7 @@
 Status: accepted
 
 Threshold: A3 (a new command outside the sandbox that writes files, in every app from the starter) and A4 (limits points 3 and 4 of 0119). Point 2 is OV-1 of spec [kit-schema-from-ci](../specs/kit-schema-from-ci.md), which works this out;
-the owner accepts it by landing. For the starter it takes the place of points 3 and 4 of [0119](0119-pr-snapshot-outside-the-sandbox.md); points 1 and 2 there are the example, and for the template 0119 stays as it is.
+the owner decided it on 26 December 2026. For the starter it takes the place of points 3 and 4 of [0119](0119-pr-snapshot-outside-the-sandbox.md); points 1 and 2 there are the example, and for the template 0119 stays as it is.
 
 ## Context
 

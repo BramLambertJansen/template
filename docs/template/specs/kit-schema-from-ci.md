@@ -310,10 +310,5 @@ This proves what a fake `gh` cannot: the form of the real log, the answers of Gi
 
 ## Open questions
 
-- **OV-1** — May an agent in an app run `pnpm schema:from-ci` outside the sandbox and without a question? Recommendation: yes, only in that bare form (ADR 0131). Otherwise an unattended cloud session stops on the question, as the template did before ADR 0119. The cost: the script runs with the rights of the user, and an agent can change its
-  copy in the branch before it runs. That is no wider than now: `git commit` already runs outside the sandbox without a question and starts code of the branch (`starter/lefthook.yml`, `commit-msg`). The alternative is outside the sandbox with a question each time. Then this changes, and nothing else:
-  - `starter/hooks/guard.mjs` stays as it is, and `permissions.allow` gets no line; the one in `excludedCommands` stays;
-  - AC-36: the guard asks, for both roles. AC-38: one entry in `excludedCommands`, none in `allow`. AC-37 and AC-40 stay;
-  - "Running it without a question" (its title, the line on `allow` and the point on the guard), and the point on `starter-design.md` in "Also affects", which goes;
-  - ADR 0131: the title, points 2 and 4, the first alternative, the first and the last consequence. The line in ADR 0119 stays;
-  - "Known limits": an unattended session stops at the command itself. The last sentence of the Test plan: step 4 shows that a question comes.
+- **OV-1 ✅ decided** — An agent in an app may run `pnpm schema:from-ci` outside the sandbox and without a question, only in that bare form (ADR 0131). Decided by the owner on 26 December 2026. Otherwise an unattended cloud session stops on the question, as the template did before ADR 0119. The cost: the script runs with the rights of the user, and an agent can change its
+  copy in the branch before it runs. That is no wider than now: `git commit` already runs outside the sandbox without a question and starts code of the branch (`starter/lefthook.yml`, `commit-msg`). Not chosen: outside the sandbox with a question each time.
