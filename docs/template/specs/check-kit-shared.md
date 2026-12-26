@@ -66,7 +66,7 @@ The table of own configs stays in `kit-compare.mjs`, next to `MISE_PLACES`. `sho
    - its command starts a file in `scripts/kit/`, which adds `pr:merge` and `new:resource`; or
    - a tied script calls it with `pnpm <name>` or `pnpm run <name>`.
 
-   Today that gives 14 (AC-40). The other nine, such as `dev`, `start` and `db:seed`, an app may change or drop.
+   Today that gives 14 (AC-40). The other ten, such as `dev`, `start` and `db:seed`, an app may change or drop.
 5. **Scripts that run by themselves.** pnpm 12 runs `pre<name>` and `post<name>` around `pnpm <name>`, and at `pnpm install --frozen-lockfile` it runs `pnpm:devPreinstall`, `preinstall`, `install`, `postinstall`, `preprepare`, `prepare` and `postprepare` of the root (all tried). An app has none of these seven, and no `pre` or `post` of a tied script, unless the kit has the same one. `dependencies` did not run and is a free name.
 6. **Packages of the kit.** Each stands in the section where the kit has it and in no other: with one name in both, pnpm takes the one in `dependencies` (tried), so a second one would replace the kit's. The version is the kit's, or higher in the same form: `x.y.z`, or `~x.y.z` when the kit has that. Compared as numbers, also over a major. Anything else is red: lower, a range, a tag, an alias, `file:`, `link:`, a URL, a pre-release.
 7. **Tied packages** equal the kit's exactly: `@playwright/test` (the image in `compose.yaml`) and `better-auth` (`src/core/api/auth/purge.test.ts` wants exactly 1.7.30, because a clean-up time follows from the code of that version). §3 names only the first; the second meets the same definition, and today a raise is already red in `test:unit`, a file the app cannot change. A search of the real assembly found no third.
@@ -275,7 +275,7 @@ One line per difference, each after `- `, first the card and then the files in t
 - **Raising a kit package by hand** keeps its form: with the kit's settings `pnpm add zod@latest` wrote the exact version over an exact one, and `pnpm update --latest` kept the `~` of TypeScript (tried). Only a new package gets a `^`.
 - **Limit: a security fix in a tied package** comes only with a kit release. Until then the advisory goes in `osv-scanner.toml` with a reason, by the owner. Renovate still opens a PR for it: `vulnerabilityAlerts` in `renovate.json` holds `"enabled": true`, which Renovate applies after the package rules and with force (read in its source, 26 December 2026; its docs do not mention this case). That PR stays red, and is the sign that the kit needs a release.
 - **Limit: a command under another name.** An own package with any name can bring a command `node`, `git`, `docker` or `bash`, and a script then takes that one (tried). The check sees no packages, only the owner's landing of `package.json` stops it. One step in `ci.yml` after each install could: red when `node_modules/.bin` holds one of those names. Not in this piece.
-- **Limit: an exception of the kit that ends.** Only a kit release moves the kit's own entry in `osv-scanner.toml`. `osv-scanner` is a required check, so from that day every PR in every app is red until the update lands. The entry of today (GHSA-fc5q-39xc-vjpf) ends on 31 December 2026: the kit moves or removes it before the first release that holds this check.
+- **Limit: an exception of the kit that ends.** Only a kit release moves the kit's own entry in `osv-scanner.toml`. `osv-scanner` is a required check, so when an entry that the scan still needs ends, every PR in every app is red until the update lands. The kit moves or removes such an entry in a release before that day. Today it has none.
 - **Limit: `.gitignore`** is the app's, and Prettier skips a file that it names, also a committed one (tried). Only `format:check` reads it.
 - **Limit: a staged secret.** A nested `.gitattributes` with `-diff` hides it from the hook (tried). The required check `secrets` still found it.
 - **Limit: the lockfile** is generated and not compared. A PR that points a kit package elsewhere there is for the owner, who lands it.
@@ -322,8 +322,6 @@ One line per difference, each after `- `, first the card and then the files in t
 - an own config that the new release refuses blocks the update and is named.
 
 **Docs and checks.** `docs/how-it-works.md` (row "Kit check"), a changelog fragment, `pnpm ratchet`, `check:budget`. The prohibitions in [check-kit](check-kit.md) ("Prohibitions that the new files meet") hold for `kit-merged.mjs` too. Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts`, the role gate and any `allowed-tools`.
-
-**Before the first release:** the entry in the kit's `osv-scanner.toml` (Edge cases), its own PR.
 
 ## Out of scope
 

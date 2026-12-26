@@ -5,8 +5,3 @@
 # id = "GHSA-xxxx-xxxx-xxxx"
 # ignoreUntil = 2026-12-31T00:00:00Z
 # reason = "Only reachable via devDependency X in the build, not in the API or the bundle; fix waits for upstream Y."
-
-[[IgnoredVulns]]
-id = "GHSA-fc5q-39xc-vjpf"
-ignoreUntil = 2026-12-31T00:00:00Z
-reason = "picomatch 4.0.7 (ReDoS via extglobs) only through devDependencies vite, vitest, @tanstack/router-plugin, typescript-eslint and dependency-cruiser (build, test, lint), not in the API or the bundle; no patched version yet, waiting for upstream. Owner approval 2026-11-17."

@@ -215,6 +215,7 @@ const OTHER_SCRIPTS = [
   'db:generate',
   'db:seed',
   'admin:create',
+  'account:recover',
   'integration:switch',
   'github:ruleset',
 ];
