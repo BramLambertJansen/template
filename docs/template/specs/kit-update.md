@@ -76,7 +76,7 @@ writeScripts(gitDir, release, folder)                scripts/kit/ of the release
 
 `programPath` follows the rule of `programEnv` in `starter/scripts/kit/pr-merge.mjs`, which ships by itself and keeps its own, and also leaves out every folder in the repository of the app, compared by real path.
 
-`kit-compare.mjs` gets one export, taken out of its `compare()`, which goes on using it: `differencesOf({ release, found, read, mainCard })`, a map from path to its lines, for the card, the kit files, the shared files and own files. So the plan asks the check itself, instead of knowing its rules. `readRelease()` gets an export too.
+`kit-compare.mjs` gets one export, taken out of its `compare()`, which goes on using it: `differencesOf({ release, found, read, mainCard })`, a map from path to its lines, for the card, the kit files, the shared files and own files. `release` brings its own files and texts, `found` and `read` are those of the result. So the plan asks the check itself, instead of knowing its rules. `readRelease()` gets an export too.
 
 `kit-merged.mjs` keeps every rule of the shared files. For the merge it exports what it has, `SECTIONS`, `tiedScripts`, `keyedLines`, `entryIn`, `counting`, `idIn`, `requiredChecks` and `contextOf`, and two new functions on its own constants: `isFreeKey(key)`, and `higherVersion(one, other)`, which is null when the two cannot be compared.
 
@@ -130,7 +130,7 @@ The release notes of each later release then name that one, and R11 and R13 poin
 
 ### The plan
 
-`planUpdate({ old, next, app, mainCard })`. `old`, `next` and `app` each give the entries of a commit (mode and object id by path), the text of a file and its value as on the card. `app` is `HEAD`: a block is solved in a commit on the branch, and then the command runs again. `mainCard` is the text of the card on `origin/main`.
+`planUpdate({ old, next, app, mainCard })`. `old`, `next` and `app` each give the entries of a commit (mode and object id by path), the text of a file and its value as on the card. `app` is `HEAD`: a block is solved in a commit on the branch, and then the command runs again. `mainCard` is the text of the card on `origin/main`. The types are in `kit-plan.mjs`.
 
 ```text
 { from, to,
@@ -187,9 +187,9 @@ The first row that matches counts. "Any" under Old is a file that the old releas
 |---|---|
 | A closed key, a tied script | the app has the old value, then the new one. Otherwise that of the app stays, and the last step blocks it |
 | A free key, a script that is not tied | takes the change of one side; both changed it to something else: block `both`. A script that both added counts as both changed |
+| A package of the new release that the app has in both sections | the version in `dependencies` counts, as for pnpm; the other one goes and is named. Then the first row below that fits |
 | A tied package | always the version of the kit, also when the app raised it or took it out; another version of the app is named |
 | A package that the app took out | stays out, and the last step blocks it |
-| An own package in both sections that the kit starts to bring | the version in `dependencies` counts, as for pnpm; the other one goes and is named. Then the row below |
 | A package of the kit | takes the change of one side; both changed: the higher version, named with the other. It stands in the section of the kit and leaves the other one, also when it was the app's own until now |
 | A package that the new release no longer has | goes and is named with its version, also when the app had raised it (OV-2) |
 | An own package or script | stays, in any form |
@@ -216,7 +216,7 @@ The plan never writes a generated file, except `src/core/api/db/schema.ts`. It n
 |---|---|---|
 | `pnpm-lock.yaml` | `pnpm install` | always |
 | `src/web/routeTree.gen.ts` | `pnpm exec vite build` | always |
-| `db/schema.snapshot.sql`, `src/api/db/schema.ts` | `pnpm db:generate`; without docker: commit, push, open the PR, and run `pnpm schema:from-ci` after a red `check:snapshot` | an action in `db/migrations/`, `db/init/`, `scripts/db/`, or on `scripts/db-introspect.mjs` |
+| `db/schema.snapshot.sql`, `src/api/db/schema.ts` | `pnpm db:generate`; without docker: commit, push, open the PR, and run `pnpm schema:from-ci` after a red `check:snapshot` | an action in `db/migrations/`, `db/init/`, `scripts/db/`, or on `scripts/db-introspect.mjs`; or one of the two is new or becomes generated |
 
 A generated file of the new release without a row here ends the run as "could not finish"; AC-47 keeps that from shipping.
 
@@ -243,7 +243,7 @@ A refusal of the launcher goes to stderr as `✗ kit:update: <text> Nothing was 
 | R13 | no answer as in the contract | `the update code of <tag> could not finish, so there is no plan. Run it again. Still the same: look in .kit/release-notes.md of <STARTER> whether another release has to come first; otherwise report it as a kit lesson.` |
 | R14 | anything else | `the command could not finish: is git there, and can a temporary folder be made? Run it again. Still the same: report it as a kit lesson.` |
 
-The update code stops, with exit 1 and on stdout, before it makes a plan. With N1 and N2 `HEAD` is not what landing would give, so the plan could be wrong; N3 is what `check:kit` refuses before it compares:
+The update code stops, with exit 1 and on stdout, before it makes a plan. With N1 and N2 `HEAD` is not what landing would give, so the plan could be wrong; N3 is what `check:kit` refuses before it compares. Both commits are looked up first: one that is not there is no answer (exit 2, AC-55), and not N3:
 
 | Id | When | Text |
 |---|---|---|
@@ -341,7 +341,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-27** — Given an adopted addition that only the new release has, then a note when the app has that extension file, and none when it has not or when the old release had the entry too. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-28** — Given an update without a change in the inputs of the schema, then `generated` names the lockfile and the route tree; given one changed file at each place in the table, then also the two schema files; each place. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-76** (risk) — Given a seed file `src/web/lib/Date.ts` (example) that the app no longer has and that becomes kit, or shared, then a block `taken` with the entry of the app and no action on it; each with `src/web/lib/date.ts` (example), with a file `src/web/lib` and with a symlink `src/web/lib`. Test: `test/scripts/kit-plan.test.ts` (new)
-- **kit-update/AC-77** (risk) — Given `src/web/routeTree.gen.ts` as a kit, a seed and a shared file that becomes generated, then no action, and `generated` names it with its command; each. With an own change it is a block: `edited` from kit, `other class` from the other two. Test: `test/scripts/kit-plan.test.ts` (new)
+- **kit-update/AC-77** (risk) — Given `src/web/routeTree.gen.ts` as a kit, a seed and a shared file that becomes generated, then no action, and `generated` names it with its command; each. The same for `src/api/db/schema.ts` that is new or was a seed file, in an update without a change in the inputs of the schema. With an own change it is a block: `edited` from kit, `other class` from the other two. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-78** (risk) — Given a kit file `rails/a/b.mjs` (example) that becomes `rails/a` (example), and one that changes only a capital in its name, both unchanged in the app, then no block, and in `actions` every delete stands before every write. Test: `test/scripts/kit-plan.test.ts` (new)
 
 **The shared files** (`mergeShared()` with the last step of `planUpdate()`)
@@ -365,7 +365,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-45** (risk) — Given an own entry that the new release has too, then it stands there once, with the value of the kit, and the note names it; each for `allowBuilds` with another value, a list with versions, an advisory and a required check. With another value, `ignoreUntil` or `reason`, or a comment behind the entry, the note shows both; with the same lines it does not. Each own comment line above such an entry, and one that stands above no own entry, gets its own note. Test: `test/scripts/kit-plan-shared.test.ts` (new)
 - **kit-update/AC-46** (risk) — Given a line, block or check of the old release that the app changed or removed in each of the three files, then a block with the line of `check:kit` and no action on it. Test: `test/scripts/kit-plan-shared.test.ts` (new)
 - **kit-update/AC-81** (risk) — Given an own entry between a comment of the kit and its entry, then that comment stands in the result once, where the kit has it, and gets no note; and given a kit that changed only a comment in `pnpm-workspace.yaml`, then the new text with the own entries. Test: `test/scripts/kit-plan-shared.test.ts` (new)
-- **kit-update/AC-82** (risk) — Given an own package in both sections that the new release brings, then the version in `dependencies` is compared, the package stands once in the section of the kit, and the note names the other version. Test: `test/scripts/kit-plan-shared.test.ts` (new)
+- **kit-update/AC-82** (risk) — Given an own package in both sections that the new release brings, then the version in `dependencies` is compared, the package stands once in the section of the kit, and the note names the other version; each for an ordinary and a tied package. Test: `test/scripts/kit-plan-shared.test.ts` (new)
 
 **Against the real check**
 
