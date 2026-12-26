@@ -22,6 +22,7 @@ import {
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
 import { invisibleCharViolations } from './invisible-chars.mjs';
+import { hiddenNameViolations } from './hidden-names.mjs';
 import { docRefsViolations } from './doc-refs.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
@@ -51,6 +52,8 @@ export const strikt = {
   conflictmarkers: () => Promise.resolve(conflictMarkerViolations(process.cwd())),
   // No literal invisible code point in a tracked text file (lesson #1367).
   'invisible-chars': () => Promise.resolve(invisibleCharViolations(process.cwd())),
+  // No tracked name that the sandbox hides (lesson #1786).
+  'hidden-names': () => Promise.resolve(hiddenNameViolations(process.cwd())),
   // pgTAP files in the shape of R-TEST-05 (spec proza-checks).
   'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
   // plan(n) equals the counted pgTAP assertions (lesson #1100).

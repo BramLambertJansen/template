@@ -108,7 +108,8 @@ shared `.git` of the main checkout is writable there (ADR 0083, Context; own les
 of the worktree (`.bashrc`, `.mcp.json`, `.claude/commands` …) count as untracked. Do not remove, restore or hide them,
 and stage paths explicitly, never `git add -A` or `git commit -a`. A tracked file must not fall under a read refusal of
 the sandbox (`*secret*`, `.env*` except `.env.example`): the sandbox then hides it, `git status` shows it as changed and
-`git merge origin/main` fails on `fatal: stash failed`. That is why the test of `secret()` is called
+`git merge origin/main` fails on `fatal: stash failed`. `pnpm ratchet` refuses such a name, in any case (channel
+`hidden-names`, `scripts/kit/hidden-names.mjs:10`, lesson #1786). That is why the test of `secret()` is called
 `src/core/api/env-credentials.test.ts` (lesson #567); whether the merge in a worktree now succeeds has not been measured yet.
 
 After the merge the owner asks the session to call `ExitWorktree`, or cleans up the worktree themselves in their own terminal
