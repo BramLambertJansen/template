@@ -249,7 +249,7 @@ export function shown(raw) {
 
 /**
  * What check:kit prints: the lines for the log, then the same text once as an annotation, which may be shorter.
- * @param {'notice' | 'warning' | 'error'} level @param {readonly string[]} lines @param {readonly string[]} [annotated]
+ * @param {'notice' | 'error'} level @param {readonly string[]} lines @param {readonly string[]} [annotated]
  */
 export function checkText(level, lines, annotated = lines) {
   const message = annotated.join('\n').replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
@@ -271,15 +271,18 @@ export function entryProblem(wanted, found) {
 
 /**
  * The lines per difference between the tree that a repository must have and the one it has, in the order of their paths,
- * each path made safe for the log (spec check-kit-starter, "Edge cases"). A stub: it names nothing yet.
+ * each path made safe for the log (spec check-kit-starter, "Edge cases").
  * @param {ReadonlyMap<string, TreeEntry>} wanted the entries of treeEntries() of the assembly
  * @param {ReadonlyMap<string, TreeEntry>} found those of the result of the PR
  * @returns {string[]} empty when the two are equal
  */
 export function treeLines(wanted, found) {
-  void wanted;
-  void found;
-  return [];
+  return [...new Set([...wanted.keys(), ...found.keys()])].sort().flatMap((file) => {
+    const [want, have] = [wanted.get(file), found.get(file)];
+    if (want?.mode === have?.mode && want?.oid === have?.oid) return [];
+    const problem = want === undefined ? 'is not from the kit' : entryProblem(want, have);
+    return problem === null ? [] : [`${shown(file)}: ${problem}`];
+  });
 }
 
 const ANNOTATED = 20;
