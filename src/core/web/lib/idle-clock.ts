@@ -60,6 +60,11 @@ export function idleKeyRefuses(now: number = Date.now()): boolean {
   return age >= stored.idleSeconds * 1000 && age < 2 * stored.idleSeconds * 1000;
 }
 
+// The key, or all of localStorage (a null key), was removed in another window: it signed out or signed in.
+export function removesIdleKey({ key, newValue }: StorageEvent): boolean {
+  return key === null || (key === STORAGE_KEY && newValue === null);
+}
+
 export function clearIdleKey(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
@@ -171,7 +176,7 @@ export function createIdleClock(options: IdleClockOptions): IdleClock {
     mustSignOut: () => {
       const stored = lastInput.read();
       if (stored === undefined) return true;
-      // A removed key is a new sign-in in another tab, unless this tab could never write it.
+      // A removed key is a sign-out or a new sign-in in another tab, unless this tab could never write it.
       if (stored === null) return lastInput.writeFailed();
       return lastInput.elapsed() >= idleSeconds * 1000;
     },
