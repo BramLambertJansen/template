@@ -119,7 +119,8 @@ Then it writes the two files, opened without following a link. The two paths are
 
 ### What this proves, and what not
 
-**The sha256 proves that the content arrived whole. It does not prove where it comes from.** The PR itself decides what its CI runs and prints: whoever can push to the branch can print other blocks with a matching sha256. The same person can commit those two files directly, so the command gives nobody a new way in.
+**The sha256 proves that the content arrived whole. It does not prove where it comes from.** A PR decides itself what its CI runs and prints. Whoever can push to the repository can print other blocks with a matching sha256: in this branch, or in a second PR from the same commit to a base branch of their own, without touching this one. A PR of a fork does not count (AC-14).
+So the source is everyone with push rights, and `src/api/db/schema.ts` is code that the tests of the git hooks can load before the next check judges it. That is why "Written" asks to read the diff first; ADR 0131 accepts the rest.
 
 The boundary is the next CI run: `check:snapshot` builds the schema again from the migrations and compares it with what was committed. Only that green check proves the files, and the owner lands the PR with the migration. That is why the command never says that the schema is right.
 
@@ -140,6 +141,7 @@ A refusal goes to stderr as `✗ schema:from-ci: <text> Nothing was written.` wi
 | E9 | red, and no `inputs` line and no block at all | `check:snapshot is red on <sha>, but its log holds no schema to take over. Read that log ("Red CI" in .claude/repo.md).` |
 | E10 | the inputs differ | `CI made the schema from other files than this branch has (migrations, db/ids.json, roles or generator), because it builds the branch together with main. Bring main in ("Merge conflicts" in docs/gouden-pad.md), push, wait for check:snapshot, then run this again.` |
 | E11 | the core schema differs | `src/core/api/db/schema.ts would change, and that file is the kit's: a migration of this app changed a table of the kit. Undo that with a new migration. If this PR brings a kit release, or that file was changed here, put it back as the release has it.` |
+| E12 | green, but a generated file here differs from the commit | `check:snapshot is green on <sha>, but <path>, <path> here differ from that commit. Put back what the commit has.` |
 
 - `<why>` in E5: `gh not found`; `not signed in` (`gh` ends with exit code 4, or GitHub answers 401); `HTTP <nnn> on <endpoint>`; `no usable answer on <endpoint>`.
 - `<why>` in E8, the job: `it ended as <conclusion>`, `the run has no such job`, `the run has that job twice`, `its log is gone` (404 or 410: GitHub keeps a log for a limited time).
@@ -149,7 +151,7 @@ A refusal goes to stderr as `✗ schema:from-ci: <text> Nothing was written.` wi
 Two messages with exit code 0, on stdout:
 
 - **Green**: `✓ schema:from-ci: check:snapshot is green on <sha>, so the generated files already match. Nothing was written.`
-- **Written**: `✓ schema:from-ci: db/schema.snapshot.sql and src/api/db/schema.ts written from the log of check:snapshot on <sha>. Commit and push them: the green check:snapshot after that is the proof.`
+- **Written**: `✓ schema:from-ci: db/schema.snapshot.sql and src/api/db/schema.ts written from the log of check:snapshot on <sha>. Read their git diff, then commit and push them: the green check:snapshot after that is the proof.`
 
 A write that fails halfway (a full disk) gives `✗ schema:from-ci: <path> could not be written. Run this again: it writes both files whole.`, without "Nothing was written."
 
@@ -165,7 +167,7 @@ Without a change the command cannot work for an agent: the sandbox reaches only 
 (`scriptPlan` in `starter/hooks/guard.mjs`). The decision is ADR 0131 (OV-1):
 
 - `starter/.claude/settings.json`: `pnpm schema:from-ci` in `sandbox.excludedCommands` and `Bash(pnpm schema:from-ci)` in `permissions.allow`, both without `*`.
-- `starter/hooks/guard.mjs`: `scriptPlan` lets through exactly `pnpm` with the one word `schema:from-ci`. `SAFE_SCRIPT` does not change, because it also lets `pnpm run`, `npm` and `yarn` through, and those forms stay in the sandbox. With an argument it asks.
+- `starter/hooks/guard.mjs`: `scriptPlan` lets it through only when the whole line is `pnpm schema:from-ci` and the session stands in the root: another folder can have a `package.json` of its own. `SAFE_SCRIPT` does not change, because it also lets `pnpm run`, `npm` and `yarn` through. Everything else asks: an argument, a redirect, a pipe, another command beside it, a variable or a program such as `timeout` before it.
 
 pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` around it (tried with 12.30.1). `check:kit` refuses both, because the script is tied (check-kit-shared, "`package.json`", point 5), but only in the PR. It gives nothing that a changed copy of the script does not give; ADR 0131 names both.
 
@@ -228,8 +230,10 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 - **kit-schema-from-ci/AC-36** (risk) — Given the guard of the starter, then `pnpm schema:from-ci` passes without a question; one named case for the main session and one for the `developer`. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-37** (risk) — Given the same guard, then it refuses `pnpm schema:from-ci` to the `tester` and to the `reviewer`. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-38** (risk) — Given `starter/.claude/settings.json`, then exactly one entry of `excludedCommands` and one of `allow` name `schema:from-ci`, both without `*`. Test: `test/starter/guard-schema-from-ci.test.ts`
-- **kit-schema-from-ci/AC-40** (risk) — Given the same guard, then it asks for every other form. A named case each: `pnpm schema:from-ci 5`, `pnpm run schema:from-ci`, `npm run schema:from-ci`, `yarn schema:from-ci`. Test: `test/starter/guard-schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-40** (risk) — Given the same guard, then it asks for every other form. A named case each: `pnpm schema:from-ci 5`, `pnpm run schema:from-ci`, `npm run schema:from-ci`, `yarn schema:from-ci`, `./pnpm schema:from-ci`, a redirect, a pipe, `git status &&` before it, `TZ=x` before it, `timeout 5` before it. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-39** — Given "Merge conflicts" in `starter/docs/gouden-pad.md`, then it holds the sentence of "Also affects" about schema files without docker. Test: `test/rails/merge-conflicts-skill.test.ts`
+- **kit-schema-from-ci/AC-41** — Given a green job, and a generated file here that differs from the commit or is gone, then refused with E12 and its path. A named case each: one changed file; one deleted and one changed. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-42** (risk) — Given the same guard and a session that stands in another folder than the root, then the bare command asks. Test: `test/starter/guard-schema-from-ci.test.ts`
 
 ## Edge cases
 
@@ -249,7 +253,9 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 
 ### Known limits
 
-- The content of the two files is what the CI of this branch printed ("What this proves, and what not").
+- The content of the two files is what a CI run on this commit printed ("What this proves, and what not").
+- A commit without `db/schema.snapshot.sql` cannot be repaired this way: `check-snapshot.sh` stops before its comparison, so there are no blocks and the command gives E9. Take the file back from the history first.
+- Only the first 100 runs of a commit and the first 100 jobs of a run are read. The workflow of the kit has far fewer.
 - A process of the branch that runs at the same moment can swap a folder for a link between the check and the write, and a hard link is written through. Accepted for the template in ADR 0119; both need code of the branch that already runs.
 - A session that cannot reach GitHub with `gh` cannot use this route.
 - E10, and E6 on a conflict, stop an unattended session: the guard asks a yes for the merge of `main` ("Merge conflicts" in the golden path). With a conflict in a generated file it stops anyway.

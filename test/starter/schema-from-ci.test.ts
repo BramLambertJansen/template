@@ -254,8 +254,10 @@ const E11 =
   "src/core/api/db/schema.ts would change, and that file is the kit's: a migration of this app changed a table of the kit. Undo that with a new migration. If this PR brings a kit release, or that file was changed here, put it back as the release has it.";
 const green = (sha: string): string =>
   `✓ schema:from-ci: check:snapshot is green on ${sha}, so the generated files already match. Nothing was written.`;
+const e12 = (sha: string, files: string): string =>
+  `check:snapshot is green on ${sha}, but ${files} here differ from that commit. Put back what the commit has.`;
 const written = (sha: string): string =>
-  `✓ schema:from-ci: db/schema.snapshot.sql and src/api/db/schema.ts written from the log of check:snapshot on ${sha}. Commit and push them: the green check:snapshot after that is the proof.`;
+  `✓ schema:from-ci: db/schema.snapshot.sql and src/api/db/schema.ts written from the log of check:snapshot on ${sha}. Read their git diff, then commit and push them: the green check:snapshot after that is the proof.`;
 
 type Result = ReturnType<typeof command>;
 const outcome = ({ status, stdout, stderr }: Result) => ({ status, stdout, stderr });
@@ -327,10 +329,12 @@ describe('the command', () => {
     expect(contents(c.repo)).toStrictEqual(FROM_LOG);
   });
 
-  test('kit-schema-from-ci/AC-3: a newer green run beside an older red one gives Green and no log is read', () => {
+  // GitHub gives the newest first, but the id decides, not the place in the list.
+  test.each(['first', 'last'])('kit-schema-from-ci/AC-3: a newer green run, %s in the list, gives Green', (place) => {
     const c = fresh();
     const answers = redRun(c);
-    answers.runs = [ciRun(c.repo, { id: 800 }), ciRun(c.repo, { conclusion: 'success' })];
+    const runs = [ciRun(c.repo, { id: 800 }), ciRun(c.repo, { conclusion: 'success' })];
+    answers.runs = place === 'last' ? runs : runs.toReversed();
     answers.jobs = { 800: [snapshotJob({ id: 6001 })], [RUN]: [snapshotJob({ conclusion: 'success' })] };
     answers.logs = { 6001: 'job.log', [JOB]: 'job.log' };
     const before = contents(c.repo);
@@ -342,15 +346,45 @@ describe('the command', () => {
     expect(contents(c.repo)).toStrictEqual(before);
   });
 
-  test('kit-schema-from-ci/AC-3: a newer red run beside an older green one is the one that counts', () => {
+  test.each(['first', 'last'])('kit-schema-from-ci/AC-3: a newer red run, %s in the list, counts', (place) => {
     const c = fresh();
     const answers = redRun(c);
-    answers.runs = [ciRun(c.repo, { id: 800, conclusion: 'success' }), ciRun(c.repo)];
+    const runs = [ciRun(c.repo, { id: 800, conclusion: 'success' }), ciRun(c.repo)];
+    answers.runs = place === 'last' ? runs : runs.toReversed();
     answers.jobs = { ...answers.jobs, 800: [snapshotJob({ id: 6001, conclusion: 'success' })] };
 
     const result = command(c, answers);
 
     expect(outcome(result)).toStrictEqual(okWith(written(sha7(c))));
+  });
+
+  const LOCAL: { name: string; change: (repo: string) => void; files: string }[] = [
+    {
+      name: 'a changed file',
+      change: (repo) => {
+        write(repo, SCHEMA, 'by hand\n');
+      },
+      files: SCHEMA,
+    },
+    {
+      name: 'a deleted and a changed file',
+      change: (repo) => {
+        rmSync(path.join(repo, SNAPSHOT));
+        write(repo, CORE, 'by hand\n');
+      },
+      files: `${SNAPSHOT}, ${CORE}`,
+    },
+  ];
+  test.each(LOCAL)('kit-schema-from-ci/AC-41: green, but $name here is no "already match"', ({ change, files }) => {
+    const c = fresh();
+    const answers = redRun(c);
+    answers.jobs = { [RUN]: [snapshotJob({ conclusion: 'success' })] };
+    change(c.repo);
+    const before = hold(c);
+
+    const result = command(c, answers);
+
+    expectRefusal(before, result, e12(sha7(c), files));
   });
 
   test('kit-schema-from-ci/AC-4: an argument is refused without a call to gh', () => {
@@ -406,6 +440,7 @@ describe('the command', () => {
     ['a file in db/init', ['db/init/roles.sql']],
     ['a file in scripts/db', ['scripts/db/gen.sh']],
     ['scripts/db-introspect.mjs', ['scripts/db-introspect.mjs']],
+    ['a new file in a new folder', ['scripts/db/new/gen.sh']],
     ['two changed files', ['db/ids.json', 'db/migrations/20260101000000_init.sql']],
   ];
   test.each(UNCOMMITTED)('kit-schema-from-ci/AC-6: %s not committed is refused with its path', (_, files) => {
@@ -511,7 +546,9 @@ describe('the command', () => {
   test('kit-schema-from-ci/AC-12: a log refused for escape sequences is asked once more with the flag', () => {
     const c = fresh();
 
-    const result = command(c, { ...redRun(c), escapes: true });
+    const log = jobLog(['\u001B[36;1mscripts/check-snapshot.sh\u001B[0m', ...logText(goodParts(c.repo))]);
+
+    const result = command(c, { ...redRun(c, log), escapes: true });
 
     expect(outcome(result)).toStrictEqual(okWith(written(sha7(c))));
     const made = calls(c);
@@ -625,6 +662,13 @@ describe('the log', () => {
     refusedLog(
       () => ({ inputs: [], blocks: [] }),
       (c) => e9(sha7(c)),
+    );
+  });
+
+  test('kit-schema-from-ci/AC-19: a log with an inputs line and no block at all', () => {
+    refusedLog(
+      (parts) => ({ ...parts, blocks: [] }),
+      (c) => e8Log(sha7(c), `${SNAPSHOT} is missing`),
     );
   });
 

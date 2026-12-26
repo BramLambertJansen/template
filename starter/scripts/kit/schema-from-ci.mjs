@@ -132,15 +132,20 @@ function requireRegular(file) {
   }
 }
 
+/** The paths under `names` that differ from HEAD, new files included. @param {string[]} names */
+function changedFiles(names) {
+  return git(['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', '--', ...names])
+    .split('\0')
+    .filter((entry) => entry !== '')
+    .map((entry) => entry.slice(3).replace(/[\p{Cc}\p{Cf}]/gu, '?'));
+}
+
 /** The ids of the inputs in HEAD; refuses when one is not committed. @returns {string[]} */
 function committedInputs() {
   const ids = git(['rev-parse', ...INPUTS.map((name) => `HEAD:${name}`)])
     .trim()
     .split('\n');
-  const changed = git(['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', '--', ...INPUTS])
-    .split('\0')
-    .filter((entry) => entry !== '')
-    .map((entry) => entry.slice(3).replace(/\p{Cc}/gu, '?'));
+  const changed = changedFiles(INPUTS);
   if (changed.length > 0)
     throw new Refusal(
       `${changed.join(', ')} not committed. CI builds only what is pushed: commit and push, wait for ${JOB}, then run ` +
@@ -319,6 +324,16 @@ function write(file, content) {
   }
 }
 
+/** A green check proves the files of the commit, so those here must be the same. @param {string} sha */
+function greenText(sha) {
+  const changed = changedFiles(GENERATED);
+  if (changed.length > 0)
+    throw new Refusal(
+      `${JOB} is green on ${sha}, but ${changed.join(', ')} here differ from that commit. Put back what the commit has.`,
+    );
+  return `${JOB} is green on ${sha}, so the generated files already match. Nothing was written.`;
+}
+
 /** All checks come before the first write. @param {string[]} args @returns {string} what happened */
 function run(args) {
   if (args.length > 0) throw new Refusal('this command takes no arguments: pnpm schema:from-ci.');
@@ -326,14 +341,14 @@ function run(args) {
   for (const file of GENERATED) requireRegular(file);
   const ids = committedInputs();
   const job = redJob(here);
-  if (job === null) return `${JOB} is green on ${here.sha}, so the generated files already match. Nothing was written.`;
+  if (job === null) return greenText(here.sha);
   const log = readLog(jobLog(here, job), here.sha);
   if (log.ids.join(' ') !== ids.join(' ')) throw new Refusal(E10);
   requireSameCore(log.blocks.get(CORE) ?? Buffer.alloc(0));
   for (const file of WRITTEN) write(file, log.blocks.get(file) ?? Buffer.alloc(0));
   return (
     `${WRITTEN.join(' and ')} written from the log of ${JOB} on ${here.sha}. ` +
-    `Commit and push them: the green ${JOB} after that is the proof.`
+    `Read their git diff, then commit and push them: the green ${JOB} after that is the proof.`
   );
 }
 

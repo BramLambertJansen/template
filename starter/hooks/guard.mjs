@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
- *   cdpath?: string, unrooted?: boolean }} Env */
+ *   cdpath?: string, unrooted?: boolean, bareLine?: string }} Env `bareLine`: the whole line, when it starts in the root */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
  *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[] }} Cmd */
 
@@ -2322,21 +2322,22 @@ function miseInner(args) {
   return execInner(args.slice(dashes));
 }
 
-/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
-function launcherPlan(cmd) {
+/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
+function launcherPlan(cmd, env) {
   const { program: p, args } = cmd;
   const first = args[0]?.t ?? '';
   if (p === 'mise') return miseInner(args);
   if (p === 'npx' || p === 'pnpx') return npxInner(args);
   if (p === 'pnpm' && first === 'exec') return execInner(args.slice(1));
-  return scriptPlan(cmd);
+  return scriptPlan(cmd, env);
 }
 
-/** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
-function scriptPlan({ program: p, args }) {
+/** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
+function scriptPlan({ program: p, args }, env) {
   const first = args[0]?.t ?? '';
-  // Writes files and runs outside the sandbox: only this bare form passes. SAFE_SCRIPT would allow more forms.
-  if (p === 'pnpm' && first === 'schema:from-ci' && args.length === 1) return { ok: true };
+  // Writes files and runs outside the sandbox: only this bare line in the root passes, because another folder can have a
+  // package.json of its own. SAFE_SCRIPT would allow more forms.
+  if (env.bareLine === 'pnpm schema:from-ci') return { ok: true };
   const script = first === 'run' ? (args[1]?.t ?? '') : first;
   if (!['pnpm', 'npm', 'yarn'].includes(p) || !SAFE_SCRIPT.test(script))
     return { ask: `${p} ${first} is not a script the guard knows by name` };
@@ -2388,7 +2389,7 @@ function checkAllowed(cmd, env, out) {
       `${cmd.program} keeps a text that runs git, gh, a writer or a shell later: refused (#12)`,
     );
   if (LAUNCHERS.has(cmd.program)) {
-    const plan = launcherPlan(cmd);
+    const plan = launcherPlan(cmd, env);
     if (plan.inner !== undefined) return checkInner(plan.inner, env, out);
     if (plan.deny !== undefined) out.deny.push(plan.deny);
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
@@ -2814,10 +2815,11 @@ function checkVariables(cmd, set, out) {
   }
 }
 
-/** @param {{ input: Record<string, unknown>, role: string }} call @param {Env} env @param {Out} out */
-function decideBash({ input, role }, env, out) {
+/** @param {{ input: Record<string, unknown>, role: string }} call @param {Env} base @param {Out} out */
+function decideBash({ input, role }, base, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
+  const env = realResolve(base.cwd) === realResolve(base.root) ? { ...base, bareLine: command.trim() } : base;
   const parsed = parseBash(command);
   ghRawNet(command, out);
   if (parsed.unparsable !== null) out.deny.push(`unparsable command, refused: ${parsed.unparsable} (#12)`);

@@ -13,7 +13,7 @@ and without a question, because an unattended run stood still on that question f
 ## Decision
 
 1. **One own script.** `pnpm schema:from-ci` reads the log of the red `check:snapshot` on the local commit, only with reading calls of `gh api`, and writes only `db/schema.snapshot.sql` and `src/api/db/schema.ts`, never through a link.
-2. **Outside the sandbox, without a question.** Exactly that command, without an argument, stands in `sandbox.excludedCommands` and in `permissions.allow`, and the guard knows it. Every other form asks, as before.
+2. **Outside the sandbox, without a question.** Exactly that command, without an argument, stands in `sandbox.excludedCommands` and in `permissions.allow`, and the guard lets it through only as the whole line, in the root of the app. Every other form asks, as before.
 3. **Without the anchor check.** The starter does not get one for this.
 4. **The main session and the developer.** Other than in the template also the `developer`, because the guard of the starter knows no difference between those two. The tester and the reviewer are refused.
 
@@ -28,6 +28,7 @@ and without a question, because an unattended run stood still on that question f
 
 - Accepted risk: the script, and a `pre` or `post` script around it in `package.json`, run with the rights of the user as they stand in the branch, and an agent can change them first. That is no wider than `git commit`, which already runs outside the sandbox without a question
   and starts code of the branch through the git hooks. `check:kit` refuses such a change in the PR, but only afterwards.
-- Accepted risk: content from the CI log of the own branch lands in two generated files. The sha256 proves that it arrived whole, not where it comes from. The next `check:snapshot` builds the schema again and compares it, and the owner lands the PR with the migration.
+- Accepted risk: content from a CI log of this commit lands in two generated files, one of them code. The sha256 proves that it arrived whole, not where it comes from: everyone who may push to the repository can make such a log, also with a PR of their own from the same commit. A fork cannot. The command asks to read the diff first; the git hooks can load that code. The next `check:snapshot` builds the schema again and compares it, and the owner lands the PR with the migration.
+- Accepted risk: the script filters `node_modules/.bin` out of the `PATH` for `gh` and `git`, but `pnpm` starts `node` before that, so a package with a program named `node` runs first. No wider than the git hooks, which start `node` the same way.
 - The residual risks of 0119 about a process that swaps a folder at the same moment, and about a hard link, hold here too.
 - Withdrawing it is two lines in the settings and one in the guard; the command itself can stay.

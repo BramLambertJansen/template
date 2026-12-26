@@ -14,10 +14,10 @@ const env = {
   branch: () => 'feat/x',
 };
 
-function verdict(command: string, role?: string) {
+function verdict(command: string, role?: string, cwd = env.cwd) {
   const out = decide(
     { tool_name: 'Bash', tool_input: { command }, ...(role === undefined ? {} : { agent_type: role }) },
-    env,
+    { ...env, cwd },
   );
   if (out.deny.length > 0) return 'deny';
   return out.ask.length > 0 ? 'ask' : 'allow';
@@ -35,12 +35,28 @@ describe('the guard of the starter and schema:from-ci', () => {
     expect(verdict('pnpm schema:from-ci', role)).toBe('deny');
   });
 
-  test.each(['pnpm schema:from-ci 5', 'pnpm run schema:from-ci', 'npm run schema:from-ci', 'yarn schema:from-ci'])(
-    'kit-schema-from-ci/AC-40: %s asks',
-    (command) => {
-      expect(verdict(command)).toBe('ask');
-    },
-  );
+  test.each([
+    'pnpm schema:from-ci 5',
+    'pnpm run schema:from-ci',
+    'npm run schema:from-ci',
+    'yarn schema:from-ci',
+    'pnpm schema:from-ci > src/x.ts',
+    'pnpm schema:from-ci | cat',
+    'git status && pnpm schema:from-ci',
+    'TZ=x pnpm schema:from-ci',
+    'timeout 5 pnpm schema:from-ci',
+    './pnpm schema:from-ci',
+  ])('kit-schema-from-ci/AC-40: %s asks', (command) => {
+    // The neighbour shows that the question is about this script, not about the form.
+    expect(verdict(command.replace('schema:from-ci', 'lint').replace(/ 5$/, ''))).toBe('allow');
+    expect(verdict(command)).toBe('ask');
+  });
+
+  test('kit-schema-from-ci/AC-42: the bare command asks in another folder, which can have its own package.json', () => {
+    expect(verdict('pnpm schema:from-ci', undefined, '/repo/.runner-output/x')).toBe('ask');
+    expect(verdict('pnpm schema:from-ci', undefined, '/tmp/t')).toBe('ask');
+    expect(verdict('pnpm schema:from-ci', undefined, '/repo')).toBe('allow');
+  });
 });
 
 describe('the settings of the starter and schema:from-ci', () => {
@@ -55,5 +71,10 @@ describe('the settings of the starter and schema:from-ci', () => {
 
     expect(named(settings.sandbox.excludedCommands)).toStrictEqual(['pnpm schema:from-ci']);
     expect(named(settings.permissions.allow)).toStrictEqual(['Bash(pnpm schema:from-ci)']);
+    // Nor a wider entry that covers it, such as `pnpm *`.
+    const wide = [...settings.sandbox.excludedCommands, ...settings.permissions.allow].filter((entry) =>
+      /^(?:Bash\()?(?:\*|pnpm(?: s[\w:-]*)? ?:?\*)/.test(entry),
+    );
+    expect(wide).toStrictEqual([]);
   });
 });

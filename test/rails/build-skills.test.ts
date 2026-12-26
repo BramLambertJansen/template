@@ -77,7 +77,7 @@ const STARTER_STOP =
 /** AC-5: what is wrong with step 3 of the starter. */
 function starterStepProblems(step: string): string[] {
   return [
-    ...(step.includes(STARTER_STOP) ? [] : ['does not say to stop without a database']),
+    ...(step.includes(STARTER_STOP) ? [] : ['does not give the route without docker']),
     ...(step.includes('pr:snapshot') ? ['names pr:snapshot'] : []),
   ];
 }
@@ -196,7 +196,7 @@ describe('build-skills', () => {
     ]);
     expect(starterStepProblems(`3. Generate. ${STARTER_STOP}`)).toStrictEqual([]);
     expect(starterStepProblems('3. Run `pnpm pr:snapshot 1`.')).toStrictEqual([
-      'does not say to stop without a database',
+      'does not give the route without docker',
       'names pr:snapshot',
     ]);
     expect(stepThree('## Other\n\n3. no\n\n## Steps\n\n2. two\n3. three\n   more\n4. four')).toBe('3. three more');
