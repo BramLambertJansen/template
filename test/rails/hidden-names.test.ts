@@ -80,7 +80,7 @@ test('the message names the fix: choose another name', async () => {
   for (const { message } of found) expect(message).toContain('choose another name');
 });
 
-/** One path per read refusal of the sandbox, written by hand. */
+/** One path per read refusal of the sandbox, written by hand. A new refusal in the settings gets a line here. */
 const SAMPLES: Record<string, string> = {
   'Read(.env)': '.env',
   'Read(.env.*)': '.env.local',
