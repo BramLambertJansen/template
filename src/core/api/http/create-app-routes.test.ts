@@ -172,8 +172,10 @@ describe('account-module/AC-91: a route of another registry than `roles`', () =>
   ] as const)(
     'account-module/AC-91: a route of %s from another registry with the same roles is refused, naming %s',
     (kind, methodPath) => {
+      // A good route first, of the other kind: every route of the list is looked at, not only the first.
+      const good = routesOf(registry)[kind === 'defineRoute' ? 'definePartnerRoute' : 'defineRoute'];
       const create = (roles: Roles) => () =>
-        createApp({ routes: [routesOf(roles)[kind]], integrations, roles: registry });
+        createApp({ routes: [good, routesOf(roles)[kind]], integrations, roles: registry });
 
       expect(create(registry)).not.toThrow();
       expect(create(defineRoles({}))).toThrow(

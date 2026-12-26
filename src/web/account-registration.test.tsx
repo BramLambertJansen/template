@@ -23,7 +23,7 @@ interface Registered {
   readonly parents?: readonly RouteOptions[];
 }
 interface Screen {
-  readonly name: string;
+  readonly name: AccountScreen;
   readonly path: string;
   readonly options: { readonly beforeLoad?: unknown; readonly validateSearch?: unknown };
   readonly component: unknown;
@@ -42,7 +42,8 @@ function problems(screens: readonly Screen[], routes: readonly Registered[]): st
       }
       if (route.options.component !== component) found.push(`${name}: not the screen of core`);
       // The path does not show a layout such as `_app`, whose guard would send a visitor without a session away.
-      if (PUBLIC.includes(name) && route.parents?.some((parent) => parent.beforeLoad !== undefined)) {
+      const open = PUBLIC[name] || options.beforeLoad === undefined;
+      if (open && route.parents?.some((parent) => parent.beforeLoad !== undefined)) {
         found.push(`${name}: public, but inside a layout with a guard`);
       }
     }
@@ -66,8 +67,15 @@ const COMPONENTS: Readonly<Record<AccountScreen, unknown>> = {
 
 const NAMES: readonly AccountScreen[] = ['accounts', 'invitation', 'account', 'emailConfirm', 'login'];
 
-// By name, not by a missing beforeLoad: login has one that is no guard.
-const PUBLIC: readonly string[] = ['invitation', 'login'];
+// A new module screen is a compile error here too: public or not is a choice. By name, because login has a beforeLoad
+// that is no guard; a screen without beforeLoad counts as public whatever stands here.
+const PUBLIC: Readonly<Record<AccountScreen, boolean>> = {
+  accounts: false,
+  invitation: true,
+  account: false,
+  emailConfirm: false,
+  login: true,
+};
 
 function screens(): Screen[] {
   return NAMES.map((name) => ({
@@ -148,6 +156,16 @@ describe('registration of the module screens', () => {
     // The walk to the parents sees the real layout, otherwise the check above would never find one.
     const accounts = appRoutes().find((candidate) => candidate.path === account.paths.accounts);
     expect(accounts?.parents?.some((parent) => parent.beforeLoad !== undefined)).toBe(true);
+  });
+
+  test('account-module/AC-10: a screen without beforeLoad inside a layout with a guard is named too (control)', () => {
+    // `accounts` is not public by name.
+    const bare: Screen = { ...SCREEN, options: {} };
+    const route: Registered = { path: bare.path, options: { component: PAGE }, parents: [{}, OPTIONS] };
+
+    expect(problems([bare], [route])).toStrictEqual(['accounts: public, but inside a layout with a guard']);
+    // With its own guard it may stand there.
+    expect(problems([SCREEN], [{ ...GOOD, parents: [{}, OPTIONS] }])).toStrictEqual([]);
   });
 
   test('account-module/AC-90: a login route inside a layout with a guard is named, although login has a beforeLoad', () => {

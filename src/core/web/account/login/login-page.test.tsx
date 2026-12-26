@@ -250,6 +250,7 @@ describe('login screen: notices and a failing /me', () => {
     ['?gewijzigd=true', accountTexts.login.passwordChanged],
     ['?sessie=verlopen', accountTexts.login.sessionExpired],
     ['?ingesteld=true&gewijzigd=true&sessie=verlopen', accountTexts.login.passwordSet],
+    ['?gewijzigd=true&sessie=verlopen', accountTexts.login.passwordChanged],
   ])('account-module/AC-80: %s shows one notice above the form', async (search, expected) => {
     show(search);
 

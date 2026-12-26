@@ -614,13 +614,13 @@ describe('account-module: a second role registry', () => {
   // Another object with the same roles: the comparison goes by identity.
   const again = () => defineRoles({ planner: { beheer: false } });
 
-  function routeOf(registry: typeof roles) {
+  function routeOf(registry: typeof roles, path: `/${string}` = '/x') {
     const permissions = definePermissions(registry, { 'x:read': { roles: ['user'] } });
     const { defineContract } = createContracts(permissions);
     const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });
     const contract = defineContract({
       method: 'GET',
-      path: '/x',
+      path,
       input: z.object({}).strict(),
       output: z.object({}).strict(),
       permission: 'x:read',
@@ -647,9 +647,12 @@ describe('account-module: a second role registry', () => {
   });
 
   test('account-module/AC-31: one route of another registry than devLogin does not start', () => {
-    const compose = composeWith((deps) => createApp<Services>({ ...deps, roles, routes: [routeOf(again())] }));
+    // A good route first: every route of the list is looked at, not only the first.
+    const compose = composeWith((deps) =>
+      createApp<Services>({ ...deps, roles, routes: [routeOf(roles), routeOf(again(), '/y')] }),
+    );
 
-    expect(compose).toThrow(new Error('createApp: route GET /x was made with another role registry than `roles`'));
+    expect(compose).toThrow(new Error('createApp: route GET /y was made with another role registry than `roles`'));
   });
 
   test('account-module/AC-31: the app and its route with the registry of devLogin start', () => {
@@ -659,6 +662,6 @@ describe('account-module: a second role registry', () => {
   });
 
   test('account-module/AC-31: createApp without roles accepts routes of any registry', () => {
-    expect(() => createApp({ routes: [routeOf(again())] })).not.toThrow();
+    expect(() => createApp({ routes: [routeOf(again()), routeOf(roles, '/y')] })).not.toThrow();
   });
 });

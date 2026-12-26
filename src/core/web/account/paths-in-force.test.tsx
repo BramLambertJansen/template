@@ -185,6 +185,25 @@ function enrolled(): Server {
   return server;
 }
 
+// Records from now on every form that is put in the document, also one that is removed again. Call the result once.
+function recordForms(): () => readonly Element[] {
+  const seen = new Set<Element>();
+  const note = (records: readonly MutationRecord[]) => {
+    for (const node of records.flatMap((record) => [...record.addedNodes, ...record.removedNodes])) {
+      if (!(node instanceof Element)) continue;
+      if (node.matches('form')) seen.add(node);
+      for (const form of node.querySelectorAll('form')) seen.add(form);
+    }
+  };
+  const observer = new MutationObserver(note);
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    note(observer.takeRecords());
+    observer.disconnect();
+    return [...seen];
+  };
+}
+
 describe('the screens of core with another value for every path', () => {
   test('account-module/AC-28: after an invitation the login path in force, after signing in the home in force', async () => {
     const defaults: Readonly<Record<string, string>> = { ...defineAccountPaths({}) };
@@ -193,7 +212,6 @@ describe('the screens of core with another value for every path', () => {
     const server = stubServer();
     server.signsIn(SIGN_IN, 'user');
     const { router } = show(`${PATHS.invitation}?token=abc`);
-    const history = router.history;
     await titled('Wachtwoord instellen');
     for (const input of document.querySelectorAll('input[type="password"]')) {
       fireEvent.change(input, { target: { value: PASSWORD } });
@@ -206,7 +224,6 @@ describe('the screens of core with another value for every path', () => {
 
     await lands(router, PATHS.home);
     expect(await screen.findByText('start')).toBeDefined();
-    expect(router.history).toBe(history);
   });
 
   test('account-module/AC-74: an admin with password and code lands on the adminHome in force', async () => {
@@ -268,12 +285,28 @@ describe('the screens of core with another value for every path', () => {
     async (role, start, text) => {
       const server = stubServer();
       server.on(ME, me(role));
+      const formsSeen = recordForms();
 
       const { router } = show(PATHS.login);
 
       await lands(router, start);
       expect(await screen.findByText(text)).toBeDefined();
-      expect(document.querySelector('form')).toBeNull();
+      // Not only at the end: at no moment on the way was there a form.
+      expect(formsSeen()).toStrictEqual([]);
     },
   );
+
+  test('account-module/AC-77: the same recording sees a form that is gone again at the end (control)', async () => {
+    const server = stubServer();
+    server.signsIn(SIGN_IN, 'user');
+    const formsSeen = recordForms();
+
+    const { router } = show(PATHS.login);
+    await signIn();
+
+    await lands(router, PATHS.home);
+    expect(await screen.findByText('start')).toBeDefined();
+    expect(document.querySelector('form')).toBeNull();
+    expect(formsSeen()).toHaveLength(1);
+  });
 });

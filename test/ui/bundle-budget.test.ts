@@ -155,13 +155,15 @@ test('account-module/AC-93: in the real build one route chunk holds the login sc
 }, 30_000);
 
 // Made-up lists of chunks. `file` is the module a chunk was made for, `holds` the modules in it; both from the root.
-function made(name: string, file: string, parts: { holds?: string[]; imports?: string[] } = {}): RouteChunk {
+type Parts = { holds?: string[]; imports?: string[]; dynamic?: boolean };
+
+function made(name: string, file: string, parts: Parts = {}): RouteChunk {
   return {
     fileName: name,
     facadeModuleId: path.join(root, `${file}?tsr-split=component`),
     moduleIds: (parts.holds ?? []).map((id) => path.join(root, id)),
     imports: parts.imports ?? [],
-    isDynamicEntry: true,
+    isDynamicEntry: parts.dynamic ?? true,
   };
 }
 
@@ -187,4 +189,12 @@ test('account-module/AC-93: no route chunk with the screen, or two, fails and na
 
   expect(() => loginRoute(listed(other, loose))).toThrow(/login/);
   expect(() => loginRoute(listed(one, two, loose))).toThrow(/login/);
+});
+
+test('account-module/AC-93: a chunk that is not loaded dynamically does not count, also with the file of a route', () => {
+  const route = made('a.js', RENAMED, { holds: [LOGIN_SCREEN] });
+  const fixed = made('f.js', 'src/web/routes/__root.tsx', { holds: [LOGIN_SCREEN], dynamic: false });
+
+  expect(loginRoute(listed(fixed, route))?.fileName).toBe('a.js');
+  expect(() => loginRoute(listed(fixed))).toThrow(/login/);
 });
