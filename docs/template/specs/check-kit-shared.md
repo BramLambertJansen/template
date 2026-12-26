@@ -50,7 +50,8 @@ The table of own configs stays in `kit-compare.mjs`, next to `MISE_PLACES`. `sho
 
 ### All shared files
 
-- What the app may add comes from `appMayAdd` in `.kit/classes.json` of the release. A shared file or a list there for which the code has no rule ends the run as "could not finish": a new one never passes unseen. So does a release from which the tied scripts cannot be read: without `lefthook.yml`, or with a ruleset that has not exactly one rule of required checks, with at least one check. Three of the shared files were for the owner to land already; `osv-scanner.toml` was not, so an agent could have landed an exception for any vulnerability. It joins the fixed floor of `starter/scripts/kit/pr-merge.mjs` and `starter/github/CODEOWNERS`; the rest of that list is ticket 56.
+- What the app may add comes from `appMayAdd` in `.kit/classes.json` of the release. A shared file or a list there for which the code has no rule ends the run as "could not finish": a new one never passes unseen. So does a release from which the tied scripts cannot be read: without `lefthook.yml`, or with a ruleset that has not exactly one rule of required checks, with at least one check.
+- The owner lands every PR on a shared file: all four are in the fixed floor of `starter/scripts/kit/pr-merge.mjs` and in `starter/github/CODEOWNERS`. The rest of that list is ticket 56.
 - A shared file that is missing, a symlink, a submodule, or has another executable bit gives the line of a kit file.
 - Every rule looks at the result, against the release that the PR names. So an update is judged by the values of the new release.
 
@@ -106,7 +107,7 @@ ignoreUntil = 2027-01-31T00:00:00Z
 reason = "One line, without a double quote or a backslash."
 ```
 
-`id` is capitals and digits, a `-`, then letters, digits and `-`; no id twice, those of the kit included. `reason` is not empty; how far the end date lies is for the owner, who lands it. Without this, one `[[PackageOverrides]]` with `ignore = true` made the scanner skip every package (tried).
+`id` is capitals and digits, a `-`, then letters, digits and `-`; no id twice, those of the kit included. `reason` is not empty; how far the end date lies is for the owner, who lands it. Without the fixed form of a block, one `[[PackageOverrides]]` with `ignore = true` made the scanner skip every package (tried).
 
 ### `ruleset.json`
 
