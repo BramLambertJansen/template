@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
- *   cdpath?: string, unrooted?: boolean, bareLine?: string }} Env `bareLine`: the whole line, when it starts in the root */
+ *   cdpath?: string, unrooted?: boolean, bareLine?: string, ownRoot?: () => boolean }} Env `bareLine`: the whole line; `ownRoot`: the
+ *   session stands in the root of the repository of this guard, or of a worktree of it */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
  *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[] }} Cmd */
 
@@ -2335,9 +2336,9 @@ function launcherPlan(cmd, env) {
 /** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
 function scriptPlan({ program: p, args }, env) {
   const first = args[0]?.t ?? '';
-  // Writes files and runs outside the sandbox: only this bare line in the root passes, because another folder can have a
-  // package.json of its own. SAFE_SCRIPT would allow more forms.
-  if (env.bareLine === 'pnpm schema:from-ci') return { ok: true };
+  // Writes files and runs outside the sandbox: only this bare line in the root passes, because another folder or a
+  // clone inside it has a package.json of its own. SAFE_SCRIPT would allow more forms.
+  if (env.bareLine === 'pnpm schema:from-ci' && env.ownRoot?.() === true) return { ok: true };
   const script = first === 'run' ? (args[1]?.t ?? '') : first;
   if (!['pnpm', 'npm', 'yarn'].includes(p) || !SAFE_SCRIPT.test(script))
     return { ask: `${p} ${first} is not a script the guard knows by name` };
@@ -2819,7 +2820,7 @@ function checkVariables(cmd, set, out) {
 function decideBash({ input, role }, base, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
-  const env = realResolve(base.cwd) === realResolve(base.root) ? { ...base, bareLine: command.trim() } : base;
+  const env = { ...base, bareLine: command.trim() };
   const parsed = parseBash(command);
   ghRawNet(command, out);
   if (parsed.unparsable !== null) out.deny.push(`unparsable command, refused: ${parsed.unparsable} (#12)`);
@@ -2904,18 +2905,26 @@ export function decide(payload, base) {
   return out;
 }
 
+/** What git prints in a folder, or null. @param {string} dir @param {string[]} args */
+function gitIn(dir, args) {
+  try {
+    return execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+}
+
+/** Compared with the place of this file, which does not follow the session. @param {string} cwd @param {string | null} top */
+function inOwnRoot(cwd, top) {
+  if (top === null || realResolve(top) !== realResolve(cwd)) return false;
+  const shared = ['rev-parse', '--path-format=absolute', '--git-common-dir'];
+  const own = gitIn(dirname(fileURLToPath(import.meta.url)), shared);
+  return own !== null && own === gitIn(cwd, shared);
+}
+
 /** @param {string} cwd @returns {Env} */
 function realEnv(cwd) {
-  const git = (/** @type {string[]} */ args) => {
-    try {
-      return execFileSync('git', ['-C', cwd, ...args], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-    } catch {
-      return null;
-    }
-  };
+  const git = (/** @type {string[]} */ args) => gitIn(cwd, args);
   const top = git(['rev-parse', '--show-toplevel']);
   const root = top ?? cwd;
   const migrations = () => {
@@ -2934,6 +2943,7 @@ function realEnv(cwd) {
     cdpath: process.env['CDPATH'] ?? '',
     migrations,
     branch: () => git(['symbolic-ref', '--short', '-q', 'HEAD']) ?? '',
+    ownRoot: () => inOwnRoot(cwd, top),
   };
 }
 

@@ -42,7 +42,8 @@ writing; if a target already exists, nothing is written.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
    Without docker: commit and push the migration, open the PR and wait until `check:snapshot` is red (a PR that conflicts
    with main gets no CI: solve that first). Then `pnpm schema:from-ci` takes the snapshot and `src/api/db/schema.ts` from
-   its log; commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.
+   its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write
+   the three files by hand.
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/<name>.ts`, included in `src/shared/contracts/index.ts`. GET and
    DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`, and the

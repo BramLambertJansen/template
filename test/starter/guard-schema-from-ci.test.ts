@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { decide } from '../../starter/hooks/guard.mjs';
+import { commitAll, git, ROOT, tempDir, write } from '../support/schema-from-ci.ts';
 
 // Spec kit-schema-from-ci, "Running it without a question" (ADR 0131): only the bare `pnpm schema:from-ci` passes the
 // guard and runs outside the sandbox.
@@ -12,12 +14,13 @@ const env = {
   tmp: '/tmp/t',
   migrations: () => ['db/migrations/20260101000000_init.sql'],
   branch: () => 'feat/x',
+  ownRoot: () => true,
 };
 
-function verdict(command: string, role?: string, cwd = env.cwd) {
+function verdict(command: string, role?: string) {
   const out = decide(
     { tool_name: 'Bash', tool_input: { command }, ...(role === undefined ? {} : { agent_type: role }) },
-    { ...env, cwd },
+    env,
   );
   if (out.deny.length > 0) return 'deny';
   return out.ask.length > 0 ? 'ask' : 'allow';
@@ -51,11 +54,51 @@ describe('the guard of the starter and schema:from-ci', () => {
     expect(verdict(command.replace('schema:from-ci', 'lint').replace(/ 5$/, ''))).toBe('allow');
     expect(verdict(command)).toBe('ask');
   });
+});
 
-  test('kit-schema-from-ci/AC-42: the bare command asks in another folder, which can have its own package.json', () => {
-    expect(verdict('pnpm schema:from-ci', undefined, '/repo/.runner-output/x')).toBe('ask');
-    expect(verdict('pnpm schema:from-ci', undefined, '/tmp/t')).toBe('ask');
-    expect(verdict('pnpm schema:from-ci', undefined, '/repo')).toBe('allow');
+// Through the real process: which repository a folder belongs to is read from git, not given by the test.
+describe('the folder in which the bare command passes', () => {
+  let dir = '';
+  beforeAll(() => {
+    dir = tempDir('guard-schema-from-ci-');
+    for (const repo of ['app', 'app/clone']) {
+      mkdirSync(path.join(dir, repo), { recursive: true });
+      git(path.join(dir, repo), 'init', '-q', '-b', 'main');
+    }
+    const guard = readFileSync(path.join(ROOT, 'starter/hooks/guard.mjs'), 'utf8');
+    write(path.join(dir, 'app'), '.claude/hooks/guard.mjs', guard);
+    write(path.join(dir, 'app'), '.gitignore', 'clone\n');
+    write(path.join(dir, 'app'), 'sub/a.txt', 'a\n');
+    write(path.join(dir, 'plain'), 'a.txt', 'a\n');
+    commitAll(path.join(dir, 'app'));
+    git(path.join(dir, 'app'), 'worktree', 'add', '-q', '--detach', '../linked');
+  });
+  afterAll(() => {
+    if (dir !== '') rmSync(dir, { recursive: true, force: true });
+  });
+
+  test.each([
+    { where: 'the root of the app', folder: 'app', asks: false },
+    { where: 'a linked worktree of the app', folder: 'linked', asks: false },
+    { where: 'a subfolder', folder: 'app/sub', asks: true },
+    { where: 'a repository cloned inside the app', folder: 'app/clone', asks: true },
+    { where: 'a folder outside git', folder: 'plain', asks: true },
+  ])('kit-schema-from-ci/AC-42: the bare command in $where', ({ folder, asks }) => {
+    const cwd = path.join(dir, folder);
+    const run = (command: string) =>
+      spawnSync(process.execPath, [path.join(dir, 'app/.claude/hooks/guard.mjs')], {
+        cwd,
+        encoding: 'utf8',
+        input: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd }),
+        env: { HOME: dir, PATH: '/usr/bin:/bin', TMPDIR: '/tmp' },
+      });
+    // The neighbour shows that the folder itself is no reason for a question.
+    expect(run('pnpm lint')).toMatchObject({ status: 0, stdout: '', stderr: '' });
+
+    const result = run('pnpm schema:from-ci');
+    expect({ status: result.status, stderr: result.stderr }).toStrictEqual({ status: 0, stderr: '' });
+    expect(result.stdout.includes('"permissionDecision":"ask"')).toBe(asks);
+    expect(result.stdout === '').toBe(!asks);
   });
 });
 

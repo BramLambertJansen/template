@@ -167,7 +167,7 @@ Without a change the command cannot work for an agent: the sandbox reaches only 
 (`scriptPlan` in `starter/hooks/guard.mjs`). The decision is ADR 0131 (OV-1):
 
 - `starter/.claude/settings.json`: `pnpm schema:from-ci` in `sandbox.excludedCommands` and `Bash(pnpm schema:from-ci)` in `permissions.allow`, both without `*`.
-- `starter/hooks/guard.mjs`: `scriptPlan` lets it through only when the whole line is `pnpm schema:from-ci` and the session stands in the root: another folder can have a `package.json` of its own. `SAFE_SCRIPT` does not change, because it also lets `pnpm run`, `npm` and `yarn` through. Everything else asks: an argument, a redirect, a pipe, another command beside it, a variable or a program such as `timeout` before it.
+- `starter/hooks/guard.mjs`: `scriptPlan` lets it through only when the whole line is `pnpm schema:from-ci` and the session stands in the root of the app: another folder, or a clone inside it, has a `package.json` of its own. The guard compares with the repository it stands in itself, not with the one of the session folder; a linked worktree of the app counts as the app. `SAFE_SCRIPT` does not change, because it also lets `pnpm run`, `npm` and `yarn` through. Everything else asks: an argument, a redirect, a pipe, another command beside it, a variable or a program such as `timeout` before it.
 
 pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` around it (tried with 12.30.1). `check:kit` refuses both, because the script is tied (check-kit-shared, "`package.json`", point 5), but only in the PR. It gives nothing that a changed copy of the script does not give; ADR 0131 names both.
 
@@ -233,7 +233,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 - **kit-schema-from-ci/AC-40** (risk) — Given the same guard, then it asks for every other form. A named case each: `pnpm schema:from-ci 5`, `pnpm run schema:from-ci`, `npm run schema:from-ci`, `yarn schema:from-ci`, `./pnpm schema:from-ci`, a redirect, a pipe, `git status &&` before it, `TZ=x` before it, `timeout 5` before it. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-39** — Given "Merge conflicts" in `starter/docs/gouden-pad.md`, then it holds the sentence of "Also affects" about schema files without docker. Test: `test/rails/merge-conflicts-skill.test.ts`
 - **kit-schema-from-ci/AC-41** — Given a green job, and a generated file here that differs from the commit or is gone, then refused with E12 and its path. A named case each: one changed file; one deleted and one changed. Test: `test/starter/schema-from-ci.test.ts`
-- **kit-schema-from-ci/AC-42** (risk) — Given the same guard and a session that stands in another folder than the root, then the bare command asks. Test: `test/starter/guard-schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-42** (risk) — Given the same guard started as a process from a repository, then the bare command passes in its root and in a linked worktree, and asks in a subfolder, in a repository cloned inside it and in a folder outside git; one named case each. Test: `test/starter/guard-schema-from-ci.test.ts`
 
 ## Edge cases
 
@@ -270,7 +270,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 - `starter/package.json`: the new script. It starts a file in `scripts/kit/`, so it is a tied script (check-kit-shared, "`package.json`", point 4).
 - `starter/hooks/guard.mjs` and `starter/.claude/settings.json`: "Running it without a question".
 - `starter/docs/gouden-pad.md` (there each command, path and check name stands in backticks):
-  - step 3, the sentence "Without a local database: …" becomes: `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.`
+  - step 3, the sentence "Without a local database: …" becomes: `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.`
   - "Merge conflicts", after "Schema files: `pnpm db:generate`.": `Without docker: none of them in conflict, then pnpm schema:from-ci after the push and a red check:snapshot; one in conflict, then stop and report it.`
 - `starter/docs/landing-boundary.md`, "The kit check": "Their own commands make them." gets ` Without docker, pnpm schema:from-ci takes the two schema files from the CI log; the green check:snapshot after that proves them.`
 - The skill `migration` does not change: step 7 already points to step 3 of the golden path when there is no database. Nor do the five always-loaded files of the starter, `.claude/repo.md` and `ruleset.json`.
