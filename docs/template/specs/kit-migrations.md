@@ -228,7 +228,7 @@ Commands: `pnpm exec vitest run test/rails test/scripts/check-snapshot-volgorde.
 
 1. Check that `20261223120000_admin_recheck.sql` is still the newest migration on main of the starter. If not, the trial migration gets a version just before the newest one, and the names below follow.
 2. In a throwaway worktree of the kit branch, never committed there: a trial migration `db/migrations/20261222000000_kit_trial.sql` (example), older than that one, with one new
-   function `app.kit_trial()` (security invoker, `revoke all … from public`), and its line with class `intern` in `db/tests/functies.sql`.
+   function `app.kit_trial()` (security invoker, `revoke all … from public`) and the line `-- migrate:down` that dbmate demands, and its line with class `intern` in `db/tests/functies.sql`.
 3. `node scripts/kit/starter-assemble.mjs <folder> --trial --commit <SHA>` from that worktree. The assembler itself puts the migration on the card, so the card is not written by hand. The result goes on the branch of the draft PR.
 4. **First run:** `check:migrations` is green, and `check:snapshot` is red only because the function is missing in `db/schema.snapshot.sql`. The full difference is in the log. That shows that the real build ran the migration.
 5. Take that difference over in `db/schema.snapshot.sql` and push. **Second run, the evidence:** `check:migrations`, `check:snapshot` and `test:db` are green on one SHA, and the log of `check:snapshot` ends with
