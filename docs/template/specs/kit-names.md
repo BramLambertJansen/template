@@ -72,6 +72,7 @@ Only **added** migrations (`ouderToegevoegd`), only the up section, only what th
 - Names compare as Postgres folds them: `KIT_X` and `"kit_x"` are `kit_x`; `"KIT_X"`, `kit`, `kitchen` and `my_kit_x` do not start with `kit_`.
 - A name without a schema stands in `public`, until a `set [local | session] search_path` with `=` or `to`. After that it stands in the first schema of that statement, written as `app`, `"app"` or `'app'`. `set search_path … default`, `reset search_path` and `reset all`
   bring `public` back.
+- A search path with more than one schema gives a **new** object the first one, as in Postgres. A table that a policy, trigger, rule, index, constraint or rename names without its schema can stand in any of them, so there the schema is unknown.
 - With any other value (`''`, `"$user"`, `U&"…"`, `set schema …`) the schema is **unknown** until the next one that can be read. An unknown schema never makes a name free: an app is refused a name that is on the list in any schema, and for the kit it counts
   neither as listed nor as in `better_auth`, so only `kit_` or a name with its schema is green.
 - The escapes of a name written as `U&"…"` are not decoded, so nobody knows which name it is. For the kit it does not start with `kit_`; for an app it is not judged (Known limits). A line shows it as written, such as `public.U&"kit_x"`; an unknown schema is shown as `?`.
@@ -84,7 +85,7 @@ Only **added** migrations (`ouderToegevoegd`), only the up section, only what th
 `app.audit`, a name on a table `public.files.files_select_own`.
 
 It holds every schema, table, view, function, sequence, index, trigger, policy and constraint, also those that Postgres named itself. Not in it: what is in `better_auth`, and `public.schema_migrations` with its key, which dbmate makes. No kind is
-needed: a listed name is the kit's as a whole, so an app cannot use `app.audit` for a table either. The list never grows: a new name has the prefix.
+needed: a listed name is the kit's as a whole, so an app cannot use `app.audit` for a table either. The list never grows: a new name has the prefix. A list that is empty, or holds something that is not text, stops the check with an error.
 
 It does two things:
 
@@ -108,7 +109,7 @@ Not chosen: a year far ahead or a fixed first digit (breaks "later than the newe
 
 ### Which side a repository is on
 
-Decided by the **comparison commit** alone (`bestaand` in `vergelijkingspunt`), so no PR can change the side it is judged on:
+Decided by the **comparison commit** alone (`bestaand` in `vergelijkingspunt`), so no PR can change the side it is judged on in CI:
 
 | In the comparison commit | Side |
 |---|---|
@@ -160,7 +161,7 @@ Every fixture has one migration on main and adds a newer one, unless the criteri
 - **kit-names/AC-19** — Given the template, when a branch adds a migration with a plain name and a plain version, then it is red with both lines of the kit. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-20** — Given the template, when the branch also deletes `.claude/gates.json` or takes the maintenance key out of it, then the outcome is that of AC-19. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-21** — Given an init app, when a branch adds the maintenance key together with a migration that has `kit_` names and a version that ends in 60, then it is red as an app. Test: `test/rails/kit-names-check.test.ts`
-- **kit-names/AC-22** — Given an app from the starter, when `.claude/gates.json` with the maintenance key is added in the branch, or is on main beside the card, then such a migration is red as an app. Test: `test/rails/kit-names-check.test.ts`
+- **kit-names/AC-22** — Given an app from the starter, when `.claude/gates.json` with the maintenance key is added in the branch, or is on main beside the card, then such a migration is red as an app. The card has the migration as it is, so only the missing exemption makes it red. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-23** — Given an init app, when such a migration is in the template ref with the same content, then it is green; without a template ref it is red and `templateOntbreekt` is true. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-24** — Given an init app without a template ref, when the CLI judges such a migration that the template has, then it fetches the template and exits 0. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-25** — Given `HEAD` on `origin/main` with a clean worktree, when the last merge added a migration of the app with a `kit_` name and a version that ends in 60, then its lines and the closing line have the text for main. Test: `test/rails/kit-names-check.test.ts`
@@ -174,8 +175,12 @@ Every fixture has one migration on main and adds a newer one, unless the criteri
 - **kit-names/AC-33** — `definedNames` finds in the 24 migrations no name outside the list, except those in `better_auth` and the trigger `app.audit_log.audit_log_no_delete`, which a later migration dropped. Test: `test/rails/kit-names-list.test.ts`
 - **kit-names/AC-34** — In the template, every migration in `db/migrations` has a version that ends in 60 to 99, except the 24 whose exact versions the test names. Test: `test/rails/kit-names-list.test.ts`
 - **kit-names/AC-35** — Given a newest version later than the clock, when `pnpm new:resource` counts on and the result ends in 60 or more (after one that ends in 59, or in 60), then it takes the next round hundred; after one that ends in 00 it is one higher, as now. Test: `test/rails/new-resource.test.ts`
-- **kit-names/AC-36** — Given an app, then the migration that `pnpm new:resource invoices` writes is green, and that of `kit-notes` is red with the prefix line for its table, index and policies. Test: `test/rails/kit-names-check.test.ts`
+- **kit-names/AC-36** — Given an app, then the migration that `pnpm new:resource probe-invoices` writes is green, and that of `kit-notes` is red with the prefix line for its table, index and policies. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-37** — `scripts/kit/kit-names.mjs` and `scripts/kit/kit-names.json` are in the assembled starter with class `kit`. Test: `test/scripts/starter-manifest.test.ts`
+- **kit-names/AC-38** — Given an app after `set local search_path = app, public`, when it drops and remakes the policy `files_select_own` on `files`, then it is red with the list line and the schema shown as `?`; with its own policy name it is green. Test: `test/rails/kit-names.test.ts`
+- **kit-names/AC-39** — A fixed list without names, or with an entry that is not text, is refused with an error that names the file. Test: `test/rails/kit-names.test.ts`
+- **kit-names/AC-40** — Given a comparison commit with neither a card nor `.claude/gates.json`, or with a card that is no JSON, when a branch adds a migration with a `kit_` name, then it is red as an app. A named test case for each. Test: `test/rails/kit-names-check.test.ts`
+- **kit-names/AC-41** — Given an app, when a migration makes the same `kit_` name twice in the up section and another one after `-- migrate:down`, then there is one line, on the first statement. Test: `test/rails/kit-names.test.ts`
 
 ## Edge cases
 
@@ -197,9 +202,12 @@ What the reader does not see, and what still catches it:
 - **SQL in a string**: `do`, `execute format(…)`, and a call of a function made in the same file that runs `create`. `migration-safety` (rule `dynamic-sql`) makes each of these red without a written reason, so a reviewer looks. In the kit AC-31 finds the
   name in the snapshot. In an app the name shows when a kit release brings the same one: the build of `check:snapshot` fails with "already exists".
 - **Names that Postgres makes** for a constraint, index or sequence without one. They follow the name of the table, so on a `kit_` table they have the prefix. On an existing table AC-31 finds them.
-- **Other statements**: `select … into`, objects inside `create schema`, `set schema`, and extensions, casts, operators, collations, publications, servers. In the kit AC-30 and AC-31 fail on a line of the snapshot they cannot read.
+- **Other statements**: every kind that the table above does not name, such as `select … into`, objects inside `create schema`, `set schema`, the sequence name of an identity column, event triggers, text search objects, extensions, casts, operators, collations, publications, servers. In the kit AC-30 and AC-31 fail on a line of the snapshot they cannot read.
 - `U&"…"` in an app is not refused (AC-5). Nobody writes that by accident. `select set_config('search_path', …)` is not read either; the rules do not allow it there (R-CODE-08).
 - **`better_auth`**: an app that adds a plugin of Better Auth gets the names of that plugin. If the kit adds the same one later, the build of the update fails. A prefix cannot help there.
+- **The search path** is read per file and per statement: a schema that does not exist, a `set local` that ended at a `commit`, and a `set` without `local` in an earlier file are not seen.
+- **A file that git does not know yet** is not judged, as in the order and safety rules: after `dbmate new` or a rename, `git add` it first. CI sees every committed file.
+- **The side on a branch from before `pnpm app:init`** is that of the commit it was cut from, so a local run there judges as the kit. CI builds the merge with main and judges as an app.
 - **Columns** are no names here. A migration of the kit that adds a column which an app put on the same kit table fails in the build.
 - An init app that lands the maintenance key, or a `.claude/gates.json` that is no valid JSON, on main counts as the kit from then on, as in `kit-migrations`. The owner lands a PR that touches that file.
 - Where `exemptionSource` gives no exemption in an app (an app from the starter with its own `.claude/gates.json`, kit-migrations/AC-32), a migration of the kit is red here too. The way out is the same: take that file away first.

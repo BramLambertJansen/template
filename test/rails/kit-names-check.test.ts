@@ -215,6 +215,21 @@ describe('the template', () => {
   });
 });
 
+describe('kit-names/AC-40: a comparison commit that does not name the template is judged as an app', () => {
+  test.each([
+    { main: 'neither a card nor gates.json', files: {} },
+    // With the gates of the template beside it, so only the card makes it an app.
+    { main: 'a card that is no JSON', files: { [CARD]: '{', [GATES]: TEMPLATE_GATES } },
+  ])('kit-names/AC-40: $main', ({ files }) => {
+    const root = repo({ main: files, added: { [OWN]: '-- migrate:up\ncreate table kit_a ();\n' } });
+
+    expectRed(judge(root), {
+      lines: [prefixLine({ file: OWN, line: 2 }, 'public.kit_a')],
+      closings: [closing(OWN)],
+    });
+  });
+});
+
 test('kit-names/AC-21: an init app that adds the maintenance key is red as an app', () => {
   const root = repo({
     main: { [GATES]: INIT_GATES },
@@ -226,11 +241,12 @@ test('kit-names/AC-21: an init app that adds the maintenance key is red as an ap
 });
 
 describe('kit-names/AC-22: an app from the starter with gates.json that has the maintenance key is red as an app', () => {
+  const card = { [CARD]: cardText({ [KIT_NEW]: RESERVED }) };
   test.each([
     { where: 'added on the branch', main: {}, files: { [GATES]: TEMPLATE_GATES } },
     { where: 'on main beside the card', main: { [GATES]: TEMPLATE_GATES }, files: {} },
   ])('kit-names/AC-22: $where', ({ main, files }) => {
-    const root = repo({ main: { ...STARTER, ...main }, added: { [KIT_NEW]: RESERVED }, files });
+    const root = repo({ main: { ...STARTER, ...main }, added: { [KIT_NEW]: RESERVED }, files: { ...card, ...files } });
 
     expectRed(judge(root), { lines: reservedRed(KIT_NEW), closings: [closing(KIT_NEW)] });
   });
@@ -394,11 +410,11 @@ async function generated(name: string): Promise<string> {
   return migration.inhoud;
 }
 
-test('kit-names/AC-36: the migration of new:resource invoices is green, that of kit-notes has kit_ names', async () => {
-  const invoices = await generated('invoices');
+test('kit-names/AC-36: the migration of new:resource probe-invoices is green, that of kit-notes has kit_ names', async () => {
+  const invoices = await generated('probe-invoices');
   const notes = await generated('kit-notes');
   const file = '20261012000000_kit_notes.sql';
-  const root = repo({ main: STARTER, added: { '20261011000000_invoices.sql': invoices, [file]: notes } });
+  const root = repo({ main: STARTER, added: { '20261011000000_probe_invoices.sql': invoices, [file]: notes } });
   const lineOf = (start: string) => {
     const index = readFileSync(path.join(root, at(file)), 'utf8')
       .split('\n')

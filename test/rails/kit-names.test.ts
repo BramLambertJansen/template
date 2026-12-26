@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { reservedLines } from '../../scripts/kit/kit-names.mjs';
+import { listedNames, reservedLines } from '../../scripts/kit/kit-names.mjs';
 import { FIRST, up } from './migration-safety-kit';
 
 // Spec kit-names (docs/template/specs/kit-names.md), AC-1 to AC-14 and AC-29: the pure rules. Every expected line is
@@ -416,4 +416,71 @@ describe('kit-names/AC-29: the version the line advises', () => {
       ofFile(late, kitVersionLine(late, file(one.second, 'b'))),
     ]);
   });
+});
+
+describe('kit-names/AC-38: with more than one schema a table named without its schema has an unknown one', () => {
+  const SET = 'set local search_path = app, public;';
+
+  test('kit-names/AC-38: remaking the listed policy on files is red, one with its own name is green', () => {
+    expect(
+      app(
+        SET,
+        'drop policy files_select_own on files;',
+        'create policy files_select_own on files for select using (true);',
+        'create policy own_policy on files for select using (true);',
+      ),
+    ).toStrictEqual(redApp(listLine('?.files.files_select_own', FIRST + 2)));
+    expect(kit(SET, 'create policy files_select_own on files for select using (true);')).toStrictEqual(
+      redKit(kitLine('?.files.files_select_own', FIRST + 1)),
+    );
+  });
+
+  test.each([
+    { form: 'a trigger', sql: 'create trigger kit_tr before insert on t execute function f();', name: '?.t.kit_tr' },
+    { form: 'a rule', sql: 'create rule kit_r as on insert to t do nothing;', name: '?.t.kit_r' },
+    { form: 'an index', sql: 'create index kit_i on t (a);', name: '?.kit_i' },
+    { form: 'a constraint', sql: 'alter table t add constraint kit_c check (a > 0);', name: '?.t.kit_c' },
+    { form: 'a renamed table', sql: 'alter table t rename to kit_t;', name: '?.kit_t' },
+    { form: 'a renamed constraint', sql: 'alter table t rename constraint a to kit_c;', name: '?.t.kit_c' },
+    { form: 'a renamed policy', sql: 'alter policy p on t rename to kit_p;', name: '?.t.kit_p' },
+    { form: 'a new table', sql: 'create table kit_t (constraint kit_c check (true));', name: 'app.kit_t' },
+  ])('kit-names/AC-38: $form', ({ sql, name }) => {
+    const lines = [prefixLine(name, FIRST + 1)];
+    if (name === 'app.kit_t') lines.push(prefixLine('app.kit_t.kit_c', FIRST + 1));
+
+    expect(app(SET, sql)).toStrictEqual(redApp(...lines));
+  });
+
+  test('kit-names/AC-38: after reset the schema of the table is public again', () => {
+    expect(app(SET, 'reset search_path;', 'create index kit_i on t (a);')).toStrictEqual(
+      redApp(prefixLine('public.kit_i', FIRST + 2)),
+    );
+  });
+});
+
+describe('kit-names/AC-39: a fixed list that cannot be trusted is refused', () => {
+  test.each([
+    { list: 'empty', text: '{ "names": [] }' },
+    { list: 'with a number', text: '{ "names": ["app", 1] }' },
+    { list: 'with null', text: '{ "names": [null] }' },
+    { list: 'missing', text: '{}' },
+  ])('kit-names/AC-39: $list', ({ text }) => {
+    expect(() => listedNames(text)).toThrow('scripts/kit/kit-names.json');
+  });
+
+  test('kit-names/AC-39: a list of text is taken', () => {
+    expect([...listedNames('{ "names": ["app", "app.audit"] }')]).toStrictEqual(['app', 'app.audit']);
+  });
+});
+
+test('kit-names/AC-41: one line per name, on the first statement, and only the up section', () => {
+  expect(
+    app(
+      'create table kit_a ();',
+      'drop table kit_a;',
+      'create table kit_a ();',
+      '-- migrate:down',
+      'create table kit_b ();',
+    ),
+  ).toStrictEqual(redApp(prefixLine('public.kit_a', FIRST)));
 });

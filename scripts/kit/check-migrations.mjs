@@ -643,11 +643,7 @@ function veiligheid(root, vergelijking) {
 function sideOf(root, bestaand) {
   const gates = gitOf(root, ['show', `${bestaand}:${GATES}`]);
   if (commitHasCard(root, bestaand) || gates === undefined) return 'app';
-  try {
-    return isTemplateGates(gates, ['onderhoud', 'maintenance']) ? 'kit' : 'app';
-  } catch {
-    return 'app';
-  }
+  return isTemplateGates(gates, ['onderhoud', 'maintenance']) ? 'kit' : 'app';
 }
 
 /**
@@ -772,21 +768,29 @@ function cliVerdict(templateRef) {
   };
 }
 
+/**
+ * The verdicts again with the template fetched from `url`; `fouten` with one line more when it cannot be fetched.
+ * @param {string} url
+ * @param {readonly string[]} fouten those without the template
+ * @returns {string[]}
+ */
+function judgeWithFetched(url, fouten) {
+  try {
+    git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${OPGEHAALDE_REF}`]);
+  } catch {
+    return [...fouten, `${url} cannot be fetched (private or unreachable)`];
+  }
+  return cliVerdict(OPGEHAALDE_REF).fouten;
+}
+
 /** The CLI entry: only when the local template ref is needed and missing (as in CI), fetch the template itself. */
 function main() {
   let { fouten, templateOntbreekt } = cliVerdict();
   if (templateOntbreekt) {
     const url = vertrouwdeTemplateUrl();
-    if (url === undefined) {
+    if (url === undefined)
       fouten = [...fouten, `template.repository is missing or invalid in origin/main:.claude/gates.json`];
-    } else {
-      try {
-        git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${OPGEHAALDE_REF}`]);
-        ({ fouten } = cliVerdict(OPGEHAALDE_REF));
-      } catch {
-        fouten = [...fouten, `${url} cannot be fetched (private or unreachable)`];
-      }
-    }
+    else fouten = judgeWithFetched(url, fouten);
   }
   fouten = [...fouten, ...vormFouten('.')];
   if (fouten.length > 0) {

@@ -26,7 +26,11 @@ import { lexPostgres } from './postgres-tokens.mjs';
  * @property {number} line the line of the statement, from 1
  */
 /** @typedef {{ parts: string[], line: number }} Made `parts`: the schema (none for a schema), its table if any, the name. */
-/** @typedef {{ code: readonly Token[], schema: string }} Reading `schema`: that of a name without one. */
+/**
+ * @typedef {{ schema: string, onTable: string }} SearchPath the schema of a name without one: `schema` for a new object
+ *   (the first of the path), `onTable` for what is named as already there (unknown when the path has more than one)
+ */
+/** @typedef {SearchPath & { code: readonly Token[] }} Reading */
 /** @typedef {{ onMain: boolean, versions: readonly string[] }} Context `versions`: every version in db/migrations */
 
 const UNKNOWN = '?';
@@ -50,14 +54,20 @@ const ON_TABLE = new Map([
 const RENAMED_IN_SCHEMA = new Set([...IN_SCHEMA, 'index', 'routine']);
 const NOT_A_NEW_CONSTRAINT = new Set(['drop', 'validate', 'alter', 'rename']);
 
-/** @returns {ReadonlySet<string>} */
-function fixedList() {
-  const names = objectIn(readFileSync(new URL('./kit-names.json', import.meta.url), 'utf8'))?.get('names');
-  if (!Array.isArray(names)) throw new Error('scripts/kit/kit-names.json has no list of names');
-  return new Set(names.map(String));
+/**
+ * The names of the fixed list in this text of kit-names.json. A list that is empty or holds something else than text is
+ * refused: it would let every listed name through.
+ * @param {string} text
+ * @returns {ReadonlySet<string>}
+ */
+export function listedNames(text) {
+  const names = objectIn(text)?.get('names');
+  if (!Array.isArray(names) || names.length === 0 || !names.every((name) => typeof name === 'string'))
+    throw new Error('scripts/kit/kit-names.json has no list of names, or an entry that is no text');
+  return new Set(names);
 }
 
-const LISTED = fixedList();
+const LISTED = listedNames(readFileSync(new URL('./kit-names.json', import.meta.url), 'utf8'));
 // The listed names that stand in a schema, without it: what an unknown schema may hold.
 const LISTED_IN_ANY_SCHEMA = new Set(
   [...LISTED].filter((name) => name.includes('.')).map((name) => name.slice(name.indexOf('.') + 1)),
@@ -72,6 +82,16 @@ const LISTED_IN_ANY_SCHEMA = new Set(
 function qualified({ schema }, parts) {
   if (parts === undefined) return undefined;
   return parts.length > 1 ? parts.slice(-2) : [schema, ...parts];
+}
+
+/**
+ * A table, or the object of a rename, that is there already: without its schema it can stand anywhere on the path.
+ * @param {Reading} reading
+ * @param {string[] | undefined} parts
+ * @returns {string[] | undefined}
+ */
+function existing(reading, parts) {
+  return qualified({ ...reading, schema: reading.onTable }, parts);
 }
 
 /**
@@ -95,7 +115,7 @@ function createdIndex(reading, i) {
   const start = skip(code, skip(code, i, 'concurrently'), 'if', 'not', 'exists');
   const name = word(code[start]) === 'on' ? undefined : nameAt(code, start);
   if (name === undefined) return undefined;
-  const table = qualified(reading, tableAt(code, topWord(code, 'on', name.end) + 1)?.parts);
+  const table = existing(reading, tableAt(code, topWord(code, 'on', name.end) + 1)?.parts);
   return table && [...table.slice(0, -1), ...name.parts];
 }
 
@@ -109,7 +129,7 @@ function createdOnTable(reading, i, before) {
   const name = nameAt(reading.code, i);
   if (name === undefined) return undefined;
   const at = topWord(reading.code, before, name.end);
-  const table = at === -1 ? undefined : qualified(reading, tableAt(reading.code, at + 1)?.parts);
+  const table = at === -1 ? undefined : existing(reading, tableAt(reading.code, at + 1)?.parts);
   return table && [...table, ...name.parts];
 }
 
@@ -151,9 +171,9 @@ function placeOfRenamed(reading) {
   const { kind, at } = altered(code);
   if (kind === 'schema') return [];
   const before = ON_TABLE.has(kind) ? 'on' : undefined;
-  if (before !== undefined) return qualified(reading, tableAt(code, topWord(code, before, at) + 1)?.parts);
+  if (before !== undefined) return existing(reading, tableAt(code, topWord(code, before, at) + 1)?.parts);
   if (!RENAMED_IN_SCHEMA.has(kind)) return undefined;
-  return qualified(reading, tableAt(code, at)?.parts)?.slice(0, -1);
+  return existing(reading, tableAt(code, at)?.parts)?.slice(0, -1);
 }
 
 /**
@@ -172,7 +192,7 @@ function renamed(reading) {
   }
   const { kind, at } = altered(code);
   if (word(code[i + 1]) !== 'constraint' || !['table', 'domain'].includes(kind)) return undefined;
-  const table = qualified(reading, tableAt(code, at)?.parts);
+  const table = existing(reading, tableAt(code, at)?.parts);
   const name = nameAt(code, topWord(code, 'to', i + 2) + 1);
   return table && name && [...table, ...name.parts];
 }
@@ -190,7 +210,8 @@ function constraints(reading) {
   const temporary = create && code.slice(1, i).some((token) => ['temp', 'temporary'].includes(word(token)));
   if (temporary || !['table', 'domain'].includes(word(code[i]))) return [];
   const at = skip(code, skip(code, i + 1, 'if', 'not', 'exists'), 'if', 'exists');
-  const table = qualified(reading, tableAt(code, at)?.parts);
+  const place = create ? qualified : existing;
+  const table = place(reading, tableAt(code, at)?.parts);
   if (table === undefined) return [];
   return code.flatMap((token, k) => {
     if (word(token) !== 'constraint' || NOT_A_NEW_CONSTRAINT.has(word(code[k - 1]))) return [];
@@ -200,35 +221,44 @@ function constraints(reading) {
 }
 
 /**
- * The schema that a `set search_path = …` puts first.
+ * What `set search_path = …` leaves: the first schema, and whether more follow.
  * @param {readonly Token[]} code
  * @param {number} i the position of the value
+ * @returns {SearchPath}
  */
-function firstSchema(code, i) {
+function pathFrom(code, i) {
   const token = code[i];
-  if (i + 1 < code.length && !isChar(code[i + 1], ',')) return UNKNOWN;
-  if (word(token) === 'default') return 'public';
-  if (token?.soort === 'word') return nameAt(code, i)?.parts[0] ?? UNKNOWN;
+  const more = isChar(code[i + 1], ',');
   const quoted = token?.soort === 'qname' ? /^"([A-Za-z_]\w*)"$/ : /^'([a-z_]\w*)'$/;
-  return quoted.exec(token?.tekst ?? '')?.[1] ?? UNKNOWN;
+  let schema = quoted.exec(token?.tekst ?? '')?.[1];
+  if (word(token) === 'default') schema = 'public';
+  else if (token?.soort === 'word') schema = nameAt(code, i)?.parts[0];
+  // Anything but a comma after the value makes it another value.
+  if (i + 1 < code.length && !more) schema = undefined;
+  const first = schema ?? UNKNOWN;
+  return { schema: first, onTable: more ? UNKNOWN : first };
 }
 
+/** @param {string} schema @returns {SearchPath} a path of one schema */
+const only = (schema) => ({ schema, onTable: schema });
+
 /**
- * The schema of a name without one after this statement.
+ * The search path after this statement.
  * @param {Reading} reading
- * @returns {string}
+ * @returns {SearchPath}
  */
-function schemaAfter({ code, schema }) {
+function pathAfter({ code, schema, onTable }) {
+  const same = { schema, onTable };
   const verb = word(code[0]);
-  if (verb !== 'set' && verb !== 'reset') return schema;
+  if (verb !== 'set' && verb !== 'reset') return same;
   const name = nameAt(code, skipAny(code, 1, new Set(['local', 'session'])));
   const setting = name?.parts.join('.') ?? '';
-  if (verb === 'reset') return setting.toLowerCase() === 'search_path' || setting === 'all' ? 'public' : schema;
+  if (verb === 'reset') return setting.toLowerCase() === 'search_path' || setting === 'all' ? only('public') : same;
   // `set schema 'x'` is another way to write the search path.
-  if (setting === 'schema') return UNKNOWN;
-  if (name === undefined || (setting.toLowerCase() !== 'search_path' && !isUnsure(setting))) return schema;
+  if (setting === 'schema') return only(UNKNOWN);
+  if (name === undefined || (setting.toLowerCase() !== 'search_path' && !isUnsure(setting))) return same;
   const to = isChar(code[name.end], '=') || word(code[name.end]) === 'to';
-  return to && !isUnsure(setting) ? firstSchema(code, name.end + 1) : UNKNOWN;
+  return to && !isUnsure(setting) ? pathFrom(code, name.end + 1) : only(UNKNOWN);
 }
 
 /**
@@ -239,10 +269,10 @@ function schemaAfter({ code, schema }) {
 function madeNames(sql) {
   const { tokens, fout } = lexPostgres(upDeel(sql));
   if (fout !== null) return [];
-  let schema = 'public';
+  let path = only('public');
   return readStatements(tokens).flatMap(({ code, line }) => {
-    const reading = { code, schema };
-    schema = schemaAfter(reading);
+    const reading = { code, ...path };
+    path = pathAfter(reading);
     const own = word(code[0]) === 'create' ? created(reading) : undefined;
     const moved = word(code[0]) === 'alter' ? renamed(reading) : undefined;
     return [own, moved, ...constraints(reading)]

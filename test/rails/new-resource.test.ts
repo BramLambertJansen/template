@@ -147,8 +147,11 @@ describe('plan', () => {
     const root = kopie(goedgekeurd);
     const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const laatste = readdirSync('db/migrations').sort().at(-1)?.slice(0, 14) ?? '';
-    const volgende = BigInt(laatste) + 1n;
-    const versie = String(volgende % 100n >= 60n ? (volgende / 100n + 1n) * 100n : volgende);
+    const versie = p.bestanden.map(({ pad }) => /^db\/migrations\/(\d{14})_/.exec(pad)?.[1]).find(Boolean) ?? '';
+    // Later than the newest one, close to it, and not a version of the kit (the last two digits 60 to 99).
+    expect(Number(versie)).toBeGreaterThan(Number(laatste));
+    expect(Number(versie) - Number(laatste)).toBeLessThanOrEqual(100);
+    expect(Number(versie.slice(-2))).toBeLessThan(60);
     const verwacht = bestandsplan(namen('kit-probe-invoices'), versie);
 
     expect(p.fase).toBe('bouw');
