@@ -1077,6 +1077,7 @@ PR 3 to PR 7:
 | `src/core/web/copy/account.test.ts` | 7 | gets the five remaining groups (AC-100); nothing else changes |
 | `src/core/api/server/compose.test.ts` | 7 | `loginRequiresMfa?.(id)` loses the `?`, because the field is always there; no assertion |
 | `wizard-example.test.tsx`, `wizard-example-busy.test.tsx` and `account-links.test.tsx` in `src/web/features/design-system/` | 7 | read `accountPaths.accounts` instead of the written path, and stappenformulier/AC-14 also allows the import of `src/shared/account.ts` (AC-103, found by the proof of OV-6) |
+| `stappenformulier`, `input-utilities` and `ui-ux-patterns` in `e2e/` | 7 | arriving at the accounts screen from an example is seen by `accountPaths.accounts` instead of an address that ends in `/accounts` (AC-103) |
 | the tests that make their own auth object (table under "Closing (PR 7)") | 7 | pass a policy; no assertion |
 
 Moved without a changed assertion in PR 5: `account-deel2` and `refresh-failure` to `src/web/`, `sessions-typografie` to `src/core/web/account/own-account/`, `section` and `section-heading` to `src/core/web/ui/`, and `me`, `me-sessions` and `change-password` to `src/core/shared/account/`.

@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { expectPath, signIn } from './support/eigen-account.ts';
 
 // Spec stappenformulier: AC-15 through AC-17 against the real local stack, on mobile and desktop, light and dark.
 for (const width of [375, 1280]) {
@@ -60,7 +61,7 @@ for (const width of [375, 1280]) {
     const leave = page.getByRole('alertdialog', { name: 'Pagina verlaten?' });
     await expect(leave.getByText('Je hebt onopgeslagen wijzigingen. Bij verlaten gaan deze verloren.')).toBeVisible();
     await leave.getByRole('button', { name: 'Wijzigingen verwerpen en verlaten' }).click();
-    await expect(page).toHaveURL(/\/accounts$/);
+    await expectPath(page, accountPaths.accounts);
     expect(csp).toStrictEqual([]);
   });
 }

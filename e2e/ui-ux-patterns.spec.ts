@@ -3,7 +3,7 @@ import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { expectPath, signIn } from './support/eigen-account.ts';
 
 for (const width of [375, 1280]) {
   test(`formulier-, ververs- en bulkpatronen op ${String(width)} px`, async ({ page, context }) => {
@@ -78,7 +78,7 @@ for (const width of [375, 1280]) {
       .getByRole('alertdialog', { name: 'Pagina verlaten?' })
       .getByRole('button', { name: 'Wijzigingen verwerpen en verlaten' })
       .click();
-    await expect(page).toHaveURL(/\/accounts$/);
+    await expectPath(page, accountPaths.accounts);
     expect(csp).toStrictEqual([]);
   });
 }
