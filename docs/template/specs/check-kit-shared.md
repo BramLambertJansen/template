@@ -323,8 +323,6 @@ One line per difference, each after `- `, first the card and then the files in t
 
 **Docs and checks.** `docs/how-it-works.md` (row "Kit check"), a changelog fragment, `pnpm ratchet`, `check:budget`. The prohibitions in [check-kit](check-kit.md) ("Prohibitions that the new files meet") hold for `kit-merged.mjs` too. Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts`, the role gate and any `allowed-tools`.
 
-**Before the first release:** the entry in the kit's `osv-scanner.toml` (Edge cases), its own PR.
-
 ## Out of scope
 
 - The merge itself at an update (ticket 59), the check in the starter (piece 4), comparing generated files.
