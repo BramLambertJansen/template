@@ -2,7 +2,7 @@
 
 **What to build:** one command brings an app to a newer kit and leaves its own files alone.
 
-**Blocked by:** 55, 57, 58
+**Blocked by:** 55, 57, 58 (pieces 1 to 3)
 
 **Lands:** the owner. Risk work: the test below comes first, from a separate tester
 

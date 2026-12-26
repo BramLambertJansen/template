@@ -207,7 +207,7 @@ has the adopted hash is removed, in a commit of its own; an extension without ad
   kit then replaces it, in a release that lists the old and new path and hash. An app without the old one takes
   the replacement; an app that has it keeps the old one. `check:kit` accepts either, but only for a listed pair.
   Both routes must end in the same schema, if needed through a later migration that brings the old one in line; the kit proves that by building both. This is an exception
-  to R-DB-07 (never change a committed migration), so that rule changes with it, on the owner's approval (58).
+  to R-DB-07 (never change a committed migration), so that rule changes with it, on the owner's approval (58, piece 4: built only when first needed).
 - Kit migrations touch only kit objects and never break seed code that uses them, such as the files feature. A fix in that code
   reaches an app through the PR text. They sit in the same directory as those of the app, because dbmate reads one.
 - **Without docker** an app cannot make its schema again: the starter leaves out the route that takes it from the CI log. That route
