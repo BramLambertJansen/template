@@ -41,6 +41,8 @@ A release PR that is red:
 | `differences from kit release` | someone changed the branch, or the kit tag moved. The owner closes the PR and deletes the branch; then step 3 of "A release" again. Red again: stop, and find the cause in the kit |
 | `cannot be combined with main` | another release landed first. The owner closes the PR and deletes the branch. Is its tag newer than `main`: step 3 of "A release" again |
 | `is not the one on the card of main` | the kit tag of `main` moved: make a new release. Or the card on `main` was edited: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |
+| `has no release` | it names the kit: the tag is gone or was never pushed. Stop, find out why, and make a new release. It names the starter: that repository has another name now, and the owner lands the PR as in `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |
+| `is not in the history of main` | the tag stands on a commit outside `main` of the kit: do not land it. The owner closes the PR and deletes the branch; then a new release from `main` |
 | `cannot be fetched` or `could not finish` | run the job again. Still red: `docs/landing-boundary.md` in the starter, "When check:kit is broken on main" |
 
 **Once: make it a required check.** After the first release that holds this check has landed and its tag stands:
