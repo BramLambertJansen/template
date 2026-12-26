@@ -923,6 +923,7 @@ PR 3 to PR 7:
 | `test/rails/eslint-route.test.ts` | 6 | `proza-checks/AC-3`: the row "allowed: login.tsx without guard" becomes "refused"; the literal message; AC-11 gets rows: the thin form of login is accepted, in `login.tsx` and in another file, and its public options with `AccountsPage` and the options of the list with `LoginPage` are refused |
 | `src/web/account-registration.test.tsx` | 6 | `COMPONENTS` and `NAMES` get login; the check on public screens goes by name, next to a missing `beforeLoad` (AC-90), and its control passes that too |
 | `src/core/api/errors.test.ts`, `src/core/web/copy/errors.test.ts` | 6 | the lists of AC-22 and AC-33 get the three codes |
+| `src/web/email-change-mail-failure.test.tsx` | 6 | new on `main` during PR 5 and writes out `/account` and `/email-bevestigen`: takes `accountPaths`, same value; titles and assertions stay |
 | `src/shared/errors.test.ts` | 6 | one title says "the account codes" instead of "the app codes", because two of them are now of core; the list and the assertions stay |
 | `test/scripts/starter-classes.test.ts` | 6 | the fixed list of app files that a kit test may import loses `src/api/login-policy.ts` (withdrawn) |
 | `test/auth/harness.ts`, `password-hashing.int.test.ts` there | 6 | make the policy with `createLoginPolicy(roles, withUser)` of core and the registry of `src/shared/roles.ts`; no assertion |
