@@ -23,6 +23,7 @@
       zero changed app files
 - [ ] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
 - [ ] A kit file that the new release drops goes out of the app, also outside the kit's own folders, such as an old workflow: `check:kit` does not see it there (spec check-kit, Edge cases)
+- [ ] `check:kit` on a PR that only changes the tag, such as the notice of Renovate, names the exact command: `pnpm kit:update <tag>`, on a new branch from `main` (moved here from ticket 60, because the command did not exist yet). The note of the kit release in `starter/renovate.json` names it too
 - [ ] The update code comes from the new tag; the app holds only the small starter script
 - [ ] After its merge, `kit:update` runs the rules of `kit-merged.mjs` of the new tag, so it writes what `check:kit` wants (spec check-kit-shared): `package.json` in its plain form with every closed key and tied script of the new release, a package that became the kit's gone from the app's other section, in the lists first the kit's lines and then the app's entries without those that the kit has now; an own config that the new release refuses blocks the update and is named
 - [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner

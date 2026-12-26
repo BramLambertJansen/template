@@ -164,6 +164,8 @@ const OWN_PR = {
   schedule: ['at any time'],
   minimumReleaseAge: null,
   separateMajorMinor: false,
+  // GitHub marks a 0.x release as a pre-release when the owner publishes it; Renovate would skip that one in silence.
+  ignoreUnstable: false,
   commitMessageTopic: 'the kit release',
   commitMessageExtra: 'to {{{newValue}}}',
   prBodyNotes: [NOTE],

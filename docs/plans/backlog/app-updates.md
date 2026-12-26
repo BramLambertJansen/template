@@ -215,13 +215,13 @@ has the adopted hash is removed, in a commit of its own; an extension without ad
 
 ## 10. Noticing a release
 
-`renovate.json` in the app reads the tag in `.kit/owned.json` and looks at the `template-v*` tags of the starter repository. A new release gives a
-PR in the app, and GitHub reports it like any other. That PR only changes the tag, so `check:kit` is red and
-its message names the command, `pnpm kit:update <tag>`, and says to run it on a new branch from `main`. When the real update lands, Renovate closes its own PR. No waiting time and
-no weekly schedule for this one, since the owner makes the release.
+`renovate.json` in the app reads the tag in `.kit/owned.json` and looks at the `template-v<x.y.z>` tags of the starter repository. A new release gives a
+PR in the app, and GitHub reports it like any other. That PR only changes the tag, so `check:kit` is red. Its text says not to land it, and it closes itself when the real update
+lands. No waiting time and no weekly schedule for this one, since the owner makes the release. Built in ticket 60
+([spec check-kit-shared](../../template/specs/check-kit-shared.md), "Renovate in the app"). The exact command, `pnpm kit:update <tag>` on a new branch from `main`, joins the message of `check:kit` in ticket 59, together with the command itself.
 
-The Renovate documentation confirms the parts: a regex manager can use any datasource and takes an `extractVersion`, and
-`github-tags` supplies a release time. That it works for this prefix is shown in ticket 60. Renovate must be switched on per app; that is a step in the setup.
+The kit release is found by a regex manager with the datasource `github-tags`; the versioning reads the whole tag, so a tag of another form is no release.
+Renovate must be switched on per app; that is a step in the setup.
 
 ## 11. Lessons from an app
 

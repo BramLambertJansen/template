@@ -137,7 +137,7 @@ Read only: `compose.override.yaml` (`scripts/runner.sh` names `-f compose.yaml`)
 
 ### Renovate in the app
 
-The assembly ships the kit's own `renovate.json`, which skips nothing, so an app would get PRs on the tied versions that stay red forever. A derived overlay `starter/renovate.json` adds one rule at the end of `packageRules`:
+The assembly ships the kit's own `renovate.json`, which skips nothing, so an app would get PRs on the tied versions that stay red forever. A derived overlay `starter/renovate.json` adds one manager to `customManagers` and three rules at the end of `packageRules`. The first rule:
 
 ```json
 {
@@ -148,7 +148,11 @@ The assembly ships the kit's own `renovate.json`, which skips nothing, so an app
 }
 ```
 
-`pnpm` and `node` are how Renovate names `packageManager` and `engines.node`. A PR for a known vulnerability comes all the same (Edge cases). Kit files such as `mise.toml` and the workflows stay with ticket 60.
+`pnpm` and `node` are how Renovate names `packageManager` and `engines.node`. A PR for a known vulnerability comes all the same (Edge cases).
+
+The second rule skips the kit files in which Renovate finds a version, by name: `mise.toml`, `Dockerfile`, `compose.yaml`, `db/docker/Dockerfile` and the workflows `ci.yml`, `kit.yml` and `osv.yml`. By name, so an own workflow or image of the app keeps its updates. `test/scripts/starter-renovate.test.ts` is red when the kit gets another such file.
+
+The manager reads `starter` and `tag` from `.kit/owned.json` and looks for a newer tag of the form `template-v<x.y.z>` in the starter. The third rule gives that release a PR of its own, also for a major: no group, no weekly schedule and no waiting time, also when GitHub marks the release as a pre-release, as with 0.5.0 (without `ignoreUnstable: false` Renovate skipped it in silence: tried, 26 December 2026). The PR is a notice: it changes only the tag, `check:kit` stays red on it, and its text says not to land it. Renovate must be switched on per app (`starter/docs/landing-boundary.md`, "Setup").
 
 ### Output
 
@@ -233,7 +237,7 @@ In the line for a newer tag, `every kit file and the card as <tag> has them` bec
 **Output and around it**
 
 - **check-kit-shared/AC-44** (risk) — Given a newline with `::error::`, `##[error]`, an escape character, `%0A` and 300 characters, each in a key, a script name, a package name, a line of `pnpm-workspace.yaml` and a name of an own check, then the output has one line per difference, written as in [check-kit](check-kit.md), "Output". Test: `test/scripts/check-kit-output.test.ts`
-- **check-kit-shared/AC-45** — Given `starter/renovate.json`, then it equals the derivation from `renovate.json`, its last rule is the one of "Renovate in the app", and its packages are the tied ones with `pnpm` and `node`. Test: `test/scripts/starter-overlays.test.ts`
+- **check-kit-shared/AC-45** — Given `starter/renovate.json`, then it equals the derivation from `renovate.json`, with one manager for the kit release and, last, the three rules of "Renovate in the app"; the packages of the first rule are the tied ones with `pnpm` and `node`. Test: `test/scripts/starter-overlays.test.ts`
 - **check-kit-shared/AC-46** (risk) — Given `scripts/kit/kit-merged.mjs`, then the path table gives it the level `besluit-pr` by its own entry, `.github/CODEOWNERS` names it, and it ships as a kit file. Test: `test/scripts/starter-release-boundary.test.ts`
 - **check-kit-shared/AC-47** — Given `starter/docs/landing-boundary.md`, then it has the texts of "Also affects", and no longer asks the owner to look at `packageManager`. Test: `test/docs/starter-release-docs.test.ts`
 - **check-kit-shared/AC-50** (risk) — Given a PR in an app that touches `osv-scanner.toml`, then `pnpm pr:merge` refuses it, also when the `CODEOWNERS` on `main` does not name the file; and `starter/github/CODEOWNERS` names it. Test: `test/starter/landing-boundary.test.ts`
@@ -298,7 +302,7 @@ One line per difference, each after `- `, first the card and then the files in t
 | "What is compared", last point | `**Not compared:** the other generated files. Merged files and own configs: [check-kit-shared](check-kit-shared.md).` |
 | "Output" | the last line and the line "What to do", as here |
 | "Edge cases", limit on `packageManager` | goes: AC-5 and AC-6 here close it |
-| "Edge cases", Renovate on a kit file | stays; the tied keys are done here |
+| "Edge cases", Renovate on a kit file | changed in ticket 60: the app's `renovate.json` skips the kit files |
 | "Out of scope", first point | only `a workflow of the app that takes the name of a check` stays |
 
 [app-knows-its-kit](app-knows-its-kit.md), lines 11 and 17: PR 3 is worked out here.
@@ -326,7 +330,6 @@ One line per difference, each after `- `, first the card and then the files in t
 ## Out of scope
 
 - The merge itself at an update (ticket 59), the check in the starter ([check-kit-starter](check-kit-starter.md)), comparing generated files.
-- Renovate and the versions in kit files (ticket 60).
 - Judging what an own package or an own check does.
 
 ## Test plan

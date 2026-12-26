@@ -399,6 +399,7 @@ const APP_RULES = `    {
       "schedule": ["at any time"],
       "minimumReleaseAge": null,
       "separateMajorMinor": false,
+      "ignoreUnstable": false,
       "commitMessageTopic": "the kit release",
       "commitMessageExtra": "to {{{newValue}}}",
       "prBodyNotes": [
