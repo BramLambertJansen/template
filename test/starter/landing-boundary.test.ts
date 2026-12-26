@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { applyRuleset, parseArgs, rulesetProblems } from '../../starter/scripts/github-ruleset.mjs';
 import {
   checkReasons,
@@ -15,81 +15,22 @@ import {
   prReasons,
   requiredChecks,
 } from '../../starter/scripts/kit/pr-merge.mjs';
+import {
+  CODEOWNERS,
+  fakeApi,
+  type FakeOptions,
+  HEAD,
+  judge,
+  MAIN,
+  pr,
+  REPO,
+  RULESET,
+  rulesetSchema,
+  STARTER,
+} from './landing-api.ts';
 
 // The starter landing boundary (docs/plans/backlog/starter-design.md section 6): CODEOWNERS, merge script, ruleset.
-// GitHub is a fake `api` function; nothing leaves the process.
-const STARTER = path.join(import.meta.dirname, '../../starter');
-const CODEOWNERS = readFileSync(path.join(STARTER, 'github/CODEOWNERS'), 'utf8');
-const rulesetSchema = z.looseObject({
-  bypass_actors: z.array(z.unknown()),
-  rules: z.array(z.looseObject({ parameters: z.record(z.string(), z.unknown()).optional() })),
-});
-type Ruleset = z.infer<typeof rulesetSchema>;
-const RULESET = rulesetSchema.parse(JSON.parse(readFileSync(path.join(STARTER, 'github/ruleset.json'), 'utf8')));
-const REPO = 'acme/app';
-const HEAD = 'a'.repeat(40);
-const MAIN = 'b'.repeat(40);
-
-const b64 = (content: string) => ({ content: Buffer.from(content).toString('base64') });
-const pr = (over: Record<string, unknown> = {}) => ({
-  state: 'open',
-  draft: false,
-  base: { ref: 'main' },
-  head: { ref: 'feature', sha: HEAD, repo: { full_name: REPO } },
-  mergeable_state: 'clean',
-  changed_files: 1,
-  ...over,
-});
-
-type FakeOptions = {
-  files?: string[];
-  pull?: object;
-  runs?: object[];
-  rules?: unknown;
-  codeowners?: string;
-  override?: Record<string, () => unknown>;
-  calls?: string[];
-};
-
-/** A page of a list as GitHub serves it: honours `per_page` and `page`. */
-function paged(list: unknown[], endpoint: string): unknown[] {
-  const size = Number(/per_page=(\d+)/.exec(endpoint)?.[1] ?? '30');
-  const page = Number(/&page=(\d+)/.exec(endpoint)?.[1] ?? '1');
-  return list.slice((page - 1) * size, page * size);
-}
-
-/** A fake GitHub: `files` are the changed files of the PR, `runs` the check runs on the head. */
-function fakeApi(opts: FakeOptions = {}) {
-  const files = opts.files ?? ['src/api/routes/notes.ts'];
-  const names = requiredChecks(RULESET.rules);
-  const green = names.map((name, id) => ({
-    name,
-    id: id + 1,
-    app: { id: 15368 },
-    status: 'completed',
-    conclusion: 'success',
-  }));
-  const runs = opts.runs ?? green;
-  return (endpoint: string): unknown => {
-    opts.calls?.push(endpoint);
-    const hit = Object.entries(opts.override ?? {}).find(([key]) => endpoint.includes(key));
-    if (hit) return hit[1]();
-    if (endpoint === `repos/${REPO}/branches/main`) return { commit: { sha: MAIN } };
-    if (endpoint.includes('/rules/branches/main'))
-      return paged(Array.isArray(opts.rules) ? opts.rules : RULESET.rules, endpoint);
-    if (endpoint.includes('/contents/.github/CODEOWNERS')) return b64(opts.codeowners ?? CODEOWNERS);
-    if (endpoint.includes('/pulls/7/files'))
-      return paged(
-        files.map((filename) => ({ filename })),
-        endpoint,
-      );
-    if (endpoint.includes('/pulls/7')) return opts.pull ?? pr({ changed_files: files.length });
-    if (endpoint.includes('/check-runs')) return { check_runs: paged(runs, endpoint) };
-    throw new Error(`unexpected ${endpoint}`);
-  };
-}
-
-const judge = (opts?: FakeOptions) => judgeMerge(fakeApi(opts), { repo: REPO, prNumber: 7, head: HEAD });
+// GitHub is the fake `api` of landing-api.ts.
 
 describe('owner paths', () => {
   test.each([
@@ -248,7 +189,7 @@ describe('merge refusal', () => {
   test('a rename out of an owner path is refused (previous_filename)', () => {
     const api = (endpoint: string) =>
       endpoint.includes('/pulls/7/files')
-        ? [{ filename: 'src/moved.sql', previous_filename: 'db/migrations/1.sql' }]
+        ? [{ filename: 'src/moved.sql', previous_filename: 'db/migrations/1.sql', status: 'renamed' }]
         : fakeApi()(endpoint);
     expect(pathReasons(api, { repo: REPO, prNumber: 7, mainSha: MAIN })).toEqual([
       expect.stringContaining('owner path'),
@@ -417,11 +358,11 @@ describe('fail-closed branches', () => {
   });
 
   test.each([
-    [{}],
-    [{ filename: '' }],
-    [{ filename: 5 }],
-    [{ filename: 'a.ts', previous_filename: 5 }],
-    [{ filename: 'a.ts', previous_filename: '' }],
+    [{ status: 'modified' }],
+    [{ filename: '', status: 'modified' }],
+    [{ filename: 5, status: 'modified' }],
+    [{ filename: 'a.ts', previous_filename: 5, status: 'modified' }],
+    [{ filename: 'a.ts', previous_filename: '', status: 'modified' }],
   ])('file item %j is refused', (item) => {
     expect(of({ '/pulls/7/files': () => [item] })).toEqual([CANNOT_READ]);
   });
@@ -483,6 +424,8 @@ describe('fail-closed branches', () => {
     expect(args).toContain(`repos/${REPO}/pulls/7/merge`);
   });
 });
+
+type Ruleset = z.infer<typeof rulesetSchema>;
 
 describe('ruleset', () => {
   test('the shipped ruleset is safe and requires no code owner review', () => {
