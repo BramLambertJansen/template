@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-// The outcome of a core mail (spec mail-outbox, part B, OV-1 a and OV-13). Better Auth catches every error from
-// sendResetPassword and logs it in full (better-auth/dist/context/create-context.mjs:215); an SMTP rejection often
-// carries the address. So captureMailError catches the error itself: inside runWithMailOutcome it only records that
-// there was an error and resolves; outside it throws a new MailSendError without cause and without text. The original
-// error never leaves this module.
+// The outcome of a mail sent by a Better Auth callback: a core mail (spec mail-outbox, part B, OV-1 a and OV-13) or a
+// mail of an email change (spec eigen-account). Better Auth catches every error from such a callback and logs it in full
+// (better-auth/dist/context/create-context.mjs:215); an SMTP rejection often carries the address. So captureMailError
+// catches the error itself: inside runWithMailOutcome it only records that there was an error and resolves; outside it
+// throws a new MailSendError without cause and without text. The original error never leaves this module.
 
 export class MailSendError extends Error {
   constructor() {
@@ -17,7 +17,7 @@ export class MailSendError extends Error {
 export type ExpectedMail = 'invitation' | 'reset';
 
 interface MailOutcomeState {
-  readonly expected: ExpectedMail;
+  readonly expected: ExpectedMail | undefined;
   failed: boolean;
   skipped: boolean;
 }
@@ -32,21 +32,21 @@ export interface MailOutcome<T> {
 }
 
 // Runs work in its own context; failed is true when one send in work failed. An error of work itself passes on
-// unchanged.
+// unchanged. Without expected every kind of mail matches and nothing is skipped.
 export async function runWithMailOutcome<T>(
   work: () => T | Promise<T>,
-  expected: ExpectedMail,
+  expected?: ExpectedMail,
 ): Promise<MailOutcome<T>> {
   const state: MailOutcomeState = { expected, failed: false, skipped: false };
   const value = await outcomes.run(state, work);
   return { value, failed: state.failed, skipped: state.skipped };
 }
 
-// Inside a context: if the chosen mail does not match the expected one, false and skipped. Outside a context always
+// Inside a context with an expected mail: if the chosen mail does not match it, false and skipped. Otherwise always
 // true.
 export function mailMatchesExpectation(chosen: ExpectedMail): boolean {
   const state = outcomes.getStore();
-  if (state === undefined || state.expected === chosen) return true;
+  if (state?.expected === undefined || state.expected === chosen) return true;
   state.skipped = true;
   return false;
 }

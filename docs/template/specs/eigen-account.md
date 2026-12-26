@@ -303,24 +303,24 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   session still gets a 200 from `GET /get-session`. Test: `test/auth/auth.int.test.ts`
 - **eigen-account/AC-33** — Given a user with sessions in browsers A and B and a mail server that cannot be reached, when A requests a change to a free
   address, then 500 with exactly `code` `INTERNAL_ERROR` and `requestId`; the address and `session_version` are unchanged and A and B keep working.
-  Once the mail server works, the same request gives 200 and the first mail is at the old address. Test: `test/api/email-change-mail-failure.int.test.ts` (new)
+  Once the mail server works, the same request gives 200 and the first mail is at the old address. Test: `test/api/email-change-mail-failure.int.test.ts`
 - **eigen-account/AC-34** — Given the same mail server, when a user requests a change to a free address and to the address of another account, then both
   answers are the same: status 500, the same keys, `code` `INTERNAL_ERROR` and no `Set-Cookie`, also when the session is due for its refresh.
-  The session keeps working. Test: `test/api/email-change-mail-failure.int.test.ts` (new)
+  The session keeps working. Test: `test/api/email-change-mail-failure.int.test.ts`
 - **eigen-account/AC-35** — Given link 1 and a mail server that cannot be reached, when the user in browser A confirms that link, then 500 `INTERNAL_ERROR` and
-  not `EMAIL_LINK_INVALID`; the address and `session_version` are unchanged and A and B keep working. Test: `test/api/email-change-mail-failure.int.test.ts` (new)
+  not `EMAIL_LINK_INVALID`; the address and `session_version` are unchanged and A and B keep working. Test: `test/api/email-change-mail-failure.int.test.ts`
 - **eigen-account/AC-36** — Given the failed step 1 of AC-35 and a mail server that works again, when the user confirms link 1 once more, then `EMAIL_LINK_INVALID` and
-  no mail at the new address; when they then request the same change again, both new links work and the address is changed. Test: `test/api/email-change-mail-failure.int.test.ts` (new)
+  no mail at the new address; when they then request the same change again, both new links work and the address is changed. Test: `test/api/email-change-mail-failure.int.test.ts`
 - **eigen-account/AC-37** — Given a mail server whose refusal holds the old and the new address, when a change to a free or to a taken address is requested, then
   neither the answer nor any log line holds an address or text of that refusal, and each request gives one line `unexpected error`, with `errorClass`
-  `MailSendError`. A free and a taken address are two test cases, because they take different code paths. Test: `src/core/api/auth/email-change-mail-failure.test.ts` (new)
+  `MailSendError`. A free and a taken address are two test cases, because they take different code paths. Test: `src/core/api/auth/email-change-mail-failure.test.ts`
 - **eigen-account/AC-38** — Given the same refusal, when step 1 is confirmed, then `confirmEmail` rejects with a `MailSendError` without `cause` and without text
-  of the refusal, and Better Auth logs nothing about it. Test: `src/core/api/auth/email-change-mail-failure.test.ts` (new)
+  of the refusal, and Better Auth logs nothing about it. Test: `src/core/api/auth/email-change-mail-failure.test.ts`
 - **eigen-account/AC-39** — Given `/account`, when the request for an email change gets a 500 `INTERNAL_ERROR`, then "Er ging iets mis. Probeer het later opnieuw."
   shows as an alert, the typed address is still in the field, and the text "We hebben een bevestigingslink gestuurd naar …" does not show, also when
-  an earlier request succeeded. Test: `src/web/email-change-mail-failure.test.tsx` (new)
+  an earlier request succeeded. Test: `src/web/email-change-mail-failure.test.tsx`
 - **eigen-account/AC-40** — Given `/email-bevestigen` with a token, when "Bevestigen" gets a 500 `INTERNAL_ERROR`, then the same text shows as an alert, neither
-  success text shows and the button can be used again. Test: `src/web/email-change-mail-failure.test.tsx` (new)
+  success text shows and the button can be used again. Test: `src/web/email-change-mail-failure.test.tsx`
 
 ## Edge cases
 
