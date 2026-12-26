@@ -49,18 +49,31 @@ describe('starter overlays do not drift from the template', () => {
     expect(echoes.filter((line) => line.includes(old))).toEqual([]);
   });
 
-  test('check-kit-shared/AC-45: the renovate overlay is the derivation, and its last rule leaves the tied versions alone', () => {
+  test('check-kit-shared/AC-45: the renovate overlay is the derivation, with the manager of the kit release and last the three rules of Renovate in the app', () => {
     const derived = derivedOverlays(REPO).find(({ overlay }) => overlay === 'starter/renovate.json');
     const committed = readFileSync(path.join(REPO, 'starter/renovate.json'), 'utf8');
-    const config = z.looseObject({ packageRules: z.array(z.unknown()) });
+    const config = z.looseObject({ customManagers: z.array(z.unknown()), packageRules: z.array(z.unknown()) });
     const template = config.parse(JSON.parse(readFileSync(path.join(REPO, 'renovate.json'), 'utf8')));
 
     expect(committed).toBe(derived?.text);
     // The packages that check:kit ties, from the check itself; none when it does not export them.
     const exported: Record<string, unknown> = { ...merged };
     const names = z.union([z.array(z.string()), z.set(z.string())]).safeParse(exported['TIED_PACKAGES']);
-    // The template file with one rule behind the others, nothing else. `pnpm` and `node` are how Renovate names
-    // packageManager and engines.node.
+    // A wording is free, that there is one is not.
+    const text: unknown = expect.any(String);
+    // The template file with one manager and three rules behind the others, nothing else.
+    const release = {
+      description: text,
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.kit/owned\\.json$/'],
+      matchStrings: [
+        '"starter": "(?<packageName>[^"]+)",\\s*"kit": "[^"]+",\\s*"tag": "(?<currentValue>template-v\\d+\\.\\d+\\.\\d+)"',
+      ],
+      depNameTemplate: 'kit release',
+      datasourceTemplate: 'github-tags',
+      versioningTemplate: 'regex:^template-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
+    };
+    // `pnpm` and `node` are how Renovate names packageManager and engines.node.
     const tied = {
       description:
         'The kit ties these to a version in one of its files, and check:kit refuses another one: they come with a kit release',
@@ -68,9 +81,35 @@ describe('starter overlays do not drift from the template', () => {
       matchPackageNames: [...(names.success ? names.data : []), 'pnpm', 'node'],
       enabled: false,
     };
+    const kitFiles = {
+      description: text,
+      matchFileNames: [
+        'mise.toml',
+        'Dockerfile',
+        'compose.yaml',
+        'db/docker/Dockerfile',
+        '.github/workflows/ci.yml',
+        '.github/workflows/kit.yml',
+        '.github/workflows/osv.yml',
+      ],
+      enabled: false,
+    };
+    const ownPr = {
+      description: text,
+      matchDepNames: ['kit release'],
+      groupName: null,
+      schedule: ['at any time'],
+      minimumReleaseAge: null,
+      separateMajorMinor: false,
+      ignoreUnstable: false,
+      commitMessageTopic: 'the kit release',
+      commitMessageExtra: 'to {{{newValue}}}',
+      prBodyNotes: [text],
+    };
     expect(config.parse(JSON.parse(committed))).toStrictEqual({
       ...template,
-      packageRules: [...template.packageRules, tied],
+      customManagers: [...template.customManagers, release],
+      packageRules: [...template.packageRules, tied, kitFiles, ownPr],
     });
   });
 

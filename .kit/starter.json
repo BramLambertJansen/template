@@ -91,6 +91,7 @@
     "test/scripts/dockerfile.test.ts",
     "test/scripts/mail-target.test.ts",
     "test/scripts/main-achterstand.test.ts",
+    "test/scripts/tied-versions.test.ts",
     "test/security/fixtures.ts",
     "test/setup/git-env.ts",
     "test/setup/skip-reporter.ts",
