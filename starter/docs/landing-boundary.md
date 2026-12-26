@@ -90,6 +90,8 @@ Compared:
 - the scripts that a required check, a git hook or the landing runs, and that nothing runs by itself around them;
 - own configs that hide one of the kit, such as an `eslint.config.js` or a `package.json` in a folder, or `lefthook-local.yml`.
 
+`check:migrations` takes a migration of the kit that is older than yours because the birth card has it. That counts only together with a green `check:kit`, which proves the card.
+
 Not compared: the generated files except `src/core/api/db/schema.ts`. Their own commands make them.
 
 In the starter repository itself the check builds that release from the kit and compares every file: nothing there is the app's own.

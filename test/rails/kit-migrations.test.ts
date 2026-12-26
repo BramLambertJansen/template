@@ -201,6 +201,31 @@ test('kit-migrations/AC-4: the right bytes but executable, against an entry with
   expect(judge(root)).toStrictEqual(green);
 });
 
+test('kit-migrations/AC-4: only the bit of the owner counts, as in git', () => {
+  const added = { [OLDER]: HARMLESS };
+  const root = repo({ added, files: card(entries(added)) });
+  chmodSync(path.join(root, at(OLDER)), 0o654);
+
+  expect(judge(root)).toStrictEqual(green);
+});
+
+// A symlink has every executable bit itself, so only an entry with +x would take it for the file.
+test('kit-migrations/AC-5: a symlink against an entry with +x is red with M2, an executable file is not', () => {
+  const root = repo({
+    added: {},
+    files: { ...card({ [at(OLDER)]: `${valueOf(HARMLESS)}+x` }), 'copy/real.sql': HARMLESS },
+    change: (dir) => {
+      symlinkSync('../../copy/real.sql', path.join(dir, at(OLDER)));
+    },
+  });
+
+  expect(judge(root)).toStrictEqual(red(m2(OLDER)));
+  rmSync(path.join(root, at(OLDER)));
+  write(root, migrations({ [OLDER]: HARMLESS }));
+  chmodSync(path.join(root, at(OLDER)), 0o755);
+  expect(judge(root)).toStrictEqual(green);
+});
+
 test('kit-migrations/AC-5: a symlink to a file with the right bytes is red with M2', () => {
   const root = repo({
     added: {},
@@ -246,6 +271,18 @@ describe('kit-migrations/AC-8: a card that cannot be read gives one line, M3, wi
 
     expect(judge(root)).toStrictEqual(red(m3([OLDER, OLDER_TOO])));
   });
+});
+
+test('kit-migrations/AC-8: M3 has the paths in version order, also when git lists them in another order', () => {
+  const root = repo({ added: { [OLDER]: HARMLESS, [OLDER_TOO]: HARMLESS } });
+  write(root, { '.git/order': `${at(OLDER_TOO)}\n` });
+  git(root, 'config', 'diff.orderFile', '.git/order');
+
+  expect(git(root, 'diff', '--name-only', 'origin/main', '--', 'db').split('\n')).toStrictEqual([
+    at(OLDER_TOO),
+    at(OLDER),
+  ]);
+  expect(judge(root)).toStrictEqual(red(m3([OLDER, OLDER_TOO])));
 });
 
 describe('kit-migrations/AC-9: an odd entry on the card is red with M2', () => {
@@ -351,6 +388,54 @@ test('kit-migrations/AC-13: a comparison commit without a folder .claude gives t
   const root = repo({ main: { 'README.md': 'app\n' }, added, files: { ...card(entries(added)), ...STARTER_CLAUDE } });
 
   expect(judge(root)).toStrictEqual(red(templateLine(OLDER)));
+});
+
+describe('kit-migrations/AC-13: .claude is no folder in the comparison commit', () => {
+  const forms: { form: string; mode: string; make: (dir: string) => void }[] = [
+    {
+      form: 'a file',
+      mode: '100644',
+      make: (dir) => {
+        writeFileSync(path.join(dir, '.claude'), 'no folder\n');
+        git(dir, 'add', '.claude');
+      },
+    },
+    {
+      form: 'a symlink to a folder without gates.json',
+      mode: '120000',
+      make: (dir) => {
+        symlinkSync('claude-real', path.join(dir, '.claude'));
+        git(dir, 'add', '.claude');
+      },
+    },
+    {
+      form: 'a submodule',
+      mode: '160000',
+      make: (dir) => {
+        git(dir, 'update-index', '--add', '--cacheinfo', `160000,${'1'.repeat(40)},.claude`);
+      },
+    },
+  ];
+
+  test.each(forms)('kit-migrations/AC-13: red with the message of the template when it is $form', ({ mode, make }) => {
+    const added = { [OLDER]: HARMLESS };
+    const root = repo({
+      main: { 'claude-real/settings.json': '{}\n' },
+      added,
+      files: card(entries(added)),
+      change: (dir) => {
+        make(dir);
+        git(dir, 'commit', '-q', '-m', 'main has .claude');
+        git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+        rmSync(path.join(dir, '.claude'), { force: true });
+        git(dir, 'rm', '-q', '--cached', '.claude');
+        write(dir, STARTER_CLAUDE);
+      },
+    });
+
+    expect(git(root, 'ls-tree', 'origin/main', '.claude')).toMatch(new RegExp(`^${mode} `));
+    expect(judge(root)).toStrictEqual(red(templateLine(OLDER)));
+  });
 });
 
 describe('kit-migrations/AC-14: an init app gets the same verdict with and without a card', () => {
@@ -480,6 +565,21 @@ test('kit-migrations/AC-23: a changed migration stays red also when the card has
   });
 
   expect(judge(root)).toStrictEqual(red(`${at(OLDER)}: changed; make a new migration instead (expand/contract)`));
+});
+
+test('kit-migrations/AC-23: a deleted migration of the kit stays red also when the card has it no more', () => {
+  const existing = { [OLDER]: HARMLESS, [APP_OWN]: HARMLESS };
+  const root = repo({
+    main: { ...STARTER_CLAUDE, ...card(entries({ [OLDER]: HARMLESS })) },
+    existing,
+    added: {},
+    files: card({}),
+    change: (dir) => {
+      rmSync(path.join(dir, at(OLDER)));
+    },
+  });
+
+  expect(judge(root)).toStrictEqual(red(`${at(OLDER)}: deleted; make a new migration instead (expand/contract)`));
 });
 
 test('kit-migrations/AC-24: a version that the app has too stays reported for a migration of the card', () => {

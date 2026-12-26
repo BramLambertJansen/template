@@ -6,9 +6,9 @@
 
 **Lands:** the owner (a gate). Risk work: a separate tester
 
-**Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes. 1, 2 and 3 can start:
+**Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes. 2 and 3 can start:
 
-1. An app takes an older kit migration, recognized by the card. Blocked by nothing
+1. An app takes an older kit migration, recognized by the card. Spec: `../../../template/specs/kit-migrations.md`. Built, the owner lands it
 2. Reserved names and a version pattern, so that kit and app cannot clash. Blocked by nothing; done before the first real app
 3. The generated schema from the CI log, so that an update can be finished without docker. Blocked by nothing
 4. A listed replacement of a broken kit migration. Blocked by 1, and built only when a released kit migration first needs it (owner, 26 December 2026): it loosens
@@ -20,13 +20,13 @@ How the real build of piece 1 is proven in CI: spec `kit-migrations`, Test plan.
 
 **Piece 1**
 
-- [ ] `check:migrations` lets an older added migration through only when its path and hash are in `.kit/owned.json`; an older one of the app stays refused.
+- [x] `check:migrations` lets an older added migration through only when its path and hash are in `.kit/owned.json`; an older one of the app stays refused.
       The exemption of spec `migration-safety` (its Known limits) follows the same file, so it also holds in an app made from the starter
 - [ ] Proof with the real build in the runner, once, in a draft PR in the starter repository that never lands: a kit migration older than the newest one on `main`
       there, with a new core function, gives a green `check:migrations`, `check:snapshot` and `test:db`. A unit test holds the case where that newer one is of the app
-- [ ] A kit migration that still clashes is red in `check:snapshot`, in the build in version order as well as in the second one, and the message says that the
+- [x] A kit migration that still clashes is red in `check:snapshot`, in the build in version order as well as in the second one, and the message says that the
       update waits for the kit
-- [ ] The spec `template-update` and its rule in the rulebook follow
+- [x] The spec `template-update` and its rule in the rulebook follow
 
 **Piece 2**
 

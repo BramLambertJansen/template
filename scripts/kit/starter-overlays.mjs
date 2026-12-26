@@ -4,7 +4,7 @@
 //   starter/scripts/dev.mjs           <- scripts/dev.mjs (without the messages that point to scripts and docs of the kit)
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
-//   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling)
+//   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (without the CI log dump and hint for that same kit tooling, and with the advice for a kit update)
 //   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
 //   starter/renovate.json             <- renovate.json (with a last rule for the versions that the kit ties)
@@ -249,8 +249,15 @@ export function deriveCheckSnapshotOverlay(source) {
       [' (gate:slow, framework §6)', ' (gate:slow)'],
       [' (spec template-update, AC-7)', ''],
       [' (lesson #810)', ''],
-      [' (docs/nieuwe-app.md, \\"Een template-update binnenhalen\\")', ''],
-      [' (docs/nieuwe-app.md, error table)', ''],
+      [
+        'kit_case="if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)"',
+        'kit_case="if this PR brings a migration of the kit, also when the one that fails is your own and already on main, the update ' +
+          'waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp"',
+      ],
+      [
+        'herstel="record the intended end result in a new migration (docs/nieuwe-app.md, \\"Een template-update binnenhalen\\")"',
+        'herstel="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
+      ],
       [
         '  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then\n' +
           '    print_generated\n' +
