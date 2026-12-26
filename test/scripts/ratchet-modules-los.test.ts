@@ -24,6 +24,8 @@ describe.each([
   'old-rids',
   // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs; the spec gives it a line here.
   'doc-refs',
+  // CHANGED (lesson #1786): new strict channel hidden-names.
+  'hidden-names',
 ])('%s run on its own', (naam) => {
   test('gives no green but refers to pnpm ratchet', () => {
     const result = spawnSync(process.execPath, [`scripts/kit/${naam}.mjs`], { cwd: root, encoding: 'utf8' });
@@ -67,6 +69,8 @@ describe('importing by the ratchet', () => {
     ['old-rids', ['oldRidsViolations', 'oldSkillsViolations']],
     // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs.
     ['doc-refs', ['docRefsViolations', 'headingAnchors']],
+    // CHANGED (lesson #1786): new strict channel hidden-names.
+    ['hidden-names', ['hiddenNameViolations']],
     // CHANGED (spec schaduwmodus-weg): the 'schaduw' row went with scripts/kit/schaduw.mjs.
   ])('importing %s stays silent with exit 0 and keeps its exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;
