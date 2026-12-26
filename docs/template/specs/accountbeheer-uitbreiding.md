@@ -119,7 +119,7 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   the list after "Nieuwe herstelcodes maken" replaces the form in the section; after "Ik heb ze bewaard" the form comes back. `authErrorCode`
   step `verifyBackupCode`: `INVALID_TWO_FACTOR_COOKIE` → `UNAUTHENTICATED` (back to the password form with the notice of an ended session),
   `TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE` → `RATE_LIMITED`, every other error → `INVALID_BACKUP_CODE`. That includes the server code `UNAUTHENTICATED` (ADR 0113,
-  "Consequences"); step `verifyTotp` does the same, except that it passes that code on. After an accepted code whose `GET /api/me` fails, pressing again sends no code; step `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` stays.
+  "Consequences"); step `verifyTotp` has `INVALID_TOTP` as its rest, and there the server code `UNAUTHENTICATED` stays `UNAUTHENTICATED`. After an accepted code whose `GET /api/me` fails, pressing again sends no code; step `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` stays.
 
 ## Integration
 

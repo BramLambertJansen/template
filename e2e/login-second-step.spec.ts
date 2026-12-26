@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { axeAtBothWidths } from './support/eigen-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
-import { coreErrorTexts } from '../src/core/web/copy/errors.ts';
+import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
 
 // The code after the password against the real stack (brief login messages): an accepted code is not sent again, and a
@@ -37,11 +37,11 @@ test('an admin whose /me fails after a correct code presses again and lands on /
   page.on('request', (request) => {
     if (request.url().endsWith('/api/auth/two-factor/verify-totp')) verified += 1;
   });
-  // Every /me until the error shows: the query tries more than once.
+  // Every /me until the error shows: the query tries three times, with pauses of 1 s and 2 s.
   await page.route('**/api/me', (route) => route.abort());
 
   await giveCode(page, admin.totpSecret);
-  await expect(page.getByRole('alert')).toHaveText(coreErrorTexts.INTERNAL_ERROR);
+  await expect(page.getByRole('alert')).toHaveText(errorTexts.INTERNAL_ERROR, { timeout: 15_000 });
 
   await page.unroute('**/api/me');
   await page.getByRole('button', { name: copy.totp.submit }).click();
