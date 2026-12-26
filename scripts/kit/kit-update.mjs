@@ -147,7 +147,7 @@ function updateCode(dir, app) {
   const { PATH, TMPDIR } = process.env;
   const run = spawnSync(process.execPath, [path.join(dir, SHOW), ...args], {
     cwd: dir,
-    env: { ...(PATH === undefined ? {} : { PATH }), ...(TMPDIR === undefined ? {} : { TMPDIR }) },
+    env: { ...(PATH === undefined ? {} : { PATH }), ...(TMPDIR === undefined ? {} : { TMPDIR: path.dirname(dir) }) },
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: 64 * 1024 * 1024,

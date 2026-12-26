@@ -8,7 +8,7 @@
 
 **Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes:
 
-1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. In progress
+1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. Built: the plan (#1830) and the command
 2. The command does the update: it all goes well or nothing changes, with the proof from tag N to N+1. Blocked by 1. Its plan card asks who may start it in an app
 3. The PR text says what the owner has to know and do. Blocked by 2
 4. The two exceptions: `--take-kit`, and removing an adopted addition. Blocked by 2, and built only when first needed (owner, 26 December 2026): the update code comes from the
@@ -18,12 +18,12 @@
 
 **Piece 1**
 
-- [ ] Every row of the table in §8 has a test; until 58 piece 4 a changed, deleted or renamed migration always blocks. A block names every file at once and leaves the worktree unchanged
-- [ ] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it. The tied
+- [x] Every row of the table in §8 has a test; until 58 piece 4 a changed, deleted or renamed migration always blocks. A block names every file at once and leaves the worktree unchanged
+- [x] `package.json` is merged per key; a dependency that both changed takes the higher version and the PR text names it. The tied
       keys of §3 take the kit's version, and an app-side change to a script that a required check runs blocks. The other merged files keep the entries of the app
-- [ ] A kit file that the new release drops goes out of the app, also outside the kit's own folders, such as an old workflow: `check:kit` does not see it there (spec check-kit, Edge cases)
-- [ ] The update code comes from the new tag; the app holds only the small starter script
-- [ ] After its merge, `kit:update` runs the rules of `kit-merged.mjs` of the new tag, so it writes what `check:kit` wants (spec check-kit-shared): `package.json` in its plain form with every closed key and tied script of the new release, a package that became the kit's gone from the app's other section, in the lists first the kit's lines and then the app's entries without those that the kit has now; an own config that the new release refuses blocks the update and is named
+- [x] A kit file that the new release drops goes out of the app, also outside the kit's own folders, such as an old workflow: `check:kit` does not see it there (spec check-kit, Edge cases)
+- [x] The update code comes from the new tag; the app holds only the small starter script
+- [x] After its merge, `kit:update` runs the rules of `kit-merged.mjs` of the new tag, so it writes what `check:kit` wants (spec check-kit-shared): `package.json` in its plain form with every closed key and tied script of the new release, a package that became the kit's gone from the app's other section, in the lists first the kit's lines and then the app's entries without those that the kit has now; an own config that the new release refuses blocks the update and is named
 
 **Piece 2**
 

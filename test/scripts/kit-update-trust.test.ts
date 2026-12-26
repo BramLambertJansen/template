@@ -1,5 +1,6 @@
 // Spec kit-update, "The launcher" and "The messages": what `pnpm kit:update <tag>` refuses, with R1 to R14, before a byte
-// of a release runs. Every release of the starter here holds a kit-plan-show.mjs that writes a mark when it runs.
+// of a release runs. Every release of the starter here holds a kit-plan-show.mjs that writes a mark when it runs,
+// but the one that has none (AC-70).
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { utimesSync, writeFileSync } from 'node:fs';

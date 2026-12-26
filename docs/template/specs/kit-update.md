@@ -108,7 +108,7 @@ node <temporary>/scripts/kit/kit-plan-show.mjs --app <git directory> --main <com
 ```
 
 - **On disk:** the whole of `scripts/kit/` of the new release, and nothing else of it. `--releases` is a bare repository with both releases as commits. `--app` is the git directory of the app, to read.
-- **Environment:** `PATH` as in step 2 and `TMPDIR`, each only when there is one. Nothing else: no `HOME`, no token, no `NODE_OPTIONS`. The working directory is the temporary folder.
+- **Environment:** `PATH` as in step 2 and `TMPDIR` as a real path, each only when there is one. Nothing else: no `HOME`, no token, no `NODE_OPTIONS`. The working directory is the temporary folder.
 - **Answer:** stdout starts with `kit:update: `; exit code 0 means that the update fits, 1 that it does not. Anything else is no plan: another code, a signal, no such first words. An uncaught error in Node also ends with 1, so the first words count. stderr is dropped.
 - **What step 5 reads of a newer release** is the same as in [check-kit](check-kit.md), "Order of trust": the place of the card, its fields `starter`, `tag`, `commit` and `releaseHash`, and how that hash is computed.
 - **Node:** the update code runs on the Node that the app has, which can be a major behind. The checklist for a major of Node (`.github/pull_request_template.md`) gets the line: the tests of `kit-plan-show.mjs` also ran once on the Node of the last release. No check enforces it; forgotten, the app sees R13 and nothing is written.
@@ -387,7 +387,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 
 - **kit-update/AC-51** (risk) — Given an update that fits, with a line in every section, then exit 0 and exactly the text of "The messages". Test: `test/scripts/kit-plan-show.test.ts`
 - **kit-update/AC-52** (risk) — Given an update with every kind of block, then exit 1 and exactly the text with all of them. Test: `test/scripts/kit-plan-show.test.ts`
-- **kit-update/AC-53** (risk) — Given a newline with `::error::`, `##[error]`, an escape character and 300 characters, each in a path, a script name, a package name, a version, a comment line and the name of an adopted addition, then the output has one line for it, written as `shown()` gives it. Test: `test/scripts/kit-plan-show.test.ts`
+- **kit-update/AC-53** (risk) — Given a newline with `::error::`, `##[error]`, an escape character and 300 characters, each in a path, a script name, a package name, a version, a comment line and the name of an adopted addition, then the output has one line for it, written as `shown()` gives it. A comment line has no newline of its own, and one with an escape character is refused before there is a note. Test: `test/scripts/kit-plan-show.test.ts`
 - **kit-update/AC-54** (risk) — Given a branch without the last commit of `origin/main`, then exit 1 with N1; given another card on `HEAD`, or a symlink there, then N2. Test: `test/scripts/kit-plan-show.test.ts`
 - **kit-update/AC-55** (risk) — Given a missing argument, or an old or new commit that is not in the repository, then exit 2 and an empty stdout; each. Test: `test/scripts/kit-plan-show.test.ts`
 - **kit-update/AC-79** (risk) — Given a new release whose release hash is right, with a missing entry in `kitFiles`, a wrong value in `seedFiles`, or a file that `.kit/classes.json` does not name, then exit 1 with N3; each. Test: `test/scripts/kit-plan-show.test.ts`
@@ -427,7 +427,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 |---|---|---|
 | Packages not installed, or behind the lockfile | `pnpm` itself stops before the script and says to run `pnpm install`: the kit sets `verifyDepsBeforeRun: error` (tried; without that setting pnpm installs first and writes). `node scripts/kit/kit-update.mjs <tag>` needs no packages | exit 1 of pnpm |
 | `origin/main` is behind GitHub | the plan is for the commit it names; `git fetch origin main` first | n/a |
-| A clone with a cut-off history, on a branch with own commits | git may not see that `origin/main` is in it, so N1 | exit 1 |
+| A clone with a cut-off history, on a branch with own commits | git may not see that `origin/main` is in it, so N5, with the command that brings the history | exit 1 |
 | The new release was tagged again after the plan was shown | not seen in piece 1; the plan names the tag, and piece 2 judges what it fetches | n/a |
 | A seed file moves into the core | the new kit file is added, the old seed file stays and is named. Both exist until the app removes its own | n/a |
 | A kit package goes and own code uses it | the note names it; `typecheck` is red after the update | n/a |
@@ -468,8 +468,9 @@ Whether an agent may start an update without a question is for the owner, at pie
 | [check-kit](check-kit.md), "Reuse and UX" | `check-kit.mjs` also imports `kit-release.mjs`, which holds the fetch and the judgment of a release |
 | check-kit, "Broken on `main`" | `kit-release.mjs` joins the files that break the check |
 | check-kit/AC-29 and AC-32 | `scripts/kit/kit-release.mjs` joins the modules they list |
+| check-kit, "Order of trust" step 6, the row of Edge cases on a release that does not fit its card, and AC-51 (new) | a release under another tag than that of `main` also needs a full commit on its card and only ordinary paths |
 
-**Existing tests that change**, all in 1b, because the behaviour or the list of files does: `test/scripts/check-kit-fixture.ts` and `test/scripts/check-kit-starter-fixture.ts` (`kit-release.mjs` in their releases, so one kit file more in the counts of `check-kit-fixture.ts`, `test/scripts/check-kit-card.test.ts` and `test/scripts/check-kit-starter.test.ts`), the lists of modules in `test/scripts/check-kit-release.test.ts` and `test/scripts/check-kit-starter-trust.test.ts`, `TIED_SCRIPTS` and the list of AC-32 in `test/scripts/check-kit-real.test.ts`, and both lists in `test/scripts/starter-started-scripts.test.ts`. Nothing else in the tests of `check:kit` changes, in 1a nothing at all: that is the proof that its verdicts stay the same.
+**Existing tests that change**, all in 1b, because the behaviour or the list of files does: `test/scripts/check-kit-fixture.ts` and `test/scripts/check-kit-starter-fixture.ts` (`kit-release.mjs` in their releases, so one kit file more in the counts of `check-kit-fixture.ts`, `test/scripts/check-kit-card.test.ts` and `test/scripts/check-kit-starter.test.ts`), the lists of modules in `test/scripts/check-kit-release.test.ts` and `test/scripts/check-kit-starter-trust.test.ts`, `TIED_SCRIPTS` and the list of AC-32 in `test/scripts/check-kit-real.test.ts`, and both lists in `test/scripts/starter-started-scripts.test.ts`. check-kit/AC-51 is new, for the two rules that the check gets. Nothing else in the tests of `check:kit` changes, in 1a nothing at all: that is the proof that its other verdicts stay the same.
 
 **Docs, 1b.** `starter/docs/landing-boundary.md`: `scripts/kit/kit-release.mjs` joins the list in "When check:kit is broken on main", and after "The kit check" comes the section below. Not in the files that every session loads: their budget is full.
 

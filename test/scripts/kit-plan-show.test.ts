@@ -468,6 +468,7 @@ function vanishingGit(at: Scene): string {
 }
 
 describe('a program that cannot start', () => {
+  // This does not show that the first failure is thrown on: the question for the tag that follows it needs git too.
   test('kit-update/AC-55 a git that goes away while the new release is read is no answer, not N3', () => {
     const at = everySection();
     const dir = vanishingGit(at);
