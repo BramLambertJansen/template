@@ -429,10 +429,15 @@ test('kit-update/AC-86: the lists and advisories of the real assembly are in the
   const workspace = textIn(files, 'pnpm-workspace.yaml').split('\n');
   const lists = ['allowBuilds', 'trustPolicyExclude', 'minimumReleaseAgeExclude'];
 
-  const headers = lists.flatMap((list) => workspace.filter((line) => new RegExp(`^["']?${list}["']? *:`).test(line)));
+  const found = lists.map((list) => ({
+    bare: `${list}:`,
+    lines: workspace.filter((line) => new RegExp(`^["']?${list}["']? *:`).test(line)),
+  }));
+  const there = found.filter(({ lines }) => lines.length > 0);
 
-  // Each list that is there, once and bare.
-  expect(headers).toStrictEqual(['allowBuilds:', 'trustPolicyExclude:']);
+  // Each list that is there stands there once and bare. Which ones are there may change with a release.
+  expect(there.length).toBeGreaterThan(0);
+  expect(there.map(({ lines }) => lines)).toStrictEqual(there.map(({ bare }) => [bare]));
   const osv = textIn(files, 'osv-scanner.toml');
   expect(advisoryLines(files, osv)).toStrictEqual([]);
   // The reader is at work: one more advisory in another form is named.

@@ -834,3 +834,40 @@ describe('an own package in both sections that the new release brings', () => {
     expect(packages(old, next, app)).toStrictEqual(result(merged, [both(pkg, '1.9.0'), told]));
   });
 });
+
+// Any JSON can stand as a version in the package.json of an app.
+const odd = { toString: 1 };
+
+test('kit-update/AC-40: a version that is no text is shown as JSON in each note that names it', () => {
+  const next = { ...kp.PACKAGE, dependencies: fx.without<string>(kp.PACKAGE.dependencies, 'kit-ten') };
+  const app = {
+    ...kp.PACKAGE,
+    dependencies: { ...kp.PACKAGE.dependencies, 'better-auth': odd, 'kit-ten': odd },
+    devDependencies: { ...kp.PACKAGE.devDependencies, zod: odd },
+  };
+
+  const { notes } = kp.merged('package.json', {
+    old: base(),
+    next: { ...base(), 'package.json': shared(fx.plain(next)) },
+    app: { 'package.json': fx.plain(app) },
+  });
+
+  expect(notes.map((note) => note.line).sort()).toStrictEqual([
+    'package.json: better-auth becomes 1.7.30 of the kit. You had {"toString":1}.',
+    'package.json: kit-ten {"toString":1} goes: the kit no longer has it. Add it again when your own code uses it.',
+    'package.json: zod {"toString":1} in devDependencies goes: it stood in both sections.',
+  ]);
+});
+
+const withReport = fx.plain({ ...kp.PACKAGE, scripts: { ...kp.PACKAGE.scripts, report: 'node report.mjs' } });
+
+test('kit-update/AC-32: a script that both added with the same command is no block, and nothing changes', () => {
+  const next = { ...base(), 'package.json': shared(withReport.replace('"4.6.7"', '"4.7.0"')) };
+  const app = { 'package.json': withReport };
+
+  expect(kp.merged('package.json', { old: base(), next, app })).toStrictEqual({
+    text: withReport.replace('"4.6.7"', '"4.7.0"'),
+    notes: [],
+    blocks: [],
+  });
+});
