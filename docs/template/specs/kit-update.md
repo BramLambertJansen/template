@@ -141,7 +141,7 @@ The release notes of each later release then name that one, and R11 and R13 poin
   generated: [{ files: [path], command }] }
 ```
 
-`oid` is a file of the new release. Every list is in the order of `.sort()` on the path, but `actions` has all deletes first and then the writes: a folder can become a file, and a name can change only its capitals. A plan with a block still has all its actions, and piece 2 carries out none of them.
+`oid` is a file of the new release. Every list is in the order of `.sort()` on the path (`generated` on its first file), but `actions` has all deletes first and then the writes: a folder can become a file, and a name can change only its capitals. A plan with a block still has all its actions, and piece 2 carries out none of them.
 
 A file has the class that `.kit/classes.json` of each release gives it; `src/core/api/db/schema.ts` counts as kit, as on the card. **As given** means that nothing of the app is in it: a kit or shared file equal to that of the old release; a seed file that is equal to that of the old release, has its birth hash on `mainCard`, or is gone; a generated file always. Equal is the same content and the same executable bit.
 
@@ -186,9 +186,9 @@ The first row that matches counts. "Any" under Old is a file that the old releas
 | What | Rule |
 |---|---|
 | A closed key, a tied script | the app has the old value, then the new one. Otherwise that of the app stays, and the last step blocks it |
-| A free key, a script that is not tied | takes the change of one side; both changed it to something else: block `both`. A script that both added counts as both changed |
+| A free key, a script that is not tied | takes the change of one side; both changed it to something else: block `both`. A script that both added with another command counts as both changed. At a block that of the app stays |
 | A package of the new release that the app has in both sections | the version in `dependencies` counts, as for pnpm; the other one goes and is named. Then the first row below that fits |
-| A tied package | always the version of the kit, also when the app raised it or took it out; another version of the app is named |
+| A tied package | always the version of the kit, also when the app raised it or took it out; a version that the app chose itself is named |
 | A package that the app took out | stays out, and the last step blocks it |
 | A package of the kit | takes the change of one side; both changed: the higher version, named with the other. It stands in the section of the kit and leaves the other one, also when it was the app's own until now |
 | A package that the new release no longer has | goes and is named with its version, also when the app had raised it (OV-2) |
@@ -259,7 +259,7 @@ The line of a block. There is no `--take-kit` yet, so each says what can be done
 | `migration` | `<path>: <new tag> changes or drops a migration that may have run in this app. Wait for a newer kit release and report it as a kit lesson.` |
 | `taken` | `<path>: the kit adds this file, and this app has <path of the app> there. Rename yours first.` |
 | `taken over` | `<path>: was yours and becomes the kit's, and you changed it. Move your change to a file of your own and put this one back as <old tag> has it.` |
-| `other class` | `<path>: goes from <class> to <class> in this update, and yours is not as <old tag> has it. Report it as a kit lesson and wait for a newer release.` The second <class> is `gone` when the new release drops it |
+| `other class` | `<path>: goes from <class> to <class> in this update, and yours is not as <old tag> has it. Report it as a kit lesson and wait for a newer release.` The second <class> is `gone` when the new release drops it; class merged is called `shared`. <path of the app> is a file, symlink or submodule; for a folder it is the first one in it |
 | `both` | `package.json: you and the kit both changed <key or script <name>>. Put back what <old tag> has there, or take it out when that has nothing. Make your change again after the update.` |
 | `check:kit` | the line of `check:kit`, unchanged |
 
@@ -340,7 +340,7 @@ Whether an agent may start an update without a question is for the owner, at pie
 - **kit-update/AC-26** — Given trees that give an action, a block and a note, twice and deeply frozen, then two equal plans that each hold all three. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-27** — Given an adopted addition that only the new release has, then a note when the app has that extension file, and none when it has not or when the old release had the entry too. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-28** — Given an update without a change in the inputs of the schema, then `generated` names the lockfile and the route tree; given one changed file at each place in the table, then also the two schema files; each place. Test: `test/scripts/kit-plan.test.ts` (new)
-- **kit-update/AC-76** (risk) — Given a seed file `src/web/lib/Date.ts` (example) that the app no longer has and that becomes kit, or shared, then a block `taken` with the entry of the app and no action on it; each with `src/web/lib/date.ts` (example), with a file `src/web/lib` and with a symlink `src/web/lib`. Test: `test/scripts/kit-plan.test.ts` (new)
+- **kit-update/AC-76** (risk) — Given a seed file `src/web/lib/Date.ts` (example) that the app no longer has and that becomes kit, and one that becomes shared, then a block `taken` with the entry of the app and no action on it; each with `src/web/lib/date.ts` (example), with a file `src/web/lib` and with a symlink `src/web/lib`; for shared with `.github/ruleset.json` and the same three. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-77** (risk) — Given `src/web/routeTree.gen.ts` as a kit, a seed and a shared file that becomes generated, then no action, and `generated` names it with its command; each. The same for `src/api/db/schema.ts` that is new or was a seed file, in an update without a change in the inputs of the schema. With an own change it is a block: `edited` from kit, `other class` from the other two. Test: `test/scripts/kit-plan.test.ts` (new)
 - **kit-update/AC-78** (risk) — Given a kit file `rails/a/b.mjs` (example) that becomes `rails/a` (example), and one that changes only a capital in its name, both unchanged in the app, then no block, and in `actions` every delete stands before every write. Test: `test/scripts/kit-plan.test.ts` (new)
 
@@ -493,7 +493,7 @@ The command fetches both releases from the starter repository and runs the scrip
 **Two PRs (OV-3).** 1a is the plan as data: AC-1 to AC-50, AC-76 to AC-78 and AC-81 to AC-83 (56). Nothing runs it and the two modules do not ship yet. 1b is the command: AC-51 to AC-75, AC-79 and AC-80 (27).
 
 **Permanent.** The criteria above, offline. `planUpdate()` and `mergeShared()` get trees in memory, because that costs a millisecond and a git repository a second. The launcher and `kit-plan-show.mjs` run as processes, on the harness of `test/scripts/check-kit-fixture.ts` with releases of their own. Before the tests the developer puts the modules there as stubs with the signatures above: an empty plan, and exit code 1.
-AC-8, AC-29 and AC-74 pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-47, AC-49, AC-72 to AC-75 and AC-83.
+AC-29 (on `mergeShared()`) and AC-74 pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-47, AC-49, AC-72 to AC-75 and AC-83.
 
 Commands: `pnpm exec vitest run test/scripts/kit-plan.test.ts test/scripts/kit-plan-shared.test.ts test/scripts/kit-plan-real.test.ts test/scripts/kit-plan-show.test.ts test/scripts/kit-update-command.test.ts test/scripts/kit-update-trust.test.ts test/scripts/kit-update-ships.test.ts test/scripts/check-kit*.test.ts test/scripts/starter-started-scripts.test.ts test/scripts/starter-manifest.test.ts test/scripts/starter-release-boundary.test.ts`, then `pnpm typecheck`, `pnpm lint` and `pnpm ratchet`.
 
