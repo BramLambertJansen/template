@@ -29,8 +29,12 @@ describe('.claude/settings.json', () => {
   });
 });
 
-// The starter has neither the script nor the anchor check, so an exclusion there would run an unchecked command.
-test('issue-leerpunt/AC-1: the starter settings do not name the script', () => {
-  const starter = readFileSync('starter/.claude/settings.json', 'utf8');
-  expect(['issue:leerpunt', 'issue-leerpunt'].filter((name) => starter.includes(name))).toStrictEqual([]);
+// Changed by app-lessons/AC-30, which changes issue-leerpunt/AC-1: the app has the script now, with rules of its own.
+test('app-lessons/AC-30: the starter settings name the script twice: allowed, and outside the sandbox', () => {
+  const file = 'starter/.claude/settings.json';
+  const { permissions, sandbox } = read(file);
+  expect(permissions.allow).toContain('Bash(pnpm issue:leerpunt *)');
+  expect(sandbox.excludedCommands).toContain('pnpm issue:leerpunt *');
+  const named = readFileSync(file, 'utf8').match(/issue[:-]leerpunt|app-lesson/g) ?? [];
+  expect(named).toStrictEqual(['issue:leerpunt', 'issue:leerpunt']);
 });

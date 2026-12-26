@@ -3795,6 +3795,31 @@
       "literal": "tabel",
       "file": "scripts/kit/check-policies.mjs",
       "class": "document"
+    },
+    {
+      "literal": "issue:leerpunt",
+      "file": "scripts/kit/app-lesson.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/app-lesson.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "scripts/kit/lesson-lint.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "duplicaat van",
+      "file": "scripts/kit/lesson-lint.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost:",
+      "file": "scripts/kit/lesson-lint.mjs",
+      "class": "document"
     }
   ]
 }
