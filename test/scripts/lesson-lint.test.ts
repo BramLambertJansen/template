@@ -7,6 +7,7 @@ import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { leesSjabloon, toetsBody } from '../../scripts/kit/leerpunt.mjs';
 import { formProblems, LESSON_FORM, leakLine, leaks, signalName } from '../../scripts/kit/lesson-lint.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import {
   bodyOf,
   RATIONALE,
@@ -25,9 +26,9 @@ const STARTER = 'acme/app-starter';
 const COMMIT = 'ab12'.repeat(10);
 const NAMES = ['acme-studio', 'dental-planner', 'Dental Planner'];
 
-/** Every file of the assembled app and every folder above one. */
+/** Every file of the assembled app and every folder above one; none in an app, where the tests that need them return at once. */
 const kitPaths = new Set(
-  [...plan(ROOT).classes.keys()].flatMap((file) => {
+  [...(inTemplate(ROOT) ? plan(ROOT).classes.keys() : [])].flatMap((file) => {
     const parts = file.split('/');
     return parts.map((_, at) => parts.slice(0, at + 1).join('/'));
   }),
@@ -322,6 +323,7 @@ describe('the rule secret', () => {
 
 describe('the rule path not in the kit', () => {
   test('app-lessons/AC-21: a path of the app is refused in each of the four forms', () => {
+    if (!inTemplate(ROOT)) return;
     refusedBy('path not in the kit', [
       // (a) a top-level folder of the kit or of the worktree, an import alias, a relative or drive prefix
       'src/web/routes/_app/invoices.tsx',
@@ -345,6 +347,7 @@ describe('the rule path not in the kit', () => {
   });
 
   test('app-lessons/AC-21: marks, a position and an anchor do not hide a path', () => {
+    if (!inTemplate(ROOT)) return;
     const file = 'src/web/routes/_app/invoices.tsx';
     refusedBy('path not in the kit', [`(${file})`, `\`${file}:18\``, `"${file}:18-20",`, `${file}#totals.`]);
     const kit = ['(scripts/kit/check-kit.mjs)', '`src/api/server.ts:18-20`', 'docs/gouden-pad.md#merge-conflicts.'];
@@ -352,6 +355,7 @@ describe('the rule path not in the kit', () => {
   });
 
   test('app-lessons/AC-21: a path of the kit, its placeholders and the named exceptions pass', () => {
+    if (!inTemplate(ROOT)) return;
     const values = [
       'src/core/api/db/schema.ts',
       'scripts/kit/check-kit.mjs:18',
@@ -399,6 +403,7 @@ describe('the rule stack trace', () => {
   test.each(['TypeError: it is not a function', 'See src/api/server.ts:18', 'at 10:30:15'])(
     'app-lessons/AC-22: %j passes',
     (line) => {
+      if (!inTemplate(ROOT)) return;
       expect(rules(line)).toStrictEqual([]);
     },
   );
@@ -452,6 +457,7 @@ describe('real lessons', () => {
   const allOf = (title: string, body: string) => leaks({ title, body }, facts());
 
   test('app-lessons/AC-24: the linter refuses none of the ten lessons about the kit', () => {
+    if (!inTemplate(ROOT)) return;
     expect(SAMPLES.length).toBeGreaterThanOrEqual(10);
     expect(SAMPLES.map((entry) => [entry.title, allOf(entry.title, entry.body)])).toStrictEqual(
       SAMPLES.map((entry) => [entry.title, []]),
@@ -471,6 +477,7 @@ describe('real lessons', () => {
 
 describe('a plain word as the name of the app', () => {
   test('app-lessons/AC-25: an app named review can name the folder of the kit, not the bare word', () => {
+    if (!inTemplate(ROOT)) return;
     expect(rules('Read .claude/review/README.md first.', ['review'])).toStrictEqual([]);
     expect(rules('The review was late.', ['review'])).toStrictEqual(['app name']);
   });

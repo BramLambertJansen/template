@@ -178,10 +178,12 @@ whose cases the starter test copies.
 | 31 | Hooks loaded from `main`, werkstraat, SubagentStop feedback | `zelfladend.mjs`, `werkstraat.mjs` | KIT (decision 1: copy in app) | `rolhek-zelfladend`, `werkstraat` |
 | 32 | Throwing away work that was never committed (`clean`, `reset --hard`, forced `checkout`, `stash drop` and the like) | spec `starter-guard-gaps` | KEEP (ask) | `test/starter/guard.test.ts` |
 | 33 | A file that `gh` sends from outside the worktree and the temp directory | spec `guard-gaps-followup` | KEEP (ask) | `test/starter/guard.test.ts` |
+| 34 | A lesson or comment for the kit goes only through `pnpm issue:leerpunt`, in its exact forms, from the main session | spec `app-lessons` | KEEP (refuse and ask) | `test/starter/guard-lesson.test.ts` |
 
 Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
 #32 was added later (the owner said yes on 24 December 2026): 32 categories, 21 KEEP, 11 KIT.
 #33 was added later (the owner said yes on 24 December 2026): 33 categories, 22 KEEP, 11 KIT.
+#34 was added later (the owner said yes on 26 December 2026): 34 categories, 23 KEEP, 11 KIT.
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
 only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300

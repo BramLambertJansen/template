@@ -56,14 +56,14 @@ Reused: the shared-skill form, the headings of the repo file (no new one), the o
 | `pull-request.md` | always: push, PR text, waiting, red, conflict | each its own | 1,420 (the two bullets of pr-text/AC-14 came in later; was 1,350) / 500 |
 | `landing.md` | when the main session may land, or when in doubt who lands | each its own | 480 / 250 |
 | `cleanup.md` | after the landing | each its own | 640 (one sentence on who may see a lesson came in after the review) / 300 |
-| `lessons.md` | when a signal turned up | each its own | 600 / 150 |
+| `lessons.md` | when a signal turned up | each its own | 600 / 600 (150 until an app could file a lesson itself, spec app-lessons) |
 
 So a green delivery that the owner lands reads at most 2,150 words up to the hand-over: 63 % of today. One that the main session lands and cleans up reads at most 3,270 (96 %). All five together may be
 slightly more than the old file; what counts is what one delivery reads.
 When a limit and a rule clash, the limit gives way: raise it here with the reason, never drop a rule for it.
 
 **Why the details are in the skill folder and differ per repository.** A shared file may name no command that only one repository has, and the app has none of `pr:create`, `pr:verify`, `pr:log`,
-`pr:preflight`, `meting`, `retro.mjs`, `issue:leerpunt` and `bijhalen.mjs`. The four detail files are in `exclude` of the `trees` entry; those of the app stand in `starter/.claude/skills/deliver/` and land at
+`pr:preflight`, `meting`, `retro.mjs` and `bijhalen.mjs`; its `issue:leerpunt` has other words than that of the template. The four detail files are in `exclude` of the `trees` entry; those of the app stand in `starter/.claude/skills/deliver/` and land at
 the same path. The folder is already an owner path, is shielded by the Bash sandbox and refused by `pr:merge`; a folder elsewhere would need all of that again. `starter-assemble.mjs` needs no change (tried on a
 copy: the app gets the core and its own four files). `pull-request.md` is one file more than the plan card named: the commands for push, PR and CI are needed every time, but the shared core may not hold them.
 
@@ -187,7 +187,7 @@ They hold what holds in the starter today, with three additions, all stricter: a
 | `pull-request.md` | Push `git push origin HEAD`. Open the PR with `gh api -X POST "repos/{owner}/{repo}/pulls"`, title and body from files; update the body with `-X PATCH`. The PR states the route, has `## Evidence` with the proof block and ends with `## Retro` (`AGENTS.md`). The checks: the check runs of the head SHA through `gh api`; the expected ones are the active rules on `main`, `gh api "repos/{owner}/{repo}/rules/branches/main"`, the source `pr:merge` reads too, and each must be there and have succeeded. Waiting: read again at a wake or after a few minutes. Red and a conflict are in the core |
 | `landing.md` | "Merging" in `CLAUDE.kit.md` says who lands and `docs/landing-boundary.md` what the script refuses; it repeats neither list. The main session lands only with `pnpm pr:merge <nr>`, after a reviewer approved exactly the head; otherwise it tells the owner and waits. Then report PR and SHA and follow CI on `main`; red: a revert PR |
 | `cleanup.md` | Only when `merged_at` is filled, read from the PR saved in a file: the guard refuses the word next to `gh` in a filter. Stop on uncommitted, never-committed or unpushed work. Detach on `origin/main`, delete only the local branch. The remote branch: `git ls-remote --heads origin <branch>`; when it still exists it stays and is named in the report, because the guard refuses to delete it, and that does not change. In a container that disappears no local cleanup. Last line: the same closing sentence |
-| `lessons.md` | What went wrong is a line in `## Retro`; what the app must remember is a path rule, spec or ADR in the app. An app has no command to file a lesson for the template: tell the owner. A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue |
+| `lessons.md` | What went wrong is a line in `## Retro`; what the app must remember is a path rule, spec or ADR in the app. A lesson for the template goes with `pnpm issue:leerpunt`, when it repeats or is serious (binding text: spec [app-lessons](app-lessons.md)). A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue |
 
 **Conflict.** The core sends it to the skill `merge-conflicts` (ticket 79, PR #1709; this branch is stacked on it), which holds the way of solving, with the commands under "Conflicts" in the repo file. No detail file repeats
 that way. The template's `pull-request.md` keeps rows 6 to 8: when to bring `main` in, the form that can sign, and the shielded paths.
@@ -319,7 +319,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Out of scope
 
-- New landing rules for the app (ticket 56), a script for CI or a PR in the app, a way for an app to file a lesson.
+- New landing rules for the app (ticket 56), a script for CI or a PR in the app. A way for an app to file a lesson came later (spec app-lessons).
 - A check that a claim has its output: the reviewer and the owner read the block.
 - The text of the skill `merge-conflicts`, other renames (84), a changed role gate or hook matcher.
 - Shortening the lesson step or the review rules in substance.

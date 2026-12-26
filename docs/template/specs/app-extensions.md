@@ -175,6 +175,7 @@ A place is copied from the kit file, in one of three forms:
 - One subject per addition: when the kit takes it over, the update removes that addition.
 - Write the text out here. A link to another file moves the rule to a place the owner does not land.
 - A whole new way of working is a skill of the app: `.claude/skills/app-<name>/`.
+- An addition that would help every app is proposed to the kit through the lesson step of `deliver`.
 
 ## Examples
 

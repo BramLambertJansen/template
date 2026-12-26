@@ -199,6 +199,7 @@ const TIED_SCRIPTS = [
   'check:secdef',
   'check:snapshot',
   'format:check',
+  'issue:leerpunt',
   'lint',
   'new:resource',
   'pr:merge',

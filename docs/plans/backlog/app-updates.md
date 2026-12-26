@@ -27,7 +27,7 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
   must be in that file and on `/design-system`.
 
 Not tried: an update from tag to tag (ticket 59 builds that test), reading a second pgTAP file with `\ir` through
-`pg_prove` (ticket 51), and writing a lesson from an app session (ticket 61).
+`pg_prove` (ticket 51), and writing a lesson from an app session (ticket 61: the command is built, a real one is not sent yet).
 
 ## 3. Classes
 
@@ -229,7 +229,8 @@ One command, `pnpm issue:leerpunt`, that the app guard lets through without a pr
 target is the kit repository from `.kit/owned.json` on `main`. Before sending, a linter refuses the app's name,
 foreign URLs, email addresses, secrets, paths that are not in the kit (D30 says "paths"; a lesson has to be able to name a kit file) and stack traces, and names the rule without repeating the text. The kit is
 public, so this linter is a hard condition. When the token cannot write to the kit, the lesson goes under
-`## Lesson (to file)` in the PR of the app. First step of the ticket: try it from a real app session.
+`## Lesson (to file)` in the PR of the app. A cloud session reaches only the repositories that are attached to it: the agent asks the owner per lesson whether
+the kit may be added, and never adds it beforehand (owner, 26 December 2026). Trying it from a real app session waits for the next release. Built in ticket 61, piece 1 (spec [app-lessons](../../template/specs/app-lessons.md)).
 
 What an app sends, and when, is in ADR 0127 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once in the cases
 of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes name the lessons a release solves and the update lists the markers that can go.
