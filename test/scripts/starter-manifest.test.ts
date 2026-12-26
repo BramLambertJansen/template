@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { manifestFiles, overlayTarget, plan } from '../../scripts/kit/starter-assemble.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Repo split, decision S4 (docs/plans/backlog/split-inventory.md): `.kit/starter.json` lists the files that go to the
 // starter while they still live in this repo. This test fails when a listed file reaches factory code: a repo file under
@@ -146,6 +147,8 @@ describe('starter overlays reach no factory code', () => {
 });
 
 test('kit-names/AC-37: the module and the list of reserved names are in the assembled starter with class kit', () => {
+  // An app has files of its own without a class in the manifest.
+  if (!inTemplate(REPO)) return;
   const { classes } = plan(REPO);
   const files = ['scripts/kit/kit-names.json', 'scripts/kit/kit-names.mjs'];
 
