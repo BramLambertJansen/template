@@ -3,8 +3,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { draai, git, nieuweMap, ROOT, schrijf } from './app-padtabel-fixture';
 
-// Spec minimum-route/AC-3: `pnpm pr:preflight [lite|full|ultra]` in a real temporary repository (cwd), as in
-// pr-preflight.test.ts. Without `onderhoud` the fixture is an app.
+// Spec minimum-route/AC-3: `pnpm pr:preflight [lite|full|ultra [<body-file>]]` in a real temporary repository (cwd),
+// as in pr-preflight.test.ts. Without `onderhoud` the fixture is an app.
 const SCRIPT = path.join(ROOT, 'scripts/kit/pr-preflight.mjs');
 const VLOER = readFileSync(path.join(ROOT, '.kit/floor.json'), 'utf8');
 const USAGE = 'pr-preflight: usage: pnpm pr:preflight [lite|full|ultra [<body-file>]]\n';

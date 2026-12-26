@@ -107,13 +107,15 @@ Line 27 becomes:
   `origin/main`. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-14** — Given the repository of AC-12, when preflight runs without a body file, with and without a route, then it exits 0, the growth lines have `notice: ` and ask for
   the line, and no line starts with `check:brief: `. Test: `test/scripts/pr-preflight-body.test.ts`
-- **pr-body-preflight/AC-15** — Given no committed changes, when the body has a bad brief, then stdout has only the `lands: nothing to land` line and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-15** — Given no committed changes, also when the last commit on `main` made the factory grow, when the body has a bad brief, then stdout has only the `lands: nothing to land` line and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-16** — In `pull-request.md` the three lines stand as under "Skill text"; under "Together in one response" the body files come before
   preflight, preflight before `pnpm pr:create`, and no line there runs preflight without `<body-file>`. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-17** — Given declared growth, or growth in an app, when the brief is bad, then the growth lines keep `notice: `, the brief error is on stderr and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-18** — Given undeclared growth, when the body file is empty, then it refuses the growth and stdout ends with `check:brief: no PR body, nothing to check`. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-19** — Given an unknown agent model and no growth, when the body has a good brief, then the line about the model stands there and it exits 0. Test: `test/scripts/pr-preflight-body.test.ts`
 - **pr-body-preflight/AC-20** — Given no `origin/main`, when the body has a bad brief, then stdout is empty, stderr has only the cause of today and it exits 1. Test: `test/scripts/pr-preflight-body.test.ts`
+- **pr-body-preflight/AC-21** — Given a growing factory and a `.claude/gates.json` whose invalid `onderhoud` leaves open whether this is the template, when the body has a good brief, then stderr has one line that starts with
+  `pr-preflight: .claude/gates.json` and it exits 1; without a body file it exits 0 as today. Test: `test/scripts/pr-preflight-body.test.ts`
 
 ## Edge cases
 

@@ -66,17 +66,17 @@ function run(dir: string, args: string[], env: Files = {}) {
 
 const preflight = (dir: string, args: string[], env: Files = {}) => run(dir, [PREFLIGHT, ...args], env);
 
-/** Preflight on route `full` with `body` as an untracked body file. */
-function judge(dir: string, body: string) {
+/** Preflight on `route` with `body` as an untracked body file. */
+function judge(dir: string, body: string, route = 'full') {
   schrijf(dir, { [BODY_FILE]: body });
-  return preflight(dir, ['full', BODY_FILE]);
+  return preflight(dir, [route, BODY_FILE]);
 }
 
 const text = (lines: string[]) => lines.map((line) => `${line}\n`).join('');
 
 /** Today's landing lines of this repository: preflight without a body file, minus the growth lines. */
-function landing(dir: string): string[] {
-  const lines = preflight(dir, ['full']).stdout.trimEnd().split('\n');
+function landing(dir: string, route = 'full'): string[] {
+  const lines = preflight(dir, [route]).stdout.trimEnd().split('\n');
   expect(lines[0]).toMatch(/^lands: /);
   return lines.filter((line) => !line.startsWith('check:budget: '));
 }
@@ -192,12 +192,15 @@ describe('pr-body-preflight: declared growth', () => {
   });
 });
 
+/** `check:budget` on a pull request with this body. */
+const budgetOnPr = (dir: string, body: string) =>
+  run(dir, [BUDGET], { GITHUB_EVENT_NAME: 'pull_request', PR_BODY: body });
+
 /** The exit codes of preflight and of `check:budget` on a pull request with the same commit and body. */
 function exitCodes(dir: string, body: string) {
   const own = judge(dir, body);
-  const budget = run(dir, [BUDGET], { GITHUB_EVENT_NAME: 'pull_request', PR_BODY: body });
   // `judged`: preflight got as far as the landing lines, so its exit code is a verdict on the body.
-  return { judged: own.stdout.startsWith('lands: '), preflight: own.status, budget: budget.status };
+  return { judged: own.stdout.startsWith('lands: '), preflight: own.status, budget: budgetOnPr(dir, body).status };
 }
 
 const RED = { judged: true, preflight: 1, budget: 1 };
@@ -233,7 +236,11 @@ describe('pr-body-preflight: the exit code of check:budget', () => {
   });
 
   test('pr-body-preflight/AC-5: an app that grows without a line', () => {
-    expect(exitCodes(factoryGrows({ app: true }), PLAIN)).toStrictEqual(GREEN);
+    const dir = factoryGrows({ app: true });
+
+    expect(exitCodes(dir, PLAIN)).toStrictEqual(GREEN);
+    // Exit 0 of an app says nothing when the growth was not measured.
+    expect(budgetOnPr(dir, PLAIN).stdout).toContain('factory grows by');
   });
 
   test('pr-body-preflight/AC-5: no growth', () => {
@@ -299,6 +306,14 @@ describe('pr-body-preflight: the brief', () => {
     expectRefusedBrief(change(repo({ app: true }), GOOD_FILE), brief(OTHER_TITLE), NO_TITLE);
   });
 
+  test('pr-body-preflight/AC-8: two faulty lines give both errors and then the note', () => {
+    const dir = change(repo(), GOOD_FILE);
+    const body = brief([...BAD_BRIEF, ...OTHER_TITLE]);
+    const stderr = text([BAD_ERROR, NO_TITLE, NOTE]);
+
+    expect(judge(dir, body)).toStrictEqual({ status: 1, stdout: text(landing(dir)), stderr });
+  });
+
   test('pr-body-preflight/AC-9: a test that exists only in the working tree does not exist', () => {
     const dir = change(repo(), { 'docs/x.md': 'text\n' });
     // Staged and not committed: neither the file on disk nor the index may count.
@@ -357,6 +372,22 @@ describe('pr-body-preflight: growth and brief together', () => {
     const stderr = text([BAD_ERROR, NOTE]);
 
     expect(judge(dir, brief(BAD_BRIEF))).toStrictEqual({ status: 1, stdout: expected, stderr });
+  });
+
+  test('pr-body-preflight/AC-12: route lite refuses undeclared growth and a bad brief', () => {
+    const dir = factoryGrows();
+    const expected = text([...landing(dir, 'lite'), ...grownLines('', ASK)]);
+    const stderr = text([BAD_ERROR, NOTE]);
+
+    expect(judge(dir, brief(BAD_BRIEF), 'lite')).toStrictEqual({ status: 1, stdout: expected, stderr });
+  });
+
+  test('pr-body-preflight/AC-12: route ultra refuses undeclared growth and a bad brief', () => {
+    const dir = factoryGrows();
+    const expected = text([...landing(dir, 'ultra'), ...grownLines('', ASK)]);
+    const stderr = text([BAD_ERROR, NOTE]);
+
+    expect(judge(dir, brief(BAD_BRIEF), 'ultra')).toStrictEqual({ status: 1, stdout: expected, stderr });
   });
 
   test('pr-body-preflight/AC-17: declared growth keeps its notice next to a bad brief', () => {
@@ -441,7 +472,11 @@ describe('pr-body-preflight: without a body file or without something to judge',
   test('pr-body-preflight/AC-15: with nothing to land a bad brief is not judged', () => {
     const nothing = 'lands: nothing to land (no committed changes against origin/main)';
 
-    expect(judge(repo(), brief(BAD_BRIEF))).toStrictEqual({ status: 0, stdout: text([nothing]), stderr: '' });
+    // `origin/main` on a second commit that grows the factory: there is growth to measure, and nothing to land.
+    const dir = factoryGrows();
+    git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+    expect(judge(dir, brief(BAD_BRIEF))).toStrictEqual({ status: 0, stdout: text([nothing]), stderr: '' });
   });
 
   test('pr-body-preflight/AC-20: without origin/main a bad brief is not judged', () => {
@@ -450,6 +485,42 @@ describe('pr-body-preflight: without a body file or without something to judge',
     const cause = 'pr-preflight: refs/remotes/origin/main is missing: fetch it with git fetch origin main';
 
     expect(judge(dir, brief(BAD_BRIEF))).toStrictEqual({ status: 1, stdout: '', stderr: text([cause]) });
+  });
+});
+
+/**
+ * A growing factory and a good brief in a repository whose `onderhoud` names no repository, so nobody can tell whether
+ * it is the template. Without `merge` the owner lands.
+ */
+function unsureTemplate(): string {
+  const raw: unknown = JSON.parse(gatesText(true));
+  if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
+  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'merge'));
+  const dir = repo({ basis: { '.claude/gates.json': JSON.stringify({ ...rest, onderhoud: {} }) } });
+  return change(dir, { ...TEN, ...GOOD_FILE });
+}
+
+const BY_MODE = 'lands: the owner (mode)';
+
+describe('pr-body-preflight: a gates.json that leaves the template open', () => {
+  test('pr-body-preflight/AC-21: with a body file it is one line on gates.json and exit 1', () => {
+    const result = judge(unsureTemplate(), brief(GOOD_BRIEF));
+
+    expect({
+      status: result.status,
+      landing: result.stdout.split('\n')[0],
+      stderr: result.stderr.trimEnd().split('\n'),
+    }).toStrictEqual({
+      status: 1,
+      landing: BY_MODE,
+      stderr: [expect.stringMatching(/^pr-preflight: \.claude\/gates\.json/)],
+    });
+  });
+
+  test('pr-body-preflight/AC-21: without a body file it exits 0 as today', () => {
+    const expected = text([BY_MODE, ...grownLines('notice: ', ASK)]);
+
+    expect(preflight(unsureTemplate(), ['full'])).toStrictEqual({ status: 0, stdout: expected, stderr: '' });
   });
 });
 
@@ -478,7 +549,8 @@ describe('pr-body-preflight: the skill deliver', () => {
     expect(first('The title and body files')).toBeGreaterThan(-1);
     expect(first('pnpm pr:preflight')).toBeGreaterThan(first('The title and body files'));
     expect(first('pnpm pr:create')).toBeGreaterThan(first('pnpm pr:preflight'));
-    const preflightLines = section.filter((line) => line.includes('pr:preflight'));
-    expect(preflightLines.filter((line) => !line.includes('pnpm pr:preflight <route> <body-file>'))).toStrictEqual([]);
+    // What follows each occurrence: a second call on the same line counts too.
+    const after = section.join('\n').split('pnpm pr:preflight').slice(1);
+    expect(after.filter((rest) => !rest.startsWith(' <route> <body-file>'))).toStrictEqual([]);
   });
 });

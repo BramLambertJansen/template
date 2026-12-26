@@ -155,11 +155,13 @@ const opEenRegel = (fout) => (fout instanceof Error ? fout.message : String(fout
  * @param {string | null} body
  */
 function groei(body) {
+  // Outside the try: a gates.json that leaves the template open is a fault, not a failed measurement (AC-21).
+  const template = body !== null && inTemplate(process.cwd());
   try {
     const gemeten = factoryGrowth(process.cwd(), 'commit');
     if (gemeten === null) return;
     const declared = body !== null && declaresGrowth(body);
-    const refused = body !== null && growthRefused(gemeten, inTemplate(process.cwd()), declared);
+    const refused = body !== null && growthRefused(gemeten, template, declared);
     if (refused) process.exitCode = 1;
     // An unknown model or effort too: CI is red on it in the template.
     for (const regel of [...growthLines(gemeten, !refused, declared), ...gemeten.unknown])
@@ -195,13 +197,15 @@ function meld(route, body) {
     // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
     if (uit[0]?.startsWith(NIETS)) return;
     groei(body);
-    if (body !== null) opdracht(body);
   } catch (fout) {
     const tekst = opEenRegel(fout);
     const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
     console.error(`pr-preflight: ${benoemd}`);
     process.exitCode = 1;
+    return;
   }
+  // Outside the try: a fault in the brief check keeps its own cause.
+  if (body !== null) opdracht(body);
 }
 
 /** @param {string | undefined} route @param {string | undefined} bestand the body file */
