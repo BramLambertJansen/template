@@ -101,6 +101,7 @@
     "scripts/kit/starter-release-notes.mjs": { "besluit": "besluit-pr" },
     "scripts/kit/kit-card.mjs":              { "besluit": "besluit-pr" },
     "scripts/kit/kit-compare.mjs":           { "besluit": "besluit-pr" },
+    "scripts/kit/kit-merged.mjs":            { "besluit": "besluit-pr" },
     "scripts/kit/starter-tags-ruleset.json": { "besluit": "besluit-pr" },
     "scripts/kit/starter-versions.mjs":      { "besluit": "besluit-pr" },
     "scripts/kit/github-rest.mjs":           { "besluit": "besluit-pr" },

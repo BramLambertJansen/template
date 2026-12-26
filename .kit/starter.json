@@ -43,6 +43,7 @@
     "scripts/kit/geheugen.mjs",
     "scripts/kit/kit-card.mjs",
     "scripts/kit/kit-compare.mjs",
+    "scripts/kit/kit-merged.mjs",
     "scripts/kit/kooi.mjs",
     "scripts/kit/main-achterstand.mjs",
     "scripts/kit/migratie-volgorde.mjs",

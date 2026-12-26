@@ -104,6 +104,7 @@
 /scripts/kit/starter-release-notes.mjs @bramlambertjansen
 /scripts/kit/kit-card.mjs              @bramlambertjansen
 /scripts/kit/kit-compare.mjs           @bramlambertjansen
+/scripts/kit/kit-merged.mjs            @bramlambertjansen
 /scripts/kit/starter-tags-ruleset.json @bramlambertjansen
 /scripts/kit/starter-versions.mjs      @bramlambertjansen
 /scripts/kit/github-rest.mjs           @bramlambertjansen
