@@ -49,7 +49,7 @@ n/a: no UI. Output, each line with the prefix `check:budget: `:
 - `<agent>: model <old> -> <new>` or `<agent>: effort <old> -> <new>` (`-` for an agent that is not on the base)
 - `<file>: no longer counted but still there; not counted as shrinkage`
 - `<agent>: unknown model "<value>"` or `<agent>: unknown effort "<value>"`
-- outside a pull request the growth and agent lines start with `notice: ` (the lines about an unknown value do not: they
+- outside a pull request the growth and agent lines start with `notice: `, except when preflight refuses growth that the body does not declare (pr-body-preflight/AC-1) (the lines about an unknown value do not: they
   are errors); in an app the growth, agent and unknown lines of `check:budget` do, in every event
 - rows for the words of a skill and of all descriptions: spec [skill-size-credit](skill-size-credit.md)
 - on a first commit: `nothing to compare: this is the first commit`
@@ -88,7 +88,8 @@ a line that itself declares growth.
   lane `full`. Test: `test/scripts/docs-lane.test.ts`
 - **budget-per-pr/AC-7**: `pnpm pr:preflight` prints the growth, agent and growing skill lines of the committed head, the ones about an
   unknown model or effort included, after its landing lines, so the line is in the PR body before the first CI run. An error in this measurement is one line
-  on stderr and changes neither the conclusion nor the exit code. When preflight itself fails, nothing is measured. Test: `test/scripts/pr-preflight.test.ts`
+  on stderr and changes neither the conclusion nor the exit code. In the template, with a body file it exits 1 on growth that the body does not declare
+  (spec pr-body-preflight). When preflight itself fails, nothing is measured. Test: `test/scripts/pr-preflight.test.ts`
 
 ## Edge cases
 

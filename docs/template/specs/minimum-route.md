@@ -144,11 +144,12 @@ PR 1:
   `the PR description has a malformed Route: line: use "Route: <lite|full|ultra>: <reason>"`;
   `the PR description has more than one Route: line: keep one`; or, on a failed read or a `body` that is missing or neither a string nor null,
   `the route of the PR cannot be read: the owner lands it`. `lite` and `full` add nothing. The temporary exception lifts none of these. Test: `test/scripts/pr-merge-route.test.ts`
-- **minimum-route/AC-3** — `pnpm pr:preflight [lite|full|ultra]`: with `ultra` and no owner file the first line is
+- **minimum-route/AC-3** — `pnpm pr:preflight [lite|full|ultra [<body-file>]]`: with `ultra` and no owner file the first line is
   `lands: the owner (route ultra)`; with owner files the lines of today, then `route ultra: the owner lands it`. Without an argument the
   lines of today, then `on route ultra the owner lands it`. With `lite` or `full`, with nothing to land, or in mode `eigenaar`:
-  exactly today's lines. The factory growth stays last. Any other argument list: nothing on stdout,
-  `pr-preflight: usage: pnpm pr:preflight [lite|full|ultra]` on stderr, exit 1. Test: `test/scripts/pr-preflight-route.test.ts`
+  exactly today's lines. The factory growth comes after these; a body file adds what spec
+  [pr-body-preflight](pr-body-preflight.md) says. Any other argument list, also a body file without a route, a route name as second argument or a third argument: nothing on stdout,
+  `pr-preflight: usage: pnpm pr:preflight [lite|full|ultra [<body-file>]]` on stderr, exit 1. Test: `test/scripts/pr-preflight-route.test.ts`
 - **minimum-route/AC-4** — `floor.mjs` exports `VLOER_EIGEN`, `KERN_BESTANDEN` and `vloerBestanden`, has no import, and `pr-merge.mjs` uses them without a copy
   of its own. `hardeRedenen` refuses `scripts/kit/route.mjs` as a floor file. Test: `test/scripts/floor-files.test.ts`
 - **minimum-route/AC-5** — The PR template has the line `Route: <lite|full|ultra>: <reason>` outside a comment under `## What and why`, so an unfilled one is

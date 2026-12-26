@@ -215,7 +215,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   The optional route argument (spec minimum-route/AC-3): without it `on route ultra the owner lands it` follows after
   the lines of the last two; with `ultra` the third becomes `lands: the owner (route ultra)` and after the fourth and its
   lines comes `route ultra: the owner lands it`. Any other argument list is refused with exit 1.
-  It exits 0 with every conclusion: it informs and never blocks, and no hook or CI job runs it. It does not apply the
+  It exits 0 with every conclusion, and no hook or CI job runs it. Only with a body file after the route does it refuse:
+  exit 1 on growth that the body does not declare (in the template) or a brief that `check:brief` refuses (spec pr-body-preflight). It does not apply the
   temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge
   base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
   output never means "nothing for the owner". It reads the path table through the same loader in
