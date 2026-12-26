@@ -10,6 +10,6 @@ test('foutcode WRONG_PASSWORD met de spectekst', () => {
   expect(errorTexts.WRONG_PASSWORD).toBe('Je huidige wachtwoord klopt niet.');
 });
 
-test('profielmenu, paginatitel, naam en wachtwoord', () => {
+test('profielmenu', () => {
   expect(copy.menu.account).toBe('Mijn account');
 });

@@ -146,9 +146,9 @@ describe('email confirmation screen', () => {
     signedIn = true;
     router.history.push(target);
 
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/profiel/e-mail');
-    });
+    // Only the accepted screen has the button; the pushed address is there before the guard has decided.
+    await screen.findByRole('button', { name: 'Bevestigen' });
+    expect(router.state.location.pathname).toBe('/profiel/e-mail');
     expect(Reflect.get(router.state.location.search, 'token')).toBe('abc');
   });
 });

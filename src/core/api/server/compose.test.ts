@@ -528,6 +528,14 @@ describe('account-module: an own account service', () => {
     expect(h.buildApp).not.toHaveBeenCalled();
   });
 
+  test('account-module/AC-60: a name with the value undefined counts as present and is refused', () => {
+    const h = serving((auth) => ({ ...createAccountServices(auth), sessions: undefined }));
+
+    expect(h.compose).toThrow('sessions');
+    expect(h.compose).toThrow('createAccountServices');
+    expect(h.buildApp).not.toHaveBeenCalled();
+  });
+
   test('account-module/AC-59: the kit services next to an own group with another name are accepted as they are', () => {
     const h = serving((auth) => ({ ...createAccountServices(auth), ownSessions: { listAll: nothing } }));
 

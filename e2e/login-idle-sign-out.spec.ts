@@ -99,7 +99,7 @@ test('idle-sign-out/AC-32: with a living server session, reload, back and the ad
   await page.goBack();
   await expectSignInScreen(page);
   await page.goto(accountPaths.account);
-  await expect(page).toHaveURL(/\/login\?.*redirect=%2Faccount/);
+  await expect(page).toHaveURL(new RegExp(`\\/login\\?.*redirect=${encodeURIComponent(accountPaths.account)}`));
   await expectSignInScreen(page);
 });
 
@@ -113,14 +113,14 @@ test('idle-sign-out/AC-33: after signing in again the user is on the screen of t
 
   await signInHere(page, user);
 
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mijn account');
 });
 
 test('idle-sign-out/AC-34: typing in one tab keeps a second tab from the warning', async ({ context, page }) => {
   await onAccount(page);
   const second = await context.newPage();
-  await second.goto('/account');
+  await second.goto(accountPaths.account);
   await expect(nameOn(second)).toBeVisible();
   await nameOn(page).click();
   await pass(context, IDLE - WARNING - 60);
@@ -139,7 +139,7 @@ test('idle-sign-out/AC-34: typing in one tab keeps a second tab from the warning
 test('idle-sign-out/AC-41: an answer to the warning in one tab closes it in the other', async ({ context, page }) => {
   await onAccount(page);
   const second = await context.newPage();
-  await second.goto('/account');
+  await second.goto(accountPaths.account);
   await expect(nameOn(second)).toBeVisible();
   await toWarning(context);
   await expect(warningOn(page)).toBeVisible();
@@ -233,6 +233,6 @@ test('idle-sign-out/AC-50: without usable storage and a blocked sign-out the sig
 
   await signInHere(page, user);
 
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await expect(nameOn(page)).toBeVisible();
 });
