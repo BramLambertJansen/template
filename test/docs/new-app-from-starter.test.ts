@@ -165,3 +165,19 @@ test('the old route stands on its own page that says not to use it for a new app
     expect(page.split('\n'), heading).toContain(heading);
   expect(section('## Een template-update binnenhalen')).toContain('](operations/template-app.md#een-template-update-binnenhalen)');
 });
+
+test('the playbook has the owner of a public repo allow check:kit before the ruleset, and says that this is likely and untried, with the way back', () => {
+  const text = flat(section('### 6.3 Ruleset on `main` (owner step)'));
+  const allow = text.indexOf('Settings → Actions → Policies');
+  expect(allow).toBeGreaterThan(-1);
+  expect(allow).toBeLessThan(text.indexOf('node scripts/github-ruleset.mjs <owner>/<slug>'));
+  for (const part of [
+    'Skip this step for a private repo.',
+    'likely, not proven, and the setting has not been tried yet',
+    '`.github/workflows/kit.yml`',
+    '`pull_request_target`',
+    'Never leave out required checks to get this step green. One exception:',
+    '"When check:kit does not start"',
+  ])
+    expect(text, part).toContain(part);
+});

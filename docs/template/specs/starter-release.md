@@ -308,7 +308,7 @@ Every line starts with `starter:release: ` and goes to stderr.
    |---|---|---|
    | Make it public | app-starter, Settings, General, Danger Zone | `private` is false in `repos/BramLambertJansen/app-starter` |
    | Template repository on | Settings, General | `is_template` is true |
-   | Ruleset for `main` | Settings, Rules, Rulesets, Import a ruleset: `starter/github/ruleset.json` | `repos/…/rules/branches/main` lists `pull_request` and the required checks. If the import refuses the file: `node starter/scripts/github-ruleset.mjs BramLambertJansen/app-starter` |
+   | Ruleset for `main` | Settings, Rules, Rulesets, Import a ruleset: `starter/github/ruleset.json` | `repos/…/rules/branches/main` lists `pull_request` and the required checks. If the import refuses the file: `node starter/scripts/github-ruleset.mjs BramLambertJansen/app-starter`. Done on 25 December 2026; never import it again, because it now holds `check:kit`: that one is added by hand (`docs/operations/kit-release.md`) |
    | Renovate off | the Renovate app on GitHub, Configure, Repository access: only selected repositories, without app-starter | the owner reads it there. An agent cannot read it; that no Renovate PR or issue appears is only a hint |
    | Ruleset for tags, **after** the first tag is checked | Import a ruleset: `scripts/kit/starter-tags-ruleset.json` | `repos/…/rulesets` lists it as active with target `tag` |
 

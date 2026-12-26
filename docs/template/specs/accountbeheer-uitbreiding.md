@@ -117,8 +117,9 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   gets the field `twoFactor` (boolean, from `twoFactorEnabled` of the session user); the section "Herstelcodes" on `/account` is shown
   only with `twoFactor: true`, whatever the role (owner, 26 November 2026). On `/account`
   the list after "Nieuwe herstelcodes maken" replaces the form in the section; after "Ik heb ze bewaard" the form comes back. `authErrorCode`
-  step `verifyBackupCode`, like `verifyTotp`: `INVALID_TWO_FACTOR_COOKIE` → `UNAUTHENTICATED` (back to login), every other error →
-  `INVALID_BACKUP_CODE`; step `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` stays.
+  step `verifyBackupCode`: `INVALID_TWO_FACTOR_COOKIE` → `UNAUTHENTICATED` (back to the password form with the notice of an ended session),
+  `TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE` → `RATE_LIMITED`, every other error → `INVALID_BACKUP_CODE`. That includes the server code `UNAUTHENTICATED` (ADR 0113,
+  "Consequences"); step `verifyTotp` has `INVALID_TOTP` as its rest, and there the server code `UNAUTHENTICATED` stays `UNAUTHENTICATED`. After an accepted code whose `GET /api/me` fails, pressing again sends no code; step `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` stays.
 
 ## Integration
 
@@ -237,7 +238,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/core/api/account/services.ts`
   (translation of the new errors), reset mail in `src/core/api/mail/` (snapshot of the layout test), search schema of `/uitnodiging` (`soort`) and
   of `/login` (`gewijzigd`), the after hook on `/reset-password` that ends what was open.
-  `src/core/web/lib/auth.ts`: `authErrorCode` now turns every 4xx at login into `INVALID_CREDENTIALS`; that stays (OV-5), added are the recovery code and
+  `src/core/web/lib/auth.ts`: `authErrorCode` now turns every 4xx at login (step `signIn`) into `INVALID_CREDENTIALS`; that stays (OV-5), added are the recovery code and
   the step `resetPassword` (the same call as `setPassword`): `PASSWORD_TOO_SHORT`/`PASSWORD_TOO_LONG` → `VALIDATION`, every other 4xx →
   `RESET_LINK_INVALID`; `setPassword` stays `INVITATION_INVALID`. The new mutations (`useRevokeInvitation`, later the one of the reset link)
   invalidate `accounts` in `onSettled` (like `useInvite` and `useBlock`): also after an error the actual list. The existing hooks stay as they are.
