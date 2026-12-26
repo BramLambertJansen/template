@@ -2335,6 +2335,8 @@ function launcherPlan(cmd) {
 /** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
 function scriptPlan({ program: p, args }) {
   const first = args[0]?.t ?? '';
+  // Writes files and runs outside the sandbox: only this bare form passes. SAFE_SCRIPT would allow more forms.
+  if (p === 'pnpm' && first === 'schema:from-ci' && args.length === 1) return { ok: true };
   const script = first === 'run' ? (args[1]?.t ?? '') : first;
   if (!['pnpm', 'npm', 'yarn'].includes(p) || !SAFE_SCRIPT.test(script))
     return { ask: `${p} ${first} is not a script the guard knows by name` };

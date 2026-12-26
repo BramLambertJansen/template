@@ -40,7 +40,9 @@ writing; if a target already exists, nothing is written.
    goes in `db/tests/app/purge.psql`, a security exception in `db/tests/app/security.psql`. These files hold only rows
    with literal values; the kit files in `db/tests` are not edited. A new table also registers in `app.retention`.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); a new id column goes in `db/ids.json`.
-   Without a local database: stop after the migration and say so; never write the three files by hand.
+   Without docker: commit and push the migration, open the PR and wait until `check:snapshot` is red (a PR that conflicts
+   with main gets no CI: solve that first). Then `pnpm schema:from-ci` takes the snapshot and `src/api/db/schema.ts` from
+   its log; commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/<name>.ts`, included in `src/shared/contracts/index.ts`. GET and
    DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`, and the
@@ -186,5 +188,7 @@ and an e2e spec with `scanAxe` at 375 and 1280 px (shape: `e2e/shell.spec.ts`).
 
 For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit origin/main`, solve, `git add <file>…`, then
 `git commit -F <file>`, each alone. Lockfile: `pnpm install`. Schema files: `pnpm db:generate`.
+Without docker: none of them in conflict, then `pnpm schema:from-ci` after the push and a red `check:snapshot`; one in
+conflict, then stop and report it.
 `src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` stops on the markers). The guard asks a yes for the
 merge, `pnpm install` and `pnpm db:generate`: in an unattended run, stop and report it. Any other path the guard refuses is for the owner.

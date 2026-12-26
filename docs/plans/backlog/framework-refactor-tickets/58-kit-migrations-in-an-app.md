@@ -6,11 +6,11 @@
 
 **Lands:** the owner (a gate). Risk work: a separate tester
 
-**Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes. 2 and 3 can start:
+**Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes. 2 can start:
 
 1. An app takes an older kit migration, recognized by the card. Spec: `../../../template/specs/kit-migrations.md`. Built, the owner lands it
 2. Reserved names and a version pattern, so that kit and app cannot clash. Blocked by nothing; done before the first real app
-3. The generated schema from the CI log, so that an update can be finished without docker. Blocked by nothing
+3. The generated schema from the CI log, so that an update can be finished without docker. Spec: `../../../template/specs/kit-schema-from-ci.md`. Built, the owner lands it
 4. A listed replacement of a broken kit migration. Blocked by 1, and built only when a released kit migration first needs it (owner, 26 December 2026): it loosens
    R-DB-07, and the checks come with every release, so it can come later without a break. Until then an app that gets stuck waits for it. 59 does not wait for piece 4
 

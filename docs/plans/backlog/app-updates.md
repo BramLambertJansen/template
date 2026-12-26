@@ -210,8 +210,8 @@ has the adopted hash is removed, in a commit of its own; an extension without ad
   to R-DB-07 (never change a committed migration), so that rule changes with it, on the owner's approval (58, piece 4: built only when first needed).
 - Kit migrations touch only kit objects and never break seed code that uses them, such as the files feature. A fix in that code
   reaches an app through the PR text. They sit in the same directory as those of the app, because dbmate reads one.
-- **Without docker** an app cannot make its schema again: the starter leaves out the route that takes it from the CI log. That route
-  ships, otherwise a cloud session cannot finish an update with a migration.
+- **Without docker** an app takes its schema from the CI log: the starter ships `pnpm schema:from-ci` (spec `kit-schema-from-ci`), so a
+  cloud session can finish an update with a migration.
 
 ## 10. Noticing a release
 

@@ -175,60 +175,60 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 
 **The command**
 
-- **kit-schema-from-ci/AC-1** (risk) — Given the output of the real `starter/scripts/check-snapshot.sh` in CI, made into a job log with timestamps, a BOM, CRLF and foreign lines inside each block, when the command runs, then the two files hold byte for byte what `starter/scripts/db-generate.sh` writes from the same runner output, the core schema is untouched, and the text is "Written". Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-2** (risk) — Given a run that ends with "Written", then `gh` was called exactly three times, with exactly the arguments of "What it reads"; the only exception is the repeated call of AC-12. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-3** — Given an older red run and a newer green one on the same commit, then the text is "Green", exit code 0, and no log is read. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-4** — Given an argument, then refused with E1 without a call to `gh`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-5** — Given a checkout that cannot be used, then refused with E2 without a call to `gh`. A named case each: no `origin`; `https://github.com.example.org/a/b`; `https://notgithub.com/a/b`; `git@notgithub.com:a/b.git`; no commit; no `db/ids.json` in the commit. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-6** (risk) — Given a change in the inputs that is not committed, then refused with E4 and its path, without a call to `gh`. A named case each: a changed migration, a new one, `db/ids.json`, a file in `db/init`, a file in `scripts/db`, `scripts/db-introspect.mjs`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-7** — Given two files that differ from the commit, as after an earlier run, when the command runs, then both hold the content of the log and the text is "Written". Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-8** — Given no `gh` on the `PATH`, then refused with E5 and `gh not found`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-9** — Given a `gh` that ends with exit code 4, or that reports HTTP 401, then refused with E5 and `not signed in`; one named case each. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-10** — Given HTTP 403, an answer that is no JSON, or one without the list, then refused with E5 and the endpoint; one named case each. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-11** (risk) — Given a `gh` in `node_modules/.bin` that comes first on the `PATH`, then that one is not started. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-12** — Given a `gh` that refuses the log because of escape sequences, then the log is asked once more with `--allow-escape-sequences` and the text is "Written". Test: `test/starter/schema-from-ci.test.ts` (new)
+- **kit-schema-from-ci/AC-1** (risk) — Given the output of the real `starter/scripts/check-snapshot.sh` in CI, made into a job log with timestamps, a BOM, CRLF and foreign lines inside each block, when the command runs, then the two files hold byte for byte what `starter/scripts/db-generate.sh` writes from the same runner output, the core schema is untouched, and the text is "Written". Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-2** (risk) — Given a run that ends with "Written", then `gh` was called exactly three times, with exactly the arguments of "What it reads"; the only exception is the repeated call of AC-12. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-3** — Given an older red run and a newer green one on the same commit, then the text is "Green", exit code 0, and no log is read. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-4** — Given an argument, then refused with E1 without a call to `gh`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-5** — Given a checkout that cannot be used, then refused with E2 without a call to `gh`. A named case each: no `origin`; `https://github.com.example.org/a/b`; `https://notgithub.com/a/b`; `git@notgithub.com:a/b.git`; no commit; no `db/ids.json` in the commit. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-6** (risk) — Given a change in the inputs that is not committed, then refused with E4 and its path, without a call to `gh`. A named case each: a changed migration, a new one, `db/ids.json`, a file in `db/init`, a file in `scripts/db`, `scripts/db-introspect.mjs`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-7** — Given two files that differ from the commit, as after an earlier run, when the command runs, then both hold the content of the log and the text is "Written". Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-8** — Given no `gh` on the `PATH`, then refused with E5 and `gh not found`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-9** — Given a `gh` that ends with exit code 4, or that reports HTTP 401, then refused with E5 and `not signed in`; one named case each. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-10** — Given HTTP 403, an answer that is no JSON, or one without the list, then refused with E5 and the endpoint; one named case each. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-11** (risk) — Given a `gh` in `node_modules/.bin` that comes first on the `PATH`, then that one is not started. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-12** — Given a `gh` that refuses the log because of escape sequences, then the log is asked once more with `--allow-escape-sequences` and the text is "Written". Test: `test/starter/schema-from-ci.test.ts`
 
 **Which run counts**
 
-- **kit-schema-from-ci/AC-13** (risk) — Given only runs that differ in one point from a run that counts, then refused with E6, which names a PR that conflicts with `main`. A named case each: no run at all, another workflow file, the event `push`, another `head_sha`, another `repository`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-14** (risk) — Given only a run of a fork, so with another `head_repository` or none, then refused with E6 and no log is read. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-15** — Given a job that is queued or running, or a running run without that job yet, then refused with E7; one named case each. An older red run beside it does not change that. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-16** — Given a completed run without that job, with two of them, or with one that ended as `cancelled` or `timed_out`, then refused with E8 and its cause; one named case each. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-17** — Given a log that answers 410 or 404, then refused with E8 and `its log is gone`; one named case each. Test: `test/starter/schema-from-ci.test.ts` (new)
+- **kit-schema-from-ci/AC-13** (risk) — Given only runs that differ in one point from a run that counts, then refused with E6, which names a PR that conflicts with `main`. A named case each: no run at all, another workflow file, the event `push`, another `head_sha`, another `repository`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-14** (risk) — Given only a run of a fork, so with another `head_repository` or none, then refused with E6 and no log is read. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-15** — Given a job that is queued or running, or a running run without that job yet, then refused with E7; one named case each. An older red run beside it does not change that. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-16** — Given a completed run without that job, with two of them, or with one that ended as `cancelled` or `timed_out`, then refused with E8 and its cause; one named case each. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-17** — Given a log that answers 410 or 404, then refused with E8 and `its log is gone`; one named case each. Test: `test/starter/schema-from-ci.test.ts`
 
 **The log**
 
-- **kit-schema-from-ci/AC-18** — Given a red job whose log has no `inputs` line and no block, then refused with E9. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-19** (risk) — Given a log without one of the three blocks, then refused with E8 and `<path> is missing`; one named case per path. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-20** (risk) — Given a log with one block twice, also when both are whole and equal, then refused with E8 and `<path> is there twice`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-21** (risk) — Given a log that stops halfway in the last block, then refused with E8 and `<path> has no end`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-22** (risk) — Given a block in which a numbered line is gone, is there twice, or has a number that is no number, then refused with E8 and `<path> misses a line or has one twice`; one named case each. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-23** (risk) — Given a block of which one character of the base64 differs, then refused with E8 and `the content of <path> does not have its sha256`; one named case per path. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-24** (risk) — Given three good blocks and a fourth for another path, then refused with E8 and `it names a file that this command does not write`; that path is not created and not printed. A named case each: `package.json`, `../outside.txt`, `/tmp/outside.txt`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-25** (risk) — Given an `inputs` line that is missing, is there twice, or has four ids, then refused with E8 and its text; one named case each. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-26** — Given a log above 64 MiB, then refused with E8 and `it is larger than 64 MiB`. Test: `test/starter/schema-from-ci.test.ts` (new)
+- **kit-schema-from-ci/AC-18** — Given a red job whose log has no `inputs` line and no block, then refused with E9. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-19** (risk) — Given a log without one of the three blocks, then refused with E8 and `<path> is missing`; one named case per path. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-20** (risk) — Given a log with one block twice, also when both are whole and equal, then refused with E8 and `<path> is there twice`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-21** (risk) — Given a log that stops halfway in the last block, then refused with E8 and `<path> has no end`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-22** (risk) — Given a block in which a numbered line is gone, is there twice, or has a number that is no number, then refused with E8 and `<path> misses a line or has one twice`; one named case each. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-23** (risk) — Given a block of which one character of the base64 differs, then refused with E8 and `the content of <path> does not have its sha256`; one named case per path. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-24** (risk) — Given three good blocks and a fourth for another path, then refused with E8 and `it names a file that this command does not write`; that path is not created and not printed. A named case each: `package.json`, `../outside.txt`, `/tmp/outside.txt`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-25** (risk) — Given an `inputs` line that is missing, is there twice, or has four ids, then refused with E8 and its text; one named case each. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-26** — Given a log above 64 MiB, then refused with E8 and `it is larger than 64 MiB`. Test: `test/starter/schema-from-ci.test.ts`
 
 **What belongs to this checkout**
 
-- **kit-schema-from-ci/AC-27** (risk) — Given a whole log of a build that had other inputs than `HEAD`, then refused with E10. A named case each: one migration more, as when `main` has it; another `db/ids.json`; another file in `scripts/db`. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-28** (risk) — Given a whole log in which the core schema differs from the local file, then refused with E11. Test: `test/starter/schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-29** (risk) — Given a committed symlink in place of a generated file or of a folder on the way, then refused with E3 without a call to `gh`, and what the link points to keeps its content. A named case each: `db`, `db/schema.snapshot.sql`, `src/api/db`, `src/api/db/schema.ts`, `src/core/api/db/schema.ts`. Test: `test/starter/schema-from-ci.test.ts` (new)
+- **kit-schema-from-ci/AC-27** (risk) — Given a whole log of a build that had other inputs than `HEAD`, then refused with E10. A named case each: one migration more, as when `main` has it; another `db/ids.json`; another file in `scripts/db`. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-28** (risk) — Given a whole log in which the core schema differs from the local file, then refused with E11. Test: `test/starter/schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-29** (risk) — Given a committed symlink in place of a generated file or of a folder on the way, then refused with E3 without a call to `gh`, and what the link points to keeps its content. A named case each: `db`, `db/schema.snapshot.sql`, `src/api/db`, `src/api/db/schema.ts`, `src/core/api/db/schema.ts`. Test: `test/starter/schema-from-ci.test.ts`
 
 **The shell scripts of the starter**
 
-- **kit-schema-from-ci/AC-30** (risk) — Given CI and a difference, then `starter/scripts/check-snapshot.sh` ends with exit code 1 and prints the lines of "What `check:snapshot` prints" once, in that order, between the `stop-commands` lines, with the ids that `git rev-parse` gives in that repository. The message and its second line come after them on stdout, and stderr is empty. Test: `test/scripts/starter-schema-blocks.test.ts` (new)
-- **kit-schema-from-ci/AC-31** — Given a difference outside CI, then the same script prints the message and its second line on stderr, and no line of a block. Test: `test/scripts/starter-schema-blocks.test.ts` (new)
-- **kit-schema-from-ci/AC-32** — Given CI and no block to take over, then the same script prints no line of a block. A named case each: green, the first build fails, the second build fails, only the order of arrival differs. Test: `test/scripts/starter-schema-blocks.test.ts` (new)
-- **kit-schema-from-ci/AC-33** — Given no docker that answers, then `starter/scripts/db-generate.sh` ends with exit code 1 and the text of "The messages". Test: `test/scripts/starter-schema-blocks.test.ts` (new)
+- **kit-schema-from-ci/AC-30** (risk) — Given CI and a difference, then `starter/scripts/check-snapshot.sh` ends with exit code 1 and prints the lines of "What `check:snapshot` prints" once, in that order, between the `stop-commands` lines, with the ids that `git rev-parse` gives in that repository. The message and its second line come after them on stdout, and stderr is empty. Test: `test/scripts/starter-schema-blocks.test.ts`
+- **kit-schema-from-ci/AC-31** — Given a difference outside CI, then the same script prints the message and its second line on stderr, and no line of a block. Test: `test/scripts/starter-schema-blocks.test.ts`
+- **kit-schema-from-ci/AC-32** — Given CI and no block to take over, then the same script prints no line of a block. A named case each: green, the first build fails, the second build fails, only the order of arrival differs. Test: `test/scripts/starter-schema-blocks.test.ts`
+- **kit-schema-from-ci/AC-33** — Given no docker that answers, then `starter/scripts/db-generate.sh` ends with exit code 1 and the text of "The messages". Test: `test/scripts/starter-schema-blocks.test.ts`
 
 **What ships, and who may run it**
 
-- **kit-schema-from-ci/AC-34** — Given the real assembly, then `scripts/kit/schema-from-ci.mjs` is in it with class `kit`, imports only from `node:`, and `package.json` has `"schema:from-ci": "node scripts/kit/schema-from-ci.mjs"`. Test: `test/scripts/starter-schema-blocks.test.ts` (new)
-- **kit-schema-from-ci/AC-35** — Given the real assembly, then that script, `scripts/check-snapshot.sh` and `scripts/db-generate.sh` do not hold the name of the template repository, `snapshot-van-ci` or `pr:snapshot`, and every path of a doc they name is in the assembly. Test: `test/scripts/starter-schema-blocks.test.ts` (new)
-- **kit-schema-from-ci/AC-36** (risk) — Given the guard of the starter, then `pnpm schema:from-ci` passes without a question; one named case for the main session and one for the `developer`. Test: `test/starter/guard-schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-37** (risk) — Given the same guard, then it refuses `pnpm schema:from-ci` to the `tester` and to the `reviewer`. Test: `test/starter/guard-schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-38** (risk) — Given `starter/.claude/settings.json`, then exactly one entry of `excludedCommands` and one of `allow` name `schema:from-ci`, both without `*`. Test: `test/starter/guard-schema-from-ci.test.ts` (new)
-- **kit-schema-from-ci/AC-40** (risk) — Given the same guard, then it asks for every other form. A named case each: `pnpm schema:from-ci 5`, `pnpm run schema:from-ci`, `npm run schema:from-ci`, `yarn schema:from-ci`. Test: `test/starter/guard-schema-from-ci.test.ts` (new)
+- **kit-schema-from-ci/AC-34** — Given the real assembly, then `scripts/kit/schema-from-ci.mjs` (example) is in it with class `kit`, imports only from `node:`, and `package.json` has `"schema:from-ci": "node scripts/kit/schema-from-ci.mjs"`. Test: `test/scripts/starter-schema-blocks.test.ts`
+- **kit-schema-from-ci/AC-35** — Given the real assembly, then that script, `scripts/check-snapshot.sh` and `scripts/db-generate.sh` do not hold the name of the template repository, `snapshot-van-ci` or `pr:snapshot`, and every path of a doc they name is in the assembly. Test: `test/scripts/starter-schema-blocks.test.ts`
+- **kit-schema-from-ci/AC-36** (risk) — Given the guard of the starter, then `pnpm schema:from-ci` passes without a question; one named case for the main session and one for the `developer`. Test: `test/starter/guard-schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-37** (risk) — Given the same guard, then it refuses `pnpm schema:from-ci` to the `tester` and to the `reviewer`. Test: `test/starter/guard-schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-38** (risk) — Given `starter/.claude/settings.json`, then exactly one entry of `excludedCommands` and one of `allow` name `schema:from-ci`, both without `*`. Test: `test/starter/guard-schema-from-ci.test.ts`
+- **kit-schema-from-ci/AC-40** (risk) — Given the same guard, then it asks for every other form. A named case each: `pnpm schema:from-ci 5`, `pnpm run schema:from-ci`, `npm run schema:from-ci`, `yarn schema:from-ci`. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-39** — Given "Merge conflicts" in `starter/docs/gouden-pad.md`, then it holds the sentence of "Also affects" about schema files without docker. Test: `test/rails/merge-conflicts-skill.test.ts`
 
 ## Edge cases
@@ -260,7 +260,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 
 - New: `starter/scripts/kit/schema-from-ci.mjs`. `.kit/starter.json` does not change: everything in `starter/` ships, and `scripts/**` has class `kit`. So `check:kit` keeps the app from editing it.
 - `scripts/kit/starter-overlays.mjs`: `deriveCheckSnapshotOverlay` no longer cuts the part between `# Lessons #1079 and #1047` and `fail=0`, but rewrites it (its comment, the markers, the `inputs` line); the check on the order of the two stays. `deriveDbGenerateOverlay` gets the new text. The two header lines of `shellHeader` no longer say "without
-  the kit-only snapshot-from-CI route" but name `scripts/kit/schema-from-ci.mjs`; they stay two lines, because the test skips two. Then `node scripts/kit/starter-overlays.mjs --write`. The scripts of the template do not change.
+  the kit-only snapshot-from-CI route" but name `scripts/kit/schema-from-ci.mjs` (example); they stay two lines, because the test skips two. Then `node scripts/kit/starter-overlays.mjs --write`. The scripts of the template do not change.
 - `starter/package.json`: the new script. It starts a file in `scripts/kit/`, so it is a tied script (check-kit-shared, "`package.json`", point 4).
 - `starter/hooks/guard.mjs` and `starter/.claude/settings.json`: "Running it without a question".
 - `starter/docs/gouden-pad.md` (there each command, path and check name stands in backticks):

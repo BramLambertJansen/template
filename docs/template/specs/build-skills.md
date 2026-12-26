@@ -69,7 +69,7 @@ Golden paths:
 
 | Where | Template | Starter |
 |---|---|---|
-| step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-doorloop.md` (PR 1) | `Without a local database: stop after the migration and say so; never write the three files by hand.` (PR 1) |
+| step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-doorloop.md` (PR 1) | `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.` (spec `kit-schema-from-ci`) |
 | second shell | unchanged | the sentence on `pnpm check:schillen` goes: an app has no such script (PR 2) |
 | step 9 | — | no component fits: skill `new-component` (PR 2); a design to adopt: skill `adopt-design` (PR 4) |
 | "Integration with an external service" | names `new-integration`; adds that the template names no existing service (ADR 0077 point 8) (PR 3) | unchanged |
@@ -334,8 +334,8 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - **build-skills/AC-4** — What the new text of `new-route` and `migration` names exists: `completeFileRoute` and `filesListRoute` are exports of `src/api/routes/files.ts`, `app.file_deletions`,
   `app.mail_outbox`, `app.claim_file_deletions` and `app.finish_file_deletion` stand in `db/schema.snapshot.sql`, and `INTERNAL_ERROR`, `ALREADY_EXISTS` and `NOT_FOUND` in the error codes of core. Neither skill names `Idempotency-Key` or
   `request_receipts`. Test: `test/rails/build-skills.test.ts`
-- **build-skills/AC-5** — Step 3 of both golden paths says what to do without a database: the template links to the cloud part of `docs/operations/agent-doorloop.md`, the starter says stop and names no
-  `pr:snapshot`. Test: `test/rails/build-skills.test.ts`
+- **build-skills/AC-5** — Step 3 of both golden paths says what to do without a database: the template links to the cloud part of `docs/operations/agent-doorloop.md`, the starter gives the route with
+  `pnpm schema:from-ci` and names no `pr:snapshot`. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-6** — `plugins/evals/<name>/tasks.md` of `migration` and `new-route` has two or three tasks, each with the five labels of the recipe, and at least one with `Loads: no`.
   Test: `test/rails/build-skills.test.ts`
 
