@@ -2820,7 +2820,7 @@ function checkVariables(cmd, set, out) {
 function decideBash({ input, role }, base, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
-  const env = { ...base, bareLine: command.trim() };
+  const env = { ...base, bareLine: command.replace(/^[ \t\n]+|[ \t\n]+$/g, '') };
   const parsed = parseBash(command);
   ghRawNet(command, out);
   if (parsed.unparsable !== null) out.deny.push(`unparsable command, refused: ${parsed.unparsable} (#12)`);
@@ -2905,21 +2905,29 @@ export function decide(payload, base) {
   return out;
 }
 
-/** What git prints in a folder, or null. @param {string} dir @param {string[]} args */
-function gitIn(dir, args) {
+/** What git prints in a folder, or null. @param {string} dir @param {string[]} args @param {NodeJS.ProcessEnv} [env] */
+function gitIn(dir, args, env = process.env) {
   try {
-    return execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync('git', ['-C', dir, ...args], {
+      env,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
   } catch {
     return null;
   }
 }
 
-/** Compared with the place of this file, which does not follow the session. @param {string} cwd @param {string | null} top */
-function inOwnRoot(cwd, top) {
-  if (top === null || realResolve(top) !== realResolve(cwd)) return false;
-  const shared = ['rev-parse', '--path-format=absolute', '--git-common-dir'];
-  const own = gitIn(dirname(fileURLToPath(import.meta.url)), shared);
-  return own !== null && own === gitIn(cwd, shared);
+/**
+ * Whether the session stands in the root of the checkout of this guard, or of a linked worktree of it. Asked from the place
+ * of this file and without the GIT_ variables, so neither the session folder nor a `.git` file in it decides.
+ * @param {string} cwd
+ */
+function inOwnRoot(cwd) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+  const listed = gitIn(dirname(fileURLToPath(import.meta.url)), ['worktree', 'list', '--porcelain'], env) ?? '';
+  const roots = listed.split('\n').flatMap((line) => (line.startsWith('worktree ') ? [line.slice(9)] : []));
+  return roots.some((root) => realResolve(root) === realResolve(cwd));
 }
 
 /** @param {string} cwd @returns {Env} */
@@ -2943,7 +2951,7 @@ function realEnv(cwd) {
     cdpath: process.env['CDPATH'] ?? '',
     migrations,
     branch: () => git(['symbolic-ref', '--short', '-q', 'HEAD']) ?? '',
-    ownRoot: () => inOwnRoot(cwd, top),
+    ownRoot: () => inOwnRoot(cwd),
   };
 }
 

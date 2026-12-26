@@ -38,6 +38,12 @@ describe('the guard of the starter and schema:from-ci', () => {
     expect(verdict('pnpm schema:from-ci', role)).toBe('deny');
   });
 
+  // The shell keeps a no-break space in the word; trim() would not.
+  test('kit-schema-from-ci/AC-40: a no-break space behind it asks, a line end does not', () => {
+    expect(verdict('pnpm schema:from-ci\u00A0')).toBe('ask');
+    expect(verdict('pnpm schema:from-ci\n')).toBe('allow');
+  });
+
   test.each([
     'pnpm schema:from-ci 5',
     'pnpm run schema:from-ci',
@@ -71,6 +77,7 @@ describe('the folder in which the bare command passes', () => {
     write(path.join(dir, 'app'), 'sub/a.txt', 'a\n');
     write(path.join(dir, 'plain'), 'a.txt', 'a\n');
     commitAll(path.join(dir, 'app'));
+    write(path.join(dir, 'app'), 'pointer/.git', 'gitdir: ../.git\n');
     git(path.join(dir, 'app'), 'worktree', 'add', '-q', '--detach', '../linked');
   });
   afterAll(() => {
@@ -82,15 +89,18 @@ describe('the folder in which the bare command passes', () => {
     { where: 'a linked worktree of the app', folder: 'linked', asks: false },
     { where: 'a subfolder', folder: 'app/sub', asks: true },
     { where: 'a repository cloned inside the app', folder: 'app/clone', asks: true },
+    { where: 'a folder with a .git file that points to the app', folder: 'app/pointer', asks: true },
     { where: 'a folder outside git', folder: 'plain', asks: true },
-  ])('kit-schema-from-ci/AC-42: the bare command in $where', ({ folder, asks }) => {
+    { where: 'a subfolder, with GIT_DIR and GIT_WORK_TREE set', folder: 'app/sub', asks: true, inGit: true },
+  ])('kit-schema-from-ci/AC-42: the bare command in $where', ({ folder, asks, inGit }) => {
     const cwd = path.join(dir, folder);
+    const gitEnv = inGit === true ? { GIT_DIR: path.join(dir, 'app/.git'), GIT_WORK_TREE: cwd } : {};
     const run = (command: string) =>
       spawnSync(process.execPath, [path.join(dir, 'app/.claude/hooks/guard.mjs')], {
         cwd,
         encoding: 'utf8',
         input: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd }),
-        env: { HOME: dir, PATH: '/usr/bin:/bin', TMPDIR: '/tmp' },
+        env: { HOME: dir, PATH: '/usr/bin:/bin', TMPDIR: '/tmp', ...gitEnv },
       });
     // The neighbour shows that the folder itself is no reason for a question.
     expect(run('pnpm lint')).toMatchObject({ status: 0, stdout: '', stderr: '' });
