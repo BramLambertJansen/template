@@ -307,7 +307,7 @@ H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-fir
 guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
 `doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
 `scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
-lessons from the conversion (about 26) and the tracking issues #1382, #1383 and #1387 are triaged by the owner in stage
+lessons from the conversion, all under the tracking issue #1383 (ten left after the merge of 26 December 2026), are triaged by the owner in stage
 H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
 tooling it describes.
 
