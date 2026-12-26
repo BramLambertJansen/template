@@ -187,7 +187,7 @@ test('starter renovate: a new major of the kit also gets that PR', () => {
   expect(result.enabled).not.toBe(false);
 });
 
-// The managers that read a file of this shape. `custom.regex` on a Dockerfile is the pnpm manager of this configuration.
+// The managers that read a file of this shape; a file for a manager that is not here passes unseen. `custom.regex` on a Dockerfile is the pnpm manager of this configuration.
 const SHAPES: [RegExp, string[]][] = [
   [/(^|[/.])([Dd]ocker|[Cc]ontainer)file$|(^|\/)([Dd]ocker|[Cc]ontainer)file[^/]*$/, ['dockerfile', 'custom.regex']],
   [/(^|\/)(docker-)?compose[^/]*\.ya?ml$/, ['docker-compose']],

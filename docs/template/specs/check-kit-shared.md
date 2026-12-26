@@ -150,7 +150,7 @@ The assembly ships the kit's own `renovate.json`, which skips nothing, so an app
 
 `pnpm` and `node` are how Renovate names `packageManager` and `engines.node`. A PR for a known vulnerability comes all the same (Edge cases).
 
-The second rule skips the kit files in which Renovate finds a version, by name: `mise.toml`, `Dockerfile`, `compose.yaml`, `db/docker/Dockerfile` and the workflows `ci.yml`, `kit.yml` and `osv.yml`. By name, so an own workflow or image of the app keeps its updates. `test/scripts/starter-renovate.test.ts` is red when the kit gets another such file.
+The second rule skips the kit files in which Renovate finds a version, by name: `mise.toml`, `Dockerfile`, `compose.yaml`, `db/docker/Dockerfile` and the workflows `ci.yml`, `kit.yml` and `osv.yml`. By name, so an own workflow or image of the app keeps its updates. `test/scripts/starter-renovate.test.ts` is red when the kit gets another such file of a shape that it knows (images, compose, mise, workflows, version files, packages); a file for another manager of Renovate gets its shape there first.
 
 The manager reads `starter` and `tag` from `.kit/owned.json` and looks for a newer tag of the form `template-v<x.y.z>` in the starter. The third rule gives that release a PR of its own, also for a major: no group, no weekly schedule and no waiting time, also when GitHub marks the release as a pre-release, as with 0.5.0 (without `ignoreUnstable: false` Renovate skipped it in silence: tried, 26 December 2026). The PR is a notice: it changes only the tag, `check:kit` stays red on it, and its text says not to land it. Renovate must be switched on per app (`starter/docs/landing-boundary.md`, "Setup").
 
