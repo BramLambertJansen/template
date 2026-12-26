@@ -233,7 +233,10 @@ function mergeable(head: string): Record<string, unknown> {
       check_runs: [{ name: 'lint', id: 1, app: { id: 15368 }, status: 'completed', conclusion: 'success' }],
     },
     [`${repo}/contents/.github/CODEOWNERS`]: { content: Buffer.from('/db/ @owner\n').toString('base64') },
-    [`${repo}/pulls/7/files`]: [{ filename: 'src/a.ts' }],
+    [`${repo}/contents/.kit/owned.json`]: {
+      content: Buffer.from('{"kitFiles":{"eslint.config.js":"sha256:0"}}').toString('base64'),
+    },
+    [`${repo}/pulls/7/files`]: [{ filename: 'src/a.ts', status: 'modified' }],
   };
 }
 
@@ -287,6 +290,7 @@ const reads = (head: string) =>
     'repos/acme/app/rules/branches/main?per_page=100&page=1',
     `repos/acme/app/commits/${head}/check-runs?per_page=100&page=1`,
     `repos/acme/app/contents/.github/CODEOWNERS?ref=${MAIN}`,
+    `repos/acme/app/contents/.kit/owned.json?ref=${MAIN}`,
     'repos/acme/app/pulls/7/files?per_page=100&page=1',
   ].toSorted();
 
