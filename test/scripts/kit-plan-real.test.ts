@@ -3,7 +3,7 @@
 // return at once in an app (starter-release/AC-25).
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { chmodSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import { rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
@@ -268,6 +268,16 @@ function walk(root: string, rel = ''): string[] {
   });
 }
 
+/** The bytes and the executable bit of one opened file, so both are of the same one. */
+function opened(at: string): { text: Buffer; exec: boolean } {
+  const fd = openSync(at, 'r');
+  try {
+    return { text: readFileSync(fd), exec: (fstatSync(fd).mode & 0o111) !== 0 };
+  } finally {
+    closeSync(fd);
+  }
+}
+
 const CLASSES = z.looseObject({ classes: z.record(z.string(), z.enum(['kit', 'seed', 'merged', 'generated'])) });
 let real: kp.Files | undefined;
 
@@ -283,9 +293,7 @@ function assembled(): kp.Files {
       .map((file) => {
         const cls = classes[file];
         if (cls === undefined) throw new Error(`${file} has no class`);
-        const at = path.join(source, file);
-        const exec = (lstatSync(at).mode & 0o111) !== 0;
-        return [file, { cls, text: readFileSync(at), exec }];
+        return [file, { cls, ...opened(path.join(source, file)) }];
       }),
   );
   return real;
