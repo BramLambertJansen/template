@@ -186,6 +186,13 @@ describe('a test that is removed or renamed', () => {
     removed('src/api/a.ts'),
     renamed('src/api/a.ts', 'src/api/b.ts'),
     renamed('src/api/a.ts', 'src/api/a.test.ts'),
+    // Names that only look like a test.
+    removed('src/latest.ts'),
+    removed('src/a.test.d/x.ts'),
+    removed('test/support/x.ts'),
+    removed('db/seed.sql'),
+    removed('src/db/tests/x.sql'),
+    removed('db/tests/README.md'),
   ])('app-landing-floor/AC-11: %j has no reason', (item) => {
     expect(reasons({ files: [item] })).toEqual([]);
   });
@@ -229,7 +236,8 @@ const OWNER_PATHS =
   'migrations, `src/shared/permissions.ts`, `src/shared/roles.ts`, the registration of the account module ' +
   '(`src/shared/account.ts`, `src/web/lib/account.ts`), auth, integrations, money paths, the security lists of the app ' +
   '(`test/security/app/`, `db/tests/app/`), the folders of the kit (`.kit/`, `src/core/`, `scripts/kit/`, `rails/`, ' +
-  '`db/init/`), `package.json`, `pnpm-lock.yaml`,';
+  '`db/init/`), `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`, ' +
+  '`.claude/**`, `.github/**`, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**` and the ruleset setup.';
 
 const BOUNDARY_TEXTS: [string, string][] = [
   ['the owner paths', OWNER_PATHS],
