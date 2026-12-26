@@ -15,7 +15,7 @@ The ticket goes in four PRs. This spec works out **PR 1** only; PR 2 is in [chec
 | 1 | the birth card and the classes in the release; no assembly without a release tag, except for tests and trials | — |
 | 2 | `check:kit` in an app: kit files, card and tag, on `pull_request_target` | 1 |
 | 3 | merged files, scripts of required checks, tool configs that shadow the kit's: [check-kit-shared](check-kit-shared.md) | 2 |
-| 4 | the same check in the starter repository: it assembles the kit tag and wants an equal tree | 2 |
+| 4 | the same check in the starter repository: it assembles the kit tag and wants an equal tree ([check-kit-starter](check-kit-starter.md)) | 2 |
 
 ## Goal
 
@@ -266,7 +266,7 @@ Only what they need from the card and the classes, so that PR 1 does not have to
   It proves once that the `+x` of the card equals the mode in the git tree of a release: the assembler reads it from the disk, and a temporary directory without mode bits would differ unseen.
   It also takes the message part of box 5: `starter/scripts/check-snapshot.sh:24` and `starter/scripts/db-generate.sh:22` tell an app to commit the generated files, which is wrong for `src/core/api/db/schema.ts` there.
 - **PR 3** reads from `.kit/classes.json` of the tag which files are merged and which lists an app may add to; the content of the kit comes from the tag, not from the card.
-- **PR 4** runs the command line of the assembler with the tag and the commit, and wants an equal tree, card included.
+- **PR 4** runs the command line of the assembler with the tag and the commit, and wants an equal tree, card included ([check-kit-starter](check-kit-starter.md)).
 
 ## Test plan
 

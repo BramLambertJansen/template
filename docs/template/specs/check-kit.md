@@ -36,7 +36,7 @@ n/a — no API route or permission; the messages are under Edge cases.
 
 ## Integration
 
-n/a as app integration. The job reads two repositories with git: the app, with the job's own read-only token, and the starter, which is public, without credentials. The fetch of the starter has 120 s, that of the PR the limit of the job; neither has a retry.
+n/a as app integration. The job reads two repositories with git: the app, with the job's own read-only token, and the starter, which is public, without credentials. The fetch of the starter has 120 s, that of the PR the limit of the job; neither has a retry. In the starter it fetches the kit instead (check-kit-starter).
 
 ## Copy the shape of
 
@@ -67,7 +67,7 @@ Command line and CI, no screen. Two new modules in `scripts/kit/`, both only wit
 
 `check-kit.mjs`; the first step that refuses ends the run.
 
-1. Read the card on `main`: a regular file with every field in the form of piece 1. `starter` is `<owner>/<repo>` with only letters, digits, `.`, `_` and `-`, and no part that is `.` or `..`, because it goes into a URL. In the starter itself: stop here (see "In the starter and in the kit").
+1. Read the card on `main`: a regular file with every field in the form of piece 1. `starter` is `<owner>/<repo>` with only letters, digits, `.`, `_` and `-`, and no part that is `.` or `..`, because it goes into a URL. In the starter itself the run goes on as in [check-kit-starter](check-kit-starter.md).
 2. Make the result: `git -c merge.directoryRenames=false merge-tree --write-tree <main> <pr>`. It writes only git objects. Not the head of the PR: a PR opened before an update landed would then be red as "older tag" (tried: the result has the new card).
 3. Read the card in the result: a regular file with a JSON object. Only its tag is used here, step 7 judges the rest. The tag has the form `template-v<x.y.z>` and is not older than the one on `main`, compared as numbers.
 4. Fetch into a **new, empty repository** in a temporary directory: `main` of the starter and the tag, in one fetch so that they belong together, with `+refs/tags/<tag>*` as `fetchStarter()` in `scripts/kit/starter-release.mjs` does: a tag that is not there is then an absent ref and not a failed fetch (tried). The starter is the one that the card on `main` names, never the one in the PR. Apart from the app's repository, so no object or ref of the PR can stand in for one of the release.
@@ -102,7 +102,7 @@ node <temporary>/scripts/kit/kit-compare.mjs --app <git directory> --main <commi
 Paths come from the PR, so they are never printed raw: each character outside space to `~` becomes `\u{<hex>}`, `##[` becomes `#\u{23}[`, and a path is cut at 200 characters with `…`. The runner reads `::` only at the start of a line but `##[` anywhere in it
 (`ActionCommand.cs` of actions/runner). Every line starts with fixed text. The output of git is never printed.
 
-Each run gives its text once in the log and once as an annotation: `notice` when green, `warning` in the starter, `error` when red, with title `check%3Akit` and `%`, CR and LF escaped. An annotation names at most 20 files and then `and <n> more, see the log`. No step summary: it would need a second way of escaping.
+Each run gives its text once in the log and once as an annotation: `notice` when green, `error` when red, with title `check%3Akit` and `%`, CR and LF escaped. An annotation names at most 20 files and then `and <n> more, see the log`. No step summary: it would need a second way of escaping.
 
 Green:
 
@@ -130,10 +130,9 @@ Every other refusal is `check:kit: <message>`, exit 1.
 
 ### In the starter and in the kit
 
-- **In the starter** the workflow comes along with the release. A release PR there names a tag that does not exist yet, so the comparison would be red and the release could not land. When the repository that runs it is the `starter` of the card on `main` (without regard to capitals), the check is green with a **warning** that says it checked
-  nothing. Piece 4 puts a real check there. Not a skipped job: that needs the name of the starter in the workflow, and gives no reason.
+- **In the starter** the check assembles the kit tag and wants an equal tree: [check-kit-starter](check-kit-starter.md).
 - **In the kit** the workflow does not run: it stands in `starter/github/`.
-- **Required** from the first release that holds it: `check:kit` joins `starter/github/ruleset.json` in this PR, so a new app has it from the start. The live ruleset of the starter does not get it before piece 4, and never before the workflow is on `main` there: a required check that no workflow reports blocks every PR.
+- **Required** from the first release that holds it: `check:kit` joins `starter/github/ruleset.json` in this PR, so a new app has it from the start. The live ruleset of the starter gets it once, after the release that holds check-kit-starter has landed there (docs/operations/kit-release.md).
 
 ### Left from piece 1
 
@@ -191,7 +190,7 @@ The tests do not ship: an app cannot change this code, and the check runs that o
 - **check-kit/AC-27** (risk) — Given a newer tag without `scripts/kit/kit-compare.mjs`, then red. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-28** (risk) — Given a PR that conflicts with `main`, or shares no history with it, then red; one named test per case. A new file in a folder that `main` moved as a whole is no conflict. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-29** (risk) — Given a PR that changes `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `scripts/kit/kit-merged.mjs` and `scripts/kit/kit-card.mjs` so that each would write a marker when it runs, then there is no marker, and the files and `HEAD` of the checkout are unchanged. Test: `test/scripts/check-kit-release.test.ts`
-- **check-kit/AC-30** (risk) — Given the starter itself, also with other capitals, then exit 0 with the warning and without the word `same`, for a release PR whose tag does not exist yet. Test: `test/scripts/check-kit-release.test.ts`
+- **check-kit/AC-30** (risk) — Given the starter itself, also with other capitals, and a kit that cannot be fetched, then red with the name of the kit, and nothing is fetched from the starter. Test: `test/scripts/check-kit-release.test.ts`, one named test per spelling
 - **check-kit/AC-39** (risk) — Given an app whose PR names the app itself as `starter` in the card, then red with that field, and nothing is fetched from another repository than the starter on `main`. Test: `test/scripts/check-kit-release.test.ts`
 - **check-kit/AC-40** (risk) — Given a git call that fails for a reason that no other line names, then red with the last line of the first table and without the text of git. Test: `test/scripts/check-kit-release.test.ts`
 
@@ -206,18 +205,16 @@ The tests do not ship: an app cannot change this code, and the check runs that o
 - **check-kit/AC-35** (risk) — Given a `.claude/gates.json` beside the assembler without `template.repository`, or none, then `assemble()` and the command line refuse with the line of Edge cases and the target does not exist; one named test per case. Test: `test/scripts/kit-card-refusals.test.ts`
 - **check-kit/AC-36** — Given `starter/scripts/check-snapshot.sh` and `starter/scripts/db-generate.sh`, then they hold the texts of "Also affects" and no longer say to commit all three files. Test: `test/scripts/starter-overlays.test.ts`
 - **check-kit/AC-37** (risk) — Given every file of `ASSEMBLER_FILES`, `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `starter/github/workflows/kit.yml` and `starter/github/ruleset.json`, then the path table gives it the level `besluit-pr` by its own entry, and `.github/CODEOWNERS` names it. Test: `test/scripts/starter-release-boundary.test.ts`
-- **check-kit/AC-38** — Given `starter/docs/landing-boundary.md`, then it says what `check:kit` compares, what it does not compare, and the way out for a red one, and it has the heading `When check:kit is broken on main` with the three steps of Edge cases, the command in the form that `parseArgs()` of `starter/scripts/github-ruleset.mjs` takes;
-  given `docs/operations/kit-release.md`, then it says that the live ruleset of the starter does not get `check:kit` yet; one named test per case. Test: `test/docs/starter-release-docs.test.ts`
+- **check-kit/AC-38** — Given `starter/docs/landing-boundary.md`, then it says what `check:kit` compares, what it does not compare, and the way out for a red one, and it has the heading `When check:kit is broken on main` with the three steps of Edge cases, the command in the form that `parseArgs()` of `starter/scripts/github-ruleset.mjs` takes; one named test per case. Test: `test/docs/starter-release-docs.test.ts`
 
 ## Edge cases
 
-In the order in which they are judged. `check:kit: ` stands before each message of the first table; everything is exit 1, except the starter.
+In the order in which they are judged. `check:kit: ` stands before each message of the first table; everything is exit 1.
 
 | Situation | Message | AC |
 |---|---|---|
 | No card on `main` | `main has no birth card (.kit/owned.json), so there is no release to compare with. The owner repairs it: docs/landing-boundary.md, "When check:kit is broken on main".` | 16 |
 | Card on `main` unreadable | `the birth card on main (.kit/owned.json) cannot be read. The owner repairs it: docs/landing-boundary.md, "When check:kit is broken on main".` | 16 |
-| In the starter | `NOT CHECKED. This is the starter repository itself: its content comes from the kit, and this check cannot compare it yet.` Exit 0, as a warning | 30 |
 | Trial on `main` | `this app was made from a trial: its birth card names no release. Start again from a release.` | 17 |
 | Conflict with `main`, or no shared history | `this PR cannot be combined with main. Solve the conflict and push; the check then runs again.` | 28 |
 | No card in the PR | `this PR removes the birth card (.kit/owned.json). Put it back as it is on main.` | 15 |
@@ -251,7 +248,7 @@ The lines of the comparison, one per difference, first those of the card and the
 - **Limit: two landings that cross.** The ruleset does not ask for an up-to-date branch, so a green check can be older than `main`. When an update lands in between and turns a seed file that the PR edits into kit, the edit lands without red, also when the file moved into `src/core/`: git follows the rename (tried). The next PR is red and names the file (AC-45).
   Asking for up-to-date branches would close this, but every open PR of an app would then have to update after each landing. Two updates cannot cross: they change the same line of the card and conflict (tried).
 - **Limit: a file that a newer release drops.** Outside the four folders it stays in the app without red, also an old workflow: a path that the release does not name is an own file. Taking it out is the work of `kit:update` (ticket 59), which knows the old card.
-- **Limit: the birth hashes on `main`.** `main` is their only record, so one that changed there by another route than a PR stays unseen. So does another `starter`: when the card there names the app itself, every run is green as if in the starter, with the warning. Everything else in the card is compared with the release at every PR.
+- **Limit: the birth hashes on `main`.** `main` is their only record, so one that changed there by another route than a PR stays unseen. So does another `starter`: when the card there names the app itself, every run judges the app as the starter, and is red with its own files. Everything else in the card is compared with the release at every PR.
 - **Broken on `main`** (AC-16): with a broken card, `check-kit.mjs`, `kit-card.mjs`, `mise.toml` or `kit.yml` there, the PR that repairs it is red too, or gets no check at all, and nobody can bypass the ruleset. The way out is the owner's, in `starter/docs/landing-boundary.md` under `When check:kit is broken on main`:
   1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.
   2. Land the PR that puts the file back as the kit release has it.
@@ -305,7 +302,6 @@ Then `pnpm lint:prune` in the kit. In [kit-and-app-parts](kit-and-app-parts.md),
 ## Out of scope
 
 - A workflow of the app that takes the name of a check.
-- The check in the starter itself (piece 4).
 - `kit:update` and its command in the message (59, 60), replaced migrations (58), `.kit/` in the landing floor of an app (56).
 - A package script `check:kit`: the job needs the PR as git data and the network, and a local run would prove nothing. Comparing names without regard to capitals: no app builds on such a file system in CI.
 - Apps from `pnpm app:init`: `check-core` stays for them.
@@ -314,7 +310,7 @@ Then `pnpm lint:prune` in the kit. In [kit-and-app-parts](kit-and-app-parts.md),
 
 1. Commit this spec. Then stubs of both modules with their final signatures, the tester's ACs marked risk, and the build.
 2. **On GitHub, after the first release that holds the check**, because no test here proves the trigger, the token or the annotation. In the first app, before it holds real work: a PR with one edited kit file is red and the annotation names it; the same PR with the file restored is green; the PR cannot land while red. The output goes in ticket 55.
-3. In the starter, at the release after that: the release PR shows the warning, and lands.
+3. See the Test plan of [check-kit-starter](check-kit-starter.md).
 
 Tried on 25 December 2026 with git 2.43 on the real assembly in a temporary directory: the release hash from git data (0.2 s), `merge-tree` with a PR behind `main`, an undone update, two updates, a symlink, a submodule and a folder renamed on `main`, a seed file that an update moves into `src/core/` under an open PR, and the fetch into a separate repository with a stray, a missing and a good tag.
 Read, not tried: that `pull_request_target` runs on the last commit of the default branch (GitHub docs), and how the runner reads commands in a log line (its source).

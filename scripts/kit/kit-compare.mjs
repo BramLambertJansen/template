@@ -2,7 +2,7 @@
 // from that release, never from the app. Only `node:` modules and kit-card.mjs. The lines are the table "Edge cases" of the spec.
 import { parseArgs } from 'node:util';
 import { blobText, CARD, cardText, checkText, CLASSES_FILE, CORE_SCHEMA, entriesOf } from './kit-card.mjs';
-import { isFile, objectIn, releasedValues, shown, treeEntries } from './kit-card.mjs';
+import { entryProblem, isFile, objectIn, redText, releasedValues, shown, treeEntries } from './kit-card.mjs';
 import { mergedLines } from './kit-merged.mjs';
 
 // Every file that ships in these folders is the kit's, so another one in them is not from the kit.
@@ -27,7 +27,6 @@ const OWN_CONFIGS = /** @type {const} */ ([
   [/(?:^|\/)node_modules(?:\/|$)/, 'every import'],
   [/^\.claude\/settings\.local\.json$/, 'Claude Code'],
 ]);
-const ANNOTATED = 20;
 const PUT_BACK =
   "What to do: put back what is the kit's: a file, or a key, line or entry in a shared file. Your own change goes beside it, in a file of the app, under a name of its own, or in an extension (docs/app-skills/). Does the kit itself lack something: stop and report it as a kit lesson, do not patch it here.";
 
@@ -90,14 +89,9 @@ function cardLines(wanted, found) {
 
 /** What is wrong with a kit file in the result, or null. @param {string} file @param {TreeEntry | undefined} released @param {TreeEntry | undefined} found */
 function kitFileProblem(file, released, found) {
-  if (found === undefined) return 'missing';
-  if (found.mode === '120000') return 'is a symlink';
-  if (found.mode === '160000') return 'is a submodule';
-  if (found.oid !== released?.oid) {
-    if (file !== CORE_SCHEMA) return 'edited';
-    return 'edited. It is generated, but the same in every app: a migration of this app changed a table of the kit. Undo that with a new migration and put this file back.';
-  }
-  return found.mode === released.mode ? null : 'the executable bit changed';
+  const problem = entryProblem(released, found);
+  if (problem !== 'edited' || file !== CORE_SCHEMA) return problem;
+  return 'edited. It is generated, but the same in every app: a migration of this app changed a table of the kit. Undo that with a new migration and put this file back.';
 }
 
 /** Why a file that the release does not name may not stand there, or null. @param {string} file */
@@ -212,21 +206,6 @@ function notCompared(classes) {
   return `Not compared: ${names.map(shown).join(', ')}. Their own commands make them.`;
 }
 
-/**
- * The output for these differences. The annotation names only the first ones.
- * @param {string[]} differences @param {{ tag: string, newer: boolean, rest: string }} release
- */
-function redText(differences, { tag, newer, rest }) {
-  const head = `check:kit: ${String(differences.length)} differences from kit release ${tag}`;
-  const whatToDo = newer
-    ? `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file, the kit's part of each shared file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`
-    : PUT_BACK;
-  const lines = differences.map((difference) => `- ${difference}`);
-  const more = lines.length - ANNOTATED;
-  const short = more > 0 ? [...lines.slice(0, ANNOTATED), `and ${String(more)} more, see the log`] : lines;
-  return checkText('error', [head, ...lines, whatToDo, rest], [head, ...short, whatToDo, rest]);
-}
-
 /** @param {{ app: string, main: string, result: string, release: string, commit: string }} call */
 function compare(call) {
   const release = readRelease(call.release, call.commit);
@@ -254,7 +233,10 @@ function compare(call) {
     return { status: 0, text: checkText('notice', [same, rest]) };
   }
   const newer = cardEntries(mainCard).get('tag') !== tag;
-  return { status: 1, text: redText(differences, { tag, newer, rest }) };
+  const whatToDo = newer
+    ? `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file, the kit's part of each shared file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`
+    : PUT_BACK;
+  return { status: 1, text: redText(differences, tag, [whatToDo, rest]) };
 }
 
 /** The call of the contract between releases: it never changes. */

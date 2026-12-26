@@ -855,8 +855,6 @@ export const hides = (file: string, tool: string): string =>
 
 export const refusal = (message: string): Outcome => expected(1, 'error', [`check:kit: ${message}`]);
 
-export const warned = (message: string): Outcome => expected(0, 'warning', [`check:kit: ${message}`]);
-
 /** The argument lines of every `git` of a case that fetched. */
 export function fetches(at: Harness): string[] {
   const log = path.join(at.base, 'git.log');

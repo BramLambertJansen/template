@@ -235,7 +235,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - `test/hooks/refused-word-forms.test.ts`: the name in `MUTATIONS`, next to the tests per role; `test/hooks/rolhek.test.ts`: a new
     test. No existing expectation changes.
   - `docs/framework.md` R-ROLE-11: the name of a landing mutation in any command as an accepted false positive.
-  - `docs/operations/agent-doorloop.md`: "a GraphQL merge" also names the merge queue.
+  - `docs/operations/gate-limits.md`: "a GraphQL merge" also names the merge queue.
   - A new fragment in `docs/template-changelog.d/`.
   - `docs/roadmap.md`, the same item: it already covers every GraphQL mutation; the review added one form that was open for all
     four names, a name split by a line continuation (`\` and a newline). No test records it.

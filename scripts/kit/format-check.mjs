@@ -3,7 +3,7 @@
 // `.mcp.json`, `.claude/commands`, …) that git lists as untracked but that are mount points or denied to read; Prettier then
 // fails on "No files matching the pattern" and no push passes (lesson #1219). Such an untracked path is skipped and named on
 // stderr. A tracked path is always checked, readable or not, so a tracked file the sandbox hides stays red
-// (docs/operations/agent-doorloop.md). `pnpm format` runs this script with `--write`: the same selection and chunks, but
+// (docs/operations/gate-limits.md). `pnpm format` runs this script with `--write`: the same selection and chunks, but
 // Prettier `--write` instead of `--check` (issue #1307).
 // Tested in test/scripts/format-check.test.ts (selection), test/scripts/format-check-cli.test.ts (CLI) and
 // test/scripts/format-check-write.test.ts (`--write`).

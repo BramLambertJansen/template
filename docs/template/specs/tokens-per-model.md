@@ -162,7 +162,7 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
   token table.
 - `docs/operations/token-baseline.md`, "What can be measured where" and "How it is measured": per-model split, and
   `pnpm meting --branch` for prompts and CI rounds.
-- `docs/operations/agent-doorloop.md:87`: the list of what `pnpm meting:tokens` shows names the per-model rows.
+- `docs/operations/measurements.md`: the list of what `pnpm meting:tokens` shows names the per-model rows.
 - A changelog fragment in `docs/template-changelog.d/`.
 - `docs/template/specs/github-route.md:244` (github-route/AC-19, not built): it extends `report` and `render` of the same
   script; since 23 December 2026 the top level also holds `cost`, so AC-19 builds on that shape.

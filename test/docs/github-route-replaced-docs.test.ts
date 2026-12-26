@@ -17,8 +17,9 @@ const ALLOWED: readonly (readonly [file: string, part: string])[] = [
   ['docs/ENVIRONMENT.md', 'the role gate refuses the `gh pr`, `gh run` and `gh repo view` reads'],
   ['docs/ENVIRONMENT.md', '`mcp__github__push_files`), skip lefthook'],
   ['docs/operations/agent-doorloop.md', 'open the PR there with `mcp__github__create_pull_request`'],
-  ['docs/operations/agent-doorloop.md', "`git grep -n -F -e 'gh pr list' -- docs`"],
-  ['docs/operations/agent-doorloop.md', 'give an ask or deny (substitution and heredoc)'],
+  // CHANGED (plan §9 candidate 14, piece 2): the role gate text moved from agent-doorloop.md to gate-limits.md.
+  ['docs/operations/gate-limits.md', "`git grep -n -F -e 'gh pr list' -- docs`"],
+  ['docs/operations/gate-limits.md', 'give an ask or deny (substitution and heredoc)'],
   ['docs/operations/agent-doorloop.md', '`gh pr checks --watch` does not replace that evidence'],
   [CARD, 'Open a PR when the branch changes `scripts/`'],
   [CARD, 'the GitHub MCP issue tools) and names the row to'],

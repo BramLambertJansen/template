@@ -67,8 +67,8 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 to 4a on main (#1733, #1737, #1766, #1776), the last part 4b (kit tests, end proof) built |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
-| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 to 4 on main (#1773, #1772, #1779, #1798), pieces 5 and 6 built |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) on main (#1797), piece 2 (`check:kit` for kit files, card and tag) on main (#1801), piece 3 (shared files, tied scripts, own configs) on main (#1805); piece 4 (the starter itself) waits for a release with 2 |
+| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 to 5 on main (#1773, #1772, #1779, #1798, #1806), piece 6 built |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) on main (#1797), piece 2 (`check:kit` for kit files, card and tag) on main (#1801), piece 3 (shared files, tied scripts, own configs) on main (#1805); piece 4 (the starter itself) built, the owner lands it |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | 55 | 7 (F2) | waits |
@@ -105,7 +105,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
-| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: piece 1 (start guide) built, the owner lands it |
+| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: both pieces built, the owner lands them; the run on a real machine comes with 42 |
 
 ## Planned, no ticket yet
 

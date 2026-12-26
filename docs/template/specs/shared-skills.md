@@ -128,7 +128,7 @@ each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only 
 - **Paths:** `.claude/repo.md` and `starter/.claude/repo.md` are owner paths already (`**/.*/**`), and `pr:merge` refuses `.claude/`. No change in `.claude/gates.json` or `.kit/floor.json`.
 - **Budget:** a skill in the manifest no longer counts as factory (budget-per-pr/AC-1), and that is no shrinkage (AC-2 there); `.claude/repo.md` does count. The PR needs a `Factory-growth:` line.
 - **Reading path:** `pnpm leespad` counts no `intake` and no repo file; its scenarios do not change.
-- **Docs:** `docs/how-it-works.md` (words "shared skill" and "repo file" next to "skill"); `docs/operations/agent-doorloop.md`, a short part "Adding a shared skill": move the file, add
+- **Docs:** `docs/how-it-works.md` (words "shared skill" and "repo file" next to "skill"); `docs/operations/maintaining-skills.md`, a short part "Adding a shared skill": move the file, add
   the `trees` entry, delete the starter copy, put what differs under a topic heading in both repo files; `starter/CLAUDE.md` names `.claude/repo.md` under "Skills". A changelog fragment.
 - **Checks:** `pnpm ratchet`, `check:budget`, the starter tests in `test/scripts/`.
 
