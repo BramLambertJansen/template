@@ -29,6 +29,8 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 **Update, later on 22 December 2026:** of this table only #1113 (ticket 17) and #1120 (ticket 45) are still open. #1118,
 #1225, #1503, #1517, #1537, #1389 and #1106 are closed. #1381 can close once #1113 and #1120 are settled.
 
+**Update, 26 December 2026:** #1381 is closed. All its sub-issues are, and #1120, the one point left, stands on its own.
+
 | Issue | Smallest change and evidence |
 |---|---|
 | #1118 | [Read recipe and role-gate corpus](18-1118-read-search.md). Literal search terms still trip two independent guards. |
