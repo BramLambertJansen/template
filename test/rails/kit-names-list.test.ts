@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { isTemplateGates } from '../../scripts/kit/gates-lezen.mjs';
 import { definedNames } from '../../scripts/kit/kit-names.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { ROOT } from './template-repo-kit';
 
@@ -15,15 +15,6 @@ const LIST = unsafeCast<{ names: string[] }>(
   JSON.parse(read('scripts/kit/kit-names.json')),
   'kit-names.json has a list of names',
 );
-
-/** AC-31 and AC-34 hold in the template only: an app has names and versions of its own. */
-function inTemplateRepository(): boolean {
-  try {
-    return isTemplateGates(read('.claude/gates.json'), ['onderhoud', 'maintenance']);
-  } catch {
-    return false;
-  }
-}
 
 // The 24 migrations of the kit from before the prefix.
 const OLD_VERSIONS = [
@@ -138,16 +129,15 @@ test('kit-names/AC-30: the fixed list equals the names in the dump of commit 61b
   expect(LIST.names).toStrictEqual(names);
 });
 
-test.runIf(inTemplateRepository())(
-  'kit-names/AC-31: every name in the schema of now is on the list or has kit_',
-  () => {
-    const names = dumpNames(read('db/schema.snapshot.sql'));
-    const listed = new Set(LIST.names);
+test('kit-names/AC-31: every name in the schema of now is on the list or has kit_', () => {
+  // An app has names and versions of its own.
+  if (!inTemplate(ROOT)) return;
+  const names = dumpNames(read('db/schema.snapshot.sql'));
+  const listed = new Set(LIST.names);
 
-    expect(names.length).toBeGreaterThanOrEqual(129);
-    expect(names.filter((name) => !listed.has(name) && !name.split('.').at(-1)?.startsWith('kit_'))).toStrictEqual([]);
-  },
-);
+  expect(names.length).toBeGreaterThanOrEqual(129);
+  expect(names.filter((name) => !listed.has(name) && !name.split('.').at(-1)?.startsWith('kit_'))).toStrictEqual([]);
+});
 
 /** What definedNames finds in the 24 migrations. */
 function foundInOldMigrations(): Set<string> {
@@ -219,7 +209,9 @@ describe('the reader of the migrations against the list', () => {
   });
 });
 
-test.runIf(inTemplateRepository())('kit-names/AC-34: only the 24 old migrations end below 60', () => {
+test('kit-names/AC-34: only the 24 old migrations end below 60', () => {
+  // An app has names and versions of its own.
+  if (!inTemplate(ROOT)) return;
   const below = readdirSync(path.join(ROOT, 'db/migrations'))
     .filter((file) => file.endsWith('.sql') && !/^\d{12}[6-9]\d_/.test(file))
     .map((file) => file.slice(0, 14))
