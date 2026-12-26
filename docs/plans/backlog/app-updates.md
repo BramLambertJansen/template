@@ -198,7 +198,7 @@ has the adopted hash is removed, in a commit of its own; an extension without ad
 
 - `check:migrations` lets an older migration through when its path and hash are in `.kit/owned.json`. `check:kit` proves that list, so
   no second fetch of the template is needed. A migration of the app itself must still be the newest.
-- **No clash by name.** The kit reserves a name prefix or a schema for its new tables, functions and policies, and a pattern for its
+- **No clash by name.** The kit reserves the name prefix `kit_` for its new tables, functions and policies, and a pattern for its
   migration versions. `check:migrations` refuses an app migration that uses them and a new kit migration that does not. Names
   that the kit already has are on a fixed list.
 - `check:snapshot` builds in version order and then in order of arrival. If either is red on a kit migration, the update waits for the

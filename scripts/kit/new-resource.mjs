@@ -193,7 +193,10 @@ export function migratieVersie(root, nu) {
     .filter((versie) => versie !== undefined)
     .sort()
     .at(-1);
-  return laatste !== undefined && laatste >= nieuw ? String(BigInt(laatste) + 1n) : nieuw;
+  if (laatste === undefined || laatste < nieuw) return nieuw;
+  const volgende = BigInt(laatste) + 1n;
+  // A version that ends in 60 to 99 is the kit's (spec kit-names): take the next round hundred.
+  return String(volgende % 100n >= 60n ? (volgende / 100n + 1n) * 100n : volgende);
 }
 
 /**
