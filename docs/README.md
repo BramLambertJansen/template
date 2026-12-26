@@ -36,7 +36,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Know which template version a server runs | `GET /api/health` returns `version` and, with `BUILD_SHA` in the image, `build` (`src/core/shared/template-version.ts`) |
 | Create or recover an administrator | [Administrator runbook](operations/eerste-admin.md) |
 | Handle an outage, abuse or a possible data breach | [Incidents](operations/incidents.md) |
-| Replace `AUTH_SECRET`, or end every session at once | [Rotating `AUTH_SECRET`](operations/auth-secret.md) |
+| Replace `AUTH_SECRET`, or end every session at once | [Rotating `AUTH_SECRET`](operations/auth-key-rotation.md) |
 | Know why a core part behaves the way it does | [Login logging and MFA](operations/loginregistratie.md), [focus of the error summary](operations/formulierfocus.md), [date picker](operations/datumkiezer.md), [error logging of idle database connections](operations/databasefoutlogging.md) |
 
 ## Agreements and background

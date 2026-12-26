@@ -183,7 +183,7 @@ another density and font, and the component `Meter` (steps: spec `kit-and-app-pa
 
 The security suite (`test/security/*.int.test.ts`) does run in the starter, as part of `test:db`.
 
-The runbooks for operating an app ship: `achtergrondtaken`, `auth-secret`, `eerste-admin`, `mail-outbox` and `rollen` in `docs/operations/` are
+The runbooks for operating an app ship: `achtergrondtaken`, `auth-key-rotation`, `eerste-admin`, `mail-outbox` and `rollen` in `docs/operations/` are
 `kit`, `incidents` is `seed` because the app fills in its first table. `test/scripts/starter-runbooks.test.ts` guards their links.
 
 The assembled output is not usable under Claude Code until the guard hook lands (PR #1468, `starter/hooks/guard.mjs`):
