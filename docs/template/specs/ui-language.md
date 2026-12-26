@@ -147,7 +147,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   message of `src/shared/copy/validation.en.ts`, and with it mocked to `'nl'` with the Dutch message of
   `src/shared/copy/validation.nl.ts` (each case `vi.doMock` of `src/shared/app.ts` after `vi.resetModules()` and a
   dynamic import, so neither case reads the app's real constant); the password-repeat refine gives the message of the
-  same set. Toets: `src/shared/schemas/validation-language.test.ts` (nieuw)
+  same set. Toets: `src/core/shared/account/validation-language.test.ts` (nieuw)
 - **ui-language/AC-7** — Dutch smoke test: with `APP_LANGUAGE` mocked to `'nl'` by a hoisted `vi.mock` of
   `src/shared/app.ts` in the test file (so `copy` and the zod schemas load Dutch) and the screens wrapped in
   `UiLanguageProvider language="nl"` (as `main.tsx` does, which tests do not render), the login screen, the accounts list,
