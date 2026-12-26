@@ -3,7 +3,6 @@ import { existsSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync
 import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { expectAbsent } from '../support/absence.ts';
 import * as fx from './check-kit-fixture.ts';
 
 // Spec check-kit, "Release and trust": which release may be trusted, and which code of which place runs.
@@ -297,16 +296,16 @@ describe('the starter itself', () => {
   test.for([
     ['as the card names it', 'acme/app-starter'],
     ['with other capitals', 'Acme/App-Starter'],
-  ] as const)('check-kit/AC-30: a release PR in the starter, %s, is exit 0 with a warning', ([, repo]) => {
+  ] as const)('check-kit/AC-30: in the starter, %s, a kit that cannot be fetched is red', ([, repo]) => {
+    // The fixture has no repository of the kit, only that of the starter.
     const app = fx.newApp(toTag('template-v0.11.0'));
-    const result = fx.run(app, repo);
 
-    expect(fx.outcome(result.status, result.output)).toEqual(
-      fx.warned(
-        'NOT CHECKED. This is the starter repository itself: its content comes from the kit, and this check cannot compare it yet.',
-      ),
+    expect(fx.checked(app, repo)).toEqual(
+      fx.refusal(`${fx.KIT} cannot be fetched, so nothing was compared. Run the check again later.`),
     );
-    expectAbsent(result.output, /\bsame\b/i, { recognizes: ['every kit file is the same as in kit release'] });
+    const calls = fx.fetches(app);
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.filter((line) => line.includes(fx.STARTER))).toEqual([]);
   });
 });
 
