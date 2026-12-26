@@ -28,7 +28,6 @@
 // the owner.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { oneLine, shown } from './kit-card.mjs';
 
 const DIR = 'db/migrations';
@@ -624,7 +623,7 @@ export function secdefFouten(root = '.') {
   return [...secdefRegels(migraties), ...viewRegels(migraties)];
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (import.meta.main) {
   try {
     const fouten = secdefFouten();
     if (fouten.length > 0) {

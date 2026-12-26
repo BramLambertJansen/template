@@ -90,6 +90,8 @@ describe('originRepository', () => {
     'https://someone@github.com/acme/app',
     'https://someone@github.com/acme/app.git',
     'https://someone:@github.com/acme/app',
+    `https://someone:${'x'.repeat(8)}@github.com/acme/app`,
+    'ssh://github.com/acme/app',
   ])('kit-script-input/AC-9: %s gives acme/app', (url) => {
     expect(originRepository(url)).toBe('acme/app');
   });

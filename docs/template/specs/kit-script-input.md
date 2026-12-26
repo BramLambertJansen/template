@@ -52,9 +52,9 @@ Two exported pure functions in `starter/scripts/kit/pr-merge.mjs`. `starter/scri
   - PATH keeps, in order, only the absolute entries that are not a `node_modules/.bin` folder, judged after `path.normalize` and with or without a slash at the end. When none is left, PATH is absent, never empty.
   - `GH_HOST` is `github.com`. The origin is judged as github.com, so the answers come from there too.
   - Every other variable stays, and `env` itself does not change.
-- `originRepository(url)` returns `<owner>/<repo>` for `git@github.com:<owner>/<repo>` for `https://github.com/<owner>/<repo>` and for `ssh://github.com/<owner>/<repo>`, the last two also with `<user>@` or `<user>:<password>@` before the host, each with or without `.git`. The whole text has to have this form: no port, query, fragment or white space. `<owner>` holds only letters, digits, `_` and `-`; `<repo>` these and `.`, but is not `.` or `..`. Anything else gives `null`.
+- `originRepository(url)` returns `<owner>/<repo>` for `git@github.com:<owner>/<repo>`, for `https://github.com/<owner>/<repo>` and for `ssh://github.com/<owner>/<repo>`, the last two also with `<user>@` or `<user>:<password>@` before the host, each with or without `.git`. The whole text has to have this form: no port, query, fragment or white space. `<owner>` holds only letters, digits, `_` and `-`; `<repo>` these and `.`, but is not `.` or `..`. Anything else gives `null`.
 
-Every `gh` and `git` call of both scripts gets `programEnv(process.env)`, the merge call too. `main()` of the landing script stops on `null` with the existing text `origin is not a GitHub repository`, without the URL and before any `gh` call.
+Every `gh` and `git` call of both scripts gets `programEnv(process.env)`, the merge call too. `main()` of the landing script stops on `null` with the existing text `origin is not a GitHub repository`, without the URL and before any `gh` call. It judges what `git remote get-url` prints, without white space at the ends.
 
 ### Text in the migration checks
 
@@ -68,7 +68,7 @@ Every path below `db/migrations` that `check:migrations` or `check:secdef` print
 
 The lines of `kit-names.mjs` and the closing line already do this. "Version … occurs more than once" holds only digits.
 
-`oneLine(text)`, a new export of `kit-card.mjs`, is for text that is longer or holds more than a path: it writes each control character and U+2028 and U+2029 as `\u{…}` and `##[` as `#\u{23}[`, and changes nothing else; it does not cut. The part after `<path>:<line>: ` of every line of `secdefRegels` and `viewRegels` goes through it, because it holds names, `search_path` values and argument lists from the SQL. The other checks print only fixed text there.
+`oneLine(text)`, a new export of `kit-card.mjs`, is for text that is longer or holds more than a path: it writes each control character and U+2028 and U+2029 as `\u{…}` and `##[` as `#\u{23}[`, and changes nothing else; it does not cut. The part after `<path>:<line>: ` of every line of `secdefRegels` and `viewRegels` that holds text from the SQL goes through it: names, `search_path` values and argument lists from the SQL. The other checks print only fixed text there.
 
 When a check stops on an error, such as a file that cannot be read, its CLI prints to stderr `✗ check:migrations` or `✗ check:secdef`, then `  - <oneLine(message of the error)>`, and exits 1.
 
