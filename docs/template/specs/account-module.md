@@ -538,7 +538,6 @@ PR 3 to PR 7:
 
 - Part lists of the English conversion, each PR that moves a listed file: `comments/b.json`, `comments/d.json` and `strings/d.json` under `test/scripts/fixtures/english-conversion/`. The path goes from `files`, `acIds` and `kept` to `removed` as `{ file, reason }`;
   the new path is not listed. `removed` counts only for a file that had Dutch at the base; another one just leaves the list. Parts B and D of the comments also get the test on `removedProblems` that parts I and L have.
-  `strings/v.json`, PR 5: a new `kept` row for the new path of `account-deel2.test.tsx` in `eslint-suppressions.json`.
 - `rails/hooks/lib/functional-ui.mjs`: no change. The module holds login and account screens, and the light route for functional UI excludes auth (R-WORK-18).
 - Ticket 56: the landing floor of an app also names `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new).
 - Spec `create-server`, PR 4 and PR 6: the text of AC-4 and the list of configuration fields there. PR 4 replaces `invitationMail` by `account`; `loginRequiresMfa` of the app follows in PR 6.

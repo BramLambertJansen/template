@@ -280,12 +280,13 @@ describe('the real repo', () => {
 });
 
 describe('starter CI', () => {
-  test('the job names of all workflows that run on a PR are exactly the required checks of the ruleset', () => {
+  // CHANGED (check-kit, R-TEST-02): `check:kit` runs on pull_request_target, so that trigger counts as well.
+  test('check-kit/AC-34: the job names of all workflows that run on a PR are exactly the required checks', () => {
     const ruleset = readFileSync(path.join(REAL_REPO, 'starter/github/ruleset.json'), 'utf8');
     const map = path.join(REAL_REPO, 'starter/github/workflows');
     const onPr = readdirSync(map)
       .map((file) => readFileSync(path.join(map, file), 'utf8'))
-      .filter((text) => /^ {2}pull_request:/m.test(text));
+      .filter((text) => /^ {2}pull_request(?:_target)?:/m.test(text));
     const contexts = [...ruleset.matchAll(/"context":\s*"([^"]+)"/g)].map((m) => m[1] ?? '');
     const names = onPr.flatMap((text) => {
       const literal = [...text.matchAll(/^ {4}name: (?!\$\{\{)(.+)$/gm)].map((m) => (m[1] ?? '').trim());
@@ -295,8 +296,10 @@ describe('starter CI', () => {
       return [...literal, ...matrix];
     });
 
-    expect(contexts).toEqual(expect.arrayContaining(['image', 'osv-scanner']));
+    expect(contexts).toEqual(expect.arrayContaining(['check:kit', 'image', 'osv-scanner']));
     expect(names.sort()).toEqual([...contexts].sort());
+    // 15368 is GitHub Actions: no other app can report the check.
+    expect(ruleset).toContain('{ "context": "check:kit", "integration_id": 15368 }');
   });
 });
 
@@ -529,7 +532,8 @@ describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a
     expect(result.total).toBe(5);
   });
 
-  test('kit-app-parts/AC-87: seed entries are the three of the account code, and every entry is in the starter', () => {
+  // CHANGED (check-kit, R-TEST-02): the last three seed entries are solved at the source.
+  test('kit-app-parts/AC-87: no entry names a seed file or a file outside the starter', () => {
     if (!inTemplate(REAL_REPO)) return;
 
     const target = path.join(tmp(), 'out');
@@ -540,11 +544,7 @@ describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a
     const { classes } = plan(REAL_REPO);
     const files = typeof landed === 'object' && landed !== null ? Object.keys(landed) : [];
     expect(files.filter((rel) => !classes.has(rel))).toEqual([]);
-    const seed = files.filter((rel) => classes.get(rel) === 'seed');
-    expect(seed.sort()).toEqual([
-      'src/shared/schemas/account-length-messages.test.ts',
-      'src/web/features/account/account-deel2.test.tsx',
-      'test/api/eigen-account-deel2.int.test.ts',
-    ]);
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((rel) => classes.get(rel) === 'seed')).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 // Spec starter-release/AC-27: the steps of a release are written down, and the pages that name the command link to them.
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { parseArgs } from '../../starter/scripts/github-ruleset.mjs';
 
 const read = (file: string): string => readFileSync(file, 'utf8');
 const PAGE = 'docs/operations/kit-release.md';
@@ -59,4 +60,39 @@ test.each(['docs/how-it-works.md', 'docs/operations/gedragsbaseline.md'])(
 test('app-knows-its-kit/AC-20: the page says that the card of a trial has no tag and that no app starts from it', () => {
   const page = read(PAGE).replace(/\s+/g, ' ');
   expect(page).toContain('`.kit/owned.json` of a trial has no tag: an app never starts from it');
+});
+
+const BOUNDARY = 'starter/docs/landing-boundary.md';
+
+/** The text below a heading up to the next one of the same or a higher level, on one line. */
+function section(file: string, heading: string): string {
+  const [, rest = ''] = read(file).split(`\n${heading}\n`);
+  return (rest.split(/\n#{1,2} /)[0] ?? '').replace(/\s+/g, ' ');
+}
+
+test.each([
+  ['the birth card and the files of the kit are compared', '`.kit/owned.json`'],
+  ['an own file in a folder of the kit is refused', '`src/core/`, `scripts/kit/`, `rails/` and `.claude/hooks/`'],
+  ['what is not compared yet', 'Not compared yet: the merged files'],
+  ['the way out for a red one', 'Put a kit file back as the release has it'],
+])('check-kit/AC-38: the section on check:kit says that or what: %s', (_name, text) => {
+  expect(section(BOUNDARY, '## The kit check')).toContain(text);
+});
+
+test('check-kit/AC-38: the section for a check:kit that is broken on main has the three steps in order', () => {
+  const text = section(BOUNDARY, '## When check:kit is broken on main');
+  const steps = [
+    '1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.',
+    '2. Land the PR that puts the file back as the kit release has it.',
+    '3. In a checkout of that `main`: `node scripts/github-ruleset.mjs <owner>/<repo>`.',
+  ];
+  for (const step of steps) expect(text).toContain(step);
+  const places = steps.map((step) => text.indexOf(step));
+  expect(places).toStrictEqual([...places].sort((a, b) => a - b));
+  expect(parseArgs(['acme/widget'])).toMatchObject({ repo: 'acme/widget' });
+});
+
+test('check-kit/AC-38: the release page says that the live ruleset of the starter has no check:kit yet', () => {
+  const page = read(PAGE).replace(/\s+/g, ' ');
+  expect(page).toContain('The live ruleset of the starter does not get `check:kit` yet');
 });

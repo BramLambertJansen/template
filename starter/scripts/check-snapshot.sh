@@ -21,7 +21,7 @@ diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.sn
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
 diff -u src/core/api/db/schema.ts .runner-output/gen/core-schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
-  echo "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result." >&2
+  echo "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result, except src/core/api/db/schema.ts: that file is the kit's. When it differs, a migration of this app changed a table of the kit: undo that with a new migration." >&2
   exit 1
 fi
 

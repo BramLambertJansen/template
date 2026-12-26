@@ -27,6 +27,26 @@ describe('starter overlays do not drift from the template', () => {
     expect(committed === text, `${overlay}: ${REGENERATE}`).toBe(true);
   });
 
+  test.each([
+    [
+      'check-snapshot.sh',
+      "✗ check:snapshot: generated files differ from the migrations → run pnpm db:generate and commit the result, except src/core/api/db/schema.ts: that file is the kit's. When it differs, a migration of this app changed a table of the kit: undo that with a new migration.",
+      'commit the result.',
+    ],
+    [
+      'db-generate.sh',
+      "✓ db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts updated; commit the first two with the migration. The third is the kit's: when it changed, a migration of this app changed a table of the kit: undo that with a new migration.",
+      'commit them with the migration',
+    ],
+  ])('check-kit/AC-36: %s of the starter keeps the core schema out of the commit', (name, message, old) => {
+    const text = readFileSync(path.join(REPO, 'starter/scripts', name), 'utf8');
+
+    // The echo writes the text whole, on one line and in quotes that keep it as it is.
+    const echoes = text.split('\n').filter((line) => line.trimStart().startsWith('echo "'));
+    expect(echoes.filter((line) => line.includes(`echo "${message}"`))).toHaveLength(1);
+    expect(echoes.filter((line) => line.includes(old))).toEqual([]);
+  });
+
   test('the eslint overlay has no KIT-ONLY block and no rule that names the AC coverage', () => {
     const overlay = body(readFileSync(path.join(REPO, 'starter/eslint.config.js.overlay'), 'utf8'));
 

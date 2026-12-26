@@ -131,6 +131,7 @@ describe('the classes of the real starter', () => {
     ['src/core/api/server.ts', 'kit'],
     ['.claude/hooks/guard.mjs', 'kit'],
     ['.github/workflows/ci.yml', 'kit'],
+    ['.github/workflows/kit.yml', 'kit'],
     ['.github/workflows/codeql.yml', 'seed'],
     ['src/api/app.ts', 'seed'],
     ['src/shared/roles.ts', 'seed'],

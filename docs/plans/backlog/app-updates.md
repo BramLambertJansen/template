@@ -111,18 +111,20 @@ file the hash it had when the app got it, its birth hash. That last hash stays, 
 
 `check:kit` is a required check in an app. It runs like `check-core` today: on `pull_request_target`, with the workflow of `main`,
 and the PR only as git data. It reads the starter repository from `main`, fetches the tag that the PR names from there and
-compares. It is red when
+compares it with the PR combined with `main`, not with the head of the PR: a PR opened before an update would otherwise look like an older tag. It is red when
 
 - a kit-owned file differs or is missing;
 - `.kit/owned.json` is wrong. Repositories, tag, commit, release hash and kit hashes must be what the tag gives. A file that is seed at this tag and already
   listed as seed on `main` keeps the birth hash it has there; any other seed file has the hash that the tag gives;
 - a merged file differs from the kit in more than section 3 allows;
 - an unknown file stands in `src/core/`, `scripts/kit/`, `rails/` or `.claude/hooks/`, or an `eslint.config.*` stands anywhere but in the
-  kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried);
+  kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried). The folders are built in ticket 55, piece 2; the ESLint configs come in piece 3;
 - the tag is older than the one on `main`, or its release hash changed. When the PR names the same tag as `main`, the workflow compares the fetched files with the hash on
   `main` **before** it runs any code from that tag, so a moved tag cannot bring its own check;
 - the tag is not of the form `template-v<x.y.z>`, or it is not in the history of `main` of the starter repository. Otherwise a stray tag on a branch there could
   bring its own check.
+
+Piece 2 (spec check-kit) builds this for the kit files, the card and the tag; the merged files come in piece 3.
 
 An edited local copy of the check proves nothing, because the code comes from the tag. The limit is the known one
 (`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset, here or in the
