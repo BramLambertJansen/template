@@ -242,6 +242,17 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   SMTP text in contract or screen; restarting gives no duplicate mail or concurrent job round and refuses a succeeded row
   (race test); e2e with axe on every overview; an app audit action and an app mail kind appear without a core change.
   trigger: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (owner request, 2026-11-30)
+- [ ] **ST-23 (P1) — own account page with settings that an app can extend.** One page where a user manages their own account and
+  personal settings. The page and its fixed sections belong to core; an app adds its own sections or settings without changing core.
+  **Exists or moves with ticket 54, piece 5:** the page "Mijn account" in core with name, password, recovery codes, sessions, email address and export of
+  own data; an app sets its path and texts. **Left:** a way for an app to add a section with its own permission, route and
+  texts; where a setting is stored (one kit table with a row per user, or a table per app) with RLS, export and erasure; which settings the kit itself
+  brings, if any; navigation once the page gets long.
+  **Dependencies:** ticket 54 piece 5; an owner decision that revises ADR 0124 point 1 and "Out of scope" of spec `account-module`, which
+  now call an extra part in a module screen a lesson; then a spec. Risk work when settings get a table (RLS): separate tester.
+  **Done when:** an app adds a section and saves a setting without a change in `src/core`; a kit update of the page keeps that section; one user cannot
+  read or change a setting of another; the export and the deletion of an account include the settings.
+  trigger: `docs/template/specs/account-module.md` (owner request, 2026-12-26)
 - [ ] **Xargs option values, `coreutils --coreutils-prog` and a `gh` flag between group and action in the role gate.** `xargsCall`
   (`rails/hooks/lib/rolhek.mjs`) reads, for a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), the option
   value as the command word; `coreutils --coreutils-prog=env` belongs to the same class, as does a gh flag between `pr` and `review`
