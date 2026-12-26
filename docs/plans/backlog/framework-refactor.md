@@ -225,7 +225,7 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 40, 41, 49, 50 and 52 are done; now the build of F2 (51–63, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
+- **App:** 40, 41, 49 to 53, 57 and 63 are done; now the rest of F2 (54 to 56 and 58 to 62, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
 - **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now the rest of F1 (69) and F3, with the sweep (31) alongside, then G and H, with 28 and 71 at the end of H (D52).
 
 The first real app needs F1, F2 and the trial build (42). The `ask` on landing goes only after 37 and 40 (ticket 09).
