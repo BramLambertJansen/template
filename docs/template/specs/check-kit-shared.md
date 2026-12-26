@@ -93,11 +93,11 @@ An entry stands in one of the three lists, anywhere in it, also before the kit's
 | `allowBuilds` | `  <package>: true` or `false`, optionally `<package>@<versions>` |
 | `trustPolicyExclude`, `minimumReleaseAgeExclude` | `  - <package>@<versions>` |
 
-`<versions>` is one exact version, or more with ` || ` between. Quotes, single or double, go around the whole of `<package>` or `<package>@<versions>`; `pnpm approve-builds` wrote `"@swc/core": true` and `esbuild: true` (tried). After the entry a comment may follow. A list that the kit does not have yet starts with its bare name and `:`, once.
+`<versions>` is one exact version, or more with ` || ` between. Quotes, single or double, go around the whole of `<package>` or `<package>@<versions>`; `pnpm approve-builds` wrote `"@swc/core": true` and `esbuild: true` (tried). After the entry a comment may follow, with at least one space before the `#`: without it, `true#x` is another value. A list that the kit does not have yet starts with its bare name and `:`, once.
 **Twice** is the same package with the same `<versions>`, quotes aside, within one list. The same package with other versions is another entry: pnpm keeps both (tried). One exception: in `allowBuilds` a package of the kit's list does not come back at all, also not with a version.
 So nothing can open a block string, an anchor, a merge key, a second document or another setting. pnpm itself refuses a key that stands twice and a second document, but took a merge key, `"*"`, a double entry, a block string that swallowed the entry of the kit, and `overrides` that replaced a kit package (tried).
 
-**`osv-scanner.toml`.** The lines that count start with those of the kit, in order; after them come only blocks of four lines, in this order. The first line that does not fit is named, once.
+**`osv-scanner.toml`.** The lines that count start with those of the kit, in order; after them come only blocks of four lines, in this order. A line of a block has no comment behind it. The first line that does not fit is named, once; when the file ends inside a block, that is its `[[IgnoredVulns]]` line.
 
 ```toml
 [[IgnoredVulns]]
@@ -167,7 +167,7 @@ In the line for a newer tag, `every kit file and the card as <tag> has them` bec
 
 ## Acceptance criteria
 
-As in [check-kit](check-kit.md): each test runs `check-kit.mjs` offline as the workflow does. "Red" is exit 1 with the line of Edge cases and no other difference; "green" is exit 0. Where a line of `pnpm-workspace.yaml` or a required check of the kit is *changed*, there are two lines: the kit's that is missing, and the other one that is not allowed. "Each" means one named test per case. The tests do not ship.
+As in [check-kit](check-kit.md): each test runs `check-kit.mjs` offline as the workflow does. "Red" is exit 1 with the line of Edge cases and no other difference; "green" is exit 0. Where a line of `pnpm-workspace.yaml` or a required check of the kit is *changed*, or a kit entry moved to another list where it does not fit, there are two lines: the kit's that is missing, and the other one that is not allowed. "Each" means one named test per case. The tests do not ship.
 
 **`package.json`, what an app may do**
 
@@ -197,13 +197,13 @@ As in [check-kit](check-kit.md): each test runs `check-kit.mjs` offline as the w
 - **check-kit-shared/AC-18** (risk) — Given in `pnpm-workspace.yaml` an entry in each list, one before the kit's, `'@own/x': true`, `"@own/x@1.2.3": false`, `- '@own/x@1.2.3 || 1.2.4'`, a comment behind and above an entry, a list the kit does not have, `- semver@5.7.2` next to the kit's `semver@6.3.1`, and changed comments of the kit, then each is green. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-19** (risk) — Given in `pnpm-workspace.yaml` a kit line that is changed, removed or moved, then each is red with that line. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-20** (risk) — Given the header `minimumReleaseAgeExclude:` directly below `packages:`, `trustPolicyExclude:` or `allowBuilds:`, before the kit's entry, then each is red with that entry as a missing kit line, and for `packages` and `allowBuilds` also as a line that is not allowed; between two keys, with an own entry, it is green. Test: `test/scripts/check-kit-lists.test.ts` (new)
-- **check-kit-shared/AC-21** (risk) — Given an extra line `overrides:`, `patchedDependencies:`, `dangerouslyAllowAllBuilds: true`, `---`, `...`, `<<: {a: true}`, `- |`, `- &a own@1.2.3`, `minimumReleaseAgeExclude: [own@1.2.3]`, an entry in `packages`, one with four spaces, `"*": true`, `- "@own/*"`, `- own`, `- own@^1.2.3`, `"@own/x"@1.2.3: true` or a text with two kinds of quotes, then each is red with that line. Test: `test/scripts/check-kit-lists.test.ts` (new)
+- **check-kit-shared/AC-21** (risk) — Given an extra line `overrides:`, `patchedDependencies:`, `dangerouslyAllowAllBuilds: true`, `---`, `...`, `<<: {a: true}`, `- |`, `- &a own@1.2.3`, `minimumReleaseAgeExclude: [own@1.2.3]`, an entry in `packages`, one with four spaces, `"*": true`, `- "@own/*"`, `- own`, `- own@^1.2.3`, `"@own/x"@1.2.3: true`, `own: true#x` or a text with two kinds of quotes, then each is red with that line. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-22** (risk) — Given a second `lefthook` in `allowBuilds`, bare, quoted or with a version, `- 'semver@6.3.1'` next to the kit's, an own entry twice, once quoted, or a list twice, then each is red as standing there twice. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-23** (risk) — Given in `pnpm-workspace.yaml` and in `osv-scanner.toml` a CRLF, a BOM, and a comment with CR, a tab, U+0085, U+2028 or U+202E, then each is red with the number of the character. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-24** (risk) — Given, below `trustPolicy: no-downgrade` and at the end of `osv-scanner.toml`, a line with only U+00A0 and one with U+00A0 before `#`, then each is red as a line that is not allowed. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-25** (risk) — Given one and two own blocks after those of the kit in `osv-scanner.toml`, with comments and blank lines, then each is green. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-26** (risk) — Given in `osv-scanner.toml` a line of the kit that is changed or gone, or an own block before the kit's, then each is red with the first kit line that is not in its place. Test: `test/scripts/check-kit-lists.test.ts` (new)
-- **check-kit-shared/AC-27** (risk) — Given an own block without `ignoreUntil`, without `reason`, with a fifth line, with a `"""` text, with `id = "*"`, with `ignoreUntil = 2027-01-31`, or a `[[PackageOverrides]]`, then each is red with the first line that does not fit. Test: `test/scripts/check-kit-lists.test.ts` (new)
+- **check-kit-shared/AC-27** (risk) — Given an own block without `ignoreUntil`, without `reason` with a block after it, without `reason` at the end of the file, with a comment behind a line, with a fifth line, with a `"""` text, with `id = "*"`, with `ignoreUntil = 2027-01-31`, or a `[[PackageOverrides]]`, then each is red with the first line that does not fit. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-28** (risk) — Given an own block with the id of the kit's or of another own block, then each is red as standing there twice. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-29** (risk) — Given an own required check first, in the middle or last in the ruleset, and other spaces and order of keys, then each is green, and `rulesetProblems()` of `starter/scripts/github-ruleset.mjs` finds nothing in it. Test: `test/scripts/check-kit-lists.test.ts` (new)
 - **check-kit-shared/AC-30** (risk) — Given a ruleset without a check of the kit, or with another `integration_id` for one, then each is red with that check as missing. Test: `test/scripts/check-kit-lists.test.ts` (new)
@@ -254,7 +254,7 @@ One line per difference, each after `- `, first the card and then the files in t
 | Other form | `package.json: <package> must be a plain version, <version> or higher` | 14 |
 | Character | `<file>: holds the character U+<hex>, which can start a new line or hide. Use plain spaces and newlines.` | 23 |
 | Kit line | `<file>: the line of the kit is missing or in another place: <line>` | 19, 20, 26 |
-| Extra line | `pnpm-workspace.yaml: not allowed: <line>. An app adds only entries to allowBuilds, trustPolicyExclude and minimumReleaseAgeExclude, each with an exact version (allowBuilds also without).` | 21, 24 |
+| Extra line | `pnpm-workspace.yaml: not allowed: <line>. An app adds only entries to allowBuilds, trustPolicyExclude and minimumReleaseAgeExclude, each with an exact version (allowBuilds also without).` | 19, 20, 21, 24 |
 | Extra line | `osv-scanner.toml: not allowed: <line>. An app adds only [[IgnoredVulns]] after those of the kit, with id, ignoreUntil (2027-01-31T00:00:00Z) and reason, one line each.` | 24, 27 |
 | Twice | `<file>: <entry> stands there twice` | 22, 28, 33 |
 | Check of the kit gone | `.github/ruleset.json: the required check <name> of the kit is missing` | 30 |
@@ -262,7 +262,8 @@ One line per difference, each after `- `, first the card and then the files in t
 | Form of an own check | `.github/ruleset.json: an own required check has a context and integration_id 15368, nothing else: <name>` | 32 |
 | Own config | `<path>: hides a setting of the kit from <tool>. Take it out; does the kit lack something, report it as a kit lesson.` | 34 |
 
-- **When a kit line of `pnpm-workspace.yaml` is gone, only that is named**, not every line after it: missing lines and extra lines are found apart, and the order is looked at only when both are fine.
+- **One line ends the judgment of that file:** the first forbidden character, a `package.json` that is not in its plain form, and a file that is no JSON object. The rest of it is not judged, so CRLF gives one line and not one per line of the kit.
+- **When a kit line of `pnpm-workspace.yaml` is gone, only that is named**, not every line after it: missing lines and extra lines are found apart, and the order is looked at only when both are fine. Then the first line of the kit that is not in its place is named, once, also when a whole key moved.
 - **A kit package that the app holds back** is red as older. At an update the higher version wins (§3), so an app that cannot follow a major waits with the update.
 - **Two PRs that cross.** As in [check-kit](check-kit.md): the next PR is red and names it.
 - **Raising a kit package by hand** keeps its form: with the kit's settings `pnpm add zod@latest` wrote the exact version over an exact one, and `pnpm update --latest` kept the `~` of TypeScript (tried). Only a new package gets a `^`.
@@ -336,6 +337,6 @@ Not tried: Docker (no daemon), what osv-scanner does with a second entry for one
 
 No question is open. OV-1 and OV-2 follow the recommendation of the architect; the owner has not decided them. The PR names both, and the owner can still change them before landing.
 
-- **OV-1 ✅ decided** — For now closed, although a real app could want them. In `package.json`: `browserslist`, `sideEffects`, `optionalDependencies`, `peerDependencies`. In `pnpm-workspace.yaml`: `overrides` (`pnpm audit --fix` writes them), `patchedDependencies` (`pnpm patch-commit` writes them), `catalog`, `packageExtensions`, and a release-age exception for all own packages (`@own/*`). The way out is a kit lesson. Opening one later breaks no app, closing one later does.
-- **OV-2 ✅ decided** — For now refused, although a real app could want them: `lefthook-local.yml` (own git hooks), `.betterleaksignore` (a false alarm in the secret scan) and a `package.json` in a folder (a second package). Each can switch off a check of the kit unseen, and the kit is one package.
+- **OV-1 ✅ decided** — For now closed, although a real app could want them. In `package.json`: `browserslist`, `sideEffects`, `optionalDependencies`, `peerDependencies`. In `pnpm-workspace.yaml`: `overrides` (`pnpm audit --fix` writes them), `patchedDependencies` (`pnpm patch-commit` writes them), `catalog`, `packageExtensions`, and a release-age exception for all own packages (`@own/*`). The way out is a kit lesson. Opening one later breaks no app, closing one later does. Chosen by the main session on the advice of the architect; the owner decides by landing.
+- **OV-2 ✅ decided** — For now refused, although a real app could want them: `lefthook-local.yml` (own git hooks), `.betterleaksignore` (a false alarm in the secret scan) and a `package.json` in a folder (a second package). Each can switch off a check of the kit unseen, and the kit is one package. Chosen by the main session; the owner decides by landing.
 - **OV-3 ✅ decided** — Technical choices, not decisions of the owner: `better-auth` counts as tied, because a kit file holds its version; tied scripts are derived; three scripts of the starter start their tool by its file; the rule for Renovate comes in this PR; only a kit release moves the kit's own exception in `osv-scanner.toml`. The PR names them.
