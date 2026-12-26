@@ -8,8 +8,11 @@
 // owner's account; the ruleset has no code owner review). This script and the guard hook stop mistakes; the agent
 // can edit its local copy of this script, so they are not a boundary. The owner reviewing and landing owner-path PRs
 // in the GitHub UI is the real control. This script never reads the ruleset's bypass or approvals.
+// `gh` and `git` start only from the absolute folders of PATH that are no node_modules/.bin, `gh` asks github.com, and
+// only an origin on github.com counts: `git@github.com:<owner>/<repo>`, or an https or ssh URL (spec kit-script-input).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 
 const SHA = /^[0-9a-f]{40}$/;
 const MAX_PAGES = 10;
@@ -244,10 +247,37 @@ export function numberFrom(args) {
   return Number(args[0]);
 }
 
+/** @param {string} entry of PATH; an empty or relative one means the working directory */
+const isProgramFolder = (entry) => path.isAbsolute(entry) && !/\/node_modules\/\.bin\/?$/.test(path.normalize(entry));
+
+/**
+ * The environment for `gh` and `git` (spec kit-script-input). PATH is left out when no folder remains: an empty PATH
+ * searches the working directory, without one the system default folders are searched.
+ * @param {Record<string, string | undefined>} env
+ * @returns {Record<string, string | undefined>}
+ */
+export function programEnv(env) {
+  const { PATH = '', ...rest } = env;
+  const folders = PATH.split(':').filter(isProgramFolder).join(':');
+  return { ...rest, ...(folders === '' ? {} : { PATH: folders }), GH_HOST: 'github.com' };
+}
+
+// Read as text, from start to end: a URL parser repairs its input, so another text than `git` uses would be judged.
+const ORIGIN = /^(?:git@github\.com:|(?:https|ssh):\/\/(?:[^\s/?#@\\]+@)?github\.com\/)([\w-]+\/[\w.-]+?)(?:\.git)?$/;
+
+/** `<owner>/<repo>` of an origin on github.com, else null. @param {string} url @returns {string | null} */
+export function originRepository(url) {
+  const name = ORIGIN.exec(url)?.[1] ?? null;
+  return name === null || /\/\.\.?$/.test(name) ? null : name;
+}
+
 /** @param {string} endpoint @returns {unknown} */
 function gh(endpoint) {
   try {
-    return JSON.parse(execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+    const env = programEnv(process.env);
+    return JSON.parse(
+      execFileSync('gh', ['api', endpoint], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] }),
+    );
   } catch (error) {
     throw new Error(`GitHub cannot be read: ${endpoint}`, { cause: error });
   }
@@ -255,7 +285,7 @@ function gh(endpoint) {
 
 /** @param {...string} args */
 function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+  return execFileSync('git', args, { encoding: 'utf8', env: programEnv(process.env) }).trim();
 }
 
 /** The `gh` arguments of the squash; `sha` is the head that was checked. @param {{ repo: string, prNumber: number, head: string }} options @returns {string[]} */
@@ -266,14 +296,13 @@ export function mergeArgs({ repo, prNumber, head }) {
 
 function main() {
   const prNumber = numberFrom(process.argv.slice(2));
-  const url = git('remote', 'get-url', 'origin');
-  const match = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/.exec(url);
-  if (match === null) throw new Error('origin is not a GitHub repository');
-  const repo = match[1] ?? '';
+  const repo = originRepository(git('remote', 'get-url', 'origin'));
+  if (repo === null) throw new Error('origin is not a GitHub repository');
   const head = git('rev-parse', 'HEAD');
   const { reasons } = judgeMerge(gh, { repo, prNumber, head });
   if (reasons.length > 0) throw new Error(`No merge:\n${reasons.map((r) => `- ${r}`).join('\n')}`);
-  execFileSync('gh', mergeArgs({ repo, prNumber, head }), { stdio: ['ignore', 'pipe', 'inherit'] });
+  const env = programEnv(process.env);
+  execFileSync('gh', mergeArgs({ repo, prNumber, head }), { env, stdio: ['ignore', 'pipe', 'inherit'] });
   console.log(`PR #${String(prNumber)} merged at ${head}. Report PR and SHA in the thread and follow the CI on main.`);
 }
 
