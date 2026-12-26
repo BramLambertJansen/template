@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import pg from 'pg';
+import { accountPaths } from '../../src/shared/account.ts';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
 
@@ -15,6 +16,7 @@ const auth = createAuth({
   secret: required('AUTH_SECRET'),
   databaseUrl: required('AUTH_DATABASE_URL'),
   sendInvitation: () => Promise.resolve(),
+  paths: accountPaths,
 });
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 
@@ -104,7 +106,7 @@ export async function invitationLink(email: string): Promise<string> {
     if (id !== null) {
       const message: unknown = await (await fetch(`${base}/api/v1/message/${id}`)).json();
       const text = typeof message === 'object' && message !== null && 'Text' in message ? String(message.Text) : '';
-      const link = /https?:\/\/\S+\/uitnodiging\?token=\S+/.exec(text)?.[0];
+      const link = new RegExp(`https?://\\S+${accountPaths.invitation}\\?token=\\S+`).exec(text)?.[0];
       if (link !== undefined) return new URL(link).pathname + new URL(link).search;
     }
     await new Promise((resolve) => setTimeout(resolve, 100));

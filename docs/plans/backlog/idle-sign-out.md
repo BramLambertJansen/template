@@ -12,6 +12,8 @@ Assumptions: the warning comes 2 minutes beforehand (piece 1); 12 hours stays th
 
 ## Pieces
 
+Piece 1 is built: [idle-sign-out](../../template/specs/idle-sign-out.md).
+
 ```text
 1. Be signed out after the time the app picks, with a warning beforehand
 Gives: an app with sensitive data picks for example 30 minutes; other apps notice no shorter time.

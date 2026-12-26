@@ -100,7 +100,29 @@ export const accountTexts = {
     sent: (email: string) => `Uitnodiging voor ${email} staat klaar om te versturen.`,
     exists: 'Er bestaat al een account met dit e-mailadres.',
   },
+  invitation: {
+    title: 'Wachtwoord instellen',
+    passwordLabel: 'Wachtwoord',
+    repeat: 'Wachtwoord herhalen',
+    help: 'Minstens 12 tekens.',
+    submit: 'Wachtwoord instellen',
+    // Spec accountbeheer-uitbreiding: the same page through a reset link (`/uitnodiging?soort=reset`).
+    resetTitle: 'Nieuw wachtwoord instellen',
+  },
+  // Only the label that the screens of core share with the login page of the app.
+  login: {
+    visibilityLabel: 'Wachtwoord tonen',
+  },
   signOut: {
     notLoaded: 'Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.',
+  },
+  // Spec idle-sign-out: the warning before the automatic sign-out and the text while leaving.
+  idleSignOut: {
+    title: 'Ben je er nog?',
+    description: (time: string) =>
+      `Je wordt om ${time} automatisch uitgelogd, omdat je een tijd niets hebt gedaan. Wat je nog niet hebt opgeslagen, gaat dan verloren.`,
+    stay: 'Ingelogd blijven',
+    signOut: 'Uitloggen',
+    ended: 'Je sessie is verlopen. Log opnieuw in.',
   },
 } as const;

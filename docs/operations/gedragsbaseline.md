@@ -104,7 +104,7 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
   `intake.md` and every spec that holds trials. A task that needs such a file gets it with `--keep <path>`, such as `plugins/evals/debug/tasks.md` for skill-sharpen task 2; the PR names it.
 - A task that needs history, such as a merge conflict: `git init <copy>` and `git -C <copy> pull <path of the worktree> <commit>` instead; the PR then says that the answer was in the copy. Never `git clone`: that
   leaves a remote to the real repository.
-- App: `node scripts/kit/starter-assemble.mjs <copy>`, then `git init <copy>` and a first commit. For the old text, run the script inside a template copy of that commit.
+- App: `node scripts/kit/starter-assemble.mjs <copy> --trial`, then `git init <copy>` and a first commit. For the old text, run the script inside a template copy of that commit.
 - Check that `git -C <copy> remote` prints nothing.
 - Put `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, in an app also `CLAUDE.kit.md` and `CLAUDE.app.md`, together in one file `<extra>` with `cat`, for a path rule that rule too. `<extra>` and `<out>.jsonl` stand outside the copy, with
   their full path, so the run does not find them.

@@ -118,7 +118,15 @@ export default defineConfig(({ command, mode }) => {
       rolldownOptions: {
         output: {
           codeSplitting: {
-            groups: [{ name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ }],
+            groups: [
+              { name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
+              // zod together with its setting: a chunk with a schema imports this one, so the setting always comes first.
+              // Apart from each other a shared chunk creates its schemas before the entry sets `jitless`, and the CSP reports it.
+              {
+                name: 'zod',
+                test: /[\\/](?:node_modules[\\/]zod[\\/]|src[\\/]core[\\/]web[\\/]lib[\\/]zod-config\.ts)/,
+              },
+            ],
           },
         },
       },

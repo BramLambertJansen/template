@@ -1,5 +1,10 @@
-import type { Pool } from 'pg';
-import { AUTH_RATE_LIMIT_KEEP_SECONDS, MAX_PURGE_BATCH, SESSION_ABSOLUTE_SECONDS } from '../../shared/limits.ts';
+import type { Pool, PoolClient } from 'pg';
+import {
+  AUTH_RATE_LIMIT_KEEP_SECONDS,
+  MAX_PURGE_BATCH,
+  SESSION_ABSOLUTE_SECONDS,
+  SESSION_IDLE_SECONDS,
+} from '../../shared/limits.ts';
 import { drainBatches } from '../jobs/drain.ts';
 import { CORE_JOB_KEYS, JOB_LOCK_NAMESPACE } from '../jobs/lock.ts';
 
@@ -34,9 +39,22 @@ const EXPIRED = {
 
 type Target = (typeof EXPIRED)[keyof typeof EXPIRED];
 
+// Sessions that end too late (spec idle-sign-out): written under a longer idle time than the app has now, or without
+// rememberMe (a fixed 24 hours in Better Auth). $1 = the idle time, $2 = the idle time plus the margin, $3 = batch size.
+const SHORTEN = `update better_auth.session set "expiresAt" = pg_catalog.now() + pg_catalog.make_interval(secs => $1)
+  where ctid = any (array(select ctid from better_auth.session
+    where "expiresAt" > pg_catalog.now() + pg_catalog.make_interval(secs => $2) limit $3))`;
+// Absorbs a clock difference between the server, which writes expiresAt, and the database.
+const SHORTEN_MARGIN_SECONDS = 60;
+
 // One batch in its own transaction on the pool of Better Auth (auth_service), under the lock of core.purge_auth: held
 // by another instance → null (skip until the next round).
-async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
+// before: runs in the same transaction, after the lock and before the delete.
+async function purgeBatch(
+  pool: Pool,
+  target: Target,
+  before?: (client: PoolClient) => Promise<unknown>,
+): Promise<number | null> {
   const client = await pool.connect();
   let destroy = false;
   try {
@@ -49,6 +67,7 @@ async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
       await client.query('rollback');
       return null;
     }
+    await before?.(client);
     const result = await client.query(
       `delete from ${target.table} where ctid = any (array(select ctid from ${target.table} where ${target.where} limit $2))`,
       [target.seconds, MAX_PURGE_BATCH],
@@ -69,11 +88,16 @@ async function purgeBatch(pool: Pool, target: Target): Promise<number | null> {
 // Cleanup of better_auth (ADR 0050 point 3): sessions, verifications and rate-limit rows, per table in batches of
 // MAX_PURGE_BATCH, at most MAX_PURGE_BATCHES_PER_ROUND per table. Only here: rows of better_auth belong to Better Auth
 // and only src/core/api/auth touches them as auth_service (R-DB-13). signal: the process stops, no new batch.
-export function createPurgeExpired(pool: Pool): (signal?: AbortSignal) => Promise<PurgeReport> {
-  const purge = async (target: Target, signal: AbortSignal | undefined) =>
-    (await drainBatches(() => purgeBatch(pool, target), signal === undefined ? {} : { signal })).deleted;
+export function createPurgeExpired(
+  pool: Pool,
+  idleSeconds: number = SESSION_IDLE_SECONDS,
+): (signal?: AbortSignal) => Promise<PurgeReport> {
+  const shorten = (client: PoolClient) =>
+    client.query(SHORTEN, [idleSeconds, idleSeconds + SHORTEN_MARGIN_SECONDS, MAX_PURGE_BATCH]);
+  const purge = async (target: Target, signal: AbortSignal | undefined, before?: typeof shorten) =>
+    (await drainBatches(() => purgeBatch(pool, target, before), signal === undefined ? {} : { signal })).deleted;
   return async (signal) => ({
-    session: await purge(EXPIRED.session, signal),
+    session: await purge(EXPIRED.session, signal, shorten),
     verification: await purge(EXPIRED.verification, signal),
     rateLimit: await purge(EXPIRED.rateLimit, signal),
   });

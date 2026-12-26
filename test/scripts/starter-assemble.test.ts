@@ -85,7 +85,7 @@ describe('assemble (fake repo)', () => {
     const repo = fakeRepo();
     const target = path.join(tmp(), 'out');
 
-    const result = assemble(target, { repo });
+    const result = assemble(target, { repo, trial: true });
 
     expect(readFileSync(path.join(target, 'a.txt'), 'utf8')).toBe('a');
     expect(readFileSync(path.join(target, 'docs/gouden-pad.md'), 'utf8')).toBe('app golden path');
@@ -95,7 +95,8 @@ describe('assemble (fake repo)', () => {
     expect(existsSync(path.join(target, '.claude/settings.json'))).toBe(true);
     expect(result.overridden.sort()).toEqual(['CLAUDE.md', 'docs/gouden-pad.md']);
     expect(result.copied).toBe(3);
-    expect(result.overlaid).toBe(5);
+    // Three replace nothing, two replace a manifest file, one is the list of classes.
+    expect(result.overlaid).toBe(6);
     expect(result.total).toBe(listAll(target).length);
   });
 
@@ -103,13 +104,15 @@ describe('assemble (fake repo)', () => {
     const repo = fakeRepo();
     const target = path.join(tmp(), 'out');
 
-    assemble(target, { repo });
+    assemble(target, { repo, trial: true });
 
     expect(listAll(target).sort()).toEqual(
       [
         '.claude/hooks/guard.mjs',
         '.claude/settings.json',
         '.github/CODEOWNERS',
+        '.kit/classes.json',
+        '.kit/owned.json',
         'CLAUDE.md',
         'a.txt',
         'docs/gouden-pad.md',
@@ -117,14 +120,13 @@ describe('assemble (fake repo)', () => {
     );
     expect(existsSync(path.join(target, 'unlisted.txt'))).toBe(false);
     expect(existsSync(path.join(target, 'starter'))).toBe(false);
-    expect(existsSync(path.join(target, '.kit'))).toBe(false);
   });
 
   test('accepts an existing empty target', () => {
     const repo = fakeRepo();
     const target = tmp();
 
-    expect(() => assemble(target, { repo })).not.toThrow();
+    expect(() => assemble(target, { repo, trial: true })).not.toThrow();
   });
 
   test('refuses a non-empty target, unless --force', () => {
@@ -132,9 +134,9 @@ describe('assemble (fake repo)', () => {
     const target = tmp();
     put(target, 'existing.txt', 'x');
 
-    expect(() => assemble(target, { repo })).toThrow(/not empty/);
+    expect(() => assemble(target, { repo, trial: true })).toThrow(/not empty/);
     expect(existsSync(path.join(target, 'a.txt'))).toBe(false);
-    assemble(target, { repo, force: true });
+    assemble(target, { repo, trial: true, force: true });
     expect(existsSync(path.join(target, 'a.txt'))).toBe(true);
     expect(existsSync(path.join(target, 'existing.txt'))).toBe(true);
   });
@@ -142,8 +144,8 @@ describe('assemble (fake repo)', () => {
   test('refuses a target inside the repo (and the repo itself)', () => {
     const repo = fakeRepo();
 
-    expect(() => assemble(path.join(repo, 'out'), { repo, force: true })).toThrow(/inside the repo/);
-    expect(() => assemble(repo, { repo, force: true })).toThrow(/inside the repo/);
+    expect(() => assemble(path.join(repo, 'out'), { repo, trial: true, force: true })).toThrow(/inside the repo/);
+    expect(() => assemble(repo, { repo, trial: true, force: true })).toThrow(/inside the repo/);
     expect(existsSync(path.join(repo, 'out'))).toBe(false);
   });
 
@@ -152,7 +154,7 @@ describe('assemble (fake repo)', () => {
     const target = path.join(tmp(), 'file');
     writeFileSync(target, 'x');
 
-    expect(() => assemble(target, { repo })).toThrow(/not a directory/);
+    expect(() => assemble(target, { repo, trial: true })).toThrow(/not a directory/);
   });
 
   test.each([['../escape.txt'], ['/etc/passwd'], ['a/../a.txt'], ['missing.txt']])(
@@ -161,7 +163,7 @@ describe('assemble (fake repo)', () => {
       const repo = fakeRepo();
       put(repo, '.kit/starter.json', JSON.stringify({ files: [bad] }));
 
-      expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/manifest/);
+      expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/manifest/);
     },
   );
 
@@ -169,7 +171,7 @@ describe('assemble (fake repo)', () => {
     const repo = fakeRepo();
     symlinkSync('/etc/hostname', path.join(repo, 'starter/link'));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/symlink/);
   });
 });
 
@@ -179,14 +181,14 @@ describe('the real repo', () => {
 
     const target = path.join(tmp(), 'out');
 
-    const result = assemble(target, { repo: REAL_REPO });
+    const result = assemble(target, { repo: REAL_REPO, trial: true });
 
     const landed = new Set(listAll(target));
     const manifest = manifestFiles(REAL_REPO);
     for (const rel of manifest) expect(landed.has(rel), rel).toBe(true);
     const starterFiles = listAll(path.join(REAL_REPO, 'starter')).map((rel) => overlayTarget(rel));
-    // Spec starter-release: the assembly derives the release notes.
-    const derived = ['.kit/release-notes.md'];
+    // Specs starter-release and app-knows-its-kit: the assembly makes these itself.
+    const derived = ['.kit/release-notes.md', '.kit/classes.json', '.kit/owned.json'];
     expect([...landed].sort()).toEqual([...new Set([...manifest, ...starterFiles, ...derived])].sort());
     expect(result.total).toBe(landed.size);
   });
@@ -196,7 +198,7 @@ describe('the real repo', () => {
 
     const target = path.join(tmp(), 'out');
 
-    assemble(target, { repo: REAL_REPO });
+    assemble(target, { repo: REAL_REPO, trial: true });
 
     for (const [landed, source] of [
       ['docs/gouden-pad.md', 'starter/docs/gouden-pad.md'],
@@ -215,7 +217,7 @@ describe('the real repo', () => {
 
     const target = path.join(tmp(), 'out');
 
-    assemble(target, { repo: REAL_REPO });
+    assemble(target, { repo: REAL_REPO, trial: true });
 
     const kitOnly: [string, RegExp, [string, ...string[]]][] = [
       ['--van-pr', /--van-pr|--from-pr/, ['--van-pr', '--from-pr']],
@@ -252,7 +254,7 @@ describe('the real repo', () => {
 
     const target = path.join(tmp(), 'out');
 
-    assemble(target, { repo: REAL_REPO });
+    assemble(target, { repo: REAL_REPO, trial: true });
 
     for (const rel of ['scripts/db-generate.sh', 'scripts/check-snapshot.sh'])
       expect(statSync(path.join(target, rel)).mode & 0o111, rel).not.toBe(0);
@@ -265,9 +267,9 @@ describe('the real repo', () => {
     const target = path.join(tmp(), 'out');
     const script = path.join(REAL_REPO, 'scripts/kit/starter-assemble.mjs');
 
-    const ok = spawnSync('node', [script, target], { encoding: 'utf8' });
+    const ok = spawnSync('node', [script, target, '--trial'], { encoding: 'utf8' });
     const bad = spawnSync('node', [script], { encoding: 'utf8' });
-    const again = spawnSync('node', [script, target], { encoding: 'utf8' });
+    const again = spawnSync('node', [script, target, '--trial'], { encoding: 'utf8' });
 
     expect(ok.status).toBe(0);
     expect(ok.stdout).toContain('manifest files copied');
@@ -278,12 +280,13 @@ describe('the real repo', () => {
 });
 
 describe('starter CI', () => {
-  test('the job names of all workflows that run on a PR are exactly the required checks of the ruleset', () => {
+  // CHANGED (check-kit, R-TEST-02): `check:kit` runs on pull_request_target, so that trigger counts as well.
+  test('check-kit/AC-34: the job names of all workflows that run on a PR are exactly the required checks', () => {
     const ruleset = readFileSync(path.join(REAL_REPO, 'starter/github/ruleset.json'), 'utf8');
     const map = path.join(REAL_REPO, 'starter/github/workflows');
     const onPr = readdirSync(map)
       .map((file) => readFileSync(path.join(map, file), 'utf8'))
-      .filter((text) => /^ {2}pull_request:/m.test(text));
+      .filter((text) => /^ {2}pull_request(?:_target)?:/m.test(text));
     const contexts = [...ruleset.matchAll(/"context":\s*"([^"]+)"/g)].map((m) => m[1] ?? '');
     const names = onPr.flatMap((text) => {
       const literal = [...text.matchAll(/^ {4}name: (?!\$\{\{)(.+)$/gm)].map((m) => (m[1] ?? '').trim());
@@ -293,8 +296,10 @@ describe('starter CI', () => {
       return [...literal, ...matrix];
     });
 
-    expect(contexts).toEqual(expect.arrayContaining(['image', 'osv-scanner']));
+    expect(contexts).toEqual(expect.arrayContaining(['check:kit', 'image', 'osv-scanner']));
     expect(names.sort()).toEqual([...contexts].sort());
+    // 15368 is GitHub Actions: no other app can report the check.
+    expect(ruleset).toContain('{ "context": "check:kit", "integration_id": 15368 }');
   });
 });
 
@@ -344,8 +349,15 @@ describe('trees and rootFiles', () => {
 
     expect(manifestFiles(repo)).toEqual(['one.txt', 'root.json', 'src/a.ts', 'src/deep/b.ts']);
     const target = path.join(tmp(), 'out');
-    assemble(target, { repo });
-    expect(listAll(target).sort()).toEqual(['one.txt', 'root.json', 'src/a.ts', 'src/deep/b.ts']);
+    assemble(target, { repo, trial: true });
+    expect(listAll(target).sort()).toEqual([
+      '.kit/classes.json',
+      '.kit/owned.json',
+      'one.txt',
+      'root.json',
+      'src/a.ts',
+      'src/deep/b.ts',
+    ]);
   });
 
   test('a file listed twice (files and tree) lands once', () => {
@@ -393,7 +405,7 @@ describe('symlinks', () => {
     rmSync(path.join(repo, 'a.txt'));
     symlinkSync(path.join(outside, 'real.txt'), path.join(repo, 'a.txt'));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/a\.txt is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/a\.txt is a symlink/);
   });
 
   test('a manifest file below a symlinked directory is refused', () => {
@@ -402,7 +414,7 @@ describe('symlinks', () => {
     put(outside, 'inner.txt', 'x');
     put(repo, '.kit/starter.json', JSON.stringify({ files: ['linked/inner.txt'] }));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/linked is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/linked is a symlink/);
   });
 
   test('a rootFile that is a symlink is refused', () => {
@@ -410,7 +422,7 @@ describe('symlinks', () => {
     symlinkSync(path.join(outside, 'real.txt'), path.join(repo, 'root.json'));
     put(repo, '.kit/starter.json', JSON.stringify({ rootFiles: ['root.json'] }));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/root\.json is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/root\.json is a symlink/);
   });
 
   test('a tree root that is a symlink is refused', () => {
@@ -418,7 +430,7 @@ describe('symlinks', () => {
     symlinkSync(outside, path.join(repo, 'tree'));
     put(repo, '.kit/starter.json', JSON.stringify({ trees: [{ path: 'tree' }] }));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/tree is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/tree is a symlink/);
   });
 
   test('a tree root below a symlinked directory is refused', () => {
@@ -427,7 +439,7 @@ describe('symlinks', () => {
     symlinkSync(outside, path.join(repo, 'via'));
     put(repo, '.kit/starter.json', JSON.stringify({ trees: [{ path: 'via/sub' }] }));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/via is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/via is a symlink/);
   });
 
   test('a starter/ root that is a symlink is refused', () => {
@@ -435,14 +447,14 @@ describe('symlinks', () => {
     rmSync(path.join(repo, 'starter'), { recursive: true });
     symlinkSync(outside, path.join(repo, 'starter'));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/starter is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/starter is a symlink/);
   });
 
   test('a symlinked directory inside starter/ is refused', () => {
     const { repo, outside } = setup();
     symlinkSync(outside, path.join(repo, 'starter/linkdir'));
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(/linkdir is a symlink/);
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(/linkdir is a symlink/);
   });
 
   test('a target that is a symlink is refused, even to an empty directory', () => {
@@ -452,7 +464,7 @@ describe('symlinks', () => {
     const target = path.join(tmp(), 'link');
     symlinkSync(empty, target);
 
-    expect(() => assemble(target, { repo })).toThrow(/target .* is a symlink/);
+    expect(() => assemble(target, { repo, trial: true })).toThrow(/target .* is a symlink/);
     expect(readdirSync(empty)).toEqual([]);
   });
 
@@ -461,7 +473,7 @@ describe('symlinks', () => {
     const target = tmp();
     symlinkSync(outside, path.join(target, 'docs'));
 
-    expect(() => assemble(target, { repo, force: true })).toThrow(/docs is a symlink/);
+    expect(() => assemble(target, { repo, trial: true, force: true })).toThrow(/docs is a symlink/);
     expect(existsSync(path.join(outside, 'gouden-pad.md'))).toBe(false);
     expect(existsSync(path.join(target, 'a.txt'))).toBe(false);
   });
@@ -471,7 +483,7 @@ describe('symlinks', () => {
     const target = tmp();
     symlinkSync(path.join(outside, 'real.txt'), path.join(target, 'a.txt'));
 
-    expect(() => assemble(target, { repo, force: true })).toThrow(/a\.txt is a symlink/);
+    expect(() => assemble(target, { repo, trial: true, force: true })).toThrow(/a\.txt is a symlink/);
     expect(readFileSync(path.join(outside, 'real.txt'), 'utf8')).toBe('outside');
   });
 
@@ -480,15 +492,15 @@ describe('symlinks', () => {
     const link = path.join(tmp(), 'to-repo');
     symlinkSync(repo, link);
 
-    expect(() => assemble(path.join(link, 'out'), { repo })).toThrow(/inside the repo/);
+    expect(() => assemble(path.join(link, 'out'), { repo, trial: true })).toThrow(/inside the repo/);
     expect(existsSync(path.join(repo, 'out'))).toBe(false);
   });
 
   test('a directory named ..foo inside the repo is inside; a sibling of the repo is not', () => {
     const { repo } = setup();
 
-    expect(() => assemble(path.join(repo, '..foo'), { repo })).toThrow(/inside the repo/);
-    expect(() => assemble(`${repo}-sibling`, { repo })).not.toThrow();
+    expect(() => assemble(path.join(repo, '..foo'), { repo, trial: true })).toThrow(/inside the repo/);
+    expect(() => assemble(`${repo}-sibling`, { repo, trial: true })).not.toThrow();
     rmSync(`${repo}-sibling`, { recursive: true, force: true });
   });
 });
@@ -511,31 +523,28 @@ describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a
     const target = path.join(tmp(), 'out');
     const without = path.join(tmp(), 'out');
 
-    assemble(target, { repo: suppressedRepo([FILE]) });
-    const result = assemble(without, { repo: suppressedRepo([]) });
+    assemble(target, { repo: suppressedRepo([FILE]), trial: true });
+    const result = assemble(without, { repo: suppressedRepo([]), trial: true });
 
     const kept = { 'sub/b.txt': entry(2), 'c.txt': entry(4), 'a.txt': entry(3) };
     expect(readFileSync(path.join(target, FILE), 'utf8')).toBe(`${JSON.stringify(kept, null, 2)}\n`);
-    expect(listAll(without).sort()).toEqual(['a.txt', 'c.txt', 'sub/b.txt']);
-    expect(result.total).toBe(3);
+    expect(listAll(without).sort()).toEqual(['.kit/classes.json', '.kit/owned.json', 'a.txt', 'c.txt', 'sub/b.txt']);
+    expect(result.total).toBe(5);
   });
 
-  test('kit-app-parts/AC-87: seed entries are the three of the account code, and every entry is in the starter', () => {
+  // CHANGED (check-kit, R-TEST-02): the last three seed entries are solved at the source.
+  test('kit-app-parts/AC-87: no entry names a seed file or a file outside the starter', () => {
     if (!inTemplate(REAL_REPO)) return;
 
     const target = path.join(tmp(), 'out');
 
-    assemble(target, { repo: REAL_REPO });
+    assemble(target, { repo: REAL_REPO, trial: true });
 
     const landed: unknown = JSON.parse(readFileSync(path.join(target, FILE), 'utf8'));
     const { classes } = plan(REAL_REPO);
     const files = typeof landed === 'object' && landed !== null ? Object.keys(landed) : [];
     expect(files.filter((rel) => !classes.has(rel))).toEqual([]);
-    const seed = files.filter((rel) => classes.get(rel) === 'seed');
-    expect(seed.sort()).toEqual([
-      'src/shared/schemas/account-length-messages.test.ts',
-      'src/web/features/account/account-deel2.test.tsx',
-      'test/api/eigen-account-deel2.int.test.ts',
-    ]);
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((rel) => classes.get(rel) === 'seed')).toEqual([]);
   });
 });

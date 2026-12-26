@@ -2,6 +2,7 @@ import type { AccountContracts } from '../../shared/account/contracts.ts';
 import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { KitPermission, PermissionCheck } from '../../shared/can.ts';
 import { createGuard } from '../lib/guard.ts';
+import { invitationSearch } from './invitation/search.ts';
 import { createSession } from './session.ts';
 import type { AccountRouterContext, AccountTexts, AccountWeb } from './types.ts';
 
@@ -33,6 +34,7 @@ export function createAccountWeb(config: {
     ...session,
     routes: {
       accounts: { beforeLoad: guard('accounts:read'), validateSearch: contracts.accountsSearch.web },
+      invitation: { validateSearch: invitationSearch },
     },
     texts,
     paths,

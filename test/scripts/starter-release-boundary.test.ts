@@ -1,9 +1,11 @@
 // Spec starter-release, "Roles and who sees what": the other GitHub scripts stay bound to `origin`, and only the release
-// script names the starter.
+// script and the birth card (spec app-knows-its-kit) name the starter.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { ASSEMBLER_FILES } from '../../scripts/kit/starter-release.mjs';
 import { git, removeFixtures } from '../support/github-route-fixture.ts';
 import { ghCalls, scriptEnv, scriptFixture } from '../support/github-route-stub.ts';
 
@@ -42,7 +44,7 @@ describe('a checkout of the starter', () => {
   });
 });
 
-test('starter-release/AC-22: only the release script under scripts/ and rails/ names the starter', () => {
+test('starter-release/AC-22: only the release script and the birth card under scripts/ and rails/ name the starter', () => {
   const files = ['scripts', 'rails'].flatMap((dir) =>
     readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
@@ -50,5 +52,26 @@ test('starter-release/AC-22: only the release script under scripts/ and rails/ n
   );
   expect(files).toContain('scripts/kit/starter-release.mjs');
   const naming = files.filter((file) => readFileSync(file, 'utf8').includes(STARTER));
-  expect(naming).toStrictEqual(['scripts/kit/starter-release.mjs']);
+  expect(naming.sort()).toStrictEqual(['scripts/kit/kit-card.mjs', 'scripts/kit/starter-release.mjs']);
+});
+
+// What decides which release an app trusts, and what is in one: a change of it is always ultra.
+const TRUSTED = [
+  ...ASSEMBLER_FILES,
+  'scripts/kit/check-kit.mjs',
+  'scripts/kit/kit-compare.mjs',
+  'starter/github/workflows/kit.yml',
+  'starter/github/ruleset.json',
+];
+
+test.each(TRUSTED)('check-kit/AC-37: %s has the level besluit-pr by its own entry, and CODEOWNERS names it', (file) => {
+  const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
+  const level = padNiveau(file, gates);
+  expect(level.besluit).toBe('besluit-pr');
+  expect(level.bronnen.besluit).toContain(file);
+  const owned = readFileSync('.github/CODEOWNERS', 'utf8')
+    .split('\n')
+    .filter((line) => !line.startsWith('#'))
+    .map((line) => line.split(/\s+/)[0]);
+  expect(owned).toContain(`/${file}`);
 });

@@ -49,7 +49,9 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
    (pgTAP per policy, integration, e2e), puts the declaration in
    `test/security/app/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
    column grants to the generated, not yet committed migration (a PR holds at most one new migration,
-   `docs/operations/agent-doorloop.md`) and builds the handlers. The steps below then apply per file.
+   `docs/operations/agent-doorloop.md`) and builds the handlers. A create on such a table is written as SQL, as in
+   `src/api/routes/files.ts` (`startFileRoute`): `tx.insert()` of Drizzle names every column, also `owner_id`, so the database refuses
+   it and the route answers 403 `FORBIDDEN`. The steps below then apply per file.
 
 `pnpm check:new-resource` proves in a temporary copy that the output passes `pnpm gate:fast`, in the template after `app:init`
 (its own job in CI, not in every `gate:fast`; ADR 0073). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`

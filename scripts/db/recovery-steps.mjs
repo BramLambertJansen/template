@@ -3,7 +3,8 @@
 // the steps and their errors. Each command guards the database and makes its own migrator pool; this module gets the
 // pool and the URLs as values (spec production-database-guard, AC-8: the scan keeps seeing every entry point).
 import { randomBytes } from 'node:crypto';
-import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
+import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
 import { APP_NAME } from '../../src/shared/app.ts';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { runWithMailOutcome } from '../../src/core/api/auth/mail-outcome.ts';
@@ -50,10 +51,12 @@ export async function openRecovery({ script, databaseUrls, authUrl }) {
   const smtpUrl = required('SMTP_URL');
   // APP_ENV is unknown here: every mail server that is not local must offer TLS.
   const sendMail = createSmtpMailer(smtpUrl, sender, { requireTls: mailNeedsTls(smtpUrl) });
+  const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
   const auth = createAuth({
     origin,
     secret: required('AUTH_SECRET'),
     databaseUrl: authUrl,
+    paths: accountPaths,
     sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
     // A reset for an account with a password sends the reset mail (1 hour, spec accountbeheer-uitbreiding); that
     // needs sendMail, otherwise sendResetPassword refuses (no fallback to the invitation).

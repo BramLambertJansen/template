@@ -214,6 +214,11 @@ export function deriveDbGenerateOverlay(source) {
         '',
       ],
       [
+        'updated; commit them with the migration."',
+        "updated; commit the first two with the migration. The third is the kit's: when it changed, a migration of this " +
+          'app changed a table of the kit: undo that with a new migration."',
+      ],
+      [
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
           '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)" \\\n' +
           '    "(docs/operations/agent-doorloop.md, \\"Migratie in de cloud\\")." >&2',
@@ -252,7 +257,11 @@ export function deriveCheckSnapshotOverlay(source) {
           '  fi\n',
         '',
       ],
-      [' (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>)', ''],
+      [
+        ' (without docker, in a cloud session: pnpm pr:snapshot <nr>, or pnpm db:generate --van-pr <nr>).',
+        ", except src/core/api/db/schema.ts: that file is the kit's. When it differs, a migration of this app changed " +
+          'a table of the kit: undo that with a new migration.',
+      ],
     ],
     file,
   );

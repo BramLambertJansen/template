@@ -56,7 +56,7 @@ describe('the assembly of the real repository', () => {
     if (!inTemplate(REPO)) return;
 
     target = mkdtempSync(path.join(tmpdir(), 'starter-release-settings-'));
-    assemble(target, { repo: REPO });
+    assemble(target, { repo: REPO, trial: true });
     files = readdirSync(target, { recursive: true, encoding: 'utf8' });
   });
   afterAll(() => {

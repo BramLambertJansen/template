@@ -39,7 +39,6 @@ describe.each([
 
   test('shows a Dutch message above the length limit', () => {
     const result = schema.safeParse(input(`${value}a`));
-    expect(result.success).toBe(false);
     expect(result.error?.issues.map((issue) => ({ path: issue.path, message: issue.message }))).toEqual([
       { path: [field], message: `Hooguit ${String(maximum)} tekens.` },
     ]);

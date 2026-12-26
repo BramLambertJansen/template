@@ -68,7 +68,6 @@
     "src/web/features/files/upload-schema.test.ts",
     "src/web/features/files/upload-schema.ts",
     "src/web/features/home/home-page.tsx",
-    "src/web/features/invitation/invitation-page.tsx",
     "src/web/features/layout/app-layout.tsx",
     "src/web/features/layout/build-info-pad.test.ts",
     "src/web/features/layout/queries.ts",
@@ -357,12 +356,6 @@
         "ac": 9
       }
     ],
-    "src/web/features/invitation/invitation-page.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 6
-      }
-    ],
     "src/web/features/layout/build-info-pad.test.ts": [
       {
         "ns": "design-system",
@@ -466,6 +459,10 @@
     }
   ],
   "removed": [
+    {
+      "file": "src/web/features/invitation/invitation-page.tsx",
+      "reason": "moved to src/core/web/account/invitation/ (spec account-module)"
+    },
     {
       "file": "src/web/features/accounts/account-delete.test.tsx",
       "reason": "moved to src/core/web/account/accounts/ (spec account-module)"

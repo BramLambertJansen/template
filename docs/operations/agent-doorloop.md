@@ -76,7 +76,7 @@ over all refusals of a session and count differently, so do not compare the two 
 
 `node scripts/kit/retro.mjs [--branch <naam>] [--transcripts <map>]` prints the whole `## Retro` block of a PR: tokens
 per role and model with their cost at list price, CI rounds and the friction part above. It reads the metrics files in `<git common dir>/agent-meting`
-(or `METING_DIR`) and the Claude Code transcripts (default `~/.claude/projects/<repo root>`), and reads the CI runs of the branch once with `gh api` (`scripts/kit/ci-runs.mjs:8`).
+(or `METING_DIR`) and the Claude Code transcripts (default `~/.claude/projects/<repo root>`), and reads the CI runs of the branch once with `gh api` (`scripts/kit/ci-runs.mjs:9`).
 It counts whole branch sessions: every session with at least one event on the branch is counted with its subagents, so also
 the work it did before the branch existed (a cloud session explores on `detached` first) and, locally, on other branches.
 A session started in another checkout has its transcripts under another project directory and adds no tokens. CI rounds
@@ -100,7 +100,8 @@ review rounds, CI red, refusals as an upper bound, refusals and subagents per ro
 target and warning threshold per scenario, the "let op" notices from 85 % of the limit of `AGENTS.md` and `CLAUDE.md`,
 and the measurements of chapters, rulebook, specs, ADRs, rules, skills and operations docs against their target value (ADR 0065;
 never red). `pnpm meting --trend` compares CI red and review rounds over the last ten merged PRs with
-the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
+the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7). A red run counts for the PR in whose period, from
+opening to merge, it started: branch names are used again.
 
 `pnpm meting:tokens [<directory>] [--json]` shows tokens per role (sessions, calls, input plus cache creation, cache read,
 output, share, minimum, average and maximum context per call, models), per role one row per model (calls, input plus

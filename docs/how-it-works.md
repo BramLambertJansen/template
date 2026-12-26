@@ -16,8 +16,9 @@ from the history are translated in `docs/glossary.md`.
 | **App code** | The part of the product an app owns | `src/api/`, `src/web/`, `src/shared/` |
 | **Agent setup** | What makes agents build the right way: instructions, agents, skills, rules, hooks, settings | `AGENTS.md`, `CLAUDE.md`, `.claude/` |
 | **Factory** | What exists only to maintain the template itself | most of `scripts/kit/`, `rails/`, `docs/template/`, `test/hooks/`, `test/rails/`, `test/docs/` |
-| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41). A kit release goes there as one PR with `pnpm starter:release` ([kit release](operations/kit-release.md)) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir>` |
+| **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41). A kit release goes there as one PR with `pnpm starter:release` ([kit release](operations/kit-release.md)) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir> --trial` |
 | **App** | A repository made from the starter. None exists yet | — |
+| **Kit check** | `check:kit`, a required check in an app: the PR combined with `main` is compared with the kit release of the birth card `.kit/owned.json`. An edited, missing or extra kit file is red ([spec check-kit](template/specs/check-kit.md)) | `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `starter/github/workflows/kit.yml` |
 
 ## Who does what
 
@@ -39,7 +40,7 @@ The agent files are in `.claude/agents/`. No agent reviews its own work. A large
    **council**, with its price; its questions join those of the intake (skill `council`). Work of more than one PR first becomes a list of pieces, each useful on
    its own; after a yes each piece is filed (in an app as an issue, here in a file) and starts here again (skill `plan`).
 2. **Route.** `node scripts/kit/feiten.mjs route <path>…` gives the lowest allowed route for the files expected; the consultant picks the
-   route and says why, never below that minimum except a small text change (the way down).
+   route and says why, never below that minimum except the way down: a small text change, or a PR that only moves pins.
 3. **Brief or spec.** Full work gets a brief of at most 20 lines, written by the consultant; ultra work gets a spec (`docs/specs/_template.md`),
    written by the architect. Both come from the answers of the intake, and the reviewer reads both before the build.
 4. **Tests first.** On ultra the tester writes them, on full the developer, on lite the consultant (when behavior changes).
@@ -60,7 +61,7 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 
 | | **lite** | **full** | **ultra** |
 |---|---|---|---|
-| When | A limited fix or small adjustment within existing behavior | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work |
+| When | A limited fix or small adjustment within existing behavior, or a PR that only moves pins | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work; not a PR that only moves pins |
 | Plan card | Two lines and the route, then on | The whole card, wait for a yes | The whole card with what can go wrong, wait for a yes; challenge questions first |
 | Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
 | Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
@@ -69,7 +70,8 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (also after a yes on the card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be
-lite; the owner still lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
+lite; the owner still lands it. The same holds, on every path, for a PR that only moves pinned versions (newer, no major, each at least 7 days old,
+nothing else changed; R-WORK-03): the reviewer agrees, in doubt not, and the owner lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
 reason in the PR.
 
 A complete assignment to run without the owner counts as the yes; its card is in the PR. When the route goes up there, a new card comes in the PR

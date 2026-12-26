@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, under?: boolean, pathspec?: boolean }} Word */
+/** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, bare?: string, under?: boolean, pathspec?: boolean }} Word `bare`: the text when every variable in it is empty */
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
@@ -32,6 +32,9 @@ const STOP = new Set([' ', '\t', '\n', ';', '&', '|', '(', ')', '<', '>']);
 const REDIRECT = /^(&>>|&>|>>|>\||>&|<<<|<<-|<<|<&|<>|>|<)/;
 const OPERATOR = /^(&&|\|\||\|&|;|&|\||\(|\))/;
 
+// Also `$` before a line continuation: bash joins the lines first, so `(` can follow.
+const SUBSTITUTES = /^(`|\$([([]|\\\n))/;
+
 /**
  * @param {string} s @param {number} start
  * @returns {{ text: string, end: number, dollar: boolean, cont: boolean }}
@@ -43,7 +46,7 @@ function readDouble(s, start) {
   let cont = false;
   while (i < s.length && s[i] !== '"') {
     const c = s[i] ?? '';
-    if (c === '`' || (c === '$' && s[i + 1] === '(')) throw new Unparsable('command substitution');
+    if (SUBSTITUTES.test(s.slice(i, i + 3))) throw new Unparsable('command substitution');
     if (c === '$') dollar = true;
     if (c === '\\' && s[i + 1] === '\n') {
       cont = true; // bash joins the lines inside the quotes: `"ma\<NL>in"` is `main`
@@ -58,9 +61,43 @@ function readDouble(s, start) {
   return { text, end: i + 1, dollar, cont };
 }
 
-const PARAMETER = /^\$\{[^{}'"`$\\\s();|&<>]*\}/;
+const PARAMETER = /^\$(\{[^{}'"`$\\\s();|&<>]*\}|[A-Za-z_]\w*|[0-9@*#?!$-])/;
+// The same inside double quotes, where `\$X` is already without its backslash.
+const PARAMETERS = /\$(\{[^{}]*\}|[A-Za-z_]\w*|[0-9@*#?!$-])/g;
 
-/** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean }} Part */
+/** The text between double quotes when every variable in it is empty, a nested one first. @param {string} text */
+function withoutParameters(text) {
+  let bare = text;
+  for (let before = ''; before !== bare;) {
+    before = bare;
+    bare = bare.replace(PARAMETERS, '');
+  }
+  if (bare.includes('${')) throw new Unparsable('a variable the guard cannot read');
+  return bare;
+}
+
+/** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean, bare?: string, open?: boolean }} Part */
+
+/**
+ * A variable. `${X}` is one part: bash makes no list of its braces. One with quotes, a space or
+ * a line continuation in it is refused.
+ * @param {string} s @param {number} i
+ */
+function readParameter(s, i) {
+  const add = PARAMETER.exec(s.slice(i, i + 256))?.[0] ?? '$';
+  const rest = s.slice(i + add.length, i + add.length + 3);
+  // A backslash with a newline drops out, so the name goes on behind it; a name longer than the slice is cut off.
+  const goesOn = add === '$' ? /^(\{|\\\n)/.test(rest) : /^\\\n[\w\\]/.test(rest) && !add.endsWith('}');
+  if (goesOn || add.length > 255) throw new Unparsable('a variable the guard cannot read');
+  return {
+    add,
+    next: i + add.length,
+    glob: /\{.*[*?[]/.test(add),
+    dollar: true,
+    bare: add === '$' ? add : '',
+    open: !add.endsWith('}'),
+  };
+}
 
 /** @param {string} s @param {number} i @returns {Part} */
 function readPart(s, i) {
@@ -74,39 +111,48 @@ function readPart(s, i) {
   }
   if (c === '"') {
     const d = readDouble(s, i);
-    return { ...plain, add: d.text, next: d.end, dollar: d.dollar, cont: d.cont };
+    return { ...plain, add: d.text, next: d.end, dollar: d.dollar, cont: d.cont, bare: withoutParameters(d.text) };
   }
-  if (c === '`' || (c === '$' && (n === '(' || n === "'"))) throw new Unparsable('command substitution');
+  if (c === '`' || (c === '$' && ['(', '[', "'", '"'].includes(n))) throw new Unparsable('command substitution');
   if (c === '\\') return { ...plain, add: n === '\n' ? '' : n, next: i + 2, cont: n === '\n' };
-  if (c === '$') {
-    // `${X}` is one part: bash makes no list of its braces. One with quotes or more in it is read letter by letter.
-    const add = PARAMETER.exec(s.slice(i, i + 256))?.[0] ?? c;
-    return { ...plain, add, next: i + add.length, glob: /[*?[]/.test(add), dollar: true };
-  }
+  if (c === '$') return { ...plain, ...readParameter(s, i) };
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
+}
+
+/** The text of a part, blanked out when it was quoted, escaped or a variable; `\uE000` ends a `$X` without braces, `\uE001` is a `$` on its own. @param {Part} part @param {string} text */
+function masked(part, text) {
+  if (part.lit) return text;
+  const blank = '\0'.repeat(text.length);
+  if (part.open !== true || text === '') return blank;
+  return blank.slice(1) + (text === '$' ? '\uE001' : '\uE000');
 }
 
 /**
  * @param {string} s @param {number} start
- * @returns {{ word: Word, end: number, mask: string }} `mask`: the word with every quoted or escaped character blanked out
+ * @returns {{ word: Word, end: number, mask: string, bareMask: string }} `mask`: the word with every quoted or escaped character blanked out; `bareMask`: the same for `bare`
  */
 function lexWord(s, start) {
   let i = start;
   let t = '';
   let mask = '';
+  let bare = '';
+  let bareMask = '';
   const flags = { glob: false, dollar: false, cont: false };
   while (i < s.length && !STOP.has(s[i] ?? '')) {
     const startsWord = t === '' && i === start;
     const part = readPart(s, i);
     t += part.add;
-    mask += part.lit ? part.add : '\0'.repeat(part.add.length);
+    const partBare = part.bare ?? part.add;
+    mask += masked(part, part.add);
+    bare += partBare;
+    bareMask += masked(part, partBare);
     flags.glob = flags.glob || part.glob || (startsWord && s[i] === '~');
     flags.dollar = flags.dollar || part.dollar;
     flags.cont = flags.cont || part.cont;
     i = part.next;
   }
   flags.glob = flags.glob || hasBraceGlob(mask);
-  return { word: { t, ...flags }, end: i, mask };
+  return { word: { t, ...flags, ...(flags.dollar ? { bare } : {}) }, end: i, mask, bareMask };
 }
 
 /** A brace is a glob only as `{a,b}` or `{1..3}`; `@{u}`, `HEAD@{1}` and `stash@{0}` are plain words. @param {string} unquoted */
@@ -131,10 +177,16 @@ function skipHeredocs(s, start, pending) {
       if ((h.strip ? line.replace(/^\t+/, '') : line) === h.delim) break;
       body += `${line}\n`;
     }
-    if (!h.quoted && /\$\(|`/.test(body)) throw new Unparsable('command substitution in a heredoc body');
+    if (!h.quoted && /\$[([]|`/.test(body)) throw new Unparsable('command substitution in a heredoc body');
+    // bash joins the lines first: that hides a substitution, and a delimiter after it does not end the body
+    if (!h.quoted && body.includes('\\\n')) throw new Unparsable('a line continuation in a heredoc body');
+    if (!h.quoted && SETS.test(body)) throw new Unparsable('a computed variable in a heredoc body');
   }
   return i;
 }
+
+// `EOF`, `\EOF`, `'EOF'` or `"EOF"`: where another form ends its body, bash and the guard can read it differently.
+const DELIMITER = /^(\\?[\w.-]+|'[\w .-]+'|"[\w .-]+")$/;
 
 /**
  * One redirect at `i`: records its target on the segment and returns the next position.
@@ -145,9 +197,13 @@ function readRedirect(s, { i, seg, pending }) {
   const op = REDIRECT.exec(s.slice(i))?.[1] ?? '';
   let at = i + op.length;
   while (s[at] === ' ' || s[at] === '\t') at += 1;
+  // bash joins the lines before it reads the operator: `<`, a continuation and `<` are a here-document
+  if (s.startsWith('\\\n', at)) throw new Unparsable('a line continuation after a redirect');
   const { word, end } = lexWord(s, at);
   if (op === '<<' || op === '<<-') {
-    pending.push({ delim: word.t, strip: op === '<<-', quoted: /['"\\]/.test(s.slice(at, end)) });
+    const raw = s.slice(at, end);
+    if (!DELIMITER.test(raw)) throw new Unparsable('a heredoc delimiter that is no plain name');
+    pending.push({ delim: word.t, strip: op === '<<-', quoted: /['"\\]/.test(raw) });
   } else if (!(op.endsWith('&') && /^(\d+|-)$/.test(word.t))) {
     (op === '<' || op === '<<<' || op === '<&' ? seg.ins : seg.outs).push(word);
   }
@@ -167,6 +223,8 @@ function closeSegment(sc, sep) {
 /** @param {string} s @param {number} i @param {Scan} sc @returns {number} */
 function scanOperator(s, i, sc) {
   const op = OPERATOR.exec(s.slice(i))?.[1] ?? ';';
+  // bash joins the lines first: `&`, a continuation and `&` are one operator
+  if (/^(\\\n)+[&|;()<>]/.test(s.slice(i + op.length))) throw new Unparsable('a line continuation in an operator');
   if (op === '(' && s[i - 1] === '(') sc.opaque.push('((');
   closeSegment(sc, op);
   sc.depth = Math.max(0, sc.depth + (op === '(' ? 1 : op === ')' ? -1 : 0));
@@ -239,22 +297,32 @@ function oddBraces(mask) {
   return false;
 }
 
-/** A word with a brace list as the words bash makes of it, each still marked as not literal: every rule reads them. @param {Word} word @param {string} mask @returns {Word[]} */
-function listWords(word, mask) {
+// A name that goes on in what a list puts behind it.
+const ABSORBS = /\uE000(\w|\{-?\d+\.\.)|\uE001[\w{@*#?!-]/;
+
+/** A word with a brace list as the words bash makes of it, each still marked as not literal: every rule reads them. @param {Word} word @param {string} mask @param {string} bareMask @returns {Word[]} */
+function listWords(word, mask, bareMask) {
   if (!mask.includes('{')) return [word];
   const words = oddBraces(mask) ? null : braceWords(word.t, mask);
   // The same lists on the mask itself: what is left there is a sequence, or no list at all.
-  if (words === null || braceWords(mask)?.some(hasSequence))
+  const masks = braceWords(mask);
+  if (words === null || masks?.some(hasSequence))
     throw new Unparsable('braces that the guard does not read: write the words out');
-  return words.length === 1 ? [word] : words.filter((t) => t !== '').map((t) => ({ ...word, t }));
+  // Bash makes the lists before it reads a variable: `$X{a,b}` is `$Xa` and `$Xb`.
+  if (masks?.some((made) => ABSORBS.test(made))) throw new Unparsable('a variable against a brace list: write `${X}`');
+  if (words.length === 1) return [word];
+  const bares = word.bare === undefined ? null : braceWords(word.bare, bareMask);
+  return words
+    .map((t, i) => (bares === null ? { ...word, t } : { ...word, t, bare: bares[i] ?? t }))
+    .filter((w) => w.t !== '');
 }
 
 /** One word; an empty word is dropped unless it was quoted (`""`), and a number before a redirect is its fd. @param {string} s @param {number} i @param {Scan} sc @returns {number} */
 function scanWord(s, i, sc) {
-  const { word, end, mask } = lexWord(s, i);
+  const { word, end, mask, bareMask } = lexWord(s, i);
   const quoted = /['"]/.test(s.slice(i, end));
   const fd = /^\d+$/.test(word.t) && (s[end] === '<' || s[end] === '>');
-  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(...listWords(word, mask));
+  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(...listWords(word, mask, bareMask));
   return end;
 }
 
@@ -279,6 +347,7 @@ function scanAt(s, i, sc) {
     return skipHeredocs(s, i + 1, sc.pending);
   }
   if ((c === '<' || c === '>') && s[i + 1] === '(') throw new Unparsable('process substitution');
+  if (sc.opaque.length > 0 && rest.startsWith('<<')) throw new Unparsable('`<<` next to `((`: a shift or a heredoc');
   if (REDIRECT.test(rest)) return readRedirect(s, { i, seg: sc.seg, pending: sc.pending });
   return OPERATOR.test(rest) ? scanOperator(s, i, sc) : scanWord(s, i, sc);
 }
@@ -2697,6 +2766,52 @@ function cdCompoundReason(cmds, env) {
   return 'a directory change next to a write is refused unless it is a plain `cd <dir> &&` chain: use paths from the worktree root (#18)';
 }
 
+// Programs that only print or compare their words: `${X:-none}` is ordinary there.
+const PRINTS = new Set(['echo', 'printf', 'test', '[', '[[']);
+// `${X:-a}`, `${X/a/b}`, `${!X}`: more than the value of one variable. `${X}`, `${#X}` and `${A[0]}` are plain.
+const COMPUTED = /\$\{(?!#?(\w+(\[(\d+|[@*])\])?|[@*#?!$-])\})/;
+// Every form but a default, an alternative and a part cut off: a subscript or an offset can assign too.
+const SETS = /\$\{(?!#?(\w+(\[(\d+|[@*])\])?(\}|:?[-+]|[%#])|[@*#?!$-]\}))/;
+
+/** `${X:=a}` sets X, and the text behind an operator can name a secret file. @param {string} t */
+function printsUnsafe(t) {
+  if (SETS.test(t)) return true;
+  const inside = [...t.matchAll(/\$\{([^}]*)/g)].flatMap((m) => (m[1] ?? '').split(/[-+?:=\s{$]/));
+  return inside.some((part) => secretWord(part, true));
+}
+
+/** The variables a command line sets itself, and `$_`, the last word of the command before. @param {Cmd[]} cmds */
+function namesSet(cmds) {
+  const words = cmds.filter((c) => SETTERS.includes(c.program)).flatMap((c) => c.args.map((w) => w.t));
+  return new Set(['_', ...cmds.flatMap((c) => c.assigns.map((a) => a.name)), ...words.map((t) => t.split(/\+?=/)[0])]);
+}
+
+// The hook knows the value of `$TMPDIR`; no other variable may follow in the word.
+const UNDER_TMP = /^\$(\{TMPDIR\}|TMPDIR)(\/[^$]*)?$/;
+
+/** The command as it runs when every variable in its words is empty; null when no word has one. @param {Cmd} cmd @returns {Cmd | null} */
+function withoutVariables(cmd) {
+  const has = (/** @type {Word} */ w) => w.dollar && w.bare !== undefined && !UNDER_TMP.test(w.t);
+  if (![...cmd.args, ...cmd.ins].some(has)) return null;
+  const strip = (/** @type {Word[]} */ words) =>
+    words.map((w) => (has(w) ? { ...w, t: w.bare ?? w.t, dollar: false } : w)).filter((w) => w.t !== '');
+  return { ...cmd, args: strip(cmd.args), ins: strip(cmd.ins) };
+}
+
+/**
+ * What bash puts in place of a variable is not in the text, so the rules for files and options do not see it: a computed
+ * value is refused, and a variable that the same command sets asks (#1, #12).
+ * @param {Cmd} cmd @param {Set<string | undefined>} set @param {Out} out
+ */
+function checkVariables(cmd, set, out) {
+  for (const { t } of [...cmd.args, ...cmd.ins].filter((w) => w.dollar)) {
+    if (COMPUTED.test(t) && (!PRINTS.has(cmd.program) || printsUnsafe(t)))
+      out.deny.push(`${cmd.program}: "${t}" computes a value the guard does not read: write the value out (#1, #12)`);
+    if ([...t.matchAll(/\$\{?[#!]?(\w+)/g)].some((m) => set.has(m[1])))
+      out.ask.push(`${cmd.program}: "${t}" gets its value in the same command: confirm what it holds`);
+  }
+}
+
 /** @param {{ input: Record<string, unknown>, role: string }} call @param {Env} env @param {Out} out */
 function decideBash({ input, role }, env, out) {
   const command = input['command'];
@@ -2708,9 +2823,13 @@ function decideBash({ input, role }, env, out) {
   const unsafeCd = cdCompoundReason(parsed.cmds, env);
   if (unsafeCd !== null) out.deny.push(unsafeCd);
   let cwd = env.cwd;
+  const set = namesSet(parsed.cmds);
   for (const cmd of parsed.cmds) {
     const here = { ...env, cwd };
     checkCommand(cmd, here, out);
+    checkVariables(cmd, set, out);
+    const bare = withoutVariables(cmd);
+    if (bare !== null) checkCommand(bare, here, out);
     if (role === 'tester' || role === 'reviewer') checkRoleBash({ role, cmd, env: here }, out);
     cwd = nextCwd(cmd, here);
   }
@@ -2816,9 +2935,10 @@ function realEnv(cwd) {
 
 /** @param {Out} out @returns {{ code: number, stdout: string, stderr: string }} */
 export function render(out) {
-  if (out.deny.length > 0) return { code: 2, stdout: '', stderr: `guard: ${out.deny.join('\nguard: ')}\n` };
+  if (out.deny.length > 0)
+    return { code: 2, stdout: '', stderr: `guard: ${[...new Set(out.deny)].join('\nguard: ')}\n` };
   if (out.ask.length === 0) return { code: 0, stdout: '', stderr: '' };
-  const reason = out.ask.join('; ');
+  const reason = [...new Set(out.ask)].join('; ');
   return {
     code: 0,
     stdout: JSON.stringify({

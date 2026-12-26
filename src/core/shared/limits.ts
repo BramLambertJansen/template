@@ -13,9 +13,23 @@ export const INVITATION_TTL_SECONDS = 7 * 24 * 60 * 60;
 // the token row (Better Auth creates it with INVITATION_TTL_SECONDS) before the mail.
 export const RESET_LINK_TTL_SECONDS = 60 * 60;
 export const SESSION_IDLE_SECONDS = 12 * 60 * 60;
-export const SESSION_REFRESH_SECONDS = 60 * 60;
+export const SESSION_REFRESH_SECONDS = sessionRefreshSeconds(SESSION_IDLE_SECONDS);
 export const SESSION_ABSOLUTE_SECONDS = 7 * 24 * 60 * 60;
 export const SESSION_FRESH_SECONDS = 10 * 60;
+// Automatic sign-out on inactivity (spec idle-sign-out): the shortest idle time an app may pick (the longest is
+// SESSION_IDLE_SECONDS) and how long before the end the warning comes.
+export const SESSION_IDLE_MIN_SECONDS = 300;
+export const SESSION_IDLE_WARNING_SECONDS = 120;
+
+export function isValidSessionIdle(seconds: number): boolean {
+  return Number.isInteger(seconds) && seconds >= SESSION_IDLE_MIN_SECONDS && seconds <= SESSION_IDLE_SECONDS;
+}
+
+// The server extends a session at most once per this time: 1 hour at the default of 12 hours.
+export function sessionRefreshSeconds(idleSeconds: number): number {
+  return Math.floor(idleSeconds / 12);
+}
+
 // Validity of the two links of an email change (spec eigen-account, OV-5): stateless JWTs, so short.
 export const EMAIL_CHANGE_TTL_SECONDS = 60 * 60;
 // How long a used TOTP code stays refused (ADR 0075): Better Auth accepts a code in a window of ±1 step of

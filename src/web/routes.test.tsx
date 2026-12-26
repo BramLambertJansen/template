@@ -63,6 +63,13 @@ describe('routes van de app', () => {
     expect(screen.queryByRole('button', { name: /^Profielmenu/ })).toBeNull();
   });
 
+  // The kit e2e spec expects the text in force (copy); the literal of this app is pinned here.
+  test('the sign-in page after an expired session says so in the text of this app', async () => {
+    show('/login?sessie=verlopen', null);
+
+    expect(await screen.findByText('Je sessie is verlopen. Log opnieuw in.')).toBeDefined();
+  });
+
   test('user op /: Home, sidebar met alleen Home, profielmenu rechts (AC-2)', async () => {
     show('/', user);
 
@@ -142,7 +149,7 @@ describe('routes van de app', () => {
   });
 
   test('/uitnodiging zonder token: één melding, geen formulier', async () => {
-    show('/uitnodiging', null);
+    show(accountPaths.invitation, null);
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.INVITATION_INVALID);
     expect(screen.queryByLabelText('Wachtwoord')).toBeNull();

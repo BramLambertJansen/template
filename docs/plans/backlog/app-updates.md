@@ -107,23 +107,24 @@ Not chosen: making the same files kit-owned at their present path (less work, a 
 
 At birth the assembly writes `.kit/owned.json`: the starter repository, the kit repository, the tag, the commit of the kit it was made from, one release hash over all released files
 except this one, a hash per kit-owned file, and per seed
-file the hash it had when the app got it, its birth hash. That last hash stays, so an update can still tell an untouched seed file from an edited one. It
-refuses to assemble from a commit without a release tag, except with a flag for tests and the trial build (42).
+file the hash it had when the app got it, its birth hash. That last hash stays, so an update can still tell an untouched seed file from an edited one. It refuses to assemble without `--tag` and `--commit`, except with `--trial`, for tests and the trial build (42). Built in ticket 55, piece 1 (spec app-knows-its-kit).
 
 `check:kit` is a required check in an app. It runs like `check-core` today: on `pull_request_target`, with the workflow of `main`,
 and the PR only as git data. It reads the starter repository from `main`, fetches the tag that the PR names from there and
-compares. It is red when
+compares it with the PR combined with `main`, not with the head of the PR: a PR opened before an update would otherwise look like an older tag. It is red when
 
 - a kit-owned file differs or is missing;
 - `.kit/owned.json` is wrong. Repositories, tag, commit, release hash and kit hashes must be what the tag gives. A file that is seed at this tag and already
   listed as seed on `main` keeps the birth hash it has there; any other seed file has the hash that the tag gives;
 - a merged file differs from the kit in more than section 3 allows;
 - an unknown file stands in `src/core/`, `scripts/kit/`, `rails/` or `.claude/hooks/`, or an `eslint.config.*` stands anywhere but in the
-  kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried);
+  kit's own place. ESLint uses the nearest one, so a nested file switches the rails off for its folder (tried). The folders are built in ticket 55, piece 2; the ESLint configs come in piece 3;
 - the tag is older than the one on `main`, or its release hash changed. When the PR names the same tag as `main`, the workflow compares the fetched files with the hash on
   `main` **before** it runs any code from that tag, so a moved tag cannot bring its own check;
 - the tag is not of the form `template-v<x.y.z>`, or it is not in the history of `main` of the starter repository. Otherwise a stray tag on a branch there could
   bring its own check.
+
+Piece 2 (spec check-kit) builds this for the kit files, the card and the tag; the merged files come in piece 3.
 
 An edited local copy of the check proves nothing, because the code comes from the tag. The limit is the known one
 (`starter/docs/landing-boundary.md`): the agent works under the owner's account and could change the ruleset, here or in the
@@ -266,7 +267,7 @@ only what an app gets, so a mistake that takes a factory file along is visible t
   there. The diff is exactly what the apps will get. The owner lands it and puts the same tag on it. The kit tag has the form `template-v<x.y.z>` and lies in the
   history of the kit's `main`. A trial run without a tag and without a PR shows beforehand whether the assembly is right. There is no token or machine account (R-REPO-01), so
   no workflow does this by itself.
-- **It carries all that an update needs**, because an app does not fetch from the kit: under `.kit/` the class of every path with the lists an app may add to, the release notes
+- **It carries all that an update needs**, because an app does not fetch from the kit: under `.kit/` the class of every path with the lists an app may add to (`.kit/classes.json`), the release notes
   of all releases that have a starter (above `0.4.0`) with the steps for a changed `db/init`, the adopted extensions and the replaced migrations; and the code of the check and the update.
 - **Nobody edits it by hand.** In the starter repository `check:kit` does not look at a release there, but assembles the kit tag and wants an equal tree. A replaced
   migration (section 9) passes there too. A repair

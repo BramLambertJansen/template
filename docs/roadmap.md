@@ -268,6 +268,8 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   the accepted list of spec rolhek-aanvalscorpus, AC-5). The write side of these gaps (interpreters,
   scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) fell for subagents under the effect test; that has been withdrawn (ADR 0091:
   accepted risk, on a protected path the path test of the merge script, ADR 0093), so this item applies to every role again. Xargs option values are in the item above. Per gap choose between refusing and reporting, with tests.
+  This list and the two items above on the role gate (xargs values, `CLAUDE_CODE_REMOTE=`) are input for P9 as worded in D23: one guard engine with a kit and an app profile
+  (stage G of `docs/plans/backlog/framework-refactor.md`). That work weighs each gap for both profiles.
   trigger: `rails/hooks/lib/shell.mjs` (review of PR 6a `fix/rolhek-gaten`; owner decision 2026-11-01: the list of known gaps from R-ROLE-10 to the roadmap)
 - [ ] **Follow-up compact knowledge base (V1–V5 and remaining points).** The rulebook, the instructions, the role gate, the abolition of task mandate and
   gate label and the ADR archive are built (#385–#404); what remains, each as its own small PR with owner review:

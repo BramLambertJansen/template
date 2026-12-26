@@ -14,7 +14,7 @@ const GIT_ONLY = spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout.
 const NOT_IN_A_PATH =
   'not in a path: check the risk list of R-WORK-04 (auth, rights, RLS, money, concurrency, existing rows, dependency, trust boundary, security, hard recovery); in doubt the higher route';
 const WAY_DOWN =
-  'way down: only a small text change that alters no rule, decision, right or instruction (R-WORK-03); say so in the route line, the reviewer checks it';
+  'way down: only a small text change that alters no rule, decision, right or instruction, or a PR that only moves pins, no major (R-WORK-03); say so in the route line, the reviewer checks it';
 const RULE = 'ultra when it changes a rule about roles, review or rights';
 const CHECK = 'ultra when it weakens a check';
 const AUTH = 'ultra when it changes auth, a right or data isolation, not lite when it changes a contract';
@@ -246,5 +246,15 @@ describe('minimum-route/AC-9: never lite on failure', () => {
     breakIt(repo);
 
     expectFailed(feiten(repo, 'route', 'src/web/x.tsx'));
+  });
+});
+describe('minimum-route/AC-14: the way down for pins', () => {
+  test('minimum-route/AC-14: a workflow is ultra and the way down names both cases', () => {
+    const run = feiten(REPO, 'route', '.github/workflows/ci.yml');
+    const out = run.stdout.split('\n').filter(Boolean);
+
+    expect(out[0]).toBe('minimum route: ultra');
+    expect(out.at(-1)).toBe(WAY_DOWN);
+    expect(run.code).toBe(0);
   });
 });

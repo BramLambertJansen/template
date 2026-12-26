@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
@@ -17,7 +18,7 @@ async function openCatalog(page: Page) {
   await page.goto('/design-system?vak=formulieren');
   // The route loads its catalogue chunk lazily; wait for the real screen content within the existing test timeout.
   await page.getByRole('region', { name: 'Textarea, Checkbox en RadioGroup' }).waitFor();
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toBeVisible();
 }
 
 test.beforeEach(async ({ context }) => {

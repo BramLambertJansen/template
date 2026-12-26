@@ -9,7 +9,7 @@
 // `src/shared/limits.ts`, `src/shared/permissions.ts`, `src/shared/permissions.test.ts`, `src/shared/roles.ts` and
 // `src/api/app.ts`, and adds files under `src/shared/contracts/` and `src/api/routes/`.
 // Kept classes (D10): `ui-text` is UI text of spec ui-language (D9): the zod messages of `src/shared/schemas` and
-// `src/shared/contracts`, the mail texts of `src/api/mail` (with the test name that keys the mail snapshot) and test
+// `src/shared/contracts` and test
 // literals equal to such a text. `other-track` with owner `api-contracts` holds contract values a client sends or reads
 // (the enum values of an email-change step and of the audit actor, the exporter name that keys the export JSON); with
 // owner `phase-7` the rate-limit category keys and a role key. Everything else in the listed files is translated here.

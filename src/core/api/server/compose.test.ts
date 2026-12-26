@@ -2,6 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
+import type { AccountMailTexts } from '../../shared/account/mail-texts.ts';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { UserId } from '../../shared/ids.ts';
 import { defineRoles, type RoleOf } from '../../shared/roles.ts';
 import { TEMPLATE_VERSION } from '../../shared/template-version.ts';
@@ -13,9 +15,10 @@ import type { Env } from '../env.ts';
 import { createApp, type App } from '../http/create-app.ts';
 import { parseErrorBody } from '../http/error-body.test-helper.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
-import type { Mail, SendMail } from '../mail/smtp.ts';
+import type { SendMail } from '../mail/smtp.ts';
 import { writeJsonLine } from '../obs/request-log.ts';
 import { outboundForbidden } from '../outbound/marker.ts';
+import { createInvitationMail } from '../account/invitation-mail.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
 // Spec create-server (docs/template/specs/create-server.md), AC-2 to AC-8: composeServer(config, env, parts) with
@@ -24,7 +27,7 @@ import { composeServer, type ServerAppDeps } from './compose.ts';
 // green, e2e proves the real wiring in runServer) deliberately gets no test of its own.
 //
 // Choices where the spec fixes no name (the developer follows them):
-// - config = { appName, devLogin: { roles, seedAccounts }, invitationMail, loginRequiresMfa, createServices, buildApp };
+// - config = { appName, devLogin: { roles, seedAccounts }, account, loginRequiresMfa, createServices, buildApp };
 // - composeServer is synchronous and builds everything (buildApp too) on the call; the result is { app, start };
 // - ServerAppDeps<Services> is exported from ./compose.ts;
 // - start() calls parts.startServer(app, options) with the signature of startServer from http/serve.ts: app is an
@@ -72,7 +75,6 @@ const INVITATION: Invitation = {
   name: 'New',
   url: 'https://app.example.test/uitnodiging?token=t',
 };
-const INVITATION_MAIL: Mail = { to: INVITATION.email, subject: 'Invitation of the test', text: INVITATION.url };
 const LOGIN = {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
@@ -130,7 +132,7 @@ function fakeParts(fake: ReturnType<typeof fakeAuth>) {
 }
 
 // Composes the wiring with faked parts; `received` are the deps that buildApp gets.
-function harness(env: Env = ENV) {
+function harness(env: Env = ENV, mailTexts: AccountMailTexts = {}) {
   const fake = fakeAuth();
   const { parts, mailer } = fakeParts(fake);
   const received: ServerAppDeps<Services>[] = [];
@@ -138,8 +140,10 @@ function harness(env: Env = ENV) {
   const policy = vi.fn<(userId: string) => Promise<boolean>>(() => Promise.resolve(true));
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
-    invitationMail: vi.fn<(invitation: Invitation) => Mail>(() => INVITATION_MAIL),
+    // Another invitation path than the default, so that a default in the wiring stands out.
+    account: { paths: defineAccountPaths({ invitation: '/welkom' }), mailTexts },
     loginRequiresMfa: vi.fn<(withUser: WithUser) => typeof policy>(() => policy),
     createServices: vi.fn<(auth: Auth) => Services>(() => services),
     buildApp: (deps: ServerAppDeps<Services>): App => {
@@ -246,7 +250,7 @@ describe('create-server/AC-3: what buildApp gets', () => {
 });
 
 describe('create-server/AC-4: what createAuth gets', () => {
-  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, loginRequiresMfa, sendMail and sendInvitation', () => {
+  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, loginRequiresMfa, sendMail and sendInvitation', () => {
     const h = harness();
 
     const [authConfig] = only(h.parts.createAuth.mock.calls);
@@ -258,6 +262,8 @@ describe('create-server/AC-4: what createAuth gets', () => {
       databaseUrl: ENV.authDatabaseUrl,
       clientIpHeader: ENV.clientIpHeader,
       appName: 'Testapp',
+      paths: h.config.account.paths,
+      sessionIdleSeconds: 43_200,
       loginRequiresMfa: h.policy,
       sendMail: h.mailer,
     });
@@ -290,10 +296,37 @@ describe('create-server/AC-4: what createAuth gets', () => {
     const h = harness();
     const [{ sendInvitation }] = only(h.parts.createAuth.mock.calls);
 
-    await sendInvitation(INVITATION);
+    await expect(Promise.resolve().then(() => sendInvitation(INVITATION))).resolves.toBeUndefined();
 
-    expect(h.config.invitationMail).toHaveBeenCalledExactlyOnceWith(INVITATION);
-    expect(h.mailer).toHaveBeenCalledExactlyOnceWith(INVITATION_MAIL);
+    const kitMail = createInvitationMail({ appName: 'Testapp', texts: {} })(INVITATION);
+    expect(h.mailer).toHaveBeenCalledExactlyOnceWith(kitMail);
+  });
+
+  test('account-module/AC-45: the subject of account.mailTexts is the subject of the mail that is sent', async () => {
+    const h = harness(ENV, { subject: (appName) => `Welcome to ${appName}` });
+    const [{ sendInvitation }] = only(h.parts.createAuth.mock.calls);
+
+    await expect(Promise.resolve().then(() => sendInvitation(INVITATION))).resolves.toBeUndefined();
+
+    expect(h.mailer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ to: INVITATION.email, subject: 'Welcome to Testapp' }),
+    );
+  });
+});
+
+describe('account-module: a wrong key in the own mail texts', () => {
+  test('account-module/AC-54: composeServer throws with that key and does not call createAuth', () => {
+    const { config } = harness();
+    const withTexts = (mailTexts: AccountMailTexts) => ({ ...config, account: { ...config.account, mailTexts } });
+    // Through a variable: the compiler refuses the unknown key in a literal.
+    const wrong = { action: 'Open', ondertitel: 'Soon' };
+    const refused = fakeParts(fakeAuth()).parts;
+    const accepted = fakeParts(fakeAuth()).parts;
+
+    expect(() => composeServer(withTexts(wrong), ENV, refused)).toThrow('ondertitel');
+    expect(refused.createAuth).not.toHaveBeenCalled();
+    composeServer(withTexts({ action: 'Open' }), ENV, accepted);
+    expect(accepted.createAuth).toHaveBeenCalledTimes(1);
   });
 });
 

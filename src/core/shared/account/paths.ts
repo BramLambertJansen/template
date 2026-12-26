@@ -1,6 +1,7 @@
 // The screen paths of the account module (ADR 0124); the app chooses them in src/shared/account.ts.
 export interface AccountPaths {
   readonly login: string;
+  readonly invitation: string;
   readonly accounts: string;
   // An app screen, the start after login.
   readonly home: string;
@@ -8,14 +9,22 @@ export interface AccountPaths {
   readonly adminHome: string;
 }
 
-const DEFAULTS: AccountPaths = { login: '/login', accounts: '/admin/accounts', home: '/', adminHome: '/admin' };
+const DEFAULTS: AccountPaths = {
+  login: '/login',
+  invitation: '/uitnodiging',
+  accounts: '/admin/accounts',
+  home: '/',
+  adminHome: '/admin',
+};
 
 // Segments of a-z, 0-9 and -, without a trailing slash; only `home` may be the root.
 const SEGMENTS = /^(\/[a-z0-9-]+)+$/;
+// The server answers these itself, so a screen there never opens.
+const RESERVED = /^\/(api|assets)(\/|$)/;
 
 function isScreenPath(key: string, value: string): boolean {
   if (key === 'home' && value === '/') return true;
-  return SEGMENTS.test(value) && value !== '/api' && !value.startsWith('/api/');
+  return SEGMENTS.test(value) && !RESERVED.test(value);
 }
 
 export function defineAccountPaths(own: Partial<AccountPaths>): AccountPaths {
