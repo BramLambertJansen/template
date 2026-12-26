@@ -256,7 +256,7 @@ function migrations() {
   const last = versions.at(-1) ?? null;
   return {
     laatste: last,
-    volgende: `tijdstempel > ${last ?? '0'} (dbmate new <naam>; in the kit its last two digits become 60 to 99)`,
+    volgende: `tijdstempel > ${last ?? '0'} (dbmate new <name>; in the kit its last two digits become 60 to 99)`,
   };
 }
 
