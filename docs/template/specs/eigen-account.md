@@ -79,6 +79,33 @@ address ends everything that was open on the account before it: other sessions, 
   - Internal calls through `auth.api.*` keep working, as now with `/request-password-reset`.
 - `SessionInfo` in `src/core/api/auth/auth.ts` gets `sessionId`, so that a route knows which session is "this" one.
 
+### When a mail of the email change cannot be sent
+
+Better Auth does not pass on an error of a mail callback (spec [mail-outbox](mail-outbox.md), OV-1 and OV-13), so the outcome goes through
+`src/core/api/auth/mail-outcome.ts`, as for the invitation and the reset mail. No new mechanism, error code, text or migration.
+
+- **Every mail that the user waits for** goes through `captureMailError`: `confirmOld` and `verifyNew` (`emailChangeOptions` in `options.ts`) and
+  `taken` (`answerTakenAddress` in `hooks.ts`). The error of the mail server stays inside that function; Better Auth never gets it.
+- **`expected` of `runWithMailOutcome` becomes optional.** Without it `mailMatchesExpectation` is always true and `skipped` stays false. The
+  existing callers keep passing it.
+- **Request:** `authGateway.handler` runs `auth.handler` inside `runWithMailOutcome`, for every path and not only for `/change-email`, so that no spelling of a
+  path falls outside it. If `failed`, it throws `MailSendError` instead of returning the response. `onError` of the app then answers 500
+  `{ code: 'INTERNAL_ERROR', requestId }` and logs only the error class. A free and a taken address get their answer from this one place.
+  `/change-email` is the only open endpoint that sends a mail. Whoever opens another one that does decides there what a failure may show; for an
+  anonymous caller an error can reveal that an account exists.
+- **Step 1 of `confirmEmail`** (`profile.ts`) runs only `auth.api.verifyEmail` inside `runWithMailOutcome`. If `failed`, it throws `MailSendError`,
+  outside the `try` that makes `EmailLinkInvalidError`. The service layer does not translate it, so it becomes `INTERNAL_ERROR`.
+- **The notice after step 2** stays outside: the address has already changed, so a failure is only logged (`veilige-runtime-logging/AC-4`). It is
+  sent inside the transaction of the route; a mail server that hangs is under "Edge cases" and does not change here.
+
+After a failure the address, the password, `session_version` and every session are as they were. After a failed request nothing has to be undone. After
+a failed step 1 the first link is used up (ADR 0075); the user requests the change again, and the new link works. No automatic retry (OV-16).
+
+**Session cookie:** the 500 on `/change-email` has no `Set-Cookie`, for a free and for a taken address, like the other 500s of `/api/auth/*`
+(AC-23). A session can only be due for its refresh here in an app with an idle time under 2 hours, because `/change-email` asks for a session of at most 10
+minutes old. It is then extended on the server and keeps its old cookie, which stays valid until its own end; a later refresh renews it.
+On `/api/me/email/bevestigen` the cookie of a refreshed session does go out with the 500, as with every error of an own route.
+
 ### Ending what was open
 
 One mechanism for every change: `endOpenAccess(userId, keepSessionId | null)` in `src/core/api/auth/end-open-access.ts`, in the form of
@@ -140,8 +167,8 @@ new password or factor. No automatic retry. Recovery is making the change again,
 | POST | `/api/auth/two-factor/get-totp-uri` `{ password }` (Better Auth) | signed in; with TOTP `mfa` | `MFA_REQUIRED`, `INVALID_PASSWORD` (Better Auth), `RATE_LIMITED` |
 | POST | `/api/auth/two-factor/disable` `{ password }` (Better Auth) | signed in; with TOTP `mfa` | `MFA_REQUIRED`, `INVALID_PASSWORD` (Better Auth), `RATE_LIMITED` |
 | POST | `/api/auth/reset-password` `{ token, newPassword }` (Better Auth) | anonymous, token in the body | `INVALID_TOKEN` (Better Auth; the SPA makes it `INVITATION_INVALID` or `RESET_LINK_INVALID`) |
-| POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | signed in, fresh session; with TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED` |
-| POST | `/api/me/email/bevestigen` `{ token }` → `{ stap: 'oud' \| 'nieuw' }` | `me:update` | `EMAIL_LINK_INVALID`, `VALIDATION` |
+| POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | signed in, fresh session; with TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED`, `INTERNAL_ERROR` (mail cannot be sent) |
+| POST | `/api/me/email/bevestigen` `{ token }` → `{ stap: 'oud' \| 'nieuw' }` | `me:update` | `EMAIL_LINK_INVALID`, `VALIDATION`, `INTERNAL_ERROR` (mail 2 cannot be sent) |
 
 - **Name** via an own route (zod from `src/shared/contracts/me.ts`, limit `MAX_NAME_LENGTH`) and `ctx.services.profile.rename`
   (`internalAdapter.updateUser`), not via `/update-user`: that also accepts `image` and does not know our limits (OV-2).
@@ -274,6 +301,26 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   one that is on no list, when a listed path is not registered, and when an open path gets a second method. Test: `src/core/api/auth/endpoints.test.ts`
 - **eigen-account/AC-32** — Every closed endpoint gives 404 with its own registered method (not only with `POST`; `/two-factor/view-backup-codes` with `POST`), also with a valid session; `:id` and `:token` are filled in. The same
   session still gets a 200 from `GET /get-session`. Test: `test/auth/auth.int.test.ts`
+- **eigen-account/AC-33** — Given a user with sessions in browsers A and B and a mail server that cannot be reached, when A requests a change to a free
+  address, then 500 with exactly `code` `INTERNAL_ERROR` and `requestId`; the address and `session_version` are unchanged and A and B keep working.
+  Once the mail server works, the same request gives 200 and the first mail is at the old address. Test: `test/api/account-mail-failure.int.test.ts`
+- **eigen-account/AC-34** — Given the same mail server, when a user requests a change to a free address and to the address of another account, then both
+  answers are the same: status 500, the same keys, `code` `INTERNAL_ERROR` and no `Set-Cookie`, also when the session is due for its refresh.
+  The session keeps working. Test: `test/api/account-mail-failure.int.test.ts`
+- **eigen-account/AC-35** — Given link 1 and a mail server that cannot be reached, when the user in browser A confirms that link, then 500 `INTERNAL_ERROR` and
+  not `EMAIL_LINK_INVALID`; the address and `session_version` are unchanged and A and B keep working. Test: `test/api/account-mail-failure.int.test.ts`
+- **eigen-account/AC-36** — Given the failed step 1 of AC-35 and a mail server that works again, when the user confirms link 1 once more, then `EMAIL_LINK_INVALID` and
+  no mail at the new address; when they then request the same change again, both new links work and the address is changed. Test: `test/api/account-mail-failure.int.test.ts`
+- **eigen-account/AC-37** — Given a mail server whose refusal holds the old and the new address, when a change to a free or to a taken address is requested, then
+  neither the answer nor any log line holds an address or text of that refusal, and each request gives one line `unexpected error`, with `errorClass`
+  `MailSendError`. A free and a taken address are two test cases, because they take different code paths. Test: `src/core/api/auth/email-change-mail-failure.test.ts`
+- **eigen-account/AC-38** — Given the same refusal, when step 1 is confirmed, then `confirmEmail` rejects with a `MailSendError` without `cause` and without text
+  of the refusal, and Better Auth logs nothing about it. Test: `src/core/api/auth/email-change-mail-failure.test.ts`
+- **eigen-account/AC-39** — Given `/account`, when the request for an email change gets a 500 `INTERNAL_ERROR`, then "Er ging iets mis. Probeer het later opnieuw."
+  shows as an alert, the typed address is still in the field, and the text "We hebben een bevestigingslink gestuurd naar …" does not show, also when
+  an earlier request succeeded. Test: `src/web/email-change-mail-failure.test.tsx`
+- **eigen-account/AC-40** — Given `/email-bevestigen` with a token, when "Bevestigen" gets a 500 `INTERNAL_ERROR`, then the same text shows as an alert, neither
+  success text shows and the button can be used again. Test: `src/web/email-change-mail-failure.test.tsx`
 
 ## Edge cases
 
@@ -290,7 +337,12 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Confirmation link expired, forged or of another account; link 2 already used | one message | `EMAIL_LINK_INVALID` |
 | Link 1 opened again within the validity | refused, one message; mail 2 was already sent once (spec `inloggat-dichten`) | `EMAIL_LINK_INVALID` |
 | New address is taken by another account between request and confirmation | 23505 on update; nothing changed | `EMAIL_LINK_INVALID` |
-| Sending the mail fails (request or step 1) | nothing changed; message, requesting again is possible | `INTERNAL_ERROR` |
+| Sending the mail fails on the request, for a free or a taken address | the same answer for both; nothing changed; requesting again is possible (AC-33, AC-34) | `INTERNAL_ERROR` |
+| Sending mail 2 fails (step 1) | nothing changed, but link 1 is used up; the user requests the change again (AC-35, AC-36) | `INTERNAL_ERROR`; link 1 again: `EMAIL_LINK_INVALID` |
+| The mail server refuses the new address for good, for example after a typing error (step 1) | the same as every failed mail 2; trying later does not help, requesting the change with the right address does | `INTERNAL_ERROR` |
+| The notice to the old address after step 2 is refused within 10 s | the change stays and succeeds; only logged (`veilige-runtime-logging/AC-4`) | — |
+| The mail server hangs longer than 10 s on that notice | the change stays, but the database ends the idle transaction of the route and the user sees an error; accepted, existing behaviour | `INTERNAL_ERROR` |
+| The mail server reports an error but still delivers the mail | the user saw an error; the link is an ordinary link (AC-8, AC-11) | — |
 | Invited account (no password yet) | cannot sign in, so n/a | — |
 | Turning TOTP off while a login waits for its second step | the code is refused with a 4xx, no session; logging in again needs only the password | `TOTP_NOT_ENABLED` for a TOTP code (Better Auth) |
 | Two changes of the same account at the same time | the later one can end the session of the earlier one too; both browsers may have to sign in again, no old session stays | `UNAUTHENTICATED` |
@@ -338,12 +390,17 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   - `docs/framework.md` R-AUTH-04: every endpoint is on the open or on the closed list, with this spec next to ADR 0043. No new ADR: ADR 0043 point 3 stays,
     and no login method, plugin or session rule changes.
   - Changelog fragment with "Bij een update": the closed paths, for an app that calls one itself or probes `/api/auth/ok`.
+- **Mail that cannot be sent (AC-33 to AC-40):** `mail-outcome.ts`, `options.ts`, `hooks.ts`, `auth.ts` and `profile.ts` in `src/core/api/auth/`; risk work
+  (auth). No migration, permission, route, error code, text or dependency; `mailing.ts` and the screens do not change. No ADR: it applies the
+  decision of spec [mail-outbox](mail-outbox.md) (OV-13) to these mails, and that spec now refers here.
+  - `test/auth/harness.ts`: `TestAppOptions` gets `smtpUrl`, without it `SMTP_URL`. No existing test changes.
+  - Changelog fragment with "Bij een update": an app that calls `/api/auth/change-email` itself handles a 500 `INTERNAL_ERROR`.
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Out of scope
 
 Profile photo (`image`), deleting the account yourself (`/delete-user` stays closed), a screen for turning TOTP on or off yourself for `user`, "forgot password",
-IP per session (OV-3), mail on a new sign-in. The emergency command `admin:create`: spec [accountbeheer](accountbeheer.md), AC-29 to AC-43. Making `stap`, the path `/me/email/bevestigen` and the export fields English (`exportKern`,
+IP per session (OV-3), mail on a new sign-in, an automatic retry or the outbox for the mails of an email change (OV-16). The emergency command `admin:create`: spec [accountbeheer](accountbeheer.md), AC-29 to AC-43. Making `stap`, the path `/me/email/bevestigen` and the export fields English (`exportKern`,
 follows `app.export_me()`): a later item under "API contracts" in `docs/english-conversion.md` (owner, 2026-12-06).
 
 ## Test plan
@@ -372,6 +429,16 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   AC-28 only the refreshed variants do.
 - **Endpoints (AC-31, AC-32):** AC-31 needs no database (a pool that never connects) and tests its own comparison with an extra plugin endpoint and with a removed path.
   AC-32 replaces the loop over `CLOSED`; the existing tests on inviting and resetting prove that internal calls keep working.
+- **Mail that cannot be sent, integration (AC-33 to AC-36):** two apps on the same database and secret: one from `createAccountTestApp`, one from
+  `createTestApp` with `smtpUrl` on a closed port of `127.0.0.1`. Accounts and link 1 come from the first; `callWith` with `app`, or a `Browser` on the second with
+  the same cookies, sends the failing request. AC-34 makes the session due for its refresh through `authDb`, as in AC-26, and
+  does so in a `Browser` of its own: failed requests count for the rate limit too (3 per 10 s per IP). AC-36: a link is a JWT with
+  a time in whole seconds, so a new request in the same second gives the same, already used link; the test waits for the next second first.
+- **Mail that cannot be sent, unit (AC-37, AC-38):** a refused connection holds no address, so these use a `sendMail` that rejects with a text that does, on the real
+  Better Auth with a memory adapter, and catch every `console` method. AC-37 sends the request through `createApp`, because `onError` writes the line.
+  In `src/core/api/auth/mail-outcome.test.ts` a case without `expected`: both kinds of mail match and `skipped` is false.
+- **Mail that cannot be sent, screens (AC-39, AC-40):** guards; the screens already do this. No e2e: the stack of `pnpm ui:check` has a working mail server and e2e
+  does not mock; AC-33 to AC-36 cover the API on the real stack.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
   have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
@@ -406,3 +473,5 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   and the first exists with a reset today; the second goes only to the address of the account, after a request by an admin.
 - **OV-15** — A test that compares the lists, or a gateway that refuses every endpoint outside `OPEN_ENDPOINTS` at runtime? Recommendation: the test, as ticket 35 asks: it is a
   mandatory check on every update, and closing stays in one mechanism (ADR 0043 point 3).
+- **OV-16 ✅ decided** — What does the user see when a mail of the email change cannot be sent? The existing text of `INTERNAL_ERROR`, for the request
+  (free and taken address alike) and for step 1; no automatic retry and no new text. After a failed step 1 the user requests the change again (owner, 2026-12-26).
