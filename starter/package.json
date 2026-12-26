@@ -45,7 +45,8 @@
     "integration:switch": "node --env-file-if-exists=.env.local scripts/integration-switch.mjs",
     "new:resource": "node scripts/kit/new-resource.mjs",
     "github:ruleset": "node scripts/github-ruleset.mjs",
-    "pr:merge": "node scripts/kit/pr-merge.mjs"
+    "pr:merge": "node scripts/kit/pr-merge.mjs",
+    "issue:leerpunt": "node scripts/kit/app-lesson.mjs"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",

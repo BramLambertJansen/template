@@ -7,10 +7,10 @@
 // this hook and the merge script stop mistakes; the owner reviewing and landing owner-path PRs in the GitHub UI is the
 // real control.
 // deny -> exit 2 with the reason on stderr; ask -> JSON `ask` on stdout, exit 0; otherwise silent exit 0.
-// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20) and the questions of #32 and #33 are the
-// KEEP set of the design.
+// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20 and #34) and the questions of #32, #33
+// and #34 are the KEEP set of the design.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -2191,6 +2191,7 @@ function checkGhUse(cmd, env, out) {
   if (words !== null) {
     ghRules(words, out);
     sentRule(words, env, out);
+    lessonWriteRule(words, env, out);
   }
   if (cmd.program === 'alias' && cmd.args.some((w) => /\bgh\b/.test(w.t)))
     out.deny.push('an alias for gh hides it (#11)');
@@ -2420,6 +2421,7 @@ function checkCommand(cmd, env, out) {
   if (cmd.bad !== null) return void out.deny.push(`unparsable command, refused: ${cmd.bad} (#12)`);
   checkEnv(cmd, out);
   checkStrict(cmd, out);
+  if (runsLesson(cmd)) out.deny.push(LESSON_TEXT);
   checkSecrets(cmd, out);
   checkLeaks(cmd, out);
   checkGhUse(cmd, env, out);
@@ -2457,6 +2459,273 @@ function checkOpaque(parsed, out) {
       `${marks.join(', ')} next to git, gh, a writer or a launcher is refused: one simple command per call (#12)`,
     );
   else out.ask.push(`${marks.join(', ')} hides what runs: confirm`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 6c. A lesson for the kit (#34, spec app-lessons): `pnpm issue:leerpunt` in exactly its three forms, from the main
+// session, and no other write to an issue or a comment in the kit of the birth card.
+
+const LESSON_TEXT =
+  'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
+const LESSON_FILE = String.raw`\.pr-text/[A-Za-z0-9][A-Za-z0-9._-]*`;
+const LESSON_NUMBER = String.raw`[1-9]\d{0,9}`;
+const LESSON_COMMAND = new RegExp(
+  `^pnpm issue:leerpunt (?:create ${LESSON_FILE} ${LESSON_FILE}|comment ${LESSON_NUMBER} ${LESSON_FILE}|` +
+    `update ${LESSON_NUMBER} ${LESSON_FILE} ${LESSON_FILE}) --opens-app=(?:no|yes)$`,
+);
+const LESSON_SCRIPT = 'app-lesson.mjs';
+const LESSON_NAME = 'issue:leerpunt';
+const PACKAGE_RUNNERS = new Set([...LAUNCHERS, 'corepack']);
+const NODE_LOADS = /^--(import|require|loader)=/;
+
+/** The exact command: refused in a role, and asked when what it starts is not of the kit. @param {string} role @param {Env} env @param {Out} out */
+function lessonCommandRule(role, env, out) {
+  if (role !== '') return void out.deny.push(LESSON_TEXT);
+  if (env.lesson?.().unchanged !== true)
+    out.ask.push(
+      'pnpm issue:leerpunt runs outside the sandbox, and a file it starts is not that of origin/main: confirm (#34)',
+    );
+}
+
+/** `node` or a shell whose script is the lesson command; a check of its syntax runs nothing. @param {Cmd} cmd */
+function scriptsLesson(cmd) {
+  const words = cmd.args.map((w) => w.t);
+  if (cmd.program === 'node' && words.some((w, i) => w === `--run=${LESSON_NAME}` || isRunOf(words, i))) return true;
+  if (cmd.program === 'node' && words.includes('--check')) return false;
+  const script = words.map((w) => w.replace(NODE_LOADS, '')).find((w) => /^[^-].*\.([mc]?js|ts|sh)$/.test(w));
+  return script !== undefined && basename(script) === LESSON_SCRIPT;
+}
+
+/** @param {string[]} words @param {number} i */
+const isRunOf = (words, i) => words[i] === '--run' && words[i + 1] === LESSON_NAME;
+
+/** Whether a command runs the lesson script in any way. @param {Cmd} cmd */
+function runsLesson(cmd) {
+  if (cmd.program === LESSON_SCRIPT) return true;
+  if (cmd.program === 'node' || SHELLS.has(cmd.program)) return scriptsLesson(cmd);
+  return PACKAGE_RUNNERS.has(cmd.program) && cmd.args.some((w) => w.t === LESSON_NAME);
+}
+
+/** Whether `owner/repo` is a kit; a placeholder of `gh api` on one side counts as that side. @param {string} repo @param {string[]} kits */
+function isKit(repo, kits) {
+  const [owner = '', name = ''] = repo.toLowerCase().split('/');
+  const open = (/** @type {string} */ part) => /^(\{(owner|repo)\}|:(owner|repo))$/.test(part);
+  if (open(owner) && open(name)) return false;
+  return kits.some((kit) => {
+    const [kitOwner, kitName] = kit.toLowerCase().split('/');
+    return (open(owner) || owner === kitOwner) && (open(name) || name === kitName);
+  });
+}
+
+// Under a repository: an issue, or a comment on anything.
+const API_ISSUE = /^(?:issues(?:\/|$)|(?:pulls|commits)\/(?:[^/]+\/)*(?:comments|replies)(?:\/|$))/;
+
+/** A writing `gh api` call to an issue or a comment in a kit; by the number of a repository it can be any. @param {Word[]} words `api` first @param {string[]} kits */
+function apiWritesKit(words, kits) {
+  const { options, endpoint } = apiRead(words.slice(1));
+  const method = options.findLast((o) => o.name === 'method')?.value;
+  const writes = method === undefined ? options.some((o) => BODY_FIELDS.has(o.name)) : method.toUpperCase() !== 'GET';
+  if (!writes || endpoint === undefined) return false;
+  const parts = apiEndpoint(endpoint.t).split('/');
+  if (parts[0] === 'repositories') return API_ISSUE.test(parts.slice(2).join('/'));
+  return parts[0] === 'repos' && API_ISSUE.test(parts.slice(3).join('/')) && isKit(`${parts[1]}/${parts[2]}`, kits);
+}
+
+const ISSUE_WRITES = new Set(
+  'create new comment edit close reopen transfer delete lock unlock pin unpin develop'.split(' '),
+);
+// The options of `gh issue` whose value is a text of the user, not a repository.
+const ISSUE_TEXTS = /^(--(body|body-file|title|comment|reason|assignee|milestone|project|template)|-[bFtcrampT])$/;
+
+/** `owner/repo` of a repository as `gh` takes it: a name, with a host, or an address. @param {string} word */
+function repositoryOf(word) {
+  const path = word.replace(/^[a-z+]+:\/\/|^git@/i, '').replace(/^(www\.)?github\.com[/:]/i, '');
+  const [owner = '', name = ''] = path.split(/[/?#]/);
+  return `${owner}/${name.replace(/\.git$/i, '')}`;
+}
+
+/** The value of `-R` or `--repo` in this word, or null. @param {string} a @param {string} next */
+function repoOption(a, next) {
+  const long = /^--repo(?:=(.*))?$/.exec(a);
+  if (long !== null) return long[1] ?? next;
+  const at = shortFlags(a, 'RbFtcramp').length + 1;
+  return a.startsWith('-') && a[at] === 'R' ? a.slice(at + 1).replace(/^=/, '') || next : null;
+}
+
+/** The words that name a repository: of `-R`, an address as argument and, for a transfer, the destination. @param {Word[]} words @param {boolean} transfer */
+function namedRepositories(words, transfer) {
+  /** @type {Word[]} */
+  const named = [];
+  for (const [i, word] of words.entries()) {
+    const before = words[i - 1]?.t ?? '';
+    const option = repoOption(word.t, words[i + 1]?.t ?? '');
+    if (option !== null) named.push({ ...word, t: option, dollar: word.dollar || words[i + 1]?.dollar === true });
+    else if (word.t.startsWith('-') || ISSUE_TEXTS.test(before) || repoOption(before, '') === '') continue;
+    else if (/^(https?:\/\/)?(www\.)?github\.com\//i.test(word.t) || (transfer && word.t.includes('/')))
+      named.push(word);
+  }
+  return named;
+}
+
+/** A writing `gh issue` command or `gh pr comment` on a kit; a repository in a variable can be it. @param {Word[]} words words after `gh` @param {string[]} kits */
+function issueWritesKit(words, kits) {
+  const [group = '', action = ''] = ghCommandWords(words.map((w) => w.t));
+  const plain = words.map((w) => w.t).filter((t) => !t.startsWith('-'));
+  const issue = [group, plain[0]].includes('issue');
+  const writes = issue ? [action, plain[1]].some((a) => ISSUE_WRITES.has(a ?? '')) : false;
+  const prComment = [group, plain[0]].includes('pr') && [action, plain[1]].includes('comment');
+  if (!writes && !prComment) return false;
+  const named = namedRepositories(words, [action, plain[1]].includes('transfer'));
+  return named.some((w) => w.dollar || w.glob || isKit(repositoryOf(w.t), kits));
+}
+
+/** #34 for `gh`, also behind a launcher. @param {Word[]} words words after `gh` @param {Env} env @param {Out} out */
+function lessonWriteRule(words, env, out) {
+  const a = words.map((w) => w.t);
+  const api = a.indexOf('api');
+  if (!a.some((x) => x === 'issue' || x === 'pr' || x === 'api')) return;
+  const kits = env.lesson?.().kits ?? [];
+  if (kits.length === 0) return;
+  if (issueWritesKit(words, kits) || (api >= 0 && apiWritesKit(words.slice(api), kits))) out.deny.push(LESSON_TEXT);
+}
+
+/** An MCP tool that creates or changes an issue or a comment in a kit (#34). @param {{ tool: string, input: Record<string, unknown> }} call @param {Env} env @param {Out} out */
+function lessonMcpRule({ tool, input }, env, out) {
+  const words = mcpName(tool).split(/[_-]+/);
+  const about = words.some((w) => /^(issues?|comments?|repl(y|ies))$/.test(w));
+  const writes = words.some((w) => MCP_OTHER_WRITES.has(w) || MCP_ONLY_WRITES.has(w) || w === 'reply');
+  if (!about || (!writes && words.some((w) => MCP_READ.has(w)))) return;
+  const kits = env.lesson?.().kits ?? [];
+  const keys = ['repository', 'repo', 'repo_full_name', 'repository_full_name', 'full_name', 'url', 'issue_url'];
+  const named = keys
+    .map((key) => str(input, key))
+    .filter((value) => value.includes('/'))
+    .map(repositoryOf);
+  if ([`${str(input, 'owner')}/${str(input, 'repo')}`, ...named].some((repo) => isKit(repo, kits)))
+    out.deny.push(LESSON_TEXT);
+}
+
+// What `pnpm` or `mise` reads to start other code: the list of the kit's own script (MERGE_FILES), for an app.
+const START_FILES = [
+  ...['pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs', '.pnp.cjs'],
+  ...['mise.toml', 'mise*.toml', '.mise*.toml', '.tool-versions', '.config/mise*.toml', 'mise/*.toml'],
+  ...['mise/conf.d', '.mise/*.toml', '.mise/conf.d', '.config/mise/*.toml', '.config/mise/conf.d'],
+];
+const LESSON_SCRIPTS = ['app-lesson.mjs', 'lesson-lint.mjs', 'kit-card.mjs'].map((name) => `scripts/kit/${name}`);
+
+/** Every file at or under `path` of the root that exists. @param {string} root @param {string} path @returns {string[]} */
+function filesUnder(root, path) {
+  const full = join(root, path);
+  try {
+    if (!statSync(full).isDirectory()) return [path];
+    return readdirSync(full).flatMap((name) => filesUnder(root, `${path}/${name}`));
+  } catch {
+    return [];
+  }
+}
+
+/** Whether a path is one of the start files, or lies under one. @param {string} path */
+function isStartFile(path) {
+  const parts = path.split('/');
+  return parts.some((_, i) => {
+    const head = parts.slice(0, i + 1).join('/');
+    return START_FILES.some((p) => posix.dirname(p) === posix.dirname(head) && globRegex(p).test(head));
+  });
+}
+
+/** The names in a folder; none when there is no folder. @param {string} dir @returns {string[]} */
+function namesIn(dir) {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+}
+
+/** The start files of the worktree, also those that git ignores. @param {string} root */
+function startFilesOf(root) {
+  return START_FILES.flatMap((pattern) => {
+    const dir = posix.dirname(pattern);
+    const name = globRegex(posix.basename(pattern));
+    return namesIn(join(root, dir))
+      .filter((entry) => name.test(entry))
+      .flatMap((entry) => filesUnder(root, posix.join(dir, entry)));
+  });
+}
+
+/** A regular file, reached through no link, with the bytes of origin/main. @param {string} root @param {string} file @param {(args: string[]) => Buffer | null} git */
+function asOnMain(root, file, git) {
+  const full = join(root, file);
+  const there = git(['cat-file', 'blob', `refs/remotes/origin/main:${file}`]);
+  try {
+    const plainFile = lstatSync(full).isFile() && realpathSync(full) === join(realpathSync(root), file);
+    return there !== null && plainFile && readFileSync(full).equals(there);
+  } catch {
+    return false;
+  }
+}
+
+/** The only script of package.json that names the lesson command is that of the kit. @param {string} root */
+function kitScriptOnly(root) {
+  try {
+    const manifest = asRecord(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')));
+    const scripts = asRecord(manifest?.['scripts']) ?? {};
+    const named = Object.keys(scripts).filter((name) => name.includes(LESSON_NAME));
+    return named.join() === LESSON_NAME && scripts[LESSON_NAME] === 'node scripts/kit/app-lesson.mjs';
+  } catch {
+    return false;
+  }
+}
+
+/** Whether `pnpm issue:leerpunt` from here starts only what origin/main has. @param {{ root: string, cwd: string }} at @param {(args: string[]) => Buffer | null} git */
+function lessonUnchanged({ root, cwd }, git) {
+  // From a folder below, `pnpm` and `mise` read other files than these.
+  if (realResolve(cwd) !== realResolve(root)) return false;
+  const listed = git(['ls-tree', '-r', '-z', '--full-tree', '--name-only', 'refs/remotes/origin/main']);
+  if (listed === null || !kitScriptOnly(root)) return false;
+  if (['gh', 'git', 'node'].some((name) => existsSync(join(root, 'node_modules/.bin', name)))) return false;
+  const start = [...listed.toString('utf8').split('\0').filter(isStartFile), ...startFilesOf(root)];
+  return [...LESSON_SCRIPTS, ...new Set(start)].every((file) => asOnMain(root, file, git));
+}
+
+/** The kit repositories of the birth card, of the worktree and of origin/main. @param {string} root @param {(args: string[]) => Buffer | null} git */
+function cardKits(root, git) {
+  const texts = [git(['cat-file', 'blob', 'refs/remotes/origin/main:.kit/owned.json'])?.toString('utf8') ?? null];
+  try {
+    texts.push(readFileSync(join(root, '.kit/owned.json'), 'utf8'));
+  } catch {
+    // No card in the worktree: that of origin/main counts.
+  }
+  return texts.flatMap((text) => {
+    try {
+      const kit = asRecord(JSON.parse(text ?? 'null'))?.['kit'];
+      return typeof kit === 'string' && /^[\w-]+\/[\w.-]+$/.test(kit) ? [kit] : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Both answers are computed only when a rule asks. @param {{ root: string, cwd: string }} at @returns {LessonEnv} */
+function realLesson(at) {
+  const git = (/** @type {string[]} */ args) => {
+    try {
+      return execFileSync('git', ['-C', at.root, '-c', 'core.fsmonitor=false', ...args], {
+        stdio: ['ignore', 'pipe', 'ignore'],
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch {
+      return null;
+    }
+  };
+  return {
+    get unchanged() {
+      return lessonUnchanged(at, git);
+    },
+    get kits() {
+      return cardKits(at.root, git);
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -2817,6 +3086,7 @@ function checkVariables(cmd, set, out) {
 function decideBash({ input, role }, env, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
+  if (LESSON_COMMAND.test(command)) return lessonCommandRule(role, env, out);
   const parsed = parseBash(command);
   ghRawNet(command, out);
   if (parsed.unparsable !== null) out.deny.push(`unparsable command, refused: ${parsed.unparsable} (#12)`);
@@ -2890,8 +3160,10 @@ export function decide(payload, base) {
   const input = asRecord(p['tool_input']) ?? {};
   const role = str(p, 'agent_type');
   const env = { ...base, migrations: once(base.migrations) };
-  if (tool.startsWith('mcp__')) checkMcp(tool, input, out);
-  else if (tool === 'Bash') decideBash({ input, role }, env, out);
+  if (tool.startsWith('mcp__')) {
+    checkMcp(tool, input, out);
+    lessonMcpRule({ tool, input }, env, out);
+  } else if (tool === 'Bash') decideBash({ input, role }, env, out);
   else if (EDIT_TOOLS.has(tool))
     checkFileTool({ path: str(input, 'file_path') || str(input, 'notebook_path'), role }, env, out);
   else if (READ_TOOLS.has(tool)) checkReadTool(tool, input, out);
@@ -2931,6 +3203,7 @@ function realEnv(cwd) {
     cdpath: process.env['CDPATH'] ?? '',
     migrations,
     branch: () => git(['symbolic-ref', '--short', '-q', 'HEAD']) ?? '',
+    lesson: () => realLesson({ root, cwd }),
   };
 }
 
