@@ -6,13 +6,14 @@
 
 **Lands:** the owner, both PRs, after kit release 0.5.0
 
-**Status:** in progress. Piece 1 is built; piece 2 is open
+**Status:** in progress. Both pieces are built, the owner lands them
 
 **Source:** §9 candidate 14, D46; agreed by the owner in two pieces on 25 December 2026
 
 - [x] Piece 1: `START-NIEUWE-APP.md` and `docs/nieuwe-app.md` make the app from the starter; the steps for an app made from the template moved to
       `docs/operations/template-app.md`; `preflight` checks the starter (`test/docs/new-app-from-starter.test.ts`)
-- [ ] Piece 2: `docs/operations/agent-doorloop.md` follows the steps per route; the measurement text gets its own page; no rule changes or drops
+- [x] Piece 2: `docs/operations/agent-doorloop.md` follows the steps per route; what the measurements mean, the limits of the role gate and the upkeep of shared skills have
+      their own pages (`measurements.md`, `gate-limits.md`, `maintaining-skills.md`); no rule changed or dropped (`test/docs/agent-workflow-per-route.test.ts`)
 - [ ] The Windows steps and the Docker stack of the guide run once on a real machine: with the trial build (42)
 
 For cleanup G: `docs/operations/template-app.md` goes together with `koppel` and `repo-instellingen` in `scripts/kit/nieuwe-app.mjs`, `scripts/kit/app-init.mjs`,

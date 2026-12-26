@@ -159,7 +159,7 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 ## Also affects
 
 - `.kit/starter.json`: two entries in `files`; `classes` already covers them (`scripts/**`, `test/scripts/**`).
-- The header comment of `scripts/kit/feiten.mjs` and the paragraph at `docs/operations/agent-doorloop.md:32`: one line on `where`.
+- The header comment of `scripts/kit/feiten.mjs` and the paragraph at `docs/operations/measurements.md`: one line on `where`.
 - A fragment in `docs/template-changelog.d/` (`soort: toegevoegd`).
 - Checks: `pnpm lint`, `pnpm typecheck`, `pnpm ratchet` (budget, docs), `test/scripts/starter-manifest.test.ts`. No migration, permission,
   policy or `test/security/resources.ts`. No skill gets other `allowed-tools`, and the role gate refuses nothing new.

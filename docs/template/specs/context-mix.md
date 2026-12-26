@@ -142,7 +142,7 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 - `scripts/kit/meting-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
   `test/rails/meting-tokens-mix.test.ts` (new file: the developer does not edit an existing test file).
 - `docs/operations/token-baseline.md`, "How it is measured": a row for the context mix.
-- `docs/operations/agent-doorloop.md:98`–`:104`: the list of what `pnpm meting:tokens` shows names the context mix.
+- `docs/operations/measurements.md`: the list of what `pnpm meting:tokens` shows names the context mix.
 - `docs/plans/backlog/framework-refactor.md`: no change; the owner's B3 text, the developer comparison and the §5
   targets landed on `main` separately and are the plan context of this measurement.
 - The existing test "JSON output has the documented shape" (`test/rails/meting-tokens.test.ts:111`) gains

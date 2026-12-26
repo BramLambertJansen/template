@@ -105,7 +105,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
-| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: piece 1 (start guide) built, the owner lands it |
+| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: both pieces built, the owner lands them; the run on a real machine comes with 42 |
 
 ## Planned, no ticket yet
 

@@ -180,7 +180,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 **Docs**
 
-- `docs/operations/agent-doorloop.md`, "Adding a shared skill": a first step that points to the recipe. `docs/README.md`: a row for trying a skill or proving a text fix.
+- `docs/operations/maintaining-skills.md`, "Adding a shared skill": a first step that points to the recipe. `docs/README.md`: a row for trying a skill or proving a text fix.
   `docs/how-it-works.md`: the term "trial task".
 - `docs/plans/backlog/framework-refactor-tickets/74-skill-frame.md`: tick the five boxes; the box on the command says it became a line in the recipe, not a program. A changelog fragment.
 

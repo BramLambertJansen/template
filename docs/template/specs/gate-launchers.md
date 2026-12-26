@@ -292,7 +292,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   `rolhek-pr-merge`, `rolhek-github-route-leerpunt`, `rolhek-netwerkvorm*`, `refusal-rule-id`, `shell-lezer-differentieel` and `test/starter/`. No row leaves
   `BASISSEN`, `TOEGESTAAN` or `PADCORPUS`, so `test/hooks/dropped-rows.json` gets no line.
 - **Docs in the same PR:**
-  - `docs/operations/agent-doorloop.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` lose the launchers;
+  - `docs/operations/agent-doorloop.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` (now in `docs/operations/gate-limits.md`) lose the launchers;
     both name the refusal of an unknown option;
   - `docs/roadmap.md`: the item keeps only the xargs option values, `coreutils --coreutils-prog` and the `gh` flag between group and
     action, with a title that says so. "Known gaps in the role gate" loses `timeout 5 b`, `stdbuf -o0 b` and `setsid b`, and its pointer

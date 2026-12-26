@@ -117,7 +117,7 @@ Design:
 
 - Code: only `rails/hooks/lib/werkstraat.mjs` (`stop` and its comment). `rails/hooks/werkstraat.mjs` and
   `.claude/settings.json` do not change.
-- Docs: `docs/operations/agent-doorloop.md`, the paragraph that starts with "The Stop feedback (also SubagentStop of the
+- Docs: `docs/operations/measurements.md`, the paragraph that starts with "The Stop feedback (also SubagentStop of the
   developer)", gets one sentence at the end: "While a developer or tester runs in the background, the Stop of the main session
   checks nothing; the check comes at the first Stop without one (spec `stop-waits-for-builder`)."
 - Spec `rolhek-weigerroute`, the line on the main session: its list of silent Stops gets this case.

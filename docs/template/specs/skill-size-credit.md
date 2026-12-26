@@ -159,7 +159,7 @@ Size: in a temporary repository through the command. Credit: on made-up files, a
   that skill: the line went in that PR. `docs/plans/backlog/starter-design.md:202` and `:203` chose it because the skill is rarely used; that sentence goes too.
 - **Texts about the check:** header, `HELP` and types in `scripts/kit/budget.mjs`, the description at `scripts/kit/gates.mjs:71`, `docs/operations/agent-doorloop.md:114`, the hint at
   `.github/pull_request_template.md:14`, and a rule 25 in the header of `scripts/kit/check-docs.mjs`.
-- **Docs:** `docs/operations/agent-doorloop.md`, "Adding a shared skill": the growth line, the three places of a credit and the sentence above. A changelog fragment.
+- **Docs:** `docs/operations/maintaining-skills.md`, "Adding a shared skill": the growth line, the three places of a credit and the sentence above. A changelog fragment.
 - **Paths:** no rule in `.claude/gates.json`. A path without one is already the owner's (`node scripts/kit/feiten.mjs pad plugins/sources.json`), so a rule would change nothing; AC-8 turns red
   when a wider rule hands it over.
 - **Budget:** the PR needs a `Factory-growth:` line: `sources.json` and the scripts count. `intake` ends with fewer words than on the base.

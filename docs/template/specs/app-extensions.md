@@ -321,7 +321,7 @@ now tells an agent to change files that an update replaces.
 skill. Ticket 86: when an agent becomes shared, its line moves to the repo file. Ticket 91: composing inserts, and its spec settles how the linter knows a floor step. `docs/plans/backlog/app-updates.md`: §3 (the two new kit files), §7 (one
 line in the repo file for shared skills) and §8 (per addition). `docs/plans/backlog/skills-plugin.md` §2: the places, with a link to this spec.
 
-**Docs.** `docs/operations/gedragsbaseline.md:89` (`<extra>` as in skill-trial), `docs/operations/agent-doorloop.md` "Adding a shared skill" (a name that no agent has, never `app-`; it goes in "Skills" of `starter/CLAUDE.kit.md`),
+**Docs.** `docs/operations/gedragsbaseline.md:89` (`<extra>` as in skill-trial), `docs/operations/maintaining-skills.md` "Adding a shared skill" (a name that no agent has, never `app-`; it goes in "Skills" of `starter/CLAUDE.kit.md`),
 `docs/how-it-works.md` (the words "extension" and "app rules"), a changelog fragment.
 
 **Checks.** `pnpm ratchet`, `check:budget` (a `Factory-growth:` line for the module and the trial tasks), the starter tests. No migration, `security definer`, permission or resource: `check:migrations`, `check:secdef`, `test:db` and
