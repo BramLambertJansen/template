@@ -22,8 +22,6 @@ const FREE_KEYS =
 const OWN_RULES = new Set([...FREE_KEYS.split(', '), 'scripts', ...SECTIONS]);
 // A kit file holds the version of these: compose.yaml the image, purge.test.ts the clean-up time of the code.
 export const TIED_PACKAGES = new Set(['@playwright/test', 'better-auth']);
-// With an own package of such a name, `pnpm <script>` would start every check with the one of the app.
-const TOOL_PACKAGES = new Set(['node', 'npm', 'npx', 'pnpm', 'corepack']);
 const AT_INSTALL = [
   'pnpm:devPreinstall',
   'preinstall',
@@ -33,6 +31,8 @@ const AT_INSTALL = [
   'prepare',
   'postprepare',
 ];
+// With an own package of such a name, `pnpm <script>` would start every check with the one of the app.
+const TOOL_PACKAGES = new Set(['node', 'npm', 'npx', 'pnpm', 'corepack']);
 const VERSION = /^(~?)((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2})$/;
 const INTEGRATION_ID = 15368;
 
