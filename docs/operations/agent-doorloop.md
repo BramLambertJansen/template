@@ -20,7 +20,7 @@ for all three routes unless a column says otherwise. The table only points the w
 | 3. Test and build | The main session; first a failing test when behavior changes | The `developer`, failing tests first | The `tester` writes the tests, then the `developer` builds | [Targeted feedback](#targeted-feedback-the-full-gate-in-pre-push-and-ci) |
 | 4. Run what fits and commit | Database, screen and snapshot checks where the change touches them | The same | The same | [Development and runner checks](#development-and-runner-checks) |
 | 5. Review | A fresh `reviewer` | A fresh `reviewer`, with the brief as reviewed and as it is now | Two extra readers and the skill `security-review`, then a fresh `reviewer` | [Review](#review) |
-| 6. Write the PR text | Result, scope and evidence, with the measurements and the retro | The same, with the brief under `## Spec` | The same, with the spec under `## Spec` | [Metingen lezen](#metingen-lezen) |
+| 6. Write the PR text | Result, scope and evidence, with the measurements, the retro and the answers of the reviewer under `## Signals` | The same, with the brief under `## Spec` | The same, with the spec under `## Spec` | [Metingen lezen](#metingen-lezen) |
 | 7. Push, open the PR and wait for CI | The main session | The same | The same | [Finishing the PR and statuses](#finishing-the-pr-and-statuses) |
 | 8. Land | The main session, or the owner on an owner path, a changed status line or a PR that only moves pins | The same, but the owner when behavior is added or changed | Always the owner | [Finishing the PR and statuses](#finishing-the-pr-and-statuses) |
 
@@ -457,10 +457,11 @@ never the main session with `pnpm pr:merge` (spec ci-bewijs).
 Use `pnpm meting --help` for the count definitions and `--sessie <id>` or `--branch <naam>` for a fixed selection.
 The metrics hook is for Claude Code; in other runtimes no metrics data arise from it by themselves. The metrics files
 are outside git tracking in `<git common dir>/agent-meting/`, also with worktrees; `METING_DIR` (or `METRICS_DIR`) picks another directory.
-Events without a session id (`onbekend.jsonl`: a test or a call by hand) count in none of the numbers below, and a test run writes
+Events without a session id (`onbekend.jsonl`: a test or a call by hand) count in none of the numbers of `pnpm meting`, and a test run writes
 to its own directory: it fails when a test writes into the real one (spec `retro` AC-7, AC-8).
 
-What each number means, and what to do at a "let op": [Measuring](measurements.md).
+What each number means, what to do at a "let op", and the commands `pnpm meting --pr-tabel` (the table for the PR) and `pnpm leespad`:
+[Measuring](measurements.md).
 
 The role gate (`rails/hooks/rolhek.mjs`, not the metrics hook) appends one `Refusal` line per refusal reason to the same
 file: `{t,e,s,b,a,k,r}` with `r` a rule id from `rails/hooks/lib/refusal-rules.mjs`, never text or content; an internal
