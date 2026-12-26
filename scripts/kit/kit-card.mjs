@@ -249,9 +249,53 @@ export function shown(raw) {
 
 /**
  * What check:kit prints: the lines for the log, then the same text once as an annotation, which may be shorter.
- * @param {'notice' | 'warning' | 'error'} level @param {readonly string[]} lines @param {readonly string[]} [annotated]
+ * @param {'notice' | 'error'} level @param {readonly string[]} lines @param {readonly string[]} [annotated]
  */
 export function checkText(level, lines, annotated = lines) {
   const message = annotated.join('\n').replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
   return `${lines.join('\n')}\n::${level} title=check%3Akit::${message}\n`;
+}
+
+/**
+ * What is wrong with the entry at the place of a file of the kit, in the words of both checks, or null.
+ * @param {TreeEntry | undefined} wanted @param {TreeEntry | undefined} found
+ * @returns {string | null}
+ */
+export function entryProblem(wanted, found) {
+  if (found === undefined) return 'missing';
+  if (found.mode === '120000') return 'is a symlink';
+  if (found.mode === '160000') return 'is a submodule';
+  if (found.oid !== wanted?.oid) return 'edited';
+  return found.mode === wanted.mode ? null : 'the executable bit changed';
+}
+
+/**
+ * The lines per difference between the tree that a repository must have and the one it has, in the order of their paths,
+ * each path made safe for the log (spec check-kit-starter, "Edge cases").
+ * @param {ReadonlyMap<string, TreeEntry>} wanted the entries of treeEntries() of the assembly
+ * @param {ReadonlyMap<string, TreeEntry>} found those of the result of the PR
+ * @returns {string[]} empty when the two are equal
+ */
+export function treeLines(wanted, found) {
+  return [...new Set([...wanted.keys(), ...found.keys()])].sort().flatMap((file) => {
+    const [want, have] = [wanted.get(file), found.get(file)];
+    if (want?.mode === have?.mode && want?.oid === have?.oid) return [];
+    const problem = want === undefined ? 'is not from the kit' : entryProblem(want, have);
+    return problem === null ? [] : [`${shown(file)}: ${problem}`];
+  });
+}
+
+const ANNOTATED = 20;
+
+/**
+ * The output of a red check. The annotation names only the first differences.
+ * @param {readonly string[]} differences @param {string} tag the kit release compared with
+ * @param {readonly string[]} after the lines below the list
+ */
+export function redText(differences, tag, after) {
+  const head = `check:kit: ${String(differences.length)} differences from kit release ${tag}`;
+  const lines = differences.map((difference) => `- ${difference}`);
+  const more = lines.length - ANNOTATED;
+  const short = more > 0 ? [...lines.slice(0, ANNOTATED), `and ${String(more)} more, see the log`] : lines;
+  return checkText('error', [head, ...lines, ...after], [head, ...short, ...after]);
 }

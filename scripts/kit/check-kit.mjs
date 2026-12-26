@@ -1,21 +1,27 @@
-// check:kit (spec check-kit): a PR in an app changes no file of the kit. Runs in `.github/workflows/kit.yml` with the code of
-// `main`; the PR is only git data. It proves that the release of the birth card may be trusted and starts the comparison of
-// that release (kit-compare.mjs). Only `node:` modules and kit-card.mjs. The messages are the table "Edge cases" of the spec.
+// check:kit: runs in `.github/workflows/kit.yml` with the code of `main`; the PR is only git data.
+// In an app (spec check-kit) a PR changes no file of the kit: this proves that the release of the birth card may be trusted
+// and starts the comparison of that release (kit-compare.mjs).
+// In the starter repository (spec check-kit-starter) a PR is a whole kit release: the assembler of the kit tag runs, and
+// the result of the PR must be exactly the tree that it makes.
+// Only `node:` modules and kit-card.mjs. The messages are the tables "Edge cases" of the two specs.
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { blobs, blobText, CARD, checkText, entriesOf, gitBytes, isFile, objectIn } from './kit-card.mjs';
-import { releasedValues, releaseHash, SHA, TAG, treeEntries } from './kit-card.mjs';
+import { redText, releasedValues, releaseHash, SHA, TAG, treeEntries, treeLines } from './kit-card.mjs';
 
 const PR = 'refs/check-kit/pr';
 const COMPARE = 'scripts/kit/kit-compare.mjs';
+const ASSEMBLE = 'scripts/kit/starter-assemble.mjs';
+// Above every `.gitattributes`: the bytes of the kit and of its assembly go in and out as they are.
+const AS_THEY_ARE = '* -text -filter -ident -working-tree-encoding\n';
 const FETCH_TIMEOUT_MS = 120_000;
 const HASH = /^sha256:[0-9a-f]{64}$/;
 const VALUE = /^sha256:[0-9a-f]{64}(?:\+x)?$/;
 const REPOSITORY = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
-// The fetch keeps the URL rewriting and certificates of the machine, never its hooks or credentials: the starter is public.
+// The fetch keeps the URL rewriting and certificates of the machine, never its hooks or credentials: what it reads is public.
 const NETWORK_CONFIG = ['core.hooksPath=/dev/null', 'core.fsmonitor=false', 'credential.helper=', 'core.askPass='];
 const REPOSITORY_VARIABLES = new Set(
   ['DIR', 'WORK_TREE', 'INDEX_FILE', 'OBJECT_DIRECTORY', 'COMMON_DIR', 'NAMESPACE'].map((name) => `GIT_${name}`),
@@ -24,8 +30,7 @@ const REPOSITORY_VARIABLES = new Set(
 const REPAIR = 'The owner repairs it: docs/landing-boundary.md, "When check:kit is broken on main".';
 const NO_MAIN_CARD = `main has no birth card (${CARD}), so there is no release to compare with. ${REPAIR}`;
 const MAIN_UNREADABLE = `the birth card on main (${CARD}) cannot be read. ${REPAIR}`;
-const NOT_CHECKED =
-  'NOT CHECKED. This is the starter repository itself: its content comes from the kit, and this check cannot compare it yet.';
+const STARTER_TRIAL = `main has the birth card of a trial, which names no kit release. ${REPAIR}`;
 const TRIAL = 'this app was made from a trial: its birth card names no release. Start again from a release.';
 const COMBINE = 'this PR cannot be combined with main. Solve the conflict and push; the check then runs again.';
 const REMOVED = `this PR removes the birth card (${CARD}). Put it back as it is on main.`;
@@ -134,34 +139,37 @@ function resultTag(gitDir, tree, mainTag) {
   return tag;
 }
 
-/** One fetch of `main` and the tag of the starter; a tag that is not there is an absent ref. @param {string} gitDir @param {string} starter @param {string} tag */
-function fetchStarter(gitDir, starter, tag) {
-  const inherited = Object.entries(process.env).filter(([name]) => !REPOSITORY_VARIABLES.has(name));
+/** One fetch of `main` and the tag of a repository; a tag that is not there is an absent ref. @param {string} gitDir @param {string} name @param {string} tag */
+function fetchStarter(gitDir, name, tag) {
+  const inherited = Object.entries(process.env).filter(([variable]) => !REPOSITORY_VARIABLES.has(variable));
   const config = NETWORK_CONFIG.flatMap((setting) => ['-c', setting]);
   const refspecs = ['+refs/heads/main:refs/starter/main', `+refs/tags/${tag}*:refs/starter/tags/${tag}*`];
   const args = ['--git-dir', gitDir, 'fetch', '-q', '--no-tags', '--no-recurse-submodules'];
   try {
-    execFileSync('git', [...config, ...args, `https://github.com/${starter}.git`, ...refspecs], {
+    execFileSync('git', [...config, ...args, `https://github.com/${name}.git`, ...refspecs], {
       env: { ...Object.fromEntries(inherited), GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '' },
       stdio: 'ignore',
       timeout: FETCH_TIMEOUT_MS,
       killSignal: 'SIGKILL',
     });
   } catch {
-    throw new Refusal(`${starter} cannot be fetched, so nothing was compared. Run the check again later.`);
+    throw new Refusal(`${name} cannot be fetched, so nothing was compared. Run the check again later.`);
   }
 }
 
-/** The release of a tag, in a new repository that holds nothing of the app. @param {string} dir @param {string} starter @param {string} tag @returns {Release} */
-function fetchRelease(dir, starter, tag) {
+/**
+ * The release of a tag, in a new repository that holds nothing of the PR.
+ * @param {string} dir @param {string} name the repository that holds the tag @param {string} tag @returns {Release}
+ */
+function fetchRelease(dir, name, tag) {
   const gitDir = path.join(dir, 'release');
   gitBytes(['init', '-q', '--bare', '--template=', gitDir]);
-  fetchStarter(gitDir, starter, tag);
+  fetchStarter(gitDir, name, tag);
   const repository = ['--git-dir', gitDir];
   const commit = gitAnswer([...repository, 'rev-parse', '--verify', '-q', `refs/starter/tags/${tag}^{commit}`]);
-  if (commit === null) throw new Refusal(`${starter} has no release ${tag}.`);
+  if (commit === null) throw new Refusal(`${name} has no release ${tag}.`);
   if (gitAnswer([...repository, 'merge-base', '--is-ancestor', commit, 'refs/starter/main']) === null) {
-    throw new Refusal(`${tag} is not in the history of main of ${starter}. Nothing of it was run.`);
+    throw new Refusal(`${tag} is not in the history of main of ${name}. Nothing of it was run.`);
   }
   return { gitDir, commit, files: treeEntries(gitDir, commit) };
 }
@@ -223,6 +231,73 @@ function compare(dir, release, { gitDir, main, result }) {
   return { status, text: stdout };
 }
 
+/**
+ * Writes the plain files of the commit of a kit release into a new folder, without git.
+ * @param {Release} release @param {string} folder
+ */
+function writeKit({ gitDir, commit }, folder) {
+  mkdirSync(path.join(gitDir, 'info'), { recursive: true });
+  writeFileSync(path.join(gitDir, 'info/attributes'), AS_THEY_ARE);
+  mkdirSync(folder);
+  const inFolder = ['-c', 'core.bare=false', '--git-dir', gitDir, '--work-tree', folder];
+  gitBytes([...inFolder, 'read-tree', commit]);
+  gitBytes([...inFolder, 'checkout-index', '-a']);
+}
+
+/**
+ * Runs the assembler of the kit release into a new folder. The call is a contract between releases. It gets no
+ * environment, so also no token, and nothing that it prints is read.
+ * @param {string} dir @param {Release} release @param {string} tag @returns {string} the folder of the assembly
+ */
+function assembly(dir, release, tag) {
+  const [kit, folder] = [path.join(dir, 'kit'), path.join(dir, 'assembly')];
+  writeKit(release, kit);
+  mkdirSync(folder);
+  const args = [path.join(kit, ASSEMBLE), folder, '--tag', tag, '--commit', release.commit];
+  const { status } = spawnSync(process.execPath, args, { cwd: kit, env: {}, stdio: 'ignore' });
+  if (status !== 0) throw new Refusal(UNFINISHED);
+  return folder;
+}
+
+/** The tree of a folder, made in the repository of the release. @param {string} gitDir @param {string} folder */
+function treeOf(gitDir, folder) {
+  const inFolder = ['-C', folder, '-c', 'core.bare=false', '--git-dir', gitDir, '--work-tree', folder];
+  gitBytes([...inFolder, 'read-tree', '--empty']);
+  gitBytes([...inFolder, 'add', '-A', '-f', '.']);
+  return gitBytes([...inFolder, 'write-tree'])
+    .toString('utf8')
+    .trim();
+}
+
+/**
+ * The check in the starter itself ("Order of trust in the starter"). The only value of the PR that is used is the tag.
+ * @param {string} dir a temporary directory @param {App} app @param {MainCard} main
+ */
+function checkStarter(dir, app, main) {
+  const { kit, tag: mainTag } = main;
+  if (!isRepository(kit)) throw new Refusal(MAIN_UNREADABLE);
+  if (mainTag === null) throw new Refusal(STARTER_TRIAL);
+  const result = resultTree(app);
+  const tag = resultTag(app.gitDir, result, mainTag);
+  const release = fetchRelease(dir, kit, tag);
+  if (tag === mainTag && release.commit !== main.commit) {
+    throw new Refusal(
+      `kit release ${tag} is not the one on the card of main: its tag moved in ${kit}, or that card was edited. Nothing of it was run. The owner looks at both.`,
+    );
+  }
+  const wanted = treeOf(release.gitDir, assembly(dir, release, tag));
+  const files = treeEntries(release.gitDir, wanted);
+  // Green is this one comparison: a list of files does not show everything that a tree can hold.
+  if (result === wanted) {
+    const same = `check:kit: every file is the same as in kit release ${tag} (${String(files.size)} files).`;
+    return { status: 0, text: checkText('notice', [same]) };
+  }
+  const differences = treeLines(files, treeEntries(app.gitDir, result));
+  if (differences.length === 0) throw new Refusal(UNFINISHED);
+  const whatToDo = `What to do: nobody edits this repository by hand. Close this PR and make the change in ${kit}: it comes with the next kit release. Is this the release PR itself: see docs/operations/kit-release.md there, "The kit check in the starter".`;
+  return { status: 1, text: redText(differences, tag, [whatToDo]) };
+}
+
 /** The steps of "Order of trust"; the first one that refuses ends the run. @param {string} dir a temporary directory */
 function check(dir) {
   const gitDir = gitBytes(['rev-parse', '--absolute-git-dir']).toString('utf8').trim();
@@ -232,9 +307,7 @@ function check(dir) {
       .trim();
   const app = { gitDir, main: commitOf('HEAD'), pr: commitOf(PR) };
   const main = mainCard(app);
-  if (process.env['REPO']?.toLowerCase() === main.starter.toLowerCase()) {
-    return { status: 0, text: checkText('warning', [`check:kit: ${NOT_CHECKED}`]) };
-  }
+  if (process.env['REPO']?.toLowerCase() === main.starter.toLowerCase()) return checkStarter(dir, app, main);
   if (main.tag === null) throw new Refusal(TRIAL);
   const result = resultTree(app);
   const tag = resultTag(gitDir, result, main.tag);
@@ -248,7 +321,8 @@ function check(dir) {
 /** The outcome of a run; anything unexpected is red and says nothing of what git or Node said. */
 function outcome() {
   try {
-    const dir = mkdtempSync(path.join(tmpdir(), 'check-kit-'));
+    // The real path: started through a symlink, the assembler does nothing and still ends with 0.
+    const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'check-kit-')));
     try {
       return check(dir);
     } finally {

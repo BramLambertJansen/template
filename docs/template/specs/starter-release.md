@@ -274,7 +274,7 @@ Every line starts with `starter:release: ` and goes to stderr.
 | Branch cannot be read back after the push | `release/<tag> is pushed but cannot be read back yet; run this again` | exit 1 |
 | Push refused | `the push of release/<tag> failed` | exit 1 |
 | `main` of the starter moves while the PR is open | the squash can hold another tree; the run after landing refuses the tag step | exit 1 |
-| Someone edited the starter by hand | the next release puts the assembly back; the PR shows it as a change | — |
+| Someone edited the starter by hand | the next release puts the assembly back; the PR shows it as a change. `check:kit` is red until then | — |
 | A release landed there but was never tagged, and the next one landed | it gets no tag; an app takes the newest tag, which holds its notes too | — |
 | The kit tag stands on a later commit of `main` with the same version | it is released as it stands; the notes lack the later changes, which come with the next release | — |
 
@@ -294,7 +294,7 @@ Every line starts with `starter:release: ` and goes to stderr.
 
 ## Out of scope
 
-- `check:kit` (55), adopted extensions (57), replaced migrations (58), `kit:update` (59), the notice of a release (60).
+- Adopted extensions (57), replaced migrations (58), `kit:update` (59), the notice of a release (60).
 - Landing or tagging by the agent, in either repository; a workflow or token that releases by itself.
 - A line in `renovate.json` that names the starter: the file ships to every app. Renovate goes off by not selecting the repository.
 
