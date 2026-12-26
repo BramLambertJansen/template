@@ -1,3 +1,5 @@
+import { existsSync, lstatSync, symlinkSync } from 'node:fs';
+import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import * as fx from './check-kit-fixture.ts';
 import * as st from './check-kit-starter-fixture.ts';
@@ -62,6 +64,18 @@ describe('a PR that changes files by hand', () => {
 
     expect(verdict, output).toEqual(st.green('template-v0.5.0', r050()));
   });
+
+  test('check-kit-starter/AC-3: it is green also when TMPDIR is a symlink to a folder', () => {
+    const { base } = st.fixture().at;
+    const linked = path.join(base, 'tmp-link');
+    if (!existsSync(linked)) symlinkSync(path.join(base, 'tmp'), linked);
+    expect(lstatSync(linked).isSymbolicLink()).toBe(true);
+    st.propose({ pr: r050() });
+
+    const { verdict, output } = st.check({ TMPDIR: linked });
+
+    expect(verdict, output).toEqual(st.green('template-v0.5.0', r050()));
+  });
 });
 
 describe('a release PR to a newer tag', () => {
@@ -123,13 +137,16 @@ describe('a kit whose attributes would rewrite files', () => {
     const tree = st.fixture().assemblies.r070;
     expect(fx.textOf(tree['docs/crlf.txt'])).toContain('\r\n');
     expect(fx.textOf(tree['.gitattributes'])).toContain('eol=crlf ident filter=nope');
-
-    const { verdict, output } = st.judged({ pr: tree });
-
-    expect(verdict, output).toEqual(st.green('template-v0.7.0', tree));
+    expect(fx.textOf(tree['.gitattributes'])).toContain('docs/encoded.txt working-tree-encoding=UTF-16LE');
+    st.propose({ pr: tree });
+    // The PR holds the objects of the kit, so green says that the check made those too.
     const { at, kit } = st.fixture();
     const inKit = st.AWKWARD.map((file) => fx.git(at, kit, ['rev-parse', `template-v0.7.0:${file}`]));
     expect(st.AWKWARD.map((file) => st.git(['rev-parse', `${fx.PR}:${file}`]))).toEqual(inKit);
+
+    const { verdict, output } = st.check();
+
+    expect(verdict, output).toEqual(st.green('template-v0.7.0', tree));
   });
 });
 

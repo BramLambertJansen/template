@@ -69,14 +69,16 @@ function secondKit(first: fx.Tree): fx.Tree {
 }
 
 /** The files of 0.7.0 that git would rewrite or leave out if the check let it. */
-export const AWKWARD = ['docs/crlf.txt', 'docs/ident.txt', 'docs/ignored.log'];
+export const AWKWARD = ['docs/crlf.txt', 'docs/ident.txt', 'docs/ignored.log', 'docs/encoded.txt'];
 
 function attributesKit(first: fx.Tree): fx.Tree {
   const listed = [...SHIPPED, ...OWN_KINDS, 'old.txt', 'tool.sh', '.gitignore', '.gitattributes', ...AWKWARD];
   return {
     ...first,
     '.kit/starter.json': manifest(listed),
-    '.gitattributes': '* text eol=crlf ident filter=nope\n',
+    // The encoding on one file only: on `*` git would refuse the other files before anything is compared.
+    '.gitattributes': '* text eol=crlf ident filter=nope\ndocs/encoded.txt working-tree-encoding=UTF-16LE\n',
+    'docs/encoded.txt': 'stored as UTF-8\n',
     'docs/crlf.txt': 'one\r\ntwo\r\n',
     'docs/ident.txt': '$Id$\n',
     'docs/ignored.log': 'named by .gitignore\n',

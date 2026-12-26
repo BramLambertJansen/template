@@ -125,8 +125,11 @@ describe('a PR that is refused on its card', () => {
   const noTag = 'the birth card in this PR names no kit release (template-v<x.y.z>). Put it back as it is on main.';
   const removed = 'this PR removes the birth card (.kit/owned.json). Put it back as it is on main.';
   const combine = 'this PR cannot be combined with main. Solve the conflict and push; the check then runs again.';
+  const unreadable = 'the birth card in this PR (.kit/owned.json) cannot be read. Put it back as it is on main.';
+  const noJson = () => ({ pr: { ...r050(), [fx.CARD]: 'no json\n' } });
 
   test.each([
+    ['an unreadable card in the PR', { proposal: noJson, message: unreadable }],
     ['an older tag', { proposal: () => ({ pr: st.toTag('template-v0.4.0') }), message: goesBack }],
     ['a tag of another form', { proposal: () => ({ pr: st.toTag('0.6.0') }), message: noTag }],
     ['no card in the PR', { proposal: () => ({ pr: fx.without(r050(), fx.CARD) }), message: removed }],
