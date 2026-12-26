@@ -1,8 +1,8 @@
 // Quality trend over the last twenty merged PRs (ADR 0065 point 4, leesbudget/AC-7): `pnpm meting --trend`.
 // Per measure the average over the newest ten against the ten before; only a real step is "let op: <maat> steeg"
 // (`echteStap`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
-// CI red (the runs per head branch via `gh api`, conclusion failure) and review rounds (local metrics data; without data
-// "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
+// CI red (the runs of the head branch from the opening of the PR to its merge, via `gh api`, conclusion failure) and
+// review rounds (local metrics data; without data "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
 // Fewer than twenty PRs: "too little data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
@@ -79,10 +79,13 @@ function gh({ gh: bin, timeout }, args) {
   }
 }
 
-/** Red runs on a branch, over the newest hundred. @param {GhOpties} opties @param {string} branch @returns {Waarde} */
-function ciRood(opties, branch) {
-  if (branch === '' || branch.startsWith('-')) return 'onbekend';
-  const runs = gh(opties, runsArgs(branch, 1));
+/**
+ * Red runs of a PR: those on its branch from its opening to its merge, over the newest hundred.
+ * @param {GhOpties} opties @param {string} branch @param {{ from: string, to: string }} period @returns {Waarde}
+ */
+function ciRood(opties, branch, period) {
+  if (branch === '' || branch.startsWith('-') || period.from === '') return 'onbekend';
+  const runs = gh(opties, runsArgs(branch, 1, period));
   return Array.isArray(runs) ? runs.filter((r) => veld(r, 'conclusion') === 'failure').length : 'onbekend';
 }
 
@@ -102,22 +105,23 @@ export function prsUitGh(opties, reviewrondes) {
     'api',
     'repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100',
     '--jq',
-    '[.[] | {number, head: {ref: .head.ref}, merged_at}]',
+    '[.[] | {number, head: {ref: .head.ref}, created_at, merged_at}]',
   ]);
   if (!Array.isArray(lijst)) return null;
   const prs = lijst
     .map((p) => ({
       nummer: Number(veld(p, 'number')),
       branch: String(veld(veld(p, 'head'), 'ref') ?? ''),
+      van: String(veld(p, 'created_at') ?? ''),
       t: veld(p, 'merged_at'),
     }))
     .filter(({ t }) => typeof t === 'string')
     .sort((a, b) => String(b.t).localeCompare(String(a.t)))
     .slice(0, AANTAL);
   if (prs.length < AANTAL) return prs.map(({ nummer }) => ({ nummer, ciRood: 'onbekend', reviewrondes: 'onbekend' }));
-  return prs.map(({ nummer, branch }) => ({
+  return prs.map(({ nummer, branch, van, t }) => ({
     nummer,
-    ciRood: ciRood(opties, branch),
+    ciRood: ciRood(opties, branch, { from: van, to: String(t) }),
     reviewrondes: reviewrondes(branch),
   }));
 }

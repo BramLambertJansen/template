@@ -3,12 +3,14 @@
 
 /**
  * The `gh` arguments for one page of 100 runs; each run as `{ createdAt, headSha, conclusion, runAttempt }`.
- * @param {string} branch @param {number} page
+ * With a period only the runs created in it.
+ * @param {string} branch @param {number} page @param {{ from: string, to: string }} [period]
  */
-export function runsArgs(branch, page) {
+export function runsArgs(branch, page, period) {
+  const created = period === undefined ? '' : `&created=${encodeURIComponent(`${period.from}..${period.to}`)}`;
   return [
     'api',
-    `repos/{owner}/{repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=100&page=${String(page)}`,
+    `repos/{owner}/{repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=100&page=${String(page)}${created}`,
     '--jq',
     '[.workflow_runs[] | {createdAt: .created_at, headSha: .head_sha, conclusion, runAttempt: .run_attempt}]',
   ];
