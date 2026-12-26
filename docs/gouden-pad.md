@@ -278,7 +278,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 ## Steps
 
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
-2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
+2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043). Names that start with `kit_` are the kit's (skill `migration`, step 1).
    pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
    An app does not edit the kit files in `db/tests`: its own rows go in `db/tests/app/` (spec kit-and-app-parts), with
    literal values only: functions in `functions.psql`, security exceptions in `security.psql`, insert registrations and
