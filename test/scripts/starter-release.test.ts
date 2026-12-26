@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { git, write } from '../support/github-route-fixture.ts';
+import { commit, git, write } from '../support/github-route-fixture.ts';
 import {
   assembly,
   BRANCH,
@@ -18,6 +18,7 @@ import {
   newKit,
   PR_LINE,
   printed,
+  readCard,
   pushes,
   refs,
   refused,
@@ -44,7 +45,7 @@ describe('a released tag that the starter does not have', () => {
     const kit = newKit();
     const main = revision(kit.starter, 'refs/heads/main');
     const before = refs(kit.starter).split('\n');
-    const expected = starterCommit(kit, assembly(kit, revision(kit.kit, TAG)), { parents: [main] });
+    const expected = starterCommit(kit, assembly(kit, revision(kit.kit, TAG), TAG), { parents: [main] });
 
     expect(release(kit, [TAG])).toStrictEqual(printed(PR_LINE));
 
@@ -63,6 +64,25 @@ describe('a released tag that the starter does not have', () => {
     expect(writes.map((call) => `${call.method} ${call.endpoint}`)).toStrictEqual([`POST repos/${STARTER}/pulls`]);
     const pull = posted.parse(JSON.parse(writes[0]?.input ?? 'null'));
     expect([pull.title, pull.head, pull.base]).toStrictEqual([`chore: release ${TAG}`, BRANCH, 'main']);
+  });
+});
+
+describe('the birth card of the release', () => {
+  test.each([
+    { kind: 'a lightweight tag', annotated: false },
+    { kind: 'an annotated tag', annotated: true },
+  ])('app-knows-its-kit/AC-10: $kind on GitHub, not the local tag', ({ annotated }) => {
+    const kit = newKit();
+    const released = revision(kit.kit, `${TAG}^{commit}`);
+    if (annotated) git(kit.kit, ['tag', '-f', '-a', '-m', 'release', TAG, released]);
+    write(kit.work, 'README.md', 'only local\n');
+    git(kit.work, ['tag', '-f', TAG, commit(kit.work, ['README.md'])]);
+
+    expect(release(kit, [TAG])).toStrictEqual(printed(PR_LINE));
+
+    const { tag, commit: of, starter } = readCard(git(kit.starter, ['show', `refs/heads/${BRANCH}:.kit/owned.json`]));
+    // The fixture sends this repository to the bare one that got the push.
+    expect({ tag, of, starter }).toStrictEqual({ tag: TAG, of: released, starter: STARTER });
   });
 });
 

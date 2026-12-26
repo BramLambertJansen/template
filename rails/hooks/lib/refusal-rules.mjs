@@ -24,7 +24,7 @@ export const RULES = Object.freeze({
   'gh-variable-word': 'A variable word next to a gh subcommand',
   'expanded-argument': 'A program with an expanded argument that the role gate cannot see through',
   'gh-glob': 'A command word that a glob, brace expansion or POSIX class can turn into gh',
-  'hidden-command': 'A command word that is not literal, or env -S that splits text into a new command',
+  'hidden-command': 'A command word that is not literal, env -S that splits text into a new command, an unknown launcher option, or lines that bash can end elsewhere',
   'archive-immutable': 'Writing in the immutable archive of ADRs and specs',
   'lefthook-skip': 'Skipping git hooks with a LEFTHOOK variable',
   'git-command': 'A forbidden git form (push to main, skipping hooks, hooksPath, self-review and the like)',

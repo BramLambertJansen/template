@@ -212,8 +212,8 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `status: gebouwd # #<n>` gives no `spec:bewijs`, and main session and architect may write that line.
 - **gebouwd-zonder-nummer/AC-14** — The section
   `## Spec review mode` in `.claude/agents/reviewer.md` applies to every spec in the PR (not only for a migration, route or
-  permission) and asks for a judgement on whether the work is on a path of R-WORK-05 (ADR 0126); the first two headings of `.github/pull_request_template.md` are
-  `## In plain words` (lay explanation: what, why, gain) and `## Spec`. Test: `test/rails/spec-en-bouw.test.ts`
+  permission) and asks for a judgement on whether the work is on a path of R-WORK-05 (ADR 0126); the first four headings of `.github/pull_request_template.md` are
+  `## In plain words` (lay explanation: what, why, gain), `## What and why`, `## Tested` and `## Spec` (changed by pr-text/AC-1; was the first and the last of these). Test: `test/rails/spec-en-bouw.test.ts`
 - **gebouwd-zonder-nummer/AC-15** — Withdrawn by ADR 0104 point 6 (there is nothing left to forget). Was: the message
   `vergeten-gebouwd` when a PR adds a test for a spec that is still `goedgekeurd` or an AC with a marker.
 - **gebouwd-zonder-nummer/AC-16** — Given a tree with specs and test files, when `acDekking` runs, then per spec:

@@ -19,7 +19,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-SEC-08** Log per request `requestId`, user ID, duration, database time, without PII, through `src/core/api/obs`; client errors allowlist fields, no PII or free text, deduplicated for 5 min (0045, 0051)
 - **R-LAYER-05** Only `src/core/api/db` (driver `pg`, Drizzle) and `src/core/api/auth` (Better Auth as `auth_service`: schema `better_auth`, plus only `execute` on functions of class `auth` in `app`) make database connections; `src/api` and `src/core/api/{account,jobs,privacy}` use only `drizzle-orm[/pg-core]` with the `tx` they get, never a driver (0042, 0043, 0075, 0124)
 - **R-AUTH-01** Login only from the browser; Better Auth pinned in `src/core/api/auth` on `/api/auth/*`; only the plugins two-factor and magic link, another one needs an ADR (0041)
-- **R-AUTH-02** Session in the database, `cookieCache` off; cookie `__Host-`, `httpOnly`, `Secure`, `SameSite=Lax`; no token in `localStorage`; 7 days absolute, 12 hours idle, `freshAge` 10 min; a change of the password, 2FA or the email address revokes other sessions, waiting logins and open reset links; the session list never token, IP or raw user agent (0041, 0043)
+- **R-AUTH-02** Session in the database, `cookieCache` off; cookie `__Host-`, `httpOnly`, `Secure`, `SameSite=Lax`; no token in `localStorage`; 7 days absolute, idle time per app from 5 minutes to 12 hours (default 12 hours) with a warning 2 minutes before, `freshAge` 10 min; a change of the password, 2FA or the email address revokes other sessions, waiting logins and open reset links; the session list never token, IP or raw user agent (0041, 0043)
 - **R-DB-06** `can()` governs the function level, RLS the row level; roles from `user_roles`, never from the session; user-editable fields never for authorization (fw)
 - **R-SEC-03** Rate limit on every `defineRoute` and `definePartnerRoute` route (`lezen`, `schrijven`, `duur` through `rateLimit`; mail or expensive computation: `rateLimit: 'duur'`, never an own number per route; a route with a partner step (`definePartnerRoute`): `rateLimit: 'duur'`, otherwise `createApp` refuses at startup (0077)) and on login/reset, storage in the database, IP only from `CLIENT_IP_HEADER`, which the host sets to exactly one address; `bodyLimit` and page size from `limits.ts`; health and ready without a limit (0041, 0049)
 - **R-ARCH-05** The browser talks only to the API, same-origin through `/api`; no server rendering; per host one adapter in `deploy/<host>/`, without logic (fw)
@@ -33,7 +33,7 @@ How (not a norm):
 
 - Extend through `src/api/app.ts`, `src/api/kit.ts`, `src/shared/permissions.ts`, `src/shared/errors.ts` (new error code), `src/shared/limits.ts`; handlers in `src/api/routes/<resource>.ts` are thin; `input`/`output` are zod schemas from `src/shared`.
 - Rate limit by default GET `lezen`, otherwise `schrijven`; `duur` in the contract (R-SEC-03).
-- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/api/routes/accounts.ts`). Details: R-DB-15.
+- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
 - Race test: exactly one of the two requests succeeds.
 
 ## Built: where everything is
@@ -45,17 +45,17 @@ in `src/shared/contracts/<resource>.ts`, then the handler in `src/api/routes/<re
 (`src/shared/contracts/index.ts`, `src/api/app.ts`). Route tests against the real database: the testkit from `src/core/api/db/testing.ts` (`beginTestDb`, `asUser(rol)` with an
 `auth` gateway for `buildApp`). Tables and views for `tx`: `src/api/db/schema.ts` (in core `src/core/api/db/schema.ts`; generated, `pnpm db:generate`); queries with `drizzle-orm`
 (`eq`, `desc`, `sql`), never a driver (R-LAYER-05). Something outside the database (e.g. inviting through Better Auth): through `ctx.services`
-(`src/api/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/accounts.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
+(`src/api/services.ts`, for inviting `src/core/api/account/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/files.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
 Two phases (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` runs `prepare` without a transaction between two
 `withUser()` calls; the handler gets `ctx.prepared()` (`src/core/api/http/prepare-route.ts`). Files: `createApp({ files })`
 with `createFileService` from `src/core/api/storage`; only that one throws `STORAGE_UNAVAILABLE`; the dev route `/api/dev/files/:token` only with `APP_ENV=local`/`test`.
 Background jobs (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; an app registers jobs with `jobs` in the
 `runServer` call, as a list or as a function that gets `{ files }`) and the mail outbox (R-JOB-05): inviting, re-inviting and the reset link of an admin put in the transaction of the route
-only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); the job `core.mail`
+only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/core/api/account/actions.ts`); the job `core.mail`
 sends with `sendCoreMail` (`src/core/api/auth/core-mail.ts`); the route sends no mail itself (runbook
 `docs/operations/mail-outbox.md`). Privacy (R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) with
 `app.export_me()` and the exporters from `createApp({ privacy })` (template: exporter `bestanden`). Deletion (R-PRIV-02):
-`DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
+`DELETE /api/accounts/:id` (`src/core/api/account/actions.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
 erasers from `createApp({ privacy })`, in the same tx.
 
 ## Decided, not yet built

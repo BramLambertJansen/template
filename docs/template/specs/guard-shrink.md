@@ -204,7 +204,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 - `docs/how-it-works.md` (the Floor row), the checkboxes of ticket 48, and a new changelog fragment `docs/template-changelog.d/claude-project-thread-d6nkez.md`.
 - `pnpm check:budget`: a new kit script is growth, so the PR body needs a `Factory-growth:` line.
 - Not affected: `.kit/starter.json` lists none of these files or skills, so nothing ships to the starter and no new file needs a class;
-  `rails/hooks/**` and `pnpm pr:merge` read the new line as any other. `gebouwd-zonder-nummer/AC-14` stays true: it names the first two headings.
+  `rails/hooks/**` and `pnpm pr:merge` read the new line as any other. `gebouwd-zonder-nummer/AC-14` stays true: it names the first headings.
 - The build edits `.claude/skills/**`, where the sandbox can refuse a write: the main session does it with Edit. No `allowed-tools` changes.
 
 Existing tests that change (R-TEST-02, reason: this spec):
@@ -234,5 +234,5 @@ most 14 files at once. A row for all 133 is about 15 kB, well under the 65,536 c
 ## Open questions
 
 - **OV-1 ✅ decided** — A drop does not block; the two agreements are text only (owner, 24 December 2026).
-- **OV-2 ✅ decided** — An addition that a feature needs in a floor file, such as a new resource in `test/security/resources.ts`, goes
+- **OV-2 ✅ decided** — An addition that a feature needs in a floor file, such as a new resource in `test/security/app/resources.ts`, goes
   along with that feature, with the three lines; changing an existing protection gets its own PR (owner, 24 December 2026).

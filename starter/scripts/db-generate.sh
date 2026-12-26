@@ -19,4 +19,4 @@ grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > db/schem
 mkdir -p src/api/db src/core/api/db
 cp .runner-output/gen/schema.ts src/api/db/schema.ts
 cp .runner-output/gen/core-schema.ts src/core/api/db/schema.ts
-echo "✓ db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts updated; commit them with the migration."
+echo "✓ db/schema.snapshot.sql, src/api/db/schema.ts and src/core/api/db/schema.ts updated; commit the first two with the migration. The third is the kit's: when it changed, a migration of this app changed a table of the kit: undo that with a new migration."

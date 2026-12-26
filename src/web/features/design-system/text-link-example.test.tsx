@@ -1,13 +1,13 @@
 import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from '@tanstack/react-router';
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import * as ui from '#web/ui/index.ts';
+import * as ui from '#web/ui/kit.ts';
 import { exampleTarget } from './example-targets.ts';
 import { TextLinkSection } from './text-link-example.tsx';
 
 afterEach(cleanup);
 
-test('text-link/AC-5: TextLink komt uit de barrel src/web/ui/index.ts', () => {
+test('text-link/AC-5: TextLink komt uit de barrel src/web/ui/kit.ts', () => {
   expect(typeof ui.TextLink).toBe('function');
 });
 

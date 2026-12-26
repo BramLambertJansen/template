@@ -7,7 +7,8 @@
 import { randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import pg from 'pg';
-import { invitationMail } from '../src/api/mail/invitation.ts';
+import { createInvitationMail } from '../src/core/api/account/invitation-mail.ts';
+import { accountMailTexts, accountPaths } from '../src/shared/account.ts';
 import { APP_NAME } from '../src/shared/app.ts';
 import { createAuth, inviteUser, MailSendError, sendCoreMail } from '../src/core/api/auth/index.ts';
 import { runWithMailOutcome } from '../src/core/api/auth/mail-outcome.ts';
@@ -67,10 +68,12 @@ if (sender === null) {
 const smtpUrl = required('SMTP_URL');
 // APP_ENV is unknown here: every mail server that is not local must offer TLS.
 const sendMail = createSmtpMailer(smtpUrl, sender, { requireTls: mailNeedsTls(smtpUrl) });
+const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
 const auth = createAuth({
   origin,
   secret: required('AUTH_SECRET'),
   databaseUrl: required('AUTH_DATABASE_URL'),
+  paths: accountPaths,
   sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
   // --reset-password for an account with a password sends the reset mail (1 hour, spec accountbeheer-uitbreiding);
   // that needs sendMail, otherwise sendResetPassword refuses (no fallback to the invitation).

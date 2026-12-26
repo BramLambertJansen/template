@@ -2,7 +2,9 @@ import { getMigrations } from 'better-auth/db/migration';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
+import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
 import { APP_NAME } from '../../src/shared/app.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { createAuthOptions, DISABLED_PATHS, DISABLED_PREFIXES } from '../../src/core/api/auth/options.ts';
 import { AccountAlreadyActiveError, inviteUser, reinviteUser } from '../../src/core/api/auth/index.ts';
 import {
@@ -17,6 +19,7 @@ import {
   freshTotp,
   totp,
   uniqueEmail,
+  invitationGreeting,
 } from './harness.ts';
 
 // Better Auth in the API (ADR 0041, 0043; spec accountbeheer). Runs via `pnpm test:db` against the real database
@@ -52,7 +55,7 @@ async function sessionStrength(browser: Browser): Promise<string | undefined> {
 describe('schema', () => {
   test('after the migrations Better Auth has nothing left to migrate', async () => {
     const options = createAuthOptions(
-      { origin: APP_ORIGIN, secret: required('AUTH_SECRET'), sendInvitation: async () => {} },
+      { origin: APP_ORIGIN, secret: required('AUTH_SECRET'), sendInvitation: async () => {}, paths: accountPaths },
       db,
       db,
     );
@@ -142,9 +145,10 @@ describe('inviting (spec accounts/AC-5, AC-6)', () => {
     await inviteAndSend(auth, { name: 'Nieuwe Gebruiker', email });
     const mail = await latestMailTo(email);
 
-    expect(mail.subject).toBe(`Uitnodiging voor ${APP_NAME}`);
-    expect(mail.text).toContain('Hallo Nieuwe Gebruiker,');
-    expect(mail.text).toContain(`${APP_ORIGIN}/uitnodiging?token=`);
+    const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
+    expect(mail.subject).toBe(invitationMail({ email, name: 'x', url: 'http://localhost/x' }).subject);
+    expect(mail.text).toContain(invitationGreeting('Nieuwe Gebruiker'));
+    expect(mail.text).toContain(`${APP_ORIGIN}${accountPaths.invitation}?token=`);
 
     const reset = await new Browser(app).post('/api/auth/reset-password', {
       token: tokenFrom(mail.text),

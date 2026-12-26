@@ -82,9 +82,11 @@ The roles are `''` (main session), `architect`, `developer`, `tester`, `docs`, `
   `true || cd /tmp && b`. Bash runs `b` in the original directory. Above 32 possible directories the directory is unknown; then
   the self-loading test refuses every write target, and a target with `.git` for every role (own test in AC-2);
 - assignment in the same segment: `X=1 b`;
-- wrappers that `splitCommand` peels off: `env b`, `command b`, `nice b`, `nohup b`, `time b`, `exec b`;
-- wrappers and interpreters that the per-segment test does not know (owner decision 2026-11-19): `timeout 5 b`, `stdbuf -o0 b`,
-  `setsid b`, `eval 'b'`, `bash -c 'b'`, `bash <<<'b'`, `echo "$(b)"`, `cat <(b)`.
+- launchers that `splitCommand` peels off: `env b`, `command b`, `nice b`, `nohup b`, `time b`, `exec b`, and with options
+  (spec gate-launchers): `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout 5 b`, `timeout -k 1 5 b`, `stdbuf -o0 b`,
+  `setsid b`, `setsid -w b`;
+- interpreters that the per-segment test does not know (owner decision 2026-11-19): `eval 'b'`, `bash -c 'b'`,
+  `bash <<<'b'`, `echo "$(b)"`, `cat <(b)`.
 
 For a base with more segments, a form with a prefix (such as `env b` or `exec b`) wraps only the first segment;
 the text rules then still refuse the command, and the fragment of AC-2 proves that.
@@ -117,7 +119,7 @@ when a state setter precedes it.
 
 - **Structural gap:** the cause lies in the shell structure, such as group, compound, separation, apparent cd or state
   between segments. The developer closes it in the same PR, and the role gate rather refuses too much (R-ROLE-11).
-- **Gap per program:** closing it needs a rule per program, such as a wrapper that `splitCommand` does not peel off. Such a
+- **Gap per program:** closing it needs a rule per program, such as an interpreter that the per-segment test does not know. Such a
   rule may not be added (R-ROLE-10, ADR 0099).
   - The gap goes as a row `{ basis, vorm, rol, reden, roadmap }` on the accepted list in `test/hooks/rolhek-aanvalscorpus.ts`.
     `roadmap` names the item "Known gaps in the role gate" in `docs/roadmap.md`, which gets the form added.
@@ -130,6 +132,19 @@ accepted false positive goes into R-ROLE-11.
 **New refusal rule.** A new refusal rule gets a member in the union and a base row. That is in the header comment
 of `rails/hooks/lib/rolhek.mjs`, where a rule is created; `docs/operations/review-checklists.md` has no room left
 within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
+
+**Merge queue (lesson #1754, route ultra).** The WS-04 refusals (segment rule and text rule) also refuse, for every role, the GraphQL mutation
+`enqueuePullRequest`: it puts a PR in the merge queue, so the PR can land without the owner. It gets the same treatment as
+`mergePullRequest`, `enablePullRequestAutoMerge` and `mergeBranch`: one more name in `MERGE_MUTATION`
+(`rails/hooks/lib/rolhek.mjs:3056`), no new rule and no new message. `main` has no merge queue today, so this is preventive.
+
+| Where the name stands | Fragment of the message |
+|---|---|
+| an argument of `gh api graphql` (`ghForbidden`) | `only the owner merges (also auto-merge), for every role (WS-04)` |
+| text that also names gh, `/pulls/`, `api.github.com` or `graphql` (`rawForbidden`) | `merging or approving via gh or …/pulls/ is forbidden for every role` |
+| any other command text (`rawForbidden`) | `or a GraphQL merge is forbidden for every role, also without a recognisable gh` |
+
+This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rather refuse too much).
 
 ## Acceptance criteria
 
@@ -169,6 +184,26 @@ within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
   - Every row names a reason and the roadmap item. That the item in `docs/roadmap.md` names the form is checked by the review, not
     by this test (no prose test).
   Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+- **rolhek-aanvalscorpus/AC-6** — Merge queue through `gh`.
+  - `gh api graphql -f query='mutation { enqueuePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'` gives
+    `deny` for each of the seven roles from How it works, with the first fragment of the table "Merge queue".
+  - Red on the code of today for every role: the fragment is missing (a subagent is refused, but for another reason).
+  Test: `test/hooks/rolhek.test.ts`
+- **rolhek-aanvalscorpus/AC-7** — Merge queue through `curl`.
+  - The mutation in the body of a `curl` to `https://api.github.com/graphql` gives `deny` for each of the seven roles, in every
+    form of `PLAIN_FORMS`, with the second fragment. For the main session `addStar` in the same form passes.
+  - Red on the code of today for every role: the command passes for the main session, and the fragment is missing for a subagent.
+  Test: `test/hooks/refused-word-forms.test.ts`
+- **rolhek-aanvalscorpus/AC-8** — The bare name, without gh or GitHub in the command.
+  - `git grep -n -F -e enqueuePullRequest -- docs` gives `deny` for each of the seven roles, with the third fragment: an accepted
+    false positive (R-ROLE-11). The same search for `addStar` passes for each of them.
+  - Red on the code of today for every role: the fragment is missing.
+  Test: `test/hooks/refused-word-forms.test.ts`
+- **rolhek-aanvalscorpus/AC-9** — Known gap, the exception to AC-7.
+  - Behind each JSON escape of `ESCAPES`, or with its first letter as `\u0065`, the mutation in a `curl` body still passes for the
+    main session; the `developer` is refused. When the gap closes, the test turns red and the form moves to AC-7.
+  - Green on the code of today and after the build: it records the gap and proves no refusal.
+  Test: `test/hooks/refused-word-forms.test.ts`
 
 ## Edge cases
 
@@ -181,6 +216,7 @@ within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
 | AC-3 and the cage (R-TOOL-03) | no cage: the base is `echo` to stderr, nothing outside the temporary directory is deleted or overwritten | n/a |
 | Unknown subagent | gets the reviewer role; a base for "every role" names `general-purpose` separately | n/a |
 | Found gap whose closure refuses a common command | stop and ask the owner (OV-2) | n/a |
+| `enqueuePullRequest` in a commit message or PR text on the command line | refused, as in AC-8; route: a file (`git commit -F`); for a search the Grep tool, or a part of the word (`git grep -n -F -e enqueuePull -- docs`) | n/a |
 
 ## Also affects
 
@@ -194,6 +230,17 @@ within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
 - `docs/framework.md` R-ROLE-11: only if a closure gives an accepted false positive.
 - The header comment of `rails/hooks/lib/rolhek.mjs`: a new refusal rule gets a member in the union and a base row in
   `test/hooks/rolhek-aanvalscorpus.ts`.
+- Merge queue (AC-6 to AC-9):
+  - `rails/hooks/lib/rolhek.mjs`: the name in `MERGE_MUTATION`.
+  - `test/hooks/refused-word-forms.test.ts`: the name in `MUTATIONS`, next to the tests per role; `test/hooks/rolhek.test.ts`: a new
+    test. No existing expectation changes.
+  - `docs/framework.md` R-ROLE-11: the name of a landing mutation in any command as an accepted false positive.
+  - `docs/operations/agent-doorloop.md`: "a GraphQL merge" also names the merge queue.
+  - A new fragment in `docs/template-changelog.d/`.
+  - `docs/roadmap.md`, the same item: it already covers every GraphQL mutation; the review added one form that was open for all
+    four names, a name split by a line continuation (`\` and a newline). No test records it.
+  - `test/scripts/fixtures/english-conversion/strings/n.json`: the new texts of `test/hooks/rolhek.test.ts` that hold a Dutch file or spec name.
+  - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recepten.md` and `starter/`.
 - Not affected: no database, route or permission is added, so no `check:migrations`, `check:secdef`, `test:db`,
   policies, `test/security/resources.ts` or permission tests per forbidden role.
 
@@ -206,10 +253,15 @@ within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
 - Replaying the corpus in the cage.
 - Forms that only work in zsh or another shell.
 - Refusal rules that are not in the table of How it works. A later PR can add them with a member and a base row.
+- Merge queue: closing the gap of AC-9 or `curl -d @file` (owner decision, lesson #1754), other GraphQL mutations, and the hook of an app.
+  Also a line continuation in the name: found after that decision, left open on the same ground, for the owner to judge in the PR.
 
 ## Test plan
 
 - AC-1 to AC-5 are in one test file. Every describe or test name holds `rolhek-aanvalscorpus/AC-n`.
+- AC-6 to AC-9: the tester first adds the tests and the name in `MUTATIONS`; AC-6, AC-7 and AC-8 are red on an assertion, AC-9 is green.
+  Each of the four has a new test with its id in the name; the titles of the existing tests stay. Then the developer adds the name in
+  `MERGE_MUTATION`, or the main session where the role gate refuses the developer that path.
 - The build starts with the tester: first the corpus and the tests. What is red on `main` is in the PR, classified per gap:
   structural, or per program. Then the developer closes the structural gaps.
 
@@ -226,3 +278,5 @@ within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
   (R-ROLE-11) or an accepted gap.
 - **OV-3 ✅ decided** (owner 2026-11-19) — The forms also include wrappers and interpreters that the per-segment test
   does not know. A gap that can only be closed with a rule per program goes to the accepted list and the roadmap.
+- **OV-4 ✅ decided** (owner 2026-12-25, lesson #1754) — Only the missing name is added. The gap of AC-9 and `curl -d @file` stay open and
+  recorded, and the false positive of AC-8 is accepted.

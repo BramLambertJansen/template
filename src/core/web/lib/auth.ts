@@ -1,6 +1,7 @@
 import { twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import { ApiError } from './api-client.ts';
+import { clearIdleKey } from './idle-clock.ts';
 
 // The only place with better-auth/react (framework §2, ADR 0043): sign in, TOTP, set and change password, sign out. Errors from
 // Better Auth become error codes from the registry (ApiError), so Form and AsyncView show the same texts as for the API.
@@ -102,16 +103,21 @@ export function createAuthApi(baseURL: string) {
     async signIn(email: string, password: string): Promise<SignInResult> {
       const { data, error } = await getClient().signIn.email({ email, password });
       if (error !== null) fail('signIn', error);
-      return 'twoFactorRedirect' in data && data.twoFactorRedirect === true ? 'totp' : 'signed-in';
+      if ('twoFactorRedirect' in data && data.twoFactorRedirect === true) return 'totp';
+      // A new session starts with a new idle time (spec idle-sign-out).
+      clearIdleKey();
+      return 'signed-in';
     },
     async verifyTotp(code: string): Promise<void> {
       const { error } = await getClient().twoFactor.verifyTotp({ code });
       if (error !== null) fail('verifyTotp', error);
+      clearIdleKey();
     },
     // Sign in with a recovery code instead of TOTP (ADR 0113): without trustDevice and disableSession (the server refuses those).
     async verifyBackupCode(code: string): Promise<void> {
       const { error } = await getClient().twoFactor.verifyBackupCode({ code });
       if (error !== null) fail('verifyBackupCode', error);
+      clearIdleKey();
     },
     // New recovery codes (ADR 0113 point 5): password and an mfa session; the old ones expire. The codes only go back to
     // the caller, which keeps them in the component's state.
@@ -153,8 +159,6 @@ export function createAuthApi(baseURL: string) {
     },
   };
 }
-
-export type AuthApi = ReturnType<typeof createAuthApi>;
 
 function serverErrorCode(step: Step, failure: AuthFailure): string {
   if (failure.status === 503 && failure.code === 'AUTH_BUSY' && (step === 'setPassword' || step === 'resetPassword'))

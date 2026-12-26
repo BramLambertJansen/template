@@ -1,16 +1,22 @@
-// node scripts/kit/starter-assemble.mjs <targetDir> [--force]: assembles the starter repo (repo split step 3,
-// docs/plans/backlog/starter-design.md). Copies every file of `.kit/starter.json` into the target (paths kept), then
-// overlays `starter/` last: `starter/github/**` -> `.github/**`, `starter/hooks/**` -> `.claude/hooks/**`, everything
-// else under `starter/` -> the same relative path at the root (a trailing `.overlay` is dropped). The manifest lists `files`, `rootFiles` and `trees`
-// (a directory copied whole, minus its `exclude` globs). `classes` says of every path in the app whose it is
-// (docs/plans/backlog/app-updates.md §3): a path with no class or with two stops the assembly. The versions in the
-// workflows come from the template's own (starter-versions.mjs). A skill or agent that does not read the extension of
-// the app stops the assembly (starter-extensions.mjs). Refuses a non-empty target without --force and a target
+// node scripts/kit/starter-assemble.mjs <targetDir> [--force] --tag <template-v<x.y.z>> --commit <40-character SHA>
+// node scripts/kit/starter-assemble.mjs <targetDir> [--force] --trial [--commit <40-character SHA>]
+// Assembles the starter repo (repo split step 3, docs/plans/backlog/starter-design.md). Copies every file of
+// `.kit/starter.json` into the target (paths kept), then overlays `starter/` last: `starter/github/**` -> `.github/**`,
+// `starter/hooks/**` -> `.claude/hooks/**`, everything else under `starter/` -> the same relative path at the root (a
+// trailing `.overlay` is dropped). The manifest lists `files`, `rootFiles` and `trees` (a directory copied whole, minus its
+// `exclude` globs). `classes` says of every path in the app whose it is (docs/plans/backlog/app-updates.md §3): a path with
+// no class or with two stops the assembly. The versions in the workflows come from the template's own
+// (starter-versions.mjs). A skill or agent that does not read the extension of the app stops the assembly
+// (starter-extensions.mjs). It writes `.kit/classes.json` and, last, the birth card `.kit/owned.json` (kit-card.mjs, spec
+// app-knows-its-kit), so it wants a release or a trial named. Refuses a non-empty target without --force and a target
 // inside this repo. Nothing outside the manifest and `starter/` is copied. Built-ins only.
-import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { CARD, CLASSES_FILE, STARTER as STARTER_REPOSITORY, cardText, classesText } from './kit-card.mjs';
+import { fileValue, kitRepository, namedRelease, ReleaseError } from './kit-card.mjs';
 import { AssembleError } from './starter-error.mjs';
 import { checkReadingLines, extensionReaders, REPO_FILE } from './starter-extensions.mjs';
 import { releaseFiles } from './starter-release-notes.mjs';
@@ -21,6 +27,7 @@ export { AssembleError };
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST = '.kit/starter.json';
 const STARTER = 'starter';
+const SUPPRESSIONS = 'eslint-suppressions.json';
 // Overlay prefixes under starter/: the first matching prefix is replaced by its target.
 const REMAP = /** @type {const} */ ([
   ['github/', '.github/'],
@@ -282,6 +289,27 @@ function checkExtensions(repo, paths, overlay) {
 }
 
 /**
+ * The ESLint suppressions of the starter: only the entries of files that are in it, else ESLint fails in the app on a
+ * file it does not have. Nothing when the manifest does not name the file.
+ * @param {string} repo @param {string[]} copy @param {Map<string, FileClass>} classes
+ * @returns {{ from: string, to: string, text: string }[]}
+ */
+function suppressions(repo, copy, classes) {
+  if (!copy.includes(SUPPRESSIONS)) return [];
+  const all = Object.entries(JSON.parse(readFileSync(path.join(repo, SUPPRESSIONS), 'utf8')));
+  const kept = Object.fromEntries(all.filter(([file]) => classes.has(file)));
+  return [{ from: SUPPRESSIONS, to: SUPPRESSIONS, text: `${JSON.stringify(kept, null, 2)}\n` }];
+}
+
+/** The card and the classes are made by the assembly; a source on one of them would be lost. @param {string[]} paths */
+function checkOwnFiles(paths) {
+  const taken = [CARD, CLASSES_FILE].find((file) => paths.includes(file));
+  if (taken !== undefined) {
+    throw new AssembleError(`${taken} is written by the assembly: take it out of ${MANIFEST} or ${STARTER}/`);
+  }
+}
+
+/**
  * What goes where. `copy` are manifest files; `overlay` are starter/ files with their target path, and with their text
  * when it is not the source as it stands; `classes` gives the class of every path in the app.
  * @param {string} repo
@@ -292,11 +320,16 @@ export function plan(repo) {
   const root = path.join(repo, STARTER);
   const files = lstatNoSymlink(repo, STARTER) === null ? [] : walk(root);
   const overlay = [...overlays(repo, files), ...releaseFiles(repo)];
-  const paths = [...new Set([...copy, ...overlay.map(({ to }) => to)])].sort();
+  const sources = [...copy, ...overlay.map(({ to }) => to)];
+  // Before classify(): it would otherwise say that the card has no class.
+  checkOwnFiles(sources);
+  const paths = [...new Set([...sources, CLASSES_FILE])].sort();
   const rules = classRules(JSON.parse(readFileSync(path.join(repo, MANIFEST), 'utf8')));
   const classes = classify(paths, rules);
   checkExtensions(repo, paths, overlay);
-  return { copy, overlay, classes };
+  // `from` only gives copyOne() a file to start from; the text replaces it.
+  const own = { from: MANIFEST, to: CLASSES_FILE, text: classesText(classes, rules.appMayAdd) };
+  return { copy, overlay: [...overlay, ...suppressions(repo, copy, classes), own], classes };
 }
 
 /** The real path of `file`, or of its nearest existing parent plus the missing rest. @param {string} file */
@@ -348,37 +381,89 @@ function copyOne({ repo, target }, { from, to, text }) {
   if (text !== undefined) writeFileSync(dest, text);
 }
 
+/** namedRelease() with its refusal as an AssembleError: kit-card.mjs imports only `node:` modules. @param {Parameters<typeof namedRelease>[0]} options */
+function releaseOf(options) {
+  try {
+    return namedRelease(options);
+  } catch (error) {
+    if (error instanceof ReleaseError) throw new AssembleError(error.message);
+    throw error;
+  }
+}
+
+/** The name of the kit for the card; without it the assembly refuses before it writes anything. */
+function kitName() {
+  try {
+    return kitRepository();
+  } catch (error) {
+    throw new AssembleError(
+      '.claude/gates.json: "template.repository" must be a non-empty text, so the card cannot name the kit',
+      { cause: error },
+    );
+  }
+}
+
 /**
- * Assembles the starter into `target`.
+ * Writes the card over the values of the files as they stand in the target.
+ * @param {string} target @param {Parameters<typeof cardText>[0]} release @param {Map<string, FileClass>} classes
+ */
+function writeCard(target, release, classes) {
+  const values = new Map(
+    [...classes.keys()].map((rel) => {
+      const file = path.join(target, rel);
+      return [rel, fileValue(readFileSync(file), (statSync(file).mode & 0o100) !== 0)];
+    }),
+  );
+  writeFileSync(path.join(target, CARD), cardText(release, values, classes));
+}
+
+/**
+ * Assembles the starter into `target`: a release with `tag` and `commit`, or a `trial`.
  * @param {string} target
- * @param {{ force?: boolean, repo?: string }} [options]
+ * @param {{ force?: boolean, repo?: string } & Parameters<typeof namedRelease>[0]} [options]
  * @returns {{ copied: number, overridden: string[], overlaid: number, total: number }}
  */
 export function assemble(target, options = {}) {
+  const release = { ...releaseOf(options), starter: STARTER_REPOSITORY, kit: kitName() };
   const repo = path.resolve(options.repo ?? REPO);
   const dir = path.resolve(target);
-  const { copy, overlay } = plan(repo);
+  const { copy, overlay, classes } = plan(repo);
   checkTarget(dir, repo, options.force === true);
-  checkDestinations(dir, [...copy, ...overlay.map(({ to }) => to)]);
+  checkDestinations(dir, [...copy, ...overlay.map(({ to }) => to), CARD]);
   mkdirSync(dir, { recursive: true });
+  // An older card goes before the first write and the new one comes last: a card always belongs to a whole assembly.
+  if (lstatOrNull(path.join(dir, CARD)) !== null) unlinkSync(path.join(dir, CARD));
   const roots = { repo, target: dir };
   for (const rel of copy) copyOne(roots, { from: rel, to: rel });
   const manifest = new Set(copy);
   const overridden = overlay.filter(({ to }) => manifest.has(to)).map(({ to }) => to);
   for (const file of overlay) copyOne(roots, file);
-  const total = new Set([...copy, ...overlay.map(({ to }) => to)]).size;
+  writeCard(dir, release, classes);
+  const total = new Set([...copy, ...overlay.map(({ to }) => to), CARD]).size;
   return { copied: copy.length, overridden, overlaid: overlay.length, total };
 }
 
+const USAGE =
+  'usage: node scripts/kit/starter-assemble.mjs <targetDir> [--force] --tag <template-v<x.y.z>> --commit <40-character SHA>\n' +
+  '       node scripts/kit/starter-assemble.mjs <targetDir> [--force] --trial [--commit <40-character SHA>]';
+
 function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { force: { type: 'boolean' } } });
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      force: { type: 'boolean' },
+      tag: { type: 'string' },
+      commit: { type: 'string' },
+      trial: { type: 'boolean' },
+    },
+  });
   const [target] = positionals;
   if (target === undefined || positionals.length > 1) {
-    console.error('usage: node scripts/kit/starter-assemble.mjs <targetDir> [--force]');
+    console.error(USAGE);
     process.exit(2);
   }
   try {
-    const result = assemble(target, { force: values.force === true });
+    const result = assemble(target, { ...values, force: values.force === true });
     console.log(`starter assembled into ${path.resolve(target)}`);
     console.log(`  ${String(result.copied)} manifest files copied`);
     console.log(

@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { defineRoles, type RoleOf } from '../../shared/roles.ts';
-import type { Auth, CreateAuthConfig, Invitation } from '../auth/index.ts';
+import type { Auth, CreateAuthConfig } from '../auth/index.ts';
 import type { Tx, WithJob, WithUser } from '../db/types.ts';
 import type { Env } from '../env.ts';
 import { createApp, type App } from '../http/create-app.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import { coreJobs, runJobsOnce, startJobs, type JobDefinition } from '../jobs/index.ts';
-import type { Mail, SendMail } from '../mail/smtp.ts';
+import type { SendMail } from '../mail/smtp.ts';
 import type { FileLimits } from '../../shared/limits.ts';
 import { defineFileStorage, type FileService } from '../storage/index.ts';
 import { composeServer, type ServerConfig, type ServerFilesConfig } from './compose.ts';
@@ -82,6 +83,7 @@ function harness(appJobs?: ServerConfig<Services, RoleOf<typeof roles>>['jobs'],
   };
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: {
       roles,
       seedAccounts: {
@@ -90,7 +92,7 @@ function harness(appJobs?: ServerConfig<Services, RoleOf<typeof roles>>['jobs'],
         planner: { email: 'planner@jobs.test', name: 'Planner' },
       },
     },
-    invitationMail: (invitation: Invitation): Mail => ({ to: invitation.email, subject: 's', text: invitation.url }),
+    account: { paths: defineAccountPaths({}), mailTexts: {} },
     loginRequiresMfa: () => () => Promise.resolve(false),
     createServices: (): Services => ({ tag: 'services-of-the-test' }),
     buildApp: (deps): App => {

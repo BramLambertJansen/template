@@ -38,7 +38,7 @@ n/a — no service of the app. A run is a Claude session started by hand from a 
 
 ## Reuse and UX
 
-Reused: the recipe file, the scenario labels `Prompt:`, `Start state:` and `Criterion:`, the assembly of the starter. No script, dependency, workflow or skill. No screen.
+Reused: the recipe file, the scenario labels `Prompt:`, `Start state:` and `Criterion:`, the assembly of the starter. One script, only for the copy (owner decides by landing, 25 December 2026). No dependency, workflow or skill. No screen.
 
 ### Part 1 of the recipe: "Trying a new or changed skill" (binding)
 
@@ -83,9 +83,14 @@ A task file, literally. A Dutch prompt stands in a code span; the rest is Englis
 
 **The copy.** A folder in `$TMPDIR`, one per run, made from a clean worktree, so a changed skill is committed first. For the old text: `<commit>` is the merge base with `main`.
 
-- Template: `git init <copy>`, then `git -C <copy> pull <path of the worktree> <commit>`. Not `git clone`: that leaves a remote that points at the real repository, and
-  the role gate refuses to remove it (`git remote remove origin`).
-- App: `node scripts/kit/starter-assemble.mjs <copy>`, for the old text run inside a template copy of that commit, then `git init <copy>` and a first commit.
+- Template: `node scripts/kit/trial-copy.mjs <copy> <commit>`. It unpacks `git archive` of `<commit>` in the new folder `<copy>` and makes one first commit there, unsigned because the copy is thrown
+  away, so there is no remote and no history. It leaves out what holds the answer of a task: `plugins/evals`, `docs/plans`, and always the same set of specs, whatever the skill: those that name
+  `plugins/evals/` and a trial at `<commit>`, plus `intake.md`. It prints what it left out. A task that needs one of those files puts it back with `--keep <path>`, and the PR names it. A task
+  that needs the history, such as a merge conflict, uses `git init <copy>` and `git -C <copy> pull <path of the worktree> <commit>` instead; the PR then says that the answer was in the copy.
+  Never `git clone`: that leaves a remote that points at the real repository, and the role gate refuses to remove it (`git remote remove origin`).
+- Before the first run someone checks by hand that the start state shows the problem and that the run can reach what the task needs. In one day eleven runs had no result because of their
+  set-up.
+- App: `node scripts/kit/starter-assemble.mjs <copy> --trial`, for the old text run inside a template copy of that commit, then `git init <copy>` and a first commit.
 - `git -C <copy> remote` prints nothing before the run starts.
 - `<extra>` is one file with `AGENTS.md`, `CLAUDE.md` and `docs/app.md` of the copy, in an app also `CLAUDE.kit.md` and `CLAUDE.app.md`, made with `cat`; for a path rule also that rule. `<extra>` and `<out>.jsonl` stand outside the copy, with their full path, so the
   run does not find them.
@@ -183,7 +188,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Out of scope
 
-- A script that starts trials, an eval harness, trigger counts, runs in CI (D53). A script comes back when trials by hand turn out to be awkward.
+- A script that starts trials, an eval harness, trigger counts, runs in CI (D53). The script for the copy came when eleven runs in one day were lost on their set-up; one that starts trials comes back when starting them by hand turns out to be awkward.
 - A check on the form of `tasks.md` or on the evidence line: the reviewer reads both (ADR 0107 point 7).
 - Size rows and credit (ticket 74 part 3). New skills. Translating the task text for a subagent.
 

@@ -2,7 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { defineAccountPaths } from './paths.ts';
 
 // Spec account-module, "Public surface" and "Wrong path".
-const DEFAULTS = { login: '/login', accounts: '/admin/accounts', home: '/', adminHome: '/admin' };
+const DEFAULTS = {
+  login: '/login',
+  invitation: '/uitnodiging',
+  accounts: '/admin/accounts',
+  home: '/',
+  adminHome: '/admin',
+};
 
 const WRONG = [
   ['without a leading slash', 'aanmelden'],
@@ -14,9 +20,11 @@ const WRONG = [
   ['with a trailing slash', '/aanmelden/'],
   ['equal to /api', '/api'],
   ['below /api/', '/api/aanmelden'],
+  ['equal to /assets', '/assets'],
+  ['below /assets/', '/assets/aanmelden'],
 ] as const;
 
-const KEYS = ['login', 'accounts', 'home', 'adminHome'] as const;
+const KEYS = ['login', 'invitation', 'accounts', 'home', 'adminHome'] as const;
 
 describe('defineAccountPaths', () => {
   test("account-module/AC-12: without own values it gives today's paths", () => {

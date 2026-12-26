@@ -34,6 +34,10 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
    - Then `## In plain words`: three to six sentences without jargon about what was done, why and what it delivers. The message to the owner starts with it
      too; on lite the plan card comes before it (skill `intake`). A `### Plan card` that already stands there stays.
    - The line `Route: <lite|full|ultra>: <reason>` under `## What and why`: the route that was followed.
+   - `## Tested`, one to three sentences, names the main thing not checked and every circumvention, dropped protection and changed
+     existing test. Up to here: under about 250 words, a plan card not counted.
+   - Anything the PR template or a skill does not place higher goes in the fold, before its closing `</details>`: also the preflight output, the
+     key-figures table, the retro and the two items below.
    - Every "let op" line of `pnpm meting --trend` and `pnpm leespad`, also named in the message to the owner, who decides. "onbekend" is unknown.
    - Small findings of the review in one list, `## Kleine bevindingen`; they do not go into the loop.
 5. **Open it.** When `pr:create` is refused because the branch changes `scripts/`, `rails/` or a host file, follow the step the refusal names: in the cloud

@@ -7,6 +7,7 @@ import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
+import { ROLLEN } from './rolhek-aanvalscorpus.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 let root = '';
@@ -73,12 +74,13 @@ describe('jq names that show the environment or other input', () => {
         cases: [name, harmless].map((word) => ({ name: word, change: () => jq(`. |\n${word}`) })),
       });
     }
-  });
+    // About 200 decisions, each with its own git calls: 80 s alone where git runs through a wrapper (a cloud session).
+  }, 300_000);
 });
 
 const GRAPHQL = 'https://api.github.com/graphql';
 const curl = (body: string) => `curl -X POST ${GRAPHQL} -d '{"query":"mutation { ${body} }"}'`;
-const MUTATIONS = ['mergePullRequest', 'enablePullRequestAutoMerge', 'mergeBranch'];
+const MUTATIONS = ['mergePullRequest', 'enablePullRequestAutoMerge', 'mergeBranch', 'enqueuePullRequest'];
 const HARMLESS_MUTATION = 'addStar';
 const CALL = '(input:{}){clientMutationId}';
 // `W` is the place of the mutation name.
@@ -117,6 +119,47 @@ describe('landing mutations in a curl body', () => {
         expect(beslis(command), command).toMatchObject(PASSES);
         expect(beslis(command, 'developer').deny, command).not.toStrictEqual([]);
       }
+    }
+  });
+});
+
+// Lesson #1754: the mutation that puts a PR in the merge queue.
+const QUEUE = 'enqueuePullRequest';
+
+describe('merge queue mutation in any command', () => {
+  test.each(ROLLEN)(
+    'rolhek-aanvalscorpus/AC-7: the merge queue mutation in a curl body is refused in every plain form, and addStar passes for the main session, role "%s"',
+    (role) => {
+      for (const form of PLAIN_FORMS) {
+        expect(beslis(inBody(form, HARMLESS_MUTATION)), form).toMatchObject(PASSES);
+        const command = inBody(form, QUEUE);
+        expect(beslis(command, role).deny, command).toContainEqual(
+          expect.stringContaining('merging or approving via gh or …/pulls/ is forbidden for every role'),
+        );
+      }
+    },
+  );
+
+  test.each(ROLLEN)(
+    'rolhek-aanvalscorpus/AC-8: a search for the bare merge queue mutation is refused, the same search for addStar passes, role "%s"',
+    (role) => {
+      const grep = (name: string) => `git grep -n -F -e ${name} -- docs`;
+      expect(beslis(grep(HARMLESS_MUTATION), role)).toMatchObject(PASSES);
+      expect(beslis(grep(QUEUE), role).deny).toContainEqual(
+        expect.stringContaining('or a GraphQL merge is forbidden for every role, also without a recognisable gh'),
+      );
+    },
+  );
+
+  // Records the gap, proves no refusal. When it turns red, move these forms to the AC-7 test.
+  test('rolhek-aanvalscorpus/AC-9: known gap, the merge queue mutation behind a JSON escape passes the main session, the developer is refused only as a subagent', () => {
+    const written = [...ESCAPES.map((escape) => escape + QUEUE), String.raw`\u0065nqueuePullRequest`];
+    for (const name of written) {
+      const command = inBody(`W${CALL}`, name);
+      expect(beslis(command), command).toMatchObject(PASSES);
+      expect(beslis(command, 'developer').deny, command).toStrictEqual([
+        expect.stringContaining('spec rolhek-lezen/AC-18'),
+      ]);
     }
   });
 });

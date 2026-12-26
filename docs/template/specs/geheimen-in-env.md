@@ -12,6 +12,9 @@ Never omit a heading; "n/a — reason" is allowed. If an answer is missing, the 
 Core provides `secret()`, the only schema for an integration secret in the app env, with one rule set that also checks `AUTH_SECRET`
 (ADR 0077 points 2 and 5; the work step "`secret()`" of ST-15).
 
+`env()` also checks the optional `BETTER_AUTH_SECRETS` (the versioned secrets for [rotating `AUTH_SECRET`](../../operations/auth-key-rotation.md)):
+a wrong shape or a weak new secret stops the startup with one clear message, instead of only a warning in the log.
+
 ## Roles and who sees what
 
 No role sees anything new. With a wrong secret the administrator sees a startup message with key and rule, never the value; the app
@@ -76,6 +79,28 @@ or `secret(): pattern with flag g or y`.
 without patterns. `AUTH_SECRET` thus stays the same: `z.string().min(1)` everywhere, type `string`, the same two messages outside `local`
 and `test`.
 
+**Rotation secrets: `BETTER_AUTH_SECRETS`.** Optional in every environment; empty counts as not set, as in the library. The value is
+split on commas; each entry is trimmed and split on its first colon into version and secret, and the secret is trimmed. Better Auth
+keeps reading the variable itself: `Env` and `AuthConfig` get no field. Messages, all at once, `<n>` = position from 1:
+
+| Rule | Applies in | Message |
+|---|---|---|
+| the entry has a colon (if not, no other rule for this entry) | everywhere | `entry <n>: not in the form <version>:<secret>` |
+| the version `v` has only digits and `String(Number(v)) === v` | everywhere | `entry <n>: version is not a whole number without leading zeros` |
+| the secret is not empty | everywhere | `entry <n>: secret is empty` |
+| no earlier entry has the same valid version | everywhere | `entry <n>: version already used by an earlier entry` |
+| entry 1, if it has a secret: `secretIssues` with `{ minBytes: MIN_SECRET_BYTES }` | `staging`, `production` | `entry 1: shorter than 32 bytes`, `entry 1: contains a demo value` |
+
+- `<version>:<secret>` in the first message is literal text. No message holds the value, a part of it or the version text: in a wrong
+  shape that text can be the secret.
+- The first four rules sit on the field in `baseSchema`, so they also report when another variable is missing; the last one needs
+  `APP_ENV` and sits in `checkSecrets`.
+- Only entry 1 signs and encrypts; the others only decrypt. Refusing a weak later entry would force the administrator to drop it, and
+  that locks out everyone whose TOTP secret still needs it.
+- The version rule is stricter than the library, which keeps only the leading digits: `1x` and `01` are 1, `1e3` is 1, `2026-12-25` is 2026.
+  It refuses exactly the spellings the library reads as another number, so writing that number keeps every stored row readable. There is no
+  other upper limit: a long version that works today has no other spelling.
+
 ## Integration
 
 n/a — no external service; the spec provides the schema for an integration secret, no call to a partner.
@@ -83,7 +108,8 @@ n/a — no external service; the spec provides the schema for an integration sec
 ## Copy the shape of
 
 - `src/core/api/env.ts` — `superRefine` with `ctx.addIssue({ code: 'custom', … })`, `describe()` for the message.
-- `src/core/api/env-schema.test.ts` (style; the new tests are in `src/core/api/env-secret.test.ts`) — `vi.stubEnv` and `test.each` per rule with fixtures built by repetition (`'ab12'.repeat(n)`).
+- `src/core/api/env-schema.test.ts` (style; the new tests are in `src/core/api/env-credentials.test.ts`) — `vi.stubEnv` and `test.each` per rule with fixtures built by repetition (`'ab12'.repeat(n)`).
+- `src/core/api/env-mail.test.ts` — for `BETTER_AUTH_SECRETS`: a full valid environment with overrides through `parseEnv`, and the refusal compared line by line.
 
 ## Reuse and UX
 
@@ -119,12 +145,45 @@ Fixtures via `vi.stubEnv` and `readEnv((ctx) => z.object({ PARTNER_API_KEY: secr
   including the `readEnv` tests with a plain schema and the `AUTH_SECRET` messages.
   Test: `src/core/api/env-credentials.test.ts`
 
+For `BETTER_AUTH_SECRETS`: `parseEnv` with an otherwise valid environment. `S1`, `S2` are different valid secrets of 40 bytes, `weak` is 28
+bytes. "Refuses with" means: exactly these lines, each after `- BETTER_AUTH_SECRETS: `; "everywhere" means each of the four environments.
+
+- **geheimen-in-env/AC-11** — Given the variable is not set, empty, `1:S1`, `2:S2,1:S1` or the same with spaces around the entries and
+  after the colon, then `parseEnv` succeeds everywhere and returns the same `Env` as without the variable, without a new field. So does an
+  entry 1 with the value of `AUTH_SECRET`, and one whose secret is a short part, a colon and a long part (only the first colon splits).
+  Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-12** — Given `S1`, only spaces, `1:S1,` or `1:S1,S2`, then `parseEnv` refuses everywhere with
+  `entry <n>: not in the form <version>:<secret>` for the entry without a colon (1, 1, 2, 2). Given `2:S2,1:`, with or without a space after it, it
+  refuses with `entry 2: secret is empty`. Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-13** — Given entry 1 with version `1x`, `01`, `-1`, `+1`, `1.5`, `1e3`, `1 ` (space before the colon), nothing, or
+  `9007199254740993` or `1000000000000000000000`, then `parseEnv` refuses everywhere with
+  `entry 1: version is not a whole number without leading zeros`; `0`, `9007199254740992` and `20261225082516000` pass. Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-14** — Given `1:S1,2:S2,1:S2`, then `parseEnv` refuses everywhere with
+  `entry 3: version already used by an earlier entry`. Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-15** — Given `1:weak`, then `staging` and `production` refuse with `entry 1: shorter than 32 bytes`; given `1:` and
+  `S1` followed by `-Demo`, with `entry 1: contains a demo value`. Spaces between the colon and `weak` do not count towards the bytes. `local` and `test` accept both.
+  Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-16** — Given `2:S2,1:weak`, or a later entry with a demo value, then `parseEnv` succeeds everywhere: the way out for
+  an environment that AC-15 refuses. Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-17** — Given `1:weak,S2,x:` in `staging` with an `AUTH_SECRET` of 28 bytes, then one error names the `AUTH_SECRET` rule and
+  the four broken rules (entry 1 length, entry 2 form, entry 3 version and empty secret). Given `S1` in `local` and no
+  `AUTH_DATABASE_URL`, it names both variables. Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-18** — Given each refused value of AC-12 through AC-15, and `S1:1` (the secret in the place of the version), then the
+  message contains no four consecutive characters of a secret and not the refused version text (if not empty), and `error.cause` is `undefined`; the literal
+  `<version>:<secret>` and the position from AC-12 are allowed. Test: `src/core/api/env-rotation.test.ts`
+- **geheimen-in-env/AC-19** — Given a valid `BETTER_AUTH_SECRETS`, then a missing or empty `AUTH_SECRET` is still refused everywhere and one of
+  28 bytes in `staging` and `production`, with the same message as without the variable. Test: `src/core/api/env-rotation.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Value with spaces or a blank line at the end | no trim; counts towards the bytes | — |
 | `livePattern` and `testPattern` both match | outside `production` the live message, in `production` the test message | — |
+| A secret in `BETTER_AUTH_SECRETS` with a comma | the library splits there too; usually the next entry fails (AC-12). `openssl rand -base64` gives none | — |
+| A secret with a colon | belongs to the secret: only the first colon splits | — |
+| `BETTER_AUTH_SECRETS=` after an instance ran with a value | starts, as if removed; the runbook warns against it ("Going back") | — |
+| Entry 1 holds the value of `AUTH_SECRET` | allowed: the runbook uses it to go back | — |
 
 ## Also affects
 
@@ -141,11 +200,48 @@ Fixtures via `vi.stubEnv` and `readEnv((ctx) => z.object({ PARTNER_API_KEY: secr
 - `.env.example`: not in this PR; an app integration puts a demo value in it for the fake partner, with the owner's approval.
 - Not affected: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permission tests.
 
+For `BETTER_AUTH_SECRETS` (ultra: secrets of sign-in; owner path, so the owner merges):
+
+- `src/core/api/env.ts` (field in `baseSchema`, a pure function for the shape, `checkSecrets`) and
+  `src/core/api/env-rotation.test.ts`. `env-schema.test.ts` and `test/auth/key-rotation.int.test.ts` stay unchanged.
+- `docs/operations/auth-key-rotation.md`: the last item of "Not there yet" goes, and the two paragraphs after the steps say what `env()` checks,
+  what the message looks like, that a wrong **name** still goes unnoticed (so the check stays), and the safe correction per case:
+  - No instance ran with this **entry** yet: correct or drop that entry freely. Remove the whole variable only if no instance ever ran
+    with it: rows of an earlier version need it.
+  - Weak entry 1 that an instance ran with: never replace it under its own version. Put a new secret with a new version in front and keep
+    the weak one behind it. No second factor is lost; everyone signs in again.
+  - Odd version, in any entry, that an instance ran with: keep the digits before the first other character, without leading zeros. Another
+    number makes the rows of that version unreadable. In doubt, use the number the stored rows carry: `$ba$<number>$`.
+  - A wrong correction can be undone as long as the old secret is known, but not by putting the old value back: `env()` refuses that. The
+    secret comes back through the right case above.
+- `docs/operations/incidents.md`, row "`health` fails": `env()` now names this variable too, so the part about `BetterAuthError` goes; the
+  link to the runbook stays.
+- `docs/plans/backlog/framework-refactor-tickets/44-before-production-data.md`, row about the runbooks: only the second factor stays open.
+- `docs/template-changelog.d/claude-project-thread-bwe6qk-2.md` (new): an app that already runs with the variable checks entry 1 and the version
+  numbers before it updates, otherwise the API does not start; the fragment points to the safe corrections in the runbook.
+- `docs/framework.md` R-SEC-05: no change. Nothing in it becomes untrue, and the rule for the administrator is in the runbook.
+- `.env.example`: no change; the variable is optional and only for a rotation.
+
+What can go wrong, and undo:
+
+- An environment that runs today on a weak or oddly numbered entry 1 stops at the next deploy. The message names the entry; the way out
+  loses no second factor (AC-16, and the version rule above), but a new entry 1 signs everyone out. The obvious correction (a new secret
+  under the same version, or another number) does lock people out: the runbook says so.
+- The library changes its format in an update: it still checks the variable itself after `env()`, and
+  `test/auth/key-rotation.int.test.ts` pins the form the runbook uses.
+- Abuse: only whoever sets the env of the host reaches this; what could leak is a secret in the startup log, and AC-18 covers that.
+- Undo: a revert brings the old behaviour back; no data changes.
+- Smaller way: only the strength rule, with the shape left to the library. Rejected: `env()` must split the value anyway, and the library
+  stops at the first error.
+
 ## Out of scope
 
 An optional secret (integration off, no key): comes with the registry and the switch. A lint rule that refuses `z.string()` for a
 secret; secrets in the database or via the UI (ADR 0077 point 5); rotation; the other work steps of ST-15. The readable
 value stays in `process.env`; that is inherent to env and `Secret` does not solve it.
+
+For `BETTER_AUTH_SECRETS`: a typing error in the **name** of the variable (the check in the runbook stays); re-encrypting stored TOTP
+secrets; `scripts/admin-create.mjs` and `scripts/seed.mjs`, which do not call `env()` (the library checks the shape there).
 
 ## Test plan
 
@@ -154,6 +250,8 @@ value stays in `process.env`; that is inherent to env and `Secret` does not solv
 - **Regression**: AC-10 by running the existing suites unchanged (`pnpm test`); the existing `readEnv` tests keep working without
   `APP_ENV`.
 - No integration test: no database or network.
+- **Unit** (`src/core/api/env-rotation.test.ts`, `parseEnv`): AC-11 through AC-19, `test.each` over the four environments. The existing
+  `test/auth/key-rotation.int.test.ts` runs unchanged as regression (`pnpm test:db`).
 
 ## Open questions
 
@@ -165,3 +263,7 @@ value stays in `process.env`; that is inherent to env and `Secret` does not solv
 - **OV-3** — Include `testPattern`. Recommendation: yes; one rule catches a test key in production before the first call.
 - **OV-4** — Type brand. Recommendation: the class `Secret` with `reveal()` instead of a brand on `string`; a brand does not stop `console.log`,
   the class does. `AUTH_SECRET` stays `string`, because the auth library expects a string.
+- **OV-5** — `BETTER_AUTH_SECRETS`: strength for entry 1 only (chosen), or for every entry. Recommendation: entry 1 only; refusing an old
+  weak entry locks out everyone whose TOTP secret still needs it.
+- **OV-6** — `BETTER_AUTH_SECRETS`: refuse a version the library would silently read as another number (`1x`, `01`). Recommendation: yes; two
+  spellings of one version are easy to miss, and correcting the spelling loses nothing.

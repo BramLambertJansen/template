@@ -14,7 +14,9 @@ const search = z.object({
 
 export const Route = createFileRoute('/login')({
   validateSearch: search,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, search }) => {
+    // Always the sign-in form after an ended session: the server session can still live (spec idle-sign-out).
+    if (search.sessie === 'verlopen') return;
     const me = await context.queryClient.query(meQuery).catch(() => null);
     if (me !== null) redirect({ href: homeFor(actorFromMe(me)), throw: true });
   },

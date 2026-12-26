@@ -10,8 +10,8 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 // kit-app-parts/AC-19: a new resource in an app touches no file that a kit update replaces.
 
 const REPO = path.join(import.meta.dirname, '../..');
-// The generator prints these for the tester; the only exception until AC-35.
-const SECURITY_FILES = ['test/security/fixtures.ts', 'test/security/resources.ts'];
+// The generator prints these for the tester: the app part of the security suite.
+const SECURITY_FILES = ['test/security/app/oracle.ts', 'test/security/app/resources.ts'];
 
 const dirs: string[] = [];
 afterAll(() => {
@@ -47,14 +47,14 @@ describe('pnpm new:resource in an assembled starter', () => {
 
     const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
     dirs.push(root);
-    assemble(root);
+    assemble(root, { trial: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
     writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
     const before = hashes(root);
 
     const planned = await resourcePlan(root, 'invoices', { rollen: ['user'] });
     await schrijf(root, planned);
-    for (const change of planned.gates) {
+    for (const change of [...planned.gates, ...planned.declaratie]) {
       const file = path.join(root, change.pad);
       writeFileSync(file, pasToe(readFileSync(file, 'utf8'), change));
     }
@@ -68,5 +68,34 @@ describe('pnpm new:resource in an assembled starter', () => {
     // The migration of the app is a new file under the kit pattern db/migrations/**; it replaces no kit file.
     expect(added.filter((file) => isKit(file) && !file.startsWith('db/migrations/'))).toStrictEqual([]);
     expect([...new Set(planned.declaratie.map((change) => change.pad))].sort()).toStrictEqual(SECURITY_FILES);
+  });
+});
+
+// kit-app-parts/AC-35: the security rows of a new resource go to the app part, so AC-19 needs no exception.
+const APP_SECURITY_FILES = ['test/security/app/oracle.ts', 'test/security/app/resources.ts'];
+
+describe('pnpm new:resource and the security suite in an assembled starter', () => {
+  test('kit-app-parts/AC-35: the printed security changes are only in the app part and touch no kit file', async () => {
+    if (!inTemplate(REPO)) return;
+
+    const root = mkdtempSync(path.join(tmpdir(), 'starter-generator-'));
+    dirs.push(root);
+    assemble(root, { trial: true });
+    mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
+    writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
+    const before = hashes(root);
+
+    const planned = await resourcePlan(root, 'invoices', { rollen: ['user'] });
+    expect([...new Set(planned.declaratie.map((change) => change.pad))].sort()).toStrictEqual(APP_SECURITY_FILES);
+    await schrijf(root, planned);
+    for (const change of [...planned.gates, ...planned.declaratie]) {
+      const file = path.join(root, change.pad);
+      writeFileSync(file, pasToe(readFileSync(file, 'utf8'), change));
+    }
+
+    const after = hashes(root);
+    const changed = [...before].filter(([file, hash]) => after.get(file) !== hash).map(([file]) => file);
+    expect(changed).toEqual(expect.arrayContaining(APP_SECURITY_FILES));
+    expect(changed.filter(isKit)).toStrictEqual([]);
   });
 });

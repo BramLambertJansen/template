@@ -42,9 +42,9 @@ authorization, direction, cadence, sensitivity, cost and quotas, source of truth
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.
+Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over.
 
-- `src/api/routes/accounts.ts` — <what you take over>
+- `src/api/routes/files.ts` — <what you take over>
 
 ## Reuse and UX
 

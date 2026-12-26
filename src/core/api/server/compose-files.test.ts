@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import type { FileLimits } from '../../shared/limits.ts';
 import { defineRoles, type RoleOf } from '../../shared/roles.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
@@ -12,7 +13,7 @@ import type { Env } from '../env.ts';
 import { createApp, type App } from '../http/create-app.ts';
 import { parseErrorBody } from '../http/error-body.test-helper.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
-import type { Mail, SendMail } from '../mail/smtp.ts';
+import type { SendMail } from '../mail/smtp.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
 // Spec files, AC-2: /api/dev/files/<token> exists only with APP_ENV=local or test; with staging and production 404
@@ -93,8 +94,9 @@ function harness(appEnv: Env['appEnv']): Fetchable {
   };
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
-    invitationMail: (): Mail => ({ to: 'x@files.test', subject: 'x', text: 'x' }),
+    account: { paths: defineAccountPaths({}), mailTexts: {} },
     loginRequiresMfa: () => () => Promise.resolve(true),
     createServices: () => ({}),
     buildApp: (deps: ServerAppDeps<object>): App => createApp<object>({ ...deps, roles }),
@@ -172,8 +174,9 @@ function composeSpies(withFiles: boolean) {
   const buildApp = vi.fn((deps: ServerAppDeps<object>): App => createApp<object>({ ...deps, roles }));
   const config = {
     appName: 'Testapp',
+    sessionIdleSeconds: 43_200,
     devLogin: { roles, seedAccounts },
-    invitationMail: (): Mail => ({ to: 'x@files.test', subject: 'x', text: 'x' }),
+    account: { paths: defineAccountPaths({}), mailTexts: {} },
     loginRequiresMfa: () => () => Promise.resolve(true),
     createServices,
     buildApp,

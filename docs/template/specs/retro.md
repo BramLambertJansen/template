@@ -166,7 +166,7 @@ Criteria.
   there. Its teardown fails the run and names the files when a file in `<git common dir>/agent-meting` whose name is no
   session UUID is new or has grown; the files of live sessions may grow during a run. Known limit: a test that writes under
   a UUID is not seen, and a write from another worktree without this setup, or from a hook called by hand, during the run
-  also fails it (the directory is shared). Test: `test/setup/metrics-watch.test.ts`
+  also fails it (the directory is shared). Test: `test/setup/metrics-watch.test.ts`, `test/setup/metrics-watch-template.test.ts`
 
 The form, the signals and the lesson step (ticket 69). **risk**: the tester writes the test before the build.
 
@@ -256,7 +256,6 @@ No UI; the block is fixed in AC-3 and AC-10. The texts below are verbatim.
 Need, with evidence (a number, `file:line` or a PR), or "nothing":
 
 - Was this ticket needed: [fill in]
-- Read but not used: [fill in]
 
 What to do better, one line each. No evidence, no finding: write "nothing".
 
@@ -329,7 +328,7 @@ came back counts as a trigger (R-PRIN-08), a one-off stays in the PR; in an app 
 
 **Docs** (AC-16).
 
-- `docs/how-it-works.md`, row Retro: `The end of every PR, also one that never lands. First: was the ticket needed, and what was read but not used. Then four questions, each with evidence or
+- `docs/how-it-works.md`, row Retro: `The end of every PR, also one that never lands. First: was the ticket needed. Then four questions, each with evidence or
   "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. scripts/kit/retro.mjs prints the numbers and the form; step 8 of opleveren decides what becomes a
   lesson`. Row Lesson: `what went wrong` becomes `what went wrong twice, or once when it is serious (ADR 0127)`. Row Learning loop: a link to the section below.
 - `docs/operations/leerpunten-voorsorteren.md`, last section `## Learning loop`: it points to the skill `skill-sharpen`, which does the grouping since ticket 87, and keeps the
@@ -338,7 +337,7 @@ came back counts as a trigger (R-PRIN-08), a one-off stays in the PR; in an app 
   `refuses a title or body that does not follow the lesson form and names what is missing`.
 - `docs/operations/agent-doorloop.md`, "Metingen lezen", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
 
-**Starter** (AC-16), `starter/AGENTS.md`, last line of "Working agreements": `- Every PR ends with ## Retro: was it needed, what was read but not used; then one line each, with evidence (a number, file:line or a
+**Starter** (AC-16), `starter/AGENTS.md`, last line of "Working agreements": `- Every PR ends with ## Retro: was it needed; then one line each, with evidence (a number, file:line or a
 PR) or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. Say what was not measured. A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue, also not as a gap in a protection.`
 
 (Commands, headings and paths in the one-line texts above get backticks in the file.)

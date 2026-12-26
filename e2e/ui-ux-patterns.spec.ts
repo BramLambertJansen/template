@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
@@ -80,3 +81,27 @@ for (const width of [375, 1280]) {
     expect(csp).toStrictEqual([]);
   });
 }
+
+test('an expired session leaves a form with unsaved changes for the sign-in screen', async ({ page, context }) => {
+  await context.setExtraHTTPHeaders(clientIpHeaders());
+  await signIn(page, await createAccount('admin', { totp: true }));
+  await page.goto('/design-system?vak=patronen');
+  const detail = page.getByRole('region', { name: 'Detail bekijken en bewerken' });
+  await detail.getByRole('button', { name: 'Contactgegevens bewerken' }).click();
+  const name = detail.getByRole('textbox', { name: 'Naam', exact: true });
+  await name.fill('Half getypt');
+  await detail.getByRole('link', { name: 'Terug naar accounts' }).click();
+  const leave = page.getByRole('alertdialog', { name: 'Pagina verlaten?' });
+  await leave.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(leave).toHaveCount(0);
+  await expect(name).toHaveValue('Half getypt');
+
+  await context.clearCookies();
+  // Headless pages do not change visibility by themselves; this is the event TanStack Query listens to.
+  await page.evaluate("window.dispatchEvent(new Event('visibilitychange'))");
+
+  await expect(page.getByText(copy.login.sessionExpired)).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?/);
+  await expect(name).toHaveCount(0);
+  await expect(leave).toHaveCount(0);
+});

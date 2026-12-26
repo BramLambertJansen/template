@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { defineRoles } from '../../shared/roles.ts';
 import { TEMPLATE_VERSION } from '../../shared/template-version.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
@@ -7,7 +8,7 @@ import type { Tx, WithJob, WithUser } from '../db/types.ts';
 import type { Env } from '../env.ts';
 import { createApp, type App } from '../http/create-app.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
-import type { Mail, SendMail } from '../mail/smtp.ts';
+import type { SendMail } from '../mail/smtp.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
 // Spec release-versie (docs/template/specs/release-versie.md), AC-8, the core part: composeServer passes `build` in the
@@ -74,12 +75,12 @@ function fakeParts() {
 function harness(env: Env) {
   const received: ServerAppDeps<Services>[] = [];
   const services: Services = { tag: 'services-of-the-test' };
-  const mail: Mail = { to: 'new@compose.test', subject: 'Invitation of the test', text: 'text' };
   const server = composeServer(
     {
       appName: 'Testapp',
+      sessionIdleSeconds: 43_200,
       devLogin: { roles, seedAccounts },
-      invitationMail: () => mail,
+      account: { paths: defineAccountPaths({}), mailTexts: {} },
       loginRequiresMfa: () => () => Promise.resolve(true),
       createServices: () => services,
       buildApp: (deps: ServerAppDeps<Services>): App => {

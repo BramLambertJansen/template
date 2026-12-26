@@ -70,11 +70,11 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   that read waits for an open revocation and then does not find the user → `APIError` `BAD_REQUEST` `INVALID_TOKEN`, also when the revoking began
   during the hashing). Only a revocation that locks and commits between the end of that read and the insert still gives a 23503 (500); accepted.
   Build: the pool is in the closure of `createAuth`; `createAuth` hangs `revokeInvitation` on `Auth`, like `claimOnce`
-  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/api/services.ts` call it. The guard uses a dedicated pool of two connections per process
+  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/core/api/account/services.ts` call it. The guard uses a dedicated pool of two connections per process
   with a 1 s acquisition timeout and 2 s statement timeout. Either timeout rolls back acceptance and returns
   HTTP 503 `AUTH_BUSY`. The user can retry with the same link.
   `:id` via `accountIdInput` (contract, min 1, max `MAX_ID_LENGTH`), validated by `defineRoute` before the handler; invalid → `VALIDATION`.
-  Order in the route, like `reinviteRoute`: first the audit row `core.account.revoke` in the route transaction, then the service. If the
+  Order in the route, like the reinvite route: first the audit row `core.account.revoke` in the route transaction, then the service. If the
   route commit fails after the service, the account is gone without an audit row (known gap, as with inviting; ADR 0051, R-DB-15).
 - **Reset link** through `ctx.services.invitations.sendResetLink`: old `reset-password:*` tokens gone (like `reinviteUser`), then
   `auth.api.requestPasswordReset` server-side (`/request-password-reset` stays closed, ADR 0043). Better Auth creates the row with 7 days and waits for
@@ -91,7 +91,7 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
   password through an invitation; the raise there follows from the shared mechanism (eigen-account OV-12). The token
   counts only in the body (eigen-account/AC-22). A reset changes only the
   password: TOTP and recovery codes stay, and logging in still asks for the second step afterwards.
-  Order in the route like `reinviteRoute`: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then
+  Order in the route like the reinvite route: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then
   `services.invitations.sendResetLink(id)`: tokens gone before the commit; then `app.enqueue_mail('core.password_reset', id)` and the worker creates the link and sends it (mail-outbox, part D). `:id` via `accountIdInput`.
 - **RLS safety net:** revoking and reset link run as `auth_service`, outside RLS. The route first reads in its transaction the row from `app.accounts`
   (only for an admin with MFA): no row → `NOT_FOUND`. Revoking: `invited` → the service (which tests again for a credential with `for update`);
@@ -234,7 +234,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - `src/shared/permissions.ts`: `accounts:manage` (OV-2); error codes `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `RESET_LINK_INVALID`,
   `INVALID_BACKUP_CODE` with texts; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` gets `twoFactor` (AC-27); contract `accountItem.status` gets `geblokkeerd`
   (affects spec [lijstpagina](lijstpagina.md), filter "Status").
-- `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/api/services.ts`
+- `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/core/api/account/services.ts`
   (translation of the new errors), reset mail in `src/core/api/mail/` (snapshot of the layout test), search schema of `/uitnodiging` (`soort`) and
   of `/login` (`gewijzigd`), the after hook on `/reset-password` that ends what was open.
   `src/core/web/lib/auth.ts`: `authErrorCode` now turns every 4xx at login into `INVALID_CREDENTIALS`; that stays (OV-5), added are the recovery code and

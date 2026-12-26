@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { coreErrorCodes } from '../shared/errors.ts';
+import { coreErrorCodes, defineErrorCodes } from '../shared/errors.ts';
 import { AppError, statusFor, translateDatabaseError } from './errors.ts';
 
 // Database errors in one place (framework §6). Drizzle wraps the pg error as `cause` (DrizzleQueryError).
@@ -31,13 +31,15 @@ describe('translateDatabaseError', () => {
     expect(translateDatabaseError(other)).toBe(other);
   });
 
+  // CHANGED (account-module, PR 3): LAST_ADMIN is a core code now, so an own code proves the default.
   test('statuses: core codes per the table, app codes 409', () => {
     expect([
       statusFor('UNAUTHENTICATED'),
       statusFor('MFA_REQUIRED'),
       statusFor('VALIDATION'),
       statusFor('LAST_ADMIN'),
-    ]).toStrictEqual([401, 403, 400, 409]);
+      statusFor('NOTE_LOCKED'),
+    ]).toStrictEqual([401, 403, 400, 409, 409]);
   });
 
   // ADR 0047 (OV-1): the generator makes handlers that throw NOT_IMPLEMENTED until the developer builds them.
@@ -45,7 +47,7 @@ describe('translateDatabaseError', () => {
     expect(statusFor('NOT_IMPLEMENTED')).toBe(501);
   });
 
-  // Spec uitgaande-client AC-16: partner errors get their own statuses; an app code stays 409.
+  // Spec uitgaande-client AC-16: partner errors get their own statuses; LAST_ADMIN, by now a core code, stays 409.
   test('uitgaande-client/AC-16: UPSTREAM_INVALID 502, UPSTREAM_UNAVAILABLE 503, UPSTREAM_TIMEOUT 504; LAST_ADMIN stays 409', () => {
     expect([
       statusFor('UPSTREAM_INVALID'),
@@ -59,5 +61,27 @@ describe('translateDatabaseError', () => {
     const core: readonly string[] = coreErrorCodes;
 
     expect(core).toEqual(expect.arrayContaining(['UPSTREAM_INVALID', 'UPSTREAM_UNAVAILABLE', 'UPSTREAM_TIMEOUT']));
+  });
+});
+
+// Spec account-module, "Account actions (PR 3)": the codes that moved into core so far.
+describe('moved error codes', () => {
+  test.each([
+    'ALREADY_ACTIVE',
+    'LAST_ADMIN',
+    'OWN_ACCOUNT',
+    'ACCOUNT_INVITED',
+    'ACCOUNT_BLOCKED',
+    'ACCOUNT_DEACTIVATED',
+    'INVITATION_INVALID',
+    'RESET_LINK_INVALID',
+    'AUTH_BUSY',
+  ])('account-module/AC-22: %s is a core code with status 409 and no own code', (code) => {
+    const core: readonly string[] = coreErrorCodes;
+
+    expect(core).toContain(code);
+    expect(statusFor(code)).toBe(409);
+    expect(() => defineErrorCodes([code])).toThrow(/bestaat al in core/);
+    expect(defineErrorCodes([`APP_${code}`]).is(`APP_${code}`)).toBe(true);
   });
 });

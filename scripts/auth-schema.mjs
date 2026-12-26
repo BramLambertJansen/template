@@ -5,6 +5,7 @@
 import { getMigrations } from 'better-auth/db/migration';
 import pg from 'pg';
 import { createAuthOptions } from '../src/core/api/auth/options.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 const emptyResult = { rows: [], rowCount: 0, command: 'SELECT', fields: [] };
 const client = { query: async () => emptyResult, release: () => undefined };
@@ -12,7 +13,12 @@ const client = { query: async () => emptyResult, release: () => undefined };
 const pool = Object.assign(new pg.Pool(), { connect: async () => client, query: async () => emptyResult });
 
 const options = createAuthOptions(
-  { origin: 'http://localhost:5173', secret: 'x'.repeat(32), sendInvitation: async () => undefined },
+  {
+    origin: 'http://localhost:5173',
+    secret: 'x'.repeat(32),
+    paths: accountPaths,
+    sendInvitation: async () => undefined,
+  },
   pool,
   pool,
 );

@@ -1,6 +1,6 @@
 # Background jobs: operation and recovery
 
-Runbook for ADR 0050 and the spec [achtergrondtaken](../template/specs/achtergrondtaken.md). The runner runs in the API process
+Runbook for ADR 0050 and the spec achtergrondtaken. The runner runs in the API process
 (`startJobs`, `src/core/api/jobs/`); each batch is one transaction with an advisory lock (`JOB_LOCK_NAMESPACE`, job number),
 so with more instances at most one batch of a job runs at a time. Core jobs (`CORE_JOB_KEYS`,
 `src/core/api/jobs/lock.ts`): `core.purge_auth` (number 1, `purgeExpired()` as `auth_service`) and `core.purge` (number 2,

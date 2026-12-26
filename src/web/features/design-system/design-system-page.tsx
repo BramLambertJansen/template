@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { copy } from '#web/copy/ui.ts';
 import { useListSearch } from '#core/web/lib/list-search.ts';
 import { themes } from '#web/styles/themes.ts';
-import { PageHeader, Tabs, Text, ThemeScope } from '#web/ui/index.ts';
+import { PageHeader, Tabs, Text, ThemeScope } from '#web/ui/kit.ts';
 import { ComponentIndex } from './component-index.tsx';
 import { showExample, type ExampleTarget } from './example-targets.ts';
 import { ThemePicker } from './theme-picker.tsx';
 import { vakPanels } from './vak-panels.tsx';
-import { vakFrom, vakken } from './vakken.ts';
+import { tabs, vakFrom } from './vakken.ts';
 
 // Catalogue of the base kit as a toolbox for the admin (framework §7, specs design-system and designsystem-toolbox),
 // also in production behind guard('design-system:read'). Every component with every variant, divided over tabs; the
@@ -58,7 +58,7 @@ export function DesignSystemPage() {
           label="Onderdelen per soort"
           value={nav.vak}
           onValueChange={nav.setVak}
-          items={vakken.map((vak) => ({ id: vak.id, label: vak.label, content: vakPanels[vak.id] }))}
+          items={tabs.map((vak) => ({ id: vak.id, label: vak.label, content: vakPanels[vak.id] }))}
         />
       </ThemeScope>
     </div>

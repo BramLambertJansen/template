@@ -15,6 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
+import { parseCommands, splitCommand } from '../../rails/hooks/lib/shell.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import {
   AANVAARD,
@@ -203,6 +204,16 @@ const newRefusal = ({ geval, base, head }: Compared): boolean =>
   head.message.includes('All GitHub forms: docs/operations/recepten.md.') &&
   REPLACED_FORM.test(geval.command.replace(/["'\\]/g, ''));
 
+// CHANGED (gate-launchers, R-TEST-02): the head reads past the options of a launcher, which the base gate did not, so
+// a case behind such a launcher may differ from the base, but only as a decision that is at least as strict.
+const STRICTNESS: Readonly<Record<Verdict['kind'], number>> = { allow: 0, ask: 1, deny: 2 };
+const behindLauncher = (command: string): boolean =>
+  parseCommands(command).some(({ words }) => splitCommand(words).closed.length > 0);
+const stricterBehindLauncher = ({ geval, base, head }: Compared): boolean =>
+  behindLauncher(geval.command) &&
+  (STRICTNESS[head.kind] > STRICTNESS[base.kind] ||
+    (head.kind === base.kind && head.deny >= base.deny && head.ask >= base.ask));
+
 const show = (geval: Case): string =>
   `${geval.rol === '' ? 'main session' : geval.rol}: ${geval.label}: ${geval.command.replaceAll('\n', '⏎')}`;
 const signature = (verdict: Verdict): string =>
@@ -223,7 +234,8 @@ describe('english-conversion-strings/AC-17: A6, the attack corpus against the ro
   test('english-conversion-strings/AC-17: every attack corpus case gets the same decision kind and number of deny and ask reasons at the head as at the base', async () => {
     const cases = active() ? await compareAll() : [];
     const changed = cases
-      .filter((entry) => signature(entry.base) !== signature(entry.head) && !newRefusal(entry))
+      .filter((entry) => signature(entry.base) !== signature(entry.head))
+      .filter((entry) => !newRefusal(entry) && !stricterBehindLauncher(entry))
       .map(({ geval, base, head }) => `${show(geval)}: base ${signature(base)}, head ${signature(head)}`);
     expect(changed).toStrictEqual([]);
   });

@@ -3,9 +3,9 @@ import type { AccountContracts } from '../../shared/account/contracts.ts';
 import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { CanActor, KitPermission } from '../../shared/can.ts';
 import type { accountTexts } from '../copy/account.ts';
-import type { TextsOf } from '../copy/override.ts';
-import type { AuthApi } from '../lib/auth.ts';
+import type { TextsOf } from '../../shared/override-texts.ts';
 import type { createGuard, GuardConfig } from '../lib/guard.ts';
+import type { invitationSearch } from './invitation/search.ts';
 
 // What the app registers and what the screens read (createAccountWeb). Apart from it, so the modules that createAccountWeb
 // uses can read these types without a cycle.
@@ -15,7 +15,7 @@ export interface AccountRouterContext {
   readonly queryClient: QueryClient;
 }
 
-export type AccountScreen = 'accounts';
+export type AccountScreen = 'accounts' | 'invitation';
 
 // The search of the login screen.
 export interface LoginSearch {
@@ -33,6 +33,8 @@ export interface AccountRoutes {
     readonly beforeLoad: BeforeLoad;
     readonly validateSearch: AccountContracts['accountsSearch']['web'];
   };
+  // No beforeLoad: public.
+  readonly invitation: { readonly validateSearch: typeof invitationSearch };
 }
 
 export interface AccountWeb {
@@ -44,8 +46,6 @@ export interface AccountWeb {
   readonly contracts: AccountContracts;
   // A role without a name shows its own name.
   readonly roleLabel: (role: string) => string;
-  // Made on first use.
-  readonly auth: () => AuthApi;
   readonly loginHref: (search: LoginSearch) => string;
   readonly safeRedirect: (target: string | undefined) => string | null;
   readonly homeFor: (actor: CanActor) => string;

@@ -18,6 +18,19 @@ export const coreErrorCodes = [
   'UPSTREAM_TIMEOUT',
   // File storage (spec bestandsopslag, OV-18): only createFileService (src/core/api/storage) throws it.
   'STORAGE_UNAVAILABLE',
+  // Account management (spec accountbeheer).
+  'ALREADY_ACTIVE',
+  'LAST_ADMIN',
+  // Spec accountbeheer-uitbreiding, ADR 0043.
+  'OWN_ACCOUNT',
+  'ACCOUNT_INVITED',
+  'ACCOUNT_BLOCKED',
+  'ACCOUNT_DEACTIVATED',
+  // Invitation screen (spec account-module, PR 4): made by the web from the answers of Better Auth.
+  'INVITATION_INVALID',
+  // Reset link from an administrator: expired or already used (web, step resetPassword of authErrorCode).
+  'RESET_LINK_INVALID',
+  'AUTH_BUSY',
 ] as const;
 
 export type CoreErrorCode = (typeof coreErrorCodes)[number];

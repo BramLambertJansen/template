@@ -34,9 +34,11 @@ describe('guard-shrink: the PR template', () => {
   test('guard-shrink/AC-17: the parsers read a filled-in body, also with an attribution line above the three lines', () => {
     const template = readFileSync(TEMPLATE, 'utf8');
     expect(template.split('\n').slice(0, 3)).toStrictEqual(OPENING.slice(0, 3));
+    // CHANGED (spec pr-text, R-TEST-02): the brief goes before `## Behaviour`, the heading after `## Spec`; was
+    // before `## What and why`.
     const filled = template
       .replace(OPENING.slice(0, 3).join('\n'), 'Protection: none drops\nProof: test/a.test.ts\nUndo: revert')
-      .replace('\n## What and why', 'Goal: a goal.\nDone when:\n- one criterion\n\n## What and why')
+      .replace('\n## Behaviour', 'Goal: a goal.\nDone when:\n- one criterion\n\n## Behaviour')
       .replace(
         'Route: <lite|full|ultra>: <reason>',
         'Route: ultra: a reason\nFloor-drop: secrets test/a.test.ts -- a reason',

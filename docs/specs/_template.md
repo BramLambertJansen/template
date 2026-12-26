@@ -41,10 +41,10 @@ value built according to `node scripts/kit/feiten.mjs koppelingen`. Per call:
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the
+Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over; `check-docs` checks the
 path.
 
-- `src/api/routes/accounts.ts` — <what you take over>
+- `src/api/routes/files.ts` — <what you take over>
 
 ## Reuse and UX
 

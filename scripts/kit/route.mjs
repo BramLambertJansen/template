@@ -238,7 +238,7 @@ export function minimumRoute(changes, { table, floor }) {
 const NOT_IN_A_PATH =
   'not in a path: check the risk list of R-WORK-04 (auth, rights, RLS, money, concurrency, existing rows, dependency, trust boundary, security, hard recovery); in doubt the higher route';
 const WAY_DOWN =
-  'way down: only a small text change that alters no rule, decision, right or instruction (R-WORK-03); say so in the route line, the reviewer checks it';
+  'way down: only a small text change that alters no rule, decision, right or instruction, or a PR that only moves pins, no major (R-WORK-03); say so in the route line, the reviewer checks it';
 
 /** One line of output, whatever a file name, glob or error message holds. @param {string} text */
 const oneLine = (text) => text.replace(new RegExp(HIDDEN, 'gu'), ' ');

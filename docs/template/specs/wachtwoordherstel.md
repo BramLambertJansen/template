@@ -54,8 +54,8 @@ No route via `defineRoute`: both paths belong to Better Auth under `/api/auth/*`
 | POST | `/api/auth/request-password-reset` — `{ email }` | anonymous | switch off: 404. On: always 200 `{ ok: true }`, also for an unknown address or above the limit per address; `RATE_LIMITED` only on the limit per IP; `VALIDATION` on an invalid body |
 | POST | `/api/auth/reset-password` — `{ token, newPassword }` | anonymous | existing path (invitations). With a reset token: sets the password, revokes all sessions of the account, returns no session and no token |
 
-**New error code** in the app layer (`src/shared/errors.ts`, text in `src/web/copy/errors.ts`, like `INVITATION_INVALID`):
-`RESET_LINK_INVALID` (400) for an expired, used, revoked or unknown reset link. A weak or leaked password
+**Error code**: the existing core code `RESET_LINK_INVALID` (in core with its text since account-module PR 4,
+like `INVITATION_INVALID`; an own text through `overrideTexts` in `src/web/copy/errors.ts`) for an expired, used, revoked or unknown reset link. A weak or leaked password
 gives the existing codes of setting a password on an invitation.
 
 **Switch**: `passwordReset: true` in the auth configuration that `src/api/server.ts` passes to `createAuth`. On means:
@@ -98,9 +98,8 @@ n/a — no new external service; the mails go via the existing mail path (spec [
 - `src/core/api/auth/mailing.ts` — one mail per kind on the base template `src/core/api/mail/layout.ts`.
 - `db/migrations/20261103160000_one_time_use.sql` — function of class `auth`, only for `auth_service`.
 - `test/auth/eenmalig.int.test.ts` — one-time use, also with two simultaneous attempts.
-- `src/web/features/invitation/invitation-page.tsx` — screen with a token from the URL, password field and redirect to `/login`.
 - `src/web/features/login/login-page.tsx` — `CenteredCard` with a form without AppShell.
-- `src/web/routes/uitnodiging.tsx` — screen route without a `can()` guard, with ErrorBoundary.
+- `src/web/routes/uitnodiging.tsx` — public screen route in the thin form of the account module (PR 4 there), with ErrorBoundary; its screen `InvitationPage` in core has a token from the URL, a password field and goes on to `/login`.
 - `e2e/account-lifecycle.spec.ts` — e2e with Mailpit: open mail, follow link, log in.
 
 ## Reuse and UX

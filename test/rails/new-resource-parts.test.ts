@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
 // kit-app-parts/AC-20 and AC-45: pnpm new:resource on a repo with a kit part and an app part. The permission files, their
@@ -136,8 +137,8 @@ function constant(text: string, name: string): unknown {
   return `constant ${name} not found`;
 }
 
-const NEW_ROWS = { 'notes:read': ['user'], 'notes:write': ['user'] };
-const NEW_PERMISSIONS = { 'notes:read': { roles: ['user'] }, 'notes:write': { roles: ['user'] } };
+const NEW_ROWS = { 'kit-probe-notes:read': ['user'], 'kit-probe-notes:write': ['user'] };
+const NEW_PERMISSIONS = { 'kit-probe-notes:read': { roles: ['user'] }, 'kit-probe-notes:write': { roles: ['user'] } };
 const ME = { 'me:read': { roles: ['user', 'admin'] } };
 
 const LAYOUTS = [
@@ -206,7 +207,7 @@ const LAYOUTS = [
 /** The plan, with a refusal as a value, so that it fails on the assertion on `error`. */
 async function planned(root: string) {
   try {
-    return { error: null, plan: await plan(root, 'notes', { rollen: ['user'] }) };
+    return { error: null, plan: await plan(root, 'kit-probe-notes', { rollen: ['user'] }) };
   } catch (error) {
     return { error: String(error), plan: null };
   }
@@ -217,7 +218,7 @@ const written = (result: Awaited<ReturnType<typeof planned>>, file: string) =>
 
 describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
   test.each(LAYOUTS)('kit-app-parts/AC-20: the rows land in ownPermissions and own with $layout', async (fixture) => {
-    const root = copyRepo('notes', fixture.constants);
+    const root = copyRepo('kit-probe-notes', fixture.constants);
 
     const result = await planned(root);
 
@@ -235,7 +236,7 @@ describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
   });
 
   test('kit-app-parts/AC-20: adds to lists that start with a spread and to an empty APP_LIMITS', async () => {
-    const root = copyRepo('notes', {
+    const root = copyRepo('kit-probe-notes', {
       ownPermissions: '{}',
       kitGrants: '{}',
       own: '{}',
@@ -255,14 +256,16 @@ describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
     expect(result.error).toBeNull();
     const contracts = constant(written(result, CONTRACTS), 'contracts');
     expect(contracts).toContain('...kitContracts');
-    expect(contracts).toContain('notesListContract');
+    expect(contracts).toContain('kitProbeNotesListContract');
     const routes = constant(written(result, APP), 'routes');
     expect(routes).toContain('...kitRoutes');
-    expect(routes).toContain('notesListRoute');
-    expect(constant(written(result, LIMITS), 'APP_LIMITS')).toStrictEqual({ NOTES_PAGE_SIZE: 'NOTES_PAGE_SIZE' });
+    expect(routes).toContain('kitProbeNotesListRoute');
+    expect(constant(written(result, LIMITS), 'APP_LIMITS')).toStrictEqual({
+      KIT_PROBE_NOTES_PAGE_SIZE: 'KIT_PROBE_NOTES_PAGE_SIZE',
+    });
     const ui = written(result, UI);
     expect(ui).toContain('...overrideTexts(designSystemTexts, {})');
-    expect(ui).toMatch(/^ {2}notes: \{$/m);
+    expect(ui).toMatch(/^ {2}kitProbeNotes: \{$/m);
   });
 });
 
@@ -289,4 +292,131 @@ describe('the generator refuses a name the kit has (kit-app-parts/AC-45)', () =>
     for (const pattern of says) expect(run.stderr).toMatch(pattern);
     expect(contents(root)).toStrictEqual(before);
   });
+});
+
+const SECURITY_ORACLE = 'test/security/app/oracle.ts';
+const SECURITY_RESOURCES = 'test/security/app/resources.ts';
+const EMPTY_WITH_COMMENT = '{\n  // none yet\n}';
+
+interface SecurityConstants {
+  readonly APP_ORACLE: string;
+  readonly APP_ROUTES: string;
+  readonly APP_RESOURCES: string;
+}
+
+const oracleFile = ({ APP_ORACLE }: SecurityConstants) => `import type { Role } from '../../../src/shared/roles.ts';
+
+export const APP_ORACLE = ${APP_ORACLE} as const satisfies Readonly<Record<string, readonly Role[]>>;
+// Kit permission → own roles that have it.
+export const APP_ROLE_GRANTS = {
+  'app.use': ['auditor'],
+  'design-system:read': ['auditor'],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+export const APP_MFA_ROLES = ['auditor'] as const satisfies readonly string[];
+`;
+
+const resourcesFile = ({
+  APP_ROUTES,
+  APP_RESOURCES,
+}: SecurityConstants) => `import type { RouteSample } from '../fixtures.ts';
+import type { ResourceRegel, RouteKlasse } from '../resources.ts';
+
+export const APP_ROUTES: Readonly<Record<string, RouteKlasse>> = ${APP_ROUTES};
+
+export const APP_RESOURCES: Readonly<Record<string, ResourceRegel>> = ${APP_RESOURCES};
+
+export const APP_SAMPLES: Readonly<Record<string, RouteSample>> = {
+  'POST /files': { params: {}, invoer: { filename: 'a.pdf' } },
+};
+`;
+
+const SECURITY_LAYOUTS = [
+  {
+    layout: 'the three constants filled',
+    constants: {
+      APP_ORACLE: "{\n  'files:read': ['user', 'admin'],\n}",
+      APP_ROUTES: "{\n  'GET /files': { scope: 'admin' },\n}",
+      APP_RESOURCES:
+        "{\n  files: { tabel: 'public.files', sample: { create: {}, createTweede: {} }, lijst: 'GET /files' },\n}",
+    },
+  },
+  {
+    layout: 'the three constants empty on one line',
+    constants: { APP_ORACLE: '{}', APP_ROUTES: '{}', APP_RESOURCES: '{}' },
+  },
+  {
+    layout: 'the three constants empty with a comment over several lines',
+    constants: { APP_ORACLE: EMPTY_WITH_COMMENT, APP_ROUTES: EMPTY_WITH_COMMENT, APP_RESOURCES: EMPTY_WITH_COMMENT },
+  },
+];
+
+/** Every top-level statement as text, without the constants named in `except`. */
+function otherStatements(text: string, except: readonly string[]): string[] {
+  const source = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  return source.statements
+    .filter(
+      (statement) =>
+        !ts.isVariableStatement(statement) ||
+        !statement.declarationList.declarations.some(({ name }) => except.includes(name.getText())),
+    )
+    .map((statement) => statement.getText());
+}
+
+const rowsOf = (text: string, name: string) => z.record(z.string(), z.unknown()).parse(constant(text, name));
+
+const route = (actie: string) => ({ scope: 'eigenaar', resource: 'kit_probe_notes', actie });
+const NOTES_ROUTES = {
+  'GET /kit-probe-notes': route('list'),
+  'POST /kit-probe-notes': route('create'),
+  'PATCH /kit-probe-notes/:id': route('update'),
+  'DELETE /kit-probe-notes/:id': route('delete'),
+};
+const NOTES_RESOURCE = {
+  tabel: 'public.kit_probe_notes',
+  rol: 'user',
+  sample: { create: {}, createTweede: {}, spoof: {}, update: {} },
+  lijst: 'GET /kit-probe-notes',
+};
+
+async function securityPlan(constants: SecurityConstants) {
+  const root = copyRepo('kit-probe-notes', { ownPermissions: '{}', kitGrants: '{}', own: '{}', ownRoles: '{}' });
+  write(root, SECURITY_ORACLE, oracleFile(constants));
+  write(root, SECURITY_RESOURCES, resourcesFile(constants));
+  const result = await planned(root);
+  expect(result.error).toBeNull();
+  const changes = result.plan?.declaratie ?? [];
+  expect(changes.map(({ pad }) => pad)).toStrictEqual([SECURITY_RESOURCES, SECURITY_RESOURCES, SECURITY_ORACLE]);
+  return changes;
+}
+
+describe('the generator adds the security rows to the app part (kit-app-parts/AC-76)', () => {
+  test.each(SECURITY_LAYOUTS)('kit-app-parts/AC-76: APP_ORACLE gets its rows with $layout', async ({ constants }) => {
+    const changes = await securityPlan(constants);
+    const before = oracleFile(constants);
+
+    const after = changes.filter(({ pad }) => pad === SECURITY_ORACLE).reduce(pasToe, before);
+
+    expect(constant(after, 'APP_ORACLE')).toStrictEqual({ ...rowsOf(before, 'APP_ORACLE'), ...NEW_ROWS });
+    expect(otherStatements(after, ['APP_ORACLE'])).toStrictEqual(otherStatements(before, ['APP_ORACLE']));
+  });
+
+  test.each(SECURITY_LAYOUTS)(
+    'kit-app-parts/AC-76: APP_ROUTES and APP_RESOURCES get their rows, in either order, with $layout',
+    async ({ constants }) => {
+      const changes = (await securityPlan(constants)).filter(({ pad }) => pad === SECURITY_RESOURCES);
+      const before = resourcesFile(constants);
+
+      const after = changes.reduce(pasToe, before);
+      const reversed = [...changes].reverse().reduce(pasToe, before);
+
+      expect(reversed).toBe(after);
+      expect(constant(after, 'APP_ROUTES')).toStrictEqual({ ...rowsOf(before, 'APP_ROUTES'), ...NOTES_ROUTES });
+      expect(constant(after, 'APP_RESOURCES')).toStrictEqual({
+        ...rowsOf(before, 'APP_RESOURCES'),
+        kit_probe_notes: NOTES_RESOURCE,
+      });
+      const added = ['APP_ROUTES', 'APP_RESOURCES'];
+      expect(otherStatements(after, added)).toStrictEqual(otherStatements(before, added));
+    },
+  );
 });

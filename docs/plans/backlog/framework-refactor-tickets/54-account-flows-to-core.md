@@ -2,13 +2,13 @@
 
 **What to build:** login, invitation, own account and the rest of account management also come from core.
 
-**Blocked by:** 49, 53
+**Blocked by:** 49, 53; from piece 3 on also PR 3 of 51
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** waits
+**Status:** plan agreed (owner, 25 December 2026). Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772) and 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779) are on main; piece 4 is built (AC-23, AC-24 and AC-45 to AC-55), the owner lands it. Piece 5 waits for it
 
-**Spec:** `docs/template/specs/account-module.md`, PR 3 to PR 7
+**Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
 **Source:** ST-17 in `docs/roadmap.md`; owner decision 22 December 2026 (D45); `../app-updates.md` §5
 
@@ -19,6 +19,44 @@
       proves it
 - [ ] The starter docs and the golden path no longer point to app files of the account code as the example; the files feature takes that place
 - [ ] The roadmap line of ST-17 is ticked with its proof
-- [ ] `safeRedirect` compares whole path segments: today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe,
-      not an open redirect; a change in behaviour, so not in 53)
-- [ ] `scripts/kit/feiten-secties.mjs` finds the handler file of a moved account route without a list by hand (`inCore`)
+- [x] `scripts/kit/feiten-secties.mjs` finds the handler file of a moved account route without a list by hand (`inCore`)
+
+## Pieces
+
+Agreed with the owner on 25 December 2026. Each piece is one PR on route ultra that the owner lands, and starts with its own plan card. A move changes no behaviour, so pieces 1 and 2 stand apart.
+
+| Piece | What | Blocked by | Done when |
+|---|---|---|---|
+| 1 | The browser loads the sign-in client (`src/core/web/lib/auth.ts`) only where it is needed: the screens that use it import it in their own chunk, sign-out loads it on demand (spec PR 2b) | nothing | AC-35 to AC-38; the entry stays within 175 kB and `/login` above the entry within 45; sign-out works; a failed sign-out, also when the chunk does not load, shows an error and keeps the session |
+| 2 | `safeRedirect` compares whole path segments. Today it drops every return path that starts with the text of the login path, so with login `/in` also `/instellingen` (fails safe, not an open redirect) | nothing | such a path opens after sign-in; another origin and the login page itself, also with a query or a deeper segment, are still refused |
+| 3 | Account actions, API only (spec PR 3) | ticket 51 PR 3 | AC-21, AC-22, AC-33 and AC-40 to AC-43; no live text names a file that moved; the box on `feiten-secties.mjs` above, otherwise it prints the wrong handler folder |
+| 4 | Invitation and reset screen with the invitation mail (spec PR 4) | 3 | AC-23, AC-24 and AC-45 to AC-55; AC-22 and AC-33 for its error codes |
+| 5 | Own account (spec PR 5) | 4 | AC-25; AC-22 and AC-33 for its error codes |
+| 6 | Login with the second step (spec PR 6) | 5, for the shared list of backup codes | AC-26 to AC-28, AC-31; AC-22 and AC-33 for its error codes |
+| 7 | Closing: class test, docs, roadmap (spec PR 7) | 6 | AC-29 and what is left of the boxes above |
+
+PR 4 of ticket 51 and piece 5 both touch `src/web/ui/index.ts`; neither waits, whoever lands second brings it in line.
+
+**Entry size.** Budget 190 kB, from piece 1 on 175. Measured on 25 December 2026 (a5cc972c) with the code of `test/ui/bundle-budget.test.ts` in a throwaway copy that puts the `/me` contracts and the options of all
+account routes in the entry; an estimate, so each piece measures again:
+
+| | Entry | `/login` above the entry (budget 45) |
+|---|---|---|
+| Today | 180.3 | 26.0 |
+| After all moves | 181.6 | 25.9 |
+| After all moves, with piece 1 | 169.4 | 38.7 |
+
+### Changes to the spec
+
+Each lands in the spec with the piece that needs it.
+
+- Piece 3: no live text may name `src/api/routes/accounts.ts` after it (`git grep`: skills, rules, golden path, spec templates, `docs/operations/`, `starter/`), so this change moves here from PR 7. A text that uses
+  it as the example goes to `src/api/routes/files.ts`; a text that says where account code lives gets the new path in `src/core/api/account/`. Piece 7 keeps the examples of the web part.
+- Every piece: "Existing tests that change" is a sweep of 22 December 2026. Sweep again; for example `refresh-failure.test.tsx` came later, and stays in `src/web/` because it renders the router of the app.
+- Piece 7: the overviews of ST-22 do not exist yet, so nothing moves there.
+
+### Open decisions
+
+- **Piece 1, sign-out after a deploy** ✅ settled (owner, 25 December 2026). An open tab can ask for a chunk that is gone, and the router reloads the page only for the chunk of a route, not for this import. The user stays signed in and the error says to reload the page; no automatic reload, no preloading.
+- **Piece 1, the budget** ✅ settled (owner, 25 December 2026). `entry` in `src/web/bundle-budget.ts` goes to 175 in that PR. Not 172: a generated resource adds about 0.45 kB to the entry, so 172 is full at about four resources; 175 still turns red when the client comes back.
+- **Pieces 4 and 6.** A claude-security scan? Piece 4 ✅ yes (owner, 25 December 2026). Piece 6 still open. Recommendation: yes, because passwords come in there. Ask it on its plan card.

@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { Browser, uniqueEmail } from '../auth/harness.ts';
+import { expectAbsent } from '../support/absence.ts';
 import {
   confirmTokenFrom,
   countMails,
@@ -63,7 +64,7 @@ describe('GET /api/me/sessions', () => {
     expect(items).toHaveLength(2);
     expect(items.filter((item) => item.current)).toHaveLength(1);
     for (const stored of await t.sessionsOf(userId)) expect(raw).not.toContain(stored.token);
-    expect(raw).not.toMatch(/ipAddress|userAgent|token/i);
+    expectAbsent(raw, /ipAddress|userAgent|token/i, { recognizes: ['"ipAddress":', '"userAgent":', '"token":'] });
     for (const item of items) {
       expect(Number.isNaN(Date.parse(item.createdAt))).toBe(false);
       expect(Number.isNaN(Date.parse(item.lastActiveAt))).toBe(false);
@@ -508,7 +509,7 @@ describe('closed paths (eigen-account/AC-13), real method and with a session', (
     const response = await browser.get('/api/auth/list-sessions');
 
     expect(response.status).toBe(404);
-    expect(JSON.stringify(await json(response).catch(() => null))).not.toMatch(/token/i);
+    expectAbsent(await response.text(), /token/i, { recognizes: ['"token":', '"sessionToken":'] });
   });
 
   test('GET /api/auth/list-sessions anonymous: 404', async () => {

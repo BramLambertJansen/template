@@ -161,10 +161,10 @@ n/a — no external service.
 
 - **app-thema/AC-1** — Given no chosen app theme and no style variant, then the computed style of every component in the first
   set equals the baseline measurement in `e2e/fixtures/app-thema-baseline.json` (new) (radius, shadow, weight, padding, border width and
-  colors at 375 and 1280 px, light and dark). Test: `e2e/app-thema.spec.ts`
+  colors at 375 and 1280 px, light and dark). Test: `e2e/app-thema-template.spec.ts`
 - **app-thema/AC-2** — Given a style variant with `--button-radius`, then every `Button` variant has that radius and no
   other component changes; given a style variant with `--control-radius`, then `Input`, `Select`, `Textarea`, `Combobox`, `DateInput` and
-  `PasswordInput` have the same radius. Test: `e2e/app-thema.spec.ts`
+  `PasswordInput` have the same radius. Test: `e2e/app-thema.spec.ts`, `e2e/app-thema-template.spec.ts`
 - **app-thema/AC-3** — Given a component with more than six tokens in `components.css`, or a token whose prefix
   is not in the list of component names, then the test fails and names the component; the base groups `focus-ring`,
   `layer` and `qr` do not count toward the six. Test: `test/ui/componenttokens.test.ts`
@@ -180,7 +180,7 @@ n/a — no external service.
   `standaard`, and every token is in the section "Componenttokens" on `/design-system`. Test: `test/ui/componenttokens-catalogus.test.ts`
 - **app-thema/AC-18** — Given a style variant that only sets existing semantic tokens on `:root` (`--radius`,
   `--primary`, `--density-control`, `--font-family-sans`), as an app does in `theme.css` now, then the computed style
-  equals the baseline measurement with that same variant. Test: `e2e/app-thema.spec.ts`
+  equals the baseline measurement with that same variant. Test: `e2e/app-thema-template.spec.ts`
 - **app-thema/AC-19** — Given the token declarations from the baseline measurement (`test/ui/fixtures/tokens-voor-app-thema.json`, all
   three layers, including `--control-h`, `--focus-ring-*` and `--qr-*`), then every token still exists after the build with the same name
   and the same resolved value, light and dark; the text of the declaration may change (such as
@@ -208,11 +208,11 @@ n/a — no external service.
 - **app-thema/AC-14** — Given `ThemeScope` with `zacht` inside a document with `strak`, then components inside it compute
   with the tokens of `zacht` and outside it with those of `strak`, including a `Dialog` that is opened inside the scope; a
   scope theme that only sets a semantic token (`--background`, `--radius`) also changes the derived component tokens
-  in the scope; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-thema.spec.ts`
+  in the scope; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-thema-template.spec.ts`
 - **app-thema/AC-15** — Given light and dark, then the existing `ThemeToggle` works unchanged in every theme and the
   key `thema` stays separate from `app-thema`. Test: `src/core/web/lib/theme-app.test.ts`
 - **app-thema/AC-16** — Given `/design-system` with the two shipped themes, then the picker shows "Standaard", "Strak"
-  and "Zacht", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-thema.spec.ts`
+  and "Zacht", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-thema-template.spec.ts`
 - **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 

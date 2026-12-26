@@ -38,7 +38,7 @@ afterAll(() => {
   for (const map of tijdelijkeMappen) rmSync(map, { recursive: true, force: true });
 });
 
-const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: notities\n---\n\n# notities\n';
+const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
 
 let uitvoer: Record<string, string> = {};
 
@@ -50,38 +50,38 @@ beforeAll(async () => {
   const root = tijdelijk('new-resource-lijst-');
   for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-  writeFileSync(path.join(root, 'docs/specs/notities.md'), goedgekeurd);
-  const p = await plan(root, 'notities', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+  writeFileSync(path.join(root, 'docs/specs/kit-probe-notities.md'), goedgekeurd);
+  const p = await plan(root, 'kit-probe-notities', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
   uitvoer = Object.fromEntries(p.bestanden.map(({ pad, inhoud: tekst }) => [pad, tekst]));
 });
 
 describe('contract (lijstpagina/AC-8)', () => {
   test('the list input is a strict search/sort schema from defineListSearch, no separate cursor', () => {
-    const contract = inhoud('src/shared/contracts/notities.ts');
+    const contract = inhoud('src/shared/contracts/kit-probe-notities.ts');
 
     expect(contract).toContain("from '#core/shared/list-search.ts'");
     expect(contract).toMatch(/defineListSearch\(\s*\{/);
     expect(contract).toMatch(/sorts:\s*\[\s*'nieuwste',\s*'oudste'\s*\]/);
-    expect(contract).toMatch(/notitiesSearch\.api/);
+    expect(contract).toMatch(/kitProbeNotitiesSearch\.api/);
     expect(contract).not.toMatch(/input:\s*z\.object\(\{\s*cursor/);
   });
 });
 
 describe('web route (lijstpagina/AC-8)', () => {
   test('validateSearch uses the web schema; the cursor is not in the URL', () => {
-    const route = inhoud('src/web/routes/_app/notities.tsx');
+    const route = inhoud('src/web/routes/_app/kit-probe-notities.tsx');
 
-    expect(route).toMatch(/validateSearch:\s*notitiesSearch\.web/);
+    expect(route).toMatch(/validateSearch:\s*kitProbeNotitiesSearch\.web/);
     expect(route).not.toContain('cursor');
   });
 });
 
 describe('queries (lijstpagina/AC-8)', () => {
   test('the search is in the query key and in the request; cursor only via the page param', () => {
-    const queries = inhoud('src/web/features/notities/queries.ts');
+    const queries = inhoud('src/web/features/kit-probe-notities/queries.ts');
 
     expect(queries).toMatch(/list:\s*\(\s*\w+/);
-    expect(queries).toMatch(/queryKey:\s*notitiesKeys\.list\(\s*\w+/);
+    expect(queries).toMatch(/queryKey:\s*kitProbeNotitiesKeys\.list\(\s*\w+/);
     expect(queries).toContain('placeholderData');
     expect(queries).toContain('getNextPageParam');
     expect(queries).toMatch(/\.\.\.\s*search/);
@@ -90,7 +90,7 @@ describe('queries (lijstpagina/AC-8)', () => {
 
 describe('page (lijstpagina/AC-8)', () => {
   test('uses useListSearch and ListToolbar, no own navigation or cursor in the URL', () => {
-    const pagina = inhoud('src/web/features/notities/notities-page.tsx');
+    const pagina = inhoud('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
 
     expect(pagina).toContain('useListSearch');
     expect(pagina).toContain('ListToolbar');
@@ -98,7 +98,7 @@ describe('page (lijstpagina/AC-8)', () => {
   });
 
   test('deduplicates the merged pages by id, first occurrence wins', () => {
-    const pagina = inhoud('src/web/features/notities/notities-page.tsx');
+    const pagina = inhoud('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
 
     expect(pagina).toMatch(/uniqueById\(data\.pages\.flatMap/);
   });
@@ -107,7 +107,7 @@ describe('page (lijstpagina/AC-8)', () => {
 describe('texts (lijstpagina/AC-8)', () => {
   test('search, sort and empty-with-filters verbatim from the spec', () => {
     // Only the block of the new resource counts: 'Zoeken' and 'Nieuwste eerst' are already in the block of accounts.
-    const tekst = inhoud('src/web/copy/ui.ts').split(/^\s*notities:\s*\{/m)[1] ?? '';
+    const tekst = inhoud('src/web/copy/ui.ts').split(/^\s*kitProbeNotities:\s*\{/m)[1] ?? '';
 
     expect(tekst).toContain("'Zoeken'");
     expect(tekst).toContain("'Nieuwste eerst'");
@@ -119,33 +119,33 @@ describe('texts (lijstpagina/AC-8)', () => {
 // Really load the generated contract module: in a directory inside the repo (so that '#core/*' and zod resolve), with
 // the generated ids.ts and the permissions after the gate change, and the real kit.ts.
 const searchModule = z.object({
-  notitiesSearch: z.object({ api: z.instanceof(z.ZodType), web: z.instanceof(z.ZodType) }),
+  kitProbeNotitiesSearch: z.object({ api: z.instanceof(z.ZodType), web: z.instanceof(z.ZodType) }),
 });
 const werkmap = path.join(import.meta.dirname, `.tmp-lijst-${String(process.pid)}`);
-let search: z.infer<typeof searchModule>['notitiesSearch'] | undefined;
+let search: z.infer<typeof searchModule>['kitProbeNotitiesSearch'] | undefined;
 const copyModule = z.object({
   copy: z.object({
-    notities: z.object({
+    kitProbeNotities: z.object({
       loading: z.string(),
       shown: z.custom<(count: number, more: boolean) => string>((v) => typeof v === 'function'),
     }),
   }),
 });
-let copyNotities: z.infer<typeof copyModule>['copy']['notities'] | undefined;
+let copyNotities: z.infer<typeof copyModule>['copy']['kitProbeNotities'] | undefined;
 
 describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
   beforeAll(async () => {
     const root = tijdelijk('new-resource-lijst-mod-');
     for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-    writeFileSync(path.join(root, 'docs/specs/notities.md'), goedgekeurd);
-    const p = await plan(root, 'notities', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    writeFileSync(path.join(root, 'docs/specs/kit-probe-notities.md'), goedgekeurd);
+    const p = await plan(root, 'kit-probe-notities', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     const schrijf = (pad: string, tekst: string) => {
       mkdirSync(path.dirname(path.join(werkmap, pad)), { recursive: true });
       writeFileSync(path.join(werkmap, pad), tekst);
     };
     // limits.ts added (spec suite-volgt-contract): the generated contract imports NOTITIES_PAGE_SIZE for pageSize.
-    for (const pad of ['src/shared/contracts/notities.ts', 'src/shared/ids.ts', 'src/shared/limits.ts'])
+    for (const pad of ['src/shared/contracts/kit-probe-notities.ts', 'src/shared/ids.ts', 'src/shared/limits.ts'])
       schrijf(pad, p.bestanden.find((b) => b.pad === pad)?.inhoud ?? '');
     schrijf('src/shared/contracts/kit.ts', readFileSync('src/shared/contracts/kit.ts', 'utf8'));
     // ADR 0046 point 32: permissions.ts is no longer a gate change but a file the script writes itself.
@@ -154,10 +154,12 @@ describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
     schrijf('src/web/copy/ui.ts', p.bestanden.find((b) => b.pad === 'src/web/copy/ui.ts')?.inhoud ?? '');
     const copyMod: unknown = await import(pathToFileURL(path.join(werkmap, 'src/web/copy/ui.ts')).href);
     const copyGeparsed = copyModule.safeParse(copyMod);
-    copyNotities = copyGeparsed.success ? copyGeparsed.data.copy.notities : undefined;
-    const mod: unknown = await import(pathToFileURL(path.join(werkmap, 'src/shared/contracts/notities.ts')).href);
+    copyNotities = copyGeparsed.success ? copyGeparsed.data.copy.kitProbeNotities : undefined;
+    const mod: unknown = await import(
+      pathToFileURL(path.join(werkmap, 'src/shared/contracts/kit-probe-notities.ts')).href
+    );
     const geparsed = searchModule.safeParse(mod);
-    search = geparsed.success ? geparsed.data.notitiesSearch : undefined;
+    search = geparsed.success ? geparsed.data.kitProbeNotitiesSearch : undefined;
   });
 
   afterAll(() => {
@@ -195,8 +197,8 @@ describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
     const root = tijdelijk('new-resource-lijst-spec-');
     for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-    const p = await plan(root, 'notities');
-    spec = p.bestanden.find(({ pad }) => pad === 'docs/specs/notities.md')?.inhoud ?? '';
+    const p = await plan(root, 'kit-probe-notities');
+    spec = p.bestanden.find(({ pad }) => pad === 'docs/specs/kit-probe-notities.md')?.inhoud ?? '';
   });
 
   // CHANGED (lijstpagina/AC-8, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5);
@@ -205,7 +207,7 @@ describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
   test('asks about search and sorting', () => {
     expect(spec).toMatch(/search/i);
     expect(spec).toMatch(/sort|sorting/i);
-    expect(spec).toContain('`/api/notities?q=&sort=&cursor=`');
+    expect(spec).toContain('`/api/kit-probe-notities?q=&sort=&cursor=`');
   });
 
   test('cursor bound to the sort: a foreign cursor gives VALIDATION', () => {
@@ -227,11 +229,11 @@ describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
 
 describe('status line of the generated page (lijstpagina/AC-8)', () => {
   test('an aria-live="polite" line with loading or the number of rows shown, like the accounts page', () => {
-    const pagina = inhoud('src/web/features/notities/notities-page.tsx');
+    const pagina = inhoud('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
 
     expect(pagina).toMatch(/aria-live=["{]+polite/);
     expect(pagina).toMatch(
-      /isPlaceholderData\s*\?\s*copy\.notities\.loading\s*:\s*copy\.notities\.shown\(\s*[\w.]+\.length\s*,\s*\w+\.hasNextPage\s*\)/,
+      /isPlaceholderData\s*\?\s*copy\.kitProbeNotities\.loading\s*:\s*copy\.kitProbeNotities\.shown\(\s*[\w.]+\.length\s*,\s*\w+\.hasNextPage\s*\)/,
     );
   });
 
@@ -263,7 +265,7 @@ function eigenschappen(letterlijk: ts.ObjectLiteralExpression): string[] {
 
 describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   test('uniqueById comes from core and is called on the merged page items', () => {
-    const bron = boom('src/web/features/notities/notities-page.tsx');
+    const bron = boom('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
     const geimporteerd = vind(bron, ts.isImportDeclaration).some(
       (i) => i.moduleSpecifier.getText().includes('#core/web/lib/list-search.ts') && i.getText().includes('uniqueById'),
     );
@@ -275,7 +277,7 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   });
 
   test('useInfiniteQuery: queryKey, placeholderData, initialPageParam and getNextPageParam', () => {
-    const bron = boom('src/web/features/notities/queries.ts');
+    const bron = boom('src/web/features/kit-probe-notities/queries.ts');
     const aanroep = vind(bron, ts.isCallExpression).find((c) => c.expression.getText() === 'useInfiniteQuery');
     const opties = aanroep?.arguments[0];
 
@@ -287,8 +289,8 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   });
 
   test('the key factory list() takes a search as parameter and puts it in the key', () => {
-    const bron = boom('src/web/features/notities/queries.ts');
-    const keys = vind(bron, ts.isVariableDeclaration).find((d) => d.name.getText() === 'notitiesKeys');
+    const bron = boom('src/web/features/kit-probe-notities/queries.ts');
+    const keys = vind(bron, ts.isVariableDeclaration).find((d) => d.name.getText() === 'kitProbeNotitiesKeys');
     const letterlijk =
       keys?.initializer !== undefined ? vind(keys.initializer, ts.isObjectLiteralExpression)[0] : undefined;
     const list = letterlijk?.properties.find((e) => e.name?.getText() === 'list');
@@ -301,8 +303,10 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   });
 
   test('the GET call spreads the search and sends the cursor only as page parameter', () => {
-    const bron = boom('src/web/features/notities/queries.ts');
-    const aanroep = vind(bron, ts.isCallExpression).find((c) => c.getText().startsWith("api.call('GET /notities'"));
+    const bron = boom('src/web/features/kit-probe-notities/queries.ts');
+    const aanroep = vind(bron, ts.isCallExpression).find((c) =>
+      c.getText().startsWith("api.call('GET /kit-probe-notities'"),
+    );
     const argument = aanroep?.arguments[1];
 
     expect(vind(argument ?? bron, ts.isSpreadAssignment)).not.toHaveLength(0);
@@ -314,7 +318,7 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
 // escape.
 describe('route and spec point to the list query helpers (lijstpagina/AC-23)', () => {
   test('the generated route names decodeListCursor, containsPattern and list-query.ts', () => {
-    const route = inhoud('src/api/routes/notities.ts');
+    const route = inhoud('src/api/routes/kit-probe-notities.ts');
 
     expect(route).toContain('decodeListCursor');
     expect(route).toContain('containsPattern');
@@ -322,7 +326,7 @@ describe('route and spec point to the list query helpers (lijstpagina/AC-23)', (
   });
 
   test('the generated route no longer holds the old sentence "escape `%`, `_` en `\\` in `q`"', () => {
-    expect(inhoud('src/api/routes/notities.ts')).not.toContain('escape `%`, `_` en `\\` in `q`');
+    expect(inhoud('src/api/routes/kit-probe-notities.ts')).not.toContain('escape `%`, `_` en `\\` in `q`');
   });
 
   // CHANGED (lijstpagina/AC-23, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5);
@@ -331,8 +335,8 @@ describe('route and spec point to the list query helpers (lijstpagina/AC-23)', (
     const root = tijdelijk('new-resource-lijst-ac23-');
     for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
-    const p = await plan(root, 'notities');
-    const spec = p.bestanden.find(({ pad }) => pad === 'docs/specs/notities.md')?.inhoud ?? '';
+    const p = await plan(root, 'kit-probe-notities');
+    const spec = p.bestanden.find(({ pad }) => pad === 'docs/specs/kit-probe-notities.md')?.inhoud ?? '';
     const zin = 'In `q`, `%`, `_` and `\\` are escaped';
     const alinea = spec.split(/\n\s*\n/).find((blok) => blok.includes(zin)) ?? '';
 

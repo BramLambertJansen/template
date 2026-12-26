@@ -10,7 +10,7 @@
 //      without one (also a pair such as `AC-2/AC-3`) is not.
 // No template gate, unlike part B: neither `pnpm app:init` nor `pnpm new:resource` (the CI job check:new-resource runs
 // this suite in a copy after both) writes a file under `test/api` or `test/security`. new:resource only prints the
-// declarations for `test/security/resources.ts` and `test/security/fixtures.ts` (the tester sets them with Edit), and
+// declarations for `test/security/app/resources.ts` and `test/security/app/oracle.ts` (the tester sets them with Edit), and
 // scripts/kit/check-new-resource.mjs applies only the plan's `gates`, which are `src/shared/permissions.test.ts` and
 // `src/web/routes.test.tsx`. So the head checks hold in the template and in an app alike.
 // A listed file that no longer exists fails: removing it goes with a fixture change and its reason (D5, R-TEST-02).

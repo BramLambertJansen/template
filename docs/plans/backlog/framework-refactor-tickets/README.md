@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
-need the owner: 51 and 63, then the rest of F2. Alongside: 29, 31, 45 and 72; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner: 51 and 63, then the rest of F2. Alongside: 29, 31 and 45; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -44,7 +44,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 28 | Efficiency from real work | 69, and stages F and G | 8 (H), near the end | waits |
 | 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
-| 31 | First external sweep | none | 7, alongside F3 | open |
+| 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
@@ -64,11 +64,11 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
 | 49 | A class for every shipped file | none | 7 (F2) | done |
 | 50 | Workflow versions from the template (#1609) | none | 7 (F2) | done |
-| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, part 1 of 4 on main (#1733) |
+| 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | in progress, parts 1 to 4a on main (#1733, #1737, #1766, #1776), the last part 4b (kit tests, end proof) built |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
-| 53 | Account list to core | 51, 52 | 7 (F2) | PR 1 on main (#1739), PR 2 built, the owner lands it |
-| 54 | The other account flows to core | 49, 53 | 7 (F2) | waits |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | waits |
+| 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
+| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | plan agreed, pieces 1 to 3 on main (#1773, #1772, #1779), piece 4 built |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) on main (#1797), piece 2 (`check:kit` for kit files, card and tag) built, the owner lands it |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | waits |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | 55 | 7 (F2) | waits |
@@ -85,7 +85,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 69 | Retro with four questions and a shorter lesson step | 17, 64, 65 | 7 (F1) | done (#1702) |
 | 70 | The three briefs on the new routes | n/a | n/a | lapsed (D52) |
 | 71 | Clean up the measurements | 28 | 8 (H), last | waits |
-| 72 | Failed commands in the friction table | none | 7 (F1), before or after 69 | open |
+| 72 | Failed commands in the friction table | none | n/a | stopped: the counts do not show what to fix |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
 | 74 | How we make and try a skill | none | 7 (F3) | done |
 | 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | done (#1706); one check by hand left |
@@ -120,7 +120,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
 | The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |
-| One guard with a kit and an app profile | P9, D23, §9 candidate 13 | start of G, after 40, 43 and 48 |
+| One guard with a kit and an app profile | P9, D23, §9 candidate 13; the known gaps in the role gate on `docs/roadmap.md` | start of G, after 40, 43 and 48 |
 | Cleanup: built specs, the R-id ledger, duplicate rules, tests that pin wording, unused skills, duplicate workflow blocks, `.gitkeep` files | §9 candidates 7 to 10, 18, 19 | start of G |
 | The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |
 | One-off checks of the whole codebase: security scan, attack surface, architecture, tests, file structure, backend audit, automation advice | D38 | after G |
@@ -131,7 +131,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
-| Mutation testing | D39 | three retros name weak tests |
+| Mutation testing | D39 | decided on 25 December 2026: a step in `tdd`, no tool |
 | Design track; ready-made modules for apps | D14, O6 | the owner starts it |
 
 What lapsed instead of waiting (Ponytail as a working mode, Sonnet as consultant, a smaller helper model, folding a role) stands in D52 and ticket 28.

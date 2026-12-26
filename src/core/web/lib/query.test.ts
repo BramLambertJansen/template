@@ -3,7 +3,7 @@ import { ApiError } from './api-client.ts';
 import { createQueryClient, shouldRetry } from './query.ts';
 
 describe('createQueryClient', () => {
-  test('een 401 uit een query of mutatie roept onUnauthenticated aan; een andere fout niet', async () => {
+  test('a 401 from a query or mutation calls onUnauthenticated; another error does not', async () => {
     const onUnauthenticated = vi.fn();
     const client = createQueryClient({ onUnauthenticated });
     const fail = (error: Error) => () => Promise.reject(error);
@@ -22,14 +22,14 @@ describe('createQueryClient', () => {
     expect(onUnauthenticated).toHaveBeenCalledTimes(2);
   });
 
-  test('4xx wordt niet herhaald, een netwerk- of serverfout hooguit twee keer', () => {
+  test('4xx is not retried, a network or server error at most twice', () => {
     expect(shouldRetry(0, new ApiError('VALIDATION', 400))).toBe(false);
     expect(shouldRetry(0, new ApiError('INTERNAL_ERROR', 500))).toBe(true);
     expect(shouldRetry(1, new TypeError('Failed to fetch'))).toBe(true);
     expect(shouldRetry(2, new TypeError('Failed to fetch'))).toBe(false);
   });
 
-  test('partnerstap/AC-13: een UPSTREAM_*-fout wordt niet herhaald; INTERNAL_ERROR en een netwerkfout wel', () => {
+  test('partnerstap/AC-13: an UPSTREAM_* error is not retried; INTERNAL_ERROR and a network error are', () => {
     const upstream = [
       new ApiError('UPSTREAM_INVALID', 502),
       new ApiError('UPSTREAM_UNAVAILABLE', 503),

@@ -38,10 +38,19 @@ const STATUS = new Map<string, ErrorStatus>(
     UPSTREAM_UNAVAILABLE: 503,
     UPSTREAM_TIMEOUT: 504,
     STORAGE_UNAVAILABLE: 503,
+    ALREADY_ACTIVE: 409,
+    LAST_ADMIN: 409,
+    OWN_ACCOUNT: 409,
+    ACCOUNT_INVITED: 409,
+    ACCOUNT_BLOCKED: 409,
+    ACCOUNT_DEACTIVATED: 409,
+    INVITATION_INVALID: 409,
+    RESET_LINK_INVALID: 409,
+    AUTH_BUSY: 409,
   } satisfies Record<CoreErrorCode, ErrorStatus>),
 );
 
-// App codes (e.g. LAST_ADMIN) are business rules: 409.
+// App codes (e.g. FILE_TOO_LARGE) are business rules: 409.
 export function statusFor(code: string): ErrorStatus {
   return STATUS.get(code) ?? 409;
 }

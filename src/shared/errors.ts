@@ -4,17 +4,6 @@ import { defineErrorCodes, type ErrorCodeOf } from '#core/shared/errors.ts';
 export const errors = defineErrorCodes([
   'INVALID_CREDENTIALS',
   'INVALID_TOTP',
-  'AUTH_BUSY',
-  'INVITATION_INVALID',
-  'ALREADY_ACTIVE',
-  'LAST_ADMIN',
-  // Spec accountbeheer-uitbreiding, ADR 0043.
-  'OWN_ACCOUNT',
-  'ACCOUNT_INVITED',
-  'ACCOUNT_BLOCKED',
-  'ACCOUNT_DEACTIVATED',
-  // Reset link from an administrator: expired or already used (web, step resetPassword of authErrorCode).
-  'RESET_LINK_INVALID',
   // Backup codes (ADR 0113).
   'INVALID_BACKUP_CODE',
   // From spec eigen-account.

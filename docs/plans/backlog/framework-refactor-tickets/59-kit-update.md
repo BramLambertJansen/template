@@ -22,9 +22,10 @@
 - [ ] An adopted addition with the adopted hash is removed in its own commit, also when the kit adopted it in a skipped release; a changed one stays and is named (D35). This is the only exception to
       zero changed app files
 - [ ] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
+- [ ] A kit file that the new release drops goes out of the app, also outside the kit's own folders, such as an old workflow: `check:kit` does not see it there (spec check-kit, Edge cases)
 - [ ] The update code comes from the new tag; the app holds only the small starter script
 - [ ] The PR text has the release notes between the tags and the kit changes in seed files; the PR lands with the owner
 - [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
       landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
-      steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this; it does not today
-- [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps
+      steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this
+- [ ] `docs/nieuwe-app.md` and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)

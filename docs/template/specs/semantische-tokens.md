@@ -265,7 +265,7 @@ Every AC id is in the test name.
   `--density-space` (for example `calc(var(--density-space) * 4)`), and for `min-h-control` `var(--control-h)`.
   `components.css` defines `--control-h: max(var(--density-control), 2.75rem)`. Test: `test/ui/semantische-tokens.test.ts`
 - **semantische-tokens/AC-6** — On `/design-system`, with `theme.css` without an override, the computed `min-height` of a
-  `Button` is 44 px and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/semantische-tokens.spec.ts`
+  `Button` is 44 px and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/app-thema-template.spec.ts`
 - **semantische-tokens/AC-7** — The font guard (in the test as a pure function, applied to `src/**/*.css` and
   `src/web/styles/fonts/`):
   - no CSS file contains `@import url(` or a `url(` with `http:`, `https:` or `//`;
@@ -336,7 +336,7 @@ Every AC id is in the test name.
     `ease-standard` and `ease-out`. Test: `test/ui/tokens-catalogus.test.ts`
 
   `pnpm check:catalogus` is green.
-- **semantische-tokens/AC-21** — `TokenSwatch` and `TypeSample` are in `src/web/ui/index.ts`. The swatch of `TokenSwatch`
+- **semantische-tokens/AC-21** — `TokenSwatch` and `TypeSample` are in `src/web/ui/kit.ts`. The swatch of `TokenSwatch`
   has `aria-hidden="true"` and the token name is visible text. `TypeSample` with `family="mono"` has `font-mono`, and
   with `size`/`weight` exactly the classes `text-{size}` and `font-{weight}`. `pnpm ui:check` (axe, light and dark) is
   green. Test: `src/web/ui/token-swatch.test.tsx`

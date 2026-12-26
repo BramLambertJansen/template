@@ -3,6 +3,7 @@ import { APIError } from 'better-auth/api';
 import type { Pool } from 'pg';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { authGateway, type Auth } from './auth.ts';
+import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { createAuthOptions } from './options.ts';
 
 // ADR 0043: a blocked account has no session (authGateway.getSession) and gets no new one (session.create.before).
@@ -53,7 +54,12 @@ describe('authGateway.getSession for a blocked account', () => {
 
 describe('session.create.before (refuseBlockedUser)', () => {
   const options = createAuthOptions(
-    { origin: 'http://localhost:5173', secret: 'x'.repeat(40), sendInvitation: () => Promise.resolve() },
+    {
+      origin: 'http://localhost:5173',
+      secret: 'x'.repeat(40),
+      sendInvitation: () => Promise.resolve(),
+      paths: defineAccountPaths({}),
+    },
     unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),
     unsafeCast<Pool>({}, 'createAuthOptions opens no connection itself'),
   );

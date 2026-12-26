@@ -25,7 +25,7 @@ export interface Mailing {
   readonly taken: (user: MailAccount, newEmail: string) => Promise<void>;
   // Notice to the old address after the address has changed.
   readonly changed: (user: MailAccount, newEmail: string) => Promise<void>;
-  // Reset mail from an admin (spec accountbeheer-uitbreiding); url is the full link to /uitnodiging?…&soort=reset.
+  // Reset mail from an admin (spec accountbeheer-uitbreiding); url is the full link to the invitation screen, with &soort=reset.
   readonly resetPassword: (user: MailAccount, url: string) => Promise<void>;
 }
 

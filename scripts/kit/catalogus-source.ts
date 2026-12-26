@@ -32,15 +32,45 @@ export function canonical(checker: ts.TypeChecker, symbol: ts.Symbol | undefined
     : symbol;
 }
 
-export function barrelExports(source: UiSource): Map<ts.Symbol, string[]> {
-  const file = source.files.find((item) => relativeFile(source.root, item.fileName) === 'src/web/ui/index.ts');
-  const module = file === undefined ? undefined : source.checker.getSymbolAtLocation(file);
+const APP_BARREL = 'src/web/ui/index.ts';
+const KIT_BARREL = 'src/web/ui/kit.ts';
+
+/** What a file of the source exports; undefined when the source does not have the file. */
+function fileExports(source: UiSource, rel: string): ts.Symbol[] | undefined {
+  const file = source.files.find((item) => relativeFile(source.root, item.fileName) === rel);
+  if (file === undefined) return undefined;
+  const module = source.checker.getSymbolAtLocation(file);
+  return module === undefined ? [] : source.checker.getExportsOfModule(module);
+}
+
+function namesPerSymbol(source: UiSource, exported: readonly ts.Symbol[]): Map<ts.Symbol, string[]> {
   const names = new Map<ts.Symbol, string[]>();
-  for (const item of module === undefined ? [] : source.checker.getExportsOfModule(module)) {
+  for (const item of exported) {
     const symbol = canonical(source.checker, item);
     if (symbol !== undefined) exportedNames(symbol, item.name, { source, names });
   }
   return names;
+}
+
+export function barrelExports(source: UiSource): Map<ts.Symbol, string[]> {
+  return namesPerSymbol(source, fileExports(source, APP_BARREL) ?? []);
+}
+
+/** The names that an own export of index.ts hides from kit.ts; empty without kit.ts. */
+export function hiddenKitNames(source: UiSource): string[] {
+  const app = new Map((fileExports(source, APP_BARREL) ?? []).map((item) => [item.name, item]));
+  return (fileExports(source, KIT_BARREL) ?? []).flatMap((item) => {
+    const own = app.get(item.name);
+    // `export *` never passes `default` on, so two default exports hide nothing.
+    if (item.name === 'default' || own === undefined) return [];
+    return canonical(source.checker, own) === canonical(source.checker, item) ? [] : [item.name];
+  });
+}
+
+/** The exports of kit.ts, as barrelExports gives those of index.ts; undefined without kit.ts. */
+export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefined {
+  const exported = fileExports(source, KIT_BARREL);
+  return exported === undefined ? undefined : namesPerSymbol(source, exported);
 }
 
 export function walk(node: ts.Node, visit: (child: ts.Node) => void): void {

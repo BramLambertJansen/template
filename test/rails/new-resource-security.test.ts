@@ -9,12 +9,27 @@ import { z } from 'zod';
 import { bestandsplan, namen, pasToe, plan } from '../../scripts/kit/new-resource.mjs';
 
 // Acceptance tests security-suite PR 4 (docs/specs/security-suite.md, "Wat niet generiek kan" and "Beslissing", option
-// a): pnpm new:resource does NOT write test/security/resources.ts, but prints the declaration lines for both structures
-// (routeClassificatie and resources), next to the gate changes. The generator does not know the fields of the resource
+// a): pnpm new:resource does NOT write test/security/app/resources.ts, but prints the declaration lines for both
+// structures (APP_ROUTES and APP_RESOURCES), next to the gate changes. The app part in the copy is this test's own text,
+// so no row of the repo plays a part (spec kit-and-app-parts, AC-80). The generator does not know the fields of the resource
 // (OV-5): the samples stay as a marker to fill in (INVULLEN), so that the suite stays red until the tester fills them
 // in.
 
-const RESOURCES = 'test/security/resources.ts';
+const RESOURCES = 'test/security/app/resources.ts';
+const ORACLE = 'test/security/app/oracle.ts';
+const RESOURCES_TEKST = `export const APP_ROUTES = {
+  'GET /memos': { scope: 'eigenaar', resource: 'memos', actie: 'list' },
+  'GET /memo-totals': { scope: 'admin' },
+};
+
+export const APP_RESOURCES = {
+  memos: { tabel: 'public.memos', sample: { create: {}, createTweede: {} }, lijst: 'GET /memos' },
+};
+
+export const APP_SAMPLES = {
+  'GET /memo-totals': { params: {}, invoer: {} },
+};
+`;
 const MARKERING = 'INVULLEN';
 
 const NODIG = [
@@ -29,7 +44,6 @@ const NODIG = [
   'src/web/copy/ui.ts',
   'src/web/lib/nav.ts',
   'src/web/routes.test.tsx',
-  RESOURCES,
 ];
 
 const tijdelijkeMappen: string[] = [];
@@ -42,6 +56,8 @@ function kopie(naam: string): string {
   const root = mkdtempSync(path.join(tmpdir(), 'new-resource-security-'));
   tijdelijkeMappen.push(root);
   for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
+  mkdirSync(path.join(root, path.dirname(RESOURCES)), { recursive: true });
+  writeFileSync(path.join(root, RESOURCES), RESOURCES_TEKST);
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(
     path.join(root, `docs/specs/${naam}.md`),
@@ -69,7 +85,7 @@ async function bereken(naam: string, rollen: string[] = ['user']): Promise<Uitko
   const root = kopie(naam);
   const p = await plan(root, naam, { rollen, nu: new Date('2000-01-01T00:00:00Z') });
   const hunks = metDeclaratie.safeParse(p).data?.declaratie ?? [];
-  const origineel = readFileSync(path.join(root, RESOURCES), 'utf8');
+  const origineel = RESOURCES_TEKST;
   let na = origineel;
   for (const hunk of hunks) na = pasToe(na, hunk);
   return {
@@ -140,29 +156,29 @@ const ACTIE_VAN_METHODE: Readonly<Record<string, string>> = {
 let invoices: Uitkomst;
 
 beforeAll(async () => {
-  invoices = await bereken('invoices');
+  invoices = await bereken('kit-probe-invoices');
 });
 
 describe('the print list (security-suite PR 4, option a)', () => {
-  test('the plan holds two changes for test/security/resources.ts: routeClassificatie and resources', () => {
+  test('the plan holds two changes for test/security/app/resources.ts: APP_ROUTES and APP_RESOURCES', () => {
     expect(invoices.hunks.map(({ pad }) => pad)).toStrictEqual([RESOURCES, RESOURCES]);
   });
 
   test('resources.ts is not a written file and no gate change of the existing tests', () => {
     expect(invoices.bestanden).not.toContain(RESOURCES);
     expect(invoices.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
-    expect(readFileSync(path.join(invoices.root, RESOURCES), 'utf8')).toBe(invoices.origineel);
+    expect(readFileSync(path.join(invoices.root, RESOURCES), 'utf8')).toBe(RESOURCES_TEKST);
   });
 
   test('the file plan names resources.ts as a declaration to print, next to the gates', () => {
-    const verwacht = bestandsplan(namen('invoices'), '20000101000000');
+    const verwacht = bestandsplan(namen('kit-probe-invoices'), '20000101000000');
     const geparsed = z.object({ declaratie: z.array(z.string()) }).safeParse(verwacht);
 
-    expect(geparsed.data?.declaratie).toStrictEqual([RESOURCES, 'test/security/fixtures.ts']);
+    expect(geparsed.data?.declaratie).toStrictEqual([RESOURCES, ORACLE]);
     expect(verwacht.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('docs/gouden-pad.md names test/security/resources.ts', () => {
+  test('docs/gouden-pad.md names test/security/app/resources.ts', () => {
     expect(readFileSync('docs/gouden-pad.md', 'utf8')).toContain(RESOURCES);
   });
 });
@@ -178,8 +194,8 @@ describe('exact, uniquely applicable Edit', () => {
 
   test('the two changes applied one after the other give a file that still parses with both structures', () => {
     expect(invoices.na).not.toBe(invoices.origineel);
-    expect(letterlijkVan(invoices.na, 'routeClassificatie')).toBeDefined();
-    expect(letterlijkVan(invoices.na, 'resources')).toBeDefined();
+    expect(letterlijkVan(invoices.na, 'APP_ROUTES')).toBeDefined();
+    expect(letterlijkVan(invoices.na, 'APP_RESOURCES')).toBeDefined();
   });
 
   test('the result is formatted according to Prettier (pnpm format:check stays green)', async () => {
@@ -190,45 +206,45 @@ describe('exact, uniquely applicable Edit', () => {
     expect(await prettier.check(invoices.na, { ...config, filepath })).toBe(true);
   });
 
-  test('the existing declarations stay, the probe structures stay untouched', () => {
+  test('the existing declarations stay, the samples stay untouched', () => {
     expect(invoices.na).not.toBe(invoices.origineel);
     const voor = bron(invoices.origineel);
     const na = bron(invoices.na);
     const tekstVanVariabele = (b: ts.SourceFile, naam: string) => letterlijkVan(b.getFullText(), naam)?.getText() ?? '';
 
-    expect(sleutels(letterlijkVan(invoices.na, 'routeClassificatie'))).toEqual(
-      expect.arrayContaining(sleutels(letterlijkVan(invoices.origineel, 'routeClassificatie'))),
+    expect(sleutels(letterlijkVan(invoices.na, 'APP_ROUTES'))).toEqual(
+      expect.arrayContaining(sleutels(letterlijkVan(invoices.origineel, 'APP_ROUTES'))),
     );
-    expect(sleutels(letterlijkVan(invoices.na, 'resources'))).toContain('security_probes');
-    expect(tekstVanVariabele(na, 'probeRouteClassificatie')).toBe(tekstVanVariabele(voor, 'probeRouteClassificatie'));
+    expect(sleutels(letterlijkVan(invoices.na, 'APP_RESOURCES'))).toContain('memos');
+    expect(tekstVanVariabele(na, 'APP_SAMPLES')).toBe(tekstVanVariabele(voor, 'APP_SAMPLES'));
   });
 });
 
 describe('routeClassificatie: one line per route of the new resource', () => {
   test('exactly the routes that the generator registers, with scope eigenaar, resource and actie', () => {
     const labels = contractLabels(invoices.contract);
-    const voor = sleutels(letterlijkVan(invoices.origineel, 'routeClassificatie'));
-    const nieuw = sleutels(letterlijkVan(invoices.na, 'routeClassificatie')).filter((s) => !voor.includes(s));
+    const voor = sleutels(letterlijkVan(invoices.origineel, 'APP_ROUTES'));
+    const nieuw = sleutels(letterlijkVan(invoices.na, 'APP_ROUTES')).filter((s) => !voor.includes(s));
 
     expect(labels.sort()).toStrictEqual([
-      'DELETE /invoices/:id',
-      'GET /invoices',
-      'PATCH /invoices/:id',
-      'POST /invoices',
+      'DELETE /kit-probe-invoices/:id',
+      'GET /kit-probe-invoices',
+      'PATCH /kit-probe-invoices/:id',
+      'POST /kit-probe-invoices',
     ]);
     expect(nieuw.sort()).toStrictEqual(labels);
   });
 
   test.each([
-    ['GET /invoices', 'list'],
-    ['POST /invoices', 'create'],
-    ['PATCH /invoices/:id', 'update'],
-    ['DELETE /invoices/:id', 'delete'],
+    ['GET /kit-probe-invoices', 'list'],
+    ['POST /kit-probe-invoices', 'create'],
+    ['PATCH /kit-probe-invoices/:id', 'update'],
+    ['DELETE /kit-probe-invoices/:id', 'delete'],
   ])("%s is { scope: 'eigenaar', resource: 'invoices', actie: '%s' }", (label, actie) => {
-    const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'routeClassificatie'), label));
+    const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), label));
 
     expect(tekstVan(eigenschap(klasse, 'scope'))).toBe('eigenaar');
-    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('invoices');
+    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('kit_probe_invoices');
     expect(tekstVan(eigenschap(klasse, 'actie'))).toBe(actie);
     expect(sleutels(klasse).sort()).toStrictEqual(['actie', 'resource', 'scope']);
   });
@@ -236,7 +252,7 @@ describe('routeClassificatie: one line per route of the new resource', () => {
   test('the actie follows the method of the contract, also for any other name', () => {
     for (const label of contractLabels(invoices.contract)) {
       const methode = label.split(' ')[0] ?? '';
-      const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'routeClassificatie'), label));
+      const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), label));
 
       expect(tekstVan(eigenschap(klasse, 'actie'))).toBe(ACTIE_VAN_METHODE[methode]);
     }
@@ -245,41 +261,42 @@ describe('routeClassificatie: one line per route of the new resource', () => {
 
 describe('resources: one line for the table', () => {
   test("key is the table name; tabel 'public.invoices'; lijst points to the list route in routeClassificatie", () => {
-    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'resources'), 'invoices'));
+    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
     const lijst = tekstVan(eigenschap(regel, 'lijst'));
-    const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'routeClassificatie'), lijst ?? ''));
+    const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), lijst ?? ''));
 
-    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.invoices');
-    expect(lijst).toBe('GET /invoices');
+    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.kit_probe_invoices');
+    expect(lijst).toBe('GET /kit-probe-invoices');
     expect(tekstVan(eigenschap(klasse, 'actie'))).toBe('list');
-    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('invoices');
+    expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('kit_probe_invoices');
   });
 
   test('the key and tabel follow the derived table name (work-items becomes work_items, route /work-items)', async () => {
-    const uit = await bereken('work-items');
-    const regel = objectVan(eigenschap(letterlijkVan(uit.na, 'resources'), 'work_items'));
+    const uit = await bereken('kit-probe-work-items');
+    const regel = objectVan(eigenschap(letterlijkVan(uit.na, 'APP_RESOURCES'), 'kit_probe_work_items'));
 
-    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.work_items');
-    expect(tekstVan(eigenschap(regel, 'lijst'))).toBe('GET /work-items');
+    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.kit_probe_work_items');
+    expect(tekstVan(eigenschap(regel, 'lijst'))).toBe('GET /kit-probe-work-items');
     expect(
       tekstVan(
-        eigenschap(objectVan(eigenschap(letterlijkVan(uit.na, 'routeClassificatie'), 'POST /work-items')), 'resource'),
+        eigenschap(
+          objectVan(eigenschap(letterlijkVan(uit.na, 'APP_ROUTES'), 'POST /kit-probe-work-items')),
+          'resource',
+        ),
       ),
-    ).toBe('work_items');
+    ).toBe('kit_probe_work_items');
   });
 
   test('every eigenaar route points to a key that is in resources (otherwise the suite is red)', () => {
-    const resources = sleutels(letterlijkVan(invoices.na, 'resources'));
-    const klassen = letterlijkVan(invoices.na, 'routeClassificatie')?.properties ?? [];
+    const resources = sleutels(letterlijkVan(invoices.na, 'APP_RESOURCES'));
+    const klassen = letterlijkVan(invoices.na, 'APP_ROUTES')?.properties ?? [];
     const gedeclareerd = klassen
       .map((e) =>
-        tekstVan(
-          eigenschap(objectVan(eigenschap(letterlijkVan(invoices.na, 'routeClassificatie'), sleutel(e))), 'resource'),
-        ),
+        tekstVan(eigenschap(objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), sleutel(e))), 'resource')),
       )
       .filter((r): r is string => r !== undefined);
 
-    expect(gedeclareerd).toContain('invoices');
+    expect(gedeclareerd).toContain('kit_probe_invoices');
     for (const resource of gedeclareerd) expect(resources).toContain(resource);
   });
 });
@@ -288,7 +305,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   test.each(['create', 'createTweede', 'spoof', 'update'])(
     'sample.%s is an empty object with the marker INVULLEN',
     (soort) => {
-      const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'resources'), 'invoices'));
+      const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
       const sample = objectVan(eigenschap(objectVan(eigenschap(regel, 'sample')), soort));
 
       expect(sample).toBeDefined();
@@ -298,7 +315,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   );
 
   test('all mandatory samples and the allowed test role; no invented resource fields', () => {
-    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'resources'), 'invoices'));
+    const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
 
     expect(sleutels(objectVan(eigenschap(regel, 'sample'))).sort()).toStrictEqual([
       'create',
@@ -310,11 +327,11 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   });
 
   test.each([
-    { naam: 'admin-notes', rollen: ['admin'], rol: 'admin', tabel: 'admin_notes' },
-    { naam: 'mixed-notes', rollen: ['admin', 'user'], rol: 'user', tabel: 'mixed_notes' },
+    { naam: 'kit-probe-admin-notes', rollen: ['admin'], rol: 'admin', tabel: 'kit_probe_admin_notes' },
+    { naam: 'kit-probe-mixed-notes', rollen: ['admin', 'user'], rol: 'user', tabel: 'kit_probe_mixed_notes' },
   ])('the declaration picks an allowed test role for $naam', async ({ naam, rollen, rol, tabel }) => {
     const result = await bereken(naam, rollen);
-    const rule = objectVan(eigenschap(letterlijkVan(result.na, 'resources'), tabel));
+    const rule = objectVan(eigenschap(letterlijkVan(result.na, 'APP_RESOURCES'), tabel));
     expect(eigenschap(rule, 'rol')?.getText()).toBe(`'${rol}'`);
   });
 
@@ -329,18 +346,18 @@ describe('the output of pnpm new:resource --dry-run', () => {
   let root = '';
 
   beforeAll(() => {
-    root = kopie('invoices');
-    uitvoer = execFileSync(process.execPath, [script, 'invoices', '--rollen', 'user', '--dry-run'], {
+    root = kopie('kit-probe-invoices');
+    uitvoer = execFileSync(process.execPath, [script, 'kit-probe-invoices', '--rollen', 'user', '--dry-run'], {
       cwd: root,
       encoding: 'utf8',
     });
   });
 
-  test('names test/security/resources.ts and prints both changes (search and replace)', () => {
+  test('names test/security/app/resources.ts and prints both changes (search and replace)', () => {
     expect(uitvoer).toContain(`--- ${RESOURCES}`);
-    expect(uitvoer).toContain("'GET /invoices'");
-    expect(uitvoer).toContain("'DELETE /invoices/:id'");
-    expect(uitvoer).toContain("tabel: 'public.invoices'");
+    expect(uitvoer).toContain("'GET /kit-probe-invoices'");
+    expect(uitvoer).toContain("'DELETE /kit-probe-invoices/:id'");
+    expect(uitvoer).toContain("tabel: 'public.kit_probe_invoices'");
     expect(uitvoer).toContain(MARKERING);
   });
 
@@ -357,7 +374,7 @@ describe('the output of pnpm new:resource --dry-run', () => {
   });
 
   test('writes nothing: resources.ts in the directory is unchanged', () => {
-    expect(readFileSync(path.join(root, RESOURCES), 'utf8')).toBe(readFileSync(RESOURCES, 'utf8'));
-    expect(existsSync(path.join(root, 'src/shared/contracts/invoices.ts'))).toBe(false);
+    expect(readFileSync(path.join(root, RESOURCES), 'utf8')).toBe(RESOURCES_TEKST);
+    expect(existsSync(path.join(root, 'src/shared/contracts/kit-probe-invoices.ts'))).toBe(false);
   });
 });

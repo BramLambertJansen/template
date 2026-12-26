@@ -242,11 +242,11 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   SMTP text in contract or screen; restarting gives no duplicate mail or concurrent job round and refuses a succeeded row
   (race test); e2e with axe on every overview; an app audit action and an app mail kind appear without a core change.
   trigger: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (owner request, 2026-11-30)
-- [ ] **Wrappers with options and xargs option values in the role gate.** `splitCommand` (`rails/hooks/lib/shell.mjs`) stops at the first option of a
-  wrapper and does not know `setsid`, `timeout` and `stdbuf`, so `env -i gh …`, `nice -n 1 gh …` and `timeout 9 gh …` escape, for the main session, the rules for
-  the label, `@file`/`--input` and `gh alias`; `xargsCall` (`rails/hooks/lib/rolhek.mjs`) reads, for a long option or a cluster with a value
-  (`--arg-file F`, `-0a F`, `-rn 1`), the option value as the command word. Skip options of wrappers and read those xargs forms, with tests per form;
-  `coreutils --coreutils-prog=env` belongs to the same class, as does a gh flag between `pr` and `review` (`gh pr -b x review 1 --comment`): `ghForbidden` reads group and action by position instead of via `ghCommandWords`.
+- [ ] **Xargs option values, `coreutils --coreutils-prog` and a `gh` flag between group and action in the role gate.** `xargsCall`
+  (`rails/hooks/lib/rolhek.mjs`) reads, for a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), the option
+  value as the command word; `coreutils --coreutils-prog=env` belongs to the same class, as does a gh flag between `pr` and `review`
+  (`gh pr -b x review 1 --comment`): `ghForbidden` reads group and action by position instead of via `ghCommandWords`. Read these
+  forms, with tests per form.
   trigger: `rails/hooks/lib/rolhek.mjs` (delta review round 2 of fix/rolhek-gh-allowlist)
 - [ ] **Role gate refuses an assignment `CLAUDE_CODE_REMOTE=`.** `worktree-install` and `pr:verify --zonder-werkmap` behave
   differently in the cloud and recognise it by this variable; an agent can set it locally itself. As with `CI=`, a
@@ -254,7 +254,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   trigger: `docs/template/specs/cloud-werkmap-herstel.md` (OV-4, #944)
 - [ ] **Known gaps in the role gate (R-ROLE-10: a backstop, not a boundary).** The role gate does not see: scripts in the repo, `node -e` and other
   interpreters; for the main session `curl -K`, a request body from a file (`curl -d @file`), a GraphQL mutation right behind or with a JSON escape in a
-  `curl` body (`\n`, `\t`, `\u000a`, `\u006d` for a letter; `test/hooks/refused-word-forms.test.ts`), a copy of `gh` under another name and `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` with the `w` or
+  `curl` body (`\n`, `\t`, `\u000a`, `\u006d` for a letter; `test/hooks/refused-word-forms.test.ts`) or split by a line continuation (`\` and a newline, in double quotes or between two quoted parts), a copy of `gh` under another name and `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` with the `w` or
   `e` command for every role except the reviewer (spec rolhek-lezen, OV-5);
   `SHELL_TRICKS` reads no quotes and refuses, for every subagent, a quoted jq filter with ` . `
   (`select(. != null)` with `gh api`, spec rolhek-lezen/AC-21, false positive);
@@ -262,11 +262,14 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   `git checkout <ref> <pad>` without `--`; `git -c core.pager=<cmd>` and other `-c` settings that start a program; `git -C <map>` and `cd x && …` within one command (paths count from the cwd of the payload); awk with `-f`, a variable target, `system()` or
   `| "cmd"`, abbreviated long gawk options (`--sour=`, `--fi=`, `--incl=`; one helper for abbreviations of long options in `shell.mjs`) and
   awk output via options (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`); `git restore <map>` and `git checkout -- <map>` for a
-  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); wrappers and interpreters
-  that the per-segment test does not know (`timeout 5 b`, `stdbuf -o0 b`, `setsid b`, `eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
+  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); a program outside the launcher
+  table that starts another command hides that command from the main-session `gh` rules; interpreters
+  that the per-segment test does not know (`eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
   the accepted list of spec rolhek-aanvalscorpus, AC-5). The write side of these gaps (interpreters,
   scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) fell for subagents under the effect test; that has been withdrawn (ADR 0091:
-  accepted risk, on a protected path the path test of the merge script, ADR 0093), so this item applies to every role again. Wrappers with options and xargs option values are in the item above. Per gap choose between refusing and reporting, with tests.
+  accepted risk, on a protected path the path test of the merge script, ADR 0093), so this item applies to every role again. Xargs option values are in the item above. Per gap choose between refusing and reporting, with tests.
+  This list and the two items above on the role gate (xargs values, `CLAUDE_CODE_REMOTE=`) are input for P9 as worded in D23: one guard engine with a kit and an app profile
+  (stage G of `docs/plans/backlog/framework-refactor.md`). That work weighs each gap for both profiles.
   trigger: `rails/hooks/lib/shell.mjs` (review of PR 6a `fix/rolhek-gaten`; owner decision 2026-11-01: the list of known gaps from R-ROLE-10 to the roadmap)
 - [ ] **Follow-up compact knowledge base (V1–V5 and remaining points).** The rulebook, the instructions, the role gate, the abolition of task mandate and
   gate label and the ADR archive are built (#385–#404); what remains, each as its own small PR with owner review:
@@ -425,8 +428,8 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
 - [ ] **R-CODE-10 consequent: English conversion** (phase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
   Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
   evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Paused by the
-  owner (framework refactor plan D4); the freeze of other work no longer applies, and stage D removes the conversion
-  tooling (plan §9 item 1), so what remains is planned again in stage H. ST-09 and ST-14 stay parked until phase 9.
+  owner (framework refactor plan D4); the freeze of other work no longer applies, and the conversion tooling stays
+  until stage H (ticket 25), where what remains is planned again. ST-14 stays parked until phase 9; ST-09 waits for F1, F2 and the trial build (ticket 42).
   trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
   back when: stage H of the framework refactor starts (`docs/plans/backlog/framework-refactor.md`, D15, D52)
 
@@ -557,7 +560,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
     back when: a visual or accessibility bug slips through
   - jscpd, knip, ast-grep;
     back when: review repeatedly finds copies, dead code or a wrong pattern
-  - mutation testing;
+  - a tool for mutation testing (by hand since 25 December 2026, skill `tdd`);
     back when: there is critical calculation or money logic
   - automatic merging by Renovate and OpenTelemetry;
     back when: the base runs stably
@@ -589,7 +592,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   trigger: #327 (path parameters, pre-steps and combined error cases explicit in specs and spec review)
   trigger: #320 (measurement definitions for permission requests, modes and provisional refusal counts)
   trigger: #534 ("opgepakt" in the final report is closed with closing evidence or as obsolete, ADR 0078 point 6)
-  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+  back when: stage F of the framework refactor (F1 and F2) and the trial build in the starter (ticket 42) are done
 - [ ] **ST-14 (P1) — clean up documentation and build remnants** (assignment step 5). Goal: a repo with which people and agents build apps without
   reconstructing the framework's build process; clear Dutch about how things work now; building with agents stays the starting point.
   **Done:** README, changelog, reading guide and the first inventory (docs and roadmap, the removed review `2026-10-15-principes-inventaris` (git history)).

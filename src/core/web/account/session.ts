@@ -4,6 +4,7 @@ import type { AccountPaths } from '../../shared/account/paths.ts';
 import type { CanActor, KitPermission, PermissionCheck } from '../../shared/can.ts';
 import { ApiError } from '../lib/api-client.ts';
 import type { GuardConfig } from '../lib/guard.ts';
+import { isLeaving } from './idle-leave.ts';
 import type { AccountRouterContext, AccountWeb, LoginSearch } from './types.ts';
 import { meQuery } from './queries.ts';
 
@@ -16,22 +17,24 @@ function hadSession(queryClient: QueryClient): boolean {
 }
 
 // An established 401 must never send back into the app through a fresh actor cache. Also clear data of the previous
-// account.
+// account. Not while the tab leaves after the idle time: then nothing else navigates.
 export function expireSession(queryClient: QueryClient): boolean {
-  if (!hadSession(queryClient)) return false;
+  if (isLeaving(queryClient) || !hadSession(queryClient)) return false;
   queryClient.clear();
   return true;
 }
 
-// Only a path within the app as the return path after login; never another origin (//host) or the login page itself.
+// Only a path within the app as the return path after login; never another origin (//host), the login page or a path
+// below it.
 function safeRedirect(target: string | undefined, loginPath: string): string | null {
   if (target === undefined || !target.startsWith('/') || target.startsWith('//')) return null;
   try {
     // URL also normalises backslashes, tabs/line breaks and dot segments, like the browser.
     const normalized = target.replaceAll('\\', '/').replaceAll('\t', '').replaceAll('\r', '').replaceAll('\n', '');
     if (normalized.startsWith('//')) return null;
-    const resolved = new URL(normalized, REDIRECT_ORIGIN);
-    return resolved.origin !== REDIRECT_ORIGIN || resolved.pathname.startsWith(loginPath) ? null : target;
+    const { origin, pathname } = new URL(normalized, REDIRECT_ORIGIN);
+    const onLogin = pathname === loginPath || pathname.startsWith(`${loginPath}/`);
+    return origin !== REDIRECT_ORIGIN || onLogin ? null : target;
   } catch {
     return null;
   }

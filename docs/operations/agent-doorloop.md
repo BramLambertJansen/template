@@ -76,7 +76,7 @@ over all refusals of a session and count differently, so do not compare the two 
 
 `node scripts/kit/retro.mjs [--branch <naam>] [--transcripts <map>]` prints the whole `## Retro` block of a PR: tokens
 per role and model with their cost at list price, CI rounds and the friction part above. It reads the metrics files in `<git common dir>/agent-meting`
-(or `METING_DIR`) and the Claude Code transcripts (default `~/.claude/projects/<repo root>`), and reads the CI runs of the branch once with `gh api` (`scripts/kit/ci-runs.mjs:8`).
+(or `METING_DIR`) and the Claude Code transcripts (default `~/.claude/projects/<repo root>`), and reads the CI runs of the branch once with `gh api` (`scripts/kit/ci-runs.mjs:9`).
 It counts whole branch sessions: every session with at least one event on the branch is counted with its subagents, so also
 the work it did before the branch existed (a cloud session explores on `detached` first) and, locally, on other branches.
 A session started in another checkout has its transcripts under another project directory and adds no tokens. CI rounds
@@ -100,7 +100,8 @@ review rounds, CI red, refusals as an upper bound, refusals and subagents per ro
 target and warning threshold per scenario, the "let op" notices from 85 % of the limit of `AGENTS.md` and `CLAUDE.md`,
 and the measurements of chapters, rulebook, specs, ADRs, rules, skills and operations docs against their target value (ADR 0065;
 never red). `pnpm meting --trend` compares CI red and review rounds over the last ten merged PRs with
-the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
+the ten before them (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7). A red run counts for the PR in whose period, from
+opening to merge, it started: branch names are used again.
 
 `pnpm meting:tokens [<directory>] [--json]` shows tokens per role (sessions, calls, input plus cache creation, cache read,
 output, share, minimum, average and maximum context per call, models), per role one row per model (calls, input plus
@@ -234,7 +235,9 @@ no terminal in the cloud (spec cloud-werkmap-herstel). During a running merge (`
 from `MERGE_HEAD` also counts there: that way the agent can, after bringing in a new lockfile, first install and then commit the merge
 (AC-9). Updating after a merge on the fixed cloud branch: see the
 recipe card (`git merge --ff-only origin/main`). For the same reason as with `--no-track`,
-`git branch -D` gives the notice `could not lock config file` there; the branch is deleted all the same (`-m` has not been measured).
+`git branch -D` gives the notice `could not lock config file` there; the branch is deleted all the same. `git branch -m` ends there with exit code 128
+(`could not lock config file .git/config`, `branch is renamed, but update of config-file failed`; measured in two cloud
+sessions): the branch is renamed.
 
 Before the first commit in a new worktree the owner trusts the `mise.toml` of that worktree (lesson #682). Without
 that step the pre-commit job `secrets` fails on `mise exec` (`mise.toml` not trusted); the agent cannot do it itself, because
@@ -266,8 +269,10 @@ git branch -D <naam> worktree-<map>
 For all roles, `rails/hooks/lib/verse-main.mjs` requires the pair above. This is the only allowed `&&` here.
 Neither `;` nor `||` qualifies. The gate runs offline. Failed fetches stop the switch. Only the owner creates
 branches from other bases. SessionStart still reports lag.
-Known limits include wrappers with options (`env -i`, `nice -n 1`), `setsid`, `stdbuf` and `flock` (the gate
-unwraps `timeout`), mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
+The gate reads past the launchers in the table of
+`rails/hooks/lib/shell.mjs` (`env -i`, `nice -n 1`, `timeout 9`, `setsid`, `flock`, …; spec gate-launchers) and refuses an
+option outside that table; a fetch behind a launcher that changes the directory (`env -C ../x`) or behind `setsid` does not count. Known limits
+include mismatched `git -C <map>` directories, `git stash branch`, `git checkout -t origin/<x>`
 and `git update-ref refs/heads/<x>`. The gate treats `git worktree add <pad>` without `--detach` as branching
 from HEAD. Name an existing branch explicitly with `git worktree add <pad> <branch>`.
 
@@ -325,6 +330,8 @@ suite or the whole `gate:fast` by hand before the push: the pre-push and CI run 
 Single checks that fit the change (`typecheck`, `lint`, `ratchet`, `check:*`, `test:db`, `ui:check`) stay required.
 The targeted feedback looks at files that are still changed; before review, also run the applicable checks on the
 committed branch diff. No code change means no feedback, never a full green final result.
+Once, before the commit for review, `node scripts/kit/touched-tests.mjs` runs the unit tests that the change touches, also
+uncommitted, and names what it leaves out (`scripts/kit/touched-tests.mjs:1`).
 
 If only pnpm does not start and the required Node version and project dependencies are demonstrably available, run
 in Bash, from the repository root, the local TypeScript compiler with the same build mode as `typecheck` in `package.json`.
@@ -340,7 +347,8 @@ Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #108
 branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
 often turned CI red: a new file without a class in `.kit/starter.json`, a text that an English-conversion fixture keeps, and a kit
 component without an example (`scripts/kit/push-by-path.mjs`); when a fixture of those tests is unreadable, the whole `gate:fast`. CI runs the whole `gate:fast`, and
-only CI is evidence. It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
+only CI is evidence. Before the gates it refuses skill, agent or hook files that differ from the commit and warns about
+`.claude/settings.json` (`scripts/kit/push-old-files.mjs`). It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
 the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ skipped: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; before that change the hook refused every push of an agent there, lesson #607).
 Locally green with that line is no evidence for the cage and role gate tests; only CI is, where skipping is red
@@ -545,18 +553,18 @@ with `merge` next to `gh`, `graphql` or `/pulls/` (use `git commit -F <bestand>`
 `pr review … --approve`, also `grep 'pr merge'` (use `-F <bestand>`/`--body-file`). Also `git commit -m "$(cat <<EOF…)"`
 and `gh pr create --body "$(…)"` give an ask or deny (substitution and heredoc); write the message to a file and
 use `git commit -F <bestand>` or `pnpm pr:create <title-file> <body-file>`. Further closed for every role: `pr review`
-next to a separate `gh`, also without `--approve` and behind a wrapper (`env -i gh pr review …`, `timeout 9 gh pr review …`;
+next to a separate `gh`, also without `--approve` and behind a program that runs a command (`unbuffer gh pr review …`;
 deliberate false positive: `grep 'pr review' gh`), `pr merge`
-and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after
+and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge or a place in the merge queue also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after
 `-u NAAM`/`-C MAP`/`--unset`/`--chdir` and with escapes such as `-S'\_gh'`; failing closed, so also `-uS`), a git alias with `!` (`-c alias.x=!…`,
 `git config alias.x '!…'`) or via `--config-env`, and xargs or find `-exec` with `gh`, `git`, a shell, `eval` or a wrapper such as `env`, `command`, `nice` or `timeout`
 as command word (also without a visible `gh` after it; deliberate false positive: `xargs nice prettier` and
 `git ls-files -z | xargs -0 git add`). PR labels, `@file`/`--input` and `gh alias` are refused by `ghForbidden` only where
-`splitCommand` (`rails/hooks/lib/shell.mjs`) sees `gh` as the command word; behind a wrapper with options
-(`env -i gh …`, `nice -n 1 gh …`, `timeout 9 gh …`, `stdbuf`, `setsid`) that does not apply to the main session.
+`splitCommand` (`rails/hooks/lib/shell.mjs`) sees `gh` as the command word, also behind a launcher of its table; an
+option outside the table is refused for every role.
 `splitCommand` also peels off shell keywords and function heads (`{`, `!`, `if`/`then`/`elif`/`else`, `while`/`until`/`do`,
 `function NAAM`), so that the rules per segment test `{ b; }`, `if b; then …` and a function body as if they run. A `cd`
-is only certain with `cd x && …` without `(` or `)` in the whole command, without a keyword, assignment or wrapper before the
+is only certain with `cd x && …` without `(` or `)` in the whole command, without a keyword, assignment or launcher before the
 `cd` and not after `||` or a pipe; otherwise the self-loading test and the reviewer's read test check every segment after it in every
 possible directory, above 32 directories as an unknown directory (`naCd`, `uniekeMappen` and `perMap` in `rails/hooks/lib/rolhek.mjs`, spec
 `rolhek-aanvalscorpus`). Write and delete targets (`bashTarget`) still count from the cwd of the payload (see the roadmap).
@@ -568,7 +576,7 @@ formatting. The same rule covers `node scripts/kit/format-check.mjs --write` (al
 `pnpm format:check --write` (also `run … -- --write`; `wholeRepoFormat` in `rails/hooks/lib/rolhek.mjs`). `pnpm format` runs `scripts/kit/format-check.mjs --write`: the same selection as `pnpm format:check`, so an
 unreadable untracked overlay is skipped and named on stderr while an unreadable tracked file still fails. For cp/mv/ln/install the path check also follows `-t` and `--target-directory`.
 `git update-ref --stdin` (also abbreviated) is refused because the refs to change are not in the command.
-This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a wrapper with options before gh (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (a) and (b) are in `docs/roadmap.md`. A boundary that stops these detours does not
+This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a program outside the launcher table before gh (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (a), (b) and (c) are in `docs/roadmap.md`. A boundary that stops these detours does not
 exist: the agent has the owner's login, so GitHub only stops a mistake (ruleset: a PR with green checks;
 ADR 0093, R-ROLE-10). Sandbox and CI stay necessary for unclassified programs.
 
@@ -634,7 +642,8 @@ A clean worktree does not prove that a branch switch can be carried out. The Cla
 `.claude/skills/` ([sandbox boundary](../ENVIRONMENT.md#grens-van-de-sandbox)). A `git switch` or
 fast-forward can break off on that halfway, after other files or the index have already changed (lesson #338). Or
 git reports `unable to unlink old '.claude/agents/…': Read-only file system`, switches anyway and leaves the file at the old
-version; the pre-push gate then turns red on a test of `main` that demands the new text (lesson #895).
+version; the pre-push then refuses the push before the checks and names the file (`scripts/kit/push-old-files.mjs`, lesson #895).
+After that refusal: with owner approval restore or delete each named file (in a sandbox the owner deletes), or commit your own change; without the owner stop and report.
 This also applies when starting a new branch; check the runtime in use and claim no sandbox setting you have not read.
 
 First fetch the intended refs with `git fetch origin`. Before every separate branch switch or fast-forward, record

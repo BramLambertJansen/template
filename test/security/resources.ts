@@ -1,13 +1,16 @@
-import { z } from 'zod';
 import type { Method } from '../../src/core/shared/contract.ts';
 import type { Role } from '../../src/shared/roles.ts';
+import { APP_RESOURCES, APP_ROUTES, APP_SAMPLES } from './app/resources.ts';
 import { routeLabel, sampleFor, type AppRoute, type RouteSample } from './fixtures.ts';
+import { joinSuite, type SuitePart } from './join.ts';
 
 // What only the spec knows (spec security-suite, "Wat niet generiek kan"): which route belongs to which table and who the
 // owner is. Only data, no assertions; a test path, so a developer cannot put an exception in here (role gate;
 // on GitHub the review of a code owner, R-REPO-02).
 // One entry per route in the registry (`routes` in src/api/app.ts) and one entry per owner table; if one is missing, the
 // suite is red with its name (AC-11), never silently skipped.
+// This file holds the rows of the kit and joins them with the rows of the app (app/resources.ts, spec
+// kit-and-app-parts). An app adds its rows there, never here.
 
 export type Actie = 'create' | 'read' | 'list' | 'update' | 'delete';
 
@@ -67,8 +70,8 @@ export interface ResourceRegel {
   readonly afronden?: (stap: AfrondContext) => Promise<void>;
 }
 
-// The routes of the registry: eigen-account, admin and (part B of spec bestandsopslag) the owner routes of public.files.
-export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
+// The routes of the kit: eigen-account and admin.
+const KIT_ROUTES: Readonly<Record<string, RouteKlasse>> = {
   'GET /me': { scope: 'eigen-account' },
   'PATCH /me': { scope: 'eigen-account' },
   'GET /me/sessions': { scope: 'eigen-account' },
@@ -86,65 +89,11 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'POST /accounts/:id/deactivate': { scope: 'admin' },
   'POST /accounts/:id/activate': { scope: 'admin' },
   'DELETE /accounts/:id': { scope: 'admin' },
-  // File storage (spec bestandsopslag, part B): own files per user; a foreign id gives NOT_FOUND.
-  'POST /files': { scope: 'eigenaar', resource: 'files', actie: 'create' },
-  'GET /files': { scope: 'eigenaar', resource: 'files', actie: 'list' },
-  'GET /files/:id/download': { scope: 'eigenaar', resource: 'files', actie: 'read' },
-  'POST /files/:id/complete': { scope: 'eigenaar', resource: 'files', actie: 'update' },
-  'DELETE /files/:id': { scope: 'eigenaar', resource: 'files', actie: 'delete' },
 };
 
-// File storage (spec bestandsopslag, "Also affects"): a row is only visible in list and download once it is `ready`,
-// and the API creates only `pending` rows (the insert grant gives no status, the update grant only via complete).
-// `afronden` therefore takes the real path after every create: the file to the signed URL and POST complete. The sample
-// is a PDF of BESTAND_BYTES bytes.
-const BESTAND_BYTES = 1024;
-const bestand = (naam: string) => ({ filename: naam, contentType: 'application/pdf', sizeBytes: BESTAND_BYTES });
-const startAntwoord = z.object({
-  upload: z.object({ url: z.string(), method: z.string(), headers: z.record(z.string(), z.string()) }),
-});
-
-async function bestandAfronden({ id, antwoord, zend, fetch }: AfrondContext): Promise<void> {
-  const { upload } = startAntwoord.parse(antwoord);
-  const put = await fetch(
-    new Request(upload.url, {
-      method: upload.method,
-      headers: upload.headers,
-      body: new Uint8Array(BESTAND_BYTES).fill(1),
-    }),
-  );
-  if (!put.ok) throw new Error(`files: uploading to the signed URL gave ${String(put.status)}`);
-  const klaar = await zend({ method: 'POST', pad: '/files/:id/complete', params: { id }, invoer: {} });
-  if (klaar.status !== 200)
-    throw new Error(`files: complete gave ${String(klaar.status)} ${klaar.tekst.slice(0, 160)}`);
-}
-
 // The probe resource of the suite itself (public.security_probes, built from scripts/kit/templates/migratie.sql.tmpl plus
-// the field label, see fixtures.ts). An app adds one entry per resource here.
-export const resources: Readonly<Record<string, ResourceRegel>> = {
-  files: {
-    tabel: 'public.files',
-    sample: {
-      create: bestand('securitytest-a.pdf'),
-      createTweede: bestand('securitytest-b%_.pdf'),
-      spoof: bestand('securitytest-spoof.pdf'),
-      // complete has no body: the API input is empty (the id is in the path).
-      update: {},
-      // The direct update trial on the database: a text column with UPDATE privilege (the suite appends '-door-b' to it; B
-      // touches 0 rows of A via RLS).
-      updateRij: { status: 'ready' },
-      // The direct insert as the user themselves: only the columns with insert privilege (status and completed_at have
-      // none), so a pending row with an expiry in the future.
-      rij: {
-        filename: 'securitytest-row.pdf',
-        content_type: 'application/pdf',
-        size_bytes: BESTAND_BYTES,
-        upload_expires_at: '2999-01-01T00:00:00.000Z',
-      },
-    },
-    lijst: 'GET /files',
-    afronden: bestandAfronden,
-  },
+// the field label, see fixtures.ts).
+const KIT_RESOURCES: Readonly<Record<string, ResourceRegel>> = {
   security_probes: {
     tabel: 'public.security_probes',
     sample: {
@@ -156,6 +105,18 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
     lijst: 'GET /probes',
   },
 };
+
+// A sample input that cannot be derived from the zod schema, per kit route ('METHODE /pad'). Empty as long as every kit
+// route is derivable.
+const KIT_SAMPLES: Readonly<Record<string, RouteSample>> = {};
+
+const suite = joinSuite(
+  { routes: KIT_ROUTES, resources: KIT_RESOURCES, samples: KIT_SAMPLES },
+  { routes: APP_ROUTES, resources: APP_RESOURCES, samples: APP_SAMPLES },
+);
+
+export const routeClassificatie: SuitePart['routes'] = suite.routes;
+export const resources: SuitePart['resources'] = suite.resources;
 
 // The routes of the probe app (test/security/probe-eigenaar.ts): same shape as routeClassificatie, for AC-9 and AC-10.
 export const probeRouteClassificatie: Readonly<Record<string, RouteKlasse>> = {
@@ -176,8 +137,8 @@ export const resourcesBuitenProbe: Readonly<Record<string, ResourceRegel>> = Obj
 // The probe in generator shape (test/security/probe-eigenaar.ts, openGeneratorProbe; spec suite-volgt-contract, design 6):
 // the table from the template with only `grant insert (label)`, and the routes the generator makes minus editing. No
 // sample.update: there is no update route and no update grant.
-export const generatorProbeResources: Readonly<Record<string, ResourceRegel>> = {
-  ...resourcesBuitenProbe,
+const KIT_GENERATOR_RESOURCES: Readonly<Record<string, ResourceRegel>> = {
+  ...Object.fromEntries(Object.entries(KIT_RESOURCES).filter(([naam]) => naam !== 'security_probes')),
   security_probes_gen: {
     tabel: 'public.security_probes_gen',
     sample: {
@@ -189,19 +150,20 @@ export const generatorProbeResources: Readonly<Record<string, ResourceRegel>> = 
   },
 };
 
+export const generatorProbeResources: SuitePart['resources'] = joinSuite(
+  { routes: {}, resources: KIT_GENERATOR_RESOURCES, samples: {} },
+  { routes: {}, resources: APP_RESOURCES, samples: {} },
+).resources;
+
 export const generatorProbeRouteClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'POST /probes-gen': { scope: 'eigenaar', resource: 'security_probes_gen', actie: 'create' },
   'GET /probes-gen': { scope: 'eigenaar', resource: 'security_probes_gen', actie: 'list' },
   'DELETE /probes-gen/:id': { scope: 'eigenaar', resource: 'security_probes_gen', actie: 'delete' },
 };
 
-// A sample input that cannot be derived from the zod schema, per route ('METHODE /pad'). Empty as long as every route is
-// derivable. fixtures.sampleFor points here ("voeg sample toe aan test/security/resources.ts"). Every test gets its sample
-// via sampleVoor (also routes.int.test.ts, AC-2 to AC-7), so an entry here holds for the whole suite.
-// POST /files: sizeBytes is a positive integer; the derivation from the schema can make 0 of it.
-export const routeSamples: Readonly<Record<string, RouteSample>> = {
-  'POST /files': { params: {}, invoer: bestand('securitytest.pdf') },
-};
+// The declared samples, per route ('METHODE /pad'). fixtures.sampleFor points to app/resources.ts for an own route. Every
+// test gets its sample via sampleVoor (also routes.int.test.ts, AC-2 to AC-7), so an entry holds for the whole suite.
+export const routeSamples: SuitePart['samples'] = suite.samples;
 
 // The declared sample for the route, otherwise the derived one (sampleFor). The samples map is only for tests of this
 // function.

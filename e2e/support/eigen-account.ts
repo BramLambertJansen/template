@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { expect, type Browser, type Page } from '@playwright/test';
+import { copy } from '../../src/web/copy/ui.ts';
 import { clientIpHeaders, PASSWORD, freshTotpFor, type TestAccount } from './accounts.ts';
 import { scanAxe } from './axe.ts';
 
@@ -19,12 +20,12 @@ export async function axeAtBothWidths(page: Page): Promise<void> {
 // Sign in via the screen; with a TOTP secret also the code.
 export async function signIn(page: Page, account: TestAccount, password = PASSWORD): Promise<void> {
   await page.goto('/login');
-  await page.getByLabel('E-mailadres').fill(account.email);
-  await page.getByLabel('Wachtwoord').fill(password);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
+  await page.getByLabel(copy.login.email).fill(account.email);
+  await page.getByLabel(copy.login.passwordLabel).fill(password);
+  await page.getByRole('button', { name: copy.login.submit }).click();
   if (account.totpSecret !== undefined) {
-    await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(account.totpSecret));
-    await page.getByRole('button', { name: 'Bevestigen' }).click();
+    await page.getByLabel(copy.totp.code, { exact: true }).fill(freshTotpFor(account.totpSecret));
+    await page.getByRole('button', { name: copy.totp.submit }).click();
   }
   await expect(page.getByRole('button', { name: 'Profielmenu' })).toBeVisible();
 }
@@ -38,8 +39,8 @@ export async function secondDevice(browser: Browser, account: TestAccount, passw
 
 export async function openAccount(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Profielmenu' }).click();
-  await page.getByRole('menuitem', { name: 'Mijn account' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mijn account');
+  await page.getByRole('menuitem', { name: copy.menu.account }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.account.title);
 }
 
 // ---- Part 2: mails from Mailpit and ageing sessions (runner, ADR 0044) ----

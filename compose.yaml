@@ -85,7 +85,7 @@ services:
   # Start: docker compose --env-file .env.local --profile pooler up -d; connect via 127.0.0.1:${POOLER_PORT:-54323}.
   pgbouncer:
     profiles: [pooler]
-    image: edoburu/pgbouncer:v1.26.1-p0@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624
+    image: edoburu/pgbouncer:v1.26.2-p0@sha256:001ba8507c02529935f25116d7ca678b95a1112c7b1d8b682f6d986b8c76f28c
     environment:
       DATABASE_URL: postgres://api_user:api_user@postgres:5432/app
       POOL_MODE: transaction
@@ -137,7 +137,7 @@ services:
 
   test-pooler:
     profiles: [test]
-    image: edoburu/pgbouncer:v1.26.1-p0@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624
+    image: edoburu/pgbouncer:v1.26.2-p0@sha256:001ba8507c02529935f25116d7ca678b95a1112c7b1d8b682f6d986b8c76f28c
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [test-net]
@@ -256,7 +256,7 @@ services:
   ui-runner:
     <<: *runner
     # Exactly the version of @playwright/test (framework §11); screenshot baselines only in this image.
-    image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     shm_size: 1gb
     command: ["node", "node_modules/@playwright/test/cli.js", "test"]
 

@@ -122,29 +122,9 @@
       "count": 1
     }
   },
-  "src/shared/schemas/account-length-messages.test.ts": {
-    "rails/negatieve-tabel": {
-      "count": 1
-    }
-  },
-  "src/web/copy/errors.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
-  "src/web/features/account/account-deel2.test.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/web/features/design-system/editable-details-example.test.tsx": {
     "rails/negatieve-tabel": {
       "count": 1
-    }
-  },
-  "test/api/eigen-account-deel2.int.test.ts": {
-    "rails/afwezigheid": {
-      "count": 2
     }
   },
   "test/hooks/authority.test.ts": {
@@ -341,19 +321,9 @@
       "count": 1
     }
   },
-  "test/ui/public.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
   "test/ui/semantische-tokens.test.ts": {
     "rails/afwezigheid": {
       "count": 1
-    }
-  },
-  "test/ui/typografie-en-layout.test.ts": {
-    "rails/afwezigheid": {
-      "count": 2
     }
   }
 }

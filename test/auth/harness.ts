@@ -3,12 +3,14 @@ import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { createLoginPolicy } from '../../src/api/login-policy.ts';
-import { invitationMail } from '../../src/api/mail/invitation.ts';
+import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { authGateway, createAuth, inviteUser, sendCoreMail, type Auth } from '../../src/core/api/auth/index.ts';
 import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
+import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
+import { APP_NAME } from '../../src/shared/app.ts';
 
 // Test setup for the auth integration tests (runner, ADR 0044): real database as auth_service, real SMTP to Mailpit.
 export function required(name: string): string {
@@ -18,6 +20,7 @@ export function required(name: string): string {
 }
 
 export const APP_ORIGIN = required('APP_ORIGIN');
+const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
 
 export interface TestAppOptions {
   // Opt-in for tests that hold a lock on purpose: the app connections (api_user and auth_service) then fail after that many
@@ -27,6 +30,8 @@ export interface TestAppOptions {
   // File storage (spec bestandsopslag, part B): the service, the limits and the dev route of an adapter (test/support/files.ts).
   // Without a value the app gets no files config: all five /api/files routes then return STORAGE_UNAVAILABLE (files/AC-21).
   readonly files?: FilesConfig;
+  // Idle time of a session (spec idle-sign-out); without it the default of createAuth.
+  readonly sessionIdleSeconds?: number;
 }
 
 // Sets lock_timeout as a session parameter in the connection URL (pg passes `options` on in the startup packet).
@@ -46,6 +51,7 @@ export function createTestApp(options: TestAppOptions = {}) {
     secret: required('AUTH_SECRET'),
     databaseUrl: connectionUrl(required('AUTH_DATABASE_URL'), options),
     clientIpHeader: required('CLIENT_IP_HEADER'),
+    paths: accountPaths,
     sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
     // Spec eigen-account: the general `sendMail` of AuthConfig (the four mails of the email change). As a spread, so that
     // this also compiles before the developer adds the option; after that it is just the option.
@@ -53,6 +59,7 @@ export function createTestApp(options: TestAppOptions = {}) {
     loginRequiresMfa: createLoginPolicy(withUser),
     // Spec test-password-hashing: cheap scrypt in the int tests; the real cost is covered by test/auth/password-hashing.int.test.ts.
     passwordHashing: testPasswordHashing,
+    ...(options.sessionIdleSeconds === undefined ? {} : { sessionIdleSeconds: options.sessionIdleSeconds }),
   });
   // ctx.services.files is the FileService of the adapter (spec bestandsopslag), as runServer passes it via createServices
   // (spec create-server, AC-13). Without an adapter the app itself shows a service without an adapter.
@@ -202,8 +209,16 @@ export async function latestMailTo(email: string): Promise<{ subject: string; te
   throw new Error(`no mail to ${email}`);
 }
 
+// The greeting of the invitation mail in force (the app may have its own wording).
+export function invitationGreeting(name: string): string {
+  const [greeting = ''] = invitationMail({ email: 'x@template.test', name, url: 'http://localhost/x' }).text.split(
+    '\n',
+  );
+  return greeting;
+}
+
 export function tokenFrom(text: string): string {
-  const match = /\/uitnodiging\?token=([^\s]+)/.exec(text);
+  const match = new RegExp(`${accountPaths.invitation}\\?token=([^\\s]+)`).exec(text);
   if (match?.[1] === undefined) throw new Error('no invitation link in the mail');
   return decodeURIComponent(match[1]);
 }

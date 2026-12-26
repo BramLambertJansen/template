@@ -88,6 +88,7 @@
 /scripts/kit/status-git.mjs            @bramlambertjansen
 /scripts/kit/github-evidence.mjs       @bramlambertjansen
 /scripts/kit/pr-verify.mjs             @bramlambertjansen
+/scripts/kit/check-kit.mjs             @bramlambertjansen
 /scripts/kit/check-roadmap.mjs         @bramlambertjansen
 /scripts/kit/gates.mjs                 @bramlambertjansen
 /scripts/kit/pr-merge.mjs              @bramlambertjansen
@@ -96,7 +97,15 @@
 /scripts/kit/pr-snapshot.mjs           @bramlambertjansen
 /scripts/kit/pr-create.mjs             @bramlambertjansen
 /scripts/kit/issue-leerpunt.mjs        @bramlambertjansen
+/scripts/kit/starter-assemble.mjs      @bramlambertjansen
+/scripts/kit/starter-error.mjs         @bramlambertjansen
+/scripts/kit/starter-extensions.mjs    @bramlambertjansen
 /scripts/kit/starter-release.mjs       @bramlambertjansen
 /scripts/kit/starter-release-notes.mjs @bramlambertjansen
+/scripts/kit/kit-card.mjs              @bramlambertjansen
+/scripts/kit/kit-compare.mjs           @bramlambertjansen
 /scripts/kit/starter-tags-ruleset.json @bramlambertjansen
+/scripts/kit/starter-versions.mjs      @bramlambertjansen
 /scripts/kit/github-rest.mjs           @bramlambertjansen
+/starter/github/ruleset.json           @bramlambertjansen
+/starter/github/workflows/kit.yml      @bramlambertjansen

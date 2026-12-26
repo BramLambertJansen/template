@@ -185,7 +185,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T: who merges `src/shared/permissions.ts`, and the reviewer checks a new permission; S: the owner reviews it | "Landing"; the reviewer's own checklist has the check |
 | T, S: contract with zod and `.strict()`, in the index | step 3 |
 | T, S: integration tests first: `FORBIDDEN`, `MFA_REQUIRED`, `VALIDATION`, every criterion; on ultra the tester | step 4 |
-| T, S: handler with `defineRoute`, shape `src/api/routes/accounts.ts`, in `src/api/app.ts`, `ctx.actor`, `tx`, catch no Postgres error; S: do not look up the user, only `{ code, requestId }` | step 5 |
+| T, S: handler with `defineRoute`, shape `src/api/routes/files.ts`, in `src/api/app.ts`, `ctx.actor`, `tx`, catch no Postgres error; S: do not look up the user, only `{ code, requestId }` | step 5 |
 | T, S: proof with `vitest run`, `test:db`, `typecheck` | step 6 |
 
 **`new-screen`** (PR 2)

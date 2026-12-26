@@ -23,7 +23,7 @@ and there is always a way in (locally seed accounts and a dev role switcher, els
 - Every account has exactly one role (`user_roles`, primary key `user_id`). The role comes from the database per request, never from the session.
 - Every admin permission requires an MFA session (framework §6). An admin without TOTP first gets the enrolment screen after the password.
 - **Always someone inside:** locally `scripts/seed` creates fixed accounts (`admin@template.test`, `gebruiker@template.test`, demo password,
-  fixed TOTP secret for the admin; the README gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
+  fixed TOTP secret for the admin; `docs/app-naslag.md` gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
   Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/eerste-admin.md`);
   on a database that is not local or test only a person in their own terminal (spec production-database-guard).
   What it does with an existing account: "Emergency recovery with `admin:create`" below.
@@ -317,7 +317,7 @@ TLS and sender of `admin:create` (ticket 35):
 - The mutations `invite` and `reinvite` invalidate the query `accounts`. After logging out the whole query cache is cleared.
 - Framework §3 gets the exception for `/api/dev/login-as` (with an ADR); `src/shared/permissions.ts` gets `me:read`, `accounts:read`, `accounts:invite`.
 - Error codes `INVALID_CREDENTIALS`, `INVALID_TOTP`, `INVITATION_INVALID`, `ALREADY_ACTIVE`, `LAST_ADMIN`, `MFA_REQUIRED`, `RATE_LIMITED` in the registry;
-  texts in `src/web/copy/errors.ts`. Limits in `src/shared/limits.ts`: password ≥ 12, page size 25, invitation 7 days.
+  texts in `src/web/copy/errors.ts`, and of the codes that moved to core (spec [account-module](account-module.md)) in `src/core/web/copy/errors.ts`. Limits in `src/shared/limits.ts`: password ≥ 12, page size 25, invitation 7 days.
 - **Emergency recovery (AC-29 to AC-43)**, risk work and critical (auth, `security definer`, audit log); the owner lands it:
   - `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, a new migration, `db/schema.snapshot.sql` (generated, from CI). `check:migrations`,
     `check:secdef` and the function catalog `db/tests/functies.sql` (one row, class `intern`) apply; no policy, permission, route, error code, UI text

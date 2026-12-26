@@ -15,9 +15,12 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
 
    `pnpm dev` stops with `✗ port <poort> (API_PORT|WEB_PORT) is in use` if another `pnpm dev` holds that port
    (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/nieuwe-app.mjs poorten`.
+   With `--env` it picks a free set and writes a missing `.env.local` with the matching ports in the database URLs,
+   `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs.
 
 2. When in doubt, check from a second terminal. Expect: everything ✓. The result is also in
-   `.template/doctor-full.json` (`scripts/doctor.sh`).
+   `.template/doctor-full.json` (`scripts/doctor.sh`). The script checks the toolchain, sandbox packages, Docker, git hooks,
+   the ports in `.env.local` and whether the local stack can be reached, with a repair step per problem.
 
    ```bash
    cd ~/code/<slug> && scripts/doctor.sh
@@ -30,6 +33,23 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
    ```
 
 Do not remove volumes unless you want to lose the database.
+
+## Local accounts
+
+`pnpm dev` creates the demo accounts below. The password is `lokaal-demo-wachtwoord`.
+
+| Account | Role |
+|---|---|
+| `admin@template.test` | Admin, with TOTP |
+| `gebruiker@template.test` | User |
+
+Add the local admin to your authenticator app with this URI:
+
+```text
+otpauth://totp/localhost:admin%40template.test?secret=NRXWWYLBNQWWIZLNN4WXI33UOAWXG3DFOV2GK3BNGAYDAMBQGAYA&issuer=localhost&digits=6&period=30
+```
+
+These accounts and values are for local use only. For a first admin or account recovery in another environment, follow the [admin runbook](operations/eerste-admin.md).
 
 ## The app's own agent instructions
 
@@ -49,6 +69,23 @@ loads it at every session start; a runtime that does not follow imports reads it
   no longer runs there: the main session writes the skeleton from `appAgentregels()` in `scripts/kit/app-init.mjs` and fills it in.
 - `check-docs` reports `docs:app-md:<…>` if `CLAUDE.md` imports the file and it is missing
   (`scripts/kit/check-docs.mjs`, `appMdViolations`).
+
+## Automatic sign-out
+
+Whoever gives no input for the idle time of the app is signed out, in every role (spec
+[idle-sign-out](template/specs/idle-sign-out.md)).
+
+- Pick the time in `src/shared/limits.ts` (`IDLE_SIGN_OUT_SECONDS`), from 5 minutes to 12 hours; 12 hours is the default. The
+  server and the browser both read it, and the server does not start on another value
+  (`src/core/api/server/compose.ts`).
+- The user sees a warning 2 minutes before, with "Ingelogd blijven" and "Uitloggen". Without an answer the sign-in screen
+  says the session has expired, and unsaved text is gone.
+- Typing, clicking, tapping and scrolling count, in any tab of the browser; moving the mouse, a running upload and
+  background requests do not (`src/core/web/account/idle-sign-out.tsx`).
+- Lowering the time also shortens the sessions that already exist, within the next rounds of the cleanup job
+  (`src/core/api/auth/purge.ts`). A tab that is open keeps the old time until it reloads.
+- An app with an own way of signing in removes the key `app-last-input` after it succeeds (`clearIdleKey` in
+  `src/core/web/lib/idle-clock.ts`), or the browser can keep refusing until twice the idle time has passed.
 
 ## A protected path of your own
 

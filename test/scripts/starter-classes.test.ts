@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
@@ -38,7 +38,7 @@ function fakeRepo(classes: unknown): string {
   return repo;
 }
 
-const GOOD = { kit: ['core/**'], seed: ['app/**', '.github/CODEOWNERS'] };
+const GOOD = { kit: ['core/**', '.kit/classes.json'], seed: ['app/**', '.github/CODEOWNERS'] };
 
 describe('the class of a path', () => {
   test('plan() gives every path its class, an overlay by its place in the app', () => {
@@ -46,6 +46,7 @@ describe('the class of a path', () => {
       'core/a.ts': 'kit',
       'app/b.ts': 'seed',
       '.github/CODEOWNERS': 'seed',
+      '.kit/classes.json': 'kit',
     });
   });
 
@@ -53,14 +54,14 @@ describe('the class of a path', () => {
     const target = path.join(tmp(), 'out');
     const repo = fakeRepo({ ...GOOD, seed: ['app/**'] });
 
-    expect(() => assemble(target, { repo })).toThrow(/no class: \.github\/CODEOWNERS/);
+    expect(() => assemble(target, { repo, trial: true })).toThrow(/no class: \.github\/CODEOWNERS/);
     expect(() => readFileSync(path.join(target, 'core/a.ts'))).toThrow(/ENOENT/);
   });
 
   test('a path with two classes stops the assembly, with the path and both classes in the message', () => {
     const repo = fakeRepo({ ...GOOD, generated: ['app/b.ts'] });
 
-    expect(() => assemble(path.join(tmp(), 'out'), { repo })).toThrow(
+    expect(() => assemble(path.join(tmp(), 'out'), { repo, trial: true })).toThrow(
       /more than one class: app\/b\.ts \(seed, generated\)/,
     );
   });
@@ -73,7 +74,7 @@ describe('the class of a path', () => {
   });
 
   test('two patterns of the same class may match one path', () => {
-    const repo = fakeRepo({ ...GOOD, kit: ['core/**', 'core/a.ts'] });
+    const repo = fakeRepo({ ...GOOD, kit: ['core/**', 'core/a.ts', '.kit/classes.json'] });
 
     expect(plan(repo).classes.get('core/a.ts')).toBe('kit');
   });
@@ -85,7 +86,7 @@ describe('the class of a path', () => {
     ['an unknown class', { ...GOOD, kits: [] }],
     ['a pattern that is no text', { ...GOOD, kit: [1] }],
     ['a class that is no list', { ...GOOD, kit: 'core/**' }],
-    ['a pattern with an empty except', { ...GOOD, kit: [{ path: 'core/**', except: [] }] }],
+    ['a pattern with an empty except', { ...GOOD, kit: [{ path: 'core/**', except: [] }, '.kit/classes.json'] }],
     ['a merged file without lists', { ...GOOD, merged: ['package.json'] }],
     ['a merged file with an empty list', { ...GOOD, merged: [{ path: 'package.json', appMayAdd: [] }] }],
     ['a merged file without a path', { ...GOOD, merged: [{ appMayAdd: ['scripts'] }] }],
@@ -130,6 +131,7 @@ describe('the classes of the real starter', () => {
     ['src/core/api/server.ts', 'kit'],
     ['.claude/hooks/guard.mjs', 'kit'],
     ['.github/workflows/ci.yml', 'kit'],
+    ['.github/workflows/kit.yml', 'kit'],
     ['.github/workflows/codeql.yml', 'seed'],
     ['src/api/app.ts', 'seed'],
     ['src/shared/roles.ts', 'seed'],
@@ -147,6 +149,10 @@ describe('the classes of the real starter', () => {
     ['e2e/rate-limit.spec.ts', 'seed'],
     ['.github/CODEOWNERS', 'seed'],
     ['.kit/release-notes.md', 'kit'],
+    ['.kit/classes.json', 'kit'],
+    ['docs/operations/auth-key-rotation.md', 'kit'],
+    // The app fills in its first table.
+    ['docs/operations/incidents.md', 'seed'],
   ])('%s is %s', (rel, cls) => {
     if (!inTemplate(REPO)) return;
 
@@ -184,7 +190,6 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/api/integrations/index.ts',
   'src/api/kit.ts',
   'src/api/login-policy.ts',
-  'src/api/mail/invitation.ts',
   'src/api/services.ts',
   'src/shared/account.ts',
   'src/shared/app.ts',
@@ -200,7 +205,6 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/web/lib/router.ts',
   'src/web/lib/session.ts',
   'src/web/styles/themes.ts',
-  'src/web/ui/index.ts',
 ];
 
 const ALIASES = [
@@ -266,6 +270,127 @@ describe('kit files import app files only from a fixed list', () => {
       .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
       .filter((target) => classes.get(target) === 'seed');
 
-    expect([...new Set(found)].sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
+    expect([...new Set(found)].sort()).toEqual([...APP_FILES_THE_KIT_IMPORTS, ...APP_PARTS_THE_KIT_IMPORTS].sort());
+  });
+});
+
+// kit-app-parts/AC-48 and AC-44: the second list, the app parts that kit files read.
+const APP_PARTS_THE_KIT_IMPORTS = [
+  // The app's own examples: the catalogue shows them in its last tab.
+  'src/web/features/app-examples/examples.tsx',
+  // The app's own error texts: the kit specs in e2e/ expect the text in force, not one they write themselves.
+  'src/web/copy/errors.ts',
+  // The app's own permissions and MFA roles in the security suite.
+  'test/security/app/oracle.ts',
+  // The app's own routes, resources and samples in the security suite.
+  'test/security/app/resources.ts',
+];
+
+describe('kit files import the app parts', () => {
+  test('kit-app-parts/AC-48: the kit imports exactly the first list and the app parts', () => {
+    if (!inTemplate(REPO)) return;
+
+    const { copy, overlay, classes } = plan(REPO);
+    const sources = new Map([
+      ...copy.map((rel) => [rel, rel] as const),
+      ...overlay.map(({ from, to }) => [to, from] as const),
+    ]);
+    const found = new Set(
+      [...sources]
+        .filter(([rel]) => classes.get(rel) === 'kit' && /\.(ts|tsx|mts|js|mjs|cjs)$/.test(rel))
+        .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
+        .filter((target) => classes.get(target) === 'seed'),
+    );
+    const isAppPart = (file: string) => APP_PARTS_THE_KIT_IMPORTS.includes(file);
+
+    expect([...found].filter((file) => !isAppPart(file)).sort()).toEqual(APP_FILES_THE_KIT_IMPORTS);
+    expect([...found].filter(isAppPart).sort()).toEqual([...APP_PARTS_THE_KIT_IMPORTS].sort());
+  });
+});
+
+describe('the classes of the security suite', () => {
+  test.each([
+    ['test/security/app/oracle.ts', 'seed'],
+    ['test/security/app/resources.ts', 'seed'],
+    ['test/security/join.ts', 'kit'],
+    ['test/security/app-parts.test.ts', 'kit'],
+  ])('kit-app-parts/AC-78: %s is %s in the assembled starter', (rel, cls) => {
+    if (!inTemplate(REPO)) return;
+
+    expect(plan(REPO).classes.get(rel)).toBe(cls);
+  });
+
+  test('kit-app-parts/AC-78: the test of the template rows is not in the assembled starter', () => {
+    if (!inTemplate(REPO)) return;
+
+    expect(existsSync(path.join(REPO, 'test/security/app-parts-template.test.ts'))).toBe(true);
+    expect(plan(REPO).classes.has('test/security/app-parts-template.test.ts')).toBe(false);
+  });
+});
+
+describe('the web part (spec kit-and-app-parts, PR 4a)', () => {
+  // AC-94 adds the error texts of the app to the second list.
+  test('kit-app-parts/AC-44 and kit-app-parts/AC-94: the first list without the app barrel, and the four app parts', () => {
+    if (!inTemplate(REPO)) return;
+
+    const second = [
+      'src/web/copy/errors.ts',
+      'src/web/features/app-examples/examples.tsx',
+      'test/security/app/oracle.ts',
+      'test/security/app/resources.ts',
+    ];
+    const { copy, overlay, classes } = plan(REPO);
+    const sources = new Map([
+      ...copy.map((rel) => [rel, rel] as const),
+      ...overlay.map(({ from, to }) => [to, from] as const),
+    ]);
+    const found = new Set(
+      [...sources]
+        .filter(([rel]) => classes.get(rel) === 'kit' && /\.(ts|tsx|mts|js|mjs|cjs)$/.test(rel))
+        .flatMap(([rel, from]) => importsOf(rel, readFileSync(path.join(REPO, from), 'utf8')))
+        .filter((target) => classes.get(target) === 'seed'),
+    );
+
+    expect([...found].filter((file) => !second.includes(file)).sort()).toEqual(
+      APP_FILES_THE_KIT_IMPORTS.filter((file) => file !== 'src/web/ui/index.ts'),
+    );
+    expect([...found].filter((file) => second.includes(file)).sort()).toEqual([...second].sort());
+  });
+
+  test.each([
+    ['src/web/ui/kit.ts', 'kit'],
+    ['src/web/features/design-system/app-example.ts', 'kit'],
+    ['src/web/features/design-system/app-examples.test.tsx', 'kit'],
+    ['src/web/ui/index.ts', 'seed'],
+    ['src/web/features/app-examples/examples.tsx', 'seed'],
+  ])('kit-app-parts/AC-88: %s is %s in the assembled starter', (rel, cls) => {
+    if (!inTemplate(REPO)) return;
+
+    expect(plan(REPO).classes.get(rel)).toBe(cls);
+  });
+});
+
+describe('the kit tests (spec kit-and-app-parts, PR 4b)', () => {
+  test('kit-app-parts/AC-93: e2e/kit-shell.spec.ts is kit in the assembled starter', () => {
+    if (!inTemplate(REPO)) return;
+
+    expect(plan(REPO).classes.get('e2e/kit-shell.spec.ts')).toBe('kit');
+  });
+
+  test('kit-app-parts/AC-93: the spec of the template theme with its three fixtures and the role gate test are not in it', () => {
+    if (!inTemplate(REPO)) return;
+    const staying = [
+      'e2e/app-thema-template.spec.ts',
+      'e2e/fixtures/app-thema-baseline.json',
+      'e2e/fixtures/app-thema/semantisch.css',
+      'e2e/fixtures/app-thema/button-radius.css',
+      'test/setup/metrics-watch-template.test.ts',
+    ];
+    // They exist in the template, so their absence from the starter is not a file that is simply missing.
+    expect(staying.filter((rel) => !existsSync(path.join(REPO, rel)))).toEqual([]);
+
+    const { classes } = plan(REPO);
+
+    expect(staying.filter((rel) => classes.has(rel))).toEqual([]);
   });
 });
