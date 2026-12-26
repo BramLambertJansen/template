@@ -103,6 +103,7 @@ n/a — no external service.
 | `src/core/web/account/sign-out.ts` | The sign-out request, taken out of `useLogout`. Its own file, because `queries.ts` imports `idle-leave.ts` and a cycle would follow |
 | `src/core/web/account/idle-sign-out.tsx` | `<IdleSignOut idleSeconds={IDLE_SIGN_OUT_SECONDS}>`: listeners, warning, the text while leaving. It wraps `AppLayout` in `src/web/routes/_app.tsx`, so everything of the signed-in screens is inside it. The route gets a named component in that file: `check:schillen` follows only a name in `component:`, not an inline function |
 | `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report. `useLogout` and `useWarningSignOut` remove the key after a successful answer, so the other windows notice the sign-out (#1657) |
+| `src/core/web/account/other-window.ts` | Whether the question of another window is still open ("The report") |
 | `src/core/web/account/session.ts` | `expireSession` returns false while the tab is leaving, so `leaveExpiredSession` of the app does nothing then |
 | `src/web/routes/login.tsx` | `beforeLoad` does not look for a session with `sessie=verlopen` in the address: that address always shows the sign-in form |
 
@@ -124,7 +125,7 @@ device that wakes up leaves within 5 s when the tab is visible, and at the first
 about once a minute, or stops them; there the check at `visibilitychange` counts.
 
 **On mount.** No key, or a key older than `2 × I`: write `A` = now. Otherwise keep the stored `A`; opening a tab is no input. A key that disappears while a
-tab is active changes nothing there: the tab goes on with its own `A`, and the next input writes the key again.
+tab is active changes nothing on its clock: the tab goes on with its own `A`, and the next input writes the key again. It does make the tab ask who is signed in ("The report").
 
 **The report.** Due while the last successful report was sent before `A + R`, and at least `R` after the previous attempt. "Ingelogd blijven"
 sends one at once, and at `online` a due report does not wait for `R`. If the report of that answer fails, the tab tries again at a check at least 5 s after the
@@ -137,6 +138,10 @@ offline. A report counts only when its answer has arrived, with the moment of **
 same step as an ordinary answer, so another user is noticed (`forgetPreviousUser`). That happens only while the clock that sent the report is still mounted, the tab is not leaving and `me` is
 still in the cache; otherwise the answer is dropped, or it would put the user back into the cache after a sign-out from the menu. After a 401 or 403 `meQuery` is invalidated, and the existing ways out
 do the rest; any other failure only means that the report did not count.
+
+**Another window signed out or signed in** (#1657). Both remove the key. A `storage` event that says so sends a report at once, also when none is due and also in a tab that stays visible. That question
+stays open, and every check sends another report, until a report sent after the latest signal is answered: with a 200, or with a 401 or 403 after which `meQuery` got an answer too.
+Clearing all of `localStorage` counts as removing the key.
 
 Why until `A + R` and not one trailing report: at a report at time `t` the server either extends (`E = t`) or it did so less than `R` ago
 (`E > t - R`). Only with `t >= A + R` does `E >= A` follow. A report shortly after the last input can fall within `R` of an extension by
@@ -418,7 +423,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
   export function refusesMe(client: QueryClient): boolean; // for meQuery, with or without a mounted clock
 
   // src/core/web/account/queries.ts
-  export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<void>; // never rejects
+  export function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<boolean>; // never rejects; whether it was answered
   // src/core/web/account/idle-sign-out.tsx
   export interface IdleSignOutProps {
     readonly idleSeconds: number;

@@ -37,9 +37,20 @@ export const meQuery = queryOptions({
   refetchOnWindowFocus: 'always',
 });
 
+const isRefusal = (error: unknown): boolean =>
+  error instanceof ApiError && (error.status === 401 || error.status === 403);
+
+// After a refused report: meQuery fetches again and the existing ways out do the rest. False if that fetch got no answer
+// (other error, or paused while offline), so the old user can still be on the screen.
+async function askMeQuery(client: QueryClient): Promise<boolean> {
+  await client.invalidateQueries({ queryKey: ['me'], exact: true });
+  const state = client.getQueryState(['me']);
+  return state === undefined || !state.isInvalidated || isRefusal(state.error);
+}
+
 // The activity report of the idle clock (spec idle-sign-out): a GET /api/me of its own, because meQuery answers from the
-// cache, joins a running fetch or waits while offline. It extends the session on the server. Never rejects; true if the
-// server said who is signed in, with a 200, 401 or 403.
+// cache, joins a running fetch or waits while offline. It extends the session on the server. Never rejects; true if it
+// was answered: a 200, or a 401 or 403 that meQuery got an answer to as well.
 export async function sendIdleReport(client: QueryClient, clock: IdleClock): Promise<boolean> {
   const sentAt = clock.reportSent();
   try {
@@ -50,10 +61,9 @@ export async function sendIdleReport(client: QueryClient, clock: IdleClock): Pro
     client.setQueryData<Me>(['me'], noticeUser(client, me));
     return true;
   } catch (error) {
-    // 401 or 403: meQuery fetches again and the existing ways out do the rest. Anything else: the report did not count.
-    const refused = error instanceof ApiError && (error.status === 401 || error.status === 403);
-    if (refused && isMountedClock(client, clock)) await client.invalidateQueries({ queryKey: ['me'], exact: true });
-    return refused;
+    // Anything else than a refusal: the report did not count.
+    if (!isRefusal(error)) return false;
+    return isMountedClock(client, clock) ? askMeQuery(client) : true;
   }
 }
 

@@ -103,6 +103,24 @@ describe('another window signed out or signed in', () => {
     expect(client.getQueryState(['me'])?.error).toMatchObject({ code: 'MFA_REQUIRED' });
   });
 
+  test('the server refuses after the signal and the request of the way out fails: this window still asks again', async () => {
+    const { server, client } = await show();
+    const replies = [
+      () => json(401, { code: 'UNAUTHENTICATED', requestId: 'r1' }),
+      () => json(429, { code: 'RATE_LIMITED', requestId: 'r2' }),
+    ];
+    server.on(GET_ME, () => (replies.shift() ?? (() => json(200, OTHER)))());
+
+    await removeKey();
+    expect(server.calls()).toStrictEqual([GET_ME, GET_ME]);
+    expect(client.getQueryData(['me'])).toStrictEqual(ME);
+    await advance(5);
+
+    expect(server.count(GET_ME)).toBe(3);
+    expect(client.getQueryData(['me'])).toStrictEqual(OTHER);
+    expect(client.getQueryData(['files'])).toBeUndefined();
+  });
+
   test('a report sent before the signal is answered after it and the request of the signal fails: this window still asks again', async () => {
     const server = createServer();
     const report = held();
