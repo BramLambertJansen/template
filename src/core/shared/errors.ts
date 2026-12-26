@@ -31,6 +31,10 @@ export const coreErrorCodes = [
   // Reset link from an administrator: expired or already used (web, step resetPassword of authErrorCode).
   'RESET_LINK_INVALID',
   'AUTH_BUSY',
+  // Own account (spec eigen-account): the web makes the first two from the answers of Better Auth.
+  'WRONG_PASSWORD',
+  'SESSION_NOT_FRESH',
+  'EMAIL_LINK_INVALID',
 ] as const;
 
 export type CoreErrorCode = (typeof coreErrorCodes)[number];

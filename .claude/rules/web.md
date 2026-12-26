@@ -47,7 +47,7 @@ SidebarShell (also as AppShell), TopbarShell, Sidebar (`visibleNavItems` per rol
 Button variant = a new row), `scanAxe` in `e2e/support/axe.ts`.
 Built (account management): the auth client `src/core/web/lib/auth.ts` (through `src/web/lib/auth.ts`; sign-out loads it
 on demand, so never import it statically in the layout or entry), the
-account list and the invitation screen in `src/core/web/account` (thin route file, texts and paths through `src/web/lib/account.ts`), the other screens in
+account list, the invitation screen, the own account and the email confirmation in `src/core/web/account` (thin route file, texts and paths through `src/web/lib/account.ts`), the other screens in
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
 QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.
 `pnpm check:catalogus` discovers UI from both UI folders and demands barrel exports, reachable examples and finite

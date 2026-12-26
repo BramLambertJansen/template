@@ -102,9 +102,9 @@ the owner in the build PR). A rule in `db/tests/functies.sql` for both new funct
 No new error code and no new permission: `OWN_ACCOUNT` and `LAST_ADMIN` (`src/core/shared/errors.ts`) exist; ADR 0051 names
 `CANNOT_DELETE_SELF`, this spec uses the existing code (OV-1).
 
-- **Export**: contract in `src/shared/contracts/me.ts` (`exportContract`, input `z.object({}).strict()`, `rateLimit: 'duur'`). Output
+- **Export**: contract in `src/core/shared/account/contracts.ts` (`exportContract`, input `z.object({}).strict()`, `rateLimit: 'duur'`). Output
   `.strict()`: `{ formaat: 1, gemaakt: <ISO>, kern: <vorm van app.export_me>, app: Record<naam, unknown> }`. Handler in
-  `src/api/routes/me.ts`: `app.export_me()` and then every registered exporter, in the same `tx`.
+  `src/core/api/account/own-account.ts`: `app.export_me()` and then every registered exporter, in the same `tx`.
 - **Delete**: contract in `src/core/shared/account/contracts.ts` (`deleteAccountContract`, input `accountIdInput`, the existing shape
   `z.string().min(1).max(MAX_ID_LENGTH)`, `src/core/shared/account/contracts.ts`; output `z.null()`). Handler in
   `src/core/api/account/actions.ts`: `ctx.privacy.deleteAccount(id)`, which runs `select app.delete_account(id)` and then every registered
@@ -153,7 +153,7 @@ n/a — no external service.
 - `src/core/shared/account/contracts.ts` — `accountIdInput` and the contract shape of `deactivateContract`
 - `db/migrations/20261021120000_account_lifecycle.sql` — security definer function that writes in `better_auth`, with lock and audit
 - `src/core/web/account/accounts/revoke-invitation-dialog.tsx` — confirming an action after which the row disappears, with focus afterwards
-- `src/web/features/account/account-page.tsx` — an extra section on the own-account page
+- `src/core/web/account/own-account/account-page.tsx` — an extra section on the own-account page
 - `src/core/web/ui/export-csv-button.tsx` — downloading in the browser without a raw anchor in a feature
 - `test/api/account-revoke.int.test.ts` — integration test with forbidden roles and an admin without MFA
 
@@ -264,7 +264,7 @@ n/a — no external service.
 | `2fa-attempts-*` rows in `verification` | stay until they expire; they hold no ID of the user | — |
 | Storage adapter missing | keys are in `app.file_deletions`; cleanup waits for file storage part C | — |
 | Actor deleted, no longer admin, blocked or deactivated while waiting for the last-admin lock | refused after the lock, nothing changes (AC-20; blocked or deactivated: rollenregister/AC-19) | `FORBIDDEN` |
-| Account with several roles (role register) | known limit: `kern.account.rol` (`src/shared/contracts/me.ts:99`) holds one role, so only the first by name is exported (`order by r.role limit 1` in `app.export_me`); the template has one role per account. A list `rollen` with a new export `formaat` follows when an app gets several roles per account | — |
+| Account with several roles (role register) | known limit: `kern.account.rol` (`src/core/shared/account/contracts.ts:174`) holds one role, so only the first by name is exported (`order by r.role limit 1` in `app.export_me`); the template has one role per account. A list `rollen` with a new export `formaat` follows when an app gets several roles per account | — |
 
 ## Also affects
 
@@ -287,7 +287,7 @@ n/a — no external service.
 - The user deletes their own account (ADR 0051 Alternatives: not chosen).
 - Content of files in the export (OV-2); export to a format other than JSON.
 - More than one role per account in the export (known limit, owner 2026-12-08): `account.rol` holds one role
-  (`src/shared/contracts/me.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
+  (`src/core/shared/account/contracts.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
   `app.export_me()`). A list `rollen` with a new export `formaat` (now `1`) follows when an app gets several roles per account.
 - Anonymising, soft delete or a recovery period after deletion.
 - An audit screen that shows "deleted account": spec beheeroverzichten (ST-22).

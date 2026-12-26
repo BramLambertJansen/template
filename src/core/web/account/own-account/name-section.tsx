@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { renameInput } from '#shared/contracts/me.ts';
-import { copy } from '#web/copy/ui.ts';
-import { Card, CardContent, Form, FormField, Input, Notice, Section, useZodForm } from '#web/ui/index.ts';
+import { renameInput } from '../../../shared/account/contracts.ts';
+import { useAccount } from '../provider.tsx';
+import { Card, CardContent } from '../../ui/card.tsx';
+import { Form, FormField, useZodForm } from '../../ui/form.tsx';
+import { Input } from '../../ui/input.tsx';
+import { Notice } from '../../ui/notice.tsx';
+import { Section } from '../../ui/section.tsx';
 import { useRename } from './queries.ts';
 
 // Spec eigen-account, AC-2: your own name; afterwards the profile menu and /api/me show the new name.
 export function NameSection({ name }: { readonly name: string }) {
+  const texts = useAccount().texts.account.name;
   const rename = useRename();
   const [saved, setSaved] = useState(false);
   const form = useZodForm(renameInput, { name });
@@ -15,12 +20,12 @@ export function NameSection({ name }: { readonly name: string }) {
     setSaved(true);
   };
   return (
-    <Section title={copy.account.name.title}>
+    <Section title={texts.title}>
       <Card>
         <CardContent className="flex flex-col gap-4">
-          {saved ? <Notice>{copy.account.name.saved}</Notice> : null}
-          <Form form={form} onSubmit={submit} submitLabel={copy.account.name.submit}>
-            <FormField form={form} name="name" label={copy.account.name.label}>
+          {saved ? <Notice>{texts.saved}</Notice> : null}
+          <Form form={form} onSubmit={submit} submitLabel={texts.submit}>
+            <FormField form={form} name="name" label={texts.label}>
               {(field) => <Input {...field} autoComplete="name" />}
             </FormField>
           </Form>

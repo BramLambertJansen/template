@@ -16,10 +16,18 @@ import {
   createUnblockRoute,
 } from './actions.ts';
 import { createMeRoute } from './me.ts';
+import {
+  createConfirmEmailRoute,
+  createExportRoute,
+  createRenameRoute,
+  createRevokeOtherSessionsRoute,
+  createRevokeSessionRoute,
+  createSessionsListRoute,
+} from './own-account.ts';
 import type { AccountServices } from './services.ts';
 
-// The API side of the account module (ADR 0124): GET /me, GET /accounts and the actions on accounts, as routes the app
-// puts next to its own. Import only the type of the services: a value import would load Better Auth and pg for a list of
+// The API side of the account module (ADR 0124): the /me routes, GET /accounts and the actions on accounts, as routes
+// the app puts next to its own. Import only the type of the services: a value import would load Better Auth and pg for a list of
 // routes (feiten.mjs routes).
 export function createAccountApi(config: {
   readonly permissions: PermissionCheck<KitPermission>;
@@ -46,5 +54,11 @@ export function createAccountApi(config: {
     createDeactivateRoute(defineRoute),
     createActivateRoute(defineRoute),
     createDeleteAccountRoute(defineRoute),
+    createRenameRoute(defineRoute),
+    createSessionsListRoute(defineRoute),
+    createRevokeSessionRoute(defineRoute),
+    createRevokeOtherSessionsRoute(defineRoute),
+    createConfirmEmailRoute(defineRoute),
+    createExportRoute(defineRoute),
   ];
 }

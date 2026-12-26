@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { expect, type Browser, type Page } from '@playwright/test';
+import { accountPaths } from '../../src/shared/account.ts';
 import { copy } from '../../src/web/copy/ui.ts';
 import { clientIpHeaders, PASSWORD, freshTotpFor, type TestAccount } from './accounts.ts';
 import { scanAxe } from './axe.ts';
@@ -93,7 +94,9 @@ export async function mailText(email: string, subject: string): Promise<string> 
 
 // The path with search parameters of the link in the mail ("/email-bevestigen?token=…"), for page.goto.
 export async function confirmLink(email: string, subject: string): Promise<string> {
-  const link = /https?:\/\/\S+\/email-bevestigen\?token=\S+/.exec(await mailText(email, subject))?.[0];
+  // A path holds only a-z, 0-9, '-' and '/' (defineAccountPaths), so it needs no escaping in a pattern.
+  const pattern = new RegExp(`https?://\\S+${accountPaths.emailConfirm}\\?token=\\S+`);
+  const link = pattern.exec(await mailText(email, subject))?.[0];
   if (link === undefined) throw new Error(`geen bevestigingslink in "${subject}" aan ${email}`);
   return new URL(link).pathname + new URL(link).search;
 }

@@ -62,7 +62,7 @@ n/a — no route, contract or error code is added or changed.
 | audit actions | the database, prefix `core.` | `src/shared/audit.ts` | nothing | `defineAuditActions` throws, as now |
 | contracts, routes | `src/core/shared/account/contracts.ts`, `createAccountApi` in `src/core/api/account/index.ts` | `src/shared/contracts/index.ts`, `src/api/app.ts` | nothing | `createApp` refuses a double route, as now |
 | jobs | the core jobs, numbers 1 to 99 | `src/api/jobs/index.ts`, from 100 | nothing | the runner refuses a double number, as now |
-| services | `src/core/api/account/services.ts`, since account-module PR 3 | `src/api/services.ts` | nothing | the refusal comes with account-module PR 5 (OV-5 there), see "Also affects" |
+| services | `src/core/api/account/services.ts`, since account-module PR 3 | `src/api/services.ts` | nothing | `composeServer` throws, from account-module PR 5 (AC-57 and AC-58 there) |
 | menu | none: the kit has no menu item | `src/web/lib/nav.ts` | nothing | n/a |
 | error texts | `src/core/web/copy/errors.ts` | `src/web/copy/errors.ts` | nothing; reads through `overrideTexts` | override allowed |
 | screen texts | `src/core/web/copy/design-system.ts` (new) | `src/web/copy/ui.ts` | the groups `designSystem` and `schillen` | override allowed; an unknown key throws |
@@ -206,7 +206,7 @@ Starts after PR 1 and after PR #1753 (ticket 53). That PR moves `me:read` and `a
   and `APP_MFA_ROLES`; `resources.ts` with `APP_ROUTES`, `APP_RESOURCES` and `APP_SAMPLES`.
 - `fixtures.ts` and `resources.ts` keep their exports, now the join of both parts by `test/security/join.ts` (kit). A refusal is a throw while the module loads, so the whole suite is red with the name.
 - **What moves.** The rows of the files feature go to the app part: `files:read` and `files:write`, the five `/files` routes, the resource `files` with `bestandAfronden` and its helpers, and the sample of `POST /files`. Everything else stays: the account rows,
-  `design-system:read`, `app.use`, `security_probes` and all probe lists. `me:update` stays too, although it is still an own permission of the app: here "kit permission" means a row of the kit oracle, so an own role that has `me:update` stands in `APP_ROLE_GRANTS`.
+  `design-system:read`, `app.use`, `security_probes` and all probe lists. `me:update` stays too: a row of the kit since account-module PR 5, and before that already in the kit oracle, so an own role that has it stands in `APP_ROLE_GRANTS`.
 - The kit oracle stays written out in `fixtures.ts` and does not import `kitExpected`: the two expectations stay independent.
 - **Imports.** The types stay in `fixtures.ts` and `resources.ts`; the app files and `join.ts` take them with `import type`, which is gone at run time. dependency-cruiser would count that as a cycle (`tsPreCompilationDeps`), but it reads only `src` (`scripts/kit/depcruise.mjs:8`,
   `starter/package.json:33`), so no check sees `test/`: AC-74 guards that nothing goes back at run time.
@@ -610,7 +610,7 @@ PR 4b, kit tests:
 |---|---|---|
 | The kit later adds a permission, code, limit or id column that an app already has | the app stops at startup or its test is red, with the name; the app renames its own | — |
 | The kit later adds a route or resource that an app already has in its security part, or removes a permission that `APP_ROLE_GRANTS` names | the security suite stops at load with the name (AC-32, AC-63, AC-66) | — |
-| An app removes an account route such as `PATCH /me`, or the permission `me:update` | the suite is red on a row in a kit file, with the route or permission; the account part cannot be removed | — |
+| An app leaves out an account route such as `PATCH /me` | the suite is red on a row in a kit file, with the route; the account part cannot be removed. The permission `me:update` is a kit row, which an app cannot take out | — |
 | An app deletes a file of `test/security/app/` | the suite does not load; an app without own rows keeps the empty constants | — |
 | The kit renames or removes a text that an app overrides | type error, and `overrideTexts` throws with the path | — |
 | An own role loses `beheer` while it has a grant for a `beheer` permission | `definePermissions` throws | — |
@@ -639,7 +639,7 @@ PR 4b, kit tests:
   `.claude/rules/` where they mirror the rulebook and, in PR 2, the sentence in `.claude/rules/database.md:48` that sends every new function to `db/tests/functies.sql`; a changelog fragment per PR.
   PR 3 by place: `docs/gouden-pad.md` "New resource" step 2 and 3 and "Adding or removing a role" step 5 (`APP_ORACLE`, `APP_ROLE_GRANTS` with `app.use`, `APP_MFA_ROLES`); the same places in `starter/docs/gouden-pad.md`; the head comment of `test/scripts/english-comments-s.test.ts:12`, which names both old files as what the generator prints for; `docs/dod.md:24`, `AGENTS.md:47` (that file is at its limit of 9216 bytes: save the four extra bytes in the same line),
   `.claude/skills/spec/SKILL.md:100` (with the owner's approval); the paths in the specs `suite-volgt-contract` (design 2 and 7, suitecontract/AC-4, OV-5) and `security-suite`. `.claude/rules/`, `.claude/agents/` and `starter/AGENTS.md` do not name the files.
-- **Spec account-module:** its PR 2 finds the kit table, grants, `overrideTexts` and `invalidAppLimits` in place; account-module/AC-32 then only adds the two account limits. Its services are spread into the app's own, where an own key wins silently: ticket 53 or 54 must add a refusal there.
+- **Spec account-module:** its PR 2 finds the kit table, grants, `overrideTexts` and `invalidAppLimits` in place; account-module/AC-32 then only adds the two account limits. Its services are spread into the app's own; its PR 5 makes `composeServer` refuse an own service under one of their names (OV-5 there).
   Its PR 1 makes `scripts/db/kit-tables.mjs`; whichever lands second makes AC-27 compare both lists.
 - **Ticket 56:** the landing floor of an app names `src/shared/permissions.ts`, `db/tests/app/security.psql` (new), `db/tests/app/functions.psql` (new) and `test/security/app/`.
 - **Parallel work, no dependency:** ticket 57 edits rule and skill files in `starter/`, ticket 63 adds a release script next to `scripts/kit/starter-assemble.mjs` (PR 4a edits that file). Whoever lands second resolves it.

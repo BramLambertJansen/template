@@ -2,6 +2,10 @@ import type { CoreErrorCode } from '../../shared/errors.ts';
 
 // Texts for the base error codes (framework §5). An app combines them with its own codes in src/web/copy/errors.ts;
 // TypeScript demands a text per code there.
+
+// Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret.
+const wrongCurrentPasswordText = 'Je huidige wachtwoord klopt niet.';
+
 export const coreErrorTexts = {
   INTERNAL_ERROR: 'Er ging iets mis. Probeer het later opnieuw.',
   NOT_FOUND: 'Deze pagina of dit item bestaat niet (meer).',
@@ -27,4 +31,7 @@ export const coreErrorTexts = {
   INVITATION_INVALID: 'Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan.',
   RESET_LINK_INVALID: 'Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe.',
   AUTH_BUSY: 'Het lukt nu even niet. Probeer het over een minuut opnieuw.',
+  WRONG_PASSWORD: wrongCurrentPasswordText,
+  SESSION_NOT_FRESH: 'Log opnieuw in om dit te wijzigen.',
+  EMAIL_LINK_INVALID: 'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.',
 } as const satisfies Record<CoreErrorCode, string>;

@@ -16,18 +16,6 @@
     "src/web/dev/role-switcher.test.tsx",
     "src/web/dev/role-switcher.tsx",
     "src/web/dev/switch-role.ts",
-    "src/web/features/account/account-deel2.test.tsx",
-    "src/web/features/account/account-page.tsx",
-    "src/web/features/account/backup-codes-list.tsx",
-    "src/web/features/account/backup-codes-section.tsx",
-    "src/web/features/account/email-confirm-page.tsx",
-    "src/web/features/account/email-section.tsx",
-    "src/web/features/account/export-section.tsx",
-    "src/web/features/account/name-section.tsx",
-    "src/web/features/account/password-section.tsx",
-    "src/web/features/account/queries.ts",
-    "src/web/features/account/sessions-section.tsx",
-    "src/web/features/account/sessions-typografie.test.tsx",
     "src/web/features/dashboard/dashboard-page.tsx",
     "src/web/features/design-system/account-links.test.tsx",
     "src/web/features/design-system/additional-examples.tsx",
@@ -98,9 +86,6 @@
     "src/web/styles/themes.ts",
     "src/web/ui/component-metadata.ts",
     "src/web/ui/index.ts",
-    "src/web/ui/section-heading.test.tsx",
-    "src/web/ui/section.test.tsx",
-    "src/web/ui/section.tsx",
     "src/web/ui/toast-plek.test.tsx",
     "src/web/ui/token-swatch.test.tsx",
     "src/web/ui/token-swatch.tsx",
@@ -114,12 +99,6 @@
         "ac": 27
       }
     ],
-    "src/web/copy/ui.ts": [
-      {
-        "ns": "privacy",
-        "ac": 10
-      }
-    ],
     "src/web/dev/role-switcher-roles.test.tsx": [
       {
         "ns": "rollenregister",
@@ -129,34 +108,6 @@
     "src/web/dev/role-switcher.tsx": [
       {
         "ns": "accounts",
-        "ac": 8
-      }
-    ],
-    "src/web/features/account/account-deel2.test.tsx": [
-      {
-        "ns": "text-link",
-        "ac": 7
-      },
-      {
-        "ns": "web-kit-correctheid",
-        "ac": 7
-      }
-    ],
-    "src/web/features/account/backup-codes-section.tsx": [
-      {
-        "ns": "accounts",
-        "ac": 18
-      }
-    ],
-    "src/web/features/account/export-section.tsx": [
-      {
-        "ns": "privacy",
-        "ac": 10
-      }
-    ],
-    "src/web/features/account/sessions-typografie.test.tsx": [
-      {
-        "ns": "typografie-en-layout",
         "ac": 8
       }
     ],
@@ -416,12 +367,6 @@
         "ac": 1
       }
     ],
-    "src/web/ui/section-heading.test.tsx": [
-      {
-        "ns": "typografie-en-layout",
-        "ac": 7
-      }
-    ],
     "src/web/ui/toast-plek.test.tsx": [
       {
         "ns": "schillen",
@@ -443,22 +388,16 @@
   },
   "kept": [
     {
-      "file": "src/web/features/account/backup-codes-section.tsx",
-      "text": " until \"Ik heb ze bewaard\".",
-      "class": "ui-text"
-    },
-    {
       "file": "src/web/copy/ui.ts",
       "text": " Spec bestandsopslag, \"Hergebruik en UX\": all texts verbatim.",
-      "class": "quote"
-    },
-    {
-      "file": "src/web/copy/ui.ts",
-      "text": " Spec eigen-account: /account, verbatim from the table \"Alle zichtbare tekst\".",
       "class": "quote"
     }
   ],
   "removed": [
+    {
+      "file": "src/web/features/account/account-deel2.test.tsx",
+      "reason": "moved to src/web/ (spec account-module)"
+    },
     {
       "file": "src/web/features/invitation/invitation-page.tsx",
       "reason": "moved to src/core/web/account/invitation/ (spec account-module)"
@@ -522,6 +461,62 @@
     {
       "file": "src/web/features/session/queries.ts",
       "reason": "moved to src/core/web/account/queries.ts (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/account-page.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/backup-codes-list.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/backup-codes-section.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/email-confirm-page.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/email-section.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/export-section.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/name-section.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/password-section.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/queries.ts",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/sessions-section.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/features/account/sessions-typografie.test.tsx",
+      "reason": "moved to src/core/web/account/own-account/ (spec account-module)"
+    },
+    {
+      "file": "src/web/ui/section-heading.test.tsx",
+      "reason": "moved to src/core/web/ui/ (spec account-module)"
+    },
+    {
+      "file": "src/web/ui/section.test.tsx",
+      "reason": "moved to src/core/web/ui/ (spec account-module)"
+    },
+    {
+      "file": "src/web/ui/section.tsx",
+      "reason": "moved to src/core/web/ui/ (spec account-module)"
     }
   ]
 }

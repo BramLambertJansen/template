@@ -1,0 +1,66 @@
+import { sql } from 'drizzle-orm';
+import {
+  confirmEmailContract,
+  exportContract,
+  exportKern,
+  renameContract,
+  revokeOtherSessionsContract,
+  revokeSessionContract,
+  sessionsListContract,
+} from '../../shared/account/contracts.ts';
+import type { DefineAccountRoute } from './me.ts';
+
+// The own account (spec eigen-account), one factory per route: always via ctx.actor, never an ID from the input for
+// whom it is, and via Better Auth (better_auth."user" belongs to auth_service).
+export function createRenameRoute(defineRoute: DefineAccountRoute) {
+  return defineRoute(renameContract, async ({ actor, input, services }) => {
+    await services.profile.rename(actor.userId, input.name);
+    return null;
+  });
+}
+
+export function createSessionsListRoute(defineRoute: DefineAccountRoute) {
+  return defineRoute(sessionsListContract, async ({ actor, services }) => {
+    const sessions = await services.sessions.list(actor);
+    return {
+      items: sessions.map((session) => ({
+        id: session.id,
+        device: session.device,
+        createdAt: session.createdAt,
+        lastActiveAt: session.lastActiveAt,
+        current: session.current,
+      })),
+    };
+  });
+}
+
+export function createRevokeSessionRoute(defineRoute: DefineAccountRoute) {
+  return defineRoute(revokeSessionContract, async ({ actor, input, services }) => {
+    await services.sessions.revoke(actor, input.id);
+    return null;
+  });
+}
+
+export function createRevokeOtherSessionsRoute(defineRoute: DefineAccountRoute) {
+  return defineRoute(revokeOtherSessionsContract, async ({ actor, services }) => {
+    await services.sessions.revokeOthers(actor);
+    return null;
+  });
+}
+
+export function createConfirmEmailRoute(defineRoute: DefineAccountRoute) {
+  return defineRoute(confirmEmailContract, async ({ actor, input, services, headers }) => {
+    return { stap: await services.profile.confirmEmail(actor, input.token, headers) };
+  });
+}
+
+// Spec privacy, part B: app.export_me() (the actor from withUser, no argument) and then every exporter
+// (ctx.privacy.exportForActor), in the same tx. The contract checks the shape of kern.
+export function createExportRoute(defineRoute: DefineAccountRoute) {
+  return defineRoute(exportContract, async ({ tx, privacy }) => {
+    const result = await tx.execute<{ kern: unknown }>(sql`select app.export_me() as kern`);
+    const kern = exportKern.parse(result.rows[0]?.kern);
+    const app = await privacy.exportForActor();
+    return { formaat: 1 as const, gemaakt: new Date().toISOString(), kern, app };
+  });
+}

@@ -52,7 +52,7 @@ n/a — existing components and screens, no new API, permission or error code.
   Test: `src/core/web/ui/async-view-next-page.test.tsx`
 - **web-kit-correctheid/AC-7** — Given `/bestanden` and `/account` (Sessies), when deleting or ending fails,
   then the error is in the open dialog (not on the inert page behind it); after Annuleren and opening for another file
-  there is no error. Test: `src/web/features/files/files-page.test.tsx`, `src/web/features/account/account-deel2.test.tsx`
+  there is no error. Test: `src/web/features/files/files-page.test.tsx`, `src/web/account-deel2.test.tsx`
 - **web-kit-correctheid/AC-8** — Given `/bestanden` with a next page, when "Meer laden" fails, then the
   table stays and "Opnieuw proberen" fetches only the next page, not the first one again. Test:
   `src/web/features/files/files-page.test.tsx`

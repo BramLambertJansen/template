@@ -3,11 +3,14 @@ import { SESSION_IDLE_WARNING_SECONDS as WARNING } from '../src/core/shared/limi
 import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
 import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Spec idle-sign-out: the automatic sign-out against the real stack. The browser has a fake clock (also after a page
 // load); the server clock does not move, so its session really lives. All times follow from IDLE_SIGN_OUT_SECONDS.
 const ENDED = 'Je sessie is verlopen. Log opnieuw in.';
-const EXPIRED_ACCOUNT = /\/login\?(?=.*redirect=%2Faccount)(?=.*sessie=verlopen)/;
+const EXPIRED_ACCOUNT = new RegExp(
+  `\\/login\\?(?=.*redirect=${encodeURIComponent(accountPaths.account)})(?=.*sessie=verlopen)`,
+);
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
@@ -32,7 +35,7 @@ const nameOn = (page: Page) => page.getByRole('textbox', { name: 'Naam' });
 async function onAccount(page: Page, account?: TestAccount): Promise<TestAccount> {
   const user = account ?? (await createAccount('user'));
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await expect(nameOn(page)).toBeVisible();
   return user;
 }
@@ -95,8 +98,8 @@ test('idle-sign-out/AC-32: with a living server session, reload, back and the ad
   await expectSignInScreen(page);
   await page.goBack();
   await expectSignInScreen(page);
-  await page.goto('/account');
-  await expect(page).toHaveURL(/\/login\?.*redirect=%2Faccount/);
+  await page.goto(accountPaths.account);
+  await expect(page).toHaveURL(new RegExp(`\\/login\\?.*redirect=${encodeURIComponent(accountPaths.account)}`));
   await expectSignInScreen(page);
 });
 
@@ -110,14 +113,14 @@ test('idle-sign-out/AC-33: after signing in again the user is on the screen of t
 
   await signInHere(page, user);
 
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mijn account');
 });
 
 test('idle-sign-out/AC-34: typing in one tab keeps a second tab from the warning', async ({ context, page }) => {
   await onAccount(page);
   const second = await context.newPage();
-  await second.goto('/account');
+  await second.goto(accountPaths.account);
   await expect(nameOn(second)).toBeVisible();
   await nameOn(page).click();
   await pass(context, IDLE - WARNING - 60);
@@ -136,7 +139,7 @@ test('idle-sign-out/AC-34: typing in one tab keeps a second tab from the warning
 test('idle-sign-out/AC-41: an answer to the warning in one tab closes it in the other', async ({ context, page }) => {
   await onAccount(page);
   const second = await context.newPage();
-  await second.goto('/account');
+  await second.goto(accountPaths.account);
   await expect(nameOn(second)).toBeVisible();
   await toWarning(context);
   await expect(warningOn(page)).toBeVisible();
@@ -230,6 +233,6 @@ test('idle-sign-out/AC-50: without usable storage and a blocked sign-out the sig
 
   await signInHere(page, user);
 
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await expect(nameOn(page)).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { MAX_NAME_LENGTH } from '#core/shared/limits.ts';
-import { renameInput } from './me.ts';
+import { MAX_NAME_LENGTH } from '../limits.ts';
+import { renameInput } from './contracts.ts';
 
 // Spec eigen-account: the name, with the limit from limits.ts.
 describe('renameInput', () => {

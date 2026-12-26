@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { coreErrorTexts } from './errors.ts';
 
+// Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret.
+const wrongCurrentPasswordText = 'Je huidige wachtwoord klopt niet.';
+
 // Spec account-module, "Account actions (PR 3)": the texts word for word, as they were in the app.
 describe('coreErrorTexts', () => {
   test.each([
@@ -13,6 +16,9 @@ describe('coreErrorTexts', () => {
     ['INVITATION_INVALID', 'Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan.'],
     ['RESET_LINK_INVALID', 'Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe.'],
     ['AUTH_BUSY', 'Het lukt nu even niet. Probeer het over een minuut opnieuw.'],
+    ['WRONG_PASSWORD', wrongCurrentPasswordText],
+    ['SESSION_NOT_FRESH', 'Log opnieuw in om dit te wijzigen.'],
+    ['EMAIL_LINK_INVALID', 'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.'],
   ])('account-module/AC-33: %s has its text', (code, text) => {
     const texts: Readonly<Record<string, string>> = coreErrorTexts;
 

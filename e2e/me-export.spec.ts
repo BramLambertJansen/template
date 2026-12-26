@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { accountPaths } from '../src/shared/account.ts';
 
 // Spec privacy, deel B (privacy/AC-10): the card "Mijn gegevens" on /account against the real stack (CSP on, axe at 375
 // and 1280 px, checked download). The texts are in the spec verbatim ("Reuse and UX").
@@ -36,7 +37,7 @@ test('privacy/AC-10: Gegevens downloaden geeft mijn-gegevens-<datum>.json met de
   const csp = collectCspViolations(page);
   const user = await createAccount('user', { name: 'Dora Download' });
   await signIn(page, user);
-  await page.goto('/account');
+  await page.goto(accountPaths.account);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mijn account');
   await expect(page.getByText('Mijn gegevens', { exact: true })).toBeVisible();
   await expect(page.getByText('Download alles wat deze app over jou bewaart, als JSON-bestand.')).toBeVisible();

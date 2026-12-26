@@ -47,6 +47,9 @@ const STATUS = new Map<string, ErrorStatus>(
     INVITATION_INVALID: 409,
     RESET_LINK_INVALID: 409,
     AUTH_BUSY: 409,
+    WRONG_PASSWORD: 409,
+    SESSION_NOT_FRESH: 409,
+    EMAIL_LINK_INVALID: 409,
   } satisfies Record<CoreErrorCode, ErrorStatus>),
 );
 

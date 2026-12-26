@@ -217,6 +217,12 @@ const SESSIE_GUARD =
 const ACCOUNT_SCREENS = [
   { screen: 'accounts', component: 'AccountsPage', source: '#core/web/account/accounts/accounts-page.tsx' },
   { screen: 'invitation', component: 'InvitationPage', source: '#core/web/account/invitation/invitation-page.tsx' },
+  { screen: 'account', component: 'AccountPage', source: '#core/web/account/own-account/account-page.tsx' },
+  {
+    screen: 'emailConfirm',
+    component: 'EmailConfirmPage',
+    source: '#core/web/account/own-account/email-confirm-page.tsx',
+  },
 ];
 const named = (source, name) =>
   `ImportDeclaration[importKind!='type'][source.value='${source}'] > ImportSpecifier[importKind!='type'][imported.name='${name}'][local.name='${name}']`;

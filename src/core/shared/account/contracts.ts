@@ -5,12 +5,12 @@ import { MAX_EMAIL_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH, MAX_TIMESTAMP_LENGTH 
 import { defineListSearch, type ListSearch } from '../list-search.ts';
 import type { Roles } from '../roles.ts';
 
-// The contracts of the account module (ADR 0124): GET /me and account management (spec accountbeheer). Only GET /me, the
-// list and the invitation depend on the role registry of the app; the other contracts are constants.
+// The contracts of the account module (ADR 0124): the /me routes and account management (spec accountbeheer). Only
+// GET /me, the list and the invitation depend on the role registry of the app; the other contracts are constants.
 export const STATUSSEN = ['actief', 'uitgenodigd', 'geblokkeerd', 'gedeactiveerd'] as const;
 export const ACCOUNT_SORTS = ['newest', 'oldest', 'name-asc', 'name-desc'] as const;
 
-const names = ['me:read', 'accounts:read', 'accounts:invite', 'accounts:manage'] as const;
+const names = ['me:read', 'me:update', 'app.use', 'accounts:read', 'accounts:invite', 'accounts:manage'] as const;
 // As with the contracts of an app, a contract is typed with the whole set, not with its own permission.
 type AccountPermission = (typeof names)[number];
 const { defineContract } = createContracts({ names });
@@ -93,6 +93,123 @@ export const deleteAccountContract = defineContract({
   permission: 'accounts:manage',
 });
 
+// Spec eigen-account: change the own name. The account comes from the session, never from the input.
+export const renameInput = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Vul een naam in.')
+      .max(MAX_NAME_LENGTH, `Hooguit ${String(MAX_NAME_LENGTH)} tekens.`),
+  })
+  .strict();
+
+export const renameContract = defineContract({
+  method: 'PATCH',
+  path: '/me',
+  input: renameInput,
+  output: z.null(),
+  permission: 'me:update',
+});
+
+// Spec eigen-account: own sessions. Never tokens or IP to the browser; `id` is the session ID, not a token.
+export const sessionItem = z
+  .object({
+    id: z.string(),
+    device: z.string(),
+    // ISO 8601 with time zone; display via format.dateTime.
+    createdAt: z.string(),
+    lastActiveAt: z.string(),
+    current: z.boolean(),
+  })
+  .strict();
+
+export const sessionsListContract = defineContract({
+  method: 'GET',
+  path: '/me/sessions',
+  input: z.object({}).strict(),
+  output: z.object({ items: z.array(sessionItem) }).strict(),
+  permission: 'me:read',
+});
+
+// Ending the own current session is not possible here (VALIDATION): that is what "Uitloggen" is for.
+export const revokeSessionContract = defineContract({
+  method: 'DELETE',
+  path: '/me/sessions/:id',
+  input: z.object({ id: z.string().min(1).max(MAX_ID_LENGTH) }).strict(),
+  output: z.null(),
+  permission: 'me:update',
+});
+
+export const revokeOtherSessionsContract = defineContract({
+  method: 'POST',
+  path: '/me/sessions/revoke-others',
+  input: z.object({}).strict(),
+  output: z.null(),
+  permission: 'me:update',
+});
+
+// Spec eigen-account: confirm step 1 (old address) or 2 (new address) of an email change with the token from the mail.
+export const confirmEmailContract = defineContract({
+  method: 'POST',
+  path: '/me/email/bevestigen',
+  input: z.object({ token: z.string().min(1).max(2000) }).strict(),
+  output: z.object({ stap: z.enum(['oud', 'nieuw']) }).strict(),
+  permission: 'me:update',
+  // Can send mail (step 1 sends mail 2).
+  rateLimit: 'duur',
+});
+
+// Spec privacy, part B: everything the app stores about the own user. `kern` has the shape of app.export_me(); `app`
+// the output of every registered exporter under its name (createApp({ privacy })). Times ISO 8601 with time zone.
+export const exportKern = z
+  .object({
+    account: z
+      .object({
+        id: z.string(),
+        naam: z.string(),
+        email: z.string(),
+        aangemaakt: z.string(),
+        laatsteLogin: z.string().nullable(),
+        rol: z.string().nullable(),
+      })
+      .strict(),
+    sessies: z.array(z.object({ aangemaakt: z.string(), userAgent: z.string().nullable() }).strict()),
+    mails: z.array(z.object({ soort: z.string(), status: z.string(), aangemaakt: z.string() }).strict()),
+    audit: z.array(
+      z
+        .object({
+          tijd: z.string(),
+          actie: z.string(),
+          doeltype: z.string().nullable(),
+          doelId: z.string().nullable(),
+          actor: z.enum(['zelf', 'ander', 'systeem']),
+          details: z.record(z.string(), z.unknown()),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const exportOutput = z
+  .object({
+    formaat: z.literal(1),
+    gemaakt: z.string(),
+    kern: exportKern,
+    app: z.record(z.string(), z.unknown()),
+  })
+  .strict();
+
+export const exportContract = defineContract({
+  method: 'GET',
+  path: '/me/export',
+  input: z.object({}).strict(),
+  output: exportOutput,
+  permission: 'app.use',
+  // Reads all own data and runs every exporter.
+  rateLimit: 'duur',
+});
+
 // `Roles.names` is text, so the types below do not depend on the registry; only the accepted values do.
 type RoleSchema = z.ZodEnum<Readonly<Record<string, string>>>;
 type EmptyInput = z.ZodObject<Record<string, never>, z.core.$strict>;
@@ -164,6 +281,12 @@ export interface AccountContracts {
     typeof deactivateContract,
     typeof activateContract,
     typeof deleteAccountContract,
+    typeof renameContract,
+    typeof sessionsListContract,
+    typeof revokeSessionContract,
+    typeof revokeOtherSessionsContract,
+    typeof confirmEmailContract,
+    typeof exportContract,
   ];
   // The role-dependent contracts and schemas by name; the same objects as in `all`.
   readonly meContract: MeContract;
@@ -274,6 +397,12 @@ export function createAccountContracts(roles: Roles): AccountContracts {
       deactivateContract,
       activateContract,
       deleteAccountContract,
+      renameContract,
+      sessionsListContract,
+      revokeSessionContract,
+      revokeOtherSessionsContract,
+      confirmEmailContract,
+      exportContract,
     ],
   };
 }

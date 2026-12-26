@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRootRoute, createRouter, createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import type * as metadata from '#web/ui/component-metadata.ts';
-import { Section } from '#web/ui/section.tsx';
+import { Section } from '#web/ui/kit.ts';
 import type * as ownList from '../app-examples/examples.tsx';
 import { invalidAppExamples, type AppExample } from './app-example.ts';
 

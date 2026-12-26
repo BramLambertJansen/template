@@ -61,7 +61,7 @@ async function typeName() {
 }
 
 test('een ander id wist de gecachete gegevens en het getypte formulier', async () => {
-  const tab = await show('/account', ANNA);
+  const tab = await show(accountPaths.account, ANNA);
   await typeName();
   tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
   await act(() =>
@@ -81,7 +81,7 @@ test('een ander id wist de gecachete gegevens en het getypte formulier', async (
 });
 
 test('hetzelfde id (naam gewijzigd) wist niets', async () => {
-  const tab = await show('/account', ANNA);
+  const tab = await show(accountPaths.account, ANNA);
   const naam = await typeName();
   tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
 
@@ -108,7 +108,7 @@ test('een beheerder die door een gewone gebruiker wordt vervangen, krijgt op /ad
 });
 
 test('terugkeren naar het tabblad haalt me meteen opnieuw op, ook binnen de staleTime', async () => {
-  const tab = await show('/account', ANNA);
+  const tab = await show(accountPaths.account, ANNA);
   const before = tab.meCalls();
   act(() => {
     focusManager.setFocused(false);

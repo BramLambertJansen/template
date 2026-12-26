@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInvitationMail } from '../account/invitation-mail.ts';
+import { requireKitAccountServices } from '../account/services.ts';
 import { authGateway, sendCoreMail, type Auth, type AuthGateway, type CreateAuthConfig } from '../auth/index.ts';
 import type { WithJob, WithUser } from '../db/types.ts';
 import { createDevLogin, devAuthSteps, type DevLoginConfig } from '../dev/login-as.ts';
@@ -156,6 +157,16 @@ function appJobDefinitions(
   return jobs(files === undefined ? {} : { files: files.service });
 }
 
+// The services of the app, with the same file service in ctx.services.files (spec create-server, AC-12). An own service
+// under the name of an account service of the kit stops the start (spec account-module, OV-5).
+function createAppServices<Services>(
+  create: ServerConfig<Services, string>['createServices'],
+  auth: Auth,
+  files: FilesConfig | undefined,
+): Services {
+  return requireKitAccountServices(create(auth, files === undefined ? {} : { files: files.service }));
+}
+
 // With WEB_DIR (the container image) the same server serves the SPA on the same origin (ADR 0049); locally Vite does
 // that. Before the server: the startup check as app_jobs (ADR 0049 point 3); if it fails, the server does not start.
 // After the server: the runner. On stop the runner (onStopping: the running batch finishes its transaction) runs
@@ -269,8 +280,7 @@ export function composeServer<Services, Name extends string>(
   };
   validateJobs(jobDefinitions);
 
-  // The same file service in ctx.services.files (spec create-server, AC-12).
-  const services = config.createServices(auth, files === undefined ? {} : { files: files.service });
+  const services = createAppServices(config.createServices, auth, files);
   const app = config.buildApp({
     appOrigin: env.appOrigin,
     auth: authGateway(auth),

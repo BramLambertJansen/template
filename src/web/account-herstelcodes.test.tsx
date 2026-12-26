@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
+import { accountPaths } from '#shared/account.ts';
 
 // Spec accountbeheer-uitbreiding, accounts/AC-27: the "Herstelcodes" section on /account is present only when tweestap
 // is true, regardless of the role. The API is mocked here (the real flow is in e2e/backup-codes.spec.ts).
@@ -25,7 +26,7 @@ function show(rol: 'user' | 'admin', tweestap: boolean) {
     );
   });
   const queryClient = createQueryClient();
-  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: ['/account'] }));
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [accountPaths.account] }));
   render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={queryClient}>

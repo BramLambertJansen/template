@@ -83,7 +83,7 @@ these components, not from utility classes; layout classes may stay.
 - `Text` for running text: `as` (`p`, `span`, `div`), `size` (`sm`, `base`), `tone` (`default`, `muted`) and `weight`
   (`normal`, `medium`). Native props such as `aria-live` pass through (`src/core/web/ui/text.tsx`).
 - `Heading` for headings within a screen, `level` 2 to 4. The only `h1` stays `PageTitle`/`PageHeader`;
-  `Section` uses `Heading level={2}` (`src/core/web/ui/heading.tsx`, `src/web/ui/section.tsx`).
+  `Section` uses `Heading level={2}` (`src/core/web/ui/heading.tsx`, `src/core/web/ui/section.tsx`).
 - `Stack` (vertical) and `Inline` (horizontal, wraps on narrow screens) share one spacing scale `xs`–`xl`
   (`src/core/web/ui/stack.tsx`, `src/core/web/ui/inline.tsx`). `Container` does not exist yet.
 

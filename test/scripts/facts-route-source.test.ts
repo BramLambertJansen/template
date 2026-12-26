@@ -21,16 +21,16 @@ const MODULE_ROUTES = [
   'POST /api/accounts/:id/deactivate',
   'POST /api/accounts/:id/activate',
   'DELETE /api/accounts/:id',
-];
-
-const APP_ROUTES = [
-  // The six other routes under /me.
+  // The six other routes under /me (spec account-module, PR 5).
   'PATCH /api/me',
   'GET /api/me/sessions',
   'DELETE /api/me/sessions/:id',
   'POST /api/me/sessions/revoke-others',
   'POST /api/me/email/bevestigen',
   'GET /api/me/export',
+];
+
+const APP_ROUTES = [
   // The five of files.
   'POST /api/files',
   'POST /api/files/:id/complete',
@@ -53,11 +53,11 @@ const listed = (routes: readonly string[]) => Object.fromEntries(routes.map((rou
 const all = (routes: readonly string[], folder: string) => Object.fromEntries(routes.map((route) => [route, folder]));
 
 describe('feiten.mjs routes', () => {
-  test('account-module/AC-40: the eleven routes of the module have their handler in core', () => {
+  test('account-module/AC-40: the seventeen routes of the module have their handler in core', () => {
     expect(listed(MODULE_ROUTES)).toStrictEqual(all(MODULE_ROUTES, IN_CORE));
   });
 
-  test('account-module/AC-40: the other routes under /me and those of files have their handler in the app', () => {
+  test('account-module/AC-40: the routes of files have their handler in the app', () => {
     expect(listed(APP_ROUTES)).toStrictEqual(all(APP_ROUTES, IN_APP));
   });
 

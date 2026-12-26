@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BackupCodesList } from '#core/web/account/own-account/backup-codes-list.tsx';
 import { ApiError } from '#core/web/lib/api-client.ts';
 import { backupCodeInput, loginInput, totpInput } from '#shared/schemas/auth.ts';
 import { copy } from '#web/copy/ui.ts';
@@ -14,7 +15,6 @@ import {
   QrCode,
   useZodForm,
 } from '#web/ui/index.ts';
-import { BackupCodesList } from '../account/backup-codes-list.tsx';
 import { useFinishLogin } from './queries.ts';
 
 // Login (spec accountbeheer) in steps within one route: password → code (admin with TOTP) or enrolment (admin without
