@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { accountPaths } from '#shared/account.ts';
 import { EditableDetailsExample } from './editable-details-example.tsx';
 import { BreadcrumbsSection, CopyButtonSection, InputUtilitiesSection } from './input-utilities-examples.tsx';
 
@@ -47,7 +48,7 @@ async function show() {
   const catalogue = createRoute({ getParentRoute: () => root, path: '/design-system', component: Catalogue });
   const accounts = createRoute({
     getParentRoute: () => root,
-    path: '/admin/accounts',
+    path: accountPaths.accounts,
     component: () => <h1>Accountbeheerbestemming</h1>,
   });
   const router = createRouter({
@@ -65,10 +66,10 @@ async function show() {
 test.each(['Terug naar accounts', 'Accounts'])('%s bereikt de bestaande accountbeheerroute', async (name) => {
   const router = await show();
   const link = screen.getByRole('link', { name });
-  expect(link.getAttribute('href')).toBe('/admin/accounts');
+  expect(link.getAttribute('href')).toBe(accountPaths.accounts);
   fireEvent.click(link);
   await screen.findByRole('heading', { name: 'Accountbeheerbestemming' });
-  expect(router.state.location.pathname).toBe('/admin/accounts');
+  expect(router.state.location.pathname).toBe(accountPaths.accounts);
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
 
@@ -91,7 +92,7 @@ test('gewijzigde invoer blijft na annuleren; verwerpen vervolgt de accountlink',
   const reopened = within(await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' }));
   fireEvent.click(reopened.getByRole('button', { name: 'Wijzigingen verwerpen en verlaten' }));
   await waitFor(() => {
-    expect(router.state.location.pathname).toBe('/admin/accounts');
+    expect(router.state.location.pathname).toBe(accountPaths.accounts);
   });
   expect(screen.getByRole('heading', { name: 'Accountbeheerbestemming' })).toBeDefined();
 });

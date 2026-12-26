@@ -243,6 +243,18 @@ describe('what an account test writes out', () => {
     expect(found.map(line)).toEqual([]);
   });
 
+  test('account-module/AC-103: no kit file of src/web but a test writes a default path, so its links follow the app', () => {
+    if (!inTemplate(REPO)) return;
+
+    const kitCode = [...classes]
+      .filter(([file, cls]) => cls === 'kit' && /^src\/web\/.*\.tsx?$/.test(file) && !TEST_FILE.test(file))
+      .map(([file]) => file);
+    expect(kitCode).toContain('src/web/features/design-system/text-link-example.tsx');
+    const found = kitCode.flatMap((file) => accountContent(file, read(file), PATH_RULES));
+
+    expect(found.filter((finding) => finding.kind === 'path').map(line)).toEqual([]);
+  });
+
   test.each([
     ['a literal', "await page.goto('/login');", { kind: 'path', text: '/login' }],
     [

@@ -1,5 +1,6 @@
 import { cents } from '#core/shared/money.ts';
 import { format } from '#core/web/lib/format.ts';
+import { accountPaths } from '#shared/account.ts';
 import { Avatar, Image, Inline, Section, Stack, StatTile, Text } from '#web/ui/kit.ts';
 
 // Examples of spec ui-weergave-basis, local sample data only (R-WEB-08).
@@ -59,7 +60,7 @@ function StatTileSection() {
           label="Actieve accounts"
           value={format.number(1234)}
           trend={{ direction: 'up', label: '12% meer dan vorige maand' }}
-          link={{ href: '/admin/accounts', label: 'Bekijk accounts' }}
+          link={{ href: accountPaths.accounts, label: 'Bekijk accounts' }}
         />
         <StatTile
           label="Omzet deze maand"
