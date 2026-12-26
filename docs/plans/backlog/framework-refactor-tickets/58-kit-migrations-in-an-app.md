@@ -6,11 +6,11 @@
 
 **Lands:** the owner (a gate). Risk work: a separate tester
 
-**Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes. 2 and 3 can start:
+**Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes:
 
 1. An app takes an older kit migration, recognized by the card. Spec: `../../../template/specs/kit-migrations.md`. On `main` (#1818)
-2. Reserved names and a version pattern, so that kit and app cannot clash. Done before the first real app. Spec: `../../../template/specs/kit-names.md`. Built, the owner lands it
-3. The generated schema from the CI log, so that an update can be finished without docker. Blocked by nothing
+2. Reserved names and a version pattern, so that kit and app cannot clash. Done before the first real app. Spec: `../../../template/specs/kit-names.md`. On `main` (#1822)
+3. The generated schema from the CI log, so that an update can be finished without docker. Spec: `../../../template/specs/kit-schema-from-ci.md`. Built, the owner lands it
 4. A listed replacement of a broken kit migration. Blocked by 1, and built only when a released kit migration first needs it (owner, 26 December 2026): it loosens
    R-DB-07, and the checks come with every release, so it can come later without a break. Until then an app that gets stuck waits for it. 59 does not wait for piece 4
 
@@ -36,7 +36,7 @@ How the real build of piece 1 is proven in CI: spec `kit-migrations`, Test plan.
 
 **Piece 3**
 
-- [ ] The starter ships the route that takes the generated schema from the CI log, so an update can be finished without docker. It writes only the generated
+- [x] The starter ships the route that takes the generated schema from the CI log, so an update can be finished without docker. It writes only the generated
       files that belong to the app, and refuses an incomplete or changed result
 
 **Piece 4** (only when first needed)

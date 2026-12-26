@@ -100,7 +100,8 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)",
       "Bash(gh run list *)",
-      "Bash(gh run view *)"
+      "Bash(gh run view *)",
+      "Bash(pnpm schema:from-ci)"
     ]
   },
   "sandbox": {
@@ -114,7 +115,8 @@
       "pnpm db:generate *",
       "git commit *",
       "git push origin HEAD",
-      "gh api *"
+      "gh api *",
+      "pnpm schema:from-ci"
     ],
     "filesystem": {
       "denyRead": ["~/.ssh", "~/.aws", "./**/*secret*"],

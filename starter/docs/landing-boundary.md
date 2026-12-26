@@ -92,7 +92,7 @@ Compared:
 
 `check:migrations` takes a migration of the kit that is older than yours because the birth card has it. That counts only together with a green `check:kit`, which proves the card.
 
-Not compared: the generated files except `src/core/api/db/schema.ts`. Their own commands make them.
+Not compared: the generated files except `src/core/api/db/schema.ts`. Their own commands make them. Without docker, `pnpm schema:from-ci` takes the two schema files from the CI log; the green `check:snapshot` after that proves them.
 
 In the starter repository itself the check builds that release from the kit and compares every file: nothing there is the app's own.
 
