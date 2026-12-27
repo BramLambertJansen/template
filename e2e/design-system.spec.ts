@@ -179,6 +179,9 @@ test('design-system/AC-3: de kop "Design system" staat in de echte AppShell, met
 
 test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me', async ({ page }) => {
   await signInAsAdmin(page);
+  // signIn ends as soon as the login path is left; the start screen behind it still calls the API for its footer. So
+  // first leave that screen, then listen and load this page again: only its own calls count.
+  await openDesignSystem(page);
   const calls: string[] = [];
   page.on('request', (request) => {
     const { pathname } = new URL(request.url());
