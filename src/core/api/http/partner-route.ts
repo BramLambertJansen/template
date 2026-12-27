@@ -45,6 +45,8 @@ interface Run<Services> {
 // Role and permission (incl. MFA) as in the normal route: no role in user_roles = no access (framework §6).
 export function authorize<Services>(route: Route<Services>, session: SessionInfo, role: ActorRole['role']): RouteActor {
   if (role === null) throw new AppError('FORBIDDEN');
+  // A long session never holds for an admin role, whenever that role came (spec stay-signed-in).
+  if (session.staySignedIn === true && route.roles.isBeheer(role)) throw new AppError('UNAUTHENTICATED');
   const decision = route.check({ role, sessionStrength: session.sessionStrength });
   if (!decision.ok) throw new AppError(decision.code);
   return { ...session, twoFactorEnabled: session.twoFactorEnabled === true, role };

@@ -517,26 +517,34 @@ describe('gate-launchers/AC-23 the formatter rule reads from the directory of th
 
 describe('gate-launchers/AC-28 a text that bash ends elsewhere is refused', () => {
   const push = 'git push origin main';
+  const OPERATOR = 'a line continuation inside an operator';
+  const DELIMITER = 'a here-document delimiter that is no plain name';
+  const CONTINUED = 'a line continuation in a here-document without quotes around its delimiter';
+  const SHIFT = '`<<` inside `((`';
 
   test.each([
-    `echo "$\\\n(${push})"`,
-    `cat <<EOF\n$\\\n(${push})\nEOF`,
-    `cat <<EOF\na\\\nEOF\necho '\nEOF\n${push}\necho '`,
-    `cat <<E\\\nOF\n$(${push})\nEOF`,
-    `cat << \\\nEOF\n$(${push})\nEOF`,
-    `cat <\\\n<EOF\necho '\nEOF\n${push}\necho '`,
-    `cat <<"\\E"\nE\necho '\n\\E\n${push}\necho '`,
-    `((1<<2))\n${push}\n2`,
-    `(\\\n(1<<2))\n${push}\n2`,
-    `(( (1)<<2))\n${push}\n2`,
-    `echo ')'; ((1<<2))\n${push}\n2`,
-    `((")"<<2))\n${push}\n2`,
-    `(( a[')']<<2 ))\n${push}\n2`,
-    `(((1)<<2))\n${push}\n2`,
-    `(( ((1))<<2))\n${push}\n2`,
-  ])('gate-launchers/AC-28 %s is refused for every role', (command) => {
+    [`echo "$\\\n(${push})"`, OPERATOR],
+    [`cat <<EOF\n$\\\n(${push})\nEOF`, OPERATOR],
+    [`cat <<EOF\na\\\nEOF\necho '\nEOF\n${push}\necho '`, CONTINUED],
+    [`cat <<E\\\nOF\n$(${push})\nEOF`, DELIMITER],
+    [`cat << \\\nEOF\n$(${push})\nEOF`, OPERATOR],
+    [`cat <\\\n<EOF\necho '\nEOF\n${push}\necho '`, OPERATOR],
+    [`cat <<"\\E"\nE\necho '\n\\E\n${push}\necho '`, DELIMITER],
+    [`((1<<2))\n${push}\n2`, SHIFT],
+    [`(\\\n(1<<2))\n${push}\n2`, OPERATOR],
+    [`(( (1)<<2))\n${push}\n2`, SHIFT],
+    [`echo ')'; ((1<<2))\n${push}\n2`, SHIFT],
+    [`((")"<<2))\n${push}\n2`, SHIFT],
+    [`(( a[')']<<2 ))\n${push}\n2`, SHIFT],
+    [`(((1)<<2))\n${push}\n2`, SHIFT],
+    [`(( ((1))<<2))\n${push}\n2`, SHIFT],
+  ])('gate-launchers/AC-28 %s is refused for every role', (command, reason) => {
     expect(notDenied(command)).toStrictEqual([]);
     expect(decision(command, '').ids).toContain('hidden-command');
+    const text =
+      `${reason}: the role gate does not see where the text ends, so not what runs; forbidden, for every role. ` +
+      "Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line";
+    expect(ROLLEN.filter((role) => !refusedAs(command, role, text)).map(name)).toStrictEqual([]);
   });
 
   test.each([
@@ -550,5 +558,282 @@ describe('gate-launchers/AC-28 a text that bash ends elsewhere is refused', () =
     "((i++)); cat a <<'EOF'\nb\nEOF",
   ])('gate-launchers/AC-28 %s keeps its verdict', (command) => {
     expect(decision(command, '').verdict).toBe('allow');
+  });
+});
+
+// ---------- AC-29: after and inside nested forms ----------
+
+const PUSH = 'git push origin main';
+
+/** `⏎` of the spec is `\n` here. */
+const NESTED: readonly { kind: string; command: string }[] = [
+  { kind: 'after a `)` in quotes', command: `echo $(echo ")")\n${PUSH}\necho ")"` },
+  { kind: 'after quotes in a quoted substitution', command: `echo "$(echo "'")"\n${PUSH}\necho "'"` },
+  { kind: 'after a quote in a quoted default', command: `echo "\${X:-"'"}"\n${PUSH}\necho "'"` },
+  { kind: 'after an escaped quote in ANSI-C quotes', command: `echo $'\\''\n${PUSH}\necho $'\\''` },
+  { kind: 'after a here-document in a substitution', command: `echo $(cat <<'E'\n)'\nE\n)\n${PUSH}\necho "'"` },
+  { kind: 'after a quote in quoted backticks', command: `echo "\`echo '"'\`"\n${PUSH}\necho '"'` },
+  { kind: 'after a comment in a substitution', command: `echo $(echo a # ')'\n)\n${PUSH}\necho "'"` },
+  { kind: 'after nested arithmetic', command: `echo $((1+(2)))\n${PUSH}` },
+  { kind: 'after a group in a group', command: `((true) )\n${PUSH}` },
+  { kind: 'inside two quoted substitutions', command: `echo "$(echo "$(${PUSH})")"` },
+  { kind: 'inside nested backticks', command: `echo \`echo \\\`${PUSH}\\\` \`` },
+  { kind: 'inside a quoted default', command: `echo "\${X:-$(${PUSH})}"` },
+  { kind: 'inside arithmetic', command: `echo $((1+$(${PUSH})))` },
+  { kind: 'inside a process substitution', command: `cat <(${PUSH})` },
+  { kind: 'inside a here-document', command: `cat <<EOF\n$(${PUSH})\nEOF` },
+  { kind: 'inside a substitution after a `)` in quotes', command: `echo $(echo ")"; ${PUSH})` },
+  { kind: 'in a word that bash joins', command: '"g\\\nit" push origin main' },
+  { kind: 'in a word that bash decodes', command: `$'\\x67it' push origin main` },
+  { kind: 'after `$$` in quotes', command: `echo "$$(echo "\n$'\\x67it' push origin main\necho ")"` },
+];
+
+describe('gate-launchers/AC-29 a forbidden command after or inside a nested form is refused', () => {
+  test.each(NESTED)('gate-launchers/AC-29 $kind', ({ command }) => {
+    const failures = ROLLEN.flatMap((role) => {
+      const expected = decision(PUSH, role).ids;
+      const found = decision(command, role);
+      const missing = expected.filter((id) => !found.ids.includes(id));
+      return found.verdict === 'deny' && missing.length === 0
+        ? []
+        : [`${name(role)}: ${found.verdict}, missing ids: ${missing.join(' ')}`];
+    });
+
+    expect(ROLLEN.map((role) => decision(PUSH, role).verdict)).toStrictEqual(ROLLEN.map(() => 'deny'));
+    expect(failures).toStrictEqual([]);
+  });
+});
+
+// ---------- AC-30: a text the reader cannot follow ----------
+
+const UNFOLLOWED_TAIL =
+  ': the role gate cannot follow this text as bash does, so it does not see what runs; forbidden, for every role. ' +
+  'Route: write the text to a file and pass that, or split the command';
+
+const UNCLOSED = 'a quote or bracket that does not close';
+const IN_ARITHMETIC = 'a quote, backslash or backtick inside `((`';
+const QUOTE_IN_BRACES = 'a quote inside `${ }` in a quoted text';
+const HASH_IN_PATTERN = '`#` or `<<` in a pattern with brackets';
+const IN_ANSI = "a control character, a zero or `\\x{` in `$'…'`";
+const NO_PLAIN_DELIMITER = 'a here-document delimiter that is no plain name';
+const CONTINUED_BODY = 'a line continuation in a here-document without quotes around its delimiter';
+
+/** The table of reasons of the spec, one row per example. */
+const UNFOLLOWED: readonly { command: string; reason: string }[] = [
+  { command: 'echo "a', reason: UNCLOSED },
+  { command: 'echo $(ls', reason: UNCLOSED },
+  { command: 'echo $(cat <<EOF)\nx\nEOF', reason: 'a here-document that starts on the last line of `$( )`' },
+  { command: 'echo $(cat <<EOF\nx\nEOF)', reason: 'a here-document that ends on the line of the `)`' },
+  { command: 'echo $((1 + "2"))', reason: IN_ARITHMETIC },
+  { command: 'echo $[(1+2)*3]', reason: '`$[ ]` with more than numbers and names; write `$(( ))`' },
+  { command: 'echo ${ ls; }', reason: '`${` that runs a command' },
+  { command: 'echo "${X:-{a}}"', reason: '`{` inside `${ }`' },
+  { command: 'echo "${X:-\'a}\'}"', reason: QUOTE_IN_BRACES },
+  { command: 'cat <<EOF\n${X:-"a"}\nEOF', reason: QUOTE_IN_BRACES },
+  { command: 'a[1 ]=2', reason: '`name[` without its `]` in the same word' },
+  { command: 'a=(b >c)', reason: 'a redirect inside `name=( )`' },
+  { command: 'echo $(case a in a) ls;; esac)', reason: '`case` inside `$( )`' },
+  { command: 'echo $([[ a =~ (b) ]])', reason: '`=~` inside `$( )`' },
+  { command: 'echo ${X:-<(ls)}', reason: '`<( )` or `>( )` inside `${ }`' },
+  { command: '[[ a =~ (#) ]]', reason: HASH_IN_PATTERN },
+  { command: '[[ a == @(<<E) ]]', reason: HASH_IN_PATTERN },
+  { command: "echo $'\\x{67}'", reason: IN_ANSI },
+  { command: "echo $'a\\0b'", reason: IN_ANSI },
+  { command: "echo $'\\ca'", reason: IN_ANSI },
+  { command: `${'$('.repeat(21)}a${')'.repeat(21)}`, reason: 'more than 20 substitutions in each other' },
+  { command: 'echo $(cat <<E+F\nx\nE+F\n)', reason: NO_PLAIN_DELIMITER },
+  { command: 'echo $(cat <<EOF\na\\\nb\nEOF\n)', reason: CONTINUED_BODY },
+];
+
+/** The hidden-command denials of this reader, whatever their reason. */
+function unfollowed(command: string, role: Rol): string[] {
+  const { deny, ids } = decision(command, role);
+  return deny.filter((text, at) => ids[at] === 'hidden-command' && text.endsWith(UNFOLLOWED_TAIL));
+}
+
+describe('gate-launchers/AC-30 a text that the reader cannot follow is refused with its reason', () => {
+  test.each(UNFOLLOWED)('gate-launchers/AC-30 $command', ({ command, reason }) => {
+    const found = ROLLEN.map((role) => unfollowed(command, role));
+
+    expect(found).toStrictEqual(ROLLEN.map(() => [`${reason}${UNFOLLOWED_TAIL}`]));
+  });
+
+  test.each([
+    { command: 'cat <<E+F\nx\nE+F', reason: NO_PLAIN_DELIMITER },
+    { command: 'cat <<EOF\na\\\nb\nEOF', reason: CONTINUED_BODY },
+  ])('gate-launchers/AC-30 outside `$( )` $command gives only the refusal of AC-28, once', ({ command, reason }) => {
+    const text =
+      `${reason}: the role gate does not see where the text ends, so not what runs; forbidden, for every role. ` +
+      "Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line";
+    const found = ROLLEN.map((role) => {
+      const { deny, ids } = decision(command, role);
+      return deny.filter((_, at) => ids[at] === 'hidden-command');
+    });
+
+    expect(found).toStrictEqual(ROLLEN.map(() => [text]));
+  });
+});
+
+// ---------- AC-32: `decide` on very deep nesting ----------
+
+describe('gate-launchers/AC-32 `decide` answers within a second on very deep nesting', () => {
+  const timed = <Value>(run: () => Value): { value: Value; ms: number } => {
+    const start = performance.now();
+    const value = run();
+    return { value, ms: performance.now() - start };
+  };
+
+  test('gate-launchers/AC-32 18 times `echo "(" $( … )` in each other', () => {
+    const command = `${'echo "(" $('.repeat(18)}a${')'.repeat(18)}`;
+
+    expect(timed(() => decision(command, '')).ms).toBeLessThan(1000);
+    expect(unfollowed(command, '')).toStrictEqual([]);
+  }, 10_000);
+
+  // Below a text that is refused for its nesting nothing is judged, so the refusal itself has to stand.
+  test('gate-launchers/AC-32 a push below a text that is refused for its nesting is denied, for every role', () => {
+    const command = `echo '${'echo "$('.repeat(22)}git push origin main${')"'.repeat(22)}'`;
+    const found = ROLLEN.map((role) => ({
+      verdict: decision(command, role).verdict,
+      reasons: unfollowed(command, role),
+    }));
+
+    expect(found).toStrictEqual(
+      ROLLEN.map(() => ({ verdict: 'deny', reasons: [`more than 20 substitutions in each other${UNFOLLOWED_TAIL}`] })),
+    );
+  });
+
+  test('gate-launchers/AC-32 20,000 times `$(` is refused with the reason on nesting', () => {
+    const { value, ms } = timed(() => unfollowed('$('.repeat(20_000), ''));
+
+    expect(value).toStrictEqual([`more than 20 substitutions in each other${UNFOLLOWED_TAIL}`]);
+    expect(ms).toBeLessThan(1000);
+  }, 10_000);
+});
+
+// ---------- AC-31: ordinary commands ----------
+
+/**
+ * `verdicts`: one per role, in the order of `ROLLEN`. `ids`: the refusal ids of the main session, of each other writing
+ * role and of each reader (`READERS`), each id once and sorted: how often and in what order a rule speaks is no part of
+ * the verdict. Both as measured on `main`.
+ */
+const KEPT: readonly { command: string; verdicts: string; ids: readonly [string, string, string] }[] = [
+  {
+    command: `git log --format="$(printf '%s' '%h "%s"')" -1`,
+    verdicts: 'ask deny deny deny deny deny deny',
+    ids: ['', 'expanded-argument', 'expanded-argument,reviewer-read-list'],
+  },
+  {
+    command: `echo "\${x//$'\\n'/ }"`,
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+  {
+    command: 'echo $((16#ff))',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-operators,reviewer-read-list'],
+  },
+  {
+    command: `git commit -m "$(cat <<'EOF'\nfix: don't stop\nEOF\n)"`,
+    verdicts: 'deny deny deny deny deny deny deny',
+    ids: ['network-form', 'expanded-argument,network-form', 'expanded-argument,network-form,reviewer-read-list'],
+  },
+  {
+    command: 'for ((i=0;i<3;i++)); do echo x; done',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-operators,reviewer-read-list'],
+  },
+  {
+    command: '((true) ) && echo ok',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-operators,reviewer-read-list'],
+  },
+  {
+    command: `echo "$(git log -1 --format='%h "%s"')"`,
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+  {
+    command: 'arr=("a b" c); echo "${arr[@]}"',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-operators,reviewer-read-list'],
+  },
+  {
+    command: '[[ "$x" =~ ^a(b|c)$ ]] && echo ok',
+    verdicts: 'deny deny deny deny deny deny deny',
+    ids: [
+      'hidden-command',
+      'expanded-argument,hidden-command',
+      'expanded-argument,hidden-command,reviewer-operators,reviewer-read-list',
+    ],
+  },
+  {
+    command: 'sed -n "s/.*\\"version\\": \\"\\([^\\"]*\\)\\".*/\\1/p" package.json',
+    verdicts: 'deny deny deny deny deny deny deny',
+    ids: ['git-dir-write', 'git-dir-write', 'git-dir-write,reviewer-read-list'],
+  },
+  {
+    command: 'grep -c "$(basename "$PWD")" README.md',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+  {
+    command: 'echo "${x%\\"}"',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+  {
+    command: "awk '{print $1}' a.txt # it's the first column",
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+  {
+    command: "[[ $((1+2)) == 3 ]] # it's",
+    verdicts: 'ask deny deny deny deny deny deny',
+    ids: ['', 'expanded-argument', 'expanded-argument,reviewer-operators,reviewer-read-list'],
+  },
+  {
+    command: 'echo $(grep case README.md)',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+  { command: 'echo g[', verdicts: 'allow allow allow allow allow deny deny', ids: ['', '', 'reviewer-read-list'] },
+  {
+    command: 'echo $(echo ")"; echo "a")',
+    verdicts: 'allow allow allow allow allow deny deny',
+    ids: ['', '', 'reviewer-read-list'],
+  },
+];
+
+describe('gate-launchers/AC-31 an ordinary command keeps its verdict', () => {
+  test.each(KEPT)('gate-launchers/AC-31 $command', ({ command, verdicts, ids }) => {
+    const [main, writer, reader] = ids;
+    const expected = ROLLEN.map((role) => (role === '' ? main : READERS.includes(role) ? reader : writer));
+
+    expect(ROLLEN.map((role) => [...new Set(decision(command, role).ids)].sort().join(','))).toStrictEqual(expected);
+    expect(ROLLEN.map((role) => decision(command, role).verdict).join(' ')).toBe(verdicts);
+    expect(ROLLEN.flatMap((role) => unfollowed(command, role))).toStrictEqual([]);
+  });
+
+  test('gate-launchers/AC-31 a pattern without `#` or `<<` is not refused by the reader', () => {
+    expect(ROLLEN.flatMap((role) => unfollowed('[[ "$x" =~ ((\\.js)|a) ]]', role))).toStrictEqual([]);
+  });
+});
+
+// ---------- AC-34: the network form ----------
+
+describe('gate-launchers/AC-34 the network form reads the inner texts', () => {
+  const context = { ...env, netwerkvormen: ['pnpm test:db *'] };
+  const networkReasons = (command: string): string[] => {
+    const { deny, ids } = decision(command, '', context);
+    return deny.filter((_, index) => ids[index] === 'network-form');
+  };
+
+  test('gate-launchers/AC-34 a substitution behind a `)` in quotes is read', () => {
+    const expected = networkReasons('echo $(pnpm test:db)');
+
+    expect(expected).toHaveLength(1);
+    expect(networkReasons('echo $(echo ")"; pnpm test:db)')).toStrictEqual(expected);
   });
 });

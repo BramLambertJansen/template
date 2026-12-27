@@ -249,7 +249,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-14** — Given a user with TOTP and a session with strength `password`, when they call `/change-password` or `/change-email`,
   then `MFA_REQUIRED` and nothing changes. Test: `test/api/eigen-account.int.test.ts`
 - **eigen-account/AC-15** — Given a signed-in `user`, when they request `GET /api/me` and `GET /api/me/sessions`, then the response has
-  exactly the English keys `id`, `name`, `email`, `role`, `twoFactor` and per session `id`, `device`, `createdAt`, `lastActiveAt`, `current`
+  exactly the English keys `id`, `name`, `email`, `role`, `twoFactor` and `staySignedIn` (since spec stay-signed-in) and per session `id`, `device`, `createdAt`, `lastActiveAt`, `current`
   (ADR 0116, glossary); and `PATCH /api/me` with `{ name }` succeeds, with the old key `{ naam }` it fails with `VALIDATION` and the name stays
   unchanged (hard switch, OV-10).
   Test: `test/api/me-english-fields.int.test.ts`

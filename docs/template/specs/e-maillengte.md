@@ -29,7 +29,7 @@ Unchanged: every signed-in user may change their own email address (spec eigen-a
 |---|---|---|---|
 | POST | `/api/auth/change-email` | own session (Better Auth) | existing, plus 400 `VALIDATION` for an address that is too long |
 
-Order in the before hook (`createHooks` in `src/core/api/auth/hooks.ts`): a rejected session (`dropRejectedSession`, 401) and
+Order in the before hook (`createHooks` in `src/core/api/auth/hooks.ts`): a rejected session or one that cannot be read (`dropRejectedSession`, 401 or 500) and
 the lifecycle rules (`lifecycle.beforeEndpoint`, blocked or deactivated) go first; then no session (401 from the
 endpoint), MFA requirement (403 `MFA_REQUIRED`), fresh session (403 `SESSION_NOT_FRESH`), then the length (400 `VALIDATION`), then the
 taken-address answer (OV-9 of eigen-account). The hook refuses only when `newEmail` is a string longer than

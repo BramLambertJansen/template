@@ -1,10 +1,12 @@
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { backupCodeInput, loginInput, totpInput } from '../../../shared/account/schemas.ts';
+import type { z } from 'zod';
+import { backupCodeInput, signInInput, totpInput } from '../../../shared/account/schemas.ts';
 import { ApiError } from '../../lib/api-client.ts';
 import { createAuthApi } from '../../lib/auth.ts';
 import { Button } from '../../ui/button.tsx';
 import { CenteredCard } from '../../ui/centered-card.tsx';
+import { FormCheckboxField } from '../../ui/form-checkbox-field.tsx';
 import { Form, FormField, useZodForm } from '../../ui/form.tsx';
 import { Input } from '../../ui/input.tsx';
 import { Notice } from '../../ui/notice.tsx';
@@ -28,12 +30,20 @@ type Step =
   | { readonly kind: 'setup'; readonly totpURI: string; readonly backupCodes: readonly string[] }
   | { readonly kind: 'backupCodes'; readonly codes: readonly string[] };
 
-function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish: () => Promise<void> }) {
-  const { texts } = useAccount();
-  const form = useZodForm(loginInput, { email: '', password: '' });
-  const submit = async ({ email, password }: { email: string; password: string }) => {
+interface CredentialsProps {
+  readonly onStep: (step: Step) => void;
+  readonly finish: () => Promise<void>;
+  // "Stay signed in on this device" (spec stay-signed-in): kept in the memory of the page for the code that follows.
+  readonly choice: RefObject<boolean>;
+}
+
+function Credentials({ onStep, finish, choice }: CredentialsProps) {
+  const { texts, staySignedIn: offered } = useAccount();
+  const form = useZodForm(signInInput, { email: '', password: '', staySignedIn: false });
+  const submit = async ({ email, password, staySignedIn }: z.output<typeof signInInput>) => {
+    choice.current = staySignedIn;
     const auth = createAuthApi(window.location.origin);
-    if ((await auth.signIn(email, password)) === 'totp') {
+    if ((await auth.signIn(email, password, staySignedIn)) === 'totp') {
       onStep({ kind: 'totp' });
       return;
     }
@@ -55,6 +65,14 @@ function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish:
           <PasswordInput {...field} autoComplete="current-password" visibilityLabel={texts.login.visibilityLabel} />
         )}
       </FormField>
+      {offered ? (
+        <FormCheckboxField
+          form={form}
+          name="staySignedIn"
+          label={texts.login.staySignedIn}
+          description={texts.login.staySignedInHint}
+        />
+      ) : null}
     </Form>
   );
 }
@@ -64,6 +82,8 @@ interface CodeStep {
   readonly accepted: RefObject<boolean>;
   readonly finish: () => Promise<void>;
   readonly onEnded: () => void;
+  // The choice of the password form; setting up two-step verification (admins only) does not send it.
+  readonly staySignedIn: () => boolean;
 }
 
 // The submit of every code form. An accepted code has used up the pending sign-in, so a retry only does what follows.
@@ -93,7 +113,7 @@ function CodeForm({
   const { texts } = useAccount();
   const form = useZodForm(totpInput, { code: '' });
   const submit = ({ code }: { code: string }) =>
-    submitCode(() => createAuthApi(window.location.origin).verifyTotp(code), step);
+    submitCode(() => createAuthApi(window.location.origin).verifyTotp(code, step.staySignedIn()), step);
   return (
     <Form form={form} onSubmit={submit} submitLabel={submitLabel}>
       <FormField form={form} name="code" label={texts.totp.code}>
@@ -110,7 +130,7 @@ function BackupCodeForm({ step, onStep }: { step: CodeStep; onStep: (step: Step)
   const { texts } = useAccount();
   const form = useZodForm(backupCodeInput, { code: '' });
   const submit = ({ code }: { code: string }) =>
-    submitCode(() => createAuthApi(window.location.origin).verifyBackupCode(code), step);
+    submitCode(() => createAuthApi(window.location.origin).verifyBackupCode(code, step.staySignedIn()), step);
   return (
     <div className="flex flex-col gap-4">
       <Form form={form} onSubmit={submit} submitLabel={texts.backupCode.submit}>
@@ -159,15 +179,7 @@ function TotpSetup({ totpURI, step }: { totpURI: string; step: CodeStep }) {
 }
 
 // One notice: an ended sign-in goes first; otherwise the first that the address asks for, in a fixed order.
-function SignInCard({
-  ended,
-  onStep,
-  finish,
-}: {
-  ended: boolean;
-  onStep: (step: Step) => void;
-  finish: () => Promise<void>;
-}) {
+function SignInCard({ ended, ...credentials }: CredentialsProps & { readonly ended: boolean }) {
   const { texts } = useAccount();
   const { ingesteld, gewijzigd, sessie } = loginSearch.parse(useSearch({ strict: false }));
   const fromAddress =
@@ -191,7 +203,7 @@ function SignInCard({
     <CenteredCard title={texts.login.title}>
       <div className="flex flex-col gap-6">
         {notice === null ? null : <Notice focusRef={ended ? status : undefined}>{notice}</Notice>}
-        <Credentials onStep={onStep} finish={finish} />
+        <Credentials {...credentials} />
       </div>
     </CenteredCard>
   );
@@ -208,7 +220,8 @@ export function LoginPage(): ReactNode {
     accepted.current = false;
     setStep({ kind: 'credentials', ended: true });
   };
-  const codeStep: CodeStep = { accepted, finish, onEnded };
+  const choice = useRef(false);
+  const codeStep: CodeStep = { accepted, finish, onEnded, staySignedIn: () => choice.current };
 
   if (step.kind === 'totp') {
     return (
@@ -243,7 +256,7 @@ export function LoginPage(): ReactNode {
     };
     return (
       <CenteredCard title={texts.totpSetup.title} description={texts.totpSetup.explanation}>
-        <TotpSetup totpURI={step.totpURI} step={{ ...codeStep, finish: showCodes }} />
+        <TotpSetup totpURI={step.totpURI} step={{ ...codeStep, finish: showCodes, staySignedIn: () => false }} />
       </CenteredCard>
     );
   }
@@ -254,5 +267,5 @@ export function LoginPage(): ReactNode {
       </CenteredCard>
     );
   }
-  return <SignInCard ended={step.ended} onStep={setStep} finish={finish} />;
+  return <SignInCard ended={step.ended} onStep={setStep} finish={finish} choice={choice} />;
 }

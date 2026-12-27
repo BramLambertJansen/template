@@ -57,6 +57,8 @@ export interface AccountWeb {
   readonly texts: AccountTexts;
   readonly paths: AccountPaths;
   readonly contracts: AccountContracts;
+  // Whether the sign-in screen shows the box "stay signed in" (spec stay-signed-in).
+  readonly staySignedIn: boolean;
   // A role without a name shows its own name.
   readonly roleLabel: (role: string) => string;
   readonly loginHref: (search: LoginSearch) => string;

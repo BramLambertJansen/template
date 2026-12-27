@@ -233,7 +233,7 @@ public, so this linter is a hard condition. When the token cannot write to the k
 the kit may be added, and never adds it beforehand (owner, 26 December 2026). Trying it from a real app session waits for the next release. Built in ticket 61, piece 1 (spec [app-lessons](../../template/specs/app-lessons.md)).
 
 What an app sends, and when, is in ADR 0127 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once in the cases
-of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes name the lessons a release solves and the update lists the markers that can go.
+of point 2 there. A workaround carries `kit-lesson: #<nr>`, or `kit-lesson: to-file` while there is no issue, and `pnpm lint` of the app refuses any other form (spec [kit-lesson-marker](../../template/specs/kit-lesson-marker.md)); the release notes name the lessons a release solves and the update lists the markers that can go.
 
 ## 12. Order
 

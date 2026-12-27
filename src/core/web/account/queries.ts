@@ -4,7 +4,7 @@ import type { Me } from '../../shared/account/contracts.ts';
 import { useErrorText } from '../ui/error-texts.tsx';
 import { useToast } from '../ui/toast.tsx';
 import { ApiError } from '../lib/api-client.ts';
-import { clearIdleKey, type IdleClock } from '../lib/idle-clock.ts';
+import { clearIdleKey, writeStayKey, type IdleClock } from '../lib/idle-clock.ts';
 import { api } from './api.ts';
 import { isLeaving, isMountedClock, leaveSignedOut, refusesMe } from './idle-leave.ts';
 import { useAccount } from './provider.tsx';
@@ -23,6 +23,7 @@ function forgetPreviousUser(client: QueryClient): void {
 function noticeUser(client: QueryClient, me: Me): Me {
   const previous = client.getQueryData<Me>(['me']);
   if (previous !== undefined && previous.id !== me.id) forgetPreviousUser(client);
+  if (me.staySignedIn === true) writeStayKey();
   return me;
 }
 
