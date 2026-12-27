@@ -93,6 +93,30 @@ A lookup that throws logs one fixed line through the logger of Better Auth, with
 - Server calls without a cookie (`requestPasswordReset` for the mails) have no session and go on as before. The dev login
   (`src/core/api/dev/login-as.ts`) calls `verifyTOTP` with the cookies of its own sign-in; its old session row is gone, so it goes on too.
 
+### A second step that started with a session (AC-29 to AC-35)
+
+Route **ultra** (auth). `/two-factor/verify-totp` serves two requests: a user with a session (step-up, turning TOTP on) and a sign-in
+that waits for its second step (the `two_factor` cookie). A browser can send both cookies: the session of account A and the waiting
+sign-in of account U. The before hook then follows the session: it claims the code for A and loads no login snapshot of U. Better Auth
+reads the session again in `verifyTwoFactor`, and without a result it goes on with the waiting sign-in of U.
+
+The rule: **a second step that started with a session never creates a session through the waiting sign-in.** Both parts are in
+`src/core/api/auth/account-lifecycle.ts`:
+
+1. `prepareChallenge` remembers, per request (a `WeakSet` on `ctx.context`, like `settingsOnly`), that it found a session.
+2. `prepareSession` (the hook before a session row is created) refuses when the request is remembered and `ctx.context.session` is null
+   at that moment: 401 `UNAUTHENTICATED`, the existing refusal of that function.
+
+- The refusal comes before the row exists: no session for U, no last login, and U's other sessions do not end.
+- The rule looks at the request, not at the code, so it also refuses an unused code.
+- It is 401 and not the 500 of AC-11 to AC-28: here a deleted session and a failed read look the same, and the waiting sign-in is used up,
+  so trying again cannot work.
+- Order: Better Auth checks the code first, so a wrong code keeps its own answer.
+- Turning TOTP on also creates a session (`replaceSession`), but only with the session of A still set, so the rule does not apply.
+- `/two-factor/verify-backup-code` does not get this far: with a session the before hook refuses it (accounts/AC-20).
+- Not chosen: refusing every request with both cookies. An old `two_factor` cookie can still be there when someone else signs in on that
+  browser and turns TOTP on. Also not chosen: changing to the rules of a waiting sign-in halfway through the request.
+
 ## Integration
 
 n/a — no external service; only Better Auth inside the own API.
@@ -120,6 +144,8 @@ n/a — the shape is already under Goal and Data changes: deactivating and activ
   `verifyTotp`, `verifyBackupCode`, `enableTotp`, `generateBackupCodes`, `changePassword` and `changeEmail` into `INTERNAL_ERROR`, so the
   user sees the existing general error, stays signed in and can try again. The app has no screen for `/two-factor/disable` and
   `/two-factor/get-totp-uri`.
+- A second step that started with a session (AC-29 to AC-35): no new text or component. `authErrorCode` already gives `UNAUTHENTICATED` of the
+  step `verifyTotp` through as `UNAUTHENTICATED`, the same as for a sign-in that is no longer waiting.
 
 ## Acceptance criteria
 
@@ -197,6 +223,34 @@ In AC-11 to AC-21 and AC-25 to AC-28 "a read fails" means that `findSession` thr
 - **account-lifecycle/AC-28** — As AC-21, for step 1 (the link to the old address): `EMAIL_LINK_INVALID` and no mail to the new address.
   Test: `test/auth/session-read-failure.int.test.ts`
 
+In AC-29 to AC-35 the request is `/two-factor/verify-totp` with two cookies: a live session of account A and a waiting sign-in of account U,
+who has TOTP. "A's session disappears" means that its row is deleted after the first read of that request and before the second. "The
+401" is 401 with code `UNAUTHENTICATED`, no `Set-Cookie` that gives the session cookie a value, and no new session row for U.
+
+- **account-lifecycle/AC-29** — Given a TOTP code of U that already completed a sign-in, when A's session disappears, then the 401.
+  Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+- **account-lifecycle/AC-30** — Given a sign-in of U that waits since before U changed the password (a higher `session_version`), when A's
+  session disappears and the code of U is correct and unused, then the 401.
+  Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+- **account-lifecycle/AC-31** — Given a TOTP code of U that already completed a sign-in, when the second read of the request fails
+  (`findSession` throws) and A's session row stays, then the 401, and that row still exists.
+  Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+- **account-lifecycle/AC-32** — Given a waiting sign-in of U that is still valid and a correct, unused code, when A's session disappears,
+  then the 401. A new sign-in of U with that same code then gives 200.
+  Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+- **account-lifecycle/AC-33** — Given A is an admin who has not turned TOTP on yet, and U has another live session, a known last login and
+  no failed codes, when A's session disappears and the code of U is correct and unused, then the 401, and unchanged: U's session rows,
+  last login, `session_version` and `twoFactor` row. U's other session still works.
+  Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+- **account-lifecycle/AC-34** — Given A is turning TOTP on and A's session stays, when A sends a correct code of A, then 200, TOTP is on for
+  A, the session cookie belongs to A, and U has no new session row.
+  Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+- **account-lifecycle/AC-35** — As AC-34, for A with TOTP already on (step-up): 200, the session cookie still belongs to A, and U has no new
+  session row. Test: `test/auth/second-factor-session-gone.int.test.ts` (new)
+
+The ordinary second step without a session gets no new criterion: AC-2 covers it (`test/auth/login-tracking.int.test.ts`), and AC-19 covers
+it with the cookie of a deleted or expired session.
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -212,6 +266,10 @@ In AC-11 to AC-21 and AC-25 to AC-28 "a read fails" means that `findSession` thr
 | Extending the session fails while reading it | Counts as a failed read (AC-22, a live row) | `FAILED_TO_GET_SESSION` (500) |
 | Cookie of a deleted or expired session, reading works | No session, as before; a second sign-in step goes on | that of the path |
 | Reading fails while confirming an email change | Refuse; the link is used up, the user asks for a new one | `EMAIL_LINK_INVALID` |
+| The session disappears, or cannot be read again, during a second step that also has a waiting sign-in | Refuse (AC-29 to AC-33) | `UNAUTHENTICATED` (401) |
+| After that refusal | The waiting sign-in is used up; the user signs in again with the password (AC-32) | none |
+| The code in that request is correct | Better Auth checks it before the refusal and resets U's count of failed codes; the code is claimed for A, so U can still use it once (AC-32) | `UNAUTHENTICATED` (401) |
+| The same without a waiting sign-in | Better Auth refuses, as before | `INVALID_TWO_FACTOR_COOKIE` (401) |
 
 ## Also affects
 
@@ -228,6 +286,12 @@ web change; `check:migrations`, `check:secdef` and `test/security/app/resources.
 rule and stays as it is. PR #1844 (spec `stay-signed-in`, not on `main`) adds a check for admins to the same function, after the same read.
 A failed read never reaches that check, so it is covered whichever PR lands second. This spec does not depend on it.
 
+AC-29 to AC-35 touch `src/core/api/auth/account-lifecycle.ts` and one new test file. No migration, permission, dependency, contract, route or
+web change; `check:migrations`, `check:secdef` and `test/security/app/resources.ts` are not touched. ADR 0052 points 2 to 4 and ADR 0075
+already state the rules and stay as they are; so does the user of a claim in `inloggat-dichten` (with a session, the user of that session).
+PR #1844 also changes `account-lifecycle.ts`, but only what `completeLogin` returns and a comment, not `prepareChallenge` or `prepareSession`.
+Whichever PR lands second takes in the other; the refusal comes before the after hook in which that PR makes a session long.
+
 ## Out of scope
 
 Automatic deactivation because of inactivity, deleting accounts, full login history,
@@ -243,6 +307,10 @@ AC-11 to AC-21 and AC-25 to AC-28 run on the real stack: the real app, Better Au
 `internalAdapter` of `auth.$context` throws for the chosen calls and then does the real read again. The test restores it after each case,
 and checks the state in the database, not only the answer. AC-22 to AC-24 cover what the stack cannot reach on purpose, such as an expired row
 after a failed read. No e2e: no screen changes.
+AC-29 to AC-35 run on the same real stack. The test wraps `findSession` as above: after the first real read it deletes A's row (what a
+sign-out in another tab does), or it throws on the second call (AC-31). It checks that the second read took place, and it reads the
+session rows, last login and `twoFactor` row from the database. AC-29 to AC-33 are red before the repair; AC-34 and AC-35 are green before
+and after it, and guard against a wider refusal. No unit test: the stack shows every case. No e2e: no screen changes.
 On implementation the existing required gates from [Definition of Done](../../dod.md) apply.
 
 ## Open questions
@@ -275,6 +343,10 @@ on, 500 instead of 401, and no exception for confirming an email change. The own
 Changed existing test: the fixture in `src/core/api/auth/hooks-session-read.test.ts` (eigen-account/AC-19) gets the fields the cookie
 read uses, without a cookie. Its assertion, 401 from `requiredSession`, stays;
 its title and comment then say "without a session". `e-maillengte.md` names the new refusal in its order of checks.
+
+AC-29 to AC-35 were added on 2026-12-27 in the same unattended run, as a second, separate repair. The choices were made for the owner:
+refuse at the creation of the session, the existing 401, and accept that the waiting sign-in is then used up. The owner's approval of
+the PR is the decision. No existing test changes.
 
 ## Local verification (2026-10-22)
 
