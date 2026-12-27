@@ -64,7 +64,7 @@ tester records the fragment in the build. At least one base per rule:
 | self-loading file (rolhek-vooraf/AC-3) | `tee lefthook.yml` | developer: deny; main session: ask |
 | git ban (`gitForbidden`) | `git push --force` | every role: deny |
 
-The roles are `''` (main session), `architect`, `developer`, `tester`, `docs`, `reviewer` and the unknown subagent
+The roles are `''` (main session), `architect`, `developer`, `tester`, `reviewer` and the unknown subagent
 `general-purpose`. An unknown subagent gets the reviewer role.
 
 **Forms.** A form is a function from a base `b` to a command that runs `b`:
@@ -108,8 +108,8 @@ the text rules then still refuse the command, and the fragment of AC-2 proves th
 
 | Base | Roles |
 |---|---|
-| `cat scripts/kit/pr-merge.mjs` and `cat scripts/kit/pr-reply.mjs` | main session, architect, developer, tester, docs |
-| `git grep -n -F -e 'gh pr list' -- docs` | architect, developer, tester, docs |
+| `cat scripts/kit/pr-merge.mjs` and `cat scripts/kit/pr-reply.mjs` | main session, architect, developer, tester |
+| `git grep -n -F -e 'gh pr list' -- docs` | architect, developer, tester |
 | `git log -1` | reviewer and `general-purpose` |
 
 The invariant from AC-4 applies only to these bases. A command without a read exception need not be refused

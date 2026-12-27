@@ -74,7 +74,7 @@ the owner approves a drop with one line in `test/hooks/dropped-rows.json`.
 
 - Main session (user): the messages from AC-6 to AC-8. The question for an existing test stays (R-ROLE-01).
 - Developer subagent (user): the texts from AC-9 and AC-10. Cherry-pick, apply and merge stay refused.
-- Tester, reviewer, architect and docs subagent: nothing changes, not even the texts from AC-9. A tester who
+- Tester, reviewer and architect subagent: nothing changes, not even the texts from AC-9. A tester who
   removes an existing test case keeps the refusal with the route of rolhek-herstel/AC-3 (#688).
 - This spec PR is the decision PR for `rails/hooks/**` (`.claude/gates.json`, `besluit-pr`). The build of PR 1 starts
   only after the merge.
@@ -172,7 +172,7 @@ PR 1, tightening (#955, #736):
     `VORMEN` does not take part, because the wrappers replace it. `AANVAARD` does not take part either: a row in it is a
     base from `BASISSEN` in a form from `VORMEN`.
   - Wrappers, seven per row: `X`, `X # c`, `true && X`, `(X)`, `echo $(X)`, `cat <<E⏎$(X)⏎E` and `: <<'E'⏎E⏎X`.
-  - Roles: architect, developer, tester, reviewer and docs (`SUBAGENT_ROLES`), the main session (no `agent_type`) and
+  - Roles: architect, developer, tester and reviewer (`SUBAGENT_ROLES`), the main session (no `agent_type`) and
     an unknown role (`agent_type` `onbekend`).
   - Context: both readers get the same ctx per row, apart from `config` (AC-15).
     - A `BASISSEN` row with `ctx` gets that ctx, built the same way as in

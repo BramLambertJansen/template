@@ -12,7 +12,7 @@ it.
 
 ## Roles and who sees what
 
-The role gate, for the main session and the subagents developer, tester, reviewer, architect, docs and an unknown subagent (counts
+The role gate, for the main session and the subagents developer, tester, reviewer, architect and an unknown subagent (counts
 as reviewer, R-ROLE-02). No app users.
 
 ## Data changes (with grants)

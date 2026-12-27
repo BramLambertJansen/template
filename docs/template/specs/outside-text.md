@@ -129,7 +129,7 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
 - **outside-text/AC-5** — The refusal of `gh issue list` holds R2 and that of `gh issue view 5` holds R3, literally as the card has them
   after `\|` becomes `|`. Test: `test/hooks/outside-text-gate.test.ts`
 - **outside-text/AC-6** — With the placeholders filled in, the role gate gives R1 to R6 and R11 no refusal and no question, for the main session, reviewer,
-  an unknown subagent, developer, tester, architect and docs; R7 to R9 get neither for the main session, the only role that loads that
+  an unknown subagent, developer, tester and architect; R7 to R9 get neither for the main session, the only role that loads that
   skill. The guard of the starter (`starter/hooks/guard.mjs`) gives R11 no refusal for its main session; its reviewer has
   no `gh`, and that stays. R10 is an endpoint and a filter on two lines of a document, for one trial by hand, so AC-3 and AC-4 cover it. Test: `test/hooks/outside-text-gate.test.ts`
 - **outside-text/AC-7** — `toetsBody` gives exactly `unknown value for Soort` for a wrong kind and
