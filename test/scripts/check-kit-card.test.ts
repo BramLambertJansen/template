@@ -201,6 +201,28 @@ describe('an update that is not whole', () => {
   });
 });
 
+const COMMAND_LINE =
+  "What to do: this PR goes to a newer kit release, which is only right as a whole. On a new branch from main, run pnpm kit:update template-v0.6.1 --apply: it writes every kit file, the kit's part of each shared file and the card, with the birth hashes of main. Not meant as an update: put the card back as it is on main.";
+
+describe('what an update by hand is told', () => {
+  test.each([
+    { what: 'changes only the tag to a newer one', pr: () => editedCard({ tag: 'template-v0.6.1' }) },
+    {
+      what: 'leaves one kit file as it was',
+      pr: (): fx.Tree => {
+        const { r060, r061 } = fx.releases();
+        const full = fx.update(fx.birth(), r060, r061);
+        return { ...full, 'docs/kit-note.md': fx.textOf(fx.birth()['docs/kit-note.md']) };
+      },
+    },
+  ])('kit-update-apply/AC-33: a PR that $what is red with the command and its tag', ({ pr }) => {
+    const { status, log } = fx.checked(fx.newApp(pr()));
+
+    expect(status).toBe(1);
+    expect(log).toContain(COMMAND_LINE);
+  });
+});
+
 const goesBack = (from: string, to: string) =>
   fx.refusal(`this PR goes back from kit release ${from} to ${to}. An app never goes to an older release.`);
 

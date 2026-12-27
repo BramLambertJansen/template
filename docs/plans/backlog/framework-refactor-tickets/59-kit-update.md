@@ -32,8 +32,8 @@ Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command 
 - [x] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file, a
       changed seed file and an older kit migration. Zero app files change and the checks are green
 - [x] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
-- [ ] `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` (both say "no update route yet") and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)
-- [ ] `check:kit` on a PR that only changes the tag, such as the notice of Renovate, names the exact command: `pnpm kit:update <tag>`, on a new branch from `main` (moved here from ticket 60, because the command did not exist yet). The note of the kit release in `starter/renovate.json` names it too
+- [x] `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` (both say "no update route yet") and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)
+- [x] `check:kit` on a PR that only changes the tag, such as the notice of Renovate, names the exact command: `pnpm kit:update <tag>`, on a new branch from `main` (moved here from ticket 60, because the command did not exist yet). The note of the kit release in `starter/renovate.json` names it too
 - [x] The writer refuses a path outside the worktree or in `.git`, or one that a Mac or Windows disk reads as another (`git~1`, a trailing space or dot, `C:`, an invisible character), and a delete never takes a file of the app that differs only in capitals
 
 **Piece 3**

@@ -123,7 +123,7 @@ Not compared: <as above>
 When the PR goes to a newer tag, another line stands there:
 
 ```text
-What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file, the kit's part of each shared file and the card as <tag> has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.
+What to do: this PR goes to a newer kit release, which is only right as a whole. On a new branch from main, run pnpm kit:update <tag> --apply: it writes every kit file, the kit's part of each shared file and the card, with the birth hashes of main. Not meant as an update: put the card back as it is on main.
 ```
 
 Every other refusal is `check:kit: <message>`, exit 1.
