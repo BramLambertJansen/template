@@ -447,7 +447,7 @@ One text means that a rule of one side now also holds on the other. No right get
 | `test/docs/rulebook-english.test.ts` | `docs` out of `DEEL_E_AGENTS`; "five" becomes "four" | the agent and its fixture are gone |
 
 The other tests that name `.claude/agents` were green and do not change; among them `developer-skillrouter`, `agent-budget`, `agent-teksten-ac-samen`, `spec-koppen`, `koppeling-agentlaag`, `tdd-skill`, `code-map-repo`, `build-skills`,
-`starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above). 
+`starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above).
 
 **Second PR, existing tests (R-TEST-02, by the main session).** About 35 test files name the role `docs` as one of the subagents (`git grep -n -F -e "'docs'" -- test`). For each place:
 
@@ -455,7 +455,7 @@ The other tests that name `.claude/agents` were green and do not change; among t
 - the outcome differs because the reviewer has a stricter reader, and the same case already runs for another named subagent: `docs` leaves the list, or that role takes its place when it stood alone;
 - the outcome is "may write a docs path": the case turns from allow to deny, with the reason beside it.
 
-No case that expects a refusal goes. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays.
+No case that expects a refusal goes. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role.
 Also: `docs/framework.md` R-ROLE-01, the role lists in rolhek-aanvalscorpus ("The roles are") and rolhek-leerpunten-bundel, the plan row, a changelog fragment.
 
 - **Living specs:** agents-leveren point 1a (what the hook runs: the section, not point 4) and point 1b (the table comes last, with a shorter introduction); code-map, "Instructions, verbatim" (the two starter agents: now in their section, in other words); agents-leveren AC-7 (the line `- Hook:`) and AC-8 (only the architect); sharper-reviewer/AC-11 (point 8 in both, round 3 in the section); english-conversion-rulebook (AC-15 and the table of parts: four agent files; D14: the line `- Existing tests:`); rolhek-vangnet-herstel, rolhek-herstel/AC-3 (the same line, not point 5); meting-stuurt/AC-4 (the line `- Facts:` counts for a facts step without a call); app-extensions "the five agents" (four) and the sentence on
