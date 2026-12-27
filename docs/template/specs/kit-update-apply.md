@@ -58,7 +58,7 @@ n/a — the one network call is the fetch of [kit-update](kit-update.md), "The l
 
 In this order; anything else is R1, before `git` starts. The short form stays the safe one.
 
-**Words behind `--apply`** go on to the new release as they are, and its entry refuses each one that it does not know (N8). Today it knows none. So piece 4 can bring `--take-kit <path>` in a later release, also to apps that already have this launcher. The launcher only bounds them, before `git` starts: at most 40 words of 1 to 200 characters, only `A-Z`, `a-z`, `0-9` and `. _ / = -`. Otherwise R17.
+**Words behind `--apply`** go on to the new release as they are, and its entry refuses each one that it does not know (N8). Today it knows none. So piece 4 can bring `--take-kit <path>` in a later release, also to apps that already have this launcher. The launcher only bounds them, before `git` starts: at most 40 words of 1 to 200 characters, none with a control character. Otherwise R17. It judges no other character, because it stays the same for good while the names of the kit may grow ("Names"), and no shell reads the words.
 
 ### The modules
 
@@ -73,7 +73,7 @@ In this order; anything else is R1, before `git` starts. The short form stays th
 
 ```text
 kit-plan-read.mjs
-  calledWith(more)          the six arguments, and those in `more`; one that is missing throws
+  calledWith(more)          the six arguments and those in `more`, with `words`: what stands behind `--`; one that is missing throws
   Stop                      a line that ends the run before there is a plan
   planOf(call)              { plan, app, next }, or a Stop
   comparedWith(call)        the two short commits of the second line
@@ -88,7 +88,7 @@ kit-plan.mjs
 
 `kit-plan-apply.mjs`, in this order. Up to step 5 the app is only read; all the rest happens in the temporary repository of the launcher.
 
-1. The refusals in their order ("The messages"), then the plan. With a block it ends as the plan is shown: the same text, exit 1.
+1. The refusals in their order ("The messages"), then the plan. For N8 only the tag of the new release is read before. With a block it ends as the plan is shown: the same text, exit 1.
 2. Make one input for `git fast-import`: one commit with `HEAD` as its only parent, a `D` per delete, then per write its mode and its bytes in full, and `done` as the last line. A `text` action keeps the mode of the file in the app. A path that is not plain throws.
 3. Let the temporary repository read the objects of the app: `objects/info/alternates` gets the answer of `git --git-dir <app> rev-parse --path-format=absolute --git-path objects`, which in a linked worktree is the folder of the main checkout (tried). Build the commit there, once, with `--done` and `core.ignorecase=false`.
 4. Judge that commit, twice.
@@ -136,7 +136,7 @@ The command makes none of these files; it names them, in the order in which they
 | 2 | `src/web/routeTree.gen.ts` | `pnpm exec vite build` |
 | 3 | `db/schema.snapshot.sql`, `src/api/db/schema.ts`, when the plan names them | `pnpm db:generate`, or without docker by way of the PR and `pnpm schema:from-ci` |
 
-They need the network, docker or code of the app, and a worktree with the new files. Each can fail for a reason that has nothing to do with the update, and "all or nothing" would then undo a good update. OV-1 puts this to the owner.
+They need the network, docker or code of the app, and a worktree with the new files. Each can fail for a reason that has nothing to do with the update, and "all or nothing" would then undo a good update. See OV-1.
 
 **The update is complete when** the PR of the branch, with these files in it, has all required checks green and the owner has landed it. Until then the branch is an update in progress, and `main` is as it was.
 
@@ -148,7 +148,7 @@ The entry of piece 1 stays as it is. Beside it, never changed either:
 node <temporary>/scripts/kit/kit-plan-apply.mjs --app <git directory> --main <commit> --head <commit> --releases <git directory> --from <commit> --to <commit> --as=<identity> -- <words>
 ```
 
-- `<words>` are those behind `--apply`, each an argument of its own, within the bounds of R17. `--` stands there also without any. The entry refuses a word that it does not know before it does anything else.
+- `<words>` are those behind `--apply`, each an argument of its own, within the bounds of R17. `--` stands there also without any. The entry refuses a word that it does not know before it does anything else but read the tag for that line.
 - `<identity>` is `<name> <<email>> <seconds> <zone>` as `git var GIT_COMMITTER_IDENT` gives it. With `=`, because a name can start with `-`.
 - On disk, environment, working directory and first words: as in [kit-update](kit-update.md), "The contract between releases". It may write in `--releases`.
 - Exit code 0: the branch `kit-update/<tag>` is there and whole. 1: no branch was made and nothing else in the app changed, but for objects without a name. Anything else is no answer, and the launcher does not claim either.
@@ -172,7 +172,7 @@ New or changed for the launcher, after `✗ kit:update: ` and with exit code 1. 
 |---|---|---|
 | R1 | no tag of the right form in front, or something else than `--apply` behind it | `give one kit release: pnpm kit:update template-v<x.y.z>. With --apply behind it, the update is put on a new branch.` |
 | R15 | no name, or no email | `git has no name and email for the commit. Set user.name and user.email, and run this again.` |
-| R17 | words behind `--apply` outside the bounds | `behind --apply go at most 40 words of at most 200 characters, only letters, digits and . _ / = -.` |
+| R17 | words behind `--apply` outside the bounds | `behind --apply go at most 40 words of at most 200 characters, none of them empty and none with a control character.` |
 | R16 | in place of R13, with `--apply` | `the update code of <tag> could not finish. A branch kit-update/<tag> that was not there before is whole: look with git branch --list "kit-update/*". Not there: run this again. Still the same: look in .kit/release-notes.md of <STARTER> whether another release has to come first; otherwise report it as a kit lesson.` |
 
 New for the update code, as N1 to N5. N7 and N8 only with `--apply`. Of all these the first that holds is given, in this order: **N8, N1 or N5, N2, N3, N6, N4, N7**. So a release that does not fit its card is that (N3), whatever its names are (N6). Then the plan:
@@ -181,7 +181,7 @@ New for the update code, as N1 to N5. N7 and N8 only with `--apply`. Of all thes
 |---|---|---|
 | N6 | a path of the new release is not plain | `kit:update: kit release <new tag> holds <path>, a name that not every disk can hold. Do not use it; report it as a kit lesson. Nothing was written.` |
 | N8 | a word behind `--apply` that this release does not know | `kit:update: kit release <new tag> does not know <word> behind --apply. Nothing was written.` |
-| N7 | there is a branch `kit-update/<tag>`, `kit-update`, or one below `kit-update/<tag>/`, before the plan or at step 6 | `kit:update: the branch <name> is there already. Look at it first; to make the update again, rename or delete it. Nothing was written.` |
+| N7 | there is a branch `kit-update/<tag>`, `kit-update`, or one below `kit-update/<tag>/`, before the plan or at step 6 | `kit:update: the branch <name> is there already. Look at it first; to make the update again, rename or delete it. No branch was made.` |
 
 New block, with `why` `taken`:
 
@@ -257,7 +257,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 - **kit-update-apply/AC-13** (risk) — Given a release that writes down how it is started, and `HOME`, a token, `GIT_DIR` and `NODE_OPTIONS` in the environment, then `--apply` starts only `kit-plan-apply.mjs`, with exactly the arguments of the contract and only `PATH` and `TMPDIR`; the same with `--take-kit docs/x.md` behind it, as two words after `--`; and without `--apply` only `kit-plan-show.mjs` runs. Test: `test/scripts/kit-update-apply.test.ts` (new)
 - **kit-update-apply/AC-14** (risk) — Given `--apply` without a tag, before the tag, as `--apply=1`, as `--Apply`, and another word between the tag and `--apply`, then R1 and no `git` is started; each. Test: `test/scripts/kit-update-apply.test.ts` (new)
 - **kit-update-apply/AC-39** (risk) — Given `--apply` with `--take-kit docs/x.md`, a second `--apply` or `x` behind it, then N8 with the first of those words, and the git directory is unchanged; each. Test: `test/scripts/kit-update-apply.test.ts` (new)
-- **kit-update-apply/AC-40** (risk) — Given 41 words behind `--apply`, one of 201 characters, an empty one, or one with a space, `$`, `é` or a newline, then R17 and no `git` is started; each. Given 40 of 200 characters, then N8. Test: `test/scripts/kit-update-apply.test.ts` (new)
+- **kit-update-apply/AC-40** (risk) — Given 41 words behind `--apply`, one of 201 characters, an empty one, or one with a newline or an escape character, then R17 and no `git` is started; each. Given 40 of 200 characters, or one with a space, `$` or `é`, then N8 with the first word as `shown()` gives it; each. Test: `test/scripts/kit-update-apply.test.ts` (new)
 - **kit-update-apply/AC-15** (risk) — Given only a name, only an email, or neither in the configuration, then with `--apply` R15 without a fetch, and without `--apply` the plan; each. Given both only in the configuration of the app, then those are in the commit. Test: `test/scripts/kit-update-apply.test.ts` (new)
 - **kit-update-apply/AC-16** (risk) — Given a new release with `kit-plan-show.mjs` and without `kit-plan-apply.mjs`, then R12 with `--apply` and the plan without it. Test: `test/scripts/kit-update-apply.test.ts` (new)
 
@@ -266,7 +266,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 - **kit-update-apply/AC-17** (risk) — Given a new release with a path with a space inside, a space or a dot at the end of a folder or file, `git~1`, `C:`, a zero-width space, `é`, `aux.md` or `COM1`, then N6 in both forms of the command and the git directory is unchanged; each. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-18** (risk) — Given an action on a path that is not plain, then `kit-plan-apply.mjs` ends with 2 and the app is unchanged. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-41** — Given a list in the test with a name for every character and form that the rule allows today, then each is plain. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
-- **kit-update-apply/AC-42** (risk) — Given two reasons at once, then the first in the order of "The messages": N8 before N1, N1 before N3, N3 before N6, N6 before N4, N4 before N7; each. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
+- **kit-update-apply/AC-42** (risk) — Given two reasons at once, then the first in the order of "The messages": N8 before N1, N1 before N3, N3 before N6, N6 before N4, N4 before N7, N7 before a block; each. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-19** — Given the real assembly, then every path in it is plain. Test: `test/scripts/kit-update-ships.test.ts`
 - **kit-update-apply/AC-20** (risk) — Given a kit file that the new release drops, and a file of the app whose path differs from it only in capitals, in a folder or in the file name, then a block `taken` with both; each. Without that file the delete is an action. Test: `test/scripts/kit-plan.test.ts`
 - **kit-update-apply/AC-21** — Given a plan with new schema files, then `generated` names the lock file, the route tree and the schema files, in this order. Test: `test/scripts/kit-plan.test.ts`
@@ -385,7 +385,7 @@ The command fetches both releases from the starter repository and runs the scrip
 **Two PRs.** 2a is the command with its guard and its proof: AC-1 to AC-32 and AC-36 to AC-42 (39). 2b lets everything point to it: AC-33 to AC-35 (3). Between the two `main` is sound: the command works and its own landing document describes it, while the other docs still say less than is true. No kit release goes out before 2b is on `main`, because the message of `check:kit` comes from the release. Ticket 59 says so too.
 The guard is in 2a and not later: from the first commit that can write, it asks.
 
-**Permanent.** The criteria above, offline, on the harness of `test/scripts/kit-update-fixture.ts`. Before the tests the developer puts `kit-plan-read.mjs` and `kit-plan-apply.mjs` there as stubs with the signatures above, and exit code 2. AC-5, AC-29 and the last part of AC-16 can pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-19, AC-22, AC-30 to AC-32, AC-34 and AC-35.
+**Permanent.** The criteria above, offline, on the harness of `test/scripts/kit-update-fixture.ts`. Before the tests the developer puts `kit-plan-read.mjs` and `kit-plan-apply.mjs` there as stubs with the signatures above, and exit code 2. AC-5, AC-29, the last part of AC-16, and the cases with `pnpm` of AC-26 and AC-28 can pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-19, AC-22, AC-30 to AC-32, AC-34 and AC-35.
 
 Commands: `pnpm exec vitest run test/scripts/kit-plan*.test.ts test/scripts/kit-update*.test.ts test/scripts/check-kit*.test.ts test/scripts/starter-renovate.test.ts test/starter/guard*.test.ts test/docs/kit-update-route.test.ts`, then `pnpm typecheck`, `pnpm lint` and `pnpm ratchet`.
 
@@ -397,7 +397,7 @@ Commands: `pnpm exec vitest run test/scripts/kit-plan*.test.ts test/scripts/kit-
 
 Decided by the owner on 27 December 2026: an agent in an app asks for every update that is carried out; showing the plan may stay free.
 
-The owner has not decided the three below, and can still change each one. The PR names them. OV-1 was chosen by the main session on the recommendation of the architect; OV-2 and OV-3 follow that recommendation and are asked before the build.
+The owner has not decided the three below, and can still change each one. The PR names them. OV-1 was chosen by the main session on the recommendation of the architect; OV-2 and OV-3 follow that recommendation; the owner was told of OV-2 on 27 December 2026.
 
 - **OV-1 ✅ decided by the main session** — After `--apply` two or three commands remain: install the packages, build the route tree and, for a new migration, make the schema. The command does not run them, it names them in the right order. They need the network, docker or code of the app, and when one fails a good update would be undone or left half done. It costs an agent a few commands per update. Running them inside the command later needs a new launcher: the contract passes only `PATH`, `TMPDIR` and the git directory, so no home folder, no proxy and no worktree.
 - **OV-2 ✅ by recommendation** — In a session with a sandbox the owner types one line in a terminal of their own: `git switch kit-update/<tag>`. The branch replaces the rules and the guard of the agent itself, and the other way is a right for the agent to write those outside its sandbox.
