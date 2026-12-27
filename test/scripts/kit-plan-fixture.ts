@@ -271,9 +271,9 @@ const SCHEMA_COMMAND =
   'pnpm db:generate; without docker: commit, push, open the PR, and run pnpm schema:from-ci after a red check:snapshot';
 
 export const made = (schema = false): Plan['generated'] => [
-  ...(schema ? [{ files: ['db/schema.snapshot.sql', 'src/api/db/schema.ts'], command: SCHEMA_COMMAND }] : []),
   { files: ['pnpm-lock.yaml'], command: 'pnpm install' },
   { files: ['src/web/routeTree.gen.ts'], command: 'pnpm exec vite build' },
+  ...(schema ? [{ files: ['db/schema.snapshot.sql', 'src/api/db/schema.ts'], command: SCHEMA_COMMAND }] : []),
 ];
 
 export function written(next: Built, file: string, why: Why): Action {

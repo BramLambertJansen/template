@@ -714,3 +714,50 @@ describe('the order of the actions', () => {
     ]);
   });
 });
+
+describe('a delete that a Mac reads as more', () => {
+  const dropped = 'docs/dropped.md';
+  const old = with_({ [dropped]: kit('dropped\n') });
+  const drops = (file: string, of: string, line = `${file}: the kit drops this file, and this app also has ${of}`) => ({
+    path: file,
+    why: 'taken' as const,
+    line: `${line}, which a Mac reads as the same file. Rename yours first.`,
+  });
+
+  test.each([
+    { where: 'in the file name', of: 'docs/Dropped.md' },
+    { where: 'in a folder', of: 'Docs/dropped.md' },
+  ])('kit-update-apply/AC-20: a file of the app that differs in capitals $where is a block taken', ({ of }) => {
+    const at = kp.scene({ old, next: base(), app: { [of]: 'mine\n' } });
+
+    is(at, { blocks: [drops(dropped, of)] });
+  });
+
+  test('kit-update-apply/AC-20: a name that differs in its Unicode form is read as the same file too', () => {
+    const file = 'docs/caf\u00e9.md';
+    const at = kp.scene({
+      old: with_({ [file]: kit('dropped\n') }),
+      next: base(),
+      app: { 'docs/cafe\u0301.md': 'mine\n' },
+    });
+    const line = 'docs/caf\\u{e9}.md: the kit drops this file, and this app also has docs/cafe\\u{301}.md';
+
+    is(at, { blocks: [drops(file, '', line)] });
+  });
+
+  test('kit-update-apply/AC-20: without such a file the delete is an action', () => {
+    const at = kp.scene({ old, next: base(), app: { 'docs/own.md': 'mine\n' } });
+
+    is(at, { deletes: [dropped] });
+  });
+});
+
+test('kit-update-apply/AC-21: new schema files are named behind the lock file and the route tree', () => {
+  const at = kp.scene({ old: fx.without(base(), 'db/schema.snapshot.sql') });
+
+  expect(at.plan.generated.map((one) => one.files)).toStrictEqual([
+    ['pnpm-lock.yaml'],
+    ['src/web/routeTree.gen.ts'],
+    ['db/schema.snapshot.sql', 'src/api/db/schema.ts'],
+  ]);
+});

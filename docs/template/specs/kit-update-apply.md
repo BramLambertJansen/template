@@ -346,7 +346,7 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 | [check-kit](check-kit.md), "Output", the line for a newer tag | the line above | 2b |
 | [check-kit-shared](check-kit-shared.md), "Renovate in the app" | the note names the command | 2b |
 
-**Existing tests that change**, because this spec changes the behaviour: in 2a `test/scripts/kit-update-ships.test.ts` (AC-72, AC-74, AC-75), `test/scripts/kit-update-trust.test.ts` (the text of R1), `test/scripts/kit-plan-show.test.ts` and `test/scripts/kit-plan.test.ts` (the order of `generated` and the last line), and the fixtures `test/scripts/kit-update-fixture.ts` and `test/scripts/kit-plan-fixture.ts` (the modules and those texts). In 2b `test/scripts/check-kit-fixture.ts` and `test/scripts/starter-renovate.test.ts`. The other tests of kit-update stay as they are: that is the proof that showing the plan still writes nothing.
+**Existing tests that change**, because this spec changes the behaviour: in 2a `test/scripts/kit-update-ships.test.ts` (AC-72, AC-74, AC-75), `test/scripts/kit-update-trust.test.ts` (the text of R1), `test/scripts/kit-plan-show.test.ts` (also AC-53: a new release with a hostile name is N6 now, so its names stand in the old release and show under "Deleted") and `test/scripts/kit-plan.test.ts` (the order of `generated` and the last line), and the fixtures `test/scripts/kit-update-fixture.ts` and `test/scripts/kit-plan-fixture.ts` (the modules and those texts). In 2b `test/scripts/check-kit-fixture.ts` and `test/scripts/starter-renovate.test.ts`. The other tests of kit-update stay as they are: that is the proof that showing the plan still writes nothing.
 
 **Docs, 2a.** The section in `starter/docs/landing-boundary.md` becomes:
 
