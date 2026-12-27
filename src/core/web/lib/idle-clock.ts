@@ -73,9 +73,16 @@ export function clearIdleKey(): void {
   }
 }
 
-// Writes `stay` in the key unless it is there (spec stay-signed-in); storage that refuses is no error.
+// Another window only hears a removal when the key was there, also when no window has an idle time (spec
+// stay-signed-in). The text is of no other shape, so it counts as no key, and nothing is decided on it.
+const STAY_VALUE = 'stay';
+
 export function writeStayKey(): void {
-  throw new Error('not implemented');
+  try {
+    if (localStorage.getItem(STORAGE_KEY) !== STAY_VALUE) localStorage.setItem(STORAGE_KEY, STAY_VALUE);
+  } catch {
+    // Storage does not work, so there is no key to hear about.
+  }
 }
 
 interface Clocks {
