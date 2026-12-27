@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { parseCommands, writeTargets } from '../../rails/hooks/lib/shell.mjs';
 import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
 import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
 import { ROLLEN, type Rol } from './rolhek-aanvalscorpus.ts';
@@ -835,5 +836,64 @@ describe('gate-launchers/AC-34 the network form reads the inner texts', () => {
 
     expect(expected).toHaveLength(1);
     expect(networkReasons('echo $(echo ")"; pnpm test:db)')).toStrictEqual(expected);
+  });
+});
+
+// ---------- AC-36, AC-37: in-place edits of sed and perl ----------
+
+const writesOf = (command: string): string[] => {
+  const [segment] = parseCommands(command);
+  return segment === undefined ? [`no segment: ${command}`] : writeTargets(segment).writes;
+};
+
+describe('gate-launchers/AC-36 an in-place edit with an attached or long script writes its files', () => {
+  const base = "sed -i 's/a/b/' lefthook.yml";
+
+  test.each([
+    'sed -i --expression=s/a/b/ lefthook.yml',
+    'sed -i --exp=s/a/b/ lefthook.yml',
+    'sed -i -es/a/b/ lefthook.yml',
+    'sed -i -ne s/a/b/ lefthook.yml',
+    'sed -i --file=x.sed lefthook.yml',
+    'sed -i -fx.sed lefthook.yml',
+    'sed --in-place=.bak s/a/b/ lefthook.yml',
+    'sed --in-p s/a/b/ lefthook.yml',
+    'sed --i=.bak -es/a/b/ lefthook.yml',
+    'sed -ies s/a/b/ lefthook.yml',
+    'perl -0777pi -e s/a/b/ lefthook.yml',
+    "perl -i -pe's/a/b/' lefthook.yml",
+    'perl -pi -Es/a/b/ lefthook.yml',
+  ])('gate-launchers/AC-36 %s', (command) => {
+    expect(decision(base, 'developer').verdict).toBe('deny');
+    expect(writesOf(command)).toStrictEqual(['lefthook.yml']);
+    expect(lower(command, base, ROLLEN)).toStrictEqual([]);
+  });
+
+  test.each([
+    'sed -i -es/a/b/ lefthook.yml package.json',
+    'sed -i --expression=s/a/b/ lefthook.yml package.json',
+    "perl -i -pe's/a/b/' lefthook.yml package.json",
+  ])('gate-launchers/AC-36 both files after an attached script: %s', (command) => {
+    expect(writesOf(command)).toStrictEqual(['lefthook.yml', 'package.json']);
+  });
+
+  test.each(['perl -i x.pl -ne lefthook.yml', 'perl -pi - lefthook.yml'])(
+    'gate-launchers/AC-36 %s has lefthook.yml in writes',
+    (command) => {
+      expect(writesOf(command)).toContain('lefthook.yml');
+    },
+  );
+});
+
+describe('gate-launchers/AC-37 without in place an attached script writes nothing', () => {
+  test.each([
+    'sed -es/a/b/ lefthook.yml',
+    'sed -es/i/b/ lefthook.yml',
+    'sed --expression=s/a/b/ lefthook.yml',
+    'perl -pes/a/b/ lefthook.yml',
+    "perl -ne'print if /x/' lefthook.yml",
+    "perl -Mstrict -ne'print' lefthook.yml",
+  ])('gate-launchers/AC-37 %s', (command) => {
+    expect(writesOf(command)).toStrictEqual([]);
   });
 });
