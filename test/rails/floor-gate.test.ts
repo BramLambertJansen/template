@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import * as floor from '../../scripts/kit/floor.mjs';
 import { floorShape } from '../../scripts/kit/floor.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
 
@@ -311,23 +312,18 @@ describe('floor-gate/AC-8: a base with the first eight outcomes', () => {
   const eight = listOf(EIGHT, over);
   const ten = listWith(over);
   const dropped = listWith({ secrets: [tsEntry(['a'])] });
-  const dropLine = `secrets: ${TS_FILE}: test "b" dropped from the floor list`;
   const run = (base: unknown, head: unknown, over: { strict: boolean; body?: string }) =>
     floorGate({ base, head, read: readAll, body: null, ...over });
 
-  test.each([true, false])(
-    'floor-gate/AC-8: strict %s, without a drop there is no error and no notice, the new entries are no drop',
-    (strict) => {
-      expect(run(eight, ten, { strict })).toEqual({ errors: [], notices: [] });
-    },
-  );
-
-  test('floor-gate/AC-8: strict, a drop from one of the eight is the only error', () => {
-    expect(run(eight, dropped, { strict: true })).toEqual({ errors: [dropLine], notices: [] });
-  });
-
-  test('floor-gate/AC-8: not strict, a drop from one of the eight is the only notice', () => {
-    expect(run(eight, dropped, { strict: false })).toEqual({ errors: [], notices: [dropLine] });
+  test('floor-gate/AC-8: a base with only the first eight is refused with exactly its two lines, and no drop is reported', () => {
+    const declared = [
+      line(`secrets ${TS_FILE} "b" -- renamed`),
+      ...NEW_OUTCOMES.map((name) => line(`${name} ${SQL.file} -- reverted`)),
+    ].join('\n');
+    const refusal = { errors: NEW_OUTCOMES.map((name) => `base ${missingOutcome(name)}`), notices: [] };
+    expect(run(eight, dropped, { strict: true }), 'strict').toEqual(refusal);
+    expect(run(eight, dropped, { strict: false }), 'not strict').toEqual(refusal);
+    expect(run(eight, dropped, { strict: true, body: declared }), 'strict with Floor-drop lines').toEqual(refusal);
   });
 
   const swap = (names: readonly string[], at: number) =>
@@ -398,9 +394,19 @@ describe('floor-gate/AC-8: a base with the first eight outcomes', () => {
     },
   );
 
-  test('floor-gate/AC-8: floorShape checks against the outcomes it gets, by default the ten', () => {
+  test('floor-gate/AC-8: floorShape refuses a list with eight outcomes: the last two are missing', () => {
     expect(floorShape(listOf(EIGHT))).toEqual(NEW_OUTCOMES.map(missingOutcome));
-    expect(floorShape(listOf(EIGHT), EIGHT)).toEqual([]);
+  });
+
+  test('floor-gate/AC-8: floorShape takes only the list: the eight names as an extra argument change nothing', () => {
+    // Reflect.apply: the signature takes one argument, so a direct call with two would not type-check.
+    const errors: unknown = Reflect.apply(floorShape, undefined, [listOf(EIGHT), EIGHT]);
+    expect(errors).toEqual(NEW_OUTCOMES.map(missingOutcome));
+  });
+
+  test('floor-gate/AC-8: floor.mjs has one list of the ten outcomes and exports no FIRST_FLOOR_OUTCOMES', () => {
+    expect(floor.FLOOR_OUTCOMES).toEqual(ORDER);
+    expect(Object.keys(floor)).not.toContain('FIRST_FLOOR_OUTCOMES');
   });
 
   test.each(NEW_OUTCOMES)('floor-gate/AC-1: an entry dropped from %s is a drop that a line can declare', (name) => {
@@ -567,12 +573,12 @@ describe('floor-gate/AC-4: the CLI, node scripts/kit/floor-gate.mjs', () => {
 });
 
 describe('floor-gate/AC-8: the CLI on an eight-outcome base', () => {
-  test('floor-gate/AC-8: a pull_request run that adds the two outcomes exits 0 without findings', () => {
+  test('floor-gate/AC-8: a pull_request run against an eight-outcome base exits 1 with both base lines', () => {
     const authentication = FLOOR_FILES.map((file) => ({ file }));
     const base = `${JSON.stringify(listOf(EIGHT, { authentication }), null, 2)}\n`;
     const r = cli(repo({ base, head: BOTH }), { GITHUB_EVENT_NAME: 'pull_request' });
-    expect(r.out).not.toContain('check:floor: ');
-    expect(r.status).toBe(0);
+    expect(r.status).toBe(1);
+    for (const name of NEW_OUTCOMES) expect(r.out).toContain(`check:floor: base ${missingOutcome(name)}`);
   });
 });
 

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { answerCheck } from '../../rails/hooks/lib/signal-answers.mjs';
-import { FIRST_FLOOR_OUTCOMES } from '../../scripts/kit/floor.mjs';
+import { FLOOR_OUTCOMES } from '../../scripts/kit/floor.mjs';
 import { countsOf } from '../../scripts/kit/guard-shrink.mjs';
 import { PADCORPUS } from '../hooks/rolhek-padcorpus.ts';
 import { envWith } from '../support/env-pairs.ts';
@@ -531,7 +531,7 @@ describe('guard-shrink: base, order, answers', () => {
         "export const VLOER_EIGEN = Object.freeze(['.kit/floor.json']);",
         '',
       ].join('\n');
-    const base = [...FIRST_FLOOR_OUTCOMES];
+    const base = FLOOR_OUTCOMES.slice(0, 8);
     const listed = Object.fromEntries(base.map((name) => [name, ['test/keep.test.ts']]));
     const repo = makeRepo({
       'scripts/kit/floor.mjs': floor(base),
