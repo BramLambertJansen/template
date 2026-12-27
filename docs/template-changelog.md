@@ -16,6 +16,27 @@ notes are still open.
 
 Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 
+## [0.7.0] - 2026-12-27
+
+### Added
+
+- `pnpm kit:update template-v<x.y.z> --apply` now stores the text for the PR of the update beside the branch, as `refs/kit-update-text/<tag>`: `pr.md` (the part "When updating" of each newer release, what was chosen, and the files of the app that the kit changed) and `seed-files.diff`. The last lines of its output name both. Text from a release or from the app stands in a block and loses its meaning for GitHub. In an app, "Updating the kit" in `docs/landing-boundary.md` says to open the PR with that text (spec `kit-update-text`).
+- When a kit release changes `.github/ruleset.json`, the PR text of `pnpm kit:update` says what the owner does before and after landing, with the command. `node scripts/github-ruleset.mjs <owner>/<repo> --without <check> …` takes checks that the update drops out of the live ruleset and leaves the rest. In an app the guard hook now refuses to start that script, for every role: the owner runs it in a terminal of their own (spec `kit-update-text`).
+
+### Changed
+
+- The role gate of the kit refuses the list of forbidden commands of spec `guard-hard-core` (`docs/template/specs/guard-hard-core.md`): push to `main`, changes to `main` and `origin/main`, skipping hooks, writes into `.git/`, another repository or worktree, and `git -c push.…`.
+- The guard of an app (`starter/hooks/guard.mjs`) refuses the same list.
+- The role gate of the kit judges the command that a package launcher starts (`pnpm`, `npx`, `npm exec`, `yarn`, `bunx`, `mise exec`, `coproc`) as it judges that command itself, also when `xargs` or `find -exec` starts the launcher (spec `docs/template/specs/guard-package-launchers.md`). It refuses a segment that launches more than 32 commands.
+- The role gate accepts `git commit` with `--verbose`, `--no-verbose`, `--no-gpg-sign`, `--allow-empty-message`, `--reset-author` or `--no-status` before a message that starts with a dash.
+- In an app the production build is its own required check `build`. It was a step inside `typecheck`, so a failed build had the wrong name (spec `starter-build-check`, `starter/github/workflows/ci.yml`, `starter/github/ruleset.json`).
+
+### When updating
+
+- Has an own workflow a job named `build`? Give that job another name first: two checks with one name cannot be told apart.
+- The update adds the required check `build`. When and how the owner makes it required on GitHub stands in the text of the update PR. The command for it, `node scripts/github-ruleset.mjs <owner>/<repo>`, writes the whole `.github/ruleset.json`: when `check:kit` was taken out of the required checks because it does not start, add only `build` by hand (Settings, Rules, Rulesets, `main`, source GitHub Actions).
+- Once `build` is required on GitHub, a PR from before the update waits for `build` until `main` is merged into it.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added
