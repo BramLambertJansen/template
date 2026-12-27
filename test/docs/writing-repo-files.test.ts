@@ -14,7 +14,7 @@ const config = loadConfig(read('.claude/gates.json') ?? '');
 const BEFORE = '- Text for a commit or PR via';
 const NEW = '- Change the content of a repo file with Edit or Write';
 const AFTER = '- The Bash sandbox cannot write';
-const ITEM = `${NEW}, or with the existing command that generates it (a kit command, \`pnpm\` for the lockfile). The role gate does not see what your own script writes, so its question or refusal never comes. For one mechanical change over many files the main session may use its own script in \`$TMPDIR\`, never on a file where Edit asks or is refused: a path with \`altijdVragen\`, outside the template also \`voorReview\` (\`node scripts/kit/feiten.mjs pad <path>\`, one path per call), and among others ADRs, specs, migrations, generated files, \`test/rails/fixtures/**\`, \`test/setup/**\`, \`.env*\`, \`.git/\` and the paths of the next item. The script removes or skips no test. Then read \`git diff\` and name the script in the PR. In doubt: Edit.`;
+const ITEM = `${NEW}, or with the existing command that generates it (a kit command, \`pnpm\` for the lockfile). The role gate does not see what your own script writes, so its question or refusal never comes. For one mechanical change over many files the main session may use its own script in \`$TMPDIR\`, never on a file where Edit asks or is refused: a path with \`altijdVragen\`, outside the template also \`voorReview\` (\`node scripts/kit/feiten.mjs pad <path>\`, one path per call), and among others ADRs, specs, migrations, generated files, \`test/rails/fixtures/**\`, \`test/setup/**\`, \`.env*\`, \`.git/**\` and the paths of the next item. The script removes or skips no test. Then read \`git diff\` and name the script in the PR. In doubt: Edit.`;
 
 /** The list items of "Sandbox and role gate" in CLAUDE.md. */
 function items(): string[] {
@@ -108,7 +108,7 @@ const GROUPS = [
     change: { from: 'withdrawn', to: 'approved', before: SPEC },
     verdict: REFUSED,
   },
-  { named: '`.git/`', file: '.git/config', verdict: REFUSED },
+  { named: '`.git/**`', file: '.git/config', verdict: REFUSED },
 ];
 
 describe('writing-repo-files: what the level does not show', () => {
