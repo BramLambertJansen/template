@@ -69,11 +69,12 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   `git credential fill` for github.com yields nothing, `GH_TOKEN`, `GITHUB_TOKEN` and `SSH_AUTH_SOCK` are missing from the session environment, and the author of
   push and PR shows the App. Evidence: a sandbox test per point plus the output in a PR, confirmed by the owner. The bypass and
   ADR 0089 point 9 start only after this AC; step 3 does not depend on it.
-- **templateregime/AC-7** — Step 3, after AC-4 and AC-5: `.github/workflows/guard.yml` has no jobs `diff-guard`,
-  `agent-merge` and `document-status`; `document-status` is no longer in `requiredChecks` and the owner updates the ruleset
-  right after the merge; the scripts from "Also affects" are gone, and what ADR 0095 drops; `pnpm pr:merge` loses the content check (this part is
-  withdrawn by ADR 0093 point 3: the path check is back, spec agent-samenvoegen) and keeps head SHA, green checks and the mode `merge` from `.claude/gates.json` until ADR 0089 point 9 (the effect check is gone, ADR 0091).
-  Test: `test/scripts/schrap-documentbewaking-templateregime.test.ts`
+- **templateregime/AC-7** — Changed by ADR 0100 (point 4: that the scripts, jobs and exports of the document safeguards are gone was shown in the
+  PR that removed them): `.github/workflows/guard.yml` has only the job `check-core`; `document-status` is not in `requiredChecks`, and the ruleset
+  stays in step with the workflows; `pnpm pr:merge` does not judge the size of a PR (the rest of
+  the removed content check, the path check, is back: that part is withdrawn by ADR 0093 point 3, spec agent-samenvoegen) and keeps head SHA, green checks and the mode `merge` from `.claude/gates.json`.
+  Test: `test/scripts/guard-workflow.test.ts`, `test/scripts/github-ruleset.test.ts`,
+  `test/scripts/pr-merge-omvang-steekproef.test.ts`, `test/scripts/pr-merge.test.ts`
 
   | Part | Taken over by |
   |---|---|
@@ -107,9 +108,9 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   the ruleset of the app before the merge and name: the App on the app repo, the handle from `goedkeurders` in `CODEOWNERS`, an
   installation with `issues: write` on the template repo for lessons, and the paid plan for a ruleset on a
   private repo.
-- **templateregime/AC-13** — Step 3 removes the tests from "Also affects" that only test removed code, and from the mixed
+- **templateregime/AC-13** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Step 3 removes the tests from "Also affects" that only test removed code, and from the mixed
   tests only those cases; the list with reasons is in the PR (owner approval through this spec, R-TEST-02).
-  Test: `test/scripts/schrap-documentbewaking-templateregime.test.ts`
+  Test: `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn)
 - **templateregime/AC-14** — Withdrawn by ADR 0093 point 5 (the boundary check is gone; the merge script decides on the
   path table, spec agent-samenvoegen). Was: The merge script of the main session (`scripts/kit/pr-merge.mjs`, `beoordeelMerge`) merges only if
   GitHub really guards the boundary of ADR 0089 point 2 for whoever runs the script. After the mode check (the mode `eigenaar` still stops

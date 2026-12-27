@@ -10,7 +10,6 @@
     "test/rails/gate-fast-memory.test.ts": 3,
     "test/rails/gate-fast-waarschuwing.test.ts": 1,
     "test/rails/gate-fast.test.ts": 1,
-    "test/rails/gate-label-weg.test.ts": 1,
     "test/rails/gate-slow-ci.test.ts": 4,
     "test/rails/gate-slow.test.ts": 1,
     "test/rails/gates.test.ts": 1,
@@ -95,7 +94,6 @@
     "test/rails/gate-fast-memory.test.ts",
     "test/rails/gate-fast-waarschuwing.test.ts",
     "test/rails/gate-fast.test.ts",
-    "test/rails/gate-label-weg.test.ts",
     "test/rails/gate-slow-ci.test.ts",
     "test/rails/gate-slow.test.ts",
     "test/rails/gates.test.ts",
@@ -239,12 +237,6 @@
       {
         "ns": "schaduwmodus",
         "ac": 21
-      }
-    ],
-    "test/rails/gate-label-weg.test.ts": [
-      {
-        "ns": "compacte-kennisbasis-rails",
-        "ac": 14
       }
     ],
     "test/rails/gate-slow-ci.test.ts": [
@@ -1321,6 +1313,10 @@
     {
       "file": "test/rails/schaduw-termijn.test.ts",
       "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "test/rails/gate-label-weg.test.ts",
+      "reason": "it only stated that something removed is gone (ADR 0100 point 4)"
     }
   ]
 }

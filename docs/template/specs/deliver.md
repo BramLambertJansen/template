@@ -280,7 +280,7 @@ The tests on text check structure and key words; the literal blocks are compared
   | `test/rails/opleveren-skill.test.ts` | per assertion the file that holds the text; the four reasons in the core, "three times" and "gate path" in `pull-request.md`; the reason on repeated errors names the lesson step; leerlus/AC-3: the closing question in `cleanup.md`, the lesson step in `lessons.md`, no longer directly after each other |
   | `test/rails/opleveren-lesson-step.test.ts` | the step is read from `lessons.md`, without its number; the places that name the moment from `pull-request.md` and `cleanup.md` |
   | `test/rails/opleveren-leerpunt-melding.test.ts` | the number from `lessons.md`; the closing sentence is the last line of `cleanup.md`; the ban on showing the text over all five files |
-  | `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/rails/gedragsbaseline.test.ts`, `test/rails/leerlus-herzien.test.ts`, `test/rails/leerpunt-bewijs-weg.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/rails/leerpunt-sjabloon.test.ts` | path `lessons.md`, and the start of the step without `8. ` |
+  | `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/rails/gedragsbaseline.test.ts`, `test/rails/leerlus-herzien.test.ts`, `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn), `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/rails/leerpunt-sjabloon.test.ts` | path `lessons.md`, and the start of the step without `8. ` |
   | `test/rails/meting-stuurt.test.ts` | path `pull-request.md`; the assertion on `allowed-tools` goes with it |
   | `test/rails/guard-shrink-docs.test.ts`, `test/scripts/retro.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | path `pull-request.md` |
   | `test/rails/minimum-route-docs.test.ts` | paths `landing.md`, `cleanup.md` and `pull-request.md` |
@@ -290,7 +290,7 @@ The tests on text check structure and key words; the literal blocks are compared
   | `test/docs/github-route-docs.test.ts`, `test/docs/github-route-reply-docs.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | their file lists read `.claude/skills/*/*.md`, so the detail files stay checked; only wider |
   | `test/hooks/agents.test.ts`, `test/hooks/developer-skillrouter.test.ts` | the name in the list |
   | `test/rails/shared-skills.test.ts` | the made-up example of a one-sided skill |
-  | `test/docs/geen-externe-review-docs.test.ts`, `test/rails/review-checklists.test.ts`, `test/scripts/bijhalen.test.ts`, `test/scripts/gate-push.test.ts` | path only; they stay green without it, but would check a file that is gone |
+  | `test/docs/geen-externe-review-docs.test.ts` (withdrawn), `test/rails/review-checklists.test.ts`, `test/scripts/bijhalen.test.ts`, `test/scripts/gate-push.test.ts` | path only; they stay green without it, but would check a file that is gone |
   | `test/scripts/ratchet-modules-los.test.ts` | the second export of `old-rids` |
   | `test/scripts/leerpunt-hint.test.ts`, `test/rails/ontwerp-overnemen-skill.test.ts` | nothing: a made-up text and a comment |
 

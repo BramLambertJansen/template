@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { nummerUit, voorwaarden } from '../../scripts/kit/pr-merge.mjs';
 
@@ -71,6 +73,18 @@ const zet = (sleutel: string, waarde: unknown) => (w: Wereld) => {
 };
 
 describe('agent-samenvoegen/AC-8 pr:merge', () => {
+  // Moved from schrap-documentbewaking-templateregime.test.ts (ADR 0100 point 4): a push between the check and the merge
+  // must not be merged unchecked.
+  test('the merge call carries the checked head as condition of the squash merge', () => {
+    const script = readFileSync(path.join(import.meta.dirname, '../../scripts/kit/pr-merge.mjs'), 'utf8');
+    const call = /execFileSync\(\s*'gh',\s*\[([^\]]*)\]/g;
+    const merges = [...script.matchAll(call)].map((m) => m[1] ?? '').filter((args) => args.includes("'PUT'"));
+    expect(merges).toHaveLength(1);
+    expect(merges[0]).toContain('/pulls/${String(nummer)}/merge`');
+    expect(merges[0]).toContain("'merge_method=squash'");
+    expect(merges[0]).toMatch(/'-f',\s*`sha=\$\{head\}`/);
+  });
+
   test('all conditions fulfilled: no reason', () => {
     expect(redenen()).toBe('');
   });

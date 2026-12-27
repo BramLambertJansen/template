@@ -343,6 +343,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // `new-integration`, the only change in that file.
     // CHANGED (account-module/AC-41): the example of a route in both templates is src/api/routes/files.ts; were
     // dab3c1c3…0eb1 and 054e97f3…2a78.
+    // CHANGED (ADR 0100 point 4): the golden `specTemplate` (was 0265ecff…4984) follows the sentence that the absence of
+    // something removed is no criterion.
     expect(sha256(specTemplate)).toBe(GOLDEN['specTemplate']);
     expect(sha256(readFileSync(path.join(ROOT, 'scripts/kit/templates/spec.md.tmpl'), 'utf8'))).toBe(
       GOLDEN['specSkeletonTemplate'],

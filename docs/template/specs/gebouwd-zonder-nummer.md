@@ -450,7 +450,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - Probably affected, the build confirms per case: `test/rails/check-roadmap-bewijsvorm.test.ts`,
   `test/rails/check-roadmap.test.ts`, `test/hooks/rolhek-beslisroute.test.ts`, `test/rails/specarchief-document-state.test.ts`,
   `test/rails/bouwvorm-review.test.ts`, `test/rails/check-docs-dood-pad.test.ts`, `test/rails/specarchief-check-docs.test.ts`,
-  `test/rails/archief-check-docs.test.ts`, `test/rails/spec-en-bouw.test.ts`, `test/docs/vervallen-documenten-weg.test.ts`.
+  `test/rails/archief-check-docs.test.ts`, `test/rails/spec-en-bouw.test.ts`, `test/docs/vervallen-documenten-weg.test.ts` (withdrawn).
   Search: `git grep -l -e 'status: gebouwd' -e 'nog niet gebouwd' -e 'vergeten-gebouwd' -e 'inPrGebouwd' -- test`.
 
 **Rulebook, instructions and documents**
