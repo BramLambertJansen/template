@@ -319,6 +319,15 @@ function bornOn(mainCard) {
 }
 
 /**
+ * Whether every disk can hold this path under this name (spec kit-update-apply, "Names").
+ * @param {string} file
+ * @returns {boolean}
+ */
+export function isPlain(file) {
+  throw new Error(`not implemented: isPlain(${file})`);
+}
+
+/**
  * @param {Input} input `app` is the commit to update, `mainCard` the text of the birth card on `origin/main`
  * @returns {Plan}
  */
