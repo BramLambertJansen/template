@@ -1,7 +1,7 @@
 // A workaround in app code for a problem of the kit carries a marker in one fixed form, so that a later kit update can
 // list which workarounds may go (spec kit-lesson-marker, "The form"). Part of `lint` in an app; only `node:` modules and
 // kit-card.mjs. Every file of the app that git tracks is read from the worktree; the files of the kit are not.
-import { lstatSync, readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
 import { CLASSES_FILE, entriesOf, gitBytes, objectIn, shown } from './kit-card.mjs';
@@ -110,19 +110,31 @@ function trackedFiles(root) {
   return files;
 }
 
-/** The bytes of a tracked file; null when it is gone or a link. @param {string} full */
-function contentOf(full) {
-  let entry;
+/** A link is not followed, and a pipe in the place of a file does not keep the open waiting for a writer. */
+const OPEN = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
+// The path is gone, or it is a link.
+const PASSED_OVER = new Set(['ENOENT', 'ENOTDIR', 'ELOOP']);
+
+/** The descriptor of a tracked file; null when it is gone or a link. @param {string} full */
+function opened(full) {
   try {
-    entry = lstatSync(full);
+    return openSync(full, OPEN);
   } catch (error) {
-    const code = error instanceof Error && 'code' in error ? error.code : '';
-    if (code === 'ENOENT' || code === 'ENOTDIR') return null;
+    if (error instanceof Error && 'code' in error && PASSED_OVER.has(String(error.code))) return null;
     throw error;
   }
-  if (entry.isSymbolicLink()) return null;
-  if (!entry.isFile()) throw new Error('not a regular file');
-  return readFileSync(full);
+}
+
+/** The bytes of a tracked file, judged and read through one descriptor; null when it is gone or a link. @param {string} full */
+function contentOf(full) {
+  const file = opened(full);
+  if (file === null) return null;
+  try {
+    if (!fstatSync(file).isFile()) throw new Error('not a regular file');
+    return readFileSync(file);
+  } finally {
+    closeSync(file);
+  }
 }
 
 /** The classes of the files of the release. @param {string} root @param {ReadonlyMap<string, boolean>} files */

@@ -66,9 +66,9 @@ Git starts with the `PATH` of `cleanEnvironment()` in `scripts/kit/app-lesson.mj
 - a file with class `kit` or `generated` in the class file. Those explain the marker, or are made again. A file without a class is the app's; `seed` and `merged` are read;
 - Markdown (`.md`, in any case): it is prose, and the marker belongs in code;
 - a binary file;
-- a submodule (mode 160000 in the index) and a symbolic link (mode 120000 in the index, or a link by `lstat` in the worktree). Neither is followed. Only the path itself is judged: a folder above it that someone replaced by a link in the worktree is read through; git shows that change, and a checkout in CI cannot have it.
+- a submodule (mode 160000 in the index) and a symbolic link (mode 120000 in the index, or a link in the worktree). Neither is followed. Only the path itself is judged: a folder above it that someone replaced by a link in the worktree is read through; git shows that change, and a checkout in CI cannot have it.
 
-A tracked file that is gone from the worktree is passed over. A folder, or anything else that `lstat` calls no regular file, in the place of a tracked file ends the run as could not finish.
+A file is judged and read through one descriptor. One that is gone from the worktree is passed over. A folder, or anything else that is no regular file, in the place of a tracked file ends the run as could not finish.
 
 There is no list of exceptions.
 
