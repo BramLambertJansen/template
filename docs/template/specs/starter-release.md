@@ -154,7 +154,7 @@ Deleted:
 ````
 
 - An empty list reads `none`. A list shows at most 100 paths and then `and <n> more`.
-- Paths and notes stand in a fence that is longer than any run of backticks inside. Outside a fence GitHub would link `#123` to a PR of the starter, notify an `@name` and close
+- Paths and notes stand in a fence that is longer than any run of backticks inside (`fenced()` and `list()` of `scripts/kit/kit-pr-text.mjs`, shared with [kit-update-text](kit-update-text.md)). Outside a fence GitHub would link `#123` to a PR of the starter, notify an `@name` and close
   an issue on `Closes #…`.
 - The whole text is at most 60,000 characters (GitHub refuses above 65,536). Only the notes are cut, at the end of a line, followed below the fence by `Cut here; the whole text is in .kit/release-notes.md.`
 

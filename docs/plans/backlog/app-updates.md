@@ -166,7 +166,9 @@ an old updater does not stay in the way. Order:
 3. Any block stops the update with the full list and leaves the worktree as it was.
 4. With `--apply`: write the kit files, the merged files and `.kit/owned.json` as one commit on the new branch `kit-update/<tag>`.
 5. Name the commands that make the lockfile, route tree and schema again. The user runs them, and the checks of the PR follow.
-6. Prepare the PR text: release notes between the tags, versions that were chosen, and what the kit changed in seed files. Two changes
+6. `--apply` stores the PR text beside the branch, as `refs/kit-update-text/<tag>`: what the app may have to change (the part
+   "When updating" of the release notes between the tags, not the whole notes), the versions that were chosen, and what the
+   kit changed in seed files, with that difference as a file of its own (spec `kit-update-text`, piece 3a, built). Two changes
    do not take effect by landing alone, so the text gives the owner the exact steps:
    - **Ruleset changed:** a removed or renamed check leaves the live ruleset before landing, otherwise the PR can never be landed; a new
      check is added after it. `scripts/github-ruleset.mjs` now applies the whole file at once, so it gets a form for each of the two moments (59).
@@ -218,7 +220,7 @@ has the adopted hash is removed, in a commit of its own; an extension without ad
 `renovate.json` in the app reads the tag in `.kit/owned.json` and looks at the `template-v<x.y.z>` tags of the starter repository. A new release gives a
 PR in the app, and GitHub reports it like any other. That PR only changes the tag, so `check:kit` is red. Its text says not to land it, and it closes itself when the real update
 lands. No waiting time and no weekly schedule for this one, since the owner makes the release. Built in ticket 60
-([spec check-kit-shared](../../template/specs/check-kit-shared.md), "Renovate in the app"). The exact command, `pnpm kit:update <tag>` on a new branch from `main`, joins the message of `check:kit` in ticket 59, together with the command itself.
+([spec check-kit-shared](../../template/specs/check-kit-shared.md), "Renovate in the app"). The message of `check:kit` and the note on that PR name the command: `pnpm kit:update <tag> --apply` on a new branch from `main` (ticket 59).
 
 The kit release is found by a regex manager with the datasource `github-tags`; the versioning reads the whole tag, so a tag of another form is no release.
 Renovate must be switched on per app; that is a step in the setup.

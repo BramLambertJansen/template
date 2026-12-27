@@ -4,7 +4,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { deflateSync } from 'node:zlib';
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import * as fa from './kit-update-apply-fixture.ts';
 import * as fx from './check-kit-fixture.ts';
 import * as kp from './kit-plan-fixture.ts';
@@ -458,6 +458,11 @@ const TREE_DAMAGE: Record<string, () => Buffer> = {
 };
 
 describe('a folder of the update that the app holds damaged', () => {
+  // The fixture runs the whole update once; its time does not count for the first case.
+  beforeAll(() => {
+    large();
+  }, 60_000);
+
   const cases = Object.keys(FOLDERS_OF_THE_UPDATE).flatMap((folder) =>
     Object.keys(TREE_DAMAGE).map((how) => ({ folder, how })),
   );

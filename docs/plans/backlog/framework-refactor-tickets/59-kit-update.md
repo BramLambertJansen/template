@@ -32,15 +32,15 @@ Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command 
 - [x] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file, a
       changed seed file and an older kit migration. Zero app files change and the checks are green
 - [x] The update succeeds with the kit unreachable, also from N to N+2 with a release note, an adopted extension and a `db/init` step in N+1
-- [ ] `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` (both say "no update route yet") and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)
-- [ ] `check:kit` on a PR that only changes the tag, such as the notice of Renovate, names the exact command: `pnpm kit:update <tag>`, on a new branch from `main` (moved here from ticket 60, because the command did not exist yet). The note of the kit release in `starter/renovate.json` names it too
+- [x] `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` (both say "no update route yet") and the update procedure name this route for starter apps, and so does step 4 of `docs/operations/st-09-praktijkproef.md` (from ticket 45)
+- [x] `check:kit` on a PR that only changes the tag, such as the notice of Renovate, names the exact command: `pnpm kit:update <tag>`, on a new branch from `main` (moved here from ticket 60, because the command did not exist yet). The note of the kit release in `starter/renovate.json` names it too
 - [x] The writer refuses a path outside the worktree or in `.git`, or one that a Mac or Windows disk reads as another (`git~1`, a trailing space or dot, `C:`, an invisible character), and a delete never takes a file of the app that differs only in capitals
 
 **Piece 3**
 
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full
       `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0127 point 5)
-- [ ] The PR text has the release notes between the tags, the kit changes in seed files and what the plan names under "To know", such as a dependency that takes the higher version; the PR lands with the owner
+- [x] The PR text has the release notes between the tags, the kit changes in seed files and what the plan names under "To know", such as a dependency that takes the higher version; the PR lands with the owner (3a: of the notes only the part "When updating", spec kit-update-text, OV-1)
 - [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
       landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
       steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this
