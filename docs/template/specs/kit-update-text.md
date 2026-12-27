@@ -273,11 +273,11 @@ Fill in secrets from the secret manager, never here. The roles as they should be
 
 ### Lessons
 
-This part waits for the marker of ticket 61, piece 2 ([app-lessons](app-lessons.md), "Out of scope"). Its form is that of ADR 0127 point 5: `kit-lesson: #<nr>` and `kit-lesson: to-file`.
+The marker, its form and where it stands are those of [kit-lesson-marker](kit-lesson-marker.md). `markersIn()` of `scripts/kit/lesson-marker.mjs` reads them; this part has no reader of its own.
 
 **What a release solves** stands in its notes, in a fixed phrase in an item: `solves lesson #<nr>`. No new key in a fragment and no new heading: the readers of the changelog stay as they are. A mention without that phrase means nothing: the changelog names dozens of lessons, mostly as a source. The skill `deliver` of the kit asks for the phrase in the fragment of a PR that closes a lesson.
 
-**What the app has.** Every line with a marker in the files of the app on `HEAD`: a path that the new release does not have, or has as seed. Not in kit, shared and generated files, and not in a file that is not UTF-8.
+**What the app has.** Every right marker in the files of the app on `HEAD`. Which files are read is said in kit-lesson-marker, "What is read", with the classes of the new release: own, seed and shared files, so also the marker in `keywords` of `package.json`; not kit and generated files, Markdown, a binary file, a link or a submodule. A marker in a wrong form is not listed: `lint` of the app is red on it.
 
 ````text
 Solved in this release; look whether the workaround can go:
@@ -342,8 +342,8 @@ Never sent to the kit; send it, or say why not:
 **3d: lessons**
 
 - **kit-update-text/AC-30** (risk) — Given `solves lesson #12` in `N+1` and `lesson #13` in `N+2`, and markers of both, then from `N` to `N+2` only that of 12 is named as solved, with its path, line and the kit of the card; from `N+1` neither. Test: `test/scripts/kit-lesson-markers.test.ts` (new)
-- **kit-update-text/AC-31** (risk) — Given `kit-lesson: to-file` in an own file and a seed file, then both are listed as never sent; in a kit, shared, generated or binary file, none; each. Test: `test/scripts/kit-lesson-markers.test.ts` (new)
-- **kit-update-text/AC-32** — Given `kit-lesson: #12a`, `kit-lesson:#12`, `kit-lesson: to-filet` and a number of eight digits, then none is a marker; each. Test: `test/scripts/kit-lesson-markers.test.ts` (new)
+- **kit-update-text/AC-31** (risk) — Given `kit-lesson: to-file` in an own file, a seed file and `keywords` of `package.json`, then each is listed as never sent; in a kit, generated, Markdown or binary file and behind a link, none; each. Test: `test/scripts/kit-lesson-markers.test.ts` (new)
+- **kit-update-text/AC-32** — Given `kit-lesson: #12a`, `kit-lesson:#12` and a second marker on one line, then none is listed, and a number of ten digits is; each. Test: `test/scripts/kit-lesson-markers.test.ts` (new)
 - **kit-update-text/AC-33** (risk) — Given a marker on a line with other text of the app, then the list has only the path, the line number and the lesson. Test: `test/scripts/kit-lesson-markers.test.ts` (new)
 - **kit-update-text/AC-34** — Given the skill `deliver` of the kit, then it asks for `solves lesson #<nr>` in the fragment of a PR that closes a lesson. Test: `test/rails/deliver-solves-lesson.test.ts` (new)
 
@@ -383,9 +383,9 @@ Never sent to the kit; send it, or say why not:
 
 **3b.** `starter/scripts/github-ruleset.mjs`, `starter/hooks/guard.mjs`. `starter/docs/landing-boundary.md`: under the third step of "When check:kit is broken on main", and in "Agent identity", that the guard refuses the script. `docs/nieuwe-app.md` 6.3 stays: the owner runs it there already. `docs/template-changelog.d/README.md`: a line that a fragment leaves the steps for the ruleset to the PR text, which gives them with their moment.
 
-**3c.** New `scripts/kit/kit-db-init.mjs` (new) (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/rollen.md`. AC-35 goes from this spec together with its test: AC-28 takes its place.
+**3c.** New `scripts/kit/kit-db-init.mjs` (new) (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/rollen.md`. AC-35 is withdrawn, with its id and its text behind `Was:`, and its test goes: AC-28 takes its place.
 
-**3d.** New `scripts/kit/kit-lesson-markers.mjs` (new) (pure; the same three lists), a line in `.claude/skills/deliver/lessons.md` of the kit and in `docs/template-changelog.d/README.md`.
+**3d.** New `scripts/kit/kit-lesson-markers.mjs` (new) (the two lists, from `markersIn()` of `scripts/kit/lesson-marker.mjs`; pure; the same three lists of the kit as in 3a), a line in `.claude/skills/deliver/lessons.md` of the kit and in `docs/template-changelog.d/README.md`.
 
 **Living specs**, changed by the main session:
 
@@ -419,7 +419,7 @@ Never sent to the kit; send it, or say why not:
 | 3a | the text and where it is | AC-1 to AC-14, AC-35, AC-37 and AC-38 (17) | the first update of a real repository (ticket 62) |
 | 3b | the ruleset | AC-15 to AC-22 (8) | the same: its second release adds a required check |
 | 3c | `db/init` | AC-23 to AC-29, AC-36 and AC-39 (9) | the first change in `db/init`. Last change with an effect: before 0.5.0. The pin in 3a is red at the next one |
-| 3d | lessons | AC-30 to AC-34 (5) | the first marker in an app; it cannot come before ticket 61, piece 2 |
+| 3d | lessons | AC-30 to AC-34 (5) | the first marker in an app |
 
 None of them has to wait for, or be in, the first release that holds the launcher: the text of an update is made by the release it goes to.
 

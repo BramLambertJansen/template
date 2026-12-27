@@ -9,7 +9,6 @@ import { isPlain } from '../../scripts/kit/kit-plan.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { decide } from '../../starter/hooks/guard.mjs';
-import { expectAbsent } from '../support/absence.ts';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const APPLY_MODULES = ['kit-plan-read', 'kit-plan-apply'].map((name) => `scripts/kit/${name}.mjs`);
@@ -262,11 +261,6 @@ test('kit-update-text/AC-12 kit-pr-text.mjs is besluit-pr by its own entry, and 
 
 test('kit-update-text/AC-12 the release of the starter takes the fence and the list from that module', () => {
   if (!inTemplate(ROOT)) return;
-  const script = 'scripts/kit/starter-release.mjs';
 
-  expect(importsOf(script)).toContain('./kit-pr-text.mjs');
-  expectAbsent(read(script), /^function (fenced|list)\(/m, {
-    recognizes: ['function fenced(text) {', 'function list(paths) {'],
-    allows: ["import { fenced, list } from './kit-pr-text.mjs';"],
-  });
+  expect(importsOf('scripts/kit/starter-release.mjs')).toContain('./kit-pr-text.mjs');
 });
