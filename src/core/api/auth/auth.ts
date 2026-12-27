@@ -73,6 +73,8 @@ export function createAuth(config: CreateAuthConfig) {
     // Cleanup of expired sessions, verifications and rate-limit rows (ADR 0050 point 3); only for the job
     // core.purge_auth.
     purgeExpired: createPurgeExpired(pool, config.sessionIdleSeconds),
+    // Stub (spec stay-signed-in): the real switch and refresh time come with the build; nothing reads it yet.
+    longSessions: { enabled: false, refreshSeconds: 0 },
   });
 }
 
@@ -88,6 +90,8 @@ export interface SessionInfo {
   // twoFactorEnabled of the user (spec accountbeheer-uitbreiding, AC-27). Optional: a gateway without a second
   // factor (testkit, stubs) leaves it out and that counts as false.
   readonly twoFactorEnabled?: boolean;
+  // The mark of the session (spec stay-signed-in); absent is false.
+  readonly staySignedIn?: boolean;
 }
 
 export interface SessionLookup {

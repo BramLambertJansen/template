@@ -52,6 +52,7 @@ function config(sessionIdleSeconds: number): ServerConfig<object, RoleOf<typeof 
   return {
     appName: 'Testapp',
     sessionIdleSeconds,
+    staySignedIn: false,
     devLogin: {
       roles,
       seedAccounts: {

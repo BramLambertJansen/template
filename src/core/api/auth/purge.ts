@@ -91,7 +91,10 @@ async function purgeBatch(
 export function createPurgeExpired(
   pool: Pool,
   idleSeconds: number = SESSION_IDLE_SECONDS,
+  // Stub (spec stay-signed-in): the switch, not used yet.
+  staySignedIn?: boolean,
 ): (signal?: AbortSignal) => Promise<PurgeReport> {
+  Boolean(staySignedIn); // stub: not used yet
   const shorten = (client: PoolClient) =>
     client.query(SHORTEN, [idleSeconds, idleSeconds + SHORTEN_MARGIN_SECONDS, MAX_PURGE_BATCH]);
   const purge = async (target: Target, signal: AbortSignal | undefined, before?: typeof shorten) =>

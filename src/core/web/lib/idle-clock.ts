@@ -73,6 +73,11 @@ export function clearIdleKey(): void {
   }
 }
 
+// Writes `stay` in the key unless it is there (spec stay-signed-in); storage that refuses is no error.
+export function writeStayKey(): void {
+  throw new Error('not implemented');
+}
+
 interface Clocks {
   readonly wallNow: () => number;
   readonly monotonicNow: () => number;

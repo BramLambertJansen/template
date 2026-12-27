@@ -115,7 +115,9 @@ export function createAuthApi(baseURL: string) {
 
   return {
     // 'totp': the admin has TOTP and must give the code first (no session yet). 'signed-in': session with strength password.
-    async signIn(email: string, password: string): Promise<SignInResult> {
+    // staySignedIn (spec stay-signed-in) on the three sign-in calls. Stub: not sent yet.
+    async signIn(email: string, password: string, staySignedIn?: boolean): Promise<SignInResult> {
+      Boolean(staySignedIn); // stub: not used yet
       const { data, error } = await getClient().signIn.email({ email, password });
       if (error !== null) fail('signIn', error);
       if ('twoFactorRedirect' in data && data.twoFactorRedirect === true) return 'totp';
@@ -123,13 +125,15 @@ export function createAuthApi(baseURL: string) {
       clearIdleKey();
       return 'signed-in';
     },
-    async verifyTotp(code: string): Promise<void> {
+    async verifyTotp(code: string, staySignedIn?: boolean): Promise<void> {
+      Boolean(staySignedIn); // stub: not used yet
       const { error } = await getClient().twoFactor.verifyTotp({ code });
       if (error !== null) fail('verifyTotp', error);
       clearIdleKey();
     },
     // Sign in with a recovery code instead of TOTP (ADR 0113): without trustDevice and disableSession (the server refuses those).
-    async verifyBackupCode(code: string): Promise<void> {
+    async verifyBackupCode(code: string, staySignedIn?: boolean): Promise<void> {
+      Boolean(staySignedIn); // stub: not used yet
       const { error } = await getClient().twoFactor.verifyBackupCode({ code });
       if (error !== null) fail('verifyBackupCode', error);
       clearIdleKey();

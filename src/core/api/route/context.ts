@@ -20,6 +20,8 @@ export interface RouteActor {
   // TOTP set up (twoFactorEnabled from the session); false when the gateway does not supply it
   // (spec accountbeheer-uitbreiding).
   readonly twoFactorEnabled: boolean;
+  // The mark of the session (spec stay-signed-in); absent is false.
+  readonly staySignedIn?: boolean;
 }
 
 // What prepare gets (spec bestandsopslag, "Route kit in twee fasen"): the validated input, the actor without a role

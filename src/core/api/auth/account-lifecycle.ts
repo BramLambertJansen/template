@@ -147,7 +147,11 @@ export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa)
     bindChallenge: (verification: Verification, context: object, write: (value: Verification) => Promise<unknown>) =>
       bindChallenge(state, verification, { context, write }),
     beforeEndpoint: (ctx: HookContext) => prepareChallenge(state, ctx),
-    afterEndpoint: (ctx: HookContext, now: number) => completeLogin(state, ctx, now),
+    // True when this request completed a sign-in (spec stay-signed-in). Stub: always false, nothing reads it yet.
+    afterEndpoint: async (ctx: HookContext, now: number): Promise<boolean> => {
+      await completeLogin(state, ctx, now);
+      return false;
+    },
   };
 }
 

@@ -88,6 +88,8 @@ export interface ServerConfig<Services, Name extends string> {
   // Idle time of a session in seconds (spec idle-sign-out). Required: an app that forgets it would run the server at
   // another time than the browser.
   readonly sessionIdleSeconds: number;
+  // The switch of "stay signed in on this device" (spec stay-signed-in). Required: an app that updates has to choose.
+  readonly staySignedIn: boolean;
   // One field, so TypeScript enforces that every role of the registry has a seed account.
   readonly devLogin: DevLoginConfig<Name>;
   // The account module as the app registers it; {} as mailTexts gives the kit texts.

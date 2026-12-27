@@ -18,7 +18,9 @@ export function accountRejection(user: object): 'blocked' | 'deactivated' | null
 }
 
 // ADR 0041 and 0043: the same decision for the app gateway and the direct Better Auth endpoints.
-export function sessionRejection({ session, user }: SessionFacts, now: number) {
+// staySignedIn: the switch (spec stay-signed-in). Stub: not used yet.
+export function sessionRejection({ session, user }: SessionFacts, now: number, staySignedIn?: boolean) {
+  Boolean(staySignedIn); // stub: not used yet
   if (now - session.createdAt.getTime() > SESSION_ABSOLUTE_SECONDS * 1000) return 'expired';
   const disabled = accountRejection(user);
   if (disabled !== null) return disabled;

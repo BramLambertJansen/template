@@ -48,6 +48,8 @@ export interface AuthConfig {
   // Idle time of a session in seconds (spec idle-sign-out); without it SESSION_IDLE_SECONDS. The cookie follows:
   // Better Auth sets its Max-Age to the same value.
   readonly sessionIdleSeconds?: number;
+  // The switch of "stay signed in on this device" (spec stay-signed-in); without it off.
+  readonly staySignedIn?: boolean;
   // Spec test-password-hashing: only tests pass this (the test module of this folder); without it Better Auth's default
   // scrypt applies.
   readonly passwordHashing?: TestPasswordHashing | undefined;

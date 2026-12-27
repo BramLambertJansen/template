@@ -146,6 +146,7 @@ function harness(env: Env = ENV, mailTexts: AccountMailTexts = {}) {
   const config = {
     appName: 'Testapp',
     sessionIdleSeconds: 43_200,
+    staySignedIn: false,
     devLogin: { roles, seedAccounts },
     // Another invitation path than the default, so that a default in the wiring stands out.
     account: { paths: defineAccountPaths({ invitation: '/welkom' }), mailTexts },
