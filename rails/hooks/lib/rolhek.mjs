@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, launchedCommands, ONZEKERE_TEKST, parseCommands, PNPM_OPTIONS_WITH_VALUE, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -1035,23 +1035,79 @@ function decideBash({ command, role, feiten, tmpdirVrij, onzeker, exact }, ctx, 
   // `cd .git && …` in the same command: the self-loading check (spec rolhek-vooraf AC-3) reads the words after it from that directory.
   const mappen = mapStand(command, ctx.cwd);
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
-    const { assignments, argv, pathWrappers, closed, chdir, locks, unknown } = splitCommand(parsed.words);
-    vangnetten({ parsed, argv, variabel, unknown }, role, decision);
-    forbidden({ assignments, argv, chdir, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
-    perMap(mappen.nu, (cwd, besluit) => zelfladend({ argv, redirects: parsed.redirects, locks, chdir, role, ruim: parsed.ruim === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdOnbekend: cwd === null }, besluit), decision);
+    const segment = { parsed, variabel, chdir: null, split: splitCommand(parsed.words) };
+    const { assignments, argv, pathWrappers, closed } = segment.split;
+    judgeCommand(segment, { role, ctx, mappen: mappen.nu }, decision);
+    // Before `naCd`: a launched command starts where its segment starts and moves no directory.
+    judgeLaunched({ parsed, variabel }, { role, ctx, mappen: mappen.nu }, decision);
     naCd({ parsed, argv }, mappen, ctx.root);
     ghIssue(argv, role, decision);
     if (role === 'reviewer')
       perMap(mappen.nu, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root: ctx.root, feiten, template: ctx.config.template?.repository }, besluit), decision);
     naScheiding(parsed.scheiding ?? '', mappen);
-    const targets = writeTargets(parsed);
-    for (const target of targets.writes) bashTarget({ file: target, kind: 'write', role }, ctx, decision);
-    for (const target of targets.deletes) bashTarget({ file: target, kind: 'delete', role }, ctx, decision);
-    const geopend = [...parsed.redirects, ...locks];
-    const eigenDoelen = targets.indexOnly === true ? geopend : targets.writes;
-    refuse(decision, 'archive-immutable', ...archiefViaBash(argv, { writes: eigenDoelen, redirects: geopend.length }, ctx));
-    for (const target of targets.trees ?? []) treeTarget({ file: target, kind: 'write', role }, ctx, decision);
-    for (const target of targets.deletes) treeTarget({ file: target, kind: 'delete', role }, ctx, decision);
+    judgeTargets(segment, { role, ctx }, decision);
+  }
+}
+
+/**
+ * A command to judge: a segment, or the command behind a package launcher in it. `chdir`: where its words start.
+ * @typedef {{ parsed: Command, variabel: string[], chdir: string | null, split: import('./shell.mjs').Split }} Judged
+ */
+
+/**
+ * The rules on the command word and what it gets.
+ * @param {Judged} judged
+ * @param {{ role: string, ctx: Ctx, mappen: readonly (string | null)[] }} where
+ * @param {Decision} decision
+ */
+function judgeCommand({ parsed, variabel, split }, { role, ctx, mappen }, decision) {
+  const { assignments, argv, chdir, locks, unknown } = split;
+  vangnetten({ parsed, argv, variabel, unknown }, role, decision);
+  forbidden({ assignments, argv, chdir, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
+  perMap(mappen, (cwd, besluit) => zelfladend({ argv, redirects: parsed.redirects, locks, chdir, role, ruim: parsed.ruim === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdOnbekend: cwd === null }, besluit), decision);
+}
+
+/**
+ * The rules on what the command writes or deletes.
+ * @param {Judged} judged @param {{ role: string, ctx: Ctx }} where @param {Decision} decision
+ */
+function judgeTargets({ parsed, chdir, split }, { role, ctx }, decision) {
+  const { argv, locks } = split;
+  const targets = writeTargets(parsed, chdir);
+  for (const target of targets.writes) bashTarget({ file: target, kind: 'write', role }, ctx, decision);
+  for (const target of targets.deletes) bashTarget({ file: target, kind: 'delete', role }, ctx, decision);
+  const geopend = [...parsed.redirects, ...locks];
+  const eigenDoelen = targets.indexOnly === true ? geopend : targets.writes;
+  refuse(decision, 'archive-immutable', ...archiefViaBash(argv, { writes: eigenDoelen, redirects: geopend.length }, ctx));
+  for (const target of targets.trees ?? []) treeTarget({ file: target, kind: 'write', role }, ctx, decision);
+  for (const target of targets.deletes) treeTarget({ file: target, kind: 'delete', role }, ctx, decision);
+}
+
+// Every launched command is judged over all its words; the bound keeps the hook within its time limit.
+const MAX_LAUNCHED = 32;
+
+/**
+ * The commands behind the package launchers of a segment get the same rules, without its redirects (spec
+ * guard-package-launchers). A reason that stands there already is not added again. Above the bound it refuses.
+ * @param {{ parsed: Command, variabel: string[] }} segment
+ * @param {{ role: string, ctx: Ctx, mappen: readonly (string | null)[] }} where
+ * @param {Decision} decision
+ */
+function judgeLaunched({ parsed, variabel }, where, decision) {
+  const starts = launchedCommands(parsed.words);
+  if (starts.length > MAX_LAUNCHED)
+    refuse(decision, 'hidden-command', `more than ${MAX_LAUNCHED} commands behind package launchers in one segment: the role gate ` +
+      'does not judge them all; forbidden, for every role. Route: split the command');
+  for (const { words, chdir } of starts.slice(0, MAX_LAUNCHED)) {
+    const at = parsed.words.length - words.length;
+    const tail = { ...parsed, words, patterns: (parsed.patterns ?? parsed.words).slice(at), redirects: [], inputs: [], kopieen: [] };
+    const judged = { parsed: tail, variabel, chdir, split: splitCommand(words, chdir) };
+    /** @type {Decision} */
+    const found = { deny: [], ask: [], context: [] };
+    judgeCommand(judged, where, found);
+    ghIssue(judged.split.argv, where.role, found);
+    judgeTargets(judged, where, found);
+    mergeRefusals(found, decision, { againstTarget: true });
   }
 }
 
@@ -2420,14 +2476,16 @@ const INDIRECT_LAUNCHERS = new Set([...COMMAND_WRAPPERS, 'git', 'eval', 'xargs',
  */
 function indirectForbidden(program, args, role) {
   const xargs = program === 'xargs' ? xargsCall(args) : null;
-  const execs = program === 'find' ? args.flatMap((arg, index) => (FIND_EXEC.has(arg) ? [args[index + 1] ?? ''] : [])) : [];
+  const execs = program === 'find' ? findCalls(args) : [];
+  const called = xargs === null || xargs.command === null ? [] : commandWords(xargs.words);
+  const executed = execs.flatMap(commandWords);
   /** @type {string[]} */
   const found = [];
-  const replaced = xargs !== null && xargs.command !== null &&
-    (!literalWord(xargs.command) || (xargs.replace !== null && xargs.command.includes(xargs.replace)));
-  if (replaced || execs.some((word) => !literalWord(word)))
+  const replace = xargs?.replace ?? null;
+  const replaced = called.some((word) => !literalWord(word) || (replace !== null && word.includes(replace)));
+  if (replaced || executed.some((word) => !literalWord(word)))
     found.push(`${program}: a command word that is not literal is forbidden, for every role`);
-  const launched = [xargs?.command ?? '', ...execs].map((word) => programName(word));
+  const launched = [...called, ...executed].map((word) => programName(word));
   if (launched.includes('gh'))
     found.push(`${program}: gh via xargs or find -exec evades the gh checks; forbidden, for every role (call gh directly)`);
   const launcher = launched.find((name) => INDIRECT_LAUNCHERS.has(name));
@@ -2444,24 +2502,53 @@ function indirectForbidden(program, args, role) {
 const XARGS_OPTIONS_WITH_VALUE = /^-[IJnLPsdEaRS]$/;
 
 /**
- * The command word of xargs and the replacement text (`-I %`, `-I%`, `-J %`, `-i`, `--replace[=R]`), or null.
+ * The command word of a command that another program starts, and that of every command a package launcher starts in it
+ * (spec guard-package-launchers).
+ * @param {readonly string[]} words
+ */
+function commandWords(words) {
+  return [words[0] ?? '', ...launchedCommands(words).map((start) => start.words[0] ?? '')];
+}
+
+/**
+ * The words of the command behind every `-exec` of find, up to its `;` or `{} +`. An `-exec` inside such a command is
+ * an argument of it: of that one only the word behind it, so no word is read twice. An `-exec` in front of a primary or
+ * operator is itself the value of another one (`-name -exec`), so it has no command that covers what follows.
  * @param {readonly string[]} args
- * @returns {{ command: string | null, replace: string | null }}
+ */
+function findCalls(args) {
+  const ends = (/** @type {string} */ word, /** @type {number} */ index) => word === ';' || (word === '+' && args[index - 1] === '{}');
+  let read = 0;
+  return args.flatMap((arg, index) => {
+    if (!FIND_EXEC.has(arg)) return [];
+    if (index < read || /^[-!(),]/.test(args[index + 1] ?? '')) return [[args[index + 1] ?? '']];
+    const end = args.findIndex((word, at) => at > index + 1 && ends(word, at));
+    read = end === -1 ? args.length : end;
+    return [args.slice(index + 1, read)];
+  });
+}
+
+/**
+ * The command of xargs (its word and all its words) and the replacement text (`-I %`, `-I%`, `-J %`, `-i`,
+ * `--replace[=R]`), or null.
+ * @param {readonly string[]} args
+ * @returns {{ command: string | null, words: readonly string[], replace: string | null }}
  */
 function xargsCall(args) {
   /** @type {string | null} */
   let replace = null;
+  const from = (/** @type {number} */ at) => ({ command: args[at] ?? null, words: args.slice(at), replace });
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
-    if (arg === '--') return { command: args[index + 1] ?? null, replace };
-    if (!arg.startsWith('-')) return { command: arg, replace };
+    if (arg === '--') return from(index + 1);
+    if (!arg.startsWith('-')) return from(index);
     if (/^-[IJ]./.test(arg)) replace = arg.slice(2);
     if (/^-[IJ]$/.test(arg)) replace = args[index + 1] ?? '';
     if (/^-i/.test(arg)) replace = arg.slice(2) || '{}';
     if (arg.startsWith('--replace')) replace = arg.split('=')[1] ?? '{}';
     if (XARGS_OPTIONS_WITH_VALUE.test(arg)) index += 1;
   }
-  return { command: null, replace };
+  return from(args.length);
 }
 
 /** @typedef {{ program: string, args: readonly string[], expanded: readonly string[] }} Invocation */
@@ -2560,8 +2647,6 @@ function wholeRepoFormat(program, args) {
   });
   return index !== -1 && writes(args.slice(index + 1));
 }
-
-const PNPM_OPTIONS_WITH_VALUE = new Set(['-C', '--dir', '-F', '--filter', '--filter-prod', '--reporter', '--loglevel', '--workspace-concurrency', '--test-pattern', '--changed-files-ignore-pattern']);
 
 /**
  * The pnpm command with its arguments, after the pnpm options and `run` (`pnpm -s --dir . run format` → `['format']`).
@@ -2832,7 +2917,7 @@ const COMMIT_VALUE_FLAGS = new Set(['m', 'F', 'C', 'c', 't']);
 
 const COMMIT_VALUE_LONG = ['--message', '--file', '--author', '--date', '--template', '--reuse-message'];
 /** Never takes the next word, so the option behind it is read as usual. */
-const COMMIT_PLAIN_LONG = ['--amend', '--no-edit', '--signoff', '--quiet', '--all', '--allow-empty'];
+const COMMIT_PLAIN_LONG = ['--amend', '--no-edit', '--signoff', '--quiet', '--all', '--allow-empty', '--verbose', '--no-verbose', '--no-gpg-sign', '--allow-empty-message', '--reset-author', '--no-status'];
 
 /**
  * `-n` in a cluster (`-an`, `-nm x`), not in the value of `-m`. Any other long option without `=` may or may not take

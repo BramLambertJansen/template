@@ -34,7 +34,7 @@ After each piece both guards work, so the work can stop there.
       layer (the sandbox, the permission list) stays. A difference on purpose stands in the list with its reason; what waits for another layer or a later piece
       is kept apart. For every other difference the stricter verdict holds (spec `guard-hard-core`)
 - [x] The spec names the differences that stay, and the owner sees them before the push (27 December 2026)
-- [ ] A command behind a package launcher gets the verdict of that command
+- [x] A command behind a package launcher gets the verdict of that command (spec `guard-package-launchers`)
 - [x] A command that is allowed in daily work stays allowed in both (`test/hooks/guard-hard-core.test.ts`, AC-4 and AC-5)
 
 **Piece 2**

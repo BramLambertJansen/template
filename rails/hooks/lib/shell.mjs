@@ -930,11 +930,12 @@ function namesVariable(launcher, word) {
  * `unknown`: the first option outside the launcher table, a word with `-` where the command is expected after a
  * launcher, or a word with `=` after `sudo --` (spec gate-launchers).
  * @param {readonly string[]} words
+ * @param {string | null} [from] the directory the words start in (`launchedCommands`); `chdir` begins there
  * @returns {Split}
  */
-export function splitCommand(words) {
+export function splitCommand(words, from = null) {
   /** @type {Split} */
-  const found = { assignments: [], argv: [], pathWrappers: [], closed: [], chdir: null, locks: [], unknown: null };
+  const found = { assignments: [], argv: [], pathWrappers: [], closed: [], chdir: from, locks: [], unknown: null };
   let index = 0;
   let launcher = '';
   while (index < words.length && found.unknown === null) {
@@ -965,10 +966,11 @@ export function splitCommand(words) {
  * counts (`cp -r x map`). `indexOnly`: the own targets (not the redirects) touch only the git index
  * (`git restore --staged`).
  * @param {Command} command
+ * @param {string | null} [from] the directory the words start in (`launchedCommands`)
  * @returns {Targets}
  */
-export function writeTargets(command) {
-  const { argv, chdir, locks } = splitCommand(command.words);
+export function writeTargets(command, from = null) {
+  const { argv, chdir, locks } = splitCommand(command.words, from);
   const [word = '', ...args] = argv;
   const targets = fileTargets(programName(word), args);
   // The command's own targets count from the directory the launcher sets; the shell opens redirects before it.
@@ -1321,4 +1323,206 @@ export function vergelijkWoorden(oud, nieuw) {
     }
   }
   return bevindingen;
+}
+
+export const PNPM_OPTIONS_WITH_VALUE = new Set(['-C', '--dir', '-F', '--filter', '--filter-prod', '--reporter', '--loglevel', '--workspace-concurrency', '--test-pattern', '--changed-files-ignore-pattern']);
+
+/**
+ * The options of one package launcher, each list separated by spaces; `dirs` take a value, the directory.
+ * @typedef {{ flags: string, values: string, dirs?: string }} PackageOptions
+ */
+/**
+ * What the next word without `-` is. `script`: a subcommand or the name of a program or script (pnpm, yarn); `run`:
+ * the name of a script; `command`: the command; `npm` and `mise`: only `exec` or `x` leads on; `tools`: the tools of
+ * `mise exec`, up to `--`.
+ * @typedef {'script' | 'run' | 'command' | 'npm' | 'mise' | 'tools'} Phase
+ */
+const PNPM = {
+  flags: '-s --silent -y --yes --bail --no-bail --if-present -r --recursive -w --workspace-root',
+  values: [...PNPM_OPTIONS_WITH_VALUE, '--package'].join(' '),
+  dirs: '-C --dir',
+};
+const NPM = {
+  flags: '-y --yes --no --no-install -q --quiet -s --silent',
+  values: '--package -w --workspace -C --prefix --registry --loglevel',
+};
+// `-p` takes a value behind npx, not behind npm.
+const NPX = { ...NPM, values: `-p ${NPM.values}` };
+const YARN = { flags: '-s --silent', values: '-p --package --registry', dirs: '--cwd' };
+const BUNX = { flags: '--bun --no-install --silent --verbose', values: '-p --package --registry --env-file', dirs: '--cwd' };
+const MISE = { flags: '-q --quiet -v --verbose -y --yes --silent', values: '-E --env -j --jobs', dirs: '-C --cd' };
+
+/** @type {ReadonlyMap<string, { options: PackageOptions, phase: Phase }>} */
+const PACKAGE_LAUNCHERS = new Map([
+  ['pnpm', { options: PNPM, phase: 'script' }],
+  ['pnpx', { options: PNPM, phase: 'command' }],
+  ['yarn', { options: YARN, phase: 'script' }],
+  ['npx', { options: NPX, phase: 'command' }],
+  ['npm', { options: NPM, phase: 'npm' }],
+  ['bunx', { options: BUNX, phase: 'command' }],
+  ['mise', { options: MISE, phase: 'mise' }],
+]);
+// Commands of pnpm and yarn themselves that have the name of another program.
+const OWN_COMMANDS = new Set(['env', 'install', 'link', 'ln', 'rm', 'unlink']);
+// A directory that the shell still expands is not known here.
+const UNREADABLE_DIRECTORY = /[$`*?[{}]|^~/;
+
+/**
+ * A place in the line that is still to be read: a start, or the next word of a launcher. `outer` is the directory of
+ * the launchers around it, `own` the last one this launcher names.
+ * @typedef {{ start: true, at: number, outer: string | null }
+ *   | { start: false, at: number, outer: string | null, own: string | null, name: string, phase: Phase }} Reading
+ */
+
+/**
+ * The commands that a package launcher in these words starts, by their position (spec guard-package-launchers). Every
+ * place is read once, depth first and with the first reading of an option first.
+ * @param {readonly string[]} words
+ * @returns {{ words: string[], chdir: string | null }[]} `words`: a tail of `words`
+ */
+export function launchedCommands(words) {
+  /** @type {Map<number, string | null>} */
+  const starts = new Map();
+  const read = new Set();
+  const open = launcherAt(words, 0, null);
+  for (let next = open.pop(); next !== undefined; next = open.pop()) {
+    if (next.start) {
+      if (starts.has(next.at)) continue;
+      starts.set(next.at, next.outer);
+      open.push(...launcherAt(words, next.at, next.outer));
+    } else {
+      const key = `${next.name} ${next.phase} ${next.at}`;
+      if (read.has(key)) continue;
+      read.add(key);
+      // Reversed: the last one pushed is read first.
+      open.push(...readingsAfter(words, next).reverse());
+    }
+  }
+  return [...starts].sort(([one], [other]) => one - other).map(([at, chdir]) => ({ words: words.slice(at), chdir }));
+}
+
+/**
+ * The package launcher of the command at `from`, behind keywords, assignments and launchers of the shell.
+ * @param {readonly string[]} words @param {number} from @param {string | null} chdir
+ * @returns {Reading[]}
+ */
+function launcherAt(words, from, chdir) {
+  const split = splitCommand(words.slice(from), chdir);
+  const at = words.length - split.argv.length;
+  // A version behind the name (`pnpm@9`) counts as the name; an `@` in front is part of it.
+  const name = programName(words[at] ?? '').replace(/(?<=.)@.*$/s, '');
+  if (name === 'coproc') {
+    // With a name, the command starts at the keyword behind it; a name is no keyword itself.
+    const named = !SLEUTELWOORDEN.has(words[at + 1] ?? '') && SLEUTELWOORDEN.has(words[at + 2] ?? '');
+    const start = at + (named ? 2 : 1);
+    return start < words.length ? [{ start: true, at: start, outer: split.chdir }] : [];
+  }
+  const launcher = PACKAGE_LAUNCHERS.get(name);
+  if (launcher === undefined) return [];
+  return [{ start: false, at: at + 1, outer: split.chdir, own: null, name, phase: launcher.phase }];
+}
+
+/**
+ * What follows from the word at this place, the reading that counts first in front.
+ * @param {readonly string[]} words @param {Extract<Reading, { start: false }>} place
+ * @returns {Reading[]}
+ */
+function readingsAfter(words, place) {
+  const word = words[place.at];
+  if (word === undefined) return [];
+  if (word === '--') {
+    const at = place.at + 1;
+    if (place.phase !== 'tools') return [{ ...place, at }];
+    return at < words.length ? [{ start: true, at, outer: directoryAt(place) }] : [];
+  }
+  return word.startsWith('-') ? afterOption(words, place) : afterWord(word, place);
+}
+
+/** @param {{ outer: string | null, own: string | null }} place */
+function directoryAt({ outer, own }) {
+  return own === null ? outer : joinDir(outer, own);
+}
+
+/** @param {string} word @param {Extract<Reading, { start: false }>} place @returns {Reading[]} */
+function afterWord(word, place) {
+  const phase = phaseAfter(word, place.phase);
+  if (phase === null) return [];
+  if (phase === 'start') return [{ start: true, at: place.at, outer: directoryAt(place) }];
+  return [{ ...place, at: place.at + 1, phase }];
+}
+
+/**
+ * The phase behind this word; `start`: the command starts at it; null: the launcher starts no command here.
+ * @param {string} word @param {Phase} phase
+ * @returns {Phase | 'start' | null}
+ */
+function phaseAfter(word, phase) {
+  const exec = word === 'exec' || word === 'x';
+  const byName = /[$`]/.test(word) ? null : 'start';
+  switch (phase) {
+    case 'command':
+      return 'start';
+    case 'npm':
+      return exec ? 'command' : null;
+    case 'mise':
+      return exec ? 'tools' : null;
+    case 'tools':
+      return 'tools';
+    case 'run':
+      return byName;
+    default:
+      if (word === 'exec' || word === 'dlx') return 'command';
+      if (word === 'run' || word === 'run-script') return 'run';
+      return OWN_COMMANDS.has(word) ? null : byName;
+  }
+}
+
+/**
+ * The option at this place. One outside the table may or may not take the next word, so it gives both readings; so does
+ * one without a value in front of `true` or `false`.
+ * @param {readonly string[]} words @param {Extract<Reading, { start: false }>} place
+ * @returns {Reading[]}
+ */
+function afterOption(words, place) {
+  const word = words[place.at] ?? '';
+  const table = PACKAGE_LAUNCHERS.get(place.name)?.options ?? { flags: '', values: '' };
+  const { kind, attached } = packageOption(table, word);
+  const next = words[place.at + 1];
+  const skip = (/** @type {number} */ used, own = place.own) => ({ ...place, at: place.at + used, own });
+  // The `--` of `mise exec` ends its tools; no option takes it as a value.
+  const takesNext = !(place.phase === 'tools' && next === '--');
+  const separate = attached === null && takesNext;
+  if (kind === null || (kind === 'flag' && isBoolean(next))) return separate ? [skip(1), skip(2)] : [skip(1)];
+  if (kind === 'flag') return [skip(1)];
+  const used = separate ? 2 : 1;
+  if (kind === 'value') return [skip(used)];
+  return [skip(used, literalDirectory(attached ?? next))];
+}
+
+/** @param {string | undefined} word */
+function isBoolean(word) {
+  return word === 'true' || word === 'false';
+}
+
+/** The directory as written, or null. An empty one names none: joined with a path it would read as `/`. @param {string | undefined} dir */
+function literalDirectory(dir) {
+  return !dir || UNREADABLE_DIRECTORY.test(dir) ? null : dir;
+}
+
+/**
+ * @param {PackageOptions} table @param {string} word
+ * @returns {{ kind: 'flag' | 'value' | 'dir' | null, attached: string | null }} `attached`: the value in the word itself
+ */
+function packageOption({ flags, values, dirs = '' }, word) {
+  const has = (/** @type {string} */ list, /** @type {string} */ name) => list.split(' ').includes(name);
+  const long = word.startsWith('--');
+  // `-Csrc`: a short option with its value attached.
+  const short = !long && word.length > 2 && (has(values, word.slice(0, 2)) || has(dirs, word.slice(0, 2)));
+  const equals = long ? word.indexOf('=') : -1;
+  const name = short ? word.slice(0, 2) : word.slice(0, equals === -1 ? word.length : equals);
+  let attached = equals === -1 ? null : word.slice(equals + 1);
+  if (short) attached = word.slice(2).replace(/^=/, '');
+  if (has(dirs, name)) return { kind: 'dir', attached };
+  if (has(values, name)) return { kind: 'value', attached };
+  return { kind: has(flags, name) ? 'flag' : null, attached };
 }

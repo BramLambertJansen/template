@@ -276,7 +276,7 @@
     },
     {
       "path": "test/support",
-      "exclude": ["test/support/build-skill-checks.ts"]
+      "exclude": ["test/support/build-skill-checks.ts", "test/support/hard-core-tables.ts"]
     },
     {
       "path": "test/ui",

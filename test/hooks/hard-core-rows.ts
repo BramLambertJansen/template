@@ -42,7 +42,7 @@ export interface OrdinaryRow {
   readonly app: FourVerdicts;
 }
 
-export const SPECS: readonly string[] = ['guard-hard-core'];
+export const SPECS: readonly string[] = ['guard-hard-core', 'guard-package-launchers'];
 
 export const KIT_TEXTS: Readonly<Record<string, string>> = {
   K1: 'push to main is forbidden; open a PR',
@@ -84,6 +84,7 @@ export const REASONS: Readonly<Record<string, string>> = {
   'fetch-all': 'Fetching every branch of origin to its own place, as a plain fetch does; only from origin.',
   substitution:
     'A command inside a command. The kit judges the inner one, the app refuses every one: on purpose per profile.',
+  'app-asks': 'A form that the app does not know. The app is an allow-list: the user decides',
 };
 
 // ---------- the list, by category: refused by both guards for every role ----------
@@ -417,6 +418,22 @@ const DIFFERENCES: readonly HardCoreRow[] = [
   ]),
 ];
 
+/** Spec guard-package-launchers: the same shapes, under its own name. */
+const behindLaunchers = <T extends { readonly spec: string }>(rows: readonly T[]): T[] =>
+  rows.map((row) => ({ ...row, spec: 'guard-package-launchers' }));
+
+const LAUNCHED: readonly HardCoreRow[] = behindLaunchers(
+  differs(
+    {
+      reason: 'app-asks',
+      category: 'main',
+      kit: byId('git-command'),
+      app: [{ verdict: 'ask' }, { verdict: 'ask' }, { verdict: 'deny' }],
+    },
+    ['npm exec -- git push origin main', 'pnpm git push origin main', 'yarn git push origin main'],
+  ),
+);
+
 export const HARD_CORE: readonly HardCoreRow[] = [
   ...SECRETS,
   ...PUSH,
@@ -427,6 +444,7 @@ export const HARD_CORE: readonly HardCoreRow[] = [
   ...OUTSIDE,
   ...UNREADABLE,
   ...DIFFERENCES,
+  ...LAUNCHED,
 ];
 
 // ---------- ordinary work ----------
@@ -520,4 +538,49 @@ export const ORDINARY: readonly OrdinaryRow[] = [
   ]),
   ...ordinary('ADDD', 'QQDD', ['git merge --ff-only origin/main', 'git merge --no-commit origin/main']),
   ...ordinary('QDDD', 'QQDD', ['pnpm format', 'git config core.pager x']),
+  // ---------- behind a package launcher (spec guard-package-launchers) ----------
+  ...behindLaunchers(
+    ordinary('AAAD', 'AAAD', [
+      'pnpm exec vitest run',
+      'pnpm exec vitest run test/x.test.ts',
+      'pnpm exec playwright test',
+    ]),
+  ),
+  ...behindLaunchers(
+    ordinary('AAAD', 'AADD', [
+      'pnpm exec vitest related --run src/a.ts',
+      'pnpm exec prettier --check src/a.ts',
+      'pnpm exec playwright show-trace x/trace.zip',
+      'pnpm exec vite build',
+      'pnpm exec cat docs/a.md',
+      'pnpm exec echo git push origin main',
+      'pnpm exec git status',
+      'npx --no-install vitest run',
+      'npx prettier --check a.ts',
+      'mise exec -- git status',
+      'mise exec -- pnpm check:roadmap',
+      'mise exec node@22 -- node scripts/kit/app-init.mjs',
+      'git fetch origin main && pnpm exec git switch --no-track -c feat/y origin/main',
+    ]),
+  ),
+  ...behindLaunchers(
+    ordinary('AAAD', 'QQDD', [
+      'pnpm vitest run test/x.test.ts',
+      'pnpm -C src exec vitest run a.test.ts',
+      'pnpm exec eslint --fix src/a.ts',
+      'pnpm exec prettier --write src/a.ts',
+      'pnpm exec tsc -b',
+      'pnpm exec lefthook install',
+      'mise exec -- pnpm exec lefthook install',
+      'mise exec -- pnpm --version',
+      'mise exec -- pnpm gate:fast',
+      'pnpm --filter x add zod',
+      'pnpm -w add zod',
+      'pnpm -r build',
+      'pnpm --filter x exec git status',
+      'pnpm --filter x exec vitest run a.test.ts',
+    ]),
+  ),
+  ...behindLaunchers(ordinary('ADDD', 'QQDD', ['pnpm --filter x lint --fix'])),
+  ...behindLaunchers(ordinary('QDDD', 'QQDD', ['mise exec -- pnpm format', 'pnpm exec git config core.pager x'])),
 ];
