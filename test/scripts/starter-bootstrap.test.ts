@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -10,7 +10,9 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 const REPO = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 const TOO_OLD = (versie: string) => `✗ Claude Code ${versie} is too old: the minimum is 2.1.314 → update Claude Code\n`;
-const UNREADABLE = '✗ Claude Code version unreadable: the minimum is 2.1.314 → update Claude Code\n';
+const UNREADABLE = '✗ Claude Code version unreadable: the minimum is 2.1.314 → run claude --version to see why\n';
+/** What the script itself needs: a folder of the system on PATH could hold a real `claude`. */
+const TOOLS = ['bash', 'dirname', 'sed', 'sort', 'head'];
 
 function stub(root: string, name: string, body: string) {
   const file = path.join(root, 'bin', name);
@@ -25,13 +27,14 @@ function run(claude?: string) {
   for (const folder of ['bin', 'scripts']) mkdirSync(path.join(root, folder));
   cpSync(path.join(REPO, 'starter/scripts/bootstrap.sh'), path.join(root, 'scripts/bootstrap.sh'));
   writeFileSync(path.join(root, 'log'), '');
+  for (const tool of TOOLS) symlinkSync(path.join('/usr/bin', tool), path.join(root, 'bin', tool));
   stub(root, 'mise', `printf '%s\\n' "$*" >> "$STUB_LOG"`);
   stub(root, 'bwrap', 'true');
   if (claude !== undefined) stub(root, 'claude', claude);
   const result = spawnSync('bash', [path.join(root, 'scripts/bootstrap.sh')], {
     cwd: root,
     encoding: 'utf8',
-    env: { HOME: root, PATH: `${root}/bin:/usr/bin:/bin`, STUB_LOG: path.join(root, 'log') },
+    env: { HOME: root, PATH: `${root}/bin`, STUB_LOG: path.join(root, 'log') },
   });
   return { ...result, mise: readFileSync(path.join(root, 'log'), 'utf8') };
 }

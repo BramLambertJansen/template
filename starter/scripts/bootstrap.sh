@@ -11,8 +11,11 @@ if command -v claude >/dev/null 2>&1; then
   # An unreadable version is empty here and sorts below the minimum.
   claude_version="$(claude --version 2>/dev/null | sed -nE '1s/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' || true)"
   if [[ "$(printf '%s\n' "$min_claude" "$claude_version" | sort -V | head -1)" != "$min_claude" ]]; then
-    found="${claude_version:+$claude_version is too old}"
-    echo "✗ Claude Code ${found:-version unreadable}: the minimum is $min_claude → update Claude Code" >&2
+    if [[ -n "$claude_version" ]]; then
+      echo "✗ Claude Code $claude_version is too old: the minimum is $min_claude → update Claude Code" >&2
+    else
+      echo "✗ Claude Code version unreadable: the minimum is $min_claude → run claude --version to see why" >&2
+    fi
     exit 1
   fi
 fi
