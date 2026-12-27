@@ -54,14 +54,17 @@ interface LifecycleState {
   readonly requiresMfa: RequiresMfa;
   readonly snapshots: WeakMap<object, LoginSnapshot>;
   readonly settingsOnly: WeakSet<object>;
+  readonly startedWithSession: WeakSet<object>;
 }
 
 async function prepareSession(
-  { snapshots }: LifecycleState,
+  { snapshots, startedWithSession }: LifecycleState,
   session: { readonly userId: string },
   ctx: SessionHookContext | null | undefined,
 ) {
   if (ctx === null || ctx === undefined) return;
+  // A second step that started with a session creates no session without it (spec accountstatus-en-laatste-login).
+  if (startedWithSession.has(ctx.context) && !ctx.context.session) unauthenticated();
   const user = await ctx.context.internalAdapter.findUserById(session.userId);
   if (user === null) unauthenticated();
   rejectAccount(user);
@@ -91,10 +94,12 @@ async function bindChallenge(
   });
 }
 
-async function prepareChallenge({ snapshots, settingsOnly, requiresMfa }: LifecycleState, ctx: HookContext) {
+async function prepareChallenge(state: LifecycleState, ctx: HookContext) {
+  const { snapshots, settingsOnly, startedWithSession, requiresMfa } = state;
   if (!SECOND_FACTOR_PATHS.has(ctx.path)) return;
   const existing = await getSessionFromCtx(ctx);
   if (existing !== null) {
+    startedWithSession.add(ctx.context);
     const alreadyMfa = 'sessionStrength' in existing.session && existing.session.sessionStrength === 'mfa';
     if (alreadyMfa || !(await requiresMfa(existing.user.id))) settingsOnly.add(ctx.context);
     return;
@@ -141,6 +146,7 @@ export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa)
     requiresMfa,
     snapshots: new WeakMap<object, LoginSnapshot>(),
     settingsOnly: new WeakSet<object>(),
+    startedWithSession: new WeakSet<object>(),
   };
   return {
     beforeSession: (session: { readonly userId: string }, ctx: SessionHookContext | null | undefined) =>
