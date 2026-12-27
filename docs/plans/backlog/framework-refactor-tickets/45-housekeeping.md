@@ -22,7 +22,7 @@
 - [ ] #710: land the grouped minor updates; nodemailer 11 apart, with `test:db`, from 29 December 2026
       (11.1.0 is 7 days old then). TypeScript 7 and Postgres 18 wait
 - [x] Betterleaks 2.0.3, with the new flags, config and hook in template and starter (spec `ci-bewijs`, AC-4 and AC-11 to AC-18; `test/rails/ci-scan.test.ts`,
-      `test/rails/secrets-hook.test.ts`)
+      `test/rails/scan-hook.test.ts`)
 - [ ] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
       the owner removed it. #1120
       stays open: look for a form that tells a cancelled run on an old SHA apart without letting it pass a required check

@@ -199,17 +199,17 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
 - **ci-bewijs/AC-13** — Given a repository with a staged line, another text for that line in the worktree, and the git settings `diff.external`,
   `diff.noprefix`, `diff.context=20`, `diff.interHunkContext=20`, `color.ui=always` and a textconv for that file, when the pre-commit job `secrets` of `lefthook.yml` runs under `sh`, then
   betterleaks gets on stdin an uncolored diff with `+++ b/<file>` and the staged line, without the worktree text and without a line of context, and the arguments `stdin`, `--git-diff`,
-  `-c scripts/kit/betterleaks.toml`, `--redact`, `--no-allow-signatures`, `--validate=false` and `--analyze=false`, and no other `--validate`, `--analyze`, `-v` or `-a`. Test: `test/rails/secrets-hook.test.ts`
+  `-c scripts/kit/betterleaks.toml`, `--redact`, `--no-allow-signatures`, `--validate=false` and `--analyze=false`, and no other `--validate`, `--analyze`, `-v` or `-a`. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-14** — Given a staged file, when betterleaks ends with exit 1, then the hook job does not end with exit 0; when betterleaks
-  ends with exit 0, it does. Test: `test/rails/secrets-hook.test.ts`
+  ends with exit 0, it does. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-15** — Given a `git diff` that fails and a betterleaks that ends with exit 0, when the hook job runs, then it does not end with
-  exit 0. Test: `test/rails/secrets-hook.test.ts`
+  exit 0. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-16** — The `run` line of the pre-commit job `secrets` is the same in `lefthook.yml` and `starter/lefthook.yml`, and the job has no
   other key than `name` and `run`, so no `glob` or `skip` can leave it out. This guards what is already so.
-  Test: `test/rails/secrets-hook.test.ts`
+  Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-17** — `scripts/kit/betterleaks.toml` holds, apart from comments, only `filter`, then `[extend]` with `useDefault = true`. The
   filter is one `matchesAny(finding.match, [...])` with exactly the two patterns of the local demo values that stand there now, both with `^` at the start. So
-  `[[allowlists]]`, `regexTarget` or a third exception makes the test red. Test: `test/rails/secrets-hook.test.ts`
+  `[[allowlists]]`, `regexTarget` or a third exception makes the test red. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-18** — Given the same two `run` blocks and each of the four events, when betterleaks ends with exit 1, then the block ends with
   exit 1. Test: `test/rails/ci-scan.test.ts`
 

@@ -120,7 +120,7 @@ function read(file: string): string {
 }
 
 function runHook({ scanExit = 0, brokenDiff = false }: Stubs = {}): Run {
-  const work = mkdtempSync(path.join(tmpdir(), 'secrets-hook-'));
+  const work = mkdtempSync(path.join(tmpdir(), 'scan-hook-'));
   try {
     const bin = path.join(work, 'bin');
     mkdirSync(bin);
