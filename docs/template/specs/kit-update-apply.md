@@ -306,7 +306,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 
 - **kit-update-apply/AC-33** (risk) — Given a PR that changes only the tag on the card to a newer one, and an update that leaves one kit file as it was, then `check:kit` is red with the line of "Also affects", with that tag in the command; each. Test: `test/scripts/check-kit-card.test.ts`
 - **kit-update-apply/AC-34** — Given `starter/renovate.json`, then the note of the kit release is that of "Also affects", and the file equals its derivation. Test: `test/scripts/starter-renovate.test.ts`
-- **kit-update-apply/AC-35** — Given `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` and `docs/operations/st-09-praktijkproef.md`, then each names `pnpm kit:update`, and none holds "no update route". Test: `test/docs/kit-update-route.test.ts` (new)
+- **kit-update-apply/AC-35** — Given `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` and `docs/operations/st-09-praktijkproef.md`, then each names `pnpm kit:update`, and none holds "no update route". Test: `test/docs/kit-update-route.test.ts`
 
 ## Edge cases
 
@@ -357,7 +357,7 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 | [check-kit](check-kit.md), "Output", the line for a newer tag | the line above | 2b |
 | [check-kit-shared](check-kit-shared.md), "Renovate in the app" | the note names the command | 2b |
 
-**Existing tests that change**, because this spec changes the behaviour: in 2a `test/scripts/kit-update-ships.test.ts` (AC-72, AC-74, AC-75), `test/scripts/kit-update-trust.test.ts` (the text of R1), `test/scripts/kit-plan-show.test.ts` (also AC-53: a new release with a hostile name is N6 now, so its names stand in the old release and show under "Deleted") and `test/scripts/kit-plan.test.ts` (the order of `generated` and the last line), and the fixtures `test/scripts/kit-update-fixture.ts` and `test/scripts/kit-plan-fixture.ts` (the modules and those texts). In 2b `test/scripts/check-kit-fixture.ts` and `test/scripts/starter-renovate.test.ts`. The other tests of kit-update stay as they are: that is the proof that showing the plan still writes nothing.
+**Existing tests that change**, because this spec changes the behaviour: in 2a `test/scripts/kit-update-ships.test.ts` (AC-72, AC-74, AC-75), `test/scripts/kit-update-trust.test.ts` (the text of R1), `test/scripts/kit-plan-show.test.ts` (also AC-53: a new release with a hostile name is N6 now, so its names stand in the old release and show under "Deleted") and `test/scripts/kit-plan.test.ts` (the order of `generated` and the last line), and the fixtures `test/scripts/kit-update-fixture.ts` and `test/scripts/kit-plan-fixture.ts` (the modules and those texts). In 2b `test/scripts/check-kit-fixture.ts`, `test/scripts/starter-renovate.test.ts`, and `test/docs/new-app-from-starter.test.ts`, which asked both guides to say that there is no update route. The other tests of kit-update stay as they are: that is the proof that showing the plan still writes nothing.
 
 **Docs, 2a.** The section in `starter/docs/landing-boundary.md` becomes:
 

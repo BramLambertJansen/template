@@ -150,11 +150,13 @@ test('after the ruleset the playbook checks that it is active, that CODEOWNERS h
     expect(step.indexOf(text), text).toBeGreaterThan(script);
 });
 
-test('both guides say that an app from the starter has no update route yet', () => {
+// Spec kit-update-apply, "Docs, 2b": the route exists, so both guides name it where they used to say that there is none.
+test('both guides say up front how a newer kit release reaches an app from the starter', () => {
   for (const text of [start, playbook]) {
     const opening = flat(text.slice(0, text.indexOf('\n## Guidance')));
-    expect(opening).toMatch(/does not reach the app yet/);
-    expect(opening).toMatch(/There is no update route|there is no update route/);
+    expect(opening).toContain('pnpm kit:update <tag> --apply');
+    expect(opening).toContain('"Updating the kit"');
+    expect(opening).toContain('docs/landing-boundary.md');
   }
 });
 

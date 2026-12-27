@@ -825,7 +825,7 @@ const PUT_BACK =
   "What to do: put back what is the kit's: a file, or a key, line or entry in a shared file. Your own change goes beside it, in a file of the app, under a name of its own, or in an extension (docs/app-skills/). Does the kit itself lack something: stop and report it as a kit lesson, do not patch it here.";
 
 const newer = (tag: string): string =>
-  `What to do: this PR goes to a newer kit release, which is only right as a whole: every kit file, the kit's part of each shared file and the card as ${tag} has them, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`;
+  `What to do: this PR goes to a newer kit release, which is only right as a whole. On a new branch from main, run pnpm kit:update ${tag} --apply: it writes every kit file, the kit's part of each shared file and the card, with the birth hashes of main. Not meant as an update: put the card back as it is on main.`;
 
 /** Red with these differences, in this order; `update` is the newer tag that the PR goes to. */
 export function red(findings: readonly string[], to?: string): Outcome {

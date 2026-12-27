@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { STARTER, cardText, kitRepository } from '../../scripts/kit/kit-card.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { derivedOverlays } from '../../scripts/kit/starter-overlays.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Renovate in an app (spec check-kit-shared, "Renovate in the app"): what starter/renovate.json makes Renovate do. The
@@ -158,7 +159,7 @@ const KIT_RELEASE: Dep = {
   packageName: 'BramLambertJansen/app-starter',
 };
 const NOTE =
-  '> [!IMPORTANT]\n> This PR only reports a newer kit release. Do not land it: `check:kit` stays red on it, because an update is only right as a whole. It closes itself once the update is on `main`. Closing it by hand hides this release.';
+  '> [!IMPORTANT]\n> This PR only reports a newer kit release. Do not land it: `check:kit` stays red on it, because an update is only right as a whole. Do the update with `pnpm kit:update {{{newValue}}} --apply` on a new branch from `main`. It closes itself once the update is on `main`. Closing it by hand hides this release.';
 
 const OWN_PR = {
   groupName: null,
@@ -178,6 +179,18 @@ test('starter renovate: the kit release gets a PR of its own, at any time and wi
     expect(result, updateType).toMatchObject(OWN_PR);
     expect(result.enabled, updateType).not.toBe(false);
   }
+});
+
+test('kit-update-apply/AC-34: the note of the kit release names the command with the new tag', () => {
+  expect(effective({ ...KIT_RELEASE, updateType: 'minor' }).prBodyNotes).toStrictEqual([NOTE]);
+});
+
+test('kit-update-apply/AC-34: starter/renovate.json equals its derivation, which has the command', () => {
+  if (!inTemplate(REPO)) return;
+  const derived = derivedOverlays(REPO).find(({ overlay }) => overlay === 'starter/renovate.json')?.text ?? '';
+
+  expect(derived).toContain('`pnpm kit:update {{{newValue}}} --apply`');
+  expect(readFileSync(path.join(REPO, 'starter/renovate.json'), 'utf8')).toBe(derived);
 });
 
 test('starter renovate: a new major of the kit also gets that PR', () => {
