@@ -22,6 +22,8 @@ A release that apps have to take before a later one (spec `kit-update`, "The con
 
 A second run before landing changes nothing and prints the open PR. A release branch with another commit: the owner closes its PR and deletes the branch, then run the command again.
 
+**A release that adds another required check.** GitHub does not ask for it on the release PR yet: before step 4 the owner looks that it is green there. After step 4 the owner adds it in the starter: Settings, Rules, Rulesets, `main`, "Require status checks to pass", with source GitHub Actions. Not earlier: `main` does not have the job yet, so every other PR would wait for it. Not with `github-ruleset.mjs` while `check:kit` is not required there: that writes the whole file, so also `check:kit`. Afterwards the second command under "The kit check in the starter" lists the new check with `15368`.
+
 ## Before the kit tag
 
 Read `release.diff` of the trial, the whole of it. Step 3 pushes this content to the starter, which makes it public.

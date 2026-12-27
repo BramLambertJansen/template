@@ -12,7 +12,7 @@ Route: ultra (`starter/github/**` decides what guards `main` of an app). Source:
 
 In an app from the starter a failed production build is called `build` and not `typecheck`, and kit release 0.7.0 adds one required check, so that ticket 62 can show that step for real.
 
-- **`starter/github/workflows/ci.yml`**: `build` joins the matrix of job `fast`, after `typecheck`. The step `if: matrix.check == 'typecheck'` with `run: pnpm build` and its comment go (`:60-62`). Nothing else in the file changes.
+- **`starter/github/workflows/ci.yml`**: `build` joins the matrix of job `fast`, after `typecheck`. The step `if: matrix.check == 'typecheck'` with `run: pnpm build` and its comment go (`:60-62`). The matrix line becomes longer than Prettier allows and gets `# prettier-ignore` above it, because `check-kit/AC-34` and other tests read it as one line. Nothing else in the file changes.
 - **`starter/github/ruleset.json`**: `{ "context": "build", "integration_id": 15368 }`, after `typecheck`.
 - A type error turns both `typecheck` and `build` red, because `build` starts with `tsc -b`; a fault in the bundle turns `build` red and no longer `typecheck`; `image` builds the web app too, so it can be red as well. The price is one more job per run.
 
@@ -33,9 +33,9 @@ n/a — no routes.
 
 ## Acceptance criteria
 
-- **starter-build-check/AC-1** — Given `starter/github/workflows/ci.yml`, then `build` stands exactly once in the matrix of job `fast`, and in no other matrix. Test: `test/scripts/starter-build-check.test.ts` (new)
-- **starter-build-check/AC-2** — Given that file, then it has no `pnpm build` and no `matrix.check == 'typecheck'` (today `:60-62`), also not in a comment: `build` runs only through `pnpm "$SCRIPT"`, as the matrix entry of AC-1. Test: `test/scripts/starter-build-check.test.ts` (new)
-- **starter-build-check/AC-3** — Given `starter/github/ruleset.json`, then `build` stands exactly once in the required checks, with `integration_id` 15368. Test: `test/scripts/starter-build-check.test.ts` (new)
+- **starter-build-check/AC-1** — Given `starter/github/workflows/ci.yml`, then `build` stands exactly once in the matrix of job `fast`, and in no other matrix. Test: `test/scripts/starter-build-check.test.ts`
+- **starter-build-check/AC-2** — Given that file, then it has no `pnpm build` and no `matrix.check == 'typecheck'` (today `:60-62`), also not in a comment: `build` runs only through `pnpm "$SCRIPT"`, as the matrix entry of AC-1. Test: `test/scripts/starter-build-check.test.ts`
+- **starter-build-check/AC-3** — Given `starter/github/ruleset.json`, then `build` stands exactly once in the required checks, with `integration_id` 15368. Test: `test/scripts/starter-build-check.test.ts`
 
 What the two scripts run is pinned already, word for word: `starter-hollow-scripts/AC-6` (`test/scripts/starter-started-scripts.test.ts`). `typecheck` has no `vite build`, so a fault in the bundle cannot turn it red.
 
@@ -55,25 +55,15 @@ What the two scripts run is pinned already, word for word: `starter-hollow-scrip
 **1. `docs/operations/kit-release.md`**, a paragraph at the end of "A release". Today the page says only for `check:kit` how a check becomes required in the starter.
 
 ```markdown
-**A release that adds another required check.** GitHub does not ask for it on the release PR yet: before step 4 the owner looks that it is green there. After step 4 the owner adds it in the starter: Settings, Rules, Rulesets, `main`, "Require status checks to pass", with source GitHub Actions. Not earlier: `main` does not have the job yet, so every other PR would wait for it. Not with `scripts/github-ruleset.mjs` while `check:kit` is not required there: that writes the whole file, so also `check:kit`. Afterwards the second command under "The kit check in the starter" lists the new check with `15368`.
+**A release that adds another required check.** GitHub does not ask for it on the release PR yet: before step 4 the owner looks that it is green there. After step 4 the owner adds it in the starter: Settings, Rules, Rulesets, `main`, "Require status checks to pass", with source GitHub Actions. Not earlier: `main` does not have the job yet, so every other PR would wait for it. Not with `github-ruleset.mjs` while `check:kit` is not required there: that writes the whole file, so also `check:kit`. Afterwards the second command under "The kit check in the starter" lists the new check with `15368`.
 ```
 
-**2. The changelog fragment**, `docs/template-changelog.d/claude-project-thread-yc7yv4.md`:
+**2. The changelog fragment**, `docs/template-changelog.d/claude-project-thread-yc7yv4.md`; at the release its text moves to `docs/template-changelog.md`. Under "When updating" it says, in this order:
 
-```markdown
----
-kind: changed
----
-
-- In an app the production build is its own required check `build`. It was a step inside `typecheck`, so a failed build had the wrong name (spec `starter-build-check`, `starter/github/workflows/ci.yml`, `starter/github/ruleset.json`).
-
-### When updating
-
-- Before landing: the update adds the required check `build`. The owner looks that `build` is green on its PR: GitHub does not ask for it yet.
-- After landing: once the update is on `main`, the owner makes `build` required on GitHub: in a checkout of `main` after `git pull`, run `node scripts/github-ruleset.mjs <owner>/<repo>`. Earlier, every other PR would wait for a check that `main` does not have. That command writes the whole `.github/ruleset.json`: when `check:kit` was taken out of the required checks because it does not start, add only `build` by hand (Settings, Rules, Rulesets, `main`, source GitHub Actions).
-- A PR that was open before the update waits for `build` until `main` is merged into it.
-- An own workflow with a job named `build` gives that job another name first: two checks with one name cannot be told apart.
-```
+- Before landing: the owner looks that `build` is green on the update PR, because GitHub does not ask for it yet.
+- After landing: the owner runs `starter/scripts/github-ruleset.mjs` of the app in a checkout of `main`. It writes the whole ruleset file, so where `check:kit` was taken out because it does not start, only `build` is added by hand.
+- A PR from before the update waits for `build` until `main` is merged into it.
+- An own job named `build` gets another name first.
 
 **No other text changes.** `starter/docs/landing-boundary.md` stays true: it names no list of checks, "Setup" step 2 asks for equal names, and "Updating the kit" step 8 sends the owner to the steps of the update PR. `starter/docs/gouden-pad.md` lists the evidence a builder runs, "or the CI result"; `build` comes with that.
 
