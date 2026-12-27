@@ -95,6 +95,10 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   halfway (spec `accountstatus-en-laatste-login`, AC-29 to AC-38, `src/core/api/auth/account-lifecycle.ts`). The answer is
   401 `UNAUTHENTICATED`; the user signs in again.
 
+### Removed
+
+- The role gate no longer knows the role `docs`: its row leaves `schrijfrecht` in `.claude/gates.json` and its name leaves `rails/hooks/lib/rolhek.mjs` (spec `shared-agents`, AC-13 and AC-14). No agent had it any more. A subagent with that name now reads only, like every name the gate does not know, and a test keeps the roles of the gate equal to the files in `.claude/agents/`.
+
 ### Documentation
 
 - The page on how agents work (`docs/operations/agent-doorloop.md`) follows the steps of a piece of work and opens with a table per route: lite, full and
