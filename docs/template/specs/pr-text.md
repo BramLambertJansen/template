@@ -160,7 +160,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | `briefItems`, `briefGate` (`scripts/kit/brief-gate.mjs`) | Ends at the next heading. Without one, `</details>` after "Done when" is refused: red, no silent pass |
 | `leesLeerpuntSectie` (`scripts/kit/leerpunt.mjs:207`) | Skips a line of another form |
 | `hasSignal` (`scripts/kit/signal-search.mjs:19`), the retro filters in the skill `skill-sharpen` | Line by line, and from Retro to Checklist, an order that stays |
-| `declaredDrops` (`scripts/kit/floor-gate.mjs:69`), `declaresGrowth` (`scripts/kit/budget.mjs:174`) | Line by line, anywhere |
+| `declaredDrops` (`scripts/kit/floor-gate.mjs:62`), `declaresGrowth` (`scripts/kit/budget.mjs:174`) | Line by line, anywhere |
 
 `scripts/kit/retro-skills.mjs` reads transcripts, no PR text.
 

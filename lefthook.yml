@@ -10,7 +10,7 @@ pre-commit:
       glob: "*.{ts,tsx,js,mjs}"
       run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
     - name: secrets
-      run: mise exec -- betterleaks git -c scripts/kit/betterleaks.toml --pre-commit --staged --redact --no-banner --ignore-gitleaks-allow
+      run: mise exec -- bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ --unified=0 --inter-hunk-context=0 | betterleaks stdin -c scripts/kit/betterleaks.toml --git-diff --redact --no-banner --no-allow-signatures --validate=false --analyze=false --ignore-file='
 
 commit-msg:
   jobs:

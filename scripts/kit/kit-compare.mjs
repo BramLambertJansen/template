@@ -13,7 +13,8 @@ const KIT_FOLDERS = ['src/core/', 'scripts/kit/', 'rails/', '.claude/hooks/'];
 const MISE_PLACES =
   /^(?:\.?mise[^/]*|\.tool-versions|\.config\/mise[^/]*|(?:mise|\.mise|\.config\/mise)\/.*|\.config)$/s;
 // The places where a tool of the kit takes an own file instead of the kit's, with the word for the tool. Proven with the
-// tools themselves (spec check-kit-shared, "Own configs that hide one of the kit").
+// tools themselves (spec check-kit-shared, "Own configs that hide one of the kit"). Betterleaks 2 no longer loads its ignore
+// files by itself; the refusal stays (spec ci-bewijs, OV-5).
 const OWN_CONFIGS = /** @type {const} */ ([
   [/(?:^|\/)eslint\.config\.(?:js|mjs|cjs|ts|mts|cts)$/, 'ESLint'],
   [/(?:^|\/)(?:\.prettierrc(?:\.[^/]*)?|prettier\.config\.[^/]*|package\.yaml|\.editorconfig)$/, 'Prettier'],

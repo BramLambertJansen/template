@@ -444,15 +444,15 @@ export function kitExports(source: UiSource): Map<ts.Symbol, string[]> | undefin
 | 5 | hash again: every file of step 1 exists with the same sha256. New files under a kit pattern are only in `db/migrations/`. `git status` is clean, so a check changed nothing either | any other path is printed |
 | 6 | **counter-proof:** add one byte to `src/web/ui/kit.ts` (new) and run step 5 again | step 5 does **not** name that file |
 
-Every job does steps 1 to 3 and 5 itself. A job stops after 30 minutes (`.github/workflows/ci.yml:124`):
+Every job does steps 1 to 3 and 5 itself. A job stops after 30 minutes (`.github/workflows/ci.yml:129`):
 
 | Job | Step 4 | Estimate, with some 4 minutes for steps 1 to 3 |
 |---|---|---|
 | `test:db` | `pnpm test:db` | 8 minutes |
 | `ui:check` 1/2 and 2/2 | `pnpm ui:check`, each its half | 8 minutes |
-| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:69-72` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`; then step 6 | 12 minutes |
+| `check:snapshot` | first the cage as in `.github/workflows/ci.yml:72-75` (bubblewrap and its AppArmor profile), because `test:unit` refuses to start in CI without it (`test/setup/vermogen.ts:32`) and this job does not install it; then `pnpm lint`, `typecheck`, `test:unit`, `check:catalogus`; then step 6 | 12 minutes |
 
-The estimates start from the times in ADR 0076; the real ones go in the PR. When a check is red, the script copies `.runner-output/` of the proof app to that of the checkout, because the job uploads only that one (`ci.yml:165`).
+The estimates start from the times in ADR 0076; the real ones go in the PR. When a check is red, the script copies `.runner-output/` of the proof app to that of the checkout, because the job uploads only that one (`ci.yml:160`).
 
 | The app adds | Where |
 |---|---|
