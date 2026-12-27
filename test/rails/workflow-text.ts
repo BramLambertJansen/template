@@ -18,7 +18,7 @@ type Line = { text: string; number: number };
 const STEP_FORM = /^( *)- ([&*])([\w-]+)$/;
 const SCRIPT_ANCHOR = /^( *(?:- )?)run: &([\w-]+) \|$/;
 const SCRIPT_ALIAS = /^( *(?:- )?)run: \*([\w-]+)$/;
-const KEY = /^[^\s&*[{"'|>][^:]*: +/;
+const KEY = /^(?:"[^"]*"|'[^']*'|[^\s&*[{"'|>][^:]*): +/;
 const BLOCK_SCALAR = /^(?:&[\w-]+ +)?[|>][+-]?[1-9]?[+-]?$/;
 
 const fail = (line: number, message: string): never => {
@@ -76,7 +76,7 @@ function plain(state: State, { text, number }: Line, bare: string): void {
   const rest = bare.slice(prefix.length);
   const value = rest.replace(KEY, '');
   const flow = /^[[{]/.test(value) && /[[{,:] *[&*][\w-]/.test(value);
-  if (/^[&*]/.test(rest) || /^[&*]/.test(value) || rest.startsWith('<<:') || flow) {
+  if (/^[&*]/.test(rest) || /^[&*]/.test(value) || /^(["']?)<<\1:/.test(rest) || flow) {
     fail(number, `unknown form of anchor, alias or merge key: ${bare.trim()}`);
   }
   if (BLOCK_SCALAR.test(value)) state.block = { column: prefix.length };

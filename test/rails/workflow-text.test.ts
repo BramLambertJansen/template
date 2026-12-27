@@ -176,6 +176,8 @@ const FORMS = [
   { form: 'with: *x', input: [...ANCHOR, '      - uses: a/b@v1', '        with: *x'], line: 7 },
   { form: '[*x]', input: [...ANCHOR, '      - needs: [*x]'], line: 6 },
   { form: '{ a: *x }', input: [...ANCHOR, '      - env: { a: *x }'], line: 6 },
+  { form: '"with": *x', input: [...ANCHOR, '      - uses: a/b@v1', '        "with": *x'], line: 7 },
+  { form: "'<<': { a: b }", input: [...ANCHOR, '      - name: n', "        '<<': { a: b }"], line: 7 },
   { form: '<<: *x', input: [...ANCHOR, '      - name: n', '        <<: *x'], line: 7 },
   {
     form: 'an anchor inside an anchored step',
