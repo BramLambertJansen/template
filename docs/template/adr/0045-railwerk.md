@@ -17,7 +17,7 @@ Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccou
 Revised: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-24: point 6, the optional docs role goes (owner decision, ticket 86): no start in 129 pull requests with a count per role
-Revised: 2026-12-27: point 3, the minimum Claude Code version stands only in spec rolhek-dicht AC-3; no change in decision
+Revised: 2026-12-27: point 3 refers to spec rolhek-dicht AC-3 for the minimum Claude Code version; no change in decision
 
 Supersedes 0011, 0017, 0031,
 0032, 0033 and
