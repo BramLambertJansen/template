@@ -75,7 +75,10 @@ describe('with the switch off', () => {
       await t.markLong(browser);
       const session = await t.row(browser);
       expect(secondsBetween(session.expiresAt, Date.now())).toBeGreaterThan(ABSOLUTE - IDLE - 3700);
-      if (cleanedFirst) await t.auth.purgeExpired();
+      if (cleanedFirst) {
+        await t.auth.purgeExpired();
+        expect(await t.findRow(browser)).toBeUndefined();
+      }
 
       expect(await me(browser)).toMatchObject(UNAUTHENTICATED);
     },

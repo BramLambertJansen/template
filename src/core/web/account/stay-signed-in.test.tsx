@@ -149,6 +149,18 @@ describe('a tab with the choice', () => {
     expect(rendered.client.getMutationCache().getAll()).toStrictEqual([]);
     expect(stored()).toBeNull();
   });
+
+  test('stay-signed-in: while `me` is gone and the screens are still there, no idle clock comes back and writes the key', async () => {
+    const { client } = await show(STAYING);
+    localStorage.removeItem(KEY);
+    client.removeQueries({ queryKey: ['me'] });
+
+    await advance(10);
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Veld' }), { key: 'a' });
+
+    expect(client.getQueryData(['me'])).toBeUndefined();
+    expect(stored()).toBeNull();
+  });
 });
 
 describe('a normal tab', () => {

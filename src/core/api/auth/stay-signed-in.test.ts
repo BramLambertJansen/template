@@ -158,11 +158,11 @@ describe('the gateway and "last active"', () => {
       {
         api: { getSession: () => Promise.resolve({ headers: new Headers(), response }) },
         longSessions: { enabled: true, refreshSeconds: 3600 },
-        $context: Promise.resolve({ internalAdapter: { updateSession }, logger: { warn: vi.fn() } }),
+        $context: Promise.resolve({ internalAdapter: { updateSession } }),
       },
       'test: only what getSession of the gateway reads',
     );
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     const lookup = await authGateway(auth, () => NOW).getSession(new Headers());
 
@@ -170,5 +170,6 @@ describe('the gateway and "last active"', () => {
     const [token, written] = updateSession.mock.calls[0] ?? [];
     expect(token).toBe(TOKEN);
     expect(written?.updatedAt).toBeInstanceOf(Date);
+    expect(warned).toHaveBeenCalledOnce();
   });
 });

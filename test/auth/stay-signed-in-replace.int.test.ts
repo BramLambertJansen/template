@@ -41,6 +41,13 @@ async function madeThreeDaysAgo(browser: Browser): Promise<SessionRow> {
   return t.row(browser);
 }
 
+async function sessionVersionOf(userId: string): Promise<number> {
+  const { rows } = await t.authDb.query<{ v: number }>('select session_version as v from "user" where id = $1', [
+    userId,
+  ]);
+  return rows[0]?.v ?? Number.NaN;
+}
+
 const changePassword = (browser: Browser, extra: Record<string, unknown> = {}) =>
   t.call(browser, 'POST /api/auth/change-password', {
     currentPassword: PASSWORD,
@@ -141,6 +148,8 @@ describe('a long session that is replaced', () => {
       return fails && question === 2 ? Promise.reject(new Error('no database')) : policy.ask(id);
     };
 
+    const version = await sessionVersionOf(userId);
+
     const response = await changePassword(browser);
 
     expect(response.status).toBe(200);
@@ -150,5 +159,7 @@ describe('a long session that is replaced', () => {
     expect(await t.sessionsOf(userId)).toHaveLength(1);
     expect(await t.findRow(other.browser)).toBeUndefined();
     expect((await t.row(browser)).marked).toBe(!fails);
+    // Better Auth itself already deletes the other sessions; only endOpenAccess raises the version.
+    expect(await sessionVersionOf(userId)).toBe(version + 1);
   });
 });

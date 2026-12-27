@@ -190,6 +190,8 @@ describe('signing in with the choice', () => {
     const before = await t.row(browser);
 
     expect((await me(browser)).status).toBe(200);
+    // Read here: the list of sessions below is a request of this session too.
+    expect(secondsBetween((await t.row(browser)).updatedAt, before.updatedAt)).toBeGreaterThan(600);
 
     const response = await t.call(browser, 'GET /api/me/sessions');
     const { items } = z

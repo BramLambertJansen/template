@@ -117,8 +117,8 @@ async function touchLongSession(auth: Auth, session: { token: string; updatedAt:
   const context = await auth.$context;
   try {
     await context.internalAdapter.updateSession(session.token, { updatedAt: new Date(now) });
-  } catch {
-    context.logger.warn('Writing the last activity of a session failed');
+  } catch (error) {
+    logUnexpectedError({ label: 'auth: writing last activity failed' }, error, console.warn.bind(console));
   }
 }
 

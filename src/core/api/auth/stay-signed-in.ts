@@ -1,6 +1,7 @@
 import type { createAuthMiddleware } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import { SESSION_ABSOLUTE_SECONDS } from '../../shared/limits.ts';
+import { logUnexpectedError } from '../http/safe-error-log.ts';
 import { SECOND_FACTOR_PATHS } from './account-lifecycle.ts';
 
 // "Stay signed in on this device" (spec stay-signed-in): the only code that sets the mark on a session.
@@ -59,9 +60,9 @@ export function createStaySignedIn(rules: LongSessionRules): StaySignedIn {
     makeLong: async (ctx, now, createdAt) => {
       try {
         await writeLong(ctx, rules, { now, createdAt });
-      } catch {
-        // Without the error: its text can hold an address or a token.
-        ctx.context.logger.warn('Staying signed in failed');
+      } catch (error) {
+        // Only the class and code of the error: its text can hold an address or a token.
+        logUnexpectedError({ label: 'auth: staying signed in failed' }, error, console.warn.bind(console));
       }
     },
   };
