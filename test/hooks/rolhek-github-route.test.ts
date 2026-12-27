@@ -460,11 +460,15 @@ const flat = (reasons: readonly string[]) => reasons.map((reason) => reason.repl
 const refusedHere = (script: string, file: string) => `${script} is refused here: ${file} ${NO_COPY}`;
 const [OWNER = '', REPO = ''] = REPOSITORY.split('/');
 
+// CHANGED (github-route/AC-5, R-TEST-02): the cloud message names a second form after the MCP tool (spec revision #1785).
 function cloudMessage(file: string, branch: string): string {
   return (
     `${refusedHere('pr:create', file)} Open the PR with mcp__github__create_pull_request (owner ${OWNER}, repo ${REPO}, ` +
     `head ${branch}, base main), title and body the content of title.txt and body.txt; the owner confirms the permission ` +
-    `prompt. ${CARD}`
+    `prompt. Only when that tool is not in this session, also not after a tool search, run as a command of its own: ` +
+    `gh api -X POST "repos/${OWNER}/${REPO}/pulls" -f head=${branch} -f base=main -F title=@title.txt ` +
+    `-F body=@body.txt --jq .html_url; it prints the PR URL. Whether the owner gets a prompt depends on the permission ` +
+    `mode of the session. This command skips the file rules. ${CARD}`
   );
 }
 

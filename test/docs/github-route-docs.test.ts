@@ -24,6 +24,13 @@ function onlyRow(task: string): string[] {
   return found[0] ?? [];
 }
 
+const SECOND_FORM =
+  'gh api -X POST "repos/{owner}/{repo}/pulls" -f head=<branch> -f base=main -F title=@<title-file> ' +
+  '-F body=@<body-file> --jq .html_url';
+/** The condition on the second form: only for a session that has no MCP tool. */
+const ONLY_WITHOUT_TOOL =
+  /only (?:when|if) (?:(?:that|the) (?:MCP )?tool is not in (?:this|the) session|the session has no such tool)/i;
+
 const FALLBACK = 'Open a PR when the branch changes `scripts/`, `rails/` or a host file';
 
 describe('toolbox card', () => {
@@ -53,6 +60,16 @@ describe('toolbox card', () => {
     expect(cloud).toContain('the owner confirms the prompt');
   });
 
+  test('github-route/AC-15: the cloud cell names the second form after the MCP tool, only without that tool', () => {
+    const [, , cloud = ''] = onlyRow(FALLBACK);
+    const spans = [...cloud.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '');
+    const second = spans.indexOf(SECOND_FORM);
+    expect(second, cloud).toBeGreaterThan(spans.indexOf('mcp__github__create_pull_request'));
+    expect(spans).toContain('-F draft=true');
+    expect(cloud).toMatch(ONLY_WITHOUT_TOOL);
+    expect(cloud).toContain('prints the PR URL');
+  });
+
   test('github-route/AC-15: the block below the table holds the local command as in the spec', () => {
     const block = /## Open a PR when pr:create is refused\n[\s\S]*?```sh\n(.+)\n```/.exec(card)?.[1];
     expect(block).toBe(
@@ -71,6 +88,27 @@ describe('toolbox card', () => {
     const line = (start.stdout ?? '').split('\n').find((one) => one.startsWith('Cloud:'));
     expect(line).toContain(`All GitHub forms: ${CARD}.`);
   });
+});
+
+describe('cloud texts for a session without the MCP tool', () => {
+  const PLACES = [
+    { file: 'docs/operations/agent-doorloop.md', start: '**In a cloud session**', end: '\n\n' },
+    { file: 'docs/ENVIRONMENT.md', start: '| Open PR |', end: '\n' },
+  ];
+  test.each(PLACES)(
+    'github-route/AC-29: $file names the MCP tool first, then the second form only without that tool',
+    ({ file, start, end }) => {
+      const text = readFileSync(file, 'utf8');
+      const from = text.indexOf(`\n${start}`) + 1;
+      expect(from, start).toBeGreaterThan(0);
+      const part = text.slice(from, text.indexOf(end, from)).replace(/\s+/g, ' ');
+      const tool = part.indexOf('mcp__github__create_pull_request');
+      const second = part.indexOf('gh api -X POST "repos/{owner}/{repo}/pulls"');
+      expect(tool, part).toBeGreaterThan(-1);
+      expect(second, part).toBeGreaterThan(tool);
+      expect(part).toMatch(ONLY_WITHOUT_TOOL);
+    },
+  );
 });
 
 // Spec issue-leerpunt (ADR 0120), build PR c: no agent text or kit script names a `gh issue` form, and the card holds the
