@@ -8,6 +8,7 @@ kind: changed
 - `xargs` with a program is refused unless its names come from a list the guard knows, such as `git ls-files`, `grep -l` or `find`, or stand there literally in an `echo`.
 - `node scripts/x.mjs` and `bash scripts/x.sh` ask when `package.json` starts that file under a name that asks as `pnpm <name>`.
 - The options of `sed`, `cp`, `mv`, `install` and `ln` are judged in every form (shortened long names, `-I`, `-vt<dir>`, `perl` in-place behind digits), and a path is followed link by link.
+- A long option of `git` counts by every start of its name, a backslash in a `git` path counts as a pattern, and a `trailer.*` key asks.
 
 ### When updating
 

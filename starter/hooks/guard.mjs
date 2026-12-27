@@ -950,7 +950,7 @@ function protectedReason({ text, ...target }, env) {
   return null;
 }
 
-/** @param {string} rel @param {{ glob: boolean, destructive: boolean, pathspec?: boolean }} target @param {Env} env @returns {string | null} */
+/** @param {string} typed @param {{ glob: boolean, destructive: boolean, pathspec?: boolean }} target @param {Env} env @returns {string | null} */
 function relReason(typed, { glob, destructive, pathspec = false }, env) {
   // In a pathspec a backslash takes the next character as it is.
   const rel = pathspec ? typed.replace(/\\(.)/g, '$1') : typed;
@@ -1155,7 +1155,7 @@ const ORIGIN_MAIN_NAMES = [
 const PUSH_VALUES = ['--repo', '--push-option', '--receive-pack', '--exec', '--recurse-submodules'];
 // The one pattern that can write origin/main and passes: from `origin`, behind options that take no value.
 const ORIGIN_PATTERN = /^\+?refs\/heads\/\*:refs\/remotes\/origin\/\*$/;
-const PLAIN_FETCH_FLAG = /^(-[pqvtf]|--prune|--quiet|--verbose|--tags|--no-tags|--force)$/;
+const PLAIN_FETCH_FLAG = /^(-[pqvtf]|--prune|--quiet|--verbose|--tags|--no-tags|--force|--unshallow|--depth=\d+)$/;
 
 /** Whether the destination of a refspec, also a pattern, can be one of `names`. @param {string} spec @param {string[]} names */
 function canName(spec, names) {
@@ -3490,14 +3490,19 @@ function writerPaths(cmd, env) {
   return copied === null ? null : [...reached(), ...copied];
 }
 
+/** Whether `tsc` can write the compiled files: no `--noEmit`, one that is off, or options from a file. @param {Word[]} args */
+function compiles(args) {
+  const texts = args.map((w) => w.t);
+  const off = texts.some((t, i) => t === '--noEmit' && texts[i + 1]?.toLowerCase() === 'false');
+  return off || !texts.includes('--noEmit') || texts.some((t) => t.startsWith('@'));
+}
+
 /** Whether a reader or a check is free: no action of `find`, and no option or variable that can make it write; null for any other program. @param {Cmd} cmd @returns {boolean | null} */
 function isFreeReader({ program: p, args }) {
   if (PLAIN.has(p) || SMALL.has(p) || p === 'sleep')
     return p !== 'find' || !args.some((w) => FIND_ACTIONS.test(w.t) || filledOther(w));
   if (!DEV_TOOLS.has(p)) return null;
-  // `tsc` writes the compiled files unless it is told not to.
-  const writes = p === 'tsc' && !args.some((w, i) => w.t === '--noEmit' && args[i + 1]?.t !== 'false');
-  return !writes && devToolReason(p, args) === null && !args.some(filledOther);
+  return !(p === 'tsc' && compiles(args)) && devToolReason(p, args) === null && !args.some(filledOther);
 }
 
 /** The paths a command of the free list writes besides its redirects, or null when it is not on the list. A launcher is judged by what it starts. @param {Cmd} cmd @param {Env} env @returns {string[] | null} */

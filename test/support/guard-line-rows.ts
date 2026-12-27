@@ -73,6 +73,8 @@ const NOT_FREE: readonly Line[] = [
   commit('find $X && git commit -m x'),
   commit('pnpm exec eslint $X && git commit -m x'),
   commit('tsc -p x.json && git commit -m x'),
+  commit('tsc --noEmit --noEmit false -p x.json && git commit -m x'),
+  commit('tsc --noEmit @args && git commit -m x'),
 ];
 
 /** "Refused too: a writer", but for the row that needs `src/eslint.config.js`. */

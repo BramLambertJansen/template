@@ -37,6 +37,8 @@ const ALLOWED = [
   'git fetch origin main',
   'git fetch origin feat/x:feat/x',
   'git fetch --prune origin',
+  "git fetch --depth=1 origin '+refs/heads/*:refs/remotes/origin/*'",
+  "git fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'",
   'git push origin HEAD:feat/x',
   'git fetch origin',
   'git push origin HEAD',
