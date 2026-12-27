@@ -59,13 +59,16 @@ jobs:
           # The ratchet's base-comparing strict checks and check:migrations compare with the merge-base with origin/main
           # (scripts/kit/basis.mjs); a shallow checkout has no base, and each of those checks is then red.
           fetch-depth: 0
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      # A shared step stands here once, under an anchor (&name); later jobs use it with an alias (*name), so a change
+      # here reaches them all. Anchor only whole identical steps and the cage script, never permissions, env, if or secrets.
+      - &node-pnpm
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.11
           install_args: node pnpm
       # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
       # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
-      - run: |
+      - run: &cage |
           sudo apt-get update -q
           sudo apt-get install -y -q bubblewrap
           printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
@@ -73,9 +76,11 @@ jobs:
           node scripts/kit/kooi.mjs --proef
       # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
       # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
-      - id: pnpm-store
+      - &pnpm-store
+        id: pnpm-store
         run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - &pnpm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.pad }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -139,19 +144,9 @@ jobs:
         with:
           fetch-depth: ${{ matrix.script == 'check:snapshot' && '0' || '1' }}
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.11
-          install_args: node pnpm
-      # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
-      # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
-      - id: pnpm-store
-        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.pnpm-store.outputs.pad }}
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
+      - *node-pnpm
+      - *pnpm-store
+      - *pnpm-cache
       - run: pnpm install --frozen-lockfile
       - run: pnpm "$SCRIPT"
         env:
@@ -208,28 +203,11 @@ jobs:
           persist-credentials: false
           # The comparison with the merge-base needs the whole history (scripts/kit/basis.mjs); without it this job is red.
           fetch-depth: 0
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.11
-          install_args: node pnpm
-      # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
-      # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
+      - *node-pnpm
       - if: matrix.part == 'unit'
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q bubblewrap
-          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
-          sudo apparmor_parser -r /etc/apparmor.d/bwrap
-          node scripts/kit/kooi.mjs --proef
-      # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
-      # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
-      - id: pnpm-store
-        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.pnpm-store.outputs.pad }}
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
+        run: *cage
+      - *pnpm-store
+      - *pnpm-cache
       - run: pnpm install --frozen-lockfile
       # Through pnpm, like the gates: a test that starts pnpm in a temporary repo inherits its setting not to install there.
       - run: pnpm exec node scripts/kit/early-tests.mjs "$PART"
@@ -277,19 +255,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.11
-          install_args: node pnpm
-      # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
-      # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
-      - id: pnpm-store
-        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.pnpm-store.outputs.pad }}
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
+      - *node-pnpm
+      - *pnpm-store
+      - *pnpm-cache
       - run: pnpm install --frozen-lockfile
       # The build SHA (spec release-versie, AC-9): the image gets the commit and GET /api/health must show exactly that one.
       # On a PR the head of the PR, not the temporary merge commit.
@@ -344,27 +312,10 @@ jobs:
           # The copy builds on the history of the checkout; in an app app-init-template.test.ts looks in it for the
           # template state (lesson #363). A shallow checkout does not have it.
           fetch-depth: 0
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.11
-          install_args: node pnpm
-      # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
-      # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
-      - run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q bubblewrap
-          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
-          sudo apparmor_parser -r /etc/apparmor.d/bwrap
-          node scripts/kit/kooi.mjs --proef
-      # Only the pnpm store (downloaded packages) comes from the GitHub cache; pnpm checks every package against the
-      # integrity hash in pnpm-lock.yaml. node_modules, build output and results never go into a cache (R-CI-08, ADR 0096).
-      - id: pnpm-store
-        run: echo "pad=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.pnpm-store.outputs.pad }}
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
+      - *node-pnpm
+      - run: *cage
+      - *pnpm-store
+      - *pnpm-cache
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:new-resource --deel "$DEEL"
         env:
