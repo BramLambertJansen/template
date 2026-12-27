@@ -253,7 +253,7 @@ The update code stops, with exit 1 and on stdout, before it makes a plan. With N
 | N1 | `origin/main` is not in the history of `HEAD` | `kit:update: this branch misses commits of origin/main. Start a new branch from it. Nothing was written.` |
 | N5 | the same, in a shallow clone | `kit:update: this checkout holds only a part of the history. Run git fetch --unshallow origin, then this again. Nothing was written.` |
 | N2 | the card on `HEAD` is not that of `origin/main`, in mode or in content | `kit:update: the birth card on this branch is not the one on origin/main. Start a new branch from origin/main. Nothing was written.` |
-| N3 | `readRelease()` of the new release fails, but for a program that cannot start, which is no answer (exit 2), or says that the card does not fit | `kit:update: kit release <new tag> is not whole or does not fit its own birth card. Do not use it; report it as a kit lesson. Nothing was written.` |
+| N3 | `readRelease()` of the new release fails, but for a program that cannot start or that a signal stops, which is no answer (exit 2), or says that the card does not fit | `kit:update: kit release <new tag> is not whole or does not fit its own birth card. Do not use it; report it as a kit lesson. Nothing was written.` |
 | N4 | a shared file on `HEAD` has bytes that are not UTF-8 | `kit:update: <path> is not in UTF-8, so it cannot be merged. Save it as UTF-8, commit, and run this again. Nothing was written.` |
 
 The line of a block. There is no `--take-kit` yet, so each says what can be done now:

@@ -94,8 +94,8 @@ kit-plan.mjs
 4. Judge that commit, twice.
    - Its whole tree is that of `HEAD` with the actions on it: the same paths, each with the same mode and object id. For a `text` action the id is that of its bytes.
    - `kit-compare.mjs` of the new release, started as a process with the arguments of [check-kit](check-kit.md), "Order of trust", ends with 0.
-5. Bring its objects to the app: `git pack-objects --revs --stdout` in the temporary repository, for the commit without what `HEAD` already has, and that into `git unpack-objects` in the app. When either fails or is cut off, the run ends here.
-6. Make the branch: `git update-ref refs/heads/kit-update/<tag> <commit> <forty zeros>`. The zeros mean that it may only be created. When git refuses and there is a branch in the way now, the answer is N7.
+5. Bring its objects to the app: `git pack-objects --revs --stdout` in the temporary repository, for the commit without what `HEAD` already has, and that into `git unpack-objects` in the app. When either fails or is cut off, the run ends here. Git writes them through to the disk first (`core.fsync=all`), and every file that the update writes is then read back from the app and compared: `unpack-objects` skips an object that is there already, also a damaged one of an earlier crash.
+6. Make the branch: `git update-ref refs/heads/kit-update/<tag> <commit> <forty zeros>`. The zeros mean that it may only be created. When this call fails, the branch is looked up. It stands at this very commit: the update is made. Another one is in the way: N7.
 
 Why so:
 
@@ -112,11 +112,13 @@ Why so:
 
 A crash in step 5, or between 5 and 6, leaves objects without a name. They are harmless: no branch shows them, no push sends them, and `git gc` removes them in time.
 
-The commit has the message `chore(kit): update to <tag>`, and one name, email and time as author and committer. It is not signed. `gitBytes()` turns the hooks off and leaves out the configuration of the user (tried with hooks in the app: none ran); what the configuration of the app itself says does not change the bytes or start a program (AC-7). The checks of those hooks run at the next commit and push, and in CI.
+The commit has the message `chore(kit): update to <tag>`, and one name, email and time as author and committer. It is not signed. `gitBytes()` turns the hooks off and leaves out the configuration of the user (tried with hooks in the app: none ran); what the configuration of the app itself says does not change the bytes or start a program (AC-7). From git 2.54 a configuration can also name a hook (`hook.<name>.command`), which `core.hooksPath` does not turn off. So the two calls that move a ref, `update-ref` here and the fetch of the launcher, first ask git for those names and turn each off for that call (`hook.<name>.enabled=false`, by way of `GIT_CONFIG_COUNT`). The checks of those hooks run at the next commit and push, and in CI.
 
 ### Names
 
-`isPlain(file)`: every part of the path has only `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`; does not end with a dot; is not `.`, `..` or `.git` in any capitals; and is not, up to its first dot and in any capitals, `con`, `prn`, `aux`, `nul`, `com` or `lpt` with one digit.
+`isPlain(file)`: every part of the path has only `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`; does not end with a dot; is not `.`, `..` or `.git` in any capitals; and is not, up to its first dot and in any capitals, `con`, `prn`, `aux`, `nul`, `com` or `lpt` with one digit. A part has at most 255 characters.
+
+Two paths of one release, folders included, that are the same after `folded()` are not plain either: a Mac keeps only one of them.
 
 A list of what may, because git refuses nothing here: `git fast-import` takes `git~1/config`, `C:/x`, `.GIT/x`, `a./b` and `docs/../x` (tried). All paths of release 0.5.0 and of the assembly of this branch fit. The kit chooses these names, so a rule this strict costs nothing. When the kit needs another character, the rule changes in the same release: the update code comes with it.
 
@@ -173,7 +175,7 @@ New or changed for the launcher, after `✗ kit:update: ` and with exit code 1. 
 | R1 | no tag of the right form in front, or something else than `--apply` behind it | `give one kit release: pnpm kit:update template-v<x.y.z>. With --apply behind it, the update is put on a new branch.` |
 | R15 | no name, or no email | `git has no name and email for the commit. Set user.name and user.email, and run this again.` |
 | R17 | words behind `--apply` outside the bounds | `behind --apply go at most 40 words of at most 200 characters, none of them empty and none with a control character.` |
-| R16 | in place of R13, with `--apply` | `the update code of <tag> could not finish. A branch kit-update/<tag> that was not there before is whole: look with git branch --list "kit-update/*". Not there: run this again. Still the same: look in .kit/release-notes.md of <STARTER> whether another release has to come first; otherwise report it as a kit lesson.` |
+| R16 | in place of R13, with `--apply` | `the update code of <tag> could not finish. A branch kit-update/<tag> that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. Still the same: look in .kit/release-notes.md of <STARTER> whether another release has to come first; otherwise report it as a kit lesson.` |
 
 New for the update code, as N1 to N5. N7 and N8 only with `--apply`. Of all these the first that holds is given, in this order: **N8, N1 or N5, N2, N3, N6, N4, N7**. So a release that does not fit its card is that (N3), whatever its names are (N6). Then the plan:
 
@@ -221,7 +223,7 @@ Paths and tags go through `shown()`, as in kit-update. No text of git or Node is
 | `pnpm kit:update` or `scripts/kit/kit-update.mjs` in any other form: with something in front, behind or beside it, in another folder, or spelled otherwise | asks; for the script with `kit-update.mjs can put an update on a new branch: confirm` |
 | `scripts/kit/kit-plan-apply.mjs`, started directly | asks, the same line with its name |
 
-What passes is written out, not what asks: a form that nobody thought of asks. The script is known by its real path, compared without capitals, also behind a launcher.
+What passes is written out, not what asks: a form that nobody thought of asks. The script is known by its real path, compared without capitals, also behind a launcher, and by its file name in any other folder. A copy under another name is not known.
 
 **The settings**, `starter/.claude/settings.json`: `permissions.ask` gets `Bash(pnpm kit:update * --apply*)` and `Bash(node scripts/kit/kit-update.mjs * --apply*)`, a second lock beside the guard. `allow` and `excludedCommands` stay as they are, so outside a sandbox Claude Code itself may still ask before a plan is shown.
 
@@ -260,6 +262,13 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 - **kit-update-apply/AC-40** (risk) — Given 41 words behind `--apply`, one of 201 characters, an empty one, or one with a newline or an escape character, then R17 and no `git` is started; each. Given 40 of 200 characters, or one with a space, `$` or `é`, then N8 with the first word as `shown()` gives it; each. Test: `test/scripts/kit-update-apply.test.ts`
 - **kit-update-apply/AC-15** (risk) — Given only a name, only an email, or neither in the configuration, then with `--apply` R15 without a fetch, and without `--apply` the plan; each. Given both only in the configuration of the app, then those are in the commit. Test: `test/scripts/kit-update-apply.test.ts`
 - **kit-update-apply/AC-16** (risk) — Given a new release with `kit-plan-show.mjs` and without `kit-plan-apply.mjs`, then R12 with `--apply` and the plan without it. Test: `test/scripts/kit-update-apply.test.ts`
+- **kit-update-apply/AC-44** (risk) — Given an `update-ref` that makes the branch and then ends with 1 or by a signal, then exit 0 and the text of AC-1; each. Test: `test/scripts/kit-update-apply-fails.test.ts`
+- **kit-update-apply/AC-45** (risk) — Given a stdout that nobody reads or that is full, then exit 1, R16 on stderr, no text of Node, and the branch is whole; each. Test: `test/scripts/kit-update-apply-fails.test.ts`
+- **kit-update-apply/AC-46** (risk) — Given `hook.<name>.command` for `reference-transaction` in the configuration of the app and of the user, also with a dot, a space or `=` in the name, then the call that makes the branch and the fetch each get `hook.<name>.enabled=false` for that name; each. With a git that knows such hooks none of them runs. Test: `test/scripts/kit-update-apply-names.test.ts`
+- **kit-update-apply/AC-47** (risk) — Given an app that already holds an object of the update, empty or with other content under that name, then R16 and no branch; each. Test: `test/scripts/kit-update-apply-fails.test.ts`
+- **kit-update-apply/AC-48** — Given a name and email only in `~/.gitconfig`, or only in `$XDG_CONFIG_HOME/git/config`, then the commit has them; each. Test: `test/scripts/kit-update-apply.test.ts`
+- **kit-update-apply/AC-49** (risk) — Given a new release with two files, or a file and a folder, whose paths are the same after `folded()`, or with a part of 256 characters, then N6 with the first such path; with 255 characters the update is made; each. Test: `test/scripts/kit-update-apply-names.test.ts`
+- **kit-update-apply/AC-51** (risk) — Given a git that is stopped by a signal while the new release is read, then exit code 2 of the entry and R16, not N3. Test: `test/scripts/kit-update-apply-fails.test.ts`
 
 **The plan** (2a)
 
@@ -285,6 +294,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 - **kit-update-apply/AC-27** (risk) — Given `node scripts/kit/kit-plan-apply.mjs`, with and without arguments, and both scripts under a path with other capitals, then each asks. Test: `test/starter/guard-kit-update.test.ts`
 - **kit-update-apply/AC-28** (risk) — Given both forms of AC-25 in another folder than the root, with a no-break space behind them, as part of a longer line, and with `env`, `command`, `timeout 60`, `nice`, `pnpm exec` or a variable in front, then each asks. Test: `test/starter/guard-kit-update.test.ts`
 - **kit-update-apply/AC-29** (risk) — Given the tester and the reviewer, then both forms of AC-25, with and without `--apply`, are refused; each. Test: `test/starter/guard-kit-update.test.ts`
+- **kit-update-apply/AC-50** (risk) — Given either script by its own name in another folder below `scripts/`, with and without `--apply`, then it asks; each. Test: `test/starter/guard-kit-update.test.ts`
 - **kit-update-apply/AC-30** (risk) — Given `starter/.claude/settings.json`, then `ask` has the two entries of "The sandbox and the guard", and no entry of `allow` or `excludedCommands` names `kit:update` or `kit-update`. Test: `test/scripts/kit-update-ships.test.ts`
 
 **What ships** (2a)
@@ -304,7 +314,8 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 |---|---|---|
 | Work that is not committed | stays where it is and does not come along; the text says so. A later `git switch` refuses when it would lose any of it (tried) | exit 0 |
 | Started on `main` | allowed: `main` does not move | exit 0 |
-| Ctrl-C, a crash or a full disk | the branch is there and whole, or it is not there. Objects without a name may stay behind, and are harmless. A run that is stopped prints nothing and leaves the temporary folder | R16 or none |
+| Ctrl-C, a crash or a full disk | the branch is there and whole, or it is not there. Objects without a name may stay behind, and are harmless. A run that is stopped prints nothing and leaves the temporary folder. When only the launcher is stopped, its update code can still finish and make the branch | R16 or none |
+| Nobody reads the output any more, or the disk behind it is full | the branch is there and whole; R16 on stderr when that can still be written | exit 1 |
 | `origin/main` moved after the branch was made | as for every branch: merge it in, or delete the branch and run the command again | n/a |
 | The branch exists from an earlier try | N7. The command never deletes a branch | exit 1 |
 | Only GitHub has a branch of this name | not looked at: the branch is made here, and git refuses the push when that one has other commits. Look at that one first | exit 0 |
@@ -383,7 +394,7 @@ The command fetches both releases from the starter repository and runs the scrip
 
 ## Test plan
 
-**Two PRs.** 2a is the command with its guard and its proof: AC-1 to AC-32 and AC-36 to AC-43 (40). 2b lets everything point to it: AC-33 to AC-35 (3). Between the two `main` is sound: the command works and its own landing document describes it, while the other docs still say less than is true. No kit release goes out before 2b is on `main`, because the message of `check:kit` comes from the release. Ticket 59 says so too.
+**Two PRs.** 2a is the command with its guard and its proof: AC-1 to AC-32 and AC-36 to AC-51 (48). 2b lets everything point to it: AC-33 to AC-35 (3). Between the two `main` is sound: the command works and its own landing document describes it, while the other docs still say less than is true. No kit release goes out before 2b is on `main`, because the message of `check:kit` comes from the release. Ticket 59 says so too.
 The guard is in 2a and not later: from the first commit that can write, it asks.
 
 **Permanent.** The criteria above, offline, on the harness of `test/scripts/kit-update-fixture.ts`. Before the tests the developer puts `kit-plan-read.mjs` and `kit-plan-apply.mjs` there as stubs with the signatures above, and exit code 2. AC-5, AC-29, the last part of AC-16, and the cases with `pnpm` of AC-26 and AC-28 can pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-19, AC-22, AC-30 to AC-32, AC-34 and AC-35.
