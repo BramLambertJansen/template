@@ -29,8 +29,14 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
- *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv }} Env `bareLine`: the whole line; `ownRoot`: the
+ *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv,
+ *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null }} Env `bareLine`: the whole line; `ownRoot`: the
  *   session stands in the root of the repository of this guard, or of a worktree of it */
+/**
+ * For #35, in the worktree of a folder: its root, the files that exist of the list behind the git hooks, and the names of
+ * those that differ from the trusted state (null: they cannot be compared).
+ * @typedef {{ root: string, files: () => string[], differs: () => string[] | null }} HookFiles
+ */
 /**
  * For #34: whether the files behind `pnpm issue:leerpunt` are those of `origin/main`, the kit repositories that the birth
  * cards name, the remotes of a folder (none: they cannot be read) and `GH_REPO` of the session.
