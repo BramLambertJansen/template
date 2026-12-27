@@ -101,12 +101,15 @@ describe('cloud texts for a session without the MCP tool', () => {
       const text = readFileSync(file, 'utf8');
       const from = text.indexOf(`\n${start}`) + 1;
       expect(from, start).toBeGreaterThan(0);
-      const part = text.slice(from, text.indexOf(end, from)).replace(/\s+/g, ' ');
+      const to = text.indexOf(end, from);
+      expect(to, start).toBeGreaterThan(from);
+      const part = text.slice(from, to).replace(/\s+/g, ' ');
       const tool = part.indexOf('mcp__github__create_pull_request');
       const second = part.indexOf('gh api -X POST "repos/{owner}/{repo}/pulls"');
       expect(tool, part).toBeGreaterThan(-1);
       expect(second, part).toBeGreaterThan(tool);
-      expect(part).toMatch(ONLY_WITHOUT_TOOL);
+      expect(part.slice(tool, second)).toMatch(ONLY_WITHOUT_TOOL);
+      expect(part.slice(second)).toContain('recepten.md');
     },
   );
 });

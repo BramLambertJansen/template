@@ -102,7 +102,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       <branch>, base main), title and body the content of <title-file> and <body-file>; the owner confirms the permission
       prompt. Only when that tool is not in this session, also not after a tool search, run as a command of its own: gh api -X POST
       "repos/<owner>/<repo>/pulls" -f head=<branch> -f base=main -F title=@<title-file> -F body=@<body-file> --jq .html_url; it
-      prints the PR URL. Whether the owner gets a prompt depends on the permission mode of the session. This command skips the file rules.` With `--draft` the message
+      prints the PR URL. Whether the owner gets a prompt depends on the permission mode of the session. This command skips the file rules and the push check: push first. A declined prompt is a stop.` With `--draft` the message
       has `base main, draft true` instead of `base main`, and the command ` -F draft=true` before ` --jq`. The second form gets
       no rule of its own in the role gate: no allow, no question and no new refusal (R-ROLE-10). A prompt is no control here:
       `pnpm pr:create` opens a PR without one too, and the owner decides at the merge. A prompt the owner declines, for either form, is
@@ -371,8 +371,8 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 | Cloud fallback of `pr:create`: no repository from the anchor, or a checked-out branch that is no plain word | the anchor-check reason and the card line, no form (AC-27); the main session reports it | refusal |
 | The MCP tool is in the session but its call fails | report it; the second form is only for a session without the tool | — |
 | Second form: a branch or file name holds the reserved landing word or a kit script name, or makes the command match a `permissions.deny` rule (such as `/merge*`, `/statuses`, `/check-runs`) | the existing refusal of the role gate (AC-28) or of the permission rules; not reworded, the owner opens the PR on GitHub | refusal |
-| Second form: the branch is not pushed, or already has an open PR | GitHub answers 422 and `gh` prints its error; push first, or go on with the open PR | exit code of `gh` |
-| Second form: the text files | the file rules of `pr:create` are not applied, as with the MCP tool; the main session writes them itself in `.pr-text/`, the title as one line. `gh` sends the file as it is, a newline at the end included (Test plan, point 4) | — |
+| Second form: the branch is not pushed, or already has an open PR | GitHub answers 422 and `gh` prints its error; push first, or go on with the open PR. A branch on GitHub that is behind the local one gives no error, so the message says to push first | exit code of `gh` |
+| Second form: the text files | the file rules of `pr:create` are not applied; the main session writes them itself in `.pr-text/`, the title as one line. `gh` sends the file as it is, a newline at the end included (Test plan, point 4) | — |
 | Other GitHub error or timeout | `<script>: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
 ## Also affects

@@ -286,7 +286,7 @@ function createUitweg({ ctx, args }) {
       'Only when that tool is not in this session, also not after a tool search, run as a command of its own: ' +
       `gh api -X POST "repos/${repository}/pulls" -f head=${head} -f base=main -F title=@${title} -F body=@${body}${draftApi} ` +
       '--jq .html_url; it prints the PR URL. Whether the owner gets a prompt depends on the permission mode of the session. ' +
-      'This command skips the file rules.';
+      'This command skips the file rules and the push check: push first. A declined prompt is a stop.';
   return `The owner runs in ${ctx.root}, in a terminal: gh pr create --repo ${repository} --head ${head} --base main ` +
     `--title "$(cat '${title}')" --body-file '${body}'${draftGh}; it prints the PR URL. The owner command skips the file rules.`;
 }
