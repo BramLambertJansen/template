@@ -351,16 +351,16 @@ export function isPlain(file) {
 }
 
 /**
- * The first path of a release that no disk can rely on: a file that is not plain, or a file or folder that another path
- * of the release is the same as for a Mac.
+ * The first file of a release that no disk can rely on: it is not plain, or it or a folder above it is the same for a Mac
+ * as another path of the release.
  * @param {string[]} files @returns {string | undefined}
  */
 export function firstNotPlain(files) {
   const names = [...new Set(files.flatMap((file) => [...foldersOf(file), file]))];
   const count = new Map();
   for (const name of names) count.set(folded(name), (count.get(folded(name)) ?? 0) + 1);
-  const bad = [...files.filter((file) => !isPlain(file)), ...names.filter((name) => count.get(folded(name)) > 1)];
-  return bad.sort()[0];
+  const shared = (/** @type {string} */ name) => count.get(folded(name)) > 1;
+  return [...files].sort().find((file) => !isPlain(file) || [...foldersOf(file), file].some(shared));
 }
 
 /**

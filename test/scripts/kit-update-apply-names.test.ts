@@ -130,19 +130,17 @@ const CLASHES: readonly (readonly [string, readonly string[], string])[] = [
   ['a file and a folder that differ in capitals', ['docs/Thing', 'docs/thing/x.md'], 'docs/Thing'],
   ['a file name of 256 characters', [`docs/${part(256)}`], `docs/${part(256)}`],
   ['a folder name of 256 characters', [`docs/${'a'.repeat(256)}/x.md`], `docs/${'a'.repeat(256)}/x.md`],
+  // Of a folder the message names the first file in it.
+  ['two folders that differ in capitals', ['docs/Aa/x.md', 'docs/aa/y.md'], 'docs/Aa/x.md'],
 ];
 
-const TWO_FOLDERS = 'template-v1.2.0';
 const LONGEST = `docs/${part(255)}`;
 
 const holding = (tag: string, paths: readonly string[]): ku.Published =>
   ku.published(tag, ku.files(Object.fromEntries(paths.map((file) => [file, kp.kit('x\n')]))));
 
 const clashing = fa.once(() => {
-  const next = [
-    ...CLASHES.map(([, paths], at) => holding(tagOf(at), paths)),
-    holding(TWO_FOLDERS, ['docs/Aa/x.md', 'docs/aa/y.md']),
-  ];
+  const next = CLASHES.map(([, paths], at) => holding(tagOf(at), paths));
   return fa.built({ born: ku.published(kp.OLD), next }).base;
 });
 
@@ -159,17 +157,6 @@ describe('paths that a Mac or a disk cannot hold', () => {
 
     expect(ran).toStrictEqual(ku.answered(1, [n6(one.tag, shown(one.named))]));
     expect(ku.everyFile(fa.rootOf(at))).toStrictEqual(before);
-  });
-
-  test('kit-update-apply/AC-49: with two folders that differ in capitals, --apply gives N6', () => {
-    const at = ku.copied(clashing());
-
-    const ran = fa.apply(at, { args: [TWO_FOLDERS, '--apply'] });
-
-    expect(ran.status).toBe(1);
-    // The folder, or the first file in it: both name the first such path.
-    expect(ran.stdout).toMatch(/holds docs\/Aa(\/x\.md)?, a name that not every disk can hold\./);
-    expect(fa.kitBranches(at)).toStrictEqual([]);
   });
 
   test('kit-update-apply/AC-49: with a name of 255 characters the update is made', () => {
