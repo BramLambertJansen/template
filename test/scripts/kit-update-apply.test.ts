@@ -147,7 +147,9 @@ describe('what stays', () => {
       expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
       const found = fa.difference(before, everything(place));
       expect(found.gone).toStrictEqual([]);
-      expect(fa.newBesideObjects(found)).toStrictEqual(fa.branchAndLog());
+      // Beside the branch, the name of the text for the PR (spec kit-update-text); that one has no log.
+      const text = ['.git/refs/kit-update-text/', `.git/refs/kit-update-text/${kp.NEW}`];
+      expect(fa.newBesideObjects(found)).toStrictEqual([...fa.branchAndLog(), ...text].sort());
       expect(fa.rev(at, `refs/heads/${fa.BRANCH}^`, place.root)).toBe(head);
     },
   );
@@ -228,7 +230,9 @@ describe('the text', () => {
         ...SECTIONS,
         '',
         'Not finished yet. In a terminal of your own: git switch kit-update/template-v1.1.0. Then run the commands above, from top to bottom, and commit what they change.',
-        'Open a PR. What its checks still say is solved in a commit of your own on that branch; the owner lands it.',
+        'Open a PR with the text of: git show refs/kit-update-text/template-v1.1.0:pr.md',
+        'What the kit changed in files that are yours: git show refs/kit-update-text/template-v1.1.0:seed-files.diff',
+        'What the checks still say is solved in a commit of your own on that branch; the owner lands it.',
       ]),
     );
   });
@@ -310,7 +314,7 @@ describe('a branch of this name', () => {
       // Just before git is asked to make the branch: the latest moment there is.
       fa.wrapGit(
         at,
-        `case " $* " in *" update-ref refs/heads/kit-update/"*) "$next" --git-dir '${gitDir}' update-ref refs/heads/${name} ${head};; esac`,
+        `case " $* " in *" update-ref --stdin "*) "$next" --git-dir '${gitDir}' update-ref refs/heads/${name} ${head};; esac`,
       );
 
       const ran = fa.apply(at);

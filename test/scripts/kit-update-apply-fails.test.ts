@@ -82,7 +82,8 @@ const GITS: Record<string, Case> = {
   'half of its input reaches fast-import': { release: changed, before: gitAt('fast-import ', HALF) },
   'half of its input reaches unpack-objects': { release: changed, before: gitAt('unpack-objects', HALF) },
   'unpack-objects fails': { release: changed, before: gitAt('unpack-objects', 'cat > /dev/null; exit 128') },
-  'update-ref fails': { release: changed, before: gitAt('update-ref refs/heads/kit-update/', 'exit 128') },
+  // The names are given on the input of update-ref (spec kit-update-text), so no name stands among its arguments.
+  'update-ref fails': { release: changed, before: gitAt('update-ref ', 'cat > /dev/null; exit 128') },
 };
 
 const applyThat = (rest: string): Case => ({
@@ -319,7 +320,7 @@ describe('an update-ref that made the branch and then fails', () => {
     const [plain, at] = [mixedApp(), mixedApp()];
     fa.wrapGit(
       at,
-      `case " $* " in *" update-ref refs/heads/kit-update/"*) "$next" "$@"; echo made > '${at.base}/reached'; ${end};; esac`,
+      `case " $* " in *" update-ref --stdin "*) "$next" "$@"; echo made > '${at.base}/reached'; ${end};; esac`,
     );
     const usual = fa.apply(plain);
     expect(usual.status).toBe(0);

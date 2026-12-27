@@ -21,7 +21,7 @@ After `pnpm kit:update <tag> --apply` the PR of the update says, in a text that 
 |---|---|
 | Owner of an app | the steps before and after landing with their moment and command, first in the PR; carries them out in a terminal of their own |
 | Main session in an app | puts the text in the PR; reads the difference in the files that are the app's |
-| Every agent in an app | the guard refuses `scripts/github-ruleset.mjs`, as it refuses `gh api` on rulesets |
+| Every agent in an app | the guard refuses `starter/scripts/github-ruleset.mjs`, as it refuses `gh api` on rulesets |
 | Administrator of a database | what to run before the deploy, when `db/init` changed |
 | Agent in the kit | a red test when `db/init` changes without steps |
 
@@ -160,7 +160,7 @@ The fence is longer than any run of backticks inside. `fenced()` and the list mo
 
 ### The ruleset
 
-`.github/ruleset.json` is a shared file: the plan merges it. The live ruleset on GitHub only changes when the owner runs `scripts/github-ruleset.mjs`. The text compares the names of the required checks in that file on `origin/main` and in the commit of the update; a renamed check is one that goes and one that comes.
+`starter/.github/ruleset.json` is a shared file: the plan merges it. The live ruleset on GitHub only changes when the owner runs `starter/scripts/github-ruleset.mjs`. The text compares the names of the required checks in that file on `origin/main` and in the commit of the update; a renamed check is one that goes and one that comes.
 
 | Change | Moment | Why then |
 |---|---|---|
@@ -197,7 +197,7 @@ In a terminal of your own, in a checkout of `main` after `git pull`:
 ```
 node scripts/github-ruleset.mjs <owner>/<repo>
 ```
-It makes the ruleset on GitHub equal to `.github/ruleset.json`. New required checks:
+It makes the ruleset on GitHub equal to `starter/.github/ruleset.json`. New required checks:
 ```
 <check>
 ```
@@ -212,7 +212,7 @@ An open PR waits for them until `main` is merged into it.
 node scripts/github-ruleset.mjs <owner>/<repo> --without <check> [<check> …]
 ```
 
-1. Each name is not in `.github/ruleset.json` of this checkout. So it can only take away what the update takes away, and it stops when the owner is on the wrong branch.
+1. Each name is not in `starter/.github/ruleset.json` of this checkout. So it can only take away what the update takes away, and it stops when the owner is on the wrong branch.
 2. It finds the live ruleset `main` as now, and reads it whole. None: it stops.
 3. It takes the named checks out of the live ruleset and leaves all the rest: also a check that only the live one has.
 4. `rulesetProblems()` judges the result before anything is written. So it stops when no check is left, when the live ruleset has a bypass actor, and when a check in it is not from GitHub Actions.
@@ -293,23 +293,23 @@ Never sent to the kit; send it, or say why not:
 
 **3a: the text and where it is**
 
-- **kit-update-text/AC-1** (risk) — Given an update that fits, then after `--apply` `refs/kit-update-text/<tag>` is a tree with exactly `pr.md` and `seed-files.diff`, `git show` gives both from the main checkout and a linked worktree, and the commit of the branch and its message are those of kit-update-apply/AC-1 and AC-2. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-2** (risk) — Given a branch that appears after the plan, a lock on `refs/kit-update-text/<tag>`, a name in the way at `refs/kit-update-text` or below `<tag>/`, or a `git` that gives `update-ref` half of its input, then neither name is made or moved, with N7 for the first and R16 for the others; each. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-3** (risk) — Given a text of an earlier try whose branch is gone, then a new `--apply` puts the new text there; and `git switch kit-update/<tag>` and `git rev-parse kit-update/<tag>` give the branch, without a word on an ambiguous name. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-4** — Given an update with and without a changed seed file, then the last lines of the output are those of "Where the text is", with and without the line on the difference. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-5** (risk) — Given a plan with a note, a seed file and steps in the release notes, then exactly the text of "The text"; and given a plan with only one of those, only that heading; each. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-6** (risk) — Given `N`, `N+1` and `N+2` with steps in each and an example with `### x` and `## x` in one, then from `N` to `N+2` the text has the whole steps of `N+2` and then `N+1`, and nothing of `N`; the versions `0.9.0` and `0.10.0` in the right order. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-7** — Given notes without a section on the new release, or no notes, then the line that says so. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-8** (risk) — Given each form of the table in "Text from elsewhere", also with other capitals (`GitHub.com/`, `gh-12`, `[Skip CI]`) and with an invisible character inside (`#`, U+200B, `12`; `@`, U+2060, `name`; `[`, U+200B, `skip ci]`), a run of five backticks, `</details>`, a heading and a line `Closes #12`, in the release notes and, where the form of a name allows it, in a note of the plan and a path, then the text outside the fences has only fixed lines, tags and numbers, the whole text holds none of the first forms (but for the steps for `db/init`, AC-26), and `quiet()` on it changes nothing; each. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-9** (risk) — Given steps of 100,000 characters in the notes, 1,000 seed files and 1,000 notes, then the text is at most 60,000 characters, every fence is closed, each list ends with `and <n> more` with the right number, and the steps of the notes end with the line on the cut. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-37** (risk) — Given steps with `pnpm add @scope/pkg` and a connection string (`<user>:<word>@<host>`, put together in the test), then both have a space in the block, the line above it names the command, and that command gives both as they were. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-38** (risk) — Given only the branch, as after a crash, then `--apply` gives N7, and after the branch is renamed both names; given only the text, then `--apply` gives both. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-10** (risk) — Given a changed, a deleted, a binary and an unchanged seed file, and one that the app edited, then `seed-files.diff` is the difference between the two releases for the first three, holds nothing of the app, and the counts in the list are those of the difference. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-11** (risk) — Given `diff.external`, `diff.noprefix` and `color.ui=always` in the configuration of the app and the user, then the same `seed-files.diff` and no program runs. Test: `test/scripts/kit-update-text.test.ts` (new)
+- **kit-update-text/AC-1** (risk) — Given an update that fits, then after `--apply` `refs/kit-update-text/<tag>` is a tree with exactly `pr.md` and `seed-files.diff`, `git show` gives both from the main checkout and a linked worktree, and the commit of the branch and its message are those of kit-update-apply/AC-1 and AC-2. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-2** (risk) — Given a branch that appears after the plan, a lock on `refs/kit-update-text/<tag>`, a name in the way at `refs/kit-update-text` or below `<tag>/`, or a `git` that gives `update-ref` half of its input, then neither name is made or moved, with N7 for the first and R16 for the others; each. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-3** (risk) — Given a text of an earlier try whose branch is gone, then a new `--apply` puts the new text there; and `git switch kit-update/<tag>` and `git rev-parse kit-update/<tag>` give the branch, without a word on an ambiguous name. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-4** — Given an update with and without a changed seed file, then the last lines of the output are those of "Where the text is", with and without the line on the difference. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-5** (risk) — Given a plan with a note, a seed file and steps in the release notes, then exactly the text of "The text"; and given a plan with only one of those, only that heading; each. Test: `test/scripts/kit-pr-text.test.ts`
+- **kit-update-text/AC-6** (risk) — Given `N`, `N+1` and `N+2` with steps in each and an example with `### x` and `## x` in one, then from `N` to `N+2` the text has the whole steps of `N+2` and then `N+1`, and nothing of `N`; the versions `0.9.0` and `0.10.0` in the right order. Test: `test/scripts/kit-pr-text.test.ts`
+- **kit-update-text/AC-7** — Given notes without a section on the new release, or no notes, then the line that says so. Test: `test/scripts/kit-pr-text.test.ts`
+- **kit-update-text/AC-8** (risk) — Given each form of the table in "Text from elsewhere", also with other capitals (`GitHub.com/`, `gh-12`, `[Skip CI]`) and with an invisible character inside (`#`, U+200B, `12`; `@`, U+2060, `name`; `[`, U+200B, `skip ci]`), a run of five backticks, `</details>`, a heading and a line `Closes #12`, in the release notes and, where the form of a name allows it, in a note of the plan and a path, then the text outside the fences has only fixed lines, tags and numbers, the whole text holds none of the first forms (but for the steps for `db/init`, AC-26), and `quiet()` on it changes nothing; each. Test: `test/scripts/kit-pr-text.test.ts`
+- **kit-update-text/AC-9** (risk) — Given steps of 100,000 characters in the notes, 1,000 seed files and 1,000 notes, then the text is at most 60,000 characters, every fence is closed, each list ends with `and <n> more` with the right number, and the steps of the notes end with the line on the cut. Test: `test/scripts/kit-pr-text.test.ts`
+- **kit-update-text/AC-37** (risk) — Given steps with `pnpm add @scope/pkg` and a connection string (`<user>:<word>@<host>`, put together in the test), then both have a space in the block, the line above it names the command, and that command gives both as they were. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-38** (risk) — Given only the branch, as after a crash, then `--apply` gives N7, and after the branch is renamed both names; given only the text, then `--apply` gives both. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-10** (risk) — Given a changed, a deleted, a binary and an unchanged seed file, and one that the app edited, then `seed-files.diff` is the difference between the two releases for the first three, holds nothing of the app, and the counts in the list are those of the difference. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-11** (risk) — Given `diff.external`, `diff.noprefix` and `color.ui=always` in the configuration of the app and the user, then the same `seed-files.diff` and no program runs. Test: `test/scripts/kit-update-text.test.ts`
 - **kit-update-text/AC-12** — Given the real assembly, then `kit-pr-text.mjs` is in it with class `kit`, imports only `node:` modules and kit files and holds no name of the kit repository; the path table and `.github/CODEOWNERS` name it; and the PR text of the starter is unchanged. Test: `test/scripts/kit-update-ships.test.ts`
-- **kit-update-text/AC-13** — Given the real changelog, then in each released section above `0.4.0` the part `### When updating` is the last one. Test: `test/scripts/kit-pr-text.test.ts` (new)
+- **kit-update-text/AC-13** — Given the real changelog, then in each released section above `0.4.0` the part `### When updating` is the last one. Test: `test/scripts/kit-pr-text.test.ts`
 - **kit-update-text/AC-14** — Given `starter/docs/landing-boundary.md`, then "Updating the kit" has the steps of "Also affects". Test: `test/scripts/kit-update-ships.test.ts`
-- **kit-update-text/AC-35** (risk) — Given the real repository before 3c is built, then the state of `db/init/` is the one written out in the test, and the message says to build 3c first. Test: `test/scripts/kit-db-init-pin.test.ts` (new)
+- **kit-update-text/AC-35** (risk) — Given the real repository before 3c is built, then the state of `db/init/` is the one written out in the test, and the message says to build 3c first. Test: `test/scripts/kit-db-init-pin.test.ts`
 
 **3b: the ruleset**
 
@@ -351,7 +351,7 @@ Never sent to the kit; send it, or say why not:
 | Something has the name `refs/kit-update-text`, or one below `refs/kit-update-text/<tag>/` | git refuses both names (tried). The owner takes it away with `git update-ref -d <name>`; the guard refuses that to an agent | R16 |
 | Another clone or a cloud session of the same app | the text is not there: it was never pushed. The PR has it, or `--apply` runs again there after the branch is renamed | n/a |
 | `db/init` goes back to an earlier state | the kit adds a comment there, so that it is a new state with steps of its own | n/a |
-| The kit changes `.github/ruleset.json` and the owner never ran the script | `--without` finds nothing or no ruleset and says so; the step after landing makes it right | exit 0 or 1 |
+| The kit changes `starter/.github/ruleset.json` and the owner never ran the script | `--without` finds nothing or no ruleset and says so; the step after landing makes it right | exit 0 or 1 |
 | The live ruleset has a check of another app than GitHub Actions, or a bypass actor | `--without` refuses, as the whole form does. The owner takes the named check out in GitHub: Settings, Rules, Rulesets, `main`; the step after landing makes the rest right | exit 1 |
 | The live ruleset has a check that is not in the file | `--without` leaves it; the step after landing takes it away, as that form always did | n/a |
 | The owner did the step before landing, and the PR is not landed after all | the check is no longer required. `node scripts/github-ruleset.mjs <owner>/<repo>` in a checkout of `main` puts it back | n/a |
@@ -377,9 +377,9 @@ Never sent to the kit; send it, or say why not:
 
 **3b.** `starter/scripts/github-ruleset.mjs`, `starter/hooks/guard.mjs`. `starter/docs/landing-boundary.md`: under the third step of "When check:kit is broken on main", and in "Agent identity", that the guard refuses the script. `docs/nieuwe-app.md` 6.3 stays: the owner runs it there already. `docs/template-changelog.d/README.md`: a line that a fragment leaves the steps for the ruleset to the PR text, which gives them with their moment.
 
-**3c.** New `scripts/kit/kit-db-init.mjs` (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/rollen.md`. AC-35 goes from this spec together with its test: AC-28 takes its place.
+**3c.** New `scripts/kit/kit-db-init.mjs` (new) (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/rollen.md`. AC-35 goes from this spec together with its test: AC-28 takes its place.
 
-**3d.** New `scripts/kit/kit-lesson-markers.mjs` (pure; the same three lists), a line in `.claude/skills/deliver/lessons.md` of the kit and in `docs/template-changelog.d/README.md`.
+**3d.** New `scripts/kit/kit-lesson-markers.mjs` (new) (pure; the same three lists), a line in `.claude/skills/deliver/lessons.md` of the kit and in `docs/template-changelog.d/README.md`.
 
 **Living specs**, changed by the main session:
 
@@ -390,7 +390,7 @@ Never sent to the kit; send it, or say why not:
 | [starter-release](starter-release.md), "Release notes" | the fence and the list stand in `kit-pr-text.mjs` | 3a |
 | kit-update-apply, the order of N1 to N8 | N9 between N6 and N4 | 3c |
 
-**Existing tests that change**, because this spec changes the behaviour: in 3a those of kit-update-apply/AC-3, AC-4 and AC-10 and the section in `test/scripts/kit-update-ships.test.ts`; in 3c the test of AC-35 goes. The tests of `starter-release.mjs` and `github-ruleset.mjs` stay as they are: that proves that their old forms do.
+**Existing tests that change**, because this spec changes the behaviour: in 3a those of kit-update-apply/AC-3, AC-4 and AC-10 and the section in `test/scripts/kit-update-ships.test.ts`, and the match on git's arguments in those of AC-37, AC-44 and AC-46, because step 6 is one `update-ref --stdin` call; in 3c the test of AC-35 goes. The tests of `starter-release.mjs` and `github-ruleset.mjs` stay as they are: that proves that their old forms do.
 
 **Docs.** `app-updates.md` §8 step 6 and §9; `docs/how-it-works.md`, the row "Kit update"; the boxes of ticket 59; a fragment per PR, kind `added`.
 
@@ -434,5 +434,5 @@ Commands: `pnpm exec vitest run test/scripts/kit-pr-text*.test.ts test/scripts/k
 The owner has not decided the three below. They follow the recommendation of the architect, the PRs name them, and the owner can still change each one.
 
 - **OV-1 ✅ by recommendation** — The ticket says that the PR text has the release notes between the tags. The text has only the part that says what an app must do, whole, and points to the rest in `.kit/release-notes.md` on the same branch. The notes of 0.5.0 alone are 107 KB, more than a PR can hold, and a long text hides the steps of the owner.
-- **OV-2 ✅ by recommendation** — The guard of an app refuses `scripts/github-ruleset.mjs` to agents, also after a question. The setup already gives this step to the owner. It costs the owner one command in a terminal, only at a release that changes the ruleset.
+- **OV-2 ✅ by recommendation** — The guard of an app refuses `starter/scripts/github-ruleset.mjs` to agents, also after a question. The setup already gives this step to the owner. It costs the owner one command in a terminal, only at a release that changes the ruleset.
 - **OV-3 ✅ by recommendation** — 3a and 3b come before the first real update, 3c and 3d when there is a reason: a change in `db/init`, and the marker of ticket 61.
