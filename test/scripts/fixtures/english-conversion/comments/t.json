@@ -43,13 +43,11 @@
     "test/docs/cloud-pr-route.test.ts",
     "test/docs/cloud-toolchain-zelfherstel.test.ts",
     "test/docs/cloud-zelfinstallatie.test.ts",
-    "test/docs/geen-externe-review-docs.test.ts",
     "test/docs/mail-outbox-runbook.test.ts",
     "test/docs/nieuwe-app-script-docs.test.ts",
     "test/docs/rolhek-dicht-docs.test.ts",
     "test/docs/rollen-runbook.test.ts",
     "test/docs/start-nieuwe-app.test.ts",
-    "test/docs/vervallen-documenten-weg.test.ts",
     "test/docs/workflow-push-docs.test.ts",
     "test/integrations/name-limit.int.test.ts",
     "test/integrations/partner-step.int.test.ts",
@@ -357,16 +355,6 @@
         "ac": 24
       }
     ],
-    "test/docs/geen-externe-review-docs.test.ts": [
-      {
-        "ns": "agent-samenvoegen",
-        "ac": 11
-      },
-      {
-        "ns": "english-conversion-docs",
-        "ac": 5
-      }
-    ],
     "test/docs/mail-outbox-runbook.test.ts": [
       {
         "ns": "english-conversion-docs",
@@ -419,124 +407,6 @@
       {
         "ns": "english-conversion-docs",
         "ac": 24
-      }
-    ],
-    "test/docs/vervallen-documenten-weg.test.ts": [
-      {
-        "ns": "agent-samenvoegen",
-        "ac": 8
-      },
-      {
-        "ns": "agent-samenvoegen",
-        "ac": 9
-      },
-      {
-        "ns": "agent-samenvoegen",
-        "ac": 10
-      },
-      {
-        "ns": "agent-samenvoegen",
-        "ac": 11
-      },
-      {
-        "ns": "english-conversion-docs",
-        "ac": 3
-      },
-      {
-        "ns": "english-conversion-docs",
-        "ac": 5
-      },
-      {
-        "ns": "english-conversion-docs",
-        "ac": 13
-      },
-      {
-        "ns": "english-conversion-docs",
-        "ac": 14
-      },
-      {
-        "ns": "gebouwd-zonder-nummer",
-        "ac": 13
-      },
-      {
-        "ns": "gebouwd-zonder-nummer",
-        "ac": 14
-      },
-      {
-        "ns": "gebouwd-zonder-nummer",
-        "ac": 27
-      },
-      {
-        "ns": "rolhek-vooraf",
-        "ac": 1
-      },
-      {
-        "ns": "rolhek-vooraf",
-        "ac": 2
-      },
-      {
-        "ns": "rolhek-vooraf",
-        "ac": 3
-      },
-      {
-        "ns": "rolhek-vooraf",
-        "ac": 4
-      },
-      {
-        "ns": "rolhek-vooraf",
-        "ac": 5
-      },
-      {
-        "ns": "rolhek-vooraf",
-        "ac": 6
-      },
-      {
-        "ns": "sandbox-plaatshouders",
-        "ac": 1
-      },
-      {
-        "ns": "sandbox-plaatshouders",
-        "ac": 2
-      },
-      {
-        "ns": "sandbox-plaatshouders",
-        "ac": 3
-      },
-      {
-        "ns": "sandbox-plaatshouders",
-        "ac": 4
-      },
-      {
-        "ns": "sandbox-plaatshouders",
-        "ac": 5
-      },
-      {
-        "ns": "vervallen-documenten-weg",
-        "ac": 1
-      },
-      {
-        "ns": "vervallen-documenten-weg",
-        "ac": 2
-      },
-      {
-        "ns": "vervallen-documenten-weg",
-        "ac": 3
-      },
-      {
-        "ns": "vervallen-documenten-weg",
-        "ac": 4
-      },
-      {
-        "ns": "vervallen-documenten-weg",
-        "ac": 5
-      },
-      {
-        "ns": "vervallen-documenten-weg",
-        "ac": 7
-      },
-      {
-        "ns": "x",
-        "ac": 1
       }
     ],
     "test/docs/workflow-push-docs.test.ts": [
@@ -1020,6 +890,16 @@
       "file": "test/setup/vermogen.test.ts",
       "text": "   export function vermogen(naam: 'kooi', lees?: (sleutel: string) => unknown): { ontbreekt: boolean; melding: string }",
       "class": "commented-code"
+    }
+  ],
+  "removed": [
+    {
+      "file": "test/docs/geen-externe-review-docs.test.ts",
+      "reason": "it only stated that something removed is gone (ADR 0100 point 4)"
+    },
+    {
+      "file": "test/docs/vervallen-documenten-weg.test.ts",
+      "reason": "it only stated that something removed is gone (ADR 0100 point 4)"
     }
   ]
 }

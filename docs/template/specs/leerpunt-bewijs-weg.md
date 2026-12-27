@@ -81,32 +81,32 @@ running for one more round.
 
 ## Acceptance criteria
 
-- **leerpunt-bewijs-weg/AC-1** — Given the repo after the build, when you look for `.github/workflows/leerpunt-bewijs.yml` (withdrawn),
+- **leerpunt-bewijs-weg/AC-1** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the repo after the build, when you look for `.github/workflows/leerpunt-bewijs.yml` (withdrawn),
   `scripts/kit/leerpunt-bewijs.mjs` (withdrawn), `test/scripts/leerpunt-bewijs.test.ts` (withdrawn),
   `test/scripts/leerpunt-koppeling.test.ts` (withdrawn) and `test/scripts/leerpunt-laadfout.test.ts` (withdrawn), then none
   of them exists, and no file in `.github/workflows/` has a job `leerpunt-bewijs`. Test:
-  `test/rails/leerpunt-bewijs-weg.test.ts`
-- **leerpunt-bewijs-weg/AC-2** — Given `requiredChecks` in `.claude/decisions.json`, `vereisteChecks` in
+  `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
+- **leerpunt-bewijs-weg/AC-2** — Withdrawn by ADR 0100 (point 4: the four lists stay equal through vereiste-checks/AC-1 and `test/scripts/github-ruleset.test.ts`). Was: Given `requiredChecks` in `.claude/decisions.json`, `vereisteChecks` in
   `scripts/kit/gates.mjs`, the payload of `scripts/github-ruleset.sh` and the list in `docs/operations/template-app.md`, when you read
-  them, then each holds the same nine checks, without `leerpunt-bewijs`. Test: `test/rails/leerpunt-bewijs-weg.test.ts`,
+  them, then each holds the same nine checks, without `leerpunt-bewijs`. Test: `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn),
   `test/rails/vereiste-checks.test.ts`, `test/scripts/github-ruleset.test.ts`
-- **leerpunt-bewijs-weg/AC-3** — Given the module `scripts/kit/leerpunt.mjs`, when you import it, then it has no export
+- **leerpunt-bewijs-weg/AC-3** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/leerpunt.mjs`, when you import it, then it has no export
   `bewijsPlan`, `regelFout`, `scenarioFout`, `soortBewijs`, `plekVan`, `leesVitest`, `metExit`, `runOordeel`, `typeUitslag`,
   `TYPE_LAADFOUT`, `TEKSTTREDEN` or `TEKSTPADEN`, and `leesLeerpuntSectie` returns per line only `{ nummer }`. Test:
-  `test/rails/leerpunt-bewijs-weg.test.ts`
+  `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
 - **leerpunt-bewijs-weg/AC-4** — Given a closed lesson, when `leerpunt-check` judges it, then it behaves as before:
   a merged PR with a line for that number in `## Leerpunt` or `## Lesson` counts as `bewijs` for every evidence form (test
   path, `no test:`, `metrics:`, `baseline:`, `no baseline:`, in both languages); a line without `step …; evidence …`, or
   after the next `## ` heading, does not count, and a `### ` block does not end the section; a GraphQL response with
   `errors` or without the asked data throws instead of counting as "no PR". Test: `test/scripts/leerpunt-check.test.ts`
-- **leerpunt-bewijs-weg/AC-5** — Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` (withdrawn) and
+- **leerpunt-bewijs-weg/AC-5** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` (withdrawn) and
   `docs/operations/gedragsbaseline.md`, when you read them, then none names `leerpunt-bewijs`; R-WORK-13 still names
   `## Leerpunt`, `baseline:`, 0078 and 0107, and step 8 and `.github/pull_request_template.md` still name `## Lesson` with
-  `evidence <test path>`. Test: `test/rails/leerpunt-bewijs-weg.test.ts`
-- **leerpunt-bewijs-weg/AC-6** — Given `rails/hooks/lib/bilingual.mjs` and `.kit/rename-map.json`, when you read them, then
+  `evidence <test path>`. Test: `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
+- **leerpunt-bewijs-weg/AC-6** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/bilingual.mjs` and `.kit/rename-map.json`, when you read them, then
   the word table has no concept `lessonEvidenceSubcommands`, `lessonEvidence` or `lessonScenario` (no reader is left), and
   the map has no `subcommand` entry `voorbereiden`, `basis` or `draai`. `lessonSection` and `lessonPlace` stay. Test:
-  `test/rails/leerpunt-bewijs-weg.test.ts`
+  `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
 
 ## Edge cases
 
@@ -142,7 +142,7 @@ running for one more round.
   - `test/rails/leerpunt-workflow.test.ts`: the evidence-job cases go. The cases for `leerpunt.yml` stay, and those
     titled `leerlus-bewijs/AC-3` become `AC-7`.
   - `test/rails/vereiste-checks.test.ts`, `test/scripts/github-ruleset.test.ts`,
-    `test/scripts/github-ruleset-templateregime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts`:
+    `test/scripts/github-ruleset-templateregime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn):
     the check name.
   - `test/scripts/leerlus-herzien.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts`,
     `test/scripts/expand-github.test.ts` (the AC-21 cases, and the `plekVan`, `bewijsPlan` and `scenarioFout` cases and calls
@@ -173,7 +173,7 @@ running for one more round.
 
 ## Test plan
 
-- Risk work (R-WORK-04): the tester first writes `test/rails/leerpunt-bewijs-weg.test.ts` (red). The main session changes and
+- Risk work (R-WORK-04): the tester first writes `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn) (red). The main session changes and
   deletes the existing tests and fixtures (R-TEST-02). The developer removes the code. Then `pnpm gate:fast` is green locally.
 - AC-4 is a regression test: its cases are green on the old code too, except where they replace an assertion on a removed
   field.

@@ -21,7 +21,7 @@
       date: that stays a step by hand
 - [ ] #710: land the grouped minor updates; nodemailer 11 apart, with `test:db`; betterleaks 2 only together with
       the changes under "Betterleaks 2" below. TypeScript 7 and Postgres 18 wait
-- [ ] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
+- [ ] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone;
       the owner removed it. #1120
       stays open: look for a form that tells a cancelled run on an old SHA apart without letting it pass a required check
 

@@ -7,7 +7,7 @@ the retro (P7) needs it.
 
 **Lands:** the owner (workflow file)
 
-**Status:** done (#1620, `test/rails/leerpunt-bewijs-weg.test.ts`)
+**Status:** done (#1620; its removal test went with ADR 0100 point 4)
 
 **Source:** stage D, cleanup candidate 3
 

@@ -361,7 +361,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   `strikt` and `meldingen` (prefix `schaduw:`), skip in an app, refusal in `template:release`, metrics record `Schaduw` with `pnpm meting --schaduw` and the norm in the
   rulebook. **Done when:** the failing fixtures from the "Consequences" of ADR 0106 are green.
   Shadow mode was removed later (framework-refactor stage D, ticket 26); ADR 0106 and its spec are deleted, git is the history.
-  Evidence: `test/rails/schaduwmodus-weg.test.ts`.
+  Evidence: `test/rails/gate-fast-waarschuwing.test.ts`, `test/scripts/template-release.test.ts` (what stays; the test that it is gone went with ADR 0100 point 4).
   trigger: `docs/template/specs/schaduwmodus-weg.md`
 - [x] **Build ADR 0107: behavior baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
   `geen baseline:` and the scenario block; the PR template, the closing sentence in `opleveren`, a recipe and R-WORK-13.

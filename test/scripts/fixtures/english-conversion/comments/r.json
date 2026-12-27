@@ -34,7 +34,6 @@
     "test/scripts/runner-trusted-base.test.ts": 8,
     "test/scripts/runner.test.ts": 8,
     "test/scripts/schema-source.test.ts": 1,
-    "test/scripts/schrap-documentbewaking-templateregime.test.ts": 14,
     "test/scripts/snapshot-cloudroute.test.ts": 8,
     "test/scripts/snapshot-van-ci.test.ts": 6,
     "test/scripts/template-changelog-unreleased.test.ts": 5,
@@ -85,7 +84,6 @@
     "test/scripts/runner-trusted-base.test.ts",
     "test/scripts/runner.test.ts",
     "test/scripts/schema-source.test.ts",
-    "test/scripts/schrap-documentbewaking-templateregime.test.ts",
     "test/scripts/snapshot-cloudroute.test.ts",
     "test/scripts/snapshot-van-ci.test.ts",
     "test/scripts/template-changelog-unreleased.test.ts",
@@ -431,20 +429,6 @@
         "ac": 14
       }
     ],
-    "test/scripts/schrap-documentbewaking-templateregime.test.ts": [
-      {
-        "ns": "templateregime",
-        "ac": 7
-      },
-      {
-        "ns": "templateregime",
-        "ac": 9
-      },
-      {
-        "ns": "templateregime",
-        "ac": 13
-      }
-    ],
     "test/scripts/template-changelog-unreleased.test.ts": [
       {
         "ns": "english-conversion-docs",
@@ -610,6 +594,12 @@
       "file": "test/scripts/worktree-install.test.ts",
       "text": "     -> { actie: 'installeren' } | { actie: 'weigeren', melding: string }",
       "class": "commented-code"
+    }
+  ],
+  "removed": [
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "reason": "it only stated that something removed is gone (ADR 0100 point 4)"
     }
   ]
 }

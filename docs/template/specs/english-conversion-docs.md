@@ -328,11 +328,11 @@ Deel B — folder-wide assertions in English
 
 - **english-conversion-docs/AC-3** — Given every spec and ADR under `docs/template`, when the folder-wide tests run,
   then the absence assertions read both languages: no status line `^status: (vervallen|vervangen door|withdrawn|superseded by)`
-  (`test/docs/vervallen-documenten-weg.test.ts`, AC-3 block), no AC line with `(nog niet gebouwd)` or
+  (`test/docs/vervallen-documenten-weg.test.ts` (withdrawn), AC-3 block), no AC line with `(nog niet gebouwd)` or
   `(not yet built)` right after its id (AC-2 block), no status line `^status: (gebouwd|built)`
   (`test/rails/gebouwd-zonder-nummer.test.ts`, AC-27 block); a mention `spec <naam>` of a removed spec is history on a
   `Herzien:` or a `Revised:` line (AC-4 (b) block); each English form is red on an English sample that breaks it. Test:
-  `test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
+  `test/docs/vervallen-documenten-weg.test.ts` (withdrawn), `test/rails/gebouwd-zonder-nummer.test.ts`
 
 Deel C to E — ADRs
 
@@ -372,7 +372,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
   `test/docs/english-docs-specs-k.test.ts`
 - **english-conversion-docs/AC-13** — The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
-  `approved`. Test: `test/docs/english-docs-specs-l.test.ts`, `test/docs/vervallen-documenten-weg.test.ts`
+  `approved`. Test: `test/docs/english-docs-specs-l.test.ts`, `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
   `approved`, and `specarchief-en-bouwvorm/AC-10` keeps the withdrawal form as `— Withdrawn by ADR 0095 … Was: `.
   Test: `test/docs/english-docs-specs-m.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
@@ -473,7 +473,7 @@ Deel O to W — the other docs
   D16; no part edits `test/docs/rulebook-english.test.ts` except deel U (below).
 - Existing tests changed by the main session (D15), per part:
   - deel A: `test/rails/changelog-behoud.test.ts` (new cases; the existing cases keep their verdict).
-  - deel B: `test/docs/vervallen-documenten-weg.test.ts` (AC-2 block :166-173, AC-3 block :195-201, AC-4 (b)
+  - deel B: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn) (AC-2 block :166-173, AC-3 block :195-201, AC-4 (b)
     :236-249), `test/rails/gebouwd-zonder-nummer.test.ts` (:438-444).
   - deel C to E: none expected. Must hold: `test/rails/expand-statuses.test.ts:351-472`,
     `test/scripts/feiten-per-map.test.ts:500-538`, `test/rails/opleveren-skill.test.ts:176`.
@@ -521,7 +521,7 @@ Deel O to W — the other docs
   `test/docs/cloud-pr-route.test.ts` (O and V, separate blocks), `test/docs/nieuwe-app-script-docs.test.ts` (U and W,
   separate blocks), `test/docs/cloud-zelfinstallatie.test.ts` (V and W, separate blocks),
   `test/rails/leerpunt-sjabloon.test.ts` (J and P, separate blocks), `test/rails/gebouwd-zonder-nummer.test.ts` (B, M,
-  N), `test/docs/vervallen-documenten-weg.test.ts` (B, L, M), and the rulebook and docs lines that quote a heading
+  N), `test/docs/vervallen-documenten-weg.test.ts` (withdrawn) (B, L, M), and the rulebook and docs lines that quote a heading
   another part renames (D14).
 - This spec's PR: `docs/english-conversion.md` (phase 4 and phase 6 lines, the exception list of criterion D2),
   `docs/glossary.md` (D9), `docs/template/adr/0116-english-as-repository-language.md` (a revision line for D2 and D3).

@@ -114,12 +114,9 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   branch PRs, and a 👀 or a summary (also with open points) from a review bot gives no reason. `slotRegels(nummer,
   head)` gives exactly two lines: the closing line and `Report this merge as a sample (ADR 0069 point 5).` (`STEEKPROEF`). Evidence
   now: `test/scripts/pr-merge-omvang-steekproef.test.ts:93`. Test: `test/scripts/pr-merge-omvang-steekproef.test.ts`
-- **agent-samenvoegen/AC-11** — No external
-  review service in the active workflow: `git grep --untracked -I -i -n <naam van de dienst>` over `scripts`, `.claude`,
-  `README.md`, `docs/operations`, `test`, `src`, `rails`, `db`, `e2e`, `.github`, `package.json`, `AGENTS.md`, `CLAUDE.md`,
-  `docs/framework.md` and `docs/dod.md`, without `test/rails/fixtures`, gives only the docs test itself and, in
-  `test/scripts/pr-merge-omvang-steekproef.test.ts`, the lines that rebuild the bot name or the marker. Evidence now:
-  `test/docs/geen-externe-review-docs.test.ts:76` and `:104`. Test: `test/docs/geen-externe-review-docs.test.ts`
+- **agent-samenvoegen/AC-11** — Changed by ADR 0100 (point 4: that no file names the external review service any more was shown when it
+  was removed): `pnpm meting` counts no findings of an external review service, not in `--pr-tabel` and not in `--trend`, and the other
+  measures stay. Test: `test/rails/meting-zonder-externe-review.test.ts`
 - **agent-samenvoegen/AC-12** — Spec status stays an owner decision (decision B1, 2026-12-01): a path is a spec path if
   it falls under `docs/specs/` or `docs/template/specs/` and ends in `.md`. A file from `pulls/<nr>/files` touches the
   status line of a spec (`specStatusGeraakt(item)` is `true`) if:
@@ -283,7 +280,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `docs/roadmap.md` (the item about the GitHub protection), `docs/template-changelog.md`.
 - `scripts/github-ruleset.sh`, `test/scripts/github-ruleset.test.ts`, `test/scripts/github-ruleset-templateregime.test.ts`.
 - Existing tests that change because this spec changes the behaviour (R-TEST-02): in
-  `test/scripts/schrap-documentbewaking-templateregime.test.ts` the case that requires the merge script not to read `/files`
+  `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn) the case that requires the merge script not to read `/files`
   (dropped: the path check reads them again); in `test/scripts/pr-merge.test.ts`, `test/scripts/pr-merge-padtabel.test.ts` and
   `test/scripts/pr-merge-omvang-steekproef.test.ts` the fake API gets the `files` endpoint and the endpoints of the
   boundary check disappear; the expectations about mode, PR, checks, `main` and closing lines stay. Exception: in
