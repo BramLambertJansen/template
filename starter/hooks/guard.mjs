@@ -2385,15 +2385,14 @@ const RULESET_NAME = /^(--run=)?github:ruleset$/i;
 const RULESET_RUNNERS = new Set(['node', 'bun', 'deno', 'tsx', 'ts-node', 'vite-node', ...SHELLS]);
 const RULESET_MANAGERS = new Set(['pnpm', 'npm', 'yarn', 'bun', 'corepack', 'npx', 'pnpx', 'bunx']);
 
+/** Whether a pattern of `pnpm` can fit a script. Only one of plain text is run: another can hang the guard, so it counts. */
+const canFit = (/** @type {string} */ pattern, /** @type {string} */ name) =>
+  !/^[\w:^$.-]*$/.test(pattern) || new RegExp(pattern, 'i').test(name);
+
 /** pnpm runs every script whose name a `/<pattern>/` matches. @param {string} word */
 function patternNamesRuleset(word) {
   const body = /^\/(.+)\/[a-z]*$/s.exec(word)?.[1];
-  if (body === undefined) return false;
-  try {
-    return new RegExp(body).test('github:ruleset');
-  } catch {
-    return false;
-  }
+  return body !== undefined && canFit(body, 'github:ruleset');
 }
 
 /** A package manager starts it: by name, or its file behind a runner or as what `exec` and `dlx` run. */
@@ -2638,14 +2637,9 @@ function pnpmScript(args) {
 function selectsLesson(cmd) {
   if (cmd.program !== 'pnpm') return false;
   const script = pnpmScript(cmd.args);
-  const [, pattern, flags = ''] = /^\/(.*)\/([dgimsuvy]*)$/s.exec(script?.t ?? '') ?? [];
+  const pattern = /^\/(.*)\/[dgimsuvy]*$/s.exec(script?.t ?? '')?.[1];
   if (script === undefined || pattern === undefined) return false;
-  if (script.dollar || script.glob) return true;
-  try {
-    return new RegExp(pattern, flags.includes('i') ? flags : `${flags}i`).test(LESSON_NAME);
-  } catch {
-    return true;
-  }
+  return Boolean(script.dollar) || Boolean(script.glob) || canFit(pattern, LESSON_NAME);
 }
 
 /** Whether a command runs the lesson script in any way. @param {Cmd} cmd */

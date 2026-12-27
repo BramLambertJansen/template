@@ -85,6 +85,20 @@ describe('the guard of the starter and github-ruleset.mjs', () => {
     expect(notRefused(command)).toStrictEqual([]);
   });
 
+  // A pattern from the command is not run when it can take long.
+  test.each(['pnpm run "/(((.*)*)*)*z/"', 'pnpm "/^(g|lint)/"', 'pnpm run "/[g/"'])(
+    'kit-update-text/AC-21: %s, a pattern that is more than text, is refused at once',
+    (command) => {
+      const before = performance.now();
+      expect(notRefused(command)).toStrictEqual([]);
+      expect(performance.now() - before).toBeLessThan(2000);
+    },
+  );
+
+  test('kit-update-text/AC-21: a pattern that is only text and does not fit is not refused', () => {
+    expect(notRefused('pnpm run "/^lint/"')).toHaveLength(ROLES.length);
+  });
+
   test.each(['node scripts/setup.mjs acme/app', './scripts/setup.mjs acme/app'])(
     'kit-update-text/AC-21: %s, a link to the script under another name, is refused to every role',
     (command) => {
