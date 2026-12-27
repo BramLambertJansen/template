@@ -56,6 +56,7 @@
     "scripts/kit/kit-update.mjs",
     "scripts/kit/kooi.mjs",
     "scripts/kit/lesson-lint.mjs",
+    "scripts/kit/lesson-marker.mjs",
     "scripts/kit/main-achterstand.mjs",
     "scripts/kit/migratie-volgorde.mjs",
     "scripts/kit/migration-columns.mjs",

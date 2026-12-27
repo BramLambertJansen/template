@@ -30,7 +30,7 @@
    pnpm issue:leerpunt update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no
    ```
 
-   `--opens-app` asks: does this open a running app or its data, here or in another app? In doubt `yes`: tell the owner.
+   `--opens-app` asks: does this open a running app or its data, here or in another app? In doubt `yes`: tell the owner. Filed: `kit-lesson: to-file` in code becomes `kit-lesson: #<nr>`.
 7. **A skill proposal**: place Skill, the addition of `docs/app-skills/<name>.md` under Generic reproduction, under Source `In practice: <what it changed in real work, with a number or a PR count>`, or "not measured". Until the kit adopts it, the addition stays in the app.
 8. **GitHub refuses.** Text in the PR under `## Lesson (to file)`: `Title: <title>`, then the body. A cloud session without access to the kit: first ask the owner whether the kit repository may be added to this session. Only after a yes add it, or let the owner add it, and run again; no yes, no answer or a second refusal: the PR. Never add the kit beforehand or as a fixed part of the environment.
 9. **Later.** Find what waits:
