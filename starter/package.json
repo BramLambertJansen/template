@@ -47,7 +47,8 @@
     "github:ruleset": "node scripts/github-ruleset.mjs",
     "pr:merge": "node scripts/kit/pr-merge.mjs",
     "issue:leerpunt": "node scripts/kit/app-lesson.mjs",
-    "schema:from-ci": "node scripts/kit/schema-from-ci.mjs"
+    "schema:from-ci": "node scripts/kit/schema-from-ci.mjs",
+    "kit:update": "node scripts/kit/kit-update.mjs"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",

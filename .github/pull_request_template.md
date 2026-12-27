@@ -75,6 +75,7 @@ Copy `guard files touched` with all its rows from the last review package. -->
 3. `scripts/cloud-setup.sh` in a fresh cloud session and `pnpm app:init` in a trial copy:
 4. Version equal everywhere (`mise.toml`, `package.json`, Dockerfile, compose):
 5. Rolling back in one sentence:
+6. Node only: the tests of `scripts/kit/kit-plan-show.mjs` also ran once on the Node of the last release, which apps still have:
 
 ## Lesson
 

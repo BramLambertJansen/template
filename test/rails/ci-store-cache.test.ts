@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
+import { expandAliases } from './workflow-text.ts';
 
 // ADR 0096 and R-CI-08: in CI only the pnpm store may come from a cache, with the lockfile in the key; node_modules,
 // builds and results never. And the concurrency of osv-scanner separates the events, so a push does not abort the
@@ -9,7 +10,11 @@ import { expectAbsent } from '../support/absence';
 const MAP = path.join(import.meta.dirname, '../../.github/workflows');
 const WORKFLOWS = readdirSync(MAP)
   .filter((naam) => naam.endsWith('.yml'))
-  .map((naam) => ({ naam, tekst: readFileSync(path.join(MAP, naam), 'utf8') }));
+  // CHANGED (workflow-shared-steps): the shared steps of ci.yml stand once, so read it with its aliases written out.
+  .map((naam) => ({
+    naam,
+    tekst: (naam === 'ci.yml' ? expandAliases : String)(readFileSync(path.join(MAP, naam), 'utf8')),
+  }));
 const CI = WORKFLOWS.find((w) => w.naam === 'ci.yml')?.tekst ?? '';
 
 /** The `with:` lines of every step that uses `actions/cache`. */

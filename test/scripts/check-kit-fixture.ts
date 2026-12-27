@@ -20,8 +20,8 @@ export const CORE_SCHEMA = 'src/core/api/db/schema.ts';
 export const MAIN = 'refs/heads/main';
 export const PR = 'refs/check-kit/pr';
 export const BIRTH = 'refs/fixture/birth';
-/** The number of kit files of release 0.6.0, counted by hand: 16 named, the core schema and 25 in docs/many/. */
-export const KIT_FILES = 42;
+/** The number of kit files of release 0.6.0, counted by hand: 17 named, the core schema and 25 in docs/many/. */
+export const KIT_FILES = 43;
 
 const CARD_COMMENT =
   'Birth card of this app: the kit release it is made from. The kit writes it, nobody edits it by hand. kitFiles are the files of the kit, seedFiles what the files of the app were at birth. A value is the SHA-256 of the bytes, with +x for an executable file.';
@@ -247,6 +247,7 @@ function firstFiles(): Files {
     'scripts/kit/kit-compare.mjs': realScript('kit-compare.mjs'),
     'scripts/kit/kit-card.mjs': realScript('kit-card.mjs'),
     'scripts/kit/kit-merged.mjs': realScript('kit-merged.mjs'),
+    'scripts/kit/kit-release.mjs': realScript('kit-release.mjs'),
     'db/migrations/001_kit.sql': kitFile('select 1;\n'),
     'src/core/web/thing.ts': kitFile('export const thing = 1;\n'),
     'rails/rule.mjs': kitFile('export const rule = 1;\n'),

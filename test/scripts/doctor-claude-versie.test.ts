@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// Spec rolhek-dicht AC-3: the doctor (full and --machine) checks Claude Code 2.1.295 or newer, the version in which
-// `onFailure` arrived. Fixture and stubs are an own copy of test/scripts/doctor.test.ts, with a stub `claude` that
-// answers `--version`. Without a stub there is no `claude` on the path (CI).
+// Spec rolhek-dicht AC-3: the doctor (full and --machine) checks Claude Code 2.1.314 or newer (`onFailure` arrived in
+// 2.1.295). Fixture and stubs are an own copy of test/scripts/doctor.test.ts, with a stub `claude` that answers
+// `--version`. Without a stub there is no `claude` on the path (CI).
 const ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 type Options = { stack?: boolean; claude?: string | null };
@@ -83,9 +83,7 @@ const MODI = [
 describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
   test.each(MODI)('rolhek-dicht/AC-3: $modus fails at 2.1.294 with the too-old message', ({ args, stack }) => {
     const result = run(args, { stack, claude: '2.1.294 (Claude Code)' });
-    const i = result.lines.indexOf(
-      '✗ Claude Code 2.1.294 is too old: the role gate fails closed on a fault from 2.1.295 on',
-    );
+    const i = result.lines.indexOf('✗ Claude Code 2.1.294 is too old: the minimum is 2.1.314');
 
     expect(i, result.stdout).toBeGreaterThanOrEqual(0);
     expect(result.lines[i + 1]).toBe('  → update Claude Code');
@@ -93,18 +91,28 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     expect(result.calls).toContain('claude');
   });
 
+  test.each(MODI.flatMap((modus) => ['2.1.40', '2.1.295', '2.1.313'].map((versie) => ({ ...modus, versie }))))(
+    'rolhek-dicht/AC-3: $modus refuses $versie, below the minimum',
+    ({ args, stack, versie }) => {
+      const result = run(args, { stack, claude: `${versie} (Claude Code)` });
+      const i = result.lines.indexOf(`✗ Claude Code ${versie} is too old: the minimum is 2.1.314`);
+
+      expect(i, result.stdout).toBeGreaterThanOrEqual(0);
+      expect(result.lines[i + 1]).toBe('  → update Claude Code');
+      expect(result.status).toBe(1);
+    },
+  );
+
   test.each(MODI)('rolhek-dicht/AC-3: $modus fails on unreadable output', ({ args, stack }) => {
     const result = run(args, { stack, claude: 'banana' });
-    const i = result.lines.indexOf(
-      '✗ Claude Code version unreadable: the role gate fails closed on a fault from 2.1.295 on',
-    );
+    const i = result.lines.indexOf('✗ Claude Code version unreadable: the minimum is 2.1.314');
 
     expect(i, result.stdout).toBeGreaterThanOrEqual(0);
     expect(result.lines[i + 1]).toBe('  → update Claude Code');
     expect(result.status).toBe(1);
   });
 
-  test.each(MODI.flatMap((modus) => ['2.1.295', '2.1.317'].map((versie) => ({ ...modus, versie }))))(
+  test.each(MODI.flatMap((modus) => ['2.1.314', '2.1.317', '2.1.1000'].map((versie) => ({ ...modus, versie }))))(
     'rolhek-dicht/AC-3: $modus passes at $versie with a ✓ line',
     ({ args, stack, versie }) => {
       const result = run(args, { stack, claude: `${versie} (Claude Code)` });
@@ -136,7 +144,8 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     const { MIN_CLAUDE_VERSIE } = await import('../../rails/hooks/lib/claude-versie.mjs');
     const doctor = readFileSync(path.join(ROOT, 'scripts/doctor.sh'), 'utf8');
 
-    expect(MIN_CLAUDE_VERSIE).toBe('2.1.295');
-    expect(doctor).toContain(MIN_CLAUDE_VERSIE);
+    expect(MIN_CLAUDE_VERSIE).toBe('2.1.314');
+    // A whole line: a mention in a comment or a message is not the limit the script compares with.
+    expect(doctor.split('\n')).toContain(`min_claude=${MIN_CLAUDE_VERSIE}`);
   });
 });

@@ -3,11 +3,13 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { expectAbsent } from '../support/absence.ts';
+import { expandAliases } from './workflow-text.ts';
 
 // Spec early-tests (step 7): the early job in ci.yml stands next to the required checks and changes none of them.
 const ROOT = path.join(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
-const CI = read('.github/workflows/ci.yml');
+// CHANGED (workflow-shared-steps): the shared steps of ci.yml stand once, so read it with its aliases written out.
+const CI = expandAliases(read('.github/workflows/ci.yml'));
 
 function job(id: string): string {
   const start = CI.search(new RegExp(`^ {2}${id}:\\s*$`, 'm'));

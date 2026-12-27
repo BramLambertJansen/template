@@ -27,7 +27,7 @@
       Own PR: they change scripts the role gate loads, so they need a spec change and the tester. The notice in `rails/hooks/lib/rolhek.mjs` that still
       names the mini spec goes along
 - [x] #1553 and #1149 become one line for the reviewer. #1210, #1570 and #1128 are weighed here, each with an outcome in the PR:
-      #1210 is the line "Living specs" of the brief, #1570 a line in the skill `spec`; #1128 stays open, because the heading it checks is itself
+      #1210 is the line "Living specs" of the brief, #1570 a line in the skill `spec`; #1128 stayed open (closed as not needed on 26 December 2026), because the heading it checks is itself
       a second record of what `feiten specs` shows (stage G)
 - [x] The starter gets the same rule
 - [x] Found while building: a brief lost the script proof that each criterion has a test. `pnpm check:brief` (spec brief-gate) gives it back in the PR

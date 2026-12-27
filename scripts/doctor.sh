@@ -177,17 +177,18 @@ else
   fail "the cage does not shield" "node scripts/kit/kooi.mjs --proef shows the cause (docs/ENVIRONMENT.md)"
 fi
 
-# Minimum Claude Code version (ADR 0045 point 3): from there the role gate fails closed on a fault (`onFailure: "block"`). The same
-# limit is MIN_CLAUDE_VERSIE in rails/hooks/lib/claude-versie.mjs (test/scripts/doctor-claude-versie.test.ts).
-min_claude=2.1.295
+# Minimum Claude Code version (ADR 0045 point 3, spec rolhek-dicht AC-3): `onFailure: "block"` exists from 2.1.295 on; the
+# minimum is higher. The same limit is MIN_CLAUDE_VERSIE in rails/hooks/lib/claude-versie.mjs
+# (test/scripts/doctor-claude-versie.test.ts).
+min_claude=2.1.314
 if ! command -v claude >/dev/null; then
   skip "Claude Code not found: version check skipped"
 else
   claude_versie="$(claude --version 2>/dev/null | sed -nE '1s/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' || true)"
   if [[ -z "$claude_versie" ]]; then
-    fail "Claude Code version unreadable: the role gate fails closed on a fault from $min_claude on" "update Claude Code"
+    fail "Claude Code version unreadable: the minimum is $min_claude" "update Claude Code"
   elif [[ "$(printf '%s\n%s\n' "$min_claude" "$claude_versie" | sort -V | head -1)" != "$min_claude" ]]; then
-    fail "Claude Code $claude_versie is too old: the role gate fails closed on a fault from $min_claude on" "update Claude Code"
+    fail "Claude Code $claude_versie is too old: the minimum is $min_claude" "update Claude Code"
   else
     ok "Claude Code $claude_versie"
   fi
