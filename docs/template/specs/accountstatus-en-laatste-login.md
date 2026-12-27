@@ -81,7 +81,8 @@ An expired row counts as a failed read, because a first read that succeeds delet
 The refusal is 500 with code `FAILED_TO_GET_SESSION`, the answer `/get-session` already gives on a failed read. It is the same for a
 usable and a rejected session. It is not 401: the browser would treat an outage as signed out. The session row and the cookie stay,
 so trying again works: the error goes out without the response headers of the first read, which can already hold the deletion of the
-cookie. A lookup that throws logs one fixed line through the logger of Better Auth, without the error or the token. It is a code of Better Auth, not a new one in `src/shared/errors.ts`.
+cookie. `FAILED_TO_GET_SESSION` is a code of Better Auth, not a new one in `src/shared/errors.ts`.
+A lookup that throws logs one fixed line through the logger of Better Auth, without the error or the token.
 
 - Order: this refusal takes the place of the 401 for a rejected session and so goes before every other check of the before hook
   (`MFA_REQUIRED`, `SESSION_NOT_FRESH`, `VALIDATION`, `INVALID_CODE`).
