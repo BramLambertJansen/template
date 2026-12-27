@@ -152,7 +152,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 - `.claude/skills/opleveren/SKILL.md:208` (withdrawn): the new line form. The main session edits it, with the owner's approval.
 - `docs/template/specs/gedragsbaseline.md`: changed with this spec. `docs/template/specs/leerlus-bewijs.md:69`: the new line form (main session or architect).
 - ADR 0059 and 0078 get a line, because 0107 changes them (R-CI-05); this is the one for 0059, in 0078 it says "in point 2". With "0107" as a link, as in their other lines. The older lines are
-  history and stay:  `test/docs/english-docs-adr-c.test.ts` compares those of 0059 literally.
+  history and stay:  `test/docs/english-docs-adr-c.test.ts` (withdrawn) compares those of 0059 literally.
 
   ```text
   Revised: 2026-12-23: changed by 0107 points 3 to 6, in point 4: one failed run on the old text, and as many passed runs on the new text as it took to see it, instead of three and three
@@ -166,10 +166,10 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 **Existing tests (R-TEST-02, reason in the PR)**
 
 - `test/rails/gedragsbaseline.test.ts:28`: `REGEL_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
-- `test/scripts/english-strings-z.test.ts`: sample values for the new placeholders `<n>` and `<b>`. Same reason.
+- `test/scripts/english-strings-z.test.ts` (withdrawn): sample values for the new placeholders `<n>` and `<b>`. Same reason.
 - No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` (withdrawn) to `:124`, `test/rails/leerlus-herzien.test.ts`, `test/rails/opleveren-skill.test.ts`, `test/scripts/leerpunt-check.test.ts`,
-  `test/docs/english-docs-specs-j.test.ts` (`gedragsbaseline` keeps AC-6 and AC-7 built and AC-1 to AC-5 withdrawn), `test/docs/english-docs-adr-e.test.ts` and
-  `test/docs/english-docs-operations-p.test.ts` (the recipe has no Dutch outside code and no owner-terminal marker; keep it so).
+  `test/docs/english-docs-specs-j.test.ts` (withdrawn) (`gedragsbaseline` keeps AC-6 and AC-7 built and AC-1 to AC-5 withdrawn), `test/docs/english-docs-adr-e.test.ts` (withdrawn) and
+  `test/docs/english-docs-operations-p.test.ts` (withdrawn) (the recipe has no Dutch outside code and no owner-terminal marker; keep it so).
 - `test/rails/docs-codeblok-rolhek.test.ts` reads each `git` and `node` line in a code block of the recipe and of this spec; the forms above pass.
 
 **Paths**

@@ -87,6 +87,23 @@ test('app:init processes all current template files and keeps the other configur
   expect(gates).toHaveProperty('schrijfrecht');
 });
 
+test('english-part-tests-retired/AC-21: app:init cuts the setup section of the template from the real README', () => {
+  const inputs = templateInputs(root);
+  const setup = '## Starting a new app';
+  const readme = inputs['README.md'] ?? '';
+  expect(readme.split('\n')).toContain(setup);
+  const dir = copy({ ...inputs, 'README.md': `${readme.trimEnd()}\n\n## Appended section\n\nKept.\n` });
+
+  const planned =
+    planAppInit(dir, options)
+      .find(({ pad }) => pad === 'README.md')
+      ?.inhoud.split('\n') ?? [];
+
+  expect(planned).toContain('# Compatibiliteitsapp');
+  expect(planned).not.toContain(setup);
+  expect(planned).toContain('## Appended section');
+});
+
 // New (templateregime, ADR 0089 point 3): the CODEOWNERS that app:init --owner generates equals the derivation that
 // check-docs demands, so no `docs:spiegel:codeowners` on the copy.
 test('after app:init --owner check-docs gives no docs:spiegel:codeowners', async () => {

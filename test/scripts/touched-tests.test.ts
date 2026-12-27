@@ -8,8 +8,6 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 const REPO = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(REPO, 'scripts/kit/touched-tests.mjs');
-const STRINGS = 'test/scripts/fixtures/english-conversion/strings/d.json';
-const PART = 'test/scripts/english-strings-d.test.ts';
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -209,28 +207,22 @@ describe('touched-tests', () => {
     expect(run.args).not.toContain('src/a.ts');
   });
 
+  // CHANGED (english-part-tests-retired, ADR 0132, R-TEST-02): a strings fixture chooses no part test any more; the
+  // by-path test of an added file still runs.
   test('the by-path tests of the pre-push for a changed file run too', async () => {
     const dir = repository({
       'src/a.ts': 'a\n',
-      [STRINGS]: JSON.stringify({ files: ['src/a.ts'] }),
-      [PART]: '// names no path\n',
+      'test/scripts/starter-classes.test.ts': '// names no path\n',
     });
-    write(dir, { 'src/a.ts': 'b\n' });
+    write(dir, { 'src/a.ts': 'b\n', 'src/new.ts': 'new\n' });
 
     const run = await dryRun(dir);
 
-    expect(run.args).toContain(PART);
+    expect(run.args).toContain('test/scripts/starter-classes.test.ts');
   });
 
-  test('an unreadable fixture of those tests is named, and the exit code is 1', async () => {
-    const dir = repository({ 'src/a.ts': 'a\n', [STRINGS]: '{', [PART]: '// part\n' });
-    write(dir, { 'src/a.ts': 'b\n' });
-
-    const run = await dryRun(dir);
-
-    expect(run.output).toContain(`${STRINGS} is unreadable`);
-    expect(run.code).toBe(1);
-  });
+  // REMOVED with owner approval (ADR 0132, 27 December 2026): "an unreadable fixture of those tests is named, and the exit
+  // code is 1"; no by-path rule reads a fixture any more.
 
   test('a changed file that would make Vitest run the whole suite is not passed on, and the output says that the pre-push and CI run it', async () => {
     const triggers = {

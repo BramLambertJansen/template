@@ -13,7 +13,6 @@ describe.each([
   'ac-toets',
   // CHANGED (spec schaduwmodus-weg): 'schaduw' left the list with scripts/kit/schaduw.mjs.
   'rename-map',
-  'check-language',
   'blame-ignore-revs',
   'glossary',
   // CHANGED (english-conversion-tools/AC-18): the spec adds the strict channel module parser-keywords to the list.
@@ -39,6 +38,13 @@ describe.each([
   });
 });
 
+// CHANGED (english-part-tests-retired, ADR 0132): check-language is no ratchet module any more; it has its own gate.
+test('check-language run on its own gives no green but refers to its own gate', () => {
+  const result = spawnSync(process.execPath, ['scripts/kit/check-language.mjs'], { cwd: root, encoding: 'utf8' });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('pnpm check:language');
+});
+
 // REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): schaduwmodus/AC-14 went with scripts/kit/schaduw.mjs.
 
 // The exports stay the same and importing gives no message or exit code (the ratchet imports them).
@@ -53,7 +59,6 @@ describe('importing by the ratchet', () => {
     ['basis', ['vergelijkingsbasis']],
     // CHANGED (english-conversion-tools/AC-1, AC-2): the spec adds this module to the list.
     ['rename-map', ['renameMapViolations', 'aliasLines']],
-    // CHANGED (english-conversion-tools/AC-8, AC-24): the spec adds the shadow runner module to the list.
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],
     // CHANGED (english-conversion-tools/AC-15, AC-26): the spec adds the blame-ignore module to the list.
     ['blame-ignore-revs', ['blameIgnoreViolations']],

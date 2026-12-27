@@ -393,8 +393,8 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 - Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-doorloop.md`, a changelog fragment.
 - Second form (AC-26 to AC-29): `createUitweg` in `rails/hooks/lib/rolhek.mjs` (text only); the expected cloud message in
   `test/hooks/rolhek-github-route.test.ts` (AC-5) and `test/hooks/rolhek-github-route-draft.test.ts` (AC-23), and the card test
-  `test/docs/github-route-docs.test.ts` (AC-15, AC-29); `test/docs/english-docs-operations-o.test.ts` compares the code spans of the
-  card with `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json`, so the `cloud` list of the fallback row there gains
+  `test/docs/github-route-docs.test.ts` (AC-15, AC-29); `test/docs/english-docs-operations-o.test.ts` (withdrawn) compares the code spans of the
+  card with `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json` (withdrawn), so the `cloud` list of the fallback row there gains
   the new command; `test/hooks/gh-endpoint-form.test.ts` fills in the placeholders of every card row; the cloud cell of the fallback row in `recepten.md`, the cloud paragraph of
   `agent-doorloop.md`, the row "Open PR" in `ENVIRONMENT.md`, a changelog fragment. Unchanged: `replaced-forms.mjs`, the settings,
   `docs/framework.md` (R-SEC-09 already allows `gh api` REST on the card) and `.claude/skills/deliver/pull-request.md` (it follows

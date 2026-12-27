@@ -269,8 +269,6 @@ n/a — no external service. Names that reach GitHub or other outside readers ar
   widen A5 the way the `strings` kind widened A4.
 - `scripts/kit/invariance-files.mjs` — the comment scanner of phase 5: rule 4 compares comment text through it.
 - `scripts/kit/check-language.mjs` — `extractUnits`: rule 7 adds the kind `identifier`.
-- `test/scripts/helpers/english-part.ts` — `registerPartSuite` and checks a to g: rule 10 adds the identifier checks.
-- `test/scripts/english-strings-q.test.ts` — a phase 6 part test on the shared helper, the shape of the part tests.
 - `test/scripts/invariance-rename.test.ts` — the A5 cases of AC-11 of spec `english-conversion-tools`, the shape of the
   cases of rules 2 to 6.
 - `scripts/kit/blame-ignore-revs.mjs` — the strict channel that rule 11 widens.
@@ -419,7 +417,7 @@ Part A — tools
   each declared name is an `identifier` unit and a Dutch one added to a changed file raises its directory in
   `checkLanguage`; `pnpm check:language --units <file>` prints `recall` for a unit with a recall word that `isDutch`
   misses. Test: `test/scripts/check-language-units.test.ts`
-- **english-conversion-identifiers/AC-9** — Given a temporary repository with a base, a head, a shard, a phase 6 fixture
+- **english-conversion-identifiers/AC-9** — Withdrawn by ADR 0132 (no part tests any more). Was: Given a temporary repository with a base, a head, a shard, a phase 6 fixture
   and a part fixture, when the shared part helper runs with kind `identifier`, then it is red for a Dutch identifier
   outside `kept`, for a shard entry not applied, for an old exported name left in a doc code span or a comment, for a
   phase 6 `phase-7` entry neither resolved nor kept, for a lost parser-keyword entry and for an app-facing entry without
@@ -433,52 +431,52 @@ Part A — tools
 
 Parts B to V — renames
 
-- **english-conversion-identifiers/AC-11** — Given the fixture of part B (D5), when the part test runs on the head, then
+- **english-conversion-identifiers/AC-11** — Withdrawn by ADR 0132 (no part tests any more). Was: Given the fixture of part B (D5), when the part test runs on the head, then
   checks a to g of phase 6 and h to l of rule 10 hold for `identifier` units; the test is red on the base. Test:
   `test/scripts/english-identifiers-b.test.ts` (new)
-- **english-conversion-identifiers/AC-12** — The same as AC-11 for part C, and every app-facing rename of `src/core`
+- **english-conversion-identifiers/AC-12** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part C, and every app-facing rename of `src/core`
   has its alias and a changelog fragment that names it (D9). Test: `test/scripts/english-identifiers-c.test.ts` (new)
-- **english-conversion-identifiers/AC-13** — The same as AC-11 for part D. Test:
+- **english-conversion-identifiers/AC-13** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part D. Test:
   `test/scripts/english-identifiers-d.test.ts` (new)
-- **english-conversion-identifiers/AC-14** — The same as AC-12 for part E. Test:
+- **english-conversion-identifiers/AC-14** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-12 for part E. Test:
   `test/scripts/english-identifiers-e.test.ts` (new)
-- **english-conversion-identifiers/AC-15** — The same as AC-11 for part F, and `node scripts/kit/parser-keywords.mjs`
+- **english-conversion-identifiers/AC-15** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part F, and `node scripts/kit/parser-keywords.mjs`
   reads the messages of each renamed message helper under its Dutch and its English name (D8). Test:
   `test/scripts/english-identifiers-f.test.ts` (new)
-- **english-conversion-identifiers/AC-16** — The same as AC-11 for part G. Test:
+- **english-conversion-identifiers/AC-16** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part G. Test:
   `test/scripts/english-identifiers-g.test.ts` (new)
-- **english-conversion-identifiers/AC-17** — The same as AC-11 for part H, and the generator output of
+- **english-conversion-identifiers/AC-17** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part H, and the generator output of
   `pnpm new:resource` and `pnpm app:init` is byte-equal to the base (the golden hashes of
   `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json` do not change). Test:
   `test/scripts/english-identifiers-h.test.ts` (new)
-- **english-conversion-identifiers/AC-18** — The same as AC-11 for part I, and A6: every case of the attack corpus
+- **english-conversion-identifiers/AC-18** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part I, and A6: every case of the attack corpus
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule with the same refusal text as at the
   base, and the number of cases is not lower. Test: `test/scripts/english-identifiers-i.test.ts` (new)
-- **english-conversion-identifiers/AC-19** — The same as AC-11 for part J. Test:
+- **english-conversion-identifiers/AC-19** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part J. Test:
   `test/scripts/english-identifiers-j.test.ts` (new)
-- **english-conversion-identifiers/AC-20** — The same as AC-11 for part K, and each stub still runs its rails hook from
+- **english-conversion-identifiers/AC-20** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part K, and each stub still runs its rails hook from
   `main` (the loader tests stay green unchanged). Test: `test/scripts/english-identifiers-k.test.ts` (new)
-- **english-conversion-identifiers/AC-21** — The same as AC-11 for part L, and every listed file sorts at or before the
+- **english-conversion-identifiers/AC-21** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part L, and every listed file sorts at or before the
   `boundary` of fixture `comments/m.json`. Test: `test/scripts/english-identifiers-l.test.ts` (new)
-- **english-conversion-identifiers/AC-22** — The same as AC-11 for part M, and every listed file sorts after that
+- **english-conversion-identifiers/AC-22** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part M, and every listed file sorts after that
   boundary. Test: `test/scripts/english-identifiers-m.test.ts` (new)
-- **english-conversion-identifiers/AC-23** — The same as AC-21 for part N and the boundary of `comments/o.json`. Test:
+- **english-conversion-identifiers/AC-23** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-21 for part N and the boundary of `comments/o.json`. Test:
   `test/scripts/english-identifiers-n.test.ts` (new)
-- **english-conversion-identifiers/AC-24** — The same as AC-22 for part O and the boundary of `comments/o.json`. Test:
+- **english-conversion-identifiers/AC-24** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-22 for part O and the boundary of `comments/o.json`. Test:
   `test/scripts/english-identifiers-o.test.ts` (new)
-- **english-conversion-identifiers/AC-25** — The same as AC-21 for part P and the boundary of `comments/q.json`. Test:
+- **english-conversion-identifiers/AC-25** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-21 for part P and the boundary of `comments/q.json`. Test:
   `test/scripts/english-identifiers-p.test.ts` (new)
-- **english-conversion-identifiers/AC-26** — The same as AC-22 for part Q and the boundary of `comments/q.json`. Test:
+- **english-conversion-identifiers/AC-26** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-22 for part Q and the boundary of `comments/q.json`. Test:
   `test/scripts/english-identifiers-q.test.ts` (new)
-- **english-conversion-identifiers/AC-27** — The same as AC-12 for part R, and the properties of the types an app
+- **english-conversion-identifiers/AC-27** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-12 for part R, and the properties of the types an app
   registers in `test/security/resources.ts` are unchanged (D9). Test: `test/scripts/english-identifiers-r.test.ts` (new)
-- **english-conversion-identifiers/AC-28** — The same as AC-12 for part S (the exports of `test/setup`). Test:
+- **english-conversion-identifiers/AC-28** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-12 for part S (the exports of `test/setup`). Test:
   `test/scripts/english-identifiers-s.test.ts` (new)
-- **english-conversion-identifiers/AC-29** — The same as AC-11 for part T. Test:
+- **english-conversion-identifiers/AC-29** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part T. Test:
   `test/scripts/english-identifiers-t.test.ts` (new)
-- **english-conversion-identifiers/AC-30** — The same as AC-11 for part U. Test:
+- **english-conversion-identifiers/AC-30** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part U. Test:
   `test/scripts/english-identifiers-u.test.ts` (new)
-- **english-conversion-identifiers/AC-31** — The same as AC-11 for part V, and every test that reads a changed fixture
+- **english-conversion-identifiers/AC-31** — Withdrawn by ADR 0132 (no part tests any more). Was: The same as AC-11 for part V, and every test that reads a changed fixture
   keeps its verdict. Test: `test/scripts/english-identifiers-v.test.ts` (new)
 
 ## Edge cases

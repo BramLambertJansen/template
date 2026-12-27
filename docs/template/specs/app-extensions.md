@@ -39,7 +39,7 @@ n/a — no external call.
 
 - `scripts/kit/starter-versions.mjs`: a module beside the assembly that throws `AssembleError` from `scripts/kit/starter-error.mjs`.
 - `test/scripts/starter-classes.test.ts`: `plan()` on a small made-up repository and on the real one.
-- `test/docs/english-docs-roadmap.test.ts`: a unit test that compares a file with the merge base through `vergelijkingsbasis()`.
+- `test/docs/english-docs-roadmap.test.ts` (withdrawn): a unit test that compares a file with the merge base through `vergelijkingsbasis()`.
 - `starter/docs/adr/_template.md`: a kit file with `_` in a folder that belongs to the app, class pattern `docs/adr/_*.md`.
 
 ## Reuse and UX

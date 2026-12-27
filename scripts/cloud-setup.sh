@@ -30,7 +30,7 @@ if ((${#pakketten[@]} > 0)); then
   fi
 fi
 
-# A shallow clone (what a cloud session gets) makes `pnpm ratchet` and the english-docs tests red with unrelated messages
+# A shallow clone (what a cloud session gets) makes `pnpm ratchet` red with unrelated messages
 # (lesson #1558): blame-ignore-revs SHAs are not reachable and the merge-base with origin/main is missing. An explicit
 # refspec, because a single-branch clone may not map main in its fetch refspec; so origin/main is (re)created with its full
 # history. No-op when the clone is not shallow. Not fatal: the gates then say what is missing.

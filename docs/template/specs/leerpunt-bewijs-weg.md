@@ -144,7 +144,7 @@ running for one more round.
   - `test/rails/vereiste-checks.test.ts`, `test/scripts/github-ruleset.test.ts`,
     `test/scripts/github-ruleset-templateregime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn):
     the check name.
-  - `test/scripts/leerlus-herzien.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts`,
+  - `test/scripts/leerlus-herzien.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts` (withdrawn),
     `test/scripts/expand-github.test.ts` (the AC-21 cases, and the `plekVan`, `bewijsPlan` and `scenarioFout` cases and calls
     under its other ACs), `test/scripts/expand-cli.test.ts`: the removed functions and subcommands.
   - Comments in `test/support/absence.ts`, `test/support/negative-table.ts` and their two test files that call the job live. Comments elsewhere
@@ -152,11 +152,11 @@ running for one more round.
 - English-conversion data: the rows in `.kit/parser-keywords.json` for the removed script and for literals that leave
   `leerpunt.mjs` and `bilingual.mjs`, and the three entries in `.kit/rename-map.json`. Its tests and fixtures change only
   where a test turns red; a trial removal on a copy (2026-12-22) gave these:
-  - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` and `test/docs/rulebook-english.test.ts` (one more
-    `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn ACs in its `built` lists);
-  - through the removal: `test/scripts/english-comments-i.test.ts`, `-q` and `-v`, `test/scripts/english-strings-i.test.ts`,
+  - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` (withdrawn) and `test/docs/rulebook-english.test.ts` (withdrawn) (one more
+    `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn) (withdrawn ACs in its `built` lists);
+  - through the removal: `test/scripts/english-comments-i.test.ts` (withdrawn), `-q` and `-v`, `test/scripts/english-strings-i.test.ts` (withdrawn),
     `-q` and `-v`, and `-p` of both, for the AC ids that leave `leerpunt-workflow.test.ts`; found in the build:
-    `test/scripts/english-strings-l.test.ts` (words that left `bilingual.mjs`), `test/scripts/language-detector.test.ts` and
+    `test/scripts/english-strings-l.test.ts` (withdrawn) (words that left `bilingual.mjs`), `test/scripts/language-detector.test.ts` and
     `test/scripts/parser-keywords-forms.test.ts` (words only the removed parser held). The fixture fields `removed` and
     `droppedAcIds` (schaduwmodus-weg/AC-9) fit here; the comment suites `-q` and `-v` now read `removed` too.
 

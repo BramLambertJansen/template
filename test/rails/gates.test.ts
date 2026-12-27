@@ -20,3 +20,11 @@ test('gate:fast runs via gate-fast.mjs and that runs exactly the fast gates from
 test('each script in the registry exists in package.json', () => {
   expect(gates.map((gate) => gate.script).filter((script) => !(script in scripts))).toStrictEqual([]);
 });
+
+test('english-part-tests-retired/AC-15: check:language is a fast gate directly after check:budget', () => {
+  const order = gates.map((gate) => gate.script);
+
+  expect(order).toContain('check:language');
+  expect(order.indexOf('check:language')).toBe(order.indexOf('check:budget') + 1);
+  expect(snelleGates()).toContain('check:language');
+});

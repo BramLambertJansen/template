@@ -303,9 +303,6 @@ n/a — no external service. GitHub text keeps working through the bilingual rea
 - `scripts/kit/invariance-checks.mjs` — `bucketCompare`: the reference buckets rule 2 compares per literal.
 - `scripts/kit/check-language.mjs` — `extractUnits` and `readable`: the place where part A adds `string` units for the
   `#` files and templates (rule 6).
-- `test/scripts/helpers/english-comments-part.ts` — `readPart` and `registerPartSuite`: the shape of the shared part
-  helper of rule 7; phase 5's helper and part tests stay unchanged.
-- `test/scripts/english-comments-c.test.ts` — a phase 5 part test on the shared helper, the shape of the part tests.
 - `test/scripts/invariance-cli.test.ts` — the temporary-repo cases of AC-31 of spec `english-conversion-tools`, the
   shape of the cases of rules 4 and 5.
 
@@ -402,10 +399,10 @@ Part A — tools
   `merge commit changes files beyond its parents`. Test: `test/scripts/invariance-merge.test.ts`
 - **english-conversion-strings/AC-6** — Given a `.sh`, a `.yml` with a `run:` block and a `spec.md.tmpl`, when
   `extractUnits` reads them, then a Dutch `echo` argument, a Dutch YAML value, a Dutch string in the `run:` body and a
-  Dutch heading of the template are units, and a Dutch value added to a changed `.sh` file raises its directory in
+  Dutch heading of the template are units, and a Dutch value added to a changed `.sh` file is a finding of
   `checkLanguage`; `pnpm check:language --units <file>` prints one line per unit with kind, line and Dutch flag. Test:
   `test/scripts/check-language.test.ts`, `test/scripts/check-language-units.test.ts`
-- **english-conversion-strings/AC-7** — Given a temporary repository with a base and a head and a fixture, when the
+- **english-conversion-strings/AC-7** — Withdrawn by ADR 0132 (the part tests went). Was: Given a temporary repository with a base and a head and a fixture, when the
   shared part helper runs, then it is red for a Dutch `string` or `testName` unit outside the kept list, for a missing
   `quote` entry, for a lost AC id, for a file of the area with a Dutch unit or a recall hit at the base that is neither
   listed nor deferred, for a recall hit at the head, and for a deferred entry whose plan line is ticked; it is green for
@@ -414,67 +411,67 @@ Part A — tools
 
 Parts B to X — translations
 
-- **english-conversion-strings/AC-8** — Given the fixture of part B (D5), when the part test runs on the head, then the
+- **english-conversion-strings/AC-8** — Withdrawn by ADR 0132 (the part tests went). Was: Given the fixture of part B (D5), when the part test runs on the head, then the
   checks a to g of rule 7 hold for `string` and `testName` units; the test is red on the base. Test:
   `test/scripts/english-strings-b.test.ts` (new)
-- **english-conversion-strings/AC-9** — The same as AC-8 for part C. Test: `test/scripts/english-strings-c.test.ts`
+- **english-conversion-strings/AC-9** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part C. Test: `test/scripts/english-strings-c.test.ts`
   (new)
-- **english-conversion-strings/AC-10** — The same as AC-8 for part D. Test: `test/scripts/english-strings-d.test.ts`
-- **english-conversion-strings/AC-11** — The same as AC-8 for part E. Test: `test/scripts/english-strings-e.test.ts`
-- **english-conversion-strings/AC-12** — The same as AC-8 for part F. Test: `test/scripts/english-strings-f.test.ts`
-- **english-conversion-strings/AC-13** — The same as AC-8 for part G. Test: `test/scripts/english-strings-g.test.ts`
-- **english-conversion-strings/AC-14** — The same as AC-8 for part H, and `.github/CODEOWNERS` equals the output of
+- **english-conversion-strings/AC-10** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part D. Test: `test/scripts/english-strings-d.test.ts`
+- **english-conversion-strings/AC-11** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part E. Test: `test/scripts/english-strings-e.test.ts`
+- **english-conversion-strings/AC-12** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part F. Test: `test/scripts/english-strings-f.test.ts`
+- **english-conversion-strings/AC-13** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part G. Test: `test/scripts/english-strings-g.test.ts`
+- **english-conversion-strings/AC-14** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part H, and `.github/CODEOWNERS` equals the output of
   `scripts/kit/codeowners.mjs` with its English header. Test: `test/scripts/english-strings-h.test.ts`
-- **english-conversion-strings/AC-15** — The same as AC-8 for part I. Test: `test/scripts/english-strings-i.test.ts`
-- **english-conversion-strings/AC-16** — The same as AC-8 for part J, and the generators write English: the skeleton of
+- **english-conversion-strings/AC-15** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part I. Test: `test/scripts/english-strings-i.test.ts`
+- **english-conversion-strings/AC-16** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part J, and the generators write English: the skeleton of
   `pnpm new:resource` outside the UI keys, the fragment kinds and `soort:` words, app-init and the template-release
   section, each read back by its parser in a temporary copy; the golden hashes match the new output. Test:
   `test/scripts/english-strings-j.test.ts`
-- **english-conversion-strings/AC-17** — The same as AC-8 for part K, and A6: every case of the attack corpus
+- **english-conversion-strings/AC-17** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part K, and A6: every case of the attack corpus
   (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
-- **english-conversion-strings/AC-18** — The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
-- **english-conversion-strings/AC-19** — The same as AC-8 for part M, and every listed file sorts at or before the
+- **english-conversion-strings/AC-18** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
+- **english-conversion-strings/AC-19** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part M, and every listed file sorts at or before the
   `boundary` of fixture `comments/m.json` (D6). Test: `test/scripts/english-strings-m.test.ts`
-- **english-conversion-strings/AC-20** — The same as AC-8 for part N, and every listed file sorts after that boundary.
+- **english-conversion-strings/AC-20** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part N, and every listed file sorts after that boundary.
   Test: `test/scripts/english-strings-n.test.ts`
-- **english-conversion-strings/AC-21** — The same as AC-19 for part O and the boundary of `comments/o.json`. Test:
+- **english-conversion-strings/AC-21** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-19 for part O and the boundary of `comments/o.json`. Test:
   `test/scripts/english-strings-o.test.ts`
-- **english-conversion-strings/AC-22** — The same as AC-20 for part P and the boundary of `comments/o.json`. Test:
+- **english-conversion-strings/AC-22** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-20 for part P and the boundary of `comments/o.json`. Test:
   `test/scripts/english-strings-p.test.ts`
-- **english-conversion-strings/AC-23** — The same as AC-19 for part Q and the boundary of `comments/q.json`. Test:
+- **english-conversion-strings/AC-23** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-19 for part Q and the boundary of `comments/q.json`. Test:
   `test/scripts/english-strings-q.test.ts`
-- **english-conversion-strings/AC-24** — The same as AC-20 for part R and the boundary of `comments/q.json`. Test:
+- **english-conversion-strings/AC-24** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-20 for part R and the boundary of `comments/q.json`. Test:
   `test/scripts/english-strings-r.test.ts`
-- **english-conversion-strings/AC-25** — The same as AC-8 for part S. Test: `test/scripts/english-strings-s.test.ts`
-- **english-conversion-strings/AC-26** — The same as AC-8 for part T. Test: `test/scripts/english-strings-t.test.ts`
-- **english-conversion-strings/AC-27** — The same as AC-8 for part U. Test: `test/scripts/english-strings-u.test.ts`
+- **english-conversion-strings/AC-25** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part S. Test: `test/scripts/english-strings-s.test.ts`
+- **english-conversion-strings/AC-26** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part T. Test: `test/scripts/english-strings-t.test.ts`
+- **english-conversion-strings/AC-27** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part U. Test: `test/scripts/english-strings-u.test.ts`
   (new)
-- **english-conversion-strings/AC-28** — The same as AC-8 for part V, with the `#`-file units of rule 6, and the
+- **english-conversion-strings/AC-28** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part V, with the `#`-file units of rule 6, and the
   session-start hook still folds a doctor run with the stack down into one line when `scripts/doctor.sh` writes its
   English "not reachable" line, and still when it writes the Dutch one (K1: `rails/hooks/lib/werkstraat.mjs` reads
   both). Test: `test/scripts/english-strings-v.test.ts`
-- **english-conversion-strings/AC-29** — The same as AC-8 for part W, with the `.sql` units of `db/tests`. Test:
+- **english-conversion-strings/AC-29** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part W, with the `.sql` units of `db/tests`. Test:
   `test/scripts/english-strings-w.test.ts`
-- **english-conversion-strings/AC-30** — The same as AC-8 for part X, for `string` and `comment` units of
+- **english-conversion-strings/AC-30** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part X, for `string` and `comment` units of
   `test/rails/fixtures/`, and every test that reads a changed fixture keeps its verdict. Test:
   `test/scripts/english-strings-x.test.ts`
 
 Parts Y and Z — templates
 
-- **english-conversion-strings/AC-31** — Given `docs/specs/_template.md`, `docs/specs/_mini.md` and
+- **english-conversion-strings/AC-31** — Withdrawn by ADR 0132 (the part tests went). Was: Given `docs/specs/_template.md`, `docs/specs/_mini.md` and
   `scripts/kit/templates/spec.md.tmpl`, when the part Y test reads them, then their `## ` headings are the English
   names of the concept `specHeading` in the order of `KOPPEN_VOL` and `KOPPEN_MINI`, they hold no Dutch prose unit, the
   front matter words are English, and a new spec with the English headings and one with the Dutch headings both pass
   `spec-koppen`; a spec missing one English heading is red. Test: `test/scripts/english-strings-y.test.ts`
-- **english-conversion-strings/AC-32** — Given `pnpm new:resource <name>` in a temporary copy after part Y, when it
+- **english-conversion-strings/AC-32** — Withdrawn by ADR 0132 (the part tests went). Was: Given `pnpm new:resource <name>` in a temporary copy after part Y, when it
   writes `docs/specs/<name>.md`, then the spec has the English headings and `AC-n` lines with `Test:`, and
   `pnpm ratchet` (`spec-koppen`, `ac-toets`) reads it as a complete spec. Test: `test/scripts/english-strings-y.test.ts`
-- **english-conversion-strings/AC-33** — Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
+- **english-conversion-strings/AC-33** — Withdrawn by ADR 0132 (the part tests went). Was: Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
   `.github/pull_request_template.md`, when the part Z test reads them, then they hold no Dutch prose unit, and a PR body
   filled from the English PR template with a lesson section is read by `scripts/kit/leerpunt.mjs` with the same result as the Dutch body of the base. Test:
   `test/scripts/english-strings-z.test.ts`
-- **english-conversion-strings/AC-34** — Given `.github/ISSUE_TEMPLATE/leerpunt.yml` at the head, when the part Z test
+- **english-conversion-strings/AC-34** — Withdrawn by ADR 0132 (the part tests went). Was: Given `.github/ISSUE_TEMPLATE/leerpunt.yml` at the head, when the part Z test
   renders a submission from it (each field label as a `### ` heading with a sample answer, the first option of each
   dropdown), then `scripts/kit/leerpunt-check.mjs` accepts it as a complete lesson with the same kind and place as the
   Dutch submission of the base; the form name, title prefix, descriptions, labels and options hold no Dutch unit; the

@@ -72,6 +72,12 @@ export const gates = [
     snel: true,
   },
   {
+    script: 'check:language',
+    bewaakt:
+      'new Dutch per changed file against the merge-base: in the template a Dutch text that is new and did not move, in a file with more new than departed ones, is red on a pull request without a Dutch-kept: line in the PR body and a notice elsewhere; no base or an unreadable side is red; an app has nothing to check (spec english-part-tests-retired)',
+    snel: true,
+  },
+  {
     script: 'check:brief',
     bewaakt:
       'every line under "Done when:" of the brief in the PR body names a test file that exists and holds a live test whose title says the line; without a PR body or a brief there is nothing to check (spec brief-gate)',

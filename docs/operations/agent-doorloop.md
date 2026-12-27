@@ -293,8 +293,8 @@ and a non-zero exit code. Restore pnpm for the pre-push check.
 
 Pre-push starts `pnpm gate:push` via `mise exec --` (`lefthook.yml`, lesson #1087): the fast gates scoped to the
 branch's changes, the whole `gate:fast` when a change steers every check (ADR 0118). It also runs the few by-path tests that
-often turned CI red: a new file without a class in `.kit/starter.json`, a text that an English-conversion fixture keeps, and a kit
-component without an example (`scripts/kit/push-by-path.mjs`); when a fixture of those tests is unreadable, the whole `gate:fast`. CI runs the whole `gate:fast`, and
+often turned CI red: a new file without a class in `.kit/starter.json` and a kit component without an example
+(`scripts/kit/push-by-path.mjs`). CI runs the whole `gate:fast`, and
 only CI is evidence. Before the gates it refuses skill, agent or hook files that differ from the commit and warns about
 `.claude/settings.json` (`scripts/kit/push-old-files.mjs`). It goes through `mise exec --` so that a pin bump on the branch also gets the pinned Node in the cloud. In the Claude Code sandbox the cage cannot start:
 the tests that need it are skipped there, the pre-push hook is green and shows one line `⚠ skipped: …`
@@ -529,6 +529,12 @@ test file and title exists, and, on a pull request, that no entry or title is go
 is named in the PR body on a line `Floor-drop: <outcome> <file> -- <reason>` (add `"<title>"` after the file for one title;
 a whole-entry drop needs a line without a title). CI hands the body over as `PR_BODY`; outside a pull request a drop is a
 notice. The line makes a drop visible, it is no consent: the landing script still refuses every floor change.
+
+`pnpm check:language` (`scripts/kit/check-language.mjs`, spec english-part-tests-retired) compares per changed file the
+Dutch texts of the merge-base and of `HEAD`; it reads commits, so commit first. A file that gained more texts than it
+lost, moves not counted, is red on a pull request unless the PR body has a line `Dutch-kept:` with the reason; elsewhere
+it is a notice. `--count` gives the count per directory, `--units <file>` the units of one file
+(`scripts/kit/check-language-cli.mjs`).
 
 `pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
 a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;

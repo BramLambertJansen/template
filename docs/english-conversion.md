@@ -8,7 +8,9 @@ ticked; the phase line then names the PR that closed it (in its `Spec:` line whe
 ## Rules for every conversion PR
 
 - One area per PR. The developer translates one area; invariance checks and gates run; the reviewer reads the Dutch base
-  and the English head side by side; the `check:language` baseline goes down in the same PR.
+  and the English head side by side; `check:language` is green.
+- A part gets no part test: its proof is `check:invariance` on the range of the PR, `check:language` and the reviewer
+  (ADR 0132). The part tests of finished parts are removed; their ticks stand on the proof given in their PR.
 - Content, identifiers and file names never in the same commit (P2). Renames with `git mv` at ≥ 90 % similarity.
 - Never translate a document before its parser reads both languages (P1).
 - Never: history rewrite, a change to a committed migration or a merged changelog fragment, a weakened or skipped test,
@@ -80,12 +82,13 @@ dropped; the numbers stay).
   silently ignored. G2 double run during expand: the parser on the corpus and on an English copy gives the same result;
   the copy substitutes only the parsed words from the shared word table (`scripts/kit/g2-copy.mjs`), it is not a machine
   translation of prose. G3 back-translation by a separate agent, for rulebook files only. Shadow mode is removed
-  (spec `schaduwmodus-weg`): `check:language` is a manual command, not a runner of the ratchet.
+  (spec `schaduwmodus-weg`): `check:language` is no runner of the ratchet but its own fast gate (criterion D).
 - **B docs.** B1 per file an equal multiset of code spans, paths, URLs, R-ids, ADR numbers, AC ids and numbers. B2 equal
   structure: headings, list items, table rows. B3 links and anchors resolve. B4 glossary check.
 - **C names.** C1 one machine-readable rename map. C2 external names atomic: first both, then the old one goes. C3 end
   state: no Dutch path, script, job, label or skill name.
-- **D language check** `check:language`. D1 ratchet per directory, only down. D2 end state 0 outside the closed list of
+- **D language check** `check:language`. D1 a fast gate on each pull request: no new Dutch per changed file, a moved
+  text is not new (ADR 0132, spec `english-part-tests-retired`; replaces the count per directory). D2 end state 0 outside the closed list of
   exceptions: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
   Dutch UI language set, and what must never change: committed migrations, merged changelog fragments and the rows of
   `docs/normen-vervallen.md` (owner, 2026-12-06). D3 the detector has its own test corpus. D4 a reading round per directory.
@@ -168,23 +171,22 @@ Spec: `docs/template/specs/english-conversion-rulebook.md` (deel A to G, one PR 
 order after it). Closed by #1177.
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
-      each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below, `test/docs/rulebook-english.test.ts`,
+      each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below,
       `test/rails/leesbudget-instructies.test.ts`, `test/rails/leesbudget.test.ts`, checks `check-docs` and `doc-refs`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
 - [x] Deel A: the strict channel `doc-refs` of `pnpm ratchet` (`scripts/kit/doc-refs.mjs`, B3): a link fragment or
       quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
-      into a translated source (`test/scripts/doc-refs.test.ts`, `test/docs/rulebook-english.test.ts`).
+      into a translated source (`test/scripts/doc-refs.test.ts`).
 - [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts`,
-      `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`, `test/docs/rulebook-english.test.ts`).
-- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/docs/rulebook-english.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`).
-- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`, `test/docs/rulebook-english.test.ts`).
-- [x] Deel E: `.claude/agents/*.md` (`test/docs/rulebook-english.test.ts`, `test/hooks/agents.test.ts`).
+      `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`).
+- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/rails/leerpunt-bijwerken-docs.test.ts`).
+- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`).
+- [x] Deel E: `.claude/agents/*.md` (`test/hooks/agents.test.ts`).
 - [x] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
-      `ontwerp-overnemen`, `security-review` and `spec` (`test/docs/rulebook-english.test.ts`,
-      `test/rails/security-review-skill.test.ts`).
-- [x] Deel G: the skill `opleveren` (`test/rails/opleveren-skill.test.ts`, `test/docs/rulebook-english.test.ts`).
+      `ontwerp-overnemen`, `security-review` and `spec` (`test/rails/security-review-skill.test.ts`).
+- [x] Deel G: the skill `opleveren` (`test/rails/opleveren-skill.test.ts`).
 
 ### R-id rename
 
@@ -226,15 +228,14 @@ Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each
 rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order. Closed by #1256.
 
 - [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
-      become `Revised:` (deel C to E, `test/docs/english-docs-adr-c.test.ts`, `test/docs/english-docs-adr-d.test.ts`,
-      `test/docs/english-docs-adr-e.test.ts`).
+      become `Revised:` (deel C to E).
 - [x] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
       (`docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
       `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md`,
       `docs/template-changelog.d/README.md`, the intro of `docs/normen-vervallen.md`); not the templates
       (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
       `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`
-      (deel F to R and T to W, the part tests listed below, guard `test/docs/rulebook-english.test.ts`).
+      (deel F to R and T to W).
 - [x] `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top (deel S; `docs/reviews/` was
       removed on 2026-12-18, cleanup item 4 of the framework refactor).
 
@@ -244,32 +245,27 @@ Each PR ticks its own line with the test file that proves it; the last part also
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/rails/gebouwd-zonder-nummer.test.ts`; the other test went with ADR 0100 point 4).
-- [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
-- [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
-- [x] Deel E: ADRs from `0093` to the end (`test/docs/english-docs-adr-e.test.ts`).
-- [x] Deel F: specs `ac-toets.md` to `app-padtabel.md` (`test/docs/english-docs-specs-f.test.ts`).
-- [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
-- [x] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md` (`test/docs/english-docs-specs-h.test.ts`).
-- [x] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md` (`test/docs/english-docs-specs-i.test.ts`).
-- [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md` (`test/docs/english-docs-specs-j.test.ts`).
-- [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
-- [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md` (`test/docs/english-docs-specs-l.test.ts`).
-- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/docs/english-docs-specs-m.test.ts`,
-      `test/rails/gebouwd-zonder-nummer.test.ts`).
-- [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
-- [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`
-      (`test/docs/english-docs-operations-o.test.ts`).
-- [x] Deel P: the other `docs/operations/*.md` (`test/docs/english-docs-operations-p.test.ts`).
-- [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
-- [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
-- [x] Deel S: English summary of `docs/roadmap-archief.md` (`test/docs/english-docs-history.test.ts`; it guarded the
-      15 files of `docs/reviews/` too until that folder was removed on 2026-12-18).
-- [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`
-      (`test/docs/english-docs-changelog.test.ts`).
-- [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`
-      (`test/docs/english-docs-guides-u.test.ts`).
-- [x] Deel V: `docs/ENVIRONMENT.md` (`test/docs/english-docs-environment.test.ts`).
-- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` (`test/docs/english-docs-setup.test.ts`).
+- [x] Deel C: ADRs `0039` to `0063`.
+- [x] Deel D: ADRs `0064` to `0092`.
+- [x] Deel E: ADRs from `0093` to the end.
+- [x] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
+- [x] Deel G: specs `app-thema.md` to `ci-log.md`.
+- [x] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
+- [x] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
+- [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
+- [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
+- [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
+- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/rails/gebouwd-zonder-nummer.test.ts`).
+- [x] Deel N: specs from `template-release.md` to the end.
+- [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
+- [x] Deel P: the other `docs/operations/*.md`.
+- [x] Deel Q: UI docs.
+- [x] Deel R: `docs/roadmap.md` (`test/rails/meting-stuurt-leespad.test.ts`).
+- [x] Deel S: English summary of `docs/roadmap-archief.md` (`docs/reviews/` was removed on 2026-12-18).
+- [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
+- [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
+- [x] Deel V: `docs/ENVIRONMENT.md`.
+- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
 
 ### Phase 5 — comments
 
@@ -284,42 +280,37 @@ Keep measurements in comments verbatim (D10). The comment reference check compar
 number with `s`, `ms`, `px`, `%`, `rem` or `em` per file, including decimal punctuation and spacing. For example, changing
 `0,5 s` to `0.5 s` fails even though the Markdown check treats those numbers as equal.
 
-Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
+Each PR ticks its own line with its PR number; the last part also ticks the phase box. Proof: see the rules above.
 
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
-- [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
-- [x] Part C: `src/core/web`, `src/core/shared`, 155 files, 670 units (`test/scripts/english-comments-c.test.ts`).
-- [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
-- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
-- [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units
-      (`test/scripts/english-comments-f.test.ts`).
-- [x] Part G: the other `src/core/api` directories, 60 files, 412 units (`test/scripts/english-comments-g.test.ts`).
-- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
-      (`test/scripts/english-comments-h.test.ts`).
-- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs` (`test/scripts/english-comments-i.test.ts`).
-- [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
-      (`test/scripts/english-comments-j.test.ts`).
-- [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
-- [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
-      `test/scripts/english-comments-l.test.ts`).
+- [x] Part B: `src/web` (pilot).
+- [x] Part C: `src/core/web`, `src/core/shared`, 155 files, 670 units.
+- [x] Part D: `src/shared`, `src/api`, 47 files, 218 units.
+- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units.
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units.
+- [x] Part G: the other `src/core/api` directories, 60 files, 412 units.
+- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units.
+- [x] Part K: the role gate in `rails/hooks/lib`.
+- [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`).
 - [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
-      534 units (`test/scripts/english-comments-m.test.ts`).
+      534 units.
 - [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M,
-      63 files, 528 units (`test/scripts/english-comments-n.test.ts`).
+      63 files, 528 units.
 - [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
-      units (`test/scripts/english-comments-o.test.ts`).
+      units.
 - [x] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O, 87 files,
-      613 units (`test/scripts/english-comments-p.test.ts`).
+      613 units.
 - [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
-      598 units (`test/scripts/english-comments-q.test.ts`).
+      598 units.
 - [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
-      files, 542 units (`test/scripts/english-comments-r.test.ts`).
-- [x] Part S: `test/security`, `test/api`, 36 files, 533 units (`test/scripts/english-comments-s.test.ts`).
-- [x] Part T: the other `test/` directories, 90 files, 596 units (`test/scripts/english-comments-t.test.ts`).
-- [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
-      (`test/scripts/english-comments-u.test.ts`).
-- [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).
+      files, 542 units.
+- [x] Part S: `test/security`, `test/api`, 36 files, 533 units.
+- [x] Part T: the other `test/` directories, 90 files, 596 units.
+- [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units.
+- [x] Part V: config, CI and shell scripts, 44 files, 332 units.
 - [ ] Part V2: `.env.example` (protected), deferred from part V.
 
 ### Phase 6 — strings and tests
@@ -333,64 +324,59 @@ the templates.
       together with the three tests that pin their headings, in one PR with owner approval.
 - [x] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
       `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
-      moved here from phase 4 (owner, 2026-12-06) (`test/scripts/english-strings-z.test.ts`).
+      moved here from phase 4 (owner, 2026-12-06).
 - [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
-      submission from the English form. The file name and applied GitHub label move in phase 8
-      (`test/scripts/english-strings-z.test.ts`).
+      submission from the English form. The file name and applied GitHub label move in phase 8.
 
-Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
-the other templates and the issue form, and the last translation part ticks the first box.
+Each PR ticks its own line with its PR number; part Y ticks the spec-template box, part Z the boxes of
+the other templates and the issue form, and the last translation part ticks the first box. Parts B, C, F and U are
+proven by `check:invariance`, `check:language` and the reviewer (ADR 0132).
 For each unit the detector misses that contains a frozen parser word, `pnpm check:language --units <file>` prints
 a separate `recall:` line on stderr. Check these candidates against the part’s scope and kept list.
 
 
 - [x] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
-      templates, `check:language --units`, the shared part helper (`test/scripts/invariance-strings.test.ts`,
+      templates, `check:language --units` (`test/scripts/invariance-strings.test.ts`,
       `test/scripts/invariance-runs.test.ts`, `test/scripts/invariance-merge.test.ts`,
-      `test/scripts/check-language-units.test.ts`, `test/scripts/english-part.test.ts`).
+      `test/scripts/check-language-units.test.ts`).
 - [ ] Part B: `src/web` outside the UI text.
 - [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
 - [x] Part D: `src/shared`, `src/api` outside the UI text; 33 files at base d862151, 64 `string` and 79 `testName`
-      units (`test/scripts/english-strings-d.test.ts`).
-- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`
-      (`test/scripts/english-strings-e.test.ts`).
+      units.
+- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`.
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
-- [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base
-      (`test/scripts/english-strings-g.test.ts`).
+- [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base.
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
-      `string` units (`test/scripts/english-strings-h.test.ts`).
-- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`, 30 files, 464 units at `59913c18`
-      (`test/scripts/english-strings-i.test.ts`).
+      `string` units.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`, 30 files, 464 units at `59913c18`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates; 33 files, 420 Dutch
-      `string` units and 348 recall hits at base 59913c1 (`test/scripts/english-strings-j.test.ts`).
-- [x] Part K: the role gate in `rails/hooks/lib` (A6) (`test/scripts/english-strings-k.test.ts`).
+      `string` units and 348 recall hits at base 59913c1.
+- [x] Part K: the role gate in `rails/hooks/lib` (A6).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
-      `testName` units (`test/scripts/english-strings-l.test.ts`).
+      `testName` units.
 - [x] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`; 56 files at base 14804fb, 1272
-      `string` and 890 `testName` units (`test/scripts/english-strings-m.test.ts`).
+      `string` and 890 `testName` units.
 - [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
-      872 `testName` units (`test/scripts/english-strings-n.test.ts`).
+      872 `testName` units.
 - [x] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 91 files at
-      base 3770672, 1123 `string` and 1009 `testName` units (`test/scripts/english-strings-o.test.ts`).
+      base 3770672, 1123 `string` and 1009 `testName` units.
 - [x] Part P: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 95 files at base 41852f6, 642
-      `string` and 996 `testName` units (`test/scripts/english-strings-p.test.ts`).
+      `string` and 996 `testName` units.
 - [x] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`; 106 files at base dca583f, 867
-      `string` and 885 `testName` units (`test/scripts/english-strings-q.test.ts`).
+      `string` and 885 `testName` units.
 - [x] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
-      `testName` units (`test/scripts/english-strings-r.test.ts`).
-- [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a
-      (`test/scripts/english-strings-s.test.ts`).
+      `testName` units.
+- [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a.
 - [x] Part T: the other `test/` directories; 117 files at base e60eb57, 255 `string` and 534 `testName` units and 408
-      recall hits (`test/scripts/english-strings-t.test.ts`).
+      recall hits.
 - [ ] Part U: `e2e`.
-- [x] Part V: config, CI and shell scripts (35 files at base eb57d97, `test/scripts/english-strings-v.test.ts`).
-- [x] Part W: `db/tests` (`test/scripts/english-strings-w.test.ts`).
+- [x] Part V: config, CI and shell scripts (35 files at base eb57d97).
+- [x] Part W: `db/tests`.
 - [x] Part X: `test/rails/fixtures/`; 76 files at base 380d035, 99 `string` and 64 `comment` units with a Dutch unit or
-      a recall hit (`test/scripts/english-strings-x.test.ts`).
-- [x] Part Y: the spec templates (owner approval), 3 files (`test/scripts/english-strings-y.test.ts`).
-- [x] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval), 4 files
-      (`test/scripts/english-strings-z.test.ts`).
+      a recall hit.
+- [x] Part Y: the spec templates (owner approval), 3 files.
+- [x] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval), 4 files.
 
 "Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:
 `gate-pad`, `eigenaarpad`), never "protected path" (owner, 2026-12-08, #1350). The part that translates the file does it:
@@ -407,10 +393,11 @@ its table row names.
 
 - [ ] Identifiers per area (A5).
 
-Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
+Each PR ticks its own line with its PR number; the last part also ticks the phase box. A part gets no part test: its
+proof is `check:invariance`, `check:language` and the reviewer (ADR 0132).
 
 - [ ] Part A: map shards and kind `property`, wider A5, runs across disjoint `none` commits, the codemod
-      `scripts/kit/rename-identifiers.mjs`, identifier units, part helper checks, blame entries from the branch.
+      `scripts/kit/rename-identifiers.mjs`, identifier units, blame entries from the branch.
 - [ ] Part B: `src/web` outside the UI text modules.
 - [ ] Part C: `src/core/web`, `src/core/shared`.
 - [ ] Part D: `src/shared`, `src/api`.

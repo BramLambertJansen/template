@@ -95,8 +95,9 @@ describe('build-skills', () => {
     expect(hit('spec `migratie`, the migratie ran, nieuw-routes, oud-nieuw-route')).toStrictEqual([]);
     expect(isHistory('docs/template/adr/0001-x.md')).toBe(true);
     expect(isHistory('docs/template/specs/english-conversion-docs.md')).toBe(true);
-    expect(isHistory('test/scripts/fixtures/english-conversion/strings/t.json')).toBe(true);
-    expect(isHistory('test/scripts/fixtures/english-conversion/rulebook/deel-f/fixture.json')).toBe(false);
+    expect(isHistory('test/scripts/fixtures/english-conversion/language/samples.json')).toBe(true);
+    // CHANGED (english-part-tests-retired, ADR 0132): the other fixture went with the part tests.
+    expect(isHistory('test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json')).toBe(false);
     expect(isHistory('docs/template/specs/koppeling-agentlaag.md')).toBe(false);
 
     const files = scanInput(SELF);

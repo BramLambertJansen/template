@@ -39,7 +39,6 @@ const RANKINGS = /** @type {const} */ ([
   ['model', MODEL_RANK],
   ['effort', EFFORT_RANK],
 ]);
-const DECLARATION = /^(?:[-*] )?Factory-growth:[ \t]+(\S.*)$/;
 const ASK = 'name it in the PR body on a line that starts with Factory-growth: and gives the reason';
 const DECLARED = 'the PR body declares it with a Factory-growth: line';
 
@@ -170,14 +169,21 @@ function skillChanges(base, head) {
   return [...rows, { line: `skill descriptions: ${String(was)} -> ${String(now)} words in total`, grows: now > was }];
 }
 
-/** Whether a PR body has a valid `Factory-growth:` line (AC-4). @param {string | null} body @returns {boolean} */
-export function declaresGrowth(body) {
+/**
+ * Whether a visible line of a PR body starts with `<label>:` and gives a reason.
+ * @param {string | null} body @param {string} label a plain word, no regex
+ */
+export function declaresLine(body, label) {
+  const declaration = new RegExp(`^(?:[-*] )?${label}:[ \\t]+(\\S.*)$`);
   const visible = (body ?? '').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   return visible.split('\n').some((line) => {
-    const reason = DECLARATION.exec(line.replace(/\r$/, ''))?.[1]?.trim();
+    const reason = declaration.exec(line.replace(/\r$/, ''))?.[1]?.trim();
     return reason !== undefined && reason !== '<reason>';
   });
 }
+
+/** Whether a PR body has a valid `Factory-growth:` line (AC-4). @param {string | null} body @returns {boolean} */
+export const declaresGrowth = (body) => declaresLine(body, 'Factory-growth');
 
 /** @param {string} root @param {readonly string[]} args @param {string} [input] @returns {Buffer} */
 function git(root, args, input) {

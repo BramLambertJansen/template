@@ -404,10 +404,10 @@ Existing tests that pin changed text. An assertion moves, it does not disappear;
 | `test/scripts/issue-leerpunt.test.ts` | the fixture's title and body follow the form; its trusted base holds `leerpunt.yml` | every existing outcome |
 | `test/rails/meting-overzicht.test.ts`, `test/scripts/github-route-rest-reads.test.ts` | the exact `--jq` of the runs read gets `run_attempt` (AC-9) | the whole query, with that field |
 
-Read these too, expected green unchanged: `test/rails/opleveren-leerpunt-melding.test.ts`, `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/docs/rulebook-english.test.ts` (with the empty verbatim list of
-`opleveren` in `test/scripts/fixtures/english-conversion/rulebook/verbatim/`), `test/rails/meting-stuurt.test.ts`, `test/docs/github-route-docs.test.ts`, `test/scripts/feiten-recepten.test.ts`,
-`test/scripts/english-strings-z.test.ts` (the PR template against its base), `test/rails/spec-en-bouw.test.ts`, `test/rails/signal-answers-docs.test.ts`, `test/rails/intake-skill.test.ts`, `test/rails/intake-docs.test.ts`,
-`test/docs/english-docs-operations-p.test.ts` (`leerpunten-voorsorteren.md`), `test/scripts/code-map-repo.test.ts` (`starter/AGENTS.md`), `test/rails/budget.test.ts`.
+Read these too, expected green unchanged: `test/rails/opleveren-leerpunt-melding.test.ts`, `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/docs/rulebook-english.test.ts` (withdrawn) (with the empty verbatim list of
+`opleveren` in `test/scripts/fixtures/english-conversion/rulebook/verbatim/` (withdrawn)), `test/rails/meting-stuurt.test.ts`, `test/docs/github-route-docs.test.ts`, `test/scripts/feiten-recepten.test.ts`,
+`test/scripts/english-strings-z.test.ts` (withdrawn) (the PR template against its base), `test/rails/spec-en-bouw.test.ts`, `test/rails/signal-answers-docs.test.ts`, `test/rails/intake-skill.test.ts`, `test/rails/intake-docs.test.ts`,
+`test/docs/english-docs-operations-p.test.ts` (withdrawn) (`leerpunten-voorsorteren.md`), `test/scripts/code-map-repo.test.ts` (`starter/AGENTS.md`), `test/rails/budget.test.ts`.
 The ACs in the specs `leerlus`, `leerlus-bewijs`, `leerlus-herzien`, `gedragsbaseline` and `leerpunt-bewijs-weg` that pinned step 8 carry a line "Changed by retro/AC-14".
 
 ## Open questions

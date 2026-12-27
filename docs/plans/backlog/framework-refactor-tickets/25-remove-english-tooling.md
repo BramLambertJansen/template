@@ -21,8 +21,7 @@ that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
       #1379 and #1387. On 26 December 2026 #1372, #1393, #1404 (now in #1180), #1246, #1392 (#1318), #1206, #1213, #1402
       (#1230), #1179, #1222, #1295 (#1249), #1226, #1419 and #1423 (#1320) were merged into these, and #1382 and #1384
       into #1383; #1184 was closed as not needed
-- [ ] When the part tests go, rules 2 and 3 of the push gate go too (`scripts/kit/push-by-path.mjs`, ticket 76)
-- #1577 is closed: such a change is red before the push since ticket 76. Until stage H a PR that changes a listed file or string edits its fixture; retiring the
-  finished part tests earlier would reopen D4
+- [x] The part tests go, with rules 2 and 3 of the push gate (`scripts/kit/push-by-path.mjs`, ticket 76), before the rest
+      is translated; one check on new Dutch takes their place (ADR 0132; owner, 27 December 2026)
 - Moved out on 22 December 2026: #1102, #1145 and #1208 to ticket 29; #1128, #1138, #1149, #1210 and #1247 to stage F
   (plan §4); #1286 to ticket 45

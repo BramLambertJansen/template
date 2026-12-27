@@ -246,25 +246,25 @@ Deel B — `check:language` (D1, D3) and the parser keyword list
   and the same file just outside it, when `perDirectory` counts, then only the file outside is counted; a Dutch test name
   inline in a `test/scripts/*.test.ts` is counted; and the list equals the frozen array named in "Edge cases", entry by
   entry, with no entry read from configuration. Test: `test/scripts/check-language.test.ts`
-- **english-conversion-tools/AC-39** — Scope: the shadow and the per-directory ratchet (D1) until phase 9. The strict form
+- **english-conversion-tools/AC-39** — Scope: `check:language`, both forms (ADR 0132), until phase 9. The strict form
   of phase 9 (D2, `docs/english-conversion.md`, "Phase 9 — contract") counts every unit kind again outside the closed
   exception list, so a short Dutch string or a Dutch string in a test file is red there. Given the counting rules of the
   shadow adjustment (owner, 2026-12-16), when
-  `perDirectory` or the shadow runner counts Dutch units, then a `path` unit, a `string` unit in a test file
+  `perDirectory` or the check itself counts Dutch units, then a `path` unit, a `string` unit in a test file
   (`*.test.<ext>` or `*.spec.<ext>`, `<ext>` one of `ts tsx mts cts js jsx mjs cjs`; a `.tmpl` file by its name before
   `.tmpl`, as the extractor reads it) and a `string` unit whose `text`, as
   the extractor reports it, has at most two whitespace-separated words are not counted, even when the detector reads them as Dutch; a `testName` or `comment` unit
   in a test file and a `string` unit of three or more words elsewhere still count; and the unit extractor still reports every unit with
   its kind (AC-6). Test: `test/scripts/check-language.test.ts`
-- **english-conversion-tools/AC-8** — Given a merge-base and a head that adds one Dutch line in `src/web`, when the
+- **english-conversion-tools/AC-8** — Withdrawn by ADR 0132 (`check:language` became a gate). Was: Given a merge-base and a head that adds one Dutch line in `src/web`, when the
   shadow runner `check-language` runs, then it returns `{ treffers: ['src/web: +1 (Dutch units in changed files)'] }`; a
   renamed file carries its count, a drop gives no hit, and without a merge-base it returns a hit, never
   `{ overgeslagen }` and never an exception. Test: `test/scripts/check-language.test.ts`
-- **english-conversion-tools/AC-24** — Given a range in which 3 of the tracked files change, when the shadow runner
+- **english-conversion-tools/AC-24** — Withdrawn by ADR 0132 (`check:language` became a gate). Was: Given a range in which 3 of the tracked files change, when the shadow runner
   `check-language` runs with an injected blob reader, then it reads exactly the changed paths of
   `git diff -M --name-status <base>...HEAD` (on both sides, the old name at the base for a rename) and no other file;
   `check-language-cli.mjs` still counts every tracked file. Test: `test/scripts/check-language.test.ts`
-- **english-conversion-tools/AC-25** — Given a repository that is not the template (the `inTemplate` test of
+- **english-conversion-tools/AC-25** — Withdrawn by ADR 0132 (`check:language` became a gate). Was: Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) and a head that adds Dutch lines, when the shadow runner `check-language` runs, then it
   returns no hit and throws no error. Test: `test/scripts/check-language.test.ts`
 
@@ -460,7 +460,7 @@ Deel F — parser keyword scan
 
 - Translating any text, renaming any file, identifier, script, label or R-id (phases 2 to 9).
 - Bilingual parsers, alias-aware `ALTIJD_HARD` and `check-docs`, double CI names (phase 2).
-- A CI job or required check for `check:invariance`, a gate row for `check:language`, and a change to `pr:merge`
+- A CI job or required check for `check:invariance`, and a change to `pr:merge`
   (squash stays, owner, 2026-12-03).
 - B3 (links and anchors), G1 to G3, the C3 end-state check, `check:language` strict to 0 (phase 9, D2).
 - Writing the R-id alias lines into `docs/normen-vervallen.md` (R-id rename PR; phase 1 only generates them).

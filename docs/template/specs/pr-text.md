@@ -170,11 +170,11 @@ Where a criterion names more than one reader, each reader has its own test title
 |---|---|---|
 | `test/rails/guard-shrink-docs.test.ts`, guard-shrink/AC-17 | The brief is inserted before `\n## Behaviour`, was `\n## What and why`; every assertion stays | Behaviour is now the heading after Spec |
 | `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14 | Title, and `slice(0, 4)` equal to In plain words, What and why, Tested, Spec; was the first two | The new order |
-| `test/scripts/fixtures/english-conversion/strings/p.json`, the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
+| `test/scripts/fixtures/english-conversion/strings/p.json` (withdrawn), the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
 | `test/rails/deliver-moved-rules.test.ts`, deliver/AC-11 | Limits 1350 to 1420 and 2100 to 2150, the second also in the title | The two bullets are 68 words and the file has 1 word left |
 
 **Read and unchanged**, in `test/rails/` unless named: `deliver-skill`, `intake-skill`, `minimum-route-docs`, `signal-answers-docs`, `opleveren-skill`, `opleveren-lesson-step`, `gedragsbaseline`,
-`leerlus-herzien`, `leerpunt-bewijs-weg`, `budget`, `brief-gate`, `floor-gate`; `test/scripts/english-strings-z.test.ts` with `z.json`;
+`leerlus-herzien`, `leerpunt-bewijs-weg`, `budget`, `brief-gate`, `floor-gate`; `test/scripts/english-strings-z.test.ts` (withdrawn) with `z.json`;
 `test/docs/github-front.test.ts`. For the instruction also `guard-shrink-docs` (AC-18), `meting-stuurt`, `sharper-reviewer`, `review-checklists`,
 `test/scripts/retro.test.ts`, and in `test/docs/` `external-plugins`, `rulebook-english` and the `github-route` tests: they pin other lines of that file.
 
@@ -206,7 +206,7 @@ ends the part to read, the rest goes in the fold (spec pr-text)." Only an app th
 - The tester writes `test/rails/pr-text.test.ts` and changes the tests and the fixture above first; the main session then changes the template.
 - The instruction is a PR of its own, after the one of the template: the tester adds AC-14 and AC-15 and changes the limits first, and sees both criteria fail;
   the main session then changes the file with Edit.
-- Then `pnpm exec vitest run test/rails`, `test/scripts/english-strings-z.test.ts`, `english-strings-p.test.ts` and `test/docs/github-front.test.ts`, and `pnpm ratchet`;
+- Then `pnpm exec vitest run test/rails`, `test/scripts/english-strings-z.test.ts` (withdrawn), `english-strings-p.test.ts` and `test/docs/github-front.test.ts`, and `pnpm ratchet`;
   for the instruction `test/rails`, `test/docs` and `test/scripts/retro.test.ts`.
 - In the PR, not as a criterion: `git diff origin/main -- .github/pull_request_template.md` shows only a moved What and why
   and added lines; for the instruction the same diff of `.claude/skills/deliver/pull-request.md` shows only the two bullets.

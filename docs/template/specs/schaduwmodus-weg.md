@@ -81,13 +81,13 @@ parts.
 - **schaduwmodus-weg/AC-8** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/meting.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
   them, then `meting.mjs` has no export `schaduwRegel`, and the shared word table has no concept `shadowEvent` and no flag
   `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
-- **schaduwmodus-weg/AC-9** — Given an English-conversion part fixture whose base still holds a file or an AC id that
-  this removal deletes, when the part helper of `test/scripts/helpers/english-part.ts` judges it, then an entry in
+- **schaduwmodus-weg/AC-9** — Withdrawn by ADR 0132 (the part tests went). Was: Given an English-conversion part fixture whose base still holds a file or an AC id that
+  this removal deletes, when the part helper of `test/scripts/helpers/english-part.ts` (withdrawn) judges it, then an entry in
   `removed` (`{ file, reason }`) covers a file with a Dutch unit at the base that is gone at the head, and an entry in
   `droppedAcIds` (`{ file, ac, reason }`) stands for an id the file named at the base and no longer names; each is red
   without a reason, a removed file still present or without a Dutch unit at the base is red, and a dropped id still named
   or also in `acIds` is red. The comment part helper checks `removed` the same way. Test:
-  `test/scripts/english-part.test.ts`
+  `test/scripts/english-part.test.ts` (withdrawn)
 
 ## Edge cases
 
@@ -143,12 +143,12 @@ parts.
     `test/scripts/expand-cli.test.ts`, `test/scripts/expand-rids.test.ts`, `test/rails/gate-basis.test.ts`,
     `test/hooks/refusal-rule-id.test.ts`, `test/rails/expand-config.test.ts` and
     `test/scripts/github-evidence-helpers.test.ts`.
-  - `test/docs/english-docs-specs-m.test.ts`: the `schaduwmodus` row goes.
+  - `test/docs/english-docs-specs-m.test.ts` (withdrawn): the `schaduwmodus` row goes.
   - The verbatim fixtures of the rulebook that pin changed text: `docs__framework.md.json`, `docs__normen-vervallen.md.json`,
     and the `0071` and `0091` ADR fixtures.
   - Every importer of `test/rails/schaduw-kit.ts` (withdrawn): only the import path changes, to `test/rails/repo-kit.ts`.
   - English-conversion fixtures that a test resolves against the repo and that name a removed file or string (for example
-    `test/scripts/fixtures/english-conversion/docs/deel-e/fixture.json` and `strings/p.json`). Each changes only if its
+    `test/scripts/fixtures/english-conversion/docs/deel-e/fixture.json` (withdrawn) and `strings/p.json`). Each changes only if its
     test turns red, and the PR names each forced change. Everything else in those fixtures is ticket 25.
 - Rulebook and docs: R-PRIN-13 leaves `docs/framework.md` and goes into `docs/normen-vervallen.md` (R-DOC-07). The
   stale sentence "A check in shadow does not count as a check (R-PRIN-10)" leaves R-PRIN-13,

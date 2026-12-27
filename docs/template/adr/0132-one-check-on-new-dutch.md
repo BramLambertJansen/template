@@ -41,7 +41,7 @@ proof is given. What they still do is stop a change that touches a listed text: 
 
 ## Consequences
 
-- Replayed on the same 253 PRs, 20 would have needed the line or a translation, against 67 that edited a fixture. Some of the 20 were real misses, such as Dutch test names.
+- Replayed on the same 253 PRs, 20 would have needed the line or a translation, against 67 that edited a fixture (counted before test names in templates were read). Some of the 20 were real misses, such as Dutch test names.
 - Accepted risk: the check trusts the language detector. A string of at most two words, a string in a test file and a file name are not judged, as before; the reviewer reads those. A test name counts, also in a template.
 - Accepted risk: a file can swap one Dutch text for another without a finding. The number of Dutch texts cannot grow that way.
 - Accepted risk: an untranslated text that comes back into a finished doc is stopped only in the PR that adds it, no longer by a standing test.

@@ -51,7 +51,8 @@ No new dependency and no workflow change: CI already gives every gate `PR_BODY` 
 3. **Per file**, compare the counted Dutch texts of both sides, each as often as it occurs. *New* is at HEAD and not at the base; *left*
    is at the base and not at HEAD.
 4. **Moves first.** A new text that left another changed file, also a deleted one, is a move and uses up that departed text.
-   When the text left several files, the move takes it from the file with the most departed texts over new ones; at a tie from the first path.
+   When the text left several files, the move takes it from the file with the most departed texts over new ones; at a tie from the first path. The difference is
+   counted again after each move.
 5. **Finding.** A file is a finding when it still has more new texts than departed texts that no move used up. An edit within one
    Dutch text is one left and one new, so it stays allowed (R-CODE-10).
 6. **Outcome.** A finding is red on a pull request without a valid line, and a notice elsewhere or with the line. No base, a failed
@@ -77,7 +78,7 @@ With a valid line the ask becomes `check:language: the PR body declares it with 
 | `english-strings-y` | the skeleton of `pnpm new:resource` passes the spec checks | moves: `test/rails/new-resource-spec-vorm.test.ts`, AC-20 |
 | `english-docs-setup` | `pnpm app:init` cuts the setup section from the real README | moves: `test/scripts/app-init-template.test.ts`, AC-21 |
 | `english-strings-j` | an error on a changelog fragment lists the kinds | moves: `test/scripts/template-release.test.ts`, AC-22 |
-| `english-strings-k` | the attack corpus does not shrink, get softer or gain an accepted gap unseen | moves: `test/rails/attack-corpus-size.test.ts` (new), AC-23; the verdict per row stays with `test/hooks/rolhek-aanvalscorpus.test.ts`, a dropped command with `test/hooks/dropped-rows.test.ts` |
+| `english-strings-k` | the attack corpus does not shrink, get softer or gain an accepted gap unseen | moves: `test/rails/attack-corpus-size.test.ts`, AC-23; the verdict per row stays with `test/hooks/rolhek-aanvalscorpus.test.ts`, a dropped command with `test/hooks/dropped-rows.test.ts` |
 | `english-strings-h` | owners of paths | covered: `test/rails/codeowners-templateregime.test.ts` |
 | `english-strings-z` | issue form and PR template | covered: `test/rails/leerpunt-sjabloon.test.ts`, `test/scripts/lesson-lint.test.ts`, `test/rails/pr-text.test.ts` |
 | `english-docs-changelog` | release headings, no lost notes, one line under `[Unreleased]` | covered: `test/rails/changelog-behoud.test.ts`, `test/scripts/template-release.test.ts`, `test/scripts/template-changelog-unreleased.test.ts`; that the line is English: AC-1. The headings and example of the fragment README: dropped |
@@ -110,24 +111,22 @@ The check, on a real temporary repository:
 - **english-part-tests-retired/AC-16** — Given `pnpm check:language --count`, then it prints the counts per directory and exits 1 when one rose, 2 without a base. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-24** — Given a Dutch text that leaves an excepted file and appears in another file, then that file is a finding: an excepted file pays for nothing. Test: `test/scripts/check-language.test.ts`
 
-- **english-part-tests-retired/AC-25** — Given a Dutch test name in a template with a `${…}` part, or in `test.skipIf(…)(…)`, `test.runIf(…)(…)` or `test.for(…)(…)` (one case each), then it is a test name and a finding. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-25** — Given a Dutch test name in a template with a `${…}` part, or behind any modifier of `describe`, `it` or `test`, such as `test.skipIf(…)(…)`, `test.for(…)(…)` and `describe.concurrent(…)` (one case each), then it is a test name and a finding. Test: `test/scripts/check-language.test.ts`
 
 The moved protection:
 
 - **english-part-tests-retired/AC-17** — Given the real `doctor.sh --quick` with the stack down, when `doctorKort` reads its output, then one line says so and names Postgres, Mailpit, the API and the web app. Test: `test/scripts/doctor.test.ts`
 - **english-part-tests-retired/AC-18** — Given the same output in the Dutch form of an older app (`niet bereikbaar`), then it folds the same way. Test: `test/scripts/doctor.test.ts`
-- **english-part-tests-retired/AC-19** — Given the table of cited sections in the test (citing file, doc, start of the heading), then every citing file holds that text and the doc has a heading that starts with it; a renamed heading in a copy of a doc is named as missing. Test: `test/docs/cited-sections.test.ts` (new)
+- **english-part-tests-retired/AC-19** — Given the table of cited sections in the test (citing file, doc, start of the heading), then every citing file holds that text and the doc has a heading that starts with it; a renamed heading in a copy of a doc is named as missing. Test: `test/docs/cited-sections.test.ts`
 - **english-part-tests-retired/AC-20** — Given the spec skeleton that `pnpm new:resource` writes, then `ac-toets` and `spec-koppen` report nothing on it. Test: `test/rails/new-resource-spec-vorm.test.ts`
 - **english-part-tests-retired/AC-21** — Given the README of this repository, when `pnpm app:init` plans, then the new README has no setup section of the template. Test: `test/scripts/app-init-template.test.ts`
 - **english-part-tests-retired/AC-22** — Given a changelog fragment without front matter, without a kind or with an unknown kind (one case each), then the error lists the five kinds. Test: `test/scripts/template-release.test.ts`
-- **english-part-tests-retired/AC-23** — Given the attack corpus, then its sizes are exactly those of today: 48 forms, 15 state setters, 50 pairs of a base row and a role that give `deny` and 2 that give `ask`, 13 pairs of an allowed row and a role, and no accepted gap (`AANVAARD`); so a dropped role, a softer outcome and a new accepted gap each make it red. A deliberate change edits the number in the same PR. Test: `test/rails/attack-corpus-size.test.ts` (new)
+- **english-part-tests-retired/AC-23** — Given the attack corpus, then its sizes are exactly those of today: 48 forms, 15 state setters, 50 pairs of a base row and a role that give `deny` and 2 that give `ask`, 13 pairs of an allowed row and a role, and no accepted gap (`AANVAARD`); so a dropped role, a softer outcome and a new accepted gap each make it red. A deliberate change edits the number in the same PR. Test: `test/rails/attack-corpus-size.test.ts`
 
-The rows of AC-19, at least: `docs/ENVIRONMENT.md` "Opzetten" (`scripts/cloud-omgeving.sh`), "Terugval" and "Problemen"
-(`scripts/cloud-setup.sh`), "Grens van de sandbox" and "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/rolhek.mjs`);
-`docs/operations/agent-doorloop.md` "Metingen lezen" (`scripts/kit/meting.mjs`) and "Migratie in de cloud" (`scripts/db-generate.sh`);
-`docs/nieuwe-app.md` "Harde regels", "Standaardwaarden", "Fase 3" and "Fase 8" (`scripts/kit/nieuwe-app.mjs`), "Fout → oorzaak"
-(`scripts/doctor.sh`) and "Een template-update binnenhalen" (`scripts/check-snapshot.sh`); `docs/gouden-pad.md` "Start with
-`pnpm new:resource" (`.claude/skills/new-route/SKILL.md`) and "Padparameters en foutvolgorde" (`.claude/skills/spec/SKILL.md`).
+AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.md` in `scripts/cloud-omgeving.sh`,
+`scripts/cloud-setup.sh` and `rails/hooks/lib/rolhek.mjs`; of `docs/operations/agent-doorloop.md` in `scripts/kit/meting.mjs` and
+`scripts/db-generate.sh`; of `docs/nieuwe-app.md` in `scripts/kit/nieuwe-app.mjs`, `scripts/doctor.sh` and
+`scripts/check-snapshot.sh`; of `docs/gouden-pad.md` in the skills `new-route` and `spec`.
 
 ## Edge cases
 
@@ -168,11 +167,11 @@ The rows of AC-19, at least: `docs/ENVIRONMENT.md` "Opzetten" (`scripts/cloud-om
 
 ## Test plan
 
-- Order: the tester writes AC-1 to AC-24 first; the moved tests are green before a removed test goes.
+- Order: the tester writes AC-1 to AC-25 first; the moved tests are green before a removed test goes.
 - In the PR: AC-19 to AC-23 each shown red once on a deliberate break, and the time of the check on the PR itself.
 - In the PR: `git diff --stat` of the removal, and that `test/scripts/fixtures/english-conversion/` keeps the folders that tools read.
 - `pnpm ratchet` is green with every withdrawal in place; CI runs the whole suite, which shows any reader missed above.
-- Replay before the build: of 253 merged PRs since 20 December 2026, 20 would have needed the line or a translation.
+- Replay before the build: of 253 merged PRs since 20 December 2026, 20 would have needed the line or a translation; that count is from before AC-25.
 
 ## Open questions
 
