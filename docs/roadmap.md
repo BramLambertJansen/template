@@ -644,15 +644,14 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   `template-release`: `[Unreleased]` cut as release `0.2.0` and the fragments built; rereading per section stays open); (2) reorganise `docs/operations/agent-doorloop.md` (~60 KB):
   nine test files, the skills `opleveren` and `spec` and `meting.mjs` pin text or headings, so only with owner approval per test
   (R-TEST-02); likewise `docs/nieuwe-app.md` (980 lines) and `START-NIEUWE-APP.md`, with evidence that starting a new app keeps working; (3) `docs/reviews/` (12 files; removed 2026-12-18) a
-  destination per ST-14 inventory; (4) duplicate blocks in `.github/workflows` (mise version in 11 places, bubblewrap in 2, the SHA check block in `guard.yml` three times;
-  the mise blocks differ in `install_args`, `if` and `working_directory`, so the composite action gets parameters) via a composite action,
-  with required check names unchanged; every change in `.github/workflows` goes to the owner separately (gate path) and `guard.yml` only via a
-  decision PR; (5) shorten long lines in `docs/framework.md` and `docs/dod.md` within the limit of the R-DOC-07 shrink check; (6) lessons from the round, see #642; (7) outdated references, each with owner approval: (a) test comments that point to
+  destination per ST-14 inventory; (4) duplicate blocks in `.github/workflows`: done for `ci.yml`, with YAML anchors instead of a composite action
+  (spec `workflow-shared-steps`; taken out of the parking, OV-4); the triple SHA check block in `guard.yml` is already gone, and the mise steps of
+  the other workflows stay as they are; (5) shorten long lines in `docs/framework.md` and `docs/dod.md` within the limit of the R-DOC-07 shrink check; (6) lessons from the round, see #642; (7) outdated references, each with owner approval: (a) test comments that point to
   `docs/specs/taakmandaat-vervolg.md` (now taakmandaat-vervolg (deleted with the archive); R-TEST-02): `test/hooks/follow-up-kit.ts:7`,
   `test/rails/check-roadmap-bewijsvorm.test.ts:6`, `test/rails/check-roadmap.test.ts:443` and
   `test/scripts/runner-host-files.test.ts:7` (the recorded fixture `test/rails/fixtures/padtabel/decisions-30cc352.json` stays unchanged);
-  (b) six superfluous `.gitkeep` files in folders with other tracked files, all in protected paths (`.claude/agents`, `.claude/hooks`,
-  `.claude/skills`, `.github/workflows`, `scripts`, `src/core/web/ui`); the empty-folder markers in `.github/settings`, `deploy`, `designs` and
+  (b) three superfluous `.gitkeep` files in `.claude/agents`, `.claude/hooks` and `.claude/skills`, protected paths with other tracked files
+  (those in `.github/workflows`, `scripts` and `src/core/web/ui` are removed with spec `workflow-shared-steps`; taken out of the parking, OV-4); the empty-folder markers in `.github/settings`, `deploy`, `designs` and
   `src/api/domain` stay.
   trigger: the removed review `2026-10-15-principes-inventaris` (git history) (category C, decision 1)
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)

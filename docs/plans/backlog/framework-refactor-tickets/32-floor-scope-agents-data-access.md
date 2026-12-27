@@ -8,8 +8,8 @@ app talks to the server and the database). This changes the floor definition in 
 
 **Lands:** the owner (`.kit/**` is an owner path; the floor definition is an owner decision)
 
-**Status:** done (#1621, #1623), except the eight-outcome exception. It can go now, in a PR of its own: on 27 December 2026 no
-open PR has such a base, and the one old branch on GitHub (`docs/agent-framework-plan`) is from before the floor list itself
+**Status:** done (#1621, #1623). The eight-outcome exception goes with the PR of branch `claude/project-thread-os6kk9`: on 27 December
+2026 no open branch had such a base; the one old branch on GitHub (`docs/agent-framework-plan`) is from before the floor list
 
 **Source:** owner question on PR #1525 (19 December 2026): agent rules and server/database communication belong in the
 floor; chosen to do this after ticket 08, not inside it.
@@ -40,5 +40,5 @@ Candidate tests (check each title against the file when building; prefer a `test
 - [x] Each new outcome has at least one listed test with a specific title, and `test/rails/floor-list.test.ts` is green
 - [x] A check, with tests on the floor list, keeps the database scripts away from every database that is not local or
   test (spec `production-database-guard`; what it does not stop is under Out of scope there)
-- [ ] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a base with
+- [x] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a base with
       exactly those eight outcomes

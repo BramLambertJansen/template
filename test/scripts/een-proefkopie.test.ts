@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { expandAliases } from '../rails/workflow-text.ts';
 import { expectAbsent } from '../support/absence';
 import {
   bewaardPad,
@@ -274,7 +275,8 @@ describe('een-proefkopie/AC-9: check:app-init is no longer a required check', ()
 });
 
 describe('een-proefkopie/AC-10: the job and the script check:app-init no longer exist (build PR 2)', () => {
-  const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+  // CHANGED (workflow-shared-steps): the shared steps of ci.yml stand once, so read it with its aliases written out.
+  const ci = expandAliases(readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8'));
 
   /** The lines of a job (key indented by two spaces) up to the next job. */
   function jobBlok(naam: string): string {
