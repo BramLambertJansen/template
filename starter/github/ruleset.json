@@ -26,6 +26,7 @@
           { "context": "format:check", "integration_id": 15368 },
           { "context": "lint", "integration_id": 15368 },
           { "context": "typecheck", "integration_id": 15368 },
+          { "context": "build", "integration_id": 15368 },
           { "context": "test:unit", "integration_id": 15368 },
           { "context": "check:secdef", "integration_id": 15368 },
           { "context": "check:catalogus", "integration_id": 15368 },

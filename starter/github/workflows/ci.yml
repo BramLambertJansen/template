@@ -23,7 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [format:check, lint, typecheck, test:unit, check:secdef, check:catalogus, check:migrations, check:layers]
+        # prettier-ignore
+        check: [format:check, lint, typecheck, build, test:unit, check:secdef, check:catalogus, check:migrations, check:layers]
     steps:
       # Full history (0) only for check:migrations, which compares with origin/main which migrations were added; a
       # shallow checkout has no base and it fails closed. The text '0' is true in an expression, the number 0 is not.
@@ -57,9 +58,6 @@ jobs:
       - run: pnpm "$SCRIPT"
         env:
           SCRIPT: ${{ matrix.check }}
-      # The production bundle; `pnpm build` also runs the type check, so it belongs to this job.
-      - if: matrix.check == 'typecheck'
-        run: pnpm build
 
   # pgTAP and integration tests (test:db) and e2e with axe (ui:check) against a fresh compose stack in the runner
   # (scripts/runner.sh), so the RLS invariants are a hard boundary in CI, not only locally. Each has its own stack.
