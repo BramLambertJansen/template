@@ -3793,8 +3793,9 @@ function fedByList(cmds, i, env) {
   if (cmds.some((c) => c.program === '' && c.wrappers.includes('exec'))) return false;
   // The program and the words of a launcher are no place for the word of `-I`.
   const lead = cmd.fed.words.slice(0, cmd.fed.words.length - started.args.length);
+  // The whole word, or its last part and nowhere before that.
   const lastPart = (/** @type {string} */ t, /** @type {string} */ name) =>
-    t === name || (t.endsWith(`/${name}`) && t.indexOf(name) === t.length - name.length);
+    t === name || (t.endsWith(`/${name}`) && !t.slice(0, -1).includes(name));
   return (
     replacedWords(cmd.fed.options)?.every(
       (name) =>
