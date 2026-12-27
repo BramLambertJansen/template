@@ -404,8 +404,9 @@ describe('floor-gate/AC-8: a base with the first eight outcomes', () => {
     expect(errors).toEqual(NEW_OUTCOMES.map(missingOutcome));
   });
 
-  test('floor-gate/AC-8: floor.mjs has one list of the ten outcomes and exports no FIRST_FLOOR_OUTCOMES', () => {
+  test('floor-gate/AC-8: floor.mjs has one frozen list of the ten outcomes and exports no FIRST_FLOOR_OUTCOMES', () => {
     expect(floor.FLOOR_OUTCOMES).toEqual(ORDER);
+    expect(Object.isFrozen(floor.FLOOR_OUTCOMES)).toBe(true);
     expect(Object.keys(floor)).not.toContain('FIRST_FLOOR_OUTCOMES');
   });
 
