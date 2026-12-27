@@ -123,6 +123,8 @@ Everything that changed in the kit: `.kit/release-notes.md` on this branch.
 **The release notes.** From `.kit/release-notes.md` of the new release, which holds every release above `0.4.0`: the sections `## [x.y.z]` newer than the old tag, up to and with the new one. Of each, the text from the line `### When updating` to the end of the section. It is always the last part there, so a heading inside an example cuts nothing off. A release in between without that part is left out. The new release without a section of its own gives `The release notes hold nothing on <new tag>.`
 The other notes are not copied: 0.5.0 has 107 KB of them, a PR holds 65 KB, and they are on the branch (OV-1).
 
+A seed file that is not text has no lines to count: `<path> (binary)`.
+
 **Room.** At most 60,000 characters, as in `starter-release.mjs`. What gives way, in this order:
 
 - each list has at most 100 lines and 5,000 characters, cut at the end of a line, with `and <n> more` as its last line;
