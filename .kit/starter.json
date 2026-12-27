@@ -49,6 +49,8 @@
     "scripts/kit/kit-merged.mjs",
     "scripts/kit/kit-names.json",
     "scripts/kit/kit-names.mjs",
+    "scripts/kit/kit-plan-apply.mjs",
+    "scripts/kit/kit-plan-read.mjs",
     "scripts/kit/kit-plan-shared.mjs",
     "scripts/kit/kit-plan-show.mjs",
     "scripts/kit/kit-plan.mjs",

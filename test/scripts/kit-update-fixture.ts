@@ -18,6 +18,8 @@ export const MODULES = [
   'kit-card.mjs',
   'kit-compare.mjs',
   'kit-merged.mjs',
+  'kit-plan-apply.mjs',
+  'kit-plan-read.mjs',
   'kit-plan-shared.mjs',
   'kit-plan-show.mjs',
   'kit-plan.mjs',
@@ -93,7 +95,10 @@ export function importCommits(gitDir: string, commits: readonly Commit[]): void 
     ...Object.entries(entries).flatMap(([name, entry]) => fileOf(name, entry)),
     Buffer.from(`\n${tag === undefined ? '' : `reset refs/tags/${tag}\nfrom ${ref}\n\n`}`),
   ]);
-  execFileSync('git', ['--git-dir', gitDir, 'fast-import', '--quiet'], { input: Buffer.concat(stream) });
+  // A newer git refuses a name such as git~1 here; a case needs a release that holds it.
+  execFileSync('git', ['-c', 'core.protectNTFS=false', '--git-dir', gitDir, 'fast-import', '--quiet'], {
+    input: Buffer.concat(stream),
+  });
 }
 
 export const bare = (dir: string): string => {
@@ -185,7 +190,7 @@ export const compared = (head: string, main: string): string =>
   `Compared: commit ${head.slice(0, 7)} of this app, with origin/main at ${main.slice(0, 7)} as last fetched. Changes that are not committed do not count.`;
 
 export const ALWAYS = ['- pnpm-lock.yaml: pnpm install', '- src/web/routeTree.gen.ts: pnpm exec vite build'];
-export const ONLY_SHOWS = 'This only shows the update. It says nothing about the checks of the app: they run after it.';
+export const ONLY_SHOWS = `This only shows the update. To put it on a new branch: pnpm kit:update ${kp.NEW} --apply. The checks of the app run after it.`;
 export const WHAT_TO_DO = 'What to do: solve the blocks on this branch, commit, and run this again.';
 
 /** Where a kit-plan-show.mjs of this fixture writes its mark: beside the app, found by its `--app`. */

@@ -113,11 +113,16 @@ A red one that says it could not fetch or could not finish proves nothing: run i
 
 ## Updating the kit
 
-`pnpm kit:update <tag>` shows what an update to a newer kit release would do, and everything that stands in its way. It writes nothing and does not carry out the update yet.
+`pnpm kit:update <tag>` shows what an update to a newer kit release would do, and everything that stands in its way. It writes nothing. With `--apply` behind it, the update becomes one commit on the new branch `kit-update/<tag>`, or nothing changes. Your own branch and files stay as they are.
 
 1. `git fetch origin main`, and a new branch from it.
 2. `pnpm kit:update template-v<x.y.z>`, with a tag of the starter repository.
 3. Solve each block on that branch, commit, and run it again. A block that only the kit can solve says so: wait for a newer release.
+4. `pnpm kit:update template-v<x.y.z> --apply`. An agent asks the owner first, every time.
+5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it.
+6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
+7. Open a PR. When a check is red, the release notes of the starter say what the app has to change: a commit of its own on this branch.
+8. The owner lands it. The update is complete when all required checks are green and it is on `main`.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
 
