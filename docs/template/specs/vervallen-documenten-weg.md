@@ -63,7 +63,7 @@ test and disappears with the document.
 | agent-merge-niet-kritiek/AC-3 | agent-samenvoegen/AC-8 | `test/scripts/pr-merge.test.ts:4`, `:73` |
 | agent-merge-niet-kritiek/AC-4 | agent-samenvoegen/AC-9 | `test/hooks/rolhek-pr-merge.test.ts:9`, `:45`, `:180` |
 | agent-merge-niet-kritiek/AC-7 | agent-samenvoegen/AC-10 | `test/scripts/pr-merge-omvang-steekproef.test.ts:93` |
-| agent-merge-niet-kritiek/AC-10 | agent-samenvoegen/AC-11 | `test/docs/geen-externe-review-docs.test.ts:4`, `:76`, `:104` |
+| agent-merge-niet-kritiek/AC-10 | agent-samenvoegen/AC-11 | `test/docs/geen-externe-review-docs.test.ts:4` (withdrawn), `:76`, `:104` |
 | spec-en-bouw/AC-8 | gebouwd-zonder-nummer/AC-13 | `test/rails/spec-en-bouw.test.ts:17`, `:27-28`; `test/hooks/rolhek-beslisroute.test.ts:148`, `:163`; comment `test/rails/check-roadmap-bewijsvorm.test.ts:74` |
 | spec-en-bouw/AC-13 | gebouwd-zonder-nummer/AC-14 | `test/rails/spec-en-bouw.test.ts:49-62` |
 
@@ -142,22 +142,22 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
 
 ## Acceptance criteria
 
-- **vervallen-documenten-weg/AC-1** — Move (PR 1). Given the move table, when PR 1 is done, then every
+- **vervallen-documenten-weg/AC-1** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Move (PR 1). Given the move table, when PR 1 is done, then every
   target id stands as an AC line (`- **<doel-id>**`) in its target spec, every test file from the third column contains the target id of its row
   as a whole word (the expectations unchanged), and `git grep -n -e 'rolhek-vooraf-krimp/AC' -e 'rolhek-effect/AC' -e
   'agent-merge-niet-kritiek/AC' -e 'spec-en-bouw/AC' -- test rails scripts ':!test/docs/vervallen-documenten-weg.test.ts'`
-  returns nothing. Test: `test/docs/vervallen-documenten-weg.test.ts`
-- **vervallen-documenten-weg/AC-2** — Status (PR 1). `rolhek-vooraf` and `sandbox-plaatshouders` have `status: gebouwd`; in
+  returns nothing. Test: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
+- **vervallen-documenten-weg/AC-2** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Status (PR 1). `rolhek-vooraf` and `sandbox-plaatshouders` have `status: gebouwd`; in
   `agent-samenvoegen` and `gebouwd-zonder-nummer` there is no AC line with `(nog niet gebouwd)` directly after the id; `docsViolations` on the repo
   gives no key `docs:ac:` for any of those four specs, and `.kit/baseline.json` has none.
-  Test: `test/docs/vervallen-documenten-weg.test.ts`
-- **vervallen-documenten-weg/AC-3** — Delete (PR 1). `docs/template/specs/` adr-herzien-markering, agent-merge-bytegrens,
+  Test: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
+- **vervallen-documenten-weg/AC-3** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Delete (PR 1). `docs/template/specs/` adr-herzien-markering, agent-merge-bytegrens,
   agent-merge-niet-kritiek, agent-token, document-status-lokaal, rolhek-effect, rolhek-vooraf-krimp, spec-en-bouw-in-een-pr and
   specplicht (each `.md`), and `docs/template/adr/0066-schrijfgrens-op-effect.md`, do not exist; `git grep -n -i -e
   '^status: vervallen' -e '^status: vervangen door' -- docs/template` returns nothing.
-  Test: `test/docs/vervallen-documenten-weg.test.ts`
-- **vervallen-documenten-weg/AC-4** — References (PR 1). Outside `docs/template-changelog.md` (history),
-  `docs/template/specs/vervallen-documenten-weg.md` and `test/docs/vervallen-documenten-weg.test.ts`:
+  Test: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
+- **vervallen-documenten-weg/AC-4** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: References (PR 1). Outside `docs/template-changelog.md` (history),
+  `docs/template/specs/vervallen-documenten-weg.md` and `test/docs/vervallen-documenten-weg.test.ts` (withdrawn):
   - (a) `git grep -n` with per deleted spec `-e 'specs/<naam>.md'` (the nine names from AC-3), per namespace
     `-e '<namespace>/AC-'` (adr-herzien, agent-merge-bytegrens, agent-merge-niet-kritiek, agent-token, document-status-lokaal,
     rolhek-effect, rolhek-vooraf-krimp, spec-en-bouw, specplicht) and `-e '0066-schrijfgrens'`, over the whole repo,
@@ -166,7 +166,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
     not followed by a letter, digit or `-`) only remains in history: on a line that starts with `Herzien:` (also
     the continuation lines of such a line), in `docs/template-changelog.md` or in this spec.
   - (c) `check-docs` gives no key `link` to a deleted file (via AC-7).
-  Test: `test/docs/vervallen-documenten-weg.test.ts`
+  Test: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
 
   Per group, verbatim to the shape from How it works:
   - ADRs: in the header ("Wijzigt", "Uitwerking:") the successor with link and target id, or no reference (0062, 0069,
@@ -191,14 +191,12 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   - Test comments with a path or old id: `test/hooks/sandbox-plaatshouders.test.ts:19` (`spec sandbox-plaatshouders`),
     `test/rails/spec-en-bouw.test.ts:17` (`spec gebouwd-zonder-nummer`, ADR 0062), and the other comments from the
     move table with the target id.
-  - Test comments that only name OV-1 (`test/docs/geen-externe-review-docs.test.ts:28`, `test/rails/leesbudget.test.ts:624`,
+  - Test comments that only name OV-1 (`test/docs/geen-externe-review-docs.test.ts:28` (withdrawn), `test/rails/leesbudget.test.ts:624`,
     `:728`, `test/rails/meting-kerncijfers-pr-tabel.test.ts:56`, `test/rails/meting-stuurt.test.ts:39`,
     `test/rails/meting-zonder-externe-review.test.ts:10`, `test/rails/padtabel-kit.ts:12`): the target id
     `agent-samenvoegen/AC-11` (no external review service), or ADR 0089 point 5.
-- **vervallen-documenten-weg/AC-5** — Messages (PR 1). The test that demands `AC-3` in the `ask` message
-  (`test/hooks/rolhek-gh-allowlist.test.ts:752-756`) passes with unchanged expectations against the new messages of
-  `zelfladend.mjs`, and `rails/hooks/lib/zelfladend.mjs` contains `(spec rolhek-vooraf AC-3)` exactly six times.
-  Test: `test/docs/vervallen-documenten-weg.test.ts`
+- **vervallen-documenten-weg/AC-5** — Messages (PR 1), changed by ADR 0100 (point 4: the count of six messages is dropped). After
+  `cd $TMPDIR` a `gh` command of the main session gives one `ask` that names `AC-3`, and no refusal. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **vervallen-documenten-weg/AC-6** — Check (PR 2). Given a document in `docs/template/specs/` with `status: vervallen`, or
   in `docs/template/adr/` with `Status: vervallen` or `Status: vervangen door NNNN`, when `check-docs` runs, then it reports
   `docs:<pad>:vervallen-in-template` with the text from Reuse and UX. No message for `voorstel`, `goedgekeurd` and
@@ -206,16 +204,16 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   `test/rails/adr-per-map.test.ts`: per forbidden status in each template folder one red case (fails on the current code), per
   allowed status a green case, and `vervallen` in `docs/specs/` and `docs/adr/` green.
   Test: `test/rails/adr-per-map.test.ts`
-- **vervallen-documenten-weg/AC-7** — Green (PR 1 and PR 2). `docsViolations` on the repo gives no key outside
+- **vervallen-documenten-weg/AC-7** — Withdrawn by ADR 0100 (point 4: `pnpm ratchet` runs the same check on every PR). Was: Green (PR 1 and PR 2). `docsViolations` on the repo gives no key outside
   `.kit/baseline.json`, and no baseline key contains `specs/<naam>.md` of a deleted spec, `0066-schrijfgrens` or
   `docs:ac:<naam>:` of a deleted spec; `pnpm ratchet`, `pnpm lint`, `pnpm typecheck` and `pnpm test:unit` are green.
-  Test: `test/docs/vervallen-documenten-weg.test.ts`
+  Test: `test/docs/vervallen-documenten-weg.test.ts` (withdrawn)
 
 ## Edge cases
 
 | Situation | Behavior | Error code |
 |---|---|---|
-| Name as a script, test file or folder, not as a spec (`document-status-lokaal.mjs`, `agent-merge-bytegrens.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn), the folder `<git-dir>/rolhek-effect`) | stays, among others: `test/scripts/schrap-documentbewaking-templateregime.test.ts`, `docs/template/specs/templateregime.md` l.137-149, `docs/template/specs/padtabel.md` l.201, `docs/template/specs/kooi.md` l.74 and l.108, `docs/template/specs/tests-naar-vermogen.md` l.75 and l.77, ADR 0072 l.30, `.kit/baseline.json` l.25, l.58, l.59 and l.62, `test/hooks/effecttoets-weg.test.ts`, `docs/operations/agent-doorloop.md` l.497 | n/a |
+| Name as a script, test file or folder, not as a spec (`document-status-lokaal.mjs`, `agent-merge-bytegrens.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn), the folder `<git-dir>/rolhek-effect`) | stays, among others: `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn), `docs/template/specs/templateregime.md` l.137-149, `docs/template/specs/padtabel.md` l.201, `docs/template/specs/kooi.md` l.74 and l.108, `docs/template/specs/tests-naar-vermogen.md` l.75 and l.77, ADR 0072 l.30, `.kit/baseline.json` l.25, l.58, l.59 and l.62, `test/hooks/effecttoets-weg.test.ts`, `docs/operations/agent-doorloop.md` l.497 | n/a |
 | File name of a living ADR that contains a spec name (`0062-spec-en-bouw-in-een-pr.md`, `0069-agent-merge-niet-kritiek.md`) and every link or path to it | stays: the ADR lives | n/a |
 | The word "specplicht" in ADR 0056, 0057, 0058 | stays: a concept, not a reference to the spec | n/a |
 | `docs/template-changelog.md` | history: only the link l.842 becomes plain text; no new line in this step | n/a |
@@ -227,7 +225,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
 
 - PR 1: `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/zelfladend.mjs`,
   `scripts/kit/pr-merge.mjs` (only comments and message text); the test files from the move table and AC-4;
-  `test/scripts/pr-merge-samenvoegen.test.ts`; new `test/docs/vervallen-documenten-weg.test.ts`; ADR 0062, 0069, 0071,
+  `test/scripts/pr-merge-samenvoegen.test.ts`; new `test/docs/vervallen-documenten-weg.test.ts` (withdrawn); ADR 0062, 0069, 0071,
   0074, 0082, 0083, 0084, 0086, 0089, 0091, 0093, 0099 (references, `Herzien:`); the specs from AC-4, `rolhek-vooraf`,
   `rolhek-lezen`,
   `sandbox-plaatshouders`, `agent-samenvoegen`, `gebouwd-zonder-nummer`, `compacte-kennisbasis-rails`; `docs/roadmap.md`,
@@ -246,7 +244,7 @@ Cleaning up existing baseline lines; withdrawn documents in an app; a changelog 
 
 Every AC has a test with `vervallen-documenten-weg/AC-n` in the describe or test name.
 
-- PR 1, new `test/docs/vervallen-documenten-weg.test.ts`: AC-1 (the target ids in the target specs and the test files from the
+- PR 1, new `test/docs/vervallen-documenten-weg.test.ts` (withdrawn): AC-1 (the target ids in the target specs and the test files from the
   move table, and the `git grep` from AC-1), AC-3 (the files do not exist, and the `git grep` from AC-3), AC-4 (the
   `git grep` from (a) and the rule from (b) over the tracked files), AC-5 (exactly six times `(spec rolhek-vooraf AC-3)`),
   AC-2 and AC-7 (`docsViolations` on the repo and `.kit/baseline.json`). AC-5 also in `test/hooks/rolhek-gh-allowlist.test.ts:752`

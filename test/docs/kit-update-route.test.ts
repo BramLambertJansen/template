@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { expectAbsent } from '../support/absence.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const PLAYBOOK = 'docs/nieuwe-app.md';
@@ -27,15 +26,6 @@ describe('the guides and the update route of an app from the starter', () => {
     if (!inTemplate(ROOT)) return;
 
     expect(read(file)).toContain('pnpm kit:update');
-  });
-
-  test.each(GUIDES)('kit-update-apply/AC-35: %s no longer holds "no update route"', (file) => {
-    if (!inTemplate(ROOT)) return;
-
-    expectAbsent(flat(read(file)), /no update route/i, {
-      recognizes: ['There is no update route for an app', 'it has no update route yet', 'No update route'],
-      allows: ['the update route of an app'],
-    });
   });
 
   test.each([

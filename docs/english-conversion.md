@@ -243,7 +243,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
-      (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
+      (`test/rails/gebouwd-zonder-nummer.test.ts`; the other test went with ADR 0100 point 4).
 - [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
 - [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
 - [x] Deel E: ADRs from `0093` to the end (`test/docs/english-docs-adr-e.test.ts`).

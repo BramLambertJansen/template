@@ -52,7 +52,7 @@ parts.
 
 ## Acceptance criteria
 
-- **schaduwmodus-weg/AC-1** — Given the repo after the build, when you look for `scripts/kit/schaduw.mjs` (withdrawn),
+- **schaduwmodus-weg/AC-1** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the repo after the build, when you look for `scripts/kit/schaduw.mjs` (withdrawn),
   `scripts/kit/meting-schaduw.mjs` (withdrawn), `.kit/schaduw.json`, `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md`,
   `docs/template/specs/schaduwmodus.md`, `test/rails/schaduw-register.test.ts` (withdrawn), `test/rails/schaduw-termijn.test.ts` (withdrawn),
   `test/rails/schaduw-kit.ts` (withdrawn), `test/rails/meting-schaduw.test.ts` (withdrawn), `test/scripts/pr-verify-shadow.test.ts` (withdrawn) and the
@@ -60,27 +60,27 @@ parts.
   `docs__template__specs__schaduwmodus.md.json`, then none of them exists. The shared repo kit lives on as
   `test/rails/repo-kit.ts` without `SCHADUW_MODULE`, `SchaduwModule`, `laad`, `DREMPEL`, `controle`,
   `echteRegisterRijen`, `echteRegisterSpecs` and `zonder`, and no tracked file imports `schaduw-kit`. Test:
-  `test/rails/schaduwmodus-weg.test.ts`
-- **schaduwmodus-weg/AC-2** — Given the ratchet module, when you import it, then `strikt` has no key `schaduw-register`
+  `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
+- **schaduwmodus-weg/AC-2** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the ratchet module, when you import it, then `strikt` has no key `schaduw-register`
   or `schaduw-termijn`, `meldingen` has no key `schaduw-termijn` or `schaduw`, there is no export `schaduw`, and no key of
-  `checks`, `strikt` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts`
+  `checks`, `strikt` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **schaduwmodus-weg/AC-3** — Given a green ratchet whose output holds a line that starts with `schaduw: `, when
   `gate:fast` reports, then that line is not shown, and the `⚠ ` lines are still shown. Test:
   `test/rails/gate-fast-waarschuwing.test.ts`
-- **schaduwmodus-weg/AC-4** — Given the module `scripts/kit/pr-verify.mjs`, when you import it, then it has no export
+- **schaduwmodus-weg/AC-4** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/pr-verify.mjs`, when you import it, then it has no export
   `shadowReport`, `shadowLines` or `gateFastParts`, and its source neither imports nor calls `jobLog`. Test:
-  `test/rails/schaduwmodus-weg.test.ts`
+  `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **schaduwmodus-weg/AC-5** — Given a template with no `.kit/schaduw.json`, when `brengUit` runs, then the release goes
   through. Given a template where that file holds a row, then the release also goes through and the file is not read.
   Test: `test/scripts/template-release.test.ts`
 - **schaduwmodus-weg/AC-6** — Given the role reviewer, when it runs `pnpm meting --schaduw`, then the role gate denies
   it. `pnpm meting --json` is still allowed. Test: `test/hooks/rolhek-lezen.test.ts`
-- **schaduwmodus-weg/AC-7** — Given `docs/framework.md`, when you read it, then it defines no `R-PRIN-13`, and
+- **schaduwmodus-weg/AC-7** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `docs/framework.md`, when you read it, then it defines no `R-PRIN-13`, and
   `docs/normen-vervallen.md` has the line `- R-PRIN-13 → geschrapt: shadow mode removed (framework-refactor stage D, ADR 0106 deleted)`
-  under `## docs/framework.md`. Test: `test/rails/schaduwmodus-weg.test.ts`
-- **schaduwmodus-weg/AC-8** — Given `rails/hooks/lib/meting.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
+  under `## docs/framework.md`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
+- **schaduwmodus-weg/AC-8** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/meting.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
   them, then `meting.mjs` has no export `schaduwRegel`, and the shared word table has no concept `shadowEvent` and no flag
-  `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts`
+  `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **schaduwmodus-weg/AC-9** — Given an English-conversion part fixture whose base still holds a file or an AC id that
   this removal deletes, when the part helper of `test/scripts/helpers/english-part.ts` judges it, then an entry in
   `removed` (`{ file, reason }`) covers a file with a Dutch unit at the base that is gone at the head, and an entry in
@@ -161,7 +161,7 @@ parts.
   say that the change by 0106 was removed by this spec (link to `../specs/schaduwmodus-weg.md`). 0091's objection to
   "only logging" stands again, and 0071 point 6 is again without a shadow form.
 - `docs/roadmap.md`: the ticked item "Build ADR 0106" stays as history. Its `trigger:` and `Evidence:` paths that no
-  longer exist are repointed to this spec and `test/rails/schaduwmodus-weg.test.ts`, with a note that shadow mode was
+  longer exist are repointed to this spec and `test/rails/schaduwmodus-weg.test.ts` (withdrawn), with a note that shadow mode was
   removed. The Now item of the framework refactor is not ticked by this PR.
 - `docs/english-conversion.md` (lines 60, 110, 134 and 496) and the comments in `scripts/kit/pr-verify.mjs` stop
   describing shadow mode as live.

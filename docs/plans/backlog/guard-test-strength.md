@@ -2,8 +2,8 @@
 
 Preparation for stage G (`framework-refactor.md` §4, P9). Measured once, on 24 December 2026.
 
-**Question.** Stage G replaces the role gate (`rails/hooks/lib/rolhek.mjs`) and the starter guard (`starter/hooks/guard.mjs`)
-with one engine, and the proof is that every existing test stays green. That proof is only as good as the tests: which
+**Question.** Stage G gives the role gate (`rails/hooks/lib/rolhek.mjs`) and the starter guard (`starter/hooks/guard.mjs`)
+one shared core (D54), and the proof is that every existing test stays green. That proof is only as good as the tests: which
 refusals can disappear today while every test stays green?
 
 **Method.** In a scratch copy, switch off one part of a guard at a time (a word in a list, a side of an `or`, an early
