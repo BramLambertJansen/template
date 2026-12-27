@@ -19,7 +19,7 @@ The main session knows from `CLAUDE.md` how it changes files in the repo, so tha
 | subagents | no new right: only the main session gets the form with a script; for the developer point 7 of `.claude/agents/developer.md` stays (no other way to write after a refusal) |
 | owner | gets the question again on every path where Edit asks; approves this PR |
 
-The role gate, `.claude/settings.json` and every right in them stay as they are.
+The role gate, `.claude/settings.json` and every right in them stay as they are. No ADR: the main session may already write everywhere (R-ROLE-01), and R-ROLE-10 (0091) already accepts that the role gate does not see an own script. The item gives no new write access; it says when a script may be the tool and keeps it away from every file with a question.
 
 ## Data changes (with grants)
 
@@ -46,7 +46,7 @@ A script that writes in the repo: the next item.
 **2.** Directly after it, and directly before the item that starts with "The Bash sandbox cannot write", comes one new item:
 
 ```text
-- Change the content of a repo file with Edit or Write, or with the existing command that generates it (a kit command, `pnpm` for the lockfile). The role gate does not see what your own script writes, so its question or refusal never comes. For one mechanical change over many files the main session may use its own script in `$TMPDIR`, never on a file where Edit asks or is refused: a path with `altijdVragen`, outside the template also `voorReview` (`node scripts/kit/feiten.mjs pad <path>`, one path per call), and among others ADRs, specs, migrations, generated files, `test/rails/fixtures/**`, `test/setup/**`, `.env*`, `.git/**` and the paths of the next item. The script removes or skips no test. Then read `git diff` and name the script in the PR. In doubt: Edit.
+- Change the content of a repo file with Edit or Write, or with the existing command that generates it (a kit command, `pnpm` for the lockfile). The role gate does not see what your own script writes, so its question, refusal or notice never comes. For one mechanical change over many files the main session may use its own script in `$TMPDIR` on files from `git ls-files`, never on a file where Edit asks or is refused: a path with `altijdVragen`, outside the template also `voorReview` (`node scripts/kit/feiten.mjs pad <path>`, one path per call), a path in an `Edit` rule of `.claude/settings.json` (a name without a folder counts in every folder), and among others ADRs, specs, migrations, generated files, `test/rails/fixtures/**`, `test/setup/**`, `.env*`, `.git/**` and `.claude/**`. The script removes or skips no test. Then read `git diff` and name the script, the gate paths and the changed tests in the PR. In doubt: Edit.
 ```
 
 The item states the principle (never where Edit asks or is refused) and then examples: "among others" keeps it true when the role gate gets another refusal. ADRs and specs are out as a whole, because some status changes in them are refused. Deleting, moving and restoring are no change of content: `git mv`, `git rm` and `git checkout … -- <path>` stay as the docs prescribe them. `sed -i` keeps its own question (`ask` in `.claude/settings.json`).
@@ -67,14 +67,16 @@ n/a — no UI. Reused: `decide` and `loadConfig` from `rails/hooks/lib/rolhek.mj
 - **writing-repo-files/AC-1** — In "Sandbox and role gate" the item stands exactly once, between the item "Text for a commit or PR via" and the item "The Bash sandbox cannot write", with the literal text above; the item before it ends with "A script that writes in the repo: the next item." Test: `test/docs/writing-repo-files.test.ts`
 - **writing-repo-files/AC-2** — The levels that the item names are the ones where Edit asks. Given `.claude/gates.json`, `rails/hooks/lib/rolhek.mjs`, `CLAUDE.md`, `docs/roadmap.md` and `src/web/main.tsx`, then Edit asks in maintenance mode exactly when `node scripts/kit/feiten.mjs pad <path>` prints a level that the item names without "outside the template", and outside maintenance mode exactly when it prints any level that the item names; where it does not ask, it is not refused either. Test: `test/docs/writing-repo-files.test.ts`
 - **writing-repo-files/AC-3** — The examples that the level does not show are true: with maintenance mode on, Edit asks on an existing file under `test/rails/fixtures/` and under `test/setup/`, and is refused on a generated file, on a committed migration, on an ADR that goes from accepted back to proposed, on a spec that goes from withdrawn back to approved, and on a file in `.git/**`; the item names each of these groups. Each group is its own test case. Test: `test/docs/writing-repo-files.test.ts`
-- **writing-repo-files/AC-4** — `permissions.deny` in `.claude/settings.json` holds `Edit(.env)` and `Edit(.env.*)`, and the item names `.env*`. Test: `test/docs/writing-repo-files.test.ts`
+- **writing-repo-files/AC-4** — The settings are a second source that `pad` does not show: `permissions.ask` in `.claude/settings.json` holds `Edit(package.json)` and `permissions.deny` holds `Edit(.env)` and `Edit(.env.*)`; the item names an `Edit` rule of that file, `.env*` and `.claude/**`. Test: `test/docs/writing-repo-files.test.ts`
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A mechanical change also touches an excluded path | that path with Edit, the rest with the script | n/a |
-| `package.json` | Edit in any key asks through `ask` in `.claude/settings.json`; the role gate itself asks only when `scripts` changes. The level is `altijdVragen`, so it is excluded whole | n/a |
+| `package.json`, `pnpm-lock.yaml`, also in a folder such as `starter/` | the `Edit` rules under `ask` in `.claude/settings.json` have no folder, and such a pattern counts at every depth (measured for a `Read` rule: `docs/operations/sandbox-bewijs.md`); `pad` prints `vrij` for `starter/package.json`, so the item names those rules apart from the levels | n/a |
+| A path under `.claude/` | out as a whole: Claude Code can ask there by itself, and the sandbox cannot write part of it | n/a |
+| A file that git ignores, or that a script would create | not touched: the script takes its files from `git ls-files`, because `git diff` does not show the others | n/a |
 | A kit command writes an `altijdVragen` path (`node scripts/kit/codeowners.mjs --schrijf`, `pnpm` for `pnpm-lock.yaml`) | allowed as now: the limit is on your own script | n/a |
 | Two paths in one call of `feiten.mjs pad` | it prints only the first and says nothing about the second, so the item says one path per call | n/a |
 | `feiten.mjs route` instead of `pad` | not usable here: with an ultra reason it leaves out the `voorReview` line | n/a |

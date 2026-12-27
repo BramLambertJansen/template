@@ -14,7 +14,7 @@ const config = loadConfig(read('.claude/gates.json') ?? '');
 const BEFORE = '- Text for a commit or PR via';
 const NEW = '- Change the content of a repo file with Edit or Write';
 const AFTER = '- The Bash sandbox cannot write';
-const ITEM = `${NEW}, or with the existing command that generates it (a kit command, \`pnpm\` for the lockfile). The role gate does not see what your own script writes, so its question or refusal never comes. For one mechanical change over many files the main session may use its own script in \`$TMPDIR\`, never on a file where Edit asks or is refused: a path with \`altijdVragen\`, outside the template also \`voorReview\` (\`node scripts/kit/feiten.mjs pad <path>\`, one path per call), and among others ADRs, specs, migrations, generated files, \`test/rails/fixtures/**\`, \`test/setup/**\`, \`.env*\`, \`.git/**\` and the paths of the next item. The script removes or skips no test. Then read \`git diff\` and name the script in the PR. In doubt: Edit.`;
+const ITEM = `${NEW}, or with the existing command that generates it (a kit command, \`pnpm\` for the lockfile). The role gate does not see what your own script writes, so its question, refusal or notice never comes. For one mechanical change over many files the main session may use its own script in \`$TMPDIR\` on files from \`git ls-files\`, never on a file where Edit asks or is refused: a path with \`altijdVragen\`, outside the template also \`voorReview\` (\`node scripts/kit/feiten.mjs pad <path>\`, one path per call), a path in an \`Edit\` rule of \`.claude/settings.json\` (a name without a folder counts in every folder), and among others ADRs, specs, migrations, generated files, \`test/rails/fixtures/**\`, \`test/setup/**\`, \`.env*\`, \`.git/**\` and \`.claude/**\`. The script removes or skips no test. Then read \`git diff\` and name the script, the gate paths and the changed tests in the PR. In doubt: Edit.`;
 
 /** The list items of "Sandbox and role gate" in CLAUDE.md. */
 function items(): string[] {
@@ -121,12 +121,14 @@ describe('writing-repo-files: what the level does not show', () => {
     expect(excluded()).toContain(group.named);
   });
 
-  test('writing-repo-files/AC-4: the settings deny Edit on env files and the item names them', () => {
+  test('writing-repo-files/AC-4: the item names what only the settings ask or refuse', () => {
     if (!inTemplate(ROOT)) return;
 
     const settings: unknown = JSON.parse(read('.claude/settings.json') ?? '{}');
 
     expect(settings).toHaveProperty('permissions.deny', expect.arrayContaining(['Edit(.env)', 'Edit(.env.*)']));
-    expect(excluded()).toContain('`.env*`');
+    expect(settings).toHaveProperty('permissions.ask', expect.arrayContaining(['Edit(package.json)']));
+    for (const named of ['an `Edit` rule of `.claude/settings.json`', '`.env*`', '`.claude/**`'])
+      expect(excluded()).toContain(named);
   });
 });
