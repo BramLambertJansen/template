@@ -51,6 +51,7 @@ No new dependency and no workflow change: CI already gives every gate `PR_BODY` 
 3. **Per file**, compare the counted Dutch texts of both sides, each as often as it occurs. *New* is at HEAD and not at the base; *left*
    is at the base and not at HEAD.
 4. **Moves first.** A new text that left another changed file, also a deleted one, is a move and uses up that departed text.
+   When the text left several files, the move takes it from the file with the most departed texts over new ones; at a tie from the first path.
 5. **Finding.** A file is a finding when it still has more new texts than departed texts that no move used up. An edit within one
    Dutch text is one left and one new, so it stays allowed (R-CODE-10).
 6. **Outcome.** A finding is red on a pull request without a valid line, and a notice elsewhere or with the line. No base, a failed
@@ -72,29 +73,29 @@ With a valid line the ask becomes `check:language: the PR body declares it with 
 | Removed test | What it still guards | Where it goes |
 |---|---|---|
 | `english-strings-v` | the doctor's lines fold to one "stack down" line | moves: `test/scripts/doctor.test.ts`, AC-17 and AC-18 |
-| `english-docs-environment`, `english-docs-setup`, `english-docs-operations-o`, `rulebook-english` | a heading that a script or skill names exists in the doc | moves: `test/docs/cited-sections.test.ts` (new), AC-19 |
+| `english-docs-environment`, `english-docs-setup`, `english-docs-operations-o`, `english-docs-guides-u`, `rulebook-english` | a heading that a script or skill names exists in the doc | moves: `test/docs/cited-sections.test.ts` (new), AC-19 |
 | `english-strings-y` | the skeleton of `pnpm new:resource` passes the spec checks | moves: `test/rails/new-resource-spec-vorm.test.ts`, AC-20 |
 | `english-docs-setup` | `pnpm app:init` cuts the setup section from the real README | moves: `test/scripts/app-init-template.test.ts`, AC-21 |
 | `english-strings-j` | an error on a changelog fragment lists the kinds | moves: `test/scripts/template-release.test.ts`, AC-22 |
-| `english-strings-k` | the attack corpus does not shrink | moves: `test/rails/attack-corpus-size.test.ts` (new), AC-23; rows and verdicts: `test/hooks/rolhek-aanvalscorpus.test.ts`, `test/hooks/dropped-rows.test.ts` |
+| `english-strings-k` | the attack corpus does not shrink, get softer or gain an accepted gap unseen | moves: `test/rails/attack-corpus-size.test.ts` (new), AC-23; the verdict per row stays with `test/hooks/rolhek-aanvalscorpus.test.ts`, a dropped command with `test/hooks/dropped-rows.test.ts` |
 | `english-strings-h` | owners of paths | covered: `test/rails/codeowners-templateregime.test.ts` |
 | `english-strings-z` | issue form and PR template | covered: `test/rails/leerpunt-sjabloon.test.ts`, `test/scripts/lesson-lint.test.ts`, `test/rails/pr-text.test.ts` |
-| `english-docs-changelog` | release headings, no lost notes | covered: `test/rails/changelog-behoud.test.ts`, `test/scripts/template-release.test.ts` |
+| `english-docs-changelog` | release headings, no lost notes, one line under `[Unreleased]` | covered: `test/rails/changelog-behoud.test.ts`, `test/scripts/template-release.test.ts`, `test/scripts/template-changelog-unreleased.test.ts`; that the line is English: AC-1. The headings and example of the fragment README: dropped |
 | `english-docs-roadmap` | structure and statuses | covered: `check:roadmap` and its tests |
-| `english-docs-history` | the archive of the roadmap | covered as an owner path: `test/rails/roadmap-archive-protection.test.ts`; its frozen hash goes |
-| `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks | covered: `scripts/kit/normen.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts` |
+| `english-docs-history` | the archive of the roadmap stays byte-equal | dropped: it stays an owner path (`test/rails/roadmap-archive-protection.test.ts`), and piece 3 of this cleanup takes the archive out of the tree |
+| `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks, "Een tweede schil" in `docs/gouden-pad.md` | covered: `scripts/kit/normen.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts`, `pnpm check:schillen` (`test/rails/check-schillen.test.ts`) |
 | the other `english-strings-*`, `english-docs-*`, all `english-comments-*`, `english-part` | the translation itself | one-off proof, given; new Dutch: AC-1 |
 
-A row under "moves" also loses its one-off part. The rest of `rulebook-english` (no Dutch in the rulebook) is AC-1.
+A row under "moves" also loses its one-off part. Dropped with `english-strings-y`: the order of the headings in `docs/specs/_template.md` and `_mini.md` (the set stays guarded by `test/rails/spec-koppen.test.ts`). The rest of `rulebook-english` (no Dutch in the rulebook) is AC-1.
 
 ## Acceptance criteria
 
 The check, on a real temporary repository:
 
-- **english-part-tests-retired/AC-1** — Given a pull request without the line that adds a Dutch text to a file (a doc, a comment and a printed string, one case each), when the check runs, then it exits 1 and prints file, line and text. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-1** — Given a pull request without the line that adds a Dutch text to a file (a doc, a comment and a printed string, one case each), when the check runs, then it exits 1 and prints file, line, text and both counts as under "Output"; a control character is escaped and a text of more than 160 characters is cut (one case each). Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-2** — Given an existing Dutch text that is edited and stays Dutch, then the file is no finding. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-3** — Given a Dutch text that moves to another changed file, also out of a deleted file, then neither file is a finding. Test: `test/scripts/check-language.test.ts`
-- **english-part-tests-retired/AC-4** — Given a Dutch text that moves away while its old file gets another Dutch text, then the old file is a finding: a departed text pays once. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-4** — Given a Dutch text that moves away while its old file gets another Dutch text, then the old file is a finding: a departed text pays once. Given the same text left two files and appears in a third, then the move takes it from the file named by rule 4, so a file that also got a new text is no finding when the other can pay. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-5** — Given a renamed Dutch file, then it is no finding; with one Dutch text added, only that text is printed. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-6** — Given a finding and a PR body with `Dutch-kept: <reason>` filled in, then the check exits 0 and still prints the texts. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-7** — Given a line without a reason, with the literal `<reason>`, or inside an HTML comment (one case each), then the check exits 1. Test: `test/scripts/check-language.test.ts`
@@ -109,6 +110,8 @@ The check, on a real temporary repository:
 - **english-part-tests-retired/AC-16** — Given `pnpm check:language --count`, then it prints the counts per directory and exits 1 when one rose, 2 without a base. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-24** — Given a Dutch text that leaves an excepted file and appears in another file, then that file is a finding: an excepted file pays for nothing. Test: `test/scripts/check-language.test.ts`
 
+- **english-part-tests-retired/AC-25** — Given a Dutch test name in a template with a `${…}` part, or in `test.skipIf(…)(…)`, `test.runIf(…)(…)` or `test.for(…)(…)` (one case each), then it is a test name and a finding. Test: `test/scripts/check-language.test.ts`
+
 The moved protection:
 
 - **english-part-tests-retired/AC-17** — Given the real `doctor.sh --quick` with the stack down, when `doctorKort` reads its output, then one line says so and names Postgres, Mailpit, the API and the web app. Test: `test/scripts/doctor.test.ts`
@@ -117,14 +120,14 @@ The moved protection:
 - **english-part-tests-retired/AC-20** — Given the spec skeleton that `pnpm new:resource` writes, then `ac-toets` and `spec-koppen` report nothing on it. Test: `test/rails/new-resource-spec-vorm.test.ts`
 - **english-part-tests-retired/AC-21** — Given the README of this repository, when `pnpm app:init` plans, then the new README has no setup section of the template. Test: `test/scripts/app-init-template.test.ts`
 - **english-part-tests-retired/AC-22** — Given a changelog fragment without front matter, without a kind or with an unknown kind (one case each), then the error lists the five kinds. Test: `test/scripts/template-release.test.ts`
-- **english-part-tests-retired/AC-23** — Given the attack corpus, then it has at least 48 forms and 15 state setters, the numbers of today. Test: `test/rails/attack-corpus-size.test.ts` (new)
+- **english-part-tests-retired/AC-23** — Given the attack corpus, then its sizes are exactly those of today: 48 forms, 15 state setters, 50 pairs of a base row and a role that give `deny` and 2 that give `ask`, 13 pairs of an allowed row and a role, and no accepted gap (`AANVAARD`); so a dropped role, a softer outcome and a new accepted gap each make it red. A deliberate change edits the number in the same PR. Test: `test/rails/attack-corpus-size.test.ts` (new)
 
 The rows of AC-19, at least: `docs/ENVIRONMENT.md` "Opzetten" (`scripts/cloud-omgeving.sh`), "Terugval" and "Problemen"
 (`scripts/cloud-setup.sh`), "Grens van de sandbox" and "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/rolhek.mjs`);
 `docs/operations/agent-doorloop.md` "Metingen lezen" (`scripts/kit/meting.mjs`) and "Migratie in de cloud" (`scripts/db-generate.sh`);
 `docs/nieuwe-app.md` "Harde regels", "Standaardwaarden", "Fase 3" and "Fase 8" (`scripts/kit/nieuwe-app.mjs`), "Fout → oorzaak"
 (`scripts/doctor.sh`) and "Een template-update binnenhalen" (`scripts/check-snapshot.sh`); `docs/gouden-pad.md` "Start with
-`pnpm new:resource" (`.claude/skills/new-route/SKILL.md`).
+`pnpm new:resource" (`.claude/skills/new-route/SKILL.md`) and "Padparameters en foutvolgorde" (`.claude/skills/spec/SKILL.md`).
 
 ## Edge cases
 
@@ -134,6 +137,8 @@ The rows of AC-19, at least: `docs/ENVIRONMENT.md` "Opzetten" (`scripts/cloud-om
 | A file swaps one Dutch text for an unrelated one | no finding: the number does not grow (accepted, ADR 0132) | n/a |
 | A binary, or a file kind that `extractUnits` does not know | has no texts, no finding | n/a |
 | The detector takes an English text for Dutch | reword it, or name it on the line | n/a |
+| A Dutch paragraph is split in two; a Dutch text is moved and edited in one PR; a Dutch string of two words grows to three | a finding: translate it or name it on the line | n/a |
+| A release folds a Dutch changelog fragment into the changelog | a finding (the fragment is excepted and pays for nothing); fragments are written in English, so this is rare | n/a |
 
 ## Also affects
 
@@ -143,13 +148,16 @@ The rows of AC-19, at least: `docs/ENVIRONMENT.md` "Opzetten" (`scripts/cloud-om
 - **By path:** `scripts/kit/push-by-path.mjs` loses rules 2 and 3 and returns a plain list, as nothing is left to be unreadable;
   `scripts/kit/gate-push.mjs`, `scripts/kit/touched-tests.mjs` and the tests of all three follow; so does the spec `push-gate-by-path`.
 - **Readers of the removed files:** `test/docs/workflow-push-docs.test.ts` (the heading becomes a literal), `test/rails/jsdoc-kept.test.ts`
-  (keeps only its check on the text of D9), `test/rails/build-skills.test.ts` and `test/support/build-skill-checks.ts` (paths).
-- **Docs:** `docs/ENVIRONMENT.md` (names `english-docs-specs`), `docs/operations/agent-doorloop.md` (a paragraph after `check:floor`),
+  (keeps only its check on the text of D9), `test/rails/build-skills.test.ts` and `test/support/build-skill-checks.ts` (paths),
+  the comment in `test/scripts/template-changelog-unreleased.test.ts:42`. The names in `test/scripts/ci-cause.test.ts` are recorded log text and stay.
+- **Starter:** no change: like `check:budget` the gate is of the template only, and AC-12 is the safeguard for an app made from the template.
+- **Docs:** `scripts/cloud-setup.sh:33` (names `english-docs` in a comment), `docs/ENVIRONMENT.md` (names `english-docs-specs`), `docs/operations/agent-doorloop.md` (a paragraph after `check:floor`),
   `docs/english-conversion.md` (removed paths in ticked lines, criterion D, the proof of parts B, C, F, U and phase 7), ticket 25,
   a fragment in `docs/template-changelog.d/`.
 - **Specs:** the withdrawals of ADR 0132, by the main session, in the form `Withdrawn by ADR 0132 (reason). Was: …`; an AC that keeps
   a test is rewritten with that path directly after `Test:`. In 26 other specs a removed path gets `(withdrawn)`; `pnpm ratchet` names
-  each one. Four lists under "Copy the shape of" in the `english-conversion-*` specs lose a removed path.
+  each one. `push-gate-by-path/AC-4` keeps the lists for format and lint and the rename, AC-8 names
+  rules 1 and 4, `english-conversion-tools/AC-39` names both forms of the command. Four lists under "Copy the shape of" in the `english-conversion-*` specs lose a removed path.
 - **Checks:** `pnpm ratchet`, `pnpm typecheck`, `pnpm lint`. No migration, policy, permission or `test/security/app/resources.ts`.
 
 ## Out of scope
@@ -172,5 +180,6 @@ None. Choices made within the decision of the owner, open to change in the revie
 
 - A departed text pays once. A looser rule gave the same 20 of 253 and lets a move hide a new text.
 - The check's own message asks for the line; the PR template and `pnpm pr:preflight` stay as they are.
-- AC-23 pins today's size; the old test allowed up to 5 forms or all 15 state setters to vanish unseen.
+- AC-23 pins exact numbers: with a minimum, each added row would leave room to drop or soften another one unseen.
+- Test names in templates count too (AC-25): most of the Dutch that is left is test names.
 - The cited sections are a table and no scan: a scan finds words that name no heading.
