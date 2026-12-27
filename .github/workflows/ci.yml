@@ -237,7 +237,7 @@ jobs:
           PART: ${{ matrix.part }}
 
   # Betterleaks (framework §6): what lefthook blocks locally can still come in via --no-verify or another machine.
-  # On a PR the commits of that PR, otherwise the history of HEAD. Always with scripts/kit/betterleaks.toml; inline allows do not count.
+  # On a PR the commits of that PR, otherwise the history of HEAD. Always with scripts/kit/betterleaks.toml; inline allows do not count, merge commits do, and a found secret is never sent to its provider to check it.
   secrets:
     name: secrets
     runs-on: ubuntu-26.04
@@ -256,9 +256,9 @@ jobs:
       # visible even after a fix commit.
       - run: |
           if [ "$EVENT" = "pull_request" ]; then
-            betterleaks git -c scripts/kit/betterleaks.toml --log-opts "origin/main..HEAD" --redact --no-banner --ignore-gitleaks-allow
+            betterleaks git -c scripts/kit/betterleaks.toml --revision "origin/main..HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false
           else
-            betterleaks git -c scripts/kit/betterleaks.toml --log-opts "HEAD" --redact --no-banner --ignore-gitleaks-allow
+            betterleaks git -c scripts/kit/betterleaks.toml --revision "HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false
           fi
         env:
           EVENT: ${{ github.event_name }}

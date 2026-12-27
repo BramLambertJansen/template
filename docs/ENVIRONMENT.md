@@ -131,7 +131,7 @@ Why this way:
 - **No silent deviation.** If a checksum does not match or is missing, the script stops before anything is installed.
   The final check with `scripts/kit/toolchain.mjs` fails on any other Node or pnpm version.
 - **Invisible to mise.** `mise link` registers the directory (`~/.local/share/mise-terugval/<tool>-<versie>`) as that
-  version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- betterleaks`) and the pre-push (`mise exec -- pnpm gate:push`)
+  version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- bash`, which runs betterleaks) and the pre-push (`mise exec -- pnpm gate:push`)
   work as if mise installed it.
   `MISE_EXEC_AUTO_INSTALL=false` applies only during the script.
   The cage binds that directory back read-only, just like `~/.local/share/mise` (`scripts/kit/kooi.mjs:60`): otherwise
