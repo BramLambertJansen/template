@@ -40,17 +40,20 @@ async function atSecondRead(act: () => Promise<void>, run: () => Promise<Respons
   }
 }
 
-// What a sign-out in another tab does, between the two reads.
+// What a sign-out in another tab does, between the two reads. Checked after the request: Better Auth turns an error
+// thrown inside findSession into "no session", so an assertion in there could not fail the test.
 async function verifyWhileSigningOut(a: { browser: Browser; userId: string }, waiting: Browser, code: string) {
   const otherTab = t.copyOf(a.browser);
   expect(await t.sessionRows(a.userId)).toHaveLength(1);
+  const seen: unknown[] = [];
   const { response, reads } = await atSecondRead(
     async () => {
-      expect((await otherTab.post('/api/auth/sign-out')).status).toBe(200);
-      expect(await t.sessionRows(a.userId)).toStrictEqual([]);
+      const signOut = await otherTab.post('/api/auth/sign-out');
+      seen.push(signOut.status, await t.sessionRows(a.userId));
     },
     () => verifyTotp(waiting, code),
   );
+  expect(seen).toStrictEqual([200, []]);
   expect(reads).toBeGreaterThanOrEqual(2);
   return response;
 }
@@ -166,6 +169,8 @@ test('account-lifecycle/AC-32: a valid sign-in and code, the session of A disapp
   const response = await verifyWhileSigningOut(a, waiting, code);
 
   await expectRefused(response, u.userId, before);
+  waiting.cookies.delete(SESSION_COOKIE);
+  expect(await outcome(await verifyTotp(waiting, code))).toMatchObject([401, { code: 'INVALID_TWO_FACTOR_COOKIE' }]);
   await useCode(u.email, code);
   expect(await t.sessionRows(u.userId)).toHaveLength(2);
 });

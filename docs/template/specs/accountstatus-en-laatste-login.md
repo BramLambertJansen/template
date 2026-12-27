@@ -114,7 +114,8 @@ The rule: **a second step that started with a session never creates a session th
   so trying again cannot work for U. The cost: after a failed read A is still signed in but is asked to sign in again.
 - Order: Better Auth checks the code first, so a wrong code keeps its own answer (AC-36). A correct code gets the 401, used or not, so the
   answer does not say that a code was used. Better Auth has then already reset U's count of failed codes. The code is claimed for A.
-- Turning TOTP on also creates a session (`replaceSession`), but only with the session of A still set, so the rule does not apply.
+- Turning TOTP on also creates a session (`replaceSession`), but only with the session of A as read earlier in this request, so the rule does
+  not apply.
 - `/two-factor/verify-backup-code` does not get this far: with a session the before hook refuses it (accounts/AC-20).
 - `verifyEmail` does not have this gap: the links that `confirmEmail` lets through change an email address, and that branch of Better Auth
   creates no session. Signing in after a verification (`autoSignInAfterVerification`) is off.
@@ -240,7 +241,8 @@ who has TOTP. "A's session disappears" means that its row is deleted after the f
   (`findSession` throws) and A's session row stays, then the 401, and that row still exists.
   Test: `test/auth/second-factor-session-gone.int.test.ts`
 - **account-lifecycle/AC-32** — Given a waiting sign-in of U that is still valid and a correct, unused code, when A's session disappears,
-  then the 401. A new sign-in of U with that same code then gives 200.
+  then the 401. The same waiting sign-in without the session of A then gives 401 `INVALID_TWO_FACTOR_COOKIE`, and a new sign-in of U with
+  that same code gives 200.
   Test: `test/auth/second-factor-session-gone.int.test.ts`
 - **account-lifecycle/AC-33** — Given A is an admin who has not turned TOTP on yet, and U has another live session, a known last login and
   no failed codes, when A's session disappears and the code of U is correct and unused, then the 401, and unchanged: U's session rows,
