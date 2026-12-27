@@ -9,7 +9,7 @@ Piece 3 of ticket 59 of the plan `framework-refactor` (`docs/plans/backlog/app-u
 It builds on [kit-update-apply](kit-update-apply.md); where this spec says nothing, that one holds.
 No ADR: no provider, auth model, money or integration changes, and nobody gets a right. The guard only refuses one thing more.
 
-**It asks nothing of the contract between releases.** All of this is update code, which comes with the new release. So an app with the launcher of piece 2 gets it with a later release, and nothing here has to be ready before the first one. What changes is what `kit-plan-apply.mjs` stores beside the branch and its last two lines.
+**It asks nothing of the contract between releases.** All of this is update code, which comes with the new release. So an app with the launcher of piece 2 gets it with a later release, and nothing here has to be ready before the first one. What changes is what `kit-plan-apply.mjs` stores beside the branch and its last lines.
 
 ## Goal
 
@@ -141,12 +141,13 @@ Everything that is not a fixed line, a checked tag or a number goes in a fence, 
 
 | Order | Text, in any capitals | Becomes | Otherwise |
 |---|---|---|---|
-| 1 | a control character but newline and tab, and an invisible or direction character | gone | text that shows otherwise than it reads, or that hides a form below |
+| 1 | a control character but newline and tab, an invisible or direction character, and the line and paragraph separator (U+2028, U+2029) | gone | text that shows otherwise than it reads, or that hides a form below |
 | 2 | `#12`, `owner/repo#12`, `GH-12` | `# 12`, `owner/repo# 12`, `GH- 12` | links to, or closes, an issue of the app |
 | 3 | `github.com/`, `github.com:` | `github.com /`, `github.com :` | the same, by its address |
 | 4 | `@name` | `@ name` | mentions a person or a team |
 | 5 | `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]` | `[ skip ci]`, … | no check runs on `main` |
-| 6 | `skip-checks:` | `skip-checks :` | the same |
+| 6 | any other square brackets on one line that hold the word `skip`, such as `[skip netlify]` | a space after the bracket | a host that reads such a word skips the deploy of an update |
+| 7 | `skip-checks:` | `skip-checks :` | the same |
 
 Row 1 goes first: `#`, an invisible character and `12` would otherwise become `#12` after row 2 (tried). Afterwards the text holds none of the first forms, and a second `quiet()` changes nothing.
 
@@ -294,7 +295,7 @@ Never sent to the kit; send it, or say why not:
 **3a: the text and where it is**
 
 - **kit-update-text/AC-1** (risk) — Given an update that fits, then after `--apply` `refs/kit-update-text/<tag>` is a tree with exactly `pr.md` and `seed-files.diff`, `git show` gives both from the main checkout and a linked worktree, and the commit of the branch and its message are those of kit-update-apply/AC-1 and AC-2. Test: `test/scripts/kit-update-text.test.ts`
-- **kit-update-text/AC-2** (risk) — Given a branch that appears after the plan, a lock on `refs/kit-update-text/<tag>`, a name in the way at `refs/kit-update-text` or below `<tag>/`, or a `git` that gives `update-ref` half of its input, then neither name is made or moved, with N7 for the first and R16 for the others; each. Test: `test/scripts/kit-update-text.test.ts`
+- **kit-update-text/AC-2** (risk) — Given a branch that appears after the plan, a lock on `refs/kit-update-text/<tag>`, a name in the way at `refs/kit-update-text` or below `<tag>/`, or a `git` that gives `update-ref` half of its input, then neither name is made or moved, with N7 for the first and R16 for the others; and given a `git` that ends with 0 and made only the branch, then R16; each. Test: `test/scripts/kit-update-text.test.ts`
 - **kit-update-text/AC-3** (risk) — Given a text of an earlier try whose branch is gone, then a new `--apply` puts the new text there; and `git switch kit-update/<tag>` and `git rev-parse kit-update/<tag>` give the branch, without a word on an ambiguous name. Test: `test/scripts/kit-update-text.test.ts`
 - **kit-update-text/AC-4** — Given an update with and without a changed seed file, then the last lines of the output are those of "Where the text is", with and without the line on the difference. Test: `test/scripts/kit-update-text.test.ts`
 - **kit-update-text/AC-5** (risk) — Given a plan with a note, a seed file and steps in the release notes, then exactly the text of "The text"; and given a plan with only one of those, only that heading; each. Test: `test/scripts/kit-pr-text.test.ts`
@@ -348,6 +349,7 @@ Never sent to the kit; send it, or say why not:
 |---|---|---|
 | The text is needed in a new session | `git show` with the tag; the landing document and the output of `--apply` name it | n/a |
 | A crash while git writes the two names | the branch without the text: rename or delete the branch, and run it again. The text without the branch: run it again, it is overwritten (both tried). A `.lock` file that stays behind: R16, and the owner removes it when no `git` runs | N7 or R16 |
+| A `git` that ends with 0 and made only the branch | not seen from a real git. R16, which says that a new branch is whole and not that its text is missing; the way out is that of the row above. Accepted | R16 |
 | Something has the name `refs/kit-update-text`, or one below `refs/kit-update-text/<tag>/` | git refuses both names (tried). The owner takes it away with `git update-ref -d <name>`; the guard refuses that to an agent | R16 |
 | Another clone or a cloud session of the same app | the text is not there: it was never pushed. The PR has it, or `--apply` runs again there after the branch is renamed | n/a |
 | `db/init` goes back to an earlier state | the kit adds a comment there, so that it is a new state with steps of its own | n/a |

@@ -2,7 +2,8 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterAll, describe, expect, test } from 'vitest';
+import { deflateSync } from 'node:zlib';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import * as fa from './kit-update-apply-fixture.ts';
 import * as fx from './check-kit-fixture.ts';
 import * as kp from './kit-plan-fixture.ts';
@@ -169,18 +170,21 @@ const WAYS: Record<string, Way> = {
       const lock = path.join(fa.rootOf(at), '.git', `${TEXT_REF}.lock`);
       mkdirSync(path.dirname(lock), { recursive: true });
       writeFileSync(lock, '');
+      atUpdateRef(at, ':');
     },
     ran: R16,
   },
   'a name in the way at refs/kit-update-text': {
     put: (at) => {
       fx.git(at, fa.rootOf(at), ['update-ref', 'refs/kit-update-text', 'HEAD']);
+      atUpdateRef(at, ':');
     },
     ran: R16,
   },
   'a name below that of the text': {
     put: (at) => {
       fx.git(at, fa.rootOf(at), ['update-ref', `${TEXT_REF}/x`, 'HEAD']);
+      atUpdateRef(at, ':');
     },
     ran: R16,
   },
@@ -212,7 +216,7 @@ describe('neither name, or both', () => {
     expect(ran).toStrictEqual(way.ran);
     const meanwhile = name === 'a branch that appears after the plan' ? [`${BRANCH_REF} ${fa.rev(at, 'HEAD')}`] : [];
     expect(refs(at)).toStrictEqual([...before, ...meanwhile].sort());
-    if (name.startsWith('a git') || meanwhile.length > 0) expect(existsSync(reachedMark(at))).toBe(true);
+    expect(existsSync(reachedMark(at))).toBe(true);
   });
 
   test('kit-update-text/AC-2: with a git that ends with 0 and made only the branch, the update is not called made', () => {
@@ -223,6 +227,8 @@ describe('neither name, or both', () => {
 
     expect(existsSync(reachedMark(at))).toBe(true);
     expect(ran).toStrictEqual(R16);
+    const made = refs(at).map((line) => line.split(' ')[0]);
+    expect([made.includes(BRANCH_REF), made.includes(TEXT_REF)]).toStrictEqual([true, false]);
   });
 
   test('kit-update-text/AC-3: a text of an earlier try is overwritten, and the branch name is not ambiguous', () => {
@@ -382,4 +388,117 @@ describe('a command with a space in it', () => {
     expect(literal).toContain(SCOPED);
     expect(literal).toContain(CONNECTION);
   });
+});
+
+const noted = fa.once(() => {
+  const withZod = (zod: string, auth = '1.7.30') =>
+    fx.plain({ ...kp.PACKAGE, dependencies: { 'better-auth': auth, 'kit-ten': '0.1.0', zod } });
+  const born = ku.published(kp.OLD);
+  const next = ku.published(
+    kp.NEW,
+    ku.files({
+      '.kit/adopted-extensions.json': kp.kit(kp.adopted('review')),
+      'package.json': kp.shared(withZod('4.7.0', '1.7.31')),
+    }),
+  );
+  const own = { 'docs/app-skills/review.md': 'own\n', 'package.json': withZod('4.8.0') };
+  return fa.built({ born, next: [next], own }).base;
+});
+
+describe('the notes of the plan', () => {
+  test('kit-update-text/AC-5: those of a real run stand in the stored text', () => {
+    const at = ku.copied(noted());
+
+    const printed = applied(at);
+
+    const notes = [
+      'docs/app-skills/review.md: the kit took over an addition to review. Look whether yours can go.',
+      'package.json: zod becomes 4.8.0, the higher one. You had 4.8.0, the kit has 4.7.0.',
+    ];
+    for (const note of notes) expect(printed).toContain(`- ${note}`);
+    const block = ['### Chosen in this update', '```', ...notes, '```'].join('\n');
+    expect(shownOf(at, `${TEXT_REF}:pr.md`)).toContain(`\n${block}\n`);
+  });
+});
+
+/** The ids of the three objects of the text, which only their content gives: those of a run on another copy. */
+function textObjects(copy: () => fx.Harness): Record<string, string> {
+  const at = copy();
+  applied(at);
+  return {
+    'the tree': fa.rev(at, TEXT_REF),
+    'pr.md': fa.rev(at, `${TEXT_REF}:pr.md`),
+    'seed-files.diff': fa.rev(at, `${TEXT_REF}:seed-files.diff`),
+  };
+}
+
+const looseObject = (type: string, content: Buffer): Buffer =>
+  deflateSync(Buffer.concat([Buffer.from(`${type} ${String(content.length)}\0`), content]));
+
+const EMPTY_FILE = Buffer.alloc(0);
+const OTHER_BLOB = looseObject('blob', Buffer.from('other\n'));
+const OTHER_TREE = looseObject('tree', Buffer.concat([Buffer.from('100644 other\0'), Buffer.alloc(20, 1)]));
+
+/** Puts these bytes where the app holds the object. */
+function holds(at: fx.Harness, oid: string, bytes: Buffer): void {
+  const file = path.join(fa.rootOf(at), '.git/objects', oid.slice(0, 2), oid.slice(2));
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+}
+
+describe('an object of the text that the app holds damaged', () => {
+  const withDifference = fa.once(() => textObjects(app));
+  const withoutDifference = fa.once(() => textObjects(() => ku.copied(plainTemplate())));
+  // Each fixture runs the whole update once; its time does not count for a case.
+  beforeAll(() => {
+    withDifference();
+    withoutDifference();
+  }, 60_000);
+
+  const cases = [
+    { what: 'pr.md', how: 'empty', bytes: EMPTY_FILE, difference: true },
+    { what: 'pr.md', how: 'with other content', bytes: OTHER_BLOB, difference: true },
+    { what: 'seed-files.diff', how: 'empty', bytes: EMPTY_FILE, difference: true },
+    { what: 'seed-files.diff', how: 'with other content', bytes: OTHER_BLOB, difference: true },
+    { what: 'seed-files.diff', how: 'empty', bytes: EMPTY_FILE, difference: false },
+    { what: 'seed-files.diff', how: 'with other content', bytes: OTHER_BLOB, difference: false },
+    { what: 'the tree', how: 'empty', bytes: EMPTY_FILE, difference: true },
+    { what: 'the tree', how: 'with other content', bytes: OTHER_TREE, difference: true },
+  ];
+
+  test.each(cases)(
+    'kit-update-apply/AC-47: that of $what of the text (a difference: $difference), $how, gives R16 and no name',
+    ({ what, bytes, difference }) => {
+      const at = difference ? app() : ku.copied(plainTemplate());
+      holds(at, (difference ? withDifference() : withoutDifference())[what] ?? '', bytes);
+      const before = refs(at);
+
+      const ran = fa.apply(at);
+
+      expect(ran).toStrictEqual(R16);
+      expect(refs(at)).toStrictEqual(before);
+      expect(namesOf(at)).toStrictEqual([]);
+    },
+  );
+});
+
+describe('a symbolic ref under the name of the text', () => {
+  // Outside refs/heads, where git takes a tree, so nothing but the command keeps it where it is.
+  test.each(['there', 'not there'])(
+    'kit-update-text/AC-2: the ref it points to does not move, when that is %s',
+    (target) => {
+      const at = app();
+      const root = fa.rootOf(at);
+      if (target === 'there') fx.git(at, root, ['update-ref', 'refs/kept/own', 'HEAD']);
+      fx.git(at, root, ['symbolic-ref', TEXT_REF, 'refs/kept/own']);
+      const kept = () => refs(at).filter((line) => line.startsWith('refs/kept/'));
+      const before = kept();
+
+      applied(at);
+
+      expect(kept()).toStrictEqual(before);
+      expect(git(at, ['symbolic-ref', '-q', TEXT_REF]).status).toBe(1);
+      expect(git(at, ['cat-file', '-t', TEXT_REF]).stdout).toBe('tree\n');
+    },
+  );
 });
