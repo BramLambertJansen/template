@@ -133,7 +133,7 @@ function earlierText(at: fx.Harness): string {
   return tree;
 }
 
-const unfinished = `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch kit-update/${kp.NEW} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`;
+const unfinished = `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch kit-update/${kp.NEW} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository and that git fsck finds no error, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`;
 const R16: ku.Ran = { status: 1, stdout: '', stderr: unfinished };
 const N7 = ku.answered(1, [
   `kit:update: the branch ${fa.BRANCH} is there already. Look at it first; to make the update again, rename or delete it. No branch was made.`,
@@ -213,6 +213,16 @@ describe('neither name, or both', () => {
     const meanwhile = name === 'a branch that appears after the plan' ? [`${BRANCH_REF} ${fa.rev(at, 'HEAD')}`] : [];
     expect(refs(at)).toStrictEqual([...before, ...meanwhile].sort());
     if (name.startsWith('a git') || meanwhile.length > 0) expect(existsSync(reachedMark(at))).toBe(true);
+  });
+
+  test('kit-update-text/AC-2: with a git that ends with 0 and made only the branch, the update is not called made', () => {
+    const at = app();
+    atUpdateRef(at, `grep -v '^update ' | "$next" "$@"; exit $?`);
+
+    const ran = fa.apply(at);
+
+    expect(existsSync(reachedMark(at))).toBe(true);
+    expect(ran).toStrictEqual(R16);
   });
 
   test('kit-update-text/AC-3: a text of an earlier try is overwritten, and the branch name is not ambiguous', () => {

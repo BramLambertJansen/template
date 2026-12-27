@@ -433,7 +433,7 @@ The guard lets the plan be shown without a question, in two exact forms, and ask
 | A seed file moves into the core | the new kit file is added, the old seed file stays and is named. Both exist until the app removes its own | n/a |
 | A kit package goes and own code uses it | the note names it; `typecheck` is red after the update | n/a |
 | The kit takes a script name that the app had | block `both`, or the line of `check:kit` when it is tied | exit 1 |
-| A file in `db/init/` changed | shown as replaced. The steps for existing databases are piece 3 | n/a |
+| A file in `db/init/` changed | shown as replaced. The steps for existing databases: [kit-update-text](kit-update-text.md) | n/a |
 | A kit migration and one of the app with the same version | not judged here: `check:migrations` keeps them apart ([kit-names](kit-names.md)) | n/a |
 | Run in the starter itself | nothing useful: it gets its content from the kit. R6 for the release on its `main` | exit 1 |
 
@@ -486,7 +486,7 @@ In piece 1 `kit-card.mjs` and the assembler do not change; piece 2 changes `gitB
 ## Out of scope
 
 - Writing anything, refusing a dirty worktree or `main`, making the generated files, and naming the command in the message of `check:kit`: [kit-update-apply](kit-update-apply.md).
-- The PR text, release notes, lessons, the steps for the ruleset and `db/init`, and the difference inside a seed file (piece 3).
+- The PR text, release notes, lessons, the steps for the ruleset and `db/init`, and the difference inside a seed file: [kit-update-text](kit-update-text.md) (piece 3).
 - `--take-kit`, and removing an adopted addition (piece 4).
 - A replaced migration that a release lists (58, piece 4).
 - Whether own code uses a package that goes.

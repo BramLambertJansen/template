@@ -40,7 +40,7 @@ Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command 
 
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full
       `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0127 point 5)
-- [ ] The PR text has the release notes between the tags, the kit changes in seed files and what the plan names under "To know", such as a dependency that takes the higher version; the PR lands with the owner
+- [x] The PR text has the release notes between the tags, the kit changes in seed files and what the plan names under "To know", such as a dependency that takes the higher version; the PR lands with the owner (3a: of the notes only the part "When updating", spec kit-update-text, OV-1)
 - [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
       landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
       steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this
