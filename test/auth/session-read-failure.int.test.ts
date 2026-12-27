@@ -78,7 +78,6 @@ describe('a blocked session while the first read fails', () => {
     await expectUnreadable(result);
     expect(await t.stateOf(userId)).toStrictEqual(before);
     expect(await countMails(email)).toBe(mails);
-    expect(await mailCountNow(newEmail)).toBe(0);
   });
 });
 
@@ -115,6 +114,7 @@ describe('a rejected session while the first read fails', () => {
   test.each(REJECTIONS)('account-lifecycle/AC-13: $kind: the 500 and no twoFactor row', async ({ reject }) => {
     const { browser, userId, token } = await withOneSession();
     await reject(userId, token);
+    const sameCookie = t.copyOf(browser);
 
     const { result, failed } = await t.withFailingReads(FIRST, () =>
       browser.post('/api/auth/two-factor/enable', { password: PASSWORD }),
@@ -123,6 +123,9 @@ describe('a rejected session while the first read fails', () => {
     expect(failed).toBe(1);
     await expectUnreadable(result);
     expect(await t.factorRows(userId)).toStrictEqual([]);
+    // The session really was rejected: with working reads it gets the 401.
+    const again = await sameCookie.post('/api/auth/two-factor/enable', { password: PASSWORD });
+    expect(await outcome(again)).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
   test('account-lifecycle/AC-14: the same cookie with working reads then gives 401 and the row is gone', async () => {

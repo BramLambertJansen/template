@@ -83,6 +83,7 @@ describe('a usable session while reads fail', () => {
     const { browser, userId, email, backupCode } = await enrolled();
     const sameCookie = t.copyOf(browser);
     const stored = await t.factorRows(userId);
+    expect(stored).toHaveLength(1);
 
     const { result, failed } = await t.withFailingReads(FIRST, () => verifyBackupCode(browser, backupCode));
 
