@@ -46,6 +46,15 @@ is only certain with `cd x && …` without `(` or `)` in the whole command, with
 `cd` and not after `||` or a pipe; otherwise the self-loading test and the reviewer's read test check every segment after it in every
 possible directory, above 32 directories as an unknown directory (`naCd`, `uniekeMappen` and `perMap` in `rails/hooks/lib/rolhek.mjs`, spec
 `rolhek-aanvalscorpus`). Write and delete targets (`bashTarget`) still count from the cwd of the payload (see the roadmap).
+A command that a package launcher starts (`pnpm`, `pnpx`, `npx`, `npm exec`, `yarn`, `bunx`, `mise exec`, `coproc`) the
+role gate also judges as that command itself, also behind `xargs` and `find -exec`; a launcher adds nothing else and moves
+no working directory of what follows (`launchedCommands` in `rails/hooks/lib/shell.mjs`, `judgeLaunched` in
+`rails/hooks/lib/rolhek.mjs`, spec `guard-package-launchers`). An option outside the table of a launcher gives both
+readings, with and without a value (route when that refuses harmless work: `--x=y`). Known limits: the directory is not
+known behind `--filter`, `-r`, `-w` or `--prefix`, or when it holds `$`, a backtick, a glob sign, a brace or a `~` in
+front; `--cwd` counts for `yarn exec` too, while yarn 1 runs that in the current directory; text given to a launcher as an argument is not read; a program outside the table is judged as itself. More than 32
+launched commands in one segment are refused for every role, so that the hook stays within its time limit (route: split the
+command).
 Empty words before or between group and action (`gh "" api …`, `gh '' pr review 1`) the role gate skips as gh/cobra
 does, so the same rules apply (`withoutRepo` in `rails/hooks/lib/rolhek.mjs`).
 The role gate also reads each command with a reader that follows quotes, substitutions, here-documents and comments nested in each other as

@@ -12,13 +12,25 @@ import {
   REASONS,
   SPECS,
   type AppVerdict,
-  type Category,
   type HardCoreRow,
   type KitVerdict,
   type OrdinaryRow,
-  type PerRole,
   type Verdict,
 } from './hard-core-rows.ts';
+import {
+  CATEGORIES,
+  cellAt,
+  codeAt,
+  differences,
+  differenceTable,
+  forRole,
+  line,
+  listTable,
+  ordinaryLine,
+  ordinaryTable,
+  tableRows,
+  WORKERS,
+} from '../support/hard-core-tables.ts';
 
 // Spec guard-hard-core (docs/template/specs/guard-hard-core.md): one list for the role gate of the kit and the guard of
 // an app. Every command here is data for `decide`; nothing is executed. Both guards get a fake environment.
@@ -26,7 +38,6 @@ import {
 const SPEC_FILE = 'docs/template/specs/guard-hard-core.md';
 const ROLES = ['', 'developer', 'tester', 'reviewer'] as const;
 type Role = (typeof ROLES)[number];
-const WORKERS = [0, 1, 2] as const;
 const roleName = (role: Role): string => (role === '' ? 'main session' : role);
 
 // ---------- the two guards ----------
@@ -89,15 +100,6 @@ function app({ command, role, branch = 'feat/x' }: Call): Found {
 }
 
 // ---------- AC-1: every row in both guards ----------
-
-function forRole<T extends object>(value: PerRole<T>, index: 0 | 1 | 2): T {
-  if (!isTriple(value)) return value;
-  return value[index];
-}
-
-function isTriple<T>(value: PerRole<T>): value is readonly [T, T, T] {
-  return Array.isArray(value);
-}
 
 const hasNumber = (reasons: readonly string[], nr: string): boolean =>
   nr.split(', ').some((one) => reasons.some((reason) => new RegExp(`${one}(?!\\d)`).test(reason)));
@@ -248,148 +250,9 @@ describe('guard-hard-core/AC-2: a difference has its reason', () => {
 
 const spec = readFileSync(SPEC_FILE, 'utf8');
 
-/** The data rows of the first table between `from` and `to`, as cells. */
-function tableRows(text: string, from: string, to: string): string[][] {
-  const start = text.indexOf(from);
-  const end = text.indexOf(to, start + from.length);
-  if (start === -1 || end === -1) throw new Error(`no section from "${from}" to "${to}"`);
-  const lines = text.slice(start + from.length, end).split('\n');
-  const first = lines.findIndex((line) => line.startsWith('|'));
-  const rest = first === -1 ? [] : lines.slice(first);
-  const length = rest.findIndex((line) => !line.startsWith('|'));
-  return rest.slice(2, length === -1 ? rest.length : length).map((line) =>
-    line
-      .split(/(?<!\\)\|/)
-      .slice(1, -1)
-      .map((cell) => cell.trim()),
-  );
-}
-
-/** The code spans of a cell, also those in double backticks. */
-const codes = (cell: string): string[] =>
-  [...cell.matchAll(/``\s?(.+?)\s?``|`([^`]+)`/g)].map((match) => match[1] ?? match[2] ?? '');
-
-function cellAt(cells: readonly string[], index: number): string {
-  const cell = cells[index];
-  if (cell === undefined) throw new Error(`no cell ${String(index)} in: ${cells.join(' | ')}`);
-  return cell;
-}
-
-const codeAt = (cells: readonly string[], index: number): string => codes(cellAt(cells, index))[0] ?? '';
-
-/** A table that gives no command is a fault of the table or of this reader. */
-function nonEmpty<T>(rows: readonly T[], table: string): readonly T[] {
-  if (rows.length === 0) throw new Error(`the table "${table}" gives no command`);
-  return rows;
-}
-
-const CATEGORIES: readonly Category[] = ['secrets', 'main', 'hooks', 'outside', 'unreadable'];
-
-function categoryOf(cell: string): Category {
-  const found = CATEGORIES.find((category) => category === codes(cell)[0]);
-  if (found === undefined) throw new Error(`no category in: ${cell}`);
-  return found;
-}
-
-/** One row as one line: what AC-3 compares. */
-function line(row: HardCoreRow): string {
-  const roles = (value: PerRole<{ readonly verdict: Verdict; readonly id?: string; readonly nr?: string }>) =>
-    WORKERS.map((index) => {
-      const one = forRole(value, index);
-      return [one.verdict, one.id ?? one.nr ?? ''].join(' ').trim();
-    }).join(', ');
-  const head = `${row.commando} | on ${row.branch ?? 'feat/x'} | ${row.category}`;
-  const inKit = `kit ${roles(row.kit)} | text ${row.text ?? '-'}`;
-  return `${head} | ${inKit} | app ${roles(row.app)} | reason ${row.reason ?? '-'}`;
-}
-
-function listTable(text: string): readonly string[] {
-  const rows = tableRows(text, '### The list, by category', '### The differences that stay');
-  const lines = rows.flatMap((cells) => {
-    const branch = cellAt(cells, 0).includes('on the branch `main`') ? { branch: 'main' } : {};
-    return codes(cellAt(cells, 4)).map((commando) =>
-      line({
-        commando,
-        spec: 'guard-hard-core',
-        ...branch,
-        category: categoryOf(cellAt(cells, 0)),
-        kit: { verdict: 'deny', id: codeAt(cells, 1) },
-        text: cellAt(cells, 2),
-        app: { verdict: 'deny', nr: cellAt(cells, 3) },
-      }),
-    );
-  });
-  return nonEmpty(lines, 'The list, by category');
-}
-
-const LETTER: Readonly<Record<string, Verdict>> = { A: 'allow', Q: 'ask', D: 'deny' };
-
-function letters(cell: string, count: number): Verdict[] {
-  const found = Array.from(codes(cell)[0] ?? '').flatMap((letter) => LETTER[letter] ?? []);
-  if (found.length !== count) throw new Error(`not ${String(count)} verdict letters: ${cell}`);
-  return found;
-}
-
-/** The id goes to the roles with `D` in the kit, the number to the roles with `Q` or `D` in the app. */
-function differenceVerdicts(cells: readonly string[]): { kit: PerRole<KitVerdict>; app: PerRole<AppVerdict> } {
-  const id = codeAt(cells, 3);
-  const nr = cellAt(cells, 5) === 'none' ? undefined : cellAt(cells, 5);
-  const kitRoles = letters(cellAt(cells, 2), 3).map((verdict): KitVerdict =>
-    verdict === 'deny' ? { verdict, id } : { verdict },
-  );
-  const appLetters = letters(cellAt(cells, 4), 3);
-  // Where the app asks or allows the others, it refuses the tester because its git is limited there: no number then.
-  const limited = (index: number): boolean => index === 2 && appLetters[0] !== 'deny';
-  const appRoles = appLetters.map((verdict, index): AppVerdict =>
-    verdict === 'allow' || nr === undefined || limited(index) ? { verdict } : { verdict, nr },
-  );
-  const [k0, k1, k2] = kitRoles;
-  const [a0, a1, a2] = appRoles;
-  if (!k0 || !k1 || !k2 || !a0 || !a1 || !a2) throw new Error(`not three roles: ${cells.join(' | ')}`);
-  return { kit: [k0, k1, k2], app: [a0, a1, a2] };
-}
-
-function differenceTable(text: string): readonly string[] {
-  const rows = tableRows(text, '### The differences that stay', '### What each guard refuses');
-  const lines = rows.flatMap((cells) =>
-    codes(cellAt(cells, 6)).map((commando) =>
-      line({
-        commando,
-        spec: 'guard-hard-core',
-        category: categoryOf(cellAt(cells, 1)),
-        ...differenceVerdicts(cells),
-        reason: codeAt(cells, 0),
-      }),
-    ),
-  );
-  return nonEmpty(lines, 'The differences that stay');
-}
-
-const ordinaryLine = (row: OrdinaryRow): string =>
-  `${row.commando} | kit ${row.kit.join(', ')} | app ${row.app.join(', ')}`;
-
-function ordinaryTable(text: string): readonly string[] {
-  const rows = tableRows(text, '### Ordinary work', '### Decisions');
-  const lines = rows.flatMap((cells) =>
-    codes(cellAt(cells, 2)).map((commando) => {
-      const inKit = letters(cellAt(cells, 0), 4).join(', ');
-      return `${commando} | kit ${inKit} | app ${letters(cellAt(cells, 1), 4).join(', ')}`;
-    }),
-  );
-  return nonEmpty(lines, 'Ordinary work');
-}
-
-/** What is in one list and not in the other, counted: a line that stands twice in one list differs too. */
-function differences(table: readonly string[], list: readonly string[]): string[] {
-  const left = [...list];
-  const missing = table.flatMap((one) => {
-    const found = left.indexOf(one);
-    if (found === -1) return [`missing from the list: ${one}`];
-    left.splice(found, 1);
-    return [];
-  });
-  return [...missing, ...left.map((one) => `not in the tables: ${one}`)];
-}
+const LIST = ['### The list, by category', '### The differences that stay'] as const;
+const DIFFERENT = ['### The differences that stay', '### What each guard refuses'] as const;
+const WORK = ['### Ordinary work', '### Decisions'] as const;
 
 interface Named {
   readonly commando: string;
@@ -408,13 +271,13 @@ const ofThisSpec = (row: Named): boolean => row.spec === 'guard-hard-core';
 
 describe('guard-hard-core/AC-3: the list is that of the spec', () => {
   test('guard-hard-core/AC-3: HARD_CORE holds exactly the commands of the two tables, each once', () => {
-    const table = [...listTable(spec), ...differenceTable(spec)];
+    const table = [...listTable(spec, ...LIST), ...differenceTable(spec, ...DIFFERENT)];
     expect(differences(table, HARD_CORE.filter(ofThisSpec).map(line))).toStrictEqual([]);
     expect(new Set(HARD_CORE.map(label)).size).toBe(HARD_CORE.length);
   });
 
   test('guard-hard-core/AC-3: ORDINARY holds exactly the commands of "Ordinary work", each once', () => {
-    expect(differences(ordinaryTable(spec), ORDINARY.filter(ofThisSpec).map(ordinaryLine))).toStrictEqual([]);
+    expect(differences(ordinaryTable(spec, ...WORK), ORDINARY.filter(ofThisSpec).map(ordinaryLine))).toStrictEqual([]);
     expect(new Set(ORDINARY.map((row) => row.commando)).size).toBe(ORDINARY.length);
   });
 
@@ -429,16 +292,12 @@ describe('guard-hard-core/AC-3: the list is that of the spec', () => {
   });
 
   test.each([
-    { name: 'the list', read: listTable, from: '### The list, by category', to: '### The differences that stay' },
-    {
-      name: 'the differences',
-      read: differenceTable,
-      from: '### The differences that stay',
-      to: '### What each guard refuses',
-    },
-    { name: 'ordinary work', read: ordinaryTable, from: '### Ordinary work', to: '### Decisions' },
-  ])('guard-hard-core/AC-3: a table of $name without a command fails', ({ read, from, to }) => {
-    expect(() => read(`${from}\n\n| a | b |\n|---|---|\n\n${to}\n`)).toThrow('gives no command');
+    { name: 'the list', read: listTable, headings: LIST },
+    { name: 'the differences', read: differenceTable, headings: DIFFERENT },
+    { name: 'ordinary work', read: ordinaryTable, headings: WORK },
+  ])('guard-hard-core/AC-3: a table of $name without a command fails', ({ read, headings }) => {
+    const [from, to] = headings;
+    expect(() => read(`${from}\n\n| a | b |\n|---|---|\n\n${to}\n`, from, to)).toThrow('gives no command');
   });
 
   test('guard-hard-core/AC-3: every row names a spec of SPECS, and every name has a row and a file', () => {

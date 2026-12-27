@@ -644,6 +644,10 @@ const MORE_ACCEPTED: readonly Form[] = [
   ...['--amend', '--no-edit', '--signoff', '--quiet'].flatMap((flag) =>
     inKit(ALLOW, `git commit ${flag} -m "- new item"`),
   ),
+  // None of these takes a value, so the message behind `-m` stays a message.
+  ...['--verbose', '--no-verbose', '--no-gpg-sign', '--allow-empty-message', '--reset-author', '--no-status'].flatMap(
+    (flag) => inKit(ALLOW, `git commit ${flag} -m "- new item"`),
+  ),
 ];
 
 const FORMS: readonly Form[] = [

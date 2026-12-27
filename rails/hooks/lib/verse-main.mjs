@@ -3,7 +3,7 @@
 // because of the `&&` no branch comes into being when the fetch fails. Holds for every role, in the template and in
 // every app. The message names only the form with `switch --no-track -c` (ADR 0083 point 1); the other forms
 // (`checkout -b`, `git branch`, `worktree add -b`) stay allowed, only the text does not name them.
-import { gitSubcommand, programName, splitCommand, tokenize } from './shell.mjs';
+import { gitSubcommand, launchedCommands, programName, splitCommand, tokenize } from './shell.mjs';
 
 export const VERSE_MAIN_MELDING =
   'new work starts from a fresh main: `git fetch origin main && git switch --no-track -c <naam> origin/main` in one ' +
@@ -357,11 +357,18 @@ function staleIn(parts) {
   for (const segment of parts) {
     if (segment.before !== '&&') fetched = false;
     const git = gitCall(segment);
-    if (git === null) continue;
-    const start = newBranchStart(git.subcommand, git.rest);
-    if (start !== null && !(fetched && ORIGIN_MAIN.has(start))) found.push(VERSE_MAIN_MELDING);
+    // Also behind a package launcher (spec guard-package-launchers); a fetch there does not count as done.
+    const launched = launchedCommands(segment.words).map(({ words }) => gitCall({ ...segment, words }));
+    if ([git, ...launched].some((call) => startsStale(call, fetched))) found.push(VERSE_MAIN_MELDING);
     // After `||` bash skips the fetch when the previous command succeeded; so it does not count.
-    if (!git.los && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
+    if (git !== null && !git.los && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
   }
   return found;
+}
+
+/** @param {ReturnType<typeof gitCall>} git @param {boolean} fetched */
+function startsStale(git, fetched) {
+  if (git === null) return false;
+  const start = newBranchStart(git.subcommand, git.rest);
+  return start !== null && !(fetched && ORIGIN_MAIN.has(start));
 }
