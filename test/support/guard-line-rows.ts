@@ -84,6 +84,7 @@ const WRITERS: readonly Line[] = [
   commit('cp x link/../kit/commit-msg.mjs && git commit -m x'),
   commit('git -C link/.. rm kit/commit-msg.mjs && git commit -m x'),
   commit('mkdir -p src/n && cp src/m/.prettierrc src/n && git commit -m x'),
+  commit('mkdir -p src/n && mv $TMPDIR/.prettierrc src/n && git commit -m x'),
   commit("git rm --cached '*.yml' && git commit -m x"),
   commit('echo x > gone && git commit -m x'),
 ];
