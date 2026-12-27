@@ -6,7 +6,7 @@
 
 **Lands:** the owner. Risk work: a separate tester
 
-**Status:** built, the owner lands it. Spec: `../../../template/specs/app-landing-floor.md`
+**Status:** done (#1826). Spec: `../../../template/specs/app-landing-floor.md`; its test plan has one check in the starter after the next kit release
 
 **Source:** P3; `../app-updates.md` §6
 
