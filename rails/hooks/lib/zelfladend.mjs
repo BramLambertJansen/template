@@ -143,12 +143,19 @@ function schrijfWoorden(argv) {
   if (LEESLIJST.has(naam)) return [];
   if (naam !== 'git') return argv.slice(1);
   const { subcommand, rest } = gitSubcommand(args);
-  if (!GIT_LEZEN.has(subcommand)) return argv.slice(1);
+  // `git archive` writes its `-o` file and counts every word; an attached value (`-o.git/x`) is a word of its own too.
+  if (!GIT_LEZEN.has(subcommand)) return subcommand === 'archive' ? [...args, ...rest.flatMap(aanOVast)] : args;
   return rest.flatMap((arg, index) => {
     if (/^--o[a-z-]*=/.test(arg)) return [arg.slice(arg.indexOf('=') + 1)];
     const vorige = rest[index - 1] ?? '';
-    return /^-[^-]*o$/.test(vorige) || /^--o[a-z-]*$/.test(vorige) ? [arg] : [];
+    return /^-[^-]*o$/.test(vorige) || /^--o[a-z-]*$/.test(vorige) ? [arg] : aanOVast(arg);
   });
+}
+
+/** The value attached to `-o` in a short option (`-o.git/x`, `-ko.git/x`). @param {string} arg @returns {string[]} */
+function aanOVast(arg) {
+  const waarde = /^-[^-o]*o(.+)$/.exec(arg)?.[1];
+  return waarde === undefined ? [] : [waarde];
 }
 
 /**

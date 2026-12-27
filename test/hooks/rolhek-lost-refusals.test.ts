@@ -154,6 +154,14 @@ describe('refusals that could disappear unseen', () => {
   test.each(DENIED)('refused: $name', ({ commands, role }) => {
     expect(commands.filter((command) => bash(command, role) !== 'deny')).toEqual([]);
   });
+  // Spec guard-hard-core: another rule refuses some of these too, so the verdict alone does not show the push rule.
+  test('refused as a push to main: a push behind an option of git with its own value', () => {
+    const commands = each('--git-dir --work-tree --namespace', (option) => `git ${option} /x push origin main`);
+    const reasons = (command: string) => decision({ tool_name: 'Bash', tool_input: { command } }).deny;
+    expect(
+      commands.filter((command) => !reasons(command).some((reason) => reason.includes('push to main is forbidden'))),
+    ).toEqual([]);
+  });
   test.each(ASKED)('asks or refuses: $name', ({ commands, role }) => {
     expect(commands.filter((command) => bash(command, role) === 'allow')).toEqual([]);
   });

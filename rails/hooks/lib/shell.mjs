@@ -1239,10 +1239,10 @@ function withoutSource(rest) {
   return [...opties.filter((arg, index) => !arg.startsWith('-') && opties[index - 1] !== '-s' && opties[index - 1] !== '--source'), ...paden];
 }
 
-const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path']);
+export const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--config-env', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--attr-source', '--shallow-file', '--super-prefix']);
 
 /**
- * `git -C x -c a=b commit …` → subcommand `commit`, with the global `-c` settings separate.
+ * `git -C x -c a=b commit …` → subcommand `commit`, with the global settings of `-c` and `--config-env` separate.
  * @param {readonly string[]} args
  */
 export function gitSubcommand(args) {
@@ -1252,7 +1252,7 @@ export function gitSubcommand(args) {
   while (index < args.length) {
     const arg = args[index] ?? '';
     if (!arg.startsWith('-')) break;
-    if (arg === '-c') config.push(args[index + 1] ?? '');
+    if (arg === '-c' || arg === '--config-env') config.push(args[index + 1] ?? '');
     else if (arg.startsWith('-c') || arg.startsWith('--config-env')) config.push(arg.replace(/^-c|^--config-env=?/, ''));
     index += GIT_OPTIONS_WITH_VALUE.has(arg) ? 2 : 1;
   }

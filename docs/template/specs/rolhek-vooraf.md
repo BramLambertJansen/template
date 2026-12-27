@@ -65,8 +65,9 @@ No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they ar
   named part or an escape fails closed) or through git pathspec magic: under `.git/**` `deny` for every role (R-ROLE-03), otherwise
   `deny` for a subagent and `ask` for the main session. The same for copying (recursive or a risk name), moving,
   deleting, unpacking or `find -delete`/`-exec` to or on a directory above self-loading paths (`.`, `.claude`, the root, `..`), for
-  `git rm`/`git mv` above them, `git sparse-checkout`, git with `--work-tree`/`--git-dir`, and a writing command after a `cd`
-  to an unknown directory. Git that writes the worktree (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`,
+  `git rm`/`git mv` above them, `git sparse-checkout`, and a writing command after a `cd`
+  to an unknown directory; git with `--work-tree` or `--git-dir` is `deny` for every role, also when it only reads (spec
+  `guard-hard-core`). Git that writes the worktree (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`,
   `cherry-pick`, `merge`, `pull`, `rebase`, `revert`, `read-tree`, `checkout-index`): for a subagent only with explicit
   paths outside the list or as a branch switch without paths, otherwise `deny`; for the main session `ask` for a directory above or a
   glob. `git rm --cached` and `git restore --staged` without `--worktree` pass. Every message names

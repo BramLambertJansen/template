@@ -49,7 +49,7 @@ export function gitIn(root: string): Git {
 // ---------- AC-13 ----------
 
 const ENTRY = z.strictObject({
-  corpus: z.string().regex(/^(BASISSEN|TOEGESTAAN|COMMENTAAR_RIJEN|PADCORPUS|guard\.test\.ts:.+)$/),
+  corpus: z.string().regex(/^(BASISSEN|TOEGESTAAN|COMMENTAAR_RIJEN|PADCORPUS|HARD_CORE|ORDINARY|guard\.test\.ts:.+)$/),
   row: z.string(),
   reason: z.string().min(1),
 });
@@ -204,6 +204,7 @@ const CORPUS_MODULES: readonly (readonly [string, readonly string[]])[] = [
   [`${HOOKS}/rolhek-aanvalscorpus.ts`, ['BASISSEN', 'TOEGESTAAN']],
   [`${HOOKS}/shell-commentaar-rijen.ts`, ['COMMENTAAR_RIJEN']],
   [`${HOOKS}/rolhek-padcorpus.ts`, ['PADCORPUS']],
+  [`${HOOKS}/hard-core-rows.ts`, ['HARD_CORE', 'ORDINARY']],
 ];
 
 const isSource = (file: string): boolean => file.endsWith('.ts') && !file.endsWith('.test.ts');
@@ -286,8 +287,8 @@ async function loadSide(sources: Sources, settings: string): Promise<{ corpora: 
 }
 
 /**
- * The four corpora (`BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`) on the base commit and in the worktree
- * `root`, both loaded the same way (AC-17): the non-test `.ts` files of `test/hooks/` in a temporary directory with the
+ * The corpora (`BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`, `HARD_CORE`, `ORDINARY`) on the base commit
+ * and in the worktree `root`, both loaded the same way (AC-17): the non-test `.ts` files of `test/hooks/` in a temporary directory with the
  * `.claude/settings.json` of the worktree. The base files come from `git` (`ls-tree -r --name-only` on `test/hooks`,
  * then `show`). `causes` not empty is red. Without a base commit (`basis` and `fout` both `null`) `base` is empty.
  */

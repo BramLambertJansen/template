@@ -302,8 +302,8 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
 `test/hooks/shell-lezer-differentieel.test.ts`, which is a floor file already.
 
 - **rolhek-leerpunten/AC-13** — The approval. `test/hooks/dropped-rows.json` is a list, `[]` at the start, of
-  `{ corpus, row, reason }`. `corpus` is `BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`, or `guard.test.ts:`
-  with any non-empty name after it (AC-16). `row` is the exact text of the command.
+  `{ corpus, row, reason }`. `corpus` is `BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`, `HARD_CORE`,
+  `ORDINARY`, or `guard.test.ts:` with any non-empty name after it (AC-16). `row` is the exact text of the command.
   - `newApprovals(base, now)` gives per `corpus` and `row` how many more entries the list has now than on the base, never
     below zero. So an approval works once: after landing it covers nothing, also not a row that comes back later.
     `reason` does not count, so rewording an old entry approves nothing.
@@ -317,7 +317,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
     and `alsVeranderd`. A field that is added later counts by itself.
   - `vanishedRows(base, now, approvals)` counts per corpus how often each row occurs less than on the base, adds that up
     per text, and gives `{ corpus, row, dropped, approved }` where `dropped` is more than the new approvals for that corpus
-    and text. On the real repo the four corpora give no finding.
+    and text. On the real repo no corpus gives a finding.
   - Red: `git push --force` gone from `BASISSEN` (the hole of #1347: AC-1 no longer runs that row); one of
     two equal rows gone; the same text with other `bestanden` or without `gecommit`; a row moved from `BASISSEN` to
     `TOEGESTAAN`; two copies gone with one approval; an approval for another corpus.
@@ -326,7 +326,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
 - **rolhek-leerpunten/AC-15** — In AC-1 and AC-2 each reader has its own config, and an approved text does not run.
   - The old reader gets `.claude/gates.json` of `origin/main`, read with its own `loadConfig`; the new reader that of the
     worktree. Reader and config come from one commit, so they always fit together.
-  - A text with a new approval for one of the four corpora is left out in every group. A dropped refusal often
+  - A text with a new approval for one of the corpora of AC-13, except `guard.test.ts:`, is left out in every group. A dropped refusal often
     returns as a row in `TOEGESTAAN`, and there it would be weaker too.
   - Red, through the same functions as AC-1: with a worktree config without the path rules `rails/**` and
     `rails/hooks/**`, `tee rails/hooks/lib/x.mjs` goes from a refusal to a pass for the developer and from a question to a

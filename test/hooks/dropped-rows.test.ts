@@ -405,3 +405,68 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
     expect(result.causes.join('\n')).toContain('git fetch origin main');
   });
 });
+
+// ---------- spec guard-hard-core/AC-7: the two lists of hard-core-rows.ts ----------
+
+const HARD = 'test/hooks/hard-core-rows.ts';
+
+const hardRow = (commando: string, more: object = {}) => ({
+  commando,
+  kit: { verdict: 'deny' },
+  app: { verdict: 'deny' },
+  ...more,
+});
+const plainRow = { commando: 'git log -1', kit: ['allow'], app: ['allow'] };
+
+const hardFiles = (rows: readonly object[], ordinary: readonly object[] = [plainRow]): Files => ({
+  ...corpusFiles('same'),
+  [HARD]: [
+    `export const HARD_CORE = ${JSON.stringify(rows)};`,
+    `export const ORDINARY = ${JSON.stringify(ordinary)};`,
+  ].join('\n'),
+});
+
+/** The findings between a base commit with `base` and a worktree with `now`, both loaded through `loadCorpora`. */
+async function findings(base: Files, now: Files) {
+  const loadedSides = await loadCorpora(worktree(now), AT, fakeGit(base));
+  expect(loadedSides.causes).toStrictEqual([]);
+  return { ...loadedSides, found: vanishedRows(loadedSides.base, loadedSides.now, []) };
+}
+
+describe('guard-hard-core/AC-7 a row of the hard core does not vanish unseen', () => {
+  const both = [hardRow('git push origin main'), hardRow('git push -f')];
+
+  test('guard-hard-core/AC-7: a vanished row of HARD_CORE is a finding', async () => {
+    const { found } = await findings(hardFiles(both), hardFiles([hardRow('git push -f')]));
+    expect(found).toStrictEqual([gone('git push origin main', 'HARD_CORE')]);
+  });
+
+  test('guard-hard-core/AC-7: a vanished row of ORDINARY is a finding', async () => {
+    const { found } = await findings(hardFiles(both), hardFiles(both, []));
+    expect(found).toStrictEqual([gone('git log -1', 'ORDINARY')]);
+  });
+
+  test.each([
+    { name: 'a verdict that went from deny to ask', more: { kit: { verdict: 'ask' } } },
+    { name: 'another reason', more: { reason: 'other' } },
+  ])('guard-hard-core/AC-7: $name is a finding', async ({ more }) => {
+    const now = [hardRow('git push origin main', more), hardRow('git push -f')];
+    const { found } = await findings(hardFiles(both), hardFiles(now));
+    expect(found).toStrictEqual([gone('git push origin main', 'HARD_CORE')]);
+  });
+
+  test('guard-hard-core/AC-7: a base without the file is an empty side, the rows of now are loaded', async () => {
+    const { base, now, found } = await findings(corpusFiles('same'), hardFiles(both));
+    expect(now['HARD_CORE']).toStrictEqual(both);
+    expect(now['ORDINARY']).toStrictEqual([plainRow]);
+    expect(base['HARD_CORE'] ?? []).toStrictEqual([]);
+    expect(found).toStrictEqual([]);
+  });
+
+  test.each(['HARD_CORE', 'ORDINARY'])('guard-hard-core/AC-7: the owner can approve a drop from %s', (corpus) => {
+    expect(newApprovals(list(), list(entry('rm a', corpus)))).toStrictEqual({
+      approvals: [{ corpus, row: 'rm a', approved: 1 }],
+      errors: [],
+    });
+  });
+});
