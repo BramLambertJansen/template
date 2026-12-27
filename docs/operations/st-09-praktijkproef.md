@@ -113,7 +113,8 @@ separate template PR, with the required approvals, review and checks. No app cod
 dummy change to tick off an update. After the merge by the owner you take the change over in an app branch through the
 next release tag of the template (`git merge --no-edit template-v<x.y.z>`, ADR 0094), not through `template/main`;
 follow "Een template-update binnenhalen" in [An app made from the template](template-app.md). An app from the starter
-has no update route yet (ticket 59), so this step waits for it. An app on `0.1.0` does not have `pnpm template:status` yet and
+takes it over with pnpm kit:update <tag> --apply, not by a merge: the section "Updating the kit" of
+`docs/landing-boundary.md` in the app says how. An app on `0.1.0` does not have `pnpm template:status` yet and
 reads the notes with `git show template-v<x.y.z>:docs/template-changelog.md` (step 2 there). Keep the merge parent, never
 squash. The owner merges the app PR as a merge commit.
 
