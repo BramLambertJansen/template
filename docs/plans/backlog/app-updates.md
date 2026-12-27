@@ -160,12 +160,13 @@ The owner lands those.
 The app holds a small starter script. It fetches the new tag and runs the update code of **that** tag, so a mistake in
 an old updater does not stay in the way. Order:
 
-1. Refuse on a dirty worktree, on `main`, on an older tag, and on a tag whose release hash changed. The old tag, its hashes and the birth hashes
-   come from `.kit/owned.json` on `origin/main`, not from the worktree.
+1. Refuse on an older tag, and on a tag whose release hash changed. The old tag, its hashes and the birth hashes
+   come from `.kit/owned.json` on `origin/main`, not from the worktree. A dirty worktree and `main` are no reason to refuse:
+   the command touches neither the worktree nor the branch (spec kit-update-apply, OV-3).
 2. Fetch the old and the new tag from the starter repository and make the whole plan. Nothing is written yet.
 3. Any block stops the update with the full list and leaves the worktree as it was.
-4. Write the kit files, merge the merged files, write `.kit/owned.json`.
-5. Make the lockfile, route tree and schema again; run the checks.
+4. With `--apply`: write the kit files, the merged files and `.kit/owned.json` as one commit on the new branch `kit-update/<tag>`.
+5. Name the commands that make the lockfile, route tree and schema again. The user runs them, and the checks of the PR follow.
 6. Prepare the PR text: release notes between the tags, versions that were chosen, and what the kit changed in seed files. Two changes
    do not take effect by landing alone, so the text gives the owner the exact steps:
    - **Ruleset changed:** a removed or renamed check leaves the live ruleset before landing, otherwise the PR can never be landed; a new

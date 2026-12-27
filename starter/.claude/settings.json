@@ -76,6 +76,8 @@
       "Bash(pnpm rm *)",
       "Bash(pnpm uninstall *)",
       "Bash(pnpm un *)",
+      "Bash(pnpm kit:update * --apply*)",
+      "Bash(node scripts/kit/kit-update.mjs * --apply*)",
       "Bash(sed -i *)",
       "Bash(perl -pi *)",
       "Edit(.github/**)",

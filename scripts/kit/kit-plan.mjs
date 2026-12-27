@@ -197,6 +197,16 @@ const takenBlock = (file, of) => ({
   line: `${shown(file)}: the kit adds this file, and this app has ${shown(of)} there. Rename yours first.`,
 });
 
+/**
+ * A delete, unless a Mac reads it as more: the app keeps a file whose name differs only in what `folded()` leaves out.
+ * @param {string} file @param {string | undefined} other that file of the app @param {Found} found
+ */
+function drop(file, other, found) {
+  if (other === undefined) return void found.actions.push({ path: file, why: 'dropped', do: 'delete' });
+  const line = `${shown(file)}: the kit drops this file, and this app also has ${shown(other)}, which a Mac reads as the same file. Rename yours first.`;
+  found.blocks.push({ path: file, why: 'taken', line });
+}
+
 /** @param {Trees} trees @param {string} file @param {Found} found */
 function merge({ old, next, app }, file, found) {
   const { text, notes, blocks } = mergeShared(file, { old, next, app });
@@ -216,10 +226,13 @@ function carried(trees, verdicts) {
   const found = { actions: [], blocks: [], notes: [], seeds: [] };
   // What the plan deletes no longer takes a path.
   const deleted = new Set(verdicts.flatMap(([file, verdict]) => (verdict.do === 'delete' ? [file] : [])));
-  const index = occupied([...app.files.keys()].filter((file) => !deleted.has(file)).sort());
+  const kept = [...app.files.keys()].filter((file) => !deleted.has(file)).sort();
+  const index = occupied(kept);
+  // The files that stay and are not of the new release, by the name as a Mac compares it.
+  const owned = new Map(kept.filter((file) => !next.files.has(file)).map((file) => [folded(file), file]));
   for (const [file, verdict] of verdicts) {
     if (verdict.do === 'block') found.blocks.push(blockOf(trees, file, verdict.why));
-    if (verdict.do === 'delete') found.actions.push({ path: file, why: 'dropped', do: 'delete' });
+    if (verdict.do === 'delete') drop(file, owned.get(folded(file)), found);
     if (verdict.do === 'seed') found.seeds.push(file);
     if (verdict.do === 'merge') merge(trees, file, found);
     if (verdict.do !== 'write' && verdict.do !== 'make') continue;
@@ -304,7 +317,7 @@ function generatedAfter({ old, next }, actions) {
   const arrives = SCHEMA_FILES.some(
     (file) => classIn(next, file) === 'generated' && classIn(old, file) !== 'generated',
   );
-  const made = changed || arrives ? [SCHEMA_MADE, ...ALWAYS_MADE] : ALWAYS_MADE;
+  const made = changed || arrives ? [...ALWAYS_MADE, SCHEMA_MADE] : ALWAYS_MADE;
   return made.map(({ files, command }) => ({ files: [...files], command }));
 }
 
@@ -318,13 +331,23 @@ function bornOn(mainCard) {
   return born;
 }
 
+// The names that Windows keeps for itself, up to the first dot.
+const DEVICE = /^(?:con|prn|aux|nul|(?:com|lpt)\d)$/i;
+
+/** @param {string} part */
+const isPlainPart = (part) =>
+  /^[A-Za-z0-9._-]+$/.test(part) &&
+  !part.endsWith('.') &&
+  part.toLowerCase() !== '.git' &&
+  !DEVICE.test(part.split('.')[0] ?? '');
+
 /**
  * Whether every disk can hold this path under this name (spec kit-update-apply, "Names").
  * @param {string} file
  * @returns {boolean}
  */
 export function isPlain(file) {
-  throw new Error(`not implemented: isPlain(${file})`);
+  return file.split('/').every(isPlainPart);
 }
 
 /**
