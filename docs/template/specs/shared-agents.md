@@ -458,6 +458,7 @@ The other tests that name `.claude/agents` were green and do not change; among t
 - **Another case on the write rights of `docs`** (`rolhek-voorreview.test.ts`, `rolhek-onderhoud.test.ts` B3, `rolhek.test.ts`): it becomes a case on an unknown subagent. What was "may write this docs path" turns from allow to deny, with the reason beside it. Titles that `.kit/floor.json` names stay as they are.
 
 The 25 rows of `docs` in `test/hooks/rolhek-padcorpus.ts` each have a twin for `architect`, so they go, with a line each in `test/hooks/dropped-rows.json`.
+Two tests hold the role without its name: `gate-launchers.test.ts` AC-31 loses one verdict per row, and `corpusCases` of the fixture `strings/k.json` goes from 2880 to 2483, its 397 cases of `docs` at the fixture base.
 
 Every rule and command that had a case with a named subagent other than the reviewer keeps one. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role (`check-docs-padtabel.test.ts` and padtabel/AC-8 among them).
 `test/hooks/rolhek-onbekende-rol.test.ts` stays as it is: it holds the rights of an unknown name, AC-14 that `docs` is one.
@@ -506,4 +507,4 @@ Also: `docs/framework.md` R-ROLE-01, the plan row and a changelog fragment. The 
 - **OV-2** — Ticket 86 says that the differences go in the repo file; this spec puts them in a last section of the agent file itself. Recommendation: the section; it needs no extra read and no new file, and the shared text is still one text.
 - **OV-3** — R-TEST-02 gets an exception for a safety rule in a text for agents. Recommendation: yes; in PR #1714 tests stayed green in four places when a rule was turned around. To turn it back: AC-6, the `tdd` line, the
   exception and their two parts of AC-9 go out together.
-- **OV-4** — With the role go the generated cases that run a matrix for `docs` beside other named subagents. R-TEST-02 asks for the owner's approval. Recommendation: yes; the same commands run for `architect`, `developer` or `tester`, and no agent has the name. The PR gives the files and the number of cases, and landing it is the approval.
+- **OV-4** — With the role go the generated cases that run a matrix for `docs` beside other named subagents. R-TEST-02 asks for the owner's approval. Recommendation: yes; the same commands run for `architect`, `developer` or `tester`, and no agent has the name. The attack corpus loses its `docs` combinations in the same way. The PR gives the files and the numbers, and landing it is the approval.
