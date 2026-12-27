@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { ASSIGNMENT, DEEP, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -12,7 +12,7 @@ import { A4_MELDING, archiefBron, beslisOvergang, documentInfo, documentKind, is
 import { canRecordStatus } from './task-authority.mjs';
 import { automaticRunner, isPinned } from './runner-authority.mjs';
 import { isCoreUiSource, testChangeRisk } from './functional-ui.mjs';
-import { staleBranchStart } from './verse-main.mjs';
+import { abbreviates, branchActions, branchWords, canName, givenNames, MAIN_NAMES, ORIGIN_MAIN_NAMES, staleBranchStart } from './verse-main.mjs';
 import { zelfladend } from './zelfladend.mjs';
 import { amendLast, mergeRefusals, refuse } from './refusal-rules.mjs';
 import { githubMcpRefusal, KAART, replacedFormReasons, RESOLVE_REPLACED } from './replaced-forms.mjs';
@@ -2288,7 +2288,7 @@ function isNewResource(program, args) {
 function forbidden({ assignments, argv, chdir, expanded }, { role, ctx }, decision) {
   const [word = '', ...args] = argv;
   const program = programName(word);
-  const lefthook = [...assignments, ...(program === 'export' ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?\+?=/.test(word));
+  const lefthook = [...assignments, ...(ENV_EXPORTERS.has(program) ? args : [])].find((word) => /^LEFTHOOK(?:_\w+)?\+?=/.test(word));
   if (lefthook !== undefined) refuse(decision, 'lefthook-skip', `${lefthook}: skipping git hooks is forbidden (AGENTS.md)`);
   if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI\+?=/.test(word)))
     refuse(decision, 'runner-bypass', 'The agent does not set CI locally; this can bypass the host check of the runner');
@@ -2625,18 +2625,14 @@ function broadFormat({ tool, rest }, ctx) {
  * @returns {string[]}
  */
 export function gitForbidden(args, { role, branch }) {
-  const { subcommand, rest, config } = gitSubcommand(args);
-  /** @type {string[]} */
-  const found = [];
-  if (config.some((setting) => /^core\.hookspath/i.test(setting))) found.push('git -c core.hooksPath: redirecting hooks is forbidden');
-  if (args.includes('--no-verify')) found.push('--no-verify is forbidden (AGENTS.md)');
-  if (subcommand === 'commit' && commitSkipsHooks(rest)) found.push('git commit -n skips the hooks: forbidden');
-  if (subcommand === 'config' && setsHooksPath(rest)) found.push('setting core.hooksPath is forbidden');
-  if (config.some((setting) => TRUSTED_CONFIG.test(setting)) || movesTrustedBase(subcommand, rest))
-    found.push('you change the trusted base (origin/main and remote origin) only with git fetch (ADR 0046)');
-  if (subcommand === 'push' && pushesMain(rest, branch)) found.push(PUSH_MAIN_REDEN);
-  if (subcommand === 'push' && forcePushes(rest)) found.push('force-push is forbidden, also for the main session (WS-04)');
-  if (subcommand === 'branch' && deletesMain(rest)) found.push('git branch -d/-D/--delete of main is forbidden (ADR 0046 point 26)');
+  const git = gitSubcommand(args);
+  const { subcommand, rest, config } = git;
+  const found = [...gitSkipsHooks(args, git), ...gitChangesMain(git, branch)];
+  if (leavesRepository(args, git))
+    found.push('git with another repository or worktree (--git-dir, --work-tree, core.worktree, core.bare): the role gate does not see where it works; forbidden, for every role. Route: `git -C <worktree>`');
+  const unknown = unknownGlobal(args, git);
+  if (unknown !== undefined)
+    found.push(`git option ${unknown} before the subcommand is not known to the role gate, so it does not see what runs; forbidden, for every role. Route: leave the option out`);
   if (shellAlias(args, { subcommand, rest, config }))
     found.push('a git alias with `!` (shell command) or via --config-env is forbidden, for every role: the role gate does not see what runs');
   found.push(...gitWriteOptions(subcommand, rest));
@@ -2649,16 +2645,70 @@ export function gitForbidden(args, { role, branch }) {
   return found;
 }
 
-// `--output` and every abbreviation of it (git accepts a unique prefix); `--op…` up to `--open-files-in-pager` with git grep.
+/** @typedef {ReturnType<typeof gitSubcommand>} GitCall */
+
+/** Every way to skip or move the git hooks. @param {readonly string[]} args @param {GitCall} git */
+function gitSkipsHooks(args, { subcommand, rest, config }) {
+  /** @type {string[]} */
+  const found = [];
+  if (config.some((setting) => /^core\.hookspath/i.test(setting))) found.push('git -c core.hooksPath: redirecting hooks is forbidden');
+  // From `--no-v` on; `--no-verbose` and `--no-verify-signatures` are no prefix of it.
+  if (args.some((arg) => abbreviates(arg, '--no-verify', 6))) found.push('--no-verify is forbidden (AGENTS.md)');
+  if (subcommand === 'commit' && commitSkipsHooks(rest)) found.push('git commit -n skips the hooks: forbidden');
+  if (subcommand === 'config' && setsHooksPath(rest)) found.push('setting core.hooksPath is forbidden');
+  return found;
+}
+
+/** Every way to change main, origin/main or what a push sends. @param {GitCall} git @param {string} branch */
+function gitChangesMain({ subcommand, rest, config }, branch) {
+  /** @type {string[]} */
+  const found = [];
+  const push = config.find((setting) => /^push\./i.test(setting));
+  if (push !== undefined)
+    found.push(`git -c ${push.split('=')[0] ?? ''} changes what a push sends; forbidden, for every role. Route: \`git push origin HEAD\``);
+  if (config.some((setting) => TRUSTED_CONFIG.test(setting)) || movesTrustedBase(subcommand, rest))
+    found.push('you change the trusted base (origin/main and remote origin) only with git fetch (ADR 0046)');
+  if (writesLocalMain(subcommand, rest, branch))
+    found.push(`git ${subcommand} into main: main changes only through a PR; forbidden, for every role. Route: \`git fetch origin main\`, then work from origin/main on a branch of your own`);
+  if (subcommand === 'symbolic-ref' && refOperands(rest).length > 1)
+    found.push('git symbolic-ref with a target moves a ref past the checks; forbidden, for every role. Route: `git switch <branch>`');
+  if (subcommand === 'push' && pushesMain(rest, branch)) found.push(PUSH_MAIN_REDEN);
+  if (subcommand === 'push' && forcePushes(rest)) found.push('force-push is forbidden, also for the main session (WS-04)');
+  if (subcommand === 'branch' && deletesMain(rest)) found.push('git branch -d/-D/--delete of main is forbidden (ADR 0046 point 26)');
+  return found;
+}
+
+/** The words in front of the subcommand. @param {readonly string[]} args @param {{ subcommand: string, rest: readonly string[] }} git */
+function globalWords(args, { subcommand, rest }) {
+  return args.slice(0, args.length - rest.length - (subcommand === '' ? 0 : 1));
+}
+
+// The global options of git without a separate value; those with one are `GIT_OPTIONS_WITH_VALUE`.
+const GIT_FLAGS = new Set(['--no-pager', '-p', '-P', '--paginate', '--no-optional-locks', '--literal-pathspecs', '--glob-pathspecs', '--noglob-pathspecs', '--icase-pathspecs', '--no-replace-objects', '--no-lazy-fetch', '--bare', '--no-advice', '--version', '-v', '--help', '-h', '--html-path', '--man-path', '--info-path', '--list-cmds']);
+
 /**
- * `arg` is `full` or an abbreviation of it from `min` characters on (git accepts a unique prefix), with or without `=waarde`.
- * @param {string} arg
- * @param {string} full
- * @param {number} min
+ * The first global option the role gate does not know: it may take the next word, so the subcommand is not sure.
+ * @param {readonly string[]} args @param {GitCall} git
  */
-function abbreviates(arg, full, min) {
-  const name = arg.split('=')[0] ?? '';
-  return name.length >= min && full.startsWith(name);
+function unknownGlobal(args, git) {
+  const globals = globalWords(args, git);
+  for (let index = 0; index < globals.length; index += 1) {
+    const arg = globals[index] ?? '';
+    const name = arg.split('=')[0] ?? '';
+    if (GIT_OPTIONS_WITH_VALUE.has(arg)) index += 1;
+    else if (!arg.startsWith('-c') && !GIT_FLAGS.has(name) && !GIT_OPTIONS_WITH_VALUE.has(name)) return arg;
+  }
+  return undefined;
+}
+
+/**
+ * A global option or setting that gives git another repository or worktree; `git rev-parse --git-dir` only reads.
+ * @param {readonly string[]} args @param {GitCall} git
+ */
+function leavesRepository(args, { subcommand, rest, config }) {
+  const globals = globalWords(args, { subcommand, rest });
+  return globals.some((arg) => /^--(?:git-dir|work-tree|bare)(?:=|$)/.test(arg)) ||
+    config.some((setting) => /^core\.(?:worktree|bare)(?:=|$)/i.test(setting));
 }
 
 // Git subcommands with the diff option `--output=<bestand>`.
@@ -2732,31 +2782,86 @@ function shellAlias(args, { subcommand, rest, config }) {
 const BRANCH_DELETE_FLAGS = /^(?:--d(?:e(?:l(?:e(?:t(?:e)?)?)?)?)?|-[a-zA-Z]*[dD][a-zA-Z]*)$/;
 
 /**
- * `git branch -d/-D/--delete` with `main` or `refs/heads/main` as operand.
+ * `git branch -d/-D/--delete` with `main` or `refs/heads/main` as operand, also in capitals.
  * @param {readonly string[]} rest
  */
 function deletesMain(rest) {
   const deletes = rest.some((arg) => BRANCH_DELETE_FLAGS.test(arg));
-  return deletes && rest.some((arg) => arg === 'main' || arg === 'refs/heads/main');
+  return deletes && rest.some((arg) => /^(?:refs\/heads\/)?main$/i.test(arg));
 }
 
-const COMMIT_VALUE_FLAGS = new Set(['m', 'F', 'C', 'c', 't', 'S']);
+/**
+ * The words of `git update-ref` or `git symbolic-ref` that are no option and no value of `-m`, also in a cluster. Read
+ * from the left: a value is never an option again.
+ * @param {readonly string[]} rest
+ */
+function refOperands(rest) {
+  /** @type {string[]} */
+  const operands = [];
+  for (let index = 0; index < rest.length; index += 1) {
+    const arg = rest[index] ?? '';
+    if (/^-[^-m]*m$/.test(arg)) index += 1;
+    else if (!arg.startsWith('-')) operands.push(arg);
+  }
+  return operands;
+}
+
+// The HEAD of another worktree can be main, whatever branch is checked out here.
+const OTHER_HEAD = /^(?:main-worktree|worktrees\/[^/]+)\/HEAD$/;
 
 /**
- * `-n` in a cluster (`-an`, `-nm x`), not in the value of `-m`.
+ * The local main as destination: of a refspec of fetch or pull, of update-ref (also through `HEAD` on main or the HEAD
+ * of a named worktree), or as the new name of a rename or copy.
+ * @param {string} subcommand @param {readonly string[]} rest @param {string} branch
+ */
+function writesLocalMain(subcommand, rest, branch) {
+  const words = rest.filter((arg) => !arg.startsWith('-'));
+  if (subcommand === 'fetch' || subcommand === 'pull')
+    return words.some((spec) => spec.includes(':') && canName(spec, MAIN_NAMES));
+  if (subcommand === 'update-ref') {
+    const ref = refOperands(rest)[0] ?? '';
+    return canName(ref, MAIN_NAMES) || (ref === 'HEAD' && branch === 'main') || OTHER_HEAD.test(ref);
+  }
+  if (subcommand !== 'branch') return false;
+  const { options, operands } = branchWords(rest);
+  // The new name is the second word, or the only one.
+  return branchActions(options).renames && [operands[1], operands.at(-1)].some((name) => canName(name ?? '', MAIN_NAMES));
+}
+
+const COMMIT_VALUE_FLAGS = new Set(['m', 'F', 'C', 'c', 't']);
+
+const COMMIT_VALUE_LONG = ['--message', '--file', '--author', '--date', '--template', '--reuse-message'];
+/** Never takes the next word, so the option behind it is read as usual. */
+const COMMIT_PLAIN_LONG = ['--amend', '--no-edit', '--signoff', '--quiet', '--all', '--allow-empty'];
+
+/**
+ * `-n` in a cluster (`-an`, `-nm x`), not in the value of `-m`. Any other long option without `=` may or may not take
+ * the next word, also a `--`, so both readings count. Read from the end: `skips[i]` says whether an option read from
+ * word `i` on skips the hooks.
  * @param {readonly string[]} rest
  */
 function commitSkipsHooks(rest) {
-  for (let index = 0; index < rest.length; index += 1) {
+  /** @type {boolean[]} */
+  const skips = [];
+  for (let index = rest.length - 1; index >= 0; index -= 1) {
     const arg = rest[index] ?? '';
-    if (arg === '--') return false;
-    if (/^-[^-]/.test(arg)) {
-      const flags = clusterFlags(arg.slice(1));
-      if (flags.hooks) return true;
-      if (flags.takesNext) index += 1;
-    } else if (['--message', '--file', '--author', '--date', '--template', '--reuse-message'].includes(arg)) index += 1;
+    const word = commitWord(arg);
+    const next = skips[index + 1] ?? false;
+    const afterNext = skips[index + 2] ?? false;
+    skips[index] = arg !== '--' && (word.hooks || (!word.takesNext && next) || ((word.takesNext || word.unsure === true) && afterNext));
   }
-  return false;
+  return skips[0] ?? false;
+}
+
+/**
+ * What a word of `git commit` says about the hooks, and whether the next word is its value.
+ * @param {string} arg
+ * @returns {{ hooks: boolean, takesNext: boolean, unsure?: boolean }}
+ */
+function commitWord(arg) {
+  if (/^-[^-]/.test(arg)) return clusterFlags(arg.slice(1));
+  const takesNext = COMMIT_VALUE_LONG.includes(arg);
+  return { hooks: false, takesNext, unsure: !takesNext && !COMMIT_PLAIN_LONG.includes(arg) && /^--[^=]+$/.test(arg) };
 }
 
 /**
@@ -2767,6 +2872,8 @@ function clusterFlags(cluster) {
   for (let index = 0; index < cluster.length; index += 1) {
     const flag = cluster[index] ?? '';
     if (flag === 'n') return { hooks: true, takesNext: false };
+    // The value of -S is only ever attached.
+    if (flag === 'S') break;
     if (COMMIT_VALUE_FLAGS.has(flag)) return { hooks: false, takesNext: index === cluster.length - 1 };
   }
   return { hooks: false, takesNext: false };
@@ -2775,13 +2882,22 @@ function clusterFlags(cluster) {
 // The hooks read decisions and autoRunner from the local ref origin/main (ADR 0046). An own commit or another remote
 // under that name would give authority that was never granted; the CI guard reads main at GitHub and stays the boundary.
 const TRUSTED_CONFIG = /^(?:remote\.origin\.|url\.|include\.|includeif\.)/i;
-const TRUSTED_NAME = /^(?:refs\/(?:heads|tags)\/)?origin\/(?:main|HEAD)$/;
-const TRUSTED_DESTINATION = /:\+?(?:refs\/remotes\/)?origin\/(?:main|HEAD|\*)$/;
+const TRUSTED_NAME = /^(?:(?:refs\/)?(?:heads|tags)\/|refs\/)?origin\/(?:main|HEAD)$/i;
 // Environment variables that give git another config, repository or worktree (`GIT_CONFIG_COUNT`, `GIT_DIR`, ...).
-const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|WORK_TREE|TEMPLATE_DIR)(?:\+?=|$)/;
+const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|COMMON_DIR|WORK_TREE|TEMPLATE_DIR)(?:\+?=|$)/;
 const ENV_EXPORTERS = new Set(['export', 'declare', 'typeset', 'readonly', 'local']);
 const READ_ONLY_CONFIG = ['--get', '--get-all', '--get-regexp', '--list', '-l', '--show-origin'];
-const BRANCH_READ_FLAGS = /^(?:--set-upstream-to|-u|--contains|--no-contains|--merged|--no-merged|--points-at|--list|-l)(?:=|$)/;
+
+/**
+ * `git branch -d` names nothing, but with `-r` it removes origin/main itself, and a local branch of that name can be
+ * the one an agent reads; `origin/HEAD` as a local branch is only removed.
+ * @param {readonly string[]} rest
+ */
+function removesTrusted(rest) {
+  if (!branchActions(rest).deletes) return false;
+  const remote = rest.some((arg) => /^-[^-]*r/.test(arg) || abbreviates(arg, '--remotes', 5));
+  return rest.some((arg) => TRUSTED_NAME.test(arg) && (remote || !/head$/i.test(arg)));
+}
 
 /**
  * @param {string} subcommand
@@ -2789,24 +2905,25 @@ const BRANCH_READ_FLAGS = /^(?:--set-upstream-to|-u|--contains|--no-contains|--m
  */
 function movesTrustedBase(subcommand, rest) {
   const operands = rest.filter((arg) => !arg.startsWith('-'));
+  // Every way to give a branch or tag that name, which would be read before origin/main itself.
+  if (givenNames(subcommand, rest).some((name) => TRUSTED_NAME.test(name))) return true;
   switch (subcommand) {
     case 'update-ref':
       if (rest.some((arg) => arg.length > 2 && '--stdin'.startsWith(arg))) return true;
-      return rest.some((arg) => /^refs\/remotes\/origin\//.test(arg));
+      if (TRUSTED_NAME.test(refOperands(rest)[0] ?? '')) return true;
+      return rest.some((arg) => /^refs\/remotes\/origin\//i.test(arg));
     case 'replace':
       // A replacement object makes main point to other content; only reading the list is allowed.
       return !(rest.length === 0 || rest.includes('--list') || rest.includes('-l'));
     case 'symbolic-ref':
       return rest.some((arg) => /^refs\/remotes\/origin\//.test(arg));
     case 'branch':
-    case 'tag':
-      return !rest.some((arg) => BRANCH_READ_FLAGS.test(arg)) && TRUSTED_NAME.test(operands[0] ?? '');
-    case 'checkout':
-    case 'switch':
-      return rest.some((arg, index) => ['-b', '-B', '-c', '-C'].includes(arg) && TRUSTED_NAME.test(rest[index + 1] ?? ''));
+      return removesTrusted(rest);
     case 'fetch':
-      // Also from origin: `origin feat/x:refs/remotes/origin/main` bends the base. `git fetch origin main` is allowed.
-      return operands.slice(1).some((spec) => TRUSTED_DESTINATION.test(spec));
+    case 'pull':
+      return fetchMovesBase(rest);
+    case 'push':
+      return pushMovesBase(rest);
     case 'remote':
       return ['add', 'set-url', 'rename', 'remove', 'rm', 'set-head', 'set-branches'].includes(operands[0] ?? '');
     case 'config':
@@ -2881,15 +2998,58 @@ function setsHooksPath(rest) {
 }
 
 /**
+ * A refspec that writes origin/main or the remote origin, also from origin (`git fetch origin main` is allowed);
+ * `--refmap` and `--stdin` give refspecs in another place.
+ * @param {readonly string[]} rest
+ */
+function fetchMovesBase(rest) {
+  if (rest.some((arg) => abbreviates(arg, '--refmap', 5) || abbreviates(arg, '--stdin', 4))) return true;
+  // `tag X` is the refspec refs/tags/X:refs/tags/X.
+  const words = rest.filter((arg) => !arg.startsWith('-'));
+  if (words.some((arg, index) => words[index - 1] === 'tag' && writesTrusted(arg))) return true;
+  return rest.some((arg) => !arg.startsWith('-') && writesTrusted(arg) && arg.includes(':'));
+}
+
+/** A refspec or ref whose destination is origin/main, or a branch or tag of that name. @param {string} spec */
+function writesTrusted(spec) {
+  return canName(spec, ORIGIN_MAIN_NAMES) || TRUSTED_NAME.test(spec.slice(spec.lastIndexOf(':') + 1).replace(/^\+/, ''));
+}
+
+// The options of `git push` whose value can be the next word.
+const PUSH_VALUES = ['--repo', '--push-option', '--receive-pack', '--exec', '--recurse-submodules'];
+
+/** The words of a push that are the remote and the refspecs: no option and no value of one. @param {readonly string[]} rest */
+function pushOperands(rest) {
+  const isValue = (/** @type {string} */ before) =>
+    /^-[^-o]*o$/.test(before) || (!before.includes('=') && PUSH_VALUES.some((full) => abbreviates(before, full, 4)));
+  return rest.filter((arg, index) => !arg.startsWith('-') && !isValue(rest[index - 1] ?? ''));
+}
+
+/** A push that can write origin/main; a bare `origin` in front of the refspecs is the remote. @param {readonly string[]} rest */
+function pushMovesBase(rest) {
+  const operands = pushOperands(rest);
+  const named = [...operands.filter((arg) => arg.toLowerCase() !== 'origin'), ...operands.slice(1)];
+  return named.some(writesTrusted);
+}
+
+/**
+ * main as destination in any spelling git completes, also by a pattern, `:`, `@` or an option that sends every branch.
  * @param {readonly string[]} rest
  * @param {string} branch
  */
 function pushesMain(rest, branch) {
-  if (rest.includes('--mirror') || rest.includes('--all')) return true;
-  const operands = rest.filter((arg) => !arg.startsWith('-'));
-  const refspecs = operands.slice(1);
-  if (refspecs.length === 0) return branch === 'main';
-  return refspecs.some((spec) => /(?:^|:)\+?(?:refs\/heads\/)?main$/.test(spec) || (spec === 'HEAD' && branch === 'main'));
+  if (rest.some((arg) => ['--all', '--mirror', '--branches'].some((full) => abbreviates(arg, full, 3)))) return true;
+  // A push of the current branch sends main on main, and may do so when git names no branch or a detached HEAD.
+  const onMain = ['main', '', 'HEAD'].includes(branch);
+  if (onMain && pushOperands(rest).length <= 1) return true;
+  if (onMain && pushOperands(rest).some((spec) => /^\+?(?:HEAD|@)$/.test(spec))) return true;
+  // As a destination every word counts, also the value of an option; with --repo the first one can be a refspec too.
+  const words = rest.filter((arg) => !arg.startsWith('-'));
+  const refspecs = words.slice(rest.some((arg) => abbreviates(arg, '--repo', 5)) ? 0 : 1);
+  return refspecs.some((spec) => {
+    const plain = spec.replace(/^\+/, '');
+    return plain === ':' || canName(plain, MAIN_NAMES);
+  });
 }
 
 // Git accepts every unique prefix of a long option: everything from `--forc` on is --force, --force-with-lease[=…] or

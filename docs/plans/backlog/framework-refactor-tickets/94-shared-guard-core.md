@@ -9,11 +9,12 @@ falls behind the other. Each keeps its own file and its own rules.
 
 **Status:** cut in five pieces (agreed by the owner on 27 December 2026, D54), each its own PR, all ultra, each with its own plan card and yes:
 
-1. Both guards refuse the same list of forbidden commands. Open
+1. Both guards refuse the same list of forbidden commands, in two PRs (agreed by the owner on 27 December 2026): the list and the rules on git, then package
+   launchers (`pnpm`, `npx`, `mise`). The first is built, the owner lands it; the second is open
 2. Both guards read a command with the same reader. Blocked by 1
-3. The rules for git and GitHub exist once. Blocked by 2
+3. The rules for git and GitHub exist once. Blocked by 2 and 4: piece 4 lands first (agreed by the owner on 27 December 2026)
 4. The rules for secrets and for writing outside the worktree exist once. Blocked by 2
-5. Kit rules that protect nothing go. Blocked by 3 and 4, and by the owner's yes per rule
+5. Kit rules that protect nothing go. Blocked by 3, and by the owner's yes per rule
 
 After each piece both guards work, so the work can stop there.
 
@@ -28,11 +29,13 @@ After each piece both guards work, so the work can stop there.
 
 **Piece 1**
 
-- [ ] One list of commands of the hard core (secrets, push to `main`, skipping hooks, writes outside the worktree, unreadable commands), and one test that gives
+- [x] One list of commands of the hard core (push to `main`, skipping hooks, writes into `.git/`, another repository or worktree; secrets and writes outside the worktree wait for piece 4), and one test that gives
       each to both guards. First sort where the two differ: a difference that a profile makes on purpose, that an existing test expects, or that is left to another
-      layer (the sandbox, the permission list) stays, and stands in the list with its reason. For every other difference the stricter verdict holds
-- [ ] The spec names the differences that stay, and the owner sees them before the build
-- [ ] A command that is allowed in daily work stays allowed in both
+      layer (the sandbox, the permission list) stays. A difference on purpose stands in the list with its reason; what waits for another layer or a later piece
+      is kept apart. For every other difference the stricter verdict holds (spec `guard-hard-core`)
+- [x] The spec names the differences that stay, and the owner sees them before the push (27 December 2026)
+- [ ] A command behind a package launcher gets the verdict of that command
+- [x] A command that is allowed in daily work stays allowed in both (`test/hooks/guard-hard-core.test.ts`, AC-4 and AC-5)
 
 **Piece 2**
 
