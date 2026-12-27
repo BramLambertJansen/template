@@ -6,7 +6,7 @@
 
 **Lands:** the owner (owner paths and GitHub settings)
 
-**Status:** part done; open are the updates of #710, betterleaks 2 and the question in #1120
+**Status:** part done; open are the updates of #710 and betterleaks 2
 
 **Source:** review of 22 December 2026; D41; dashboard #710
 
@@ -21,9 +21,9 @@
       date: that stays a step by hand
 - [ ] #710: land the grouped minor updates; nodemailer 11 apart, with `test:db`; betterleaks 2 only together with
       the changes under "Betterleaks 2" below. TypeScript 7 and Postgres 18 wait
-- [ ] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
-      the owner removed it. #1120
-      stays open: look for a form that tells a cancelled run on an old SHA apart without letting it pass a required check
+- [x] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
+      the owner removed it. #1120:
+      no safe form exists. `if: always()` stays, because GitHub counts a skipped required check as passed; the skill `deliver` now says to leave red on another commit than the head alone (deliver/AC-28)
 
 ## Tried beforehand (25 December 2026)
 
