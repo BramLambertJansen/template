@@ -120,6 +120,16 @@ const onLine = (line: number): RegExp => new RegExp(String.raw`(?:\bline |:)${St
 // Line numbers count from 1; HEAD is lines 1 to 3.
 const NAMED = [
   {
+    why: 'a script alias of a step anchor',
+    input: [...HEAD, '      - &shared-step', '        id: s', '      - run: *shared-step'],
+    line: 6,
+  },
+  {
+    why: 'a step alias of a script anchor',
+    input: [...HEAD, '      - run: &shared-step |', '          echo one', '      - *shared-step'],
+    line: 6,
+  },
+  {
     why: 'an alias whose anchor stands below it',
     input: [...HEAD, '      - *shared-step', '      - &shared-step', '        id: s'],
     line: 4,
@@ -178,6 +188,7 @@ const FORMS = [
   { form: '{ a: *x }', input: [...ANCHOR, '      - env: { a: *x }'], line: 6 },
   { form: '"with": *x', input: [...ANCHOR, '      - uses: a/b@v1', '        "with": *x'], line: 7 },
   { form: "'<<': { a: b }", input: [...ANCHOR, '      - name: n', "        '<<': { a: b }"], line: 7 },
+  { form: '<<: { a: b }', input: [...ANCHOR, '      - name: n', '        <<: { a: b }'], line: 7 },
   { form: '<<: *x', input: [...ANCHOR, '      - name: n', '        <<: *x'], line: 7 },
   {
     form: 'an anchor inside an anchored step',

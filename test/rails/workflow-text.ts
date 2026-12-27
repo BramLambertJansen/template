@@ -1,5 +1,5 @@
 // Spec workflow-shared-steps: no YAML package is a dependency, so this reads lines and knows four forms only:
-// `- &name` above its step, `- *name`, `run: &name |` and `run: *name`. Every other anchor, alias or merge key throws.
+// `- &name` above its step, `- *name`, `run: &name |` and `run: *name`. It throws on the other usual forms, not on every form YAML knows; AC-6 and AC-7 cover the rest.
 
 /** A named step or script; `column` is that of the dash (step) or of the key `run` (script). */
 type Anchor = { kind: 'step' | 'script'; column: number; line: number; body: string[] };

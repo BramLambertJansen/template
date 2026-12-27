@@ -103,15 +103,21 @@ describe('workflow-shared-steps/AC-2: every job still runs the same shared steps
   });
 });
 
+// Broader than the helper, which passes a plain value (`ls *x`) and does not know every YAML form (a tag, a flow list over
+// two lines): our own workflows hold no such text at all, so anything that looks like an anchor, alias or merge key is red.
+function expectNoAnchors(text: string): void {
+  expectAbsent(code(text), /(?:^|[\s[{,:!"'])[&*][\w-]|<<["']? *:/m, {
+    recognizes: ['      - *x', '        run: &x |', '        needs: [a, *x]', '          b, *x]', "        '<<' : *x"],
+    allows: ['        run: echo a && true', "    - cron: '0 3 * * *'", '          cat <<EOF'],
+  });
+}
+
 describe('workflow-shared-steps/AC-6: the anchors of ci.yml', () => {
   test('workflow-shared-steps/AC-6 the anchors are exactly the four, and expandAliases accepts the file', () => {
     const anchors = [...code(CI).matchAll(/^ *(?:- )?(?:[\w-]+: +)?&([\w-]+)/gm)].map((match) => match[1]);
 
     expect(anchors).toStrictEqual(['node-pnpm', 'cage', 'pnpm-store', 'pnpm-cache']);
-    expectAbsent(code(expandAliases(CI)), /^ *(?:- )?(?:[\w-]+: +)?[&*][\w-]+/m, {
-      recognizes: ['      - &node-pnpm', '      - *pnpm-store', '      - run: &cage |', '        run: *cage'],
-      allows: ['        run: ls *x', '          sudo apt-get update -q && true'],
-    });
+    expectNoAnchors(expandAliases(CI));
   });
 });
 
@@ -127,6 +133,7 @@ describe('workflow-shared-steps/AC-7: the other workflows', () => {
     for (const file of files) {
       const text = readFileSync(path.join(ROOT, file), 'utf8');
       expect(expandAliases(text), file).toBe(text);
+      expectNoAnchors(text);
     }
   });
 });
