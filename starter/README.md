@@ -9,7 +9,7 @@ The starter is made from [template](https://github.com/BramLambertJansen/templat
 ## Start an app
 
 1. On GitHub, choose **Use this template** and create your own repository.
-2. You need Ubuntu 24.04 or 26.04 (native or in WSL2), Docker, GitHub CLI (`gh`) and [mise](https://mise.jdx.dev), activated in your shell. Clone your repository and run in it, once:
+2. You need Ubuntu 24.04 or 26.04 (native or in WSL2), Docker, GitHub CLI (`gh`) and [mise](https://mise.jdx.dev), activated in your shell. If you use Claude Code, it must be recent enough: the script below checks this. Clone your repository and run in it, once:
 
    ```sh
    scripts/bootstrap.sh

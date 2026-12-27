@@ -17,6 +17,7 @@ Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccou
 Revised: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-24: point 6, the optional docs role goes (owner decision, ticket 86): no start in 129 pull requests with a count per role
+Revised: 2026-12-27: point 3 refers to spec rolhek-dicht AC-3 for the minimum Claude Code version; no change in decision
 
 Supersedes 0011, 0017, 0031,
 0032, 0033 and
@@ -51,7 +52,7 @@ comes about (merge is acceptance, threshold, task mandate, CI loop, merge and fo
    reference point or the hook on `main` is missing. The role gate, and the workflow in `post-edit`, `stop` and `subagent-stop`, turn any
    exit code other than 0 or 2 into a 2 (revised 2026-11-25). The role gate also
    fails closed if the stub does not start, crashes, hits its timeout or gives invalid output: `onFailure: "block"` on the
-   hook object of its PreToolUse entry (Claude Code 2.1.295 or newer; the version check is decided, not yet built,
+   hook object of its PreToolUse entry (that field exists from Claude Code 2.1.295 on; the minimum version is in
    spec AC-3). The workflow hook fails closed on an error in the loader, via its own catch-all and on a crash of the
    script in those three events; `session-start` lets an error through on purpose. It fails open
    on a timeout or kill: Claude Code does not support `onFailure` on Stop and SubagentStop. The metrics hook, notification and status line always fail open. *Why (revised 2026-11-03):* a backstop that is open at

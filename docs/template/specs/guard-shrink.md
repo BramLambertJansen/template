@@ -38,7 +38,7 @@ n/a — no external service.
 
 ## Reuse and UX
 
-n/a for UI. Reused: `VLOER_EIGEN` (`scripts/kit/floor.mjs:103`), `lexPostgres`
+n/a for UI. Reused: `VLOER_EIGEN` (`scripts/kit/floor.mjs:102`), `lexPostgres`
 (`scripts/kit/postgres-tokens.mjs`), the answer check (`rails/hooks/lib/signal-answers.mjs:105`), unchanged.
 
 New module `scripts/kit/guard-shrink.mjs`: `guardFilesLine(paths, read)` returns a `SignalLine`. `paths` are the changed
@@ -95,7 +95,7 @@ The criteria:
   row of that file with `DROP`. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-4** — A branch that takes `test/security/resources.ts` out of `VLOER_EIGEN` in `scripts/kit/floor.mjs` and removes an
   entry from it still gives its row with `DROP`: the entries at the base are the string literals in the array of that
-  declaration in the base text, looking through `Object.freeze(…)`, the real form that the fixture copies (`scripts/kit/floor.mjs:103`). Test: `test/scripts/guard-shrink.test.ts`
+  declaration in the base text, looking through `Object.freeze(…)`, the real form that the fixture copies (`scripts/kit/floor.mjs:102`). Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-5** — When a list cannot be read at a side, the value is `floor list unreadable at <side>, <n>, <d> with a drop`, with `<side>` `the base`,
   `HEAD` or `the base and HEAD`, and the counts over the files that are known. A list that was already broken and a branch without a known
   floor file give exactly `floor list unreadable at the base and HEAD, 0, 0 with a drop`. Unreadable is: `.kit/floor.json` is no JSON or
