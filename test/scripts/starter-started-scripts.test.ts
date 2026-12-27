@@ -184,6 +184,7 @@ describe('the package scripts of the starter', () => {
       'pr:merge': 'node scripts/kit/pr-merge.mjs',
       'issue:leerpunt': 'node scripts/kit/app-lesson.mjs',
       'schema:from-ci': 'node scripts/kit/schema-from-ci.mjs',
+      'kit:update': 'node scripts/kit/kit-update.mjs',
     });
   });
 
@@ -220,6 +221,7 @@ const TIED = [
   'check:snapshot',
   'format:check',
   'issue:leerpunt',
+  'kit:update',
   'lint',
   'new:resource',
   'pr:merge',

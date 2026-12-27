@@ -5,10 +5,12 @@ import { describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
 import { expectAbsent } from '../support/absence.ts';
+import { expandAliases } from './workflow-text.ts';
 
 // Spec docs-lane: the jobs of ci.yml around the classifier (ADR 0122). AC-6 runs the `run` blocks of the two summary
 // jobs for real; AC-7 reads the wiring from the text.
-const CI = readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8');
+// CHANGED (workflow-shared-steps): the shared steps of ci.yml stand once, so read it with its aliases written out.
+const CI = expandAliases(readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8'));
 const LANE_IF = "needs.docs-lane.outputs.lane == 'full'";
 
 /** The block of one job without comment lines: the comment above the next job does not belong to it. */

@@ -3502,6 +3502,12 @@
     },
     {
       "file": "test/scripts/doctor-claude-versie.test.ts",
+      "text": "rolhek-dicht/AC-3: $modus refuses $versie, below the minimum",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/scripts/doctor-claude-versie.test.ts",
       "text": "rolhek-dicht/AC-3: $modus fails on unreadable output",
       "class": "other-track",
       "owner": "phase-8"

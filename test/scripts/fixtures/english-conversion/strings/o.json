@@ -8445,13 +8445,37 @@
     },
     {
       "file": "test/rails/ci-scan.test.ts",
-      "text": "ci-bewijs/AC-4: every line with betterleaks git in the job has --log-opts",
+      "text": "ci-bewijs/AC-4: every line with betterleaks git in the job has --revision",
       "class": "other-track",
       "owner": "phase-7"
     },
     {
       "file": "test/rails/ci-scan.test.ts",
       "text": "ci-bewijs/AC-4: on %s only the history of HEAD",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/ci-scan.test.ts",
+      "text": "ci-bewijs/AC-11: on pull_request betterleaks git runs once, with --revision origin/main..HEAD",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/ci-scan.test.ts",
+      "text": "ci-bewijs/AC-12: on %s merges are scanned, redacted, without inline allows and without validation",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/ci-scan.test.ts",
+      "text": "ci-bewijs/AC-18: on %s a finding of betterleaks ends the block with exit 1",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
+      "file": "test/rails/ci-scan.test.ts",
+      "text": "ci-bewijs/AC-18: nothing in the job secrets skips it or lets a finding pass",
       "class": "other-track",
       "owner": "phase-7"
     },

@@ -187,7 +187,7 @@
         "file": "test/rails/ci-scan.test.ts",
         "titles": [
           "on a PR only the commits of that PR, with its own config and without inline allows",
-          "ci-bewijs/AC-4: every line with betterleaks git in the job has --log-opts"
+          "ci-bewijs/AC-4: every line with betterleaks git in the job has --revision"
         ]
       },
       {

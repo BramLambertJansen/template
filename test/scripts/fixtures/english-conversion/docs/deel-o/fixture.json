@@ -47,7 +47,9 @@
         "local": [],
         "cloud": [
           "mcp__github__create_pull_request",
-          "main"
+          "main",
+          "gh api -X POST \"repos/{owner}/{repo}/pulls\" -f head=<branch> -f base=main -F title=@<title-file> -F body=@<body-file> --jq .html_url",
+          "-F draft=true"
         ]
       },
       {
