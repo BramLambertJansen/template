@@ -94,8 +94,8 @@ kit-plan.mjs
 4. Judge that commit, twice.
    - Its whole tree is that of `HEAD` with the actions on it: the same paths, each with the same mode and object id. For a `text` action the id is that of its bytes.
    - `kit-compare.mjs` of the new release, started as a process with the arguments of [check-kit](check-kit.md), "Order of trust", ends with 0.
-5. Bring its objects to the app: `git pack-objects --revs --stdout` in the temporary repository, for the commit without what `HEAD` already has, and that into `git unpack-objects` in the app. When either fails or is cut off, the run ends here. Git writes them through to the disk first (`core.fsync=all`), and the whole tree of the commit and every file that the update writes are then read back from the app and compared: `unpack-objects` skips an object that is there already, also a damaged one of an earlier crash.
-6. Make the branch: `git update-ref refs/heads/kit-update/<tag> <commit> <forty zeros>`. The zeros mean that it may only be created. When this call fails, the branch is looked up. It stands at this very commit: the update is made. Another one is in the way: N7.
+5. Bring its objects to the app: `git pack-objects --revs --stdout` in the temporary repository, for the commit and the tree of the text without what `HEAD` already has, and that into `git unpack-objects` in the app. When either fails or is cut off, the run ends here. Git writes them through to the disk first (`core.fsync=all`), and the whole tree of the commit and every file that the update writes are then read back from the app and compared: `unpack-objects` skips an object that is there already, also a damaged one of an earlier crash.
+6. Make the branch, and beside it the text of the PR under `refs/kit-update-text/<tag>` ([kit-update-text](kit-update-text.md), "Where the text is"): one `git update-ref --stdin` with `create` for the branch, which may only be created, and `update` for the text. After it both names are looked up, also when the call succeeded: an input that is cut off makes nothing, and git still exits 0. Both stand at what was made: the update is made. Another branch is in the way: N7.
 
 Why so:
 
@@ -156,7 +156,7 @@ node <temporary>/scripts/kit/kit-plan-apply.mjs --app <git directory> --main <co
 - Exit code 0: the branch `kit-update/<tag>` is there and whole. 1: no branch was made and nothing else in the app changed, but for objects without a name. Anything else is no answer, and the launcher does not claim either.
 - The name of the branch belongs to the contract, because the launcher names it in R16.
 
-No release holds the launcher of piece 1 yet, so it can still learn this. After the first release that holds it, it cannot (OV-1 of kit-update).
+The launcher learned this before 0.6.0, the first release that holds it. From then on this contract is fixed (OV-1 of kit-update).
 
 ### The launcher
 
@@ -191,7 +191,7 @@ New block, with `why` `taken`:
 <path>: the kit drops this file, and this app also has <path of the app>, which a Mac reads as the same file. Rename yours first.
 ```
 
-What `--apply` prints when the branch is made. The sections are those of kit-update, with the same rules; the last two lines stand in place of "This only shows the update…":
+What `--apply` prints when the branch is made. The sections are those of kit-update, with the same rules; the lines from `git switch` on stand in place of "This only shows the update…", and the one on `seed-files.diff` only when there is a difference ([kit-update-text](kit-update-text.md), "Where the text is"):
 
 ```text
 kit:update: <old tag> to <new tag> is on the new branch kit-update/<new tag>, commit <sha>. Your own branch and files are as they were.
@@ -202,7 +202,9 @@ Make again after the update:
 - <path>, <path>: <command>
 
 Not finished yet. In a terminal of your own: git switch kit-update/<new tag>. Then run the commands above, from top to bottom, and commit what they change.
-Open a PR. What its checks still say is solved in a commit of your own on that branch; the owner lands it.
+Open a PR with the text of: git show refs/kit-update-text/<new tag>:pr.md
+What the kit changed in files that are yours: git show refs/kit-update-text/<new tag>:seed-files.diff
+What the checks still say is solved in a commit of your own on that branch; the owner lands it.
 ```
 
 The last line of a plan that fits, without `--apply`, becomes: `This only shows the update. To put it on a new branch: pnpm kit:update <new tag> --apply. The checks of the app run after it.`
@@ -237,7 +239,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 
 - **kit-update-apply/AC-1** (risk) — Given an update with a replaced, added, deleted, renamed, taken over, now yours and merged file, an executable one, an image with bytes that are not UTF-8 and own files, then with `--apply` exit 0, and the commit on `kit-update/<tag>` differs from `HEAD` in exactly the paths of the actions, each with the mode and bytes of the new release or the merge. Test: `test/scripts/kit-update-apply.test.ts`
 - **kit-update-apply/AC-2** (risk) — Given the same, then that commit has `HEAD` as its only parent, the name and email of `user.name` and `user.email` as author and committer, and the message `chore(kit): update to <tag>`, which `scripts/kit/commit-msg.mjs` accepts. Test: `test/scripts/kit-update-apply.test.ts`
-- **kit-update-apply/AC-3** (risk) — Given staged, changed and untracked files, on a branch of its own, on `main`, in a linked worktree and in a shallow clone, then after `--apply` the worktree, the index, `HEAD` and every other branch are unchanged, and new in the git directory are only objects, the branch and its log; each. Test: `test/scripts/kit-update-apply.test.ts`
+- **kit-update-apply/AC-3** (risk) — Given staged, changed and untracked files, on a branch of its own, on `main`, in a linked worktree and in a shallow clone, then after `--apply` the worktree, the index, `HEAD` and every other branch are unchanged, and new in the git directory are only objects, the branch, its log and `refs/kit-update-text/<tag>`; each. Test: `test/scripts/kit-update-apply.test.ts`
 - **kit-update-apply/AC-4** (risk) — Given an update that fits, with a line in every section, then exactly the text of "The messages". Test: `test/scripts/kit-update-apply.test.ts`
 - **kit-update-apply/AC-5** (risk) — Given an update with a block, then `--apply` gives the same stdout and exit 1 as the call without it, and the worktree and git directory are unchanged. Test: `test/scripts/kit-update-apply.test.ts`
 - **kit-update-apply/AC-6** (risk) — Given a branch `kit-update/<tag>`, `kit-update` or `kit-update/<tag>/x`, then N7 with its name, and that branch is unchanged; each. Given only `kit-update/<older tag>`, then the update is made. Test: `test/scripts/kit-update-apply.test.ts`
@@ -372,13 +374,13 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 4. `pnpm kit:update template-v<x.y.z> --apply`. An agent asks the owner first, every time.
 5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it.
 6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
-7. Open a PR. When a check is red, the release notes of the starter say what the app has to change: a commit of its own on this branch.
-8. The owner lands it. The update is complete when all required checks are green and it is on `main`.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
 
 When the update changes a file that the git hooks start, such as `lefthook.yml`, the guard asks at each commit and push of an agent on that branch. That is meant so, and it ends once the update is on `main` and fetched.
 ```
+
+Steps 7 and 8, on the PR and on landing it, stand in [kit-update-text](kit-update-text.md), "Also affects".
 
 `docs/how-it-works.md`: the row "Kit update" says what `--apply` does. `app-updates.md` §8: step 1 no longer refuses a dirty worktree or `main`, with the reason (OV-3); steps 4 and 5 say what the command writes and what it names. A fragment in `docs/template-changelog.d/`, kind `added`. Ticket 59: the boxes of piece 2.
 
@@ -388,7 +390,7 @@ When the update changes a file that the git hooks start, such as `lefthook.yml`,
 
 ## Out of scope
 
-- The PR text, release notes between the tags, lessons, and the steps for the ruleset and for `db/init` on an existing database (piece 3).
+- The PR text, release notes between the tags, lessons, and the steps for the ruleset and for `db/init` on an existing database: [kit-update-text](kit-update-text.md) (piece 3).
 - `--take-kit`, and removing an adopted addition (piece 4).
 - Making the lock file, the route tree and the schema, and running the checks (OV-1).
 - Switching to the branch, pushing it, opening the PR.

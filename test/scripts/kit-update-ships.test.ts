@@ -12,13 +12,18 @@ import { decide } from '../../starter/hooks/guard.mjs';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const APPLY_MODULES = ['kit-plan-read', 'kit-plan-apply'].map((name) => `scripts/kit/${name}.mjs`);
+const TEXT_MODULE = 'scripts/kit/kit-pr-text.mjs';
 const NEW_MODULES = [
   ...['kit-update', 'kit-release', 'kit-plan-show', 'kit-plan', 'kit-plan-shared'].map(
     (name) => `scripts/kit/${name}.mjs`,
   ),
   ...APPLY_MODULES,
 ];
-const KNOWN = [...NEW_MODULES, ...['kit-card', 'kit-compare', 'kit-merged'].map((n) => `scripts/kit/${n}.mjs`)];
+const KNOWN = [
+  ...NEW_MODULES,
+  TEXT_MODULE,
+  ...['kit-card', 'kit-compare', 'kit-merged'].map((n) => `scripts/kit/${n}.mjs`),
+];
 
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
 
@@ -188,8 +193,8 @@ const SECTION = `## Updating the kit
 4. \`pnpm kit:update template-v<x.y.z> --apply\`. An agent asks the owner first, every time.
 5. \`git switch kit-update/template-v<x.y.z>\`. It changes \`.claude/\`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it.
 6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
-7. Open a PR. When a check is red, the release notes of the starter say what the app has to change: a commit of its own on this branch.
-8. The owner lands it. The update is complete when all required checks are green and it is on \`main\`.
+7. Open a PR. Its body has your own words first, then the text of \`git show refs/kit-update-text/template-v<x.y.z>:pr.md\`, with \`<owner>/<repo>\` filled in. When a check is red, that text and \`git show refs/kit-update-text/template-v<x.y.z>:seed-files.diff\` say what the kit changed: solve it in a commit of its own on this branch.
+8. The owner does the steps under "Before landing", lands it, and does those under "After landing". The update is complete when all required checks are green and it is on \`main\`.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
 
@@ -211,4 +216,51 @@ test('kit-update-apply/AC-32 the landing document of an app says how --apply upd
   expect(sections.filter((section) => section.startsWith('## Updating the kit\n')).map((s) => s.trimEnd())).toEqual([
     SECTION,
   ]);
+});
+
+test('kit-update-text/AC-14 "Updating the kit" opens the PR with the stored text, and the owner does its steps', () => {
+  if (!inTemplate(ROOT)) return;
+  const section = read('starter/docs/landing-boundary.md')
+    .split(/^(?=## )/m)
+    .find((one) => one.startsWith('## Updating the kit\n'));
+  const steps = SECTION.split('\n').filter((line) => /^[78]\. /.test(line));
+
+  expect(steps).toHaveLength(2);
+  expect(section?.split('\n').filter((line) => /^[78]\. /.test(line))).toEqual(steps);
+});
+
+test('kit-update-text/AC-12 kit-pr-text.mjs ships as a file of the kit, with kit imports and no name of the kit', () => {
+  if (!inTemplate(ROOT)) return;
+  const { copy, classes } = plan(ROOT);
+  const gates = z
+    .looseObject({ template: z.looseObject({ repository: z.string() }) })
+    .parse(JSON.parse(read('.claude/gates.json')));
+  const documents = read(TEXT_MODULE).match(/(?<![\w/.-])docs\/[\w./-]+\.md/g) ?? [];
+  const files = assembled();
+
+  expect(copy).toContain(TEXT_MODULE);
+  expect(classes.get(TEXT_MODULE)).toBe('kit');
+  expect(importsOf(TEXT_MODULE).filter((specifier) => !allowed(specifier))).toEqual([]);
+  expect(read(TEXT_MODULE)).not.toContain(gates.template.repository);
+  expect(documents.filter((one) => !files.has(one))).toEqual([]);
+});
+
+test('kit-update-text/AC-12 kit-pr-text.mjs is besluit-pr by its own entry, and CODEOWNERS names it', () => {
+  if (!inTemplate(ROOT)) return;
+  const gates: unknown = JSON.parse(read('.claude/gates.json'));
+  const level = padNiveau(TEXT_MODULE, gates);
+  const owned = read('.github/CODEOWNERS')
+    .split('\n')
+    .filter((line) => !line.startsWith('#'))
+    .map((line) => line.split(/\s+/)[0]);
+
+  expect(level.besluit).toBe('besluit-pr');
+  expect(level.bronnen.besluit).toContain(TEXT_MODULE);
+  expect(owned).toContain(`/${TEXT_MODULE}`);
+});
+
+test('kit-update-text/AC-12 the release of the starter takes the fence and the list from that module', () => {
+  if (!inTemplate(ROOT)) return;
+
+  expect(importsOf('scripts/kit/starter-release.mjs')).toContain('./kit-pr-text.mjs');
 });

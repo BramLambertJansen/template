@@ -166,7 +166,9 @@ an old updater does not stay in the way. Order:
 3. Any block stops the update with the full list and leaves the worktree as it was.
 4. With `--apply`: write the kit files, the merged files and `.kit/owned.json` as one commit on the new branch `kit-update/<tag>`.
 5. Name the commands that make the lockfile, route tree and schema again. The user runs them, and the checks of the PR follow.
-6. Prepare the PR text: release notes between the tags, versions that were chosen, and what the kit changed in seed files. Two changes
+6. `--apply` stores the PR text beside the branch, as `refs/kit-update-text/<tag>`: what the app may have to change (the part
+   "When updating" of the release notes between the tags, not the whole notes), the versions that were chosen, and what the
+   kit changed in seed files, with that difference as a file of its own (spec `kit-update-text`, piece 3a, built). Two changes
    do not take effect by landing alone, so the text gives the owner the exact steps:
    - **Ruleset changed:** a removed or renamed check leaves the live ruleset before landing, otherwise the PR can never be landed; a new
      check is added after it. `scripts/github-ruleset.mjs` now applies the whole file at once, so it gets a form for each of the two moments (59).

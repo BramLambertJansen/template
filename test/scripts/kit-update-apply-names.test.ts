@@ -255,7 +255,7 @@ describe('a hook that the configuration names', () => {
       const calls = given(at);
       const made = {
         fetch: calls.filter(({ args }) => args.includes('fetch')),
-        branch: calls.filter(({ args }) => args.some((word) => word.startsWith('refs/heads/kit-update/'))),
+        branch: calls.filter(({ args }) => args.includes('--stdin')),
       };
       expect(made.fetch.length).toBeGreaterThan(0);
       expect(made.branch).toHaveLength(1);

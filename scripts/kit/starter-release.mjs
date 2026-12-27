@@ -8,6 +8,7 @@ import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { nederlandseGates, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
 import { ZONDER_BIN } from './github-evidence.mjs';
 import { call, git as ask, GitHubError, Refusal, run } from './github-rest.mjs';
+import { CUT, fenced, list } from './kit-pr-text.mjs';
 import { AssembleError, assemble } from './starter-assemble.mjs';
 import { releaseTeksten, vergelijkVersies, VERSIE_BESTAND, versieUit } from './template-release.mjs';
 import { veld } from './veld.mjs';
@@ -20,8 +21,6 @@ const SHA = /^[0-9a-f]{40}$/;
 const GIT_TIMEOUT_MS = 120_000;
 const BUFFER = 64 * 1024 * 1024;
 const PR_LIMIT = 60_000;
-const LISTED = 100;
-const CUT = 'Cut here; the whole text is in .kit/release-notes.md.';
 const CODE = path.join(import.meta.dirname, '../..');
 // The kit: `template.repository` of the code that runs.
 const gatesOfTheCode = JSON.parse(readFileSync(path.join(CODE, '.claude/gates.json'), 'utf8'));
@@ -78,20 +77,6 @@ export function starterUrl(origin) {
   url.search = '';
   url.hash = '';
   return url.toString();
-}
-
-/** A fence longer than any run of backticks inside: GitHub links and notifies nothing in it. @param {string} text */
-function fenced(text) {
-  const runs = (text.match(/`+/g) ?? []).map((run) => run.length);
-  const fence = '`'.repeat(Math.max(3, ...runs.map((length) => length + 1)));
-  return `${fence}\n${text}\n${fence}`;
-}
-
-/** @param {readonly string[]} paths */
-function list(paths) {
-  if (paths.length === 0) return 'none';
-  const more = paths.length - LISTED;
-  return fenced([...paths.slice(0, LISTED), ...(more > 0 ? [`and ${String(more)} more`] : [])].join('\n'));
 }
 
 /** The notes in a fence within `room` characters, cut at the end of a line. @param {string} notes @param {number} room */

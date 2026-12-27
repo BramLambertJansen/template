@@ -23,6 +23,7 @@ export const MODULES = [
   'kit-plan-shared.mjs',
   'kit-plan-show.mjs',
   'kit-plan.mjs',
+  'kit-pr-text.mjs',
   'kit-release.mjs',
   'kit-update.mjs',
 ];

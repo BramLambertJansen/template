@@ -9,6 +9,7 @@ import path from 'node:path';
 import { blobs, gitBytes, shown, treeEntries } from './kit-card.mjs';
 import { isPlain } from './kit-plan.mjs';
 import { gitAnswer, withoutNamedHooks } from './kit-release.mjs';
+import { prText } from './kit-pr-text.mjs';
 import { answer, calledWith, comparedWith, madeAgain, newTag, planLines, planOf } from './kit-plan-read.mjs';
 import { planShown, Stop } from './kit-plan-read.mjs';
 
@@ -16,6 +17,7 @@ import { planShown, Stop } from './kit-plan-read.mjs';
 /** @typedef {import('./kit-plan.mjs').Tree} Tree */
 /** @typedef {import('./kit-plan.mjs').Action} Action */
 /** @typedef {import('./kit-plan-read.mjs').Call<'as'>} Call */
+/** What is stored beside the branch: the tree, its files by name, and whether there is a difference. @typedef {{ tree: string, files: Map<string, { mode: string, oid: string }>, bytes: Buffer[], differs: boolean }} Text */
 /** An action that leaves a file, with its mode and bytes. @typedef {{ path: string, mode: string, bytes: Buffer, oid: string }} Write */
 /** @typedef {{ deletes: string[], writes: Write[] }} Changes */
 
@@ -123,37 +125,104 @@ function judged(/** @type {Call} */ call, /** @type {string} */ commit) {
     throw new Error('check:kit does not pass the commit');
 }
 
-/** The objects of the commit, packed there and unpacked here. Either call that fails ends the run. */
-function brought(/** @type {Call} */ call, /** @type {string} */ commit, /** @type {Changes} */ { writes }) {
-  const wanted = `${commit}\n^${call.head}\n`;
+/** The seed files that the kit changed: the difference between the two releases, and the lines of each. */
+function seedDifference(/** @type {Call} */ call, /** @type {string[]} */ seeds) {
+  // Without a path git would give the difference of every file.
+  if (seeds.length === 0) return { diff: Buffer.alloc(0), counted: [] };
+  const form = ['--no-renames', '--no-ext-diff', '--no-textconv', '--no-color', '--src-prefix=a/', '--dst-prefix=b/'];
+  const between = (/** @type {string[]} */ ...more) =>
+    gitBytes(
+      ['--literal-pathspecs', '--git-dir', call.releases, 'diff-tree', '-r', ...form, ...more].concat(
+        [call.from, call.to, '--'],
+        seeds,
+      ),
+    );
+  const counted = between('--numstat', '-z')
+    .toString('utf8')
+    .split('\0')
+    .filter((entry) => entry !== '')
+    .map((entry) => {
+      const [added = '', removed = '', ...file] = entry.split('\t');
+      const count = (/** @type {string} */ value) => (value === '-' ? null : Number(value));
+      return { path: file.join('\t'), added: count(added), removed: count(removed) };
+    });
+  return { diff: between('-p'), counted };
+}
+
+/** `pr.md` and `seed-files.diff` as one tree in the temporary repository. @returns {Text} */
+function textOf(
+  /** @type {Call} */ call,
+  /** @type {Plan} */ plan,
+  /** @type {import('./kit-plan.mjs').Release} */ next,
+) {
+  const { diff, counted } = seedDifference(call, plan.seeds);
+  const releaseNotes = next.read('.kit/release-notes.md');
+  const [from, to] = [shown(plan.from), shown(plan.to)];
+  const text = prText({ from, to, notes: plan.notes, seeds: counted, releaseNotes });
+  const bytes = [Buffer.from(text), diff];
+  const write = (/** @type {string[]} */ args, /** @type {string | Buffer} */ input) =>
+    gitBytes(['--git-dir', call.releases, ...args], input)
+      .toString('utf8')
+      .trim();
+  const files = new Map(
+    ['pr.md', 'seed-files.diff'].map((name, at) => [
+      name,
+      { mode: '100644', oid: write(['hash-object', '-w', '--stdin'], bytes[at] ?? '') },
+    ]),
+  );
+  const entries = [...files].map(([name, { mode, oid }]) => `${mode} blob ${oid}\t${name}\n`);
+  return { tree: write(['mktree'], entries.join('')), files, bytes, differs: diff.length > 0 };
+}
+
+/** The objects of the commit and of the text, packed there and unpacked here. Either call that fails ends the run. */
+function brought(
+  /** @type {Call} */ call,
+  /** @type {{ commit: string, text: Text }} */ made,
+  /** @type {Changes} */ { writes },
+) {
+  const wanted = `${made.commit}\n${made.text.tree}\n^${call.head}\n`;
   const pack = gitBytes(['--git-dir', call.releases, 'pack-objects', '-q', '--revs', '--stdout'], wanted);
   gitBytes(['-c', 'core.fsync=all', '--git-dir', call.app, 'unpack-objects', '-q'], pack);
   // unpack-objects skips an object that is there already, also one that an earlier crash left damaged.
-  const held = blobs(
-    call.app,
-    writes.map((write) => write.oid),
-  );
-  if (!writes.every((write, at) => held[at]?.equals(write.bytes))) throw new Error('the app holds other content');
+  const oids = [...writes.map((write) => write.oid), ...[...made.text.files.values()].map((file) => file.oid)];
+  const bytes = [...writes.map((write) => write.bytes), ...made.text.bytes];
+  const held = blobs(call.app, oids);
+  if (!bytes.every((one, at) => held[at]?.equals(one))) throw new Error('the app holds other content');
+  sameTree(call.app, made.text.tree, made.text.files);
 }
 
-/** The branch, only created: the zeros make git refuse when it is there, also one that it could move forward. */
-function named(/** @type {string} */ app, /** @type {string} */ name, /** @type {string} */ commit) {
-  const ref = `refs/heads/${name}`;
+/**
+ * The branch and the text beside it, in one transaction: the branch only created, so git refuses when it is there; a
+ * text of an earlier try is overwritten.
+ */
+function named(
+  /** @type {string} */ app,
+  /** @type {string} */ tag,
+  /** @type {{ commit: string, tree: string }} */ made,
+) {
+  const name = `kit-update/${tag}`;
+  const [branch, text] = [`refs/heads/${name}`, `refs/kit-update-text/${tag}`];
+  const at = (/** @type {string} */ ref) => gitAnswer(['--git-dir', app, 'rev-parse', '--verify', '-q', ref]);
+  const both = () => at(branch) === made.commit && at(text) === made.tree;
   const off = withoutNamedHooks({}, (query) => gitBytes(['--git-dir', app, ...query]));
+  const input = ['start', `create ${branch} ${made.commit}`, `update ${text} ${made.tree}`, 'prepare', 'commit', ''];
   try {
-    gitBytes(['--git-dir', app, 'update-ref', ref, commit, '0'.repeat(40)], '', off);
+    gitBytes(['--git-dir', app, 'update-ref', '--stdin', '--no-deref'], input.join('\n'), off);
+    // An input that is cut off ends the transaction, and git still exits 0.
+    if (!both()) throw new Error('update-ref made neither name');
   } catch (error) {
-    // The call can fail after it wrote the branch.
-    if (gitAnswer(['--git-dir', app, 'rev-parse', '--verify', '-q', ref]) === commit) return;
-    noBranchInTheWay(app, name);
+    // The call can fail after it wrote both names.
+    if (both()) return;
+    if (at(branch) !== made.commit) noBranchInTheWay(app, name);
     throw error;
   }
 }
 
-/** @param {Call} call @param {Plan} plan @param {string} commit @returns {string[]} */
-function madeText(call, plan, commit) {
+/** @param {Call} call @param {Plan} plan @param {{ commit: string, text: Text }} made @returns {string[]} */
+function madeText(call, plan, { commit, text }) {
   const [from, to] = [shown(plan.from), shown(plan.to)];
   const { head, main } = comparedWith(call);
+  const read = `git show refs/kit-update-text/${to}`;
   return [
     `kit:update: ${from} to ${to} is on the new branch kit-update/${to}, commit ${commit.slice(0, 7)}. Your own branch and files are as they were.`,
     `Made from: commit ${head} of this app, with origin/main at ${main} as last fetched. Changes that are not committed did not come along.`,
@@ -162,7 +231,9 @@ function madeText(call, plan, commit) {
     ...madeAgain(plan),
     '',
     `Not finished yet. In a terminal of your own: git switch kit-update/${to}. Then run the commands above, from top to bottom, and commit what they change.`,
-    'Open a PR. What its checks still say is solved in a commit of your own on that branch; the owner lands it.',
+    `Open a PR with the text of: ${read}:pr.md`,
+    ...(text.differs ? [`What the kit changed in files that are yours: ${read}:seed-files.diff`] : []),
+    'What the checks still say is solved in a commit of your own on that branch; the owner lands it.',
   ];
 }
 
@@ -172,7 +243,7 @@ function apply() {
   const [word] = call.words;
   // This release knows no word behind `--apply`.
   if (word !== undefined) throw new Stop(`kit release ${newTag(call)} does not know ${shown(word)} behind --apply.`);
-  const { plan, app } = planOf(call);
+  const { plan, app, next } = planOf(call);
   const name = `kit-update/${plan.to}`;
   noBranchInTheWay(call.app, name);
   if (plan.blocks.length > 0) return planShown(call, plan);
@@ -181,12 +252,13 @@ function apply() {
   const wanted = wantedTree(call, changes);
   sameTree(call.releases, commit, wanted);
   judged(call, commit);
-  brought(call, commit, changes);
+  const text = textOf(call, plan, next);
+  brought(call, { commit, text }, changes);
   // The folders too: unpack-objects also skips a damaged one.
   sameTree(call.app, commit, wanted);
   // Before the branch: after it nothing may fail any more.
-  const lines = madeText(call, plan, commit);
-  named(call.app, name, commit);
+  const lines = madeText(call, plan, { commit, text });
+  named(call.app, plan.to, { commit, tree: text.tree });
   return { status: 0, lines };
 }
 
