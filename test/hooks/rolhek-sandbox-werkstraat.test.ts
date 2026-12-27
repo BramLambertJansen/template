@@ -33,7 +33,7 @@ test.each(['git push origin --delete main', 'git push origin :main', 'git push -
   },
 );
 
-test.each(['developer', 'tester', 'architect', 'docs', 'reviewer'])(
+test.each(['developer', 'tester', 'architect', 'reviewer'])(
   '%s gets no HEAD push or PR creation from the new Bash permission',
   (role) => {
     expect(result('git push origin HEAD', 'claude/sandbox-runtime', role).deny.length).toBeGreaterThan(0);

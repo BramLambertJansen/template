@@ -120,7 +120,6 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The text of R-SEC-09, and a script for cleaning up after a merge (`pr:cleanup`) | §9 candidate 12 | not picked up with 78; the moment is open |
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
-| The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |
 | The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |
 | One-off checks of the whole codebase: security scan, attack surface, architecture, tests, file structure, backend audit, automation advice | D38 | after G |
 | Property-based tests for permissions and data isolation | #1653 | after G |

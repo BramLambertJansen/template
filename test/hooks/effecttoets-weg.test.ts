@@ -66,7 +66,6 @@ const ROLLEN = [
   { naam: 'tester', agent: 'tester' },
   { naam: 'reviewer', agent: 'reviewer' },
   { naam: 'architect', agent: 'architect' },
-  { naam: 'docs', agent: 'docs' },
 ] as const;
 
 // The outcome of `decide` per role for two ordinary checks. `reviewer` by itself refuses every command outside the read

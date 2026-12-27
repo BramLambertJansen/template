@@ -717,52 +717,53 @@ describe('gate-launchers/AC-32 `decide` answers within a second on very deep nes
 /**
  * `verdicts`: one per role, in the order of `ROLLEN`. `ids`: the refusal ids of the main session, of each other writing
  * role and of each reader (`READERS`), each id once and sorted: how often and in what order a rule speaks is no part of
- * the verdict. Both as measured on `main`.
+ * the verdict. Both as measured on `main`. CHANGED (shared-agents/AC-13): the role docs is gone, so each row has one
+ * verdict fewer.
  */
 const KEPT: readonly { command: string; verdicts: string; ids: readonly [string, string, string] }[] = [
   {
     command: `git log --format="$(printf '%s' '%h "%s"')" -1`,
-    verdicts: 'ask deny deny deny deny deny deny',
+    verdicts: 'ask deny deny deny deny deny',
     ids: ['', 'expanded-argument', 'expanded-argument,reviewer-read-list'],
   },
   {
     command: `echo "\${x//$'\\n'/ }"`,
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
   {
     command: 'echo $((16#ff))',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-operators,reviewer-read-list'],
   },
   {
     command: `git commit -m "$(cat <<'EOF'\nfix: don't stop\nEOF\n)"`,
-    verdicts: 'deny deny deny deny deny deny deny',
+    verdicts: 'deny deny deny deny deny deny',
     ids: ['network-form', 'expanded-argument,network-form', 'expanded-argument,network-form,reviewer-read-list'],
   },
   {
     command: 'for ((i=0;i<3;i++)); do echo x; done',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-operators,reviewer-read-list'],
   },
   {
     command: '((true) ) && echo ok',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-operators,reviewer-read-list'],
   },
   {
     command: `echo "$(git log -1 --format='%h "%s"')"`,
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
   {
     command: 'arr=("a b" c); echo "${arr[@]}"',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-operators,reviewer-read-list'],
   },
   {
     command: '[[ "$x" =~ ^a(b|c)$ ]] && echo ok',
-    verdicts: 'deny deny deny deny deny deny deny',
+    verdicts: 'deny deny deny deny deny deny',
     ids: [
       'hidden-command',
       'expanded-argument,hidden-command',
@@ -771,38 +772,38 @@ const KEPT: readonly { command: string; verdicts: string; ids: readonly [string,
   },
   {
     command: 'sed -n "s/.*\\"version\\": \\"\\([^\\"]*\\)\\".*/\\1/p" package.json',
-    verdicts: 'deny deny deny deny deny deny deny',
+    verdicts: 'deny deny deny deny deny deny',
     ids: ['git-dir-write', 'git-dir-write', 'git-dir-write,reviewer-read-list'],
   },
   {
     command: 'grep -c "$(basename "$PWD")" README.md',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
   {
     command: 'echo "${x%\\"}"',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
   {
     command: "awk '{print $1}' a.txt # it's the first column",
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
   {
     command: "[[ $((1+2)) == 3 ]] # it's",
-    verdicts: 'ask deny deny deny deny deny deny',
+    verdicts: 'ask deny deny deny deny deny',
     ids: ['', 'expanded-argument', 'expanded-argument,reviewer-operators,reviewer-read-list'],
   },
   {
     command: 'echo $(grep case README.md)',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
-  { command: 'echo g[', verdicts: 'allow allow allow allow allow deny deny', ids: ['', '', 'reviewer-read-list'] },
+  { command: 'echo g[', verdicts: 'allow allow allow allow deny deny', ids: ['', '', 'reviewer-read-list'] },
   {
     command: 'echo $(echo ")"; echo "a")',
-    verdicts: 'allow allow allow allow allow deny deny',
+    verdicts: 'allow allow allow allow deny deny',
     ids: ['', '', 'reviewer-read-list'],
   },
 ];

@@ -20,7 +20,7 @@ const ANDERE_NAMEN = [
   'mcp__claude-code-remote__resubscribe_pr_activity',
   'mcp__other__subscribe_pr_activity',
 ] as const;
-const SUBAGENTS = ['architect', 'developer', 'tester', 'reviewer', 'docs', 'general-purpose'] as const;
+const SUBAGENTS = ['architect', 'developer', 'tester', 'reviewer', 'general-purpose'] as const;
 
 /** `agentType` undefined is the main session. */
 function beslis(tool: string, agentType?: string, input: Record<string, unknown> = {}) {

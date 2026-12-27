@@ -119,7 +119,7 @@ proves that the listed ones exist, and `check:floor` that none is dropped later.
 | No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/rolhek-aanvalscorpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $regel: $commando` |
 | No PR label, review or commit status by the main session, developer, tester, reviewer or an unknown subagent | `test/hooks/rolhek-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $rol: $command → deny`; `compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused` |
 | No git config or alias by a subagent | `test/hooks/rolhek-git-config.test.ts` | `subagent refused: %s` |
-| Write rights per role (tester, architect, docs, reviewer) | `test/hooks/rolhek-voorreview.test.ts` | `$agent writes $file → $expected` |
+| Write rights per role (tester, architect, reviewer) | `test/hooks/rolhek-voorreview.test.ts` | `$agent writes $file → $expected` |
 | An unknown subagent does not write | `test/hooks/rolhek-onbekende-rol.test.ts` | `%s does not write in src/`; `Bash that writes is refused: %s` |
 | A branch cannot loosen its own role gate | `test/hooks/authority-git.test.ts` | `the real role gate uses the gates from main when a core protection is removed locally` |
 | The database scripts reach only a local or test database; a recognized agent session cannot approve another one (spec production-database-guard) | `test/scripts/database-guard.test.ts` | `production-database-guard/AC-1 only a local or test database passes: $label`; `production-database-guard/AC-4 an agent or a run without a terminal cannot approve another database: $label`; `production-database-guard/AC-6 $script refuses another database before it connects` |

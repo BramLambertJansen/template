@@ -350,13 +350,12 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
       ['architect', 'architect'],
       ['developer', 'developer'],
       ['tester', 'tester'],
-      ['docs', 'docs'],
     ];
     const BASES: Basis[] = ['authority', 'without'];
 
     describe.each(ROLLEN)('%s', (_role, agent) => {
-      // decide() drops the authority for the tester and docs, so the two bases are one run for them.
-      const bases: Basis[] = agent === 'tester' || agent === 'docs' ? ['without'] : BASES;
+      // decide() drops the authority for the tester, so the two bases are one run there.
+      const bases: Basis[] = agent === 'tester' ? ['without'] : BASES;
       test.each(CASES.built)(
         'english-conversion-expand/AC-6: %s written over the approved base is refused',
         (status) => {

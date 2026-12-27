@@ -255,14 +255,7 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
   });
 });
 
-const ALLE_ROLLEN: readonly (string | undefined)[] = [
-  undefined,
-  'developer',
-  'tester',
-  'architect',
-  'docs',
-  'reviewer',
-];
+const ALLE_ROLLEN: readonly (string | undefined)[] = [undefined, 'developer', 'tester', 'architect', 'reviewer'];
 const rolNaam = (role: string | undefined) => role ?? 'main session';
 
 describe('rolhek-lezen/AC-2: git diff|log|show --output and git grep -O for every role', () => {
@@ -1299,7 +1292,7 @@ describe('rolhek-lezen/AC-16: gh issue list with search', () => {
   });
 });
 
-const SUBAGENT_ROLLEN = ['developer', 'tester', 'architect', 'docs', 'reviewer'];
+const SUBAGENT_ROLLEN = ['developer', 'tester', 'architect', 'reviewer'];
 
 describe('rolhek-lezen/AC-18: git grep for gh, api.github.com or git credential by a subagent', () => {
   describe.each(SUBAGENT_ROLLEN.map((role) => ({ role })))('$role', ({ role }) => {
@@ -1362,7 +1355,7 @@ describe('rolhek-lezen/AC-18: git grep for gh, api.github.com or git credential 
 });
 
 describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing stays closed', () => {
-  const ANDERE_ROLLEN = [undefined, 'developer', 'tester', 'architect', 'docs'].map((role) => ({
+  const ANDERE_ROLLEN = [undefined, 'developer', 'tester', 'architect'].map((role) => ({
     role,
     naam: rolNaam(role),
   }));
@@ -1596,10 +1589,10 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
   });
 
   // The outcome per role on main (found by running the forms before the change): AC-21 changes nothing for them.
-  const ZONDER_REVIEWER = [undefined, 'architect', 'developer', 'tester', 'docs'] as const;
+  const ZONDER_REVIEWER = [undefined, 'architect', 'developer', 'tester'] as const;
 
   test.each(ZONDER_REVIEWER)('rolhek-lezen/AC-21: %s gets the same verdict as on main', (role) => {
-    // Measured on main: main session, architect, developer, tester and docs get every positive form allowed (`allow`).
+    // Measured on main: main session, architect, developer and tester get every positive form allowed (`allow`).
     const afwijkend = positief.filter((command) => verdict(command, role) !== 'allow');
     expect(afwijkend).toStrictEqual([]);
   });

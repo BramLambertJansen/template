@@ -42,7 +42,7 @@ const bash = (command: string, agent?: string) => ({
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 
-const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
+const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'Explore'];
 
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): no `gh issue` read or lesson form passes any more; a lesson goes through
 // `pnpm issue:leerpunt`. "Refused" means: the replacement refuses it and the role gate asks nothing.

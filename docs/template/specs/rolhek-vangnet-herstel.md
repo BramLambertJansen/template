@@ -31,7 +31,7 @@ a PR title or body is a deliberate false positive under R-ROLE-11 (R-ROLE-10 doe
 
 - Reviewer and unknown subagent (gets the reviewer role): the search rule from AC-1 and AC-2 applies to `gh pr list --search`,
   `gh issue list --search` and `gh api "search/issues?q=…"`.
-- Subagent (tester, developer, docs, architect, reviewer): the refusal message from AC-3; the main session keeps its question to the
+- Subagent (tester, developer, architect, reviewer): the refusal message from AC-3; the main session keeps its question to the
   owner (`gate`).
 - Every role: the comment boundary from AC-4 to AC-6.
 

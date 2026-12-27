@@ -152,7 +152,13 @@ describe('roles', () => {
       expected: 'deny',
     },
     { name: 'architect in code', payload: write('src/api/x.ts', 'x', 'architect'), expected: 'deny' },
-    { name: 'docs in docs/', payload: write('docs/gouden-pad.md', 'x', 'docs'), expected: 'allow' },
+    // CHANGED (shared-agents/AC-14): no agent has the role docs any more; an unknown subagent only reads, so its
+    // docs paths went from allow to deny.
+    {
+      name: 'unknown subagent in docs/',
+      payload: write('docs/gouden-pad.md', 'x', 'general-purpose'),
+      expected: 'deny',
+    },
     { name: 'reviewer writes nothing', payload: write('docs/x.md', 'x', 'reviewer'), expected: 'deny' },
     {
       name: 'developer on a protected path outside voorReview',
