@@ -443,9 +443,9 @@ Deel B — security pairs
   `check-docs` runs, when any role writes it through the role gate, and when `canRecordStatus` checks it, then each
   refuses it as it refuses a new `status: gebouwd` (gebouwd-zonder-nummer/AC-19 and AC-20); `documentInfo` gives no
   valid status for it, and `eigenaarStatus` reads it as no owner status. Test: `test/hooks/expand-security.test.ts`
-- **english-conversion-expand/AC-7** — Changed by spec schaduwmodus-weg (the shadow register is gone, and with it the
+- **english-conversion-expand/AC-7** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by spec schaduwmodus-weg (the shadow register is gone, and with it the
   R-id check of its rows): `.kit/schaduw.json` and `scripts/kit/schaduw.mjs` do not exist, and no file under `scripts/`
-  or `rails/` defines `altijdHard` or `ALTIJD_HARD`. Test: `test/rails/schaduwmodus-weg.test.ts`
+  or `rails/` defines `altijdHard` or `ALTIJD_HARD`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 
 Deel C — statuses everywhere else, concept forms
 
@@ -589,10 +589,10 @@ Deel F — config keys and values
   `aangepast`, the object key `drempel` with its keys `aanpassen` and `verwijderen`, and the kind value `lintregel`
   with `name`, `kind`, `end`, `adjusted`, `threshold`, `adjust`, `remove` and `lint-rule`; the inlined pairs of
   `padtabel.mjs` equal the table. Test: `test/rails/expand-config.test.ts`
-- **english-conversion-expand/AC-40** — Changed by spec schaduwmodus-weg (the shadow register is gone): no reader of
+- **english-conversion-expand/AC-40** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by spec schaduwmodus-weg (the shadow register is gone): no reader of
   `.kit/schaduw.json` remains; `scripts/kit/meting-schaduw.mjs` does not exist, `pnpm meting` accepts no `--schaduw`
   or `--shadow`, and `scripts/kit/template-release.mjs` has no `weigerSchaduw`. Test:
-  `test/rails/schaduwmodus-weg.test.ts`
+  `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 
 Deel G — CLI flags and subcommands
 
@@ -712,9 +712,9 @@ Deel K — R-ids
   maps R-ids inside string and comment tokens through the same entries, so the code part of the rename PR passes; and
   `resolveRuleId` in `test/support/rule-ids.ts` resolves the ids that tests read through the map, so the R-id rename
   PR changes no test (the tests of D17 move to the helper in deel K). Test: `test/scripts/expand-rids.test.ts`
-- **english-conversion-expand/AC-38** — Changed by spec schaduwmodus-weg (`ALTIJD_HARD` and `altijdHard` are gone
+- **english-conversion-expand/AC-38** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by spec schaduwmodus-weg (`ALTIJD_HARD` and `altijdHard` are gone
   with `scripts/kit/schaduw.mjs`, as AC-7 states): no shadow row is checked against R-id prefixes any more. Test:
-  `test/rails/schaduwmodus-weg.test.ts`
+  `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **english-conversion-expand/AC-42** — Given a spec whose AC items or `## ` heading lines differ from the merge-base
   only in R-ids renamed through a `rid-prefix` entry of `.kit/rename-map.json` (`R-WERK-07` on the base and
   `R-WORK-07` in the working tree, or the reverse), with the entry in state `planned`, `both` or `new-only`, when
