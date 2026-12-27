@@ -45,7 +45,7 @@ A test has the class of what it tests. The tables and database functions of the 
 
 **Merging `package.json`.** Three versions are compared: the kit at the old tag, the kit at the new tag, the app. A key outside the free ones (name, version, description, author
 and the like) always has the kit's value, and `check:kit` refuses another one. A free key that only one side changed takes that
-change. A dependency that both changed takes the higher version, and the PR names it. A free key that both changed blocks the update. A script or dependency that the app added stays. A script that a required check runs always equals the
+change. A dependency that both changed takes the higher version, and the PR names it. A free key that both changed blocks the update. A script or dependency that the app added stays. A dependency that the kit drops goes, also when the app had raised it, and the PR names it. A script that a required check runs always equals the
 kit's; an app-side change to it blocks the update.
 
 **Merging the other three.** An app may only add entries to named lists: `allowBuilds`, `trustPolicyExclude` and the release-age
@@ -186,7 +186,7 @@ The first five rows are about kit files.
 | new file, kit or seed | path is free | added |
 | new file, kit or seed | path already used by the app | **block**; the app renames its file |
 | migration changed, deleted or renamed | any | **block**, except a replacement that the release lists (section 9; from 58 piece 4 on) |
-| seed becomes kit | still as at birth | taken over |
+| seed becomes kit | still as at birth, or as the old release has it, or gone | taken over |
 | seed becomes kit | edited | **block**; the app moves its change to the app part, or the owner uses `--take-kit` |
 | kit becomes seed | unchanged | the seed version of the new tag is written once, its hash is the birth hash, and from then on it is the app's |
 | kit becomes seed | edited | **block**, as for any edited kit file |

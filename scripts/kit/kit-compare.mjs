@@ -1,5 +1,6 @@
 // The comparison of check:kit (spec check-kit): an app against the kit release that its birth card names. check-kit.mjs starts it
-// from that release, never from the app. Only `node:` modules and kit-card.mjs. The lines are the table "Edge cases" of the spec.
+// from that release, never from the app. Only `node:` modules, kit-card.mjs and kit-merged.mjs. The lines are the table "Edge
+// cases" of the spec. The plan of an update (spec kit-update) asks the same judgment through differencesOf().
 import { parseArgs } from 'node:util';
 import { blobText, CARD, cardText, checkText, CLASSES_FILE, CORE_SCHEMA, entriesOf } from './kit-card.mjs';
 import { entryProblem, isFile, objectIn, redText, releasedValues, shown, treeEntries } from './kit-card.mjs';
@@ -75,6 +76,9 @@ function fieldLines(field, wanted, found) {
   return [`${CARD}: ${shown(field)} is not what the release gives`];
 }
 
+/** The kit files that a card lists. @param {string} card */
+const kitFilesOf = (card) => [...(entriesOf(cardEntries(card).get('kitFiles'))?.keys() ?? [])];
+
 /** The differences of the card in the result, byte for byte. @param {string} wanted @param {string} found */
 function cardLines(wanted, found) {
   if (wanted === found) return [];
@@ -107,10 +111,10 @@ function ownFileProblem(file) {
 }
 
 /**
- * The lines of the files, in the order of their paths: kit files that differ, shared files that are no plain file, files
+ * The lines of the files by path, in the order of `.sort()`: kit files that differ, shared files that are no plain file, files
  * of the app where none may stand, and the lines of the content of the shared files.
  * @param {{ kit: string[], classes: ReadonlyMap<string, FileClass>, shared: ReadonlyMap<string, readonly string[]> }} lists
- * @param {Map<string, TreeEntry>} released @param {Map<string, TreeEntry>} found
+ * @param {ReadonlyMap<string, TreeEntry>} released @param {ReadonlyMap<string, TreeEntry>} found
  */
 function fileLines({ kit, classes, shared }, released, found) {
   /** @type {Map<string, string>} */
@@ -131,7 +135,7 @@ function fileLines({ kit, classes, shared }, released, found) {
   }
   const lines = new Map(shared);
   for (const [file, problem] of problems) lines.set(file, [`${shown(file)}: ${problem}`, ...(shared.get(file) ?? [])]);
-  return [...lines.keys()].sort().flatMap((file) => lines.get(file) ?? []);
+  return new Map([...lines.keys()].sort().map((file) => [file, lines.get(file) ?? []]));
 }
 
 /** @param {string} gitDir @param {Map<string, TreeEntry>} entries @param {string} file */
@@ -180,10 +184,10 @@ function appMayAddIn(text) {
 }
 
 /**
- * The files, classes and card of the release; `fits` says that its card is the one its own files give.
+ * The files, texts, classes and card of the release; `fits` says that its card is the one its own files give.
  * @param {string} gitDir @param {string} commit
  */
-function readRelease(gitDir, commit) {
+export function readRelease(gitDir, commit) {
   const files = treeEntries(gitDir, commit);
   const card = textOf(gitDir, files, CARD);
   const classesFile = textOf(gitDir, files, CLASSES_FILE);
@@ -197,7 +201,30 @@ function readRelease(gitDir, commit) {
   const fields = cardEntries(card);
   const word = (/** @type {string} */ field) => String(fields.get(field));
   const named = { tag: word('tag'), commit: word('commit'), starter: word('starter'), kit: word('kit') };
-  return { files, card, classes, appMayAdd, tag: named.tag, fits: cardText(named, values, classes) === card };
+  const fits = cardText(named, values, classes) === card;
+  return { files, read: reader(gitDir, files), card, classes, appMayAdd, tag: named.tag, fits };
+}
+
+/**
+ * What a result has that the release does not allow, per path its lines: first the card, then the other paths in the order
+ * of `.sort()`. A path without a difference is not in the map.
+ * @param {object} input
+ * @param {{ files: ReadonlyMap<string, TreeEntry>, read: import('./kit-merged.mjs').ReadText, card: string,
+ *   classes: ReadonlyMap<string, FileClass>, appMayAdd: ReadonlyMap<string, readonly string[]> }} input.release
+ * @param {ReadonlyMap<string, TreeEntry>} input.found the entries of the result
+ * @param {import('./kit-merged.mjs').ReadText} input.read a text of the result
+ * @param {string} input.mainCard the text of the card on `main`
+ * @returns {Map<string, readonly string[]>}
+ */
+export function differencesOf({ release, found, read, mainCard }) {
+  const kit = kitFilesOf(release.card);
+  const { classes, appMayAdd } = release;
+  const shared = mergedLines({ classes, appMayAdd, release: release.read, result: read });
+  const card = read(CARD);
+  if (card === null) throw new Error(`${CARD} is no file`);
+  const onCard = cardLines(expectedCard(release.card, mainCard), card);
+  const files = fileLines({ kit, classes, shared }, release.files, found);
+  return new Map(onCard.length > 0 ? [[CARD, onCard], ...files] : files);
 }
 
 /** What the check leaves alone: the generated files but the core schema. @param {Map<string, FileClass>} classes */
@@ -216,19 +243,10 @@ function compare(call) {
   }
   const found = treeEntries(call.app, call.result);
   const mainCard = textOf(call.app, treeEntries(call.app, call.main, CARD), CARD);
-  const kit = [...(entriesOf(cardEntries(release.card).get('kitFiles'))?.keys() ?? [])];
-  const shared = mergedLines({
-    classes: release.classes,
-    appMayAdd: release.appMayAdd,
-    release: reader(call.release, release.files),
-    result: reader(call.app, found),
-  });
-  const differences = [
-    ...cardLines(expectedCard(release.card, mainCard), textOf(call.app, found, CARD)),
-    ...fileLines({ kit, classes: release.classes, shared }, release.files, found),
-  ];
+  const differences = [...differencesOf({ release, found, read: reader(call.app, found), mainCard }).values()].flat();
   const rest = notCompared(release.classes);
   if (differences.length === 0) {
+    const kit = kitFilesOf(release.card);
     const same = `check:kit: every kit file is the same as in kit release ${tag} (${String(kit.length)} files).`;
     return { status: 0, text: checkText('notice', [same, rest]) };
   }

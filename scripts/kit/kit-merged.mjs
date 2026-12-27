@@ -1,6 +1,7 @@
 // The shared files of check:kit (spec check-kit-shared): what an app may change in a file of class merged, judged by the
 // release that the PR names. kit-compare.mjs calls it. Only `node:` modules and kit-card.mjs. The lines are the table
-// "Edge cases" of the spec, without the path: mergedLines() puts that before each.
+// "Edge cases" of the spec, without the path: mergedLines() puts that before each. The plan of an update (spec kit-update)
+// reads these files by the same rules, so it imports them from here.
 import { isDeepStrictEqual } from 'node:util';
 import { entriesOf, objectIn, shown } from './kit-card.mjs';
 
@@ -16,7 +17,7 @@ import { entriesOf, objectIn, shown } from './kit-card.mjs';
 /** One shared file to judge. @typedef {{ kit: string, found: string, may: readonly string[], input: MergedInput }} Shared */
 
 const RULESET = '.github/ruleset.json';
-const SECTIONS = /** @type {const} */ (['dependencies', 'devDependencies']);
+export const SECTIONS = /** @type {const} */ (['dependencies', 'devDependencies']);
 const FREE_KEYS =
   'name, version, description, author, contributors, license, homepage, repository, bugs, keywords, funding';
 const OWN_RULES = new Set([...FREE_KEYS.split(', '), 'scripts', ...SECTIONS]);
@@ -69,13 +70,13 @@ const checkRules = (ruleset) =>
   listOf(ruleset?.get('rules')).filter((rule) => entriesOf(rule)?.get('type') === 'required_status_checks');
 
 /** The list of the first rule that requires checks. @param {Map<string, unknown> | null} ruleset */
-function requiredChecks(ruleset) {
+export function requiredChecks(ruleset) {
   const [rule] = checkRules(ruleset);
   return listOf(entriesOf(entriesOf(rule)?.get('parameters'))?.get('required_status_checks'));
 }
 
 /** @param {unknown} check @returns {string} */
-function contextOf(check) {
+export function contextOf(check) {
   const context = entriesOf(check)?.get('context');
   return typeof context === 'string' ? context : '';
 }
@@ -111,7 +112,7 @@ function calls(text, name) {
 }
 
 /** The scripts of the kit that a required check, a git hook or the landing runs. @param {Map<string, unknown>} scripts @param {MergedInput} input */
-function tiedScripts(scripts, input) {
+export function tiedScripts(scripts, input) {
   const required = requiredOfRelease(input.release);
   const lines = callingLines(input);
   const command = (/** @type {string} */ name) => String(scripts.get(name));
@@ -176,6 +177,21 @@ function isOlder(version, than) {
   const [own, other] = [numbers(version), numbers(than)];
   const at = own.findIndex((number, index) => number !== other[index]);
   return at !== -1 && (own[at] ?? 0n) < (other[at] ?? 0n);
+}
+
+/** Whether an app may write its own value in this top-level key of package.json. @param {string} key */
+export const isFreeKey = (key) => FREE_KEYS.split(', ').includes(key);
+
+/**
+ * The higher of two versions, or null when they cannot be compared: only x.y.z with x.y.z, and ~x.y.z with ~x.y.z.
+ * @param {string} one @param {string} other
+ * @returns {string | null}
+ */
+export function higherVersion(one, other) {
+  const [, range, version] = VERSION.exec(one) ?? [];
+  const [, otherRange, than] = VERSION.exec(other) ?? [];
+  if (version === undefined || than === undefined || range !== otherRange) return null;
+  return isOlder(version, than) ? other : one;
 }
 
 /** What is wrong with the version of a package of the kit: its kind and line, or null. */
@@ -268,14 +284,14 @@ function hiddenCharacter(text) {
 }
 
 /** The lines that count: all but empty lines and comments. @param {string} text */
-const counting = (text) => text.split('\n').filter((line) => !NO_CONTENT.test(line));
+export const counting = (text) => text.split('\n').filter((line) => !NO_CONTENT.test(line));
 
 /**
  * Each line that counts with the top-level key it belongs to, and the list that it is in: a key that stands bare as
  * `<list>:`, the only form below which an app may add entries.
  * @param {string} text @param {readonly string[]} may
  */
-function keyedLines(text, may) {
+export function keyedLines(text, may) {
   let key = '';
   /** @type {string | null} */
   let list = null;
@@ -292,7 +308,7 @@ function keyedLines(text, may) {
 /** @typedef {ReturnType<typeof keyedLines>[number]} KeyedLine */
 
 /** The entry that a line of a list holds, or null. @param {KeyedLine} keyed */
-function entryIn({ line, list }) {
+export function entryIn({ line, list }) {
   if (list === null) return null;
   const match = (list === 'allowBuilds' ? ALLOW_ENTRY : LIST_ENTRY).exec(line);
   if (match === null) return null;
@@ -375,7 +391,7 @@ function workspaceLines({ kit, found, may }) {
 }
 
 /** The id that a line of a block gives, or null. @param {string} line */
-const idIn = (line) => /^id = "(.*)"$/.exec(line)?.[1] ?? null;
+export const idIn = (line) => /^id = "(.*)"$/.exec(line)?.[1] ?? null;
 
 /**
  * The blocks after the lines of the kit: the first line that does not fit, and the ids that stand there twice.
