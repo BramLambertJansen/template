@@ -6,7 +6,7 @@ namespace: app-lessons
 # Lessons from an app
 
 Ticket 61 of the plan `framework-refactor`, piece 1 (D27, D30, D35, D50, D53; `docs/plans/backlog/app-updates.md` §7 and §11). Decision: [ADR 0127](../adr/0127-stricter-learning-loop.md); no new ADR.
-Ultra: a new write to a public repository, the guard and the sandbox settings of the app. The tester writes the tests of the ACs marked **risk** first; the owner lands the PR. Piece 2 is the marker `kit-lesson:` with its check.
+Ultra: a new write to a public repository, the guard and the sandbox settings of the app. The tester writes the tests of the ACs marked **risk** first; the owner lands the PR. Piece 2 is the marker `kit-lesson:` with its check: [kit-lesson-marker](kit-lesson-marker.md).
 
 Words: the **kit** is the template repository, the **starter** what a release assembles from it, an **app** a repository made from the starter. The **birth card** is `.kit/owned.json` in the app
 ([app-knows-its-kit](app-knows-its-kit.md)); its field `kit` names the kit repository. A path is **of the kit** when it is a key of `kitFiles` or `seedFiles` on the card or of `classes` in `.kit/classes.json`, or a folder above one.
@@ -305,7 +305,7 @@ Not touched: `starter/scripts/kit/pr-merge.mjs`, `starter/github/CODEOWNERS`, `s
 
 ## Out of scope
 
-- The marker `kit-lesson:`, its check and the list of what an update may remove (piece 2, and the update command).
+- The marker `kit-lesson:` and its check ([kit-lesson-marker](kit-lesson-marker.md)), and the list of what an update may remove (the update command).
 - Closing, reopening or labelling from an app; rounds and tokens; a script that searches for a repeat.
 - The same linter on lessons that the kit writes about itself, and on the PR text of an app.
 - `--take-kit`: `kit:update` does not exist yet and gets its line in `lessons.md` when it does.

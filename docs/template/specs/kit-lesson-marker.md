@@ -90,7 +90,7 @@ A spelling of `to-file` counts only when no letter, digit, `_` or `-` follows. E
 |---|---|
 | `Kit-Lesson: #12`, `kit-lesson: TO-FILE` | `report it as a kit lesson.`, `see kit lesson #12` |
 | `kit-lesson:#12`, `kit-lesson:  #12`, `kit-lesson : #12`, `kit-lesson:` | `the kit-lesson marker` |
-| `kit-lesson #12`, `kit-lesson#12`, `kit-lesson=#12`, `kit-lesson = #12`, `kit-lesson 12`, `kit-lesson=12` | `scripts/kit/kit-lesson.mjs`, `/kit-lesson/12`, `kit-lesson-12`, `kit-lesson2.png` |
+| `kit-lesson #12`, `kit-lesson#12`, `kit-lesson=#12`, `kit-lesson = #12`, `kit-lesson 12`, `kit-lesson=12` | `scripts/kit/kit-lesson.mjs` (example), `/kit-lesson/12`, `kit-lesson-12`, `kit-lesson2.png` |
 | `kit-lesson to-file`, `kit-lesson to file`, `kit-lesson: to file`, `kit-lesson: to-files` | `a kit lesson: to file it, run` |
 | `kit-lesson: 12`, `kit-lesson: #0`, `kit-lesson: #012`, `kit-lesson: #12345678901` | `const kitLesson: string`, `kitLesson: 5`, `a kit lesson: 3 parts` |
 | `kit-lesson: https://github.com/o/r/issues/12`, `kit-lesson https://github.com/o/r/issues/12`, `kit-lesson: o/r#12`, `kit-lesson o/r#12` | `.kit-lesson:hover {`, `<div class="kit-lesson">` |
@@ -106,7 +106,7 @@ A spelling of `to-file` counts only when no letter, digit, `_` or `-` follows. E
 
 - `pnpm-workspace.yaml` and `osv-scanner.toml`: a comment line above the own entry.
 - `package.json`: JSON has no comments and a new key is refused, so as an entry of the free key `keywords`: `"kit-lesson: #12"`. That is not beside the workaround; the update still finds it.
-- `.github/ruleset.json`: no place. An own entry is only a check name and an id. The marker goes in the workflow of the app that gives that check.
+- `.github/ruleset.json` (example): no place. An own entry is only a check name and an id. The marker goes in the workflow of the app that gives that check.
 
 ### The reader for the update
 
@@ -120,10 +120,10 @@ A spelling of `to-file` counts only when no letter, digit, `_` or `-` follows. E
 
 ### The texts of the app (binding)
 
-`starter/.claude/repo.md`, "Core", which every kit skill has the agent read, gets this after its present text, as a paragraph of its own:
+`starter/AGENTS.md`, "Hard rules", which every session and agent of an app loads, gets this directly under the rule on `src/core` (not `starter/.claude/repo.md`: that file is at its limit of 2,048 bytes, shared-skills/AC-5). The form in full is in the line that `lint` prints. To stay within the 10,900 bytes of the loaded files (app-extensions/AC-4), `starter/CLAUDE.kit.md` says once instead of twice that GitHub does not enforce the owner boundary; no rule goes:
 
 ```text
-A workaround in app code for a problem of the kit carries a comment on the line above it: `kit-lesson: #<nr>`, or `kit-lesson: to-file` while the kit has no lesson for it. In `package.json` it is an entry of `keywords`. After a space a reason may follow. `pnpm lint` refuses any other form. Put the number in once the lesson is filed; the marker goes together with the workaround.
+- A workaround for a problem of the kit carries the comment `kit-lesson: #<nr>` above it, or `kit-lesson: to-file` while unfiled, and leaves with it (`package.json`: in `keywords`).
 ```
 
 `starter/.claude/skills/deliver/lessons.md`, at the end of point 6, behind "In doubt `yes`: tell the owner.":
@@ -142,31 +142,31 @@ It gets no check. A fault of the kit is repaired in the kit, so there is no work
 
 The reader (`markersIn()`); the lines are typed in the test from the tables above, not made from the pattern:
 
-- **kit-lesson-marker/AC-1** (risk) — Given each right form behind `//`, `/*`, `#`, `--`, `<!--`, `{/*`, `(` and in a JSON text, with and without a space after the comment mark, and with each allowed text behind it, then one marker with its line and lesson and no problem. Test: `test/scripts/lesson-marker.test.ts` (new)
-- **kit-lesson-marker/AC-2** (risk) — Given each text of the column "Refused", then one attempt with `lesson` `null` and problem `form`; also with a line end between the colon and the number. Test: `test/scripts/lesson-marker.test.ts` (new)
-- **kit-lesson-marker/AC-3** (risk) — Given each text of the column "Passes as ordinary text", then no attempt. Test: `test/scripts/lesson-marker.test.ts` (new)
-- **kit-lesson-marker/AC-4** (risk) — Given two right markers on one line, then the second has problem `second` and keeps its lesson; given a wrong one behind a right one, then that has problem `form`. Test: `test/scripts/lesson-marker.test.ts` (new)
-- **kit-lesson-marker/AC-5** — Given LF, CRLF, CR, a byte order mark and no line end at the end of the file, then the line numbers are those of an editor. Test: `test/scripts/lesson-marker.test.ts` (new)
-- **kit-lesson-marker/AC-6** (risk) — Given one line of 1 MB with the word and only spaces behind it, and one with the word repeated, then the reader is done within a second each. Test: `test/scripts/lesson-marker.test.ts` (new)
+- **kit-lesson-marker/AC-1** (risk) — Given each right form behind `//`, `/*`, `#`, `--`, `<!--`, `{/*`, `(` and in a JSON text, with and without a space after the comment mark, and with each allowed text behind it, then one marker with its line and lesson and no problem. Test: `test/scripts/lesson-marker.test.ts`
+- **kit-lesson-marker/AC-2** (risk) — Given each text of the column "Refused", then one attempt with `lesson` `null` and problem `form`; also with a line end between the colon and the number. Test: `test/scripts/lesson-marker.test.ts`
+- **kit-lesson-marker/AC-3** (risk) — Given each text of the column "Passes as ordinary text", then no attempt. Test: `test/scripts/lesson-marker.test.ts`
+- **kit-lesson-marker/AC-4** (risk) — Given two right markers on one line, then the second has problem `second` and keeps its lesson; given a wrong one behind a right one, then that has problem `form`. Test: `test/scripts/lesson-marker.test.ts`
+- **kit-lesson-marker/AC-5** — Given LF, CRLF, CR, a byte order mark and no line end at the end of the file, then the line numbers are those of an editor. Test: `test/scripts/lesson-marker.test.ts`
+- **kit-lesson-marker/AC-6** (risk) — Given one line of 1 MB with the word and only spaces behind it, and one with the word repeated, then the reader is done within a second each. Test: `test/scripts/lesson-marker.test.ts`
 
 The command, on a real git repository with a class file:
 
-- **kit-lesson-marker/AC-7** (risk) — Given a wrong marker in a tracked `.ts`, `.tsx`, `.css`, `.sql`, `.yml`, `.json`, `.sh` and `.html` file and in one without an ending, with class `seed`, with class `merged` and without a class, then the form line for each place in the order of the paths, exit 1; given two on a line, then also the second line. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-8** (risk) — Given the same wrong marker only in a file of class `kit`, one of class `generated`, `.md` and `.MD`, a binary file, a symbolic link to a file outside the repository, a tracked file that is such a link only in the worktree, a submodule and an untracked file, then the green line, exit 0. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-9** — Given `kit-lesson: to-file` and `kit-lesson: #12` in files of the app, then the green line counts both, exit 0. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-10** — Given a wrong marker that is repaired in the worktree and not staged, then green. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-17** — Given a tracked file that is gone from the worktree, then it is passed over and the other files are still judged. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-18** (risk) — Given a `git` in `node_modules/.bin` that stands first in `PATH`, then the script starts the one in the next folder. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-19** — Given a file with a wrong marker during a merge conflict, then each place comes once. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-11** (risk) — Given, in a titled test per cause, no git repository, no `git` on `PATH` (an absolute, empty folder), a class file that is missing, not tracked, no JSON, without an object `classes` or with an unknown class, a tracked name that is not UTF-8, or a folder in the place of a tracked file (that one also fails for root), then the could-not-finish line and nothing else, exit 1. Test: `test/scripts/lesson-marker-command.test.ts` (new)
-- **kit-lesson-marker/AC-12** (risk) — Given a wrong marker in a file whose name holds a line end and then `::error::x`, `##[error]`, an escape character or U+202E, or has 300 characters, then every line of the output starts with `lesson-marker: `, none holds `##[` or a character outside space to `~` except the `…` of a name that was cut, and none repeats text of the refused line. Test: `test/scripts/lesson-marker-command.test.ts` (new)
+- **kit-lesson-marker/AC-7** (risk) — Given a wrong marker in a tracked `.ts`, `.tsx`, `.css`, `.sql`, `.yml`, `.json`, `.sh` and `.html` file and in one without an ending, with class `seed`, with class `merged` and without a class, then the form line for each place in the order of the paths, exit 1; given two on a line, then also the second line. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-8** (risk) — Given the same wrong marker only in a file of class `kit`, one of class `generated`, `.md` and `.MD`, a binary file, a symbolic link to a file outside the repository, a tracked file that is such a link only in the worktree, a submodule and an untracked file, then the green line, exit 0. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-9** — Given `kit-lesson: to-file` and `kit-lesson: #12` in files of the app, then the green line counts both, exit 0. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-10** — Given a wrong marker that is repaired in the worktree and not staged, then green. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-17** — Given a tracked file that is gone from the worktree, then it is passed over and the other files are still judged. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-18** (risk) — Given a `git` in `node_modules/.bin` that stands first in `PATH`, then the script starts the one in the next folder. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-19** — Given a file with a wrong marker during a merge conflict, then each place comes once. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-11** (risk) — Given, in a titled test per cause, no git repository, no `git` on `PATH` (an absolute, empty folder), a class file that is missing, not tracked, no JSON, without an object `classes` or with an unknown class, a tracked name that is not UTF-8, or a folder in the place of a tracked file (that one also fails for root), then the could-not-finish line and nothing else, exit 1. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-12** (risk) — Given a wrong marker in a file whose name holds a line end and then `::error::x`, `##[error]`, an escape character or U+202E, or has 300 characters, then every line of the output starts with `lesson-marker: `, none holds `##[` or a character outside space to `~` except the `…` of a name that was cut, and none repeats text of the refused line. Test: `test/scripts/lesson-marker-command.test.ts`
 
 The real starter and its texts:
 
-- **kit-lesson-marker/AC-13** (risk) — Given the assembled starter as a fresh git repository, then the command is green; with one wrong marker added to `src/shared/app.ts`, then red with exactly that place. Test: `test/scripts/lesson-marker-starter.test.ts` (new)
-- **kit-lesson-marker/AC-14** (risk) — Given the assembled starter with the line `// kit-lesson:#12` added at the end of every text file but `.kit/classes.json`, which must stay JSON (the script still starts then, also with a `package.json` that is no JSON: tried), then the places are exactly the files that `plan()` gives class `seed` or `merged`, without `.md`, and `.kit/owned.json`, which has no class. Test: `test/scripts/lesson-marker-starter.test.ts` (new)
-- **kit-lesson-marker/AC-15** — Given the assembled starter, then `lint` is exactly the command under "Where it runs", and the script has class `kit` and imports only `node:` modules and `kit-card.mjs`. Test: `test/scripts/lesson-marker-starter.test.ts` (new)
-- **kit-lesson-marker/AC-16** — Given `repo.md` and `lessons.md` of the starter, then each holds its text of "The texts of the app" at its place. Test: `test/rails/app-lesson-texts.test.ts`
+- **kit-lesson-marker/AC-13** (risk) — Given the assembled starter as a fresh git repository, then the command is green; with one wrong marker added to `src/shared/app.ts`, then red with exactly that place. Test: `test/scripts/lesson-marker-starter.test.ts`
+- **kit-lesson-marker/AC-14** (risk) — Given the assembled starter with the line `// kit-lesson:#12` added at the end of every text file but `.kit/classes.json`, which must stay JSON (the script still starts then, also with a `package.json` that is no JSON: tried), then the places are exactly the files that `plan()` gives class `seed` or `merged`, without `.md`, and `.kit/owned.json`, which has no class. Test: `test/scripts/lesson-marker-starter.test.ts`
+- **kit-lesson-marker/AC-15** — Given the assembled starter, then `lint` is exactly the command under "Where it runs", and the script has class `kit` and imports only `node:` modules and `kit-card.mjs`. Test: `test/scripts/lesson-marker-starter.test.ts`
+- **kit-lesson-marker/AC-16** — Given `AGENTS.md` and `lessons.md` of the starter, then each holds its text of "The texts of the app" at its place. Test: `test/rails/app-lesson-texts.test.ts`
 
 ## Edge cases
 
@@ -183,7 +183,7 @@ Every line starts with `lesson-marker: `. Green goes to stdout, red to stderr. `
 
 ## Also affects
 
-**Code.** New: `scripts/kit/lesson-marker.mjs`. Changed: `starter/package.json` (`lint`), `.kit/starter.json` (`files`; the class follows from `scripts/**`), `starter/.claude/repo.md`, `starter/.claude/skills/deliver/lessons.md`.
+**Code.** New: `scripts/kit/lesson-marker.mjs`. Changed: `starter/package.json` (`lint`), `.kit/starter.json` (`files`; the class follows from `scripts/**`), `starter/AGENTS.md`, `starter/CLAUDE.kit.md`, `starter/.claude/skills/deliver/lessons.md`.
 Not touched: `starter/github/ruleset.json`, `starter/github/workflows/ci.yml`, `starter/lefthook.yml`, `starter/hooks/guard.mjs` (it knows `pnpm lint` by name), the template's `package.json`, `.claude/gates.json`.
 
 **Existing tests that change, with this spec as the reason** (searched: `eslint/bin/eslint.js`, `max-old-space-size`, `'lint'`, `lessons.md`, `repo.md` in `test/`).

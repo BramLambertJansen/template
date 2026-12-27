@@ -19,7 +19,7 @@ Load the skill before the step: `intake` (every request to build or change somet
 
 ## Hooks and sandbox
 
-- `.claude/hooks/guard.mjs` refuses secrets and `.env` access, hook skipping, pushes to `main`, `gh` merges, committed migrations, generated files and destructive writes outside the worktree; the tester writes only in test paths, the reviewer's Bash is read-only. GitHub does not enforce the owner boundary. The hook and the merge script stop mistakes. The owner reviewing and landing owner-path PRs in the GitHub UI is the real control.
+- `.claude/hooks/guard.mjs` refuses secrets and `.env` access, hook skipping, pushes to `main`, `gh` merges, committed migrations, generated files and destructive writes outside the worktree; the tester writes only in test paths, the reviewer's Bash is read-only.
 - One simple command per Bash call; no `eval`, `sh -c` or `$(...)` as command word. On a refusal read the reason and choose a permitted form; circumvent nothing.
 - Edit `.claude/settings.json` and `.claude/hooks/` only with the owner's approval.
 

@@ -168,3 +168,21 @@ describe('the other texts of the app', () => {
     expect(rules).toMatch(/would help every app is proposed to the kit through the lesson step of `deliver`/);
   });
 });
+
+describe('the marker of a workaround', () => {
+  test('kit-lesson-marker/AC-16: AGENTS.md has the rule directly under the one on src/core', () => {
+    const lines = read('starter/AGENTS.md').split('\n');
+    const core = lines.findIndex((line) => line.startsWith('- `src/core` is closed'));
+    expect(core).toBeGreaterThan(lines.indexOf('## Hard rules'));
+    expect(lines[core + 1]).toBe(
+      '- A workaround for a problem of the kit carries the comment `kit-lesson: #<nr>` above it, or `kit-lesson: to-file` while unfiled, and leaves with it (`package.json`: in `keywords`).',
+    );
+  });
+
+  test('kit-lesson-marker/AC-16: lessons.md says at the end of point 6 when the number comes', () => {
+    const six = lessons().split(' 7. **A skill proposal**')[0] ?? '';
+    expect(six).toMatch(
+      /In doubt `yes`: tell the owner\. Filed: `kit-lesson: to-file` in code becomes `kit-lesson: #<nr>`\.$/,
+    );
+  });
+});
