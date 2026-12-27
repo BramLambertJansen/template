@@ -103,6 +103,7 @@ export function cardIn(text) {
  * @returns {NodeJS.ProcessEnv}
  */
 export function withoutNamedHooks(env, read) {
+  /** @type {Buffer} */
   let listed = Buffer.alloc(0);
   try {
     listed = read(['config', '-z', '--name-only', '--get-regexp', '^hook\\.']);
