@@ -124,8 +124,9 @@ async function answerTakenAddress(ctx: HookContext, facts: SessionFacts, mailing
   return ctx.json({ status: true });
 }
 
-// The session behind an MFA check. Better Auth also answers null when reading the session failed, so null is a refusal
-// here and not left to the endpoint: its own second read could succeed and would skip the check. Same 401 as Better Auth.
+// The session behind an MFA check. The guard (session-guard.ts) already refuses a failed read; this is the second net.
+// Null is a refusal here and not left to the endpoint: its own second read could succeed and would skip the check.
+// Same 401 as Better Auth.
 async function requiredSession(ctx: HookContext): Promise<SessionFacts> {
   return (await currentSession(ctx)) ?? fail('UNAUTHORIZED', 'UNAUTHORIZED', 'Unauthorized');
 }
