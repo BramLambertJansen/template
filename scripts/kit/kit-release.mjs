@@ -1,6 +1,6 @@
 // What check:kit and kit:update share: fetch a kit release from the starter repository and judge it before any of its code
 // runs (specs check-kit and kit-update). Only `node:` modules and kit-card.mjs.
-import { Buffer } from 'node:buffer';
+import { Buffer, isUtf8 } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -103,14 +103,20 @@ export function cardIn(text) {
  * @returns {NodeJS.ProcessEnv}
  */
 export function withoutNamedHooks(env, read) {
-  let listed = '';
+  /** @type {Buffer} */
+  let listed = Buffer.alloc(0);
   try {
-    listed = read(['config', '-z', '--name-only', '--get-regexp', '^hook\\.']).toString('utf8');
+    listed = read(['config', '-z', '--name-only', '--get-regexp', '^hook\\.']);
   } catch (error) {
     if (!saysNo(error)) throw error;
   }
+  // Such a name cannot be passed on, so it cannot be turned off either.
+  if (!isUtf8(listed)) throw new Error('a hook whose name is not UTF-8');
   // `hook.<name>.<key>`: a name can hold dots, and a key of `hook` itself names no hook.
-  const keys = listed.split('\0').filter((key) => key.indexOf('.') !== key.lastIndexOf('.'));
+  const keys = listed
+    .toString('utf8')
+    .split('\0')
+    .filter((key) => key.indexOf('.') !== key.lastIndexOf('.'));
   const names = [...new Set(keys.map((key) => key.slice('hook.'.length, key.lastIndexOf('.'))))];
   if (names.length === 0) return env;
   const from = Number(env['GIT_CONFIG_COUNT'] ?? 0);
