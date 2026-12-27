@@ -106,7 +106,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       has `base main, draft true` instead of `base main`, and the command ` -F draft=true` before ` --jq`. The second form gets
       no rule of its own in the role gate: no allow, no question and no new refusal (R-ROLE-10). A prompt is no control here:
       `pnpm pr:create` opens a PR without one too, and the owner decides at the merge. A prompt the owner declines, for either form, is
-      a stop, never a reason to try the other. The role gate does not refuse the MCP tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3311`
+      a stop, never a reason to try the other. The role gate does not refuse the MCP tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3361`
       for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
       `head` the checked-out branch, `draft` true or left out; the permission prompt of that tool stays.
     - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
