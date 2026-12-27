@@ -16,6 +16,145 @@ notes are still open.
 
 Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 
+## [0.6.0] - 2026-12-27
+
+### Added
+
+- App code that works around a problem of the kit carries `kit-lesson: #<nr>`, or `kit-lesson: to-file` while the kit has no lesson for it (spec `kit-lesson-marker`). `pnpm lint` of the app refuses any other form and names the file and the line, so that a later update can list the workarounds that may go. A workaround without a marker is not seen.
+- An agent in an app made from the starter files a problem of the kit itself with `pnpm issue:leerpunt`, or adds to an open lesson (spec `app-lessons`). The kit is public, so a check first refuses the name of the app, foreign links, email addresses, secrets, paths of the app and stack traces. When GitHub refuses, the lesson stays in the PR of the app. The guard lets only the exact forms through, and refuses every other way to write an issue or comment in the kit. Never sent from a real app yet.
+- `scripts/bootstrap.sh` of an app from the starter checks the minimum Claude Code version: with an older or unreadable version it prints a ✗ line with the minimum and stops with exit 1, before it trusts or installs anything. Without `claude` on the path it goes on.
+- An app gets a PR from Renovate when a newer kit release is out, and no more PRs on versions that only the kit may change (`renovate.json` of the starter, spec check-kit-shared, "Renovate in the app"). The PR is a notice and is not landed.
+- `pnpm ratchet` refuses a tracked file or directory name that the sandbox hides: `secret` anywhere in it, or `.env` and `.env.<x>`, in any case and at any depth; only `.env.example` in the root passes (channel `hidden-names`, `scripts/kit/hidden-names.mjs`, lesson #1786). Such a name made bringing in main and pushing fail.
+- Stay signed in on this device: a box on the sign-in screen gives a session without an idle time, up to the 7 days. Never for an admin role, and an app can switch it off (spec `stay-signed-in`, `src/core/api/auth/stay-signed-in.ts`). `GET /api/me` also gives `staySignedIn`; new migration `kit_stay_signed_in`.
+- `pnpm kit:update template-v<x.y.z>` in an app made from the starter shows what an update to a newer kit release would do to each file, the merge of the four shared files included, and every reason why it cannot, all at once, judged with the rules of `check:kit`. It fetches both releases from the starter repository, runs no code of a release before it has judged it, and writes nothing in the app (spec `kit-update`, `scripts/kit/kit-update.mjs`). This is the first release that holds the command, so an app that starts from it can take the next one.
+- `pnpm kit:update template-v<x.y.z> --apply` puts the update on the new branch `kit-update/<tag>`: one commit that is exactly the plan and that `check:kit` of the new release accepts, or nothing changes. The own branch, worktree and index stay as they are. The files that have to be made again are named with their commands. In an app the guard lets the plan be shown and asks before every other form of the command (spec `kit-update-apply`). Every git call that reads or writes objects allows no protocol, so a partial clone does not fetch a missing object with the settings of the repository.
+- An app and a kit release can no longer pick the same database name or migration version by accident: `check:migrations` refuses, in an added migration of an app, a name that starts with `kit_`, a name the kit already has (`scripts/kit/kit-names.json`) and a version that ends in 60 to 99; an added migration of the kit needs `kit_` names (or listed ones) and such a version. A migration that is already on `main` is not judged, and one that a kit release or the template brings unchanged is exempt (spec `kit-names`).
+- An app made from the starter can finish a PR with a migration without docker: `pnpm schema:from-ci` takes `db/schema.snapshot.sql` and `src/api/db/schema.ts` from the log of the red `check:snapshot` on the pushed commit and writes them (spec `kit-schema-from-ci`, ADR 0131, `starter/scripts/kit/schema-from-ci.mjs`). `check:snapshot` prints them there in CI, and the guard lets the bare command through, outside the sandbox. The green `check:snapshot` after the next push is the proof.
+
+### Changed
+
+- The role gate reads the options of an in-place edit by `sed` and `perl` letter by letter, also abbreviated ones (spec `gate-launchers`).
+- The role gate reads each command also with a reader that follows quotes, substitutions, here-documents and comments nested in each other as bash does
+  (`rails/hooks/lib/shell-exact.mjs`, spec `gate-launchers`). It refuses a text that it cannot follow for sure, for every role, and names the reason
+  and a route; `docs/operations/gate-limits.md` has the two forms that daily work can meet.
+- `CLAUDE.md` says how the main session changes files in the repo: with Edit or Write, or with the command that generates them. Its own script may make one
+  mechanical change over many files, but never on a file where Edit asks the owner or is refused (spec writing-repo-files, #1638).
+- The landing script and the ruleset script of an app (`scripts/kit/pr-merge.mjs`, `scripts/github-ruleset.mjs`) start `gh` and `git` only from the absolute folders of PATH that are no `node_modules/.bin`, and `gh` asks github.com. The landing script accepts only an origin on github.com (spec `kit-script-input`).
+- `check:migrations` and `check:secdef` print every finding on one line: an unusual character in a file name, or a control character in a name from the SQL, is shown as `\u{…}`. A check that stops on an error prints its heading and one line with the error.
+- The spec template says that the absence of something that was removed is no acceptance criterion, unless that absence protects something (`docs/specs/_template.md`, ADR 0100)
+- A cloud session without the GitHub MCP tool can still open a PR when the branch changes `scripts/`, `rails/` or a host file: the `pr:create` refusal and the recipe card also name one fixed `gh api` command (#1785).
+- In an app `pnpm pr:merge` now leaves more PRs to the owner: one that touches a file of the kit (`.kit/owned.json` on `main`), the folders of the kit, `src/shared/roles.ts`, the registration of the account module or the security lists of the app (`test/security/app/`, `db/tests/app/`), also for an ordinary added row, and one that removes or renames a test. Without a readable `.kit/owned.json` on `main` it lands nothing (spec `app-landing-floor`, `scripts/kit/pr-merge.mjs`).
+- The tests of the account module are `kit` (spec account-module, "Closing (PR 7)"; `.kit/starter.json`, `test/starter/account-classes.test.ts`). They take paths, texts, role labels and limits from the app and the kit.
+- `loginRequiresMfa` is a required field of `AuthConfig` (`src/core/api/auth/options.ts`).
+- The web examples in the golden path, the starter golden path and the skill `new-screen` point to the files feature.
+- The example links of the design system to the account screens follow `accountPaths` (`src/web/features/design-system/`): with an own path they led nowhere.
+- Login comes from core (spec account-module, PR 6): `LoginPage` with `accountRoutes.login`, with the second step, enrolment and recovery codes. Screen, notices, return path, answers and order of steps are the same for an app that sets nothing. The last screens of the account module are now in core.
+- `INVALID_CREDENTIALS`, `INVALID_TOTP` and `INVALID_BACKUP_CODE` are core error codes, with their texts in `src/core/web/copy/errors.ts`, and `loginInput`, `totpInput` and `backupCodeInput` are in `src/core/shared/account/schemas.ts`.
+- The login policy is fixed: core makes it from `devLogin.roles`, and MFA is asked of every role with `beheer`.
+- The server does not start when the app, or one of its routes, has another role registry than `devLogin`, or when the app has none.
+- New for an app: own texts of the groups `login`, `totp`, `backupCode` and `totpSetup` through `overrideTexts`. `route-guard` has no exception by file name any more.
+- The guard of an app asks before a `git commit` or `git push` when a file that decides what the git hooks start is not that of `origin/main`, and names the files: lefthook, `pnpm` and `mise` files, ESLint and Prettier config, the scripts of the hooks, and three scripts and the key `prettier` of `package.json`. A branch that is only behind `main` does not ask (spec `starter-guard-commands`, `starter/hooks/guard.mjs`).
+- A commit or push behind, or at the same time as, a command on the same line that is not on a short free list (`git add`, reading, checks, plain writes) is refused: use two calls.
+- A `fetch`, `pull` or `push` whose destination can be `main` or `origin/main` is refused in every spelling, also by a pattern, `--refmap` or `--stdin`.
+- `xargs` with a program is refused unless its names come from a list the guard knows, such as `git ls-files`, `grep -l` or `find`, or stand there literally in an `echo`.
+- `node scripts/x.mjs` and `bash scripts/x.sh` ask when `package.json` starts that file under a name that asks as `pnpm <name>`.
+- The options of `sed`, `cp`, `mv`, `install` and `ln` are judged in every form (shortened long names, `-I`, `-vt<dir>`, `perl` in-place behind digits), and a path is followed link by link.
+- A long option of `git` counts by every start of its name, a backslash in a `git` path counts as a pattern, and a `trailer.*` key asks.
+- The minimum Claude Code version for work on the template is 2.1.314 (was 2.1.295). `scripts/doctor.sh` gives a ✗ and exit 1 for an older version and `werkstraat session-start` reports it; both messages now name the minimum itself (spec `rolhek-dicht` AC-3).
+- In `.github/workflows/ci.yml` the four shared blocks (toolchain, cage script, pnpm store path and cache) stand once, with YAML anchors; jobs, check names and what runs
+  are unchanged (spec `workflow-shared-steps`). Tests that read `ci.yml` write the aliases out with `test/rails/workflow-text.ts`.
+- The skill `deliver`, for template and app, leaves a red check on another commit than the head of the PR alone: no log, no fix, wait for the checks of the head. A run that a newer push
+  cancelled can report `failure`, and an agent then looked for a cause that was not there (deliver/AC-28, lesson #1120).
+- `pnpm check:floor` no longer accepts a base with only the first eight floor outcomes: that exception was for the branches open when `agent-boundaries` and `data-access` came in. No release has such a list (`scripts/kit/floor-gate.mjs`, spec `floor-gate` AC-8).
+- `AGENTS.md` is shorter: the database and frontend rules and part of the API rules (contract form, error output, Postgres errors) stand in the path rules of their folder (`.claude/rules/database.md`, `web.md`, `api.md`), and one line points there. In the template `AGENTS.md` may no longer grow against the merge base with `main` (`docs:AGENTS.md:growth`, `scripts/kit/leesbudget.mjs`, R-DOC-06); an app gets no such check.
+- The own account and the email confirmation come from core (spec account-module, PR 5): `AccountPage` with `accountRoutes.account` and `EmailConfirmPage` with `accountRoutes.emailConfirm`. The six other `/me` routes, their services, contracts and schemas are in core too, and `Section` is part of the base kit. Screens, links in the mails, answers and order of steps are the same for an app that sets nothing.
+- `WRONG_PASSWORD`, `SESSION_NOT_FRESH` and `EMAIL_LINK_INVALID` are core error codes, with their texts in `src/core/web/copy/errors.ts`, and `me:update` is a permission of the kit.
+- The server does not start when an app replaces an account service of the kit (`invitations`, `profile` or `sessions`).
+- New for an app: the paths `account` and `emailConfirm` in `defineAccountPaths`, and own texts of both screens through `overrideTexts`. A changed path also needs the route file renamed, and confirmation links that are still open point to the old path and stop working.
+- The message of `check:kit` on a PR that goes to a newer kit release, and the note on the Renovate PR that reports such a release, name the command: `pnpm kit:update <tag> --apply` on a new branch from `main`. The guides for a new app name it too (spec `kit-update-apply`).
+- The secret scan runs on Betterleaks 2.0.3, in the pre-commit hook and in the job `secrets` (spec `ci-bewijs`, AC-4 and AC-11 to AC-18). The job now also
+  scans what a merge commit adds, and the scan never sends a found secret to its provider, whatever the environment says.
+- An app made from the starter can take a kit release with a database migration that is older than its own newest one: `check:migrations` lets it through, and asks no reason of it, when the birth card `.kit/owned.json` has it with the same path and value (spec `kit-migrations`, `scripts/kit/check-migrations.mjs`). It counts only together with a green `check:kit`. An own migration must still be the newest, and the message says which of the two it is.
+- `check:snapshot` says it when the build in version order fails, and advises a newer timestamp only for a migration of your own that is not on `main` yet. In an app from the starter its messages say that a clash with a migration of the kit waits for the kit.
+- In the starter repository `check:kit` no longer passes with `NOT CHECKED`: it assembles the kit tag that the birth card names and wants exactly that tree (spec `check-kit-starter`). Every PR there that changes something else than a kit release is red. It works there from the release after the one that brings it; nothing changes in an app.
+
+### Fixed
+
+- When a mail of an email change cannot be sent, the request and the confirmation of the first link answer 500
+  `INTERNAL_ERROR` and nothing about the account changes (spec `eigen-account`, `src/core/api/auth/mail-outcome.ts`). A
+  first link that got this answer is used up; the user requests the change again.
+- The login page no longer calls a correct code or password wrong: after an accepted code a retry goes on without sending the code again, an ended sign-in or session returns to the password form with that notice, and a TOTP enrolment that cannot start shows the real error.
+- `check:kit` does not start in the public starter repository. Likely, not proven: GitHub blocks `pull_request_target` by default in public repositories since 2 December 2026. As a required check it then stops every PR. `docs/landing-boundary.md` ("When check:kit does not start") and the guide for a new app now say which setting the owner can try, before the ruleset, and what to do when it does not help. An existing public app: look whether `check:kit` stands on your PRs.
+- Another window of the same browser notices a sign-out or sign-in at once, also while it stays visible, and drops the
+  data of the previous user (spec `idle-sign-out`, `src/core/web/account/other-window.ts`, #1657).
+- An account action whose session cannot be read is refused before it does anything (spec
+  `accountstatus-en-laatste-login`, AC-11 to AC-28, `src/core/api/auth/session-guard.ts`). The answer is 500
+  `FAILED_TO_GET_SESSION`, no longer 401, and the user stays signed in.
+- A second sign-in step that started with a session creates no other session when that session is gone or cannot be read
+  halfway (spec `accountstatus-en-laatste-login`, AC-29 to AC-38, `src/core/api/auth/account-lifecycle.ts`). The answer is
+  401 `UNAUTHENTICATED`; the user signs in again.
+
+### Documentation
+
+- The page on how agents work (`docs/operations/agent-doorloop.md`) follows the steps of a piece of work and opens with a table per route: lite, full and
+  ultra. Measuring, the limits of the role gate and the upkeep of shared skills and agents moved to pages of their own: `measurements.md`, `gate-limits.md`
+  and `maintaining-skills.md` in `docs/operations/`. No rule changed.
+- The start guide (`START-NIEUWE-APP.md`, `docs/nieuwe-app.md`) makes a new app from `BramLambertJansen/app-starter` instead of from the template, and the
+  preflight of `scripts/kit/nieuwe-app.mjs` checks the starter. The steps for an app made from the template itself, also "Een template-update
+  binnenhalen", are in `docs/operations/template-app.md`.
+
+### When updating
+
+- `pnpm pr:merge` accepts the origins `git@github.com:<owner>/<repo>`, and `https://` or `ssh://` URLs with the host `github.com` and no port, each with or without `.git`. Every other form is refused; `git remote set-url origin` with an accepted form solves it.
+- An app that calls `/api/auth/change-email` itself handles a 500 `INTERNAL_ERROR`.
+- `.github/CODEOWNERS` is yours, so an update leaves it alone. Add a line with your account for `/.kit/`, `/src/core/`, `/scripts/kit/`, `/rails/`, `/db/init/`, `/src/shared/roles.ts`, `/src/shared/account.ts`, `/src/web/lib/account.ts`, `/test/security/app/` and `/db/tests/app/`. `pnpm pr:merge` refuses these paths without the lines too.
+- The tests of the account module are kit from now on. By pattern, in `e2e/`: `account*.spec.ts`, `backup-codes.spec.ts`, `eigen-account*.spec.ts`, `lijstpagina*.spec.ts`, `login-idle-sign-out.spec.ts`, `login-password-visibility.spec.ts`, `login-second-step.spec.ts`, `mail-outbox.spec.ts`, `me-export.spec.ts`, `rate-limit.spec.ts`; in `src/`: `shared/contracts/accounts-cursor.test.ts`, `web/account*.test.tsx`, `web/email-change-mail-failure.test.tsx`, `web/refresh-failure.test.tsx`, `web/session-expiry.test.tsx`; in `test/`: `api/account*.test.ts`, `api/e-maillengte.int.test.ts`, `api/eigen-account*.int.test.ts`, `api/me*.int.test.ts`, `api/mail-outbox*.int.test.ts`, `api/review-transactions.int.test.ts`, `ui/typografie-en-layout.test.ts`. An update takes over an untouched file and stops on an edited one.
+- Of an edited test of the account module take the kit version when your edit was only a text, path, role or heading. Move an own case to a file with a name outside the patterns of the note above, for example `src/web/own-account-rule.test.tsx`.
+- Four new files are of the app: `e2e/start-screens.spec.ts`, `src/web/profile-menu.test.tsx`, `src/web/files-refresh-failure.test.tsx` and `test/api/files-export.int.test.ts`. An app with other start screens, another menu or no files feature changes or deletes them, and moves its edits of the same cases there.
+- Kit helpers for tests changed. `openAccount` is gone from `e2e/support/eigen-account.ts`: open `accountPaths.account` with `page.goto`, or take the function over from `e2e/start-screens.spec.ts`. `signIn` there ends when the login path is left and no longer waits for the profile menu: a test that needs the menu waits for it itself. `createTestApp` in `test/auth/harness.ts` always uses the highest limits (`RATE_LIMIT_MAX`): an own test of a lower limit calls `buildApp` with its own `rateLimits`.
+- An own call of `createAuth` passes `loginRequiresMfa`: `createLoginPolicy(roles, withUser)` where users sign in, `() => Promise.resolve(false)` in a script that handles no sign-in.
+- The account screens render inside the layout of the app, so a layout that shows nothing without an answer of its own API turns the kit unit tests of those screens red. Report that to the template instead of editing the test.
+- Something of its own on the login page, such as a link, has no place there any more: the page of core has no slot.
+- Delete `src/web/features/login/`, and make `src/web/routes/login.tsx` the thin form, `createFileRoute('/login')({ ...accountRoutes.login, component: LoginPage })`.
+- Delete `login-policy.ts` with its test in `src/api/`, and drop `loginRequiresMfa` with its import from `src/api/server.ts`. A configuration built in a variable first gives no type error, but an own policy has no effect any more. Its answer never demanded MFA. A policy that throws did refuse the sign-in, and that refusal is gone.
+- A role that must use MFA gets `beheer: true` in `src/shared/roles.ts` and a migration with `select app.register_role('<role>', true);`. It then passes every admin check in the database, the audit log included. MFA without admin rights does not exist.
+- Pass the same `roles` to `createApp` and `devLogin`, otherwise the server does not start.
+- Remove `INVALID_CREDENTIALS`, `INVALID_TOTP`, `INVALID_BACKUP_CODE`, `WRONG_PASSWORD`, `SESSION_NOT_FRESH` and `EMAIL_LINK_INVALID` from `src/shared/errors.ts`: with them the API does not start. Remove their texts from `src/web/copy/errors.ts`, and the groups `login`, `totp`, `backupCode`, `totpSetup`, `account` and `backupCodes` from `src/web/copy/ui.ts`; an own wording goes in the second argument of `overrideTexts`.
+- Take `loginInput`, `totpInput`, `backupCodeInput`, `changePasswordInput`, `changeEmailInput` and `generateBackupCodesInput` from `src/core/shared/account/schemas.ts` and delete `src/shared/schemas/auth.ts`.
+- Delete `src/web/lib/auth.ts`, or keep it when an own screen uses it.
+- Delete these tests of the app, the kit brings them from core: `auth.test.ts`, `account-length-messages.test.ts`, `backup-code-input.test.ts` and `login-email-length.test.ts` in `src/shared/schemas/`.
+- Of the update notes of 0.5.0 these no longer hold, because the login page comes from core: the change for `sessie=verlopen` in `login.tsx`; `href` in `login.tsx` and in the login queries of the app; and `src/web/lib/auth.ts` as the import for own screens, which is now `createAuthApi` of `src/core/web/lib/auth.ts`.
+- The guard comes with the kit (`.claude/hooks/guard.mjs`): nothing to do. Until the update is on `main` and fetched, each commit and push on its branch asks when it changes a file that decides what the git hooks start.
+- Update Claude Code to 2.1.314 or newer before you work in a checkout with `scripts/doctor.sh`; from 2.1.295 to 2.1.313 that script passed before and now fails, and `scripts/bootstrap.sh`, which runs it, stops there.
+- An app made from the template itself that changed the steps for the toolchain, the cage script or the pnpm store in `.github/workflows/ci.yml`: put the change at the anchor (`&name`) when every job may get it, or write the step out in the one job that differs. Tests that read `ci.yml` know only the four forms used there (`- &name`, `- *name`, `run: &name |`, `run: *name`).
+- The minimum Claude Code version is not checked by itself in a clone that was already set up: run `scripts/bootstrap.sh` again, or update Claude Code to 2.1.314 or newer.
+- Install the Renovate app (https://github.com/apps/renovate) for the repository of the app, if it is not there yet: `docs/landing-boundary.md`, "Setup", step 6.
+- An app with an own way of signing in or out removes the key `app-last-input` after it succeeds, with `clearIdleKey`
+  from `src/core/web/lib/idle-clock.ts`; without that the other windows only notice on return to the tab or at their next
+  activity report.
+- An app made from the template itself renames a tracked file or directory with `secret` in its name, or named `.env` or `.env.<x>` (other than `.env.example` in the root): `pnpm ratchet` is red on it, and it cannot go into the baseline.
+- An app made from the template itself that adds a read refusal to `.claude/settings.json`, for example for a new top-level directory, adds a sample path to `test/rails/hidden-names.test.ts`.
+- Add `export const STAY_SIGNED_IN = true;` to `src/shared/account.ts`, or `false` to not offer it.
+- Pass `staySignedIn: STAY_SIGNED_IN` to `runServer` in `src/api/server.ts` (without it the app does not compile) and to `createAccountWeb` in `src/web/lib/account.ts` (without it the box is not shown).
+- Setting `STAY_SIGNED_IN` to `false` later signs out everyone who chose to stay signed in.
+- Going back from this release to an older version of the app: that one accepts a long session of someone who became an admin until its cleanup and the idle time end it.
+- First move an own section of the account page to a route of its own: the page of core does not show it.
+- Delete `src/web/features/account/`, `me.ts` in `src/api/routes/` with its import and six names in `src/api/app.ts`, and `me.ts` in `src/shared/contracts/` with its six contracts in `src/shared/contracts/index.ts`.
+- `section.tsx` in `src/web/ui/` is kit and goes with the update: own code that imports `#web/ui/section.tsx` takes `Section` from `#web/ui/index.ts`.
+- Make `src/web/routes/_app/account.tsx` the thin form, `createFileRoute('/_app/account')({ ...accountRoutes.account, component: AccountPage })`, and `email-bevestigen.tsx` there the same with `accountRoutes.emailConfirm` and `EmailConfirmPage`.
+- Reduce `src/api/services.ts` to `AppServices extends AccountServices` with the services of the app only, and return `{ ...createAccountServices(auth), files }`. With an own `invitations`, `profile` or `sessions` the server does not start, also when the app only added a function to one: such a function goes to a group with a name of its own.
+- Remove the row `me:update` from `ownPermissions` in `src/shared/permissions.ts`: with it API and web do not start. Give an own role that stood in it `me:update` through `kitGrants`, otherwise it loses its account page without an error.
+- Delete these tests of the app, the kit brings them from core: `me.test.ts` and `me-sessions.test.ts` in `src/shared/contracts/`, `change-password.test.ts` in `src/shared/schemas/`, `sessions-typografie.test.tsx` in `src/web/features/account/`. The kit also brings `account-deel2.test.tsx` and `refresh-failure.test.tsx`, now in `src/web/`: delete them in `src/web/features/account/`.
+- In `email-length.test.ts` in `src/shared/` import `changeEmailInput` from `#core/shared/account/schemas.ts`.
+- In `permissions.test.ts` in `src/shared/` the row `me:update` leaves the table `own`; an own role that stood in it goes to `ownRoles`.
+- Betterleaks 2.0.3 has new rules. Before you land the update, scan the whole history of the app once with it, on the branch of the update:
+  `mise exec -- betterleaks git -c scripts/kit/betterleaks.toml --revision "HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false --ignore-file=`.
+  First check that the clone is whole: `git rev-parse --is-shallow-repository` says `false`; otherwise `git fetch --unshallow origin`, or the scan misses the old commits.
+  A real secret: revoke it. A false report: do not land the update and report it as a kit lesson, because otherwise the job `secrets` on `main` stays red.
+- After the update every machine needs Betterleaks 2.0.3. The first commit installs it by itself; when that fails the pre-commit hook refuses the commit, until
+  `mise install` or, in a cloud session, `bash scripts/cloud-setup.sh` has run.
+- An own Renovate PR that moves only `betterleaks` to version 2 can be closed: without this update it turns every commit red.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added
