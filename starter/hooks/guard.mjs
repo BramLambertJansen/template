@@ -2366,12 +2366,12 @@ function launcherPlan(cmd, env) {
 // `pnpm kit:update <tag>` shows what an update would do; with more it puts it on a new branch (spec kit-update-apply).
 // What passes is written out: the whole line, in the root of the checkout. Every other form asks.
 const KIT_PLAN = /^(pnpm kit:update|node scripts\/kit\/kit-update\.mjs) template-v(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/;
-const KIT_WRITER = /(^|\/)scripts\/kit\/(kit-update|kit-plan-apply)\.mjs$/i;
+const KIT_WRITER = /(^|\/)(kit-update|kit-plan-apply)\.mjs$/i;
 
 /** @param {Env} env */
 const showsKitPlan = (env) => KIT_PLAN.test(env.bareLine ?? '') && env.ownRoot?.() === true;
 
-/** A script of `kit:update`, known by its real path. @param {Cmd} cmd @param {Env} env @returns {string | null} */
+/** A script of `kit:update`, known by the file name of its real path, in any folder. @param {Cmd} cmd @param {Env} env @returns {string | null} */
 function kitUpdateReason(cmd, env) {
   if (showsKitPlan(env)) return null;
   const script = cmd.args.map((w) => realResolve(resolve(env.cwd, w.t))).find((file) => KIT_WRITER.test(file));

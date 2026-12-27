@@ -181,7 +181,7 @@ function noAnswer(/** @type {App} */ { asked: tag, apply }) {
     return new Refusal(`the update code of ${tag} could not finish, so there is no plan. Run it again. ${look}`);
   }
   return new Refusal(
-    `the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: run this again. ${look}`,
+    `the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. ${look}`,
     '',
   );
 }
@@ -207,8 +207,8 @@ function updateCode(dir, app) {
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: 64 * 1024 * 1024,
   });
-  const { status, stdout } = run;
-  if ((status !== 0 && status !== 1) || !stdout.startsWith('kit:update: ')) throw noAnswer(app);
+  const { error, status, stdout } = run;
+  if (error !== undefined || (status !== 0 && status !== 1) || !stdout.startsWith('kit:update: ')) throw noAnswer(app);
   return { status, text: stdout };
 }
 
@@ -229,7 +229,7 @@ function launch(args) {
   const app = appOf(tag, words);
   const dir = temporaryFolder(app.root);
   try {
-    return updateCode(dir, app);
+    return { ...updateCode(dir, app), app };
   } finally {
     try {
       rmSync(dir, { recursive: true, force: true });
@@ -239,14 +239,20 @@ function launch(args) {
   }
 }
 
-// No `import.meta.main` around this: a Node that does not know it would do nothing and end with 0. Nothing imports this.
-try {
-  const { status, text } = launch(process.argv.slice(2));
-  process.stdout.write(text);
-  process.exitCode = status;
-} catch (error) {
-  // Nothing of what git or Node said.
-  const { message, end } = error instanceof Refusal ? error : new Refusal(UNFINISHED);
+/** One line on stderr, and exit code 1. */
+function refuse(/** @type {Refusal} */ { message, end }) {
   process.stderr.write(`✗ kit:update: ${message}${end}\n`);
   process.exitCode = 1;
+}
+
+// No `import.meta.main` around this: a Node that does not know it would do nothing and end with 0. Nothing imports this.
+try {
+  const { status, text, app } = launch(process.argv.slice(2));
+  process.exitCode = status;
+  // Nobody reads it, or the disk behind it is full: the answer is lost, which is the same as none.
+  process.stdout.on('error', () => refuse(noAnswer(app)));
+  process.stdout.write(text);
+} catch (error) {
+  // Nothing of what git or Node said.
+  refuse(error instanceof Refusal ? error : new Refusal(UNFINISHED));
 }

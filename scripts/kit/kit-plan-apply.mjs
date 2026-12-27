@@ -8,6 +8,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { blobs, gitBytes, shown, treeEntries } from './kit-card.mjs';
 import { isPlain } from './kit-plan.mjs';
+import { gitAnswer, withoutNamedHooks } from './kit-release.mjs';
 import { answer, calledWith, comparedWith, madeAgain, newTag, planLines, planOf } from './kit-plan-read.mjs';
 import { planShown, Stop } from './kit-plan-read.mjs';
 
@@ -110,21 +111,32 @@ function judged(/** @type {Call} */ call, /** @type {string} */ commit) {
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (run.status !== 0 || !run.stdout.startsWith('check:kit: ')) throw new Error('check:kit does not pass the commit');
+  if (run.error !== undefined || run.status !== 0 || !run.stdout.startsWith('check:kit: '))
+    throw new Error('check:kit does not pass the commit');
 }
 
 /** The objects of the commit, packed there and unpacked here. Either call that fails ends the run. */
-function brought(/** @type {Call} */ call, /** @type {string} */ commit) {
+function brought(/** @type {Call} */ call, /** @type {string} */ commit, /** @type {Changes} */ { writes }) {
   const wanted = `${commit}\n^${call.head}\n`;
   const pack = gitBytes(['--git-dir', call.releases, 'pack-objects', '-q', '--revs', '--stdout'], wanted);
-  gitBytes(['--git-dir', call.app, 'unpack-objects', '-q'], pack);
+  gitBytes(['-c', 'core.fsync=all', '--git-dir', call.app, 'unpack-objects', '-q'], pack);
+  // unpack-objects skips an object that is there already, also one that an earlier crash left damaged.
+  const held = blobs(
+    call.app,
+    writes.map((write) => write.oid),
+  );
+  if (!writes.every((write, at) => held[at]?.equals(write.bytes))) throw new Error('the app holds other content');
 }
 
 /** The branch, only created: the zeros make git refuse when it is there, also one that it could move forward. */
 function named(/** @type {string} */ app, /** @type {string} */ name, /** @type {string} */ commit) {
+  const ref = `refs/heads/${name}`;
+  const off = withoutNamedHooks({}, (query) => gitBytes(['--git-dir', app, ...query]));
   try {
-    gitBytes(['--git-dir', app, 'update-ref', `refs/heads/${name}`, commit, '0'.repeat(40)]);
+    gitBytes(['--git-dir', app, 'update-ref', ref, commit, '0'.repeat(40)], '', off);
   } catch (error) {
+    // The call can fail after it wrote the branch.
+    if (gitAnswer(['--git-dir', app, 'rev-parse', '--verify', '-q', ref]) === commit) return;
     noBranchInTheWay(app, name);
     throw error;
   }
@@ -160,7 +172,7 @@ function apply() {
   const commit = built(call, streamOf(call, changes, plan.to));
   sameTree(call, changes, commit);
   judged(call, commit);
-  brought(call, commit);
+  brought(call, commit, changes);
   // Before the branch: after it nothing may fail any more.
   const lines = madeText(call, plan, commit);
   named(call.app, name, commit);

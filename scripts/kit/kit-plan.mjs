@@ -336,7 +336,7 @@ const DEVICE = /^(?:con|prn|aux|nul|(?:com|lpt)\d)$/i;
 
 /** @param {string} part */
 const isPlainPart = (part) =>
-  /^[A-Za-z0-9._-]+$/.test(part) &&
+  /^[A-Za-z0-9._-]{1,255}$/.test(part) &&
   !part.endsWith('.') &&
   part.toLowerCase() !== '.git' &&
   !DEVICE.test(part.split('.')[0] ?? '');
@@ -348,6 +348,19 @@ const isPlainPart = (part) =>
  */
 export function isPlain(file) {
   return file.split('/').every(isPlainPart);
+}
+
+/**
+ * The first path of a release that no disk can rely on: a file that is not plain, or a file or folder that another path
+ * of the release is the same as for a Mac.
+ * @param {string[]} files @returns {string | undefined}
+ */
+export function firstNotPlain(files) {
+  const names = [...new Set(files.flatMap((file) => [...foldersOf(file), file]))];
+  const count = new Map();
+  for (const name of names) count.set(folded(name), (count.get(folded(name)) ?? 0) + 1);
+  const bad = [...files.filter((file) => !isPlain(file)), ...names.filter((name) => count.get(folded(name)) > 1)];
+  return bad.sort()[0];
 }
 
 /**

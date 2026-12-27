@@ -97,6 +97,31 @@ export function cardIn(text) {
 }
 
 /**
+ * The environment of a git call with every hook turned off that the configuration of that call names: `core.hooksPath`
+ * does not turn those off (git 2.54). By `GIT_CONFIG_*`, because a name can hold `=`, behind what is there already.
+ * @param {NodeJS.ProcessEnv} env @param {(args: string[]) => Buffer} read runs git with the configuration of that call
+ * @returns {NodeJS.ProcessEnv}
+ */
+export function withoutNamedHooks(env, read) {
+  let listed = '';
+  try {
+    listed = read(['config', '-z', '--name-only', '--get-regexp', '^hook\\.']).toString('utf8');
+  } catch (error) {
+    if (!saysNo(error)) throw error;
+  }
+  // `hook.<name>.<key>`: a name can hold dots, and a key of `hook` itself names no hook.
+  const keys = listed.split('\0').filter((key) => key.indexOf('.') !== key.lastIndexOf('.'));
+  const names = [...new Set(keys.map((key) => key.slice('hook.'.length, key.lastIndexOf('.'))))];
+  if (names.length === 0) return env;
+  const from = Number(env['GIT_CONFIG_COUNT'] ?? 0);
+  const added = names.flatMap((name, at) => [
+    [`GIT_CONFIG_KEY_${String(from + at)}`, `hook.${name}.enabled`],
+    [`GIT_CONFIG_VALUE_${String(from + at)}`, 'false'],
+  ]);
+  return { ...env, ...Object.fromEntries(added), GIT_CONFIG_COUNT: String(from + names.length) };
+}
+
+/**
  * One fetch of `main` and the tags into an empty repository.
  * @param {string} gitDir @param {{ repository: string, tags: readonly string[], env: NodeJS.ProcessEnv }} what
  * @returns {void}
@@ -106,9 +131,13 @@ export function fetchReleases(gitDir, { repository, tags, env }) {
   const wanted = tags.map((tag) => `+refs/tags/${tag}*:refs/starter/tags/${tag}*`);
   const refspecs = ['+refs/heads/main:refs/starter/main', ...wanted];
   const args = ['--git-dir', gitDir, 'fetch', '-q', '--no-tags', '--no-recurse-submodules'];
+  // The fetch moves refs, so it starts the hooks that the configuration of the user names.
+  const quiet = withoutNamedHooks(env, (query) =>
+    execFileSync('git', [...config, '--git-dir', gitDir, ...query], { env, stdio: ['ignore', 'pipe', 'ignore'] }),
+  );
   try {
     execFileSync('git', [...config, ...args, `https://github.com/${repository}.git`, ...refspecs], {
-      env: { ...env, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '' },
+      env: { ...quiet, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '' },
       stdio: 'ignore',
       timeout: FETCH_TIMEOUT_MS,
       killSignal: 'SIGKILL',

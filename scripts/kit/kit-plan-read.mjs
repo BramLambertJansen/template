@@ -4,7 +4,7 @@ import { Buffer, isUtf8 } from 'node:buffer';
 import { parseArgs } from 'node:util';
 import { blobs, blobText, CARD, fileValue, gitBytes, isFile, objectIn, shown, treeEntries } from './kit-card.mjs';
 import { readRelease } from './kit-compare.mjs';
-import { isPlain, planUpdate } from './kit-plan.mjs';
+import { firstNotPlain, planUpdate } from './kit-plan.mjs';
 import { gitAnswer } from './kit-release.mjs';
 
 /** @typedef {import('./kit-plan.mjs').Plan} Plan */
@@ -96,14 +96,19 @@ export function newTag(/** @type {Call} */ { releases, to }) {
   return shown(String(tag));
 }
 
+/** An error of a program, not an answer: it has a code of the system, or no exit status. @param {unknown} error */
+const saysNothing = (error) =>
+  error instanceof Error &&
+  (('code' in error && typeof error.code === 'string') || ('status' in error && error.status === null));
+
 /** The new release, whole and as its own card says; anything else is N3. @param {Call} call */
 function newRelease(call) {
   try {
     const release = releaseOf(call.releases, call.to);
     if (release.fits) return release;
   } catch (error) {
-    // A program that could not start, or whose output did not fit, says nothing about the release: no answer.
-    if (error instanceof Error && 'code' in error && typeof error.code === 'string') throw error;
+    // A program that could not start, whose output did not fit or that a signal stopped says nothing about the release.
+    if (saysNothing(error)) throw error;
     // Anything else is the same answer as a card that does not fit.
   }
   throw new Stop(
@@ -130,7 +135,7 @@ function branchOfMain({ app, main, head }) {
 
 /** N6: a name that not every disk can hold would not arrive as the kit has it. @param {Release} next */
 function plainNames({ tag, files }) {
-  const file = [...files.keys()].sort().find((name) => !isPlain(name));
+  const file = firstNotPlain([...files.keys()]);
   if (file === undefined) return;
   throw new Stop(
     `kit release ${shown(tag)} holds ${shown(file)}, a name that not every disk can hold. Do not use it; report it as a kit lesson.`,
