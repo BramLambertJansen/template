@@ -171,7 +171,7 @@ an old updater does not stay in the way. Order:
    kit changed in seed files, with that difference as a file of its own (spec `kit-update-text`, piece 3a, built). Two changes
    do not take effect by landing alone, so the text gives the owner the exact steps:
    - **Ruleset changed:** a removed or renamed check leaves the live ruleset before landing, otherwise the PR can never be landed; a new
-     check is added after it. `scripts/github-ruleset.mjs` now applies the whole file at once, so it gets a form for each of the two moments (59).
+     check is added after it. `scripts/github-ruleset.mjs` writes the whole file after landing, and with `--without <check>` it only takes the checks that go out, before landing (built, piece 3b).
    - **`db/init` changed:** what to run on each existing database before the deploy. CI builds a new database and stays green without it. A
      release without those steps is refused.
 

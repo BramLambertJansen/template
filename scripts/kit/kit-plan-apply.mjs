@@ -6,7 +6,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { blobs, gitBytes, shown, treeEntries } from './kit-card.mjs';
+import { blobs, blobText, gitBytes, isFile, shown, treeEntries } from './kit-card.mjs';
 import { isPlain } from './kit-plan.mjs';
 import { gitAnswer, withoutNamedHooks } from './kit-release.mjs';
 import { prText } from './kit-pr-text.mjs';
@@ -24,6 +24,7 @@ import { planShown, Stop } from './kit-plan-read.mjs';
 const COMPARE = path.join(import.meta.dirname, 'kit-compare.mjs');
 // Where the commit stands in the temporary repository.
 const BUILT = 'refs/kit-update/commit';
+const RULESET = '.github/ruleset.json';
 
 /** The output of a git call as one line. @param {string} gitDir @param {string[]} args */
 const lineOf = (gitDir, ...args) =>
@@ -149,16 +150,26 @@ function seedDifference(/** @type {Call} */ call, /** @type {string[]} */ seeds)
   return { diff: between('-p'), counted };
 }
 
+/** The text of a regular file in a commit, or null. */
+function textIn(/** @type {string} */ gitDir, /** @type {string} */ commit, /** @type {string} */ file) {
+  const entry = treeEntries(gitDir, commit, file).get(file);
+  return entry !== undefined && isFile(entry) ? blobText(gitDir, entry.oid) : null;
+}
+
 /** `pr.md` and `seed-files.diff` as one tree in the temporary repository. @returns {Text} */
 function textOf(
   /** @type {Call} */ call,
   /** @type {Plan} */ plan,
-  /** @type {import('./kit-plan.mjs').Release} */ next,
+  /** @type {{ next: import('./kit-plan.mjs').Release, commit: string }} */ { next, commit },
 ) {
   const { diff, counted } = seedDifference(call, plan.seeds);
   const releaseNotes = next.read('.kit/release-notes.md');
   const [from, to] = [shown(plan.from), shown(plan.to)];
-  const text = prText({ from, to, notes: plan.notes, seeds: counted, releaseNotes });
+  const ruleset = {
+    main: textIn(call.app, call.main, RULESET),
+    branch: textIn(call.releases, commit, RULESET),
+  };
+  const text = prText({ from, to, notes: plan.notes, seeds: counted, releaseNotes, ruleset });
   const bytes = [Buffer.from(text), diff];
   const write = (/** @type {string[]} */ args, /** @type {string | Buffer} */ input) =>
     gitBytes(['--git-dir', call.releases, ...args], input)
@@ -252,7 +263,7 @@ function apply() {
   const wanted = wantedTree(call, changes);
   sameTree(call.releases, commit, wanted);
   judged(call, commit);
-  const text = textOf(call, plan, next);
+  const text = textOf(call, plan, { next, commit });
   brought(call, { commit, text }, changes);
   // The folders too: unpack-objects also skips a damaged one.
   sameTree(call.app, commit, wanted);

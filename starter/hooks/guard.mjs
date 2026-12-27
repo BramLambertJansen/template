@@ -2378,6 +2378,27 @@ function kitUpdateReason(cmd, env) {
   return script === undefined ? null : `${basename(script)} can put an update on a new branch`;
 }
 
+// Only the owner starts the script that writes the ruleset on GitHub (spec kit-update-text, "The ruleset"): by its file,
+// or by its name in package.json.
+const RULESET_FILE = /(^|\/)github-ruleset\.mjs$/i;
+const RULESET_NAME = /^(--run=)?github:ruleset$/i;
+const RULESET_RUNNERS = new Set(['node', 'bun', 'deno', 'tsx', ...SHELLS]);
+
+/** @param {Cmd} cmd @param {Env} env @param {Out} out */
+function checkRulesetScript({ program, args, ins }, env, out) {
+  const words = args.map((w) => w.t);
+  const isFile = (/** @type {string} */ text) =>
+    RULESET_FILE.test(realResolve(resolve(env.cwd, text.replace(/^--[\w-]+=/, ''))));
+  const manager = ['pnpm', 'npm', 'yarn', 'bun', 'corepack'].includes(program) && words[0] !== 'exec';
+  const byName = (manager || program === 'node') && words.some((word) => RULESET_NAME.test(word));
+  const byFile =
+    RULESET_FILE.test(program) ||
+    (RULESET_RUNNERS.has(program) && (words.some(isFile) || ins.some((w) => isFile(w.t)))) ||
+    (manager && words.includes('node') && words.some(isFile));
+  if (byName || byFile)
+    out.deny.push('the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands');
+}
+
 /** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
 function scriptPlan({ program: p, args }, env) {
   const first = args[0]?.t ?? '';
@@ -2475,6 +2496,7 @@ function checkCommand(cmd, env, out) {
   checkIndirect(cmd, env, out);
   checkRunsProgram(cmd, out);
   checkAllowed(cmd, env, out);
+  checkRulesetScript(cmd, env, out);
   const where = cmd.program === 'git' ? gitEnv(cmd, env, out) : env;
   if (cmd.program === 'git') checkGit(cmd, where, out);
   checkWrites(cmd, where, out);
