@@ -50,6 +50,9 @@ const AS_WRITTEN_OUT: readonly (readonly [command: string, full: string])[] = [
   [`cd ${D} && ln -s ../../src/${N}`, `cd ${D} && ln -s ../../src/${N} .`],
 ];
 
+// No long form to compare with: behind `--` no word is an option, and `rsync` has no folder option.
+const LAST_IS_TARGET = [`cp -- -tsrc ${M}`, `rsync -rtv src/${N} ${M}`, `rsync -rtv x ${M}`];
+
 const REAL_PATH = [
   `cp x docs/m/../migrations/${N}`,
   `rm docs/m/../migrations/${N}`,
@@ -71,6 +74,10 @@ describe('the folder of a program that copies, moves or links', () => {
   test.each(AS_WRITTEN_OUT)('starter-guard-commands/AC-45: `%s` is refused as `%s`', (command, full) => {
     const expected = judge(full).deny;
     expect(expected.join('\n')).toContain('(#16)');
+    expect(judge(command).deny.join('\n')).toContain('(#16)');
+  });
+
+  test.each(LAST_IS_TARGET)('starter-guard-commands/AC-45: `%s` is refused (#16)', (command) => {
     expect(judge(command).deny.join('\n')).toContain('(#16)');
   });
 

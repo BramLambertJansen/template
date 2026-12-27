@@ -70,6 +70,9 @@ const NOT_FREE: readonly Line[] = [
   commit('git config user.name x && git commit -m x'),
   commit('git fetch -u origin feat/x:feat/x && git commit -m x'),
   commit(String.raw`find src -name x -exec cat {} \; && git commit -m x`),
+  commit('find $X && git commit -m x'),
+  commit('pnpm exec eslint $X && git commit -m x'),
+  commit('tsc -p x.json && git commit -m x'),
 ];
 
 /** "Refused too: a writer", but for the row that needs `src/eslint.config.js`. */
@@ -87,6 +90,16 @@ const WRITERS: readonly Line[] = [
   commit('mkdir -p src/n && mv $TMPDIR/.prettierrc src/n && git commit -m x'),
   commit("git rm --cached '*.yml' && git commit -m x"),
   commit('echo x > gone && git commit -m x'),
+  commit('sed -i .yml -e s/a/b/ lefthook && git commit -m x'),
+  commit('sed -I s/a/b/ src/a.ts && git commit -m x'),
+  commit('sed -nfx.sed src/a.ts && git commit -m x'),
+  commit(String.raw`git rm 'lefthoo\k.yml' && git commit -m x`),
+  commit('mkdir -p newsub/a && cp x lefthook.yml && git -C newsub commit -m x'),
+  commit('git -C src status > lefthook.yml && git commit -m x'),
+  // A path of the list that is a link to a file off the list, and a source that is a link to one.
+  commit('echo x > .prettierrc && git commit -m x'),
+  commit('cp src/l src/c.ts && git commit -m x'),
+  commit('mv src/l src/c.ts && git commit -m x'),
 ];
 
 /** "Refused too: at the same time, or a redirect of the command itself". */
@@ -99,6 +112,8 @@ const AT_THE_SAME_TIME: readonly Line[] = [
   commit('git commit -m x && true & cp x lefthook.yml'),
   push('git push origin HEAD | node scripts/x.mjs'),
   push('git commit -m x && cp x lefthook.yml && git push origin HEAD'),
+  commit('setsid -f git commit -m x; cp x lefthook.yml'),
+  commit('setsid git commit -m x && cp x lefthook.yml'),
   commit('git commit -m x > lefthook.yml'),
   commit('timeout 5 git commit -m x > lefthook.yml'),
   commit('pnpm exec git commit -m x > lefthook.yml'),
@@ -151,6 +166,8 @@ export const ALLOWED: readonly string[] = [
   'git branch -vv && git commit -m x',
   'NODE_ENV=test; git commit -m x',
   'git commit -m x || cp x lefthook.yml',
+  'tsc --noEmit && git commit -m x',
+  'sed -i -e s/a/b/ src/a.ts && git commit -m x',
 ];
 
 /** "Asks, as before: the name of the variable". */
@@ -225,7 +242,7 @@ const OPTIONS_NOT_NAMED = [
   'git mv --sparse src/a.ts src/b.ts',
   'sed -i.bak s/a/b/ src/a.ts',
   'sed --in-place=.bak s/a/b/ src/a.ts',
-  'sed -I .bak s/a/b/ src/a.ts',
+  'sed -I s/a/b/ src/a.ts',
 ];
 
 export const NOT_ON_THE_LIST: readonly string[] = [...GIT_NOT_FREE, ...FIND_ACTIONS, ...OPTIONS_NOT_NAMED];

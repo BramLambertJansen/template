@@ -30,6 +30,8 @@ for (const file of [...ON_LIST, ...OTHER]) {
 mkdirSync(path.join(root, 'node_modules/.bin'), { recursive: true });
 symlinkSync(path.join(root, 'scripts/kit'), path.join(root, 'link'));
 symlinkSync('lefthook-local.yml', path.join(root, 'gone'));
+symlinkSync('src/a.ts', path.join(root, '.prettierrc'));
+symlinkSync('a.ts', path.join(root, 'src/l'));
 /** A folder with a file of the list below `src`. */
 const deep = realpathSync(mkdtempSync(path.join(tmpdir(), 'guard-line-deep-')));
 mkdirSync(path.join(deep, 'src'));
@@ -138,6 +140,8 @@ describe('one line through the entry point, when nothing differs', () => {
     'rm -rf src && git commit -m x',
     'gh pr checkout 12 && git commit -m x',
     'git commit -m x | cp x lefthook.yml',
+    // The folder of the commit is not there yet: the folder above it decides which worktree it is.
+    'mkdir -p newsub/a && cp x lefthook.yml && git -C newsub commit -m x',
   ])('starter-guard-commands/AC-38: `%s` is refused', async (command) => {
     const answer = await hook(box.repository(APP), command);
     expect(answer.verdict, answer.reason).toBe('deny');

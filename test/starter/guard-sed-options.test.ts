@@ -29,6 +29,10 @@ const PAIRS: [string, string, 'deny' | 'ask'][] = [
   [`sed --e 'w ${M}' a.ts`, `sed --expression 'w ${M}' a.ts`, 'deny'],
   ['sed --fi=x.sed a.ts', 'sed --file=x.sed a.ts', 'ask'],
   ['sed --fi x.sed a.ts', 'sed --file x.sed a.ts', 'ask'],
+  // A bundle is read letter by letter, up to the first letter that takes a value.
+  [`sed -nfl -i ${M}`, `sed -n --file=l --in-place ${M}`, 'deny'],
+  [`sed -fe -i ${M}`, `sed --file=e --in-place ${M}`, 'deny'],
+  ['sed -nfx.sed a.ts', 'sed -n --file=x.sed a.ts', 'ask'],
 ];
 
 // No long form to compare with: a deny with (#16).

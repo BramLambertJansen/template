@@ -694,3 +694,23 @@ describe('more than ten names', () => {
     expect(answer.reason).toBe(askText('commit', `${first.join(', ')} and 2 more`));
   });
 });
+
+const LESSON_APP: Files = {
+  ...BARE,
+  'package.json': manifest({ name: 'app', scripts: { 'issue:leerpunt': 'node scripts/kit/app-lesson.mjs' } }),
+  'scripts/kit/app-lesson.mjs': '// kit\n',
+  'scripts/kit/lesson-lint.mjs': '// kit\n',
+  'scripts/kit/kit-card.mjs': '// kit\n',
+};
+const LESSON = 'pnpm issue:leerpunt create .pr-text/title .pr-text/body --opens-app=no';
+
+describe('the lesson command and a fixed place that cannot be read', () => {
+  test('starter-guard-commands/AC-42: mise.toml links to itself, the lesson command asks', async () => {
+    const root = box.repository(LESSON_APP);
+    expect(await hook(root, LESSON)).toStrictEqual(ALLOW);
+    itself(root, 'mise.toml');
+    const answer = await hook(root, LESSON);
+    expect(answer.verdict, answer.reason).toBe('ask');
+    expect(answer.reason).toContain('(#34)');
+  });
+});
