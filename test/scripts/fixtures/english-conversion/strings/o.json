@@ -8474,6 +8474,12 @@
       "owner": "phase-7"
     },
     {
+      "file": "test/rails/ci-scan.test.ts",
+      "text": "ci-bewijs/AC-18: nothing in the job secrets skips it or lets a finding pass",
+      "class": "other-track",
+      "owner": "phase-7"
+    },
+    {
       "file": "test/rails/ci-store-cache.test.ts",
       "text": "      - id: pnpm-store\n        run: echo \"pad=$(pnpm store path --silent)\" >> \"$GITHUB_OUTPUT\"\n",
       "class": "other-track",

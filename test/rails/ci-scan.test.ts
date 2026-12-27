@@ -4,6 +4,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
+import { expectAbsent } from '../support/absence.ts';
 
 // The job `secrets` reads on a PR only the commits of that PR (`--revision origin/main..HEAD`) and otherwise only the
 // history of HEAD (`--revision HEAD`, ci-bewijs/AC-4 and AC-11, owner decision #758). Scanning all refs let one false
@@ -123,29 +124,21 @@ test.skipIf(vermogen('kooi').ontbreekt).each(EVENTS)(
     for (const workflow of WORKFLOWS) {
       const args = onlyCall(workflow, event);
 
-      expect(valuesOf(args, '-c'), workflow).toStrictEqual(['scripts/kit/betterleaks.toml']);
-      expect(args, workflow).toEqual(
-        expect.arrayContaining([
-          '--include=merges',
-          '--redact',
-          '--no-allow-signatures',
-          '--validate=false',
-          '--analyze=false',
-        ]),
-      );
-      expect(
-        args.filter((arg) => arg.startsWith('--validate')),
-        workflow,
-      ).toStrictEqual(['--validate=false']);
-      expect(
-        args.filter((arg) => arg.startsWith('--analyze')),
-        workflow,
-      ).toStrictEqual(['--analyze=false']);
-      // -v means validate in Betterleaks 2 and -a analyze, also inside a cluster of short flags.
-      expect(
-        args.filter((arg) => /^-[^-=]*[va]/.test(arg)),
-        workflow,
-      ).toStrictEqual([]);
+      // The whole list: a flag too many, such as --exit-code=0 or --exclude=merges, can switch the scan off.
+      expect(args, workflow).toStrictEqual([
+        'git',
+        '-c',
+        'scripts/kit/betterleaks.toml',
+        '--revision',
+        event === 'pull_request' ? 'origin/main..HEAD' : 'HEAD',
+        '--include=merges',
+        '--redact',
+        '--no-banner',
+        '--no-allow-signatures',
+        '--validate=false',
+        '--analyze=false',
+        '--ignore-file=',
+      ]);
     }
   },
 );
@@ -161,6 +154,19 @@ test.skipIf(vermogen('kooi').ontbreekt).each(EVENTS)(
     }
   },
 );
+
+test('ci-bewijs/AC-18: nothing in the job secrets skips it or lets a finding pass', () => {
+  for (const workflow of WORKFLOWS)
+    expectAbsent(job(workflow), /continue-on-error|^ +(?:- )?if:/m, {
+      recognizes: [
+        '    continue-on-error: true',
+        '        continue-on-error: true',
+        '    if: false',
+        '      - if: false',
+      ],
+      allows: ['          if [ "$EVENT" = "pull_request" ]; then'],
+    });
+});
 
 // CHANGED (ci-bewijs/AC-4): the flag of the range is --revision, and the starter counts too.
 test('ci-bewijs/AC-4: every line with betterleaks git in the job has --revision', () => {

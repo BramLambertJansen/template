@@ -39,7 +39,10 @@ Measured on 27 December 2026 with the real binaries of 1.10.1 and 2.0.3:
 - The default rules: 466 in 1.10.1, 506 in 2.0.3. Of the eight ids that are gone, five are public identifiers (`devcycle-client-sdk-key`,
   `devcycle-mobile-sdk-key`, `flutterwave-public-key`, `lob-pub-api-key`, `posthog-project-api-key`), `adobe-client-id` is only an optional part of the rule for its
   secret, and `bittrex-secret-key` and `cloudflare-api-key` are found by a rule with another id (tried). The list of skipped paths only got shorter.
-  The regex and filter of each rule that kept its id were not compared one by one.
+  Of the 458 rules that kept their id, 451 have the same filter and most patterns only got wider.
+- The 7,983 sample secrets with which 1.10.1 tests its own rules, each in its own file, through both versions with our two configs: 1.10.1 finds 7,721, 2.0.3 finds 7,744. Only
+  1.10.1 finds 84. Of those, 82 are the public identifiers above, one is the id (not the secret) of an Alibaba STS key, and one is a generated IBM Cloud
+  key that the new filter takes for readable text. That last one is the only secret that got lost.
 
 ## Roles and who sees what
 
@@ -94,10 +97,10 @@ No UI. Changes:
      `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: <checks>.`
 2. **Secret scan with Betterleaks 2.0.3.** The pin is in `mise.toml`; the starter gets the same file.
    - **Job `secrets`**, in `.github/workflows/ci.yml` and `starter/github/workflows/ci.yml` with the same `run` block. On `pull_request`:
-     `betterleaks git -c scripts/kit/betterleaks.toml --revision "origin/main..HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false`.
+     `betterleaks git -c scripts/kit/betterleaks.toml --revision "origin/main..HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false --ignore-file=`.
      On every other event the same line with `--revision "HEAD"`: only the history of the checked-out commit, so on `main` it scans `main`.
    - **Pre-commit job `secrets`**, the same line in `lefthook.yml` and `starter/lefthook.yml`:
-     `mise exec -- bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ --unified=0 --inter-hunk-context=0 | betterleaks stdin -c scripts/kit/betterleaks.toml --git-diff --redact --no-banner --no-allow-signatures --validate=false --analyze=false'`.
+     `mise exec -- bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ --unified=0 --inter-hunk-context=0 | betterleaks stdin -c scripts/kit/betterleaks.toml --git-diff --redact --no-banner --no-allow-signatures --validate=false --analyze=false --ignore-file='`.
      Explicit `bash`, because lefthook runs `sh`, and a `sh` such as dash can refuse `pipefail`. The flags of `git diff` keep the git settings of
      a developer (an external diff, a textconv, colors, other prefixes, more context) from changing or emptying what the scanner reads.
    - **`scripts/kit/betterleaks.toml`:** `[[allowlists]]` becomes a global `filter` with `matchesAny(finding.match, [...])` and the same two
@@ -105,6 +108,7 @@ No UI. Changes:
      about inline markers names `--no-allow-signatures`, and the one about `-c` says that version 2 loads no other config by itself.
    - No validation: that sends found secrets to a provider. It is off by default, but `BETTERLEAKS_VALIDATE` or `BETTERLEAKS_ANALYZE` in the environment turns it on, so
      every line says `--validate=false --analyze=false`. `-v` now means validate, no longer verbose.
+   - `--ignore-file=` (empty) switches off a list of ignored findings that `BETTERLEAKS_IGNORE_FILE` in the environment, also from `[env]` in `mise.toml`, would bring in.
    - The comments in both workflows and the header of `test/rails/ci-scan.test.ts` follow.
 3. **`scripts/kit/pr-log.mjs`**, `foutUittreksel`: error markers.
    - An error marker is a line that, without timestamp and without ANSI color codes (`/\x1b\[[0-9;]*m/g`), matches
@@ -193,25 +197,25 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   block and no `Result:` line. Test: `test/scripts/pr-verify-watch.test.ts`
 - **ci-bewijs/AC-11** — Given the same two `run` blocks, when they run with `EVENT` `pull_request`, then betterleaks runs once, with `git` and
   `--revision origin/main..HEAD`. Test: `test/rails/ci-scan.test.ts`
-- **ci-bewijs/AC-12** — Given the same two `run` blocks and each of the four events, then the arguments contain `-c scripts/kit/betterleaks.toml`,
-  `--include=merges`, `--redact`, `--no-allow-signatures`, `--validate=false` and `--analyze=false`, and no other `--validate`, `--analyze`, `-v` or `-a`.
+- **ci-bewijs/AC-12** — Given the same two `run` blocks and each of the four events, then the arguments are exactly those of "Reuse and UX" point 2, so
+  with merges, redacted, without inline allows, validation or an ignore file, and with no other flag, because one too many (`--exit-code=0`) can switch the scan off.
   Test: `test/rails/ci-scan.test.ts`
 - **ci-bewijs/AC-13** — Given a repository with a staged line, another text for that line in the worktree, and the git settings `diff.external`,
   `diff.noprefix`, `diff.context=20`, `diff.interHunkContext=20`, `color.ui=always` and a textconv for that file, when the pre-commit job `secrets` of `lefthook.yml` runs under `sh`, then
-  betterleaks gets on stdin an uncolored diff with `+++ b/<file>` and the staged line, without the worktree text and without a line of context, and the arguments `stdin`, `--git-diff`,
-  `-c scripts/kit/betterleaks.toml`, `--redact`, `--no-allow-signatures`, `--validate=false` and `--analyze=false`, and no other `--validate`, `--analyze`, `-v` or `-a`. Test: `test/rails/scan-hook.test.ts`
+  betterleaks gets on stdin an uncolored diff with `+++ b/<file>` and the staged line, without the worktree text and without a line of context, and the arguments are
+  exactly those of "Reuse and UX" point 2 and no other. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-14** — Given a staged file, when betterleaks ends with exit 1, then the hook job does not end with exit 0; when betterleaks
   ends with exit 0, it does. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-15** — Given a `git diff` that fails and a betterleaks that ends with exit 0, when the hook job runs, then it does not end with
   exit 0. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-16** — The `run` line of the pre-commit job `secrets` is the same in `lefthook.yml` and `starter/lefthook.yml`, and the job has no
-  other key than `name` and `run`, so no `glob` or `skip` can leave it out. This guards what is already so.
+  other key than `name` and `run`, so no `glob` or `skip` can leave it out. `pre-commit` itself has only `piped` and `jobs`. This guards what is already so.
   Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-17** — `scripts/kit/betterleaks.toml` holds, apart from comments, only `filter`, then `[extend]` with `useDefault = true`. The
   filter is one `matchesAny(finding.match, [...])` with exactly the two patterns of the local demo values that stand there now, both with `^` at the start. So
   `[[allowlists]]`, `regexTarget` or a third exception makes the test red. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-18** — Given the same two `run` blocks and each of the four events, when betterleaks ends with exit 1, then the block ends with
-  exit 1. Test: `test/rails/ci-scan.test.ts`
+  exit 1. Neither job `secrets` has `continue-on-error` or an `if:`. Test: `test/rails/ci-scan.test.ts`
 
 ## Edge cases
 
@@ -268,7 +272,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   gives the reviewer the route.
 
 - Scanning commit messages, notes or unreachable objects, which version 2 can do: 1.10.1 did not do that either, and nobody asked for it.
-- Protection against someone who sets `BETTERLEAKS_IGNORE_FILE` or `LEFTHOOK=0` on their own machine: the hook stops mistakes, CI is the control.
+- Protection against someone who sets `LEFTHOOK=0` on their own machine: the hook stops mistakes, CI is the control.
 
 ## Test plan
 

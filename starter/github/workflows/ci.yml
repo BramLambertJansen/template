@@ -152,9 +152,9 @@ jobs:
           install_args: betterleaks
       - run: |
           if [ "$EVENT" = "pull_request" ]; then
-            betterleaks git -c scripts/kit/betterleaks.toml --revision "origin/main..HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false
+            betterleaks git -c scripts/kit/betterleaks.toml --revision "origin/main..HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false --ignore-file=
           else
-            betterleaks git -c scripts/kit/betterleaks.toml --revision "HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false
+            betterleaks git -c scripts/kit/betterleaks.toml --revision "HEAD" --include=merges --redact --no-banner --no-allow-signatures --validate=false --analyze=false --ignore-file=
           fi
         env:
           EVENT: ${{ github.event_name }}

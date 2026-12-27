@@ -12,14 +12,21 @@ import { vermogen } from '../setup/vermogen.ts';
 // config of the scanner.
 const HOOKS = ['lefthook.yml', 'starter/lefthook.yml'];
 
-/** The lines of the pre-commit job `secrets`, without comments and blank lines. */
-function secretsJob(file: string): string[] {
+/** The lines under the top-level key `pre-commit`, without comments and blank lines. */
+function preCommit(file: string): string[] {
   const lines = readFileSync(file, 'utf8')
     .split('\n')
     .filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
-  const section = lines.indexOf('pre-commit:');
-  const start = lines.findIndex((line, index) => index > section && line === '    - name: secrets');
-  if (section < 0 || start < 0) throw new Error(`${file} has no pre-commit job secrets`);
+  const rest = lines.slice(lines.indexOf('pre-commit:') + 1);
+  const end = rest.findIndex((line) => !line.startsWith(' '));
+  return lines.includes('pre-commit:') ? rest.slice(0, end < 0 ? rest.length : end) : [];
+}
+
+/** The lines of the pre-commit job `secrets`. A job of that name under another hook does not count. */
+function secretsJob(file: string): string[] {
+  const lines = preCommit(file);
+  const start = lines.indexOf('    - name: secrets');
+  if (start < 0) throw new Error(`${file} has no pre-commit job secrets`);
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => !line.startsWith('      '));
   return [lines[start] ?? '', ...rest.slice(0, end < 0 ? rest.length : end)];
@@ -173,23 +180,19 @@ test('ci-bewijs/AC-13: betterleaks runs on stdin with the own config, redacted a
   ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const { args } = runHook();
 
-  expect(args).toEqual(
-    expect.arrayContaining([
-      'stdin',
-      '--git-diff',
-      '--redact',
-      '--no-allow-signatures',
-      '--validate=false',
-      '--analyze=false',
-    ]),
-  );
-  expect(args.flatMap((arg, index) => (arg === '-c' ? [args[index + 1]] : []))).toStrictEqual([
+  // The whole list: a flag too many, such as --exit-code=0 or --disable-rule, can switch the scan off.
+  expect(args).toStrictEqual([
+    'stdin',
+    '-c',
     'scripts/kit/betterleaks.toml',
+    '--git-diff',
+    '--redact',
+    '--no-banner',
+    '--no-allow-signatures',
+    '--validate=false',
+    '--analyze=false',
+    '--ignore-file=',
   ]);
-  expect(args.filter((arg) => arg.startsWith('--validate'))).toStrictEqual(['--validate=false']);
-  expect(args.filter((arg) => arg.startsWith('--analyze'))).toStrictEqual(['--analyze=false']);
-  // -v means validate in Betterleaks 2 and -a analyze, also inside a cluster of short flags.
-  expect(args.filter((arg) => /^-[^-=]*[va]/.test(arg))).toStrictEqual([]);
 });
 
 test('ci-bewijs/AC-14: a finding of betterleaks fails the hook job, a clean scan does not', (ctx) => {
@@ -215,11 +218,17 @@ test('ci-bewijs/AC-16: template and starter have the same run line, and nothing 
   const [template, starter] = HOOKS.map(runLine);
 
   expect(starter).toBe(template);
-  for (const hook of HOOKS)
+  for (const hook of HOOKS) {
+    // A `skip`, `only` or `exclude_tags` here would leave every job out.
+    expect(
+      preCommit(hook).filter((line) => /^ {2}\S/.test(line)),
+      hook,
+    ).toStrictEqual(['  piped: true', '  jobs:']);
     expect(
       secretsJob(hook).map((line) => line.replace(/^( *(?:- )?[^ :]+):.*$/, '$1')),
       hook,
     ).toStrictEqual(['    - name', '      run']);
+  }
 });
 
 test('ci-bewijs/AC-17: the config only filters the two local demo values and extends the default rules', () => {
