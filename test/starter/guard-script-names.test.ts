@@ -36,7 +36,6 @@ const ASKED: readonly (readonly [command: string, run: string, name: string])[] 
   [`echo 12 | xargs ${MERGE}`, MERGE, 'pr:merge'],
   ['node scripts/kit/new-resource.mjs invoices', 'node scripts/kit/new-resource.mjs', 'new:resource'],
   ['node scripts/kit/schema-from-ci.mjs', 'node scripts/kit/schema-from-ci.mjs', 'schema:from-ci'],
-  ['node scripts/github-ruleset.mjs o/r', 'node scripts/github-ruleset.mjs', 'github:ruleset'],
   ['node scripts/seed.mjs', 'node scripts/seed.mjs', 'db:seed'],
   ['node scripts/admin-create.mjs', 'node scripts/admin-create.mjs', 'admin:create'],
   ['bash scripts/db-generate.sh', 'bash scripts/db-generate.sh', 'db:generate'],
@@ -46,6 +45,14 @@ const ASKED: readonly (readonly [command: string, run: string, name: string])[] 
 describe('a repo script whose pnpm name asks', () => {
   test.each(ASKED)('starter-guard-commands/AC-28: `%s` asks', (command, run, name) => {
     expect(judge(command)).toStrictEqual({ deny: [], ask: [nameText(run, name)] });
+  });
+
+  // Spec kit-update-text refuses this one to every agent; the question on its name stays beside that.
+  test('starter-guard-commands/AC-28: `node scripts/github-ruleset.mjs o/r` is refused, and asks too', () => {
+    expect(judge('node scripts/github-ruleset.mjs o/r')).toStrictEqual({
+      deny: ['the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands'],
+      ask: [nameText('node scripts/github-ruleset.mjs', 'github:ruleset')],
+    });
   });
 
   test('starter-guard-commands/AC-28: `bash scripts/runner.sh db` asks with ui:check', () => {

@@ -10,7 +10,7 @@
 
 1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. On `main`: the plan (#1830) and the command (#1831)
 2. The command does the update: it all goes well or nothing changes, with the proof from tag N to N+1. On `main` since 27 December 2026, in two PRs (#1849, #1852)
-3. The PR text says what the owner has to know and do. In parts: 3a the text itself, built; 3b the steps for the ruleset, next; `db/init` and lessons when there is a reason
+3. The PR text says what the owner has to know and do. In parts: 3a the text itself, on `main` (#1858); 3b the steps for the ruleset, built, the owner lands it; `db/init` and lessons when there is a reason
 4. The two exceptions: `--take-kit`, and removing an adopted addition. Blocked by 2, and built only when first needed (owner, 26 December 2026): the update code comes from the
    new tag, so it also reaches an app that exists by then. Until then an edited kit file blocks, and an adopted addition stays and is named
 
@@ -41,7 +41,7 @@ Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command 
 - [ ] The release notes name the lessons a release solves. The PR text lists the app's `kit-lesson: #<nr>` markers whose lesson the new release solves, so the workaround can go, with the full
       `owner/repo#nr` of the kit. It also lists the `kit-lesson: to-file` markers: lessons that were never sent (ADR 0127 point 5). The markers are read with `markersIn()` of `scripts/kit/lesson-marker.mjs`
 - [x] The PR text has the release notes between the tags, the kit changes in seed files and what the plan names under "To know", such as a dependency that takes the higher version; the PR lands with the owner (3a: of the notes only the part "When updating", spec kit-update-text, OV-1)
-- [ ] When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
+- [ ] (ruleset part built in 3b, `db/init` part is 3c) When the ruleset changed, the PR text gives the exact step and its moment; `scripts/github-ruleset.mjs` can do the step before and the one after
       landing; a test for an added, a removed and a renamed check. When `db/init` changed, it gives the
       steps for existing databases, and a release without them is refused. The starter ships `docs/operations/rollen.md` for this
 

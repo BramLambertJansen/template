@@ -22,6 +22,7 @@ interface Input {
   notes: kp.Note[];
   seeds: Seed[];
   releaseNotes: string | null;
+  ruleset?: { main: string; branch: string };
 }
 
 const input = (more: Partial<Input> = {}): Input => ({
@@ -398,6 +399,44 @@ describe('the room', () => {
     expect(text.length).toBeGreaterThan(59_900);
     const cut = (blocks[0] ?? []).filter((line) => line !== '' && line !== CUT);
     expect(cut.filter((line) => line !== '### When updating' && !/^- step \d{5} @ a$/.test(line))).toStrictEqual([]);
+  });
+
+  const checks = (...names: string[]): string =>
+    JSON.stringify({
+      rules: [
+        {
+          type: 'required_status_checks',
+          parameters: { required_status_checks: names.map((context) => ({ context, integration_id: 15368 })) },
+        },
+      ],
+    });
+  const renamed = { main: checks('lint', 'gone'), branch: checks('lint', 'come') };
+
+  test('kit-update-text/AC-9: with a renamed check too it fits, and both steps for the ruleset are whole', () => {
+    const releaseNotes = release(steps('1.1.0', `${huge}\n${huge}`));
+    const alone = prText(input({ releaseNotes: QUIET_NOTES, ruleset: renamed }));
+    const text = prText(input({ releaseNotes, notes, seeds, ruleset: renamed }));
+    const ownerSteps = alone.slice(alone.indexOf('### Before landing (owner)'), alone.indexOf(`\n\n${CLOSING}`));
+
+    expect(ownerSteps).toContain("--without 'gone'");
+    expect(ownerSteps).toContain('### After landing (owner)');
+    expect(text.length).toBeLessThanOrEqual(60_000);
+    expect(text.length).toBeGreaterThan(59_900);
+    expect(text).toContain(`${ownerSteps}\n`);
+    expect(parsed(text).open).toBe(false);
+  });
+
+  test('kit-update-text/AC-15: "Before landing" stands above every other heading', () => {
+    const releaseNotes = release(steps('1.1.0', '- a step'));
+    const text = prText(input({ releaseNotes, notes: notes.slice(0, 1), seeds: seeds.slice(0, 1), ruleset: renamed }));
+
+    expect(parsed(text).outside.filter((line) => line.startsWith('### '))).toStrictEqual([
+      '### Before landing (owner)',
+      '### After landing (owner)',
+      MAY_HAVE,
+      CHOSEN,
+      YOURS,
+    ]);
   });
 
   test('kit-update-text/AC-9: long lines in the lists are cut at 5,000 characters', () => {

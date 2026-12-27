@@ -50,6 +50,8 @@ soort: toegevoegd
 - The only allowed heading is `### Bij een update`, at most once and with at least one list item under it. Leave the
   heading out if an app has nothing to do. In the release a note stands apart from the item above it: write it so that
   it can be understood without that item. With a note the next release is a minor, otherwise a patch.
+- Leave the steps for the ruleset of GitHub out of a note: the PR text of `pnpm kit:update` gives them with their moment
+  (spec `kit-update-text`, "The ruleset").
 - If a note must happen before the template merge (in its own PR on `main` of the app), it literally contains the
   marker `eerst in een eigen PR` (for example "Voeg eerst in een eigen PR … toe"). `pnpm template:status` puts such a
   note at the top under "Before the merge (own PR):" and the rest under "After the merge:"

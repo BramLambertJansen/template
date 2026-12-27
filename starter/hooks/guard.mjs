@@ -55,8 +55,8 @@ import { fileURLToPath } from 'node:url';
 /** `GH_REPO` earlier on the line: `exported` reaches every later command, `assigned` is a shell variable only. @typedef {{ exported?: string | undefined, assigned: string[] }} LineRepo */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
  *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[], emptied?: boolean,
- *   redirects: Redirect[], fed?: { options: Word[], words: Word[] } }} Cmd `emptied`: `env` takes `GH_REPO` away; `fed`: the
- *   options of `xargs` and the words behind them */
+ *   head?: string, redirects: Redirect[], fed?: { options: Word[], words: Word[] } }} Cmd `head`: the command word as written;
+ *   `emptied`: `env` takes `GH_REPO` away; `fed`: the options of `xargs` and the words behind them */
 
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Shell tokenizer. Reads quotes, escapes, operators, redirects and heredocs; refuses what it cannot read.
@@ -715,7 +715,7 @@ export function commandOf(seg) {
   const program = basename(head.t).toLowerCase();
   const args = words.slice(1);
   const emptied = emptiesRepo(seg.words.slice(0, seg.words.length - words.length).map((w) => w.t));
-  return { ...base, program, args, emptied, bad: badCommand(head, program, args) };
+  return { ...base, head: head.t, program, args, emptied, bad: badCommand(head, program, args) };
 }
 
 /** @param {Word} head @param {string} program @param {Word[]} args @returns {string | null} */
@@ -3033,6 +3033,58 @@ function kitUpdateReason(cmd, env) {
   return script === undefined ? null : `${basename(script)} can put an update on a new branch`;
 }
 
+// Only the owner starts the script that writes the ruleset on GitHub (spec kit-update-text, "The ruleset"): by its file,
+// or by its name in package.json.
+const RULESET_FILE = /(^|\/)github-ruleset\.mjs$/i;
+const RULESET_NAME = /^(--run=)?github:ruleset$/i;
+const RULESET_RUNNERS = new Set(['node', 'bun', 'deno', 'tsx', 'ts-node', 'vite-node', ...SHELLS]);
+const RULESET_MANAGERS = new Set(['pnpm', 'npm', 'yarn', 'bun', 'corepack', 'npx', 'pnpx', 'bunx']);
+
+/** Whether a pattern of `pnpm` can fit a script. Only one of plain text is run: another can hang the guard, so it counts. */
+const canFit = (/** @type {string} */ pattern, /** @type {string} */ name) =>
+  !/^[\w:^$.-]*$/.test(pattern) || new RegExp(pattern, 'i').test(name);
+
+/** What stands between the slashes of a pattern; a path with a slash inside is none. @param {Word | undefined} word */
+const patternIn = (word) => /^\/((?:\\.|[^/\\])*)\/[a-z]*$/s.exec(word?.t ?? '')?.[1];
+
+/** pnpm runs every script whose name a `/<pattern>/` matches, in the place of the script. @param {Cmd} cmd */
+function patternNamesRuleset({ program, args }) {
+  const byCorepack = program === 'corepack' && args[0]?.t === 'pnpm';
+  if (program !== 'pnpm' && !byCorepack) return false;
+  const pattern = patternIn(pnpmScript(byCorepack ? args.slice(1) : args));
+  return pattern !== undefined && canFit(pattern, 'github:ruleset');
+}
+
+/** A package manager starts it: by name, or its file behind a runner or as what `exec` and `dlx` run. */
+function managerStartsRuleset(/** @type {Cmd} */ cmd, /** @type {(text: string) => boolean} */ isFile) {
+  const { program, args } = cmd;
+  const words = args.map((w) => w.t);
+  // What stands behind `pnpm exec` is judged as a command of its own.
+  const behind = words[1] === '--' ? words[2] : words[1];
+  if (program === 'pnpm' && words[0] === 'exec' && behind?.startsWith('-') === false) return false;
+  if (words.some((word) => RULESET_NAME.test(word)) || patternNamesRuleset(cmd)) return true;
+  const isRunner = (/** @type {string} */ w) => RULESET_RUNNERS.has(basename(w).toLowerCase().replace(/@.*$/, ''));
+  if (words.some(isRunner)) return words.some(isFile);
+  const [first = '', second = ''] = words.filter((word) => !word.startsWith('-'));
+  if (['exec', 'dlx', 'x'].includes(first)) return isFile(second);
+  return /^(npx|pnpx|bunx)$/.test(program) && isFile(first);
+}
+
+/** @param {Cmd} cmd @param {Env} env @param {Out} out */
+function checkRulesetScript(cmd, env, out) {
+  const { program, args, ins, head = '' } = cmd;
+  const words = args.map((w) => w.t);
+  // By the real path, so also through a link under another name.
+  const isFile = (/** @type {string} */ text) =>
+    RULESET_FILE.test(realResolve(resolve(env.cwd, text.replace(/^--[\w-]+=/, ''))));
+  const byItself = RULESET_FILE.test(program) || (head.includes('/') && isFile(head));
+  const byRunner = RULESET_RUNNERS.has(program) && (words.some(isFile) || ins.some((w) => isFile(w.t)));
+  const byNode = program === 'node' && words.some((word) => RULESET_NAME.test(word));
+  const byManager = RULESET_MANAGERS.has(program) && managerStartsRuleset(cmd, isFile);
+  if (byItself || byRunner || byNode || byManager)
+    out.deny.push('the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands');
+}
+
 /** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
 function scriptPlan({ program: p, args }, env) {
   const first = args[0]?.t ?? '';
@@ -3141,6 +3193,7 @@ function checkCommand(cmd, env, out) {
   checkIndirect(cmd, env, out);
   checkRunsProgram(cmd, out);
   checkAllowed(cmd, env, out);
+  checkRulesetScript(cmd, env, out);
   const where = cmd.program === 'git' ? gitEnv(cmd, env, out) : env;
   if (cmd.program === 'git') checkGit(cmd, where, out);
   checkWrites(cmd, where, out);
@@ -3256,14 +3309,9 @@ function pnpmScript(args) {
 function selectsLesson(cmd) {
   if (cmd.program !== 'pnpm') return false;
   const script = pnpmScript(cmd.args);
-  const [, pattern, flags = ''] = /^\/(.*)\/([dgimsuvy]*)$/s.exec(script?.t ?? '') ?? [];
+  const pattern = patternIn(script);
   if (script === undefined || pattern === undefined) return false;
-  if (script.dollar || script.glob) return true;
-  try {
-    return new RegExp(pattern, flags.includes('i') ? flags : `${flags}i`).test(LESSON_NAME);
-  } catch {
-    return true;
-  }
+  return Boolean(script.dollar) || Boolean(script.glob) || canFit(pattern, LESSON_NAME);
 }
 
 /** Whether a command runs the lesson script in any way. @param {Cmd} cmd */

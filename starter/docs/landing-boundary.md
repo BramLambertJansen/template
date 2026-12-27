@@ -38,6 +38,7 @@ GitHub does not enforce the owner boundary. The hook and the merge script stop m
 
 - `pnpm pr:merge` refuses a PR that touches a path in `.github/CODEOWNERS` or its fixed floor (see "The merge script").
 - The guard hook refuses merges through `gh`, whether by the PR command or the API.
+- It refuses to start `scripts/github-ruleset.mjs`, by its path or as `github:ruleset`, for every role: only the owner changes what `main` demands. Reading the file stays allowed.
 - `CODEOWNERS` stays: it marks the owner paths for the merge script.
 - Landing an owner-path PR: the owner reviews it, then merges it in the GitHub UI (squash).
 
@@ -145,7 +146,7 @@ The check runs from `main`. With a broken `.kit/owned.json`, `scripts/kit/check-
 
 1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.
 2. Land the PR that puts the file back as the kit release has it.
-3. In a checkout of that `main`: `node scripts/github-ruleset.mjs <owner>/<repo>`. It writes the whole `.github/ruleset.json` to GitHub, so `check:kit` is required again.
+3. In a checkout of that `main`: `node scripts/github-ruleset.mjs <owner>/<repo>`. It writes the whole `.github/ruleset.json` to GitHub, so `check:kit` is required again. The owner runs it: the guard hook refuses the script to every agent.
 
 In the starter repository itself step 2 is the next release PR, because a repair is made in the kit; only an edited birth card is put back with a PR of its own.
 
