@@ -7,7 +7,7 @@ depends on it.
 
 **Lands:** the owner (rulebook)
 
-**Status:** done (#1551, `test/rails/schaduwmodus-weg.test.ts`)
+**Status:** done (#1551; its removal test went with ADR 0100 point 4)
 
 **Source:** stage D, cleanup candidate 2
 

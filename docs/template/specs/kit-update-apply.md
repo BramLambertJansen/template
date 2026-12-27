@@ -308,7 +308,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 
 - **kit-update-apply/AC-33** (risk) — Given a PR that changes only the tag on the card to a newer one, and an update that leaves one kit file as it was, then `check:kit` is red with the line of "Also affects", with that tag in the command; each. Test: `test/scripts/check-kit-card.test.ts`
 - **kit-update-apply/AC-34** — Given `starter/renovate.json`, then the note of the kit release is that of "Also affects", and the file equals its derivation. Test: `test/scripts/starter-renovate.test.ts`
-- **kit-update-apply/AC-35** — Given `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` and `docs/operations/st-09-praktijkproef.md`, then each names `pnpm kit:update`, and none holds "no update route". Test: `test/docs/kit-update-route.test.ts`
+- **kit-update-apply/AC-35** — Given `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` and `docs/operations/st-09-praktijkproef.md`, then each names `pnpm kit:update`. Test: `test/docs/kit-update-route.test.ts`
 
 ## Edge cases
 

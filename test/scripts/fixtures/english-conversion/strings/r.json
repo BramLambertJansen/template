@@ -40,7 +40,6 @@
     "test/scripts/runner-trusted-base.test.ts",
     "test/scripts/runner.test.ts",
     "test/scripts/schema-source.test.ts",
-    "test/scripts/schrap-documentbewaking-templateregime.test.ts",
     "test/scripts/snapshot-cloudroute.test.ts",
     "test/scripts/snapshot-van-ci.test.ts",
     "test/scripts/template-changelog-unreleased.test.ts",
@@ -437,20 +436,6 @@
     "test/scripts/runner-trusted-base.test.ts": [],
     "test/scripts/runner.test.ts": [],
     "test/scripts/schema-source.test.ts": [],
-    "test/scripts/schrap-documentbewaking-templateregime.test.ts": [
-      {
-        "ns": "templateregime",
-        "ac": 13
-      },
-      {
-        "ns": "templateregime",
-        "ac": 7
-      },
-      {
-        "ns": "templateregime",
-        "ac": 9
-      }
-    ],
     "test/scripts/snapshot-cloudroute.test.ts": [],
     "test/scripts/snapshot-van-ci.test.ts": [],
     "test/scripts/template-changelog-unreleased.test.ts": [
@@ -3261,140 +3246,6 @@
       "owner": "phase-8"
     },
     {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "adr-herzien",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "adrHerzienViolations",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "de naam staat ook in docs/specs/archief/; een naam komt niet terug (ADR 0080)",
-      "class": "quote"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "docs/specs/archief/",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "docs:adr-herzien:<A>:<B>",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "document-status-lokaal",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "draaiChecker",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "een naam komt niet terug",
-      "class": "quote"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "eigenaar",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "from './adr-herzien.mjs'",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "if: needs.diff-guard.outputs.agent-merge == 'ja'",
-      "class": "quote"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "leerpunt-bewijs",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "leesModus",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "mode eigenaar",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "niet-kritiek",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "open",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "templateregime/AC-9: check-docs.mjs no longer exports or uses adrHerzienViolations",
-      "class": "other-track",
-      "owner": "phase-7"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "templateregime/AC-9: the archive name rule (\"een naam komt niet terug\", ADR 0080) is gone from check-docs",
-      "class": "quote"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "test/hooks/rolhek.test.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "test/rails/adr-herzien.test.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "test/rails/archief-guard.test.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "test/rails/document-status-lokaal-config.test.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
-      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "text": "test/scripts/document-status-lokaal.test.ts",
-      "class": "other-track",
-      "owner": "phase-8"
-    },
-    {
       "file": "test/scripts/snapshot-cloudroute.test.ts",
       "text": "--van-pr",
       "class": "other-track",
@@ -4186,6 +4037,10 @@
     {
       "file": "test/scripts/pr-verify-shadow.test.ts",
       "reason": "deleted with shadow mode (spec schaduwmodus-weg)"
+    },
+    {
+      "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+      "reason": "removal statements; its behaviour cases are in pr-merge.test.ts, pr-merge-omvang-steekproef.test.ts, guard-workflow.test.ts and github-ruleset.test.ts (ADR 0100 point 4)"
     }
   ],
   "droppedAcIds": [

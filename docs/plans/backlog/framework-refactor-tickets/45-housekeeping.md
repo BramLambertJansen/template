@@ -23,7 +23,7 @@
       (11.1.0 is 7 days old then). TypeScript 7 and Postgres 18 wait
 - [x] Betterleaks 2.0.3, with the new flags, config and hook in template and starter (spec `ci-bewijs`, AC-4 and AC-11 to AC-18; `test/rails/ci-scan.test.ts`,
       `test/rails/scan-hook.test.ts`)
-- [x] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
+- [x] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone;
       the owner removed it. #1120:
       no safe form found. `if: always()` stays, because GitHub counts a skipped required check as passed; the skill `deliver` now says to leave red on another commit than the head alone (deliver/AC-28)
 

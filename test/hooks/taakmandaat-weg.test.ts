@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
@@ -23,12 +23,11 @@ import {
 // compacte-kennisbasis-rails/AC-14, AC-15 and AC-18 (PR 6b, docs/specs/compacte-kennisbasis-rails.md): the task mandate no
 // longer exists. An owner record in `.claude/decisions.json` grants nothing any more: no write access for the developer, no
 // status right, no route for `docs:status`. `readRegistry` still reads an old registry (old main commits).
-afterEach(opruimen);
+afterAll(opruimen);
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const GATES = readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8');
 const RECORD = '.claude/decisions.json';
-const NIET_NEUTRAAL = /manda+te?|taakscope/i;
 
 /** All paths for which a record before the PR gave (or could have given) a `Taakmandaat:` allow. */
 const PADEN = [
@@ -74,35 +73,9 @@ function maakRepo(opties: { status: string; metRecord: boolean; recordStatus?: s
   return { root, base };
 }
 
-describe('compacte-kennisbasis-rails/AC-14: the mandate parts no longer exist', () => {
-  test('scripts/kit/document-decision.mjs no longer exists', () => {
-    expect(existsSync(path.join(ROOT, 'scripts/kit/document-decision.mjs'))).toBe(false);
-  });
-
-  test('package.json has no script docs:decision', () => {
-    const pkg: unknown = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    const scripts: unknown = typeof pkg === 'object' && pkg !== null ? Reflect.get(pkg, 'scripts') : null;
-    expect(typeof scripts === 'object' && scripts !== null ? Object.keys(scripts) : []).not.toContain('docs:decision');
-  });
-
-  test('task-authority no longer exports canWriteProtected, but does export readRegistry and canRecordStatus', () => {
-    expect(Object.keys(taskAuthority)).not.toContain('canWriteProtected');
-    expect(Object.keys(taskAuthority)).toEqual(expect.arrayContaining(['readRegistry', 'canRecordStatus']));
-  });
-
-  test('rolhek.mjs and task-authority.mjs no longer know a Taakmandaat notice or canWriteProtected', () => {
-    const rolhek = readFileSync(path.join(ROOT, 'rails/hooks/lib/rolhek.mjs'), 'utf8');
-    const authority = readFileSync(path.join(ROOT, 'rails/hooks/lib/task-authority.mjs'), 'utf8');
-    expect(rolhek).not.toContain('Taakmandaat');
-    expect(rolhek).not.toContain('canWriteProtected');
-    expect(authority).not.toContain('canWriteProtected');
-  });
-
-  // CHANGED (templateregime AC-13, ADR 0089 point 5): the row for the removed check-document-status.mjs is gone.
-  test.each(['.github/workflows/guard.yml'])('%s names no mandate or task scope', (bestand) => {
-    expect(readFileSync(path.join(ROOT, bestand), 'utf8')).not.toMatch(NIET_NEUTRAAL);
-  });
-
+// CHANGED (ADR 0100 point 4, R-TEST-02): the cases that only stated that the scripts, exports and words of the mandate
+// are gone went; what an old record still does and does not do stays.
+describe('compacte-kennisbasis-rails/AC-14: an old registry still reads', () => {
   test('readAuthority still reads an old registry with a record (tolerant), without attaching rights to it', () => {
     const { root } = maakRepo({ status: 'goedgekeurd', metRecord: true });
     const authority = readAuthority({ root });
@@ -134,6 +107,13 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   }
 
   const ROLLEN = ['', 'developer', 'architect', 'tester', 'reviewer', 'Explore'];
+  // CHANGED (ADR 0100): the table only reads, so its rows share one repository with and one without the record.
+  const gedeeld = (metRecord: boolean): (() => Fixture) => {
+    let repo: Fixture | undefined;
+    return () => (repo ??= maakRepo({ status: 'goedgekeurd', metRecord }));
+  };
+  const repoMetRecord = gedeeld(true);
+  const repoZonderRecord = gedeeld(false);
   const gevallen = ROLLEN.flatMap((rol) =>
     PADEN.flatMap((pad) => [true, false].map((onderhoud) => ({ rol, pad, onderhoud }))),
   );
@@ -141,8 +121,8 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   test.each(gevallen)(
     'role "$rol", $pad, maintenance=$onderhoud: with a record the same verdict as without, never an allow or Taakmandaat',
     ({ rol, pad, onderhoud }) => {
-      const metRecord = maakRepo({ status: 'goedgekeurd', metRecord: true });
-      const zonder = maakRepo({ status: 'goedgekeurd', metRecord: false });
+      const metRecord = repoMetRecord();
+      const zonder = repoZonderRecord();
       const call = (root: string) => ({
         tool_name: 'Write',
         ...(rol === '' ? {} : { agent_type: rol }),

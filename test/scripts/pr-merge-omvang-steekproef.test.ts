@@ -25,6 +25,9 @@ const PULL = {
   draft: false,
   base: { ref: 'main' },
   head: { sha: HEAD, ref: 'claude/x', repo: { full_name: REPO } },
+  additions: 9000,
+  deletions: 9000,
+  changed_files: 900,
 };
 
 function goed(): Wereld {
@@ -78,7 +81,9 @@ const zet =
 // removed with the size limit; the world no longer has an agentMerge block, file list, compare or job agent-merge.
 // New: the assessment no longer reads the file list and the workflow runs.
 describe('templateregime/AC-7 pr:merge does no content check', () => {
-  test('a PR of any size without a file list in the world: no reason', () => {
+  // CHANGED (ADR 0100 point 4): `PULL` now has a size, taken over from the deleted case in
+  // schrap-documentbewaking-templateregime.test.ts; without it a size limit would compare NaN and stay unseen.
+  test('a PR of 18,000 lines in 900 files: no reason', () => {
     expect(redenen()).toBe('');
   });
 

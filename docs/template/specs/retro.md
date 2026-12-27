@@ -400,7 +400,7 @@ Existing tests that pin changed text. An assertion moves, it does not disappear;
 | `test/rails/leerlus-herzien.test.ts` | the three rationale parts, the order Proposed place → Rationale and `evidence metrics:` read `leerpunt.yml` and the PR template | step 8 names ADR 0081, `Remove or simplify` and both halves of the signal |
 | `test/rails/leerpunt-sjabloon.test.ts` | leerlus/AC-3: no CLI block in the skill to compare | the labels in order against `leerpunt.yml` (stays); no `### Kind` in the skill; issue-leerpunt/AC-11 |
 | `test/rails/gedragsbaseline.test.ts` | gedragsbaseline/AC-7: line forms, scenario heading and recipe path only in the PR template | the absence check on both texts. Ticket 74 changes the baseline line and lands first: take its form over |
-| `test/rails/leerpunt-bewijs-weg.test.ts` | AC-5: `evidence <test path>` no longer in step 8 | `## Lesson` in step 8, both in the PR template; no `leerpunt-bewijs` |
+| `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn) | AC-5: `evidence <test path>` no longer in step 8 | `## Lesson` in step 8, both in the PR template; no `leerpunt-bewijs` |
 | `test/scripts/issue-leerpunt.test.ts` | the fixture's title and body follow the form; its trusted base holds `leerpunt.yml` | every existing outcome |
 | `test/rails/meting-overzicht.test.ts`, `test/scripts/github-route-rest-reads.test.ts` | the exact `--jq` of the runs read gets `run_attempt` (AC-9) | the whole query, with that field |
 
