@@ -6,15 +6,16 @@
 
 **Lands:** the owner (guard, `starter/**`). Risk work: a separate tester
 
-**Status:** done (#1829, #1833). Cut in two pieces (agreed by the owner on 26 December 2026), each its own PR, with its own plan card and yes:
+**Status:** done (#1829, #1833), except a try from a local session. Cut in two pieces (agreed by the owner on 26 December 2026), each its own PR, with its own plan card and yes:
 
 1. An app files a lesson with one command. Ultra. Spec: `../../../template/specs/app-lessons.md`. On `main` since 26 December 2026 (PR #1829)
 2. A workaround carries a marker, with its check. Ultra. Spec: `../../../template/specs/kit-lesson-marker.md`. On `main` since 27 December 2026 (PR #1833)
 
 **Source:** D27, D30, D50; `../app-updates.md` §11
 
-- [x] First: try from a real app session, local and cloud, whether it can write an issue in the kit repository. The outcome is recorded here.
-      A cloud session with both repositories attached filed #1865 from the trial repository of ticket 62 on 27 December 2026, with its label. Not tried: a local session
+- [x] First: try from a real app session in the cloud whether it can write an issue in the kit repository. The outcome is recorded here.
+      A cloud session with both repositories attached filed #1865 from the trial repository of ticket 62 on 27 December 2026, with its label
+- [ ] The same from a local session, with the first real app
 - [x] The app sorts before it sends (ADR 0127 points 2 to 4): its own problems stay in the app; a template problem goes at the second occurrence, or at once in the
       cases of point 2. The starter ships the instructions, the `signal:` line and the search of ticket 69
 - [x] A weakness that lets someone into a running app, or at its data, goes to the owner and is never sent (ADR 0127 point 10). The command has a required answer to that question and refuses on yes

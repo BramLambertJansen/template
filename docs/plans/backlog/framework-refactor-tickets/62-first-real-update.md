@@ -6,7 +6,7 @@
 
 **Lands:** the owner (tags the releases, lands the update)
 
-**Status:** the update from 0.6.0 to 0.7.0 is on `main` of `BramLambertJansen/app-starter-trial` since 27 December 2026 (its PR 2). Left: Renovate reports a release there. PR 2 landed before Renovate had reported 0.7.0, so the next kit release shows it, without extra work
+**Status:** the update from 0.6.0 to 0.7.0 is on `main` of `BramLambertJansen/app-starter-trial` since 27 December 2026 (its PR 2). Left: Renovate reports a release there. Renovate is on there, but PR 2 landed before it had reported 0.7.0, so the next kit release shows it, without extra work
 
 **Source:** `../app-updates.md` §12; P19
 
