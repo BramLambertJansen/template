@@ -55,6 +55,8 @@ interface Scene {
   next: string;
   /** The checks that the app has of its own, behind those of the old release. */
   own?: readonly string[];
+  /** The ruleset that a commit on a branch of the app holds, on top of `origin/main`. */
+  ahead?: string;
 }
 
 interface Update {
@@ -71,13 +73,17 @@ const appRuleset = (old: string, own: readonly string[]): string => {
   return old.replace('\n        ]\n', `${rows.join('')}\n        ]\n`);
 };
 
-function updated({ old, next, own = [] }: Scene): Update {
+function updated({ old, next, own = [], ahead }: Scene): Update {
   const born = ku.published(kp.OLD, ku.files({ [RULESET]: kp.shared(old) }));
   const release = ku.published(
     kp.NEW,
     ku.files({ [RULESET]: kp.shared(next), 'docs/kit-note.md': kp.kit('note of the kit, second\n') }),
   );
   const at = fa.built({ born, next: [release], own: { [RULESET]: appRuleset(old, own) } });
+  if (ahead !== undefined) {
+    fx.git(at, fa.rootOf(at), ['switch', '-q', '-c', 'ahead']);
+    fa.commitFile(at, RULESET, ahead);
+  }
   const ran = fa.apply(at);
   expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
   const text = `refs/kit-update-text/${kp.NEW}`;
@@ -185,6 +191,39 @@ describe('the steps for a required check', () => {
     expect(pr.indexOf(AFTER)).toBeLessThan(pr.indexOf('Everything that changed in the kit'));
   });
 
+  test('kit-update-text/AC-16: a branch of the app that dropped it already still has it taken out', RUN, () => {
+    const dropped = ruleset(['lint', 'check:kit']);
+    const { pr, main } = updated({ old: ruleset(OLD_CHECKS), next: dropped, ahead: dropped });
+
+    // What the owner's ruleset on GitHub demands is that of `origin/main`, not of the branch.
+    expect(contexts(main)).not.toContain('gone');
+    expect(counted(section(pr, BEFORE))).toStrictEqual(GO('gone'));
+  });
+
+  test(
+    'kit-update-text/AC-15: a name from elsewhere stands quiet, and one that goes is then left to GitHub',
+    RUN,
+    () => {
+      const { pr } = updated({
+        old: ruleset(['lint', 'GH-12 e2e', 'check:kit']),
+        next: ruleset(['lint', 'ask @team #12', 'check:kit']),
+      });
+
+      const come = 'ask @ team # 12';
+      expect(counted(section(pr, BEFORE))).toStrictEqual([
+        ...LOOK(come),
+        '<1 go>',
+        BY_HAND,
+        ...block('GH- 12 e2e'),
+        THEN,
+      ]);
+      expect(section(pr, AFTER)).toStrictEqual(AFTER_NEW(come));
+      expect(pr).not.toContain('GH-12');
+      expect(pr).not.toContain('@team');
+      expect(pr).not.toContain('--without');
+    },
+  );
+
   test('kit-update-text/AC-15: two that go are counted and stand in one command', RUN, () => {
     const { pr } = updated({ old: ruleset([...OLD_CHECKS, 'old: e2e_1.2/3-a']), next: ruleset(['lint', 'check:kit']) });
 
@@ -279,37 +318,86 @@ describe('a name that fits the command, and one that does not', () => {
     expect(pr).not.toContain(BY_HAND);
   });
 
-  const odd: [string, string][] = [
-    ['with ( in front', '(slow) e2e'],
-    ['with a bracket inside', 'codeql (actions)'],
-    ["with ' in front", "'quoted"],
-    ['with a newline in front', '\nlead'],
-    ['with - in front', '-flag'],
+  /** How it is called, the name, and how it stands in the block for GitHub. */
+  const odd: [string, string, string][] = [
+    ['with ( in front', '(slow) e2e', '(slow) e2e'],
+    ['with a bracket inside', 'codeql (actions)', 'codeql (actions)'],
+    ["with ' in front", "'quoted", "'quoted"],
+    ['with a newline in front', '\nlead', '\\u{a}lead'],
+    ['with - in front', '-flag', '-flag'],
+    ['with a form that quiet() changes', 'GH-12 e2e', 'GH- 12 e2e'],
   ];
 
-  test.each(odd)('kit-update-text/AC-20: a check %s that goes alone is left to GitHub', RUN, (_how, name) => {
+  test.each(odd)('kit-update-text/AC-20: a check %s that goes alone is left to GitHub', RUN, (_how, name, becomes) => {
     const { pr } = updated({ old: ruleset(['lint', name, 'check:kit']), next: ruleset(['lint', 'check:kit']) });
     const lines = section(pr, BEFORE) ?? [];
 
-    expect(lines).toContain(BY_HAND);
-    expect(byHand(lines)).toBe(name);
+    expect(counted(lines)).toStrictEqual(['<1 go>', BY_HAND, ...block(becomes), THEN]);
     expect(pr).not.toContain('--without');
   });
 
   test.each(odd)(
     'kit-update-text/AC-20: a check %s beside an ordinary one stays out of the command',
     RUN,
-    (_how, name) => {
+    (_how, name, becomes) => {
       const old = ruleset(['lint', name, 'plain', 'check:kit']);
       const { pr } = updated({ old, next: ruleset(['lint', 'check:kit']) });
       const lines = section(pr, BEFORE) ?? [];
-      const command = lines.indexOf(without('plain'));
 
-      expect(command).toBeGreaterThan(-1);
-      expect(lines.indexOf(BY_HAND)).toBeGreaterThan(command);
-      expect(byHand(lines)).toBe(name);
+      const wanted = ['<2 go>', ...block(without('plain')), BY_HAND, ...block(becomes), THEN];
+      expect(counted(lines)).toStrictEqual(wanted);
     },
   );
+});
+
+describe('a name that reads as another one', () => {
+  test('kit-update-text/AC-20: lint with an invisible character stands written out, not as lint', RUN, () => {
+    const old = ruleset(['lint', 'lint\u200B', 'check:kit']);
+    const { pr } = updated({ old, next: ruleset(['lint', 'check:kit']) });
+
+    const wanted = ['<1 go>', BY_HAND, ...block('lint\\u{200b}'), THEN];
+    expect(counted(section(pr, BEFORE))).toStrictEqual(wanted);
+    expect(pr).not.toContain('--without');
+  });
+});
+
+const unfinished = `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch kit-update/${kp.NEW} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository and that git fsck finds no error, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`;
+
+describe('a ruleset on origin/main that is no whole ruleset', () => {
+  test.each<[string, string | null]>([
+    ['{}', '{}\n'],
+    ['broken JSON', '{ "name": "main", \n'],
+    ['not there', null],
+  ])('kit-update-text/AC-16: with a file that is %s, R16 and neither name', RUN, (_what, file) => {
+    const born = ku.published(kp.OLD, ku.files({ [RULESET]: kp.shared(ruleset(OLD_CHECKS)) }));
+    const release = ku.published(kp.NEW, ku.files({ [RULESET]: kp.shared(ruleset(['lint', 'check:kit'])) }));
+    const at = fa.built({ born, next: [release] });
+    const root = fa.rootOf(at);
+    // origin/main gets the file of this case; a commit on top of it puts the whole one back.
+    if (file === null) {
+      fx.git(at, root, ['rm', '-q', RULESET]);
+      fx.git(at, root, ['commit', '-q', '-m', 'own']);
+    } else fa.commitFile(at, RULESET, file);
+    fx.git(at, root, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    fa.commitFile(at, RULESET, ruleset(OLD_CHECKS));
+    const refs = () => fx.git(at, root, ['for-each-ref', '--format=%(refname) %(objectname)']);
+    const before = refs();
+
+    const ran = fa.apply(at);
+
+    expect(ran).toStrictEqual({ status: 1, stdout: '', stderr: unfinished });
+    expect(refs()).toBe(before);
+  });
+});
+
+describe('the count of the checks that go', () => {
+  test('kit-update-text/AC-20: two names in the command and one by hand are three checks', RUN, () => {
+    const old = ruleset(['lint', 'first', '-flag', 'second', 'check:kit']);
+    const { pr } = updated({ old, next: ruleset(['lint', 'check:kit']) });
+
+    const wanted = ['<3 go>', ...block(without('first', 'second')), BY_HAND, ...block('-flag'), THEN];
+    expect(counted(section(pr, BEFORE))).toStrictEqual(wanted);
+  });
 });
 
 /** A `gh` that holds one live ruleset `main` and takes what is written to it. */
@@ -368,4 +456,28 @@ describe('the two steps, run', () => {
     expect(after).toStrictEqual(contexts(branch).sort());
     expect(after).toStrictEqual(['check:kit', 'come', 'lint', 'own-e2e']);
   });
+});
+
+/** Names that `quiet()` changes: in a command they would name another check, or act on GitHub. */
+const CHANGED_BY_QUIET: [string, string, string][] = [
+  ['GH-1', 'GH-1', 'GH- 1'],
+  ['one with @', 'e2e @chrome', 'e2e @ chrome'],
+];
+
+describe('a name that quiet() would change', () => {
+  test.each(CHANGED_BY_QUIET)(
+    'kit-update-text/AC-20: %s stays out of the command and stands in the block below it',
+    RUN,
+    (_what, name, becomes) => {
+      const old = ruleset(['lint', name, 'plain', 'check:kit']);
+      const { pr } = updated({ old, next: ruleset(['lint', 'check:kit']) });
+      const lines = section(pr, BEFORE) ?? [];
+      const command = lines.indexOf(without('plain'));
+
+      expect(command).toBeGreaterThan(-1);
+      expect(lines.indexOf(BY_HAND)).toBeGreaterThan(command);
+      expect(byHand(lines)).toBe(becomes);
+      expect(pr).not.toContain(name);
+    },
+  );
 });

@@ -66,7 +66,7 @@ const section = (object, key) => entriesOf(object.get(key)) ?? new Map();
 const listOf = (checks) => (Array.isArray(checks) ? checks : []);
 
 /** The rules that require checks. @param {Map<string, unknown> | null} ruleset */
-const checkRules = (ruleset) =>
+export const checkRules = (ruleset) =>
   listOf(ruleset?.get('rules')).filter((rule) => entriesOf(rule)?.get('type') === 'required_status_checks');
 
 /** The list of the first rule that requires checks. @param {Map<string, unknown> | null} ruleset */

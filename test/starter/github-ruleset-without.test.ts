@@ -70,6 +70,8 @@ interface Scene {
   id?: string;
   /** The checks in `.github/ruleset.json` of the checkout. */
   file?: string[];
+  /** The text of that file, when it is not the ruleset with those checks. */
+  text?: string;
 }
 
 function fakeGh(dir: string, { live, id }: { live: string; id: string }) {
@@ -97,12 +99,12 @@ else process.exit(1);
 const callSchema = z.object({ args: z.array(z.string()), writes: z.boolean(), input: z.string() });
 
 /** An app with the script, its ruleset file and the fake `gh`; runs the script with these arguments. */
-function run(args: string[], { live = JSON.stringify(answer()), id = '12', file = ['lint'] }: Scene = {}) {
+function run(args: string[], { live = JSON.stringify(answer()), id = '12', file = ['lint'], text }: Scene = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'ruleset-without-'));
   dirs.push(dir);
   cpSync(path.join(STARTER, 'scripts'), path.join(dir, 'app/scripts'), { recursive: true });
   mkdirSync(path.join(dir, 'app/.github'));
-  writeFileSync(path.join(dir, 'app/.github/ruleset.json'), JSON.stringify(ruleset(file.map(actions))));
+  writeFileSync(path.join(dir, 'app/.github/ruleset.json'), text ?? JSON.stringify(ruleset(file.map(actions))));
   fakeGh(dir, { live, id });
   const result = spawnSync(process.execPath, [path.join(dir, 'app/scripts/github-ruleset.mjs'), ...args], {
     cwd: path.join(dir, 'app'),
@@ -173,6 +175,35 @@ describe('--without writes nothing when something is wrong', () => {
     expectRefused([REPO, '--without', 'gone', 'lint'], {}, inFile('lint'));
   });
 
+  const noList = { rules: [{ type: 'required_status_checks', parameters: {} }] };
+
+  test.each([
+    { what: '{}', text: '{}' },
+    { what: 'null', text: 'null' },
+    { what: '[]', text: '[]' },
+    { what: 'a rule without a list', text: JSON.stringify({ ...ruleset([]), ...noList }) },
+  ])('kit-update-text/AC-18: the file of the checkout is $what', RUN, ({ text }) => {
+    const { result, calls } = run(WITHOUT, { text });
+
+    expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 1, stdout: '' });
+    expect(result.stderr.startsWith('Ruleset refused:\n- '), result.stderr).toBe(true);
+    expect(calls).toStrictEqual([]);
+  });
+
+  test('kit-update-text/AC-18: the live ruleset has two rules for required checks', RUN, () => {
+    const two = ruleset([actions('lint'), actions('gone')]);
+    two.rules.push({
+      type: 'required_status_checks',
+      parameters: { do_not_enforce_on_create: false, required_status_checks: [actions('by-hand')] },
+    });
+
+    expectRefused(
+      WITHOUT,
+      { live: JSON.stringify({ id: 12, ...two }) },
+      'The live ruleset main has more than one rule for required checks. Nothing was written.',
+    );
+  });
+
   test('kit-update-text/AC-18: there is no ruleset main', RUN, () => {
     expectRefused(WITHOUT, { id: '' }, `${REPO} has no ruleset main. Nothing was written.`);
   });
@@ -210,7 +241,11 @@ describe('--without writes nothing when something is wrong', () => {
   test('kit-update-text/AC-18: the answer is no JSON', RUN, () => {
     const { result, calls, written } = run(WITHOUT, { live: '<html>\n' });
 
-    expect(result.status).toBe(1);
+    expect(result).toStrictEqual({
+      status: 1,
+      stdout: '',
+      stderr: 'The answer of GitHub is no JSON. Nothing was written.\n',
+    });
     // The ruleset was asked for, so it is the answer that stops it.
     expect(calls.map((call) => call.args).flat()).toContain(`repos/${REPO}/rulesets/12`);
     expect(written).toStrictEqual([]);
@@ -241,11 +276,13 @@ describe('--without and a check that is no longer required', () => {
   });
 
   test('kit-update-text/AC-19: of two, only the one that is required goes', RUN, () => {
-    const { result, written } = run([REPO, '--without', 'absent', 'gone']);
+    const { result, written } = run([REPO, '--without', 'absent', 'gone', 'away']);
 
-    expect({ status: result.status, stderr: result.stderr }).toStrictEqual({ status: 0, stderr: '' });
-    expect(result.stdout).toContain(`ruleset main updated on ${REPO}: no longer required: `);
-    expect(result.stdout).toContain('gone');
+    expect(result).toStrictEqual({
+      status: 0,
+      stdout: `ruleset main updated on ${REPO}: no longer required: gone\nnot required, so nothing to take out: absent, away\n`,
+      stderr: '',
+    });
     expect(written).toStrictEqual([put([actions('lint'), actions('by-hand')])]);
   });
 

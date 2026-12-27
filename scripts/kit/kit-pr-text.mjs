@@ -1,7 +1,7 @@
 // The text of the PR of a kit update (spec kit-update-text), pure: it gets text and gives text. Only `node:` modules and
 // kit files.
-import { objectIn } from './kit-card.mjs';
-import { contextOf, requiredChecks } from './kit-merged.mjs';
+import { objectIn, shown } from './kit-card.mjs';
+import { checkRules, contextOf, requiredChecks } from './kit-merged.mjs';
 import { tagIsOlder } from './kit-release.mjs';
 
 /** A file that is the app's and that the kit changed; the counts are null for a binary file. @typedef {{ path: string, added: number | null, removed: number | null }} Seed */
@@ -174,7 +174,8 @@ function ordered(/** @type {unknown} */ value) {
 function rulesetIn(/** @type {string | null} */ text) {
   const entries = objectIn(text ?? '');
   const holds = entries === null ? null : ordered(JSON.parse(text ?? ''));
-  return { checks: [...new Set(requiredChecks(entries).map(contextOf))], holds: JSON.stringify(holds) };
+  const checks = [...new Set(requiredChecks(entries).map(contextOf))];
+  return { rules: checkRules(entries).length, checks, holds: JSON.stringify(holds) };
 }
 
 /** Names of checks as text from elsewhere. */
@@ -200,7 +201,12 @@ function takeOut(/** @type {readonly string[]} */ gone) {
   return [
     `\`${String(gone.length)}\` ${gone.length === 1 ? 'check is' : 'checks are'} no longer required by this release. One that no longer runs keeps this PR waiting for ever. Do this when every other check is green, in a terminal of your own, in a checkout of this branch:`,
     ...(fits.length === 0 ? [] : [fenced(command)]),
-    ...(rest.length === 0 ? [] : ['Take these out in GitHub yourself: Settings, Rules, Rulesets, main:', named(rest)]),
+    ...(rest.length === 0
+      ? []
+      : [
+          'Take these out in GitHub yourself: Settings, Rules, Rulesets, main:',
+          named(rest.map((name) => shown(name))),
+        ]),
     'Then land this PR at once and do the step after landing. Land nothing else in between.',
   ];
 }
@@ -221,6 +227,10 @@ function writeAfter(/** @type {readonly string[]} */ come) {
 function rulesetSteps(/** @type {Rulesets | undefined} */ files) {
   if (files === undefined || files.branch === null) return [];
   const [main, branch] = [rulesetIn(files.main), rulesetIn(files.branch)];
+  // Against a file that is missing or not whole every check would look new, and none would look gone.
+  if (main.rules !== 1 || main.checks.length === 0) {
+    throw new Error('the ruleset on origin/main has not one rule of required checks with a check');
+  }
   if (main.holds === branch.holds) return [];
   const come = branch.checks.filter((name) => !main.checks.includes(name));
   const before = [...lookAt(come), ...takeOut(main.checks.filter((name) => !branch.checks.includes(name)))];

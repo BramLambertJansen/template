@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
  */
 /** `GH_REPO` earlier on the line: `exported` reaches every later command, `assigned` is a shell variable only. @typedef {{ exported?: string | undefined, assigned: string[] }} LineRepo */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
- *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[], emptied?: boolean }} Cmd `emptied`: `env` takes `GH_REPO` away */
+ *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[], emptied?: boolean, head?: string }} Cmd `head`: the command word as written; `emptied`: `env` takes `GH_REPO` away */
 
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Shell tokenizer. Reads quotes, escapes, operators, redirects and heredocs; refuses what it cannot read.
@@ -627,7 +627,7 @@ export function commandOf(seg) {
   const program = basename(head.t).toLowerCase();
   const args = words.slice(1);
   const emptied = emptiesRepo(seg.words.slice(0, seg.words.length - words.length).map((w) => w.t));
-  return { ...base, program, args, emptied, bad: badCommand(head, program, args) };
+  return { ...base, head: head.t, program, args, emptied, bad: badCommand(head, program, args) };
 }
 
 /** @param {Word} head @param {string} program @param {Word[]} args @returns {string | null} */
@@ -2382,20 +2382,47 @@ function kitUpdateReason(cmd, env) {
 // or by its name in package.json.
 const RULESET_FILE = /(^|\/)github-ruleset\.mjs$/i;
 const RULESET_NAME = /^(--run=)?github:ruleset$/i;
-const RULESET_RUNNERS = new Set(['node', 'bun', 'deno', 'tsx', ...SHELLS]);
+const RULESET_RUNNERS = new Set(['node', 'bun', 'deno', 'tsx', 'ts-node', 'vite-node', ...SHELLS]);
+const RULESET_MANAGERS = new Set(['pnpm', 'npm', 'yarn', 'bun', 'corepack', 'npx', 'pnpx', 'bunx']);
+
+/** pnpm runs every script whose name a `/<pattern>/` matches. @param {string} word */
+function patternNamesRuleset(word) {
+  const body = /^\/(.+)\/[a-z]*$/s.exec(word)?.[1];
+  if (body === undefined) return false;
+  try {
+    return new RegExp(body).test('github:ruleset');
+  } catch {
+    return false;
+  }
+}
+
+/** A package manager starts it: by name, or its file behind a runner or as what `exec` and `dlx` run. */
+function managerStartsRuleset(/** @type {Cmd} */ { program, args }, /** @type {(text: string) => boolean} */ isFile) {
+  const words = args.map((w) => w.t);
+  // What stands behind `pnpm exec` is judged as a command of its own.
+  const behind = words[1] === '--' ? words[2] : words[1];
+  if (program === 'pnpm' && words[0] === 'exec' && behind?.startsWith('-') === false) return false;
+  const pnpm = program === 'pnpm' || (program === 'corepack' && words[0] === 'pnpm');
+  if (words.some((word) => RULESET_NAME.test(word) || (pnpm && patternNamesRuleset(word)))) return true;
+  const isRunner = (/** @type {string} */ w) => RULESET_RUNNERS.has(basename(w).toLowerCase().replace(/@.*$/, ''));
+  if (words.some(isRunner)) return words.some(isFile);
+  const [first = '', second = ''] = words.filter((word) => !word.startsWith('-'));
+  if (['exec', 'dlx', 'x'].includes(first)) return isFile(second);
+  return /^(npx|pnpx|bunx)$/.test(program) && isFile(first);
+}
 
 /** @param {Cmd} cmd @param {Env} env @param {Out} out */
-function checkRulesetScript({ program, args, ins }, env, out) {
+function checkRulesetScript(cmd, env, out) {
+  const { program, args, ins, head = '' } = cmd;
   const words = args.map((w) => w.t);
+  // By the real path, so also through a link under another name.
   const isFile = (/** @type {string} */ text) =>
     RULESET_FILE.test(realResolve(resolve(env.cwd, text.replace(/^--[\w-]+=/, ''))));
-  const manager = ['pnpm', 'npm', 'yarn', 'bun', 'corepack'].includes(program) && words[0] !== 'exec';
-  const byName = (manager || program === 'node') && words.some((word) => RULESET_NAME.test(word));
-  const byFile =
-    RULESET_FILE.test(program) ||
-    (RULESET_RUNNERS.has(program) && (words.some(isFile) || ins.some((w) => isFile(w.t)))) ||
-    (manager && words.includes('node') && words.some(isFile));
-  if (byName || byFile)
+  const byItself = RULESET_FILE.test(program) || (head.includes('/') && isFile(head));
+  const byRunner = RULESET_RUNNERS.has(program) && (words.some(isFile) || ins.some((w) => isFile(w.t)));
+  const byNode = program === 'node' && words.some((word) => RULESET_NAME.test(word));
+  const byManager = RULESET_MANAGERS.has(program) && managerStartsRuleset(cmd, isFile);
+  if (byItself || byRunner || byNode || byManager)
     out.deny.push('the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands');
 }
 

@@ -80,6 +80,8 @@ function refuseUnsafe(payload) {
  * @returns {string} what was done
  */
 export function removeChecks(run, { repo, file, without }) {
+  // A file without a list of checks would let every name through.
+  refuseUnsafe(file);
   const held = without.find((name) => contexts(file).includes(name));
   if (held !== undefined)
     throw new Error(
@@ -88,13 +90,18 @@ export function removeChecks(run, { repo, file, without }) {
   const id = mainRuleset(run, repo);
   if (id === '') throw new Error(`${repo} has no ruleset main. Nothing was written.`);
   const live = answerOf(run(['api', `repos/${repo}/rulesets/${id}`]));
-  if (!Array.isArray(field(live, 'rules'))) refuseUnsafe(live);
+  const rules = field(live, 'rules');
+  if (!Array.isArray(rules)) refuseUnsafe(live);
+  else if (rules.filter((rule) => field(rule, 'type') === 'required_status_checks').length > 1)
+    throw new Error('The live ruleset main has more than one rule for required checks. Nothing was written.');
   const gone = without.filter((name) => contexts(live).includes(name));
   if (gone.length === 0) return `ruleset main on ${repo} does not require ${without.join(', ')}: nothing to do`;
   const payload = stripped(live, gone);
   refuseUnsafe(payload);
   run(['api', '-X', 'PUT', `repos/${repo}/rulesets/${id}`, '--input', '-'], JSON.stringify(payload));
-  return `ruleset main updated on ${repo}: no longer required: ${gone.join(', ')}`;
+  const written = `ruleset main updated on ${repo}: no longer required: ${gone.join(', ')}`;
+  const absent = without.filter((name) => !gone.includes(name));
+  return absent.length === 0 ? written : `${written}\nnot required, so nothing to take out: ${absent.join(', ')}`;
 }
 
 /**
