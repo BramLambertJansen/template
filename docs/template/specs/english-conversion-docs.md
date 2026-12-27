@@ -475,7 +475,7 @@ Deel O to W — the other docs
   - deel C to E: none expected. Must hold: `test/rails/expand-statuses.test.ts:351-472`,
     `test/scripts/feiten-per-map.test.ts:500-538`, `test/rails/opleveren-skill.test.ts:176`.
   - deel F to N: `test/rails/leerpunt-sjabloon.test.ts:296` (deel J, status `approved # #538`);
-    `test/docs/vervallen-documenten-weg.test.ts:160-163` (deel L and M: the shared `test.each` gets one expected value
+    `test/docs/vervallen-documenten-weg.test.ts:160-163` (withdrawn) (deel L and M: the shared `test.each` gets one expected value
     per row; the first of the two parts splits it); `test/rails/gebouwd-zonder-nummer.test.ts:393-399` (deel M and N:
     the rows of `VERVALLEN` get one expected form each; the first of the two parts splits it);
     `test/scripts/pr-merge-samenvoegen.test.ts:488-505` (deel N). Must hold:

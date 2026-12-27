@@ -183,13 +183,13 @@ const lees = (pad: string): string | null => {
   return cache.get(pad) ?? null;
 };
 
-/** The ids `<spec>/AC-n` built at the base that are not built in this tree. */
 // CHANGED (ADR 0100 point 5): criteria built at the base and withdrawn since; each must really be withdrawn (below).
 const WITHDRAWN_SINCE: Readonly<Record<string, readonly string[]>> = {
   templateregime: ['AC-13'],
   'vervallen-documenten-weg': ['AC-1', 'AC-2', 'AC-3', 'AC-4', 'AC-7'],
 };
 
+/** The ids `<spec>/AC-n` built at the base that are neither built in this tree nor withdrawn since. */
 function lostCoverage(boom: Boom): string[] {
   const dekking = acDekkingTyped(boom);
   return NAMES.flatMap((name) => {

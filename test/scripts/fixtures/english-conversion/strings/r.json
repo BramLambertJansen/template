@@ -4040,7 +4040,7 @@
     },
     {
       "file": "test/scripts/schrap-documentbewaking-templateregime.test.ts",
-      "reason": "it only stated that something removed is gone (ADR 0100 point 4)"
+      "reason": "removal statements; its behaviour cases are in pr-merge.test.ts, pr-merge-omvang-steekproef.test.ts, guard-workflow.test.ts and github-ruleset.test.ts (ADR 0100 point 4)"
     }
   ],
   "droppedAcIds": [

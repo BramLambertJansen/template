@@ -106,7 +106,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
 | 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: both pieces built, the owner lands them; the run on a real machine comes with 42 |
-| 93 | Cleanup at the start of stage G | none | 8 (G) | in progress: the tests are done; two questions for the owner in the ticket |
+| 93 | Cleanup at the start of stage G | none | 8 (G) | in progress: the test files are done, single cases are left; two questions for the owner in the ticket |
 
 ## Planned, no ticket yet
 

@@ -11,9 +11,11 @@ stays has a written reason, so nobody weighs it again without a new fact.
 
 **Source:** §9 candidates 7 to 10, 18 and 19; D44 (nothing is dropped without the owner)
 
-- [x] Candidate 10, tests: the tests that only state that something is gone are deleted or cut to the behaviour that stays,
+- [x] Candidate 10, whole files: the test files that only state that something is gone are deleted or cut to the behaviour that stays,
       and ADR 0100 (points 4 and 5) records that a finished removal gets no criterion and no lasting test. What such a test
       also protected moved to a test that names it
+- [ ] Candidate 10, single cases in files that also guard behaviour: gebouwd-zonder-nummer/AC-10 and AC-27 and agent-samenvoegen/AC-6
+      still say that files are gone. They go when their file changes for another reason, with the criterion rewritten under ADR 0100
 - [x] Candidate 7, specs of built features: they stay in `docs/template/specs/`. They do not ship to the starter, and tests,
       other specs and ADRs cite about 157 of them by criterion. Taking them out would break those links and save no reading,
       because an agent opens a spec only by name

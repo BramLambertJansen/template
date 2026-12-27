@@ -5,8 +5,9 @@ Status: accepted
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-27: points 4 and 5 added: a finished removal is process evidence, and the ACs that only stated one are withdrawn
 
-An ADR because it withdraws eight ACs of built specs (R-WORK-07: an AC id never disappears, a withdrawn AC names the
-ADR); it changes no accepted ADR. Decision of the owner, 2026-11-19.
+An ADR because it withdraws ACs of built specs, eight in 2026-11 and 19 with point 5 (R-WORK-07: an AC id never disappears, a withdrawn AC names the
+ADR); it changes no accepted ADR. Decision of the owner, 2026-11-19; points 4 and 5 are the owner's
+decision by landing the PR that adds them (ticket 93).
 
 ## Context
 
