@@ -43,6 +43,18 @@ const ALLOWED: string[] = [
   `sed -es/i/x/ ${M}`,
   `sed --follow-symlinks -n 1p ${M}`,
   'sed --in-p s/a/b/ src/a.ts',
+  'sed -n 1p a.ts --sandbox',
+];
+
+// The "Refused" rows of sed that have no long form to compare with, with the number of their row.
+const SCRIPTS_THAT_REACH: (readonly [command: string, number: '(#12)' | '(#16)'])[] = [
+  [`sed -- '1e id' a.ts -e`, '(#12)'],
+  [`sed --sandbox '1e id' a.ts`, '(#12)'],
+  [`sed '1e id' a.ts --sandbox`, '(#12)'],
+  [`sed -- '1e id' a.ts --sandbox`, '(#12)'],
+  [`sed --l 5 'w ${M}' a.ts`, '(#16)'],
+  [`sed -- 'w ${M}' a.ts -e`, '(#16)'],
+  [`sed 'w ${M}' a.ts --sandbox`, '(#16)'],
 ];
 
 describe('options of sed in every form', () => {
@@ -62,5 +74,9 @@ describe('options of sed in every form', () => {
 
   test.each(ALLOWED)('starter-guard-commands/AC-37: %s passes', (command) => {
     expect(outcome(command)).toEqual({ deny: [], ask: [] });
+  });
+
+  test.each(SCRIPTS_THAT_REACH)('starter-guard-commands/AC-44: %s is refused %s', (command, number) => {
+    expect(outcome(command).deny.join('\n')).toContain(number);
   });
 });

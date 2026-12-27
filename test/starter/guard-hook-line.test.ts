@@ -1,12 +1,23 @@
 // Spec starter-guard-commands, part A: one line, one comparison (number 35). The environment is fake; the folder is real,
-// so that a folder, a file and a link are what they are. Nothing differs in it, unless a case says so.
+// so that a folder, a file and a link are what they are. Nothing differs in it, unless a case says so. AC-38 runs the entry
+// point on a real repository.
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test, vi } from 'vitest';
 
 import { decide } from '../../starter/hooks/guard.mjs';
-import { askText, lineText } from '../support/guard-app.ts';
+import { APP, askText, lineText } from '../support/guard-app.ts';
+import { ALLOW, hook, sandbox } from '../support/guard-entry.ts';
+import {
+  AFTER,
+  ALLOWED,
+  FREE,
+  NAMED_VARIABLE,
+  NOT_AFTER,
+  NOT_ON_THE_LIST,
+  REFUSED,
+} from '../support/guard-line-rows.ts';
 
 const ON_LIST = ['eslint.config.js', 'lefthook.yml', 'mise.toml', 'package.json', 'scripts/kit/commit-msg.mjs'];
 const OTHER = ['src/a.ts', 'src/b.ts', 'a', 'a.ts', 'm', 'p', 'x', 'x.tar', 'test/a.test.ts', '.pr-text/m'];
@@ -18,8 +29,17 @@ for (const file of [...ON_LIST, ...OTHER]) {
 }
 mkdirSync(path.join(root, 'node_modules/.bin'), { recursive: true });
 symlinkSync(path.join(root, 'scripts/kit'), path.join(root, 'link'));
+symlinkSync('lefthook-local.yml', path.join(root, 'gone'));
+/** A folder with a file of the list below `src`. */
+const deep = realpathSync(mkdtempSync(path.join(tmpdir(), 'guard-line-deep-')));
+mkdirSync(path.join(deep, 'src'));
+writeFileSync(path.join(deep, 'src/eslint.config.js'), '{}\n');
+const box = sandbox();
+vi.setConfig({ testTimeout: 60_000 });
 afterAll(() => {
   rmSync(root, { recursive: true, force: true });
+  rmSync(deep, { recursive: true, force: true });
+  box.remove();
 });
 
 const base = { root, cwd: root, tmp: '/nonexistent-line-tmp', migrations: () => [], branch: () => 'feat/x' };
@@ -34,85 +54,42 @@ function judge(command: string, env: Parameters<typeof decide>[1], role?: string
   return decide({ tool_name: 'Bash', tool_input: { command }, ...agent }, env);
 }
 
-interface Line {
-  readonly sub: 'commit' | 'push';
-  readonly command: string;
-  readonly role?: string;
-}
-const commit = (command: string, role?: string): Line =>
-  role === undefined ? { sub: 'commit', command } : { sub: 'commit', command, role };
-const push = (command: string): Line => ({ sub: 'push', command });
+const NOTHING = { deny: [], ask: [] };
 
-/** "Refused: a call of its own". */
-const REFUSED: readonly Line[] = [
-  commit('cp x lefthook.yml && git commit -m x'),
-  commit('cp x lefthook.yml && git add lefthook.yml && git commit -m x'),
-  commit('echo x > lefthook.yml && git commit -m x'),
-  commit('mv x eslint.config.js && git commit -m x'),
-  push('cp x src/eslint.config.js && git push origin HEAD'),
-  commit('rm lefthook.yml; git commit -m x'),
-  commit('sed -i s/a/b/ package.json && git commit -m x'),
-  commit('tee mise.toml < x && git commit -m x'),
-  commit('git rm lefthook.yml && git commit -m x'),
-  commit('git mv a lefthook.yml && git commit -m x'),
-  commit('mv src src2 && git commit -m x'),
-  commit('git mv src src2 && git commit -m x'),
-  commit('cp x link/commit-msg.mjs && git commit -m x'),
-  commit('cp x test/eslint.config.js && git commit -m x test/a.test.ts', 'tester'),
-  commit('ln -s a node_modules/.bin/git && git commit -m x'),
-  commit('ln -s a .config && git commit -m x'),
-  commit('cd scripts && cp ../x kit/commit-msg.mjs && git commit -m x'),
-  commit('timeout 5 cp x lefthook.yml && git commit -m x'),
-  commit('pnpm exec cp x lefthook.yml && git commit -m x'),
-  commit('cp -r x scripts && git commit -m x'),
-  commit('cp -r x src && git commit -m x'),
-  commit('tar -xf x.tar && git commit -m x'),
-  commit('git switch main && git commit -m x'),
-  commit('git switch -c feat/y origin/main && git commit -m x'),
-  commit('git checkout -b feat/y main && git commit -m x'),
-  commit('git checkout -- a.ts && git commit -m x'),
-  commit('git restore --staged a.ts && git commit -m x'),
-  commit('git stash && git commit -m x'),
-  commit('git reset HEAD~1 && git commit -m x'),
-  push('git pull && git push origin HEAD'),
-  push('git rebase origin/main && git push origin HEAD'),
-  commit('git merge --no-commit origin/main && git commit -F m'),
-  push('git cherry-pick a && git push'),
-  push('git revert a && git push'),
-  commit('git apply p && git commit -m x'),
-];
-
-const HERE_DOCUMENT = "cat > .pr-text/m <<'EOF' && git commit -F .pr-text/m\nchore: x\nEOF";
-
-/** "Stays allowed, when nothing differs: one line". */
-const ALLOWED = [
-  'git status && git commit -m x',
-  'git diff && git commit -m x',
-  'git fetch origin main && git push origin HEAD',
-  'git commit -m x && git push origin HEAD',
-  'git switch -c feat/y && git commit -m x',
-  'git checkout -b feat/y && git commit -m x',
-  'git commit -m x && git switch main',
-  'git push origin HEAD && cp x lefthook.yml',
-  'mkdir -p src/a && git commit -m x',
-  'rm -rf dist && git commit -m x',
-  'cp a.ts src/b.ts && git add src/b.ts && git commit -m x',
-  'mv src/a.ts src/b.ts && git commit -m x',
-  'git mv src/a.ts src/b.ts && git commit -m x',
-  'pnpm lint && git commit -m x',
-  'pnpm test:unit && git commit -m x',
-  HERE_DOCUMENT,
-];
-
-describe('a commit or push behind a command that changes the files or the branch', () => {
+describe('a commit or push behind a command that is not on the free list', () => {
   test.each(REFUSED)('starter-guard-commands/AC-21: a $sub is refused in `$command`', ({ sub, command, role }) => {
     expect(judge(command, same, role).deny).toContain(lineText(sub));
+  });
+
+  const below = {
+    ...base,
+    root: deep,
+    cwd: deep,
+    hooks: () => ({ root: deep, files: () => [...ON_LIST, 'src/eslint.config.js'], differs: () => [] }),
+  };
+
+  // `src` also holds a generated file, which number 15 guards on its own; only the line text tells the two apart.
+  const ABOVE = ['rm -rf src && git commit -m x', 'touch src && git commit -m x'];
+
+  test.each(ABOVE)('starter-guard-commands/AC-21: `%s` is refused above a file of the list that exists', (command) => {
+    expect(judge(command, below).deny).toContain(lineText('commit'));
+  });
+
+  test.each(ABOVE)('starter-guard-commands/AC-21: `%s` gets no line text without that file', (command) => {
+    expect(judge(command, same).deny).not.toContain(lineText('commit'));
   });
 });
 
 describe('one line when nothing differs', () => {
   test.each(ALLOWED)('starter-guard-commands/AC-22: `%s` passes', (command) => {
-    expect(judge(command, same)).toStrictEqual({ deny: [], ask: [] });
+    expect(judge(command, same)).toStrictEqual(NOTHING);
+  });
+
+  test('starter-guard-commands/AC-22: the name of a variable asks, as before', () => {
+    expect(judge(NAMED_VARIABLE, same)).toStrictEqual({
+      deny: [],
+      ask: ["setting MSG is not on the guard's list: confirm"],
+    });
   });
 
   test('starter-guard-commands/AC-22: control, the same environment with a changed lefthook.yml asks', () => {
@@ -124,12 +101,50 @@ describe('one line when nothing differs', () => {
 describe('an environment without hooks', () => {
   const COMMANDS: readonly { command: string; role?: string }[] = [
     ...REFUSED,
-    ...ALLOWED.map((command) => ({ command })),
+    ...[...ALLOWED, NAMED_VARIABLE, 'rm -rf src && git commit -m x'].map((command) => ({ command })),
   ];
 
   test.each(COMMANDS)('starter-guard-commands/AC-23: `$command` gets no text for one line', ({ command, role }) => {
     const out = judge(command, base, role);
     expect(out.deny).not.toContain(lineText('commit'));
     expect(out.deny).not.toContain(lineText('push'));
+  });
+});
+
+describe('the free list in front of a commit', () => {
+  test.each(FREE)('starter-guard-commands/AC-39: `%s` is free and keeps its own verdict', (command) => {
+    const out = judge(`${command} && git commit -m x`, same);
+    expect(out.deny).not.toContain(lineText('commit'));
+    expect(out).toStrictEqual(judge(command, same));
+  });
+
+  test.each(NOT_ON_THE_LIST)('starter-guard-commands/AC-39: `%s` is refused in front of a commit', (command) => {
+    expect(judge(`${command} && git commit -m x`, same).deny).toContain(lineText('commit'));
+  });
+});
+
+describe('what stands behind a commit', () => {
+  test.each(NOT_AFTER)('starter-guard-commands/AC-40: `%s` is refused', (command) => {
+    expect(judge(command, same).deny).toContain(lineText('commit'));
+  });
+
+  test.each(AFTER)('starter-guard-commands/AC-40: `%s` passes', (command) => {
+    expect(judge(command, same)).toStrictEqual(NOTHING);
+  });
+});
+
+describe('one line through the entry point, when nothing differs', () => {
+  test.concurrent.each([
+    'rm -rf src && git commit -m x',
+    'gh pr checkout 12 && git commit -m x',
+    'git commit -m x | cp x lefthook.yml',
+  ])('starter-guard-commands/AC-38: `%s` is refused', async (command) => {
+    const answer = await hook(box.repository(APP), command);
+    expect(answer.verdict, answer.reason).toBe('deny');
+    expect(answer.reason).toContain(lineText('commit'));
+  });
+
+  test('starter-guard-commands/AC-38: `git add src/a.ts && git commit -m x` passes', async () => {
+    expect(await hook(box.repository(APP), 'git add src/a.ts && git commit -m x')).toStrictEqual(ALLOW);
   });
 });

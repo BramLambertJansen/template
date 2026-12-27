@@ -111,6 +111,15 @@ const HOW_IT_ARRIVES = [
   'exec 3< list.txt && git ls-files | xargs cat',
 ];
 
+const MORE_ON_ARRIVAL = [
+  'git ls-files | xargs cat <<< a.txt',
+  'git ls-files | xargs cat <<EOF\na.txt\nEOF',
+  'git ls-files | xargs cat <<-EOF\n\ta.txt\n\tEOF',
+  'git ls-files | xargs cat <> list.txt',
+  'git ls-files | xargs rg foo | xargs cat',
+  'git ls-files | xargs ls -la | xargs cat',
+];
+
 const OPTIONS_OF_XARGS = [
   'echo v | xargs -I{} cat .en{}',
   'echo a | xargs -I X cat src/X.ts',
@@ -122,6 +131,22 @@ const OPTIONS_OF_XARGS = [
   'echo aXb | xargs -dX cat',
   String.raw`git ls-files | xargs --delimiter='\n' cat`,
 ];
+
+/** "Refused: behind a launcher": the command and its direct form, without the launcher. */
+const BEHIND_A_LAUNCHER: readonly (readonly [launched: string, direct: string, program: string])[] = [
+  ['git ls-files | xargs pnpm exec rm -rf', 'git ls-files | xargs rm -rf', 'rm'],
+  ['git ls-files | xargs npx rm', 'git ls-files | xargs rm', 'rm'],
+  ['git ls-files | xargs mise exec node@22 -- git push origin', 'git ls-files | xargs git push origin', 'git'],
+  ['git ls-files | xargs pnpm exec gh pr view', 'git ls-files | xargs gh pr view', 'gh'],
+  ['git ls-files | xargs pnpm exec sh x', 'git ls-files | xargs sh x', 'sh'],
+  ['git ls-files | xargs pnpm exec sed -n 1p', 'git ls-files | xargs sed -n 1p', 'sed'],
+  ['git ls-files | xargs pnpm exec timeout 5 rm', 'git ls-files | xargs timeout 5 rm', 'rm'],
+  ['git ls-files | xargs pnpm exec npx rm', 'git ls-files | xargs rm', 'rm'],
+  ['git ls-files | xargs timeout 5 pnpm exec rm', 'git ls-files | xargs timeout 5 rm', 'rm'],
+];
+
+/** The word of `-I` stands in the words of the launcher: the text of B. */
+const PLACEHOLDER_IN_A_LAUNCHER = ['echo a | xargs -I{} pnpm exec {} x', 'echo a | xargs -I{} mise exec {} -- cat x'];
 
 /** "Stays refused, with its own text". */
 const fed = (program: string) => `${program} fed by xargs works on paths and arguments the guard cannot see (#18)`;
@@ -175,6 +200,14 @@ const SOURCES = [
   'git status && git ls-files | xargs wc -l',
 ];
 
+const BEHIND_LAUNCHERS_AND_MORE = [
+  'git ls-files | xargs pnpm exec eslint',
+  'git ls-files | xargs pnpm exec wc -l',
+  'git ls-files | xargs npx prettier --check',
+  'git ls-files | xargs rg -l foo | xargs cat',
+  'git ls-files | xargs ls | xargs cat',
+];
+
 const LITERALS = [
   'echo a | xargs cat',
   'echo a | xargs -n 1 cat',
@@ -210,12 +243,23 @@ const XARGS_ITSELF = [
 ];
 
 describe('xargs without a known list in front of it', () => {
-  test.each([...THE_SOURCE, ...LITERAL_NAMES, ...BETWEEN, ...HOW_IT_ARRIVES, ...OPTIONS_OF_XARGS])(
-    'starter-guard-commands/AC-24: `%s` is refused',
-    (command) => {
-      expect(judge(command).deny).toContain(TEXT);
+  const REFUSED = [...THE_SOURCE, ...LITERAL_NAMES, ...BETWEEN, ...HOW_IT_ARRIVES, ...OPTIONS_OF_XARGS];
+
+  test.each([...REFUSED, ...MORE_ON_ARRIVAL])('starter-guard-commands/AC-24: `%s` is refused', (command) => {
+    expect(judge(command).deny).toContain(TEXT);
+  });
+
+  test.each(BEHIND_A_LAUNCHER)(
+    'starter-guard-commands/AC-43: `%s` is refused with the text of `%s`',
+    (launched, direct, program) => {
+      expect(judge(direct).deny).toContain(fed(program));
+      expect(judge(launched).deny).toStrictEqual(judge(direct).deny);
     },
   );
+
+  test.each(PLACEHOLDER_IN_A_LAUNCHER)('starter-guard-commands/AC-43: `%s` is refused', (command) => {
+    expect(judge(command).deny).toContain(TEXT);
+  });
 
   test.each(OWN_TEXT)('starter-guard-commands/AC-26: `%s` stays refused with its own text', (command, text) => {
     expect(judge(command).deny).toContain(text);
@@ -223,7 +267,7 @@ describe('xargs without a known list in front of it', () => {
 });
 
 describe('xargs behind a known list', () => {
-  test.each([...SOURCES, ...LITERALS, ...FILTERS, ...XARGS_ITSELF])(
+  test.each([...SOURCES, ...LITERALS, ...FILTERS, ...XARGS_ITSELF, ...BEHIND_LAUNCHERS_AND_MORE])(
     'starter-guard-commands/AC-25: `%s` passes',
     (command) => {
       expect(judge(command)).toStrictEqual(ALLOWED);

@@ -56,6 +56,7 @@ const LEFTHOOK_NAMES = [
 ];
 const MAIN_HOOKS = 'pre-push:\n  jobs:\n    - name: main\n      run: echo\n';
 
+/** A failure of `lefthook dump` counts as "not read": the test that uses this holds the whole set of names it expects. */
 function lefthookReads(dir: string): boolean {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('LEFTHOOK')));
   try {

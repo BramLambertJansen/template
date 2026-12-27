@@ -295,22 +295,23 @@ describe('package.json', () => {
     expect(await commitNames(root)).toStrictEqual([name]);
   });
 
-  // The spec leaves open whether the name holds the script with or without `pre` and `post`.
   const HOOKED = CHECKS.flatMap((name) => ['pre', 'post'].map((form) => [form, name] as const));
 
   test.concurrent.each(HOOKED)('starter-guard-commands/AC-6: a new %s form of %s', async (form, name) => {
     const root = box.repository(APP);
     put(root, 'package.json', scriptsWith({ [`${form}${name}`]: 'true' }));
-    const names = await commitNames(root);
-    expect(names).toHaveLength(1);
-    expect(names[0]).toMatch(new RegExp(`^package\\.json \\(script (${form})?${name}\\)$`));
+    expect(await commitNames(root)).toStrictEqual([`package.json (script ${form}${name})`]);
   });
 
-  test('starter-guard-commands/AC-6: a removed file is named with its scripts', async () => {
+  test('starter-guard-commands/AC-6: a removed file is named with its key and its scripts', async () => {
     const root = box.repository(APP);
     drop(root, 'package.json');
-    const names = await commitNames(root);
-    for (const name of CHECKS) expect(names).toContain(`package.json (script ${name})`);
+    expect(await commitNames(root)).toStrictEqual([
+      'package.json (prettier)',
+      'package.json (script lint)',
+      'package.json (script test:unit)',
+      'package.json (script typecheck)',
+    ]);
   });
 });
 
@@ -345,14 +346,14 @@ describe('the version in the index', () => {
     const stages = [1, 2, 3].map((stage) => `100644 ${blob} ${String(stage)}\tlefthook.yml\n`).join('');
     const lines = `0 ${'0'.repeat(40)}\tlefthook.yml\n${stages}`;
     gitInput(root, lines, 'update-index', '--index-info');
-    expect((await commitNames(root)).join()).toMatch(/^lefthook\.yml( \(staged\))?$/);
+    expect(await commitNames(root)).toStrictEqual(['lefthook.yml (staged)']);
   });
 
   test('starter-guard-commands/AC-7: an entry that is no regular file', async () => {
     const root = box.repository(APP);
     const blob = git(root, 'rev-parse', 'HEAD:lefthook.yml');
     git(root, 'update-index', '--cacheinfo', `120000,${blob},lefthook.yml`);
-    expect((await commitNames(root)).join()).toMatch(/^lefthook\.yml( \(staged\))?$/);
+    expect(await commitNames(root)).toStrictEqual(['lefthook.yml (staged)']);
   });
 });
 
@@ -514,6 +515,7 @@ describe('the worktree in which git works', () => {
     const cwd = { root: made.root, 'root/src': path.join(made.root, 'src'), linked: made.linked };
     for (const [session, command] of asks) {
       const answer = await hook(cwd[session], command);
+      expect(answer.verdict, `${session}: ${command}`).toBe('ask');
       expect(namedIn(answer.reason), `${session}: ${command}`).toStrictEqual(['lefthook.yml']);
     }
     for (const [session, command] of not)
@@ -539,14 +541,51 @@ describe('another repository inside the worktree', () => {
   test('starter-guard-commands/AC-14: a file that differs only inside is named', async () => {
     const { root, inner } = nested();
     change(inner, 'lefthook.yml');
-    for (const command of INNER)
-      expect(namedIn((await hook(root, command)).reason), command).toStrictEqual(['lefthook.yml']);
+    for (const command of INNER) {
+      const answer = await hook(root, command);
+      expect(answer.verdict, command).toBe('ask');
+      expect(namedIn(answer.reason), command).toStrictEqual(['lefthook.yml']);
+    }
   });
 
   test('starter-guard-commands/AC-14: without an origin/main inside there is no comparison', async () => {
     const { root, inner } = nested();
     drop(inner, '.git/refs/remotes/origin/main');
-    for (const command of INNER) expect((await hook(root, command)).reason, command).toContain(noCompareText('commit'));
+    for (const command of INNER) {
+      const answer = await hook(root, command);
+      expect(answer.verdict, command).toBe('ask');
+      expect(answer.reason, command).toContain(noCompareText('commit'));
+    }
+  });
+});
+
+const itself = (root: string, place: string) => {
+  symlinkSync(path.basename(place), path.join(root, place));
+};
+
+describe('a fixed place that cannot be read', () => {
+  const CASES = ['.config', 'mise.toml'].flatMap((place) =>
+    (
+      [
+        ['commit', 'git commit -m x'],
+        ['push', 'git push origin HEAD'],
+      ] as const
+    ).map(([sub, command]) => ({ place, sub, command })),
+  );
+
+  test.each(CASES)('starter-guard-commands/AC-42: $place links to itself, a $sub asks', async (each) => {
+    const root = box.repository(BARE);
+    git(root, 'switch', '-q', '-c', 'feat/x');
+    itself(root, each.place);
+    const answer = await hook(root, each.command);
+    expect(answer.verdict, answer.reason).toBe('ask');
+    expect(answer.reason).toContain(noCompareText(each.sub));
+  });
+
+  test('starter-guard-commands/AC-42: a fixed place that is not there gives no question', async () => {
+    const root = box.repository(BARE);
+    git(root, 'switch', '-q', '-c', 'feat/x');
+    await passes(root);
   });
 });
 
@@ -599,10 +638,16 @@ async function allAsked(files: readonly string[]): Promise<void> {
   }
 }
 
+const LEFTHOOK_READS = [
+  ...['lefthook', '.lefthook', 'lefthook-local', '.lefthook-local'],
+  ...['.config/lefthook', '.config/lefthook-local'],
+].flatMap((name) => ['yml', 'yaml', 'toml', 'json', 'jsonc'].map((ext) => `${name}.${ext}`));
+
 describe('the names that the installed tools read', () => {
   test('starter-guard-commands/AC-19: what lefthook reads gives a question', async () => {
     const read = readByLefthook(box.folder());
-    expect(read).toEqual(expect.arrayContaining(['lefthook.yml', '.config/lefthook.yml', 'lefthook-local.yml']));
+    // The whole set, so that a probe that lefthook cannot parse does not drop a name without notice.
+    expect(sorted(read)).toStrictEqual(sorted(LEFTHOOK_READS));
     await allAsked(read);
   });
 
@@ -619,12 +664,33 @@ describe('the names that the installed tools read', () => {
   });
 });
 
+/** Twelve names that differ: changed tracked files, new files, one only in the index and a script of package.json. */
+function twelveDiffer(): string {
+  const root = box.repository(APP);
+  stagedOnly(root, 'eslint.config.js', '# staged\n');
+  const changed = ['.npmrc', '.prettierrc', 'lefthook.yml', 'mise.toml', 'package.yaml', 'src/eslint.config.js'];
+  for (const file of [...changed, 'scripts/kit/commit-msg.mjs']) change(root, file);
+  put(root, 'package.json', scriptsWith({ lint: 'true' }));
+  for (const folder of ['zz', 'mm', 'aa']) put(root, `${folder}/eslint.config.js`, '# new\n');
+  return root;
+}
+
 describe('more than ten names', () => {
-  test('starter-guard-commands/AC-20: the first ten in sorted order and the number of the rest', async () => {
-    const names = Array.from({ length: 12 }, (_, i) => `src/d${String(i + 10)}/eslint.config.js`);
-    const root = box.repository(BARE);
-    for (const name of [...names].reverse()) put(root, name, '# new\n');
-    const answer = await hook(root, 'git commit -m x');
-    expect(answer.reason).toBe(askText('commit', `${names.slice(0, 10).join(', ')} and 2 more`));
+  test('starter-guard-commands/AC-20: the first ten of all of them in sorted order and the number of the rest', async () => {
+    const answer = await hook(twelveDiffer(), 'git commit -m x');
+    const first = [
+      '.npmrc',
+      '.prettierrc',
+      'aa/eslint.config.js',
+      'eslint.config.js (staged)',
+      'lefthook.yml',
+      'mise.toml',
+      'mm/eslint.config.js',
+      'package.json (script lint)',
+      'package.yaml',
+      'scripts/kit/commit-msg.mjs',
+    ];
+    expect(answer.verdict, answer.reason).toBe('ask');
+    expect(answer.reason).toBe(askText('commit', `${first.join(', ')} and 2 more`));
   });
 });
