@@ -214,7 +214,7 @@ The feature itself has no migration; reverting the PR removes it.
 | POST | `/api/auth/two-factor/get-totp-uri` (Better Auth) | logged in; with TOTP on an `mfa` session (spec [eigen-account](eigen-account.md), AC-19) | `MFA_REQUIRED`; the rest: spec eigen-account |
 | POST | `/api/auth/reset-password` (Better Auth; accepting an invitation) | public (§3), token | `INVITATION_INVALID`, `VALIDATION` |
 | POST | `/api/auth/sign-out` (Better Auth) | logged in | — |
-| GET | `/api/me` → `{ id, name, email, role, twoFactor }` (`twoFactor` since spec accountbeheer-uitbreiding AC-27; English names since spec eigen-account AC-15) | `me:read` (`user`, `admin`) | `UNAUTHENTICATED`, `MFA_REQUIRED` |
+| GET | `/api/me` → `{ id, name, email, role, twoFactor, staySignedIn }` (`twoFactor` since spec accountbeheer-uitbreiding AC-27; `staySignedIn` since spec stay-signed-in; English names since spec eigen-account AC-15) | `me:read` (`user`, `admin`) | `UNAUTHENTICATED`, `MFA_REQUIRED` |
 | GET | `/api/accounts?cursor=` → `{ items, nextCursor }` | `accounts:read` | `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/invite` `{ naam, email, rol }` | `accounts:invite` | `ALREADY_EXISTS`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/:id/reinvite` | `accounts:invite` | `NOT_FOUND`, `ALREADY_ACTIVE`, `FORBIDDEN`, `MFA_REQUIRED` |

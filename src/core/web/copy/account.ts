@@ -118,6 +118,10 @@ export const accountTexts = {
     passwordSet: 'Je wachtwoord is ingesteld. Log in om verder te gaan.',
     passwordChanged: 'Je wachtwoord is gewijzigd. Log in om verder te gaan.',
     sessionExpired: 'Je sessie is verlopen. Log opnieuw in.',
+    // Spec stay-signed-in: the box on the password form.
+    staySignedIn: 'Ingelogd blijven op dit apparaat',
+    staySignedInHint:
+      'Je blijft hooguit 7 dagen ingelogd. Kies dit alleen op een apparaat dat je met niemand deelt. Voor beheerders geldt dit niet.',
   },
   totp: {
     title: 'Verificatiecode',

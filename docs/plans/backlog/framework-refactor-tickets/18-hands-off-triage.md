@@ -7,7 +7,7 @@ role-gate rule with a corpus test) and becomes a sub-ticket, so a cloud run need
 
 **Lands:** the main session (the triage); each sub-ticket per its own paths
 
-**Status:** done; #1120 is left, in ticket 45
+**Status:** done
 
 **Source:** plan B8; tracking #1381; lessons #1118 (via specs `rolhek-lezen` AC-21 and `rolhek-herstel` AC-1), #1503,
 #1127, #1225, #1250, #1099, #1508, #1491, #1455, #1117, #1120, #1104. Pattern: Pocock `triage` (sorting and briefs only,
@@ -29,7 +29,7 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 **Update, later on 22 December 2026:** of this table only #1113 (ticket 17) and #1120 (ticket 45) are still open. #1118,
 #1225, #1503, #1517, #1537, #1389 and #1106 are closed. #1381 can close once #1113 and #1120 are settled.
 
-**Update, 26 December 2026:** #1381 is closed. All its sub-issues are, and #1120, the one point left, stands on its own.
+**Update, 26 December 2026:** #1381 is closed. All its sub-issues are, and #1120, the one point left, is settled in ticket 45.
 
 | Issue | Smallest change and evidence |
 |---|---|

@@ -26,6 +26,8 @@ export function createAccountWeb(config: {
   readonly paths: AccountPaths;
   readonly texts: AccountTexts;
   readonly roleLabels: Readonly<Record<string, string>>;
+  // The box "stay signed in" on the sign-in screen (spec stay-signed-in); without it not shown.
+  readonly staySignedIn?: boolean;
 }): AccountWeb {
   const { permissions, contracts, paths, texts, roleLabels } = config;
   if (contracts.roles !== permissions.roles) {
@@ -45,6 +47,7 @@ export function createAccountWeb(config: {
     texts,
     paths,
     contracts,
+    staySignedIn: config.staySignedIn ?? false,
     roleLabel: (role) => roleLabels[role] ?? role,
   };
 }

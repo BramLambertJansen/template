@@ -193,4 +193,4 @@ For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit
 Without docker: none of them in conflict, then `pnpm schema:from-ci` after the push and a red `check:snapshot`; one in
 conflict, then stop and report it.
 `src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` stops on the markers). The guard asks a yes for the
-merge, `pnpm install` and `pnpm db:generate`: in an unattended run, stop and report it. Any other path the guard refuses is for the owner.
+merge, `pnpm install`, `pnpm db:generate` and the commit when a file that the git hooks start differs from `main`: in an unattended run, stop and report it. Any other path the guard refuses is for the owner.

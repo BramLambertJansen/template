@@ -376,6 +376,8 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 8. The owner lands it. The update is complete when all required checks are green and it is on `main`.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
+
+When the update changes a file that the git hooks start, such as `lefthook.yml`, the guard asks at each commit and push of an agent on that branch. That is meant so, and it ends once the update is on `main` and fetched.
 ```
 
 `docs/how-it-works.md`: the row "Kit update" says what `--apply` does. `app-updates.md` §8: step 1 no longer refuses a dirty worktree or `main`, with the reason (OV-3); steps 4 and 5 say what the command writes and what it names. A fragment in `docs/template-changelog.d/`, kind `added`. Ticket 59: the boxes of piece 2.

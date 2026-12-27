@@ -11,6 +11,7 @@ Web app built by agents within enforced boundaries. App: `docs/app.md`; ADRs `do
 ## Hard rules
 
 - `src/core` is closed: register extensions, never edit it. `src/web` reaches data only through `src/web/lib/api.ts` and imports nothing from `src/api`. `src/shared` imports nothing from `web` or `api`.
+- A workaround for a problem of the kit carries the comment `kit-lesson: #<nr>` above it, or `kit-lesson: to-file` while unfiled, and leaves with it (`package.json`: in `keywords`).
 - Database connections, `process.env` and `import.meta.env` only in the kit modules that own them. Never `SET ROLE`.
 - Routes only via `defineRoute(contract, handler)` with a `.strict()` contract. The handler uses `ctx.actor`; never catch Postgres errors. Errors to the outside are only `{ code, requestId }`.
 - A new permission goes in `src/shared/permissions.ts` with a test per forbidden role.

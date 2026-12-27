@@ -3,7 +3,7 @@ import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvid
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from 'vitest';
-import { createAccountContracts } from '../../shared/account/contracts.ts';
+import { createAccountContracts, type Me } from '../../shared/account/contracts.ts';
 import { defineAccountPaths } from '../../shared/account/paths.ts';
 import { definePermissions } from '../../shared/can.ts';
 import { defineRoles } from '../../shared/roles.ts';
@@ -116,6 +116,8 @@ export interface RenderOptions {
   // false: no loadPage prop, so the component does its own full page load through the router.
   readonly stubLoadPage?: boolean;
   readonly queryConfig?: QueryClientConfig;
+  // The signed-in user in the cache at the start; ME without it.
+  readonly me?: Me;
 }
 
 function createTestRouter() {
@@ -126,14 +128,14 @@ function createTestRouter() {
   });
 }
 
-function createTestClient(config: QueryClientConfig | undefined): QueryClient {
-  const client = createQueryClient(config);
-  client.setQueryData(['me'], ME);
+function createTestClient({ queryConfig, me = ME }: RenderOptions): QueryClient {
+  const client = createQueryClient(queryConfig);
+  client.setQueryData(['me'], me);
   return client;
 }
 
 export async function renderIdle(options: RenderOptions = {}) {
-  const client = createTestClient(options.queryConfig);
+  const client = createTestClient(options);
   const router = createTestRouter();
   const navigate = vi.spyOn(router, 'navigate').mockImplementation(() => Promise.resolve());
   const loadPage = vi.fn<(href: string) => void>();

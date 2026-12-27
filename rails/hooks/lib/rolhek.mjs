@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { ASSIGNMENT, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, DEEP, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, ONZEKERE_TEKST, parseCommands, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -132,7 +132,7 @@ export function decide(payload, ctx) {
     decideMcp({ tool, input, role }, context, decision);
   } else if (tool === 'Bash') {
     const command = field(input, 'command');
-    decideBash({ command, role, feiten: leesFeiten(command, context) }, context, decision);
+    decideCommand({ command, role, feiten: leesFeiten(command, context) }, context, decision);
     // Before the automatic runner allow and decidePrMerge: a deny of the network form wins (spec cloud-netwerkvorm, punt 2).
     decideNetwerkvorm(command, ctx, decision);
     if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) refuse(decision, 'runner-bypass', 'The agent never bypasses the host check of the runner; for changed rail work use the CI runner');
@@ -965,23 +965,73 @@ function gitMapMelding(file) {
 
 
 /**
- * @param {{ command: string, role: string, feiten: LeesFeiten, tmpdirVrij?: boolean, onzeker?: boolean }} call `tmpdirVrij`: of the outer
- *   command (`tmpdirLetterlijk`), so that a substitution does not miss an assignment outside it. `onzeker`: a
- *   substitution; its boundaries are not read for sure, so no neutralization of quoted characters (`parseCommands`,
- *   R2-B1). `feiten`: of the outer command (`leesFeiten`), so that `ctx.gevolgd` and `ctx.werkmappen` run at most once.
+ * The texts in `command` that are commands themselves, at every level and each once: of `substitutions` and of the exact
+ * reader. Below a text that is nested too deep there are none: that text is refused.
+ * @param {string} command
+ * @returns {Map<string, boolean>} with whether the exact reader ends the text there too, up to `command`
+ */
+function innerCommands(command) {
+  /** @type {Map<string, boolean>} */
+  const found = new Map();
+  /** @type {[string, boolean][]} */
+  const queue = [[command, true]];
+  for (const [text, exact] of queue) {
+    const { inner, unsure } = readExactly(text);
+    if (unsure === DEEP) continue;
+    for (const next of new Set([...substitutions(text), ...inner])) {
+      const both = exact && inner.includes(next);
+      if (found.has(next) && (!both || found.get(next) === true)) continue;
+      found.set(next, both);
+      queue.push([next, both]);
+    }
+  }
+  return found;
+}
+
+/**
+ * The refusal of a text whose end the role gate does not see for sure (spec gate-launchers/AC-28 and AC-30): one reason at most.
+ * @param {string} command
+ * @param {boolean} exact see `decideBash`
+ * @returns {string[]}
+ */
+function hiddenText(command, exact) {
+  const hiddenBy = hiddenLines(command);
+  if (hiddenBy !== null)
+    return [`${hiddenBy}: the role gate does not see where the text ends, so not what runs; ` +
+      "forbidden, for every role. Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line"];
+  const { unsure } = readExactly(command);
+  // A text nested too deep is refused also when only the older reader cuts it out: nothing below it is judged.
+  if (unsure === null || (!exact && unsure !== DEEP)) return [];
+  return [`${unsure}: the role gate cannot follow this text as bash does, so it does not see what runs; ` +
+    'forbidden, for every role. Route: write the text to a file and pass that, or split the command'];
+}
+
+/**
+ * The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
+ * @param {{ command: string, role: string, feiten: LeesFeiten }} call see `decideBash`
  * @param {Ctx} ctx
  * @param {Decision} decision
  */
-function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(command), onzeker = false }, ctx, decision) {
+function decideCommand({ command, role, feiten }, ctx, decision) {
+  const tmpdirVrij = tmpdirLetterlijk(command);
+  decideBash({ command, role, feiten, tmpdirVrij, onzeker: false, exact: true }, ctx, decision);
+  for (const [inner, exact] of innerCommands(command)) decideBash({ command: inner, role, feiten, tmpdirVrij, onzeker: true, exact }, ctx, decision);
+}
+
+/**
+ * @param {{ command: string, role: string, feiten: LeesFeiten, tmpdirVrij: boolean, onzeker: boolean, exact: boolean }} call `tmpdirVrij`: of the outer
+ *   command (`tmpdirLetterlijk`), so that a substitution does not miss an assignment outside it. `onzeker`: a
+ *   substitution; its boundaries are not read for sure, so no neutralization of quoted characters (`parseCommands`,
+ *   R2-B1). `exact` false: a substitution whose end the exact reader puts elsewhere; that reader has judged the text around
+ *   it, so it does not refuse this piece, except for its nesting. `feiten`: of the outer command (`leesFeiten`), so that `ctx.gevolgd` and `ctx.werkmappen` run at most once.
+ * @param {Ctx} ctx
+ * @param {Decision} decision
+ */
+function decideBash({ command, role, feiten, tmpdirVrij, onzeker, exact }, ctx, decision) {
   refuse(decision, 'raw-command', ...rawForbidden(command, { role, onzeker, plek: { cwd: ctx.cwd, root: ctx.root, feiten } }));
-  const hiddenBy = hiddenLines(command);
-  if (hiddenBy !== null)
-    refuse(decision, 'hidden-command', `${hiddenBy}: the role gate does not see where the text ends, so not what runs; ` +
-      "forbidden, for every role. Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line");
+  refuse(decision, 'hidden-command', ...hiddenText(command, exact));
   refuse(decision, 'stale-branch-start', ...staleBranchStart(command));
   refuse(decision, 'reviewer-operators', ...reviewerOperatoren(command, role));
-  // The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
-  for (const inner of substitutions(command)) decideBash({ command: inner, role, feiten, tmpdirVrij, onzeker: true }, ctx, decision);
   // `cd .git && …` in the same command: the self-loading check (spec rolhek-vooraf AC-3) reads the words after it from that directory.
   const mappen = mapStand(command, ctx.cwd);
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
@@ -1280,7 +1330,7 @@ function envSplitsString(words) {
 }
 
 /**
- * The content of every `$(…)` and every backtick pair at the outer level (the recursion in decideBash catches nested
+ * The content of every `$(…)` and every backtick pair at the outer level (`innerCommands` catches nested
  * ones). The body of a heredoc with a quoted delimiter stays out of view: bash runs nothing in it (ADR 0086, spec
  * rolhek-vooraf AC-4); the boundary comes from `tokenize`.
  * @param {string} command
@@ -3380,7 +3430,7 @@ function netwerkDrift(ontbreekt) {
 
 /** The segments of the command and, recursively, of every `$(…)` and backtick substitution. @param {string} command @returns {Command[]} */
 function netwerkSegmenten(command) {
-  return [...parseCommands(command), ...substitutions(command).flatMap(netwerkSegmenten)];
+  return [command, ...innerCommands(command).keys()].flatMap((text) => parseCommands(text));
 }
 
 /**
