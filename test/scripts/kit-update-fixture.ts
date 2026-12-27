@@ -96,7 +96,10 @@ export function importCommits(gitDir: string, commits: readonly Commit[]): void 
     ...Object.entries(entries).flatMap(([name, entry]) => fileOf(name, entry)),
     Buffer.from(`\n${tag === undefined ? '' : `reset refs/tags/${tag}\nfrom ${ref}\n\n`}`),
   ]);
-  execFileSync('git', ['--git-dir', gitDir, 'fast-import', '--quiet'], { input: Buffer.concat(stream) });
+  // A newer git refuses a name such as git~1 here; a case needs a release that holds it.
+  execFileSync('git', ['-c', 'core.protectNTFS=false', '--git-dir', gitDir, 'fast-import', '--quiet'], {
+    input: Buffer.concat(stream),
+  });
 }
 
 export const bare = (dir: string): string => {
