@@ -15,6 +15,7 @@ import { declaresLine } from './budget.mjs';
 import { checkLanguage, extractUnits, perDirectory } from './check-language.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { hasRecallWord } from './parser-keywords.mjs';
+import { naarSamenvatting } from './samenvatting.mjs';
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -23,6 +24,7 @@ const PREFIX = 'check:language: ';
 const ASK =
   'write it in English, or name why it stays in the PR body on a line that starts with Dutch-kept: and gives the reason';
 const DECLARED = 'the PR body declares it with a Dutch-kept: line';
+const LISTS = 'pnpm check:language lists it';
 const MAX_TEXT = 160;
 
 /** A text from the repository on one line: control and format characters escaped, at most 160 characters. @param {string} text */
@@ -59,8 +61,12 @@ async function check(env) {
   else {
     const strict = env['GITHUB_EVENT_NAME'] === 'pull_request';
     const declared = declaresLine(env['PR_BODY'] ?? null, 'Dutch-kept');
-    console.info(report(findings, { strict, declared }).join('\n'));
+    const lines = report(findings, { strict, declared });
+    console.info(lines.join('\n'));
+    naarSamenvatting('pnpm check:language (new Dutch)', lines);
     if (strict && !declared) process.exitCode = 1;
+    // A green gate shows only its lines that start with this sign (gate-fast.mjs).
+    else console.info(`⚠ ${PREFIX}new Dutch in ${findings.map(({ file }) => oneLine(file)).join(', ')}; ${LISTS}`);
   }
 }
 

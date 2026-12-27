@@ -101,6 +101,10 @@ test('english-part-tests-retired/AC-21: app:init cuts the setup section of the t
 
   expect(planned).toContain('# Compatibiliteitsapp');
   expect(planned).not.toContain(setup);
+  // The body goes with the heading.
+  const inSetup = 'START-NIEUWE-APP.md#supported-operating-systems';
+  expect(readme).toContain(inSetup);
+  expect(planned.join('\n')).not.toContain(inSetup);
   expect(planned).toContain('## Appended section');
 });
 

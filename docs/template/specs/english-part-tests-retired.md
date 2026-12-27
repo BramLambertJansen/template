@@ -67,7 +67,9 @@ check:language: write it in English, or name why it stays in the PR body on a li
 ```
 
 With a valid line the ask becomes `check:language: the PR body declares it with a Dutch-kept: line`. Clean:
-`✓ check:language: no new Dutch in <n> changed file(s)`.
+`✓ check:language: no new Dutch in <n> changed file(s)`. The findings also go into the summary of the CI job, as those of
+`check:budget` do. A green gate shows only its `⚠ ` lines (`scripts/kit/gate-fast.mjs`), so a green run with a finding ends with
+`⚠ check:language: new Dutch in <files>; pnpm check:language lists it`.
 
 ### Where the protection goes
 
@@ -100,7 +102,7 @@ The check, on a real temporary repository:
 - **english-part-tests-retired/AC-5** — Given a renamed Dutch file, then it is no finding; with one Dutch text added, only that text is printed. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-6** — Given a finding and a PR body with `Dutch-kept: <reason>` filled in, then the check exits 0 and still prints the texts. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-7** — Given a line without a reason, with the literal `<reason>`, or inside an HTML comment (one case each), then the check exits 1. Test: `test/scripts/check-language.test.ts`
-- **english-part-tests-retired/AC-8** — Given a finding outside a pull request, then the check prints it as a notice and exits 0. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-8** — Given a finding outside a pull request, then the check prints it as a notice and exits 0; that run and one with a valid line also give the `⚠ ` line and the listed texts in the CI summary. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-9** — Given no merge-base, then the check names the base it needs and exits 1, also outside a pull request. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-10** — Given a `git diff` that fails, then the check exits 1 with the reason, also with a valid line. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-11** — Given a changed file whose blob git cannot read, then the check exits 1 and names the file, also with a valid line. Test: `test/scripts/check-language.test.ts`
@@ -135,6 +137,7 @@ AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.m
 | The line is added after CI ran | CI needs a new push to read it, as for `Factory-growth:` | n/a |
 | A file swaps one Dutch text for an unrelated one | no finding: the number does not grow (accepted, ADR 0132) | n/a |
 | A binary, or a file kind that `extractUnits` does not know | has no texts, no finding | n/a |
+| A Dutch test name put together with `+`, or a title in a `test.each` table | counts as a string in a test file, so no finding (accepted, ADR 0132) | n/a |
 | The detector takes an English text for Dutch | reword it, or name it on the line | n/a |
 | A Dutch paragraph is split in two; a Dutch text is moved and edited in one PR; a Dutch string of two words grows to three | a finding: translate it or name it on the line | n/a |
 | A release folds a Dutch changelog fragment into the changelog | a finding (the fragment is excepted and pays for nothing); fragments are written in English, so this is rare | n/a |

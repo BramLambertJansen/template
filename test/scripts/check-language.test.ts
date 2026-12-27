@@ -673,6 +673,7 @@ const finding = (file: string, added: number, gone: number): string =>
   `check:language: ${file}: ${String(added)} new Dutch text(s), ${String(gone)} gone`;
 const ASK =
   'check:language: write it in English, or name why it stays in the PR body on a line that starts with Dutch-kept: and gives the reason';
+const WARNING = '⚠ check:language: new Dutch in docs/a.md; pnpm check:language lists it';
 const DECLARED = 'check:language: the PR body declares it with a Dutch-kept: line';
 const outputLines = (run: Run): string[] => run.output.split('\n');
 const findingLines = (run: Run): string[] => outputLines(run).filter((line) => line.includes(' new Dutch text(s), '));
@@ -922,6 +923,26 @@ describe('english-part-tests-retired/AC-8: outside a pull request a finding is a
   });
 });
 
+describe('english-part-tests-retired/AC-8: a green run with a finding is still seen', () => {
+  test.each([
+    ['a notice', { GITHUB_EVENT_NAME: 'push' }],
+    ['a declared finding', { ...PR, PR_BODY: 'Dutch-kept: it quotes an older app' }],
+  ])(
+    'english-part-tests-retired/AC-8: %s has the line that a green gate shows, and the CI summary lists it',
+    (_n, env) => {
+      const summary = path.join(tempDir('summary-'), 'summary.md');
+      const run = cli(addsDutch(), [], { ...env, GITHUB_STEP_SUMMARY: summary });
+      expect(outputLines(run)).toContain(WARNING);
+      expect(readFileSync(summary, 'utf8')).toContain(`  docs/a.md:3: ${NL_A}`);
+      expect(run.status, run.output).toBe(0);
+    },
+  );
+
+  test('english-part-tests-retired/AC-8: a red run has no such line, its own output is shown', () => {
+    expect(check(addsDutch()).output).not.toContain('⚠');
+  });
+});
+
 describe('english-part-tests-retired/AC-9: without a merge-base the check is red', () => {
   test.each([
     ['on a pull request', PR],
@@ -1070,12 +1091,21 @@ describe('english-part-tests-retired/AC-16: pnpm check:language --count', () => 
 
 describe('english-part-tests-retired/AC-24: an excepted file pays for nothing', () => {
   test.each([
-    ['moved out of a deleted excepted file', { write: { 'docs/a.md': page(NL_A) }, remove: ['docs/reviews/x.md'] }],
-    ['moved out of an excepted file that stays', { write: { 'docs/a.md': page(NL_A), 'docs/reviews/x.md': page() } }],
-    ['renamed out of an excepted path', { rename: [tuple('docs/reviews/x.md', 'docs/a.md')] }],
-  ])('english-part-tests-retired/AC-24: a text %s is a finding', (_name, head) => {
-    const repo = makeRepo({ base: { 'docs/reviews/x.md': page(NL_A) }, head });
-    expectFindings(check(repo), [finding('docs/a.md', 1, 0)]);
+    // docs/z.md is on the base, so git pairs no rename with the deleted file.
+    [
+      'moved out of a deleted excepted file',
+      'docs/z.md',
+      { write: { 'docs/z.md': page(NL_A) }, remove: ['docs/reviews/x.md'] },
+    ],
+    [
+      'moved out of an excepted file that stays',
+      'docs/a.md',
+      { write: { 'docs/a.md': page(NL_A), 'docs/reviews/x.md': page() } },
+    ],
+    ['renamed out of an excepted path', 'docs/a.md', { rename: [tuple('docs/reviews/x.md', 'docs/a.md')] }],
+  ])('english-part-tests-retired/AC-24: a text %s is a finding', (_name, file, head) => {
+    const repo = makeRepo({ base: { 'docs/reviews/x.md': page(NL_A), 'docs/z.md': page() }, head });
+    expectFindings(check(repo), [finding(file, 1, 0)]);
   });
 });
 
