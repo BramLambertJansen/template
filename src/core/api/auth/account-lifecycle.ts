@@ -115,7 +115,7 @@ async function completeLogin(
 ) {
   const login = ctx.path === '/sign-in/email' || SECOND_FACTOR_PATHS.has(ctx.path);
   const created = ctx.context.newSession;
-  if (!login || created === null || settingsOnly.has(ctx.context)) return;
+  if (!login || created === null || settingsOnly.has(ctx.context)) return false;
   try {
     const snapshot = snapshots.get(ctx.context);
     if (snapshot === undefined) unauthenticated();
@@ -124,8 +124,9 @@ async function completeLogin(
       (('twoFactorEnabled' in created.user && created.user.twoFactorEnabled === true) ||
         (await requiresMfa(created.user.id)))
     )
-      return;
+      return false;
     await recordLogin(database, snapshot, now);
+    return true;
   } catch (error) {
     deleteSessionCookie(ctx);
     ctx.context.setNewSession(null);
@@ -147,11 +148,8 @@ export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa)
     bindChallenge: (verification: Verification, context: object, write: (value: Verification) => Promise<unknown>) =>
       bindChallenge(state, verification, { context, write }),
     beforeEndpoint: (ctx: HookContext) => prepareChallenge(state, ctx),
-    // True when this request completed a sign-in (spec stay-signed-in). Stub: always false, nothing reads it yet.
-    afterEndpoint: async (ctx: HookContext, now: number): Promise<boolean> => {
-      await completeLogin(state, ctx, now);
-      return false;
-    },
+    // True when this request completed a sign-in (spec stay-signed-in).
+    afterEndpoint: (ctx: HookContext, now: number) => completeLogin(state, ctx, now),
   };
 }
 

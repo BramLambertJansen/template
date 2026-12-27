@@ -280,6 +280,7 @@ export function composeServer<Services, Name extends string>(
     appName: config.appName,
     loginRequiresMfa: createLoginPolicy(config.devLogin.roles, withUser),
     sessionIdleSeconds: config.sessionIdleSeconds,
+    staySignedIn: config.staySignedIn,
   });
 
   // One FileService for createServices (ctx.services.files), buildApp (limits and dev route) and the jobs of the app.
@@ -312,6 +313,5 @@ export function composeServer<Services, Name extends string>(
   });
   assertSameRegistry(app, config.devLogin.roles);
   const webApp = env.webDir === undefined ? app : withSpa(app, env.webDir, files);
-  const start = createStart({ parts, env, auth }, webApp, { ...jobDefinitions, withJob });
-  return { app, start };
+  return { app, start: createStart({ parts, env, auth }, webApp, { ...jobDefinitions, withJob }) };
 }

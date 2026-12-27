@@ -240,6 +240,15 @@ export function createAuthOptions(config: AuthConfig, database: Pool, guardPool:
           defaultValue: 'password',
           fieldName: 'session_strength',
         },
+        // The mark of a long session (spec stay-signed-in). Better Auth puts the default on every session it makes, so
+        // the mark never carries over by itself.
+        staySignedIn: {
+          type: 'boolean',
+          input: false,
+          required: true,
+          defaultValue: false,
+          fieldName: 'kit_stay_signed_in',
+        },
       },
     },
     // The default window made explicit (spec achtergrondtaken, OV-A4): the cleanup period AUTH_RATE_LIMIT_KEEP_SECONDS
@@ -255,6 +264,7 @@ export function createAuthOptions(config: AuthConfig, database: Pool, guardPool:
       claimOnce: createClaimOnce(database),
       resetOwner: createResetOwner(database),
       endOpenAccess: createEndOpenAccess(database),
+      longSessions: { enabled: config.staySignedIn === true, loginRequiresMfa: config.loginRequiresMfa },
     }),
     databaseHooks: createDatabaseHooks(lifecycle, createInviteeGuard(guardPool)),
     plugins: [twoFactor({ issuer: new URL(config.origin).hostname })],

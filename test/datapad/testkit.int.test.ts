@@ -110,6 +110,7 @@ describe('test kit with createApp: the whole pipeline against the real database,
       email: admin.email,
       role: 'admin',
       twoFactor: false,
+      staySignedIn: false,
     });
   });
 

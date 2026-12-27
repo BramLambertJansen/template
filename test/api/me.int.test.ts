@@ -54,6 +54,7 @@ describe('GET /api/me', () => {
       email,
       role: 'user',
       twoFactor: false,
+      staySignedIn: false,
     });
   });
 

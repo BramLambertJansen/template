@@ -270,7 +270,7 @@ describe('create-server/AC-3: what buildApp gets', () => {
 });
 
 describe('create-server/AC-4: what createAuth gets', () => {
-  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, loginRequiresMfa, sendMail and sendInvitation', async () => {
+  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, staySignedIn, loginRequiresMfa, sendMail and sendInvitation', async () => {
     const h = harness();
 
     const [authConfig] = only(h.parts.createAuth.mock.calls);
@@ -284,6 +284,7 @@ describe('create-server/AC-4: what createAuth gets', () => {
       appName: 'Testapp',
       paths: h.config.account.paths,
       sessionIdleSeconds: 43_200,
+      staySignedIn: false,
       sendMail: h.mailer,
     });
     expect(typeof sendInvitation).toBe('function');
