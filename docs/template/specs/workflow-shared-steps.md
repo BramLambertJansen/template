@@ -41,13 +41,15 @@ n/a — no screen. New helper `test/rails/workflow-text.ts`: `export function ex
 
 ## Acceptance criteria
 
+AC-1, AC-2, AC-6 and AC-7 hold in the template (`inTemplate`); an app may write its own workflows as it likes.
+
 - **workflow-shared-steps/AC-1** — Given `ci.yml` without its comment lines, then `install_args: node pnpm`, `id: pnpm-store`, `uses: actions/cache@` and `apt-get install -y -q bubblewrap` each stand in it exactly once. Fails now (5, 5, 5, 3); "fails now" means red on the present code. Test: `test/rails/workflow-shared-steps.test.ts`
 - **workflow-shared-steps/AC-2** — Given `ci.yml` through `expandAliases`, then these jobs have, after the checkout and before their own steps, exactly these steps with their full text: `gate-fast-part` and `new-resource-part` toolchain, cage, store path, store cache, `pnpm install --frozen-lockfile`; `early-tests` the same, with `if: matrix.part == 'unit'` on the cage only; `gate-slow-part` and `image-build` the same without the cage. The expected text stands in the test, not taken from `ci.yml`. Guard, so green once the helper exists: a dropped, swapped or wrong alias is red. Test: `test/rails/workflow-shared-steps.test.ts`
 - **workflow-shared-steps/AC-3** — Given a text with `- &name` and its step, then `- *name`, and `run: &name |` and its script, then `run: *name` (each also as `- run:`, and mixed: the anchor as `- run: &x |`, the alias as `run: *x` under `- if:`), then `expandAliases` returns exactly the written-out text. A text without anchors comes back unchanged, also with `&&` in an `if`, a quoted `'0 3 * * *'`, `&x` or `*x` inside a plain value (`run: ls *x`), and `&x`, `*x` or `<<` in a comment or a script. Fails now (no helper). Test: `test/rails/workflow-text.test.ts`
 - **workflow-shared-steps/AC-4** — `expandAliases` throws, with the name and line number, on an alias whose name has no anchor above it, on a name defined twice, and on an alias in another column than its anchor: for a step the column of the dash, for a script the column of the key `run` (so `      - run:` and `        run:` are the same column); one case each, the last for both forms. Fails now. Test: `test/rails/workflow-text.test.ts`
 - **workflow-shared-steps/AC-5** — `expandAliases` throws, with the line number, on every other usual form; one case each: `- &x uses: a/b@v1`, `name: &x value`, `run: &x >`, `with: *x`, `[*x]`, `{ a: *x }`, `<<: *x`, and an anchor inside an anchored step. Fails now. Test: `test/rails/workflow-text.test.ts`
 - **workflow-shared-steps/AC-6** — The anchors in `ci.yml` are exactly `node-pnpm`, `cage`, `pnpm-store`, `pnpm-cache`, `expandAliases` accepts the file, and nothing that looks like an anchor, alias or merge key is left in it. Fails now. Test: `test/rails/workflow-shared-steps.test.ts`
-- **workflow-shared-steps/AC-7** — In the template (`inTemplate`), every other file in `.github/workflows` and `starter/github/workflows` comes back unchanged from `expandAliases` and holds nothing that looks like an anchor, alias or merge key. Guard; an app may write its own workflows as it likes. Test: `test/rails/workflow-shared-steps.test.ts`
+- **workflow-shared-steps/AC-7** — Every other file in `.github/workflows` and `starter/github/workflows` comes back unchanged from `expandAliases` and holds nothing that looks like an anchor, alias or merge key. Guard. Test: `test/rails/workflow-shared-steps.test.ts`
 - **workflow-shared-steps/AC-8** — Given a script under `run: &x |`, then `yamlSpans` in `scripts/kit/invariance-literals.mjs` reads it as shell and gives the same literals as under `run: |`, in both modes. Fails now: the lines are read as YAML values. Test: `test/rails/workflow-shared-steps.test.ts`
 - **workflow-shared-steps/AC-9** — Given a `#` comment in a script under `run: &x |`, then `scripts/kit/invariance-scan.mjs` finds it, as under `run: |`. Fails now. Test: `test/rails/workflow-shared-steps.test.ts`
 
@@ -55,7 +57,7 @@ n/a — no screen. New helper `test/rails/workflow-text.ts`: `export function ex
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Someone changes a shared step for one job | The change reaches every job that uses it; a job that must differ writes its step out, and AC-2 changes with it | n/a |
+| Someone changes a shared step for one job | The change reaches every job that uses it; a job that must differ writes its step out, and AC-1 and AC-2 change with it | n/a |
 
 ## Also affects
 

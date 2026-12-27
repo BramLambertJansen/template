@@ -197,7 +197,7 @@ const FORMS = [
   },
 ];
 
-describe('workflow-shared-steps/AC-5: expandAliases refuses every other form', () => {
+describe('workflow-shared-steps/AC-5: expandAliases refuses the other usual forms', () => {
   test.each(FORMS)('workflow-shared-steps/AC-5 $form: names the line', ({ input, line }) => {
     expect(refusal(input)).toMatch(onLine(line));
   });

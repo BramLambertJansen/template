@@ -84,10 +84,12 @@ const JOBS = [
   { id: 'image-build', shared: sharedSteps([]), own: '      - run: docker build ' },
 ];
 
+// AC-1, AC-2, AC-6 and AC-7 hold in the template: an app may write its own workflows as it likes.
 describe('workflow-shared-steps/AC-1: each shared block stands once in ci.yml', () => {
   test.each(['install_args: node pnpm', 'id: pnpm-store', 'uses: actions/cache@', 'apt-get install -y -q bubblewrap'])(
     'workflow-shared-steps/AC-1 `%s` stands exactly once outside comment lines',
     (phrase) => {
+      if (!inTemplate(ROOT)) return;
       expect(code(CI).split(phrase).length - 1).toBe(1);
     },
   );
@@ -95,6 +97,7 @@ describe('workflow-shared-steps/AC-1: each shared block stands once in ci.yml', 
 
 describe('workflow-shared-steps/AC-2: every job still runs the same shared steps', () => {
   test.each(JOBS)('workflow-shared-steps/AC-2 $id', ({ id, shared, own }) => {
+    if (!inTemplate(ROOT)) return;
     const steps = stepsOf(unpinned(code(expandAliases(CI))), id);
 
     expect(steps[0]).toMatch(/^ {6}- uses: actions\/checkout@<sha> # <tag>\n/);
@@ -114,6 +117,7 @@ function expectNoAnchors(text: string): void {
 
 describe('workflow-shared-steps/AC-6: the anchors of ci.yml', () => {
   test('workflow-shared-steps/AC-6 the anchors are exactly the four, and expandAliases accepts the file', () => {
+    if (!inTemplate(ROOT)) return;
     const anchors = [...code(CI).matchAll(/^ *(?:- )?(?:[\w-]+: +)?&([\w-]+)/gm)].map((match) => match[1]);
 
     expect(anchors).toStrictEqual(['node-pnpm', 'cage', 'pnpm-store', 'pnpm-cache']);
@@ -123,7 +127,7 @@ describe('workflow-shared-steps/AC-6: the anchors of ci.yml', () => {
 
 describe('workflow-shared-steps/AC-7: the other workflows', () => {
   test('workflow-shared-steps/AC-7 in the template they come back unchanged from expandAliases', () => {
-    if (!inTemplate(ROOT)) return; // An app may write its own workflows as it likes.
+    if (!inTemplate(ROOT)) return;
     const files = ['.github/workflows', 'starter/github/workflows']
       .flatMap((folder) => readdirSync(path.join(ROOT, folder)).map((name) => `${folder}/${name}`))
       .filter((file) => /\.ya?ml$/.test(file) && file !== '.github/workflows/ci.yml');
