@@ -22,7 +22,7 @@ Ultra: agent files hold rules about rights and tests, and `tester` is a floor ag
 | owner | lands the PR | — |
 
 What each role may write or land, its tools, model, effort and `maxTurns` do not change (AC-7), except that the name `docs` loses its row in the second PR.
-In that PR the tester writes AC-13 and AC-14 first, the main session changes the existing tests and the specs, and the developer changes `rolhek.mjs` and `gates.json`.
+In that PR the tester writes AC-13 and AC-14 first, the main session changes the existing tests and the specs, the main session changes `.claude/gates.json` with Edit (`altijdVragen`; the owner's yes above, and the landing), and the developer changes `rails/hooks/lib/rolhek.mjs`.
 
 ## Data changes (with grants)
 
@@ -450,13 +450,13 @@ One text means that a rule of one side now also holds on the other. No right get
 The other tests that name `.claude/agents` were green and do not change; among them `developer-skillrouter`, `agent-budget`, `agent-teksten-ac-samen`, `spec-koppen`, `koppeling-agentlaag`, `tdd-skill`, `code-map-repo`, `build-skills`,
 `starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above).
 
-**Second PR, existing tests (R-TEST-02, by the main session).** The role stands in about 46 files of `test/hooks/` and in `test/rails/app-padtabel.test.ts`, `test/rails/check-docs-padtabel.test.ts` and `test/scripts/app-padtabel-fixture.ts`; the PR lists them. For each place:
+**Second PR, existing tests (R-TEST-02, by the main session).** The role stands in about 46 files of `test/hooks/` and in `test/rails/app-padtabel.test.ts` with its `test/scripts/app-padtabel-fixture.ts`; the PR lists them. For each place:
 
 - **A list or matrix of roles** that also holds `architect`, `developer` or `tester` for the same commands and the same outcome: `docs` leaves it (OV-4). It never becomes an unknown name there: some lists have one already.
 - **A case where `docs` stood alone and that expects a refusal**: it goes to `architect`, which has no reader of its own, so the refusal still comes from the rule that the case is about. `general-purpose` would be refused by the reviewer's reader before that rule counts.
 - **A case on the write rights of `docs`** (`rolhek-railgaten.test.ts` WS-02, `rolhek-voorreview.test.ts`, `rolhek-onderhoud.test.ts` B3, `rolhek.test.ts`): it becomes a case on an unknown subagent. What was "may write this docs path" turns from allow to deny, with the reason beside it. Titles that `.kit/floor.json` names stay as they are.
 
-Every rule and command that had a case with a named subagent other than the reviewer keeps one. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role.
+Every rule and command that had a case with a named subagent other than the reviewer keeps one. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role (`check-docs-padtabel.test.ts` and padtabel/AC-8 among them).
 `test/hooks/rolhek-onbekende-rol.test.ts` stays as it is: it holds the rights of an unknown name, AC-14 that `docs` is one.
 Also: `docs/framework.md` R-ROLE-01, the plan row and a changelog fragment. The specs that name the role in a list or criterion lose it there: rolhek-lezen (AC-20, AC-21 and their test plan), rolhek-aanvalscorpus, padtabel, floor-list, app-padtabel, cloud-netwerkvorm, botgesprekken-sluiten, outside-text, reviewer-verdict, rolhek-vangnet-herstel, rolhek-vooraf and rolhek-leerpunten-bundel.
 
