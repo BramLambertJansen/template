@@ -195,8 +195,8 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
     `:728`, `test/rails/meting-kerncijfers-pr-tabel.test.ts:56`, `test/rails/meting-stuurt.test.ts:39`,
     `test/rails/meting-zonder-externe-review.test.ts:10`, `test/rails/padtabel-kit.ts:12`): the target id
     `agent-samenvoegen/AC-11` (no external review service), or ADR 0089 point 5.
-- **vervallen-documenten-weg/AC-5** — Messages (PR 1), changed by ADR 0100 (point 4: the count of six messages is dropped). An `ask` for a
-  variable word next to `gh` names `AC-3`, and the main session gets no refusal. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **vervallen-documenten-weg/AC-5** — Messages (PR 1), changed by ADR 0100 (point 4: the count of six messages is dropped). After
+  `cd $TMPDIR` a `gh` command of the main session gives one `ask` that names `AC-3`, and no refusal. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **vervallen-documenten-weg/AC-6** — Check (PR 2). Given a document in `docs/template/specs/` with `status: vervallen`, or
   in `docs/template/adr/` with `Status: vervallen` or `Status: vervangen door NNNN`, when `check-docs` runs, then it reports
   `docs:<pad>:vervallen-in-template` with the text from Reuse and UX. No message for `voorstel`, `goedgekeurd` and

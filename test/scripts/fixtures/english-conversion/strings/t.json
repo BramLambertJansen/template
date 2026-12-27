@@ -2126,6 +2126,12 @@
     },
     {
       "file": "test/docs/english-docs-specs-n.test.ts",
+      "text": "vervallen-documenten-weg",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/english-docs-specs-n.test.ts",
       "text": "../../scripts/kit/ac-toets.mjs",
       "class": "other-track",
       "owner": "phase-8"

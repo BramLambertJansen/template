@@ -36,7 +36,8 @@ criterion but belongs in the Test plan (mini spec: the PR description).
 5. **These ACs are withdrawn** by point 4, with their text after `Was:`: schaduwmodus-weg/AC-1, AC-2, AC-4, AC-7 and AC-8;
    leerpunt-bewijs-weg/AC-1, AC-2, AC-3, AC-5 and AC-6; vervallen-documenten-weg/AC-1 to AC-4 and AC-7; templateregime/AC-13;
    english-conversion-expand/AC-7, AC-38 and AC-40. Rewritten to the behaviour that stays: templateregime/AC-7,
-   agent-samenvoegen/AC-11, compacte-kennisbasis-rails/AC-14 and vervallen-documenten-weg/AC-5.
+   agent-samenvoegen/AC-11, compacte-kennisbasis-rails/AC-14, vervallen-documenten-weg/AC-5 and
+   english-conversion-docs/AC-3.
 
 ## Alternatives
 

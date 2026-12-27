@@ -211,6 +211,27 @@ describe('vervallen-documenten-weg/AC-6 withdrawn or superseded in docs/template
     },
   );
 
+  // ADDED (ADR 0100 point 4): the English status words, which the template documents use, had only the search over the
+  // real folders in the removed vervallen-documenten-weg.test.ts.
+  test('english-conversion-docs/AC-3 a template spec with status: withdrawn is red', async () => {
+    const bestand = 'docs/template/specs/kaart.md';
+
+    expect(await sleutels({ [bestand]: spec('withdrawn') })).toStrictEqual([
+      `docs:${bestand}:${VERVALLEN_IN_TEMPLATE}`,
+    ]);
+  });
+
+  test.each(['withdrawn', 'superseded by 0006'])(
+    'english-conversion-docs/AC-3 a template ADR with Status: %s is red',
+    async (status) => {
+      const bestand = 'docs/template/adr/0005-demo.md';
+
+      expect(await sleutels({ [bestand]: adr('0005', status) })).toStrictEqual([
+        `docs:${bestand}:${VERVALLEN_IN_TEMPLATE}`,
+      ]);
+    },
+  );
+
   test('vervallen-documenten-weg/AC-6 the message holds the literal text with the path', async () => {
     const bestand = 'docs/template/specs/kaart.md';
     const violations = await docsViolations(repo({ [bestand]: spec('vervallen') }));

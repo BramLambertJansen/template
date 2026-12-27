@@ -30,7 +30,8 @@ const list = (...numbers: number[]): string[] => numbers.map((n) => `AC-${String
 const BUILT_AT_BASE: Readonly<Record<string, readonly string[]>> = {
   'docs/template/specs/eigen-account.md': ids(1, 15),
   'docs/template/specs/english-conversion-docs.md': list(1, 2, 3, 18, 20, 22, 23, 24),
-  'docs/template/specs/english-conversion-expand.md': ids(1, 45),
+  // CHANGED (ADR 0100 point 5): AC-7, AC-38 and AC-40 are withdrawn; they only stated that shadow mode is gone.
+  'docs/template/specs/english-conversion-expand.md': ids(1, 45).filter((id) => !['AC-7', 'AC-38', 'AC-40'].includes(id)),
   'docs/template/specs/english-conversion-rulebook.md': [...ids(1, 9), ...list(11, 12), ...ids(14, 21)],
   'docs/template/specs/english-conversion-tools.md': ids(1, 34),
   'docs/template/specs/foutreferentie.md': ids(1, 17),

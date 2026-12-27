@@ -326,13 +326,10 @@ Deel A — `changelog-behoud` reads a translation
 
 Deel B — folder-wide assertions in English
 
-- **english-conversion-docs/AC-3** — Given every spec and ADR under `docs/template`, when the folder-wide tests run,
-  then the absence assertions read both languages: no status line `^status: (vervallen|vervangen door|withdrawn|superseded by)`
-  (`test/docs/vervallen-documenten-weg.test.ts` (withdrawn), AC-3 block), no AC line with `(nog niet gebouwd)` or
-  `(not yet built)` right after its id (AC-2 block), no status line `^status: (gebouwd|built)`
-  (`test/rails/gebouwd-zonder-nummer.test.ts`, AC-27 block); a mention `spec <naam>` of a removed spec is history on a
-  `Herzien:` or a `Revised:` line (AC-4 (b) block); each English form is red on an English sample that breaks it. Test:
-  `test/docs/vervallen-documenten-weg.test.ts` (withdrawn), `test/rails/gebouwd-zonder-nummer.test.ts`
+- **english-conversion-docs/AC-3** — Changed by ADR 0100 (point 4: the searches over the folders for removed specs and markers are gone). Given a
+  document under `docs/template`, when `check-docs` runs, then a status `withdrawn` or `superseded by <n>` is refused as `vervallen` and
+  `vervangen door <n>` are; and no spec there has a status line `^status: (gebouwd|built)` (`test/rails/gebouwd-zonder-nummer.test.ts`,
+  AC-27 block). Test: `test/rails/adr-per-map.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
 
 Deel C to E — ADRs
 

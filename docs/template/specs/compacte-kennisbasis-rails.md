@@ -94,7 +94,8 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
 
 - **compacte-kennisbasis-rails/AC-14** — Changed by ADR 0100 (point 4: that `docs:decision`, `pr:label-gate`, `gateMarker` and the path mandate are
   gone was shown in the PR that removed them): `readAuthority` still reads an old registry with a decision record, and the record gives no rights
-  (AC-15); `guard.yml` runs when a PR is opened, reopened, updated or marked ready, and on no label event.
+  (AC-15); `guard.yml` runs when a PR is opened, reopened, updated or marked ready, on no other
+  event, and its job has no condition.
   Test: `test/hooks/taakmandaat-weg.test.ts`, `test/scripts/guard-workflow-trigger.test.ts`
 - **compacte-kennisbasis-rails/AC-15** — Per role, path and mode the same result as before the PR without a record, also for a path
   with a mandate record before the PR (the `Taakmandaat:` allow and message disappear):

@@ -58,6 +58,7 @@ interface Boom {
 }
 interface Dekking {
   gebouwd: string[];
+  vervallen: string[];
 }
 const acDekkingTyped = unsafeCast<(boom: Boom) => Map<string, Dekking>>(acDekking, 'JS module without types');
 const dektTyped = unsafeCast<(tekst: string, spec: { naam: string; namespace: string | undefined }, ac: string) => boolean>(
@@ -183,11 +184,19 @@ const lees = (pad: string): string | null => {
 };
 
 /** The ids `<spec>/AC-n` built at the base that are not built in this tree. */
+// CHANGED (ADR 0100 point 5): criteria built at the base and withdrawn since; each must really be withdrawn (below).
+const WITHDRAWN_SINCE: Readonly<Record<string, readonly string[]>> = {
+  templateregime: ['AC-13'],
+  'vervallen-documenten-weg': ['AC-1', 'AC-2', 'AC-3', 'AC-4', 'AC-7'],
+};
+
 function lostCoverage(boom: Boom): string[] {
   const dekking = acDekkingTyped(boom);
   return NAMES.flatMap((name) => {
     const now = dekking.get(`${DIR}/${name}.md`)?.gebouwd ?? [];
-    return (BASE.specs[name]?.built ?? []).filter((id) => !now.includes(id)).map((id) => `${name}:${id}`);
+    return (BASE.specs[name]?.built ?? [])
+      .filter((id) => !now.includes(id) && !(WITHDRAWN_SINCE[name] ?? []).includes(id))
+      .map((id) => `${name}:${id}`);
   });
 }
 
@@ -313,6 +322,10 @@ describe(`${AC}: AC coverage`, () => {
 
   test(`${AC}: every AC built at the base is still built`, () => {
     expect(lostCoverage(boom)).toEqual([]);
+  });
+
+  test.each(Object.entries(WITHDRAWN_SINCE))(`${AC}: the criteria of %s that no longer count are withdrawn`, (name, ids) => {
+    expect(acDekkingTyped(boom).get(`${DIR}/${name}.md`)?.vervallen).toEqual(expect.arrayContaining([...ids]));
   });
 
   test(`${AC}: red when the test index loses the file that names one listed id`, () => {

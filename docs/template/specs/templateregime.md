@@ -71,9 +71,10 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   ADR 0089 point 9 start only after this AC; step 3 does not depend on it.
 - **templateregime/AC-7** — Changed by ADR 0100 (point 4: that the scripts, jobs and exports of the document safeguards are gone was shown in the
   PR that removed them): `.github/workflows/guard.yml` has only the job `check-core`; `document-status` is not in `requiredChecks`, and the ruleset
-  stays in step with the workflows; `pnpm pr:merge` does not judge the size of a PR and keeps head SHA, green checks and the mode `merge` from `.claude/gates.json`.
+  stays in step with the workflows; `pnpm pr:merge` does not judge the size of a PR (the rest of
+  the removed content check, the path check, is back: that part is withdrawn by ADR 0093 point 3, spec agent-samenvoegen) and keeps head SHA, green checks and the mode `merge` from `.claude/gates.json`.
   Test: `test/scripts/guard-workflow.test.ts`, `test/scripts/github-ruleset.test.ts`,
-  `test/scripts/pr-merge-omvang-steekproef.test.ts`
+  `test/scripts/pr-merge-omvang-steekproef.test.ts`, `test/scripts/pr-merge.test.ts`
 
   | Part | Taken over by |
   |---|---|
