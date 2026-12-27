@@ -1137,7 +1137,9 @@ function inPlaceOption(program, arg) {
   const rest = arg.slice(1).replace(plain, '');
   const letter = rest[0] ?? ' ';
   const script = scripts.includes(letter);
-  return { script, next: rest.length === 1 && (script || value.includes(letter)), inPlace: arg.startsWith('-') && letter === 'i' };
+  // `l` takes no value in the `sed` of macOS, so an `i` behind it counts; GNU `sed` refuses such a word.
+  const inPlace = arg.startsWith('-') && (letter === 'i' || (letter === 'l' && rest.includes('i')));
+  return { script, next: rest.length === 1 && (script || value.includes(letter)), inPlace };
 }
 
 /**

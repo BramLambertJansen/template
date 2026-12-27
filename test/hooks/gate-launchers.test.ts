@@ -863,6 +863,13 @@ describe('gate-launchers/AC-36 an in-place edit with an attached or long script 
     'perl -0777pi -e s/a/b/ lefthook.yml',
     "perl -i -pe's/a/b/' lefthook.yml",
     'perl -pi -Es/a/b/ lefthook.yml',
+    'sed -lni s/a/b/ lefthook.yml',
+    'sed -i -l 5 s/a/b/ lefthook.yml',
+    'sed -i --line-length 5 s/a/b/ lefthook.yml',
+    'sed -i s/a/b/ -- lefthook.yml',
+    'perl -0xFFpi -e s/a/b/ lefthook.yml',
+    'perl -CSDpi -e s/a/b/ lefthook.yml',
+    'perl -I lib -pi -e s/a/b/ lefthook.yml',
   ])('gate-launchers/AC-36 %s', (command) => {
     expect(decision(base, 'developer').verdict).toBe('deny');
     expect(writesOf(command)).toStrictEqual(['lefthook.yml']);
@@ -889,6 +896,7 @@ describe('gate-launchers/AC-37 without in place an attached script writes nothin
   test.each([
     'sed -es/a/b/ lefthook.yml',
     'sed -es/i/b/ lefthook.yml',
+    'sed -l 5 s/i/b/ lefthook.yml',
     'sed --expression=s/a/b/ lefthook.yml',
     'perl -pes/a/b/ lefthook.yml',
     "perl -ne'print if /x/' lefthook.yml",

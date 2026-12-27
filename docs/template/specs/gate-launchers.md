@@ -176,7 +176,9 @@ or the next word when nothing is left, and what stands behind `i` is the suffix 
 the next word, also abbreviated (from `--e` and `--fi`). With such a script every operand is a file; without one the first operand is
 the script. A bare `-` is an operand. After `--`, and for `perl` after the first operand, every word is one. `--in-place`, `--in-place=<suffix>` and their
 abbreviations (from `--i`) count as in place. A short `i` counts when the letters before it take no value, digits included
-(`-0777pi`): `perl -ne'print if /x/' a.txt` and `perl -Mstrict -ne'print' a.txt` only read.
+(`-0777pi`, `-0xFFpi`): `perl -ne'print if /x/' a.txt` and `perl -Mstrict -ne'print' a.txt` only read.
+The `-l` and `--line-length` of `sed` and the `-I` of `perl` take the next word as their value when nothing is attached. An `i` behind `l` also counts:
+for the `sed` of macOS `l` takes no value, and GNU `sed` refuses such a word.
 
 ### Decisions
 
@@ -393,11 +395,13 @@ abbreviations (from `--i`) count as in place. A short `i` counts when the letter
   the verdict of `sed -i 's/a/b/' lefthook.yml`: `sed -i --expression=s/a/b/ lefthook.yml`, `sed -i --exp=s/a/b/ lefthook.yml`,
   `sed -i -es/a/b/ lefthook.yml`, `sed -i -ne s/a/b/ lefthook.yml`, `sed -i --file=x.sed lefthook.yml`, `sed -i -fx.sed lefthook.yml`,
   `sed --in-place=.bak s/a/b/ lefthook.yml`, `sed --in-p s/a/b/ lefthook.yml`, `sed --i=.bak -es/a/b/ lefthook.yml`,
-  `sed -ies s/a/b/ lefthook.yml`, `perl -0777pi -e s/a/b/ lefthook.yml`, `perl -i -pe's/a/b/' lefthook.yml` and `perl -pi -Es/a/b/ lefthook.yml`.
+  `sed -ies s/a/b/ lefthook.yml`, `perl -0777pi -e s/a/b/ lefthook.yml`, `perl -i -pe's/a/b/' lefthook.yml`, `perl -pi -Es/a/b/ lefthook.yml`,
+  `sed -lni s/a/b/ lefthook.yml`, `sed -i -l 5 s/a/b/ lefthook.yml`, `sed -i --line-length 5 s/a/b/ lefthook.yml`, `sed -i s/a/b/ -- lefthook.yml`,
+  `perl -0xFFpi -e s/a/b/ lefthook.yml`, `perl -CSDpi -e s/a/b/ lefthook.yml` and `perl -I lib -pi -e s/a/b/ lefthook.yml`.
   With two files after an attached script both are in `writes`, and `perl -i x.pl -ne lefthook.yml` and `perl -pi - lefthook.yml` have `lefthook.yml` in it.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-37** — Without in place an attached script writes nothing: `writeTargets` gives no `writes` for
-  `sed -es/a/b/ lefthook.yml`, `sed -es/i/b/ lefthook.yml`, `sed --expression=s/a/b/ lefthook.yml`, `perl -pes/a/b/ lefthook.yml`,
+  `sed -es/a/b/ lefthook.yml`, `sed -es/i/b/ lefthook.yml`, `sed -l 5 s/i/b/ lefthook.yml`, `sed --expression=s/a/b/ lefthook.yml`, `perl -pes/a/b/ lefthook.yml`,
   `perl -ne'print if /x/' lefthook.yml` and `perl -Mstrict -ne'print' lefthook.yml`.
   Test: `test/hooks/gate-launchers.test.ts`
 
