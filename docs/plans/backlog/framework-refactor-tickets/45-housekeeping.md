@@ -23,7 +23,7 @@
       the changes under "Betterleaks 2" below. TypeScript 7 and Postgres 18 wait
 - [x] Issues: #1557 is closed. #1286 needs no clause any more: the check it ran into, `scripts/kit/leerpunt-bewijs.mjs`, is gone (`test/rails/leerpunt-bewijs-weg.test.ts`);
       the owner removed it. #1120:
-      no safe form exists. `if: always()` stays, because GitHub counts a skipped required check as passed; the skill `deliver` now says to leave red on another commit than the head alone (deliver/AC-28)
+      no safe form found. `if: always()` stays, because GitHub counts a skipped required check as passed; the skill `deliver` now says to leave red on another commit than the head alone (deliver/AC-28)
 
 ## Tried beforehand (25 December 2026)
 

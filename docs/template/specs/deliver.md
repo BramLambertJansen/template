@@ -58,7 +58,7 @@ Reused: the shared-skill form, the headings of the repo file (no new one), the o
 | `cleanup.md` | after the landing | each its own | 640 (one sentence on who may see a lesson came in after the review) / 300 |
 | `lessons.md` | when a signal turned up | each its own | 600 / 620 (150 until an app could file a lesson itself, spec app-lessons) |
 
-So a green delivery that the owner lands reads at most 2,170 words up to the hand-over: 64 % of today (was 2,150; the sentence of AC-28 came in later). One that the main session lands and cleans up reads at most 3,270 (96 %). All five together may be
+So a green delivery that the owner lands reads at most 2,170 words up to the hand-over: 64 % of today (was 2,150; the sentence of AC-28 came in later). One that the main session lands and cleans up reads at most 3,290 (97 %). All five together may be
 slightly more than the old file; what counts is what one delivery reads.
 When a limit and a rule clash, the limit gives way: raise it here with the reason, never drop a rule for it.
 
