@@ -71,8 +71,8 @@ n/a: no UI. Gate output has one line per finding:
   shape errors of `head` (`floorShape`), the violations of `head` against the tree (`floorViolations`) and, when
   `strict` is true, every drop from `floorDrops(base, head)` that `declaredDrops(body)` does not declare. When `strict`
   is false, undeclared drops are in `notices` instead. `base` null (no `.kit/floor.json` on the base) compares
-  nothing. A shape error in `base` is an error (the base list cannot be read), never a silent pass; the one older shape
-  that counts as valid is in AC-8.
+  nothing. A shape error in `base` is an error (the base list cannot be read), never a silent pass; which
+  bases are refused is in AC-8.
   Test: `test/rails/floor-gate.test.ts`
 - **floor-gate/AC-4**: `pnpm check:floor` runs `floorGate` on the base from `scripts/kit/basis.mjs`, the
   working-tree list and the tree. It is strict exactly when `GITHUB_EVENT_NAME` is `pull_request`, and it reads the
@@ -100,15 +100,14 @@ n/a: no UI. Gate output has one line per finding:
   today's rule for side effects of a fix: V5 covers a deliberate removal, not one hidden in a fix. R-PRIN-10 reads: token
   savings only with numbers; floor tests, negative security cases and independent review do not decrease (0057, D1).
   Test: `test/rails/floor-gate.test.ts`
-- **floor-gate/AC-8**: `floorGate` accepts a `base` that is valid with the ten outcomes of floor-list/AC-1, or valid with
-  exactly the first eight (the list before `agent-boundaries` and `data-access`). With an eight-outcome base there is no
-  base error, the entries of the two new outcomes are no drop, and a drop from one of the eight is still reported:
-  an error when `strict`, otherwise a notice. Every other base stays an error, strict or not: only one of the two new
-  outcomes, one of the eight missing, an unknown outcome, a wrong order, no outcomes, or any other shape error. The
-  errors shown for a refused base are those against the ten outcomes, so they also name a missing new outcome. The
-  exception holds for `base` only: a `head` with eight outcomes is a shape error. Form: `floorShape(value, outcomes)` in
-  `scripts/kit/floor.mjs` takes the expected names as an optional second parameter (default `FLOOR_OUTCOMES`), and that
-  file also exports the first eight, from which `FLOOR_OUTCOMES` is built.
+- **floor-gate/AC-8**: `floorGate` accepts a `base` other than null only with exactly the ten outcomes of
+  floor-list/AC-1, in that order. Every other base is an error, strict or not, and then no drop is reported: only the
+  first eight outcomes, only one of `agent-boundaries` and `data-access` next to those eight, one of the eight missing, an
+  unknown outcome, a wrong order, no outcomes, or any other shape error. The errors are the lines of `floorShape` with the
+  prefix `base `, so a base with only the first eight and a valid head give exactly two errors:
+  `base floor list: outcome agent-boundaries is missing` and `base floor list: outcome data-access is missing`. A `head`
+  with only the first eight is a shape error too, whatever the base. A `Floor-drop:` line lifts none of these errors. Form: `floorShape(value)` in
+  `scripts/kit/floor.mjs` takes only the list, and `FLOOR_OUTCOMES` there is one frozen list of the ten names.
   Test: `test/rails/floor-gate.test.ts`
 
 ## Edge cases
@@ -125,23 +124,24 @@ n/a: no UI. Gate output has one line per finding:
 | `merge_group` or any event other than `pull_request` | not strict (the repo has no merge queue today) | n/a |
 | No base (`basis.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
 | `.kit/floor.json` is missing on the base | nothing to compare; head is still checked | n/a |
-| The base has the eight outcomes from before ticket 32: the PR that adds the two, a branch stacked on it, and the push to `main` that lands it (base is the first parent) | compared on the eight; no base error (AC-8) | n/a |
-| A PR removes or renames an outcome, or reverts the two new ones | red: the outcome on the base is unknown to the head, and a `Floor-drop:` line does not lift that. It takes an owner decision and a change of AC-8 | n/a |
-| `pnpm pr:merge` or `pnpm pr:preflight` with ten-outcome code while `main` has eight | `floorShape` refuses the list: `pr:merge` gives the "cannot be read: the owner lands it" reason and the preflight counts every file for the owner. Right for this PR, which the owner lands anyway | n/a |
-| The same scripts in a worktree from before the landing, while `main` has ten | the same refusal, now also for a PR without a floor file. Merge `main` into the branch and run again | n/a |
+| The base has only the first eight outcomes (a branch from before ticket 32) | red: the base errors name the two missing outcomes (AC-8). Merge `main` into the branch: its merge-base then has the ten | n/a |
+| A PR adds, removes or renames an outcome | red, also on the push to `main` that lands it: the base has other outcomes than the head code expects, and a `Floor-drop:` line does not lift that. It takes an owner decision and a temporary exception in AC-8, like the one of ticket 32 (#1621) | n/a |
+| `pnpm pr:merge` or `pnpm pr:preflight` runs with code that expects other outcomes than `main` has (such a PR, or a worktree from before it landed) | `floorShape` refuses the list: `pr:merge` gives the "cannot be read: the owner lands it" reason and the preflight counts every file for the owner, also for a PR without a floor file. In an old worktree: merge `main` into the branch and run again | n/a |
 | The PR body names a drop that did not happen | ignored; no error | n/a |
 | Another PR lands first and grows the factory | no effect: each PR is compared with its own merge-base (spec budget-per-pr) | n/a |
 | A template PR adds a spec or ADR | `docs/` does not count (spec budget-per-pr) | n/a |
 
 ## Also affects
 
-For AC-8 (ticket 32): `scripts/kit/floor.mjs` and `scripts/kit/floor-gate.mjs`; the docs are in spec floor-list. The other
-readers of the list on `main` need no change:
+For AC-8 (ticket 32): `scripts/kit/floor.mjs`, `scripts/kit/floor-gate.mjs`, spec floor-list and the ticket
+`docs/plans/backlog/framework-refactor-tickets/32-floor-scope-agents-data-access.md` (status and last checkbox). No
+changelog fragment: no release has a floor list with eight outcomes (`template-v0.5.0`, the first with a list, has ten), so
+no app that follows the releases has a base that is refused now. The other readers of the list need no change:
 
-- `scripts/kit/pr-merge.mjs` checks the shape and refuses towards the owner in the transition (edge rows); it never lets
-  a PR through because of it.
-- `scripts/kit/pr-preflight.mjs` uses the same function and only prints what it gives, also with a body file.
-- `scripts/kit/budget.mjs` reads the files under any outcome name, without a shape check, so eight or ten is the same.
+- `scripts/kit/pr-merge.mjs`, `scripts/kit/pr-preflight.mjs` and `scripts/kit/route.mjs` check the shape through
+  `vloerBestanden`, which already passes only the list.
+- `scripts/kit/floor-tests.mjs` uses `FLOOR_OUTCOMES`, which keeps its names and order.
+- `scripts/kit/budget.mjs` and `scripts/kit/guard-shrink.mjs` read the files under any outcome name, without a shape check.
 
 For the gate itself (ticket 24): `package.json` (script `check:floor`), `scripts/kit/gates.mjs` (two fast gates; `test/rails/gates.test.ts` and the
 shard split in `test/rails/ci-in-delen.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
@@ -159,7 +159,7 @@ edge row on deleting `floor-list.test.ts` and the budget sentence now point here
 - The roadmap's Now: it already points at the plan (ticket 02).
 - Which tests prove `agent-boundaries` and `data-access`: spec floor-list AC-4.
 - A check on agent access to production data (its own box in ticket 32): own spec and PR.
-- Removing the eight-outcome exception of AC-8: a checkbox in ticket 32, once no open branch has such a base.
+- A general way to add an outcome without a base error: each addition gets its own owner decision (edge row).
 
 ## Test plan
 
@@ -171,11 +171,20 @@ on a temp git repo) and AC-7 (the vision page under 60 lines with V1–V14; the 
 gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-vloer.test.ts` gets the AC-5 fixture. The tester writes these first
 (risk work, R-WORK-04). The existing `the check only reports until decision D1` test changes per this spec.
 
-AC-8 (ticket 32): the constant `ORDER` in `test/rails/floor-gate.test.ts` gets the two names (R-TEST-02, floor-list/AC-1),
-so every existing fixture is a ten-outcome list; no other existing test changes. New fixtures: an eight-outcome base with
-a ten-outcome head, without a drop and with a drop from one of the eight (strict and not strict); each refused base that
-AC-8 names, strict and not strict; an eight-outcome head; and one CLI run on a temp git repo with an eight-outcome base
-that exits 0 as `pull_request`.
+AC-8 (ticket 32) changes these existing tests (R-TEST-02, reason: AC-8 no longer accepts a base with eight outcomes). None
+of their titles is in `.kit/floor.json`, so no `Floor-drop:` line is needed.
+
+- `test/rails/floor-gate.test.ts`, the block `a base with the first eight outcomes`: the three tests that accept such a base
+  (no findings, a drop as error, a drop as notice) become one refusal test with a valid head that also drops a title:
+  strict, not strict, and strict with a `Floor-drop:` line for that title and for both missing outcomes. Each time the
+  errors are exactly the two `base ` lines and there is no notice. The refused bases, the head with
+  eight outcomes and the drops from the two last outcomes stay as they are.
+- The same file, `floorShape checks against the outcomes it gets, by default the ten`: only the assertion that a list with
+  eight outcomes misses two stays, under a title that fits.
+- The same file, the CLI on an eight-outcome base: as `pull_request` it exits 1 and prints both lines with
+  `check:floor: base `.
+- `test/scripts/guard-shrink.test.ts` (guard-shrink/AC-20) uses `FIRST_FLOOR_OUTCOMES` only as fixture names: it takes
+  `FLOOR_OUTCOMES.slice(0, 8)`, so its expected numbers stay the same.
 
 ## Open questions
 
