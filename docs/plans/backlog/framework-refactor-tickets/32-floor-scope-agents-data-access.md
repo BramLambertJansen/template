@@ -40,5 +40,5 @@ Candidate tests (check each title against the file when building; prefer a `test
 - [x] Each new outcome has at least one listed test with a specific title, and `test/rails/floor-list.test.ts` is green
 - [x] A check, with tests on the floor list, keeps the database scripts away from every database that is not local or
   test (spec `production-database-guard`; what it does not stop is under Out of scope there)
-- [ ] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a merge-base
-      from before these two outcomes landed
+- [ ] The eight-outcome exception for the base (spec `floor-gate` AC-8) is removed, once no open branch has a base with
+      exactly those eight outcomes

@@ -47,7 +47,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), except a temporary exception that can go now |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
-| 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
+| 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654; leftovers #1747, #1814) |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
 | 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | done (#1720, #1728, #1730), the point on the starter stays open |

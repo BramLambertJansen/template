@@ -245,12 +245,10 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 
 1. Settings (owner path). **Done:** 1a (see A) and 1b (#1501).
    The role gate already releases `pr:log` and `pr:snapshot` in their exact form from the consultant at the repo root
-   (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`). **Still open:** let the
-   role gate release the kit scripts from a worktree under the same anchor check (this loosens one rule, so it comes
-   with a test that the protection holds and the owner's approval), and, with P11 accepted, remove the `ask` on
-   `pnpm pr:merge`, in the same PR that adds the new refusals to `scripts/kit/pr-merge.mjs` (floor files, deleted tests,
-   changes to settings, hooks or workflows); today it refuses only an owner path and a spec status line, so the `ask`
-   stays until then. Keep the `ask` rules on hooks, settings, `.github/` and the gate files. The `deny` on
+   (`rails/hooks/lib/rolhek.mjs:335`) and refuses `new:resource` only for subagents (`:1959`). **Done:** the
+   role gate releases the kit scripts from a worktree under the same anchor check (#1618), and
+   `scripts/kit/pr-merge.mjs` refuses floor files, deleted tests and changes to settings, hooks or workflows (#1527). **Still open:** remove the `ask` on
+   `pnpm pr:merge`, in a PR of its own (ticket 09). Keep the `ask` rules on hooks, settings, `.github/` and the gate files. The `deny` on
    `check-runs` covers only the write forms of `gh api` (owner decision 2026-12-18); the role gate
    refuses every mutating call, also in a flag cluster. Update the pinned fixture of
    `test/rails/claude-sandbox-werkstraat.test.ts` again for each change.
@@ -274,8 +272,8 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
    `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
    the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided: ADR 0120
    is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
-   revised in #1519). Open: measure the cloud column and the `Bot` row again, then build PRs a, b and c (`pr:create`,
-   `pr:reply` in place of `pr:resolve`, `issue:leerpunt`), ahead of stage F. `pr:ready` does not exist; `pr:cleanup` and
+   revised in #1519). **Done:** the cloud column is measured, and `pr:create`,
+   `pr:reply` in place of `pr:resolve` and `issue:leerpunt` are built (tickets 15 to 17). `pr:ready` does not exist; `pr:cleanup` and
    `pr:preflight` are in no spec yet (16 and 18 December; `pr:preflight` is now agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
 7. **B4: go** (ticket 20). The `ask` rules for
    `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` need Docker: do not count them toward the

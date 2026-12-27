@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.kit/**`, `starter/**`, `.github/**`). Risk work: a separate tester
 
-**Status:** done, except the last box. Cut in four pieces (agreed by the owner on 25 December 2026), each its own PR, all ultra:
+**Status:** done, except the box on the starter repository. Cut in four pieces (agreed by the owner on 25 December 2026), each its own PR, all ultra:
 
 1. The birth card `.kit/owned.json` and the classes `.kit/classes.json` in the release; no assembly without a release tag, except a trial. Spec:
    `../../../template/specs/app-knows-its-kit.md`. On `main` (#1797)
