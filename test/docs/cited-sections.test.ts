@@ -58,7 +58,8 @@ const missingSections = (rows: readonly Row[], source: Read): string[] =>
     .map(([citing, doc, start]) => `${doc}: no heading "${start}", cited by ${citing}`);
 
 describe('english-part-tests-retired/AC-19: a section that is cited by name exists', () => {
-  test.each(ROWS)('english-part-tests-retired/AC-19: %s still cites %s, section %s', (citing, _doc, heading) => {
+  test.each(ROWS)('english-part-tests-retired/AC-19: %s still cites %s, section %s', (citing, doc, heading) => {
+    expect(read(citing)).toContain(path.basename(doc));
     // A skill or script may write the name of a command in full; the start of the heading is enough.
     expect(read(citing)).toContain(heading);
   });
