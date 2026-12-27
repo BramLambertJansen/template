@@ -150,51 +150,51 @@ In AC-11 to AC-21 and AC-25 to AC-28 "a read fails" means that `findSession` thr
   otherwise valid to `/two-factor/enable`, `/two-factor/disable`, `/two-factor/get-totp-uri`, `/two-factor/generate-backup-codes`,
   `/change-password` or `/change-email` (each path its own case), then the 500, no `totpURI` or backup codes in the answer, and unchanged:
   the password hash, `twoFactorEnabled`, the `twoFactor` row (secret and codes), the email address and the session rows. No mail goes out.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-12** — Given a blocked account whose session still exists, when the first read fails on `/two-factor/verify-totp`
-  with a correct code for an open enrolment, then the 500 and TOTP stays off. Test: `test/auth/session-read-failure.int.test.ts` (new)
+  with a correct code for an open enrolment, then the 500 and TOTP stays off. Test: `test/auth/session-read-failure-second-factor.int.test.ts`
 - **account-lifecycle/AC-13** — Given a session of a deactivated account, a session older than 7 days, or a session with an old
   `session_version` (each its own case), when the first read fails on `/two-factor/enable`, then the 500 and no `twoFactor` row is made.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-14** — Given a rejected session that got the 500, when the same cookie is used again and reading works, then
-  401 `UNAUTHENTICATED` as before and the session row is gone. Test: `test/auth/session-read-failure.int.test.ts` (new)
+  401 `UNAUTHENTICATED` as before and the session row is gone. Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-15** — Given a usable session and a TOTP code that was already used, when the first one, two or three reads fail
   on `/two-factor/verify-totp` (each its own case), then the 500. When reading works again, that code gives 401 `INVALID_CODE`.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure-second-factor.int.test.ts`
 - **account-lifecycle/AC-16** — Given a usable session and a correct unused backup code, when the first read fails on
   `/two-factor/verify-backup-code`, then the 500 and the code is not used up. When reading works again, the same request gives 400
-  `VALIDATION` ("Only during sign-in"). Test: `test/auth/session-read-failure.int.test.ts` (new)
+  `VALIDATION` ("Only during sign-in"). Test: `test/auth/session-read-failure-second-factor.int.test.ts`
 - **account-lifecycle/AC-17** — Given a usable session, when the first read fails on `/change-password`, then the 500, the password is
   unchanged and the session row stays; the same request with the same cookie then gives 200.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-18** — Given no session cookie, a cookie with a wrong signature, a cookie of a deleted session or a cookie of an
   expired session (each its own case), when reading works, then `/two-factor/enable` and `/change-password` give 401 `UNAUTHORIZED` as
-  before. Test: `test/auth/session-read-failure.int.test.ts` (new)
+  before. Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-19** — Given a sign-in that waits for its second step and an old session cookie of a deleted or an expired
   session (each its own case), when the user sends a correct TOTP code, then 200 and a usable session.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure-second-factor.int.test.ts`
 - **account-lifecycle/AC-20** — Given a cookie of a live session while every read fails, then `/sign-in/email`, `/reset-password` and
-  `/sign-out` give 200, and `/get-session` gives the 500 as before. Test: `test/auth/session-read-failure.int.test.ts` (new)
+  `/sign-out` give 200, and `/get-session` gives the 500 as before. Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-21** — Given a signed-in user with a valid link for step 2 of an email change, when the first read of
   `verifyEmail` fails (the read of the API gateway before it succeeds), then `EMAIL_LINK_INVALID` and the email address is unchanged; the
   same link again gives `EMAIL_LINK_INVALID`.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure.int.test.ts`
 - **account-lifecycle/AC-22** — Given `getSessionFromCtx` answers null and there is a validly signed cookie, when the lookup throws, finds
   a live row or finds an expired row (each its own case), then `dropRejectedSession` throws the 500. Also when the first read already put
   the deletion of the cookie in the response headers and the lookup throws: the error carries no headers. The lookup that throws logs one
   line without the error text or the token.
-  Test: `src/core/api/auth/session-guard.test.ts` (new)
+  Test: `src/core/api/auth/session-guard.test.ts`
 - **account-lifecycle/AC-23** — Given `getSessionFromCtx` answers null, when the lookup finds no row, then `dropRejectedSession` returns
-  `false`. Without a validly signed cookie it returns `false` too, and does no lookup. Test: `src/core/api/auth/session-guard.test.ts` (new)
+  `false`. Without a validly signed cookie it returns `false` too, and does no lookup. Test: `src/core/api/auth/session-guard.test.ts`
 - **account-lifecycle/AC-24** — Given path `/get-session` without a session and with a validly signed cookie, then `dropRejectedSession`
-  returns `false` and does no lookup. Test: `src/core/api/auth/session-guard.test.ts` (new)
+  returns `false` and does no lookup. Test: `src/core/api/auth/session-guard.test.ts`
 - **account-lifecycle/AC-25** — As AC-12, with a correct backup code on `/two-factor/verify-backup-code`: the 500 and the stored codes are
-  unchanged. Test: `test/auth/session-read-failure.int.test.ts` (new)
+  unchanged. Test: `test/auth/session-read-failure-second-factor.int.test.ts`
 - **account-lifecycle/AC-26** — As AC-17, for `/two-factor/verify-totp` with a new code: the 500 does not claim the code, so the same code
-  then gives 200. Test: `test/auth/session-read-failure.int.test.ts` (new)
-- **account-lifecycle/AC-27** — As AC-19, with a correct backup code. Test: `test/auth/session-read-failure.int.test.ts` (new)
+  then gives 200. Test: `test/auth/session-read-failure-second-factor.int.test.ts`
+- **account-lifecycle/AC-27** — As AC-19, with a correct backup code. Test: `test/auth/session-read-failure-second-factor.int.test.ts`
 - **account-lifecycle/AC-28** — As AC-21, for step 1 (the link to the old address): `EMAIL_LINK_INVALID` and no mail to the new address.
-  Test: `test/auth/session-read-failure.int.test.ts` (new)
+  Test: `test/auth/session-read-failure.int.test.ts`
 
 ## Edge cases
 
@@ -222,7 +222,7 @@ New roadmap item at phase 1, part 3e, substantive approval on 2026-10-21: "Laats
 deactivatie met herstel, naast blokkeren (spec `accountstatus-en-laatste-login`)". The item stays open until build evidence;
 existing items for blocking are no build evidence for this extension.
 
-AC-11 to AC-28 touch `src/core/api/auth/session-guard.ts` and three test files. No migration, permission, dependency, contract or
+AC-11 to AC-28 touch `src/core/api/auth/session-guard.ts` and test files. No migration, permission, dependency, contract or
 web change; `check:migrations`, `check:secdef` and `test/security/app/resources.ts` are not touched. ADR 0052 point 3 already states the
 rule and stays as it is. PR #1844 (spec `stay-signed-in`, not on `main`) adds a check for admins to the same function, after the same read.
 A failed read never reaches that check, so it is covered whichever PR lands second. This spec does not depend on it.
