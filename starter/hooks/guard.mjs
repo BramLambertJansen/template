@@ -2389,20 +2389,25 @@ const RULESET_MANAGERS = new Set(['pnpm', 'npm', 'yarn', 'bun', 'corepack', 'npx
 const canFit = (/** @type {string} */ pattern, /** @type {string} */ name) =>
   !/^[\w:^$.-]*$/.test(pattern) || new RegExp(pattern, 'i').test(name);
 
-/** pnpm runs every script whose name a `/<pattern>/` matches. @param {string} word */
-function patternNamesRuleset(word) {
-  const body = /^\/(.+)\/[a-z]*$/s.exec(word)?.[1];
-  return body !== undefined && canFit(body, 'github:ruleset');
+/** What stands between the slashes of a pattern; a path with a slash inside is none. @param {Word | undefined} word */
+const patternIn = (word) => /^\/((?:\\.|[^/\\])*)\/[a-z]*$/s.exec(word?.t ?? '')?.[1];
+
+/** pnpm runs every script whose name a `/<pattern>/` matches, in the place of the script. @param {Cmd} cmd */
+function patternNamesRuleset({ program, args }) {
+  const byCorepack = program === 'corepack' && args[0]?.t === 'pnpm';
+  if (program !== 'pnpm' && !byCorepack) return false;
+  const pattern = patternIn(pnpmScript(byCorepack ? args.slice(1) : args));
+  return pattern !== undefined && canFit(pattern, 'github:ruleset');
 }
 
 /** A package manager starts it: by name, or its file behind a runner or as what `exec` and `dlx` run. */
-function managerStartsRuleset(/** @type {Cmd} */ { program, args }, /** @type {(text: string) => boolean} */ isFile) {
+function managerStartsRuleset(/** @type {Cmd} */ cmd, /** @type {(text: string) => boolean} */ isFile) {
+  const { program, args } = cmd;
   const words = args.map((w) => w.t);
   // What stands behind `pnpm exec` is judged as a command of its own.
   const behind = words[1] === '--' ? words[2] : words[1];
   if (program === 'pnpm' && words[0] === 'exec' && behind?.startsWith('-') === false) return false;
-  const pnpm = program === 'pnpm' || (program === 'corepack' && words[0] === 'pnpm');
-  if (words.some((word) => RULESET_NAME.test(word) || (pnpm && patternNamesRuleset(word)))) return true;
+  if (words.some((word) => RULESET_NAME.test(word)) || patternNamesRuleset(cmd)) return true;
   const isRunner = (/** @type {string} */ w) => RULESET_RUNNERS.has(basename(w).toLowerCase().replace(/@.*$/, ''));
   if (words.some(isRunner)) return words.some(isFile);
   const [first = '', second = ''] = words.filter((word) => !word.startsWith('-'));
@@ -2637,7 +2642,7 @@ function pnpmScript(args) {
 function selectsLesson(cmd) {
   if (cmd.program !== 'pnpm') return false;
   const script = pnpmScript(cmd.args);
-  const pattern = /^\/(.*)\/[dgimsuvy]*$/s.exec(script?.t ?? '')?.[1];
+  const pattern = patternIn(script);
   if (script === undefined || pattern === undefined) return false;
   return Boolean(script.dollar) || Boolean(script.glob) || canFit(pattern, LESSON_NAME);
 }

@@ -95,6 +95,16 @@ describe('the guard of the starter and github-ruleset.mjs', () => {
     },
   );
 
+  test.each([
+    'pnpm --dir /home/claude/app lint',
+    'pnpm -C /repo/app install',
+    'pnpm test:unit /repo/src/',
+    'pnpm --prefix /repo/app/ lint',
+    'pnpm lint "/^github/"',
+  ])('kit-update-text/AC-21: %s, a path or a pattern that is no script name, is not refused', (command) => {
+    expect(notRefused(command)).toHaveLength(ROLES.length);
+  });
+
   test('kit-update-text/AC-21: a pattern that is only text and does not fit is not refused', () => {
     expect(notRefused('pnpm run "/^lint/"')).toHaveLength(ROLES.length);
   });
