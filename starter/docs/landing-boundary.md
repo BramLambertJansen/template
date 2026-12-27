@@ -120,7 +120,7 @@ A red one that says it could not fetch or could not finish proves nothing: run i
 2. `pnpm kit:update template-v<x.y.z>`, with a tag of the starter repository.
 3. Solve each block on that branch, commit, and run it again. A block that only the kit can solve says so: wait for a newer release.
 4. `pnpm kit:update template-v<x.y.z> --apply`. An agent asks the owner first, every time.
-5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it.
+5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it. When the switch stopped halfway, the guard can refuse every command because its reader is missing: the owner runs `git restore --staged --worktree .claude/hooks` in that terminal.
 6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
 7. Open a PR. Its body has your own words first, then the text of `git show refs/kit-update-text/template-v<x.y.z>:pr.md`, with `<owner>/<repo>` filled in. When a check is red, that text and `git show refs/kit-update-text/template-v<x.y.z>:seed-files.diff` say what the kit changed: solve it in a commit of its own on this branch.
 8. The owner does the steps under "Before landing", lands it, and does those under "After landing". The update is complete when all required checks are green and it is on `main`.

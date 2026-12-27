@@ -175,6 +175,9 @@ describe('the folder, and the script by its real path', () => {
       git(path.join(dir, repo), 'init', '-q', '-b', 'main');
     }
     write(app, '.claude/hooks/guard.mjs', readFileSync(path.join(ROOT, 'starter/hooks/guard.mjs'), 'utf8'));
+    // CHANGED (guard-one-reader, "Tests that change"): the guard imports its reader from lib/, so the copy gets it too.
+    const reader = 'hooks/lib/shell-exact.mjs';
+    write(app, `.claude/${reader}`, readFileSync(path.join(ROOT, 'starter', reader), 'utf8'));
     write(app, '.gitignore', 'clone\n');
     for (const folder of ['app', 'app/sub', 'app/clone', 'plain']) {
       write(path.join(dir, folder), 'scripts/kit/kit-update.mjs', 'export {};\n');

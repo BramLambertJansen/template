@@ -37,7 +37,7 @@ n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
 
 ## Reuse and UX
 
-The only code file is `starter/hooks/guard.mjs`. No new dependency, export, role or rule number; `decide(payload, base)` keeps its signature. Functions: at most 60 lines, 3 parameters, depth 3. The reader of the kit (`globTekstRegex` in `rails/hooks/lib/shell.mjs`) is not imported: an app gets the hook as one file.
+The only code file is `starter/hooks/guard.mjs`. No new dependency, export, role or rule number; `decide(payload, base)` keeps its signature. Functions: at most 60 lines, 3 parameters, depth 3. The reader of the kit (`globTekstRegex` in `rails/hooks/lib/shell.mjs`) is not imported: an app gets only the exact reader of the kit (spec `guard-one-reader`).
 
 ### How a bracket is read
 

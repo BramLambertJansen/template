@@ -73,6 +73,9 @@ describe('the folder in which the bare command passes', () => {
     }
     const guard = readFileSync(path.join(ROOT, 'starter/hooks/guard.mjs'), 'utf8');
     write(path.join(dir, 'app'), '.claude/hooks/guard.mjs', guard);
+    // CHANGED (guard-one-reader, "Tests that change"): the guard imports its reader from lib/, so the copy gets it too.
+    const reader = 'hooks/lib/shell-exact.mjs';
+    write(path.join(dir, 'app'), `.claude/${reader}`, readFileSync(path.join(ROOT, 'starter', reader), 'utf8'));
     write(path.join(dir, 'app'), '.gitignore', 'clone\n');
     write(path.join(dir, 'app'), 'sub/a.txt', 'a\n');
     write(path.join(dir, 'plain'), 'a.txt', 'a\n');

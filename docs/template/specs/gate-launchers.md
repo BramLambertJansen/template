@@ -49,7 +49,7 @@ n/a — no external service.
 ## Reuse and UX
 
 No UI or dependency. The table and its reader stand next to `splitCommand` in `rails/hooks/lib/shell.mjs`. One new module,
-`rails/hooks/lib/shell-exact.mjs`: `shell.mjs` imports it, so it imports only a type from there; the lists that both need (`QUOTED`,
+`rails/hooks/lib/shell-exact.mjs`: `shell.mjs` imports it, and it imports nothing, because an app gets it too (spec `guard-one-reader`); the lists that both need (`QUOTED`,
 `SEPARATORS`, `OPERATORS`, `PLAIN_DELIMITER`) stand in it.
 
 **The refusal, verbatim** (id `hidden-command`, every role):
@@ -120,7 +120,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 
 | Field | Meaning | Who reads it |
 |---|---|---|
-| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)` | `parseCommands` and `tokensBeide`, next to the readings they have |
+| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)`; `at` and `end` are the place of a token in the text | `parseCommands` and `tokensBeide`, next to the readings they have |
 | `inner` | the texts that bash runs as commands of their own, one level deep: `$( )` and backticks, also inside double quotes, `${ }`, arithmetic and a here-document without quotes around its delimiter | `decideCommand` and `netwerkSegmenten` through `innerCommands`, which judge each one next to the result of `substitutions` |
 | `unsure` | the reason it cannot follow the text, else null; with a reason, `tokens` and `inner` are empty | `decideBash` |
 
@@ -153,6 +153,7 @@ The closed list of reasons, each with an example. In this spec `⏎` stands for 
 | `more than 20 substitutions in each other` | 21 times `$(` around `a` |
 | `a here-document delimiter that is no plain name` | `echo $(cat <<E+F⏎x⏎E+F⏎)` |
 | `a line continuation in a here-document without quotes around its delimiter` | `echo $(cat <<EOF⏎a\⏎b⏎EOF⏎)` |
+| `` a target of `>&` that bash reads twice `` | `echo x >&'a\b'`, `echo x >&"$X"`, `echo $(ls 2>& 'a*')` |
 
 - A quote inside `${ }` in a quoted text is followed when it is `"…"` inside double quotes, or a `'…'` or `$'…'` that is as long for
   bash with and without its quotes: no quote, backtick, `$`, brace, newline or other backslash than one before a letter or digit.
@@ -184,9 +185,8 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 - **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
   (`rails/hooks/lib/verse-main.mjs`) go: each repaired leftover options for one rule only.
-- **The table is not shared with the starter guard.** `starter/hooks/guard.mjs` is copied to an app as one file and imports only
-  Node. `rails/hooks/lib/` does not go along. A shared file would change what an app gets, and that is stage G. AC-15 keeps the two
-  alike until then.
+- **The table is not shared with the starter guard.** An app gets the exact reader (spec `guard-one-reader`), and the
+  tables of launchers of the two guards differ on purpose. Sharing them is piece 3 of ticket 94. AC-15 keeps the two alike until then.
 - **An unknown option is refused for every role**, as in the starter guard. A question would let an unattended session stop on a
   typing error, and passing is the gap itself. The table holds the documented options in common use, so that ordinary commands stay
   allowed (AC-10).
@@ -211,8 +211,8 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   positives, which R-ROLE-11 accepts. It is a reader and no rule per program, so R-ROLE-10 holds.
 - **A text it cannot follow is refused, not guessed.** A guess about where a quote ends decides which words are commands. The list is
   closed and holds forms that are rare in typed commands; the refusal names the reason and a route.
-- **The starter guard gets no exact reader.** It refuses every substitution it does not know, so it needs none. One engine for both
-  guards stays stage G.
+- **The starter guard uses the exact reader for its borders** since spec `guard-one-reader`, and still refuses every substitution. It
+  reads the inside of each word itself.
 - **A script attached to its option is read in `writeTargets`, also abbreviated**, because `sed` accepts an abbreviation that is unique.
   The program names stay the same, so this is no new rule per program (R-ROLE-10).
 
@@ -347,7 +347,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   - With `$$`: `echo "$$(echo "⏎$'\x67it' push origin main⏎echo ")"`.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-30** — Each example in the table of reasons is refused for every role with the id `hidden-command` and the verbatim
-  text with its reason, exactly once, and with no other reason of that table. Outside `$( )` the last two reasons
+  text with its reason, exactly once, and with no other reason of that table. Outside `$( )` the two reasons on a here-document delimiter and body
   (`cat <<E+F⏎x⏎E+F`, `cat <<EOF⏎a\⏎b⏎EOF`) give only the refusal of AC-28, once.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-31** — An ordinary command keeps, for every role, the verdict it has on `main`, and none gets the refusal of AC-30:
@@ -434,8 +434,8 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`; `inPlaceFiles` for
   AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
   so one more reading only makes them stricter; the review checks `veiligeLussen`, which reads each loop by itself. `.kit/starter.json`
-  gets no line: `rails/hooks/lib/` does not go
-  along to an app, and the class `rails/**` is a pattern, not a list of files.
+  gets no line: an app gets a copy of the exact reader from `starter/hooks/lib/` (spec `guard-one-reader`), and its class is a pattern,
+  not a list of files.
 - **Callers that need no change**, because they only read `argv`: `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
   `veiligLusSegment` and `tmpdirLetterlijk`. The review checks each one. `naCd` and `veiligLusSegment` compare the length of `argv` with
   that of the words, so a `cd` or a loop behind a launcher stays uncertain. Three more, with their effect:
