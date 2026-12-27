@@ -310,6 +310,7 @@ What happens with two kinds of sign-in in one browser:
   the record ADR 0040 point 10 asks for an extra field. No new ADR: the auth model stays, and ADR 0052 does not change.
 - **Living specs:** `create-server/AC-4` names what `createAuth` gets: `staySignedIn` joins its text, and its expected object in `src/core/api/server/compose.test.ts`. In `idle-sign-out.md`: "Nobody can switch it off (piece 2 adds the choice per device)" names this
   spec; the paragraph on the key says that `stay` also occurs; the paragraph on the cleanup says that it does not shorten marked sessions; "Out of scope" points here. No criterion of piece 1 changes.
+  `eigen-account/AC-15` and the route table of `accountbeheer.md` name the fields of `GET /me`: `staySignedIn` joins both. `achtergrondtaken.md`: the condition of the session cleanup names the marked sessions.
 - **Existing tests that change:** every config for `composeServer` in `src/core/api/server/compose*.test.ts` gets the required field.
   Tests of `GET /me` that compare the whole answer gain `staySignedIn: false` (`test/api/me.int.test.ts`, `test/api/me-english-fields.int.test.ts`, `test/datapad/testkit.int.test.ts`; the developer checks which).
 - **Changelog:** a file in `docs/template-changelog.d/` with, for an existing app: add `STAY_SIGNED_IN` to `src/shared/account.ts` and choose; pass it in `src/api/server.ts` (does not compile without it) and `src/web/lib/account.ts`; turning the switch off later signs out everyone who chose to stay signed in; going back to an older version: that one

@@ -202,7 +202,8 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   `MAX_PURGE_BATCHES_PER_ROUND` per table, each batch its own transaction with the same lock form (`JOB_LOCK_NAMESPACE`, job number
   `CORE_JOB_KEYS.purgeAuth`; lock taken → skip that table until the next round, no error). A batch deletes via
   `ctid in (select ctid … limit $1)`: `session` with `"expiresAt" < now()` **or**
-  `"createdAt" < now() - SESSION_ABSOLUTE_SECONDS`; `verification` with `"expiresAt" < now()`; `"rateLimit"` with
+  `"createdAt" < now() - SESSION_ABSOLUTE_SECONDS` (with "stay signed in" switched off also every session with that mark, spec
+  [stay-signed-in](stay-signed-in.md)); `verification` with `"expiresAt" < now()`; `"rateLimit"` with
   `"lastRequest" < epoch-ms(now()) - AUTH_RATE_LIMIT_KEEP_SECONDS * 1000`. Retention periods from `limits.ts`, not from `app.retention`.
 - **Registry**: two core jobs, `core.purge_auth` (calls `purgeExpired()`) and `core.purge`: per table from `app.retention_targets()` a series of `withJob` +
   `app.purge_expired`, until a batch returns fewer than `MAX_PURGE_BATCH` or `MAX_PURGE_BATCHES_PER_ROUND` is reached. If `withJob` returns

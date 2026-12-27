@@ -44,7 +44,8 @@ interface Target {
 }
 
 // Sessions that end too late (spec idle-sign-out): written under a longer idle time than the app has now, or without
-// rememberMe (a fixed 24 hours in Better Auth). Not a session with the mark (spec stay-signed-in). $1 = the idle time, $2 = the idle time plus the margin, $3 = batch size.
+// rememberMe (a fixed 24 hours in Better Auth). Not a session with the mark (spec stay-signed-in).
+// $1 = the idle time, $2 = the idle time plus the margin, $3 = batch size.
 const SHORTEN = `update better_auth.session set "expiresAt" = pg_catalog.now() + pg_catalog.make_interval(secs => $1)
   where ctid = any (array(select ctid from better_auth.session
     where "expiresAt" > pg_catalog.now() + pg_catalog.make_interval(secs => $2) and not kit_stay_signed_in limit $3))`;

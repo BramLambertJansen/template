@@ -20,7 +20,7 @@ function itemsOf(value: unknown): unknown[] {
 }
 
 describe('eigen-account: English field names', () => {
-  test('eigen-account/AC-15: GET /api/me has exactly id, name, email, role and twoFactor', async () => {
+  test('eigen-account/AC-15: GET /api/me has exactly id, name, email, role, twoFactor and staySignedIn', async () => {
     const { browser } = await t.account('user', 'Engelse Sleutels');
     const response = await browser.get('/api/me');
 
