@@ -65,7 +65,7 @@ describe('the main session under the anchor check', () => {
     expectRefused(decision(root, command, { root }), FORM);
   });
 
-  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
+  test.each(['developer', 'tester', 'architect', 'reviewer', 'unknown'])(
     'starter-release/AC-21: the subagent %s gets the subagent message',
     (agent) => {
       const { root } = repository();

@@ -238,7 +238,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   recorded, with the cause about uncommitted changes, when a tracked file is changed, without `refs/remotes/origin/main`, and when that ref
   has no history in common with HEAD. With a git that writes a warning on stderr, a `blocked` and an approval each still land in their own file.
   Test: `test/hooks/werkstraat-verdict-script.test.ts`
-- **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, docs, reviewer and an unknown
+- **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, reviewer and an unknown
   agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNiets`),
   with the text of point 7. Built as two calls of `startKitScript` that must both be true: one with only the file name, one with only the word.
   Refused: `node rails/hooks/werkstraat.mjs subagent-stop < x.json`, `node .claude/hooks/werkstraat.mjs subagent-stop`,

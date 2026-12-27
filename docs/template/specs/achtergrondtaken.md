@@ -369,8 +369,8 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-37** — `purgeExpired()` works in batches of 1000: with 1001 expired sessions there are no expired sessions left after one call
   and the report counts 1001 (two batches; the unit tests the batch behavior itself); with `MAX_PURGE_BATCHES_PER_ROUND` × 1000 + 1 expired rows one round stops after 100 batches (unit with fake batches).
   Test: `test/jobs/purge-auth.int.test.ts`, `src/core/api/jobs/drain.test.ts`
-- **jobs/AC-38** — Two concurrent `purgeExpired()` calls: per batch one runs; together they delete every expired row exactly
-  once and no valid row. Test: `test/jobs/purge-auth.int.test.ts`
+- **jobs/AC-38** — Two concurrent `purgeExpired()` calls: per batch one runs, and a call that finds the lock held leaves that
+  table to the next round (part D); together with a next call that gets the lock they delete every expired row exactly once and no valid row. Test: `test/jobs/purge-auth.int.test.ts`
 - **jobs/AC-39** — The job `core.purge` gets its tables from `app.retention_targets()`; after one round there are in `app.audit_log`,
   `app.one_time_use` and `app.rate_limits` no rows older than their retention period, and a table that a fixture adds to `app.retention` is purged too.
   Test: `test/jobs/purge.int.test.ts`
@@ -559,7 +559,7 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | `checkJobsDatabase()`: succeeds as `app_jobs`, fails on a refused login and on another role | integration | `test/jobs/startup-check.int.test.ts` | AC-44 |
 | `app.retention_targets`, `app.purge_expired`: retention period, batch, refusals, rights | pgTAP | `db/tests/purge_expired.sql` | AC-30 to AC-33 |
 | `MAX_PURGE_BATCH` equal to the bound; job `core.purge` via `app.retention_targets()`, skipping on `{ ran: false }` | integration | `test/jobs/purge.int.test.ts` | AC-39, AC-40, AC-43 |
-| `purgeExpired()`: sessions (both rules), verifications, rateLimit, 1001 rows in two batches, race, 60 s rule after purging | integration | `test/jobs/purge-auth.int.test.ts` | AC-34 to AC-38 |
+| `purgeExpired()`: sessions (both rules), verifications, rateLimit, 1001 rows in two batches, race, held lock, 60 s rule after purging | integration | `test/jobs/purge-auth.int.test.ts` | AC-34 to AC-38 |
 | round stops after `MAX_PURGE_BATCHES_PER_ROUND` batches | unit (fake batches) | `src/core/api/jobs/drain.test.ts` | AC-37 (unit part) |
 | `rateLimit.window`, version pin `better-auth` 1.7.30 | unit | `src/core/api/auth/purge.test.ts` | AC-36 |
 | `keep` of `"rateLimit"` equal to `AUTH_RATE_LIMIT_KEEP_SECONDS` | integration | `test/datapad/retention-limits.int.test.ts` | AC-41 |

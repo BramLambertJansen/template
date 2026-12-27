@@ -87,7 +87,7 @@ const ROLES = [
   { role: 'developer', agent: 'developer' },
   { role: 'reviewer', agent: 'reviewer' },
 ];
-const OTHER_ROLES = ['tester', 'architect', 'docs', 'unknown'];
+const OTHER_ROLES = ['tester', 'architect', 'unknown'];
 
 /** Refused, and one reason names every replacement and ends with the card line. */
 function outcome(decision: ReturnType<typeof run>, needs: Form['needs']) {

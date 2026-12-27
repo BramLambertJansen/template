@@ -85,7 +85,7 @@ const ROLES = [
   { role: 'developer', agent: 'developer' },
   { role: 'reviewer', agent: 'reviewer' },
 ];
-const OTHER_ROLES = ['tester', 'architect', 'docs', 'unknown'];
+const OTHER_ROLES = ['tester', 'architect', 'unknown'];
 
 /** Refused, and at least one reason holds every literal replacement command and ends with the card line. */
 function refusedWithRow({ command, replacement }: Form, agent: string, cloud: boolean) {

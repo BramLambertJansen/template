@@ -226,7 +226,7 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 40, 41, 49 to 53, 54, 56, 57, 60 and 63 are done, 55 except its last proof and 58 except the piece that waits for a first need; now the rest of F2 (59, 61 and 62, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
+- **App:** 40, 41, 49 to 53, 54, 56, 57, 60 and 63 are done, 55 except its last proof, 58 except the piece that waits for a first need and 61 except its try from a real app session; now the rest of F2 (59, then 62, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
 - **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run, F1, F3 (except 91) and the sweep (31) are done; now G and H, with 28 and 71 at the end of H (D52).
 
 The first real app needs F1, F2 and the trial build (42). The `ask` on landing can go now that 37 and 40 are done (ticket 09).
@@ -263,19 +263,18 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 5. A split per model in `pnpm meting:tokens` with the cost at list price next to the tokens (step 1d: dropped by the owner on
    2026-12-18, back by owner decision of 2026-12-23, because raw tokens mislead); add `pnpm meting --branch` to the baseline
    protocol so prompts and CI rounds come from the events (defect 8).
-6. If P15 is accepted, scripts instead of model steps, in this order. New: `pr:preflight`, every changed file against the
+6. If P15 is accepted, scripts instead of model steps, in this order. New: `pr:preflight` (on `main`, ticket 12), every changed file against the
    path table, one line per owner path; it reuses `beschermdPad` in `scripts/kit/merge-door.mjs` (shared by
    `pr-merge.mjs` and `feiten.mjs pad`), or `feiten.mjs pad` takes several paths (today it silently handles only the
    first). Changed: `pr:verify --watch` prints only changes and the final result (`scripts/kit/pr-verify.mjs` prints the
    whole check block every 10 s round; one session showed about 40 near-identical blocks, not measured); `pr:log` returns
    only cause and line. Mechanical review checks (changed or deleted tests flagged, tests before code) extend
    `reviewpakket.mjs`, which already reports a missing spec.
-   `pr:create` and `pr:cleanup` wait for cleanup candidate 12 in stage F, because they need
-   the ADR that revises R-SEC-09; add `pr:cleanup` to that candidate. Step 1c (independent of P15) is decided: ADR 0120
+   `pr:cleanup` waits for cleanup candidate 12 (§9). Step 1c (independent of P15) is decided: ADR 0120
    is accepted, the spec `github-route` is approved and the measurement is done (#1513, `docs/operations/github-rest-meting.md`,
    revised in #1519). **Done:** the cloud column is measured, and `pr:create`,
-   `pr:reply` in place of `pr:resolve` and `issue:leerpunt` are built (tickets 15 to 17). `pr:ready` does not exist; `pr:cleanup` and
-   `pr:preflight` are in no spec yet (16 and 18 December; `pr:preflight` is now agent-samenvoegen/AC-17). Rule: a script prints a conclusion, not a log.
+   `pr:reply` in place of `pr:resolve` and `issue:leerpunt` are built (tickets 15 to 17). `pr:ready` does not exist; `pr:cleanup` is
+   in no spec yet; `pr:preflight` is agent-samenvoegen/AC-17. Rule: a script prints a conclusion, not a log.
 7. **B4: go** (ticket 20). The `ask` rules for
    `test:db`, `ui:check`, `gate:slow`, `db:generate` and `check:snapshot` need Docker: do not count them toward the
    zero-prompt target.

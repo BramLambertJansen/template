@@ -73,7 +73,7 @@ describe('role gate on pnpm pr:snapshot', () => {
     expect(uitslag.reden).toContain(REDEN_BASIS);
   });
 
-  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
+  test.each(['developer', 'tester', 'architect', 'reviewer', 'unknown'])(
     'subagent %s: deny with the subagent message',
     (agent) => {
       const uitslag = verdict('pnpm pr:snapshot 12', { agent });

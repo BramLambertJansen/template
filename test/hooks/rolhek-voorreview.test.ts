@@ -177,9 +177,11 @@ describe('other roles: write access unchanged', () => {
     { agent: 'tester', file: 'deploy/x/y.ts', expected: 'deny' },
     { agent: 'tester', file: 'src/api/routes/b.test.ts', expected: 'allow' },
     { agent: 'reviewer', file: 'docs/adr/0099-x.md', expected: 'deny' },
-    { agent: 'docs', file: 'docs/adr/0099-x.md', expected: 'deny' },
-    { agent: 'docs', file: 'docs/roadmap.md', expected: 'deny' },
-    { agent: 'docs', file: 'docs/operations/x.md', expected: 'allow' },
+    // CHANGED (shared-agents/AC-14): no agent has the role docs any more; an unknown subagent only reads, so its
+    // docs paths went from allow to deny.
+    { agent: 'general-purpose', file: 'docs/adr/0099-x.md', expected: 'deny' },
+    { agent: 'general-purpose', file: 'docs/roadmap.md', expected: 'deny' },
+    { agent: 'general-purpose', file: 'docs/operations/x.md', expected: 'deny' },
   ])('$agent writes $file → $expected', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent))).toBe(expected);
   });

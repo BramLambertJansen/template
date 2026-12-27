@@ -295,9 +295,9 @@ const OMHULSELS: readonly { readonly naam: string; readonly maak: (x: string) =>
   { naam: "': <<'E'⏎E⏎X'", maak: (x) => `: <<'E'\nE\n${x}` },
 ];
 
-/** Architect, developer, tester, reviewer and docs (`SUBAGENT_ROLES`), the main session (no `agent_type`) and an unknown role. */
+/** Architect, developer, tester and reviewer (`SUBAGENT_ROLES`), the main session (no `agent_type`) and an unknown role. */
 const ROLLEN: readonly { readonly naam: string; readonly agent: string | undefined }[] = [
-  ...['architect', 'developer', 'tester', 'reviewer', 'docs'].map((agent) => ({ naam: agent, agent })),
+  ...['architect', 'developer', 'tester', 'reviewer'].map((agent) => ({ naam: agent, agent })),
   { naam: 'main session', agent: undefined },
   { naam: 'unknown', agent: 'unknown' },
 ];

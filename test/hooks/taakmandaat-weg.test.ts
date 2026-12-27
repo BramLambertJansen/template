@@ -205,7 +205,7 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
 describe('compacte-kennisbasis-rails/AC-18: a changed or deleted mandate test asks the owner', () => {
   // Process, not a test of the spec; this regression test pins that the role gate keeps refusing every subagent.
   const TESTS = ['test/hooks/authority.test.ts', 'test/hooks/authority-git.test.ts'];
-  const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
+  const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'Explore'];
   const ctx = () => ({
     root: ROOT,
     cwd: ROOT,

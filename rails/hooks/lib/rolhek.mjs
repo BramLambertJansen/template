@@ -58,7 +58,7 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  * @typedef {import('./shell.mjs').Command} Command
  */
 
-const SUBAGENT_ROLES = new Set(['architect', 'developer', 'tester', 'reviewer', 'docs']);
+export const SUBAGENT_ROLES = new Set(['architect', 'developer', 'tester', 'reviewer']);
 
 /**
  * Reads .claude/gates.json; a missing or wrong key is an error (the hook then fails closed). `appText` is the text of
