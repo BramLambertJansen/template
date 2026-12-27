@@ -7,14 +7,15 @@
 // this hook and the merge script stop mistakes; the owner reviewing and landing owner-path PRs in the GitHub UI is the
 // real control.
 // deny -> exit 2 with the reason on stderr; ask -> JSON `ask` on stdout, exit 0; otherwise silent exit 0.
-// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20 and #34) and the questions of #32, #33
-// and #34 are the KEEP set of the design.
+// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20 and #34) and the questions of #32 to
+// #35 are the KEEP set of the design.
 import { execFileSync } from 'node:child_process';
 import {
   closeSync,
   constants,
   existsSync,
   fstatSync,
+  lstatSync,
   openSync,
   readdirSync,
   readFileSync,
@@ -26,12 +27,15 @@ import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'n
 import { fileURLToPath } from 'node:url';
 
 /** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, bare?: string, under?: boolean, pathspec?: boolean }} Word `bare`: the text when every variable in it is empty */
-/** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number }} Segment */
+/** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number, redirects?: Redirect[] }} Segment */
+/** A redirect as written, also a here-document, `<&3` and `2>&1`. @typedef {{ op: string, word: Word }} Redirect */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
  *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv,
- *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null }} Env `bareLine`: the whole line; `ownRoot`: the
- *   session stands in the root of the repository of this guard, or of a worktree of it */
+ *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, earlier?: Earlier }} Env `bareLine`: the whole line; `ownRoot`: the
+ *   session stands in the root of the repository of this guard, or of a worktree of it; `scripts`: those of package.json
+ *   in the root (null: it cannot be read) */
+/** What the commands so far on the line change, for #35: `paths` they write, and `unseen` when the line does not show which files. @typedef {{ unseen: boolean, paths: string[] }} Earlier */
 /**
  * For #35, in the worktree of a folder: its root, the files that exist of the list behind the git hooks, and the names of
  * those that differ from the trusted state (null: they cannot be compared).
@@ -44,7 +48,9 @@ import { fileURLToPath } from 'node:url';
  */
 /** `GH_REPO` earlier on the line: `exported` reaches every later command, `assigned` is a shell variable only. @typedef {{ exported?: string | undefined, assigned: string[] }} LineRepo */
 /** @typedef {{ program: string, args: Word[], assigns: { name: string, value: string }[], wrappers: string[],
- *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[], emptied?: boolean }} Cmd `emptied`: `env` takes `GH_REPO` away */
+ *   outs: Word[], ins: Word[], bad: string | null, sep: string, depth: number, keywords: string[], emptied?: boolean,
+ *   redirects: Redirect[], fed?: { options: Word[], words: Word[] } }} Cmd `emptied`: `env` takes `GH_REPO` away; `fed`: the
+ *   options of `xargs` and the words behind them */
 
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Shell tokenizer. Reads quotes, escapes, operators, redirects and heredocs; refuses what it cannot read.
@@ -223,6 +229,7 @@ function readRedirect(s, { i, seg, pending }) {
   // bash joins the lines before it reads the operator: `<`, a continuation and `<` are a here-document
   if (s.startsWith('\\\n', at)) throw new Unparsable('a line continuation after a redirect');
   const { word, end } = lexWord(s, at);
+  seg.redirects?.push({ op, word });
   if (op === '<<' || op === '<<-') {
     const raw = s.slice(at, end);
     if (!DELIMITER.test(raw)) throw new Unparsable('a heredoc delimiter that is no plain name');
@@ -240,7 +247,7 @@ function readRedirect(s, { i, seg, pending }) {
 function closeSegment(sc, sep) {
   const { seg } = sc;
   if (seg.words.length + seg.outs.length + seg.ins.length > 0) sc.segs.push({ ...seg, sep, depth: sc.depth });
-  sc.seg = { words: [], outs: [], ins: [] };
+  sc.seg = { words: [], outs: [], ins: [], redirects: [] };
 }
 
 /** @param {string} s @param {number} i @param {Scan} sc @returns {number} */
@@ -380,7 +387,7 @@ function segmentsOf(s) {
   // A carriage return is no line break for bash: `\<CR><LF>` is no continuation. Nobody needs one here: refuse.
   if (s.includes('\r')) throw new Unparsable('carriage return');
   /** @type {Scan} */
-  const sc = { segs: [], pending: [], seg: { words: [], outs: [], ins: [] }, depth: 0, opaque: [] };
+  const sc = { segs: [], pending: [], seg: { words: [], outs: [], ins: [], redirects: [] }, depth: 0, opaque: [] };
   for (let i = 0; i < s.length;) i = scanAt(s, i, sc);
   closeSegment(sc, '');
   return { segs: sc.segs, opaque: sc.opaque };
@@ -598,6 +605,8 @@ export function commandOf(seg) {
   const assigns = [];
   /** @type {string[]} */
   const wrappers = [];
+  /** @type {Cmd['fed']} */
+  let fed;
   let words = seg.words;
   const take = () => {
     for (let m = ASSIGN.exec(words[0]?.t ?? ''); m !== null; m = ASSIGN.exec(words[0]?.t ?? '')) {
@@ -625,9 +634,13 @@ export function commandOf(seg) {
     wrappers.push(name);
     const rest = dropWords(words, 1);
     words = name === 'command' && /^-[vV]$/.test(rest[0]?.t ?? '') ? [] : unwrap(name, rest, assigns);
+    if (name === 'xargs') fed ??= { options: rest.slice(0, rest.length - words.length), words };
     take();
   }
-  const base = { assigns, wrappers, keywords, outs: seg.outs, ins: seg.ins, sep: seg.sep ?? '', depth: seg.depth ?? 0 };
+  const base = {
+    ...{ assigns, wrappers, keywords, outs: seg.outs, ins: seg.ins, sep: seg.sep ?? '', depth: seg.depth ?? 0 },
+    ...{ redirects: seg.redirects ?? [], ...(fed === undefined ? {} : { fed }) },
+  };
   const head = words[0];
   if (head === undefined) return { ...base, program: '', args: [], bad: null };
   const program = basename(head.t).toLowerCase();
@@ -2297,7 +2310,9 @@ function withFound(w, start) {
 /** Checks the command that a launcher or `find -exec` runs, as if it stood on its own. @param {Word[]} words @param {Env} env @param {Out} out */
 function checkInner(words, env, out) {
   try {
-    checkCommand(commandOf({ words, outs: [], ins: [] }), env, out);
+    const cmd = commandOf({ words, outs: [], ins: [] });
+    if (startsFed(cmd)) out.deny.push(XARGS_TEXT); // no list stands in front of it here
+    checkCommand(cmd, env, out);
   } catch (error) {
     if (!(error instanceof Unparsable)) throw error;
     out.deny.push(`unparsable inner command, refused: ${error.message} (#12)`);
@@ -2407,14 +2422,17 @@ function devToolReason(p, args) {
 /** @param {Cmd} cmd */
 const isAssigningPrintf = (cmd) => cmd.program === 'printf' && cmd.args.some((w) => w.t === '-v');
 
-/** @param {Cmd} cmd @param {Env} env @returns {string | null} why this command word is not on the allow-list */
+/** @param {string | null} why */
+const confirmed = (why) => (why === null ? null : `${why}: confirm`);
+
+/** @param {Cmd} cmd @param {Env} env @returns {string | null} the question for a command word that is not on the allow-list */
 function notAllowed(cmd, env) {
   const p = cmd.program;
-  if (isAssigningPrintf(cmd)) return 'printf -v assigns a variable';
+  if (isAssigningPrintf(cmd)) return 'printf -v assigns a variable: confirm';
   if (p === '' || PLAIN.has(p) || SMALL.has(p) || HANDLED.has(p) || STRICT_WRITERS.has(p)) return null;
-  if (DEV_TOOLS.has(p)) return devToolReason(p, cmd.args);
-  if (p === 'node' || SHELLS.has(p)) return scriptReason(cmd, env);
-  return `${p} is not on the guard's allow-list`;
+  if (DEV_TOOLS.has(p)) return confirmed(devToolReason(p, cmd.args));
+  if (p === 'node' || SHELLS.has(p)) return confirmed(scriptReason(cmd, env)) ?? scriptNameRule(cmd, env);
+  return `${p} is not on the guard's allow-list: confirm`;
 }
 
 /** @param {Cmd} cmd @param {Env} env @param {Out} out */
@@ -2432,8 +2450,8 @@ function checkAllowed(cmd, env, out) {
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
     return;
   }
-  const why = notAllowed(cmd, env);
-  if (why !== null) out.ask.push(`${why}: confirm`);
+  const question = notAllowed(cmd, env);
+  if (question !== null) out.ask.push(question);
 }
 
 const TAR_RUNS =
@@ -2469,6 +2487,7 @@ function checkCommand(cmd, env, out) {
   const where = cmd.program === 'git' ? gitEnv(cmd, env, out) : env;
   if (cmd.program === 'git') checkGit(cmd, where, out);
   checkWrites(cmd, where, out);
+  hookStartRule(cmd, where, out);
 }
 
 /** Why a command line counts as shell control flow or a builtin that hides what runs. @param {{ cmds: Cmd[], opaque: string[] }} parsed */
@@ -2836,6 +2855,8 @@ const START_FILES = [
   ...['mise.toml', 'mise*.toml', '.mise*.toml', '.tool-versions', '.config/mise*.toml', 'mise/*.toml'],
   ...['mise/conf.d', '.mise/*.toml', '.mise/conf.d', '.config/mise/*.toml', '.config/mise/conf.d'],
 ];
+// Programs that a file in `node_modules/.bin` would replace for everything that `pnpm` starts.
+const BIN_PROGRAMS = ['gh', 'git', 'node', 'sh', 'bash'].map((name) => `node_modules/.bin/${name}`);
 const LESSON_SCRIPTS = ['app-lesson.mjs', 'lesson-lint.mjs', 'kit-card.mjs'].map((name) => `scripts/kit/${name}`);
 
 /** Every file at or under `path` of the root that exists. @param {string} root @param {string} path @returns {string[]} */
@@ -2867,9 +2888,9 @@ function namesIn(dir) {
   }
 }
 
-/** The start files of the worktree, also those that git ignores. @param {string} root */
-function startFilesOf(root) {
-  return START_FILES.flatMap((pattern) => {
+/** The start files of the worktree, also those that git ignores. @param {string} root @param {string[]} [patterns] */
+function startFilesOf(root, patterns = START_FILES) {
+  return patterns.flatMap((pattern) => {
     const dir = posix.dirname(pattern);
     const name = globRegex(posix.basename(pattern));
     return namesIn(join(root, dir))
@@ -2918,8 +2939,7 @@ function lessonUnchanged({ root, cwd }, git) {
   if (realResolve(cwd) !== realResolve(root)) return false;
   const listed = git(['ls-tree', '-r', '-z', '--full-tree', '--name-only', 'refs/remotes/origin/main']);
   if (listed === null || !kitScriptOnly(root)) return false;
-  if (['gh', 'git', 'node', 'sh', 'bash'].some((name) => existsSync(join(root, 'node_modules/.bin', name))))
-    return false;
+  if (BIN_PROGRAMS.some((path) => existsSync(join(root, path)))) return false;
   const start = [...listed.toString('utf8').split('\0').filter(isStartFile), ...startFilesOf(root)];
   return [...LESSON_SCRIPTS, ...new Set(start)].every((file) => asOnMain(root, file, git));
 }
@@ -2942,18 +2962,21 @@ function cardKits(root, git) {
   });
 }
 
-/** Git in a folder, its output as bytes, or null. @param {string} dir @param {NodeJS.ProcessEnv} env */
-const bytesIn = (dir, env) => (/** @type {string[]} */ args) => {
-  try {
-    return execFileSync('git', ['-C', dir, '-c', 'core.fsmonitor=false', ...args], {
-      env,
-      stdio: ['ignore', 'pipe', 'ignore'],
-      maxBuffer: 64 * 1024 * 1024,
-    });
-  } catch {
-    return null;
-  }
-};
+/** Git in a folder, its output as bytes, or null; `input` goes to its standard input. @param {string} dir @param {NodeJS.ProcessEnv} env */
+const bytesIn =
+  (dir, env) =>
+  (/** @type {string[]} */ args, /** @type {string} */ input = '') => {
+    try {
+      return execFileSync('git', ['-C', dir, '-c', 'core.fsmonitor=false', ...args], {
+        env,
+        input,
+        stdio: ['pipe', 'pipe', 'ignore'],
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch {
+      return null;
+    }
+  };
 
 /** The kits of the birth card of the checkout in which this guard stands, whatever folder the session is in. */
 function guardKits() {
@@ -2990,6 +3013,480 @@ function realLesson(at) {
     remotes: remotesOf,
     ghRepo: process.env['GH_REPO'],
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 6d. What a commit or push starts (#35, spec starter-guard-commands): the files behind the git hooks of lefthook.yml.
+// Both versions, in the worktree and in the index, have to be those of origin/main or those of the merge-base with it.
+
+const HOOK_PLACES = [
+  ...['lefthook.*', '.lefthook.*', 'lefthook-local.*', '.lefthook-local.*'],
+  ...['.config/lefthook.*', '.config/lefthook-local.*', ...START_FILES],
+  ...['commit-msg.mjs', 'main-achterstand.mjs', 'betterleaks.toml'].map((name) => `scripts/kit/${name}`),
+  ...['rails/eslint/klassen-kit.mjs', ...BIN_PROGRAMS],
+];
+// One pattern for all places and what lies under them: every path of the repository is tried.
+const HOOK_PLACE = new RegExp(`^(?:${HOOK_PLACES.map(globSource).join('|')})(?:/|$)`, 'i');
+// ESLint and Prettier look from the checked file upwards, so these names count in every folder.
+const EVERY_FOLDER =
+  /(?:^|\/)(?:eslint\.config\.[cm]?[jt]s|\.prettierrc(?:\.(?:json5?|ya?ml|toml|[cm]?[jt]s))?|prettier\.config\.[cm]?[jt]s|package\.(?:yaml|json))$/i;
+const HOOK_SCRIPTS = ['lint', 'typecheck', 'test:unit'].flatMap((name) => [`pre${name}`, name, `post${name}`]);
+// The git commands that change files or the branch without showing which files.
+const GIT_MOVES = new Set(['checkout', 'switch', 'restore', 'stash', 'reset', 'pull', 'rebase', 'merge']);
+for (const sub of ['cherry-pick', 'revert', 'apply']) GIT_MOVES.add(sub);
+
+/** @param {string} path */
+const isHookFile = (path) => HOOK_PLACE.test(path) || EVERY_FOLDER.test(path);
+
+/**
+ * What one version of the list holds, by path or by path and part of `package.json`. null: no regular file, so equal to
+ * nothing. @typedef {Map<string, string | null>} HookState
+ */
+/** @typedef {(args: string[], input?: string) => Buffer | null} GitBytes */
+
+/** What a file of the list adds to its version: its bytes, or of a `package.json` only the values that the hooks use. @param {string} path @param {Buffer | null} bytes @returns {[string, string | null][]} */
+function hookFacts(path, bytes) {
+  if (bytes === null || BIN_PROGRAMS.includes(path.toLowerCase())) return [[path, null]];
+  const manifest = !HOOK_PLACE.test(path) && /(^|\/)package\.json$/i.test(path) ? manifestOf(bytes) : null;
+  if (manifest === null) return [[path, bytes.toString('latin1')]];
+  const scripts = path.includes('/') ? {} : (asRecord(manifest['scripts']) ?? {});
+  const kept = HOOK_SCRIPTS.filter((name) => Object.hasOwn(scripts, name));
+  return [
+    ...(Object.hasOwn(manifest, 'prettier') ? [part(path, 'prettier', manifest['prettier'])] : []),
+    ...kept.map((name) => part(path, `script ${name}`, scripts[name])),
+  ];
+}
+
+/** @param {string} path @param {string} name @param {unknown} value @returns {[string, string]} */
+const part = (path, name, value) => [`${path}\0${name}`, JSON.stringify(value)];
+
+/** A text as a JSON object, or null. @param {Buffer} bytes */
+function manifestOf(bytes) {
+  try {
+    return asRecord(JSON.parse(bytes.toString('utf8')));
+  } catch {
+    return null;
+  }
+}
+
+/** A file of the worktree: undefined when it is not there, null when it is no regular file or lies behind a link. @param {string} root @param {string} path */
+function worktreeBytes(root, path) {
+  const full = join(root, path);
+  try {
+    if (!lstatSync(full).isFile()) return null;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && ['ENOENT', 'ENOTDIR'].includes(String(error.code)))
+      return undefined;
+    throw error;
+  }
+  return realpathSync(full) === join(realpathSync(root), path) ? plainBytes(full) : null;
+}
+
+/** What git lists, one text per entry. @param {GitBytes} git @param {string[]} args */
+function listedBy(git, args) {
+  const listed = git(args);
+  if (listed === null) throw new Error(`git ${args[0]} gave no list`);
+  return listed.toString('utf8').split('\0');
+}
+
+/** The paths of the list in the worktree: tracked, untracked and ignored, and those in a fixed place behind a link. @param {string} root @param {GitBytes} git */
+function hookFilesIn(root, git) {
+  // Under node_modules only what git tracks counts.
+  const listed = listedBy(git, ['ls-files', '-z', '-c', '-o', '-x', 'node_modules']).filter(isHookFile);
+  return [...new Set([...listed, ...startFilesOf(root, HOOK_PLACES)])];
+}
+
+// `<mode> blob <id>` of a tree or `<mode> <id> 0` of the index: a regular file, in the index a merged one.
+const REGULAR = /^100\d{3} (?:blob )?([0-9a-f]+)(?: 0)?\t/;
+
+/** The list in a tree or in the index: path and blob, null for what is no regular file or not merged. @param {GitBytes} git @param {string[]} args @returns {[string, string | null][]} */
+function hookEntries(git, args) {
+  return listedBy(git, args).flatMap((line) => {
+    const path = line.slice(line.indexOf('\t') + 1);
+    return isHookFile(path) ? [[path, REGULAR.exec(line)?.[1] ?? null]] : [];
+  });
+}
+
+/** The blobs by id. Git gets ids only: a path can hold a line break. @param {GitBytes} git @param {string[]} ids */
+function blobsOf(git, ids) {
+  const out = git(['cat-file', '--batch'], ids.map((id) => `${id}\n`).join(''));
+  if (out === null) throw new Error('git gave no blobs');
+  /** @type {Map<string, Buffer>} */
+  const blobs = new Map();
+  let at = 0;
+  for (const id of ids) {
+    const start = out.indexOf('\n', at) + 1;
+    const [name, type, size] = out.toString('latin1', at, start).trim().split(' ');
+    at = start + Number(size) + 1;
+    if (name !== id || type !== 'blob' || at > out.length) throw new Error(`git cannot read ${id}`);
+    blobs.set(id, out.subarray(start, at - 1));
+  }
+  return blobs;
+}
+
+/** The keys in which two versions differ. A `package.json` that differs as a whole is named once, without its parts. @param {HookState} here @param {HookState} trusted */
+function differing(here, trusted) {
+  const keys = [...new Set([...here.keys(), ...trusted.keys()])].filter((key) => {
+    const value = here.get(key);
+    return value === null || value !== trusted.get(key);
+  });
+  return keys.filter((key) => !key.includes('\0') || !keys.includes(key.split('\0')[0] ?? ''));
+}
+
+/** A name of the repository as it can stand in a message. @param {string} text */
+const printable = (text) =>
+  text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (ch) => `\\u{${ch.codePointAt(0)?.toString(16)}}`);
+
+/** The name in the question: `package.json (script lint)`. @param {string} key */
+function hookName(key) {
+  const [path = '', inside] = key.split('\0');
+  return printable(path) + (inside === undefined ? '' : ` (${inside})`);
+}
+
+/** The names of what differs from the trusted state; throws when git or a file cannot be read. @param {string} root @param {GitBytes} git @param {string[]} files */
+function hookDiffers(root, git, files) {
+  const main = 'refs/remotes/origin/main';
+  const tree = (/** @type {string} */ ref) => hookEntries(git, ['ls-tree', '-r', '-z', '--full-tree', ref]);
+  const base = git(['merge-base', 'HEAD', main])?.toString('latin1').trim();
+  const index = hookEntries(git, ['ls-files', '-s', '-z']);
+  // The merge-base first: what differs from it is named.
+  const trees = [...(base === undefined ? [] : [tree(base)]), tree(main)];
+  const entries = [index, ...trees];
+  const blobs = blobsOf(git, [...new Set(entries.flatMap((list) => list.flatMap(([, id]) => id ?? [])))]);
+  const [staged = new Map(), ...trusted] = entries.map(
+    (list) => new Map(list.flatMap(([path, id]) => hookFacts(path, id === null ? null : (blobs.get(id) ?? null)))),
+  );
+  const paths = new Set([...files, ...BIN_PROGRAMS, ...entries.flatMap((list) => list.map(([path]) => path))]);
+  /** @type {HookState} */
+  const here = new Map(
+    [...paths].flatMap((path) => {
+      const bytes = worktreeBytes(root, path);
+      return bytes === undefined ? [] : hookFacts(path, bytes);
+    }),
+  );
+  const found = trusted.map((state) => {
+    const names = differing(here, state).map(hookName);
+    const inIndex = differing(staged, state).map(hookName);
+    return [...names, ...inIndex.filter((name) => !names.includes(name)).map((name) => `${name} (staged)`)];
+  });
+  return found.some((names) => names.length === 0) ? [] : (found[0] ?? []).sort();
+}
+
+/** Every answer is computed once, and only when a rule asks. @param {string} root @returns {HookFiles} */
+function hookFilesOf(root) {
+  // No network and no transport program for an object that a partial clone lacks, and no object in place of another.
+  const git = bytesIn(root, { ...process.env, GIT_ALLOW_PROTOCOL: 'none', GIT_NO_REPLACE_OBJECTS: '1' });
+  const listed = once(() => orNull(() => hookFilesIn(root, git)));
+  return {
+    root,
+    files: () => listed() ?? startFilesOf(root, HOOK_PLACES),
+    differs: once(() => {
+      const files = listed();
+      return files === null ? null : orNull(() => hookDiffers(root, git, files));
+    }),
+  };
+}
+
+/** What `read` gives, or null when it fails: then the guard cannot compare, and asks. @template T @param {() => T} read @returns {T | null} */
+function orNull(read) {
+  try {
+    return read();
+  } catch {
+    return null;
+  }
+}
+
+/** The hook files per worktree. @param {string} cwd the folder of the session @param {string | null} top its worktree @returns {(dir: string) => HookFiles} */
+function realHooks(cwd, top) {
+  /** @type {Map<string, HookFiles>} */
+  const known = new Map();
+  return (dir) => {
+    const root = dir === cwd ? top : gitIn(dir, ['rev-parse', '--show-toplevel']);
+    if (root === null) return { root: dir, files: () => [], differs: () => null };
+    const found = known.get(root) ?? hookFilesOf(root);
+    known.set(root, found);
+    return found;
+  };
+}
+
+/** Whether the line does not show which files a command changes: a recursive copy, a moved folder, an archive, another branch. @param {Cmd} cmd @param {Env} env */
+function changesUnseen(cmd, env) {
+  const { sub, rest } = cmd.program === 'git' ? parseGit(cmd) : { sub: '', rest: cmd.args };
+  if (GIT_MOVES.has(sub)) {
+    const makes = { switch: '-c', checkout: '-b' }[sub];
+    return !(rest.length === 2 && rest[0]?.t === makes && !isOption(rest[1]));
+  }
+  if (['cp', 'rsync'].includes(cmd.program))
+    return rest.some(({ t }) => RECURSIVE.test(t) || isLong(t, '--recursive', 5) || isLong(t, '--archive'));
+  if (cmd.program === 'mv' || sub === 'mv') {
+    const sources = dirTarget(cmd, env)?.sources ?? rest.filter((w) => !isOption(w)).slice(0, -1);
+    return sources.some((w) => isDirTarget(w.t, env));
+  }
+  return cmd.program !== 'find' && reachTargets(cmd).length > 0;
+}
+
+/** Notes what a command changes, for a commit or push behind it: each path as typed and by its real path. @param {Cmd} cmd @param {Env} env @param {Earlier} earlier */
+function noteChanges(cmd, env, earlier) {
+  earlier.unseen ||= changesUnseen(cmd, env);
+  for (const { word } of writeReaches(cmd, env)) {
+    // Of a glob the folder in front of it counts.
+    const text = expandTmp(word.glob ? word.t.replace(/[^/]*[*?[{].*$/s, '') : word.t, env);
+    const typed = resolve(realResolve(env.cwd), text);
+    earlier.paths.push(typed, realResolve(typed));
+  }
+}
+
+/** Whether a write to `path` reaches the list: a path on it, or a folder above a fixed place or above a file that exists. @param {string} path @param {HookFiles} hooks */
+function reachesHooks(path, { root, files }) {
+  if (within(root, path)) return true;
+  if (!within(path, root)) return false;
+  const rel = relative(root, path);
+  const under = `${rel.toLowerCase()}/`;
+  return isHookFile(rel) || [...HOOK_PLACES, ...files()].some((file) => file.toLowerCase().startsWith(under));
+}
+
+/** #35: a commit or push behind a change on the same line is refused, because the guard compares before the line runs; otherwise it asks when a file behind the git hooks differs. @param {Cmd} cmd @param {Env} env @param {Out} out */
+function hookStartRule(cmd, env, out) {
+  if (env.hooks === undefined || env.earlier === undefined) return;
+  // First the redirects of the command itself: bash opens them before the command runs.
+  noteChanges(cmd, env, env.earlier);
+  const sub = cmd.program === 'git' ? parseGit(cmd).sub : '';
+  if (sub !== 'commit' && sub !== 'push') return;
+  const hooks = env.hooks(env.cwd);
+  if (env.earlier.unseen || env.earlier.paths.some((path) => reachesHooks(path, hooks)))
+    return void out.deny.push(
+      `git ${sub} goes in a call of its own here: the guard compares what the git hooks start before the line runs (#35)`,
+    );
+  const names = hooks.differs();
+  const starts = `git ${sub} starts the git hooks, and what they start`;
+  if (names === null)
+    return void out.ask.push(
+      `${starts} cannot be compared with origin/main: run git fetch origin main, or confirm (#35)`,
+    );
+  if (names.length === 0) return;
+  const more = names.length > 10 ? ` and ${names.length - 10} more` : '';
+  out.ask.push(`${starts} is not that of origin/main: ${names.slice(0, 10).join(', ')}${more}. Confirm (#35)`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 6e. What `xargs` gets (#1, #18, spec starter-guard-commands): a program under it passes only when the line shows that
+// its names come from a list of files, or when they stand there literally.
+
+const XARGS_TEXT =
+  'xargs gets names or values that the command line does not show: name the files in the command itself, or take them from git ls-files, git diff --name-only, grep -l, rg -l or find (#1, #18)';
+
+/**
+ * The options that pass, divided by spaces. `needs`: one of these has to be there; `with`: the first ones only together
+ * with the last; `values` take a value, `globs` one that may hold a glob; `whole`: no bundles and no value attached.
+ * `pattern`: the first other word is a pattern; `paths`: what follows may hold a glob; `alone`: no word but the pattern;
+ * `count`: `-<n>`, and a number as value.
+ * @typedef {{ flags: string, needs?: string, with?: string, values?: string, globs?: string, whole?: boolean,
+ *   pattern?: boolean, paths?: boolean, alone?: boolean, count?: boolean }} ListSpec
+ */
+/** @type {Record<string, ListSpec>} */
+const SOURCE_OPTIONS = {
+  'git ls-files': {
+    flags: '-z -c --cached -m --modified --exclude-standard --full-name -o --others',
+    with: '-o --others --exclude-standard',
+  },
+  'git diff': { needs: '--name-only', flags: '-z --cached --staged', values: '--diff-filter' },
+  'git grep': { needs: '-l --files-with-matches', flags: '-i -w -v -n -E -F -P -z', values: '-e', pattern: true },
+  grep: {
+    needs: '-l --files-with-matches',
+    flags: '-r -R -i -w -x -v -n -H -h -s -E -F -P -Z --null',
+    ...{ values: '-e', globs: '--include --exclude --exclude-dir', pattern: true, paths: true },
+  },
+  rg: {
+    needs: '-l --files-with-matches --files',
+    flags: '-i -S -s -w -x -v -n -F -P -0 --null --hidden',
+    ...{ values: '-e -t --type -T --type-not', globs: '-g --glob', pattern: true, paths: true },
+  },
+  ls: { flags: '-1 -a -A -d -t -r -S', paths: true },
+  find: {
+    flags: '-not ! -o -a -prune -print -print0 -empty ( ) --',
+    values: '-name -iname -path -ipath -type -maxdepth -mindepth -newer -mtime -mmin -size',
+    ...{ whole: true, paths: true },
+  },
+};
+const XARGS_SOURCES = new Map(Object.entries(SOURCE_OPTIONS));
+/** @type {ListSpec} */
+const PATTERN_FILTER = { flags: '-v -i -w -x -E -F -P', values: '-e', pattern: true, alone: true };
+/** @type {ListSpec} */
+const COUNT_FILTER = { flags: '', values: '-n', count: true, alone: true };
+const XARGS_FILTERS = new Map([
+  ['grep', PATTERN_FILTER],
+  ['rg', PATTERN_FILTER],
+  ['head', COUNT_FILTER],
+  ['tail', COUNT_FILTER],
+]);
+
+/** @param {string | undefined} names @param {string} name */
+const holds = (names, name) => names !== undefined && names.split(' ').includes(name);
+
+/** Whether bash fills in a variable: a `$` at the end of a text is only a `$`. @param {Word} w */
+const isFilled = (w) => w.cont || (w.dollar && w.bare !== w.t);
+
+/** One option word: the options in it, and the last of them with its value attached or null when that is the next word. null when the table does not name one. @param {string} t @param {ListSpec} spec @returns {{ names: string[], value?: string | null } | null} */
+function readOption(t, spec) {
+  const takes = (/** @type {string} */ name) => holds(spec.values, name) || holds(spec.globs, name);
+  const passes = (/** @type {string} */ name) => holds(spec.flags, name) || holds(spec.needs, name);
+  if (spec.count === true && /^-\d+$/.test(t)) return { names: [] };
+  if (spec.whole === true || t.startsWith('--')) {
+    const at = spec.whole === true ? -1 : t.indexOf('=');
+    const name = at < 0 ? t : t.slice(0, at);
+    if (takes(name)) return { names: [name], value: at < 0 ? null : t.slice(at + 1) };
+    return at < 0 && passes(name) ? { names: [name] } : null;
+  }
+  const names = [];
+  for (const [i, letter] of [...t].slice(1).entries()) {
+    names.push(`-${letter}`);
+    if (takes(`-${letter}`)) return { names, value: t.slice(i + 2) || null };
+    if (!passes(`-${letter}`)) return null;
+  }
+  return { names };
+}
+
+/** The option at `i` with its value: the options in it and how many words it takes, or null when the table does not let it pass. @param {Word[]} args @param {number} i @param {ListSpec} spec @returns {{ names: string[], width: number } | null} */
+function optionAt(args, i, spec) {
+  const w = args[i];
+  const option = w === undefined ? null : readOption(w.t, spec);
+  if (w === undefined || option === null) return null;
+  const { names, value } = option;
+  if (value === undefined) return w.glob ? null : { names, width: 1 };
+  const from = value === null ? args[i + 1] : w;
+  if (from === undefined || (from.glob && !holds(spec.globs, names.at(-1) ?? ''))) return null;
+  if (spec.count === true && !/^[+-]?\d+$/.test(value ?? from.t)) return null;
+  return { names, width: value === null ? 2 : 1 };
+}
+
+/** The options and the other words of a command, or null when its table does not let one pass. @param {Word[]} args @param {ListSpec} spec @returns {{ names: string[], others: Word[] } | null} */
+function readList(args, spec) {
+  /** @type {string[]} */
+  const names = [];
+  /** @type {Word[]} */
+  const others = [];
+  const isOther = (/** @type {string} */ t) =>
+    spec.whole === true ? !t.startsWith('-') && !holds(spec.flags, t) : !/^-./s.test(t);
+  for (let i = 0; i < args.length;) {
+    const w = args[i] ?? literal('');
+    if (w.t === '--' && spec.whole !== true) return { names, others: [...others, ...args.slice(i + 1)] };
+    const option = isOther(w.t) ? { names: [], width: 1 } : optionAt(args, i, spec);
+    if (option === null) return null;
+    if (isOther(w.t)) others.push(w);
+    names.push(...option.names);
+    i += option.width;
+  }
+  return { names, others };
+}
+
+/** Whether the options that a table asks for are there. @param {string[]} names @param {ListSpec} spec */
+function hasNeeds(names, spec) {
+  const parts = spec.with?.split(' ') ?? [];
+  const together = !names.some((name) => parts.slice(0, -1).includes(name)) || names.includes(parts.at(-1) ?? '');
+  return together && (spec.needs === undefined || names.some((name) => holds(spec.needs, name)));
+}
+
+/** Whether the words of a source or filter pass its table. @param {Word[]} args @param {ListSpec} spec */
+function passesList(args, spec) {
+  const read = args.some(isFilled) ? null : readList(args, spec);
+  if (read === null || !hasNeeds(read.names, spec)) return false;
+  const { names, others } = read;
+  const patterns = spec.pattern === true && !names.includes('-e') && !names.includes('--files') ? 1 : 0;
+  if (spec.alone === true && others.length !== patterns) return false;
+  return !others.slice(0, spec.paths === true ? patterns : others.length).some((w) => w.glob);
+}
+
+/** The table and the words of a source; `git` only with `-C <dir>` and `--no-pager` before its subcommand. @param {Cmd} cmd @returns {{ spec: ListSpec | undefined, words: Word[] }} */
+function sourceOf(cmd) {
+  if (cmd.program !== 'git') return { spec: XARGS_SOURCES.get(cmd.program), words: cmd.args };
+  const { sub, rest, configs, flags, unknown } = parseGit(cmd);
+  const plain = configs.length + unknown.length === 0 && flags.every((flag) => flag === '--no-pager');
+  return { spec: plain ? XARGS_SOURCES.get(`git ${sub}`) : undefined, words: rest };
+}
+
+/** Whether the command at `i` stands before a plain `|` and gives names from a list, or literal ones. @param {Cmd[]} cmds @param {number} i @returns {boolean} */
+function givesList(cmds, i) {
+  const cmd = cmds[i];
+  if (cmd === undefined || cmd.sep !== '|' || cmd.depth !== 0 || cmd.assigns.length + cmd.keywords.length > 0)
+    return false;
+  if (cmd.redirects.some(({ op, word }) => op.includes('<') || word.t !== '/dev/null')) return false;
+  const { program, args, wrappers } = cmd;
+  const { spec, words } = sourceOf(cmd);
+  const isSource = spec !== undefined && passesList(words, spec);
+  // Under `xargs` its own input is judged at its own place.
+  if (wrappers.length > 0) return wrappers.join() === 'xargs' && ['grep', 'rg', 'ls'].includes(program) && isSource;
+  if (program === 'echo')
+    return args.length > 0 && args.every((w) => !expands(w) && /^[\w./@+,:][\w./@+,:-]*$/.test(w.t));
+  const filter = XARGS_FILTERS.get(program);
+  return isSource || (filter !== undefined && passesList(args, filter) && givesList(cmds, i - 1));
+}
+
+/** Whether `xargs` starts a program: any word behind its options. @param {Cmd} cmd */
+const startsFed = (cmd) => cmd.fed !== undefined && cmd.fed.words.length > 0;
+
+/** The words that `-I` replaces, or null when an option takes the names from elsewhere or changes how they are read. @param {Word[]} options */
+function replacedWords(options) {
+  const replaced = [];
+  for (let i = 0; i < options.length; i += optionWidth('xargs', options[i]?.t ?? '')) {
+    const t = options[i]?.t ?? '';
+    if (t === '--') break;
+    if (/^-[ad]|^--(arg-file|delimiter|replace)(=|$)/.test(t)) return null;
+    if (t.startsWith('-I')) replaced.push(t.slice(2) || (options[i + 1]?.t ?? ''));
+  }
+  return replaced;
+}
+
+/** Whether the `xargs` at `i`, with a program, gets a list that the line shows. @param {Cmd[]} cmds @param {number} i */
+function fedByList(cmds, i) {
+  const cmd = cmds[i];
+  if (cmd?.fed === undefined || cmd.depth !== 0 || !givesList(cmds, i - 1)) return false;
+  // Without a program behind a wrapper (`xargs env`) the first name is the program; a second `xargs` has its own input.
+  if (cmd.program === '' || cmd.wrappers.filter((name) => name === 'xargs').length > 1) return false;
+  if (cmd.redirects.some(({ op }) => op.includes('<'))) return false;
+  // `exec` without a program moves the input of the shell.
+  if (cmds.some((c) => c.program === '' && c.wrappers.includes('exec'))) return false;
+  const lead = cmd.fed.words.slice(0, cmd.fed.words.length - cmd.args.length);
+  const lastPart = (/** @type {string} */ t, /** @type {string} */ name) =>
+    t === name || (t.endsWith(`/${name}`) && t.indexOf(name) === t.length - name.length);
+  return (
+    replacedWords(cmd.fed.options)?.every(
+      (name) =>
+        !lead.some((w) => w.t.includes(name)) && cmd.args.every((w) => !w.t.includes(name) || lastPart(w.t, name)),
+    ) === true
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 6f. A repo script by its path goes by its name in package.json (spec starter-guard-commands): the same question as for
+// `pnpm <name>`.
+
+/** The scripts of package.json, or null when it cannot be read as an object. @param {string} root @returns {Record<string, string> | null} */
+function scriptsOf(root) {
+  const manifest = orNull(() => manifestOf(readFileSync(join(root, 'package.json'))));
+  if (manifest === null) return null;
+  const entries = Object.entries(asRecord(manifest['scripts']) ?? {});
+  return Object.fromEntries(entries.flatMap(([name, text]) => (typeof text === 'string' ? [[name, text]] : [])));
+}
+
+/** A question when a script of package.json starts this file under a name that asks. @param {Cmd} cmd @param {Env} env @returns {string | null} */
+function scriptNameRule(cmd, env) {
+  if (env.scripts === undefined) return null;
+  const typed = cmd.args[0]?.t ?? '';
+  const scripts = env.scripts();
+  if (scripts === null) return `package.json cannot be read, so the guard does not know the name of ${typed}: confirm`;
+  // Without regard to case, and by the real path: the file decides, not how it is written.
+  const fileOf = (/** @type {string} */ path) => realResolve(path).toLowerCase();
+  const file = fileOf(resolve(env.cwd, typed));
+  const names = Object.keys(scripts).filter((name) =>
+    (scripts[name] ?? '')
+      .split(/[^\p{L}\p{N}_./-]+/u)
+      .some((word) => REPO_SCRIPT.test(word) && fileOf(resolve(env.root, word)) === file),
+  );
+  const asks = names.find((name) => !SAFE_SCRIPT.test(name));
+  if (asks === undefined) return null;
+  const safe = names.find((name) => SAFE_SCRIPT.test(name));
+  const text = `${cmd.program} ${typed} is what pnpm ${printable(asks)} starts, and that is not a script the guard knows by name: confirm`;
+  return safe === undefined ? text : `${text}, or use pnpm ${safe}`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -3356,7 +3853,7 @@ function decideBash({ input, role }, base, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
   if (LESSON_COMMAND.test(command)) return lessonCommandRule(role, base, out);
-  const env = { ...base, bareLine: command.replace(/^[ \t\n]+|[ \t\n]+$/g, '') };
+  const env = { ...base, bareLine: command.replace(/^[ \t\n]+|[ \t\n]+$/g, ''), earlier: { unseen: false, paths: [] } };
   const parsed = parseBash(command);
   ghRawNet(command, out);
   if (parsed.unparsable !== null) out.deny.push(`unparsable command, refused: ${parsed.unparsable} (#12)`);
@@ -3368,10 +3865,11 @@ function decideBash({ input, role }, base, out) {
   let line = { assigned: [] };
   const unsureCwd = !followsCd(parsed.cmds, env);
   const set = namesSet(parsed.cmds);
-  for (const cmd of parsed.cmds) {
+  for (const [i, cmd] of parsed.cmds.entries()) {
     const here = { ...env, cwd, line, unsureCwd };
     checkCommand(cmd, here, out);
     checkVariables(cmd, set, out);
+    if (startsFed(cmd) && !fedByList(parsed.cmds, i)) out.deny.push(XARGS_TEXT);
     const bare = withoutVariables(cmd);
     if (bare !== null) checkCommand(bare, here, out);
     if (role === 'tester' || role === 'reviewer') checkRoleBash({ role, cmd, env: here }, out);
@@ -3498,6 +3996,8 @@ function realEnv(cwd) {
     branch: () => git(['symbolic-ref', '--short', '-q', 'HEAD']) ?? '',
     lesson: () => realLesson({ root, cwd }),
     ownRoot: () => inOwnRoot(cwd),
+    hooks: realHooks(cwd, top),
+    scripts: once(() => scriptsOf(root)),
   };
 }
 

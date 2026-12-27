@@ -54,7 +54,10 @@ too (#1); Edit, Write, MultiEdit and NotebookEdit outside the worktree are refus
 a whole; `gh` groups outside `pr issue run repo release search workflow api auth browse status` are refused (#11). A
 file that `gh` sends from outside the worktree and the temp directory (also `/tmp`) asks (#33, spec
 `docs/template/specs/guard-gaps-followup.md`): `--body-file`, `--notes-file`, `--input`, `-F`, a `=@` field and the
-assets of `gh release upload` and `create` (also as `new`).
+assets of `gh release upload` and `create` (also as `new`). A commit or push asks when a file that decides what the git
+hooks start is not that of `origin/main` or of the merge-base with it, in the worktree or in the index, and is refused
+behind a command on the same line that changes such a file or the branch (#35, spec
+`docs/template/specs/starter-guard-commands.md`).
 
 What the hook is, honestly (decision 11). It is a best-effort first line, not a complete filter: bash can express the
 same action in more ways than any parser here reads, and three review rounds each found new ones. So the hook is an
@@ -77,6 +80,9 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
   not know refuses (wrappers) or asks (`pnpm`, `npx`, `mise`). A `pnpm` script by name with extra arguments asks. Dev
   tools (`vitest playwright tsc eslint prettier vite`) pass with the options of a small table; any other option asks,
   and `--outDir`, `--emptyOutDir`, `-o`, `--output*`, `--outFile`, `--config` and `-c` always ask.
+  `xargs` with a program passes only directly behind a list of files (`git ls-files`, `git diff --name-only`, `git grep`,
+  `grep` or `rg` with `-l`, `rg --files`, `ls`, `find`), with `grep`, `rg`, `head` or `tail` as filter, or behind an `echo`
+  of plain names; each has a table of options that pass, and anything else is refused (spec `starter-guard-commands`).
 - `git`, `gh` and redirect targets refuse a word with `$`, a glob, a brace (as `{a,b}` or `{1..3}`; `@{u}` and
   `HEAD@{1}` are plain) or a line continuation. A writer refuses `$` and asks for a glob in a path that matches nothing
   protected and stays in the worktree (`rm *.log`, `rm -rf dist/*`); the one variable a writer may name is a leading
@@ -100,7 +106,8 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
 Known gaps, accepted (nothing here is a completeness claim):
 
 - Scripts the agent wrote: `node scripts/x.mjs` and `bash scripts/x.sh` run whatever the script does; the hook only
-  checks that the path is a repo script under `scripts/`, resolved from the repo root.
+  checks that the path is a repo script under `scripts/`, resolved from the repo root, and asks when `package.json` has a
+  script that starts that file under a name that asks (spec `starter-guard-commands`).
 - Unmodelled exec forms: programs on the list can still start others the table does not know (`find -exec` bodies are
   read, `awk`, `perl`, `ruby` and `dd` only by their `-i`/`of=` forms, `tsc` and `vite build` write what their config
   says). Options are matched by spelling; a program started through a git alias or config key the guard did not see
@@ -180,11 +187,13 @@ whose cases the starter test copies.
 | 32 | Throwing away work that was never committed (`clean`, `reset --hard`, forced `checkout`, `stash drop` and the like) | spec `starter-guard-gaps` | KEEP (ask) | `test/starter/guard.test.ts` |
 | 33 | A file that `gh` sends from outside the worktree and the temp directory | spec `guard-gaps-followup` | KEEP (ask) | `test/starter/guard.test.ts` |
 | 34 | A lesson or comment for the kit goes only through `pnpm issue:leerpunt`, in its exact forms, from the main session | spec `app-lessons` | KEEP (refuse and ask) | `test/starter/guard-lesson.test.ts` |
+| 35 | A commit or push while a file that decides what the git hooks start is not that of `origin/main`, or behind a command on the same line that changes such a file or the branch | spec `starter-guard-commands` | KEEP (ask and refuse) | `test/starter/guard-hook-files.test.ts` |
 
 Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
 #32 was added later (the owner said yes on 24 December 2026): 32 categories, 21 KEEP, 11 KIT.
 #33 was added later (the owner said yes on 24 December 2026): 33 categories, 22 KEEP, 11 KIT.
 #34 was added later (the owner said yes on 26 December 2026): 34 categories, 23 KEEP, 11 KIT.
+#35 was added later (27 December 2026, on our recommendation; the owner decides by landing): 35 categories, 24 KEEP, 11 KIT.
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
 only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300
