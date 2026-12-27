@@ -51,11 +51,12 @@ describe('the production build in the CI of an app', () => {
   test('starter-build-check/AC-2: no own build step is left, also not in a comment', () => {
     if (!inTemplate(REPO)) return;
 
-    expectAbsent(read(WORKFLOW), /pnpm (run )?build\b|matrix\.check == ['"]typecheck['"]/, {
+    expectAbsent(read(WORKFLOW), /pnpm (run )?build\b|vite build|matrix\.check == ['"]typecheck['"]/, {
       recognizes: [
         '        run: pnpm build',
         '# The production bundle; `pnpm build` also runs the type check',
         'pnpm run build',
+        '      - run: pnpm exec vite build',
         "      - if: matrix.check == 'typecheck'",
         'matrix.check == "typecheck"',
       ],

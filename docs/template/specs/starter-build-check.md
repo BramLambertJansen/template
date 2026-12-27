@@ -16,7 +16,7 @@ In an app from the starter a failed production build is called `build` and not `
 - **`starter/github/ruleset.json`**: `{ "context": "build", "integration_id": 15368 }`, after `typecheck`.
 - A type error turns both `typecheck` and `build` red, because `build` starts with `tsc -b`; a fault in the bundle turns `build` red and no longer `typecheck`; `image` builds the web app too, so it can be red as well. The price is one more job per run.
 
-Out of scope: the CI of the template itself, `starter/package.json`, `scripts/kit/kit-pr-text.mjs`, and the ruleset steps in the text of the update PR (spec `kit-update-text`, "The ruleset"; they come with its next piece). Until then the changelog fragment below carries those steps.
+Out of scope: the CI of the template itself, `starter/package.json`, `scripts/kit/kit-pr-text.mjs`, and the ruleset steps in the text of the update PR (spec `kit-update-text`, "The ruleset"; piece 3b of ticket 59). The release that brings `build` holds that piece too, so the changelog fragment below does not repeat its steps.
 
 ## Roles and who sees what
 
@@ -34,7 +34,7 @@ n/a — no routes.
 ## Acceptance criteria
 
 - **starter-build-check/AC-1** — Given `starter/github/workflows/ci.yml`, then `build` stands exactly once in the matrix of job `fast`, and in no other matrix. Test: `test/scripts/starter-build-check.test.ts`
-- **starter-build-check/AC-2** — Given that file, then it has no `pnpm build` and no `matrix.check == 'typecheck'` (today `:60-62`), also not in a comment: `build` runs only through `pnpm "$SCRIPT"`, as the matrix entry of AC-1. Test: `test/scripts/starter-build-check.test.ts`
+- **starter-build-check/AC-2** — Given that file, then it has no `pnpm build`, no `vite build` and no `matrix.check == 'typecheck'` (today `:60-62`), also not in a comment: `build` runs only through `pnpm "$SCRIPT"`, as the matrix entry of AC-1. Test: `test/scripts/starter-build-check.test.ts`
 - **starter-build-check/AC-3** — Given `starter/github/ruleset.json`, then `build` stands exactly once in the required checks, with `integration_id` 15368. Test: `test/scripts/starter-build-check.test.ts`
 
 What the two scripts run is pinned already, word for word: `starter-hollow-scripts/AC-6` (`test/scripts/starter-started-scripts.test.ts`). `typecheck` has no `vite build`, so a fault in the bundle cannot turn it red.
@@ -60,10 +60,9 @@ What the two scripts run is pinned already, word for word: `starter-hollow-scrip
 
 **2. The changelog fragment**, `docs/template-changelog.d/claude-project-thread-yc7yv4.md`; at the release its text moves to `docs/template-changelog.md`. Under "When updating" it says, in this order:
 
-- Before landing: the owner looks that `build` is green on the update PR, because GitHub does not ask for it yet.
-- After landing: the owner runs `starter/scripts/github-ruleset.mjs` of the app in a checkout of `main`. It writes the whole ruleset file, so where `check:kit` was taken out because it does not start, only `build` is added by hand.
-- A PR from before the update waits for `build` until `main` is merged into it.
 - An own job named `build` gets another name first.
+- The update adds `build`; when and how it becomes required stands in the text of the update PR. Where `check:kit` was taken out because it does not start, only `build` is added by hand, because that command writes the whole ruleset file.
+- A PR from before the update then waits for `build` until `main` is merged into it.
 
 **No other text changes.** `starter/docs/landing-boundary.md` stays true: it names no list of checks, "Setup" step 2 asks for equal names, and "Updating the kit" step 8 sends the owner to the steps of the update PR. `starter/docs/gouden-pad.md` lists the evidence a builder runs, "or the CI result"; `build` comes with that.
 

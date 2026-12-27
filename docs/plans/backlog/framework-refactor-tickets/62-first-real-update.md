@@ -6,7 +6,7 @@
 
 **Lands:** the owner (tags the releases, lands the update)
 
-**Status:** started on 27 December 2026. The required check that the second release adds is `build` (spec `../../../template/specs/starter-build-check.md`); the trial repository is `BramLambertJansen/app-starter-trial`, public, from starter 0.6.0
+**Status:** started on 27 December 2026. The required check that the second release adds is `build` (spec `../../../template/specs/starter-build-check.md`); the trial repository is `BramLambertJansen/app-starter-trial`, public, from starter 0.6.0. The second release holds ticket 59 piece 3b (#1861) too
 
 **Source:** `../app-updates.md` §12; P19
 
