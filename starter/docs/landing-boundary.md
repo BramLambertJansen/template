@@ -111,6 +111,16 @@ In the starter repository itself the check builds that release from the kit and 
 When it is red, the log names each file. Put a kit file back as the release has it, or the key, line or entry of the kit in a shared file, and put your own change beside it, in a file of the app, under a name of its own, or in an extension (`docs/app-skills/`). When the kit lacks something, report it as a kit lesson; do not patch it here.
 A red one that says it could not fetch or could not finish proves nothing: run it again.
 
+## Updating the kit
+
+`pnpm kit:update <tag>` shows what an update to a newer kit release would do, and everything that stands in its way. It writes nothing and does not carry out the update yet.
+
+1. `git fetch origin main`, and a new branch from it.
+2. `pnpm kit:update template-v<x.y.z>`, with a tag of the starter repository.
+3. Solve each block on that branch, commit, and run it again. A block that only the kit can solve says so: wait for a newer release.
+
+The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
+
 ## When check:kit does not start
 
 The run of `kit` ends as `startup_failure` without a job, and the PR waits for a required check that never comes. Seen in the starter repository on 26 December 2026.
@@ -124,7 +134,7 @@ The likely cause, not proven yet: since 2 December 2026 GitHub [blocks workflows
 
 ## When check:kit is broken on main
 
-The check runs from `main`. With a broken `.kit/owned.json`, `scripts/kit/check-kit.mjs`, `scripts/kit/kit-card.mjs`, `mise.toml` or `.github/workflows/kit.yml` there, the PR that repairs it is red too, or gets no check at all. Only the owner can solve that:
+The check runs from `main`. With a broken `.kit/owned.json`, `scripts/kit/check-kit.mjs`, `scripts/kit/kit-card.mjs`, `scripts/kit/kit-release.mjs`, `mise.toml` or `.github/workflows/kit.yml` there, the PR that repairs it is red too, or gets no check at all. Only the owner can solve that:
 
 1. GitHub, Settings, Rules, Rulesets, `main`: take `check:kit` out of the required checks.
 2. Land the PR that puts the file back as the kit release has it.

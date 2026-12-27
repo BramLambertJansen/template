@@ -231,7 +231,12 @@ describe('scripts of the PR', () => {
     execFileSync(process.execPath, [control]);
     expect(existsSync(written)).toBe(true);
     for (const file of [written, control]) rmSync(file);
-    const names = ['scripts/kit/check-kit.mjs', 'scripts/kit/kit-card.mjs', st.ASSEMBLER];
+    const names = [
+      'scripts/kit/check-kit.mjs',
+      'scripts/kit/kit-card.mjs',
+      'scripts/kit/kit-release.mjs',
+      st.ASSEMBLER,
+    ];
     st.propose({ pr: { ...r050(), ...Object.fromEntries(names.map((name) => [name, text])) } });
     const before = checkout();
 
@@ -241,6 +246,7 @@ describe('scripts of the PR', () => {
       st.red('template-v0.5.0', [
         'scripts/kit/check-kit.mjs: edited',
         'scripts/kit/kit-card.mjs: edited',
+        'scripts/kit/kit-release.mjs: edited',
         `${st.ASSEMBLER}: is not from the kit`,
       ]),
     );

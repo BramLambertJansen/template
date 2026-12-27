@@ -16,6 +16,7 @@ export const ASSEMBLER = 'scripts/kit/starter-assemble.mjs';
 const SCRIPTS = [
   'check-kit.mjs',
   'kit-card.mjs',
+  'kit-release.mjs',
   'starter-assemble.mjs',
   'starter-error.mjs',
   'starter-extensions.mjs',
@@ -23,7 +24,14 @@ const SCRIPTS = [
   'starter-versions.mjs',
 ].map((name) => `scripts/kit/${name}`);
 
-const SHIPPED = ['scripts/kit/check-kit.mjs', 'scripts/kit/kit-card.mjs', 'README.md', 'docs/note.md', 'run.sh'];
+const SHIPPED = [
+  'scripts/kit/check-kit.mjs',
+  'scripts/kit/kit-card.mjs',
+  'scripts/kit/kit-release.mjs',
+  'README.md',
+  'docs/note.md',
+  'run.sh',
+];
 const OWN_KINDS = ['seed.txt', 'gen.txt', 'merged.toml'];
 
 function manifest(files: readonly string[]): string {

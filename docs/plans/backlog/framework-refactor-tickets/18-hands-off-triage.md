@@ -7,7 +7,7 @@ role-gate rule with a corpus test) and becomes a sub-ticket, so a cloud run need
 
 **Lands:** the main session (the triage); each sub-ticket per its own paths
 
-**Status:** triaged
+**Status:** done; #1120 is left, in ticket 45
 
 **Source:** plan B8; tracking #1381; lessons #1118 (via specs `rolhek-lezen` AC-21 and `rolhek-herstel` AC-1), #1503,
 #1127, #1225, #1250, #1099, #1508, #1491, #1455, #1117, #1120, #1104. Pattern: Pocock `triage` (sorting and briefs only,
