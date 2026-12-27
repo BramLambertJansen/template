@@ -196,7 +196,7 @@ const FORMS: [string, RegExp][] = [
   ],
   ['#12', /#\d/],
   ['GH-12', /gh-\d/i],
-  ['github.com/', /github\.com[/:]/i],
+  ['github.com/', /(?<=github\.com)[/:]/i],
   ['@name', /@[a-z0-9]/i],
   ['[skip ci]', /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/i],
   ['skip-checks:', /skip-checks:/i],

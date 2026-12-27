@@ -34,7 +34,8 @@ const MEANINGS = /** @type {const} */ ([
   [/[^\P{Cc}\n\t]|[\p{Cf}\p{Zl}\p{Zp}]|\p{Default_Ignorable_Code_Point}/gu, ''],
   [/#(?=\d)/g, '# '],
   [/gh-(?=\d)/gi, '$& '],
-  [/github\.com(?=[/:])/gi, '$& '],
+  // Every place in the text, so without an anchor; the lookbehind says that this judges no address.
+  [/(?<=github\.com)(?=[/:])/gi, ' '],
   [/@(?=[a-z0-9])/gi, '@ '],
   [/\[(?=(?:skip ci|ci skip|no ci|skip actions|actions skip)\])/gi, '[ '],
   [/\[(?! )(?=[^[\]\n]*\bskip\b[^[\]\n]*\])/gi, '[ '],
