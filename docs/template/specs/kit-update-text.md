@@ -74,7 +74,7 @@ Why there:
 - **Not printed.** A real release has 23 KB of steps, and every later answer of an agent would read them again.
 - **Not `refs/kit-update/<tag>`.** Then `kit-update/<tag>` can mean two things, and git takes the other one (tried: `refname is ambiguous`).
 
-`git push origin HEAD` and a clone do not take it along; `git push --mirror` does (tried), and that holds nothing that the PR does not. It stays after landing; it is small and harmless. The guard of an app lets both commands through, also into a file in the temporary folder (tried).
+`git push origin HEAD` and a clone do not take it along; `git push --mirror` does (tried), and that holds nothing that the PR or the public starter does not. It stays after landing; it is small and harmless. The guard of an app lets both commands through, also into a file in the temporary folder (tried).
 
 The last line of what `--apply` prints becomes three. The second one only when there is a difference:
 
@@ -245,7 +245,7 @@ The value is `releaseHash()` of the files in `db/init/`, with the same rules as 
 
 **No state twice.** When `db/init` goes back to what it was before (A, B, A), the last state would have the heading of the first, and an app on it would seem to be ready. So a heading stands there once, and the kit makes the state a new one: a comment in the file in `db/init/` that says why it went back. The test says so when the heading to write is there already.
 
-**The steps stay literal.** Someone runs them on a database, so nothing may be changed in them. They go in a fence and not through `quiet()`. In exchange the kit test refuses in this file every form of the table in "Text from elsewhere". One difference: `@` directly behind a letter or digit is allowed, because `user:pass@host` is no mention. A closing word such as `Closes` only works with a number or address behind it, and those are refused.
+**The steps stay literal.** Someone runs them on a database, so nothing may be changed in them. They go in a fence and not through `quiet()`. In exchange the kit test refuses in this file every form of the table in "Text from elsewhere". One difference: `@` directly behind a letter or digit is allowed, because `user:pass@host` is no mention. A closing word such as `Closes` only works with a number or address behind it, and those are refused. The secrets check refuses a whole connection string, so a step writes a placeholder such as `<user>:<password>@<host>`.
 
 **In the kit** a test is red when the last heading is not the state of `db/init`, and prints the heading to write (AC-28). So a release without steps cannot be made by mistake.
 
@@ -256,7 +256,7 @@ The value is `releaseHash()` of the files in `db/init/`, with the same rules as 
 ```
 <steps>
 ```
-The same steps: git show kit-update/<new tag>:docs/operations/db-init-changes.md
+The same steps: git show kit-update/<new tag>:docs/operations/db-init-changes.md, after landing git show origin/main:docs/operations/db-init-changes.md
 Fill in secrets from the secret manager, never here. The roles as they should be: `docs/operations/rollen.md`.
 ````
 
@@ -299,7 +299,7 @@ Never sent to the kit; send it, or say why not:
 - **kit-update-text/AC-6** (risk) — Given `N`, `N+1` and `N+2` with steps in each and an example with `### x` and `## x` in one, then from `N` to `N+2` the text has the whole steps of `N+2` and then `N+1`, and nothing of `N`; the versions `0.9.0` and `0.10.0` in the right order. Test: `test/scripts/kit-pr-text.test.ts` (new)
 - **kit-update-text/AC-7** — Given notes without a section on the new release, or no notes, then the line that says so. Test: `test/scripts/kit-pr-text.test.ts` (new)
 - **kit-update-text/AC-8** (risk) — Given each form of the table in "Text from elsewhere", also with other capitals (`GitHub.com/`, `gh-12`, `[Skip CI]`) and with an invisible character inside (`#`, U+200B, `12`; `@`, U+2060, `name`; `[`, U+200B, `skip ci]`), a run of five backticks, `</details>`, a heading and a line `Closes #12`, in the release notes and, where the form of a name allows it, in a note of the plan and a path, then the text outside the fences has only fixed lines, tags and numbers, the whole text holds none of the first forms (but for the steps for `db/init`, AC-26), and `quiet()` on it changes nothing; each. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-9** (risk) — Given steps of 100,000 characters in the notes, 1,000 seed files, 1,000 notes and steps for `db/init` of 15,000 characters, then the text is at most 60,000 characters, every fence is closed, each list ends with `and <n> more` with the right number, the steps for `db/init` are whole, and those of the notes end with the line on the cut. Given 15,001 characters for `db/init`, then none of them, and the line with the command that shows them. Test: `test/scripts/kit-pr-text.test.ts` (new)
+- **kit-update-text/AC-9** (risk) — Given steps of 100,000 characters in the notes, 1,000 seed files and 1,000 notes, then the text is at most 60,000 characters, every fence is closed, each list ends with `and <n> more` with the right number, and the steps of the notes end with the line on the cut. Test: `test/scripts/kit-pr-text.test.ts` (new)
 - **kit-update-text/AC-37** (risk) — Given steps with `pnpm add @scope/pkg` and a connection string (`<user>:<word>@<host>`, put together in the test), then both have a space in the block, the line above it names the command, and that command gives both as they were. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-38** (risk) — Given only the branch, as after a crash, then `--apply` gives N7, and after the branch is renamed both names; given only the text, then `--apply` gives both. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-10** (risk) — Given a changed, a deleted, a binary and an unchanged seed file, and one that the app edited, then `seed-files.diff` is the difference between the two releases for the first three, holds nothing of the app, and the counts in the list are those of the difference. Test: `test/scripts/kit-update-text.test.ts` (new)
@@ -327,6 +327,7 @@ Never sent to the kit; send it, or say why not:
 - **kit-update-text/AC-25** (risk) — Given a changed, added or deleted file in `db/init/`, or only another mode, and no file with the changes, one without the old state, one without the new state, one with the new state before the old one or not last, or a state that stands there twice, then N9 in both forms of the command, and the git directory is unchanged; each. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-26** (risk) — Given steps with a line `## sha256:` of another form in an example, a connection string (`<user>:<word>@<host>`, put together in the test) and a run of backticks, then they stand in the text byte for byte, in a closed fence. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-36** (risk) — Given a file with the changes that holds a form of the table in "Text from elsewhere", also with other capitals or an invisible character inside, then the check of the kit test refuses it and names the line; each. `user:pass@host` is allowed, and the real file passes. Given a state that stands there already, then its message says to add a comment. Test: `test/scripts/kit-db-init.test.ts` (new)
+- **kit-update-text/AC-39** (risk) — Given the notes, seed files and notes of the plan of AC-9 and steps for `db/init` of 15,000 characters, then the text is at most 60,000 characters and those steps are whole. Given 15,001, then none of them, and the line with the command that shows them. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-27** — Given a release that is N6 and N9, and one that is N9 and N4, then N6 and N9. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-28** (risk) — Given the real repository, then the last heading of `docs/operations/db-init-changes.md` is the state of `db/init/`, no heading stands there twice, and each has text under it; the message of the test gives the heading to write. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-29** — Given the real assembly, then `db-init-changes.md` and `rollen.md` are in it with class `kit`, and `rollen.md` names the other. Test: `test/scripts/kit-update-ships.test.ts`
@@ -409,7 +410,7 @@ Never sent to the kit; send it, or say why not:
 |---|---|---|---|
 | 3a | the text and where it is | AC-1 to AC-14, AC-35, AC-37 and AC-38 (17) | the first update of a real repository (ticket 62) |
 | 3b | the ruleset | AC-15 to AC-22 (8) | the same: its second release adds a required check |
-| 3c | `db/init` | AC-23 to AC-29 and AC-36 (8) | the first change in `db/init`. Last change with an effect: before 0.5.0. The pin in 3a is red at the next one |
+| 3c | `db/init` | AC-23 to AC-29, AC-36 and AC-39 (9) | the first change in `db/init`. Last change with an effect: before 0.5.0. The pin in 3a is red at the next one |
 | 3d | lessons | AC-30 to AC-34 (5) | the first marker in an app; it cannot come before ticket 61, piece 2 |
 
 None of them has to wait for, or be in, the first release that holds the launcher: the text of an update is made by the release it goes to.
