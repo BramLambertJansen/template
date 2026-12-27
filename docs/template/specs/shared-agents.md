@@ -454,7 +454,10 @@ The other tests that name `.claude/agents` were green and do not change; among t
 
 - **A list or matrix of roles** that also holds `architect`, `developer` or `tester` for the same commands and the same outcome: `docs` leaves it (OV-4). It never becomes an unknown name there: some lists have one already.
 - **A case where `docs` stood alone and that expects a refusal**: it goes to `architect`, which has no reader of its own, so the refusal still comes from the rule that the case is about. `general-purpose` would be refused by the reviewer's reader before that rule counts.
-- **A case on the write rights of `docs`** (`rolhek-railgaten.test.ts` WS-02, `rolhek-voorreview.test.ts`, `rolhek-onderhoud.test.ts` B3, `rolhek.test.ts`): it becomes a case on an unknown subagent. What was "may write this docs path" turns from allow to deny, with the reason beside it. Titles that `.kit/floor.json` names stay as they are.
+- **The table WS-02** of `rolhek-railgaten.test.ts` runs for `architect`: its own documents pass, the other docs are refused. For an unknown subagent every path would be refused, so the table would no longer say anything about a path.
+- **Another case on the write rights of `docs`** (`rolhek-voorreview.test.ts`, `rolhek-onderhoud.test.ts` B3, `rolhek.test.ts`): it becomes a case on an unknown subagent. What was "may write this docs path" turns from allow to deny, with the reason beside it. Titles that `.kit/floor.json` names stay as they are.
+
+The 25 rows of `docs` in `test/hooks/rolhek-padcorpus.ts` each have a twin for `architect`, so they go, with a line each in `test/hooks/dropped-rows.json`.
 
 Every rule and command that had a case with a named subagent other than the reviewer keeps one. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role (`check-docs-padtabel.test.ts` and padtabel/AC-8 among them).
 `test/hooks/rolhek-onbekende-rol.test.ts` stays as it is: it holds the rights of an unknown name, AC-14 that `docs` is one.

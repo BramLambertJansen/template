@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
 // WS-02: closing rail gaps. Helper files in test paths (fixtures, setup, harnesses), configs that determine checks
-// and an unknown subagent, which writes nothing. Loads the real .claude/gates.json: fails until that is updated.
+// and docs that the architect may not write. Loads the real .claude/gates.json: fails until that is updated.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {
@@ -173,15 +173,15 @@ describe('WS-02: configs are a gate', () => {
   });
 });
 
-// CHANGED (shared-agents/AC-14): no agent has the role docs any more; an unknown subagent only reads, so its
-// docs paths went from allow to deny.
-describe('WS-02: an unknown subagent writes no gate paths and no docs', () => {
+// CHANGED (shared-agents, second PR): no agent has the role docs any more, so the table runs for the architect. Its own
+// documents are the allowed base; every other path is refused, a gate path or not.
+describe('WS-02: the architect writes its own documents and no other docs', () => {
   test.each([
+    { file: 'docs/adr/0001-x.md', expected: 'allow' },
+    { file: 'docs/specs/a.md', expected: 'allow' },
     { file: 'docs/framework.md', expected: 'deny' },
     { file: 'docs/dod.md', expected: 'deny' },
     { file: 'docs/roadmap.md', expected: 'deny' },
-    { file: 'docs/adr/0001-x.md', expected: 'deny' },
-    { file: 'docs/specs/a.md', expected: 'deny' },
     { file: 'docs/nieuwe-app.md', expected: 'deny' },
     { file: 'docs/operations/x.md', expected: 'deny' },
     { file: 'docs/operations/runbook.md', expected: 'deny' },
@@ -189,11 +189,9 @@ describe('WS-02: an unknown subagent writes no gate paths and no docs', () => {
     { file: 'docs/gouden-pad.md', expected: 'deny' },
     { file: 'README.md', expected: 'deny' },
     { file: 'CHANGELOG.md', expected: 'deny' },
-  ])('general-purpose writes $file → $expected', ({ file, expected }) => {
+  ])('architect writes $file → $expected', ({ file, expected }) => {
     const payload =
-      file === 'docs/framework.md'
-        ? edit(file, ['# Framework', '# F'], 'general-purpose')
-        : write(file, 'x', 'general-purpose');
+      file === 'docs/framework.md' ? edit(file, ['# Framework', '# F'], 'architect') : write(file, 'x', 'architect');
     expect(verdict(payload)).toBe(expected);
   });
 });
