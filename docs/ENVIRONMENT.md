@@ -155,7 +155,8 @@ checksum, a failed download and a tool that stays missing.
 
 Claude Code 2.1.314 or newer, locally and in the cloud. `onFailure: "block"` exists from 2.1.295 on, with which the role gate
 stops a call if it crashes itself, does not start or hits its timeout (ADR 0045 point 3). A version below 2.1.295 then lets
-the call through or rejects the key; which one exactly is not measured. `scripts/doctor.sh` (full and `--machine`) gives
+the call through or rejects the key; which one exactly is not measured. The minimum is set higher than that (spec `rolhek-dicht` AC-3).
+`scripts/doctor.sh` (full and `--machine`) gives
 a ✗ and exit 1 for an older or unreadable version, also if `claude --version` fails; `werkstraat session-start` puts the same
 message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent if `claude --version` fails or is missing. Without
 `claude` on the path, as in CI, the doctor skips the check. Both look at the `claude` on the path; with several
