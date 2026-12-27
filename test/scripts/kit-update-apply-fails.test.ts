@@ -17,7 +17,7 @@ const COMPARE = 'scripts/kit/kit-compare.mjs';
 const unfinished = (tag: string): ku.Ran => ({
   status: 1,
   stdout: '',
-  stderr: `✗ kit:update: the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
+  stderr: `✗ kit:update: the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository and that git fsck finds no error, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
 });
 
 /** What the new releases change: a dropped file, one that becomes the app's, and a new seed file. */

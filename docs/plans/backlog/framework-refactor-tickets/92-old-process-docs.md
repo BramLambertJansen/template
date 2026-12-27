@@ -6,7 +6,7 @@
 
 **Lands:** the owner, both PRs, after kit release 0.5.0
 
-**Status:** in progress. Both pieces are built, the owner lands them
+**Status:** done (#1803, #1811), except the last box, which comes with 42
 
 **Source:** §9 candidate 14, D46; agreed by the owner in two pieces on 25 December 2026
 

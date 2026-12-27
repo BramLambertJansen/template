@@ -181,7 +181,7 @@ function noAnswer(/** @type {App} */ { asked: tag, apply }) {
     return new Refusal(`the update code of ${tag} could not finish, so there is no plan. Run it again. ${look}`);
   }
   return new Refusal(
-    `the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. ${look}`,
+    `the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository and that git fsck finds no error, and run this again. ${look}`,
     '',
   );
 }

@@ -12,7 +12,7 @@ Assumptions: the warning comes 2 minutes beforehand (piece 1); 12 hours stays th
 
 ## Pieces
 
-Piece 1 is built: [idle-sign-out](../../template/specs/idle-sign-out.md).
+Piece 1 is on `main` (#1799): [idle-sign-out](../../template/specs/idle-sign-out.md). Nothing blocks piece 2 any more: login is in core (#1812).
 
 ```text
 1. Be signed out after the time the app picks, with a warning beforehand
