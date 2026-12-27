@@ -27,7 +27,7 @@
 
 **Piece 2**
 
-Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command with its guard and proof, 2b the message of `check:kit`, the note of Renovate and the docs. Both are on `main` (#1849, #1852), so piece 2 no longer holds back a kit release.
+Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command with its guard and proof, 2b the message of `check:kit`, the note of Renovate and the docs. **No kit release goes out before 2b is on `main`**; it is since 27 December 2026 (#1849, #1852).
 
 - [x] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file, a
       changed seed file and an older kit migration. Zero app files change and the checks are green

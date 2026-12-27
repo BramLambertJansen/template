@@ -117,7 +117,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 |---|---|---|
 | Decision PR for critical work in an app: keep or drop | §9 candidate 11 | F1 is done; the owner decides |
 | Old names that 78 and 84 leave: "werkstraat", light/full/risk, `rails/` | §9 candidate 15 | after 84 |
-| The text of R-SEC-09, and a script for cleaning up after a merge (`pr:cleanup`) | §9 candidate 12 | with 78 |
+| The text of R-SEC-09, and a script for cleaning up after a merge (`pr:cleanup`) | §9 candidate 12 | not picked up with 78; the moment is open |
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
 | The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |
