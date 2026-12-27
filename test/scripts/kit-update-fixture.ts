@@ -4,7 +4,8 @@
 // made by the fixture of PR 1a, with the starter of kit-card.mjs, never by the module under test.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync } from 'node:fs';
+import { closeSync, constants, cpSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync } from 'node:fs';
+import { readdirSync, readFileSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
 import * as fx from './check-kit-fixture.ts';
 import * as kp from './kit-plan-fixture.ts';
@@ -227,20 +228,25 @@ export const markOf = (at: fx.Harness): string | null => {
   return existsSync(file) ? readFileSync(file, 'utf8') : null;
 };
 
+/** The mode and the hash of one opened file, so both are of the same one. */
+function heldBy(file: string): string {
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    return `${fstatSync(fd).mode.toString(8)} ${createHash('sha256').update(readFileSync(fd)).digest('hex')}`;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** Every file, folder and symlink below `root`, with its mode and what it holds. */
 export function everyFile(root: string, rel = ''): string[] {
-  return readdirSync(path.join(root, rel))
-    .sort()
-    .flatMap((name) => {
-      const file = path.join(rel, name);
+  return readdirSync(path.join(root, rel), { withFileTypes: true })
+    .sort((one, other) => (one.name < other.name ? -1 : 1))
+    .flatMap((entry) => {
+      const file = path.join(rel, entry.name);
       const full = path.join(root, file);
-      const stat = lstatSync(full);
-      const mode = stat.mode.toString(8);
-      if (stat.isDirectory()) return [`${file}/ ${mode}`, ...everyFile(root, file)];
-      const held = stat.isSymbolicLink()
-        ? readlinkSync(full)
-        : createHash('sha256').update(readFileSync(full)).digest('hex');
-      return [`${file} ${mode} ${held}`];
+      if (entry.isDirectory()) return [`${file}/ ${lstatSync(full).mode.toString(8)}`, ...everyFile(root, file)];
+      return [`${file} ${entry.isSymbolicLink() ? `link ${readlinkSync(full)}` : heldBy(full)}`];
     });
 }
 

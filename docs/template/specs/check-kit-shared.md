@@ -63,7 +63,7 @@ The table of own configs stays in `kit-compare.mjs`, next to `MISE_PLACES`. `sho
 4. **Tied scripts** equal the kit's. Derived from the release, never a list by hand. A script of the kit is tied when
    - its name is a required check in the `ruleset.json` of the release; or
    - a line that is no comment in a workflow of class kit or in `lefthook.yml` holds `pnpm <name>` or `pnpm run <name>`, the whole name; or
-   - its command starts a file in `scripts/kit/`, which adds `pr:merge`, `new:resource` and `kit:update`; or
+   - its command starts a file in `scripts/kit/`, which adds `issue:leerpunt`, `pr:merge`, `new:resource` and `kit:update`; or
    - a tied script calls it with `pnpm <name>` or `pnpm run <name>`.
 
    Today that gives 17 (AC-40). The other ten, such as `dev`, `start` and `db:seed`, an app may change or drop.
