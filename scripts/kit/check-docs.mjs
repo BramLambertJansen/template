@@ -1787,7 +1787,7 @@ const SCHRIJFRECHT_ALLES = new Set(['developer', 'hoofdsessie']);
 
 /**
  * Check 5: a role may not write in a gate without ask/deny. Only the file-name gates from `testpaden` (starting with
- * `**\/`, like `**\/*.test.*`) do not count: they overlap with every directory, also `docs/reviews/**`, and the role gate
+ * `**\/`, like `**\/*.test.*`) do not count: they overlap with every directory, also `docs/adr/**`, and the role gate
  * guards an existing test file (existingTest). Directory gates (`test/**`, `e2e/**`, `db/tests/**`) do count: only the
  * tester writes there (SCHRIJFRECHT_VRIJ).
  * On the merged object (spec app-padtabel): an app row counts too.

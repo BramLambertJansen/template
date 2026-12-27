@@ -297,7 +297,7 @@ describe('english-conversion-expand/AC-29: strict channel old-rids', () => {
       ]);
     });
 
-    test.each(['docs/template-changelog.md', 'docs/reviews/2026-10-09-demo.md'])(
+    test.each(['docs/template-changelog.md', 'docs/roadmap-archief.md'])(
       'english-conversion-expand/AC-29: an old id added in the excluded file %s is no hit',
       async (file) => {
         const dir = configured({ [file]: withId(CASES.text.notesHead, CASES.oldId) });
