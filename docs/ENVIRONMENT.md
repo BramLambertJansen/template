@@ -159,7 +159,8 @@ the call through or rejects the key; which one exactly is not measured. The mini
 `scripts/doctor.sh` (full and `--machine`) gives
 a ✗ and exit 1 for an older or unreadable version, also if `claude --version` fails; `werkstraat session-start` puts the same
 message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent if `claude --version` fails or is missing. Without
-`claude` on the path, as in CI, the doctor skips the check. Both look at the `claude` on the path; with several
+`claude` on the path, as in CI, the doctor skips the check. An app's `scripts/bootstrap.sh` checks the same number once
+per clone; an app has no check at session start. All these checks look at the `claude` on the path; with several
 installations that can be a different one than the one the session runs. In a cloud session without project hooks the role gate does
 not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ safeguards inactive in this session:`
 (`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or
