@@ -316,8 +316,8 @@ Not touched: `starter/scripts/kit/pr-merge.mjs`, `starter/github/CODEOWNERS`, `s
 1. The developer first puts both modules there with their final signatures, so that the tests fail on what they assert. The tester writes the **risk** ACs before the build.
 2. The tests use a `gh` that records; no test writes to GitHub.
 3. In the PR: assemble a trial (`node scripts/kit/starter-assemble.mjs <dir> --trial`), and run there the guard on the three forms and the command up to the refusal of a made-up leak. No lesson is sent.
-4. **Not tried: really writing from an app session, local or in the cloud.** No real app exists. It is planned once, from the starter, after the next release: one real lesson, or one that the owner closes at once, whether it has its label, and in the cloud also the question to the owner and what GitHub answers without access.
-   Until then the PR and the ticket say "not tried", and the first box of ticket 61 stays open. What GitHub or the cloud proxy answers without access is therefore an assumption: each status in AC-12 leads to the same line.
+4. **Tried once: writing from a cloud session.** On 27 December 2026 a session with both repositories attached filed lesson #1865 from the trial repository of ticket 62; it has its label.
+   Still not tried: a local session, the question to the owner in the cloud (the kit was attached already), and what GitHub or the cloud proxy answers without access. That last one is therefore an assumption: each status in AC-12 leads to the same line.
 5. Three to five trial tasks for the new `lessons.md` (D53), results in the PR: a one-off that stays in the PR, a second occurrence, a weakness for the owner, a proposal for a skill, a refusal in the cloud.
 
 ## Open questions

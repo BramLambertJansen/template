@@ -6,14 +6,17 @@
 
 **Lands:** the owner (tags the releases, lands the update)
 
-**Status:** started on 27 December 2026. The required check that the second release adds is `build` (spec `../../../template/specs/starter-build-check.md`); the trial repository is `BramLambertJansen/app-starter-trial`, public, from starter 0.6.0. The second release holds ticket 59 piece 3b (#1861) too
+**Status:** the update from 0.6.0 to 0.7.0 is on `main` of `BramLambertJansen/app-starter-trial` since 27 December 2026 (its PR 2). Left: Renovate reports a release there. Renovate is on there, but PR 2 landed before it had reported 0.7.0, so the next kit release shows it, without extra work
 
 **Source:** `../app-updates.md` §12; P19
 
-- [ ] Two releases in the starter repository, both landed and tagged by the owner; the trial repository starts again from the first, since that of the
+- [x] Two releases in the starter repository, both landed and tagged by the owner; the trial repository starts again from the first, since that of the
       starter proof (41) has no `.kit/owned.json`
-- [ ] The second release adds a required check, and the live ruleset of the repository has it afterwards
-- [ ] It has its own table, screen, rule and skill extension
-- [ ] Renovate reports the second release; `pnpm kit:update` makes the PR; CI is green; zero app files change, and nothing conflicts in account code (ST-17)
-- [ ] One lesson is filed from that repository and one edited kit file is refused
-- [ ] Tokens, rounds and prompts of the update are recorded; what went wrong is fixed or filed. F2 is done
+- [x] The second release adds a required check, and the live ruleset of the repository has it afterwards: `build`. The owner imported `.github/ruleset.json` by hand on 27 December 2026; the live rules list all 16 checks. Not tried on GitHub: `scripts/github-ruleset.mjs`
+- [x] It has its own table, screen, rule and skill extension
+- [x] `pnpm kit:update` makes the PR; CI is green; zero app files change, and nothing conflicts in account code (ST-17): 9 kit files replaced, 1 added, `.github/ruleset.json` and the birth card changed; all 16 checks green in one round
+- [ ] Renovate reports a new release
+- [x] One lesson is filed from that repository and one edited kit file is refused. Lesson #1865, with its label. In a scratch copy with two edited kit files both `pnpm kit:update` and `check:kit` refuse and name them; without the edits both are fine
+- [x] Tokens, rounds and prompts of the update are recorded; what went wrong is fixed or filed. F2 is done once Renovate has reported
+      The update itself, from the plan to an open PR with a green `check:kit`: 8 calls, 1.7M tokens, $1.83 at list price, most of it the long context of this session; one question to the owner; one CI round. The command took 9 seconds to show and 6 to apply
+      Went wrong: `check:kit` did not start in a public repository until the owner made an Actions policy (now in the docs), and a missing row in `db/ids.json` gave a message about the wrong cause (#1865)

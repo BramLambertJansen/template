@@ -132,9 +132,9 @@ When the update changes a file that the git hooks start, such as `lefthook.yml`,
 ## When check:kit does not start
 
 The run of `kit` ends as `startup_failure` without a job, and the PR waits for a required check that never comes. Seen in the starter repository on 26 December 2026.
-The likely cause, not proven yet: since 2 December 2026 GitHub [blocks workflows on `pull_request_target` by default in public repositories](https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/), and `check:kit` is one. It does not do so in private ones.
+The cause: since 2 December 2026 GitHub [blocks workflows on `pull_request_target` by default in public repositories](https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/), and `check:kit` is one. It does not do so in private ones.
 
-1. The owner allows it: Settings, Actions, Policies, an active policy for only `.github/workflows/kit.yml` that allows the event `pull_request_target`. Not tried yet. Allow no other workflow: this one runs no code of the PR, has no secrets and may only read.
+1. The owner allows it: Settings, Actions, Policies, an active policy for only `.github/workflows/kit.yml` that allows the event `pull_request_target`. This worked in a public app on 27 December 2026. Allow no other workflow: this one runs no code of the PR, has no secrets and may only read.
    GitHub copies no settings to a new repository, so each public app does this itself.
 2. Push to the PR again. `check:kit` appears among its checks: done.
 3. It still does not appear: open the run on GitHub, read what it says and report it as a kit lesson. Until that is solved, the owner may take `check:kit` out of the required checks (step 1 of "When check:kit is broken on main"). Then only the merge script guards the files of the kit, and nothing sees an own config that hides one of them.

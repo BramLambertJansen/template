@@ -26,7 +26,7 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
 - **`check:catalogus` turns red** when the kit adds a component and `src/web/ui/index.ts` belongs to the app: a component
   must be in that file and on `/design-system`.
 
-Not tried: an update between two real releases (ticket 62; the test from tag to tag is on `main`, `test/scripts/kit-update-proof.test.ts`), and writing a lesson from an app session (ticket 61: the command is built, a real one is not sent yet).
+Tried on 27 December 2026 in a trial repository: an update between two real releases (ticket 62) and a lesson from a cloud session (ticket 61, #1865). Not tried: a lesson from a local session.
 
 ## 3. Classes
 
@@ -232,14 +232,14 @@ target is the kit repository from `.kit/owned.json` on `main`. Before sending, a
 foreign URLs, email addresses, secrets, paths that are not in the kit (D30 says "paths"; a lesson has to be able to name a kit file) and stack traces, and names the rule without repeating the text. The kit is
 public, so this linter is a hard condition. When the token cannot write to the kit, the lesson goes under
 `## Lesson (to file)` in the PR of the app. A cloud session reaches only the repositories that are attached to it: the agent asks the owner per lesson whether
-the kit may be added, and never adds it beforehand (owner, 26 December 2026). Trying it from a real app session waits for the next release. Built in ticket 61, piece 1 (spec [app-lessons](../../template/specs/app-lessons.md)).
+the kit may be added, and never adds it beforehand (owner, 26 December 2026). Tried from a cloud session that had the kit already, so that question was not seen. Built in ticket 61, piece 1 (spec [app-lessons](../../template/specs/app-lessons.md)).
 
 What an app sends, and when, is in ADR 0127 (D50): it keeps its own problems, and sends a kit problem at the second occurrence, or at once in the cases
 of point 2 there. A workaround carries `kit-lesson: #<nr>`, or `kit-lesson: to-file` while there is no issue, and `pnpm lint` of the app refuses any other form (spec [kit-lesson-marker](../../template/specs/kit-lesson-marker.md)); the release notes name the lessons a release solves and the update lists the markers that can go.
 
 ## 12. Order
 
-40, 41, 49 to 54, 56, 57, 60 and 63 are done, 55 except its last proof, 58 except the piece that waits for a first need and 61 except its try from a real app session. No ticket waits for the trial build in the starter
+40, 41, 49 to 54, 56, 57, 60 and 63 are done, 55 except its last proof, 58 and 59 except the pieces that wait for a first need, 61 except a try from a local session, and 62 except the notice of Renovate. No ticket waits for the trial build in the starter
 (42): it comes when F2 is done (D52).
 
 | # | Ticket | Blocked by |

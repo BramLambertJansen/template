@@ -575,7 +575,7 @@ listed checks required. It writes with the login of the owner; you do not run it
 The second command in the block makes squash the only way to land a PR and deletes a branch after it.
 
 A public repo gets one setting first. GitHub [blocks workflows on `pull_request_target` by default](https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/) in public repos, and the required check `check:kit` is one: if it does not start,
-no PR can land. That this is why it did not start in the starter is likely, not proven, and the setting has not been tried yet. Skip this step for a private repo.
+no PR can land. The setting below solved that in a public app on 27 December 2026. Skip this step for a private repo.
 
 > 1. Open op GitHub je nieuwe repo en ga naar Settings → Actions → Policies. Maak een nieuwe, actieve policy voor alleen het bestand `.github/workflows/kit.yml` en sta daarin het event `pull_request_target` toe. Bewaar hem.
 > 2. Typ *klaar*, of zeg wat je ziet als het er anders uitziet.
