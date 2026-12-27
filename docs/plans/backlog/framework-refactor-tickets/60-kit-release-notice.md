@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`renovate.json`, `starter/**`)
 
-**Status:** built, the owner lands it. It reaches an app with the first kit release after its landing. The report from a real app is shown in ticket 62
+**Status:** done (#1825). It reaches an app with the first kit release after 0.5.0. The report from a real app is shown in ticket 62
 
 **Source:** `../app-updates.md` §3, §10 and §13
 

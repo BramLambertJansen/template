@@ -8,8 +8,8 @@ app talks to the server and the database). This changes the floor definition in 
 
 **Lands:** the owner (`.kit/**` is an owner path; the floor definition is an owner decision)
 
-**Status:** ready-for-human (the two outcomes and the database-script check are built; the eight-outcome exception waits
-for the last branch with such a base)
+**Status:** done (#1621, #1623), except the eight-outcome exception. It can go now, in a PR of its own: on 27 December 2026 no
+open PR has such a base, and the one old branch on GitHub (`docs/agent-framework-plan`) is from before the floor list itself
 
 **Source:** owner question on PR #1525 (19 December 2026): agent rules and server/database communication belong in the
 floor; chosen to do this after ticket 08, not inside it.

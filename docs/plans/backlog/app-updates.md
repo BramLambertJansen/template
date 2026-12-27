@@ -26,8 +26,7 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
 - **`check:catalogus` turns red** when the kit adds a component and `src/web/ui/index.ts` belongs to the app: a component
   must be in that file and on `/design-system`.
 
-Not tried: an update from tag to tag (ticket 59 builds that test), reading a second pgTAP file with `\ir` through
-`pg_prove` (ticket 51), and writing a lesson from an app session (ticket 61: the command is built, a real one is not sent yet).
+Not tried: an update from tag to tag (ticket 59 builds that test), and writing a lesson from an app session (ticket 61: the command is built, a real one is not sent yet).
 
 ## 3. Classes
 
@@ -237,7 +236,7 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`; the release notes na
 
 ## 12. Order
 
-40, 41, 49 to 53, 57 and 63 are done. No ticket waits for the trial build in the starter
+40, 41, 49 to 54, 56, 57, 60 and 63 are done, 55 except its last proof and 58 except the piece that waits for a first need. No ticket waits for the trial build in the starter
 (42): it comes when F2 is done (D52).
 
 | # | Ticket | Blocked by |

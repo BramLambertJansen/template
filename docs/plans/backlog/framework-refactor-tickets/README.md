@@ -8,8 +8,8 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now (D52): the rest of F1 (17, then 69) and F3, then G and H. The app track runs next to it, as a guideline first when both
-need the owner: the rest of F2 (51 and 63 are done). Alongside: 29, 31 and 45; 48 before stage G. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+work is filed as an issue (D37). Order now (D52): F1 and F3 are done, except 91; next are G and H. The app track runs next to it, as a guideline first when both
+need the owner: the rest of F2 (59 and 61, then 62). Alongside: 45. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -22,7 +22,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 06 | Retro heading from script numbers | 04, 05 | 2 | done |
 | 07 | Starting measurements | 02, 06 | 3 | done |
 | 08 | Floor list | none | 4 (pulled forward) | done |
-| 09 | Merge without a prompt | 07, 08; `ask` rule also 37, 40 | 4 | part done, `ask` rule open |
+| 09 | Merge without a prompt | none any more (37 and 40 done) | 4 | part done; the `ask` rule can go now, in a PR of its own |
 | 10 | Kit scripts from a worktree | 07 | 4 | done |
 | 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
@@ -31,7 +31,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
 | 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | done (#1694) |
-| 18 | Hands-off cloud package: triage | 07 | 4 | done; rest in 17 and 45 |
+| 18 | Hands-off cloud package: triage | 07 | 4 | done; #1120 is left, in 45 |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |
 | 21 | Docs-only CI lane | 07 | 4 | done |
@@ -45,7 +45,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
-| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | built (#1621, #1623); a temporary exception left |
+| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), except a temporary exception that can go now |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654); leftovers in #1657 |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
@@ -67,9 +67,9 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 51 | Kit part and app part in shared files | 40, 49, 52 | 7 (F2) | done (#1733, #1737, #1766, #1776, #1777) |
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
-| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | done (#1773, #1772, #1779, #1798, #1806, #1812, and piece 7) |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | cut in four pieces; piece 1 (birth card) on main (#1797), piece 2 (`check:kit` for kit files, card and tag) on main (#1801), piece 3 (shared files, tied scripts, own configs) on main (#1805); piece 4 (the starter itself) on main (#1813), its last proof waits for the next release and a setting of the owner |
-| 56 | Landing floor of an app | 40, 55 | 7 (F2) | built, the owner lands it |
+| 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | done (#1773, #1772, #1779, #1798, #1806, #1812, #1823) |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | done (#1797, #1801, #1805, #1813), except the last proof in the starter: it waits for the next release and a setting of the owner |
+| 56 | Landing floor of an app | 40, 55 | 7 (F2) | done (#1826) |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | pieces 1 to 3 on `main` (#1818, #1822, #1824); piece 4 only when first needed |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | cut in four pieces; piece 1 in progress; piece 4 only when first needed |
@@ -105,7 +105,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
-| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | in progress: both pieces built, the owner lands them; the run on a real machine comes with 42 |
+| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with 42 |
 
 ## Planned, no ticket yet
 
@@ -116,7 +116,6 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | Decision PR for critical work in an app: keep or drop | §9 candidate 11 | F1 is done; the owner decides |
 | Old names that 78 and 84 leave: "werkstraat", light/full/risk, `rails/` | §9 candidate 15 | after 84 |
 | The text of R-SEC-09, and a script for cleaning up after a merge (`pr:cleanup`) | §9 candidate 12 | with 78 |
-| The open lesson on the coverage of acceptance criteria (#1128) | §4 stage F | after F1 |
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
 | The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |

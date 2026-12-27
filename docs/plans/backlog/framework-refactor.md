@@ -225,10 +225,10 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 40, 41, 49 to 53, 57 and 63 are done; now the rest of F2 (54 to 56 and 58 to 62, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
-- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run is done; now the rest of F1 (69) and F3, with the sweep (31) alongside, then G and H, with 28 and 71 at the end of H (D52).
+- **App:** 40, 41, 49 to 53, 54, 56, 57, 60 and 63 are done, 55 except its last proof and 58 except the piece that waits for a first need; now the rest of F2 (59, 61 and 62, `app-updates.md` §12). The trial build in the starter (42) comes when F2 is done, before the first real app.
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run, F1, F3 (except 91) and the sweep (31) are done; now G and H, with 28 and 71 at the end of H (D52).
 
-The first real app needs F1, F2 and the trial build (42). The `ask` on landing goes only after 37 and 40 (ticket 09).
+The first real app needs F1, F2 and the trial build (42). The `ask` on landing can go now that 37 and 40 are done (ticket 09).
 
 The work list is `docs/plans/backlog/framework-refactor-tickets/`: one file per ticket with its blocking tickets, in
 this order. Work the frontier (every ticket whose blockers are done).
@@ -307,7 +307,7 @@ H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-fir
 guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
 `doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
 `scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
-lessons from the conversion, all under the tracking issue #1383 (ten left after the merge of 26 December 2026), are triaged by the owner in stage
+lessons from the conversion, all under the tracking issue #1383 (nine left since 26 December 2026), are triaged by the owner in stage
 H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
 tooling it describes.
 
@@ -342,7 +342,7 @@ work at the end (ticket 28).
 
   With D22, in the same step: gaps in the coverage of acceptance criteria. Keep two checks for the specs that remain: only a
   test title counts as coverage (#1247), and a spec with tests in the same PR is approved (#1138). #1553 and #1149 become one
-  line for the reviewer; #1210, #1570 and #1128 stay open and are weighed here.
+  line for the reviewer; #1210 and #1570 became text in the brief and the skill `spec` (ticket 67), and #1128 was closed as not needed.
 - **G. Kit cleanup.** The rest of §9, and one guard engine with a kit and an app profile (P9) once each profile passes every test of the guard it
   replaces. Two acceptance criteria for the app profile: landing a PR gives no prompt, and only after the landing floor of an
   app exists (F2). Tickets 40, 43 and 48 come first.
