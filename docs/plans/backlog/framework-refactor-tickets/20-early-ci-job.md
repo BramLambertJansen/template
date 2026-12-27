@@ -7,7 +7,7 @@ test costs minutes instead of a full CI round.
 
 **Lands:** the owner (workflow file)
 
-**Status:** built (spec `early-tests`)
+**Status:** done (#1595, spec `early-tests`)
 
 **Source:** B4, owner decision 19 December 2026; limits: token baseline, "B4 spike"
 
