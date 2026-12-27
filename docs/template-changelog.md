@@ -105,9 +105,9 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 
 ### When updating
 
-- `pnpm pr:merge` accepts the origins `git@github.com:<owner>/<repo>`, and `https://` or `ssh://` URLs with the host `github.com` and no port, each with or without `.git`. Every other form is refused; `git remote set-url origin` with an accepted form solves it.
+- In an app made from the starter `pnpm pr:merge` accepts the origins `git@github.com:<owner>/<repo>`, and `https://` or `ssh://` URLs with the host `github.com` and no port, each with or without `.git`. Every other form is refused; `git remote set-url origin` with an accepted form solves it.
 - An app that calls `/api/auth/change-email` itself handles a 500 `INTERNAL_ERROR`.
-- `.github/CODEOWNERS` is yours, so an update leaves it alone. Add a line with your account for `/.kit/`, `/src/core/`, `/scripts/kit/`, `/rails/`, `/db/init/`, `/src/shared/roles.ts`, `/src/shared/account.ts`, `/src/web/lib/account.ts`, `/test/security/app/` and `/db/tests/app/`. `pnpm pr:merge` refuses these paths without the lines too.
+- In an app made from the starter `.github/CODEOWNERS` is yours, so an update leaves it alone. Add a line with your account for `/.kit/`, `/src/core/`, `/scripts/kit/`, `/rails/`, `/db/init/`, `/src/shared/roles.ts`, `/src/shared/account.ts`, `/src/web/lib/account.ts`, `/test/security/app/` and `/db/tests/app/`. `pnpm pr:merge` refuses these paths without the lines too.
 - The tests of the account module are kit from now on. By pattern, in `e2e/`: `account*.spec.ts`, `backup-codes.spec.ts`, `eigen-account*.spec.ts`, `lijstpagina*.spec.ts`, `login-idle-sign-out.spec.ts`, `login-password-visibility.spec.ts`, `login-second-step.spec.ts`, `mail-outbox.spec.ts`, `me-export.spec.ts`, `rate-limit.spec.ts`; in `src/`: `shared/contracts/accounts-cursor.test.ts`, `web/account*.test.tsx`, `web/email-change-mail-failure.test.tsx`, `web/refresh-failure.test.tsx`, `web/session-expiry.test.tsx`; in `test/`: `api/account*.test.ts`, `api/e-maillengte.int.test.ts`, `api/eigen-account*.int.test.ts`, `api/me*.int.test.ts`, `api/mail-outbox*.int.test.ts`, `api/review-transactions.int.test.ts`, `ui/typografie-en-layout.test.ts`. An update takes over an untouched file and stops on an edited one.
 - Of an edited test of the account module take the kit version when your edit was only a text, path, role or heading. Move an own case to a file with a name outside the patterns of the note above, for example `src/web/own-account-rule.test.tsx`.
 - Four new files are of the app: `e2e/start-screens.spec.ts`, `src/web/profile-menu.test.tsx`, `src/web/files-refresh-failure.test.tsx` and `test/api/files-export.int.test.ts`. An app with other start screens, another menu or no files feature changes or deletes them, and moves its edits of the same cases there.
@@ -121,14 +121,14 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - Pass the same `roles` to `createApp` and `devLogin`, otherwise the server does not start.
 - Remove `INVALID_CREDENTIALS`, `INVALID_TOTP`, `INVALID_BACKUP_CODE`, `WRONG_PASSWORD`, `SESSION_NOT_FRESH` and `EMAIL_LINK_INVALID` from `src/shared/errors.ts`: with them the API does not start. Remove their texts from `src/web/copy/errors.ts`, and the groups `login`, `totp`, `backupCode`, `totpSetup`, `account` and `backupCodes` from `src/web/copy/ui.ts`; an own wording goes in the second argument of `overrideTexts`.
 - Take `loginInput`, `totpInput`, `backupCodeInput`, `changePasswordInput`, `changeEmailInput` and `generateBackupCodesInput` from `src/core/shared/account/schemas.ts` and delete `src/shared/schemas/auth.ts`.
-- Delete `src/web/lib/auth.ts`, or keep it when an own screen uses it.
+- Delete `src/web/lib/auth.ts`. An own screen that used it calls `createAuthApi` of `src/core/web/lib/auth.ts`, or keeps the file as its own.
 - Delete these tests of the app, the kit brings them from core: `auth.test.ts`, `account-length-messages.test.ts`, `backup-code-input.test.ts` and `login-email-length.test.ts` in `src/shared/schemas/`.
-- Of the update notes of 0.5.0 these no longer hold, because the login page comes from core: the change for `sessie=verlopen` in `login.tsx`; `href` in `login.tsx` and in the login queries of the app; and `src/web/lib/auth.ts` as the import for own screens, which is now `createAuthApi` of `src/core/web/lib/auth.ts`.
-- The guard comes with the kit (`.claude/hooks/guard.mjs`): nothing to do. Until the update is on `main` and fetched, each commit and push on its branch asks when it changes a file that decides what the git hooks start.
+- Of the update notes of 0.5.0 these no longer hold, because the login page comes from core: keep `login.visibilityLabel`; the change for `sessie=verlopen` in `login.tsx`; `href` in `login.tsx` and in the login queries of the app; and `src/web/lib/auth.ts` as the import for own screens, which is now `createAuthApi` of `src/core/web/lib/auth.ts`.
+- The guard of an app made from the starter comes with the kit (`.claude/hooks/guard.mjs`): nothing to do. Until the update is on `main` and fetched, each commit and push on its branch asks when it changes a file that decides what the git hooks start.
 - Update Claude Code to 2.1.314 or newer before you work in a checkout with `scripts/doctor.sh`; from 2.1.295 to 2.1.313 that script passed before and now fails, and `scripts/bootstrap.sh`, which runs it, stops there.
 - An app made from the template itself that changed the steps for the toolchain, the cage script or the pnpm store in `.github/workflows/ci.yml`: put the change at the anchor (`&name`) when every job may get it, or write the step out in the one job that differs. Tests that read `ci.yml` know only the four forms used there (`- &name`, `- *name`, `run: &name |`, `run: *name`).
-- The minimum Claude Code version is not checked by itself in a clone that was already set up: run `scripts/bootstrap.sh` again, or update Claude Code to 2.1.314 or newer.
-- Install the Renovate app (https://github.com/apps/renovate) for the repository of the app, if it is not there yet: `docs/landing-boundary.md`, "Setup", step 6.
+- In an app made from the starter the minimum Claude Code version is not checked by itself in a clone that was already set up: run `scripts/bootstrap.sh` again, or update Claude Code to 2.1.314 or newer.
+- Install the Renovate app (https://github.com/apps/renovate) for the repository of an app made from the starter, if it is not there yet: `docs/landing-boundary.md`, "Setup", step 6.
 - An app with an own way of signing in or out removes the key `app-last-input` after it succeeds, with `clearIdleKey`
   from `src/core/web/lib/idle-clock.ts`; without that the other windows only notice on return to the tab or at their next
   activity report.
@@ -152,7 +152,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   First check that the clone is whole: `git rev-parse --is-shallow-repository` says `false`; otherwise `git fetch --unshallow origin`, or the scan misses the old commits.
   A real secret: revoke it. A false report: do not land the update and report it as a kit lesson, because otherwise the job `secrets` on `main` stays red.
 - After the update every machine needs Betterleaks 2.0.3. The first commit installs it by itself; when that fails the pre-commit hook refuses the commit, until
-  `mise install` or, in a cloud session, `bash scripts/cloud-setup.sh` has run.
+  `mise install` has run, or `bash scripts/cloud-setup.sh` in a cloud session of an app made from the template itself.
 - An own Renovate PR that moves only `betterleaks` to version 2 can be closed: without this update it turns every commit red.
 
 ## [0.5.0] - 2026-12-26
