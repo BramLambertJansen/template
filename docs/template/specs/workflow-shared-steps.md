@@ -1,0 +1,89 @@
+---
+status: approved
+namespace: workflow-shared-steps
+---
+
+# Shared steps in ci.yml stand once
+
+Route: ultra (`.github/**`). Source: `docs/roadmap.md`, ST-14 point 4; candidate 18 in `docs/plans/backlog/framework-refactor.md` §9.
+
+## Goal
+
+Each step that `.github/workflows/ci.yml` now repeats word for word stands there once, while the jobs, their names, the required checks and what each job runs stay exactly the same.
+
+- Four blocks: toolchain (`jdx/mise-action` with `install_args: node pnpm`, 5 times), store path (`id: pnpm-store`, 5), store cache (`actions/cache`, 5), cage script (bubblewrap, AppArmor, `kooi.mjs --proef`, 3).
+- The first use, in `gate-fast-part`, holds the anchor and the comment. The three steps are anchored whole: `- &node-pnpm`, `- &pnpm-store`, `- &pnpm-cache`, each alone on its line with the step below it, because on the same line as a key YAML gives the anchor to the key. Later uses are `- *<name>`.
+- Of the cage only the script is shared, `run: &cage |` and `run: *cage`, because `early-tests` has its own `if`. Never an anchor for `permissions`, `env`, `if` or secrets, and no merge key (`<<`): GitHub does not support it.
+
+## Roles and who sees what
+
+n/a — no users or permissions; `permissions: read-all` stays.
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Routes and error codes
+
+n/a — no routes.
+
+## Integration
+
+n/a — no new external service; GitHub Actions reads anchors since 2025-09-18 (<https://github.blog/changelog/2025-09-18-actions-yaml-anchors-and-non-public-workflow-templates/>).
+
+## Copy the shape of
+
+- `test/rails/app-padtabel-kit.ts` — a helper next to the tests in `test/rails` that use it.
+
+## Reuse and UX
+
+n/a — no screen. New helper `test/rails/workflow-text.ts`: `export function expandAliases(text: string): string`. It returns the text as if every alias were written out, anchors removed; comments are not repeated. It reads lines, because no YAML package is a dependency.
+
+## Acceptance criteria
+
+- **workflow-shared-steps/AC-1** — Given `ci.yml` without its comment lines, then `install_args: node pnpm`, `id: pnpm-store`, `uses: actions/cache@` and `apt-get install -y -q bubblewrap` each stand in it exactly once. Fails now (5, 5, 5, 3); "fails now" means red on the present code. Test: `test/rails/workflow-shared-steps.test.ts` (new)
+- **workflow-shared-steps/AC-2** — Given `ci.yml` through `expandAliases`, then these jobs have, after the checkout and before their own steps, exactly these steps with their full text: `gate-fast-part` and `new-resource-part` toolchain, cage, store path, store cache, `pnpm install --frozen-lockfile`; `early-tests` the same, with `if: matrix.part == 'unit'` on the cage only; `gate-slow-part` and `image-build` the same without the cage. The expected text stands in the test, not taken from `ci.yml`. Guard, so green once the helper exists: a dropped, swapped or wrong alias is red. Test: `test/rails/workflow-shared-steps.test.ts` (new)
+- **workflow-shared-steps/AC-3** — Given a text with `- &name` and its step, then `- *name`, and `run: &name |` and its script, then `run: *name` (each also as `- run:`), then `expandAliases` returns exactly the written-out text. A text without anchors comes back unchanged, also with `&&` in an `if`, a quoted `'0 3 * * *'`, and `&x`, `*x` or `<<` in a comment or a script. Fails now (no helper). Test: `test/rails/workflow-text.test.ts` (new)
+- **workflow-shared-steps/AC-4** — `expandAliases` throws, with the name and line number, on an alias whose name has no anchor above it, on a name defined twice, and on an alias at another indentation than its anchor; one case each. Fails now. Test: `test/rails/workflow-text.test.ts` (new)
+- **workflow-shared-steps/AC-5** — `expandAliases` throws, with the line number, on every other form; one case each: `- &x uses: a/b@v1`, `name: &x value`, `run: &x >`, `with: *x`, `[*x]`, `{ a: *x }`, `<<: *x`, and an anchor inside an anchored step. Fails now. Test: `test/rails/workflow-text.test.ts` (new)
+- **workflow-shared-steps/AC-6** — The anchors in `ci.yml` are exactly `node-pnpm`, `cage`, `pnpm-store`, `pnpm-cache`, and `expandAliases` accepts the file. Fails now. Test: `test/rails/workflow-shared-steps.test.ts` (new)
+- **workflow-shared-steps/AC-7** — In the template (`inTemplate`), every other file in `.github/workflows` and `starter/github/workflows` comes back unchanged from `expandAliases`. Guard; an app may write its own workflows as it likes. Test: `test/rails/workflow-shared-steps.test.ts` (new)
+- **workflow-shared-steps/AC-8** — Given a script under `run: &x |`, then `yamlSpans` in `scripts/kit/invariance-literals.mjs` reads it as shell and gives the same literals as under `run: |`, in both modes. Fails now: the lines are read as YAML values. Test: `test/rails/workflow-shared-steps.test.ts` (new)
+- **workflow-shared-steps/AC-9** — Given a `#` comment in a script under `run: &x |`, then `scripts/kit/invariance-scan.mjs` finds it, as under `run: |`. Fails now. Test: `test/rails/workflow-shared-steps.test.ts` (new)
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| Someone changes a shared step for one job | The change reaches every job that uses it; a job that must differ writes its step out, and AC-2 changes with it | n/a |
+
+## Also affects
+
+Tried on a throwaway copy with the new `ci.yml`: of the 70 test files that name a workflow, 5 turn red.
+
+- Four tests read the shared steps per job. Only the line that reads `ci.yml` changes, to `expandAliases(…)`; every assertion stays, and all four are green on the expanded text: `test/rails/ci-in-delen.test.ts`, `test/rails/ci-store-cache.test.ts` (only for `ci.yml`, not the other workflows), `test/rails/early-tests-ci.test.ts`, `test/rails/vereiste-checks.test.ts`.
+- `test/scripts/english-strings-v.test.ts` turns red on the cage script, through the reader of AC-8. The reader is fixed, the test stays; with both fixes the 48 test files around the language readers are green.
+- Unchanged and green: `kooi-gate-fast` (its job holds the anchor), `gate-slow-ci`, `docs-lane-ci`, `meting-stuurt`, `ci-scan`, `brief-gate`, `budget`, `floor-gate` (all in `test/rails/`), `een-proefkopie`, `github-ruleset`, `starter-versions` (in `test/scripts/`). `scripts/kit/starter-versions.mjs` needs no change: `uses:` on its own line is a form it knows.
+- `test/rails/action-pins.test.ts` (floor) stays as it is. It still judges every `uses:`. It does not see `run: &cage |` as the start of a script, so a `uses:` line in there would count as an action of the folder; the cage script has none.
+- `docs/template/specs/kit-and-app-parts.md` cites lines 69-72, 124 and 165 of `ci.yml`: set them to the new lines. `docs/roadmap.md`: tick ST-14 point 4 and the three `.gitkeep` files of point 7(b). A fragment in `docs/template-changelog.d`. No effect on `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts` or permission tests.
+
+## Out of scope
+
+- `guard.yml`, the other workflows, the checkout steps, and `- run: pnpm install --frozen-lockfile` (one line, stays written out). Also `starter/github/workflows/ci.yml`, with the same duplicates: a possible follow-up once this form has proven itself.
+- The `.gitkeep` files in `.claude/agents`, `.claude/hooks` and `.claude/skills` (own approval of the owner), and those that keep an empty folder.
+
+## Test plan
+
+- Unit: AC-1 to AC-9, the four changed tests, `action-pins`, `kooi-gate-fast`, `starter-versions` and `english-strings-v`.
+- One-off, output in the PR: a YAML parser reads the old and the new `ci.yml` as equal data. The trial copy gave equal data, 387 lines became 336.
+- CI of the PR itself runs the new `ci.yml`: all required checks appear under their old names. The CodeQL job for `actions` is green too.
+  After landing, the next Renovate run still finds the pins of `mise-action` and `actions/cache` in `ci.yml`. Not tried beforehand.
+- Remove `.github/workflows/.gitkeep`, `scripts/.gitkeep` and `src/core/web/ui/.gitkeep`; `git ls-files` shows other files in each folder.
+
+## Open questions
+
+The main session took these choices for an unattended run; the owner can overrule them at landing.
+
+- **OV-1 ✅ decided** — Anchors inside `ci.yml`, not the composite action that the roadmap names. Old and new are provably the same data, and no new file appears that the pin check, `starter-versions.mjs`, `signals.mjs` and `check:budget` must learn to read. Drawback: an alias sends the reader to another job; hence only whole identical steps and the cage script.
+- **OV-2 ✅ decided** — The three superfluous `.gitkeep` files outside `.claude` go in the same PR, because the same candidate names them.
+- **OV-3 ✅ decided** — The helper stands in `test/rails`, not `test/support`: `.kit/starter.json` ships that whole folder to apps, which have no use for it.
