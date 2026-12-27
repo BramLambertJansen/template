@@ -88,12 +88,20 @@ function built(/** @type {Call} */ call, /** @type {Buffer} */ stream) {
   return lineOf(call.releases, 'rev-parse', '--verify', `${BUILT}^{commit}`);
 }
 
-/** The whole tree of the commit is that of HEAD with the changes on it: the check of the kit does not see all of it. */
-function sameTree(/** @type {Call} */ call, /** @type {Changes} */ { deletes, writes }, /** @type {string} */ commit) {
+/** The tree that the commit must have: that of HEAD with the changes on it. */
+function wantedTree(/** @type {Call} */ call, /** @type {Changes} */ { deletes, writes }) {
   const wanted = new Map(treeEntries(call.app, call.head));
   for (const file of deletes) wanted.delete(file);
   for (const { path: file, mode, oid } of writes) wanted.set(file, { mode, oid });
-  const found = treeEntries(call.releases, commit);
+  return wanted;
+}
+
+/**
+ * The whole tree of the commit, as this repository holds it: the check of the kit does not see all of it.
+ * @param {string} gitDir @param {string} commit @param {ReturnType<typeof wantedTree>} wanted
+ */
+function sameTree(gitDir, commit, wanted) {
+  const found = treeEntries(gitDir, commit);
   const same = [...wanted].every(([file, { mode, oid }]) => {
     const entry = found.get(file);
     return entry?.mode === mode && entry.oid === oid;
@@ -170,9 +178,12 @@ function apply() {
   if (plan.blocks.length > 0) return planShown(call, plan);
   const changes = changesOf(call, plan, app);
   const commit = built(call, streamOf(call, changes, plan.to));
-  sameTree(call, changes, commit);
+  const wanted = wantedTree(call, changes);
+  sameTree(call.releases, commit, wanted);
   judged(call, commit);
   brought(call, commit, changes);
+  // The folders too: unpack-objects also skips a damaged one.
+  sameTree(call.app, commit, wanted);
   // Before the branch: after it nothing may fail any more.
   const lines = madeText(call, plan, commit);
   named(call.app, name, commit);

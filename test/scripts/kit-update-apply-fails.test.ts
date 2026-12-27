@@ -423,6 +423,55 @@ describe('an object of the update that the app holds damaged', () => {
   });
 });
 
+// Above fastimport.unpackLimit (100) git keeps the new objects packed in the temporary repository, so a damaged object
+// of the app does not stop the build of the commit.
+const MANY = 120;
+const FOLDERS_OF_THE_UPDATE: Record<string, string> = { 'the root folder': '', 'a folder below it': 'docs/many' };
+
+/** An update with many new files, and the id of each folder of its commit, which only their content gives. */
+const large = fa.once(() => {
+  const names = Array.from({ length: MANY }, (_, n) => String(n));
+  const added: kp.Files = Object.fromEntries(names.map((n) => [`docs/many/${n}.md`, kp.kit(`${n}\n`)] as const));
+  const next = ku.published(kp.NEW, ku.files(added));
+  const dir = fa.built({ born: ku.published(kp.OLD), next: [next] }).base;
+  const at = ku.copied(dir);
+  expect(fa.apply(at).status).toBe(0);
+  const range = `HEAD..refs/heads/${fa.BRANCH}`;
+  const objects = fx.git(at, fa.rootOf(at), ['rev-list', '--objects', range]).split('\n');
+  expect(objects.length).toBeGreaterThan(100);
+  const ids = Object.fromEntries(
+    Object.entries(FOLDERS_OF_THE_UPDATE).map(([what, folder]) => [
+      what,
+      fa.rev(at, `refs/heads/${fa.BRANCH}:${folder}`),
+    ]),
+  );
+  return { dir, ids };
+});
+
+const looseTree = (content: Buffer): Buffer =>
+  deflateSync(Buffer.concat([Buffer.from(`tree ${String(content.length)}\0`), content]));
+
+const TREE_DAMAGE: Record<string, () => Buffer> = {
+  empty: () => Buffer.alloc(0),
+  'with other content': () => looseTree(Buffer.concat([Buffer.from('100644 other\0'), Buffer.alloc(20, 1)])),
+};
+
+describe('a folder of the update that the app holds damaged', () => {
+  const cases = Object.keys(FOLDERS_OF_THE_UPDATE).flatMap((folder) =>
+    Object.keys(TREE_DAMAGE).map((how) => ({ folder, how })),
+  );
+
+  test.each(cases)('kit-update-apply/AC-47: that of $folder, $how, gives R16 and no branch', ({ folder, how }) => {
+    const at = ku.copied(large().dir);
+    holds(at, large().ids[folder] ?? '', TREE_DAMAGE[how]?.() ?? Buffer.alloc(0));
+
+    const ran = fa.apply(at);
+
+    expect(ran).toStrictEqual(unfinished(kp.NEW));
+    expect(fa.kitBranches(at)).toStrictEqual([]);
+  });
+});
+
 /** The first read of contents by the update code is that of the new release; a signal stops that git. */
 function stoppedWhileReading(at: fx.Harness): void {
   // Only the update code runs without HOME.
