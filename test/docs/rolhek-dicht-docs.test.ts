@@ -57,9 +57,21 @@ describe('rolhek-dicht/AC-5: docs', () => {
     // CHANGED (english-conversion-docs/AC-23): the heading "Minimale Claude Code-versie" became "Minimum Claude Code version"
     const tekst = sectie(readFileSync('docs/ENVIRONMENT.md', 'utf8'), 'Minimum Claude Code version');
 
-    expect(MIN_CLAUDE_VERSIE).toBe('2.1.295');
+    expect(MIN_CLAUDE_VERSIE).toBe('2.1.314');
     // CHANGED (english-conversion-docs/AC-23): "of nieuwer" became "or newer"
     expect(tekst).toContain(`Claude Code ${MIN_CLAUDE_VERSIE} or newer`);
     expect(tekst).toContain('onFailure');
+  });
+});
+
+describe('rolhek-dicht/AC-3: the rulebook', () => {
+  test('rolhek-dicht/AC-3: R-ROLE-09 in docs/framework.md names MIN_CLAUDE_VERSIE', () => {
+    const regel = readFileSync('docs/framework.md', 'utf8')
+      .split('\n')
+      .find((l) => l.includes('**R-ROLE-09**'));
+
+    expect(MIN_CLAUDE_VERSIE).toBe('2.1.314');
+    expect(regel).toBeDefined();
+    expect(regel).toContain(`minimum Claude Code ${MIN_CLAUDE_VERSIE}`);
   });
 });

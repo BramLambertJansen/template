@@ -131,7 +131,7 @@ Why this way:
 - **No silent deviation.** If a checksum does not match or is missing, the script stops before anything is installed.
   The final check with `scripts/kit/toolchain.mjs` fails on any other Node or pnpm version.
 - **Invisible to mise.** `mise link` registers the directory (`~/.local/share/mise-terugval/<tool>-<versie>`) as that
-  version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- betterleaks`) and the pre-push (`mise exec -- pnpm gate:push`)
+  version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- bash`, which runs betterleaks) and the pre-push (`mise exec -- pnpm gate:push`)
   work as if mise installed it.
   `MISE_EXEC_AUTO_INSTALL=false` applies only during the script.
   The cage binds that directory back read-only, just like `~/.local/share/mise` (`scripts/kit/kooi.mjs:60`): otherwise
@@ -153,12 +153,14 @@ checksum, a failed download and a tool that stays missing.
 
 ## Minimum Claude Code version
 
-Claude Code 2.1.295 or newer, locally and in the cloud. From that version on `onFailure: "block"` exists, with which the role gate
-stops a call if it crashes itself, does not start or hits its timeout (ADR 0045 point 3). An older version then lets the
-call through or rejects the key; which one exactly is not measured. `scripts/doctor.sh` (full and `--machine`) gives
+Claude Code 2.1.314 or newer, locally and in the cloud. `onFailure: "block"` exists from 2.1.295 on, with which the role gate
+stops a call if it crashes itself, does not start or hits its timeout (ADR 0045 point 3). A version below 2.1.295 then lets
+the call through or rejects the key; which one exactly is not measured. The minimum is set higher than that (spec `rolhek-dicht` AC-3).
+`scripts/doctor.sh` (full and `--machine`) gives
 a ✗ and exit 1 for an older or unreadable version, also if `claude --version` fails; `werkstraat session-start` puts the same
 message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent if `claude --version` fails or is missing. Without
-`claude` on the path, as in CI, the doctor skips the check. Both look at the `claude` on the path; with several
+`claude` on the path, as in CI, the doctor skips the check. In an app from the starter, `scripts/bootstrap.sh` checks the
+same number once per clone; such an app has no check at session start. All these checks look at the `claude` on the path; with several
 installations that can be a different one than the one the session runs. In a cloud session without project hooks the role gate does
 not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ safeguards inactive in this session:`
 (`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or

@@ -18,6 +18,8 @@ The main session runs the commands in the kit, on `main` (`scripts/kit/starter-r
 | 6. Tag the starter | Owner: open the link, check that Target shows the first characters of the SHA, then "Publish release" | See step 7 |
 | 7. Check the tag | Main session: the same command once more | It prints `template-v<x.y.z> is released: the tag in the starter is on main (<sha>) and equal to the assembly` |
 
+A release that apps have to take before a later one (spec `kit-update`, "The contract between releases") is named in the release notes of each later one.
+
 A second run before landing changes nothing and prints the open PR. A release branch with another commit: the owner closes its PR and deletes the branch, then run the command again.
 
 ## Before the kit tag
