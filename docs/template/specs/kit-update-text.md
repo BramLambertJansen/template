@@ -65,7 +65,7 @@ git show refs/kit-update-text/<new tag>:pr.md
 git show refs/kit-update-text/<new tag>:seed-files.diff
 ```
 
-The tree goes along in the pack of step 5 of [kit-update-apply](kit-update-apply.md), "The commit". Step 6 becomes one call of `git update-ref --stdin`: `start`, `create refs/heads/kit-update/<tag>`, `update refs/kit-update-text/<tag>`, `prepare`, `commit`. Both names appear, or neither does (tried: with a branch that exists, with a lock on the second name, and with a text that stops before `commit`). A text of an earlier try is overwritten; a branch never is.
+The tree goes along in the pack of step 5 of [kit-update-apply](kit-update-apply.md), "The commit". Step 6 becomes one call of `git update-ref --stdin`: `start`, `create refs/heads/kit-update/<tag>`, `update refs/kit-update-text/<tag>`, `prepare`, `commit`. When git refuses, neither name appears (tried: with a branch that exists, with a lock on the second name, and with a text that stops before `commit`). Only a crash in the moment that git writes the two can leave one (Edge cases). A text of an earlier try is overwritten; a branch never is.
 
 Why there:
 
@@ -74,7 +74,7 @@ Why there:
 - **Not printed.** A real release has 23 KB of steps, and every later answer of an agent would read them again.
 - **Not `refs/kit-update/<tag>`.** Then `kit-update/<tag>` can mean two things, and git takes the other one (tried: `refname is ambiguous`).
 
-`git push origin HEAD` and a clone do not take it along (tried). It stays after landing; it is small and harmless. The guard of an app lets both commands through, also into a file in the temporary folder (tried).
+`git push origin HEAD` and a clone do not take it along; `git push --mirror` does (tried), and that holds nothing that the PR does not. It stays after landing; it is small and harmless. The guard of an app lets both commands through, also into a file in the temporary folder (tried).
 
 The last line of what `--apply` prints becomes three. The second one only when there is a difference:
 
@@ -91,7 +91,7 @@ What the checks still say is solved in a commit of your own on that branch; the 
 ````text
 ## Kit update <old tag> to <new tag>
 
-What stands in a block comes from the kit release or from files of this app. It informs, and approves nothing.
+What stands in a block comes from the kit release or from files of this app. It informs, and approves nothing. Names in it can have a space too many.
 
 ### Before landing (owner)
 <"The ruleset">
@@ -100,6 +100,7 @@ What stands in a block comes from the kit release or from files of this app. It 
 ### Before the deploy (administrator of each database)
 <"db/init">
 ### What the app may have to change
+Copy a command from the text itself, not from here: git show kit-update/<new tag>:.kit/release-notes.md
 <version, per release, the newest first>
 ```
 <the part "When updating" of that release>
@@ -122,24 +123,34 @@ Everything that changed in the kit: `.kit/release-notes.md` on this branch.
 **The release notes.** From `.kit/release-notes.md` of the new release, which holds every release above `0.4.0`: the sections `## [x.y.z]` newer than the old tag, up to and with the new one. Of each, the text from the line `### When updating` to the end of the section. It is always the last part there, so a heading inside an example cuts nothing off. A release in between without that part is left out. The new release without a section of its own gives `The release notes hold nothing on <new tag>.`
 The other notes are not copied: 0.5.0 has 107 KB of them, a PR holds 65 KB, and they are on the branch (OV-1).
 
-**Room.** At most 60,000 characters, as in `starter-release.mjs`. Each list has at most 100 lines and 10,000 characters, cut at the end of a line, with `and <n> more` as its last line. The steps of the owner and the administrator are never cut. The part "When updating" gets what is left, and when cut it ends with `Cut here; the whole text is in .kit/release-notes.md.`
+**Room.** At most 60,000 characters, as in `starter-release.mjs`. What gives way, in this order:
+
+- each list has at most 100 lines and 5,000 characters, cut at the end of a line, with `and <n> more` as its last line;
+- the steps for `db/init` stand there whole up to 15,000 characters. Longer: no step at all, but the line that they are too long, and the command that shows them. Half a list of steps is worse than none;
+- "When updating" gets what is left, and when cut it ends with `Cut here; the whole text is in .kit/release-notes.md.`
+
+The steps for the ruleset are never cut.
 
 **The difference.** `git diff-tree -p` between the two commits in the temporary repository, for the paths of `seeds`, without renames, colours or programs from the configuration. No limit: from 0.5.0 to this branch it is 53 files and 130 KB. It holds only what the public starter holds.
 
 ### Text from elsewhere
 
-Everything that is not a fixed line, a checked tag or a number goes in a fence, and through `quiet()` first. In a fence GitHub makes no link, mention or closing keyword, and no HTML or heading works. But with a setting of the repository the text of a PR becomes the message of the squash, and there a fence means nothing. So `quiet()` also takes the meaning away:
+Everything that is not a fixed line, a checked tag or a number goes in a fence, and through `quiet()` first; only the steps for `db/init` stay as they are ("`db/init`"). In a fence GitHub makes no link, mention or closing keyword, and no HTML or heading works. But with a setting of the repository the text of a PR becomes the message of the squash, and there a fence means nothing. So `quiet()` also takes the meaning away:
 
-| Text | Becomes | Otherwise |
-|---|---|---|
-| `#12`, `owner/repo#12`, `GH-12` | `# 12`, `owner/repo# 12`, `GH- 12` | links to, or closes, an issue of the app |
-| `github.com/` | `github.com /` | the same, by its address |
-| `@name` | `@ name` | mentions a person |
-| `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]` in any capitals | `[ skip ci]`, … | no check runs on `main` |
-| `skip-checks:` | `skip-checks :` | the same |
-| a control character but newline and tab, and an invisible or direction character | gone | text that shows otherwise than it reads |
+| Order | Text, in any capitals | Becomes | Otherwise |
+|---|---|---|---|
+| 1 | a control character but newline and tab, and an invisible or direction character | gone | text that shows otherwise than it reads, or that hides a form below |
+| 2 | `#12`, `owner/repo#12`, `GH-12` | `# 12`, `owner/repo# 12`, `GH- 12` | links to, or closes, an issue of the app |
+| 3 | `github.com/`, `github.com:` | `github.com /`, `github.com :` | the same, by its address |
+| 4 | `@name` | `@ name` | mentions a person or a team |
+| 5 | `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]` | `[ skip ci]`, … | no check runs on `main` |
+| 6 | `skip-checks:` | `skip-checks :` | the same |
 
-The fence is longer than any run of backticks inside. `fenced()` and the list move from `starter-release.mjs` to this module, which that script then imports; its own text stays as it is.
+Row 1 goes first: `#`, an invisible character and `12` would otherwise become `#12` after row 2 (tried). Afterwards the text holds none of the first forms, and a second `quiet()` changes nothing.
+
+**A changed command does not run.** `pnpm add @scope/pkg` and a connection string (`<user>:<word>@<host>`) get a space too. So above the steps stands where the literal text is, and that a command is copied from there. `quiet()` does not try to know a command: what looks like one can also be a mention.
+
+The fence is longer than any run of backticks inside. `fenced()` and the list move from `starter-release.mjs` to this module, which that script then imports. The limit of 5,000 characters is an argument of the list: `starter-release.mjs` gives none, and its own text stays as it is.
 
 **Nothing leaves the app.** The command writes only in the git directory. The PR is in the repository that the names of packages, scripts and files come from. No text of the app goes to the starter or the kit.
 
@@ -151,15 +162,26 @@ The fence is longer than any run of backticks inside. `fenced()` and the list mo
 
 | Change | Moment | Why then |
 |---|---|---|
-| A check goes | **before landing**, when every other check of the PR is green | nothing on the branch runs it any more, so GitHub waits for it for ever and the PR cannot land |
-| A check comes, or anything else in the file changes | **after landing** | before that no other PR has the check, and each would wait for it for ever |
+| A check goes | out of the live ruleset **before landing**, when every other check of the PR is green | when nothing on the branch runs it any more, GitHub waits for it for ever and the PR cannot land |
+| A check comes | **before landing** the owner looks that it is green; into the live ruleset **after landing** | not required yet, so GitHub lets a red one land. Required earlier, every other PR would wait for a check that it does not have |
+| Anything else in the file changes | **after landing** | the file on `main` is what the ruleset has to be |
 
 Between the two steps nobody lands another PR: the check that went has no successor yet.
+
+Before landing, for the checks that come, and first:
+
+````text
+New in this release and not required yet, so GitHub does not stop you. Look yourself that each is green:
+```
+<check>
+```
+Is one not on this PR at all: that is only right for a check that runs from `main` (a workflow on `pull_request_target`). Then look at it on the next PR.
+````
 
 Before landing, for the checks that go:
 
 ````text
-`<n>` checks no longer run on this PR, and GitHub keeps waiting for them. Do this when every other check is green, in a terminal of your own, in a checkout of this branch:
+`<n>` checks are no longer required by this release. One that no longer runs keeps this PR waiting for ever. Do this when every other check is green, in a terminal of your own, in a checkout of this branch:
 ```
 node scripts/github-ruleset.mjs <owner>/<repo> --without '<check>' '<check>'
 ```
@@ -180,7 +202,7 @@ It makes the ruleset on GitHub equal to `.github/ruleset.json`. New required che
 An open PR waits for them until `main` is merged into it.
 ````
 
-`<owner>/<repo>` stays as it is: the update code does not know the repository, and the main session fills it in when it opens the PR. A name of a check in the command has only letters, digits, spaces and `: . _ / -`, and stands in single quotes; another name throws, and no release of the kit has one (AC-20).
+`<owner>/<repo>` stays as it is: the update code does not know the repository, and the main session fills it in when it opens the PR. A name of a check goes in the command in single quotes when it starts with a letter or digit and has only letters, digits, spaces and `: . _ / -`. An app may give an own check any name, also with brackets. Another name stands in a block below the command, after `Take these out in GitHub yourself: Settings, Rules, Rulesets, main:`; without any other name there is no command.
 
 **The script**, `starter/scripts/github-ruleset.mjs`, gets one form more. Without `--without` nothing changes: it writes the whole file.
 
@@ -191,7 +213,7 @@ node scripts/github-ruleset.mjs <owner>/<repo> --without <check> [<check> …]
 1. Each name is not in `.github/ruleset.json` of this checkout. So it can only take away what the update takes away, and it stops when the owner is on the wrong branch.
 2. It finds the live ruleset `main` as now, and reads it whole. None: it stops.
 3. It takes the named checks out of the live ruleset and leaves all the rest: also a check that only the live one has.
-4. `rulesetProblems()` judges the result before anything is written. So it stops when no check is left, and when the live ruleset has a bypass actor.
+4. `rulesetProblems()` judges the result before anything is written. So it stops when no check is left, when the live ruleset has a bypass actor, and when a check in it is not from GitHub Actions.
 5. It writes `name`, `target`, `enforcement`, `bypass_actors`, `conditions` and `rules`, and nothing else that GitHub gave.
 
 | Case | Line | Exit |
@@ -200,9 +222,10 @@ node scripts/github-ruleset.mjs <owner>/<repo> --without <check> [<check> …]
 | None of them is required any more | `ruleset main on <repo> does not require <checks>: nothing to do` | 0 |
 | A name is in the file | `<check> is still in .github/ruleset.json of this checkout. Are you on the branch of the update? Nothing was written.` | 1 |
 | No ruleset `main` | `<repo> has no ruleset main. Nothing was written.` | 1 |
+| `rulesetProblems()` finds something | `Ruleset refused:` with its lines, as now | 1 |
 | No name, or one of another form | the usage line, with both forms | 1 |
 
-**Who.** Only the owner, as the setup already says (`docs/nieuwe-app.md`, 6.3). The guard of the app refuses the script for every role and in every form, as it refuses `gh api` on rulesets: `the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands`. An agent reads the active rules, as the skill `deliver` tells it, and says when only a check that goes is still waiting. This stops a mistake; the control stays the owner reviewing and landing the PR in the GitHub UI.
+**Who.** Only the owner, as the setup already says (`docs/nieuwe-app.md`, 6.3). The guard of the app refuses to start the script, for every role and in every form: by its path, and by its name in `package.json` (`github:ruleset`) with `pnpm`, `npm`, `yarn` or `node --run`. That is as it refuses `gh api` on rulesets: `the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands`. Reading the file stays allowed. The refusal is a function of its own in the guard, beside any general rule on scripts, so a change of that rule does not lift it. An agent reads the active rules, as the skill `deliver` tells it, and says when only a check that goes is still waiting. This stops a mistake; the control stays the owner reviewing and landing the PR in the GitHub UI.
 
 ### `db/init`
 
@@ -220,15 +243,20 @@ The state of release 0.5.0. Nothing to do.
 
 The value is `releaseHash()` of the files in `db/init/`, with the same rules as on the birth card. A change without an effect on an existing database, such as a comment, also gets a heading, with `Nothing to do.` No versions: a release can hold several changes or none, and an app can skip one.
 
+**No state twice.** When `db/init` goes back to what it was before (A, B, A), the last state would have the heading of the first, and an app on it would seem to be ready. So a heading stands there once, and the kit makes the state a new one: a comment in the file in `db/init/` that says why it went back. The test says so when the heading to write is there already.
+
+**The steps stay literal.** Someone runs them on a database, so nothing may be changed in them. They go in a fence and not through `quiet()`. In exchange the kit test refuses in this file every form of the table in "Text from elsewhere". One difference: `@` directly behind a letter or digit is allowed, because `user:pass@host` is no mention. A closing word such as `Closes` only works with a number or address behind it, and those are refused.
+
 **In the kit** a test is red when the last heading is not the state of `db/init`, and prints the heading to write (AC-28). So a release without steps cannot be made by mistake.
 
-**In an update** the state of the old release and that of the new one are computed from their files. The same: nothing. Otherwise the file of the new release has the old state, somewhere after it the new one, and the new one last; the text gets the steps under every heading after the old state, in their order:
+**In an update** the state of the old release and that of the new one are computed from their files. The same: nothing. Otherwise the file of the new release has the old state and after it, as the last one, the new state; the text gets the steps under every heading after the old state, in their order:
 
 ````text
 `db/init` changed. A database that exists does not get this by itself, and the checks stay green without it. Run this on every database of the app, before the migrations of this version:
 ```
 <steps>
 ```
+The same steps: git show kit-update/<new tag>:docs/operations/db-init-changes.md
 Fill in secrets from the secret manager, never here. The roles as they should be: `docs/operations/rollen.md`.
 ````
 
@@ -264,14 +292,16 @@ Never sent to the kit; send it, or say why not:
 **3a: the text and where it is**
 
 - **kit-update-text/AC-1** (risk) — Given an update that fits, then after `--apply` `refs/kit-update-text/<tag>` is a tree with exactly `pr.md` and `seed-files.diff`, `git show` gives both from the main checkout and a linked worktree, and the commit of the branch and its message are those of kit-update-apply/AC-1 and AC-2. Test: `test/scripts/kit-update-text.test.ts` (new)
-- **kit-update-text/AC-2** (risk) — Given a branch that appears after the plan, a lock on `refs/kit-update-text/<tag>`, or a `git` that gives `update-ref` half of its input, then neither name is made or moved; each. Test: `test/scripts/kit-update-text.test.ts` (new)
+- **kit-update-text/AC-2** (risk) — Given a branch that appears after the plan, a lock on `refs/kit-update-text/<tag>`, a name in the way at `refs/kit-update-text` or below `<tag>/`, or a `git` that gives `update-ref` half of its input, then neither name is made or moved, with N7 for the first and R16 for the others; each. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-3** (risk) — Given a text of an earlier try whose branch is gone, then a new `--apply` puts the new text there; and `git switch kit-update/<tag>` and `git rev-parse kit-update/<tag>` give the branch, without a word on an ambiguous name. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-4** — Given an update with and without a changed seed file, then the last lines of the output are those of "Where the text is", with and without the line on the difference. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-5** (risk) — Given a plan with a note, a seed file and steps in the release notes, then exactly the text of "The text"; and given a plan with only one of those, only that heading; each. Test: `test/scripts/kit-pr-text.test.ts` (new)
 - **kit-update-text/AC-6** (risk) — Given `N`, `N+1` and `N+2` with steps in each and an example with `### x` and `## x` in one, then from `N` to `N+2` the text has the whole steps of `N+2` and then `N+1`, and nothing of `N`; the versions `0.9.0` and `0.10.0` in the right order. Test: `test/scripts/kit-pr-text.test.ts` (new)
 - **kit-update-text/AC-7** — Given notes without a section on the new release, or no notes, then the line that says so. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-8** (risk) — Given each row of the table in "Text from elsewhere", a run of five backticks, `</details>`, a heading and a line `Closes #12`, in the release notes and, where the form of a name allows it, in a note of the plan and a path, then the text outside the fences has only fixed lines, tags and numbers, and inside none of them has its first form; each. Test: `test/scripts/kit-pr-text.test.ts` (new)
-- **kit-update-text/AC-9** (risk) — Given steps of 100,000 characters and 1,000 seed files and notes, then the text is at most 60,000 characters, every fence is closed, each list ends with `and <n> more` with the right number, and the steps with the line on the cut. Test: `test/scripts/kit-pr-text.test.ts` (new)
+- **kit-update-text/AC-8** (risk) — Given each form of the table in "Text from elsewhere", also with other capitals (`GitHub.com/`, `gh-12`, `[Skip CI]`) and with an invisible character inside (`#`, U+200B, `12`; `@`, U+2060, `name`; `[`, U+200B, `skip ci]`), a run of five backticks, `</details>`, a heading and a line `Closes #12`, in the release notes and, where the form of a name allows it, in a note of the plan and a path, then the text outside the fences has only fixed lines, tags and numbers, the whole text holds none of the first forms (but for the steps for `db/init`, AC-26), and `quiet()` on it changes nothing; each. Test: `test/scripts/kit-pr-text.test.ts` (new)
+- **kit-update-text/AC-9** (risk) — Given steps of 100,000 characters in the notes, 1,000 seed files, 1,000 notes and steps for `db/init` of 15,000 characters, then the text is at most 60,000 characters, every fence is closed, each list ends with `and <n> more` with the right number, the steps for `db/init` are whole, and those of the notes end with the line on the cut. Given 15,001 characters for `db/init`, then none of them, and the line with the command that shows them. Test: `test/scripts/kit-pr-text.test.ts` (new)
+- **kit-update-text/AC-37** (risk) — Given steps with `pnpm add @scope/pkg` and a connection string (`<user>:<word>@<host>`, put together in the test), then both have a space in the block, the line above it names the command, and that command gives both as they were. Test: `test/scripts/kit-update-text.test.ts` (new)
+- **kit-update-text/AC-38** (risk) — Given only the branch, as after a crash, then `--apply` gives N7, and after the branch is renamed both names; given only the text, then `--apply` gives both. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-10** (risk) — Given a changed, a deleted, a binary and an unchanged seed file, and one that the app edited, then `seed-files.diff` is the difference between the two releases for the first three, holds nothing of the app, and the counts in the list are those of the difference. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-11** (risk) — Given `diff.external`, `diff.noprefix` and `color.ui=always` in the configuration of the app and the user, then the same `seed-files.diff` and no program runs. Test: `test/scripts/kit-update-text.test.ts` (new)
 - **kit-update-text/AC-12** — Given the real assembly, then `kit-pr-text.mjs` is in it with class `kit`, imports only `node:` modules and kit files and holds no name of the kit repository; the path table and `.github/CODEOWNERS` name it; and the PR text of the starter is unchanged. Test: `test/scripts/kit-update-ships.test.ts`
@@ -281,13 +311,13 @@ Never sent to the kit; send it, or say why not:
 
 **3b: the ruleset**
 
-- **kit-update-text/AC-15** (risk) — Given an update that adds, removes or renames a required check, then the text has only the step after landing, both steps with `--without` and that name, or both steps with the old and the new name; each. Test: `test/scripts/kit-pr-text-ruleset.test.ts` (new)
+- **kit-update-text/AC-15** (risk) — Given an update that adds, removes or renames a required check, then for the first the look at the new one before landing and the step after it, for the second `--without` with that name before landing and the step after it, and for the third all of these, with the look first; each. Test: `test/scripts/kit-pr-text-ruleset.test.ts` (new)
 - **kit-update-text/AC-16** (risk) — Given an own check of the app beside them, or an own check that becomes the kit's, then it is named in neither step; given another change in the ruleset, then only the step after landing, without a list; given only another order or layout, then none; each. Test: `test/scripts/kit-pr-text-ruleset.test.ts` (new)
 - **kit-update-text/AC-17** (risk) — Given a live ruleset with the named check, another check and a parameter that the file does not have, then `--without` writes that ruleset without the check and with all the rest, only the six fields, by one call to that id. Test: `test/starter/github-ruleset-without.test.ts` (new)
-- **kit-update-text/AC-18** (risk) — Given a name that is in the file, no ruleset `main`, a live bypass actor, no `bypass_actors` in the answer, `enforcement` off, the last required check, or an answer that is no ruleset, then exit 1 with its line and no writing call; each. Test: `test/starter/github-ruleset-without.test.ts` (new)
+- **kit-update-text/AC-18** (risk) — Given a name that is in the file, no ruleset `main`, a live bypass actor, a live check of another `integration_id`, no `bypass_actors` in the answer, `enforcement` off, the last required check, or an answer that is no ruleset, then exit 1 with its line and no writing call; each. Test: `test/starter/github-ruleset-without.test.ts` (new)
 - **kit-update-text/AC-19** (risk) — Given a check that is no longer required, then exit 0 and no writing call; and given two of which one is, then only that one goes. `--without` without a name, twice, before the repository, or with a name with a quote gives the usage line without a call; each. Test: `test/starter/github-ruleset-without.test.ts` (new)
-- **kit-update-text/AC-20** — Given `starter/github/ruleset.json`, then every required check has a name that fits the command. And a check with `'` or a newline in the update throws. Test: `test/scripts/kit-pr-text-ruleset.test.ts` (new)
-- **kit-update-text/AC-21** (risk) — Given `node scripts/github-ruleset.mjs` with a repository, with `--without`, without arguments, with `./` before it, under other capitals, and behind `pnpm exec`, `env` and in a longer line, then the guard refuses it for the main session, the developer and every other role; each. Another script under `scripts/` stays as it was. Test: `test/starter/guard-github-ruleset.test.ts` (new)
+- **kit-update-text/AC-20** (risk) — Given `starter/github/ruleset.json`, then every required check has a name that fits the command. Given a check that goes with `(`, `'`, a newline or `-` in front, alone and beside an ordinary one, then it stands in the block for GitHub and not in a command; each. Test: `test/scripts/kit-pr-text-ruleset.test.ts` (new)
+- **kit-update-text/AC-21** (risk) — Given `node scripts/github-ruleset.mjs` with a repository, with `--without`, without arguments, with `./` before it, under other capitals, and behind `pnpm exec`, `env` and in a longer line; and `pnpm github:ruleset`, `pnpm run`, `npm run`, `yarn` and `node --run` with that name, then the guard refuses it for the main session, the developer and every other role; each. `cat`, `git diff --` and `git show` on the file, and another script under `scripts/`, stay as they were. Test: `test/starter/guard-github-ruleset.test.ts` (new)
 - **kit-update-text/AC-22** (risk) — Given the command of the text of AC-15 with a removed check, run by the script on the ruleset of the old release, and then the whole file of the new one, then after the first the checks are those that both have, and after the second those of the new file. Test: `test/scripts/kit-pr-text-ruleset.test.ts` (new)
 
 **3c: `db/init`**
@@ -295,7 +325,8 @@ Never sent to the kit; send it, or say why not:
 - **kit-update-text/AC-23** (risk) — Given an update with the same `db/init`, then no part on it, also when the new release has no file with the changes. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-24** (risk) — Given three states and an app on the first, on the second and one that skips a release, then the text has the steps after its own state, all and in order; each. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-25** (risk) — Given a changed, added or deleted file in `db/init/`, or only another mode, and no file with the changes, one without the old state, one without the new state, one with the new state before the old one or not last, or a state that stands there twice, then N9 in both forms of the command, and the git directory is unchanged; each. Test: `test/scripts/kit-db-init.test.ts` (new)
-- **kit-update-text/AC-26** (risk) — Given steps with a line `## sha256:` of another form in an example, `Closes #12` and backticks, then they come along whole, in a fence and through `quiet()`. Test: `test/scripts/kit-db-init.test.ts` (new)
+- **kit-update-text/AC-26** (risk) — Given steps with a line `## sha256:` of another form in an example, a connection string (`<user>:<word>@<host>`, put together in the test) and a run of backticks, then they stand in the text byte for byte, in a closed fence. Test: `test/scripts/kit-db-init.test.ts` (new)
+- **kit-update-text/AC-36** (risk) — Given a file with the changes that holds a form of the table in "Text from elsewhere", also with other capitals or an invisible character inside, then the check of the kit test refuses it and names the line; each. `user:pass@host` is allowed, and the real file passes. Given a state that stands there already, then its message says to add a comment. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-27** — Given a release that is N6 and N9, and one that is N9 and N4, then N6 and N9. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-28** (risk) — Given the real repository, then the last heading of `docs/operations/db-init-changes.md` is the state of `db/init/`, no heading stands there twice, and each has text under it; the message of the test gives the heading to write. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-29** — Given the real assembly, then `db-init-changes.md` and `rollen.md` are in it with class `kit`, and `rollen.md` names the other. Test: `test/scripts/kit-update-ships.test.ts`
@@ -313,8 +344,12 @@ Never sent to the kit; send it, or say why not:
 | Situation | Behaviour | Error code |
 |---|---|---|
 | The text is needed in a new session | `git show` with the tag; the landing document and the output of `--apply` name it | n/a |
+| A crash while git writes the two names | the branch without the text: rename or delete the branch, and run it again. The text without the branch: run it again, it is overwritten (both tried). A `.lock` file that stays behind: R16, and the owner removes it when no `git` runs | N7 or R16 |
+| Something has the name `refs/kit-update-text`, or one below `refs/kit-update-text/<tag>/` | git refuses both names (tried). The owner takes it away with `git update-ref -d <name>`; the guard refuses that to an agent | R16 |
 | Another clone or a cloud session of the same app | the text is not there: it was never pushed. The PR has it, or `--apply` runs again there after the branch is renamed | n/a |
+| `db/init` goes back to an earlier state | the kit adds a comment there, so that it is a new state with steps of its own | n/a |
 | The kit changes `.github/ruleset.json` and the owner never ran the script | `--without` finds nothing or no ruleset and says so; the step after landing makes it right | exit 0 or 1 |
+| The live ruleset has a check of another app than GitHub Actions, or a bypass actor | `--without` refuses, as the whole form does. The owner takes the named check out in GitHub: Settings, Rules, Rulesets, `main`; the step after landing makes the rest right | exit 1 |
 | The live ruleset has a check that is not in the file | `--without` leaves it; the step after landing takes it away, as that form always did | n/a |
 | The owner did the step before landing, and the PR is not landed after all | the check is no longer required. `node scripts/github-ruleset.mjs <owner>/<repo>` in a checkout of `main` puts it back | n/a |
 | A new check runs on `pull_request_target` | it runs only from `main`, so not on the PR of the update: one more reason to require it after landing | n/a |
@@ -337,7 +372,7 @@ Never sent to the kit; send it, or say why not:
 8. The owner does the steps under "Before landing", lands it, and does those under "After landing". The update is complete when all required checks are green and it is on `main`.
 ```
 
-**3b.** `starter/scripts/github-ruleset.mjs`, `starter/hooks/guard.mjs`. `starter/docs/landing-boundary.md`: under the third step of "When check:kit is broken on main", and in "Agent identity", that the guard refuses the script. `docs/nieuwe-app.md` 6.3 stays: the owner runs it there already.
+**3b.** `starter/scripts/github-ruleset.mjs`, `starter/hooks/guard.mjs`. `starter/docs/landing-boundary.md`: under the third step of "When check:kit is broken on main", and in "Agent identity", that the guard refuses the script. `docs/nieuwe-app.md` 6.3 stays: the owner runs it there already. `docs/template-changelog.d/README.md`: a line that a fragment leaves the steps for the ruleset to the PR text, which gives them with their moment.
 
 **3c.** New `scripts/kit/kit-db-init.mjs` (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/rollen.md`. AC-35 goes from this spec together with its test: AC-28 takes its place.
 
@@ -372,14 +407,18 @@ Never sent to the kit; send it, or say why not:
 
 | PR | What | ACs | Needed before |
 |---|---|---|---|
-| 3a | the text and where it is | AC-1 to AC-14 and AC-35 (15) | the first update of a real repository (ticket 62) |
+| 3a | the text and where it is | AC-1 to AC-14, AC-35, AC-37 and AC-38 (17) | the first update of a real repository (ticket 62) |
 | 3b | the ruleset | AC-15 to AC-22 (8) | the same: its second release adds a required check |
-| 3c | `db/init` | AC-23 to AC-29 (7) | the first change in `db/init`. Last change with an effect: before 0.5.0. The pin in 3a is red at the next one |
+| 3c | `db/init` | AC-23 to AC-29 and AC-36 (8) | the first change in `db/init`. Last change with an effect: before 0.5.0. The pin in 3a is red at the next one |
 | 3d | lessons | AC-30 to AC-34 (5) | the first marker in an app; it cannot come before ticket 61, piece 2 |
 
 None of them has to wait for, or be in, the first release that holds the launcher: the text of an update is made by the release it goes to.
 
-**Permanent.** The criteria above, offline. `prText()`, the states of `db/init` and the markers are pure and get text in memory; what is stored in git runs on the harness of `test/scripts/kit-update-fixture.ts`; the ruleset script gets a `run` that records. Before the tests the developer puts the new modules there as stubs with their signatures. Only in the kit, with `inTemplate`: AC-12, AC-13, AC-14, AC-20, AC-28, AC-29, AC-34 and AC-35.
+**Permanent.** The criteria above, offline. `prText()`, the states of `db/init` and the markers are pure and get text in memory; what is stored in git runs on the harness of `test/scripts/kit-update-fixture.ts`; the ruleset script gets a `run` that records. Before the tests the developer puts the new modules there as stubs with their signatures.
+
+These can pass before the build, because they guard what must not happen or what is right already: AC-13, AC-35, the first half of AC-20, AC-23, reading and another script in AC-21, and the cases of AC-16, AC-31 and AC-32 where nothing is named. Each of those stands in one test with a case that does give the line, so an empty answer cannot pass.
+
+Only in the kit, with `inTemplate`: AC-12, AC-13, AC-14, AC-20, AC-28, AC-29, AC-34, AC-35 and the real file in AC-36.
 
 Commands: `pnpm exec vitest run test/scripts/kit-pr-text*.test.ts test/scripts/kit-update*.test.ts test/scripts/kit-db-init.test.ts test/scripts/kit-lesson-markers.test.ts test/starter/g*.test.ts test/scripts/starter-release*.test.ts`, then `pnpm typecheck`, `pnpm lint` and `pnpm ratchet`.
 
