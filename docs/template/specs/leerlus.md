@@ -180,7 +180,7 @@ Phase 1, ST-09. The tester writes before the build, red on assertions:
   (no YAML dependency; the template uses one fixed format) and compares with skill and reviewer.
 - `test/rails/opleveren-skill.test.ts` extend (add, change nothing) — AC-3 closing step and stop reason (b); AC-9; AC-11.
 - `test/hooks/rolhek-leerpunt.test.ts` — AC-5 to AC-7 with real stdin payloads: right shape, `-R`, upper case, URL shape,
-  other repo, no label, `--label leerpunt,x`, two `--label`, `GH_REPO=`, `GH_HOST=`, `bash -c`, subagent and unknown role;
+  other repo, no label, `--label leerpunt,x`, two `--label`, `GH_REPO=`, `GH_HOST=`, `bash -c` (refused, spec `guard-text-commands`), subagent and unknown role;
   for the main session also that `gh issue close` and `gh api -X POST …/issues/1/comments` get no new deny.
 - `test/rails/sandbox-settings.test.ts` or a new file — AC-8.
 - `test/rails/opleveren-skill.test.ts` (the same extension) — AC-10: the protocol text for the counts.

@@ -57,6 +57,7 @@ No dependency, no screen, no code that the two guards share.
 | `bunx` | after the options | `--bun`, `--no-install`, `--silent`, `--verbose` | `-p`, `--package`, `--registry`, `--env-file` | `--cwd` |
 | `mise` | after `exec` or `x`, behind the first `--`; without `--` there is no command | `-q`, `--quiet`, `-v`, `--verbose`, `-y`, `--yes`, `--silent` | `-E`, `--env`, `-j`, `--jobs` | `-C`, `--cd` |
 | `coproc` | the next word; with a name in front of a keyword (`{`, `if`, `while`), at that keyword (`SLEUTELWOORDEN`) | none | none | none |
+| `builtin` | the next word, behind a `--` (spec `guard-text-commands`) | none | none | none |
 
 1. A version behind the name of a launcher counts as the name (`pnpm@9`). Options count in front of and behind `exec`. A leading `--` drops out. A value counts as the next word or attached (`--dir=src`, `-Csrc`).
 2. **The first word behind `pnpm` or `yarn`** is a start, because they also run a program by its name; except their own commands with the name of another program: `env`, `install`, `link`, `ln`, `rm`, `unlink`. Behind `run` or `run-script` (the same) there is no exception: every word there is the name of a script. A word with `$` or a backtick is no start by name; the rules on the whole command judge it.
@@ -77,7 +78,7 @@ No dependency, no screen, no code that the two guards share.
 
 - The directory is not known behind the options and signs of point 4 of the reader.
 - `--cwd` counts for `yarn exec` too, while yarn 1 runs that in the current directory.
-- Text given to a launcher as an argument is not read (piece 2).
+- Text given to a launcher as an argument: spec `guard-text-commands`.
 - A program outside the table is judged as itself, not as a launcher.
 
 ### The rows

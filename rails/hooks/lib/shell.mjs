@@ -1,12 +1,16 @@
 // Small shell reader for the role gate (framework §8, ADR 0045): splits a Bash command into separate commands (`;`,
 // `&&`, `||`, `|`, `&`, line end), removes quotes, skips heredoc texts and collects redirect targets. Deliberately no
-// full shell: what text heuristics do not catch (`bash -c`, `node -e`, `$(…)`), the approval from CODEOWNERS catches
-// (ADR 0089, ADR 0091).
-import { DEEP, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARATORS } from './shell-exact.mjs';
+// full shell: what text heuristics do not catch (`node -e`, a script file), the approval from
+// CODEOWNERS catches (ADR 0089, ADR 0091). A command that stands in the line as text for a shell is read
+// (`handedTexts`, spec guard-text-commands).
+import path from 'node:path';
+import { DEEP, hereBody, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARATORS } from './shell-exact.mjs';
 
+/** `sure`: the shell around it fills in nothing. @typedef {{ text: string, sure: boolean }} HereText */
 /**
  * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], ruim?: boolean,
- *   inputs?: string[], kopieen?: string[], scheiding?: string }} Command
+ *   inputs?: string[], kopieen?: string[], scheiding?: string, here?: HereText[], group?: HereText[] }} Command
+ * `here`: the here-strings and the bodies of the here-documents of the segment; `group`: those behind the groups around it.
  * `redirects`: output targets (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<bestand>`, `<>`, also with an fd number).
  * `inputs`: input targets (`<`, `<<<`, `<&`, and the delimiter of a heredoc after `<<`); spec rolhek-lezen/AC-12.
  * `kopieen`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
@@ -19,14 +23,17 @@ import { DEEP, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARATORS } fro
  * `ruim`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
  * then reads broadly (`globTekstRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
  */
-/** @typedef {{ kind: 'word' | 'op', value: string, expands?: boolean, pattern?: string, raw?: string }} Token */
+/**
+ * `body`: on the delimiter of a here-document, what a shell reads from it.
+ * @typedef {{ kind: 'word' | 'op', value: string, expands?: boolean, pattern?: string, raw?: string, body?: HereText }} Token
+ */
 /**
  * A heredoc body: `start` to `end` (the closing line is outside it). `letterlijk`: bash runs nothing in it, because the
  * delimiter is quoted, the body is closed and no `((` or `[[` stands before the operator (ADR 0086). `unsure`: why bash
  * can end the body elsewhere (`hiddenLines`).
  * @typedef {{ start: number, end: number, letterlijk: boolean, unsure?: string | undefined }} HeredocBody
  */
-/** @typedef {{ delimiter: string, strip: boolean, quoted: boolean, letterlijk: boolean, unsure?: string | undefined }} Heredoc */
+/** @typedef {{ delimiter: string, strip: boolean, quoted: boolean, letterlijk: boolean, unsure?: string | undefined, token: Token }} Heredoc */
 
 // Bash joins the lines before it reads `$(`, an operator or a here-document: a continuation there hides what follows.
 const SPLIT_OPERATOR = /[$<>]\\\n|<<-?[ \t]+\\\n|[&|;()](?:\\\n)+[&|;()<>]/;
@@ -124,7 +131,7 @@ export function heredocsBeide(script) {
  */
 function uniekeLezingen(lezingen) {
   /** @param {Command} segment */
-  const sleutel = ({ words, redirects, inputs = [], kopieen = [], patterns = [], scheiding }) => [words, redirects, inputs, kopieen, patterns, scheiding];
+  const sleutel = ({ words, redirects, inputs = [], kopieen = [], patterns = [], here = [], scheiding }) => [words, redirects, inputs, kopieen, patterns, here, scheiding];
   const gezien = new Set();
   return lezingen.filter((lezing) => {
     const tekst = JSON.stringify(lezing.map(sleutel));
@@ -147,23 +154,44 @@ function parseLezing(script, { onzeker, oud, tokens = tokenize(script, [], oud) 
   /** @type {Command[]} */
   const commands = [];
   /** @returns {Command} */
-  const leeg = () => ({ words: [],redirects: [], expanded: [], patterns: [], raws: [], ruim, inputs: [], kopieen: [], scheiding: '' });
+  const leeg = () => ({ words: [],redirects: [], expanded: [], patterns: [], raws: [], ruim, inputs: [], kopieen: [], here: [], scheiding: '' });
   /** @type {Command} */
   let current = leeg();
   /** @type {'redirect' | 'dup' | 'invoer' | null} */
   let expect = null;
+  let operator = '';
   for (const token of tokens) {
     if (token.kind === 'op' && SEPARATORS.has(token.value)) {
       if (heeftInhoud(current)) commands.push({ ...current, scheiding: token.value });
       current = leeg();
       expect = null;
-    } else if (token.kind === 'op') expect = redirectSoort(token.value);
-    else {
-      voegWoordToe(current, { token, expect, neutraal });
+    } else if (token.kind === 'op') {
+      operator = token.value;
+      expect = redirectSoort(operator);
+    } else {
+      voegWoordToe(current, { token, expect, neutraal, operator });
       expect = null;
     }
   }
   if (heeftInhoud(current)) commands.push(current);
+  return metGroep(commands);
+}
+
+// A segment that starts with one of these ends a group; behind `)`, a separator, only redirects are left (no word).
+const GROUP_END = new Set([undefined, '}', 'fi', 'done', 'esac']);
+
+/**
+ * A here-text behind the end of a group is the input of the segments in it. Where the group starts is not read, so every
+ * segment in front gets it (rather too many).
+ * @param {Command[]} commands
+ */
+function metGroep(commands) {
+  /** @type {HereText[]} */
+  let group = [];
+  for (const command of commands.toReversed()) {
+    command.group = group;
+    if (GROUP_END.has(command.words[0]) && command.here?.length) group = [...group, ...command.here];
+  }
   return commands;
 }
 
@@ -183,11 +211,21 @@ function redirectSoort(op) {
 }
 
 /**
+ * The here-string, or the body that hangs on the delimiter of a here-document.
+ * @param {Command} current @param {Token} token @param {string} operator
+ */
+function voegHereToe(current, token, operator) {
+  if (operator === '<<<') current.here?.push({ text: token.value, sure: token.expands !== true });
+  else if (token.body) current.here?.push(token.body);
+}
+
+/**
  * Adds one word to the command: as a redirect, copy or input target after an operator, otherwise as a word.
  * @param {Command} current
- * @param {{ token: Token, expect: 'redirect' | 'dup' | 'invoer' | null, neutraal: boolean }} woord
+ * @param {{ token: Token, expect: 'redirect' | 'dup' | 'invoer' | null, neutraal: boolean, operator: string }} woord
  */
-function voegWoordToe(current, { token, expect, neutraal }) {
+function voegWoordToe(current, { token, expect, neutraal, operator }) {
+  if (expect === 'invoer') voegHereToe(current, token, operator);
   const soort = expect === 'dup' ? (/^(?:\d+|-)$/.test(token.value) ? 'kopie' : 'redirect') : expect;
   const doelen = { redirect: current.redirects, kopie: current.kopieen, invoer: current.inputs };
   if (soort !== null) doelen[soort]?.push(token.value);
@@ -574,6 +612,8 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
     const word = readWord(script, index, oud);
     const previous = tokens.at(-1);
     const raw = script.slice(index, word.end);
+    /** @type {Token} */
+    const token = { kind: 'word', value: word.value, expands: word.expands, pattern: word.pattern, raw };
     if (previous?.kind === 'op' && (previous.value === '<<' || previous.value === '<<-'))
       heredocs.push({
         delimiter: word.value,
@@ -581,8 +621,9 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
         quoted: /['"\\]/.test(raw),
         letterlijk: DELIMITER_AANGEHAALD.test(raw) && !REKEN_CONTEXT.test(script.slice(0, index)),
         unsure: insideArithmetic(script.slice(0, index)) || insideArithmetic(script.slice(0, index).replace(QUOTED_TEXT, '')) ? '`<<` inside `((`' : PLAIN_DELIMITER.test(raw) ? undefined : 'a here-document delimiter that is no plain name',
+        token,
       });
-    tokens.push({ kind: 'word', value: word.value, expands: word.expands, pattern: word.pattern, raw });
+    tokens.push(token);
     return word.end;
   }
   tokens.push({ kind: 'op', value: op });
@@ -599,7 +640,7 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
  */
 function skipHeredocBodies(script, from, { heredocs, bodies }) {
   let index = from;
-  for (const { delimiter, strip, quoted, letterlijk, unsure } of heredocs) {
+  for (const { delimiter, strip, quoted, letterlijk, unsure, token } of heredocs) {
     const start = index;
     let bodyEinde = script.length;
     let gesloten = false;
@@ -614,6 +655,7 @@ function skipHeredocBodies(script, from, { heredocs, bodies }) {
         break;
       }
     }
+    token.body = hereBody(script.slice(start, bodyEinde), { strip, quoted });
     // Without quotes bash joins the lines first, so a delimiter after a `\` does not end the body.
     const joined = !quoted && script.slice(start, bodyEinde).includes('\\\n');
     bodies.push({
@@ -1369,10 +1411,16 @@ const UNREADABLE_DIRECTORY = /[$`*?[{}]|^~/;
 
 /**
  * A place in the line that is still to be read: a start, or the next word of a launcher. `outer` is the directory of
- * the launchers around it, `own` the last one this launcher names.
- * @typedef {{ start: true, at: number, outer: string | null }
- *   | { start: false, at: number, outer: string | null, own: string | null, name: string, phase: Phase }} Reading
+ * the launchers around it, `own` the last one this launcher names. `joined`: pnpm with `-c` gives the words of the start
+ * to a shell. `guess`: the reading in which an option without a value takes the next word after all.
+ * @typedef {{ start: true, at: number, outer: string | null, joined?: boolean }
+ *   | { start: false, at: number, outer: string | null, own: string | null, name: string, phase: Phase, joined?: boolean, guess?: boolean }} Reading
  */
+
+/** A text a launcher gives to a shell, with the words it comes from. @typedef {{ from: string[], text: string, chdir: string | null }} LauncherText */
+
+// The role gate judges at most this many starts of one segment.
+export const MAX_LAUNCHED = 32;
 
 /**
  * The commands that a package launcher in these words starts, by their position (spec guard-package-launchers). Every
@@ -1381,24 +1429,87 @@ const UNREADABLE_DIRECTORY = /[$`*?[{}]|^~/;
  * @returns {{ words: string[], chdir: string | null }[]} `words`: a tail of `words`
  */
 export function launchedCommands(words) {
+  return walkLaunchers(words).starts;
+}
+
+/**
+ * One walk, so that starts and texts agree on which word is an option of the launcher.
+ * @param {readonly string[]} words
+ * @returns {{ starts: { words: string[], chdir: string | null }[], texts: LauncherText[] }}
+ */
+function walkLaunchers(words) {
   /** @type {Map<number, string | null>} */
   const starts = new Map();
   const read = new Set();
+  /** @type {Set<number>} */
+  const joined = new Set();
+  /** @type {LauncherText[]} */
+  const texts = [];
   const open = launcherAt(words, 0, null);
   for (let next = open.pop(); next !== undefined; next = open.pop()) {
     if (next.start) {
+      // Before the check on a start seen already: another reading can reach it without `-c`.
+      if (next.joined) joined.add(next.at);
       if (starts.has(next.at)) continue;
       starts.set(next.at, next.outer);
       open.push(...launcherAt(words, next.at, next.outer));
     } else {
-      const key = `${next.name} ${next.phase} ${next.at}`;
+      const key = `${next.name} ${next.phase} ${next.at} ${next.joined} ${next.guess}`;
       if (read.has(key)) continue;
       read.add(key);
+      texts.push(...optionText(words, next));
       // Reversed: the last one pushed is read first.
       open.push(...readingsAfter(words, next).reverse());
     }
   }
-  return [...starts].sort(([one], [other]) => one - other).map(([at, chdir]) => ({ words: words.slice(at), chdir }));
+  for (const at of joined) {
+    const from = words.slice(at);
+    texts.push({ from, text: from.join(' '), chdir: starts.get(at) ?? null });
+  }
+  const sorted = [...starts].sort(([one], [other]) => one - other);
+  return { starts: sorted.map(([at, chdir]) => ({ words: words.slice(at), chdir })), texts };
+}
+
+/** The long option of a launcher whose value goes to a shell; `-c` is the short one. */
+const TEXT_OPTIONS = new Map([['npx', '--call'], ['npm', '--call'], ['mise', '--command']]);
+// Options of npx and npm without a value: a `-c` behind the word after them belongs to the program, not to npm.
+const NPM_NO_VALUE = new Set(['--prefer-offline', '--prefer-online', '--offline', '--ignore-scripts', '--force', '-f', '--legacy-peer-deps', '--verbose']);
+
+// A cluster of short options with a `c` in it, whatever the other letters are.
+const C_CLUSTER = /^-[a-zA-Z]*c[a-zA-Z]*$/;
+
+/**
+ * What the option in this word gives to a shell: the next word, or a text in the word itself.
+ * @param {string} name @param {string} word
+ * @returns {{ next: boolean, attached?: string | undefined }}
+ */
+function textIn(name, word) {
+  const long = TEXT_OPTIONS.get(name) ?? '';
+  const npm = long === '--call';
+  // npm takes `-call` for `--call`.
+  const full = npm && /^-call(?:=|$)/.test(word) ? `-${word}` : word;
+  if (full === long) return { next: true };
+  if (full.startsWith(`${long}=`)) return { next: false, attached: full.slice(long.length + 1) };
+  // npm reads a cluster letter by letter and `c` takes the next word; mise takes what stands behind the `c`.
+  if (npm && C_CLUSTER.test(full)) return { next: true };
+  const rest = (npm ? /^-c(.+)$/s : /^-[a-zA-Z]*?c(.*)$/s).exec(full)?.[1];
+  if (rest === '') return { next: true };
+  return { next: false, attached: rest?.replace(/^=/, '') };
+}
+
+/**
+ * The text that the option at this place gives to a shell: the next word, or attached.
+ * @param {readonly string[]} words @param {Extract<Reading, { start: false }>} place
+ * @returns {LauncherText[]}
+ */
+function optionText(words, place) {
+  if (!TEXT_OPTIONS.has(place.name) || place.guess) return [];
+  const word = words[place.at] ?? '';
+  const chdir = directoryAt(place);
+  const { next, attached } = textIn(place.name, word);
+  const text = next ? words[place.at + 1] : attached;
+  if (text === undefined) return [];
+  return [{ from: [next ? text : word], text, chdir }];
 }
 
 /**
@@ -1415,6 +1526,12 @@ function launcherAt(words, from, chdir) {
     // With a name, the command starts at the keyword behind it; a name is no keyword itself.
     const named = !SLEUTELWOORDEN.has(words[at + 1] ?? '') && SLEUTELWOORDEN.has(words[at + 2] ?? '');
     const start = at + (named ? 2 : 1);
+    return start < words.length ? [{ start: true, at: start, outer: split.chdir }] : [];
+  }
+  // A start next to the whole command and no launcher of `splitCommand`, which would drop `builtin` and so release what
+  // is refused behind it today.
+  if (name === 'builtin') {
+    const start = at + (words[at + 1] === '--' ? 2 : 1);
     return start < words.length ? [{ start: true, at: start, outer: split.chdir }] : [];
   }
   const launcher = PACKAGE_LAUNCHERS.get(name);
@@ -1447,7 +1564,7 @@ function directoryAt({ outer, own }) {
 function afterWord(word, place) {
   const phase = phaseAfter(word, place.phase);
   if (phase === null) return [];
-  if (phase === 'start') return [{ start: true, at: place.at, outer: directoryAt(place) }];
+  if (phase === 'start') return [{ start: true, at: place.at, outer: directoryAt(place), joined: place.joined === true }];
   return [{ ...place, at: place.at + 1, phase }];
 }
 
@@ -1492,11 +1609,29 @@ function afterOption(words, place) {
   // The `--` of `mise exec` ends its tools; no option takes it as a value.
   const takesNext = !(place.phase === 'tools' && next === '--');
   const separate = attached === null && takesNext;
-  if (kind === null || (kind === 'flag' && isBoolean(next))) return separate ? [skip(1), skip(2)] : [skip(1)];
+  if (kind === null || (kind === 'flag' && isBoolean(next))) return bothReadings(words, place, separate);
   if (kind === 'flag') return [skip(1)];
   const used = separate ? 2 : 1;
   if (kind === 'value') return [skip(used)];
   return [skip(used, literalDirectory(attached ?? next))];
+}
+
+/**
+ * The two readings of an option that may or may not take the next word, the one without a value first.
+ * @param {readonly string[]} words @param {Extract<Reading, { start: false }>} place
+ * @param {boolean} separate there is a next word it can take
+ * @returns {Reading[]}
+ */
+function bothReadings(words, place, separate) {
+  const word = words[place.at] ?? '';
+  // `pnpm exec -c`, in front of or behind `exec`, is in no table: from here on the start is read as joined. The other
+  // reading gives no text of its own, because this `-c` takes no value.
+  const pnpm = place.name === 'pnpm' || place.name === 'pnpx';
+  const shellMode = pnpm && (/^--shell-mode(?!=false$)(?:=|$)/.test(word) || C_CLUSTER.test(word));
+  const one = { ...place, at: place.at + 1, joined: place.joined === true || shellMode };
+  if (!separate) return [one];
+  const taken = TEXT_OPTIONS.get(place.name) === '--call' && NPM_NO_VALUE.has(word) && !isBoolean(words[place.at + 1]);
+  return [one, { ...place, at: place.at + 2, guess: place.guess === true || taken }];
 }
 
 /** @param {string | undefined} word */
@@ -1525,4 +1660,139 @@ function packageOption({ flags, values, dirs = '' }, word) {
   if (has(dirs, name)) return { kind: 'dir', attached };
   if (has(values, name)) return { kind: 'value', attached };
   return { kind: has(flags, name) ? 'flag' : null, attached };
+}
+
+export const SHELLS = new Set(['bash', 'rbash', 'sh', 'ash', 'dash', 'zsh', 'ksh', 'mksh']);
+// The long options of bash. In front of its first short option it takes each with one dash too.
+const BASH_LONG_OPTIONS = new Set([
+  'debug', 'debugger', 'dump-po-strings', 'dump-strings', 'help', 'init-file', 'login', 'noediting', 'noprofile', 'norc',
+  'posix', 'pretty-print', 'protected', 'rcfile', 'restricted', 'rpm-requires', 'verbose', 'version', 'wordexp',
+]);
+// The role gate judges at most this many different texts per command (spec guard-text-commands).
+export const MAX_TEXTS = 32;
+// A script file under these is the input of the shell, also written as `//dev/…` or `../../dev/…`.
+const INPUT_DEVICE = /^(?:\/|(?:\.\.\/)+)(?:dev|proc)\//;
+
+/**
+ * The here-texts that a shell in this segment can read: its own, those behind the groups around it and `stdin`; its own
+ * can be on another descriptor. Each once, and one more than the gate judges: a shell with that many is refused.
+ * @param {Pick<Command, 'here' | 'group'>} segment @param {readonly HereText[]} [stdin] around the text the segment is in
+ * @returns {readonly HereText[]}
+ */
+export function hereRead({ here = [], group = [] }, stdin = []) {
+  const each = new Map([...here, ...group, ...stdin].map((one) => [`${one.sure} ${one.text}`, one]));
+  return [...each.values()].slice(0, MAX_TEXTS + 1);
+}
+
+/**
+ * The texts that one segment hands to a shell (spec guard-text-commands). `sure`: the shell around it fills in nothing
+ * more. `sameShell`: the text runs in this shell, so a `cd` in it stays.
+ * @typedef {{ text: string, chdir: string | null, sure: boolean, sameShell: boolean }} HandedText
+ * @param {Pick<Command, 'words' | 'expanded' | 'here' | 'group'>} segment
+ * @param {readonly HereText[]} [stdin] see `hereRead`
+ * @returns {HandedText[]}
+ */
+export function handedTexts(segment, stdin = []) {
+  const { words, expanded = [] } = segment;
+  /** @param {readonly string[]} from */
+  const sureOf = (from) => !from.some((word) => expanded.includes(word));
+  const { starts, texts } = walkLaunchers(words);
+  /** @type {HandedText[]} */
+  const found = texts.map(({ from, text, chdir }) => ({ text, chdir, sure: sureOf(from), sameShell: false }));
+  const read = hereRead(segment, stdin);
+  for (const start of [{ words: [...words], chdir: null }, ...starts.slice(0, MAX_LAUNCHED)]) {
+    const { argv, chdir } = splitCommand(start.words, start.chdir);
+    const [word = '', ...args] = argv;
+    const program = programName(word);
+    for (const { text, from } of SHELLS.has(program) ? shellTexts(args, read) : [])
+      found.push({ text, chdir, sure: from !== null && sureOf(from), sameShell: false });
+    for (const { text, from } of SAME_SHELL_TEXTS.get(program)?.(args) ?? [])
+      found.push({ text, chdir, sure: sureOf(from), sameShell: true });
+  }
+  return found;
+}
+
+/**
+ * The programs that run a text in their own shell: per program the text and the words it comes from.
+ * @type {ReadonlyMap<string, (args: string[]) => { text: string, from: string[] }[]>}
+ */
+const SAME_SHELL_TEXTS = new Map([
+  ['eval', evalTexts],
+  ['trap', trapTexts],
+  ['alias', aliasTexts],
+]);
+
+/** @param {string[]} args */
+function evalTexts(args) {
+  const from = args[0] === '--' ? args.slice(1) : args;
+  return from.length > 0 ? [{ text: from.join(' '), from }] : [];
+}
+
+/** `-`, an empty word and an option of trap give no command. @param {string[]} args */
+function trapTexts(args) {
+  const ended = args[0] === '--';
+  const action = args[ended ? 1 : 0] ?? '';
+  if (action === '' || action === '-' || (!ended && action.startsWith('-'))) return [];
+  return [{ text: action, from: [action] }];
+}
+
+/** @param {string[]} args */
+function aliasTexts(args) {
+  return args.filter((arg) => arg.indexOf('=') > 0).map((arg) => ({ text: arg.slice(arg.indexOf('=') + 1), from: [arg] }));
+}
+
+/**
+ * The text of a shell: the word behind its options with `c`, otherwise what it reads when it has no script file.
+ * @param {string[]} args @param {readonly HereText[]} read
+ * @returns {{ text: string, from: string[] | null }[]} `from` null: a here-text that the shell around it still fills in
+ */
+function shellTexts(args, read) {
+  // Behind a short option, and in other shells, bash's `-rcfile` is a cluster with a `c`: then both readings count.
+  const readings = args.some(isOneDashLong) ? [true, false] : [true];
+  return readings.flatMap((long) => textsOf(shellOptions(args, long), read));
+}
+
+/**
+ * @param {{ command: boolean, input: boolean, operand: string | undefined }} options @param {readonly HereText[]} read
+ * @returns {{ text: string, from: string[] | null }[]}
+ */
+function textsOf({ command, input, operand }, read) {
+  if (command) return operand === undefined ? [] : [{ text: operand, from: [operand] }];
+  if (operand !== undefined && !input && !INPUT_DEVICE.test(path.posix.normalize(operand))) return [];
+  return read.map(({ text, sure }) => ({ text, from: sure ? [] : null }));
+}
+
+/**
+ * The options of a shell, up to `-`, `--` or the first word without `-` or `+`: whether one has `c` or `s`, and the word
+ * behind them. Each `o` and `O` takes the next word, unless that one is an option.
+ * @param {readonly string[]} args @param {boolean} long whether a long option with one dash is read as one
+ */
+function shellOptions(args, long) {
+  let command = false;
+  let input = false;
+  let at = 0;
+  for (; at < args.length; at += 1) {
+    const word = args[at] ?? '';
+    if (word === '--' || word === '-') return { command, input, operand: args[at + 1] };
+    if (!/^[-+]/.test(word)) break;
+    if (word.startsWith('--') || (long && isOneDashLong(word))) {
+      if (/^--?(?:rcfile|init-file)$/.test(word)) at += 1;
+      continue;
+    }
+    command ||= word.includes('c');
+    input ||= word.startsWith('-') && word.includes('s');
+    at += valuesTaken(word, args.slice(at + 1));
+  }
+  return { command, input, operand: args[at] };
+}
+
+/** @param {string} word */
+function isOneDashLong(word) {
+  return word.startsWith('-') && BASH_LONG_OPTIONS.has(word.slice(1));
+}
+
+/** How many of the next words the `o` and `O` in this option take. @param {string} word @param {readonly string[]} rest */
+function valuesTaken(word, rest) {
+  const options = word.match(/[oO]/g) ?? [];
+  return options.reduce((used) => (/^[-+]/.test(rest[used] ?? '-') ? used : used + 1), 0);
 }

@@ -42,7 +42,7 @@ export interface OrdinaryRow {
   readonly app: FourVerdicts;
 }
 
-export const SPECS: readonly string[] = ['guard-hard-core', 'guard-package-launchers'];
+export const SPECS: readonly string[] = ['guard-hard-core', 'guard-package-launchers', 'guard-text-commands'];
 
 export const KIT_TEXTS: Readonly<Record<string, string>> = {
   K1: 'push to main is forbidden; open a PR',
@@ -434,6 +434,41 @@ const LAUNCHED: readonly HardCoreRow[] = behindLaunchers(
   ),
 );
 
+/** Spec guard-text-commands: a command that a shell gets as text. */
+const asText = <T extends { readonly spec: string }>(rows: readonly T[]): T[] =>
+  rows.map((row) => ({ ...row, spec: 'guard-text-commands' }));
+
+const TEXTS: readonly HardCoreRow[] = asText([
+  ...refused({ category: 'main', id: 'git-command', text: 'K1', nr: '#12' }, [
+    "eval 'git push origin main'",
+    "bash -c 'git push origin main'",
+    "bash -lc 'git push origin main'",
+    "bash <<<'git push origin main'",
+    "trap 'git push origin main' EXIT",
+    "alias g='git push origin main'",
+    `bash -c "eval 'git push origin main'"`,
+  ]),
+  ...refused({ category: 'unreadable', id: 'indirect-command', text: 'K23', nr: '#12' }, [
+    'bash <<<"$X"',
+    'trap "rm -f $X" EXIT',
+  ]),
+  ...differs(
+    {
+      reason: 'app-asks',
+      category: 'main',
+      kit: byId('git-command'),
+      app: [{ verdict: 'ask' }, { verdict: 'ask' }, { verdict: 'deny' }],
+    },
+    [
+      "bash +c 'git push origin main'",
+      "npx -c 'git push origin main'",
+      "npm exec --call='git push origin main'",
+      "pnpm exec -c 'git push origin main'",
+      "mise exec -c 'git push origin main'",
+    ],
+  ),
+]);
+
 export const HARD_CORE: readonly HardCoreRow[] = [
   ...SECRETS,
   ...PUSH,
@@ -445,6 +480,7 @@ export const HARD_CORE: readonly HardCoreRow[] = [
   ...UNREADABLE,
   ...DIFFERENCES,
   ...LAUNCHED,
+  ...TEXTS,
 ];
 
 // ---------- ordinary work ----------
@@ -583,4 +619,34 @@ export const ORDINARY: readonly OrdinaryRow[] = [
   ),
   ...behindLaunchers(ordinary('ADDD', 'QQDD', ['pnpm --filter x lint --fix'])),
   ...behindLaunchers(ordinary('QDDD', 'QQDD', ['mise exec -- pnpm format', 'pnpm exec git config core.pager x'])),
+  // ---------- a command that a shell gets as text (spec guard-text-commands) ----------
+  ...asText(
+    ordinary('AAAD', 'DDDD', [
+      "bash -c 'ls -la src'",
+      "bash -lc 'pnpm lint && pnpm typecheck'",
+      "bash -c 'cd src && ls'",
+      "timeout 5 bash -c 'ls'",
+      "mise exec -- bash -c 'node -v'",
+    ]),
+  ),
+  ...asText(ordinary('AAAD', 'AADD', ['bash scripts/doctor.sh'])),
+  ...asText(
+    ordinary('AAAD', 'QQDD', [
+      'bash -n scripts/doctor.sh',
+      'trap - EXIT',
+      "trap '' INT",
+      'trap cleanup EXIT',
+      'alias',
+      "alias ll='ls -la'",
+      "npx -c 'vitest run'",
+      "npx prettier -c 'src/**/*.ts'",
+      "npx --prefer-offline prettier -c 'src/**/*.ts'",
+      "pnpm exec prettier -c 'src/**/*.ts'",
+      "pnpm exec -c 'vitest run'",
+      "mise exec -c 'node -v'",
+    ]),
+  ),
+  ...asText(ordinary('ADDD', 'DDDD', ["eval 'ls'", "bash <<<'ls'"])),
+  ...asText(ordinary('AADD', 'DDDD', ["trap 'rm -f x.txt' EXIT"])),
+  ...asText(ordinary('QDDD', 'QQDD', ["trap 'kill $PID' EXIT"])),
 ];

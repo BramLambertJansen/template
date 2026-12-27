@@ -52,9 +52,17 @@ no working directory of what follows (`launchedCommands` in `rails/hooks/lib/she
 `rails/hooks/lib/rolhek.mjs`, spec `guard-package-launchers`). An option outside the table of a launcher gives both
 readings, with and without a value (route when that refuses harmless work: `--x=y`). Known limits: the directory is not
 known behind `--filter`, `-r`, `-w` or `--prefix`, or when it holds `$`, a backtick, a glob sign, a brace or a `~` in
-front; `--cwd` counts for `yarn exec` too, while yarn 1 runs that in the current directory; text given to a launcher as an argument is not read; a program outside the table is judged as itself. More than 32
+front; `--cwd` counts for `yarn exec` too, while yarn 1 runs that in the current directory; a program outside the table is judged as itself. More than 32
 launched commands in one segment are refused for every role, so that the hook stays within its time limit (route: split the
 command).
+A command that stands in the line as text for a shell the role gate judges as that command itself, also when such texts are
+nested: `eval`, a shell with `-c` or one that reads a here-string or here-document, `trap`, `alias`, `-c` or `--call` of
+`npx` and `npm exec`, `-c` or `--command` of `mise exec`, and `-c` of `pnpm` (`handedTexts` in `rails/hooks/lib/shell.mjs`,
+`decideCommand` in `rails/hooks/lib/rolhek.mjs`, spec `guard-text-commands`). A text that the shell around it still fills in
+is refused for every role (route: write the text to a file and run that file), as is a text behind `xargs` or `find -exec`
+and more than 32 different texts in one command. `builtin` starts the command behind it. A `cd` in a text for `eval`, `trap`
+or `alias` adds an unknown directory for what follows. A form outside the table in the spec is judged
+as itself.
 Empty words before or between group and action (`gh "" api …`, `gh '' pr review 1`) the role gate skips as gh/cobra
 does, so the same rules apply (`withoutRepo` in `rails/hooks/lib/rolhek.mjs`).
 The role gate also reads each command with a reader that follows quotes, substitutions, here-documents and comments nested in each other as

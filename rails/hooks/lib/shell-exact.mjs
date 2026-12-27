@@ -4,7 +4,7 @@
 
 /** @typedef {import('./shell.mjs').Token} Token */
 /** `inner`: the texts that bash runs as a command of their own, one level deep. @typedef {{ tokens: Token[], inner: string[], unsure: string | null }} Exact */
-/** @typedef {{ delimiter: string, strip: boolean, quoted: boolean }} Heredoc */
+/** `token`: the delimiter, which gets the body. @typedef {{ delimiter: string, strip: boolean, quoted: boolean, token: Token }} Heredoc */
 /**
  * `closes`: the text runs up to the `)` that closes it. `text`: inside double quotes or a here-document, where `'` is an
  * ordinary character; in a here-document `"` too. `list`: inside `name=( … )`. `test`: inside `[[ ]]`. `open`: how
@@ -198,7 +198,7 @@ function skipArithmetic(state, before) {
 }
 
 /** Skips the lines up to the delimiter; without quotes around it bash still runs the substitutions in them. @param {State} state @param {Heredoc} heredoc */
-function skipBody(state, { delimiter, strip, quoted }) {
+function skipBody(state, { delimiter, strip, quoted, token }) {
   const { s } = state;
   const start = state.at;
   let end = s.length;
@@ -214,10 +214,21 @@ function skipBody(state, { delimiter, strip, quoted }) {
     // Bash also ends the body at `EOF)` when that `)` closes the substitution around it.
     if (state.closes && line.startsWith(delimiter) && line.includes(')')) throw new Unsure('a here-document that ends on the line of the `)`');
   }
-  if (quoted) return;
   const body = s.slice(start, end);
+  token.body = hereBody(body, { strip, quoted });
+  if (quoted) return;
   if (body.includes('\\\n')) throw new Unsure('a line continuation in a here-document without quotes around its delimiter');
   readText(newState(body, state.inner, state.depth), 'heredoc');
+}
+
+/**
+ * What a shell reads from a here-document: without quotes around the delimiter the shell around it still fills in `$`
+ * and backticks and takes `\` away, so the body is then not what stands in the line.
+ * @param {string} body @param {{ strip: boolean, quoted: boolean }} heredoc
+ * @returns {{ text: string, sure: boolean }}
+ */
+export function hereBody(body, { strip, quoted }) {
+  return { text: strip ? body.replace(/^\t+/gm, '') : body, sure: quoted || !/[$`\\]/.test(body) };
 }
 
 /**
@@ -397,12 +408,13 @@ function addWord(state, word) {
   tokens.push(word);
 }
 
-/** After `<<` and `<<-` the word is the delimiter of a here-document. @param {State} state @param {{ value: string, raw: string }} word */
-function addHeredoc({ tokens, heredocs }, { value, raw }) {
+/** After `<<` and `<<-` the word is the delimiter of a here-document. @param {State} state @param {Token & { raw: string }} word */
+function addHeredoc({ tokens, heredocs }, word) {
+  const { value, raw } = word;
   const previous = tokens.at(-1);
   if (previous?.kind !== 'op' || !/^<<-?$/.test(previous.value)) return;
   if (!PLAIN_DELIMITER.test(raw)) throw new Unsure('a here-document delimiter that is no plain name');
-  heredocs.push({ delimiter: value, strip: previous.value === '<<-', quoted: /['"\\]/.test(raw) });
+  heredocs.push({ delimiter: value, strip: previous.value === '<<-', quoted: /['"\\]/.test(raw), token: word });
 }
 
 /** Whether bash can still read a keyword or an assignment after these tokens. @param {readonly Token[]} tokens */

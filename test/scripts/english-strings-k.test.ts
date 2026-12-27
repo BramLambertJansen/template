@@ -17,7 +17,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { parseCommands, splitCommand } from '../../rails/hooks/lib/shell.mjs';
+import { handedTexts, parseCommands, splitCommand } from '../../rails/hooks/lib/shell.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import {
   AANVAARD,
@@ -211,8 +211,12 @@ const newRefusal = ({ geval, base, head }: Compared): boolean =>
 const STRICTNESS: Readonly<Record<Verdict['kind'], number>> = { allow: 0, ask: 1, deny: 2 };
 const behindLauncher = (command: string): boolean =>
   parseCommands(command).some(({ words }) => splitCommand(words).closed.length > 0);
+// CHANGED (spec guard-text-commands, R-TEST-02): the head judges the command that a command hands to a shell as text,
+// which the base gate did not, so such a case may likewise differ, only as a decision that is at least as strict.
+const handsOverText = (command: string): boolean =>
+  parseCommands(command).some((segment) => handedTexts(segment).length > 0);
 const stricterBehindLauncher = ({ geval, base, head }: Compared): boolean =>
-  behindLauncher(geval.command) &&
+  (behindLauncher(geval.command) || handsOverText(geval.command)) &&
   (STRICTNESS[head.kind] > STRICTNESS[base.kind] ||
     (head.kind === base.kind && head.deny >= base.deny && head.ask >= base.ask));
 
