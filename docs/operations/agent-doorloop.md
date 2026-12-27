@@ -361,8 +361,10 @@ push and PR creation belong to the main session. The existing safe branch cleanu
 **In a cloud session** (spec `cloud-pr-route`, ADR 0061 and 0078 revised): `git commit`, `git push origin HEAD`, `gh api` and
 `pnpm pr:verify` run outside the sandbox, locally and in the cloud. Open the PR with `pnpm pr:create <title-file> <body-file>` (files in `.pr-text/`),
 the same locally and in the cloud (REST). Only when that is
-refused because the branch changes `scripts/`, `rails/` or a host file: in the cloud, open the PR there with `mcp__github__create_pull_request`, with the working branch as `head` and `main` as `base`. Claude
-Code then asks the owner once per PR (measured, F10 of the spec); if the owner does not approve, report that and try no other route. Read the evidence with
+refused because the branch changes `scripts/`, `rails/` or a host file: in the cloud, open the PR there with `mcp__github__create_pull_request`, with the working branch as `head` and `main` as `base`.
+Only when that tool is not in this session, also not after a tool search: `gh api -X POST "repos/{owner}/{repo}/pulls"` (full form on the
+[card](recepten.md)). For the tool Claude Code asks the owner once per PR (measured, F10 of the spec); a prompt for the command depends on the
+permission mode of the session. If the owner declines a prompt, for either form, report that and try no other route. Read the evidence with
 `pnpm pr:verify <nummer>` or `gh api` (REST). Another form (a pipe, redirect or `&&` after it, `git push -u`,
 `pnpm run test:db`) the role gate refuses with the correct form in the reason (spec `cloud-netwerkvorm`,
 `rails/hooks/lib/rolhek.mjs:2601`). The MCP write tools (`push_files`, `create_or_update_file`, `delete_file`) skip

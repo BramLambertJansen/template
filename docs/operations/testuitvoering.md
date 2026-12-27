@@ -90,7 +90,7 @@ shield is no reason to skip: that test fails. A project without this setup makes
   exit code that is not 0 (`test/setup/skip-reporter.ts:36`). The project `int` does not count.
 - **New cage test:** put the condition visibly in the test file itself, with values only from `vermogen('kooi')`:
   `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)` in the test or a `beforeEach`
-  (`test/scripts/runner-trusted-base.test.ts:176`), `test.skipIf(…)` with `test.each` (`test/rails/ci-scan.test.ts:52`), or
+  (`test/scripts/runner-trusted-base.test.ts:176`), `test.skipIf(…)` with `test.each` (`test/rails/ci-scan.test.ts:92`), or
   the same skip line in the local helper function that starts the cage.
 
 Locally green with the `⚠` line is therefore no evidence for the cage and role gate tests; only CI is (`pnpm pr:verify`).

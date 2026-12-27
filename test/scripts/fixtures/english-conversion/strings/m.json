@@ -1032,7 +1032,7 @@
     },
     {
       "file": "test/hooks/claude-versie.test.ts",
-      "text": "rolhek-dicht/AC-3: the minimum version is 2.1.295",
+      "text": "rolhek-dicht/AC-3: the minimum version is 2.1.314",
       "class": "other-track",
       "owner": "phase-8"
     },

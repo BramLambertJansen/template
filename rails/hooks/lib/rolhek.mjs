@@ -268,19 +268,26 @@ function kitScript(script) {
 }
 
 /**
- * The fallback of `pr:create` (spec github-route): MCP in the cloud, else one terminal command for the owner. A head that
- * is not a plain word never goes into that command (git allows `$(…)` in a branch name): then no fallback.
+ * The fallback of `pr:create` (spec github-route): in the cloud the MCP tool, or a `gh api` command for a session without
+ * that tool; else one terminal command for the owner. A head that is not a plain word never goes into either command
+ * (git allows `$(…)` in a branch name): then no fallback.
  * @param {Uitvraag} vraag
  */
 function createUitweg({ ctx, args }) {
   const [title = '', body = '', head = ctx.branch ?? ''] = args.filter((word) => word !== '--draft');
-  const [draftMcp, draftGh] = args.includes('--draft') ? [', draft true', ' --draft'] : ['', ''];
+  const draft = args.includes('--draft');
+  const [draftMcp, draftApi, draftGh] = draft ? [', draft true', ' -F draft=true', ' --draft'] : ['', '', ''];
   const repository = ctx.authority && isPinned(ctx.authority) ? ctx.authority.repository : undefined;
   if (repository === undefined || head === 'HEAD' || !new RegExp(`^${PLAIN_WORD}$`).test(head)) return null;
   const [owner = '', repo = ''] = repository.split('/');
   if (ctx.cloud === true)
     return `Open the PR with mcp__github__create_pull_request (owner ${owner}, repo ${repo}, head ${head}, base main${draftMcp}), ` +
-      `title and body the content of ${title} and ${body}; the owner confirms the permission prompt.`;
+      `title and body the content of ${title} and ${body}; the owner confirms the permission prompt. ` +
+      'Only when that tool is not in this session, also not after a tool search, run as a command of its own: ' +
+      `gh api -X POST "repos/${repository}/pulls" -f head=${head} -f base=main -F title=@${title} -F body=@${body}${draftApi} ` +
+      '--jq .html_url; it prints the PR URL. Whether the owner gets a prompt depends on the permission mode of the session. ' +
+      'This command skips the file rules and the push check: push first. ' +
+      'Write the title file without a closing newline, because GitHub keeps it. A declined prompt is a stop.';
   return `The owner runs in ${ctx.root}, in a terminal: gh pr create --repo ${repository} --head ${head} --base main ` +
     `--title "$(cat '${title}')" --body-file '${body}'${draftGh}; it prints the PR URL. The owner command skips the file rules.`;
 }
