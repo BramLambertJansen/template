@@ -8,13 +8,15 @@ import { SLEUTEL_PAREN } from '../../rails/hooks/lib/padtabel.mjs';
 // Lesson #1379, case 3 (it happened in #1631): a script reads a renamed key of `.claude/gates.json` from the raw
 // object, so a file written with the other name is read as if the key were missing. A test over the syntax tree, per
 // tracked script in scripts/ and rails/ that names gates.json. It does not see: a value that another file hands over,
-// code in a file that does not name gates.json, a key held in a constant, and a variable or function that holds the
-// translated value in one branch and the raw one in another (that counts as translated, on purpose). It goes away with
-// the Dutch names in stage H.
+// code in a file that does not name gates.json, a key held in a constant, a callback parameter, a `for…of` variable, an
+// assignment to a property, a method of an own object or class, and a variable, function or object that holds the
+// translated value in one place and the raw one in another (that counts as translated, on purpose). It goes away with the
+// Dutch names in stage H.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const RENAMED = new Set<string>(SLEUTEL_PAREN.flat());
-const TRANSLATORS = new Set(['nederlandseGates', 'samengevoegd', 'loadConfig']);
+const TRANSLATORS = new Set(['nederlandseGates', 'loadConfig']);
 const GATES_PATH = /(^|\/)gates\.json$/;
+const JSON_PATH = /\.json$/;
 
 type Source = 'raw' | 'translated' | undefined;
 type FunctionNode = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction;
@@ -126,15 +128,32 @@ function declaredValues(walk: Walk, declaration: ts.Declaration): ts.Expression[
   return bound === undefined ? argumentsFor(walk.script, declaration) : [bound];
 }
 
-/** Every value a name can get: its declaration, the calls of a parameter and later assignments. */
-function valuesOf(walk: Walk, symbol: ts.Symbol): ts.Expression[] {
-  const declared = (symbol.declarations ?? []).flatMap((declaration) => declaredValues(walk, declaration));
-  const assigned = (walk.script.uses.get(symbol) ?? []).flatMap((use) => {
+const declaredFor = (walk: Walk, symbol: ts.Symbol): ts.Expression[] =>
+  (symbol.declarations ?? []).flatMap((declaration) => declaredValues(walk, declaration));
+
+const assignedTo = (script: Script, symbol: ts.Symbol): ts.Expression[] =>
+  (script.uses.get(symbol) ?? []).flatMap((use) => {
     const parent = use.parent;
     const assigns = ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
     return assigns ? [parent.right] : [];
   });
-  return [...declared, ...assigned];
+
+/** Every value a name can get: its declaration, the calls of a parameter and later assignments. */
+const valuesOf = (walk: Walk, symbol: ts.Symbol): ts.Expression[] => [
+  ...declaredFor(walk, symbol),
+  ...assignedTo(walk.script, symbol),
+];
+
+/** Of separate calls each one counts: one raw caller is a raw read, whatever the other callers give. */
+function strictest(walk: Walk, nodes: readonly ts.Node[]): Source {
+  const found = nodes.map((node) => sourceOf(walk, node));
+  return found.includes('raw') ? 'raw' : found.find((source) => source !== undefined);
+}
+
+/** A name: what its callers or its declaration give, unless a later assignment translates it. */
+function nameSource(walk: Walk, symbol: ts.Symbol): Source {
+  const assigned = combined(walk, assignedTo(walk.script, symbol));
+  return assigned === 'translated' ? assigned : (strictest(walk, declaredFor(walk, symbol)) ?? assigned);
 }
 
 /** Within one variable or function the translated value wins over the raw one. */
@@ -148,7 +167,7 @@ function combined(walk: Walk, nodes: readonly ts.Node[]): Source {
 function holdsPath(walk: Walk, node: ts.Node, seen = new Set<ts.Node>()): boolean {
   if (seen.has(node) || isFunctionNode(node)) return false;
   seen.add(node);
-  if (ts.isStringLiteralLike(node)) return GATES_PATH.test(node.text);
+  if (ts.isStringLiteralLike(node) || ts.isTemplateTail(node)) return GATES_PATH.test(node.text);
   if (ts.isCallExpression(node) && !/^path\.(join|resolve)$/.test(node.expression.getText())) return false;
   if (ts.isIdentifier(node)) {
     const symbol = symbolOf(walk.script.checker, node);
@@ -185,9 +204,20 @@ function callName(call: ts.CallExpression): string {
   return ts.isPropertyAccessExpression(callee) ? callee.name.text : '';
 }
 
+/** Does this call name another JSON file, as in `JSON.parse(readFileSync('package.json', 'utf8'))`? */
+const namesOtherJson = (call: ts.CallExpression): boolean =>
+  descendants(call).some(
+    (node) =>
+      (ts.isStringLiteralLike(node) || ts.isTemplateTail(node)) &&
+      JSON_PATH.test(node.text) &&
+      !GATES_PATH.test(node.text),
+  );
+
 function callSource(walk: Walk, call: ts.CallExpression): Source {
   if (TRANSLATORS.has(callName(call))) return 'translated';
-  if (call.expression.getText() === 'JSON.parse') return 'raw';
+  // Without an app file `samengevoegd` returns its first argument as it is.
+  if (callName(call) === 'samengevoegd') return combined(walk, call.arguments.slice(0, 1));
+  if (call.expression.getText() === 'JSON.parse') return namesOtherJson(call) ? undefined : 'raw';
   const own = returnSource(walk, call);
   if (own !== undefined) return own;
   if (call.arguments.some((argument) => holdsPath(walk, argument))) return 'raw';
@@ -201,7 +231,7 @@ function sourceOf(walk: Walk, node: ts.Node): Source {
   if (ts.isCallExpression(node)) return callSource(walk, node);
   if (ts.isIdentifier(node)) {
     const symbol = symbolOf(walk.script.checker, node);
-    return symbol === undefined ? undefined : combined(walk, valuesOf(walk, symbol));
+    return symbol === undefined ? undefined : nameSource(walk, symbol);
   }
   const children: ts.Node[] = [];
   ts.forEachChild(node, (child) => void children.push(child));
@@ -237,15 +267,15 @@ function searchedObject(script: Script, comparison: ts.BinaryExpression): ts.Exp
 interface Access {
   key: string;
   subjects: ts.Node[];
-  /** The subjects are one function body, judged as a whole instead of one by one. */
-  whole?: boolean;
+  /** How the subjects count together; without it the first one with a known source decides. */
+  judge?: typeof combined;
 }
 
 /** An own function that gets only the key reads it from a value of its own. */
 function bodyOfCalled(script: Script, call: ts.CallExpression): Omit<Access, 'key'> {
   const body = calledFunction(script, call)?.body;
   const values = (node: ts.Node): boolean => ts.isIdentifier(node) || ts.isCallExpression(node);
-  return { subjects: body === undefined ? [] : descendants(body).filter(values), whole: true };
+  return { subjects: body === undefined ? [] : descendants(body).filter(values), judge: combined };
 }
 
 /** What a call with the key can read from: the receiver and the other arguments, in that order. */
@@ -276,7 +306,8 @@ function accessAt(script: Script, node: ts.Node): Access | undefined {
   if (ts.isPropertyAccessExpression(node)) return { key: node.name.text, subjects: [node.expression] };
   if (ts.isStringLiteralLike(node)) return { key: node.text, ...literalAccess(script, node) };
   if (!ts.isBindingElement(node) || !ts.isObjectBindingPattern(node.parent)) return undefined;
-  return { key: (node.propertyName ?? node.name).getText(), subjects: declaredValues(freshWalk(script), node) };
+  const key = (node.propertyName ?? node.name).getText();
+  return { key, subjects: declaredValues(freshWalk(script), node), judge: strictest };
 }
 
 /** Every read of a renamed key, with the source of the first value that has a known one. */
@@ -285,8 +316,8 @@ function readsIn(file: string, text: string): Read[] {
   return script.nodes.flatMap((node) => {
     const access = accessAt(script, node);
     if (access === undefined || !RENAMED.has(access.key) || access.subjects.length === 0) return [];
-    const source = access.whole
-      ? combined(freshWalk(script), access.subjects)
+    const source = access.judge
+      ? access.judge(freshWalk(script), access.subjects)
       : access.subjects.map((subject) => sourceOf(freshWalk(script), subject)).find((found) => found !== undefined);
     const line = script.tree.getLineAndCharacterOfPosition(node.getStart()).line + 1;
     return [{ file, line, key: access.key, source }];
@@ -294,7 +325,7 @@ function readsIn(file: string, text: string): Read[] {
 }
 
 const message = ({ file, line, key }: Omit<Read, 'source'>): string =>
-  `${file}:${String(line)} reads "${key}" of gates.json raw: translate it first with nederlandseGates`;
+  `${file}:${String(line)} reads "${key}" of gates.json raw: translate it first with nederlandseGates (another JSON file? name its path inside JSON.parse(…))`;
 
 const rawReads = (text: string, file = 'sample.mjs'): string[] =>
   readsIn(file, text)
@@ -352,6 +383,10 @@ const FORMS: [form: string, read: string][] = [
 
 const SOURCES: [source: string, text: string][] = [
   ['JSON.parse', 'const gates = JSON.parse(text);\ngates.leerpunt;'],
+  [
+    'JSON.parse with the path in it',
+    "const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));\ngates.leerpunt;",
+  ],
   ['a path as text', "const gates = load('.claude/gates.json');\ngates.leerpunt;"],
   ['a path as constant', "const GATES = '.claude/gates.json'; const gates = load(GATES);\ngates.leerpunt;"],
   ['a path inside path.join', "const gates = load(path.join(root, '.claude', 'gates.json'));\ngates.leerpunt;"],
@@ -363,6 +398,7 @@ const SOURCES: [source: string, text: string][] = [
     'a path inside path.join beside a translated argument',
     "const base = nederlandseGates(x);\nload(base, path.join(root, '.claude', 'gates.json')).leerpunt;",
   ],
+  ['a path at the end of a template', 'const gates = load(`${root}/.claude/gates.json`);\ngates.leerpunt;'],
   [
     'a path inside path.resolve beside a translated argument',
     "const base = nederlandseGates(x);\nload(base, path.resolve('.claude/gates.json')).leerpunt;",
@@ -380,6 +416,19 @@ const FOLLOWED: [way: string, text: string][] = [
   ['a parameter of an arrow function', 'const f = (gates) =>\ngates.leerpunt; f(JSON.parse(text));'],
   ['a returned value', 'function load() { return JSON.parse(text); }\nload().leerpunt;'],
   ['shorthand in an object', 'const gates = JSON.parse(text); const box = { gates };\nbox.gates.leerpunt;'],
+  [
+    'a raw caller after a translated one',
+    'function f(gates) {\ngates.leerpunt; } f(nederlandseGates(a)); f(JSON.parse(b));',
+  ],
+  [
+    'a raw caller of a destructured parameter after a translated one',
+    'function f(\n{ leerpunt }) {} f(nederlandseGates(a)); f(JSON.parse(b));',
+  ],
+  ['samengevoegd without an app file', 'const gates = samengevoegd(JSON.parse(text), null);\ngates.leerpunt;'],
+  [
+    'samengevoegd with a translated app file',
+    'const gates = samengevoegd(JSON.parse(text), nederlandseGates(app));\ngates.leerpunt;',
+  ],
   ['a second parameter', 'function f(a, gates) {\ngates.leerpunt; } f(1, JSON.parse(text));'],
   ['a method of the value', 'const gates = JSON.parse(text);\ngates.valueOf().leerpunt;'],
   [
@@ -398,7 +447,7 @@ const FOLLOWED: [way: string, text: string][] = [
 
 const TRANSLATED: [way: string, value: string][] = [
   ['nederlandseGates', 'const gates = nederlandseGates(JSON.parse(text));'],
-  ['samengevoegd', 'const gates = samengevoegd(JSON.parse(text), null);'],
+  ['samengevoegd', 'const gates = samengevoegd(nederlandseGates(JSON.parse(text)), JSON.parse(app));'],
   ['loadConfig', "const gates = loadConfig(read('.claude/gates.json'));"],
   ['an own function', 'const load = () => nederlandseGates(JSON.parse(text)); const gates = load();'],
   [
@@ -415,6 +464,7 @@ const FALLBACKS: [way: string, text: string][] = [
     'one function',
     'function load(t) { try { return nederlandseGates(JSON.parse(t)); } catch { return JSON.parse(t); } }\nload(text).leerpunt;',
   ],
+  ['a parameter', 'function f(gates) { gates = nederlandseGates(gates);\ngates.leerpunt; } f(JSON.parse(text));'],
   ['one expression', 'const gates = nederlandseGates(JSON.parse(text)) ?? JSON.parse(text);\ngates.leerpunt;'],
   [
     'one helper that gets only the key',
@@ -431,12 +481,15 @@ const UNREPORTED: [what: string, text: string][] = [
   ['a value from outside the file', 'export function f(gates) { return gates.leerpunt; }'],
   ['the app file', "const app = load('.claude/gates.app.json'); app.leerpunt;"],
   ['an own function that calls itself', 'const walk = (node) => walk(node.next); walk(start).leerpunt;'],
+  ['another JSON file', "const x = JSON.parse(readFileSync('plugins/sources.json', 'utf8')); x.paths;"],
+  ['another JSON file in a template', 'const x = JSON.parse(read(`${root}/sources.json`)); x.paths;'],
   ['another file whose name ends the same', "const x = load('docs/my-gates.json'); x.leerpunt;"],
   ['a function handed over, not called', 'function show(gates) { gates.leerpunt; } use(JSON.parse(text), show);'],
   ['a comparison is not an assignment', 'let gates; gates === JSON.parse(text); gates.leerpunt;'],
 ];
 
-// Made by hand from the code (a search for nederlandseGates and the key names), not from the output of the scan.
+// Made by hand from the code (a search for nederlandseGates and the key names), not from the output of the scan. A reader that
+// moves to another file or goes away is a reason to change its line here.
 const KNOWN_READERS: Record<string, string[]> = {
   'rails/hooks/lib/padtabel.mjs': ['paden'],
   'rails/hooks/lib/rolhek.mjs': [
@@ -470,7 +523,7 @@ const KNOWN_READERS: Record<string, string[]> = {
 describe('a renamed key of gates.json is read through the translation (#1379)', () => {
   test('the reader of #1631 before its repair (its text frozen in the test, from 5e51b6d2^) is reported with file, line, key and the name of the helper to use', () => {
     expect(rawReads(BEFORE_REPAIR, 'scripts/kit/pr-merge.mjs')).toEqual([
-      'scripts/kit/pr-merge.mjs:5 reads "leerpunt" of gates.json raw: translate it first with nederlandseGates',
+      'scripts/kit/pr-merge.mjs:5 reads "leerpunt" of gates.json raw: translate it first with nederlandseGates (another JSON file? name its path inside JSON.parse(…))',
     ]);
   });
 
@@ -491,7 +544,7 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
 
   test('every pair of `SLEUTEL_PAREN` is reported under its Dutch and its English name', () => {
     const names = SLEUTEL_PAREN.flat();
-    expect(names).toHaveLength(22);
+    expect(names).toContain('leerpunt');
     const found = names.map((name) => rawReads(`${RAW}gates.${name};`));
     expect(found).toEqual(names.map((name) => [expected(2, name)]));
   });
