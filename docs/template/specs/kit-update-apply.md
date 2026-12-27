@@ -69,7 +69,7 @@ In this order; anything else is R1, before `git` starts. The short form stays th
 | `kit-plan-show.mjs` | the entry that shows: only its first and last lines are still its own |
 | `kit-plan-apply.mjs` (new) | the entry that writes: "The commit" |
 | `kit-plan.mjs` | the rule for names, the block on a delete, the order of `generated` |
-| `kit-card.mjs` | `gitBytes()` takes bytes as input too, not only text: the kit ships images |
+| `kit-card.mjs` | `gitBytes()` takes bytes as input too, not only text: the kit ships images. It gets no transport (`GIT_ALLOW_PROTOCOL` empty): a file that a partial clone does not have is an answer that is missing (R13, R14, R16, and "could not finish" in `check:kit`), and git does not fetch it. The launcher's own fetch has its own environment |
 
 ```text
 kit-plan-read.mjs
@@ -265,6 +265,7 @@ This question stops a mistake, not a deliberate detour. The owner reviewing and 
 
 - **kit-update-apply/AC-17** (risk) — Given a new release with a path with a space inside, a space or a dot at the end of a folder or file, `git~1`, `C:`, a zero-width space, `é`, `aux.md` or `COM1`, then N6 in both forms of the command and the git directory is unchanged; each. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-18** (risk) — Given an action on a path that is not plain, then `kit-plan-apply.mjs` ends with 2 and the app is unchanged. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
+- **kit-update-apply/AC-43** (risk) — Given a partial clone of the app without one kit file that the plan needs, and a `core.sshCommand` in it that leaves a mark, then the plan, `--apply` and `check:kit` each refuse as could not finish, and there is no mark; each. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-41** — Given a list in the test with a name for every character and form that the rule allows today, then each is plain. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-42** (risk) — Given two reasons at once, then the first in the order of "The messages": N8 before N1, N1 before N3, N3 before N6, N6 before N4, N4 before N7, N7 before a block; each. Test: `test/scripts/kit-update-apply-names.test.ts` (new)
 - **kit-update-apply/AC-19** — Given the real assembly, then every path in it is plain. Test: `test/scripts/kit-update-ships.test.ts`
@@ -382,7 +383,7 @@ The command fetches both releases from the starter repository and runs the scrip
 
 ## Test plan
 
-**Two PRs.** 2a is the command with its guard and its proof: AC-1 to AC-32 and AC-36 to AC-42 (39). 2b lets everything point to it: AC-33 to AC-35 (3). Between the two `main` is sound: the command works and its own landing document describes it, while the other docs still say less than is true. No kit release goes out before 2b is on `main`, because the message of `check:kit` comes from the release. Ticket 59 says so too.
+**Two PRs.** 2a is the command with its guard and its proof: AC-1 to AC-32 and AC-36 to AC-43 (40). 2b lets everything point to it: AC-33 to AC-35 (3). Between the two `main` is sound: the command works and its own landing document describes it, while the other docs still say less than is true. No kit release goes out before 2b is on `main`, because the message of `check:kit` comes from the release. Ticket 59 says so too.
 The guard is in 2a and not later: from the first commit that can write, it asks.
 
 **Permanent.** The criteria above, offline, on the harness of `test/scripts/kit-update-fixture.ts`. Before the tests the developer puts `kit-plan-read.mjs` and `kit-plan-apply.mjs` there as stubs with the signatures above, and exit code 2. AC-5, AC-29, the last part of AC-16, and the cases with `pnpm` of AC-26 and AC-28 can pass before the build: they guard what must not happen. Only in the kit, with `inTemplate`: AC-19, AC-22, AC-30 to AC-32, AC-34 and AC-35.
