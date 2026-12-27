@@ -21,7 +21,9 @@ Close the three "Known gap" points of R-AUTH-06, each with an integration test t
 | `user` | unchanged | a link of the email change works once |
 | `admin` (MFA) | unchanged | same; a used TOTP code gives no second MFA session |
 
-- Nobody sees whether a code is "already used" or "wrong": both give the same response (no oracle).
+- Nobody sees whether a code is "already used" or "wrong": both give the same response (no oracle). One exception,
+  when the session of the request disappears halfway (account-lifecycle/AC-29): every correct code, used or not, then gives 401
+  `UNAUTHENTICATED`, and only a wrong one `INVALID_CODE`.
 - No API role gets rights on the table; only `auth_service` may execute the claim function.
 
 ## Data changes (with grants)
