@@ -251,11 +251,14 @@ const hostileNames = once(() => {
   const dependencies = { ...kp.PACKAGE.dependencies, [hostile('N')]: '1.0.0', 'left-pad': hostile('V') };
   const scripts = { ...kp.PACKAGE.scripts, [hostile('S')]: 'node s.mjs' };
   const at = scene({
-    old: ku.files({ [PACKAGE_FILE]: kp.shared(withPackage({ scripts, dependencies })) }),
+    // The path is in the old release only, which the new one drops: a new release may hold no such name (N6).
+    old: ku.files({
+      [`docs/${hostile('P')}`]: kp.kit('p\n'),
+      [PACKAGE_FILE]: kp.shared(withPackage({ scripts, dependencies })),
+    }),
     next: ku.published(
       kp.NEW,
       ku.files({
-        [`docs/${hostile('P')}`]: kp.kit('p\n'),
         '.kit/adopted-extensions.json': kp.kit(kp.adopted(hostile('A'))),
         [WORKSPACE_FILE]: kp.shared(kp.WORKSPACE.replace('10080', '20160')),
       }),
