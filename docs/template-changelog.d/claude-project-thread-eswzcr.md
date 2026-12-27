@@ -6,4 +6,4 @@ kind: changed
 
 ### When updating
 
-- Update Claude Code to 2.1.314 or newer before you work in a checkout with `scripts/doctor.sh`; from 2.1.295 to 2.1.313 the script passed before and now fails.
+- Update Claude Code to 2.1.314 or newer before you work in a checkout with `scripts/doctor.sh`; from 2.1.295 to 2.1.313 that script passed before and now fails, and `scripts/bootstrap.sh`, which runs it, stops there.

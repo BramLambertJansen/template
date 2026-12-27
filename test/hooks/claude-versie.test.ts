@@ -18,7 +18,7 @@ describe('rolhek-dicht/AC-3: claudeVersieMelding', () => {
   test.each([
     { geval: 'older', uitvoer: '2.1.294 (Claude Code)', verwacht: TE_OUD('2.1.294') },
     { geval: 'older (minor lower, patch higher)', uitvoer: '2.0.999 (Claude Code)', verwacht: TE_OUD('2.0.999') },
-    { geval: 'older (numeric, not lexical)', uitvoer: '2.1.30 (Claude Code)', verwacht: TE_OUD('2.1.30') },
+    { geval: 'older (two digits in the patch)', uitvoer: '2.1.30 (Claude Code)', verwacht: TE_OUD('2.1.30') },
     { geval: 'older (numeric, not lexical, two digits)', uitvoer: '2.1.40 (Claude Code)', verwacht: TE_OUD('2.1.40') },
     { geval: 'older (without suffix)', uitvoer: '1.9.0\n', verwacht: TE_OUD('1.9.0') },
     { geval: 'older (has onFailure)', uitvoer: '2.1.295 (Claude Code)', verwacht: TE_OUD('2.1.295') },

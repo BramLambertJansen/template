@@ -72,6 +72,6 @@ describe('rolhek-dicht/AC-3: the rulebook', () => {
 
     expect(MIN_CLAUDE_VERSIE).toBe('2.1.314');
     expect(regel).toBeDefined();
-    expect(regel).toContain(MIN_CLAUDE_VERSIE);
+    expect(regel).toContain(`minimum Claude Code ${MIN_CLAUDE_VERSIE}`);
   });
 });

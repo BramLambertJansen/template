@@ -91,7 +91,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     expect(result.calls).toContain('claude');
   });
 
-  test.each(MODI.flatMap((modus) => ['2.1.295', '2.1.313'].map((versie) => ({ ...modus, versie }))))(
+  test.each(MODI.flatMap((modus) => ['2.1.40', '2.1.295', '2.1.313'].map((versie) => ({ ...modus, versie }))))(
     'rolhek-dicht/AC-3: $modus refuses $versie, below the minimum',
     ({ args, stack, versie }) => {
       const result = run(args, { stack, claude: `${versie} (Claude Code)` });
@@ -112,7 +112,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     expect(result.status).toBe(1);
   });
 
-  test.each(MODI.flatMap((modus) => ['2.1.314', '2.1.317'].map((versie) => ({ ...modus, versie }))))(
+  test.each(MODI.flatMap((modus) => ['2.1.314', '2.1.317', '2.1.1000'].map((versie) => ({ ...modus, versie }))))(
     'rolhek-dicht/AC-3: $modus passes at $versie with a ✓ line',
     ({ args, stack, versie }) => {
       const result = run(args, { stack, claude: `${versie} (Claude Code)` });
