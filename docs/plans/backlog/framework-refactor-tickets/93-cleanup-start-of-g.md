@@ -14,8 +14,11 @@ stays has a written reason, so nobody weighs it again without a new fact.
 - [x] Candidate 10, whole files: the test files that only state that something is gone are deleted or cut to the behaviour that stays,
       and ADR 0100 (points 4 and 5) records that a finished removal gets no criterion and no lasting test. What such a test
       also protected moved to a test that names it
-- [ ] Candidate 10, single cases in files that also guard behaviour: gebouwd-zonder-nummer/AC-10 and AC-27 and agent-samenvoegen/AC-6
-      still say that files are gone. They go when their file changes for another reason, with the criterion rewritten under ADR 0100
+- [ ] Candidate 10, single cases in files that also guard behaviour, among others gebouwd-zonder-nummer/AC-10 and AC-11,
+      agent-samenvoegen/AC-6, github-route/AC-14, cloud-pr-route/AC-3, nieuwe-app-script/AC-15 and reviewer-signals/AC-5. They go
+      when their file changes for another reason, with the criterion rewritten under ADR 0100, after a look per case at what it
+      also guards. Of gebouwd-zonder-nummer/AC-27 only the first two cases state a removal: the ones on the status line and
+      the marker stay, because english-conversion-docs/AC-3 rests on them
 - [x] Candidate 7, specs of built features: they stay in `docs/template/specs/`. They do not ship to the starter, and tests,
       other specs and ADRs cite about 157 of them by criterion. Taking them out would break those links and save no reading,
       because an agent opens a spec only by name
