@@ -323,7 +323,7 @@ Drafts and text files (2026-12-23, after the measured run #1668; one PR of its o
 
 - **github-route/AC-23** (risk) — Given the case of AC-6 with `--draft` as the last word, with and without `<branch>`, then
   `pr:create` posts the same PR with `draft: true` and prints the same line; the role gate releases both forms to the main session as in
-  AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX). Test:
+  AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX), in the cloud with draft in both forms. Test:
   `test/scripts/pr-create-draft.test.ts`, `test/hooks/rolhek-github-route-draft.test.ts`
 - **github-route/AC-24** (risk) — Given title and body files directly in an ignored `.pr-text/`, then `pr:create` and `pr:reply`
   accept them; given a file there that is a link, has `nlink` 2, is named `.env*` or `*secret*`, a file in a subdirectory of
@@ -342,13 +342,13 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 - **github-route/AC-26** (risk) — Given the second form, taken by the test from the cloud message of AC-5 and of AC-23 itself (with and
   without `<branch>` and `--draft`), with names outside AC-28, and the `excludedCommands` of the real `.claude/settings.json`, when the main session runs it,
   then the role gate gives no refusal, no question and no allow; when a developer, tester, architect, reviewer or unknown subagent
-  runs it, then it is refused. Test: `test/hooks/rolhek-github-route-second-form.test.ts` (new)
+  runs it, then it is refused. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
 - **github-route/AC-27** (risk) — Given the cloud fallback without a repository from the anchor, or with a checked-out branch that is no plain
   word (detached `HEAD`, a name with a shell character), then `pr:create` is refused with the anchor-check reason and the card line, and the
-  message names neither form of AC-5; a name with a shell character as `<branch>` argument gets the form message of AC-4 instead. Test: `test/hooks/rolhek-github-route-second-form.test.ts` (new)
+  message names neither form of AC-5; a name with a shell character as `<branch>` argument gets the form message of AC-4 instead. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
 - **github-route/AC-28** (risk) — Given the second form with a branch whose last word is `merge` (`claude/merge`), or with a branch
   that names a kit script (`fix/pr-log`), when the main session runs it, then the role gate refuses it with the reason it already has
-  for that word, as the exception to AC-26. Test: `test/hooks/rolhek-github-route-second-form.test.ts` (new)
+  for that word, as the exception to AC-26. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
 - **github-route/AC-29** — Given the paragraph "In a cloud session" of `docs/operations/agent-doorloop.md` and the row "Open PR" of
   `docs/ENVIRONMENT.md`, then each names `mcp__github__create_pull_request` first and then the second form
   (`gh api -X POST "repos/{owner}/{repo}/pulls"`, the rest on the card), the second only when the session has no such tool. Test:
