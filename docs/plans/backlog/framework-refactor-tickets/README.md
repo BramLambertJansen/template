@@ -45,7 +45,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
-| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), except a temporary exception that can go now |
+| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), temporary exception removed |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654; leftovers #1747, #1814) |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |

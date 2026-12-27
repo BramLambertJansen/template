@@ -389,7 +389,9 @@ function yamlValue(text, { at, end, key, line, textual }, out) {
   // A plain or block value is free text in mode units unless its key is code; in mode strings only under a text key.
   const free = out.mode === 'strings' ? textual : !CODE_KEYS.has(key);
   if (at >= end || c === '#') return end;
-  if (c === '|' || c === '>') return { owner: ownerColumn(line), run: key === 'run', free };
+  // A block scalar may carry an anchor (`run: &x |`), and a `run:` script stays shell then.
+  if (/^(?:&[\w-]+[ \t]+)?[|>]/.test(text.slice(at, end)))
+    return { owner: ownerColumn(line), run: key === 'run', free };
   if (c === '"' || c === "'") return yamlQuoted(text, { at, free, run: key === 'run' }, out);
   if ('[{&*!%@`'.includes(c)) return end;
   const comment = /\s#/.exec(text.slice(at, end));
