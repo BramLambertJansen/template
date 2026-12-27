@@ -149,7 +149,7 @@ Everything that is not a fixed line, a checked tag or a number goes in a fence, 
 | 6 | any other square brackets on one line that hold the word `skip`, such as `[skip netlify]` | a space after the bracket | a host that reads such a word skips the deploy of an update |
 | 7 | `skip-checks:` | `skip-checks :` | the same |
 
-Row 1 goes first: `#`, an invisible character and `12` would otherwise become `#12` after row 2 (tried). Afterwards the text holds none of the first forms, and a second `quiet()` changes nothing.
+Row 1 goes first: `#`, an invisible character and `12` would otherwise become `#12` after row 2 (tried). The order of the others changes nothing, and the code does row 3 last. Afterwards the text holds none of the first forms, and a second `quiet()` changes nothing.
 
 **A changed command does not run.** `pnpm add @scope/pkg` and a connection string (`<user>:<word>@<host>`) get a space too. So above the steps stands where the literal text is, and that a command is copied from there. `quiet()` does not try to know a command: what looks like one can also be a mention.
 
