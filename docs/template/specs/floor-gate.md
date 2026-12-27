@@ -124,7 +124,7 @@ n/a: no UI. Gate output has one line per finding:
 | `merge_group` or any event other than `pull_request` | not strict (the repo has no merge queue today) | n/a |
 | No base (`basis.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
 | `.kit/floor.json` is missing on the base | nothing to compare; head is still checked | n/a |
-| The base has only the first eight outcomes (a branch from before ticket 32) | red: the base errors name the two missing outcomes (AC-8). Merge `main` into the branch: its merge-base then has the ten | n/a |
+| The base has only the first eight outcomes (code that expects ten on a branch whose merge-base is from before ticket 32, such as a cherry-pick) | red: the base errors name the two missing outcomes (AC-8). Merge `main` into the branch: its merge-base then has the ten | n/a |
 | A PR adds, removes or renames an outcome | red, also on the push to `main` that lands it: the base has other outcomes than the head code expects, and a `Floor-drop:` line does not lift that. It takes an owner decision and a temporary exception in AC-8, like the one of ticket 32 (#1621) | n/a |
 | `pnpm pr:merge` or `pnpm pr:preflight` runs with code that expects other outcomes than `main` has (such a PR, or a worktree from before it landed) | `floorShape` refuses the list: `pr:merge` gives the "cannot be read: the owner lands it" reason and the preflight counts every file for the owner, also for a PR without a floor file. In an old worktree: merge `main` into the branch and run again | n/a |
 | The PR body names a drop that did not happen | ignored; no error | n/a |
@@ -134,9 +134,9 @@ n/a: no UI. Gate output has one line per finding:
 ## Also affects
 
 For AC-8 (ticket 32): `scripts/kit/floor.mjs`, `scripts/kit/floor-gate.mjs`, spec floor-list and the ticket
-`docs/plans/backlog/framework-refactor-tickets/32-floor-scope-agents-data-access.md` (status and last checkbox). No
-changelog fragment: no release has a floor list with eight outcomes (`template-v0.5.0`, the first with a list, has ten), so
-no app that follows the releases has a base that is refused now. The other readers of the list need no change:
+`docs/plans/backlog/framework-refactor-tickets/32-floor-scope-agents-data-access.md` (status and last checkbox). One
+changelog fragment, because the 0.5.0 entry says that such a base is accepted; no release has a floor list with eight
+outcomes, so no app that follows the releases notices it. The other readers of the list need no change:
 
 - `scripts/kit/pr-merge.mjs`, `scripts/kit/pr-preflight.mjs` and `scripts/kit/route.mjs` check the shape through
   `vloerBestanden`, which already passes only the list.
@@ -171,7 +171,7 @@ on a temp git repo) and AC-7 (the vision page under 60 lines with V1–V14; the 
 gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-vloer.test.ts` gets the AC-5 fixture. The tester writes these first
 (risk work, R-WORK-04). The existing `the check only reports until decision D1` test changes per this spec.
 
-AC-8 (ticket 32) changes these existing tests (R-TEST-02, reason: AC-8 no longer accepts a base with eight outcomes). None
+AC-8 (ticket 32) changes these existing tests (R-TEST-02, reason: AC-8 no longer accepts a base with eight outcomes). Route: ultra, because floor files change. None
 of their titles is in `.kit/floor.json`, so no `Floor-drop:` line is needed.
 
 - `test/rails/floor-gate.test.ts`, the block `a base with the first eight outcomes`: the three tests that accept such a base
@@ -183,6 +183,8 @@ of their titles is in `.kit/floor.json`, so no `Floor-drop:` line is needed.
   eight outcomes misses two stays, under a title that fits.
 - The same file, the CLI on an eight-outcome base: as `pull_request` it exits 1 and prints both lines with
   `check:floor: base `.
+- New in the same file: `floorShape` called with the first eight names as an extra argument still names both missing
+  outcomes, and `scripts/kit/floor.mjs` exports no `FIRST_FLOOR_OUTCOMES`.
 - `test/scripts/guard-shrink.test.ts` (guard-shrink/AC-20) uses `FIRST_FLOOR_OUTCOMES` only as fixture names: it takes
   `FLOOR_OUTCOMES.slice(0, 8)`, so its expected numbers stay the same.
 
