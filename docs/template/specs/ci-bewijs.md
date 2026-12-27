@@ -215,7 +215,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   filter is one `matchesAny(finding.match, [...])` with exactly the two patterns of the local demo values that stand there now, both with `^` at the start. So
   `[[allowlists]]`, `regexTarget` or a third exception makes the test red. Test: `test/rails/scan-hook.test.ts`
 - **ci-bewijs/AC-18** — Given the same two `run` blocks and each of the four events, when betterleaks ends with exit 1, then the block ends with
-  exit 1. Neither job `secrets` has `continue-on-error` or an `if:`. Test: `test/rails/ci-scan.test.ts`
+  exit 1. Neither job `secrets` has `continue-on-error`, an `if:` or a `needs:`, because GitHub counts a skipped required check as passed. Test: `test/rails/ci-scan.test.ts`
 
 ## Edge cases
 

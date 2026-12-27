@@ -157,12 +157,13 @@ test.skipIf(vermogen('kooi').ontbreekt).each(EVENTS)(
 
 test('ci-bewijs/AC-18: nothing in the job secrets skips it or lets a finding pass', () => {
   for (const workflow of WORKFLOWS)
-    expectAbsent(job(workflow), /continue-on-error|^ +(?:- )?if:/m, {
+    expectAbsent(job(workflow), /continue-on-error|^ +(?:- )?(?:if|needs):/m, {
       recognizes: [
         '    continue-on-error: true',
         '        continue-on-error: true',
         '    if: false',
         '      - if: false',
+        '    needs: other',
       ],
       allows: ['          if [ "$EVENT" = "pull_request" ]; then'],
     });
