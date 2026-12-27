@@ -163,6 +163,13 @@ describe('the edges of the attempt', () => {
   test('kit-lesson-marker/AC-3: ordinary text: kit-lesson to filed', () => {
     expect(markersIn('kit-lesson to filed')).toStrictEqual([]);
   });
+
+  test.each(['\u00e9kit-lesson: #1', '\u00e9-kit-lesson: #1', 'kit-lesson to-file\u00e9'])(
+    'kit-lesson-marker/AC-3: ordinary text beside a letter outside ASCII: %s',
+    (text) => {
+      expect(markersIn(text)).toStrictEqual([]);
+    },
+  );
 });
 
 const MEGABYTE = 1024 * 1024;

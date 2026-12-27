@@ -1,5 +1,5 @@
 // Spec kit-lesson-marker: the command `node scripts/kit/lesson-marker.mjs` on real git repositories with a class file.
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -38,9 +38,9 @@ function repository(
   return root;
 }
 
-function run(root: string, searchPath = process.env['PATH']) {
+function run(root: string, searchPath = process.env['PATH'], timeout = 30_000) {
   const env = { ...process.env, PATH: searchPath };
-  const ran = spawnSync(process.execPath, [SCRIPT], { cwd: root, env, encoding: 'utf8', timeout: 30_000 });
+  const ran = spawnSync(process.execPath, [SCRIPT], { cwd: root, env, encoding: 'utf8', timeout });
   return { status: ran.status, stdout: ran.stdout, stderr: ran.stderr };
 }
 
@@ -289,6 +289,19 @@ describe('which git starts', () => {
   });
 });
 
+describe('a PATH without a folder to take git from', () => {
+  test('kit-lesson-marker/AC-18: no git in the app or in a relative or node_modules folder starts', () => {
+    const root = repository(PLAIN);
+    const log = path.join(tempDir(), 'started');
+    for (const folder of ['.', 'tools', 'node_modules/.bin']) notingGit(path.join(root, folder), log, 'exit 1');
+
+    // What the run gives depends on the default path of the system, so only the note is judged.
+    run(root, ['tools', path.join(root, 'node_modules/.bin')].join(path.delimiter));
+
+    expect(existsSync(log)).toBe(false);
+  });
+});
+
 /** Green as it stands, and after `spoil` the could-not-finish line and nothing else. */
 function expectUnfinished(spoil: (root: string) => void): void {
   const root = repository(PLAIN);
@@ -355,6 +368,18 @@ describe('the check could not finish', () => {
       rmSync(path.join(root, 'src/plain.ts'));
       mkdirSync(path.join(root, 'src/plain.ts'));
     });
+  });
+});
+
+describe('a pipe in the place of a tracked file', () => {
+  test('kit-lesson-marker/AC-11: a FIFO ends the run as could not finish', () => {
+    const root = repository(PLAIN);
+    expect(run(root)).toStrictEqual(green(0, 1));
+    rmSync(path.join(root, 'src/plain.ts'));
+    execFileSync('mkfifo', [path.join(root, 'src/plain.ts')]);
+
+    // A read of the pipe would wait for a writer: the short limit turns that into a failure.
+    expect(run(root, process.env['PATH'], 5_000)).toStrictEqual(red(UNFINISHED));
   });
 });
 

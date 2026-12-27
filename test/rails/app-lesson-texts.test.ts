@@ -173,7 +173,11 @@ describe('the marker of a workaround', () => {
   test('kit-lesson-marker/AC-16: AGENTS.md has the rule directly under the one on src/core', () => {
     const lines = read('starter/AGENTS.md').split('\n');
     const core = lines.findIndex((line) => line.startsWith('- `src/core` is closed'));
-    expect(core).toBeGreaterThan(lines.indexOf('## Hard rules'));
+    const heading = lines.indexOf('## Hard rules');
+    expect(heading).toBeGreaterThanOrEqual(0);
+    expect(core).toBeGreaterThan(heading);
+    // No later heading between them: the rule is part of that section.
+    expect(lines.slice(heading + 1, core).filter((line) => line.startsWith('## '))).toStrictEqual([]);
     expect(lines[core + 1]).toBe(
       '- A workaround for a problem of the kit carries the comment `kit-lesson: #<nr>` above it, or `kit-lesson: to-file` while unfiled, and leaves with it (`package.json`: in `keywords`).',
     );

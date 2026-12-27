@@ -66,7 +66,7 @@ Git starts with the `PATH` of `cleanEnvironment()` in `scripts/kit/app-lesson.mj
 - a file with class `kit` or `generated` in the class file. Those explain the marker, or are made again. A file without a class is the app's; `seed` and `merged` are read;
 - Markdown (`.md`, in any case): it is prose, and the marker belongs in code;
 - a binary file;
-- a submodule (mode 160000 in the index) and a symbolic link (mode 120000 in the index, or a link by `lstat` in the worktree). Neither is followed.
+- a submodule (mode 160000 in the index) and a symbolic link (mode 120000 in the index, or a link by `lstat` in the worktree). Neither is followed. Only the path itself is judged: a folder above it that someone replaced by a link in the worktree is read through; git shows that change, and a checkout in CI cannot have it.
 
 A tracked file that is gone from the worktree is passed over. A folder, or anything else that `lstat` calls no regular file, in the place of a tracked file ends the run as could not finish.
 
@@ -179,7 +179,7 @@ Every line starts with `lesson-marker: `. Green goes to stdout, red to stderr. `
 | A second one on a line | `<path>:<line>: a second marker on one line. Give each lesson a line of its own.` | 1 |
 | Git, the class file or a tracked file cannot be read | `the check could not finish, so nothing is proven: git, .kit/classes.json or a tracked file cannot be read. Run it in the checkout of the app; .kit/classes.json must be as it is on main.` | 1 |
 
-`<n>` counts the files that were read. An app folder without git, such as a trial that was just assembled, gives the last line until `git init` and `git add`.
+`<n>` counts the files that were read. An app folder without git, such as a trial that was just assembled, gives the last line until `git init` and `git add`. So does a checkout that belongs to another user, such as a mount in a container: git refuses it, and `gitBytes()` does not read the `safe.directory` of the user.
 
 ## Also affects
 
