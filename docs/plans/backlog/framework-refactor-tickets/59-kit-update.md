@@ -8,9 +8,9 @@
 
 **Status:** cut in four pieces (agreed by the owner on 26 December 2026), each its own PR, all ultra, each with its own plan card and yes:
 
-1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. Built: the plan (#1830) and the command
-2. The command does the update: it all goes well or nothing changes, with the proof from tag N to N+1. Blocked by 1. Its plan card asks who may start it in an app
-3. The PR text says what the owner has to know and do. Blocked by 2
+1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. On `main`: the plan (#1830) and the command (#1831)
+2. The command does the update: it all goes well or nothing changes, with the proof from tag N to N+1. On `main` since 27 December 2026, in two PRs (#1849, #1852)
+3. The PR text says what the owner has to know and do. Next: 2 is on `main`
 4. The two exceptions: `--take-kit`, and removing an adopted addition. Blocked by 2, and built only when first needed (owner, 26 December 2026): the update code comes from the
    new tag, so it also reaches an app that exists by then. Until then an edited kit file blocks, and an adopted addition stays and is named
 
@@ -27,7 +27,7 @@
 
 **Piece 2**
 
-Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command with its guard and proof, 2b the message of `check:kit`, the note of Renovate and the docs. **No kit release goes out before 2b is on `main`.**
+Spec: `../../../template/specs/kit-update-apply.md`. In two PRs: 2a the command with its guard and proof, 2b the message of `check:kit`, the note of Renovate and the docs. **No kit release goes out before 2b is on `main`**; it is since 27 December 2026 (#1849, #1852).
 
 - [x] **The proof:** an app from tag N, with its own edits and a newer migration, goes to N+1 with a changed, a deleted and a renamed kit file, a
       changed seed file and an older kit migration. Zero app files change and the checks are green

@@ -9,8 +9,8 @@ recipe or skill line), per P7.
 
 **Status:** done (#1690)
 
-**Source:** lessons #1102, #1103, #1145, #1208 and #1536. #1101 and #1181 are closed. Pattern: Pocock `triage` (sorting and briefs only). #1252 waits
-for stage G (cleanup candidate 8).
+**Source:** lessons #1102, #1103, #1145, #1208 and #1536. #1101 and #1181 are closed. Pattern: Pocock `triage` (sorting and briefs only). #1252 is
+closed as not planned (27 December 2026).
 
 **Done ahead of 28** (owner, 22 December 2026): #1100 and #1367, together with #1237 from ticket 25.
 
