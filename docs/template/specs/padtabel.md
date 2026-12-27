@@ -20,7 +20,7 @@ Affects the role gate, lane and agent merge (critical), hence this decision PR f
 |---|---|---|
 | every role | reads the level with `feiten.mjs pad <pad>` | — |
 | main session / developer | writes according to the derived level | change `gates.json` without a decision PR |
-| architect, tester, reviewer, docs | write within `schrijfrecht`, checked against the derived gates | write outside `schrijfrecht` |
+| architect, tester, reviewer | write within `schrijfrecht`, checked against the derived gates | write outside `schrijfrecht` |
 | owner | merges the build PR, decides on the fallback | — |
 
 ## Data changes (with grants)

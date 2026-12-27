@@ -147,7 +147,7 @@ On stdout, after the checks:
   main session, from the repo root, with `mergeTrusted` true and without an earlier deny or ask, gives allow. Not trusted or
   outside the root: deny with `pnpm pr:resolve only from the repo root, with mode "niet-kritiek" in the anchor and scripts,
   rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)`. Every subagent (developer, tester,
-  architect, reviewer, docs, unknown): deny with `Only the main session resolves conversations via pnpm pr:resolve (ADR
+  architect, reviewer, unknown): deny with `Only the main session resolves conversations via pnpm pr:resolve (ADR
   0098)`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-8** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Role gate, other forms: deny with ``The resolve script runs only as exactly `pnpm
   pr:resolve <nummer>` (ADR 0098)`` for the same table as for the merge script with `pr-resolve` and `pr:resolve` instead

@@ -299,7 +299,7 @@ describe('app-padtabel/AC-6 role gate on .claude/gates.app.json', () => {
     expect(beslis(config, '.claude/gates.app.json')).toBe('ask');
   });
 
-  test.each(['architect', 'tester', 'reviewer', 'docs'])(
+  test.each(['architect', 'tester', 'reviewer'])(
     'app-padtabel/AC-6: %s may not write .claude/gates.app.json',
     (rol) => {
       expect(beslis(loadConfig(JSON.stringify(RUW)), '.claude/gates.app.json', rol)).toBe('deny');

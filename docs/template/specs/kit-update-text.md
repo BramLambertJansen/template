@@ -441,4 +441,4 @@ The owner has not decided the three below. They follow the recommendation of the
 
 - **OV-1 ✅ by recommendation** — The ticket says that the PR text has the release notes between the tags. The text has only the part that says what an app must do, whole, and points to the rest in `.kit/release-notes.md` on the same branch. The notes of 0.5.0 alone are 107 KB, more than a PR can hold, and a long text hides the steps of the owner.
 - **OV-2 ✅ by recommendation** — The guard of an app refuses `starter/scripts/github-ruleset.mjs` to agents, also after a question. The setup already gives this step to the owner. It costs the owner one command in a terminal, only at a release that changes the ruleset.
-- **OV-3 ✅ by recommendation** — 3a and 3b come before the first real update, 3c and 3d when there is a reason: a change in `db/init`, and the marker of ticket 61.
+- **OV-3 ✅ by recommendation** — 3a and 3b come before the first real update, 3c and 3d when there is a reason: a change in `db/init`, and the first marker of a lesson in an app.

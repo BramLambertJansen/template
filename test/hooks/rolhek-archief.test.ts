@@ -61,7 +61,6 @@ const ROLLEN = [
   ['developer', 'developer'],
   ['tester', 'tester'],
   ['reviewer', 'reviewer'],
-  ['docs', 'docs'],
 ] as const;
 
 describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s changes an archived ADR', (rol, agent) => {
@@ -72,20 +71,20 @@ describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s changes an archived A
     const nummer = pad.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
     const tekst = `# ${nummer} — Old\n\n${regel}\n\n## Besluit\n\nSomething else.\n`;
     const melding = run(write(pad, tekst, agent)).deny.join('\n');
-    // tester, reviewer and docs are already refused by their role rule (docs/adr is not their path), no A4 message.
-    if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
+    // tester and reviewer are already refused by their role rule (docs/adr is not their path), no A4 message.
+    if (!['tester', 'reviewer'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
   });
 
   test('compacte-kennisbasis-rails/AC-2 Edit of the content: refused with A4_MELDING', () => {
     const melding = run(edit(VERVALLEN, ['Something.', 'Something else.'], agent)).deny.join('\n');
-    if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
+    if (!['tester', 'reviewer'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
   });
 
   test('compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MELDING', () => {
     const melding = run(edit(VERVALLEN, ['vervallen', 'voorgesteld'], agent)).deny.join('\n');
-    if (!['tester', 'reviewer', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
+    if (!['tester', 'reviewer'].includes(rol)) expect(melding).toContain(A4_MELDING);
     else expect(melding).not.toBe('');
   });
 });

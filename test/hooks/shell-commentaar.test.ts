@@ -71,7 +71,7 @@ describe('rolhek-herstel/AC-4: a comment starts at the start of a word', () => {
     expect(verdict(tekst)).toBe('ask');
   });
 
-  test.each(['developer', 'tester', 'docs'])('rolhek-herstel/AC-4: %s refuses every form', (agent) => {
+  test.each(['developer', 'tester'])('rolhek-herstel/AC-4: %s refuses every form', (agent) => {
     const uitslagen = VORMEN.map(({ naam, tekst }) => ({ naam, uitslag: verdict(tekst, agent) }));
     expect(uitslagen).toEqual(VORMEN.map(({ naam }) => ({ naam, uitslag: 'deny' })));
   });
@@ -103,7 +103,7 @@ describe('rolhek-herstel/AC-4: a comment starts at the start of a word', () => {
   test('rolhek-herstel/AC-4: a substitution behind a false heredoc in ${…}: main session asks', () => {
     expect(verdict(B3)).toBe('ask');
   });
-  test.each(['developer', 'tester', 'docs'])(
+  test.each(['developer', 'tester'])(
     'rolhek-herstel/AC-4: a substitution behind a false heredoc in ${…}: %s refuses',
     (agent) => {
       expect(verdict(B3, agent)).toBe('deny');
@@ -167,7 +167,7 @@ describe('rolhek-leerpunten/AC-4: regression, the reader keeps what the reader o
     expect(verdictIn(VALSE_HEREDOC, '', '/repo')).toBe('ask');
   });
 
-  test.each(['developer', 'tester', 'docs'])(
+  test.each(['developer', 'tester'])(
     'rolhek-leerpunten/AC-4: a substitution behind a false heredoc in ${…}: %s refuses',
     (agent) => {
       expect(verdictIn(VALSE_HEREDOC, agent, '/repo')).toBe('deny');

@@ -49,7 +49,7 @@ const BODY = '--title "Lesson: Repeated manual work: x" --body "### Kind"';
 const leerpunt = (repoFlag = `--repo ${REPO}`, labels = '--label leerpunt') =>
   `gh issue create ${repoFlag} ${labels} ${BODY}`;
 
-const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs', 'Explore'];
+const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'Explore'];
 
 /** Refused by the replacement and by no other rule, without a question. */
 function expectOnlyReplaced(command: string, agent?: string, context = ctx()) {

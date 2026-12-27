@@ -28,7 +28,7 @@ const SPEC_INHOUD: [string, string, string] = ['Existing kit.', 'Other kit.', sp
 const SPEC_GOEDKEUREN: [string, string, string] = ['status: proposed', 'status: approved', spec('proposed')];
 const ADR_HERSCHRIJVEN: [string, string, string] = ['The decision.', 'Another decision.', adr('accepted')];
 
-const ROLLEN: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer', 'docs'];
+const ROLLEN: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer'];
 const naam = (rol: string | undefined): string => rol ?? 'main session';
 const als = (rol: string | undefined) => (rol === undefined ? {} : { agent_type: rol });
 const perRol = ROLLEN.map((rol) => [naam(rol), rol] as const);
@@ -131,7 +131,7 @@ describe('templateregime/AC-10 role gate: docs/template/specs/ is a spec directo
       ]);
     });
 
-    test.each(['tester', 'reviewer', 'docs'])(
+    test.each(['tester', 'reviewer'])(
       'templateregime/AC-10 the role %s has no write access to the spec directory',
       (rol) => {
         expect(alleen(schrijf(pad, spec('proposed'), rol).deny)).toContain(`role ${rol} may not write <path>`);
@@ -221,7 +221,7 @@ describe.each(MAPPEN)('rolhek-lezen/AC-19 directory $naam ($spec/): the content 
     expect(alleen(wijzig(pad, SPEC_VERVALLEN_INHOUD, 'developer').deny)).toContain(ALLEEN_BESLISROL);
   });
 
-  test.each(['tester', 'reviewer', 'docs'])('rolhek-lezen/AC-19 %s has no write access to a withdrawn spec', (rol) => {
+  test.each(['tester', 'reviewer'])('rolhek-lezen/AC-19 %s has no write access to a withdrawn spec', (rol) => {
     // Base: the same Edit by the architect passes; only the role differs.
     expect(wijzig(pad, SPEC_VERVALLEN_INHOUD, 'architect').deny).toStrictEqual([]);
     expect(wijzig(pad, SPEC_VERVALLEN_INHOUD, rol).deny).not.toStrictEqual([]);
@@ -263,7 +263,7 @@ describe.each(MAPPEN)(
     const pad = `${map.spec}/x.md`;
     const terugGoedgekeurd = spec('approved', 'Other kit.');
 
-    // Only the roles that reach the status check (main session, architect, developer); tester, reviewer and docs get
+    // Only the roles that reach the status check (main session, architect, developer); tester and reviewer get
     // their own message from their write access or from `approvesSpec` (see the report).
     test.each(['main session', 'architect', 'developer'])(
       'rolhek-lezen/AC-19 %s: withdrawn back to approved gives the transition message, without only architect and main session',

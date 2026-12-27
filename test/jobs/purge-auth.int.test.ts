@@ -3,8 +3,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { z } from 'zod';
 import { createPurgeExpired } from '../../src/core/api/auth/purge.ts';
 import { AUTH_RATE_LIMIT_KEEP_SECONDS, MAX_PURGE_BATCH } from '../../src/core/shared/limits.ts';
+import { CORE_JOB_KEYS } from '../../src/core/api/jobs/index.ts';
 import { Browser, createTestApp } from '../auth/harness.ts';
-import { required } from './harness.ts';
+import { holdJobLock, required } from './harness.ts';
 
 // purgeExpired() for better_auth (spec achtergrondtaken, part D: jobs/AC-34 through jobs/AC-38): as auth_service on the pool of
 // Better Auth, in batches under the lock of core.purge_auth. Real database (`pnpm test:db`); what the tests commit they clean up.
@@ -157,7 +158,7 @@ describe('batches (jobs/AC-37)', () => {
 });
 
 describe('two concurrent calls (jobs/AC-38)', () => {
-  test('jobs/AC-38: together they delete every expired row exactly once and no valid row', async () => {
+  test('jobs/AC-38: two calls at once delete at least one full batch, no row twice and no valid row, and the next call clears what they left', async () => {
     const expired = 2 * MAX_PURGE_BATCH + 500;
     await insertSessions('pa-race-', expired, { createdAgo: '2 hours', expiresIn: '-1 minute' });
     await insertSessions('pa-racevalid-', 3, { createdAgo: '1 hour', expiresIn: '1 day' });
@@ -165,8 +166,42 @@ describe('two concurrent calls (jobs/AC-38)', () => {
     const reports = await Promise.all([purgeExpired(), purgeExpired()]);
 
     const deleted = reports.reduce((sum, report) => sum + report.session, 0);
-    expect(deleted).toBe(expired);
+    const left = await countRows('better_auth.session', `id like 'pa-race-%'`);
+    expect(deleted).toBeGreaterThanOrEqual(MAX_PURGE_BATCH);
+    expect(deleted + left).toBe(expired);
+
+    // All tables share one lock: a call busy with another table makes the other call skip the rest of its sessions
+    // until the next round (spec achtergrondtaken, part D). So the two may leave rows; a call on its own takes them all.
+    expect((await purgeExpired()).session).toBe(left);
     expect(await countRows('better_auth.session', `id like 'pa-race-%'`)).toBe(0);
     expect(await countRows('better_auth.session', `id like 'pa-racevalid-%'`)).toBe(3);
   }, 30_000);
+
+  test('jobs/AC-38: a call that finds the lock held deletes nothing in any table, and the next call clears the rows', async () => {
+    await insertSessions('pa-held-', 1, { createdAgo: '2 hours', expiresIn: '-1 minute' });
+    await pool.query(
+      `insert into better_auth.verification (id, identifier, value, "expiresAt")
+       values ('pa-held-verify', 'pa-i-held', 'v', pg_catalog.now() - interval '1 minute')`,
+    );
+    await pool.query(
+      `insert into better_auth."rateLimit" (id, key, count, "lastRequest")
+       values ('pa-held-rl', 'pa-key-held', 1, (extract(epoch from pg_catalog.now()) * 1000)::bigint - 61000)`,
+    );
+    const heldRows = async () => [
+      await countRows('better_auth.session', `id = 'pa-held-1'`),
+      await countRows('better_auth.verification', `id = 'pa-held-verify'`),
+      await countRows('better_auth."rateLimit"', `id = 'pa-held-rl'`),
+    ];
+
+    const holder = await holdJobLock(CORE_JOB_KEYS.purgeAuth);
+    try {
+      expect(await purgeExpired()).toEqual({ session: 0, verification: 0, rateLimit: 0 });
+      expect(await heldRows()).toEqual([1, 1, 1]);
+    } finally {
+      await holder.release();
+    }
+
+    await purgeExpired();
+    expect(await heldRows()).toEqual([0, 0, 0]);
+  });
 });

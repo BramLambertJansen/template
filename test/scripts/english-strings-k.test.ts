@@ -8,6 +8,8 @@
 // as at the base, every refusal of a rule holds a head `FRAGMENT` of that rule (accepted gaps excepted, as in the corpus
 // test), and the number of cases is not lower than `corpusCases` of the fixture (counted at the base). Held in the
 // template like the helper: outside it the checks read nothing (no skipped test).
+// CHANGED (spec shared-agents, OV-4, R-TEST-02): the role docs is gone, so `corpusCases` is 2880 at the base minus its 397
+// cases there: 2483.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
