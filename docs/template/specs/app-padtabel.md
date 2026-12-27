@@ -17,7 +17,7 @@ An app protects its own paths in `.claude/gates.app.json`, a file of the app tha
 |---|---|---|
 | every role | reads the level with `feiten.mjs pad <pad>`, also for an app row | — |
 | main session (in an app) | writes `.claude/gates.app.json` after owner approval (the file is altijdVragen and besluit-pr) | make a template row looser |
-| developer, architect, tester, reviewer, docs | — | write `.claude/gates.app.json` (floor) |
+| developer, architect, tester, reviewer | — | write `.claude/gates.app.json` (floor) |
 | owner | approves the PR with the app file (code owner) | — |
 
 ## The problem

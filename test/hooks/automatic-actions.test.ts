@@ -40,7 +40,7 @@ test.each([
 });
 
 // AC-17: the label helper no longer exists; no role sets a label, not even the main session via gh
-test.each(['', 'developer', 'architect', 'tester', 'docs', 'reviewer', 'Explore'])(
+test.each(['', 'developer', 'architect', 'tester', 'reviewer', 'Explore'])(
   'compacte-kennisbasis-rails/AC-17 role %j sets no label with gh pr edit or gh pr create',
   (role) => {
     expect(action('gh pr edit 123 --add-label bug', role).deny).not.toHaveLength(0);

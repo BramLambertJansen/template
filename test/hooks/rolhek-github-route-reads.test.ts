@@ -158,7 +158,7 @@ describe('what is no free read', () => {
       expectNegativeTable({
         base,
         check: allowed,
-        cases: ['developer', 'tester', 'architect', 'docs', 'reviewer', 'unknown'].map((agent) => ({
+        cases: ['developer', 'tester', 'architect', 'reviewer', 'unknown'].map((agent) => ({
           name: agent,
           change: (read: Attempt) => ({ ...read, agent }),
         })),

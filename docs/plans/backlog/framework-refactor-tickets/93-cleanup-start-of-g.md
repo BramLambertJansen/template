@@ -22,8 +22,10 @@ stays has a written reason, so nobody weighs it again without a new fact.
 - [x] Candidate 7, specs of built features: they stay in `docs/template/specs/`. They do not ship to the starter, and tests,
       other specs and ADRs cite about 157 of them by criterion. Taking them out would break those links and save no reading,
       because an agent opens a spec only by name
-- [ ] Candidate 18, duplicate workflow blocks and the superfluous `.gitkeep` files: own PR
-- [ ] The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: with the work on the guards
+- [x] Candidate 18, duplicate workflow blocks: done with the spec `workflow-shared-steps` (#1841)
+- [ ] Candidate 18, the superfluous `.gitkeep` files that are left, in `.claude/agents`, `.claude/hooks` and `.claude/skills`: protected
+      paths, so they need the owner's yes (`docs/roadmap.md`)
+- [x] The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests (spec `shared-agents`, AC-13 and AC-14)
 
 ## For the owner
 

@@ -7,7 +7,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 const TEXT =
   'The stop hook of a subagent is started only by Claude Code: started by hand it could record a reviewer verdict (spec reviewer-verdict)';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const ROLES = ['', 'developer', 'tester', 'architect', 'docs', 'reviewer', 'unknown'];
+const ROLES = ['', 'developer', 'tester', 'architect', 'reviewer', 'unknown'];
 
 function run(tool: string, input: Record<string, string>, agent: string) {
   return decide(

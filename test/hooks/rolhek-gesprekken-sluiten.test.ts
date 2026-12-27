@@ -52,7 +52,7 @@ function verdict(command: string, opties: Opties = {}) {
   return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
 }
 
-const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'docs'];
+const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer'];
 const ROLLEN = ['hoofdsessie', ...SUBAGENTS];
 const alsRol = (rol: string): Opties => (rol === 'hoofdsessie' ? {} : { agent: rol });
 const weigertMet = (command: string, reden: string, rol: string) =>
@@ -138,7 +138,7 @@ describe('botgesprekken-sluiten/AC-10 delete route closed: changing or deleting 
   // The reviewer may never run `gh api` itself (existing rule, framework §8), so it is not in this list.
   test('botgesprekken-sluiten/AC-10: the main session and the subagent may read a comment: no deny', () => {
     expect(beslis(LEES_OPMERKING).deny).toStrictEqual([]);
-    for (const agent of ['developer', 'tester', 'architect', 'docs']) {
+    for (const agent of ['developer', 'tester', 'architect']) {
       expect(beslis(LEES_OPMERKING, { agent }).deny).toStrictEqual([]);
     }
   });

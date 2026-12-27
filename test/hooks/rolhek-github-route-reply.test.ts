@@ -153,7 +153,7 @@ const OTHER_FORMS = [
   'pnpm run pr:reply 12 34 body.txt',
   'bash -c "pnpm pr:reply 12 34 body.txt"',
 ];
-const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'];
+const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'unknown'];
 
 describe('role gate on another form of pr:reply', () => {
   test.each(OTHER_FORMS)('github-route/AC-4: main session gets the form message (%s)', (command) => {

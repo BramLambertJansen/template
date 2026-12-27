@@ -28,7 +28,7 @@ function run(command: string, role?: string) {
 // github-route/AC-16 (R-TEST-02): the porcelain reads and `gh pr create` are refused for every role (asserted in
 // rolhek-github-route-replaced.test.ts). Cases that test something else use `gh api` or `gh pr close`.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `gh issue` reads are replaced forms too; the cases move to `gh api`.
-const SUBAGENTS = ['developer', 'tester', 'architect', 'docs'];
+const SUBAGENTS = ['developer', 'tester', 'architect'];
 
 const SUBAGENT_DENIED = [
   'gh pr reopen 1',
@@ -790,8 +790,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     doorgelaten(command, [undefined, 'developer', 'tester']);
   });
 
-  test.each([`echo '{a,b}'`])('(b) quoted word is literal for architect and docs: %s', (command) => {
-    doorgelaten(command, ['architect', 'docs']);
+  test.each([`echo '{a,b}'`])('(b) quoted word is literal for the architect: %s', (command) => {
+    doorgelaten(command, ['architect']);
   });
 
   // The spec examples themselves already pass on the current code (no comma for `{`, no class that yields gh); they

@@ -32,7 +32,7 @@ const paths = [
   'pulls/comments/1/.#fragment/../../elsewhere',
 ];
 
-test.each(['', 'developer', 'tester', 'architect', 'reviewer', 'docs'])(
+test.each(['', 'developer', 'tester', 'architect', 'reviewer'])(
   'botgesprekken-sluiten/AC-10: original and normalized comment writes are owner-only for role "%s"',
   (role) => {
     expectNegativeTable({

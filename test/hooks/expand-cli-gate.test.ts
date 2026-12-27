@@ -109,7 +109,6 @@ const ROLES: [string, string | undefined][] = [
   ['developer', 'developer'],
   ['tester', 'tester'],
   ['architect', 'architect'],
-  ['docs', 'docs'],
   ['reviewer', 'reviewer'],
   ['unknown role', 'unknown-role'],
 ];
@@ -405,7 +404,7 @@ describe('english-conversion-expand/AC-20: the issue label allow-list stays Dutc
   test.each(CASES.labels.english)(
     'english-conversion-expand/AC-20: the English label %s is refused for every subagent as the Dutch one is',
     (label) => {
-      for (const agent of ['developer', 'tester', 'reviewer', 'architect', 'docs']) {
+      for (const agent of ['developer', 'tester', 'reviewer', 'architect']) {
         expect(gate(create(label), agent).deny, agent).not.toStrictEqual([]);
         expect(gate(create(label), agent).deny, agent).toStrictEqual(gate(create(CASES.labels.dutch), agent).deny);
       }

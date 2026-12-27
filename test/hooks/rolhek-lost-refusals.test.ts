@@ -26,7 +26,7 @@ const env = {
   netwerkvormen: [...echteNetwerkvormen()],
 };
 
-type Role = 'developer' | 'docs' | 'reviewer';
+type Role = 'developer' | 'architect' | 'reviewer';
 
 function decision(payload: Record<string, unknown>, role?: Role) {
   return decide({ ...payload, ...(role === undefined ? {} : { agent_type: role }) }, env);
@@ -114,12 +114,12 @@ const DENIED: Row[] = [
   { name: 'gh: an alias, and a form with its own script', commands: ['gh alias set x "issue create"', 'gh pr diff 5'] },
   {
     name: 'a subagent formats more than its own files',
-    role: 'docs',
+    role: 'architect',
     commands: ['npx prettier --write src', 'pnpm exec prettier --write .', 'pnpm lint --fix'],
   },
   {
     name: 'a subagent hides a command in eval or xargs',
-    role: 'docs',
+    role: 'architect',
     commands: ['eval "rm .gitmodules"', 'xargs rm < x'],
   },
   { name: 'a developer deletes a spec', role: 'developer', commands: ['rm docs/template/specs/archief/x.md'] },
@@ -168,6 +168,6 @@ describe('refusals that could disappear unseen', () => {
       tool_name: 'Bash',
       tool_input: { command: 'gh api repos/BramLambertJansen/template/pulls/5' },
     };
-    expect([decision(payload).allow, decision(payload, 'docs').allow].map(Boolean)).toEqual([true, false]);
+    expect([decision(payload).allow, decision(payload, 'architect').allow].map(Boolean)).toEqual([true, false]);
   });
 });

@@ -6,10 +6,10 @@
 
 **Lands:** the owner (guard, `starter/**`). Risk work: a separate tester
 
-**Status:** cut in two pieces (agreed by the owner on 26 December 2026), each its own PR, with its own plan card and yes:
+**Status:** done (#1829, #1833), except the try from a real app session (first box). Cut in two pieces (agreed by the owner on 26 December 2026), each its own PR, with its own plan card and yes:
 
 1. An app files a lesson with one command. Ultra. Spec: `../../../template/specs/app-lessons.md`. On `main` since 26 December 2026 (PR #1829)
-2. A workaround carries a marker, with its check. Ultra. Spec: `../../../template/specs/kit-lesson-marker.md`. Built, the owner lands it
+2. A workaround carries a marker, with its check. Ultra. Spec: `../../../template/specs/kit-lesson-marker.md`. On `main` since 27 December 2026 (PR #1833)
 
 **Source:** D27, D30, D50; `../app-updates.md` §11
 

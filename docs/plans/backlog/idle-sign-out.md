@@ -12,7 +12,7 @@ Assumptions: the warning comes 2 minutes beforehand (piece 1); 12 hours stays th
 
 ## Pieces
 
-Piece 1 is on `main` (#1799): [idle-sign-out](../../template/specs/idle-sign-out.md). Piece 2 is built:
+Piece 1 is on `main` (#1799): [idle-sign-out](../../template/specs/idle-sign-out.md). Piece 2 is on `main` too (#1844):
 [stay-signed-in](../../template/specs/stay-signed-in.md).
 
 ```text
@@ -65,7 +65,8 @@ Read on `main` at b789d3b, with Better Auth 1.7.30.
 
 ## For the spec of piece 2
 
-Two cases to settle there, with a recommendation:
+Settled in [stay-signed-in](../../template/specs/stay-signed-in.md): no warning on such a device, and the admin role is judged at every use instead of when it
+changes. The recommendations before that spec were:
 
 - The warning of piece 1 on a device where the choice was made: do not show it.
 - Someone with a long session becomes an admin: end that session. A check at sign-in alone misses it, and R-AUTH-08 does not list a role change.

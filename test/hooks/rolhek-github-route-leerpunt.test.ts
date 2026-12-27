@@ -201,7 +201,7 @@ const OTHER_FORMS = [
   'node scripts/kit/issue-leerpunt.mjs comment 5 body.txt',
   `bash -c "${COMMENT}"`,
 ];
-const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'];
+const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'unknown'];
 
 describe('role gate on another form of issue:leerpunt', () => {
   test.each(OTHER_FORMS)('issue-leerpunt/AC-1: main session gets the form message (%s)', (command) => {

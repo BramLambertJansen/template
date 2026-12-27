@@ -288,7 +288,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   `mcp__claude-code-remote__unsubscribe_pr_activity` give, for the main session and with the real `mcpLezen`, no `ask`, no `deny`
   and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0. Test:
   `test/hooks/rolhek-follow-pr.test.ts`
-- **cloud-netwerkvorm/AC-19** — The same two names give a `deny` for architect, developer, tester, reviewer, docs and an unknown
+- **cloud-netwerkvorm/AC-19** — The same two names give a `deny` for architect, developer, tester, reviewer and an unknown
   subagent, with `is not in mcpLezen` in the reason, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-20** — `mcp__claude-code-remote__send_message`, `mcp__claude-code-remote__subscribe_pr_activity_all`,
   `mcp__claude-code-remote__resubscribe_pr_activity` and `mcp__other__subscribe_pr_activity` give an `ask` for the main session and a
