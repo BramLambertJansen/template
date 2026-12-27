@@ -97,7 +97,7 @@ describe('role gate: branch fallback of pr:create --draft', () => {
         `of its own: gh api -X POST "repos/${OWNER}/${REPO}/pulls" -f head=${head} -f base=main -F title=@title.txt ` +
         `-F body=@body.txt -F draft=true --jq .html_url; it prints the PR URL. Whether the owner gets a prompt depends ` +
         `on the permission mode of the session. This command skips the file rules and the push check: push first. ` +
-        `A declined prompt is a stop. ${CARD}`,
+        `Write the title file without a closing newline, because GitHub keeps it. A declined prompt is a stop. ${CARD}`,
     );
   });
 
