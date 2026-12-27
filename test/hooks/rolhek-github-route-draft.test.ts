@@ -85,6 +85,7 @@ const HEADS = PLACES.flatMap((kind) => [
 ]);
 
 describe('role gate: branch fallback of pr:create --draft', () => {
+  // CHANGED (github-route/AC-23, R-TEST-02): the cloud message names a second form too, with `-F draft=true` (#1785).
   test.each(HEADS)('github-route/AC-23: cloud message with draft true, $kind (<branch>:$given)', ({ kind, given }) => {
     const { dir, root, branch } = changedBranch(kind);
     const head = given === '' ? branch : given.trim();
@@ -92,7 +93,11 @@ describe('role gate: branch fallback of pr:create --draft', () => {
     expect(flat(decision.deny)).toContain(
       `${REFUSED_HERE} Open the PR with mcp__github__create_pull_request (owner ${OWNER}, repo ${REPO}, head ${head}, ` +
         `base main, draft true), title and body the content of title.txt and body.txt; the owner confirms the ` +
-        `permission prompt. ${CARD}`,
+        `permission prompt. Only when that tool is not in this session, also not after a tool search, run as a command ` +
+        `of its own: gh api -X POST "repos/${OWNER}/${REPO}/pulls" -f head=${head} -f base=main -F title=@title.txt ` +
+        `-F body=@body.txt -F draft=true --jq .html_url; it prints the PR URL. Whether the owner gets a prompt depends ` +
+        `on the permission mode of the session. This command skips the file rules and the push check: push first. ` +
+        `Write the title file without a closing newline, because GitHub keeps it. A declined prompt is a stop. ${CARD}`,
     );
   });
 
