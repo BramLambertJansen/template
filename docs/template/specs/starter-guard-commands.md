@@ -247,8 +247,8 @@ The files of part A run the entry point on a real git repository with a local `r
 - **starter-guard-commands/AC-33** (risk) — Given the entry point and a `package.json` that is missing or no JSON object, then a repo script asks with the text for no `package.json`. Test: `test/starter/guard-script-names.test.ts`
 - **starter-guard-commands/AC-34** — Given the entry point and a `package.json` without `scripts`, then a repo script passes. Test: `test/starter/guard-script-names.test.ts`
 - **starter-guard-commands/AC-35** — Given an environment without `scripts`, then `node scripts/kit/pr-merge.mjs 12` passes. Test: `test/starter/guard-script-names.test.ts`
-- **starter-guard-commands/AC-36** (risk) — Every command under "Refused" and "Asks" of part D has the verdict and the texts of the same command with the option in full (for `-I` and the `perl` rows: a deny with `(#16)`). Test: `test/starter/guard-sed-options.test.ts` (new)
-- **starter-guard-commands/AC-37** — Every command under "Stays allowed" of part D passes without a question. Test: `test/starter/guard-sed-options.test.ts` (new)
+- **starter-guard-commands/AC-36** (risk) — Every command under "Refused" and "Asks" of part D has the verdict and the texts of the same command with the option in full (for `-I` and the `perl` rows: a deny with `(#16)`). Test: `test/starter/guard-sed-options.test.ts`
+- **starter-guard-commands/AC-37** — Every command under "Stays allowed" of part D passes without a question. Test: `test/starter/guard-sed-options.test.ts`
 
 ## Edge cases
 
