@@ -1,20 +1,20 @@
 # Repo file
 
-What holds here for the skills of the kit. A skill points here by heading.
+What holds for the kit skills, which point here by heading.
 
 For each skill you follow, also read `docs/app-skills/<skill>.md`: what this app adds. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
 
 ## Facts
 
-Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. What exists: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (the routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens with `node scripts/tokens.mjs`.
+Specs: `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. Existing: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens: `node scripts/tokens.mjs`.
 
 ## Core
 
-`src/core` is closed: an app registers and never edits it. Something missing or wrong there: stop and tell the owner; it changes in the kit.
+`src/core` is closed: an app registers and never edits it. Something missing or wrong there: stop, tell the owner and file a lesson (`.claude/skills/deliver/lessons.md`); it changes in the kit.
 
 ## Routes
 
-"Routes" in `AGENTS.md`. The minimum is what that list asks for, in doubt the higher. The way down: the exception for a small text change under "Ultra" there.
+"Routes" in `AGENTS.md`: its list is the minimum, in doubt the higher. The way down: the small text change under "Ultra" there.
 
 ## Stop rules
 
@@ -22,15 +22,17 @@ Specs are in `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. W
 
 ## Tests
 
-"Tests" and "Routes" in `AGENTS.md`. Run one unit test with `pnpm exec vitest run <file>`, integration and pgTAP with `pnpm test:db`, a browser test with `pnpm ui:check`.
+"Tests" and "Routes" in `AGENTS.md`. Unit: `pnpm exec vitest run <file>`; integration and pgTAP: `pnpm test:db`; browser: `pnpm ui:check`.
 
 ## Pull request
 
-No PR template: the plan card is a section of its own in the PR body file, and the PR states the route.
+No PR template: the plan card is a section of the PR body file; the PR states the route.
 
 ## Issues
 
-`gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title (one line) and body in temporary files. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`.
+For issues of this app; a lesson for the kit goes only through `pnpm issue:leerpunt`.
+
+`gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title (one line) and body in temp files. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`.
 
 ## Landing
 
@@ -38,7 +40,7 @@ No PR template: the plan card is a section of its own in the PR body file, and t
 
 ## Red CI
 
-Find the red job with `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, save its log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`, and read only the lines around `##[error]`.
+The red job: `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, its log: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`; read only the lines around `##[error]`.
 
 ## Conflicts
 

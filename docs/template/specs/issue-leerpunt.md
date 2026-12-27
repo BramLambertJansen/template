@@ -84,7 +84,7 @@ github-route).
 - **issue-leerpunt/AC-1** (risk) — Given the main session under the anchor check of github-route/AC-2, then the exact
   `issue:leerpunt` forms are allowed and other forms get the messages of github-route/AC-4; `.claude/settings.json` holds
   `pnpm issue:leerpunt *` in `excludedCommands`, not in `allow` or `ask`, and no `gh issue` allow rule;
-  `starter/.claude/settings.json` does not name the script, which the starter does not have (2026-12-23, as github-route/AC-14). Test: `test/hooks/rolhek-github-route-leerpunt.test.ts`,
+  `starter/.claude/settings.json` names the script of the app, with rules of its own (app-lessons/AC-30). Test: `test/hooks/rolhek-github-route-leerpunt.test.ts`,
   `test/rails/issue-leerpunt-settings.test.ts`
 - **issue-leerpunt/AC-2** (risk) — Given each replaced form of Reuse and UX, from the main session, a subagent or the
   reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with its replacement verbatim. Test:

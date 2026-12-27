@@ -101,6 +101,7 @@
       "Bash(gh pr checks *)",
       "Bash(gh run list *)",
       "Bash(gh run view *)",
+      "Bash(pnpm issue:leerpunt *)",
       "Bash(pnpm schema:from-ci)"
     ]
   },
@@ -116,6 +117,7 @@
       "git commit *",
       "git push origin HEAD",
       "gh api *",
+      "pnpm issue:leerpunt *",
       "pnpm schema:from-ci"
     ],
     "filesystem": {
