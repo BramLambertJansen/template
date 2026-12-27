@@ -6,7 +6,7 @@
 
 **Lands:** the owner (auth, core, permissions). Risk work (R-WORK-04): a separate tester
 
-**Status:** done. Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779), 4 (AC-23, AC-24 and AC-45 to AC-56, #1798), 5 (AC-25, AC-44 and AC-57 to AC-73, #1806), 6 (AC-26 to AC-28, AC-31 and AC-74 to AC-93, #1812) and 7 (AC-29 and AC-94 to AC-102)
+**Status:** done. Pieces 1 (AC-35 to AC-38, #1773), 2 (AC-39 and AC-39a, #1772), 3 (AC-21, AC-22, AC-33 and AC-40 to AC-43, #1779), 4 (AC-23, AC-24 and AC-45 to AC-56, #1798), 5 (AC-25, AC-44 and AC-57 to AC-73, #1806), 6 (AC-26 to AC-28, AC-31 and AC-74 to AC-93, #1812) and 7 (AC-29 and AC-94 to AC-103, #1823)
 
 **Spec:** `docs/template/specs/account-module.md`, PR 2b to PR 7; what differs from it is under "Changes to the spec" below
 
