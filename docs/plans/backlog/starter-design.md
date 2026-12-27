@@ -87,7 +87,9 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
 - `git`, `gh` and redirect targets refuse a word with `$`, a glob, a brace (as `{a,b}` or `{1..3}`; `@{u}` and
   `HEAD@{1}` are plain) or a line continuation. A writer refuses `$` and asks for a glob in a path that matches nothing
   protected and stays in the worktree (`rm *.log`, `rm -rf dist/*`); the one variable a writer may name is a leading
-  `$TMPDIR`. A `$` in the value of `-m`/`--message` asks (use single quotes or `-F`).
+  `$TMPDIR`. A `$` in the value of `-m`/`--message` asks (use single quotes or `-F`). A bracket in a pattern is read
+  at least as broadly as the shell reads it, and one that the guard does not read exactly counts as anything (spec
+  `starter-guard-brackets`, `starter/hooks/guard.mjs` `bracketClass`).
 - Environment assignments: `NODE_ENV`, `FORCE_COLOR`, `NO_COLOR`, `DEBUG`, `TZ`, `LANG`, `LC_*`, `GIT_PAGER=cat` and
   `PAGER=cat` pass, any other name asks, and the names that change what git, the shell, a path or a loaded library
   means (`TMPDIR`, `HOME`, `XDG_*`, `CDPATH`, `GIT_*`, `LEFTHOOK*`, `PATH`, `IFS`, `GH_*`, `LD_*`, `DYLD_*`,
