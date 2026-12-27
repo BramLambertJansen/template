@@ -54,7 +54,7 @@ node scripts/kit/lesson-marker.mjs && node --max-old-space-size=4096 node_module
 ```
 
 - `lint` is a required check and the pre-push hook runs `pnpm lint`, so the marker is judged in both without a new check name, workflow step or hook. The ruleset stays as it is.
-- `lint` is a tied script already ([check-kit-shared](check-kit-shared.md), AC-40), so `check:kit` keeps the new command in place. The number of tied scripts stays 16.
+- `lint` is a tied script already ([check-kit-shared](check-kit-shared.md), AC-40), so `check:kit` keeps the new command in place. The number of tied scripts does not change.
 - The marker goes first: it is quick, and extra words (`pnpm lint --fix`) still reach ESLint, the last command (tried). When it is red, ESLint does not run in that round.
 - The pre-commit hook starts ESLint itself on the staged files and does not judge the marker.
 

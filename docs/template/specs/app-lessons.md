@@ -308,7 +308,7 @@ Not touched: `starter/scripts/kit/pr-merge.mjs`, `starter/github/CODEOWNERS`, `s
 - The marker `kit-lesson:` and its check ([kit-lesson-marker](kit-lesson-marker.md)), and the list of what an update may remove (the update command).
 - Closing, reopening or labelling from an app; rounds and tokens; a script that searches for a repeat.
 - The same linter on lessons that the kit writes about itself, and on the PR text of an app.
-- `--take-kit`: `kit:update` does not exist yet and gets its line in `lessons.md` when it does.
+- `--take-kit` (ticket 59, piece 4) does not exist yet and gets its line in `lessons.md` when it does.
 - A report over extensions of several apps (D30: only after two real apps).
 
 ## Test plan
