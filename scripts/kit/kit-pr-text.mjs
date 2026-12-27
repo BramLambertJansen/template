@@ -18,15 +18,18 @@ const LIMIT = 60_000;
 const LISTED = 100;
 const LIST_CHARACTERS = 5000;
 const TAG_PREFIX = 'template-v';
+/** The heading of a release, whole, as the generator writes it: an example in a step may hold a part of one. */
+const RELEASE_HEADING = /(?<=^|\n)(?=## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}[ \t\r]*(?:\n|$))/;
 
 /** The forms that GitHub acts on, in the order of the spec: what hides another form goes out first. */
 const MEANINGS = /** @type {const} */ ([
-  [/[^\P{Cc}\n\t]|\p{Cf}|\p{Default_Ignorable_Code_Point}/gu, ''],
+  [/[^\P{Cc}\n\t]|[\p{Cf}\p{Zl}\p{Zp}]|\p{Default_Ignorable_Code_Point}/gu, ''],
   [/#(?=\d)/g, '# '],
   [/gh-(?=\d)/gi, '$& '],
   [/github\.com(?=[/:])/gi, '$& '],
   [/@(?=[a-z0-9])/gi, '@ '],
   [/\[(?=(?:skip ci|ci skip|no ci|skip actions|actions skip)\])/gi, '[ '],
+  [/\[(?! )(?=[^[\]\n]*\bskip\b[^[\]\n]*\])/gi, '[ '],
   [/skip-checks(?=:)/gi, '$& '],
 ]);
 
@@ -91,7 +94,7 @@ function fitting(/** @type {readonly string[]} */ lines, /** @type {number} */ r
 
 /** The sections of the releases newer than `from`, up to and with `to`, the newest first. */
 function releasesBetween(/** @type {string} */ notes, /** @type {string} */ from, /** @type {string} */ to) {
-  const sections = notes.split(/^(?=## \[)/m).flatMap((text) => {
+  const sections = notes.split(RELEASE_HEADING).flatMap((text) => {
     const version = /^## \[(\d+\.\d+\.\d+)\]/.exec(text)?.[1];
     return version === undefined ? [] : [{ version, tag: `${TAG_PREFIX}${version}`, text }];
   });

@@ -191,7 +191,7 @@ New block, with `why` `taken`:
 <path>: the kit drops this file, and this app also has <path of the app>, which a Mac reads as the same file. Rename yours first.
 ```
 
-What `--apply` prints when the branch is made. The sections are those of kit-update, with the same rules; the last two lines stand in place of "This only shows the update…":
+What `--apply` prints when the branch is made. The sections are those of kit-update, with the same rules; the lines from `git switch` on stand in place of "This only shows the update…", and the one on `seed-files.diff` only when there is a difference ([kit-update-text](kit-update-text.md), "Where the text is"):
 
 ```text
 kit:update: <old tag> to <new tag> is on the new branch kit-update/<new tag>, commit <sha>. Your own branch and files are as they were.
@@ -374,11 +374,11 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 4. `pnpm kit:update template-v<x.y.z> --apply`. An agent asks the owner first, every time.
 5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it.
 6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
-7. Open a PR with the text that the command names. When a check is red, the part "When updating" of that text says what the app has to change: a commit of its own on this branch.
-8. The owner lands it. The update is complete when all required checks are green and it is on `main`.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
 ```
+
+Steps 7 and 8, on the PR and on landing it, stand in [kit-update-text](kit-update-text.md), "Also affects".
 
 `docs/how-it-works.md`: the row "Kit update" says what `--apply` does. `app-updates.md` §8: step 1 no longer refuses a dirty worktree or `main`, with the reason (OV-3); steps 4 and 5 say what the command writes and what it names. A fragment in `docs/template-changelog.d/`, kind `added`. Ticket 59: the boxes of piece 2.
 

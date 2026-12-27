@@ -142,6 +142,29 @@ describe('the release notes', () => {
     expect(found.join('\n')).not.toContain('of no release');
   });
 
+  test('kit-update-text/AC-6: releases out of order in the notes still give the newest first', () => {
+    const notes = release(
+      steps('1.1.0', '- of one'),
+      steps('1.3.0', '- of three'),
+      steps('1.0.0', '- old'),
+      steps('1.2.0', '- of two'),
+    );
+
+    const found = blocksOf(of('1.0.0', '1.3.0', notes));
+
+    expect(found).toStrictEqual(['three', 'two', 'one'].map((n) => `### When updating\n\n- of ${n}`));
+  });
+
+  test('kit-update-text/AC-6: a heading without a date inside an example does not end the section', () => {
+    const example = '````md\n## [0.4.0]\n- of the example\n````';
+    const part = `- before\n\n${example}\n\n- after`;
+    const notes = release(steps('1.1.0', part), steps('1.0.0', '- old'));
+
+    const found = blocksOf(of('1.0.0', '1.1.0', notes));
+
+    expect(found).toStrictEqual([`### When updating\n\n${part}`]);
+  });
+
   test('kit-update-text/AC-6: a release in between without that part is left out', () => {
     const notes = release(steps('1.2.0', '- of two'), without('1.1.0'), steps('1.0.0', '- old'));
 
@@ -166,13 +189,17 @@ describe('the release notes', () => {
 
 /** Every first form of the table of the spec, in any capitals. */
 const FORMS: [string, RegExp][] = [
-  ['a control, invisible or direction character', /[^\P{Cc}\n\t]|\p{Cf}|\p{Default_Ignorable_Code_Point}/u],
+  [
+    'a control, invisible or direction character',
+    /[^\P{Cc}\n\t]|\p{Cf}|\p{Default_Ignorable_Code_Point}|\u2028|\u2029/u,
+  ],
   ['#12', /#\d/],
   ['GH-12', /gh-\d/i],
   ['github.com/', /github\.com[/:]/i],
   ['@name', /@[a-z0-9]/i],
   ['[skip ci]', /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/i],
   ['skip-checks:', /skip-checks:/i],
+  ['[... skip ...]', /\[(?! )[^\]\n]*\bskip\b[^\]\n]*\]/i],
 ];
 
 const formsIn = (text: string): string[] => FORMS.flatMap(([name, form]) => (form.test(text) ? [name] : []));
@@ -214,6 +241,14 @@ const REWRITTEN: [string, string, string][] = [
   ['a mention behind a carriage return', '@\rname', '@ name'],
   ['escape and delete', 'a\u001Bb\u007Fc\u0085d', 'abcd'],
   ['newlines and tabs', 'a\n\tb', 'a\n\tb'],
+  ['a line and a paragraph separator', 'a\u2028b\u2029c', 'abc'],
+  ['a number behind a line separator', '#\u202812', '# 12'],
+  ['an address with a line separator', 'github.com\u2028/x', 'github.com /x'],
+  ['[skip netlify]', '[skip netlify]', '[ skip netlify]'],
+  ['[vercel skip]', '[vercel skip]', '[ vercel skip]'],
+  ['[skip render]', '[Skip Render]', '[ Skip Render]'],
+  ['[cf-pages-skip]', '[CF-Pages-Skip]', '[ CF-Pages-Skip]'],
+  ['other words around skip', '[skip the ci]', '[ skip the ci]'],
   ['a mention of an address with a number', '@\u200Bgithub.com/o/r#5', '@ github.com /o/r# 5'],
   ['every form at once', '[\u2060No Ci] @x GH-\u200B1 SKIP-CHECKS:', '[ No Ci] @ x GH- 1 SKIP-CHECKS :'],
 ];
@@ -225,7 +260,19 @@ describe('quiet()', () => {
     expect(quiet(quiet(from))).toBe(quiet(from));
   });
 
-  const untouched = ['# heading', 'a # b', '#abc', 'x @ y', 'the @', 'github.com', 'skip ci', '[skip the ci]'];
+  const untouched = [
+    '# heading',
+    'a # b',
+    '#abc',
+    'x @ y',
+    'the @',
+    'github.com',
+    'skip ci',
+    '[skipper]',
+    '[x] skip',
+    '[the docs](https://host.test/a)',
+    '[skip\nnetlify]',
+  ];
 
   test.each(untouched)('kit-update-text/AC-8: quiet() leaves %s', (text) => {
     expect(quiet(text)).toBe(text);
@@ -347,9 +394,10 @@ describe('the room', () => {
     expect(`${blocks[0]?.join('\n') ?? ''}\n${outside.join('\n')}`).toContain(CUT);
     rest(blocks[1], 1000);
     rest(blocks[2], 1000);
+    // The steps give way last: they fill what the lists leave, up to less than a few lines.
+    expect(text.length).toBeGreaterThan(59_900);
     const cut = (blocks[0] ?? []).filter((line) => line !== '' && line !== CUT);
     expect(cut.filter((line) => line !== '### When updating' && !/^- step \d{5} @ a$/.test(line))).toStrictEqual([]);
-    expect(cut.length).toBeGreaterThan(1000);
   });
 
   test('kit-update-text/AC-9: long lines in the lists are cut at 5,000 characters', () => {
@@ -417,16 +465,32 @@ const newer = (section: string): boolean => {
   return Number(major) * 1000 + Number(minor) > 4;
 };
 
-/** Per released section newer than 0.4.0: its headings of the third level. */
+const PART = '### When updating';
+
+/** Per released section newer than 0.4.0: its headings below that of the release. */
 function headingsOf(changelog: string): [string, string[]][] {
   return prose(changelog)
     .join('\n')
-    .split(/^(?=## )/m)
+    .split(/^(?=## \[)/m)
     .filter(newer)
     .map((section) => [
       /\[([\d.]+)\]/.exec(section)?.[1] ?? '',
-      section.split('\n').filter((line) => line.startsWith('### ')),
+      section
+        .split('\n')
+        .slice(1)
+        .filter((line) => line.startsWith('#')),
     ]);
+}
+
+/** What keeps the part of a release out of the text for a PR: another form of its heading, or a part behind it. */
+function problemsOf(changelog: string): string[] {
+  return headingsOf(changelog).flatMap(([version, headings]) => {
+    const near = headings.filter((line) => /when\W*updating/i.test(line) && line !== PART);
+    const third = headings.filter((line) => line.startsWith('### '));
+    const at = third.indexOf(PART);
+    const behind = at === -1 ? [] : third.slice(at + 1);
+    return [...near, ...behind].map((line) => `${version}: ${line}`);
+  });
 }
 
 describe('the real changelog', () => {
@@ -437,10 +501,22 @@ describe('the real changelog', () => {
     const found = headingsOf(changelog());
 
     expect(found.map(([version]) => version)).toContain('0.5.0');
-    for (const [version, headings] of found) {
-      const at = headings.indexOf('### When updating');
-      expect([version, at === -1 || at === headings.length - 1]).toStrictEqual([version, true]);
-    }
+    expect(found.flatMap(([, headings]) => headings)).toContain(PART);
+    expect(problemsOf(changelog())).toStrictEqual([]);
+  });
+
+  test.each(['### When Updating', '### When  updating', '### When-updating', '#### When updating', '## When updating'])(
+    'kit-update-text/AC-13: %s for that heading is refused',
+    (heading) => {
+      const notes = release(`${without('0.5.0')}\n${heading}\n\n- a step\n`);
+
+      expect(problemsOf(notes)).toStrictEqual([`0.5.0: ${heading}`]);
+    },
+  );
+
+  test('kit-update-text/AC-13: a part behind it is refused, and the heading itself is not', () => {
+    expect(problemsOf(release(steps('0.5.0', '- a step')))).toStrictEqual([]);
+    expect(problemsOf(release(`${steps('0.5.0', '- a step')}\n### Fixed\n`))).toStrictEqual(['0.5.0: ### Fixed']);
   });
 
   test('kit-update-text/AC-13: the text of an update to 0.5.0 gives that part', () => {
