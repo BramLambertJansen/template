@@ -12,7 +12,7 @@ Assumptions: the warning comes 2 minutes beforehand (piece 1); 12 hours stays th
 
 ## Pieces
 
-Piece 1 is on `main` (#1799): [idle-sign-out](../../template/specs/idle-sign-out.md). Piece 2 is built:
+Piece 1 is on `main` (#1799): [idle-sign-out](../../template/specs/idle-sign-out.md). Piece 2 is on `main` too (#1844):
 [stay-signed-in](../../template/specs/stay-signed-in.md).
 
 ```text
