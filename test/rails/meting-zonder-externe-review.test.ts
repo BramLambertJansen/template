@@ -9,8 +9,8 @@ import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-convers
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
 // agent-samenvoegen/AC-11: the metrics no longer count findings of an external review service, not in `--pr-tabel`
-// and not in `--trend`; the other measures stay. The search word is composed, so that this file itself is no hit
-// for test/docs/geen-externe-review-docs.test.ts.
+// and not in `--trend`; the other measures stay. The search word is composed, so that a search for the
+// word does not find this file.
 const NAAM = ['co', 'dex'].join('');
 const WOORD = new RegExp(NAAM, 'i');
 // The forms in which the word appeared in the output or the source: the table row, the JSON field, the key and the

@@ -34,7 +34,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 ## Copy the shape of
 
-- `test/docs/geen-externe-review-docs.test.ts` — a docs test: pure functions fed with made-up samples, then the real files.
+- `test/docs/geen-externe-review-docs.test.ts` (withdrawn) — a docs test: pure functions fed with made-up samples, then the real files.
 
 ## Reuse and UX
 

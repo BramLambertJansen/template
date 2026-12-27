@@ -755,7 +755,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     (command) => {
       const decision = run(command);
       expect(decision.deny).toEqual([]);
-      for (const melding of decision.ask) expect(melding).toContain('AC-3');
+      // CHANGED (ADR 0100 point 4): one ask, not "any": without an ask the loop checked nothing.
+      expect(decision.ask).toEqual([expect.stringContaining('AC-3')]);
     },
   );
 

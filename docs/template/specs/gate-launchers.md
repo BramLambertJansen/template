@@ -11,7 +11,8 @@ A command behind a launcher with its own options (`nice -n 5 b`, `timeout 5 b`) 
 without the launcher, read from the directory the launcher sets, in every rule that reads the command through `splitCommand`.
 
 The same holds for a command after or inside nested quotes, substitutions and here-documents: a second part of this spec adds a reader that
-follows them as bash does, and refuses a text that it cannot follow (AC-29 to AC-35).
+follows them as bash does, and refuses a text that it cannot follow (AC-29 to AC-35). A third, small part reads the options of an in-place
+edit by `sed` and `perl` (AC-36, AC-37).
 
 Route: ultra (a safeguard). A launcher is a program or shell word that starts the command after it. The gap is the one in
 `docs/roadmap.md`, "Wrappers with options and xargs option values in the role gate". The role gate stays a safety net, not a
@@ -168,6 +169,17 @@ The closed list of reasons, each with an example. In this spec `⏎` stands for 
   in `inner`, gets no refusal of this reader: it has judged the text around that piece. The reason on nesting is the exception, because nothing
   below such a piece is judged.
 
+### In-place edits of `sed` and `perl`
+
+`writeTargets` reads a short cluster letter by letter: `-e` and `-f` (for `perl` `-e` and `-E`) take the rest of the word as the script,
+or the next word when nothing is left, and what stands behind `i` is the suffix of the copy. `--expression` and `--file` take `=value` or
+the next word, also abbreviated (from `--e` and `--fi`). With such a script every operand is a file; without one the first operand is
+the script. A bare `-` is an operand. After `--`, and for `perl` after the first operand, every word is one. `--in-place`, `--in-place=<suffix>` and their
+abbreviations (from `--i`) count as in place. A short `i` counts when the letters before it take no value, digits included
+(`-0777pi`, `-0xFFpi`): `perl -ne'print if /x/' a.txt` and `perl -Mstrict -ne'print' a.txt` only read.
+With nothing attached, the `-I` of `perl` takes the next word as its value, and the `-l` and `--line-length` of `sed` only a next word of digits. An `i` behind
+`l` also counts: for the `sed` of macOS `l` takes no value, and GNU `sed` refuses such a word.
+
 ### Decisions
 
 - **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
@@ -201,6 +213,8 @@ The closed list of reasons, each with an example. In this spec `⏎` stands for 
   closed and holds forms that are rare in typed commands; the refusal names the reason and a route.
 - **The starter guard gets no exact reader.** It refuses every substitution it does not know, so it needs none. One engine for both
   guards stays stage G.
+- **A script attached to its option is read in `writeTargets`, also abbreviated**, because `sed` accepts an abbreviation that is unique.
+  The program names stay the same, so this is no new rule per program (R-ROLE-10).
 
 ## Acceptance criteria
 
@@ -377,6 +391,19 @@ The closed list of reasons, each with an example. In this spec `⏎` stands for 
   word after a separator. For `ls a; ls a`, `parseCommands` returns two segments: an equal reading drops out, a repeated segment within
   one reading does not.
   Test: `test/hooks/shell-exact.test.ts`
+- **gate-launchers/AC-36** — `writeTargets` gives exactly `lefthook.yml` as `writes` for each of these, and each gets, for every role, at least
+  the verdict of `sed -i 's/a/b/' lefthook.yml`: `sed -i --expression=s/a/b/ lefthook.yml`, `sed -i --exp=s/a/b/ lefthook.yml`,
+  `sed -i -es/a/b/ lefthook.yml`, `sed -i -ne s/a/b/ lefthook.yml`, `sed -i --file=x.sed lefthook.yml`, `sed -i -fx.sed lefthook.yml`,
+  `sed --in-place=.bak s/a/b/ lefthook.yml`, `sed --in-p s/a/b/ lefthook.yml`, `sed --i=.bak -es/a/b/ lefthook.yml`,
+  `sed -ies s/a/b/ lefthook.yml`, `perl -0777pi -e s/a/b/ lefthook.yml`, `perl -i -pe's/a/b/' lefthook.yml`, `perl -pi -Es/a/b/ lefthook.yml`,
+  `sed -lni s/a/b/ lefthook.yml`, `sed -i -l 5 s/a/b/ lefthook.yml`, `sed -i -e s/a/b/ -l lefthook.yml`, `sed -i --line-length 5 s/a/b/ lefthook.yml`, `sed -i s/a/b/ -- lefthook.yml`,
+  `perl -0xFFpi -e s/a/b/ lefthook.yml`, `perl -CSDpi -e s/a/b/ lefthook.yml` and `perl -I lib -pi -e s/a/b/ lefthook.yml`.
+  With two files after an attached script both are in `writes`, and `perl -i x.pl -ne lefthook.yml` and `perl -pi - lefthook.yml` have `lefthook.yml` in it.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-37** — Without in place an attached script writes nothing: `writeTargets` gives no `writes` for
+  `sed -es/a/b/ lefthook.yml`, `sed -es/i/b/ lefthook.yml`, `sed -l 5 s/i/b/ lefthook.yml`, `sed --expression=s/a/b/ lefthook.yml`, `perl -pes/a/b/ lefthook.yml`,
+  `perl -ne'print if /x/' lefthook.yml` and `perl -Mstrict -ne'print' lefthook.yml`.
+  Test: `test/hooks/gate-launchers.test.ts`
 
 ## Edge cases
 
@@ -397,13 +424,15 @@ The closed list of reasons, each with an example. In this spec `⏎` stands for 
 | The delimiter or continuation reason of AC-28 inside `$( )` | two refusals: this reader names the reason for the whole command (AC-30), `hiddenLines` for the text inside | n/a |
 | A piece whose end only the older readers put there (`echo $(echo ")"; echo "a")`) | no refusal by this reader; the verdict stays (AC-31) | n/a |
 | A `)` or a lone quote in the text of a quoted here-document in `$( )` | text; the command goes on after the real `)` (AC-29, AC-31) | n/a |
+| Letters behind `-i` of `sed` and `perl` (`-ies`) | the suffix of the copy, not a script (AC-36) | n/a |
 
 ## Also affects
 
 - **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
   `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
   `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
-- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
+- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`; `inPlaceFiles` for
+  AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
   so one more reading only makes them stricter; the review checks `veiligeLussen`, which reads each loop by itself. `.kit/starter.json`
   gets no line: `rails/hooks/lib/` does not go
   along to an app, and the class `rails/**` is a pattern, not a list of files.
@@ -462,7 +491,7 @@ The closed list of reasons, each with an example. In this spec `⏎` stands for 
 - `test/hooks/gate-launchers.test.ts` and the corpus rows run as data against `decide`; nothing is executed. Only the corpus test
   runs forms in bash, with `echo` as the base. It has no form with `sudo`, `doas`, `ionice` or `flock`: not every host has them.
 - Red evidence for the PR: AC-1, AC-4, AC-14 and AC-16 on `main` before the build.
-- The part on the exact reader (AC-29 to AC-35) is a PR of its own. The developer first adds `shell-exact.mjs` with `readExactly` as a stub
+- The part on the exact reader (AC-29 to AC-35) is a PR of its own, and so is the part on in-place edits (AC-36, AC-37) after it. The developer first adds `shell-exact.mjs` with `readExactly` as a stub
   that returns empty lists and `unsure: null`; then the tester writes the tests.
 - The tester measures each command of AC-31 on `main` first, per role, and each bash row of AC-33 in the cage. The rows were written from the
   code, not run: a row that is not as written here goes back to the main session, not into the test as it is.

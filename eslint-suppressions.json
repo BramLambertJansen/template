@@ -182,19 +182,9 @@
       "count": 1
     }
   },
-  "test/hooks/taakmandaat-weg.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
   "test/rails/archief-check-docs.test.ts": {
     "rails/afwezigheid": {
       "count": 1
-    }
-  },
-  "test/rails/gate-label-weg.test.ts": {
-    "rails/afwezigheid": {
-      "count": 3
     }
   },
   "test/rails/leerpunt-sjabloon.test.ts": {

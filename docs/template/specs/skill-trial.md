@@ -167,7 +167,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 - `test/rails/gedragsbaseline.test.ts:28`: `REGEL_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
 - `test/scripts/english-strings-z.test.ts`: sample values for the new placeholders `<n>` and `<b>`. Same reason.
-- No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` to `:124`, `test/rails/leerlus-herzien.test.ts`, `test/rails/opleveren-skill.test.ts`, `test/scripts/leerpunt-check.test.ts`,
+- No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` (withdrawn) to `:124`, `test/rails/leerlus-herzien.test.ts`, `test/rails/opleveren-skill.test.ts`, `test/scripts/leerpunt-check.test.ts`,
   `test/docs/english-docs-specs-j.test.ts` (`gedragsbaseline` keeps AC-6 and AC-7 built and AC-1 to AC-5 withdrawn), `test/docs/english-docs-adr-e.test.ts` and
   `test/docs/english-docs-operations-p.test.ts` (the recipe has no Dutch outside code and no owner-terminal marker; keep it so).
 - `test/rails/docs-codeblok-rolhek.test.ts` reads each `git` and `node` line in a code block of the recipe and of this spec; the forms above pass.
