@@ -1,5 +1,5 @@
 import { createAccountWeb } from '#core/web/account/create-account-web.ts';
-import { accountContracts, accountPaths } from '#shared/account.ts';
+import { accountContracts, accountPaths, STAY_SIGNED_IN } from '#shared/account.ts';
 import { permissions } from '#shared/permissions.ts';
 import { copy, roleLabels } from '#web/copy/ui.ts';
 
@@ -11,6 +11,7 @@ export const account = createAccountWeb({
   paths: accountPaths,
   texts: copy,
   roleLabels,
+  staySignedIn: STAY_SIGNED_IN,
 });
 
 export const accountRoutes = account.routes;

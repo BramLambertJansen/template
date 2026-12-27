@@ -1368,6 +1368,7 @@ CREATE TABLE better_auth.session (
     "userId" text NOT NULL,
     session_strength text DEFAULT 'password'::text NOT NULL,
     session_version integer DEFAULT 0 NOT NULL,
+    kit_stay_signed_in boolean DEFAULT false NOT NULL,
     CONSTRAINT session_strength_check CHECK ((session_strength = ANY (ARRAY['password'::text, 'mfa'::text])))
 );
 

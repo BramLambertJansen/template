@@ -15,6 +15,9 @@ export const loginInput = z
   })
   .strict();
 
+// The password form of the sign-in screen with the box "stay signed in on this device" (spec stay-signed-in).
+export const signInInput = loginInput.extend({ staySignedIn: z.boolean() });
+
 export const totpInput = z.object({ code: z.string().regex(/^\d{6}$/, 'Vul de 6 cijfers in.') }).strict();
 
 // Backup code on login (ADR 0113): spaces removed, otherwise verbatim (the plugin is case-sensitive). The server

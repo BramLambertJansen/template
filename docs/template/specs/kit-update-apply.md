@@ -376,6 +376,8 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
+
+When the update changes a file that the git hooks start, such as `lefthook.yml`, the guard asks at each commit and push of an agent on that branch. That is meant so, and it ends once the update is on `main` and fetched.
 ```
 
 Steps 7 and 8, on the PR and on landing it, stand in [kit-update-text](kit-update-text.md), "Also affects".

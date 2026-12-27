@@ -48,6 +48,12 @@ possible directory, above 32 directories as an unknown directory (`naCd`, `uniek
 `rolhek-aanvalscorpus`). Write and delete targets (`bashTarget`) still count from the cwd of the payload (see the roadmap).
 Empty words before or between group and action (`gh "" api …`, `gh '' pr review 1`) the role gate skips as gh/cobra
 does, so the same rules apply (`withoutRepo` in `rails/hooks/lib/rolhek.mjs`).
+The role gate also reads each command with a reader that follows quotes, substitutions, here-documents and comments nested in each other as
+bash does (`readExactly` in `rails/hooks/lib/shell-exact.mjs`, spec gate-launchers/AC-29 to AC-35). It adds to the other readings and
+replaces none. A text it cannot follow for sure is refused for every role, with the reason in the refusal: the closed list is in that spec, "The
+exact reader". Two forms that daily work can meet: a brace in a default (`"${BODY:-{}}"`; first set the variable on a line of its own,
+`BODY='{}'`) and a quote in a default inside a here-document without quotes around its delimiter (`${X:-"none"}`; write `${X:-none}`). For
+any other form: write the text to a file and pass that, or split the command.
 `pnpm format` and `pnpm run format`
 ask the main session for explicit approval because they also write protected files; subagents use targeted
 formatting. The same rule covers `node scripts/kit/format-check.mjs --write` (also `./`, an absolute path or node options before it) and

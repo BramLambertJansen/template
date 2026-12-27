@@ -197,7 +197,9 @@ const SECTION = `## Updating the kit
 7. Open a PR. Its body has your own words first, then the text of \`git show refs/kit-update-text/template-v<x.y.z>:pr.md\`, with \`<owner>/<repo>\` filled in. When a check is red, that text and \`git show refs/kit-update-text/template-v<x.y.z>:seed-files.diff\` say what the kit changed: solve it in a commit of its own on this branch.
 8. The owner does the steps under "Before landing", lands it, and does those under "After landing". The update is complete when all required checks are green and it is on \`main\`.
 
-The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.`;
+The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.
+
+When the update changes a file that the git hooks start, such as \`lefthook.yml\`, the guard asks at each commit and push of an agent on that branch. That is meant so, and it ends once the update is on \`main\` and fetched.`;
 
 test('kit-update/AC-75 the landing document of an app has the section on updating, after the kit check', () => {
   if (!inTemplate(ROOT)) return;

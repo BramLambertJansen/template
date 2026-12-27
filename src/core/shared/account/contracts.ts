@@ -221,6 +221,7 @@ type MeOutput = z.ZodObject<
     email: z.ZodString;
     role: RoleSchema;
     twoFactor: z.ZodBoolean;
+    staySignedIn: z.ZodOptional<z.ZodBoolean>;
   },
   z.core.$strict
 >;
@@ -303,7 +304,15 @@ export interface AccountContracts {
 // accountbeheer-uitbreiding, AC-27). English field names without an alias for the old ones (spec eigen-account, AC-15).
 function createMe(roles: Roles): Pick<AccountContracts, 'meContract' | 'meOutput'> {
   const meOutput = z
-    .object({ id: z.string(), name: z.string(), email: z.string(), role: z.enum(roles.names), twoFactor: z.boolean() })
+    .object({
+      id: z.string(),
+      name: z.string(),
+      email: z.string(),
+      role: z.enum(roles.names),
+      twoFactor: z.boolean(),
+      // The mark of the session (spec stay-signed-in). Optional: an old server during a deploy leaves it out.
+      staySignedIn: z.boolean().optional(),
+    })
     .strict();
   const meContract = defineContract({
     method: 'GET',

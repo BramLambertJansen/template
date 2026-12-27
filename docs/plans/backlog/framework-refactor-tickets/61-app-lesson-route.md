@@ -8,8 +8,8 @@
 
 **Status:** cut in two pieces (agreed by the owner on 26 December 2026), each its own PR, with its own plan card and yes:
 
-1. An app files a lesson with one command. Ultra. Spec: `../../../template/specs/app-lessons.md`. Built, the owner lands it
-2. A workaround carries a marker, with its check. Full or ultra, by where the check comes. Blocked by nothing
+1. An app files a lesson with one command. Ultra. Spec: `../../../template/specs/app-lessons.md`. On `main` since 26 December 2026 (PR #1829)
+2. A workaround carries a marker, with its check. Ultra. Spec: `../../../template/specs/kit-lesson-marker.md`. Built, the owner lands it
 
 **Source:** D27, D30, D50; `../app-updates.md` §11
 
@@ -18,7 +18,7 @@
 - [x] The app sorts before it sends (ADR 0127 points 2 to 4): its own problems stay in the app; a template problem goes at the second occurrence, or at once in the
       cases of point 2. The starter ships the instructions, the `signal:` line and the search of ticket 69
 - [x] A weakness that lets someone into a running app, or at its data, goes to the owner and is never sent (ADR 0127 point 10). The command has a required answer to that question and refuses on yes
-- [ ] A workaround in app code carries `kit-lesson: #<nr>` or `kit-lesson: to-file`; a check refuses any other form (piece 2)
+- [x] A workaround in app code carries `kit-lesson: #<nr>` or `kit-lesson: to-file`; `pnpm lint` of the app refuses any other form (piece 2). A workaround without a marker is not seen
 - [x] The linter reads the title, body, update and comment of every form. It refuses the app name, foreign URLs, email addresses, secrets, paths that are
       not in the kit and stack traces. It names the rule and never repeats the match; a test per rule
 - [x] The app guard lets the exact forms through without a prompt and nothing around them

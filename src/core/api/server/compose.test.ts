@@ -146,6 +146,7 @@ function harness(env: Env = ENV, mailTexts: AccountMailTexts = {}) {
   const config = {
     appName: 'Testapp',
     sessionIdleSeconds: 43_200,
+    staySignedIn: false,
     devLogin: { roles, seedAccounts },
     // Another invitation path than the default, so that a default in the wiring stands out.
     account: { paths: defineAccountPaths({ invitation: '/welkom' }), mailTexts },
@@ -269,7 +270,7 @@ describe('create-server/AC-3: what buildApp gets', () => {
 });
 
 describe('create-server/AC-4: what createAuth gets', () => {
-  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, loginRequiresMfa, sendMail and sendInvitation', async () => {
+  test('create-server/AC-4: exactly origin, secret, databaseUrl, clientIpHeader, appName, paths, sessionIdleSeconds, staySignedIn, loginRequiresMfa, sendMail and sendInvitation', async () => {
     const h = harness();
 
     const [authConfig] = only(h.parts.createAuth.mock.calls);
@@ -283,6 +284,7 @@ describe('create-server/AC-4: what createAuth gets', () => {
       appName: 'Testapp',
       paths: h.config.account.paths,
       sessionIdleSeconds: 43_200,
+      staySignedIn: false,
       sendMail: h.mailer,
     });
     expect(typeof sendInvitation).toBe('function');

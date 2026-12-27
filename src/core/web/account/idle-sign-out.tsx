@@ -2,7 +2,8 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { uiTexts } from '../copy/ui.ts';
-import { createIdleClock, type IdleClock } from '../lib/idle-clock.ts';
+import type { Me } from '../../shared/account/contracts.ts';
+import type { IdleClock } from '../lib/idle-clock.ts';
 import { format } from '../lib/format.ts';
 import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
@@ -14,6 +15,7 @@ import { createOtherWindow } from './other-window.ts';
 import { useAccount } from './provider.tsx';
 import { sendIdleReport, useWarningSignOut } from './queries.ts';
 import { SignInClientNotLoadedError } from './sign-out.ts';
+import { createDeviceClock } from './stay-clock.ts';
 
 // Signs the user out after the idle time, with a warning before (spec idle-sign-out).
 
@@ -165,6 +167,17 @@ function useLoadAgainWhenRestored(client: QueryClient, onRestored: (leaving: boo
   }, [client, onRestored]);
 }
 
+// Whether this device stays signed in (spec stay-signed-in), from `me` without making a query. While `me` is not there
+// (signing out) the last known value holds, so no idle clock comes back and writes the key.
+function staysSignedIn(client: QueryClient): () => boolean {
+  let known = false;
+  return () => {
+    const me = client.getQueryData<Me>(['me']);
+    if (me !== undefined) known = me.staySignedIn === true;
+    return known;
+  };
+}
+
 function useIdleClock({ idleSeconds, loadPage }: IdleClockSettings) {
   const client = useQueryClient();
   const router = useRouter();
@@ -175,7 +188,7 @@ function useIdleClock({ idleSeconds, loadPage }: IdleClockSettings) {
   useLoadAgainWhenRestored(client, setLeaving);
   useEffect(() => {
     if (leaving) return;
-    const clock = createIdleClock({ idleSeconds });
+    const clock = createDeviceClock({ idleSeconds, stays: staysSignedIn(client) });
     const unmount = mountIdleExit(client, {
       clock,
       signInHref: () => loginHref({ redirect: router.state.location.href, sessie: 'verlopen' }),

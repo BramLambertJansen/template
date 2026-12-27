@@ -13,5 +13,6 @@ export function createMeRoute(defineRoute: DefineAccountRoute, contracts: Accoun
     email: actor.email,
     role: actor.role,
     twoFactor: actor.twoFactorEnabled,
+    staySignedIn: actor.staySignedIn === true,
   }));
 }

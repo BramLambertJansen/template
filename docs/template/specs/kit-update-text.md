@@ -396,7 +396,7 @@ Never sent to the kit; send it, or say why not:
 | [starter-release](starter-release.md), "Release notes" | the fence and the list stand in `kit-pr-text.mjs` | 3a |
 | kit-update-apply, the order of N1 to N8 | N9 between N6 and N4 | 3c |
 
-**Existing tests that change**, because this spec changes the behaviour: in 3a those of kit-update-apply/AC-3, AC-4 and AC-10 and the section in `test/scripts/kit-update-ships.test.ts`, and the match on git's arguments in those of AC-37, AC-44 and AC-46, because step 6 is one `update-ref --stdin` call; in 3c the test of AC-35 goes. The tests of `starter-release.mjs` and `github-ruleset.mjs` stay as they are: that proves that their old forms do.
+**Existing tests that change**, because this spec changes the behaviour: in 3a those of kit-update-apply/AC-3, AC-4 and AC-10 and the section in `test/scripts/kit-update-ships.test.ts`, and the match on git's arguments in those of AC-37, AC-44 and AC-46, because step 6 is one `update-ref --stdin` call; in 3c the test of AC-35 goes; in 3b one row of starter-guard-commands/AC-28, because `node scripts/github-ruleset.mjs o/r` is now refused and not only asked. The tests of `starter-release.mjs` and `github-ruleset.mjs` stay as they are: that proves that their old forms do.
 
 **Docs.** `app-updates.md` §8 step 6 and §9; `docs/how-it-works.md`, the row "Kit update"; the boxes of ticket 59; a fragment per PR, kind `added`.
 

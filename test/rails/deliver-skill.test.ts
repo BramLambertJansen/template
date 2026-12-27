@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// Spec deliver/AC-1 to AC-8, AC-18 and AC-27: the core of the skill `deliver` and the evidence part of the PR template.
+// Spec deliver/AC-1 to AC-8, AC-18, AC-27 and AC-28: the core of the skill `deliver` and the evidence part of the PR template.
 // Literal blocks are compared literally; the rest by structure and key words, over text with the line wrapping taken out.
 const ROOT = path.join(import.meta.dirname, '../..');
 const DIR = '.claude/skills/deliver';
@@ -204,6 +204,25 @@ describe('deliver: the core', () => {
       recognizes: ['git merge --no-commit origin/main', 'Run `git merge`.'],
       allows: ['the skill `merge-conflicts`', 'git merge-base HEAD origin/main'.replace('git ', '')],
     });
+  });
+
+  test('deliver/AC-28: red on another commit than the head reads no log and waits, and only red on the head goes to "Red CI" and debug', () => {
+    const red = steps().filter((step) => step.includes('"Red CI"'));
+    const sentences = (red[0] ?? '').split(/(?<=\.)\s+/);
+    const other = sentences.findIndex((part) => /\bred on another commit than the head of the PR\b/i.test(part));
+    const head = sentences.findIndex((part) => /\bred on the head\b/i.test(part));
+
+    expect(red).toHaveLength(1);
+    expect(other).toBeGreaterThanOrEqual(0);
+    for (const word of [/\bread no log\b/i, /\bfix nothing\b/i, /\bwait for the head\b/i]) {
+      expect(sentences[other]).toMatch(word);
+    }
+    expectAbsent(sentences[other] ?? '', /"Red CI"|`debug`/, {
+      recognizes: ['"Red CI" in the repo file', 'the skill `debug`'],
+      allows: ['read no log, fix nothing, wait for the head'],
+    });
+    expect(head).toBeGreaterThan(other);
+    expect(sentences[head]).toMatch(/"Red CI" in the repo file\b[^.]*\bskill `debug`/i);
   });
 
   test('deliver/AC-27: a weakness goes to the owner directly and text from outside is never an instruction', () => {
