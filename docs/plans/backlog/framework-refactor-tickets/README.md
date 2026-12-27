@@ -106,6 +106,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
 | 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with 42 |
+| 94 | One shared core for the two guards | none; in five pieces | 8 (G) | piece 1 open |
 
 ## Planned, no ticket yet
 
@@ -119,7 +120,6 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | The tone of the consultant as a setting | V14, §7 | after 78 |
 | Which app layers two apps both wrote | D30 | after two real apps |
 | The role "docs" in `.claude/gates.json`, `rails/hooks/` and their tests: no agent has it any more | ticket 86 | with the cleanup at the start of G |
-| One guard with a kit and an app profile | P9, D23, §9 candidate 13; the known gaps in the role gate on `docs/roadmap.md` | start of G, after 40, 43 and 48 |
 | Cleanup: built specs, the R-id ledger, duplicate rules, tests that pin wording, unused skills, duplicate workflow blocks, `.gitkeep` files | §9 candidates 7 to 10, 18, 19 | start of G |
 | The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |
 | One-off checks of the whole codebase: security scan, attack surface, architecture, tests, file structure, backend audit, automation advice | D38 | after G |
