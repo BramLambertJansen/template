@@ -34,6 +34,10 @@ export interface TestAppOptions {
   readonly files?: FilesConfig;
   // Idle time of a session (spec idle-sign-out); without it the default of createAuth.
   readonly sessionIdleSeconds?: number;
+  // The switch of "stay signed in" (spec stay-signed-in); without it the default of createAuth (off).
+  readonly staySignedIn?: boolean;
+  // Replaces the login policy (spec stay-signed-in, AC-23, AC-25 to AC-27, AC-36).
+  readonly loginRequiresMfa?: (userId: string) => Promise<boolean>;
   // Mail server of this app (spec eigen-account, AC-33 to AC-36); without it SMTP_URL.
   readonly smtpUrl?: string;
 }
@@ -61,10 +65,11 @@ export function createTestApp(options: TestAppOptions = {}) {
     // Spec eigen-account: the general `sendMail` of AuthConfig (the four mails of the email change). As a spread, so that
     // this also compiles before the developer adds the option; after that it is just the option.
     ...{ sendMail },
-    loginRequiresMfa: createLoginPolicy(roles, withUser),
+    loginRequiresMfa: options.loginRequiresMfa ?? createLoginPolicy(roles, withUser),
     // Spec test-password-hashing: cheap scrypt in the int tests; the real cost is covered by test/auth/password-hashing.int.test.ts.
     passwordHashing: testPasswordHashing,
     ...(options.sessionIdleSeconds === undefined ? {} : { sessionIdleSeconds: options.sessionIdleSeconds }),
+    ...(options.staySignedIn === undefined ? {} : { staySignedIn: options.staySignedIn }),
   });
   // ctx.services.files is the FileService of the adapter (spec bestandsopslag), as runServer passes it via createServices
   // (spec create-server, AC-13). Without an adapter the app itself shows a service without an adapter.

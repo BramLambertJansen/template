@@ -10,6 +10,7 @@ import type { EndOpenAccess } from './end-open-access.ts';
 import type { ResetOwner } from './reset-password.ts';
 import { claimTotpCode } from './totp-claim.ts';
 import { dropRejectedSession, SESSION_RECOVERY_PATHS } from './session-guard.ts';
+import { createStaySignedIn, type LongSessionRules, type StaySignedIn } from './stay-signed-in.ts';
 
 // Hooks around Better Auth (ADR 0043, ADR 0051; spec eigen-account). Every rule has an integration test (test/auth; in
 // test/api: eigen-account*, end-open-access* and second-factor-strength). session_strength: 'password' on login; 'mfa'
@@ -35,7 +36,12 @@ const START_SESSION_PATHS: ReadonlySet<string> = new Set([
 ]);
 
 const sessionFacts = z.object({
-  session: z.object({ token: z.string(), sessionStrength: z.enum(['password', 'mfa']), createdAt: z.date() }),
+  session: z.object({
+    token: z.string(),
+    sessionStrength: z.enum(['password', 'mfa']),
+    createdAt: z.date(),
+    staySignedIn: z.boolean().nullish(),
+  }),
   user: z.object({
     name: z.string(),
     email: z.string(),
@@ -161,6 +167,8 @@ export interface HookParts {
   readonly claimOnce: ClaimOnce;
   readonly resetOwner: ResetOwner;
   readonly endOpenAccess: EndOpenAccess;
+  // The switch of "stay signed in" and the login policy (spec stay-signed-in); without it off.
+  readonly longSessions?: LongSessionRules | undefined;
 }
 
 async function recordStart(ctx: HookContext, starts: Starts, resetOwner: ResetOwner): Promise<void> {
@@ -197,23 +205,30 @@ function changesFactor(path: string, start: SessionFacts | undefined): boolean {
 interface AfterState {
   readonly parts: HookParts;
   readonly starts: Starts;
+  readonly staySigned: StaySignedIn;
 }
 
 // The second factor paths. An existing session is never raised or lowered (ADR 0043 point 4). Order: strength, then the
 // login registration (ADR 0052, compares with the version from the start), then ending what was open.
-async function afterSecondFactor(ctx: HookContext, { parts, starts }: AfterState, now: number): Promise<void> {
+async function afterSecondFactor(ctx: HookContext, { parts, starts, staySigned }: AfterState, now: number) {
   const start = starts.session.get(ctx.context);
   const created = createdSession(ctx, start);
   if (created === null) return;
   const sessionStrength = ctx.path === '/two-factor/disable' ? 'password' : 'mfa';
   await ctx.context.internalAdapter.updateSession(created.token, { sessionStrength });
-  await parts.lifecycle?.afterEndpoint(ctx, now);
-  if (changesFactor(ctx.path, start)) await parts.endOpenAccess(created.userId, created.id);
+  const signedIn = (await parts.lifecycle?.afterEndpoint(ctx, now)) === true;
+  const changed = changesFactor(ctx.path, start);
+  if (signedIn && staySigned.chosen(ctx)) await staySigned.makeLong(ctx, now);
+  // A replaced long session stays long, with the original end.
+  else if (changed && start?.session.staySignedIn === true) {
+    await staySigned.makeLong(ctx, now, start.session.createdAt);
+  }
+  if (changed) await parts.endOpenAccess(created.userId, created.id);
 }
 
 const changedPassword = z.object({ user: z.record(z.string(), z.unknown()) });
 
-async function afterChangePassword(ctx: HookContext, { parts, starts }: AfterState) {
+async function afterChangePassword(ctx: HookContext, { parts, starts, staySigned }: AfterState, now: number) {
   const previous = starts.session.get(ctx.context);
   const created = createdSession(ctx, previous);
   if (created !== null) {
@@ -221,6 +236,7 @@ async function afterChangePassword(ctx: HookContext, { parts, starts }: AfterSta
       // OV-8: no new TOTP step, but also no extension of the absolute lifetime or of freshAge.
       const { sessionStrength, createdAt } = previous.session;
       await ctx.context.internalAdapter.updateSession(created.token, { sessionStrength, createdAt });
+      if (previous.session.staySignedIn === true) await staySigned.makeLong(ctx, now, createdAt);
     }
     await parts.endOpenAccess(created.userId, created.id);
   }
@@ -237,10 +253,12 @@ async function afterReset(ctx: HookContext, { parts, starts }: AfterState): Prom
 export function createHooks(mailing: Mailing | null, now: () => number = Date.now, parts: HookParts) {
   const { lifecycle, claimOnce, resetOwner } = parts;
   const starts: Starts = { session: new WeakMap(), resetOwner: new WeakMap() };
-  const state: AfterState = { parts, starts };
+  const rules = parts.longSessions;
+  const staySigned = createStaySignedIn(rules ?? { enabled: false, loginRequiresMfa: () => Promise.resolve(true) });
+  const state: AfterState = { parts, starts, staySigned };
   const before = createAuthMiddleware(async (ctx) => {
     if (ctx.path !== '/get-session' && !SESSION_RECOVERY_PATHS.has(ctx.path)) {
-      if (await dropRejectedSession(ctx, now())) {
+      if (await dropRejectedSession(ctx, now(), rules)) {
         // An error from a before hook carries Set-Cookie only when the headers are on the APIError.
         throw new APIError('UNAUTHORIZED', { code: 'UNAUTHENTICATED', message: 'No session' }, ctx.responseHeaders);
       }
@@ -253,18 +271,20 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
     await requireMfaForSettings(ctx);
     await rejectBackupCodeOptions(ctx);
     await claimBackupCode(ctx, claimOnce);
+    staySigned.noteChoice(ctx);
     await recordStart(ctx, starts, resetOwner);
     return guardAccountPaths(ctx, mailing, now);
   });
 
   const after = createAuthMiddleware(async (ctx) => {
-    if (ctx.path === '/get-session' && (await dropRejectedSession(ctx, now()))) return ctx.json(null);
-    if (ctx.path === '/change-password') return afterChangePassword(ctx, state);
+    if (ctx.path === '/get-session' && (await dropRejectedSession(ctx, now(), rules))) return ctx.json(null);
+    if (ctx.path === '/change-password') return afterChangePassword(ctx, state, now());
     if (ctx.path === '/reset-password') return afterReset(ctx, state);
     if (ctx.path === '/two-factor/disable' || SECOND_FACTOR_PATHS.has(ctx.path)) {
       return afterSecondFactor(ctx, state, now());
     }
-    await lifecycle?.afterEndpoint(ctx, now());
+    const signedIn = (await lifecycle?.afterEndpoint(ctx, now())) === true;
+    if (signedIn && staySigned.chosen(ctx)) await staySigned.makeLong(ctx, now());
   });
 
   return { before, after };

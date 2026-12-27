@@ -6,7 +6,7 @@ import type { Auth } from './auth.ts';
 import { MailSendError, runWithMailOutcome } from './mail-outcome.ts';
 import { emailLinkKey, signedPart } from './one-time-use.ts';
 import { describeDevice } from './user-agent.ts';
-import { sessionRejection } from './session-policy.ts';
+import { isMarked, sessionRejection } from './session-policy.ts';
 
 // The own account (spec eigen-account): changing the name outside /update-user (that endpoint is closed: it also
 // accepts `image` and does not know the limits of the app), own sessions without tokens to the browser (/list-sessions
@@ -50,7 +50,10 @@ export async function listOwnSessions(auth: Auth, who: SessionOwner, now: number
   if (user === null) return [];
   const sessions = await internalAdapter.listSessions(who.userId, { onlyActiveSessions: true });
   return sessions
-    .filter((session) => session.expiresAt.getTime() > now && sessionRejection({ session, user }, now) === null)
+    .filter((session) => {
+      const long = isMarked(session) && auth.longSessions.enabled;
+      return session.expiresAt.getTime() > now && sessionRejection({ session, user }, now, long) === null;
+    })
     .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .map((session) => ({
       id: session.id,

@@ -26,7 +26,7 @@ Terms used below:
 ## Roles and who sees what
 
 Every signed-in user of every role gets the same idle time and the same warning, also in an app that keeps 12 hours. Nobody can switch it
-off (piece 2 adds the choice per device). The sign-in, invitation and reset screens have no clock: there is no signed-in screen to leave.
+off; the choice per device to stay signed in is spec [stay-signed-in](stay-signed-in.md). The sign-in, invitation and reset screens have no clock: there is no signed-in screen to leave.
 No permission changes; `src/shared/permissions.ts` stays as it is.
 
 ## Data changes (with grants)
@@ -50,6 +50,7 @@ therefore stays valid up to 12 hours after the app went to 30 minutes, also with
 the second argument optional with `SESSION_IDLE_SECONDS` as the default, gets one extra statement for this. It runs inside the transaction of the session batch
 of `core.purge_auth` (every 60 s), after the lock and before the delete: at most `MAX_PURGE_BATCH` sessions with `expiresAt > now() + I + 60 s` get
 `expiresAt = now() + I`. So there is no extra transaction or commit (jobs/AC-37 counts them), and what is over the batch waits for the next round.
+A session with the mark of spec [stay-signed-in](stay-signed-in.md) is not shortened.
 The 60 s absorbs a clock difference between the server and the database. From then on the normal rules hold and an active user is not thrown
 out. `PurgeReport` does not count these rows. A step at startup alone would miss what an old instance still writes during a rolling deploy.
 Raising the time needs nothing: every session is then due at its next request.
@@ -60,7 +61,8 @@ sends that option; only a direct call of the sign-in endpoint can.
 
 **In the browser.** One `localStorage` key, `app-last-input`, with the text `<A in epoch ms>:<I in seconds>`. No token, no user id, no
 address, so R-AUTH-02 holds. A user can edit it: text of another shape, or an `I` outside the limits, counts as no key, and an `A` in the
-future counts as now. Changing it only stretches the browser clock; the server keeps its own end.
+future counts as now. Changing it only stretches the browser clock; the server keeps its own end. The fixed text `stay` also occurs
+(spec [stay-signed-in](stay-signed-in.md)): it counts as no key.
 
 `localStorage` and not `BroadcastChannel`: the value has to survive a reload, a closed browser and a tab that was asleep, and a channel
 remembers nothing. The `storage` event tells the other tabs. Without usable storage (private window) each tab
@@ -360,7 +362,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
 
 ## Out of scope
 
-- "Stay signed in on this device" (piece 2), and with it any difference per role or device.
+- "Stay signed in on this device", and with it any difference per role or device: spec [stay-signed-in](stay-signed-in.md).
 - A warning before the end of the 7 days.
 - Files the user already downloaded, and the theme choice in `localStorage`: neither is session data in the page.
 

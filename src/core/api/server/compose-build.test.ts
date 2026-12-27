@@ -79,6 +79,7 @@ function harness(env: Env) {
     {
       appName: 'Testapp',
       sessionIdleSeconds: 43_200,
+      staySignedIn: false,
       devLogin: { roles, seedAccounts },
       account: { paths: defineAccountPaths({}), mailTexts: {} },
       createServices: () => services,

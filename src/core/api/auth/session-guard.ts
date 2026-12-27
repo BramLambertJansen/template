@@ -1,6 +1,7 @@
 import { APIError, type createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { deleteSessionCookie } from 'better-auth/cookies';
-import { sessionRejection } from './session-policy.ts';
+import { isMarked, sessionRejection } from './session-policy.ts';
+import type { LongSessionRules } from './stay-signed-in.ts';
 
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
@@ -20,12 +21,30 @@ async function refuseUnreadableSession(ctx: HookContext): Promise<void> {
   throw new APIError('INTERNAL_SERVER_ERROR', { code: 'FAILED_TO_GET_SESSION', message: 'Failed to get session' });
 }
 
-export async function dropRejectedSession(ctx: HookContext, now: number): Promise<boolean> {
+// The calls the server makes itself, without a request (spec stay-signed-in): authorize judges that same request, and
+// confirmEmail runs inside withUser, where a second connection of the same small pool could wait on itself.
+const SERVER_CALL_PATHS: ReadonlySet<string> = new Set(['/get-session', '/verify-email']);
+
+// A long session of someone with an admin role (spec stay-signed-in). An error of the question goes on: the request is
+// refused and the session stays.
+async function isAdminsLongSession(
+  ctx: HookContext,
+  found: { readonly session: object; readonly user: { readonly id: string } },
+  rules: LongSessionRules | undefined,
+): Promise<boolean> {
+  if (rules === undefined || !isMarked(found.session)) return false;
+  if (ctx.request === undefined && SERVER_CALL_PATHS.has(ctx.path)) return false;
+  return rules.loginRequiresMfa(found.user.id);
+}
+
+// rules: for a session with the mark (spec stay-signed-in); without them such a session is refused.
+export async function dropRejectedSession(ctx: HookContext, now: number, rules?: LongSessionRules): Promise<boolean> {
   // get-session has already run in the after hook. Other endpoints are checked before their action.
   const found = ctx.path === '/get-session' ? ctx.context.session : await getSessionFromCtx(ctx);
   if (found === null && ctx.path !== '/get-session') await refuseUnreadableSession(ctx);
   if (found === null) return false;
-  const reason = sessionRejection(found, now);
+  const reason =
+    sessionRejection(found, now, rules?.enabled) ?? ((await isAdminsLongSession(ctx, found, rules)) ? 'revoked' : null);
   if (reason === null) return false;
   ctx.context.session = null;
   deleteSessionCookie(ctx);

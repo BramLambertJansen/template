@@ -45,6 +45,7 @@ function harness() {
     {
       appName: 'Test app',
       sessionIdleSeconds: 43_200,
+      staySignedIn: false,
       devLogin: {
         roles: baseRoles,
         seedAccounts: {
