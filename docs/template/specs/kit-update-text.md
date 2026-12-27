@@ -160,7 +160,7 @@ The fence is longer than any run of backticks inside. `fenced()` and the list mo
 
 ### The ruleset
 
-`starter/.github/ruleset.json` is a shared file: the plan merges it. The live ruleset on GitHub only changes when the owner runs `starter/scripts/github-ruleset.mjs`. The text compares the names of the required checks in that file on `origin/main` and in the commit of the update; a renamed check is one that goes and one that comes.
+The ruleset file of an app (`starter/github/ruleset.json` here, `ruleset.json` in `.github/` there) is a shared file: the plan merges it. The live ruleset on GitHub only changes when the owner runs `starter/scripts/github-ruleset.mjs`. The text compares the names of the required checks in that file on `origin/main` and in the commit of the update; a renamed check is one that goes and one that comes.
 
 | Change | Moment | Why then |
 |---|---|---|
@@ -197,14 +197,14 @@ In a terminal of your own, in a checkout of `main` after `git pull`:
 ```
 node scripts/github-ruleset.mjs <owner>/<repo>
 ```
-It makes the ruleset on GitHub equal to `starter/.github/ruleset.json`. New required checks:
+It makes the ruleset on GitHub equal to `<file>`. New required checks:
 ```
 <check>
 ```
 An open PR waits for them until `main` is merged into it.
 ````
 
-`<owner>/<repo>` stays as it is: the update code does not know the repository, and the main session fills it in when it opens the PR. A name of a check goes in the command in single quotes when it starts with a letter or digit and has only letters, digits, spaces and `: . _ / -`. An app may give an own check any name, also with brackets. Another name stands in a block below the command, after `Take these out in GitHub yourself: Settings, Rules, Rulesets, main:`; without any other name there is no command.
+`<file>` is the path of `ruleset.json` in `.github/`, written out; `<owner>/<repo>` stays as it is: the update code does not know the repository, and the main session fills it in when it opens the PR. A name of a check goes in the command in single quotes when it starts with a letter or digit and has only letters, digits, spaces and `: . _ / -`. An app may give an own check any name, also with brackets. Another name stands in a block below the command, after `Take these out in GitHub yourself: Settings, Rules, Rulesets, main:`; without any other name there is no command.
 
 **The script**, `starter/scripts/github-ruleset.mjs`, gets one form more. Without `--without` nothing changes: it writes the whole file.
 
@@ -212,7 +212,7 @@ An open PR waits for them until `main` is merged into it.
 node scripts/github-ruleset.mjs <owner>/<repo> --without <check> [<check> …]
 ```
 
-1. Each name is not in `starter/.github/ruleset.json` of this checkout. So it can only take away what the update takes away, and it stops when the owner is on the wrong branch.
+1. Each name is not in `ruleset.json` in `.github/` of this checkout. So it can only take away what the update takes away, and it stops when the owner is on the wrong branch.
 2. It finds the live ruleset `main` as now, and reads it whole. None: it stops.
 3. It takes the named checks out of the live ruleset and leaves all the rest: also a check that only the live one has.
 4. `rulesetProblems()` judges the result before anything is written. So it stops when no check is left, when the live ruleset has a bypass actor, and when a check in it is not from GitHub Actions.
@@ -351,7 +351,7 @@ Never sent to the kit; send it, or say why not:
 | Something has the name `refs/kit-update-text`, or one below `refs/kit-update-text/<tag>/` | git refuses both names (tried). The owner takes it away with `git update-ref -d <name>`; the guard refuses that to an agent | R16 |
 | Another clone or a cloud session of the same app | the text is not there: it was never pushed. The PR has it, or `--apply` runs again there after the branch is renamed | n/a |
 | `db/init` goes back to an earlier state | the kit adds a comment there, so that it is a new state with steps of its own | n/a |
-| The kit changes `starter/.github/ruleset.json` and the owner never ran the script | `--without` finds nothing or no ruleset and says so; the step after landing makes it right | exit 0 or 1 |
+| The kit changes the ruleset file and the owner never ran the script | `--without` finds nothing or no ruleset and says so; the step after landing makes it right | exit 0 or 1 |
 | The live ruleset has a check of another app than GitHub Actions, or a bypass actor | `--without` refuses, as the whole form does. The owner takes the named check out in GitHub: Settings, Rules, Rulesets, `main`; the step after landing makes the rest right | exit 1 |
 | The live ruleset has a check that is not in the file | `--without` leaves it; the step after landing takes it away, as that form always did | n/a |
 | The owner did the step before landing, and the PR is not landed after all | the check is no longer required. `node scripts/github-ruleset.mjs <owner>/<repo>` in a checkout of `main` puts it back | n/a |
