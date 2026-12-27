@@ -259,7 +259,7 @@ under V5.
 ## Also affects
 
 For the outcomes `agent-boundaries` and `data-access` (ticket 32, one build PR): `scripts/kit/floor.mjs`
-(`FLOOR_OUTCOMES`), `.kit/floor.json`, `scripts/kit/floor-gate.mjs` (spec floor-gate AC-8), plan
+(`FLOOR_OUTCOMES`), `.kit/floor.json`, `scripts/kit/floor-gate.mjs` (which base is valid: spec floor-gate AC-8), plan
 `docs/plans/backlog/framework-refactor.md` §1 goal 3 (names the ten outcomes), the ticket
 `docs/plans/backlog/framework-refactor-tickets/32-floor-scope-agents-data-access.md` (first three checkboxes; the
 fourth follows with spec production-database-guard, in its own PR with the two rows it adds to AC-4) and a changelog fragment in `docs/template-changelog.d/`. `docs/how-it-works.md` and `docs/vision.md`
@@ -303,7 +303,7 @@ AC-4 test:
 
 - `test/rails/floor-list.test.ts`: the constant `ORDER` gets the two names, and `floor-list/AC-1: the outcome keys are
   the eight outcomes in order` becomes `… the ten outcomes in order`.
-- `test/rails/floor-gate.test.ts`: the constant `ORDER` gets the two names (spec floor-gate, Test plan).
+- `test/rails/floor-gate.test.ts`: the constant `ORDER` gets the two names.
 - `test/datapad/with-user.int.test.ts`: only the title from AC-4 changes.
 - With spec production-database-guard: `AC4_FILES` in `test/rails/floor-list.test.ts` gets its two test files.
 
