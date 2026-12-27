@@ -85,7 +85,7 @@ The roles are `''` (main session), `architect`, `developer`, `tester`, `reviewer
 - launchers that `splitCommand` peels off: `env b`, `command b`, `nice b`, `nohup b`, `time b`, `exec b`, and with options
   (spec gate-launchers): `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout 5 b`, `timeout -k 1 5 b`, `stdbuf -o0 b`,
   `setsid b`, `setsid -w b`;
-- interpreters that the per-segment test does not know (owner decision 2026-11-19): `eval 'b'`, `bash -c 'b'`,
+- a command given as text, which the role gate judges as itself (spec `guard-text-commands`): `eval 'b'`, `bash -c 'b'`,
   `bash <<<'b'`, `echo "$(b)"`, `cat <(b)`.
 
 For a base with more segments, a form with a prefix (such as `env b` or `exec b`) wraps only the first segment;
@@ -119,8 +119,8 @@ when a state setter precedes it.
 
 - **Structural gap:** the cause lies in the shell structure, such as group, compound, separation, apparent cd or state
   between segments. The developer closes it in the same PR, and the role gate rather refuses too much (R-ROLE-11).
-- **Gap per program:** closing it needs a rule per program, such as an interpreter that the per-segment test does not know. Such a
-  rule may not be added (R-ROLE-10, ADR 0099).
+- **Gap per program:** closing it needs a rule per program, such as a program outside the tables of the reader. Such a
+  rule may not be added (R-ROLE-10, ADR 0099). There is none now: the list is empty since spec `guard-text-commands`.
   - The gap goes as a row `{ basis, vorm, rol, reden, roadmap }` on the accepted list in `test/hooks/rolhek-aanvalscorpus.ts`.
     `roadmap` names the item "Known gaps in the role gate" in `docs/roadmap.md`, which gets the form added.
   - The test requires that every accepted gap is still open. If it is closed, the row must go.
@@ -278,5 +278,6 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   (R-ROLE-11) or an accepted gap.
 - **OV-3 ✅ decided** (owner 2026-11-19) — The forms also include wrappers and interpreters that the per-segment test
   does not know. A gap that can only be closed with a rule per program goes to the accepted list and the roadmap.
+  Revised by the owner on 27 December 2026 for text given to a shell: `eval`, `bash -c` and `bash <<<` are judged now (spec `guard-text-commands`).
 - **OV-4 ✅ decided** (owner 2026-12-25, lesson #1754) — Only the missing name is added. The gap of AC-9 and `curl -d @file` stay open and
   recorded, and the false positive of AC-8 is accepted.

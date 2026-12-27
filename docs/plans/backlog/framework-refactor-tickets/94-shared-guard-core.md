@@ -10,8 +10,8 @@ falls behind the other. Each keeps its own file and its own rules.
 **Status:** cut in five pieces (agreed by the owner on 27 December 2026, D54), each its own PR, all ultra, each with its own plan card and yes:
 
 1. Both guards refuse the same list of forbidden commands, in two PRs (agreed by the owner on 27 December 2026): the list and the rules on git, then package
-   launchers (`pnpm`, `npx`, `mise`). The first is built, the owner lands it; the second is open
-2. Both guards read a command with the same reader. Blocked by 1
+   launchers (`pnpm`, `npx`, `mise`). Both are on `main` (#1860, #1863)
+2. Both guards read a command with the same reader, in two PRs: 2a, the kit reads a command that a shell gets as text (spec `guard-text-commands`), then 2b, the one reader. Blocked by 1
 3. The rules for git and GitHub exist once. Blocked by 2 and 4: piece 4 lands first (agreed by the owner on 27 December 2026)
 4. The rules for secrets and for writing outside the worktree exist once. Blocked by 2
 5. Kit rules that protect nothing go. Blocked by 3, and by the owner's yes per rule
@@ -37,7 +37,11 @@ After each piece both guards work, so the work can stop there.
 - [x] A command behind a package launcher gets the verdict of that command (spec `guard-package-launchers`)
 - [x] A command that is allowed in daily work stays allowed in both (`test/hooks/guard-hard-core.test.ts`, AC-4 and AC-5)
 
-**Piece 2**
+**Piece 2a**
+
+- [x] The kit gives a command that a shell gets as text the verdict of that command, also when such texts are nested, and nothing gets looser (spec `guard-text-commands`)
+
+**Piece 2b**
 
 - [ ] One reader follows quotes, substitutions, here-documents and launchers for both guards, and refuses what it cannot follow. A profile may refuse more: an
       app refuses every substitution, the kit judges the command inside it

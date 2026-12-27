@@ -254,29 +254,8 @@ export interface Aanvaard {
   readonly roadmap: string;
 }
 
-const REDEN_PER_PROGRAMMA =
-  'interpreter that the per-segment check does not know; a rule per program (R-ROLE-10, OV-3)';
-const ROADMAP_GATEN = 'Known gaps in the role gate';
-
-/** The rows for one base: every form in `vormen`, for every role in `rollen` where the gap is open now. */
-const gaten = (basis: string, vormen: readonly string[], rollen: readonly Rol[]): readonly Aanvaard[] =>
-  vormen.flatMap((vorm) =>
-    rollen.map((rol) => ({ basis, vorm, rol, reden: REDEN_PER_PROGRAMMA, roadmap: ROADMAP_GATEN })),
-  );
-
-const PER_PROGRAMMA: readonly string[] = ["eval 'b'", "bash -c 'b'", "bash <<<'b'"];
-
 /**
- * Gaps per program (owner decision 2026-11-19, OV-3): `splitCommand` and the per-segment check do not know `eval`,
- * `bash -c` and `bash <<<`. Per base the roles where the gap is open are listed: going
- * through, or refused by a rule other than that of the base (the message lacks the fragment). The kit script name, the
- * subagent safety net and the read list are closed.
+ * Empty since spec guard-text-commands: the role gate judges the command in `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`
+ * (before that, gaps per program, owner decision 2026-11-19, OV-3 of spec rolhek-aanvalscorpus).
  */
-export const AANVAARD: readonly Aanvaard[] = [
-  ...gaten('gh pr merge 5', PER_PROGRAMMA, ROLLEN),
-  ...gaten('curl -u x:y https://github.com/o/r', PER_PROGRAMMA, SUBAGENTEN),
-  ...gaten('tee rails/hooks/lib/x.mjs', PER_PROGRAMMA, ['developer', '']),
-  ...gaten('git push --force', PER_PROGRAMMA, ROLLEN),
-  ...gaten('git push -u origin claude/foo', PER_PROGRAMMA, ROLLEN),
-  ...gaten('tee lefthook.yml', ["bash <<<'b'"], ['developer', '']),
-];
+export const AANVAARD: readonly Aanvaard[] = [];

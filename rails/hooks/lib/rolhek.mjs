@@ -4,7 +4,7 @@
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
-import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTekstRegex, heredocsBeide, hiddenLines, LAUNCHER_NAMES, launchedCommands, ONZEKERE_TEKST, parseCommands, PNPM_OPTIONS_WITH_VALUE, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
+import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTekstRegex, handedTexts, hereRead, heredocsBeide, hiddenLines, LAUNCHER_NAMES, launchedCommands, MAX_LAUNCHED, MAX_TEXTS, ONZEKERE_TEKST, SHELLS, parseCommands, PNPM_OPTIONS_WITH_VALUE, programName, readExactly, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
 import { canonical, conceptOf } from './bilingual.mjs';
@@ -56,6 +56,7 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} Decision
  * @typedef {{ kind: 'write' | 'delete', after: string | null }} Change
  * @typedef {import('./shell.mjs').Command} Command
+ * @typedef {import('./shell.mjs').HereText} HereText
  */
 
 export const SUBAGENT_ROLES = new Set(['architect', 'developer', 'tester', 'reviewer']);
@@ -132,14 +133,14 @@ export function decide(payload, ctx) {
     decideMcp({ tool, input, role }, context, decision);
   } else if (tool === 'Bash') {
     const command = field(input, 'command');
-    decideCommand({ command, role, feiten: leesFeiten(command, context) }, context, decision);
+    const texts = decideCommand({ command, role, feiten: leesFeiten(command, context) }, context, decision);
     // Before the automatic runner allow and decidePrMerge: a deny of the network form wins (spec cloud-netwerkvorm, punt 2).
-    decideNetwerkvorm(command, ctx, decision);
+    decideNetwerkvorm({ command, texts }, ctx, decision);
     if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) refuse(decision, 'runner-bypass', 'The agent never bypasses the host check of the runner; for changed rail work use the CI runner');
     if (ctx.cwd === ctx.root && automaticRunner(command) && decision.ask.length + decision.deny.length === 0 && runnerIsTrusted(ctx))
       decision.allow = true;
     decidePrMerge({ command, role }, ctx, decision);
-    overnameRoute({ command, role }, decision);
+    overnameRoute({ texts, role }, decision);
     // Last, so that this allow never overrides a deny or ask.
     allowFreeRead({ command, role }, context, decision);
   }
@@ -158,13 +159,15 @@ const OVERNAME_ROUTE =
 
 /**
  * Only extra text, never another verdict: on a refusal for the developer of a command with a git segment
- * `cherry-pick`, `apply`, `format-patch` or `merge` (also in a substitution) the route comes once after the last refusal.
- * @param {{ command: string, role: string }} target @param {Decision} decision
+ * `cherry-pick`, `apply`, `format-patch` or `merge` (also in a substitution or a text for a shell) the route comes once
+ * after the last refusal.
+ * @param {{ texts: readonly string[], role: string }} target @param {Decision} decision
  */
-function overnameRoute({ command, role }, decision) {
+function overnameRoute({ texts, role }, decision) {
   const laatste = decision.deny.length - 1;
   if (role !== 'developer' || laatste < 0) return;
-  const raakt = netwerkSegmenten(command).map(netwerkKern).some(({ programma, sub }) => programma === 'git' && OVERNAME_SUBS.has(sub));
+  const raakt = texts.flatMap((text) => parseCommands(text)).map(netwerkKern)
+    .some(({ programma, sub }) => programma === 'git' && OVERNAME_SUBS.has(sub));
   if (raakt) amendLast(decision, OVERNAME_ROUTE);
 }
 
@@ -1006,47 +1009,162 @@ function hiddenText(command, exact) {
     'forbidden, for every role. Route: write the text to a file and pass that, or split the command'];
 }
 
+const FILLED_TEXT = 'text for a shell: running text with expansion is forbidden, for every role. ' +
+  'Route: write the text to a file and run that file';
+
 /**
- * The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
+ * A command in the queue of `decideCommand`: the command, a substitution in it or a text it hands to a shell. `mappen`:
+ * the directories it starts in; `stdin`: the here-texts around it; `handed`: it is, or stands in, a text for a shell.
+ * @typedef {{ command: string, onzeker: boolean, exact: boolean, cwd: string, mappen: readonly (string | null)[],
+ *   stdin: readonly HereText[], tmpdirVrij: boolean, handed: boolean }} Queued
+ * @typedef {{ items: Queued[], seen: Set<string>, texts: number }} Queue
+ */
+/**
+ * Where a segment stands, and a text that it hands over with where that one starts.
+ * @typedef {{ cwd: string, mappen: readonly (string | null)[], stdin: readonly HereText[] }} Place
+ * @typedef {Place & { text: string, sure: boolean, sameShell: boolean }} Handed
+ */
+
+/**
+ * The content of `$(…)` and backticks is itself a command, and so is a text for a shell; nested ones too. All of them
+ * fall under the same rules.
  * @param {{ command: string, role: string, feiten: LeesFeiten }} call see `decideBash`
  * @param {Ctx} ctx
  * @param {Decision} decision
+ * @returns {string[]} every command that is judged
  */
 function decideCommand({ command, role, feiten }, ctx, decision) {
   const tmpdirVrij = tmpdirLetterlijk(command);
-  decideBash({ command, role, feiten, tmpdirVrij, onzeker: false, exact: true }, ctx, decision);
-  for (const [inner, exact] of innerCommands(command)) decideBash({ command: inner, role, feiten, tmpdirVrij, onzeker: true, exact }, ctx, decision);
+  const first = { command, onzeker: false, exact: true, cwd: ctx.cwd, mappen: [ctx.cwd], stdin: [], tmpdirVrij, handed: false };
+  /** @type {Queue} */
+  const queue = { items: [first], seen: new Set(), texts: 0 };
+  // The array grows while it is walked: what an item hands over is judged after it.
+  for (const item of queue.items) {
+    // Past the bound the command is refused, so no text is read any more; `MAX_TEXTS` also bounds the depth, because every
+    // level takes at least one.
+    if (item.handed && queue.texts > MAX_TEXTS) continue;
+    const texts = judgeQueued(item, { role, feiten, ctx }, decision);
+    // A substitution has its nested substitutions in `innerCommands` of the text around it already.
+    if (!item.onzeker) queueSubstitutions(queue, item);
+    for (const text of texts) queueText(queue, { item, text }, decision);
+  }
+  return queue.items.map((item) => item.command);
 }
 
 /**
- * @param {{ command: string, role: string, feiten: LeesFeiten, tmpdirVrij: boolean, onzeker: boolean, exact: boolean }} call `tmpdirVrij`: of the outer
+ * A text for a shell gets reasons of its own; one that stands there already is not added again.
+ * @param {Queued} item @param {{ role: string, feiten: LeesFeiten, ctx: Ctx }} where @param {Decision} decision
+ */
+function judgeQueued(item, { role, feiten, ctx }, decision) {
+  /** @type {Decision} */
+  const own = item.handed ? { deny: [], ask: [], context: [] } : decision;
+  const texts = decideBash({ ...item, role, feiten }, { ...ctx, cwd: item.cwd }, own);
+  if (item.handed) mergeRefusals(own, decision, { againstTarget: true });
+  return texts;
+}
+
+/** Whether this is new to the queue; the same command elsewhere or with other input is another one. @param {Queue} queue @param {Queued} item */
+function firstTime({ seen }, { command, onzeker, exact, cwd, mappen, stdin, tmpdirVrij }) {
+  const key = JSON.stringify([command, onzeker, exact, cwd, mappen, stdin, tmpdirVrij]);
+  if (seen.has(key)) return false;
+  seen.add(key);
+  return true;
+}
+
+/** @param {Queue} queue @param {Queued} item */
+function queueSubstitutions(queue, item) {
+  for (const [command, exact] of innerCommands(item.command)) {
+    const next = { ...item, command, exact, onzeker: true };
+    if (firstTime(queue, next)) queue.items.push(next);
+  }
+}
+
+/**
+ * A text counts as typed, so its quotes are read as such. One that the shell around it still fills in is not judged but
+ * refused.
+ * @param {Queue} queue @param {{ item: Queued, text: Handed }} handed @param {Decision} decision
+ */
+function queueText(queue, { item, text: { text, sure, cwd, mappen, stdin } }, decision) {
+  if (!sure) {
+    if (!decision.deny.includes(FILLED_TEXT)) refuse(decision, 'indirect-command', FILLED_TEXT);
+    return;
+  }
+  if (queue.texts > MAX_TEXTS) return;
+  // `$TMPDIR` is literal in a text only when it is in the whole command and nothing in the text sets it.
+  const tmpdirVrij = item.tmpdirVrij && (!text.includes('TMPDIR') || tmpdirLetterlijk(text));
+  const next = { command: text, onzeker: false, exact: true, cwd, mappen, stdin, tmpdirVrij, handed: true };
+  if (!firstTime(queue, next)) return;
+  queue.texts += 1;
+  if (queue.texts <= MAX_TEXTS) queue.items.push(next);
+  else
+    refuse(decision, 'hidden-command', `more than ${MAX_TEXTS} texts for a shell in one command: the role gate does not judge them all; ` +
+      'forbidden, for every role. Route: split the command');
+}
+
+/**
+ * The texts of a segment with the directories they can start in, joined with the one a launcher gives.
+ * @param {Command} parsed @param {Place} from
+ * @returns {Handed[]}
+ */
+function handOver(parsed, { cwd, mappen, stdin }) {
+  const read = hereRead(parsed, stdin);
+  return handedTexts(parsed, stdin).map(({ text, chdir, sure, sameShell }) => ({
+    text,
+    sure,
+    sameShell,
+    stdin: read,
+    cwd: chdir === null ? cwd : path.resolve(cwd, chdir),
+    mappen: mappen.map((dir) => (dir === null || chdir === null ? dir : path.resolve(dir, chdir))),
+  }));
+}
+
+/**
+ * A `cd` in a text that runs in this shell stays: what follows can then also be in a directory that is not known.
+ * @param {readonly Handed[]} texts @param {MapStand} stand
+ */
+function naTekst(texts, stand) {
+  const cd = texts.some(({ text, sameShell }) => sameShell && /\b(?:cd|pushd)\b/.test(text.replace(/\\\n|[\\'"]/g, '')));
+  if (!cd) return;
+  stand.nu = uniekeMappen([...stand.nu, null]);
+  stand.alle = uniekeMappen([...stand.alle, null]);
+}
+
+/**
+ * @param {Omit<Queued, 'cwd' | 'handed'> & { role: string, feiten: LeesFeiten }} call `tmpdirVrij`: of the outer
  *   command (`tmpdirLetterlijk`), so that a substitution does not miss an assignment outside it. `onzeker`: a
  *   substitution; its boundaries are not read for sure, so no neutralization of quoted characters (`parseCommands`,
  *   R2-B1). `exact` false: a substitution whose end the exact reader puts elsewhere; that reader has judged the text around
  *   it, so it does not refuse this piece, except for its nesting. `feiten`: of the outer command (`leesFeiten`), so that `ctx.gevolgd` and `ctx.werkmappen` run at most once.
  * @param {Ctx} ctx
  * @param {Decision} decision
+ * @returns {Handed[]} the texts that the command hands to a shell
  */
-function decideBash({ command, role, feiten, tmpdirVrij, onzeker, exact }, ctx, decision) {
+function decideBash({ command, role, feiten, tmpdirVrij, onzeker, exact, mappen: from, stdin }, ctx, decision) {
   refuse(decision, 'raw-command', ...rawForbidden(command, { role, onzeker, plek: { cwd: ctx.cwd, root: ctx.root, feiten } }));
   refuse(decision, 'hidden-command', ...hiddenText(command, exact));
   refuse(decision, 'stale-branch-start', ...staleBranchStart(command));
   refuse(decision, 'reviewer-operators', ...reviewerOperatoren(command, role));
   // `cd .git && …` in the same command: the self-loading check (spec rolhek-vooraf AC-3) reads the words after it from that directory.
-  const mappen = mapStand(command, ctx.cwd);
+  const mappen = mapStand(command, from);
+  /** @type {Handed[]} */
+  const texts = [];
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
     const segment = { parsed, variabel, chdir: null, split: splitCommand(parsed.words) };
     const { assignments, argv, pathWrappers, closed } = segment.split;
     judgeCommand(segment, { role, ctx, mappen: mappen.nu }, decision);
+    const handed = handOver(parsed, { cwd: ctx.cwd, mappen: mappen.nu, stdin });
+    texts.push(...handed);
     // Before `naCd`: a launched command starts where its segment starts and moves no directory.
     judgeLaunched({ parsed, variabel }, { role, ctx, mappen: mappen.nu }, decision);
     naCd({ parsed, argv }, mappen, ctx.root);
+    naTekst(handed, mappen);
     ghIssue(argv, role, decision);
     if (role === 'reviewer')
       perMap(mappen.nu, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root: ctx.root, feiten, template: ctx.config.template?.repository }, besluit), decision);
     naScheiding(parsed.scheiding ?? '', mappen);
     judgeTargets(segment, { role, ctx }, decision);
   }
+  return texts;
 }
 
 /**
@@ -1083,12 +1201,10 @@ function judgeTargets({ parsed, chdir, split }, { role, ctx }, decision) {
   for (const target of targets.deletes) treeTarget({ file: target, kind: 'delete', role }, ctx, decision);
 }
 
-// Every launched command is judged over all its words; the bound keeps the hook within its time limit.
-const MAX_LAUNCHED = 32;
-
 /**
  * The commands behind the package launchers of a segment get the same rules, without its redirects (spec
- * guard-package-launchers). A reason that stands there already is not added again. Above the bound it refuses.
+ * guard-package-launchers). A reason that stands there already is not added again. Above the bound it refuses: every
+ * launched command is judged over all its words, and the bound keeps the hook within its time limit.
  * @param {{ parsed: Command, variabel: string[] }} segment
  * @param {{ role: string, ctx: Ctx, mappen: readonly (string | null)[] }} where
  * @param {Decision} decision
@@ -1303,10 +1419,10 @@ function volgendeMap({ argv, expanded }, cwd, root) {
  * @typedef {{ nu: (string | null)[], alle: (string | null)[], voor: string, haakjes: boolean }} MapStand
  */
 
-/** @param {string} command @param {string} cwd @returns {MapStand} */
-function mapStand(command, cwd) {
+/** `from`: the directories the command can start in. @param {string} command @param {readonly (string | null)[]} from @returns {MapStand} */
+function mapStand(command, from) {
   const haakjes = tokensBeide(command).some(({ kind, value }) => kind === 'op' && (value === '(' || value === ')'));
-  return { nu: [cwd], alle: [cwd], voor: '', haakjes };
+  return { nu: [...from], alle: [...from], voor: '', haakjes };
 }
 
 // Above this bound the directory is unknown (null, the check refuses): every cd with another relative target can double the list.
@@ -2463,7 +2579,7 @@ function hiddenCommandWord(words, patterns) {
 const FIND_EXEC = new Set(['-exec', '-execdir', '-ok', '-okdir']);
 // After xargs or find -exec: a wrapper, shell or git can still start gh or a git alias (`!gh …`) with arguments from a
 // file or stdin. Fail closed: such a command word is always forbidden, also without a visible gh after it.
-const INDIRECT_LAUNCHERS = new Set([...COMMAND_WRAPPERS, 'git', 'eval', 'xargs', 'find', 'bash', 'sh', 'zsh', 'dash', 'ksh']);
+const INDIRECT_LAUNCHERS = new Set([...COMMAND_WRAPPERS, 'git', 'eval', 'xargs', 'find', ...SHELLS]);
 
 /**
  * Programs that start another command: xargs with replacement text or find -exec with a command word that is not
@@ -2486,6 +2602,8 @@ function indirectForbidden(program, args, role) {
   if (replaced || executed.some((word) => !literalWord(word)))
     found.push(`${program}: a command word that is not literal is forbidden, for every role`);
   const launched = [...called, ...executed].map((word) => programName(word));
+  if ([...(xargs === null ? [] : [xargs.words]), ...execs.map(upToExec)].some((words) => handedTexts({ words: [...words] }).length > 0))
+    found.push(`${program}: text for a shell via xargs or find -exec; forbidden, for every role`);
   if (launched.includes('gh'))
     found.push(`${program}: gh via xargs or find -exec evades the gh checks; forbidden, for every role (call gh directly)`);
   const launcher = launched.find((name) => INDIRECT_LAUNCHERS.has(name));
@@ -2497,6 +2615,16 @@ function indirectForbidden(program, args, role) {
   if (role !== 'hoofdsessie' && ((xargs !== null && xargs.command !== null) || execs.length > 0))
     found.push(`subagent: ${program} starts another command; call the command directly`);
   return found;
+}
+
+/**
+ * The words up to a next `-exec`: that word belongs to find, and as an option of a package launcher it would read as a
+ * cluster with `c`.
+ * @param {readonly string[]} words
+ */
+function upToExec(words) {
+  const at = words.findIndex((word) => FIND_EXEC.has(word));
+  return at === -1 ? words : words.slice(0, at);
 }
 
 const XARGS_OPTIONS_WITH_VALUE = /^-[IJnLPsdEaRS]$/;
@@ -2564,8 +2692,6 @@ const SUBAGENT_GH = [
   /^alias list$/,
   /^version$/,
 ];
-const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
-
 /**
  * `gh` outside the allowlist. rawForbidden catches gh behind a wrapper, xargs or `bash -c` on the raw text.
  * @param {Invocation} command
@@ -3635,13 +3761,14 @@ function leesPatroon(patroon) {
 /**
  * Spec cloud-netwerkvorm (Ontwerp punt 2): a command that hits the prefix of a pattern from `ctx.netwerkvormen` (program
  * and subcommand in a segment, also in a group, compound or substitution) must match a pattern with that prefix as a
- * whole; otherwise a deny for every role, with the form in the reason.
- * @param {string} command @param {Ctx} ctx @param {Decision} decision
+ * whole; otherwise a deny for every role, with the form in the reason. `texts`: every command that `decideCommand`
+ * judged, so also those in a substitution and in a text for a shell.
+ * @param {{ command: string, texts: readonly string[] }} judged @param {Ctx} ctx @param {Decision} decision
  */
-function decideNetwerkvorm(command, ctx, decision) {
+function decideNetwerkvorm({ command, texts }, ctx, decision) {
   const patronen = (ctx.netwerkvormen ?? []).map(leesPatroon).filter(({ voorvoegsel }) => !NETWERK_EIGEN_REGEL.has(voorvoegsel.join(' ')));
   if (patronen.length === 0) return;
-  const kernen = netwerkSegmenten(command).map(netwerkKern);
+  const kernen = texts.flatMap((text) => parseCommands(text)).map(netwerkKern);
   /** @type {Map<string, Netwerkpatroon[]>} */
   const geraakt = new Map();
   for (const patroon of patronen) {
@@ -3671,11 +3798,6 @@ const NETWERK_DEELS =
  */
 function netwerkDrift(ontbreekt) {
   return `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks: ${ontbreekt.join(', ')}, so this form runs in the sandbox too; the owner updates the main checkout to main (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`;
-}
-
-/** The segments of the command and, recursively, of every `$(…)` and backtick substitution. @param {string} command @returns {Command[]} */
-function netwerkSegmenten(command) {
-  return [command, ...innerCommands(command).keys()].flatMap((text) => parseCommands(text));
 }
 
 /**

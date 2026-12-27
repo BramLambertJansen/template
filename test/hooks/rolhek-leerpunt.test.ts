@@ -85,9 +85,10 @@ describe('main session: gh issue create', () => {
     { name: 'GH_HOST=', command: `GH_HOST=example.com ${leerpunt()}` },
     { name: 'export GH_REPO', command: `export GH_REPO=someone/else && ${leerpunt()}` },
     { name: 'bash -c', command: `bash -c '${leerpunt()}'` },
-  ])('leerlus/AC-5: $name → refused, or ask when the form is hidden', ({ command }) => {
+  ])('leerlus/AC-5: $name → refused', ({ command }) => {
     const decision = decide(bash(command), ctx());
-    expect(verdict(bash(command))).toBe(command.startsWith('bash -c') ? 'ask' : 'deny');
+    // Spec guard-text-commands: the command in `bash -c` is judged as typed, so it is refused like the others.
+    expect(verdict(bash(command))).toBe('deny');
     expect([...decision.deny, ...decision.ask].join(' ').trim().length).toBeGreaterThan(10);
   });
 });

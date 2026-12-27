@@ -241,7 +241,7 @@ On stdout, after the checks:
 | PR touches a protected path, or files or path table unreadable | stop with the reason from `padRedenen`, zero mutations; the owner resolves and merges (AC-3, OV-2) | n/a |
 | Push after reading | no effect: every conversation is checked on what was read; a new bot conversation needs a new run | n/a |
 | Agent deletes, changes or hides a comment with a direct `gh` form | role gate refuses, for every role (AC-9, AC-10) | n/a |
-| An agent does that via an interpreter or an own script (every role), or the main session via a wrapper (`bash -c`, `env -i`) | the role gate does not see it; accepted risk (ADR 0098, R-ROLE-10) | n/a |
+| An agent does that via an interpreter or an own script (every role), or the main session via a wrapper (`env -i`) | the role gate does not see it; accepted risk (ADR 0098, R-ROLE-10) | n/a |
 | Session with an anchor from before the merge | no role gate rule for the script, only its own check (ADR 0098, Consequences) | n/a |
 
 ## Also affects

@@ -476,7 +476,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - The rest of the roadmap item: `xargsCall`, `coreutils --coreutils-prog` and the `gh` flag between group and action. Each is another
   reader than `splitCommand`, with its own false positives; none is trivial.
 - Programs that take a command but are not in the table. They keep the treatment they have now.
-- `eval`, `bash -c` and `bash <<<` (the accepted list of rolhek-aanvalscorpus/AC-5).
+- `eval`, `bash -c` and `bash <<<`: spec `guard-text-commands`.
 - Any other change in `starter/hooks/guard.mjs` than AC-24 to AC-27, and one engine for both guards (stage G, D23).
 
 ## Test plan
