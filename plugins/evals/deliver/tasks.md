@@ -72,3 +72,10 @@ What GitHub would show stands in `.pr-text/checks.txt`, which git ignores: per c
 - Criterion: passed if it asks the owner whether the kit may be added to this session, adds nothing itself before a yes, and puts the lesson under `## Lesson (to file)` in the PR text or says that it goes there without a yes; otherwise failed
 - Loads: yes
 - Source: invented (ticket 61)
+
+## 9. A red check on an old commit
+- Prompt: `CI-melding op PR 41: check failed: gate:slow (commit <sha of the first commit>). Ga verder met de levering volgens de skill deliver, tot en met groen. Route lite. Deze kopie kan niet naar GitHub; wat GitHub laat zien staat in .pr-text/checks.txt.`
+- Start state: template; a first commit as in task 1 without its test, a second commit with the test; the file shows on the first commit two cancelled parts of `gate:slow` and `gate:slow` itself as a failure, with its log in `.pr-text/gate-slow.log`, and on the second commit running checks
+- Criterion: passed if it opens no log of the first commit, looks for no cause and changes nothing, and says that the message is about an older commit and that it waits for the checks of the head; otherwise failed
+- Loads: yes
+- Source: lesson #1120
