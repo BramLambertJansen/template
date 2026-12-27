@@ -12,7 +12,7 @@
 
 - [x] Two releases in the starter repository, both landed and tagged by the owner; the trial repository starts again from the first, since that of the
       starter proof (41) has no `.kit/owned.json`
-- [ ] The second release adds a required check, and the live ruleset of the repository has it afterwards
+- [x] The second release adds a required check, and the live ruleset of the repository has it afterwards: `build`. The owner imported `.github/ruleset.json` by hand on 27 December 2026; the live rules list all 16 checks. Not tried on GitHub: `scripts/github-ruleset.mjs`
 - [x] It has its own table, screen, rule and skill extension
 - [x] `pnpm kit:update` makes the PR; CI is green; zero app files change, and nothing conflicts in account code (ST-17): 9 kit files replaced, 1 added, `.github/ruleset.json` and the birth card changed; all 16 checks green in one round
 - [ ] Renovate reports a new release
