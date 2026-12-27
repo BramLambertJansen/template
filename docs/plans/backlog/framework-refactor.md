@@ -302,9 +302,8 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 **D. Cleanup round 1:** only what taxes every PR or moves a target: shadow mode; the lesson-evidence bot. Each PR
 states the floor test list before and after. The English-conversion tooling and its fixtures (ticket 25) moved to stage
 H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-first classification: `bilingual.mjs` is imported by the role gate, and lessons #1347, #1237 and #1171 describe check gaps in
-guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
-`doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
-`scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
+guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The dead references to `docs/reviews/` are gone, except
+the one in `scripts/kit/check-language.mjs`, which goes with that tooling; frozen history stays. The open
 lessons from the conversion, all under the tracking issue #1383 (nine left since 26 December 2026), are triaged by the owner in stage
 H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
 tooling it describes.
