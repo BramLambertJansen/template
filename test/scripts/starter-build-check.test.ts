@@ -42,7 +42,7 @@ describe('the production build in the CI of an app', () => {
     if (!inTemplate(REPO)) return;
     const found = matrices(read(WORKFLOW));
 
-    // Both matrices of the file are read, so a `build` in another one cannot slip past.
+    // Both matrices of the file are read.
     expect([...found.keys()]).toEqual(['fast', 'slow']);
     const builds = [...found].flatMap(([job, entries]) => entries.filter((e) => e === 'build').map(() => job));
     expect(builds).toEqual(['fast']);
@@ -62,6 +62,18 @@ describe('the production build in the CI of an app', () => {
       ],
       allows: ['pnpm "$SCRIPT"', "if: matrix.check == 'test:unit'", 'run: docker build -t app:ci .'],
     });
+  });
+
+  test('starter-build-check/AC-2: job fast runs the script of every matrix entry, without a condition', () => {
+    if (!inTemplate(REPO)) return;
+    const workflow = read(WORKFLOW);
+    const fast = workflow.slice(workflow.indexOf('\n  fast:\n'), workflow.indexOf('\n  slow:\n'));
+    // Up to the next step or the end of the job: an `if:` or a fixed SCRIPT would make a check green without its work.
+    const steps = fast.split(/^ {6}(?=- )/m).filter((step) => step.includes('$SCRIPT'));
+
+    // The whole step, without the comment of the next job behind it.
+    const lines = steps.map((step) => step.split('\n').filter((line) => /^(?:- | {8})/.test(line)));
+    expect(lines).toEqual([['- run: pnpm "$SCRIPT"', '        env:', '          SCRIPT: ${{ matrix.check }}']]);
   });
 
   test('starter-build-check/AC-3: build is a required check once, from GitHub Actions', () => {
