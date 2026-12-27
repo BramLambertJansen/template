@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, bare?: string, under?: boolean, pathspec?: boolean }} Word `bare`: the text when every variable in it is empty */
+/** @typedef {{ t: string, glob: boolean, dollar: boolean, cont: boolean, bare?: string, under?: boolean, pathspec?: boolean, gitEscape?: boolean }} Word `bare`: the text when every variable in it is empty; `gitEscape`: a `\]` or `\-` in double quotes inside a bracket */
 /** @typedef {{ words: Word[], outs: Word[], ins: Word[], sep?: string, depth?: number, redirects?: Redirect[] }} Segment */
 /** A redirect as written, also a here-document, `<&3` and `2>&1`. @typedef {{ op: string, word: Word }} Redirect */
 /** @typedef {{ deny: string[], ask: string[] }} Out */
@@ -72,11 +72,12 @@ const SUBSTITUTES = /^(`|\$([([]|\\\n))/;
 
 /**
  * @param {string} s @param {number} start
- * @returns {{ text: string, end: number, dollar: boolean, cont: boolean }}
+ * @returns {{ text: string, live: string, end: number, dollar: boolean, cont: boolean }} `live`: `text` with every escaped character blanked out
  */
 function readDouble(s, start) {
   let i = start + 1;
   let text = '';
+  let live = '';
   let dollar = false;
   let cont = false;
   while (i < s.length && s[i] !== '"') {
@@ -88,12 +89,14 @@ function readDouble(s, start) {
       i += 2;
       continue;
     }
-    if (c === '\\' && i + 1 < s.length) i += 1;
+    const escaped = c === '\\' && i + 1 < s.length;
+    if (escaped) i += 1;
     text += s[i];
+    live += escaped ? '\0' : s[i];
     i += 1;
   }
   if (i >= s.length) throw new Unparsable('unterminated quote');
-  return { text, end: i + 1, dollar, cont };
+  return { text, live, end: i + 1, dollar, cont };
 }
 
 const PARAMETER = /^\$(\{[^{}'"`$\\\s();|&<>]*\}|[A-Za-z_]\w*|[0-9@*#?!$-])/;
@@ -111,7 +114,7 @@ function withoutParameters(text) {
   return bare;
 }
 
-/** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean, bare?: string, open?: boolean }} Part */
+/** @typedef {{ add: string, next: number, glob: boolean, dollar: boolean, cont: boolean, lit: boolean, live?: string, bare?: string, open?: boolean }} Part */
 
 /**
  * A variable. `${X}` is one part: bash makes no list of its braces. One with quotes, a space or
@@ -145,8 +148,8 @@ function readPart(s, i) {
     return { ...plain, add: s.slice(i + 1, e), next: e + 1 };
   }
   if (c === '"') {
-    const d = readDouble(s, i);
-    return { ...plain, add: d.text, next: d.end, dollar: d.dollar, cont: d.cont, bare: withoutParameters(d.text) };
+    const { text: add, live, end: next, dollar, cont } = readDouble(s, i);
+    return { ...plain, add, live, next, dollar, cont, bare: withoutParameters(add) };
   }
   if (c === '`' || (c === '$' && ['(', '[', "'", '"'].includes(n))) throw new Unparsable('command substitution');
   if (c === '\\') return { ...plain, add: n === '\n' ? '' : n, next: i + 2, cont: n === '\n' };
@@ -154,12 +157,57 @@ function readPart(s, i) {
   return { ...plain, add: c, next: i + 1, glob: '*?['.includes(c), lit: true };
 }
 
+const VARIABLE_OR_CHAR = /\$(?:\{[^}]*\}|[A-Za-z_]\w*|[0-9@*#?!$-])|./gs;
+
 /** The text of a part, blanked out when it was quoted, escaped or a variable; `\uE000` ends a `$X` without braces, `\uE001` is a `$` on its own. @param {Part} part @param {string} text */
 function masked(part, text) {
   if (part.lit) return text;
-  const blank = '\0'.repeat(text.length);
+  // A `${…}`, also in double quotes but not with an escaped `$`, is no quoted text: a `]`, `-` or `:` in it is for the rules on `$`.
+  const blank = part.dollar
+    ? text.replace(VARIABLE_OR_CHAR, (found) => (found.length > 1 ? '\uE002' : '\0').repeat(found.length))
+    : '\0'.repeat(text.length);
   if (part.open !== true || text === '') return blank;
   return blank.slice(1) + (text === '$' ? '\uE001' : '\uE000');
+}
+
+/**
+ * A part, written as `raw`, as bash hands it on; the same with `\]` and `\-` in double quotes blanked out, since
+ * `readDouble` drops those backslashes but git reads them; and the same blanked out when it can make no list.
+ * @param {string} raw @param {Part} part @returns {[string, string, string]}
+ */
+function asPassed(raw, { add, lit }) {
+  if (!raw.startsWith('"')) return [add, add, lit ? add : '\0'.repeat(add.length)];
+  const passed = raw.slice(1, -1).replace(/\\([$`"\\])|\\\n/g, '$1');
+  return [passed, passed.replace(/\\[\]-]/g, '\0\0'), '\0'.repeat(passed.length)];
+}
+
+/**
+ * `quotedInBracket` on a word as typed and on each word that its lists `{a,b}` make: a list can put a bracket around a
+ * quoted character. `lists` is `text` with all that can make no list blanked out. Lists that the guard does not read
+ * are refused here as in `listWords`, which a redirect does not reach.
+ * @param {string} text @param {string} mask @param {string} lists
+ */
+function quotedInAnyWord(text, mask, lists) {
+  // A list only moves characters: without a `[` no word of it has a bracket.
+  if (!mask.includes('\0') || !mask.includes('[')) return false;
+  // `oddBraces` first: it is quick where `braceWords` is slow.
+  const odd = oddBraces(lists);
+  const texts = odd ? null : braceWords(text, lists);
+  const masks = odd ? null : braceWords(mask, lists);
+  if (texts === null || masks === null) throw new Unparsable(UNREAD_BRACES);
+  return quotedInBracket(text, mask) || texts.some((word, i) => quotedInBracket(word, masks[i] ?? ''));
+}
+
+/**
+ * Whether a quoted character stands in an unquoted bracket. In a word with a variable every one behind a `[` counts:
+ * the value of the variable decides where the bracket ends, so the guard does not read it. Only a bracket of plain
+ * characters, such as `[id]`, surely ends at its `]`.
+ * @param {string} text @param {string} mask @param {boolean} variable
+ */
+function quotedAroundBracket(text, mask, variable) {
+  const rest = mask.replace(/\[[\w.]+\]/g, '');
+  const open = variable ? rest.indexOf('[') : -1;
+  return (open >= 0 && rest.includes('\0', open)) || quotedInAnyWord(text, mask, mask);
 }
 
 /**
@@ -172,22 +220,33 @@ function lexWord(s, start) {
   let mask = '';
   let bare = '';
   let bareMask = '';
+  let passed = '';
+  let passedMask = '';
+  let passedLists = '';
   const flags = { glob: false, dollar: false, cont: false };
   while (i < s.length && !STOP.has(s[i] ?? '')) {
     const startsWord = t === '' && i === start;
     const part = readPart(s, i);
     t += part.add;
     const partBare = part.bare ?? part.add;
-    mask += masked(part, part.add);
+    mask += masked(part, part.live ?? part.add);
     bare += partBare;
     bareMask += masked(part, partBare);
+    const [seen, seenMask, seenLists] = asPassed(s.slice(i, part.next), part);
+    passed += seen;
+    passedMask += seenMask;
+    passedLists += seenLists;
     flags.glob = flags.glob || part.glob || (startsWord && s[i] === '~');
     flags.dollar = flags.dollar || part.dollar;
     flags.cont = flags.cont || part.cont;
     i = part.next;
   }
   flags.glob = flags.glob || hasBraceGlob(mask);
-  return { word: { t, ...flags, ...(flags.dollar ? { bare } : {}) }, end: i, mask, bareMask };
+  if (quotedAroundBracket(t, mask, flags.dollar)) throw new Unparsable(QUOTED_IN_BRACKET);
+  // An escaped `\[` opens no bracket for git.
+  const gitEscape = quotedInAnyWord(passed, passedMask.replace(/\\\[/g, '\0\0'), passedLists);
+  const word = { t, ...flags, gitEscape, ...(flags.dollar ? { bare } : {}) };
+  return { word, end: i, mask, bareMask };
 }
 
 /** A brace is a glob only as `{a,b}` or `{1..3}`; `@{u}`, `HEAD@{1}` and `stash@{0}` are plain words. @param {string} unquoted */
@@ -292,16 +351,18 @@ function firstList(mask) {
 
 /**
  * The words bash makes of the lists `{a,b}` in a word; past 256 words null. `mask` is the word with every quoted
- * character blanked out. @param {string} text @param {string} [mask] @returns {string[] | null}
+ * character blanked out. A list in a list of more than 256 is past that too, before the stack is.
+ * @param {string} text @param {string} [mask] @param {number} [depth] @returns {string[] | null}
  */
-function braceWords(text, mask = text) {
+function braceWords(text, mask = text, depth = 0) {
+  if (depth > 256) return null;
   const parts = firstList(mask);
   if (parts === null) return [text];
   const [open, close] = [(parts[0]?.[0] ?? 1) - 1, (parts.at(-1)?.[1] ?? 0) + 1];
   const words = [];
   for (const [from, to] of parts) {
     const pick = (/** @type {string} */ s) => s.slice(0, open) + s.slice(from, to) + s.slice(close);
-    const made = braceWords(pick(text), pick(mask));
+    const made = braceWords(pick(text), pick(mask), depth + 1);
     if (made === null || words.length + made.length > 256) return null;
     words.push(...made);
   }
@@ -334,6 +395,8 @@ function oddBraces(mask) {
   return false;
 }
 
+const UNREAD_BRACES = 'braces that the guard does not read: write the words out';
+
 // A name that goes on in what a list puts behind it.
 const ABSORBS = /\uE000(\w|\{-?\d+\.\.)|\uE001[\w{@*#?!-]/;
 
@@ -343,8 +406,7 @@ function listWords(word, mask, bareMask) {
   const words = oddBraces(mask) ? null : braceWords(word.t, mask);
   // The same lists on the mask itself: what is left there is a sequence, or no list at all.
   const masks = braceWords(mask);
-  if (words === null || masks?.some(hasSequence))
-    throw new Unparsable('braces that the guard does not read: write the words out');
+  if (words === null || masks?.some(hasSequence)) throw new Unparsable(UNREAD_BRACES);
   // Bash makes the lists before it reads a variable: `$X{a,b}` is `$Xa` and `$Xb`.
   if (masks?.some((made) => ABSORBS.test(made))) throw new Unparsable('a variable against a brace list: write `${X}`');
   if (words.length === 1) return [word];
@@ -720,23 +782,23 @@ export function isSecretPath(text) {
   return /secret/i.test(last) && (text.includes('/') || /\.[a-z0-9]+$/i.test(last));
 }
 
-/** A glob that can match a secret file name (`.env*`, `.en?`, `id_*`). @param {string} text */
-function globHitsSecret(text) {
+/** A glob that can match a secret file name (`.env*`, `.en?`, `id_*`). @param {string} text @param {Mode} mode */
+function globHitsSecret(text, mode) {
   return text.split('/').some((seg) => {
     // Pure wildcards (`*`, `*.*`) stay allowed, but `.*` reaches `.env`, `.ssh` and `.aws`.
     if (!/[^*?[\]{},.]/.test(seg) && !seg.startsWith('.')) return false;
     if (seg === '.' || seg === '..') return false;
-    const re = globRegex(seg);
+    const re = globRegex(seg, mode);
     const dotless = /^[*?[{]/.test(seg);
     return SECRET_NAMES.some((n) => !(dotless && n.startsWith('.')) && re.test(n));
   });
 }
 
-/** @param {string} text @param {boolean} glob */
-function secretWord(text, glob) {
-  if (isSecretPath(text) || (glob && globHitsSecret(text))) return true;
+/** @param {string} text @param {boolean} glob @param {Mode} [mode] */
+function secretWord(text, glob, mode = 'shell') {
+  if (isSecretPath(text) || (glob && globHitsSecret(text, mode))) return true;
   const words = glob ? braceWords(text) : [];
-  return words === null || words.some((word) => isSecretPath(word) || globHitsSecret(word));
+  return words === null || words.some((word) => isSecretPath(word) || globHitsSecret(word, mode));
 }
 
 /** What a word can name after an `@` (`body=@file`, also up to a `;` as in `@file;type=x`) or behind the letters of a short option (`-Ffile`). @param {string} t */
@@ -873,19 +935,137 @@ function isGenerated(rel) {
   return GENERATED.includes(rel.toLowerCase()) || /\.gen\.tsx?$/i.test(rel);
 }
 
-/** A bracket class at `i` (`[abc]`, `[!x]`, `[[:alpha:]]`) as a regex source and its end; an unclosed `[` is literal. @param {string} p @param {number} i @returns {{ src: string, end: number }} */
-function bracketClass(p, i) {
-  let j = i + 1;
-  if (p[j] === '!' || p[j] === '^') j += 1;
-  if (p[j] === ']') j += 1;
-  while (j < p.length && (p[j] !== ']' || p[j - 1] === '[')) j += 1;
-  if (j >= p.length) return { src: '\\[', end: i + 1 };
-  const body = p.slice(i + 1, j);
-  if (body.includes('[:') || body.includes('[.') || body.includes('[=')) return { src: '[^/]', end: j + 1 };
-  const negated = body.startsWith('!') || body.startsWith('^');
-  const inner = (negated ? body.slice(1) : body).replace(/[\\\]^]/g, '\\$&');
-  return { src: `[${negated ? '^/' : ''}${inner}]`, end: j + 1 };
+/**
+ * How a pattern is read (spec `starter-guard-brackets`): as the shell, Grep and Glob (`shell`), as a git pathspec,
+ * where a backslash takes the next character as it is, or as text that may be no pattern at all, such as JSON or a
+ * literal file name (`text`). @typedef {'shell' | 'pathspec' | 'text'} Mode
+ */
+
+const NAMED_CLASS = /\[:[a-z]+:\]/y;
+
+/** What stands in the bracket that opens at `i`: `end` is its `]`, or the length of `p` without one; `odd`: the guard does not read it exactly. @param {string} p @param {number} i */
+function readBracket(p, i) {
+  const negated = p[i + 1] === '!' || p[i + 1] === '^';
+  const start = i + (negated ? 2 : 1);
+  let [end, named, loose, odd] = [start, false, false, false];
+  while (end < p.length && (p[end] !== ']' || end === start)) {
+    NAMED_CLASS.lastIndex = end;
+    const name = NAMED_CLASS.exec(p)?.[0];
+    if (name !== undefined) {
+      named = true;
+      odd ||= p[end - 1] === '-';
+      end += name.length;
+      continue;
+    }
+    loose ||= p[end] === '[';
+    // A backslash, or a `[=`, `[.` or `[:` that is no named class.
+    odd ||= /^(\\|\[[:.=])/.test(p.slice(end, end + 2));
+    end += 1;
+  }
+  return { negated, start, end, named, odd: odd || (named && loose) };
 }
+
+const LITERAL_BRACKET = { src: '\\[', length: 1 };
+
+/** @param {string} source */
+function isRegex(source) {
+  try {
+    RegExp(source);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The bracket from `start` to its `]` at `end`: exactly its characters, or any one character when it is negated or has
+ * a named class. A range that runs backwards stays in the source, so the whole pattern counts as anything. A negated
+ * one is tried behind the `/` it leaves out: there `[!-*]` runs backwards too.
+ * @param {string} p @param {{ start: number, end: number, negated: boolean, named: boolean }} at
+ */
+function classOf(p, { start, end, negated, named }) {
+  const chars = p.slice(start, end).replace(/[\\\]^[]/g, '\\$&');
+  const any = named || (negated && isRegex(`[/${chars}]`));
+  return { src: any ? '[^/]' : `[${negated ? '/' : ''}${chars}]`, end: end + 1 };
+}
+
+/** Whether the literal text in front of `i`, back to the last `/`, `{` or `,`, starts a secret name. @param {string} p @param {number} i */
+function startsSecretName(p, i) {
+  // No secret name has 20 characters, so what stands further back does not matter.
+  const tail = p.slice(Math.max(0, i - 20), i);
+  const front = (tail.split(/[{,/]/).at(-1) ?? '').toLowerCase();
+  return front !== '' && SECRET_NAMES.some((name) => name.startsWith(front));
+}
+
+/**
+ * The bracket at `i` (`[abc]`, `[!x]`, `[[:alpha:]]`) as a regex source and its end. One that the guard does not read
+ * exactly counts as anything up to the end of the pattern; a `[` without an end is that character.
+ * @param {string} p @param {number} i @param {Mode} [mode] @returns {{ src: string, end: number }}
+ */
+function bracketClass(p, i, mode = 'shell') {
+  const literal = { src: LITERAL_BRACKET.src, end: i + LITERAL_BRACKET.length };
+  // Without any `]` there is no bracket: a long row of `[` stays quick.
+  if (!p.includes(']', i + 1)) return literal;
+  const { negated, start, end, named, odd } = readBracket(p, i);
+  const closed = end < p.length;
+  const unread = closed ? odd : named || (negated && p[start] === ']');
+  if (!unread) return closed ? classOf(p, { start, end, negated, named }) : literal;
+  if (mode !== 'text' || startsSecretName(p, i)) return { src: '.*', end: p.length };
+  const first = p.indexOf(']', start + 1);
+  return first < 0 ? literal : classOf(p, { start, end: first, negated, named: false });
+}
+
+/**
+ * Where the first list opens that holds a bracket with a comma or a brace in it, or the length of `p`: where such a
+ * list splits is unknown, so from there on the pattern is anything. One pass, however many braces there are.
+ * @param {string} p @param {Mode} mode
+ */
+function firstSplitList(p, mode) {
+  if (!p.includes('{')) return p.length;
+  /** @type {number[]} */
+  const open = [];
+  for (let j = 0; j < p.length; j += 1) {
+    if (p[j] === '{') open.push(j);
+    else if (p[j] === '}') open.pop();
+    // As in `globSource`: outside a list a `\[` in a pathspec opens no bracket.
+    else if (open.length === 0 && mode === 'pathspec' && /^\\[[\\]/.test(p.slice(j, j + 2))) j += 1;
+    else if (p[j] === '[') {
+      const read = mode !== 'text' || startsSecretName(p, j);
+      // In a list, what text does not read as a bracket stays part of the list, braces too.
+      if (!read && open.length > 0) continue;
+      const { end } = bracketClass(p, j, mode);
+      if (read && open.length > 0 && /[,{}]/.test(p.slice(j, end))) return Number(open[0]);
+      j = end - 1;
+    }
+  }
+  return p.length;
+}
+
+/**
+ * Whether a quoted or escaped `]`, `-` or `:` stands inside an unquoted bracket; a `-` right before the closing `]`
+ * passes, unless `text` still has its backslash, as git gets it. `mask` is `text` with every such character blanked
+ * out, so the reader finds the unquoted brackets.
+ * @param {string} text @param {string} mask
+ */
+function quotedInBracket(text, mask) {
+  if (!mask.includes('\0')) return false;
+  for (let i = mask.indexOf('['); i >= 0; i = mask.indexOf('[', i + 1)) {
+    const { src, end } = bracketClass(mask, i);
+    if (src === LITERAL_BRACKET.src) continue;
+    const passes = (/** @type {number} */ k) => text[k] === '-' && k === end - 2 && text[k - 1] !== '\\';
+    for (let k = i + 1; k < end - 1; k += 1)
+      if (mask[k] === '\0' && ']-:'.includes(text[k] ?? ' ') && !passes(k)) return true;
+    i = end - 1;
+  }
+  return false;
+}
+
+const QUOTED_IN_BRACKET =
+  'a quoted or escaped `]`, `-` or `:` inside brackets: write a range such as `[0-9]` or the literal name, or put a search pattern in single quotes';
+
+/** What a refusal adds when a word with a `[` is refused for what its pattern can match. @param {string[]} words */
+const wayOut = (words) =>
+  words.some((word) => word.includes('[')) ? ': write a range such as `[0-9]` or the literal name' : '';
 
 /** The end of the brace group that opens at `i` (matching depth), or -1. @param {string} p @param {number} i */
 function braceEnd(p, i) {
@@ -897,41 +1077,54 @@ function braceEnd(p, i) {
   return -1;
 }
 
-/** A glob (`*`, `?`, `[…]`, `{a,b}`, `{a..c}`) as regex source; a sequence `{a..c}` counts as anything. @param {string} p @returns {string} */
-function globSource(p) {
+/** The brace group at `i` as a regex source and its end; a sequence `{a..c}` counts as anything. @param {string} p @param {number} i @param {Mode} mode @returns {{ src: string, end: number }} */
+function braceGroup(p, i, mode) {
+  const close = braceEnd(p, i);
+  if (close < 0) return { src: '\\{', end: i + 1 };
+  const inner = p.slice(i + 1, close);
+  if (inner.includes('..') && !inner.includes(',')) return { src: '[^/]*', end: close + 1 };
+  const parts = inner.split(',').map((part) => globSource(part, mode));
+  // One choice needs no group, and an empty one is nothing: a group would keep the stars around it apart.
+  const choices = [...new Set(parts)];
+  return { src: choices.length === 1 ? (choices[0] ?? '') : `(?:${choices.join('|')})`, end: close + 1 };
+}
+
+/** A glob (`*`, `?`, `[…]`, `{a,b}`, `{a..c}`) as regex source. @param {string} p @param {Mode} [mode] @returns {string} */
+function globSource(p, mode = 'shell') {
   let source = '';
-  for (let i = 0; i < p.length; i += 1) {
+  const split = firstSplitList(p, mode);
+  for (let i = 0; i < split; i += 1) {
     const ch = p[i] ?? '';
     if (ch === '*') source += '[^/]*';
     else if (ch === '?') source += '[^/]';
-    else if (ch === '[') {
-      const cls = bracketClass(p, i);
-      source += cls.src;
-      i = cls.end - 1;
-    } else if (ch === '{' && braceEnd(p, i) > 0) {
-      const inner = p.slice(i + 1, braceEnd(p, i));
-      source +=
-        inner.includes('..') && !inner.includes(',') ? '[^/]*' : `(?:${inner.split(',').map(globSource).join('|')})`;
-      i = braceEnd(p, i);
-    } else source += /[.+^$|\\(){}]/.test(ch) ? `\\${ch}` : ch;
+    else if (ch === '[' || ch === '{') {
+      const group = ch === '[' ? bracketClass(p, i, mode) : braceGroup(p, i, mode);
+      source += group.src;
+      i = group.end - 1;
+    } else if (ch === '\\' && mode === 'pathspec') {
+      // `\[` opens no bracket. Behind any other backslash the next character is read as without it: `\*` stays broad.
+      if (p[i + 1] === '[' || p[i + 1] === '\\') source += `\\${p[(i += 1)]}`;
+    } else source += /[.+^$|\\()}]/.test(ch) ? `\\${ch}` : ch;
   }
-  return source;
+  if (split < p.length) source += '.*';
+  // Stars side by side are one: a regex tries every way to share a name between them.
+  return source.replace(/(?:\[\^\/\]\*){2,}/g, '[^/]*');
 }
 
 /** A git pathspec glob: `*` and `?` also match a slash. @param {string} pattern @returns {RegExp} */
 function pathspecRegex(pattern) {
   try {
-    const source = globSource(pattern).replaceAll('[^/]*', '.*').replaceAll('[^/]', '.');
+    const source = globSource(pattern, 'pathspec').replaceAll('[^/]*', '.*').replaceAll('[^/]', '.');
     return new RegExp(`^${source}$`, 'i');
   } catch {
     return /./;
   }
 }
 
-/** @param {string} pattern @returns {RegExp} */
-function globRegex(pattern) {
+/** @param {string} pattern @param {Mode} [mode] @returns {RegExp} */
+function globRegex(pattern, mode = 'shell') {
   try {
-    return new RegExp(`^${globSource(pattern)}$`, 'i');
+    return new RegExp(`^${globSource(pattern, mode)}$`, 'i');
   } catch {
     return /./; // an unreadable pattern counts as matching everything: fail closed
   }
@@ -952,7 +1145,7 @@ function protectedReason({ text, ...target }, env) {
 
 /** @param {string} typed @param {{ glob: boolean, destructive: boolean, pathspec?: boolean }} target @param {Env} env @returns {string | null} */
 function relReason(typed, { glob, destructive, pathspec = false }, env) {
-  // In a pathspec a backslash takes the next character as it is.
+  // In a pathspec a backslash takes the next character as it is. A pattern keeps it: inside a bracket it counts.
   const rel = pathspec ? typed.replace(/\\(.)/g, '$1') : typed;
   const low = rel.toLowerCase();
   if (rel.startsWith('..') || isAbsolute(rel)) return null;
@@ -967,7 +1160,7 @@ function relReason(typed, { glob, destructive, pathspec = false }, env) {
       ? `${hit} is a committed migration: never change it, make a new one (#16)`
       : `${hit} is generated: run the script that makes it (#15)`;
   }
-  if (glob) return globReason(rel, files, { destructive, pathspec });
+  if (glob) return globReason(typed, files, { destructive, pathspec });
   return destructive && rel === '' ? '.git and the whole worktree are not removed (#5)' : null;
 }
 
@@ -987,10 +1180,11 @@ function globReason(rel, files, { destructive, pathspec }) {
   );
   // A first segment that starts with a literal dot and can be `.git`, with something under it, writes into .git.
   const first = rel.split('/')[0] ?? '';
-  const intoGit = rel.includes('/') && !/^[*?[{]/.test(first) && globRegex(first).test('.git') ? ['.git'] : [];
+  const hidesGit = !/^[*?[{]/.test(first) && globRegex(first, pathspec ? 'pathspec' : 'shell').test('.git');
+  const intoGit = rel.includes('/') && hidesGit ? ['.git'] : [];
   const candidates = destructive ? [...files, ...above, '.git'] : [...files, ...intoGit];
   const hit = candidates.find((p) => re.test(p) || (p === '.git' && intoGit.length > 0));
-  return hit === undefined ? null : `${rel} can match ${hit}, which is protected (#5, #15, #16)`;
+  return hit === undefined ? null : `${rel} can match ${hit}, which is protected (#5, #15, #16)${wayOut([rel])}`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1375,9 +1569,10 @@ function uncommittedRule(sub, words, out) {
   if (loss !== null) out.ask.push(`${loss}: commit the work or name it to the user first, then confirm (#32)`);
 }
 
-/** Pathspec magic (`:/db/...`, `:(top)...`) and `--pathspec-from-file` hide the paths from the checks. @param {{ sub: string, words: string[] }} g @param {Out} out */
-function gitPathspecRules({ sub, words }, out) {
+/** Pathspec magic (`:/db/...`, `:(top)...`), `--pathspec-from-file` and a `\]` in double quotes hide the paths from the checks. @param {{ sub: string, words: string[], escaped: boolean }} g @param {Out} out */
+function gitPathspecRules({ sub, words, escaped }, out) {
   if (!GIT_PATH_WRITERS.has(sub)) return;
+  if (escaped) out.deny.push(`git ${sub}: ${QUOTED_IN_BRACKET} (#12)`);
   if ((sub === 'checkout' || sub === 'restore') && wholeTree(words))
     out.ask.push(`git ${sub} on the whole tree discards every local change: confirm`);
   if (words.some((a) => a.startsWith(':') || isLong(a, '--pathspec-from-file', 6)))
@@ -1392,7 +1587,7 @@ function checkGit(cmd, env, out) {
   for (const c of configs) configRule(c.key, c.value, out);
   gitHookRules({ sub, words, flags }, out);
   gitRunsProgram({ sub, words }, out);
-  gitPathspecRules({ sub, words }, out);
+  gitPathspecRules({ sub, words, escaped: rest.some((w) => w.gitEscape === true) }, out);
   if (sub === 'clean') cleanRule(words, out);
   uncommittedRule(sub, words, out);
   if (sub !== '' && !GIT_ALLOWED.has(sub)) out.ask.push(`git ${sub} is not a subcommand the guard knows: confirm`);
@@ -1832,7 +2027,11 @@ function checkLeaks(cmd, out) {
 /** @param {Cmd} cmd @param {Out} out */
 function checkSecrets(cmd, out) {
   const words = [...cmd.args, ...cmd.outs, ...cmd.ins];
-  if (words.some(secretInWord)) out.deny.push('secrets and .env files are not read or written (#1)');
+  // Exact names first, and patterns up to the first hit only: a pattern can be slow to try.
+  const exact = words.some((w) => secretInWord({ ...w, glob: false }));
+  const pattern = exact ? undefined : words.find(secretInWord);
+  if (exact || pattern !== undefined)
+    out.deny.push(`secrets and .env files are not read or written (#1)${wayOut(pattern ? [pattern.t] : [])}`);
   if (cmd.program.startsWith('git-credential')) out.deny.push('git credential releases tokens (#1)');
 }
 
@@ -2429,12 +2628,15 @@ function checkGhUse(cmd, env, out) {
   if (cmd.program === 'alias' && cmd.args.some((w) => /\bgh\b/.test(w.t)))
     out.deny.push('an alias for gh hides it (#11)');
   const launcher = LAUNCHERS.has(cmd.program);
-  const hidden = cmd.args.some(
+  // A named class holds letters that its name does not show.
+  const hidden = cmd.args.find(
     (w, i) =>
       (w.dollar && launcher && i < 3) ||
-      (w.glob && (launcher || !READERS.has(cmd.program)) && /[gh]/.test(w.t) && globRegex(w.t).test('gh')),
+      (w.glob && (launcher || !READERS.has(cmd.program)) && /[gh]|\[:[a-z]+:\]/.test(w.t) && globRegex(w.t).test('gh')),
   );
-  if (hidden) out.deny.push('a glob or variable that can be gh is refused as an argument (#11)');
+  if (hidden === undefined) return;
+  const patterns = wayOut(hidden.glob ? [hidden.t] : []);
+  out.deny.push(`a glob or variable that can be gh is refused as an argument (#11)${patterns}`);
 }
 
 /** @param {Word[]} body the words of a `find -exec` command @returns {boolean} */
@@ -3242,7 +3444,7 @@ const HOOK_PLACES = [
   ...['rails/eslint/klassen-kit.mjs', ...BIN_PROGRAMS],
 ];
 // One pattern for all places and what lies under them: every path of the repository is tried.
-const HOOK_PLACE = new RegExp(`^(?:${HOOK_PLACES.map(globSource).join('|')})(?:/|$)`, 'i');
+const HOOK_PLACE = new RegExp(`^(?:${HOOK_PLACES.map((place) => globSource(place)).join('|')})(?:/|$)`, 'i');
 // ESLint and Prettier look from the checked file upwards, so these names count in every folder.
 const EVERY_FOLDER =
   /(?:^|\/)(?:eslint\.config\.[cm]?[jt]s|\.prettierrc(?:\.(?:json5?|ya?ml|toml|[cm]?[jt]s))?|prettier\.config\.[cm]?[jt]s|package\.(?:yaml|json))$/i;
@@ -4111,13 +4313,19 @@ function checkFileTool({ path, role }, env, out) {
 
 /** Read, Grep and Glob: the path, the glob parameter and the Glob pattern are tried against the secret names. @param {string} tool @param {Record<string, unknown>} input @param {Out} out */
 function checkReadTool(tool, input, out) {
+  /** @type {[string, Mode][]} */
   const texts = [
-    str(input, 'file_path'),
-    str(input, 'path'),
-    str(input, 'glob'),
-    tool === 'Glob' ? str(input, 'pattern') : '',
+    [str(input, 'file_path'), 'text'],
+    [str(input, 'path'), 'text'],
+    [str(input, 'glob'), 'shell'],
+    [tool === 'Glob' ? str(input, 'pattern') : '', 'shell'],
   ];
-  if (texts.some((t) => t !== '' && secretWord(t, true))) out.deny.push('secrets and .env files are not read (#1)');
+  const given = texts.filter(([t]) => t !== '');
+  // As in `checkSecrets`: exact names first, then patterns up to the first hit.
+  const exact = given.some(([t]) => secretWord(t, false));
+  const pattern = exact ? undefined : given.find(([t, mode]) => secretWord(t, true, mode));
+  if (exact || pattern !== undefined)
+    out.deny.push(`secrets and .env files are not read (#1)${wayOut(pattern ? [pattern[0]] : [])}`);
 }
 
 /** The directory after `cd` or `pushd`; unknown targets count as the root, outside the worktree. @param {Cmd} cmd @param {Env} env */
@@ -4297,7 +4505,9 @@ function checkMcp(tool, input, out) {
     out.ask.push(`MCP tool ${name} is not a read tool the guard knows: confirm`);
   if (['labels', 'label'].some((k) => filled(input[k]))) out.deny.push('MCP tools do not set labels (#10)');
   // A path-like string (no spaces) in any input: reading `.env` through another server is still reading it (#1).
-  if (inputStrings(input, 0).some((s) => s.length < 1024 && !/\s/.test(s) && secretWord(s, true)))
+  const paths = inputStrings(input, 0).filter((s) => s.length < 1024 && !/\s/.test(s));
+  // As in `checkSecrets`: exact names first.
+  if (paths.some((s) => secretWord(s, false)) || paths.some((s) => secretWord(s, true, 'text')))
     out.deny.push('secrets and .env files are not read or written (#1)');
 }
 

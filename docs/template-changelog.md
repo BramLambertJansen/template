@@ -60,6 +60,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - `node scripts/x.mjs` and `bash scripts/x.sh` ask when `package.json` starts that file under a name that asks as `pnpm <name>`.
 - The options of `sed`, `cp`, `mv`, `install` and `ln` are judged in every form (shortened long names, `-I`, `-vt<dir>`, `perl` in-place behind digits), and a path is followed link by link.
 - A long option of `git` counts by every start of its name, a backslash in a `git` path counts as a pattern, and a `trailer.*` key asks.
+- The guard of an app reads a bracket expression (`[abc]`, `[!x]`, `[[:alpha:]]`) at least as broadly as the shell, in commands, git pathspecs, Grep, Glob and MCP input, and refuses a quoted or escaped `]`, `-` or `:` inside an unquoted bracket. In a word with a variable it refuses any quoted text behind a bracket, except behind a plain one such as `[id]`. Write a range such as `[0-9]` or the literal name (spec `starter-guard-brackets`, `starter/hooks/guard.mjs`).
 - The minimum Claude Code version for work on the template is 2.1.314 (was 2.1.295). `scripts/doctor.sh` gives a ✗ and exit 1 for an older version and `werkstraat session-start` reports it; both messages now name the minimum itself (spec `rolhek-dicht` AC-3).
 - In `.github/workflows/ci.yml` the four shared blocks (toolchain, cage script, pnpm store path and cache) stand once, with YAML anchors; jobs, check names and what runs
   are unchanged (spec `workflow-shared-steps`). Tests that read `ci.yml` write the aliases out with `test/rails/workflow-text.ts`.
