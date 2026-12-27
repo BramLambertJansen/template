@@ -372,7 +372,11 @@ function yamlRanges(text) {
     closeBlock(text, state, { end: start, ranges });
     const code = yamlLine({ text, start, end }, state, ranges).trimEnd();
     if (state.quote === '' && BLOCK_SCALAR.test(code))
-      state.block = { owner: ownerColumn(line), run: /^(?:-\s+)*run:\s*[|>]/.test(line.trimStart()), start: end + 1 };
+      state.block = {
+        owner: ownerColumn(line),
+        run: /^(?:-\s+)*run:\s*(?:&[\w-]+\s+)?[|>]/.test(line.trimStart()),
+        start: end + 1,
+      };
     start = end + 1;
   }
   closeBlock(text, state, { end: text.length, ranges });

@@ -7,7 +7,8 @@ namespace: github-route
 
 Decision: [ADR 0120](../adr/0120-one-github-route.md). This spec covers the measurement PR and build PRs a and b; build PR c
 is spec [issue-leerpunt](issue-leerpunt.md). Revised 2026-12-22 (cloud measurement, tickets 15 and 16): build PR a lands in two
-parts, a1 (`pr:create` and the anchor check) and a2 (`pr:reply` and the thread rule); see the Test plan. Risk work: the tester writes the tests of the ACs marked **risk** first; the
+parts, a1 (`pr:create` and the anchor check) and a2 (`pr:reply` and the thread rule); see the Test plan. Revised 2026-12-27 (#1785):
+the cloud fallback of `pr:create` names a second form for a session without the MCP tool (AC-26 to AC-29, OV-19). Risk work: the tester writes the tests of the ACs marked **risk** first; the
 owner lands every PR.
 
 ## Goal
@@ -19,7 +20,8 @@ and in the cloud, also from a worktree.
 
 `pr:create`, `pr:reply` (formerly `pr:resolve`), `pr:log`, `pr:snapshot`, `pr:merge`: main session; `pr:verify`
 unchanged. Ad hoc reads: the main session reads freely through `gh api` REST on its own repository (free reads, Reuse
-and UX); subagents keep their read lists, the reviewer rolhek-lezen/AC-21. Writes only through the kit scripts. Replaced
+and UX); subagents keep their read lists, the reviewer rolhek-lezen/AC-21. Writes only through the kit scripts or a write row of
+the card; a PR is opened only by `pr:create`, with its fallback as the one exception (Reuse and UX), main session. Replaced
 forms: refused for every role. GitHub MCP: only `create_pull_request`, main session, in the fallback of Reuse and UX.
 
 ## Data changes (with grants)
@@ -41,7 +43,7 @@ percent-encoded; bodies as JSON on `--input -`. A 404 in the last column is a re
 |---|---|---|---|---|
 | GET | `repos/{repo}/git/ref/heads/{branch}` | pr:create | `.object.sha` | push first |
 | GET | `repos/{repo}/pulls` (`head`, `state=open`) | pr:create | `[.[].number]` | — |
-| POST | `repos/{repo}/pulls` (`title`, `body`, `head`, `base: main`, with `--draft` also `draft: true`) | pr:create | `{number, html_url}` | — |
+| POST | `repos/{repo}/pulls` (`title`, `body`, `head`, `base: main`, with `--draft` also `draft: true`) | pr:create; the second form of its cloud fallback (`.html_url`; errors: Edge cases) | `{number, html_url}` | — |
 | GET | `repos/{repo}/pulls/comments/{id}` | pr:reply | `{in_reply_to_id, pull_request_url, user.type}` | not a bot thread |
 | GET | `repos/{repo}/pulls/{n}` | pr:reply | `{state, base.ref}` | not an open PR |
 | POST | `repos/{repo}/pulls/{n}/comments/{id}/replies` | pr:reply | `.html_url` | — |
@@ -98,9 +100,15 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
     - `pr:create`, in the cloud (`CLAUDE_CODE_REMOTE=true`): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. Open the PR with mcp__github__create_pull_request (owner <owner>, repo <repo>, head
       <branch>, base main), title and body the content of <title-file> and <body-file>; the owner confirms the permission
-      prompt.` With `--draft` the message has `base main, draft true` instead of `base main`. The role gate does not refuse that tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3048`
+      prompt. Only when that tool is not in this session, also not after a tool search, run as a command of its own: gh api -X POST
+      "repos/<owner>/<repo>/pulls" -f head=<branch> -f base=main -F title=@<title-file> -F body=@<body-file> --jq .html_url; it
+      prints the PR URL. Whether the owner gets a prompt depends on the permission mode of the session. This command skips the file rules and the push check: push first. Write the title file without a closing newline, because GitHub keeps it. A declined prompt is a stop.` With `--draft` the message
+      has `base main, draft true` instead of `base main`, and the command ` -F draft=true` before ` --jq`. The second form gets
+      no rule of its own in the role gate: no allow, no question and no new refusal (R-ROLE-10). A prompt is no control here:
+      `pnpm pr:create` opens a PR without one too, and the owner decides at the merge. A prompt the owner declines, for either form, is
+      a stop, never a reason to try the other. The role gate does not refuse the MCP tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3311`
       for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
-      `head` the checked-out branch, `draft` true or left out; the permission prompt stays.
+      `head` the checked-out branch, `draft` true or left out; the permission prompt of that tool stays.
     - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. The owner runs in <worktree>, in a terminal: gh pr create --repo <owner>/<repo>
       --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'; it prints the PR URL. The owner command
@@ -110,7 +118,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
     - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
-- Owner principles (ADR 0120): stable first (one named fallback where a measurement shows a form cannot work everywhere); no
+- Owner principles (ADR 0120): stable first (one named fallback where a measurement shows a form cannot work everywhere; that
+  of `pr:create` in the cloud has a second form, for a session without the MCP tool); no
   terminal work for the owner, except the local fallback of `pr:create` (owner decision, 2026-12-18); one toolbox. Every other owner action of this route is a click:
 
   | When | Where | What the owner clicks |
@@ -118,7 +127,8 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | Every PR of this spec, and a PR whose thread or path check `pr:merge` refuses | the PR on GitHub | Merge pull request |
   | The moment build PR a2 lands | GitHub, Settings → Rules → Rulesets → the `main` ruleset | clear "Require conversation resolution before merging", Save |
   | Measurement: no bot review on the scratch PR within 15 minutes | the scratch PR, Reviewers | request the repository's review bot |
-  | Cloud fallback of `pr:create` | the permission prompt in the Claude Code session | Allow |
+  | Cloud fallback of `pr:create`: the MCP tool, or the second form when the permission mode of the session asks | the permission prompt in the Claude Code session | Allow |
+  | Cloud fallback of `pr:create` without the MCP tool, and the second form is refused for a name (Edge cases) | the branch on GitHub | Create pull request |
   | The measurement concludes `stop` | the measurement PR | read the conclusion; the decision follows in chat |
 
 - Toolbox card: `docs/operations/recepten.md` is the single card with every GitHub action an agent needs (open a PR, read
@@ -216,7 +226,7 @@ Build PR a:
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message, verbatim
   with values filled in: the message of that script in the branch-fallback list (for `pr:create`: the cloud or the local message by
-  `CLAUDE_CODE_REMOTE`; no root-copy message exists); no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. Test:
+  `CLAUDE_CODE_REMOTE`; no root-copy message exists); the cloud message holds both forms, the MCP tool first; no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. Test:
   `test/hooks/rolhek-github-route.test.ts`
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs without `--draft`, then it posts one non-draft PR with that head and base
@@ -259,7 +269,7 @@ Build PR a:
   `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
   `pr:create` (with and without `<branch>`, and `--draft`), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
-  and the branch-fallback cases, each with the exact form as in this spec, what it prints and the roles that may run it; the
+  and the branch-fallback cases (for `pr:create` in the cloud both forms, the second only without the MCP tool), each with the exact form as in this spec, what it prints and the roles that may run it; the
   session-start line names the card. Test: `test/docs/github-route-docs.test.ts`
 
 Build PR b:
@@ -313,7 +323,7 @@ Drafts and text files (2026-12-23, after the measured run #1668; one PR of its o
 
 - **github-route/AC-23** (risk) — Given the case of AC-6 with `--draft` as the last word, with and without `<branch>`, then
   `pr:create` posts the same PR with `draft: true` and prints the same line; the role gate releases both forms to the main session as in
-  AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX). Test:
+  AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX), in the cloud with draft in both forms. Test:
   `test/scripts/pr-create-draft.test.ts`, `test/hooks/rolhek-github-route-draft.test.ts`
 - **github-route/AC-24** (risk) — Given title and body files directly in an ignored `.pr-text/`, then `pr:create` and `pr:reply`
   accept them; given a file there that is a link, has `nlink` 2, is named `.env*` or `*secret*`, a file in a subdirectory of
@@ -326,6 +336,23 @@ A job log is read from the file the Bash tool saves (2026-12-25, found by ticket
 - **github-route/AC-25** (risk) — Given the `excludedCommands` of the real `.claude/settings.json`, when the main session runs the job-log call as the card row "Log of a job"
   has it, then the role gate does not refuse it; the same call with a redirect to a file under `$TMPDIR` is refused with the network-form reason. The card row and the `pr:log`
   message of the branch-fallback list name the file the Bash tool saves, and neither `$TMPDIR` nor a redirect as the way to save the log. Test: `test/hooks/job-log-advice.test.ts`
+
+A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, tester first):
+
+- **github-route/AC-26** (risk) — Given the second form, taken by the test from the cloud message of AC-5 and of AC-23 itself (with and
+  without `<branch>` and `--draft`), with names outside AC-28, and the `excludedCommands` of the real `.claude/settings.json`, when the main session runs it,
+  then the role gate gives no refusal, no question and no allow; when a developer, tester, architect, reviewer or unknown subagent
+  runs it, then it is refused. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
+- **github-route/AC-27** (risk) — Given the cloud fallback without a repository from the anchor, or with a checked-out branch that is no plain
+  word (detached `HEAD`, a name with a shell character), then `pr:create` is refused with the anchor-check reason and the card line, and the
+  message names neither form of AC-5; a name with a shell character as `<branch>` argument gets the form message of AC-4 instead. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
+- **github-route/AC-28** (risk) — Given the second form with a branch whose last word is `merge` (`claude/merge`), or with a branch
+  that names a kit script (`fix/pr-log`), when the main session runs it, then the role gate refuses it with the reason it already has
+  for that word, as the exception to AC-26. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
+- **github-route/AC-29** — Given the paragraph "In a cloud session" of `docs/operations/agent-doorloop.md` and the row "Open PR" of
+  `docs/ENVIRONMENT.md`, then each names `mcp__github__create_pull_request` first and then the second form
+  (`gh api -X POST "repos/{owner}/{repo}/pulls"`, the rest on the card), the second only when the session has no such tool. Test:
+  `test/docs/github-route-docs.test.ts`
 
 ## Edge cases
 
@@ -341,6 +368,11 @@ A job log is read from the file the Bash tool saves (2026-12-25, found by ticket
 | Comment 404, a reply, other PR or not a bot | `pr:reply: <id> is not a bot thread of #<n>` | exit 1 |
 | An open thread at `pr:merge` | the reason line of Reuse and UX; the owner merges | exit 1 |
 | A checked file differs in a worktree | the branch-fallback message (Reuse and UX) | refusal |
+| Cloud fallback of `pr:create`: no repository from the anchor, or a checked-out branch that is no plain word | the anchor-check reason and the card line, no form (AC-27); the main session reports it | refusal |
+| The MCP tool is in the session but its call fails | report it; the second form is only for a session without the tool | — |
+| Second form: a branch or file name holds the reserved landing word or a kit script name, or makes the command match a `permissions.deny` rule (such as `/merge*`, `/statuses`, `/check-runs`) | the existing refusal of the role gate (AC-28) or of the permission rules; not reworded, the owner opens the PR on GitHub | refusal |
+| Second form: the branch is not pushed, or already has an open PR | GitHub answers 422 and `gh` prints its error; push first, or go on with the open PR. A branch on GitHub that is behind the local one gives no error, so the message says to push first | exit code of `gh` |
+| Second form: the text files | the file rules of `pr:create` are not applied; the main session writes them itself in `.pr-text/`, the title as one line. `gh` sends the file as it is, a newline at the end included, and GitHub keeps it in the title (measured on #1837), so the message says to leave it out | — |
 | Other GitHub error or timeout | `<script>: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
 ## Also affects
@@ -359,6 +391,14 @@ A job log is read from the file the Bash tool saves (2026-12-25, found by ticket
 - `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
 - Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-doorloop.md`, a changelog fragment.
+- Second form (AC-26 to AC-29): `createUitweg` in `rails/hooks/lib/rolhek.mjs` (text only); the expected cloud message in
+  `test/hooks/rolhek-github-route.test.ts` (AC-5) and `test/hooks/rolhek-github-route-draft.test.ts` (AC-23), and the card test
+  `test/docs/github-route-docs.test.ts` (AC-15, AC-29); `test/docs/english-docs-operations-o.test.ts` compares the code spans of the
+  card with `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json`, so the `cloud` list of the fallback row there gains
+  the new command; `test/hooks/gh-endpoint-form.test.ts` fills in the placeholders of every card row; the cloud cell of the fallback row in `recepten.md`, the cloud paragraph of
+  `agent-doorloop.md`, the row "Open PR" in `ENVIRONMENT.md`, a changelog fragment. Unchanged: `replaced-forms.mjs`, the settings,
+  `docs/framework.md` (R-SEC-09 already allows `gh api` REST on the card) and `.claude/skills/deliver/pull-request.md` (it follows
+  the step the refusal names).
 - Checks: `docs:recept-rolhek`, `check-docs`, the pinned settings fixture; no migration or resource.
 
 ## Out of scope
@@ -399,6 +439,11 @@ A job log is read from the file the Bash tool saves (2026-12-25, found by ticket
    3 GitHub refusals or retries in a run → the main session asks the owner whether to bring back the GitHub MCP read tools
    as a second route.
 
+4. **Second form** (AC-26 to AC-29): the tester writes the tests first, red against `main` for AC-5, AC-15, AC-23, AC-26 and AC-29;
+   AC-27 and AC-28 pin what holds already. Evidence in the PR, not in a test: its session has no GitHub MCP tool, so that PR is
+   opened with the second form (the measurement used `--input`, not fields from files), from a title file that ends in a newline, and
+   the title is read back. Measured on #1837: the newline stays, so the message and the card row say to write the title file without one.
+
 ## Open questions
 
 - **OV-1 to OV-17 ✅ decided** (owner, 2026-12-18) — as recorded in ADR 0120 and above; OV-17: free REST reads for the main
@@ -408,3 +453,8 @@ A job log is read from the file the Bash tool saves (2026-12-25, found by ticket
   retries in a run, then the main session asks the owner whether to add git rows to the card (`docs/operations/recepten.md`)
   or give git a route of its own. Recommendation: card rows first, a route of its own only if the counts stay above 3 with
   the rows in place. Origin: measurement PR #1513, about three git refusals in one run (counted from memory).
+- **OV-19 ✅ decided** (recommendation taken in an unattended run, 2026-12-27; the owner confirms it by landing the PR) — A cloud
+  session without the MCP tool opens the PR with one fixed `gh api` command that the refusal prints. The MCP tool stays first, the
+  role gate stays as it is, so a prompt for the command depends on the permission mode of the session, and the local step stays the
+  owner's terminal command. Not chosen: a question in the role gate (R-ROLE-10; `pnpm pr:create` opens a PR without one too), a JSON file for `--input` (a third
+  file to write), a title on the command line (ADR 0120 point 5), and an allow in the role gate.

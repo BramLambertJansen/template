@@ -7,11 +7,13 @@ import { DELEN, deel, deelUitArgs, gateFast, snelleGates } from '../../scripts/k
 import { CHECK, draaiNode, maakBron, nieuweWerkmap } from '../scripts/proef-fixture';
 import { expectAbsent } from '../support/absence';
 import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
+import { expandAliases } from './workflow-text.ts';
 
 // Spec ci-in-delen (ADR 0076): the slow CI jobs in shards, without skipping anything. These tests prove that the shards
 // together cover exactly the whole, without overlap, and that the required names remain.
 const ROOT = path.join(import.meta.dirname, '../..');
-const CI = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+// CHANGED (workflow-shared-steps): the shared steps of ci.yml stand once, so read it with its aliases written out.
+const CI = expandAliases(readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8'));
 
 function job(id: string): string {
   const start = CI.search(new RegExp(`^ {2}${id}:\\s*$`, 'm'));
