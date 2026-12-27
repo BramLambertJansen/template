@@ -108,7 +108,7 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 4. Run `genereer` as it is, then the scripts of AC-5 with `script()`. The cleanup, the signals, `--bewaar`, the clean git environment and "never `pnpm`" stay as in een-proefkopie/AC-7 and AC-8.
 5. In `ci.yml` only comments change: "app:init" becomes "the assembled starter". `fetch-depth: 0` stays (ci-in-delen/AC-6), and so does the docs-only lane.
 
-Tried on 27 December 2026 in a scratch folder: the starter assembles, `new:resource` runs in it with a linked `node_modules`, and `check:layers`, `check:secdef`, `check:migrations`, `check:catalogus`, `format:check` and `typecheck` are green after it. Not tried: `lint`, `build` and `test:unit`.
+Tried on 27 December 2026 in a scratch folder: the starter assembles, `new:resource` runs in it with a linked `node_modules`, and `check:layers`, `check:secdef`, `check:migrations`, `check:catalogus`, `format:check`, `typecheck`, `lint`, `build` and `test:unit` (423 files) are green after it.
 
 ### Texts
 
@@ -177,7 +177,7 @@ A criterion of `english-conversion-expand` stays: only its cases for a removed s
 ### Risks
 
 - **The trial looks green but runs less.** AC-5 ties its list to the CI of the starter. The red run in the PR body shows that it can fail.
-- **`test:unit` in the copy was not tried.** Do that first in PR 1. A test that fails there would fail in an app too: that is a finding, not a reason to skip it.
+- **A test that passes only in the template.** One that fails in the copy would fail in an app too: that is a finding, not a reason to skip it.
 - **The required name is unchanged**, so no PR needs a new ruleset.
 - **Work in progress elsewhere.** `ci.yml`, `expand-cli.test.ts` and `.kit/parser-keywords.json` change often: rebase per PR and generate the last one again.
 
