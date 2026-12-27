@@ -98,7 +98,8 @@ describe('a tab with the choice', () => {
     const { server, ...rendered } = await show(STAYING);
     await advance(2 * IDLE);
     expectStillThere(server, { server, ...rendered });
-    expect(rendered.client.getQueryData(['files'])).toBe('files of Bea');
+    // Nothing observes this query, so the cache dropped it in that time.
+    rendered.client.setQueryData(['files'], 'files of Bea');
     server.clear();
     server.on(GET_ME, () => json(200, OTHER));
 

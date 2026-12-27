@@ -187,94 +187,94 @@ What happens with two kinds of sign-in in one browser:
 
 **Setting the mark**
 
-- **stay-signed-in/AC-1** — A user signs in with `staySignedIn: true`: `expiresAt` is `createdAt` + 7 days, the last session cookie in the answer has a `Max-Age` between 604790 and 604800, and `GET /api/me` gives `staySignedIn: true`. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-2** — A sign-in without the field, and with `false`, `"true"`, `1` or `null`: 200, `expiresAt` is `I` from now, the cookie has `Max-Age` = `I`, and `/me` gives `staySignedIn: false`. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-3** — A long session without a request for `I` + 1 hour: `/me` gives 200. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-4** — A long session made 7 days minus 1 hour ago: `/me` gives 200 and leaves `createdAt` as it was; with `createdAt` 7 days and 1 minute ago and the `expiresAt` of that extension, `/me` gives 401 `UNAUTHENTICATED`. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-5** — The same user signs in on a second browser without the choice: that session is a normal one, and the first stays long. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-6** — A user with two-step verification sends the choice with the TOTP code: a long session, as in AC-1. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-7** — The same with a recovery code. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-8** — That user sends the choice with the password only and not with the code: no session has the mark after the password step, and the completed one is normal. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-9** — `rememberMe: false` with the choice in one request: no mark, and the session ends within 24 hours. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-10** — `rememberMe: false` with the password and the choice with the code: a long session, and the answer clears the `dont_remember` cookie. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-11** — A user with a normal session turns two-step verification on with `staySignedIn: true` in the body of `verify-totp`: the new session is normal. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-12** — A long session with `updatedAt` more than `R` ago: after `GET /api/me` the list of sessions shows a `lastActiveAt` of now, and `expiresAt` did not change. Test: `test/auth/stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-13** — Writing that `updatedAt` fails: the gateway still gives the session. Test: `src/core/api/auth/stay-signed-in.test.ts` (new)
-- **stay-signed-in/AC-14** — `loginRequiresMfa` fails when `makeLong` asks it: no update and no cookie, `makeLong` does not reject, and the warning in the log holds no address and no token. Test: `src/core/api/auth/stay-signed-in.test.ts` (new)
-- **stay-signed-in/AC-15** — `loginRequiresMfa` says true when `makeLong` asks it: no update and no cookie. Test: `src/core/api/auth/stay-signed-in.test.ts` (new)
-- **stay-signed-in/AC-16** — The update answers null: no cookie, and `newSession` stays as it was. Test: `src/core/api/auth/stay-signed-in.test.ts` (new)
+- **stay-signed-in/AC-1** — A user signs in with `staySignedIn: true`: `expiresAt` is `createdAt` + 7 days, the last session cookie in the answer has a `Max-Age` between 604790 and 604800, and `GET /api/me` gives `staySignedIn: true`. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-2** — A sign-in without the field, and with `false`, `"true"`, `1` or `null`: 200, `expiresAt` is `I` from now, the cookie has `Max-Age` = `I`, and `/me` gives `staySignedIn: false`. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-3** — A long session without a request for `I` + 1 hour: `/me` gives 200. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-4** — A long session made 7 days minus 1 hour ago: `/me` gives 200 and leaves `createdAt` as it was; with `createdAt` 7 days and 1 minute ago and the `expiresAt` of that extension, `/me` gives 401 `UNAUTHENTICATED`. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-5** — The same user signs in on a second browser without the choice: that session is a normal one, and the first stays long. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-6** — A user with two-step verification sends the choice with the TOTP code: a long session, as in AC-1. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-7** — The same with a recovery code. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-8** — That user sends the choice with the password only and not with the code: no session has the mark after the password step, and the completed one is normal. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-9** — `rememberMe: false` with the choice in one request: no mark, and the session ends within 24 hours. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-10** — `rememberMe: false` with the password and the choice with the code: a long session, and the answer clears the `dont_remember` cookie. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-11** — A user with a normal session turns two-step verification on with `staySignedIn: true` in the body of `verify-totp`: the new session is normal. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-12** — A long session with `updatedAt` more than `R` ago: after `GET /api/me` the list of sessions shows a `lastActiveAt` of now, and `expiresAt` did not change. Test: `test/auth/stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-13** — Writing that `updatedAt` fails: the gateway still gives the session. Test: `src/core/api/auth/stay-signed-in.test.ts`
+- **stay-signed-in/AC-14** — `loginRequiresMfa` fails when `makeLong` asks it: no update and no cookie, `makeLong` does not reject, and the warning in the log holds no address and no token. Test: `src/core/api/auth/stay-signed-in.test.ts`
+- **stay-signed-in/AC-15** — `loginRequiresMfa` says true when `makeLong` asks it: no update and no cookie. Test: `src/core/api/auth/stay-signed-in.test.ts`
+- **stay-signed-in/AC-16** — The update answers null: no cookie, and `newSession` stays as it was. Test: `src/core/api/auth/stay-signed-in.test.ts`
 
 **Admins and a change of role**
 
-- **stay-signed-in/AC-17** — An admin with two-step verification sends the choice with the password and with the code: the sign-in succeeds, the session has no mark and ends at `I`, and `/me` gives `staySignedIn: false`. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-18** — An admin without two-step verification sends it with the password and with the first code: the same outcome. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-19** — A user with a long session gets the role `admin`: `GET /api/me` gives 401 `UNAUTHENTICATED`, also when the session has the strength `mfa`. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-20** — A user with two-step verification and a normal session gets the role `admin`: `GET /api/me` gives 200. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-21** — After the change of AC-19 `POST /api/auth/change-password` as the first request gives 401, the old password still works, and the session is gone. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-22** — After the same change `GET /api/auth/get-session` as the first request answers null, and the session is gone. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-23** — The role changes to `admin` after `makeLong` asked for it and before it writes the mark: `GET /api/me` gives 401. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-24** — A user with a long session becomes an admin, is refused once on `GET /api/me`, and becomes a user again: `/me` gives 200 with `staySignedIn: true`. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-25** — `GET /api/me` with a long session asks `loginRequiresMfa` no time. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-26** — `POST /api/auth/change-password` with a normal session asks it no time. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-27** — A user with a long session confirms both steps of a change of the e-mail address with `POST /api/me/email/bevestigen`: it succeeds, and `loginRequiresMfa` is not asked. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-28** — `loginRequiresMfa` fails on `POST /api/auth/change-password` with a long session: 500, the password did not change, and the session is still there. Test: `test/auth/stay-signed-in-role.int.test.ts` (new)
-- **stay-signed-in/AC-29** — `authorize` with the mark and an admin role without `mfa` gives `UNAUTHENTICATED` and not `MFA_REQUIRED`; without the mark it gives `MFA_REQUIRED`. Test: `src/core/api/http/authorize-stay.test.ts` (new)
-- **stay-signed-in/AC-30** — A partner route with that session: 401, and the partner is not called. Test: `src/core/api/http/authorize-stay.test.ts` (new)
-- **stay-signed-in/AC-31** — A route with `prepare` and that session: 401, and the handler does not run. Test: `src/core/api/http/authorize-stay.test.ts` (new)
-- **stay-signed-in/AC-32** — `dropRejectedSession` for a session with the mark, without its third argument: refused. Test: `src/core/api/auth/stay-signed-in.test.ts` (new)
+- **stay-signed-in/AC-17** — An admin with two-step verification sends the choice with the password and with the code: the sign-in succeeds, the session has no mark and ends at `I`, and `/me` gives `staySignedIn: false`. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-18** — An admin without two-step verification sends it with the password and with the first code: the same outcome. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-19** — A user with a long session gets the role `admin`: `GET /api/me` gives 401 `UNAUTHENTICATED`, also when the session has the strength `mfa`. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-20** — A user with two-step verification and a normal session gets the role `admin`: `GET /api/me` gives 200. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-21** — After the change of AC-19 `POST /api/auth/change-password` as the first request gives 401, the old password still works, and the session is gone. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-22** — After the same change `GET /api/auth/get-session` as the first request answers null, and the session is gone. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-23** — The role changes to `admin` after `makeLong` asked for it and before it writes the mark: `GET /api/me` gives 401. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-24** — A user with a long session becomes an admin, is refused once on `GET /api/me`, and becomes a user again: `/me` gives 200 with `staySignedIn: true`. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-25** — `GET /api/me` with a long session asks `loginRequiresMfa` no time. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-26** — `POST /api/auth/change-password` with a normal session asks it no time. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-27** — A user with a long session confirms both steps of a change of the e-mail address with `POST /api/me/email/bevestigen`: it succeeds, and `loginRequiresMfa` is not asked. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-28** — `loginRequiresMfa` fails on `POST /api/auth/change-password` with a long session: 500, the password did not change, and the session is still there. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-29** — `authorize` with the mark and an admin role without `mfa` gives `UNAUTHENTICATED` and not `MFA_REQUIRED`; without the mark it gives `MFA_REQUIRED`. Test: `src/core/api/http/authorize-stay.test.ts`
+- **stay-signed-in/AC-30** — A partner route with that session: 401, and the partner is not called. Test: `src/core/api/http/authorize-stay.test.ts`
+- **stay-signed-in/AC-31** — A route with `prepare` and that session: 401, and the handler does not run. Test: `src/core/api/http/authorize-stay.test.ts`
+- **stay-signed-in/AC-32** — `dropRejectedSession` for a session with the mark, without its third argument: refused. Test: `src/core/api/auth/stay-signed-in.test.ts`
 
 **Replaced sessions**
 
-- **stay-signed-in/AC-33** — A user with a long session made 3 days ago changes the password: the new session has the mark and ends 7 days after the original sign-in, and the cookie has a `Max-Age` of the 4 days that are left. Test: `test/auth/stay-signed-in-replace.int.test.ts` (new)
-- **stay-signed-in/AC-34** — The same for turning two-step verification on. Test: `test/auth/stay-signed-in-replace.int.test.ts` (new)
-- **stay-signed-in/AC-35** — The same for turning it off. Test: `test/auth/stay-signed-in-replace.int.test.ts` (new)
-- **stay-signed-in/AC-36** — The role is no admin role at the start of that change of the password and is one when `makeLong` asks: the new session is normal. Test: `test/auth/stay-signed-in-replace.int.test.ts` (new)
-- **stay-signed-in/AC-37** — A user with a normal session changes the password with `staySignedIn: true` in the body: the new session is normal. Test: `test/auth/stay-signed-in-replace.int.test.ts` (new)
-- **stay-signed-in/AC-38** — After a change of the password on a long session every other session of the user is gone, also when `makeLong` failed. Test: `test/auth/stay-signed-in-replace.int.test.ts` (new)
+- **stay-signed-in/AC-33** — A user with a long session made 3 days ago changes the password: the new session has the mark and ends 7 days after the original sign-in, and the cookie has a `Max-Age` of the 4 days that are left. Test: `test/auth/stay-signed-in-replace.int.test.ts`
+- **stay-signed-in/AC-34** — The same for turning two-step verification on. Test: `test/auth/stay-signed-in-replace.int.test.ts`
+- **stay-signed-in/AC-35** — The same for turning it off. Test: `test/auth/stay-signed-in-replace.int.test.ts`
+- **stay-signed-in/AC-36** — The role is no admin role at the start of that change of the password and is one when `makeLong` asks: the new session is normal. Test: `test/auth/stay-signed-in-replace.int.test.ts`
+- **stay-signed-in/AC-37** — A user with a normal session changes the password with `staySignedIn: true` in the body: the new session is normal. Test: `test/auth/stay-signed-in-replace.int.test.ts`
+- **stay-signed-in/AC-38** — After a change of the password on a long session every other session of the user is gone, also when `makeLong` failed. Test: `test/auth/stay-signed-in-replace.int.test.ts`
 
 **The switch and the cleanup**
 
-- **stay-signed-in/AC-39** — `composeServer` passes `staySignedIn` to `createAuth`, true and false. Test: `src/core/api/server/compose-stay-signed-in.test.ts` (new)
-- **stay-signed-in/AC-40** — With the switch off a sign-in with the choice gives a normal session. Test: `test/auth/stay-signed-in-off.int.test.ts` (new)
-- **stay-signed-in/AC-41** — With the switch off `GET /api/me` with a session that already had the mark gives 401, and the session is gone. Test: `test/auth/stay-signed-in-off.int.test.ts` (new)
-- **stay-signed-in/AC-42** — With the switch off `POST /api/auth/change-password` as the first request with such a session gives 401, the password did not change, and the session is gone. Test: `test/auth/stay-signed-in-off.int.test.ts` (new)
-- **stay-signed-in/AC-43** — A session with the mark and the strength `mfa` of someone who became an admin, idle for longer than `I`, with the switch off: `GET /api/me` gives 401, as first request before a cleanup and also after one. Test: `test/auth/stay-signed-in-off.int.test.ts` (new)
-- **stay-signed-in/AC-44** — Cleanup with the switch on: a marked session that ends in 5 days stays as it is, and a normal one that ends in 5 days goes to `I`. Test: `test/jobs/purge-stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-45** — Cleanup with the switch off deletes a marked session that ends in 5 days, and leaves a normal one that ends within `I`. Test: `test/jobs/purge-stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-46** — Cleanup with the switch off, `I` = 1800, deletes a marked session that ends in 1700 s too. Test: `test/jobs/purge-stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-47** — Cleanup with the switch on deletes a marked session with `createdAt` more than 7 days ago. Test: `test/jobs/purge-stay-signed-in.int.test.ts` (new)
-- **stay-signed-in/AC-48** — `meOutput` accepts an answer with `staySignedIn` and one without, and refuses `"true"`. Test: `src/core/shared/account/me-stay-signed-in.test.ts` (new)
+- **stay-signed-in/AC-39** — `composeServer` passes `staySignedIn` to `createAuth`, true and false. Test: `src/core/api/server/compose-stay-signed-in.test.ts`
+- **stay-signed-in/AC-40** — With the switch off a sign-in with the choice gives a normal session. Test: `test/auth/stay-signed-in-off.int.test.ts`
+- **stay-signed-in/AC-41** — With the switch off `GET /api/me` with a session that already had the mark gives 401, and the session is gone. Test: `test/auth/stay-signed-in-off.int.test.ts`
+- **stay-signed-in/AC-42** — With the switch off `POST /api/auth/change-password` as the first request with such a session gives 401, the password did not change, and the session is gone. Test: `test/auth/stay-signed-in-off.int.test.ts`
+- **stay-signed-in/AC-43** — A session with the mark and the strength `mfa` of someone who became an admin, idle for longer than `I`, with the switch off: `GET /api/me` gives 401, as first request before a cleanup and also after one. Test: `test/auth/stay-signed-in-off.int.test.ts`
+- **stay-signed-in/AC-44** — Cleanup with the switch on: a marked session that ends in 5 days stays as it is, and a normal one that ends in 5 days goes to `I`. Test: `test/jobs/purge-stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-45** — Cleanup with the switch off deletes a marked session that ends in 5 days, and leaves a normal one that ends within `I`. Test: `test/jobs/purge-stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-46** — Cleanup with the switch off, `I` = 1800, deletes a marked session that ends in 1700 s too. Test: `test/jobs/purge-stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-47** — Cleanup with the switch on deletes a marked session with `createdAt` more than 7 days ago. Test: `test/jobs/purge-stay-signed-in.int.test.ts`
+- **stay-signed-in/AC-48** — `meOutput` accepts an answer with `staySignedIn` and one without, and refuses `"true"`. Test: `src/core/shared/account/me-stay-signed-in.test.ts`
 
 **The sign-in screen**
 
-- **stay-signed-in/AC-49** — With the switch on, the box is there with the two texts above, unticked, and the hint is its description for a screen reader. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-50** — Without `staySignedIn` in `createAccountWeb` neither the box nor the hint is there. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-51** — Ticked: the sign-in request has `staySignedIn: true`; not ticked: the field is not in the body. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-52** — Ticked, then a TOTP code: that request has the field too. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-53** — Ticked, then from the TOTP code to the recovery code: that request has the field too. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-54** — Ticked, the waiting sign-in lapses at the code and the password form is back: the box is unticked, and the next sign-in does not send the field. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-55** — After a wrong password the box is still ticked. Test: `src/core/web/account/login/stay-signed-in.test.tsx` (new)
+- **stay-signed-in/AC-49** — With the switch on, the box is there with the two texts above, unticked, and the hint is its description for a screen reader. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-50** — Without `staySignedIn` in `createAccountWeb` neither the box nor the hint is there. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-51** — Ticked: the sign-in request has `staySignedIn: true`; not ticked: the field is not in the body. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-52** — Ticked, then a TOTP code: that request has the field too. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-53** — Ticked, then from the TOTP code to the recovery code: that request has the field too. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-54** — Ticked, the waiting sign-in lapses at the code and the password form is back: the box is unticked, and the next sign-in does not send the field. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-55** — After a wrong password the box is still ticked. Test: `src/core/web/account/login/stay-signed-in.test.tsx`
 
 **The browser clock**
 
-- **stay-signed-in/AC-56** — `/me` says true and there is no input for 2 × `I`: no warning, no sign-out and no page load. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-57** — In that time no `GET /api/me` goes out by itself, except the question of AC-60. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-58** — An answer of `/me` with true writes `stay` in `app-last-input`; one with false or without the field does not. Test: `src/core/web/account/stay-key.test.ts` (new)
-- **stay-signed-in/AC-59** — With the key `stay` and no mounted clock `meQuery` sends its request, at any time. Test: `src/core/web/account/stay-key.test.ts` (new)
-- **stay-signed-in/AC-60** — A window with the choice gets the event that the key was removed: it asks `/me` at once, and drops the data of the previous user when it is someone else. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-61** — A normal window hears that the key was removed and sends report 1; the key is removed again and it sends report 2; report 1 answers `staySignedIn: true`, and then report 2 answers 401: the window fetches `/me` again and follows the 401 as an expired session. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-62** — The same, but report 2 gets no answer: the window asks again at the next check, although it has no idle time any more. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-63** — A normal tab with the warning open gets a `/me` with true: the warning closes within 5 s, and after 2 × `I` the tab is still there. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-64** — A tab with the choice gets a `/me` with false: the warning comes `I` - 120 s after that answer, at most 10 s later. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-65** — A normal tab ends while the key says `stay`: it goes to the sign-in screen without a sign-out request. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
-- **stay-signed-in/AC-66** — Signing out from the menu on a device with the choice: afterwards the caches are empty and the key is gone. Test: `src/core/web/account/stay-signed-in.test.tsx` (new)
+- **stay-signed-in/AC-56** — `/me` says true and there is no input for 2 × `I`: no warning, no sign-out and no page load. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-57** — In that time no `GET /api/me` goes out by itself, except the question of AC-60. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-58** — An answer of `/me` with true writes `stay` in `app-last-input`; one with false or without the field does not. Test: `src/core/web/account/stay-key.test.ts`
+- **stay-signed-in/AC-59** — With the key `stay` and no mounted clock `meQuery` sends its request, at any time. Test: `src/core/web/account/stay-key.test.ts`
+- **stay-signed-in/AC-60** — A window with the choice gets the event that the key was removed: it asks `/me` at once, and drops the data of the previous user when it is someone else. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-61** — A normal window hears that the key was removed and sends report 1; the key is removed again and it sends report 2; report 1 answers `staySignedIn: true`, and then report 2 answers 401: the window fetches `/me` again and follows the 401 as an expired session. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-62** — The same, but report 2 gets no answer: the window asks again at the next check, although it has no idle time any more. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-63** — A normal tab with the warning open gets a `/me` with true: the warning closes within 5 s, and after 2 × `I` the tab is still there. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-64** — A tab with the choice gets a `/me` with false: the warning comes `I` - 120 s after that answer, at most 10 s later. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-65** — A normal tab ends while the key says `stay`: it goes to the sign-in screen without a sign-out request. Test: `src/core/web/account/stay-signed-in.test.tsx`
+- **stay-signed-in/AC-66** — Signing out from the menu on a device with the choice: afterwards the caches are empty and the key is gone. Test: `src/core/web/account/stay-signed-in.test.tsx`
 
 **In the browser, on the real stack**
 
-- **stay-signed-in/AC-67** — A user ticks the box and signs in; the browser clock goes past `I`: the screen is still there with the unsaved text in it, and a reload stays signed in. Test: `e2e/login-stay-signed-in.spec.ts` (new)
-- **stay-signed-in/AC-68** — Two tabs of that session, one signs out: the other shows the sign-in screen without a click. Test: `e2e/login-stay-signed-in.spec.ts` (new)
-- **stay-signed-in/AC-69** — An admin ticks the box and signs in with the code: the warning comes at its normal time. Test: `e2e/login-stay-signed-in.spec.ts` (new)
-- **stay-signed-in/AC-70** — With the keyboard only: Tab reaches the box between "Wachtwoord tonen" and "Inloggen", space ticks it, and axe finds no violation at both widths. Test: `e2e/login-stay-signed-in.spec.ts` (new)
+- **stay-signed-in/AC-67** — A user ticks the box and signs in; the browser clock goes past `I`: the screen is still there with the unsaved text in it, and a reload stays signed in. Test: `e2e/login-stay-signed-in.spec.ts`
+- **stay-signed-in/AC-68** — Two tabs of that session, one signs out: the other shows the sign-in screen without a click. Test: `e2e/login-stay-signed-in.spec.ts`
+- **stay-signed-in/AC-69** — An admin ticks the box and signs in with the code: the warning comes at its normal time. Test: `e2e/login-stay-signed-in.spec.ts`
+- **stay-signed-in/AC-70** — With the keyboard only: Tab reaches the box between "Wachtwoord tonen" and "Inloggen", space ticks it, and axe finds no violation at both widths. Test: `e2e/login-stay-signed-in.spec.ts`
 
 ## Edge cases
 
