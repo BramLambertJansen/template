@@ -732,6 +732,11 @@
       "class": "document"
     },
     {
+      "literal": "op",
+      "file": "rails/hooks/lib/shell-exact.mjs",
+      "class": "document"
+    },
+    {
       "literal": "elk",
       "file": "rails/hooks/lib/shell.mjs",
       "class": "document"

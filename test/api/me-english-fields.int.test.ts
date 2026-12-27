@@ -20,14 +20,15 @@ function itemsOf(value: unknown): unknown[] {
 }
 
 describe('eigen-account: English field names', () => {
-  test('eigen-account/AC-15: GET /api/me has exactly id, name, email, role and twoFactor', async () => {
+  test('eigen-account/AC-15: GET /api/me has exactly id, name, email, role, twoFactor and staySignedIn', async () => {
     const { browser } = await t.account('user', 'Engelse Sleutels');
     const response = await browser.get('/api/me');
 
     expect(response.status).toBe(200);
     const body = await json(response);
-    expect(keysOf(body)).toStrictEqual(['email', 'id', 'name', 'role', 'twoFactor']);
-    expect(body).toMatchObject({ name: 'Engelse Sleutels', role: 'user', twoFactor: false });
+    // Spec stay-signed-in adds staySignedIn to this answer.
+    expect(keysOf(body)).toStrictEqual(['email', 'id', 'name', 'role', 'staySignedIn', 'twoFactor']);
+    expect(body).toMatchObject({ name: 'Engelse Sleutels', role: 'user', twoFactor: false, staySignedIn: false });
   });
 
   test('eigen-account/AC-15: every item of GET /api/me/sessions has exactly id, device, createdAt, lastActiveAt and current', async () => {

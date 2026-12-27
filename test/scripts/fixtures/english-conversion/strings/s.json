@@ -885,7 +885,7 @@
     },
     {
       "file": "test/api/me-english-fields.int.test.ts",
-      "text": "eigen-account/AC-15: GET /api/me has exactly id, name, email, role and twoFactor",
+      "text": "eigen-account/AC-15: GET /api/me has exactly id, name, email, role, twoFactor and staySignedIn",
       "class": "other-track",
       "owner": "phase-8"
     },

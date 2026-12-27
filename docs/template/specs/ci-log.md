@@ -273,8 +273,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 - `pnpm pr:bijwerken` (#789): that script pushes; its own spec and decision.
 - Letting the reviewer read in the cloud (#898).
-- The false `failure` of the aggregator `gate:slow` on a cancelled run (#1120): that is in `.github/workflows/ci.yml`; the
-  lesson stays open.
+- The false `failure` of the aggregator `gate:slow` on a cancelled run (#1120): that is in `.github/workflows/ci.yml` and stays, because
+  a skipped required check counts as passed; the skill `deliver` says what to do with it (deliver/AC-28).
 - Merging equal causes of `gate:fast` and `check:new-resource` into one.
 - The file name boundary for `pr-merge` and `pr-resolve` (known false positive, #736).
 

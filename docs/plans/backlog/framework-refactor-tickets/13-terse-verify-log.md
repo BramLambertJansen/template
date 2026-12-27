@@ -7,12 +7,12 @@ so a CI fix stays small in the consultant's context.
 
 **Lands:** the main session
 
-**Status:** done (#1597), except the #1120 row, which stays open (ticket 45)
+**Status:** done (#1597); the #1120 row is settled in ticket 45
 
 **Source:** P15, B3, B6, lesson #1120
 
 - [x] `--watch` prints a line only when a check changes state, then the final result
 - [x] `pr:log` prints cause and file:line, not the log
-- [ ] A cancelled run on an old SHA is not reported as a failure of the current head (#1120). Not done: the false
-      `gate:slow` failure of a cancelled run is out of scope here and issue #1120 stays open.
+- [x] A cancelled run on an old SHA is not taken for a failure of the current head (#1120): the false `gate:slow` failure
+      stays on GitHub, and the skill `deliver` says to leave it alone (ticket 45).
 - [x] Tests on recorded fixtures

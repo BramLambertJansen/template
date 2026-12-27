@@ -14,6 +14,8 @@ const env = {
   migrations: () => ['db/migrations/20260101000000_init.sql'],
   branch: () => 'feat/x',
   ownRoot: () => true,
+  // As in an app: the guard knows the script by its name, and that name asks (spec starter-guard-commands).
+  scripts: () => ({ lint: 'eslint .', 'kit:update': 'node scripts/kit/kit-update.mjs' }),
 };
 
 function judged(command: string, role?: string) {
@@ -176,6 +178,7 @@ describe('the folder, and the script by its real path', () => {
     write(app, '.gitignore', 'clone\n');
     for (const folder of ['app', 'app/sub', 'app/clone', 'plain']) {
       write(path.join(dir, folder), 'scripts/kit/kit-update.mjs', 'export {};\n');
+      write(path.join(dir, folder), 'package.json', JSON.stringify({ scripts: env.scripts() }));
     }
     symlinkSync('kit/kit-update.mjs', path.join(app, 'scripts/other.mjs'));
     write(app, 'scripts/own.mjs', 'export {};\n');

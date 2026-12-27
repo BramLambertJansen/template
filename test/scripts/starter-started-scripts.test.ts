@@ -195,7 +195,7 @@ describe('the package scripts of the starter', () => {
     expect(Object.fromEntries(others)).toStrictEqual({
       build: 'node node_modules/typescript/bin/tsc -b && vite build',
       preview: 'vite preview',
-      lint: 'node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0',
+      lint: 'node scripts/kit/lesson-marker.mjs && node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0',
       'format:check': 'prettier --check .',
       typecheck: 'node node_modules/typescript/bin/tsc -b',
       'check:layers':

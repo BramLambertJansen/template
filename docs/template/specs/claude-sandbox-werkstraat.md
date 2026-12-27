@@ -58,7 +58,7 @@ The prototype below demonstrably selected 11.28.2 with mise 2026.10.4, at that t
 compatibility with the existing cloud pin 2026.9.18 is still to be proven during implementation:
 
 ```toml
-pnpm = '''{{ read_file(path='package.json') | split(pat='"packageManager"') | last | split(pat='"') | nth(n=1) | split(pat='@') | last }}'''
+tools.pnpm = '''{{ read_file(path='package.json') | split(pat='"packageManager"') | last | split(pat='"') | nth(n=1) | split(pat='@') | last }}'''
 ```
 
 The existing setup installs the selected exact version beforehand. The actual version must match a

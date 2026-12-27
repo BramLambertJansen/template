@@ -17,7 +17,8 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with you
 1. Read [`pull-request.md`](pull-request.md). Push the own work branch and open the PR with its proof.
 2. The lesson step, before the first wait. Read [`lessons.md`](lessons.md) only when there is a signal.
 3. Wait for the checks.
-4. Red: "Red CI" in the repo file and the skill `debug`. A conflict: the skill `merge-conflicts`. Then wait again.
+4. Red on another commit than the head of the PR: read no log, fix nothing, wait for the head. Red on the head: "Red CI" in the repo file and the skill `debug`.
+   A conflict: the skill `merge-conflicts`. Then wait again.
 5. Any commit after the review, also when `main` was brought in: the reviewer looks at the difference first.
 6. Green: update the PR text once.
 7. See who lands ("Landing" in the repo file). The main session lands only after reading [`landing.md`](landing.md); otherwise tell the owner and wait.

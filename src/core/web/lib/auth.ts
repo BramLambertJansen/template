@@ -108,6 +108,9 @@ const stepBySoort: Readonly<Record<'uitnodiging' | 'reset', Step>> = {
 
 export type SignInResult = 'totp' | 'signed-in';
 
+// The choice "stay signed in on this device" (spec stay-signed-in): only sent when made.
+const choice = (staySignedIn: boolean | undefined) => (staySignedIn === true ? { staySignedIn } : {});
+
 export function createAuthApi(baseURL: string) {
   // One client per call: it captures `fetch` on creation, and we keep no session state in the client (the app uses only
   // these methods, no hooks). That way a test that stubs fetch per test always sees the current stub.
@@ -115,22 +118,22 @@ export function createAuthApi(baseURL: string) {
 
   return {
     // 'totp': the admin has TOTP and must give the code first (no session yet). 'signed-in': session with strength password.
-    async signIn(email: string, password: string): Promise<SignInResult> {
-      const { data, error } = await getClient().signIn.email({ email, password });
+    async signIn(email: string, password: string, staySignedIn?: boolean): Promise<SignInResult> {
+      const { data, error } = await getClient().signIn.email({ email, password, ...choice(staySignedIn) });
       if (error !== null) fail('signIn', error);
       if ('twoFactorRedirect' in data && data.twoFactorRedirect === true) return 'totp';
       // A new session starts with a new idle time (spec idle-sign-out).
       clearIdleKey();
       return 'signed-in';
     },
-    async verifyTotp(code: string): Promise<void> {
-      const { error } = await getClient().twoFactor.verifyTotp({ code });
+    async verifyTotp(code: string, staySignedIn?: boolean): Promise<void> {
+      const { error } = await getClient().twoFactor.verifyTotp({ code, ...choice(staySignedIn) });
       if (error !== null) fail('verifyTotp', error);
       clearIdleKey();
     },
     // Sign in with a recovery code instead of TOTP (ADR 0113): without trustDevice and disableSession (the server refuses those).
-    async verifyBackupCode(code: string): Promise<void> {
-      const { error } = await getClient().twoFactor.verifyBackupCode({ code });
+    async verifyBackupCode(code: string, staySignedIn?: boolean): Promise<void> {
+      const { error } = await getClient().twoFactor.verifyBackupCode({ code, ...choice(staySignedIn) });
       if (error !== null) fail('verifyBackupCode', error);
       clearIdleKey();
     },
