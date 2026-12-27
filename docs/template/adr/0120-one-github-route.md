@@ -23,6 +23,9 @@ Revised: 2026-12-24 (ticket 90, spec external-plugins, owner decision): point 9,
 it stays read-only and the role gate keeps asking per call.
 Revised: 2026-12-24 (ticket 63, owner decision): point 5 has one exception, `pnpm starter:release` with its own fixed second repository
 ([0130](0130-release-to-the-starter-repository.md)); point 10 covers only scripts on the repository of the anchor.
+Revised: 2026-12-27 (#1785, confirmed by the owner landing it): points 2 and 4, one named exception to "writes go only
+through the kit scripts": in a cloud session without the MCP tool the main session opens the PR with the one `gh api` command that
+the refusal of `pr:create` prints (spec github-route, AC-26); the permission prompt stays.
 
 Revises R-SEC-09, R-ROLE-07, R-ROLE-08, R-ROLE-10, R-ROLE-11, R-ROLE-12, R-WORK-12, R-WORK-13 and R-TOOL-02. R-ROLE-10 gets
 three bounded exceptions: kit-script rows as in 0069, 0098, 0102 and 0119; the release from a registered worktree under a
