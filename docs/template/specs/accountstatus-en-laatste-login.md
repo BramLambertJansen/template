@@ -225,8 +225,8 @@ existing items for blocking are no build evidence for this extension.
 
 AC-11 to AC-28 touch `src/core/api/auth/session-guard.ts` and test files. No migration, permission, dependency, contract or
 web change; `check:migrations`, `check:secdef` and `test/security/app/resources.ts` are not touched. ADR 0052 point 3 already states the
-rule and stays as it is. PR #1844 (spec `stay-signed-in`, not on `main`) adds a check for admins to the same function, after the same read.
-A failed read never reaches that check, so it is covered whichever PR lands second. This spec does not depend on it.
+rule and stays as it is. Spec `stay-signed-in` adds a check for admins to the same function, after the same read.
+A failed read never reaches that check. This spec does not depend on it.
 
 ## Out of scope
 
