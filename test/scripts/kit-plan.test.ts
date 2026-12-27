@@ -745,6 +745,13 @@ describe('a delete that a Mac reads as more', () => {
     is(at, { blocks: [drops(file, '', line)] });
   });
 
+  test('kit-update-apply/AC-20: a changed capital of a file of the kit itself (kit-update/AC-78) is a delete, no block', () => {
+    const both = with_({ 'rails/Rule.mjs': kit('rule\n'), 'rails/rule.mjs': kit('rule\n') });
+    const at = kp.scene({ old: both, next: with_({ 'rails/rule.mjs': kit('rule\n') }) });
+
+    is(at, { deletes: ['rails/Rule.mjs'] });
+  });
+
   test('kit-update-apply/AC-20: without such a file the delete is an action', () => {
     const at = kp.scene({ old, next: base(), app: { 'docs/own.md': 'mine\n' } });
 

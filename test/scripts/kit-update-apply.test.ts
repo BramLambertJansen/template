@@ -1,7 +1,16 @@
 // Spec kit-update-apply, "The branch" and "The launcher": `pnpm kit:update <tag> --apply` as a process, on a starter with
 // releases and an app on disk. The expected texts are typed from the spec, "The messages".
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -239,7 +248,28 @@ describe('the text', () => {
   });
 });
 
+const PATCH = 'template-v1.1.1';
+
+const olderPatch = fa.once(() => {
+  const born = ku.published(kp.OLD, ku.files({ 'docs/kit-note.md': kp.kit('first\n') }));
+  const next = ku.published(PATCH, ku.files({ 'docs/kit-note.md': kp.kit('second\n') }));
+  return fa.built({ born, next: [next] }).base;
+});
+
 describe('a branch of this name', () => {
+  test('kit-update-apply/AC-6: with that of v1.1.10, which starts the same, v1.1.1 is made', () => {
+    const at = ku.copied(olderPatch());
+    fx.git(at, fa.rootOf(at), ['branch', 'kit-update/template-v1.1.10']);
+
+    const ran = fa.apply(at, { args: [PATCH, '--apply'] });
+
+    expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
+    expect(fa.kitBranches(at)).toStrictEqual([
+      `refs/heads/kit-update/${PATCH}`,
+      'refs/heads/kit-update/template-v1.1.10',
+    ]);
+  });
+
   test.each(['kit-update/template-v1.1.0', 'kit-update', 'kit-update/template-v1.1.0/x'])(
     'kit-update-apply/AC-6: %s there already gives N7 with its name, and stays',
     (name) => {
@@ -368,16 +398,29 @@ const WHERE: Record<string, (at: fx.Harness, key: string, value: string) => void
   },
 };
 
-function runsNothing(set: (at: fx.Harness) => void): void {
+const ranLog = (at: fx.Harness): string => {
+  const log = path.join(at.base, 'ran.log');
+  return existsSync(log) ? readFileSync(log, 'utf8') : '';
+};
+
+/** The hooks do fire in this app: a plain update of a ref starts one. */
+function hooksFire(at: fx.Harness): void {
+  fx.git(at, fa.rootOf(at), ['update-ref', 'refs/probe', 'HEAD']);
+  expect(ranLog(at)).toContain('reference-transaction');
+  fx.git(at, fa.rootOf(at), ['update-ref', '-d', 'refs/probe']);
+  rmSync(path.join(at.base, 'ran.log'));
+}
+
+function runsNothing(set: (at: fx.Harness) => void, control: (at: fx.Harness) => void = () => undefined): void {
   const at = app();
   const { born, next } = fa.mixed();
   fa.systemGit(at);
   set(at);
+  control(at);
 
   const ran = fa.apply(at);
 
-  const log = path.join(at.base, 'ran.log');
-  expect(existsSync(log) ? readFileSync(log, 'utf8') : '').toBe('');
+  expect(ranLog(at)).toBe('');
   expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
   for (const [file, bytes] of fa.mixedBytes(born, next)) {
     expect([file, fa.blobOn(at, file)]).toStrictEqual([file, bytes]);
@@ -388,15 +431,16 @@ function runsNothing(set: (at: fx.Harness) => void): void {
 
 describe('hooks and programs of the app and the user', () => {
   test('kit-update-apply/AC-7: a hook for every event in .git/hooks does not run', () => {
-    runsNothing((at) => void hooksIn(at, path.join(fa.rootOf(at), '.git/hooks')));
+    runsNothing((at) => void hooksIn(at, path.join(fa.rootOf(at), '.git/hooks')), hooksFire);
   });
 
   const cases = Object.keys(SETTINGS).flatMap((setting) => Object.keys(WHERE).map((where) => ({ setting, where })));
 
   test.each(cases)('kit-update-apply/AC-7: $setting in the configuration of $where runs nothing', (one) => {
-    runsNothing((at) => {
+    const set = (at: fx.Harness): void => {
       for (const [key, value] of SETTINGS[one.setting]?.(at) ?? []) WHERE[one.where]?.(at, key, value);
-    });
+    };
+    runsNothing(set, one.setting === 'core.hooksPath' ? hooksFire : undefined);
   });
 });
 
@@ -509,6 +553,8 @@ describe('the arguments', () => {
       ['a word with a space', ['a b'], 'a b'],
       ['a word with $', ['$HOME'], '$HOME'],
       ['a word with é', ['é'], '\\u{e9}'],
+      // 200 characters and 400 code units.
+      ['a word of 200 emoji', ['\u{1f600}'.repeat(200)], '\\u{1f600}'.repeat(200)],
     ]),
   )('kit-update-apply/AC-40: %s goes to the release, which gives N8', (_what, _other, [, words, first]) => {
     const at = app();
@@ -562,6 +608,33 @@ describe('the name and email of the commit', () => {
     expect(ran.status).toBe(0);
     const of = fx.git(at, fa.rootOf(at), ['log', '-1', '--format=%an <%ae> %cn <%ce>', `refs/heads/${fa.BRANCH}`]);
     expect(of).toBe('-Only App <only@app.test> -Only App <only@app.test>');
+  });
+});
+
+const PERSON_CONFIG = '[user]\n\tname = Only User\n\temail = only@user.test\n';
+
+/** Where the user can keep a name and email, outside the app. */
+const USER_FILES: Record<string, (at: fx.Harness) => Record<string, string>> = {
+  '~/.gitconfig': (at) => {
+    appendFileSync(path.join(at.base, 'home/.gitconfig'), PERSON_CONFIG);
+    return {};
+  },
+  '$XDG_CONFIG_HOME/git/config': (at) => {
+    fa.write(path.join(at.base, 'xdg'), 'git/config', PERSON_CONFIG);
+    return { XDG_CONFIG_HOME: path.join(at.base, 'xdg') };
+  },
+};
+
+describe('the name and email of the user', () => {
+  test.each(Object.keys(USER_FILES))('kit-update-apply/AC-48: only in %s, they are those of the commit', (where) => {
+    const at = identified([]);
+    const env = USER_FILES[where]?.(at) ?? {};
+
+    const ran = fa.apply(at, { env });
+
+    expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
+    const of = fx.git(at, fa.rootOf(at), ['log', '-1', '--format=%an <%ae> %cn <%ce>', `refs/heads/${fa.BRANCH}`]);
+    expect(of).toBe('Only User <only@user.test> Only User <only@user.test>');
   });
 });
 

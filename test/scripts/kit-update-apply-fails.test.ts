@@ -1,8 +1,9 @@
 // Spec kit-update-apply, "When something goes wrong": a release, a `git` or update code that fails on the way, and what is
 // left of the app and the temporary folder. Each case runs once; its test and that of AC-12 look at the same run.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { deflateSync } from 'node:zlib';
 import { afterAll, describe, expect, test } from 'vitest';
 import * as fa from './kit-update-apply-fixture.ts';
 import * as fx from './check-kit-fixture.ts';
@@ -16,7 +17,7 @@ const COMPARE = 'scripts/kit/kit-compare.mjs';
 const unfinished = (tag: string): ku.Ran => ({
   status: 1,
   stdout: '',
-  stderr: `✗ kit:update: the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
+  stderr: `✗ kit:update: the update code of ${tag} could not finish. A branch kit-update/${tag} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
 });
 
 /** What the new releases change: a dropped file, one that becomes the app's, and a new seed file. */
@@ -133,6 +134,9 @@ const INPUTS: Record<string, Case> = {
 const PLAIN: Record<string, Case> = {
   'kit-compare.mjs only leaves its mark': compareCase(''),
   'nothing gets in the way': { release: changed },
+  'the plan has one more harmless write': {
+    release: (tag) => fa.withExtraAction(tag, fa.writeOf(`${FOLDER}/c.ts`)),
+  },
 };
 
 const CASES: Record<string, Case> = { ...COMPARES, ...FOLDERS, ...GITS, ...ENTRIES, ...INPUTS, ...PLAIN };
@@ -214,6 +218,18 @@ describe('the judgment of the commit', () => {
   });
 });
 
+describe('one more action in the plan', () => {
+  test('kit-update-apply/AC-9: a harmless write beside the files of that folder makes the branch', () => {
+    const name = 'the plan has one more harmless write';
+
+    made(name);
+
+    const ref = `refs/heads/kit-update/${tagOf(name)}`;
+    const blob = (file: string) => fa.blobOn(runOf(name).at, file, ref).toString();
+    expect(blob(`${FOLDER}/c.ts`)).toBe(blob('docs/kit-note.md'));
+  });
+});
+
 /** What kit-compare.mjs of the release says of the commit that the changed input makes, in a copy of the app. */
 function judgedAlone(run: Run, name: string): { status: number | null; stdout: string } {
   const { at } = run;
@@ -284,4 +300,157 @@ describe('the temporary folder', () => {
       expect(run.temporary).toStrictEqual([]);
     },
   );
+});
+
+const mixedApp = (): fx.Harness => ku.copied(fa.mixed().dir);
+/** The text of a made branch without the id of its commit, which holds the time of the run. */
+const withoutId = (text: string): string => text.replace(/commit [0-9a-f]{7}\. Your own/, 'commit <id>. Your own');
+
+function wholeBranch(at: fx.Harness): void {
+  expect(fa.kitBranches(at)).toStrictEqual([`refs/heads/${fa.BRANCH}`]);
+  expect(fa.changedOn(at)).toStrictEqual(fa.MIXED_CHANGES);
+}
+
+describe('an update-ref that made the branch and then fails', () => {
+  test.each([
+    { how: 'ends with 1', end: 'exit 1' },
+    { how: 'is ended by a signal', end: 'kill -KILL $$' },
+  ])('kit-update-apply/AC-44: when it $how, exit 0 and the text of a made branch', ({ end }) => {
+    const [plain, at] = [mixedApp(), mixedApp()];
+    fa.wrapGit(
+      at,
+      `case " $* " in *" update-ref refs/heads/kit-update/"*) "$next" "$@"; echo made > '${at.base}/reached'; ${end};; esac`,
+    );
+    const usual = fa.apply(plain);
+    expect(usual.status).toBe(0);
+
+    const ran = fa.apply(at);
+
+    expect(readdirSync(at.base)).toContain('reached');
+    expect({ ...ran, stdout: withoutId(ran.stdout) }).toStrictEqual({ ...usual, stdout: withoutId(usual.stdout) });
+    expect(ran.stdout).toContain(`commit ${fa.rev(at, `refs/heads/${fa.BRANCH}`).slice(0, 7)}.`);
+    wholeBranch(at);
+  });
+});
+
+/** The launcher with `--apply` and this stdout; what it says on stderr, and its end. */
+async function launched(at: fx.Harness, stdout: 'full' | 'unread') {
+  const script = path.join(fa.rootOf(at), 'scripts/kit/kit-update.mjs');
+  const full = stdout === 'full' ? openSync('/dev/full', 'w') : null;
+  try {
+    const child = spawn(process.execPath, [script, kp.NEW, '--apply'], {
+      cwd: fa.rootOf(at),
+      env: ku.environment(at),
+      stdio: ['ignore', full ?? 'pipe', 'pipe'],
+      timeout: 60_000,
+    });
+    // The reader of the pipe is gone long before the run has something to say.
+    child.stdout?.destroy();
+    let stderr = '';
+    child.stderr?.on('data', (bytes: Buffer) => {
+      stderr += bytes.toString();
+    });
+    const status = await new Promise<number | null>((done) => child.on('close', done));
+    return { status, stderr };
+  } finally {
+    if (full !== null) closeSync(full);
+  }
+}
+
+describe('a text that cannot be written', () => {
+  test.each([
+    { what: 'nobody reads', stdout: 'unread' as const },
+    { what: 'is full', stdout: 'full' as const },
+  ])(
+    'kit-update-apply/AC-45: with a stdout that $what, exit 1, R16 on stderr and the branch is whole',
+    async ({ stdout }) => {
+      const at = mixedApp();
+
+      const ran = await launched(at, stdout);
+
+      expect(ran).toStrictEqual({ status: 1, stderr: unfinished(kp.NEW).stderr });
+      wholeBranch(at);
+    },
+  );
+});
+
+/** The loose object that the app holds under this name, with these bytes. */
+function holds(at: fx.Harness, oid: string, bytes: Buffer): void {
+  const file = path.join(fa.rootOf(at), '.git/objects', oid.slice(0, 2), oid.slice(2));
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+}
+
+const loose = (content: Buffer): Buffer =>
+  deflateSync(Buffer.concat([Buffer.from(`blob ${String(content.length)}\0`), content]));
+
+/** A file that the update writes: its bytes and the name of its blob. */
+function written(at: fx.Harness, file: string): { bytes: Buffer; oid: string } {
+  const { born, next } = fa.mixed();
+  const bytes = fa.mixedBytes(born, next).get(file);
+  if (bytes === undefined) throw new Error(`the update does not write ${file}`);
+  const oid = execFileSync('git', ['hash-object', '--stdin'], { input: bytes, env: at.env, encoding: 'utf8' }).trim();
+  return { bytes, oid };
+}
+
+const DAMAGE: Record<string, () => Buffer> = {
+  empty: () => Buffer.alloc(0),
+  'with other content': () => loose(Buffer.from('other\n')),
+};
+
+describe('an object of the update that the app holds damaged', () => {
+  const cases = ['docs/added.md', 'package.json'].flatMap((file) => Object.keys(DAMAGE).map((how) => ({ file, how })));
+
+  test.each(cases)('kit-update-apply/AC-47: that of $file, $how, gives R16 and no branch', ({ file, how }) => {
+    const at = mixedApp();
+    holds(at, written(at, file).oid, DAMAGE[how]?.() ?? Buffer.alloc(0));
+
+    const ran = fa.apply(at);
+
+    expect(ran).toStrictEqual(unfinished(kp.NEW));
+    expect(fa.kitBranches(at)).toStrictEqual([]);
+  });
+
+  test('kit-update-apply/AC-47: with that object there and whole, the branch is made', () => {
+    const at = mixedApp();
+    const { bytes, oid } = written(at, 'docs/added.md');
+    holds(at, oid, loose(bytes));
+
+    const ran = fa.apply(at);
+
+    expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
+    wholeBranch(at);
+  });
+});
+
+/** The first read of contents by the update code is that of the new release; a signal stops that git. */
+function stoppedWhileReading(at: fx.Harness): void {
+  // Only the update code runs without HOME.
+  fa.wrapGit(
+    at,
+    `if [ -z "$HOME" ] && [ ! -e '${at.base}/reached' ]; then case " $* " in *releases.git" cat-file --batch "*) echo read > '${at.base}/reached'; kill -KILL $$;; esac; fi`,
+  );
+}
+
+describe('a git that a signal stops while the new release is read', () => {
+  test('kit-update-apply/AC-51: the entry ends with 2 and says nothing', () => {
+    const at = mixedApp();
+    stoppedWhileReading(at);
+
+    const ran = fa.direct(at, fa.mixed().next);
+
+    expect(readdirSync(at.base)).toContain('reached');
+    expect(ran).toStrictEqual({ status: 2, stdout: '' });
+    expect(fa.kitBranches(at)).toStrictEqual([]);
+  });
+
+  test('kit-update-apply/AC-51: the command gives R16, not N3', () => {
+    const at = mixedApp();
+    stoppedWhileReading(at);
+
+    const ran = fa.apply(at);
+
+    expect(readdirSync(at.base)).toContain('reached');
+    expect(ran).toStrictEqual(unfinished(kp.NEW));
+  });
 });

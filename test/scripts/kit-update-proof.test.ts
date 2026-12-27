@@ -56,6 +56,13 @@ function textOf(file: string, cls: kp.Cls): string {
 const OBJECT = z.looseObject({});
 const jsonOf = (file: string): Record<string, unknown> => OBJECT.parse(JSON.parse(textOf(file, 'merged')));
 
+const OWN_BUILD = '  # ours\n  esbuild: false\n';
+
+/** The addition of the app is on the branch. */
+function ownBuildStays(at: fx.Harness, ref: string): void {
+  expect(fa.blobOn(at, 'pnpm-workspace.yaml', ref).toString()).toContain(OWN_BUILD);
+}
+
 /** Additions of an app to the shared files. */
 function sharedAdditions(): kp.Entries {
   const manifest = jsonOf('package.json');
@@ -63,12 +70,11 @@ function sharedAdditions(): kp.Entries {
   const ruleset = textOf('.github/ruleset.json', 'merged');
   const checks = '"required_status_checks": [\n';
   if (!ruleset.includes(checks)) throw new Error('the ruleset has no list of checks');
+  const workspace = textOf('pnpm-workspace.yaml', 'merged');
+  if (!workspace.includes('allowBuilds:\n')) throw new Error('the workspace file has no list of builds');
   return {
     'package.json': fx.plain({ ...manifest, scripts }),
-    'pnpm-workspace.yaml': textOf('pnpm-workspace.yaml', 'merged').replace(
-      'allowBuilds:\n',
-      'allowBuilds:\n  # ours\n  esbuild: false\n',
-    ),
+    'pnpm-workspace.yaml': workspace.replace('allowBuilds:\n', `allowBuilds:\n${OWN_BUILD}`),
     'osv-scanner.toml': `${textOf('osv-scanner.toml', 'merged')}\n# ours\n[[IgnoredVulns]]\nid = "GHSA-dddd-eeee-ffff"\nignoreUntil = 2027-01-31T00:00:00Z\nreason = "Ours."\n`,
     '.github/ruleset.json': ruleset.replace(
       checks,
@@ -130,6 +136,7 @@ describe('an app from the real assembly', () => {
         'D 000000 docs/kit-before.md',
         'D 000000 docs/kit-old.md',
       ]);
+      ownBuildStays(at, `refs/heads/${fa.BRANCH}`);
       fx.git(at, fa.rootOf(at), ['update-ref', 'refs/check-kit/pr', `refs/heads/${fa.BRANCH}`]);
       const check = fx.run({ ...at, app: fa.rootOf(at) });
       expect(check.status).toBe(0);
@@ -191,6 +198,8 @@ describe('over more than one release', () => {
       expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
       expect({ status: second.status, stderr: second.stderr }).toStrictEqual({ status: 0, stderr: '' });
       expect(treeOf(straight, THIRD)).toBe(treeOf(steps, THIRD));
+      ownBuildStays(straight, `refs/heads/kit-update/${THIRD}`);
+      ownBuildStays(steps, `refs/heads/kit-update/${THIRD}`);
       expect(ran.stdout.split('\n')).toContain(
         `- ${ADDITION}: the kit took over an addition to developer. Look whether yours can go.`,
       );

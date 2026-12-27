@@ -1,8 +1,10 @@
 // Spec kit-update-apply, "Names" and the order of "The messages": the rule for a path, and which of two reasons is given.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
+import { z } from 'zod';
+import { shown } from '../../scripts/kit/kit-card.mjs';
 import { isPlain } from '../../scripts/kit/kit-plan.mjs';
 import * as fa from './kit-update-apply-fixture.ts';
 import * as fx from './check-kit-fixture.ts';
@@ -118,6 +120,164 @@ describe('a release with a name that not every disk can hold', () => {
     expect(ran).toStrictEqual(ku.answered(1, [n6(one.tag, one.shownAs)]));
     expect(ku.everyFile(fa.rootOf(at))).toStrictEqual(before);
   });
+});
+
+const part = (length: number): string => `${'a'.repeat(length - 3)}.md`;
+
+/** The files of a release that are not plain together or by their length, and the path that the message names. */
+const CLASHES: readonly (readonly [string, readonly string[], string])[] = [
+  ['two files that differ in capitals', ['docs/Case.md', 'docs/case.md'], 'docs/Case.md'],
+  ['a file and a folder that differ in capitals', ['docs/Thing', 'docs/thing/x.md'], 'docs/Thing'],
+  ['a file name of 256 characters', [`docs/${part(256)}`], `docs/${part(256)}`],
+  ['a folder name of 256 characters', [`docs/${'a'.repeat(256)}/x.md`], `docs/${'a'.repeat(256)}/x.md`],
+];
+
+const TWO_FOLDERS = 'template-v1.2.0';
+const LONGEST = `docs/${part(255)}`;
+
+const holding = (tag: string, paths: readonly string[]): ku.Published =>
+  ku.published(tag, ku.files(Object.fromEntries(paths.map((file) => [file, kp.kit('x\n')]))));
+
+const clashing = fa.once(() => {
+  const next = [
+    ...CLASHES.map(([, paths], at) => holding(tagOf(at), paths)),
+    holding(TWO_FOLDERS, ['docs/Aa/x.md', 'docs/aa/y.md']),
+  ];
+  return fa.built({ born: ku.published(kp.OLD), next }).base;
+});
+
+describe('paths that a Mac or a disk cannot hold', () => {
+  const forms = CLASHES.flatMap(([what, , named], at) =>
+    [[], ['--apply']].map((behind) => ({ what, named, tag: tagOf(at), behind, form: behind[0] ?? 'the plan' })),
+  );
+
+  test.each(forms)('kit-update-apply/AC-49: with $what, $form gives N6 and nothing changes', (one) => {
+    const at = ku.copied(clashing());
+    const before = ku.everyFile(fa.rootOf(at));
+
+    const ran = ku.update(at, { args: [one.tag, ...one.behind] });
+
+    expect(ran).toStrictEqual(ku.answered(1, [n6(one.tag, shown(one.named))]));
+    expect(ku.everyFile(fa.rootOf(at))).toStrictEqual(before);
+  });
+
+  test('kit-update-apply/AC-49: with two folders that differ in capitals, --apply gives N6', () => {
+    const at = ku.copied(clashing());
+
+    const ran = fa.apply(at, { args: [TWO_FOLDERS, '--apply'] });
+
+    expect(ran.status).toBe(1);
+    // The folder, or the first file in it: both name the first such path.
+    expect(ran.stdout).toMatch(/holds docs\/Aa(\/x\.md)?, a name that not every disk can hold\./);
+    expect(fa.kitBranches(at)).toStrictEqual([]);
+  });
+
+  test('kit-update-apply/AC-49: with a name of 255 characters the update is made', () => {
+    const at = fa.built({ born: ku.published(kp.OLD), next: [holding(kp.NEW, [LONGEST])] });
+
+    const ran = fa.apply(at);
+
+    expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
+    expect(fa.blobOn(at, LONGEST).toString()).toBe('x\n');
+  });
+});
+
+const HOOK_SECTIONS = ['audit', 'a.b', 'a b', 'a=b'];
+const SYSTEM_GIT = '/usr/bin/git';
+
+/** From git 2.54 a configuration can name a hook. */
+function knowsNamedHooks(): boolean {
+  const said = execFileSync(SYSTEM_GIT, ['--version'], { encoding: 'utf8' });
+  const [major = 0, minor = 0] = /(\d+)\.(\d+)/.exec(said)?.slice(1).map(Number) ?? [];
+  return major > 2 || (major === 2 && minor >= 54);
+}
+
+type SetHook = (at: fx.Harness, name: string, command: string) => void;
+
+/** The hook command and its event, in the configuration of the app or of the user. */
+const inApp: SetHook = (at, name, command) => {
+  fx.git(at, root(at), ['config', `hook.${name}.command`, command]);
+  fx.git(at, root(at), ['config', `hook.${name}.event`, 'reference-transaction']);
+};
+const inUser: SetHook = (at, name, command) => {
+  const text = `[hook "${name}"]\n\tcommand = ${command}\n\tevent = reference-transaction\n`;
+  appendFileSync(path.join(at.base, 'home/.gitconfig'), text);
+};
+
+// The call that makes the branch reads the configuration of the app, the fetch that of the user: each call must turn off
+// what it can see, and with the name in both places both do.
+const HOOK_PLACES: Record<string, { set: SetHook[]; off: readonly ('branch' | 'fetch')[] }> = {
+  'the app': { set: [inApp], off: ['branch'] },
+  'the user': { set: [inUser], off: ['fetch'] },
+  'the app and the user': { set: [inApp, inUser], off: ['branch', 'fetch'] },
+};
+
+const LOGGER = `import { appendFileSync } from 'node:fs';
+const count = Number(process.env.GIT_CONFIG_COUNT ?? 0);
+const pairs = Array.from({ length: count }, (_, n) => [process.env['GIT_CONFIG_KEY_' + n], process.env['GIT_CONFIG_VALUE_' + n]]);
+appendFileSync(new URL('./config.log', import.meta.url), JSON.stringify({ args: process.argv.slice(2), pairs }) + '\\n');
+`;
+
+/** The git of the system, that first writes down what an update-ref or a fetch is given by GIT_CONFIG_*. */
+function loggedGit(at: fx.Harness): void {
+  writeFileSync(path.join(at.base, 'log.mjs'), LOGGER);
+  const note = `'${process.execPath}' '${at.base}/log.mjs' "$@"`;
+  fa.wrapGit(at, `next=${SYSTEM_GIT}\ncase " $* " in *" update-ref "*|*" fetch "*) ${note};; esac`);
+}
+
+const GIVEN = z.object({ args: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) });
+const given = (at: fx.Harness) =>
+  readFileSync(path.join(at.base, 'config.log'), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => GIVEN.parse(JSON.parse(line)));
+
+const hookRan = (at: fx.Harness): boolean => readdirSync(at.base).includes('hook-ran');
+
+/** A hook of this name is configured; with a git that knows such hooks a plain update of a ref shows that it fires. */
+function hooked(at: fx.Harness, name: string, where: string): void {
+  const command = path.join(at.base, 'hook.sh');
+  writeFileSync(command, `#!/bin/sh\necho ran >> '${at.base}/hook-ran'\n`);
+  chmodSync(command, 0o755);
+  loggedGit(at);
+  for (const set of HOOK_PLACES[where]?.set ?? []) set(at, name, command);
+  fx.git(at, root(at), ['update-ref', 'refs/probe', 'HEAD']);
+  expect(hookRan(at)).toBe(knowsNamedHooks());
+  rmSync(path.join(at.base, 'hook-ran'), { force: true });
+  rmSync(path.join(at.base, 'config.log'));
+}
+
+const changedNote = fa.once(() => {
+  const next = ku.published(kp.NEW, ku.files({ 'docs/kit-note.md': kp.kit('second\n') }));
+  return fa.built({ born: ku.published(kp.OLD), next: [next] }).base;
+});
+
+describe('a hook that the configuration names', () => {
+  const cases = HOOK_SECTIONS.flatMap((name) => Object.keys(HOOK_PLACES).map((where) => ({ name, where })));
+
+  test.each(cases)(
+    'kit-update-apply/AC-46: hook.$name of $where is off for the call that reads it, and does not run',
+    ({ name, where }) => {
+      const at = ku.copied(changedNote());
+      hooked(at, name, where);
+
+      const ran = fa.apply(at);
+
+      expect({ status: ran.status, stderr: ran.stderr }).toStrictEqual({ status: 0, stderr: '' });
+      const calls = given(at);
+      const made = {
+        fetch: calls.filter(({ args }) => args.includes('fetch')),
+        branch: calls.filter(({ args }) => args.some((word) => word.startsWith('refs/heads/kit-update/'))),
+      };
+      expect(made.fetch.length).toBeGreaterThan(0);
+      expect(made.branch).toHaveLength(1);
+      const off = [`hook.${name}.enabled`, 'false'];
+      for (const which of HOOK_PLACES[where]?.off ?? []) {
+        for (const call of made[which]) expect(call.pairs).toContainEqual(off);
+      }
+      expect(readdirSync(at.base)).not.toContain('hook-ran');
+    },
+  );
 });
 
 const OWN_UNPLAIN = 'docs/own note.md';
@@ -287,7 +447,7 @@ const refusedPlan = ku.refused(
 const refusedApply: ku.Ran = {
   status: 1,
   stdout: '',
-  stderr: `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch ${fa.BRANCH} that was not there before is whole: look with git branch --list "kit-update/*". Not there: run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
+  stderr: `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch ${fa.BRANCH} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
 };
 
 const UNFINISHED =

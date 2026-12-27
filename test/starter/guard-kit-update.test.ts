@@ -111,7 +111,16 @@ describe('every other form', () => {
     expect(ask.join('\n').toLowerCase()).toContain(scriptAsks(name).toLowerCase());
   });
 
-  const prefixes = ['env ', 'command ', 'timeout 60 ', 'nice ', 'pnpm exec ', 'X=1 '];
+  // TZ is a variable that the guard lets through for another command, so the question is about this script.
+  const prefixes = ['env ', 'command ', 'timeout 60 ', 'nice ', 'pnpm exec ', 'TZ=UTC '];
+
+  test.each(['pnpm lint', 'node scripts/own.mjs'])(
+    'kit-update-apply/AC-28: TZ=UTC in front of %s passes, as the neighbour',
+    (command) => {
+      expect(judged(`TZ=UTC ${command}`)).toStrictEqual({ verdict: 'allow', ask: [] });
+    },
+  );
+
   const longer = SHOWS.flatMap((command) => [
     `${command}\u00A0`,
     `git status && ${command}`,
@@ -124,6 +133,25 @@ describe('every other form', () => {
   test.each(longer)('kit-update-apply/AC-28: %s asks', (command) => {
     expect(judged(command).verdict).toBe('ask');
   });
+
+  const elsewhereByName = ['scripts', 'scripts/other', 'scripts/kit/old'].flatMap((folder) =>
+    ['kit-update.mjs', 'kit-plan-apply.mjs'].flatMap((name) =>
+      ['', ' --apply'].map((more) => ({ command: `node ${folder}/${name} template-v9.9.9${more}`, name })),
+    ),
+  );
+
+  test.each(elsewhereByName)(
+    'kit-update-apply/AC-50: $command asks, with the line of the script',
+    ({ command, name }) => {
+      // The neighbour shows that the folder is no reason for a question.
+      expect(judged(`${command.slice(0, command.indexOf(name))}own.mjs`).verdict).toBe('allow');
+
+      const { verdict, ask } = judged(command);
+
+      expect(verdict).toBe('ask');
+      expect(ask).toContain(scriptAsks(name));
+    },
+  );
 
   const refused = ['tester', 'reviewer'].flatMap((role) =>
     SHOWS.flatMap((show) => [show, `${show} --apply`].map((command) => ({ role, command }))),
