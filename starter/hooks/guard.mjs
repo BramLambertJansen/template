@@ -1344,6 +1344,7 @@ const ORIGIN_MAIN_NAMES = [
   ...['origin/main', 'remotes/origin/main', 'refs/remotes/origin/main'],
   ...['origin', 'origin/head', 'remotes/origin', 'remotes/origin/head'],
   ...['refs/remotes/origin', 'refs/remotes/origin/head'],
+  ...['refs/origin/main', 'refs/origin/head'],
 ];
 // The options of `git push` whose value can be the next word.
 const PUSH_VALUES = ['--repo', '--push-option', '--receive-pack', '--exec', '--recurse-submodules'];
@@ -1354,18 +1355,30 @@ const PLAIN_FETCH_FLAG = /^(-[pqvtf]|--prune|--quiet|--verbose|--tags|--no-tags|
 /** Whether the destination of a refspec, also a pattern, can be one of `names`. @param {string} spec @param {string[]} names */
 function canName(spec, names) {
   const dest = spec.slice(spec.lastIndexOf(':') + 1).replace(/^\+/, '');
-  const source = dest.split('*').map((text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
+  // Adjacent stars are one: each `.*` more is another place to backtrack to.
+  const source = dest.split(/\*+/).map((text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
   const pattern = new RegExp(`^${source.join('.*')}$`, 'i');
   return names.some((name) => pattern.test(name));
 }
 
+/** The words of a push that are the remote and the refspecs: no option and no value of one. @param {string[]} words */
+function pushOperands(words) {
+  const isValue = (/** @type {string} */ before) =>
+    /^-[^-o]*o$/.test(before) || PUSH_VALUES.some((name) => !before.includes('=') && isLong(before, name));
+  return words.filter((a, i) => !a.startsWith('-') && !isValue(words[i - 1] ?? ''));
+}
+
+/** Whether the destination of a refspec or ref is a branch or tag that hides origin/main. @param {string} spec */
+const hides = (spec) => HIDING_NAME.test(spec.slice(spec.lastIndexOf(':') + 1).replace(/^\+/, ''));
+
+/** The same for a refspec that names its destination. @param {string} spec */
+const writesHiding = (spec) => spec.includes(':') && hides(spec);
+
 /** Whether a `push` can write origin/main. A bare `origin` in front of the refspecs is the remote. @param {string[]} words */
 function pushMovesBase(words) {
-  const isValue = (/** @type {string} */ before) =>
-    /^-[a-zA-Z]*o$/.test(before) || PUSH_VALUES.some((name) => !before.includes('=') && isLong(before, name));
-  const pos = words.filter((a, i) => !a.startsWith('-') && !isValue(words[i - 1] ?? ''));
+  const pos = pushOperands(words);
   const named = [...pos.filter((p) => p.toLowerCase() !== 'origin'), ...pos.slice(1)];
-  return named.some((p) => canName(p, ORIGIN_MAIN_NAMES));
+  return named.some((p) => canName(p, ORIGIN_MAIN_NAMES) || hides(p));
 }
 
 /** Whether a `fetch`, `pull` or `push` can write main or origin/main. @param {string} sub @param {string[]} words */
@@ -1377,16 +1390,162 @@ function movesBase(sub, words) {
   if (words.some((a) => isLong(a, '--refmap', 5) || isLong(a, '--stdin'))) return true;
   const first = words.findIndex((a) => !a.startsWith('-'));
   const fromOrigin = words[first] === 'origin' && words.slice(0, first).every((a) => PLAIN_FETCH_FLAG.test(a));
+  // `tag X` is the refspec refs/tags/X:refs/tags/X.
+  if (pos.some((p, i) => pos[i - 1] === 'tag' && (canName(p, ORIGIN_MAIN_NAMES) || hides(p)))) return true;
   return pos.some(
     (p) =>
-      p.includes(':') && !(fromOrigin && ORIGIN_PATTERN.test(p)) && canName(p, [...MAIN_NAMES, ...ORIGIN_MAIN_NAMES]),
+      writesHiding(p) ||
+      (p.includes(':') && !(fromOrigin && ORIGIN_PATTERN.test(p)) && canName(p, [...MAIN_NAMES, ...ORIGIN_MAIN_NAMES])),
   );
+}
+
+// A branch or tag of this name is read before origin/main itself.
+const HIDING_NAME = /^(?:(?:refs\/)?(?:heads|tags)\/|refs\/)?origin\/(?:main|head)$/i;
+// What `git branch` and `git tag` do with a word: the long options whose value can be the next word, those that surely
+// take none, the short forms of both, and the forms with which the command names nothing new. A list option can be
+// taken back by `--no-list`, and another one by a form of `UNDOES`: then the command counts as one that names.
+const FILTERS = ['--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--delete'];
+const UNDOES = ['--no-points-at', '--no-set-upstream-to', '--no-delete', '--no-verify'];
+const BRANCH_WORDS = {
+  takes: ['--sort', '--format', '--set-upstream-to'],
+  takesShort: /^-[^-u]*u$/,
+  flags: [
+    ...['--force', '--quiet', '--track', '--verbose', '--create-reflog', '--ignore-case'],
+    ...['--move', '--copy', '--color', '--column', '--abbrev'],
+  ],
+  flagsShort: /^-(?:[aCcDdfilMmqrtv]+|[^-]*[tu].+)$/,
+  reads: /^-[^-ut]*[dDu]/,
+  lists: /^-[^-ut]*l/,
+  readsLong: [...FILTERS, '--set-upstream-to'],
+};
+const TAG_WORDS = {
+  takes: ['--message', '--file', '--local-user', '--cleanup', '--sort', '--format', '--trailer'],
+  takesShort: /^-[^-mFu]*[mFu]$/,
+  flags: ['--annotate', '--sign', '--force', '--edit', '--create-reflog', '--ignore-case', '--color', '--column'],
+  flagsShort: /^-(?:[aefis]+|[^-]*[mFu].+)$/,
+  reads: /^-[^-mFu]*[dnv]/,
+  lists: /^-[^-mFu]*l/,
+  readsLong: [...FILTERS, '--verify', '--set-upstream-to'],
+};
+
+/** An option that surely takes no value from the next word. @param {string} a @param {typeof BRANCH_WORDS} kind */
+function isFlag(a, kind) {
+  if (!a.startsWith('--')) return kind.flagsShort.test(a);
+  return a.includes('=') || a.startsWith('--no-') || kind.flags.some((name) => isLong(a, name));
+}
+
+/** Whether the command only reads or changes what it names. @param {string[]} options @param {typeof BRANCH_WORDS} kind */
+function readsOnly(options, kind) {
+  if (options.some((a) => UNDOES.some((name) => isLong(a, name, 6)))) return false;
+  if (options.some((a) => kind.reads.test(a) || kind.readsLong.some((name) => isLong(a, name)))) return true;
+  return lastWins(
+    options,
+    (a) => kind.lists.test(a) || isLong(a, '--list'),
+    (a) => isLong(a, '--no-list', 6),
+  );
+}
+
+/**
+ * The options and the other words of `git branch` or `git tag`. A word behind an option that is not known may be its
+ * value: it is `unsure`.
+ * @param {string[]} words @param {typeof BRANCH_WORDS} kind
+ */
+function nameWords(words, kind) {
+  /** @type {string[]} */
+  const options = [];
+  /** @type {{ word: string, unsure: boolean }[]} */
+  const operands = [];
+  let unsure = false;
+  for (let i = 0; i < words.length; i += 1) {
+    const a = words[i] ?? '';
+    if (a === '--') {
+      operands.push(...words.slice(i + 1).map((word) => ({ word, unsure: false })));
+      break;
+    }
+    if (!a.startsWith('-')) operands.push({ word: a, unsure });
+    else options.push(a);
+    const takes = kind.takesShort.test(a) || (!a.includes('=') && kind.takes.some((name) => isLong(a, name)));
+    unsure = a.startsWith('-') && !takes && !isFlag(a, kind);
+    if (takes) i += 1;
+  }
+  return { options, operands };
+}
+
+/** The words up to and including the first that is surely no value. @param {{ word: string, unsure: boolean }[]} operands */
+function candidates(operands) {
+  const sure = operands.findIndex((o) => !o.unsure);
+  return operands.slice(0, sure < 0 ? operands.length : sure + 1).map((o) => o.word);
+}
+
+/**
+ * The value of an option that makes a branch: attached to the letter or the long name, or the next word; else null.
+ * @param {{ word: string, next: string }} at @param {{ letters: string, long: [string, number][] }} flags
+ */
+function branchValue({ word, next }, { letters, long }) {
+  if (word.startsWith('--')) {
+    if (!long.some(([name, min]) => isLong(word, name, min))) return null;
+    return word.includes('=') ? word.slice(word.indexOf('=') + 1) : next;
+  }
+  const at = shortFlags(word, letters).length + 1;
+  const letter = word[at] ?? '';
+  return word.startsWith('-') && letter !== '' && letters.includes(letter) ? word.slice(at + 1) || next : null;
+}
+
+/** The names `git checkout` or `git switch` gives by an option. @param {string} sub @param {string[]} words */
+function optionNames(sub, words) {
+  /** @type {{ letters: string, long: [string, number][] }} */
+  const flags =
+    sub === 'checkout'
+      ? { letters: 'bB', long: [['--orphan', 4]] }
+      : {
+          letters: 'cC',
+          long: [
+            ['--orphan', 4],
+            ['--create', 4],
+            ['--force-create', 8],
+          ],
+        };
+  return words.flatMap((word, i) => branchValue({ word, next: words[i + 1] ?? '' }, flags) ?? []);
+}
+
+/** With `--track` and no name of its own, the name comes from that of the remote branch. @param {string} sub @param {string[]} words */
+function switchNames(sub, words) {
+  const named = optionNames(sub, words);
+  if (named.length > 0 || !words.some((a) => /^-[^-]*t/.test(a) || isLong(a, '--track', 3))) return named;
+  return words.map((a) => a.replace(/^(?:refs\/)?(?:remotes\/)?[^/]+\//, ''));
+}
+
+/** The names `git branch` or `git tag` creates or renames to. @param {string} sub @param {string[]} words */
+function createdNames(sub, words) {
+  const kind = sub === 'branch' ? BRANCH_WORDS : TAG_WORDS;
+  const { options, operands } = nameWords(words, kind);
+  if (readsOnly(options, kind)) return [];
+  const renames =
+    sub === 'branch' &&
+    (/[mMcC]/.test(branchLetters(options)) || options.some((a) => isLong(a, '--move') || isLong(a, '--copy', 5)));
+  return renames ? operands.map((o) => o.word) : candidates(operands);
+}
+
+/** The names a git command gives to a branch or tag. @param {string} sub @param {string[]} words */
+function givenNames(sub, words) {
+  if (sub === 'branch' || sub === 'tag') return createdNames(sub, words);
+  if (sub === 'checkout' || sub === 'switch') return switchNames(sub, words);
+  if (sub === 'stash') return words[0] === 'branch' ? words.slice(1, 2) : [];
+  if (sub !== 'worktree' || words[0] !== 'add') return [];
+  const flags = { letters: 'bB', long: [] };
+  return words.flatMap((word, i) => branchValue({ word, next: words[i + 1] ?? '' }, flags) ?? []);
 }
 
 /** @param {string[]} words @param {string} sub @param {Out} out */
 function refMoves(words, sub, out) {
   const pos = words.filter((a) => !a.startsWith('-'));
-  if (sub === 'update-ref' || (sub === 'symbolic-ref' && pos.length > 1)) out.deny.push(`git ${sub} moves a ref (#6)`);
+  const deletesSymbolic = words.some((a) => /^-[a-zA-Z]*d/.test(a) || isLong(a, '--delete', 3));
+  if (sub === 'update-ref' || (sub === 'symbolic-ref' && (pos.length > 1 || deletesSymbolic)))
+    out.deny.push(`git ${sub} moves a ref (#6)`);
+  if (sub === 'replace' && words.length > 0 && !words.includes('-l') && !words.includes('--list'))
+    out.deny.push('git replace makes a commit point to other content, so it moves the trusted base (#6)');
+  if (givenNames(sub, words).some((name) => HIDING_NAME.test(name)))
+    out.deny.push('a branch or tag named origin/main hides the trusted base (#6)');
   if (sub === 'remote' && /^(add|set-url|rename|remove|rm|set-head|set-branches)$/.test(pos[0] ?? ''))
     out.deny.push('git remote changes the trusted base (#6)');
   if (movesBase(sub, words)) out.deny.push(`git ${sub} into main or origin/main moves the trusted base (#6)`);
@@ -1405,6 +1564,7 @@ function pushRule(rest, env, out) {
     '--delete',
     '--mirror',
     '--all',
+    '--branches',
     '--prune',
   ];
   if (flags.some((f) => dangerous.some((n) => isLong(f, n, 3)) || /^-[a-zA-Z]*[fd]/.test(f))) {
@@ -1415,19 +1575,34 @@ function pushRule(rest, env, out) {
   const dest = (/** @type {string} */ s) =>
     (s.includes(':') ? (s.split(':').pop() ?? '') : s).replace(/^\+/, '').replace(/^(refs\/)?(heads\/)?/, '');
   if (specs.some((s) => s.startsWith('+'))) out.deny.push('a forced refspec (+) is refused (#7)');
+  if (specs.some((s) => s.replace(/^\+/, '') === ':'))
+    out.deny.push('the refspec : pushes every branch with the same name, main too (#7)');
   if (specs.some((s) => s.includes('*'))) out.deny.push('a wildcard refspec can reach main: name the branch (#7)');
   if (specs.some((s) => dest(s).toLowerCase() === 'main'))
     out.deny.push('push to main is refused: use a branch and a pull request (#7)');
-  else if ((specs.length === 0 || specs.every((s) => s === 'HEAD' || s === '@')) && env.branch() === 'main')
-    out.deny.push('push from main is refused (#7)');
+  else if (sendsMain(rest, env)) out.deny.push('push from main is refused (#7)');
+}
+
+// The answers of git for the branch with which a push of the current branch may send main: main, none, or detached.
+const MAY_BE_MAIN = ['main', '', 'HEAD'];
+
+/**
+ * A push of the current branch (no refspec, or `HEAD` or `@` among them) while that may be main.
+ * @param {string[]} rest @param {Env} env
+ */
+function sendsMain(rest, env) {
+  // The first word is the remote, also next to --repo.
+  const sent = pushOperands(rest);
+  const current = sent.length <= 1 || sent.some((s) => /^\+?(?:HEAD|@)$/.test(s));
+  return current && MAY_BE_MAIN.includes(env.branch());
 }
 
 /** Options that skip the hooks, point git elsewhere or run a command (#2, #3, #12, #13). @param {{ sub: string, words: string[], flags: string[] }} g @param {Out} out */
 function gitHookRules({ sub, words, flags }, out) {
   if (flags.includes('--config-env')) out.deny.push('git --config-env injects config (#13)');
   if (flags.includes('--exec-path')) out.deny.push('git --exec-path runs other git programs (#13)');
-  if (flags.includes('--git-dir') || flags.includes('--work-tree'))
-    out.deny.push('git --git-dir/--work-tree points git at another repository (#3)');
+  if (['--git-dir', '--work-tree', '--bare'].some((flag) => flags.includes(flag)))
+    out.deny.push('git --git-dir, --work-tree or --bare points git at another repository (#3)');
   if (words.some((a) => isLong(a, '--no-verify', 6))) out.deny.push('--no-verify skips the git hooks (#2)');
   if (sub === 'rebase' && words.some((a) => isLong(a, '--exec', 4) || /^-[a-zA-Z]*x/.test(a)))
     out.deny.push('git rebase --exec runs a command (#12)');
@@ -1597,10 +1772,7 @@ function checkGit(cmd, env, out) {
   if (sub.startsWith('credential')) out.deny.push('git credential releases tokens (#1)');
   if (sub === 'push') pushRule(words, env, out);
   if (sub === 'config') configSub(rest, out);
-  if (sub === 'branch' && branchTouchesMain(words, pos))
-    out.deny.push('changing or deleting main moves the trusted base (#6)');
-  if (['checkout', 'switch'].includes(sub) && resetsMain(words, pos))
-    out.deny.push(`git ${sub} -B or -C on main resets the trusted base (#6)`);
+  mainBranchRules({ sub, words, pos }, out);
   refMoves(words, sub, out);
 }
 
@@ -1614,26 +1786,63 @@ function attachedReset(a) {
 /** An option that resets the branch it names. @param {string} a */
 const isBranchReset = (a) => /^-[a-zA-Z]*[BC]$/.test(a) || isLong(a, '--force-create', 4);
 
+// main, and the names that stand for it in a command that resets, deletes or renames; capitals do not count.
+const MAIN_BRANCH = /^(?:origin\/|refs\/heads\/)?main$/i;
+
 /** `git checkout -B main` and `git switch -C main` reset the branch. @param {string[]} words @param {string[]} pos */
 function resetsMain(words, pos) {
   const next = words.filter((_, i) => isBranchReset(words[i - 1] ?? '') && !words[i - 1]?.includes('='));
   const first = words.some(isBranchReset) ? pos.slice(0, 1) : [];
   const names = [...first, ...next, ...words.map(attachedReset)];
-  return names.some((n) => ['main', 'origin/main', 'refs/heads/main'].includes(n));
+  return names.some((n) => MAIN_BRANCH.test(n));
+}
+
+/** `git worktree add -B main` resets the branch; `--force` is an option of its own there. @param {string[]} words */
+function addResetsMain(words) {
+  if (words[0] !== 'add') return false;
+  return words.some((word, i) => {
+    const value = branchValue({ word, next: words[i + 1] ?? '' }, { letters: 'bB', long: [] });
+    return value !== null && word[shortFlags(word, 'bB').length + 1] === 'B' && MAIN_BRANCH.test(value);
+  });
+}
+
+/** The letters of the short options of `git branch`, without the value of `-u`. @param {string[]} words */
+function branchLetters(words) {
+  return words
+    .filter((a) => /^-[^-]/.test(a))
+    .map((a) => a.slice(1).split('u')[0])
+    .join('');
 }
 
 /** `git branch` with a flag that deletes, moves or resets a branch named main. @param {string[]} words @param {string[]} pos */
 function branchTouchesMain(words, pos) {
-  const has = (/** @type {RegExp} */ re, /** @type {string[]} */ ...long) =>
-    words.some((a) => re.test(a) || long.some((name) => isLong(a, name, 3)));
-  const names = has(/^-[a-zA-Z]*[dD]$/, '--delete')
+  const letters = branchLetters(words);
+  // A letter anywhere in a cluster; a cluster that ends in it counts too, also behind `u`.
+  const has = (/** @type {string} */ flags, /** @type {string[]} */ ...long) =>
+    [...flags].some((flag) => letters.includes(flag)) ||
+    words.some((a) => new RegExp(`^-[a-zA-Z]*[${flags}]$`).test(a) || long.some((name) => isLong(a, name, 3)));
+  // With -r a delete removes the remote refs themselves, origin/HEAD too, which points at main.
+  const remote = letters.includes('r') || words.some((a) => isLong(a, '--remotes', 5));
+  if (remote && has('dD', '--delete') && words.some((a) => HIDING_NAME.test(a))) return true;
+  // The value of an option can stand in front of the name (`--sort x -f main`), so those words are skipped too.
+  const { operands } = nameWords(words, BRANCH_WORDS);
+  const names = has('dD', '--delete')
     ? pos
-    : has(/^-[a-zA-Z]*[mMcC]$/, '--move', '--copy')
-      ? pos.slice(0, 2)
-      : has(/^-[a-zA-Z]*f$/, '--force')
-        ? pos.slice(0, 1)
+    : has('mMcC', '--move', '--copy')
+      ? [...pos.slice(0, 2), ...operands.slice(0, 2).map((o) => o.word)]
+      : has('f', '--force')
+        ? [...pos.slice(0, 1), ...candidates(operands)]
         : [];
-  return names.some((n) => ['main', 'origin/main', 'refs/heads/main'].includes(n));
+  return names.some((n) => MAIN_BRANCH.test(n));
+}
+
+/** The commands that change or reset the branch main itself (#6). @param {{ sub: string, words: string[], pos: string[] }} g @param {Out} out */
+function mainBranchRules({ sub, words, pos }, out) {
+  if (sub === 'branch' && branchTouchesMain(words, pos))
+    out.deny.push('changing or deleting main moves the trusted base (#6)');
+  const resets =
+    sub === 'worktree' ? addResetsMain(words) : ['checkout', 'switch'].includes(sub) && resetsMain(words, pos);
+  if (resets) out.deny.push(`git ${sub} -B or -C on main resets the trusted base (#6)`);
 }
 
 /** The positional words of `git config`, its subcommand form (`set`, `get`, ...) and whether it only reads. @param {string[]} words */
@@ -2324,11 +2533,46 @@ function programTargets(cmd, { pos, inPlace }) {
   if (p !== 'git') return [];
   const { sub, rest } = parseGit(cmd);
   if (sub === 'config') return configFileTargets(rest);
+  const output = gitOutputs(sub, rest);
+  if (output !== null) return output;
   const paths = rest.filter((w) => !w.t.startsWith('-'));
   // git expands a pathspec itself, so a quoted `*?[` is a glob too
   return GIT_PATH_WRITERS.has(sub)
     ? paths.map((w) => ({ ...w, glob: w.glob || PATTERN_CHARS.test(w.t), pathspec: true }))
     : [];
+}
+
+/**
+ * The file or folder behind `-o` (attached, apart, in a cluster) or the long option, also shortened.
+ * @param {Word[]} rest @param {string} long @returns {Word[]}
+ */
+function outputTargets(rest, long) {
+  return rest.flatMap((w, i) => {
+    const next = rest.slice(i + 1, i + 2);
+    if (isLong(w.t, long, 3)) return w.t.includes('=') ? [{ ...w, t: w.t.slice(w.t.indexOf('=') + 1) }] : next;
+    const attached = /^-[^-o]*o(.*)$/.exec(w.t)?.[1];
+    if (attached === undefined) return [];
+    return attached === '' ? next : [{ ...w, t: attached }];
+  });
+}
+
+/**
+ * What `git bundle create`, `git archive` and `git format-patch` write; null for another subcommand.
+ * @param {string} sub @param {Word[]} rest @returns {Word[] | null}
+ */
+function gitOutputs(sub, rest) {
+  if (sub === 'bundle') return bundleTarget(rest);
+  if (sub === 'archive') return outputTargets(rest, '--output');
+  return sub === 'format-patch' ? outputTargets(rest, '--output-directory') : null;
+}
+
+/** The file `git bundle create` writes; `-` is stdout. @param {Word[]} rest @returns {Word[]} */
+function bundleTarget(rest) {
+  const create = rest.findIndex((w) => w.t === 'create');
+  if (create < 0) return [];
+  const words = rest.slice(create + 1);
+  const file = words.find((w, i) => w.t === '-' || (!w.t.startsWith('-') && words[i - 1]?.t !== '--version'));
+  return file === undefined || file.t === '-' ? [] : [file];
 }
 
 /** @param {string} t @returns {Word} */
@@ -2558,7 +2802,10 @@ function checkWrites(cmd, env, out) {
     cmd.args.some((w) => hasGitSegment(w.t)) &&
     !GIT_READISH.has(parseGit(cmd).sub) &&
     (!READERS.has(cmd.program) || reachTargets(cmd).length > 0);
-  if (gitDir) out.deny.push('writes into .git are refused (#5)');
+  // `git` is a reader in that list; what it writes by an option can be attached to it (`-o.git/x`).
+  const git = cmd.program === 'git' ? parseGit(cmd) : null;
+  const written = git === null ? [] : (gitOutputs(git.sub, git.rest) ?? []);
+  if (gitDir || written.some((w) => hasGitSegment(w.t))) out.deny.push('writes into .git are refused (#5)');
   if (all.length > 0 && (env.unrooted === true || hasGitSegment(env.cwd)))
     out.deny.push('the working directory is inside .git or not in a repository: writes are refused (#5)');
   for (const target of all) checkTarget(target, env, out);

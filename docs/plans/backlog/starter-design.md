@@ -160,9 +160,9 @@ whose cases the starter test copies.
 | 2 | Hook skipping: `--no-verify`, `commit -n`, `LEFTHOOK=`, `core.hooksPath` | `:1931`, `:2270-2273` | KEEP | `rolhek.test.ts:218-219`, `rolhek-onderhoud` |
 | 3 | Git config or directory via env (`GIT_CONFIG_*`, `GIT_DIR`, also `export`) | `:1938-1940` | KEEP | `rolhek-vertrouwde-basis-env` |
 | 4 | Config that persists a program (`core.pager`, `core.fsmonitor`, …) | `gitPersistsProgram` `:2476` | KEEP (ask) | `rolhek-git-config` |
-| 5 | Writes into `.git/` (hooks, config) | `inGitMap` `:797` | KEEP | `rolhek-git-map` |
-| 6 | Moving the trusted base (`update-ref`, `remote.origin.*`) | `movesTrustedBase` `:2429` | KEEP | `rolhek-vertrouwde-basis`, `vertrouwde-basis-anker` |
-| 7 | Push to `main`, force-push, delete `main` (also via `gh api`) | `:2276-2278`, `apiVerzetMain` `:2962` | KEEP | `rolhek-onderhoud`, `rolhek-aanvalscorpus`, `rolhek-netwerkvorm` |
+| 5 | Writes into `.git/` (hooks, config), also the file of `git bundle create` and `git archive -o` and the folder of `git format-patch -o` | `inGitMap` `:797` | KEEP | `rolhek-git-map`, `guard-hard-core` |
+| 6 | Moving the trusted base (`update-ref`, `remote.origin.*`, `replace`, `symbolic-ref`, a branch or tag named `origin/main`) and resetting, deleting or renaming `main` (`branch`, `checkout -B`, `switch -C`, `worktree add -B`) | `movesTrustedBase` `:2429` | KEEP | `rolhek-vertrouwde-basis`, `vertrouwde-basis-anker`, `guard-hard-core` |
+| 7 | Push to `main`, force-push, delete `main` (also via `gh api`), also `--all`, `--mirror`, `--branches` and the refspec `:` | `:2276-2278`, `apiVerzetMain` `:2962` | KEEP | `rolhek-onderhoud`, `rolhek-aanvalscorpus`, `rolhek-netwerkvorm`, `guard-hard-core` |
 | 8 | Merge and auto-merge via `gh`, `gh api`, GraphQL, raw-text safety net | `ghForbidden` `:2862`, `rawForbidden` `:1216` | KEEP | `rolhek-pr-merge`, `rolhek-merge-woord`, `rolhek-gh-allowlist` |
 | 9 | Approve, review comments, statuses by the agent | `:2852`, `apiWritesSelfReview` `:2894`, `:2905` | KEEP | `rolhek-gh-allowlist`, `rolhek.test.ts` |
 | 10 | Labels on PRs | `zetLabel` `:2875` | KEEP | `rolhek-label` |
@@ -197,6 +197,7 @@ Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 202
 #33 was added later (the owner said yes on 24 December 2026): 33 categories, 22 KEEP, 11 KIT.
 #34 was added later (the owner said yes on 26 December 2026): 34 categories, 23 KEEP, 11 KIT.
 #35 was added later (27 December 2026, on our recommendation; the owner decides by landing): 35 categories, 24 KEEP, 11 KIT.
+#5, #6 and #7 follow the app table of spec `guard-hard-core` (the owner said yes on 27 December 2026); no category was added.
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
 only safe on top of one (today `shell.mjs`, 1052 lines). Estimate for v1: tokenizer trimmed from `shell.mjs` ~300

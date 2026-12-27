@@ -6,7 +6,7 @@
   },
   "rails/hooks/lib/rolhek.mjs": {
     "complexity": {
-      "count": 8
+      "count": 7
     }
   },
   "rails/hooks/lib/shell.mjs": {

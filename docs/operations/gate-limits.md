@@ -79,8 +79,14 @@ The same pattern can match other names per Bash version (#626).
   (`trustedBase` in `rails/hooks/lib/authority-context.mjs`). The role gate refuses every other
   way to change that ref or the remote `origin` than `git fetch origin` (`movesTrustedBase` in `rails/hooks/lib/rolhek.mjs`),
 also a fetch from `origin` with `refs/remotes/origin/main` as destination, `git replace` (except `--list`), config on
-`include.*`/`includeIf.*` and, for every role and every program, `GIT_CONFIG_*`, `GIT_DIR` or `GIT_WORK_TREE` as an
-assignment, `export` or `declare -x`. `scripts/runner.sh` does not compare with that local ref but with `git ls-remote origin refs/heads/main`.
+`include.*`/`includeIf.*` and, for every role and every program, `GIT_CONFIG_*`, `GIT_DIR`, `GIT_WORK_TREE` or
+`GIT_COMMON_DIR` as an assignment, `export` or `declare -x` (route: `git -C <worktree>`). It also refuses, for every role,
+every way to change the local `main` with `fetch`, `pull`, `update-ref` or a rename or copy of `branch` (route:
+`git fetch origin main`, then work from origin/main on a branch of your own) and `--git-dir`, `--work-tree`, `--bare`,
+`core.worktree` and `core.bare` as a global option or `-c` setting (route: `git -C <worktree>`). A push of the current
+branch is refused on `main` and while the branch is unknown, as on a detached `HEAD` (route: switch to a branch, or
+`git push origin HEAD:<branch>`); so are `git -c push.…`, `git symbolic-ref` that writes, and every command behind a
+global option that the gate does not know (route: leave that option out). `scripts/runner.sh` does not compare with that local ref but with `git ls-remote origin refs/heads/main`.
   A command outside the hooks, or another runtime, does not fall under this; there only the ruleset on `main` (a PR with green required
   checks) stops a mistake; against circumvention that is no boundary either, because the agent has the owner's login (ADR 0093).
 

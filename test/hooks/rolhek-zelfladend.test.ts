@@ -169,6 +169,14 @@ describe('rolhek-vooraf/AC-3: evidence for the developer', () => {
     expect(verdict(command, 'developer')).toBe('deny');
   });
 
+  // Spec guard-hard-core: these are refused for another reason too, so the verdict alone does not show this rule.
+  test.each(['git --work-tree=/tmp/w checkout main -- src/x.ts', 'git --git-dir=.git --work-tree=. restore src/x.ts'])(
+    '%s is refused for the worktree that is written',
+    (command) => {
+      expect(redenen(command, 'developer')).toContain('the role gate does not see which worktree is written');
+    },
+  );
+
   test.each([
     'git checkout -- src/x.ts',
     'git restore src/x.ts',
