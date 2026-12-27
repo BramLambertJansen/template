@@ -73,7 +73,12 @@ loads it at every session start; a runtime that does not follow imports reads it
 ## Automatic sign-out
 
 Whoever gives no input for the idle time of the app is signed out, in every role (spec
-[idle-sign-out](template/specs/idle-sign-out.md)).
+[idle-sign-out](template/specs/idle-sign-out.md)), except on a device where they chose "Ingelogd blijven op dit apparaat"
+at sign-in: that session ends after 7 days. An admin role never gets it (spec
+[stay-signed-in](template/specs/stay-signed-in.md)).
+
+- The switch is `STAY_SIGNED_IN` in `src/shared/account.ts`, on by default. Turning it off removes the box and signs out
+  everyone who chose to stay signed in, at their next request or within a minute by the cleanup job.
 
 - Pick the time in `src/shared/limits.ts` (`IDLE_SIGN_OUT_SECONDS`), from 5 minutes to 12 hours; 12 hours is the default. The
   server and the browser both read it, and the server does not start on another value

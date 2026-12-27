@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { expandAliases } from './workflow-text.ts';
 
 // Registry of the required checks (docs/template/specs/vereiste-checks.md): what runs locally and what only in CI.
 // The module is loaded typed: if `vereisteChecks` does not exist yet, an assertion fails, not an import or typecheck.
@@ -132,7 +133,8 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
   });
 
   test('vereiste-checks/AC-1 ci.yml runs pnpm build in the shard checks and the cage trial in both jobs', () => {
-    const ci = lees('.github/workflows/ci.yml');
+    // CHANGED (workflow-shared-steps): the shared steps of ci.yml stand once, so read it with its aliases written out.
+    const ci = expandAliases(lees('.github/workflows/ci.yml'));
     const fast = jobBlok(ci, 'gate-fast-part');
     const resource = jobBlok(ci, 'new-resource-part');
     expect(fast).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);

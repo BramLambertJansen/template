@@ -37,15 +37,25 @@ const EXPIRED = {
   },
 } as const;
 
-type Target = (typeof EXPIRED)[keyof typeof EXPIRED];
+interface Target {
+  readonly table: string;
+  readonly where: string;
+  readonly seconds: number;
+}
 
 // Sessions that end too late (spec idle-sign-out): written under a longer idle time than the app has now, or without
-// rememberMe (a fixed 24 hours in Better Auth). $1 = the idle time, $2 = the idle time plus the margin, $3 = batch size.
+// rememberMe (a fixed 24 hours in Better Auth). Not a session with the mark (spec stay-signed-in).
+// $1 = the idle time, $2 = the idle time plus the margin, $3 = batch size.
 const SHORTEN = `update better_auth.session set "expiresAt" = pg_catalog.now() + pg_catalog.make_interval(secs => $1)
   where ctid = any (array(select ctid from better_auth.session
-    where "expiresAt" > pg_catalog.now() + pg_catalog.make_interval(secs => $2) limit $3))`;
+    where "expiresAt" > pg_catalog.now() + pg_catalog.make_interval(secs => $2) and not kit_stay_signed_in limit $3))`;
 // Absorbs a clock difference between the server, which writes expiresAt, and the database.
 const SHORTEN_MARGIN_SECONDS = 60;
+// With the switch of "stay signed in" off no long session exists (spec stay-signed-in): also those nobody uses go.
+const SESSIONS_WITHOUT_LONG: Target = {
+  ...EXPIRED.session,
+  where: `${EXPIRED.session.where} or kit_stay_signed_in`,
+};
 
 // One batch in its own transaction on the pool of Better Auth (auth_service), under the lock of core.purge_auth: held
 // by another instance → null (skip until the next round).
@@ -91,13 +101,15 @@ async function purgeBatch(
 export function createPurgeExpired(
   pool: Pool,
   idleSeconds: number = SESSION_IDLE_SECONDS,
+  staySignedIn = false,
 ): (signal?: AbortSignal) => Promise<PurgeReport> {
+  const sessions = staySignedIn ? EXPIRED.session : SESSIONS_WITHOUT_LONG;
   const shorten = (client: PoolClient) =>
     client.query(SHORTEN, [idleSeconds, idleSeconds + SHORTEN_MARGIN_SECONDS, MAX_PURGE_BATCH]);
   const purge = async (target: Target, signal: AbortSignal | undefined, before?: typeof shorten) =>
     (await drainBatches(() => purgeBatch(pool, target, before), signal === undefined ? {} : { signal })).deleted;
   return async (signal) => ({
-    session: await purge(EXPIRED.session, signal, shorten),
+    session: await purge(sessions, signal, shorten),
     verification: await purge(EXPIRED.verification, signal),
     rateLimit: await purge(EXPIRED.rateLimit, signal),
   });

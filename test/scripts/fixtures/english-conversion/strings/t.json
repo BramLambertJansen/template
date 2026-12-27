@@ -2464,6 +2464,18 @@
       "owner": "phase-8"
     },
     {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-3: the rulebook",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
+      "file": "test/docs/rolhek-dicht-docs.test.ts",
+      "text": "rolhek-dicht/AC-3: R-ROLE-09 in docs/framework.md names MIN_CLAUDE_VERSIE",
+      "class": "other-track",
+      "owner": "phase-8"
+    },
+    {
       "file": "test/docs/rollen-runbook.test.ts",
       "text": "docs/operations/rollen.md",
       "class": "other-track",

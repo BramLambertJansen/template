@@ -31,7 +31,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 15 | GitHub route: measure again and `pr:create` | 07 | 4 | done |
 | 16 | `pr:reply` in place of `pr:resolve` | 15 | 4 | done |
 | 17 | `issue:leerpunt` | 15, 16 | 4, before the lesson route of F2 and before 69 | done (#1694) |
-| 18 | Hands-off cloud package: triage | 07 | 4 | done; #1120 is left, in 45 |
+| 18 | Hands-off cloud package: triage | 07 | 4 | done |
 | 19 | B4 spike | 07 | 4 | done |
 | 20 | Early CI job for new tests | 19 (go) | 4 | done |
 | 21 | Docs-only CI lane | 07 | 4 | done |
@@ -45,7 +45,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
-| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), except a temporary exception that can go now |
+| 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), temporary exception removed |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654; leftovers #1747, #1814) |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
@@ -72,9 +72,9 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | done (#1826) |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | pieces 1 to 3 on `main` (#1818, #1822, #1824); piece 4 only when first needed |
-| 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | cut in four pieces; piece 1 in progress; piece 4 only when first needed |
-| 60 | Notice of a new kit release | 55 | 7 (F2) | built, the owner lands it |
-| 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | in two pieces; piece 1 built, the owner lands it |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | cut in four pieces; piece 1 built; piece 4 only when first needed |
+| 60 | Notice of a new kit release | 55 | 7 (F2) | done (#1825) |
+| 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | in two pieces; piece 1 on `main` (#1829), piece 2 built |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | waits |
 | 63 | Release to the starter repository | 41, 50 | 7 (F2) | done (#1735); 0.5.0 is the first release there |
 | 64 | What landing and the retro cost today | none | 7 (F1) | done |

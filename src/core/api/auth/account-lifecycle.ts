@@ -54,14 +54,17 @@ interface LifecycleState {
   readonly requiresMfa: RequiresMfa;
   readonly snapshots: WeakMap<object, LoginSnapshot>;
   readonly settingsOnly: WeakSet<object>;
+  readonly startedWithSession: WeakSet<object>;
 }
 
 async function prepareSession(
-  { snapshots }: LifecycleState,
+  { snapshots, startedWithSession }: LifecycleState,
   session: { readonly userId: string },
   ctx: SessionHookContext | null | undefined,
 ) {
   if (ctx === null || ctx === undefined) return;
+  // A second step that started with a session creates no session without it (spec accountstatus-en-laatste-login).
+  if (startedWithSession.has(ctx.context) && !ctx.context.session) unauthenticated();
   const user = await ctx.context.internalAdapter.findUserById(session.userId);
   if (user === null) unauthenticated();
   rejectAccount(user);
@@ -91,10 +94,12 @@ async function bindChallenge(
   });
 }
 
-async function prepareChallenge({ snapshots, settingsOnly, requiresMfa }: LifecycleState, ctx: HookContext) {
+async function prepareChallenge(state: LifecycleState, ctx: HookContext) {
+  const { snapshots, settingsOnly, startedWithSession, requiresMfa } = state;
   if (!SECOND_FACTOR_PATHS.has(ctx.path)) return;
   const existing = await getSessionFromCtx(ctx);
   if (existing !== null) {
+    startedWithSession.add(ctx.context);
     const alreadyMfa = 'sessionStrength' in existing.session && existing.session.sessionStrength === 'mfa';
     if (alreadyMfa || !(await requiresMfa(existing.user.id))) settingsOnly.add(ctx.context);
     return;
@@ -115,7 +120,7 @@ async function completeLogin(
 ) {
   const login = ctx.path === '/sign-in/email' || SECOND_FACTOR_PATHS.has(ctx.path);
   const created = ctx.context.newSession;
-  if (!login || created === null || settingsOnly.has(ctx.context)) return;
+  if (!login || created === null || settingsOnly.has(ctx.context)) return false;
   try {
     const snapshot = snapshots.get(ctx.context);
     if (snapshot === undefined) unauthenticated();
@@ -124,8 +129,9 @@ async function completeLogin(
       (('twoFactorEnabled' in created.user && created.user.twoFactorEnabled === true) ||
         (await requiresMfa(created.user.id)))
     )
-      return;
+      return false;
     await recordLogin(database, snapshot, now);
+    return true;
   } catch (error) {
     deleteSessionCookie(ctx);
     ctx.context.setNewSession(null);
@@ -140,6 +146,7 @@ export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa)
     requiresMfa,
     snapshots: new WeakMap<object, LoginSnapshot>(),
     settingsOnly: new WeakSet<object>(),
+    startedWithSession: new WeakSet<object>(),
   };
   return {
     beforeSession: (session: { readonly userId: string }, ctx: SessionHookContext | null | undefined) =>
@@ -147,6 +154,7 @@ export function createAccountLifecycle(database: Pool, requiresMfa: RequiresMfa)
     bindChallenge: (verification: Verification, context: object, write: (value: Verification) => Promise<unknown>) =>
       bindChallenge(state, verification, { context, write }),
     beforeEndpoint: (ctx: HookContext) => prepareChallenge(state, ctx),
+    // True when this request completed a sign-in (spec stay-signed-in).
     afterEndpoint: (ctx: HookContext, now: number) => completeLogin(state, ctx, now),
   };
 }

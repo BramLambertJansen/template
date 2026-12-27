@@ -57,8 +57,8 @@ describe('a PR that changes files by hand', () => {
   });
 
   test('check-kit-starter/AC-3: a PR that changes nothing is green with the number of files', () => {
-    // By hand: check-kit.mjs, kit-card.mjs, nine listed files of the kit, .kit/classes.json and the card.
-    expect(Object.keys(r050())).toHaveLength(13);
+    // By hand: check-kit.mjs, kit-card.mjs, kit-release.mjs, nine listed files of the kit, .kit/classes.json and the card.
+    expect(Object.keys(r050())).toHaveLength(14);
 
     const { verdict, output } = st.judged({ pr: r050() });
 

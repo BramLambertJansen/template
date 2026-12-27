@@ -654,7 +654,8 @@ and .env.local is missing`, without a copy); that is why this step is needed bef
 
 ### 7.2 Toolchain and git hooks (owner step)
 
-`scripts/bootstrap.sh` does `mise trust`, `mise install` (Node, pnpm, dbmate, Betterleaks, osv-scanner from `mise.toml`),
+`scripts/bootstrap.sh` first stops when an installed Claude Code is older than the minimum it names (the owner updates it and runs
+the script again). Then it does `mise trust`, `mise install` (Node, pnpm, dbmate, Betterleaks, osv-scanner from `mise.toml`),
 `pnpm install --frozen-lockfile` and `pnpm exec lefthook install` (pre-commit, commit-msg and pre-push from `lefthook.yml`).
 
 > De toolchain installeer jij, niet ik:

@@ -2,6 +2,7 @@
 // `&&`, `||`, `|`, `&`, line end), removes quotes, skips heredoc texts and collects redirect targets. Deliberately no
 // full shell: what text heuristics do not catch (`bash -c`, `node -e`, `$(…)`), the approval from CODEOWNERS catches
 // (ADR 0089, ADR 0091).
+import { DEEP, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARATORS } from './shell-exact.mjs';
 
 /**
  * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], ruim?: boolean,
@@ -29,8 +30,6 @@
 
 // Bash joins the lines before it reads `$(`, an operator or a here-document: a continuation there hides what follows.
 const SPLIT_OPERATOR = /[$<>]\\\n|<<-?[ \t]+\\\n|[&|;()](?:\\\n)+[&|;()<>]/;
-// `EOF`, `\EOF`, `'EOF'`, `"EOF"` or `E"O"F`: with another form bash can end the body at another line than this reader.
-const PLAIN_DELIMITER = /^(?:\\?[\w.-]|'[\w .-]*'|"[\w .-]*")+$/;
 
 /**
  * Why this reader can end a here-document or an operator elsewhere than bash does, so that a command in it stays out of
@@ -46,10 +45,7 @@ export function hiddenLines(script) {
   return bodies.find(({ unsure }) => unsure !== undefined)?.unsure ?? null;
 }
 
-// Stands in `Command.patterns` for a quoted glob, brace or tilde character: itself no glob character and no letter of `gh`.
-export const QUOTED = '\u0000';
-const SEPARATORS = new Set([';', '&&', '||', '|', '&', '|&', '\n', '(', ')']);
-const OPERATORS = ['&>>', '>>', '>|', '&>', '>&', '<<-', '<<<', '<<', '<&', '<>', '&&', '||', '|&', '<', '>', ';', '|', '&', '(', ')', '\n'];
+export { DEEP, QUOTED, readExactly };
 
 // Allowlist (owner decision 6 November 2026, spec rolhek-vooraf AC-2 (b)): `patterns` neutralizes only what this reader
 // reads for sure, plain single and double quotes. Every construct that can shift the quote boundaries and that the
@@ -74,12 +70,14 @@ const VERSCHIL = /[#`]|\$[{[]|\(\(/;
  */
 export function parseCommands(script, onzeker = false) {
   const segmenten = parseLezing(script, { onzeker, oud: false });
+  // Spec gate-launchers/AC-29: the reading that follows nested quotes as bash does; equal to the first for most commands.
+  const exact = parseLezing(script, { onzeker, oud: false, tokens: readExactly(script).tokens });
   // Spec rolhek-herstel/AC-4: where the readings can differ, the union of the segments (rather too many). The comment
   // boundary and the word groups of `${…}`, `$[…]`, backticks and `((…))` follow bash as well as possible; the old
   // reading (`#` only after whitespace, no word groups) is added, so that an error in those new states never shows less
   // than before (review B1, B2).
-  if (!VERSCHIL.test(script)) return segmenten;
-  const lezingen = [segmenten, parseLezing(script, { onzeker: true, oud: true })];
+  if (!VERSCHIL.test(script)) return uniekeLezingen([segmenten, exact]).flat();
+  const lezingen = [segmenten, exact, parseLezing(script, { onzeker: true, oud: true })];
   // With `#` inside `$(…)` bash can close the substitution differently from `findParen` (a comment swallows the `)`),
   // and inside backticks bash runs the content as a command (differential against bash, AC-5): then also the reading
   // with the content as a subshell. `$((` is arithmetic: in it `#` is no comment.
@@ -91,13 +89,14 @@ export function parseCommands(script, onzeker = false) {
 }
 
 /**
- * The tokens of both readings one after the other (spec rolhek-herstel/AC-4), for a caller that only asks whether a
+ * The tokens of every reading one after the other (spec rolhek-herstel/AC-4, gate-launchers/AC-35), for a caller that only asks whether a
  * token of a kind is anywhere (`.some`): so it never sees less than with the reader from before that spec (review N1).
  * @param {string} script
  * @returns {Token[]}
  */
 export function tokensBeide(script) {
-  return VERSCHIL.test(script) ? [...tokenize(script), ...tokenize(script, [], true)] : tokenize(script);
+  const tokens = [...tokenize(script), ...readExactly(script).tokens];
+  return VERSCHIL.test(script) ? [...tokens, ...tokenize(script, [], true)] : tokens;
 }
 
 /**
@@ -138,10 +137,11 @@ function uniekeLezingen(lezingen) {
 /**
  * One reading of `script` (see `parseCommands`).
  * @param {string} script
- * @param {{ onzeker: boolean, oud: boolean }} opties `oud`: the reader from before spec rolhek-herstel (see `tokenize`)
+ * @param {{ onzeker: boolean, oud: boolean, tokens?: Token[] }} opties `oud`: the reader from before spec rolhek-herstel
+ *   (see `tokenize`); `tokens`: of another reader
  * @returns {Command[]}
  */
-function parseLezing(script, { onzeker, oud }) {
+function parseLezing(script, { onzeker, oud, tokens = tokenize(script, [], oud) }) {
   const neutraal = onzeker || ONZEKERE_TEKST.test(script);
   const ruim = onzeker || KLASSE_ONZEKER.test(script);
   /** @type {Command[]} */
@@ -152,7 +152,7 @@ function parseLezing(script, { onzeker, oud }) {
   let current = leeg();
   /** @type {'redirect' | 'dup' | 'invoer' | null} */
   let expect = null;
-  for (const token of tokenize(script, [], oud)) {
+  for (const token of tokens) {
     if (token.kind === 'op' && SEPARATORS.has(token.value)) {
       if (heeftInhoud(current)) commands.push({ ...current, scheiding: token.value });
       current = leeg();

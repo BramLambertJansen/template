@@ -19,6 +19,7 @@ from the history are translated in `docs/glossary.md`.
 | **Starter** | What the template exports to start an app: product, a lean agent setup, product checks. Proven in a repository of its own on 23 December 2026 (plan ticket 41). A kit release goes there as one PR with `pnpm starter:release` ([kit release](operations/kit-release.md)) | `.kit/starter.json`, `starter/`, `node scripts/kit/starter-assemble.mjs <dir> --trial` |
 | **App** | A repository made from the starter. None exists yet | — |
 | **Kit check** | `check:kit`, a required check in an app: the PR combined with `main` is compared with the kit release of the birth card `.kit/owned.json`. An edited, missing or extra kit file is red ([spec check-kit](template/specs/check-kit.md)), and so is a changed kit part of a shared file, a changed script that a check runs or an own config that hides one of the kit ([spec check-kit-shared](template/specs/check-kit-shared.md)); in the starter it assembles the kit tag and wants an equal tree ([spec check-kit-starter](template/specs/check-kit-starter.md)) | `scripts/kit/check-kit.mjs`, `scripts/kit/kit-compare.mjs`, `scripts/kit/kit-merged.mjs`, `starter/github/workflows/kit.yml` |
+| **Kit update** | `pnpm kit:update <tag>` in an app fetches the release that the app has and the asked one, judges both and prints what an update would do and everything that blocks it. It writes nothing yet ([spec kit-update](template/specs/kit-update.md)) | `scripts/kit/kit-update.mjs`, `scripts/kit/kit-release.mjs`, `scripts/kit/kit-plan-show.mjs`, `scripts/kit/kit-plan.mjs` |
 
 ## Who does what
 
@@ -94,7 +95,7 @@ and the work goes on along the heavier route.
 
 | Term | Meaning |
 |---|---|
-| **Lesson** | A GitHub issue with label `leerpunt`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it. An app files its own, after a check on what may not become public |
+| **Lesson** | A GitHub issue with label `leerpunt`: what went wrong twice, or once when it is serious (ADR 0127), a generic reproduction, the proposed place to fix it. An app files its own, after a check on what may not become public; a workaround in the app carries the marker `kit-lesson:` with the number, or `to-file` while nothing is filed |
 | **Retro** | The end of every PR, also one that never lands. First: was the ticket needed. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; the lesson step of `deliver` decides what becomes a lesson |
 | **Learning loop** | Retro → group repeats (skill `skill-sharpen`) → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session. The starting runs stay as a benchmark; there are no measurement rounds any more (`docs/operations/token-baseline.md`, plan D52) |

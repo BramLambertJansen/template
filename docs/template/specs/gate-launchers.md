@@ -10,6 +10,9 @@ namespace: gate-launchers
 A command behind a launcher with its own options (`nice -n 5 b`, `timeout 5 b`) gets at least the verdict of the same command `b`
 without the launcher, read from the directory the launcher sets, in every rule that reads the command through `splitCommand`.
 
+The same holds for a command after or inside nested quotes, substitutions and here-documents: a second part of this spec adds a reader that
+follows them as bash does, and refuses a text that it cannot follow (AC-29 to AC-35).
+
 Route: ultra (a safeguard). A launcher is a program or shell word that starts the command after it. The gap is the one in
 `docs/roadmap.md`, "Wrappers with options and xargs option values in the role gate". The role gate stays a safety net, not a
 boundary (R-ROLE-10).
@@ -40,10 +43,13 @@ n/a — no external service.
   and an option outside the table is refused.
 - `rails/hooks/lib/shell.mjs`: `splitCommand`, the one place that finds the command word.
 - `test/hooks/rolhek-aanvalscorpus.ts`: forms as functions from a base to a command.
+- `test/hooks/shell-woorden-bash.test.ts`: the differential against the real bash in the cage, with its prelude and the check that a row is valid.
 
 ## Reuse and UX
 
-No UI, new module or dependency. The table and its reader stand next to `splitCommand` in `rails/hooks/lib/shell.mjs`.
+No UI or dependency. The table and its reader stand next to `splitCommand` in `rails/hooks/lib/shell.mjs`. One new module,
+`rails/hooks/lib/shell-exact.mjs`: `shell.mjs` imports it, so it imports only a type from there; the lists that both need (`QUOTED`,
+`SEPARATORS`, `OPERATORS`, `PLAIN_DELIMITER`) stand in it.
 
 **The refusal, verbatim** (id `hidden-command`, every role):
 
@@ -106,6 +112,62 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 | `locks: string[]` | the lock file of each `flock`, already joined with the directory in force where that `flock` stands; callers never join it again, but read it from the working directory of the segment, like a redirect. A number without a command after it is a descriptor and does not count; with a command it is a file name | `writeTargets`, the self-loading check |
 | `unknown: { launcher: string, option: string } \| null` | the first option outside the table, or the word with `-` from point 5 | `decideBash` |
 
+### The exact reader
+
+`rails/hooks/lib/shell-exact.mjs` exports `readExactly(script)`, which returns `{ tokens, inner, unsure }`. It follows quotes, `$( )`,
+`${ }`, backticks, `$'…'`, comments, here-documents and arithmetic, nested in each other, as bash does.
+
+| Field | Meaning | Who reads it |
+|---|---|---|
+| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)` | `parseCommands` and `tokensBeide`, next to the readings they have |
+| `inner` | the texts that bash runs as commands of their own, one level deep: `$( )` and backticks, also inside double quotes, `${ }`, arithmetic and a here-document without quotes around its delimiter | `decideCommand` and `netwerkSegmenten` through `innerCommands`, which judge each one next to the result of `substitutions` |
+| `unsure` | the reason it cannot follow the text, else null; with a reason, `tokens` and `inner` are empty | `decideBash` |
+
+A reading that equals an earlier one drops out (`uniekeLezingen`), and each distinct text in the command is judged once, however
+often and however deep it stands. Below a text that is refused for its nesting nothing is judged.
+
+**The refusal of a text it cannot follow, verbatim** (id `hidden-command`, every role):
+
+`` <reason>: the role gate cannot follow this text as bash does, so it does not see what runs; forbidden, for every role. Route: write the text to a file and pass that, or split the command ``
+
+The closed list of reasons, each with an example. In this spec `⏎` stands for a newline.
+
+| Reason, verbatim | Example |
+|---|---|
+| `a quote or bracket that does not close` | `echo "a`, `echo $(ls` |
+| `` a here-document that starts on the last line of `$( )` `` | `echo $(cat <<EOF)⏎x⏎EOF` |
+| `` a here-document that ends on the line of the `)` `` | `echo $(cat <<EOF⏎x⏎EOF)` |
+| `` a quote, backslash or backtick inside `((` `` | `echo $((1 + "2"))` |
+| `` `$[ ]` with more than numbers and names; write `$(( ))` `` | `echo $[(1+2)*3]` |
+| `` `${` that runs a command `` | `echo ${ ls; }` |
+| `` `{` inside `${ }` `` | `echo "${X:-{a}}"` |
+| `` a quote inside `${ }` in a quoted text `` | `echo "${X:-'a}'}"`, `cat <<EOF⏎${X:-"a"}⏎EOF` |
+| `` `name[` without its `]` in the same word `` | `a[1 ]=2` |
+| `` a redirect inside `name=( )` `` | `a=(b >c)` |
+| `` `case` inside `$( )` `` | `echo $(case a in a) ls;; esac)` |
+| `` `=~` inside `$( )` `` | `echo $([[ a =~ (b) ]])` |
+| `` `<( )` or `>( )` inside `${ }` `` | `echo ${X:-<(ls)}` |
+| `` `#` or `<<` in a pattern with brackets `` | `[[ a =~ (#) ]]`, `[[ a == @(<<E) ]]` |
+| `` a control character, a zero or `\x{` in `$'…'` `` | `echo $'\x{67}'`, `echo $'a\0b'`, `echo $'\ca'` |
+| `more than 20 substitutions in each other` | 21 times `$(` around `a` |
+| `a here-document delimiter that is no plain name` | `echo $(cat <<E+F⏎x⏎E+F⏎)` |
+| `a line continuation in a here-document without quotes around its delimiter` | `echo $(cat <<EOF⏎a\⏎b⏎EOF⏎)` |
+
+- A quote inside `${ }` in a quoted text is followed when it is `"…"` inside double quotes, or a `'…'` or `$'…'` that is as long for
+  bash with and without its quotes: no quote, backtick, `$`, brace, newline or other backslash than one before a letter or digit.
+- A line continuation (`\⏎`) outside single quotes counts nowhere, also not in a keyword or next to a bracket: `ca\⏎se` is `case`. An operator or
+  a `$` split by one is refused by AC-28.
+- Right behind `<( )` and `>( )` the word goes on, so a `#` there starts no comment.
+- `$$` is one expansion: in `$$'a'` the quote is an ordinary one, and in `"$$(a"` no substitution starts.
+- `case` counts where a command can start, also after `time --`, `function NAME` and `coproc NAME`; `echo $(grep case f)` is ordinary.
+- Brackets in `[[ ]]`, or right after `@`, `?`, `*`, `+` or `!`, hold a pattern: in them, right behind them and right behind another
+  character in `[[ ]]`, bash reads `#` and `<<` as text. There `((` is no arithmetic. A pattern without those two stays ordinary.
+- A `((` that turns out to be a group in a group is remembered, so nested ones are not read again per level.
+- `name[` counts only where an assignment can stand, or at the start of a word in `name=( … )`; `echo g[` is an ordinary word.
+- When `hiddenLines` (AC-28) refuses a text, that text gets no second reason. A piece that only `substitutions` cuts out, and that is not
+  in `inner`, gets no refusal of this reader: it has judged the text around that piece. The reason on nesting is the exception, because nothing
+  below such a piece is judged.
+
 ### Decisions
 
 - **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
@@ -132,6 +194,13 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `verborgenGhIssue`, also tests
   `COMMAND_WRAPPERS`, which has all its other names.
 - **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/verse-main.mjs`. Removed there first, it would never reach the table with its options.
+- **The exact reader is a third reading, not a replacement.** The readings that exist stay, so no verdict gets weaker
+  (rolhek-leerpunten/AC-1 and AC-2 guard that), and an error in the new reader cannot hide what another one shows. The price is more false
+  positives, which R-ROLE-11 accepts. It is a reader and no rule per program, so R-ROLE-10 holds.
+- **A text it cannot follow is refused, not guessed.** A guess about where a quote ends decides which words are commands. The list is
+  closed and holds forms that are rare in typed commands; the refusal names the reason and a route.
+- **The starter guard gets no exact reader.** It refuses every substitution it does not know, so it needs none. One engine for both
+  guards stays stage G.
 
 ## Acceptance criteria
 
@@ -253,6 +322,61 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   the reader does: a line continuation inside an operator, a here-document delimiter that is no plain name (`EOF`, `\EOF`, `'EOF'`,
   `"EOF"`, also in parts), a line continuation in a here-document without quotes around its delimiter, and `<<` inside `((`. A here-document with a quoted
   delimiter and an ordinary command over several lines keep their verdict. Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-29** — A forbidden command after or inside a nested form is refused for every role, and every refusal id of the bare
+  command is among the ids. `P` is `git push origin main`.
+  - After: `echo $(echo ")")⏎P⏎echo ")"`, `echo "$(echo "'")"⏎P⏎echo "'"`, `echo "${X:-"'"}"⏎P⏎echo "'"`, `echo $'\''⏎P⏎echo $'\''`,
+    `echo $(cat <<'E'⏎)'⏎E⏎)⏎P⏎echo "'"`, `` echo "`echo '"'`"⏎P⏎echo '"' ``, `echo $(echo a # ')'⏎)⏎P⏎echo "'"`, `echo $((1+(2)))⏎P` and
+    `((true) )⏎P`.
+  - Inside: `echo "$(echo "$(P)")"`, `` echo `echo \`P\` ` ``, `echo "${X:-$(P)}"`, `echo $((1+$(P)))`, `cat <(P)`, `cat <<EOF⏎$(P)⏎EOF` and
+    `echo $(echo ")"; P)`.
+  - As a word that bash joins or decodes: `"g\⏎it" push origin main` and `$'\x67it' push origin main`.
+  - With `$$`: `echo "$$(echo "⏎$'\x67it' push origin main⏎echo ")"`.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-30** — Each example in the table of reasons is refused for every role with the id `hidden-command` and the verbatim
+  text with its reason, exactly once, and with no other reason of that table. Outside `$( )` the last two reasons
+  (`cat <<E+F⏎x⏎E+F`, `cat <<EOF⏎a\⏎b⏎EOF`) give only the refusal of AC-28, once.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-31** — An ordinary command keeps, for every role, the verdict it has on `main`, and none gets the refusal of AC-30:
+  `git log --format="$(printf '%s' '%h "%s"')" -1`, `echo "${x//$'\n'/ }"`, `echo $((16#ff))`,
+  `git commit -m "$(cat <<'EOF'⏎fix: don't stop⏎EOF⏎)"`, `for ((i=0;i<3;i++)); do echo x; done`, `((true) ) && echo ok`,
+  `echo "$(git log -1 --format='%h "%s"')"`, `arr=("a b" c); echo "${arr[@]}"`, `[[ "$x" =~ ^a(b|c)$ ]] && echo ok`,
+  `sed -n "s/.*\"version\": \"\([^\"]*\)\".*/\1/p" package.json`, `grep -c "$(basename "$PWD")" README.md`, `echo "${x%\"}"`,
+  `awk '{print $1}' a.txt # it's the first column`, `[[ $((1+2)) == 3 ]] # it's`, `echo $(grep case README.md)`, `echo g[` and `echo $(echo ")"; echo "a")`.
+  The test holds the verdict per role literally, as measured on `main`. `[[ "$x" =~ ((\.js)|a) ]]` gets no refusal of AC-30 either.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-32** — `readExactly` returns these fields exactly, with the expected values literally in the test:
+  - `inner` is one level deep and in order: `` a "$(b "$(c)")" `d` <(e $(f)) `` gives `b "$(c)"`, `d` and `f`; `cat <<E⏎$(a)⏎E` gives `a`, and
+    `cat <<'E'⏎$(a)⏎E`, `echo '$(a)'` and `echo a # $(a)` give none.
+  - The words of `$'\x41\t' "a\⏎b" 'c'` are `A` with a tab, `ab` and `c`; `"a\\⏎b"` is `a\`, a newline and `b`; those of `a $$'\' b` are `a`, `$$\` and `b`; those of
+    `a "$$(a " b` are `a`, `$$(a ` with the space, and `b`, with an empty `inner`.
+  - `case` counts in `echo $(time -- case a in a) ls;; esac)`, `echo $(function f case a in a) ls;; esac; f)` and
+    `echo $(coproc N case a in a) ls;; esac)`; the pattern reason also holds for `[[ a =~ a|#b ]]` and `echo @(b)#c`.
+  - With a line continuation the same reasons hold: `echo $(ca\⏎se a in a) ls;; esac)`, `[\⏎[ a =~ (<<E) ]]`, `[[ a == @(b)\⏎#c ]]`,
+    `[[ a =~ a|\⏎#b ]]`, `a\⏎[1 #]=2` and `a=\⏎([x #]=1)`.
+  - 18 times `$(( … ) )` in each other, 20,000 times `$(` and 5,000 times `"${a:-` each give an answer within a second, the last two
+    with the reason on nesting. 20 times `$(` is still followed. A text of 22 times `echo "$(` around `P` in single quotes is refused with that reason too. `decide` also answers within a second for 18 times `echo "(" $( … )` in each other and for 20,000 times `$(`,
+    the last with that reason.
+  - Each example in the table of reasons gives its reason in `unsure`, with empty `tokens` and `inner`. The examples of the last two
+    reasons do so without the `$( )` around them too.
+  Test: `test/hooks/shell-exact.test.ts`
+- **gate-launchers/AC-33** — Against the real bash, in the cage (`inKooi`), for a fixed list of texts with marker commands. Per row the test
+  names the markers that bash must run (`m…`), the ones that never run (`x…`), and says that the reader follows the text.
+  - Rows, at least: `m1 $(m2 ")")⏎m3 ")"`, `m1 "$(m2 "'")"⏎m3 "'"`, `m1 "${X:-"'"}"⏎m2 "'"`, `m1 "${X:-$(m2)}"`, `m1 $'\''⏎m2 $'\''`,
+    `m1 $(m2 <<'E'⏎)' $(x1)⏎E⏎)⏎m3 "'"`, `` m1 <<E⏎$(m2) `m3` ${X:-$(m4)}⏎E⏎m5 ``, `` m1 `m2 \`m3\` `⏎m4 ``, `m1 $((1+$(m2)+(2)))⏎m3`,
+    `((m1) )⏎m2`, `m1 a#b # $(x1) '⏎m2`, `m1 $(m2 # ) x1⏎)⏎m3`, `m1 "a\⏎b"⏎"m\⏎2"`, `a[$(m1)0]=1⏎m2`,
+    `[[ a =~ (b|c) ]]⏎m1`, `m1 "$$(x1)"⏎m2`, `m1 <<A $(m2⏎m3)⏎x1⏎A⏎m4`, `m1 <(m2)#; m3`, `m1 $$'\'⏎m2`, `for ((i=0;i<1;i++)); do m1; done; m2` and `case "$(m1 ")")" in *) m2;; esac; m3`.
+  - A row is invalid, and the test red, when bash does not run exactly its `m` markers. Otherwise the words that stand first after a
+    separator or a shell keyword in `tokens` (a helper in the test; an assignment does not count as a word) and, level by level, in
+    `inner` hold every marker that bash ran and no `x` marker.
+  - `unsure` is null for each of these rows, so a row cannot pass by a refusal. A text that the reader does not follow is in AC-32.
+  Test: `test/hooks/shell-exact.test.ts`
+- **gate-launchers/AC-34** — The network form also reads `inner`: with the pattern `pnpm test:db *`, `echo $(echo ")"; pnpm test:db)` gets the
+  network-form reason of `echo $(pnpm test:db)`.
+  Test: `test/hooks/gate-launchers.test.ts`
+- **gate-launchers/AC-35** — `parseCommands` and `tokensBeide` add the exact reading. For `echo $'\''⏎ls a⏎echo $'\''` both hold `ls` as the first
+  word after a separator. For `ls a; ls a`, `parseCommands` returns two segments: an equal reading drops out, a repeated segment within
+  one reading does not.
+  Test: `test/hooks/shell-exact.test.ts`
 
 ## Edge cases
 
@@ -267,12 +391,22 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 | A real launcher option that the table lacks | refused; accepted false positive (R-ROLE-11). The route is in the text | n/a |
 | A long run behind `timeout` in a network form (`timeout 900 pnpm ui:check`) | refused (AC-18): behind a launcher it would run in the sandbox. Run it bare, with the timeout of the Bash tool | n/a |
 | A command that got a question only because the launcher was unknown (`timeout 5 cat lefthook.yml`) | the question goes; the verdict is that of the command (AC-10) | n/a |
+| A valid command in a form of the table of reasons (`echo "${X:-{a}}"`) | refused (AC-30); accepted false positive (R-ROLE-11). The route is in the text | n/a |
+| An empty JSON default (`"${BODY:-{}}"`) and a quoted default in a here-document without quotes (`${X:-"none"}`) | refused (AC-30); the two that daily work can meet, so `docs/operations/gate-limits.md` names them with the route | n/a |
+| Text with very deep nesting | the reason on nesting, within a second (AC-32) | n/a |
+| The delimiter or continuation reason of AC-28 inside `$( )` | two refusals: this reader names the reason for the whole command (AC-30), `hiddenLines` for the text inside | n/a |
+| A piece whose end only the older readers put there (`echo $(echo ")"; echo "a")`) | no refusal by this reader; the verdict stays (AC-31) | n/a |
+| A `)` or a lone quote in the text of a quoted here-document in `$( )` | text; the command goes on after the real `)` (AC-29, AC-31) | n/a |
 
 ## Also affects
 
 - **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
   `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
-  `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option).
+  `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
+- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
+  so one more reading only makes them stricter; the review checks `veiligeLussen`, which reads each loop by itself. `.kit/starter.json`
+  gets no line: `rails/hooks/lib/` does not go
+  along to an app, and the class `rails/**` is a pattern, not a list of files.
 - **Callers that need no change**, because they only read `argv`: `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
   `veiligLusSegment` and `tmpdirLetterlijk`. The review checks each one. `naCd` and `veiligLusSegment` compare the length of `argv` with
   that of the words, so a `cd` or a loop behind a launcher stays uncertain. Three more, with their effect:
@@ -291,6 +425,8 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - **Existing tests that stay green unchanged:** `rolhek-gh-allowlist`, `rolhek-zelfladend` (its `env -C` rows), `rolhek-lezen`,
   `rolhek-pr-merge`, `rolhek-github-route-leerpunt`, `rolhek-netwerkvorm*`, `refusal-rule-id`, `shell-lezer-differentieel` and `test/starter/`. No row leaves
   `BASISSEN`, `TOEGESTAAN` or `PADCORPUS`, so `test/hooks/dropped-rows.json` gets no line.
+  For the exact reader that also holds for `rolhek-gh-allowlist` (an unclosed `[` is literal) and `shell-commentaar` (`((true) )`), and for
+  `shell-woorden-bash`, whose driver is not moved: the new differential has its own.
 - **Docs in the same PR:**
   - `docs/operations/agent-doorloop.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` (now in `docs/operations/gate-limits.md`) lose the launchers;
     both name the refusal of an unknown option;
@@ -300,7 +436,9 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
   - `docs/template/specs/rolhek-aanvalscorpus.md`: the two form lists and the example under "Gap per program";
   - `docs/plans/backlog/guard-test-strength.md`: "A gap in the role gate itself" says that this spec closes it; what stage G must keep stays;
   - `docs/framework.md`: R-ROLE-11 names the unknown launcher option as an accepted false positive, and R-ROLE-10 as in OV-1;
-  - a fragment in `docs/template-changelog.d/`.
+  - for the exact reader: `docs/operations/gate-limits.md` (what is refused with the route, next to the limits of quoted text), R-ROLE-11 in
+    `docs/framework.md` (a valid command in a form of the closed list of AC-30 as an accepted false positive);
+  - a fragment in `docs/template-changelog.d/`, one per PR.
 - **Checks:** `pnpm ratchet` (AC coverage and docs) and `pnpm check:roadmap`. Not touched: `check:migrations`, `check:secdef`, `test:db`,
   policies, `test/security/resources.ts`; no permission, so no test per forbidden role.
 
@@ -324,6 +462,12 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 - `test/hooks/gate-launchers.test.ts` and the corpus rows run as data against `decide`; nothing is executed. Only the corpus test
   runs forms in bash, with `echo` as the base. It has no form with `sudo`, `doas`, `ionice` or `flock`: not every host has them.
 - Red evidence for the PR: AC-1, AC-4, AC-14 and AC-16 on `main` before the build.
+- The part on the exact reader (AC-29 to AC-35) is a PR of its own. The developer first adds `shell-exact.mjs` with `readExactly` as a stub
+  that returns empty lists and `unsure: null`; then the tester writes the tests.
+- The tester measures each command of AC-31 on `main` first, per role, and each bash row of AC-33 in the cage. The rows were written from the
+  code, not run: a row that is not as written here goes back to the main session, not into the test as it is.
+- In that PR also run `test/hooks/shell-lezer-differentieel.test.ts` and `test/scripts/english-strings-k.test.ts`. A verdict that differs there may only
+  be stricter; any other difference is a fault in the build.
 - While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and
   `test/starter/guard.test.ts`.
 

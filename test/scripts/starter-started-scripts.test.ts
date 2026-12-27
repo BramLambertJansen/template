@@ -184,6 +184,7 @@ describe('the package scripts of the starter', () => {
       'pr:merge': 'node scripts/kit/pr-merge.mjs',
       'issue:leerpunt': 'node scripts/kit/app-lesson.mjs',
       'schema:from-ci': 'node scripts/kit/schema-from-ci.mjs',
+      'kit:update': 'node scripts/kit/kit-update.mjs',
     });
   });
 
@@ -194,7 +195,7 @@ describe('the package scripts of the starter', () => {
     expect(Object.fromEntries(others)).toStrictEqual({
       build: 'node node_modules/typescript/bin/tsc -b && vite build',
       preview: 'vite preview',
-      lint: 'node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0',
+      lint: 'node scripts/kit/lesson-marker.mjs && node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0',
       'format:check': 'prettier --check .',
       typecheck: 'node node_modules/typescript/bin/tsc -b',
       'check:layers':
@@ -220,6 +221,7 @@ const TIED = [
   'check:snapshot',
   'format:check',
   'issue:leerpunt',
+  'kit:update',
   'lint',
   'new:resource',
   'pr:merge',

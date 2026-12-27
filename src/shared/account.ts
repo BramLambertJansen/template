@@ -9,3 +9,5 @@ export const accountPaths = defineAccountPaths({});
 export const accountContracts = createAccountContracts(permissions.roles);
 // Own wording of the invitation mail, for the server and the recovery commands.
 export const accountMailTexts: AccountMailTexts = {};
+// The box "stay signed in on this device" at sign-in (spec stay-signed-in). The server and the browser both read it.
+export const STAY_SIGNED_IN = true;
