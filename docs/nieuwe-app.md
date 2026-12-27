@@ -19,8 +19,8 @@ template needs. This file and `nieuwe-app.mjs` stay in the template and work fro
 The only start route before the app repo exists is [START-NIEUWE-APP.md](../START-NIEUWE-APP.md): it holds the curl block and the
 task with which the user puts this file in place and lets the agent begin. Always work with the version on `main` of the template.
 
-**A later kit version does not reach the app yet.** There is no update route for an app from the starter
-([ticket 59](plans/backlog/framework-refactor-tickets/59-kit-update.md)). Tell the owner before the repo is created; never merge the starter or the template into the app yourself.
+**A later kit release reaches the app with `pnpm kit:update <tag> --apply`**, run in the app:
+the section "Updating the kit" of `docs/landing-boundary.md` in the app says how. Never merge the starter or the template into the app yourself.
 
 **Claude Code only.** The machine, sandbox and window steps below describe Claude Code on Ubuntu/WSL2; another
 agent or runtime is not supported and is not silently swapped in (`.claude/` hooks are no active boundary there).
@@ -898,7 +898,9 @@ Everything for daily work is in the app itself: `docs/gouden-pad.md` (how a feat
 
 ## Een template-update binnenhalen
 
-Not for an app from the starter: it has no update route yet. For an app that was made from the template itself, by the old route, see
+An app from the starter gets a newer kit with `pnpm kit:update <tag> --apply`: the section "Updating the kit" of `docs/landing-boundary.md` in the app says how.
+
+For an app that was made from the template itself, by the old route, see
 [An app made from the template](operations/template-app.md#een-template-update-binnenhalen); messages of `scripts/` that name 5.1, 5.2, 6.1 or 6.2 of this file mean the same numbers there.
 
 ## Fout → oorzaak

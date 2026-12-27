@@ -433,7 +433,7 @@ const APP_RULES = `    {
       "commitMessageTopic": "the kit release",
       "commitMessageExtra": "to {{{newValue}}}",
       "prBodyNotes": [
-        "> [!IMPORTANT]\\n> This PR only reports a newer kit release. Do not land it: \`check:kit\` stays red on it, because an update is only right as a whole. It closes itself once the update is on \`main\`. Closing it by hand hides this release."
+        "> [!IMPORTANT]\\n> This PR only reports a newer kit release. Do not land it: \`check:kit\` stays red on it, because an update is only right as a whole. Do the update with \`pnpm kit:update {{{newValue}}} --apply\` on a new branch from \`main\`. It closes itself once the update is on \`main\`. Closing it by hand hides this release."
       ]
     }
 `;

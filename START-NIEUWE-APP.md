@@ -7,7 +7,8 @@ You start a new application from [BramLambertJansen/app-starter](https://github.
 Do not work in the starter or the template and do not make a fork: create a new GitHub repository from the starter, clone it to the
 development machine, put the name and the owner in it, protect `main` and deliver the checked app repo for feature development.
 
-A newer version of the starter does not reach the app yet: there is no update route. Say so before the repo is created.
+A newer kit release reaches the app with `pnpm kit:update <tag> --apply`, run in the app:
+the section "Updating the kit" of `docs/landing-boundary.md` in the app says how.
 
 This is the short entry point before the app repo exists. The [setup playbook](docs/nieuwe-app.md) is the only detailed
 source for the execution; only the one-time installation before the first agent session is below. Use the current version on `main` of the template; report contradictions and do not invent a second setup path.
