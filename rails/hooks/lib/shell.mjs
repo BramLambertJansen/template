@@ -1143,15 +1143,31 @@ function inPlaceOption(program, arg) {
 }
 
 /**
+ * Whether the word behind an option is its value: for `-l` of `sed` only a number, because the `sed` of macOS takes none.
+ * @param {string} program
+ * @param {string} [word]
+ */
+function isValue(program, word = '') {
+  return program === 'perl' || /^\d+$/.test(word);
+}
+
+/**
+ * @param {string} program
+ * @param {string} arg
+ */
+function isInPlace(program, arg) {
+  if (arg.startsWith('--')) return program === 'sed' && longOption(arg.split('=')[0] ?? '', '--in-place', 3);
+  return inPlaceOption(program, arg).inPlace;
+}
+
+/**
  * `sed -i`/`perl -pi`: the files after the script (or after `-e`/`-f`, also with the script attached). After `--`, and for
  * `perl` after the first operand, every word is an operand.
  * @param {string} program
  * @param {string[]} args
  */
 function inPlaceFiles(program, args) {
-  const inPlace = args.some((arg) => (program === 'sed' && longOption(arg.split('=')[0] ?? '', '--in-place', 3)) ||
-    (!arg.startsWith('--') && inPlaceOption(program, arg).inPlace));
-  if (!inPlace) return [];
+  if (!args.some((arg) => isInPlace(program, arg))) return [];
   /** @type {string[]} */
   const operands = [];
   let scriptGiven = false;
@@ -1165,7 +1181,7 @@ function inPlaceFiles(program, args) {
     else {
       const { script, next } = inPlaceOption(program, arg);
       scriptGiven ||= script;
-      if (next) index += 1;
+      if (next && (script || isValue(program, args[index + 1]))) index += 1;
     }
   }
   return scriptGiven ? operands : operands.slice(1);

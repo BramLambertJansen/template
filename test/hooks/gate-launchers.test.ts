@@ -865,6 +865,7 @@ describe('gate-launchers/AC-36 an in-place edit with an attached or long script 
     'perl -pi -Es/a/b/ lefthook.yml',
     'sed -lni s/a/b/ lefthook.yml',
     'sed -i -l 5 s/a/b/ lefthook.yml',
+    'sed -i -e s/a/b/ -l lefthook.yml',
     'sed -i --line-length 5 s/a/b/ lefthook.yml',
     'sed -i s/a/b/ -- lefthook.yml',
     'perl -0xFFpi -e s/a/b/ lefthook.yml',
