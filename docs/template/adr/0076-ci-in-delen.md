@@ -6,6 +6,7 @@ Revised: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in 
 Revised: 2026-12-03: the revision above is withdrawn (owner decision): point 4 is `ui:check` in two parts and `test:db` in one again, point 6 and Gevolgen follow; measured gain nil, see the [spec](../specs/ci-in-delen.md), withdrawal note
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 1 and 2, a docs-only PR leaves out parts, decided by the job `docs-lane`
+Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) point 4, in point 3: each part of `check:new-resource` assembles the starter instead of running `app:init`, and divides the fast checks of the starter
 
 Changes [0073](0073-een-proefkopie-per-pr.md) point 1 (one copy per part of the check instead of one copy per check;
 the suite still runs once). Threshold: A4 (shape of mandatory checks in `.github/workflows/ci.yml`). Worked out in:

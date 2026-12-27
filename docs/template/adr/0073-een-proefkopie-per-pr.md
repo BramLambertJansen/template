@@ -7,6 +7,7 @@ Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 3, on a docs-only PR only the part `checks` runs
+Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) point 4, in points 1 and 5: the copy is the assembled starter instead of the template after `app:init`, and it runs the fast checks of the starter; there is no run in an app
 
 Changes [0047](0047-generator-new-resource.md) point 9 ("as its own job in CI") and in spec app-init-proef OV-4 (skipping in
 an app), OV-5 (own job `check:app-init`) and the steps and ACs that rest on them (list in the spec, "Also affects"). Threshold: A4. Worked out in: [spec](../specs/een-proefkopie.md). Trigger: finding P4 from

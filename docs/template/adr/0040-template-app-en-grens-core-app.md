@@ -14,6 +14,7 @@ Revised: 2026-11-15 (#715): door ADR 0092 punt 1 en 2, punt 10 en 11: rollen zij
 
 Revised: 2026-11-12 (#696): door ADR 0089 punt 1, 4, 5 en 6, punt 4 vervalt (elke map nummert zelf, geen reeks 0001–0099 en 0100+); punt 8 en 16, `docs/template` is een tweede templatezone naast `src/core`, die `check-core` per zone bewaakt; punt 17, `check-core` blijft en wordt verplicht in de ruleset via `requiredChecks`, `check-document-status` verdwijnt
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) points 1 and 2: points 1 and 3 lapse, and in point 2 the merge commit for the link and the update; an app starts from the starter and updates with `kit:update`
 
 Supersedes 0006, 0008 and 0037.
 Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).
