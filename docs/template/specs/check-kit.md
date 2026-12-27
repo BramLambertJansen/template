@@ -257,7 +257,7 @@ The lines of the comparison, one per difference, first those of the card and the
 - **A PR of Renovate on a kit file** (an action, an image, `mise.toml`) is red, as the design wants (§3): those versions come with a release. The `renovate.json` of an app skips these files ([check-kit-shared](check-kit-shared.md), "Renovate in the app"), except for a known vulnerability in an action: that PR can still come and stays red, the sign that the kit needs a release. Do not count on such a sign for an image or a tool in `mise.toml`: nobody has shown that Renovate gives one.
 - **The PR of Renovate for a new kit release** changes only the tag, so it is red (AC-12). It is a notice, not the update.
 - **A branch whose name looks like a SHA** may not start `pull_request_target` (GitHub docs). The required check then stays missing and the PR cannot land: closed, not open.
-- **GitHub does not start the workflow**: in the starter each run ended as `startup_failure` on 26 December 2026. Likely, not proven: GitHub blocks `pull_request_target` by default in public repositories since 2 December 2026. `docs/landing-boundary.md` has the way out, "When check:kit does not start".
+- **GitHub does not start the workflow**: in the starter each run ended as `startup_failure` on 26 December 2026. GitHub blocks `pull_request_target` by default in public repositories since 2 December 2026; a policy that allows it for `kit.yml` made the check run (27 December 2026). `docs/landing-boundary.md` has the way out, "When check:kit does not start".
 - **Commits inside the PR** are not judged one by one: the ruleset allows only squash.
 
 ## Also affects

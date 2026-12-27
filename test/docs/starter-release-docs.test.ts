@@ -155,13 +155,13 @@ test('check-kit-starter/AC-22: the boundary page says what the check does in the
 
 const POLICY = 'an active policy for only `.github/workflows/kit.yml` that allows the event `pull_request_target`';
 
-test('the boundary page says when check:kit does not start, that the cause is likely and untried, and the way back', () => {
+test('the boundary page says when check:kit does not start, why, what worked, and the way back', () => {
   const text = section(BOUNDARY, '## When check:kit does not start');
   for (const part of [
     '`startup_failure`',
-    'The likely cause, not proven yet:',
+    'The cause: since 2 December 2026 GitHub',
     `Settings, Actions, Policies, ${POLICY}`,
-    'Not tried yet.',
+    'This worked in a public app on 27 December 2026.',
     'take `check:kit` out of the required checks (step 1 of "When check:kit is broken on main")',
     'Once it starts, step 3 there makes it required again.',
   ])
@@ -175,13 +175,13 @@ test('the set-up on the boundary page allows check:kit to start before it sets t
   expect(allow).toBeLessThan(text.indexOf('node scripts/github-ruleset.mjs <owner>/<repo>'));
 });
 
-test('the release page lets check:kit start before the four steps that make it required, and says that the cause is likely and the policy untried', () => {
+test('the release page lets check:kit start before the four steps that make it required, and names the cause and the policy that worked', () => {
   const text = section(PAGE, '## The kit check in the starter');
   const first = text.indexOf('**First: it has to start.**');
   const steps = text.indexOf('**Once: make it a required check.**');
   expect(first).toBeGreaterThan(-1);
   expect(first).toBeLessThan(steps);
-  for (const part of ['The likely cause, not proven yet:', POLICY, 'Not tried yet.'])
+  for (const part of ['The cause: since 2 December 2026 GitHub', POLICY, 'That worked in the trial repository of ticket 62'])
     expect(text.slice(first, steps), part).toContain(part);
 });
 

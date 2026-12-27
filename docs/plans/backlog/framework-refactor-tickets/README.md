@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): F1 and F3 are done, except 91; next are G and H. The app track runs next to it, as a guideline first when both
-need the owner: the rest of F2 (59, then 62). Alongside: 45. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner: the end of F2 (62). Alongside: 45. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -72,10 +72,10 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | done (#1826) |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | pieces 1 to 3 on `main` (#1818, #1822, #1824); piece 4 only when first needed |
-| 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | pieces 1 and 2 on `main` (#1830, #1831, #1849, #1852), and 3a, the PR text (#1858); 3b, the steps for the ruleset, is built and the owner lands it; `db/init`, lessons and piece 4 only when first needed |
+| 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | pieces 1 and 2 on `main` (#1830, #1831, #1849, #1852), and piece 3, the PR text and the steps for the ruleset (#1858, #1861); `db/init`, lessons and piece 4 only when first needed |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | done (#1825) |
-| 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | done (#1829, #1833), except the try from a real app session: it waits for the next release |
-| 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | started: the check `build` for the second release |
+| 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | done (#1829, #1833) |
+| 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | the update is on `main` of the trial repository; left: Renovate reports the next release there |
 | 63 | Release to the starter repository | 41, 50 | 7 (F2) | done (#1735); 0.5.0 is the first release there |
 | 64 | What landing and the retro cost today | none | 7 (F1) | done |
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 7 (F1) | done |
