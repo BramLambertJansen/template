@@ -23,7 +23,7 @@ const write = (file: string, agent?: string) => ({
 });
 
 describe('writing in .git is forbidden for every role', () => {
-  test.each([undefined, 'developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
+  test.each([undefined, 'developer', 'tester', 'architect', 'reviewer', 'unknown'])(
     'role %s: Write on .git/config gives a deny',
     (agent) => {
       const decision = decide(write(`${ROOT}/.git/config`, agent), basis);

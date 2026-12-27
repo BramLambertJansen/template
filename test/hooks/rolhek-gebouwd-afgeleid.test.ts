@@ -78,7 +78,6 @@ const ROLLEN: [string, string | undefined][] = [
   ['architect', 'architect'],
   ['developer', 'developer'],
   ['tester', 'tester'],
-  ['docs', 'docs'],
 ];
 const BASIS: Basis[] = ['authority', 'zonder'];
 

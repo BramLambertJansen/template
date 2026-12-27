@@ -934,7 +934,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff-tree --output=out.txt HEAD',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -942,7 +942,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff-index --output=out.txt HEAD',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -950,7 +950,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff-files --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -958,7 +958,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git range-diff --output=out.txt a...b',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -966,7 +966,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git whatchanged --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -974,7 +974,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git format-patch -o out HEAD~1',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -982,7 +982,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git format-patch -oout HEAD~1',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -990,7 +990,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git format-patch -ko out -1',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -998,7 +998,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git reflog show --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1006,7 +1006,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git stash show -p --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1014,7 +1014,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git format-patch --output-directory out HEAD~1',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1022,7 +1022,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git format-patch --output=x.patch HEAD~1',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1030,7 +1030,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff --output out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1038,7 +1038,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1046,7 +1046,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff --outp=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1057,7 +1057,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff --outpu out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1068,7 +1068,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git diff HEAD --output=/tmp/x.patch',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1079,7 +1079,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git log --output out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1087,7 +1087,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git log -p --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1095,7 +1095,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git log --outp=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1106,7 +1106,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git show --output out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1114,7 +1114,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git show HEAD --output=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -1122,7 +1122,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-lezen.test.ts',
     commando: 'git show --outp=out.txt',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     uitkomst: 'deny',
     na: "printf 'y\\n' > y.txt && git add y.txt && git commit -qm two && git branch a HEAD~1 && git branch b && printf 'z\\n' > y.txt && git stash -q",
@@ -3076,7 +3076,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-indirect-writes.test.ts',
     commando: 'pnpm format',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     branch: 'feat/example',
     uitkomst: 'deny',
@@ -3085,7 +3085,7 @@ export const PADCORPUS: readonly Rij[] = [
   {
     bron: 'rolhek-indirect-writes.test.ts',
     commando: 'pnpm run format',
-    rol: 'docs',
+    rol: 'architect',
     bestanden: {},
     branch: 'feat/example',
     uitkomst: 'deny',

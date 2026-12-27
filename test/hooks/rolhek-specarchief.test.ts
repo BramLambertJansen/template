@@ -39,7 +39,7 @@ const ctx: Ctx = {
   },
 };
 
-const ROLLEN: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer', 'docs'];
+const ROLLEN: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer'];
 const naam = (rol: string | undefined): string => rol ?? 'main session';
 const als = (rol: string | undefined) => (rol === undefined ? {} : { agent_type: rol });
 

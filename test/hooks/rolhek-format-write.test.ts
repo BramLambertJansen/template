@@ -48,7 +48,7 @@ describe('format-check --write follows the same rule as pnpm format', () => {
     expect(run(command, 'developer').deny.length).toBeGreaterThan(0);
   });
 
-  test.each(['tester', 'architect', 'docs'])('role %s is denied the node write form', (role) => {
+  test.each(['tester', 'architect'])('role %s is denied the node write form', (role) => {
     expect(run('node scripts/kit/format-check.mjs --write', role).deny.length).toBeGreaterThan(0);
   });
 

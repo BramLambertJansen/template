@@ -5,7 +5,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
 // ADR 0046 points 6 and 7: the owner's merge is the acceptance. In the role gate only main session and architect may
 // write an owner status (accepted, approved, withdrawn, superseded by NNNN), also without a record and also for a new
-// file, and change the content of an approved spec. Developer, tester and docs stay refused (the developer does not
+// file, and change the content of an approved spec. Developer and tester stay refused (the developer does not
 // write `gebouwd`: main session and architect set that in the build PR, ADR 0095). Local A4 (owner decision
 // 2026-10-22): main session and architect may change the text of an accepted ADR and delete an ADR with an owner status
 // (CI checks the lane and the revision rule); other roles may not. For every role `geaccepteerd` does not go back to
@@ -125,20 +125,17 @@ describe('main session and architect: write an owner status or the content of an
   );
 });
 
-describe('developer, tester and docs: the same write actions stay refused (point 6)', () => {
-  describe.each(['developer', 'tester', 'docs'])('%s', (agent) => {
+describe('developer and tester: the same write actions stay refused (point 6)', () => {
+  describe.each(['developer', 'tester'])('%s', (agent) => {
     test.each(SCHRIJFACTIES)('%s: refused', (_naam, maak) => {
       expect(run(maak(agent)).deny).not.toHaveLength(0);
     });
   });
 
-  test.each(['developer', 'tester', 'docs'])(
-    '%s sets a spec to goedgekeurd itself, without authority: refused',
-    (agent) => {
-      const decision = run(edit(SPEC_VOORSTEL, ['status: voorstel', 'status: goedgekeurd'], agent), 'zonder');
-      expect(decision.deny).not.toHaveLength(0);
-    },
-  );
+  test.each(['developer', 'tester'])('%s sets a spec to goedgekeurd itself, without authority: refused', (agent) => {
+    const decision = run(edit(SPEC_VOORSTEL, ['status: voorstel', 'status: goedgekeurd'], agent), 'zonder');
+    expect(decision.deny).not.toHaveLength(0);
+  });
 
   test('developer: writing gebouwd via Edit stays refused (only main session and architect, ADR 0095)', () => {
     const gebouwd = `status: gebouwd # #5; gevalideerd: ${'a'.repeat(40)}`;
@@ -208,9 +205,9 @@ describe('gebouwd-zonder-nummer/AC-20: writing status: gebouwd per role and per 
     expect(decision.deny).toContain(NIEMAND(SPEC_GOEDGEKEURD));
   });
 
-  // Tester and docs read no status decision from main (`decide` gives them no trusted base): they are refused on their
+  // The tester reads no status decision from main (`decide` gives it no trusted base): it is refused on its
   // write access, not with the status message.
-  test.each(['tester', 'docs'])('gebouwd-zonder-nummer/AC-7: %s: refused, without docs:status', (agent) => {
+  test.each(['tester'])('gebouwd-zonder-nummer/AC-7: %s: refused, without docs:status', (agent) => {
     const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, agent));
     expect(decision.deny).not.toStrictEqual([]);
     expect(decision.deny.join('\n')).not.toContain('docs:status');
@@ -244,10 +241,9 @@ describe('local A4 (point 2): an accepted ADR does not change, except for main s
     ['architect', 'architect'],
     ['developer', 'developer'],
     ['tester', 'tester'],
-    ['docs', 'docs'],
   ] as const;
 
-  // CHANGED (owner decision 2026-10-22): changing the content is now only refused for developer, tester and docs (R2).
+  // CHANGED (owner decision 2026-10-22): changing the content is now only refused for developer and tester (R2).
   describe.each(ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))('%s', (_rol, agent) => {
     test('changing the content, status stays geaccepteerd: refused', () => {
       expect(run(edit(ADR_GEACC, ['Something.', 'Something else.'], agent)).deny).not.toHaveLength(0);
@@ -290,7 +286,7 @@ describe('local A4 (point 2): an accepted ADR does not change, except for main s
 });
 
 describe('ADR 0046 point 2: a vervallen or vervangen ADR back to voorgesteld is refused, for every role', () => {
-  describe.each([undefined, 'architect', 'developer', 'tester', 'docs'])('role %s', (agent) => {
+  describe.each([undefined, 'architect', 'developer', 'tester'])('role %s', (agent) => {
     test.each([
       ['vervallen', ADR_VERVALLEN, 'Status: vervallen'],
       ['vervangen door NNNN', ADR_VERVANGEN, 'Status: vervangen door 0098'],
@@ -328,7 +324,7 @@ const BESLISROLLEN = [
   ['hoofdsessie', undefined],
   ['architect', 'architect'],
 ] as const;
-const ALLE_ROLLEN = [...BESLISROLLEN, ['developer', 'developer'], ['tester', 'tester'], ['docs', 'docs']] as const;
+const ALLE_ROLLEN = [...BESLISROLLEN, ['developer', 'developer'], ['tester', 'tester']] as const;
 
 describe.each(BESLISROLLEN)('A4 against main: %s', (_rol, agent) => {
   test('a. new ADR (not on main), worktree already geaccepteerd: changing content is allowed', () => {
@@ -356,7 +352,7 @@ describe.each(BESLISROLLEN)('A4 against main: %s', (_rol, agent) => {
   });
 });
 
-// CHANGED (owner decision 2026-10-22): for main session and architect this is allowed (R1); developer, tester and docs
+// CHANGED (owner decision 2026-10-22): for main session and architect this is allowed (R1); developer and tester
 // stay refused.
 describe.each(ALLE_ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))(
   'A4 against main: %s',
@@ -401,7 +397,7 @@ describe('A4 against main: the A4 message and the fallback without authority', (
     },
   );
 
-  test.each(['developer', 'tester', 'docs'])(
+  test.each(['developer', 'tester'])(
     'e. %s without authority: the worktree is the fallback; changing the content of an accepted ADR is refused (R2, R4)',
     (agent) => {
       const decision = run(edit(ADR_GEACC, ['Something.', 'Something else.'], agent), 'zonder');
@@ -427,7 +423,6 @@ const ANDERE_ROLLEN = [
   ['developer', 'developer'],
   ['tester', 'tester'],
   ['reviewer', 'reviewer'],
-  ['docs', 'docs'],
 ] as const;
 
 describe.each(BESLISROLLEN)('R1: %s may write an accepted ADR with other content', (_rol, agent) => {
@@ -507,7 +502,7 @@ describe('R3: deleting is compared with main, not with the worktree', () => {
       werkmap: { [NIEUW_PAD]: adr('0090', 'voorgesteld') },
     });
     expect(decision.deny).not.toHaveLength(0);
-    // Tester, reviewer and docs get no authority in `decide`: for them A4 falls back to the worktree (R4) and their
+    // Tester and reviewer get no authority in `decide`: for them A4 falls back to the worktree (R4) and their
     // role rule already refuses. So the A4_MELDING against main applies only to the developer.
     if (rol === 'developer') expect(decision.deny.join('\n')).toContain(A4_MELDING);
   });
@@ -544,8 +539,8 @@ describe.each(ALLE_ROLLEN)('R4: %s, unchanged', (rol, agent) => {
     });
     const melding = decision.deny.join('\n');
     expect(decision.deny).not.toHaveLength(0);
-    // tester and docs are already refused by the role rule (docs/adr is not their path); the A4 message applies to the
+    // the tester is already refused by the role rule (docs/adr is not its path); the A4 message applies to the
     // other roles.
-    if (!['tester', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
+    if (rol !== 'tester') expect(melding).toContain(A4_MELDING);
   });
 });

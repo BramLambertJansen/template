@@ -61,14 +61,11 @@ describe('agent-samenvoegen/AC-9 role gate on pnpm pr:merge', () => {
     expect(verdict('pnpm pr:merge 12', { cwd: '/repo/src' }).uitslag).toBe('deny');
   });
 
-  test.each(['developer', 'tester', 'architect', 'reviewer', 'docs', 'unknown'])(
-    'subagent %s: always deny',
-    (agent) => {
-      const uitslag = verdict('pnpm pr:merge 12', { agent });
-      expect(uitslag.uitslag).toBe('deny');
-      expect(uitslag.reden).toMatch(/main session|read|not/);
-    },
-  );
+  test.each(['developer', 'tester', 'architect', 'reviewer', 'unknown'])('subagent %s: always deny', (agent) => {
+    const uitslag = verdict('pnpm pr:merge 12', { agent });
+    expect(uitslag.uitslag).toBe('deny');
+    expect(uitslag.reden).toMatch(/main session|read|not/);
+  });
 
   test.each([
     'node scripts/kit/pr-merge.mjs 12',
@@ -114,7 +111,7 @@ describe('agent-samenvoegen/AC-9 role gate on pnpm pr:merge', () => {
   // rolhek-lezen/AC-8: quoted globs with git ls-files and git grep (path under scripts/kit) stay free for every role.
   describe.each([
     { agent: undefined, naam: 'main session' },
-    ...['developer', 'tester', 'architect', 'docs', 'reviewer'].map((agent) => ({ agent, naam: agent })),
+    ...['developer', 'tester', 'architect', 'reviewer'].map((agent) => ({ agent, naam: agent })),
   ])('reading with a quoted glob: $naam', ({ agent }) => {
     test.each(["git ls-files -- 'docs/**'", "git grep -n -e x -- 'scripts/kit/*'"])('%s → not deny', (command) => {
       expect(verdict(command, agent === undefined ? {} : { agent }).uitslag).not.toBe('deny');
@@ -236,7 +233,7 @@ interface Rol17 {
 
 const ROLLEN_17: readonly Rol17[] = [
   { naam: 'main session', agent: undefined },
-  ...['architect', 'developer', 'tester', 'docs', 'reviewer'].map((agent) => ({ naam: agent, agent })),
+  ...['architect', 'developer', 'tester', 'reviewer'].map((agent) => ({ naam: agent, agent })),
 ];
 // CHANGED (spec ci-log, ADR 0102, R-TEST-02): the log script falls under the same name rule.
 // CHANGED (spec github-route, ADR 0120, R-TEST-02): `reply` replaces `resolve`.

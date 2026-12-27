@@ -89,7 +89,7 @@ describe('template-repo/AC-3: the lesson target is template.repository', () => {
   test('template-repo/AC-3: without a template a subagent stays deny on gh issue create', () => {
     const zonder = loadConfig(appGates(undefined));
 
-    for (const agent of ['developer', 'tester', 'reviewer', 'architect', 'docs']) {
+    for (const agent of ['developer', 'tester', 'reviewer', 'architect']) {
       expect(decide(bash(leerpunt(TEMPLATE), agent), ctxMet(zonder)).deny.length, agent).toBeGreaterThan(0);
     }
   });

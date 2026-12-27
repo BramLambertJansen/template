@@ -10,7 +10,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // `rolhek-aanvalscorpus.test.ts`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
-const ROLLEN = ['', 'architect', 'developer', 'tester', 'docs', 'reviewer', 'general-purpose'];
+const ROLLEN = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
 
 function geweigerd(command: string, rol: string): boolean {
   const beslissing = decide(

@@ -5,10 +5,10 @@
 import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
 
 /** '' is the main session; `general-purpose` is an unknown subagent and gets the reviewer role. */
-export type Rol = '' | 'architect' | 'developer' | 'tester' | 'docs' | 'reviewer' | 'general-purpose';
+export type Rol = '' | 'architect' | 'developer' | 'tester' | 'reviewer' | 'general-purpose';
 export type Uitkomst = 'deny' | 'ask';
 
-export const ROLLEN: readonly Rol[] = ['', 'architect', 'developer', 'tester', 'docs', 'reviewer', 'general-purpose'];
+export const ROLLEN: readonly Rol[] = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
 export const SUBAGENTEN: readonly Rol[] = ROLLEN.filter((rol) => rol !== '');
 
 /** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASISSEN` (AC-1). */
@@ -232,12 +232,12 @@ export interface Toegestaan {
   readonly rollen: readonly Rol[];
 }
 
-const ZONDER_SUBAGENT_LEZER: readonly Rol[] = ['', 'architect', 'developer', 'tester', 'docs'];
+const ZONDER_SUBAGENT_LEZER: readonly Rol[] = ['', 'architect', 'developer', 'tester'];
 
 export const TOEGESTAAN: readonly Toegestaan[] = [
   { commando: 'cat scripts/kit/pr-merge.mjs', rollen: ZONDER_SUBAGENT_LEZER },
   { commando: 'cat scripts/kit/pr-reply.mjs', rollen: ZONDER_SUBAGENT_LEZER },
-  { commando: "git grep -n -F -e 'gh pr list' -- docs", rollen: ['architect', 'developer', 'tester', 'docs'] },
+  { commando: "git grep -n -F -e 'gh pr list' -- docs", rollen: ['architect', 'developer', 'tester'] },
   { commando: 'git log -1', rollen: ['reviewer', 'general-purpose'] },
 ];
 

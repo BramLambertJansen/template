@@ -154,13 +154,6 @@
     "architect": ["docs/specs/**", "docs/adr/**", "docs/template/adr/**", "docs/template/specs/**"],
     "tester": ["**/*.test.*", "**/*.spec.*", "e2e/**", "db/tests/**", "test/**"],
     "reviewer": [],
-    "docs": [
-      "docs/operations/**",
-      "docs/README.md",
-      "docs/gouden-pad.md",
-      "README.md",
-      "CHANGELOG.md"
-    ],
     "developer": ["**"]
   }
 }

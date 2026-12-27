@@ -28,7 +28,7 @@ describe('indirect writers follow the role boundary', () => {
     expect(settings.permissions.allow).not.toContain('Bash(pnpm format)');
     expect(settings.permissions.ask).toContain('Bash(pnpm format)');
   });
-  test.each(['developer', 'tester', 'architect', 'docs', 'unknown'])(
+  test.each(['developer', 'tester', 'architect', 'unknown'])(
     '%s cannot open a PR or run the broad formatter',
     (role) => {
       for (const command of ['gh pr create --title example --body example', 'pnpm format', 'pnpm run format']) {

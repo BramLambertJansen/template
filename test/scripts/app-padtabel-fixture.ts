@@ -86,7 +86,6 @@ export function gatesTekst(extraRij?: string): string {
     '    "architect": ["docs/specs/**", "docs/adr/**"],',
     '    "tester": ["**/*.test.*", "test/**"],',
     '    "reviewer": [],',
-    '    "docs": ["docs/reviews/**", "CHANGELOG.md"],',
     '    "developer": ["**"]',
     '  }',
     '}',

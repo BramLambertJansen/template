@@ -7,7 +7,7 @@ import { configReadsOnly, decide, loadConfig } from '../../rails/hooks/lib/rolhe
 // Writing in .git is forbidden for every role (ADR 0045); via git config that applied only to a few keys.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'docs'] as const;
+const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect'] as const;
 
 function verdict(command: string, agent?: string): 'allow' | 'ask' | 'deny' {
   const decision = decide(

@@ -59,7 +59,7 @@ describe('the refusal of a replaced lesson read', () => {
   });
 });
 
-const ROLES = ['', 'reviewer', 'unknown', 'developer', 'tester', 'architect', 'docs'];
+const ROLES = ['', 'reviewer', 'unknown', 'developer', 'tester', 'architect'];
 const FOR_ALL = [R1, R2, R3, R4, R5, R6, R11].map(filled);
 const FOR_MAIN = [R7, R8, R9].map(filled);
 
