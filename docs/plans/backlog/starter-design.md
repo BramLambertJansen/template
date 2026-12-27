@@ -56,7 +56,7 @@ file that `gh` sends from outside the worktree and the temp directory (also `/tm
 `docs/template/specs/guard-gaps-followup.md`): `--body-file`, `--notes-file`, `--input`, `-F`, a `=@` field and the
 assets of `gh release upload` and `create` (also as `new`). A commit or push asks when a file that decides what the git
 hooks start is not that of `origin/main` or of the merge-base with it, in the worktree or in the index, and is refused
-behind a command on the same line that changes such a file or the branch (#35, spec
+behind, or at the same time as, a command on the same line that is not on its free list (#35, spec
 `docs/template/specs/starter-guard-commands.md`).
 
 What the hook is, honestly (decision 11). It is a best-effort first line, not a complete filter: bash can express the
@@ -82,7 +82,8 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
   and `--outDir`, `--emptyOutDir`, `-o`, `--output*`, `--outFile`, `--config` and `-c` always ask.
   `xargs` with a program passes only directly behind a list of files (`git ls-files`, `git diff --name-only`, `git grep`,
   `grep` or `rg` with `-l`, `rg --files`, `ls`, `find`), with `grep`, `rg`, `head` or `tail` as filter, or behind an `echo`
-  of plain names; each has a table of options that pass, and anything else is refused (spec `starter-guard-commands`).
+  of plain names; each has a table of options that pass, and anything else is refused. A launcher under `xargs` counts as
+  a wrapper: the program behind it is judged (spec `starter-guard-commands`).
 - `git`, `gh` and redirect targets refuse a word with `$`, a glob, a brace (as `{a,b}` or `{1..3}`; `@{u}` and
   `HEAD@{1}` are plain) or a line continuation. A writer refuses `$` and asks for a glob in a path that matches nothing
   protected and stays in the worktree (`rm *.log`, `rm -rf dist/*`); the one variable a writer may name is a leading
@@ -187,7 +188,7 @@ whose cases the starter test copies.
 | 32 | Throwing away work that was never committed (`clean`, `reset --hard`, forced `checkout`, `stash drop` and the like) | spec `starter-guard-gaps` | KEEP (ask) | `test/starter/guard.test.ts` |
 | 33 | A file that `gh` sends from outside the worktree and the temp directory | spec `guard-gaps-followup` | KEEP (ask) | `test/starter/guard.test.ts` |
 | 34 | A lesson or comment for the kit goes only through `pnpm issue:leerpunt`, in its exact forms, from the main session | spec `app-lessons` | KEEP (refuse and ask) | `test/starter/guard-lesson.test.ts` |
-| 35 | A commit or push while a file that decides what the git hooks start is not that of `origin/main`, or behind a command on the same line that changes such a file or the branch | spec `starter-guard-commands` | KEEP (ask and refuse) | `test/starter/guard-hook-files.test.ts` |
+| 35 | A commit or push while a file that decides what the git hooks start is not that of `origin/main`, or behind a command on the same line that is not on the free list | spec `starter-guard-commands` | KEEP (ask and refuse) | `test/starter/guard-hook-files.test.ts` |
 
 Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
 #32 was added later (the owner said yes on 24 December 2026): 32 categories, 21 KEEP, 11 KIT.
