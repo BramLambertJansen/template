@@ -157,8 +157,12 @@ const LOCAL_CONFIG = ['core.hooksPath=/dev/null', 'core.fsmonitor=false', 'core.
 );
 const GIT_BUFFER = 512 * 1024 * 1024;
 
-/** The output of one local git call; a failure throws and what git said is dropped. @param {readonly string[]} args @param {string} [input] */
-export function gitBytes(args, input = '') {
+/**
+ * The output of one local git call; a failure throws and what git said is dropped.
+ * @param {readonly string[]} args @param {string | Buffer} [input]
+ * @param {NodeJS.ProcessEnv} [more] variables for this call beside those of every call
+ */
+export function gitBytes(args, input = '', more = {}) {
   const inherited = Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'));
   return execFileSync('git', [...LOCAL_CONFIG, ...args], {
     env: {
@@ -170,6 +174,9 @@ export function gitBytes(args, input = '') {
       GIT_NO_REPLACE_OBJECTS: '1',
       GIT_GRAFT_FILE: '/dev/null',
       GIT_TERMINAL_PROMPT: '0',
+      // No protocol: in a partial clone git would fetch a missing object with the settings of the app.
+      GIT_ALLOW_PROTOCOL: '',
+      ...more,
     },
     input,
     stdio: ['pipe', 'pipe', 'ignore'],

@@ -108,6 +108,8 @@
 /scripts/kit/kit-plan.mjs              @bramlambertjansen
 /scripts/kit/kit-plan-shared.mjs       @bramlambertjansen
 /scripts/kit/kit-plan-show.mjs         @bramlambertjansen
+/scripts/kit/kit-plan-read.mjs         @bramlambertjansen
+/scripts/kit/kit-plan-apply.mjs        @bramlambertjansen
 /scripts/kit/kit-release.mjs           @bramlambertjansen
 /scripts/kit/kit-update.mjs            @bramlambertjansen
 /scripts/kit/starter-tags-ruleset.json @bramlambertjansen

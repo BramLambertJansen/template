@@ -157,7 +157,8 @@ function linkAsCard(at: fx.Harness, target: string): void {
 
 const bornCard = (changes: Partial<fx.Card> = {}): string => fx.cardJson({ ...release(kp.OLD).data, ...changes });
 
-const R1 = 'give one kit release: pnpm kit:update template-v<x.y.z>.';
+const R1 =
+  'give one kit release: pnpm kit:update template-v<x.y.z>. With --apply behind it, the update is put on a new branch.';
 const R2 =
   'this is not a checkout of an app with a commit and origin/main. Run git fetch origin main, then this again. Still the same: is the folder yours? git refuses one of another user.';
 const R3 =

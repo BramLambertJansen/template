@@ -2360,7 +2360,22 @@ function launcherPlan(cmd, env) {
   if (p === 'mise') return miseInner(args);
   if (p === 'npx' || p === 'pnpx') return npxInner(args);
   if (p === 'pnpm' && first === 'exec') return execInner(args.slice(1));
-  return scriptPlan(cmd, env);
+  return showsKitPlan(env) ? { ok: true } : scriptPlan(cmd, env);
+}
+
+// `pnpm kit:update <tag>` shows what an update would do; with more it puts it on a new branch (spec kit-update-apply).
+// What passes is written out: the whole line, in the root of the checkout. Every other form asks.
+const KIT_PLAN = /^(pnpm kit:update|node scripts\/kit\/kit-update\.mjs) template-v(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/;
+const KIT_WRITER = /(^|\/)(kit-update|kit-plan-apply)\.mjs$/i;
+
+/** @param {Env} env */
+const showsKitPlan = (env) => KIT_PLAN.test(env.bareLine ?? '') && env.ownRoot?.() === true;
+
+/** A script of `kit:update`, known by the file name of its real path, in any folder. @param {Cmd} cmd @param {Env} env @returns {string | null} */
+function kitUpdateReason(cmd, env) {
+  if (showsKitPlan(env)) return null;
+  const script = cmd.args.map((w) => realResolve(resolve(env.cwd, w.t))).find((file) => KIT_WRITER.test(file));
+  return script === undefined ? null : `${basename(script)} can put an update on a new branch`;
 }
 
 /** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
@@ -2407,7 +2422,7 @@ function notAllowed(cmd, env) {
   if (isAssigningPrintf(cmd)) return 'printf -v assigns a variable';
   if (p === '' || PLAIN.has(p) || SMALL.has(p) || HANDLED.has(p) || STRICT_WRITERS.has(p)) return null;
   if (DEV_TOOLS.has(p)) return devToolReason(p, cmd.args);
-  if (p === 'node' || SHELLS.has(p)) return scriptReason(cmd, env);
+  if (p === 'node' || SHELLS.has(p)) return kitUpdateReason(cmd, env) ?? scriptReason(cmd, env);
   return `${p} is not on the guard's allow-list`;
 }
 
