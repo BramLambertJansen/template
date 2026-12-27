@@ -1842,6 +1842,21 @@ function sedFacts(script) {
   return f;
 }
 
+// `sed` takes a long option by each start of its name that is unique; an ambiguous start such as `--f` stays as typed.
+/** @type {[name: string, min: number][]} */
+const SED_LONG = [
+  ['--expression', 3],
+  ['--file', 4],
+  ['--in-place', 3],
+  ['--line-length', 3],
+];
+
+/** A `sed` word with its long option written out (`--exp=x` is `--expression=x`). @param {string} x */
+function sedWord(x) {
+  const found = SED_LONG.find(([name, min]) => isLong(x, name, min));
+  return found === undefined ? x : found[0] + x.slice((x.split('=')[0] ?? '').length);
+}
+
 /** What one sed option is: its script (`-e`, `--expression`), a script file (`-f`), a value to skip (`-l N`), or none. @param {string} x */
 function sedOption(x) {
   if (/^-[a-zA-Z]*e$|^--expression$/.test(x)) return 'script-next';
@@ -1859,7 +1874,7 @@ function sedParts(args) {
   const words = [];
   let fromFile = false;
   for (let i = 0; i < args.length; i += 1) {
-    const x = args[i]?.t ?? '';
+    const x = sedWord(args[i]?.t ?? '');
     const kind = sedOption(x);
     if (kind === 'script-next') scripts.push(args[i + 1]?.t ?? '');
     else if (kind === 'script-attached') scripts.push(x.replace(/^--expression=|^-[a-zA-Z]*?e/, ''));
@@ -1915,11 +1930,17 @@ function ghWriteTargets(args) {
   });
 }
 
+/** Whether an option makes the program change its files in place: also `-I` of `sed`, and `i` behind digits in `perl`. @param {string} p @param {string} x */
+function inPlaceOption(p, x) {
+  if (p === 'sed') return /^(-[a-zA-Z]*[iI]|--in-place)/.test(sedWord(x));
+  return (p === 'perl' ? /^(-[a-zA-Z0-9]*i|--in-place)/ : /^(-[a-zA-Z]*i|--in-place)/).test(x);
+}
+
 /** Targets a command writes to, with whether it deletes or moves them. @param {Cmd} cmd @returns {{ targets: Word[], destructive: boolean }} */
 export function writeTargets(cmd) {
   const { program: p, args } = cmd;
   const pos = args.filter((w) => !w.t.startsWith('-'));
-  const inPlace = args.some((w) => /^(-[a-zA-Z]*i|--in-place)/.test(w.t));
+  const inPlace = args.some((w) => inPlaceOption(p, w.t));
   const sub = p === 'git' ? parseGit(cmd).sub : '';
   const gitWriter = p === 'git' && GIT_PATH_WRITERS.has(sub);
   const lead = (/** @type {Word[]} */ list) => ({

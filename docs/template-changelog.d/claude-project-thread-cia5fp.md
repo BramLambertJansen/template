@@ -6,6 +6,7 @@ kind: changed
 - A commit or push behind a command on the same line that changes such a file or the branch is refused: use two calls.
 - `xargs` with a program is refused unless its names come from a list the guard knows, such as `git ls-files`, `grep -l` or `find`, or stand there literally in an `echo`.
 - `node scripts/x.mjs` and `bash scripts/x.sh` ask when `package.json` starts that file under a name that asks as `pnpm <name>`.
+- The options of `sed` are judged in every form: shortened long names, `-I`, and `perl` in-place behind digits.
 
 ### When updating
 
