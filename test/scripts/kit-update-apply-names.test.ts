@@ -6,6 +6,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { shown } from '../../scripts/kit/kit-card.mjs';
 import { isPlain } from '../../scripts/kit/kit-plan.mjs';
+import { withoutNamedHooks } from '../../scripts/kit/kit-release.mjs';
 import * as fa from './kit-update-apply-fixture.ts';
 import * as fx from './check-kit-fixture.ts';
 import * as kp from './kit-plan-fixture.ts';
@@ -267,6 +268,13 @@ describe('a hook that the configuration names', () => {
   );
 });
 
+test('kit-update-apply/AC-46: a hook whose name is not UTF-8 cannot be turned off, so the call is not made', () => {
+  const listed = (name: string) => () => Buffer.from(`hook.${name}.command\0`, 'latin1');
+
+  expect(withoutNamedHooks({}, listed('ab'))).toMatchObject({ GIT_CONFIG_KEY_0: 'hook.ab.enabled' });
+  expect(() => withoutNamedHooks({}, listed('a\u00ffb'))).toThrow('not UTF-8');
+});
+
 const OWN_UNPLAIN = 'docs/own note.md';
 
 /** An app with an own file whose name is not plain, and this release as the new one. */
@@ -434,7 +442,7 @@ const refusedPlan = ku.refused(
 const refusedApply: ku.Ran = {
   status: 1,
   stdout: '',
-  stderr: `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch ${fa.BRANCH} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
+  stderr: `✗ kit:update: the update code of ${kp.NEW} could not finish. A branch ${fa.BRANCH} that was not there before is whole: look with git branch --list "kit-update/*". Not there: see that git can write in this repository and that git fsck finds no error, and run this again. Still the same: look in .kit/release-notes.md of ${ku.STARTER} whether another release has to come first; otherwise report it as a kit lesson.\n`,
 };
 
 const UNFINISHED =
