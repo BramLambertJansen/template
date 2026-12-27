@@ -156,7 +156,7 @@ node <temporary>/scripts/kit/kit-plan-apply.mjs --app <git directory> --main <co
 - Exit code 0: the branch `kit-update/<tag>` is there and whole. 1: no branch was made and nothing else in the app changed, but for objects without a name. Anything else is no answer, and the launcher does not claim either.
 - The name of the branch belongs to the contract, because the launcher names it in R16.
 
-No release holds the launcher of piece 1 yet, so it can still learn this. After the first release that holds it, it cannot (OV-1 of kit-update).
+The launcher learned this before 0.6.0, the first release that holds it. From then on this contract is fixed (OV-1 of kit-update).
 
 ### The launcher
 

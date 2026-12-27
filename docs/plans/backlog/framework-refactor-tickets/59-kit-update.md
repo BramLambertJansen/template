@@ -10,7 +10,7 @@
 
 1. The command shows the whole plan of an update and every block at once, and writes nothing. In two PRs: first the plan as data, then the command. Spec: `../../../template/specs/kit-update.md`. On `main`: the plan (#1830) and the command (#1831)
 2. The command does the update: it all goes well or nothing changes, with the proof from tag N to N+1. On `main` since 27 December 2026, in two PRs (#1849, #1852)
-3. The PR text says what the owner has to know and do. Next: 2 is on `main`
+3. The PR text says what the owner has to know and do. In parts: 3a the text itself, built; 3b the steps for the ruleset, next; `db/init` and lessons when there is a reason
 4. The two exceptions: `--take-kit`, and removing an adopted addition. Blocked by 2, and built only when first needed (owner, 26 December 2026): the update code comes from the
    new tag, so it also reaches an app that exists by then. Until then an edited kit file blocks, and an adopted addition stays and is named
 
