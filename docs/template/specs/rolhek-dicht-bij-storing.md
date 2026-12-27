@@ -38,15 +38,18 @@ n/a — no routes.
   .claude/hooks/rolhek.mjs` with a real anchor (stub, loader, hash check), with a warm cache and with a cold cache (first
   call after a new anchor), and puts the median and maximum with the machine in the PR description. If the maximum is above
   2 seconds, the build stops and a new decision PR comes first. Test: `test/docs/rolhek-dicht-docs.test.ts`
-- **rolhek-dicht/AC-3** — Version check on Claude Code 2.1.314 or newer. `onFailure` arrived in 2.1.295; the minimum is set higher, so the
-  message names the minimum itself and not what a version can do:
+- **rolhek-dicht/AC-3** — Version check on Claude Code 2.1.314 or newer. `onFailure` arrived in 2.1.295; the minimum is set
+  higher, so the message names the minimum itself and not what a version can do:
   `scripts/doctor.sh` in full and with `--machine` gives exit 1 for an older or unreadable version, with
   `✗ Claude Code <versie> is too old: the minimum is 2.1.314` or
-  `✗ Claude Code version unreadable: the minimum is 2.1.314`, and below it `  → update Claude Code`. Without `claude` on the path (CI) the doctor skips the check with a line that says so.
+  `✗ Claude Code version unreadable: the minimum is 2.1.314`, and below it `  → update Claude Code`. Without `claude` on the
+  path (CI) the doctor skips the check with a line that says so.
   `werkstraat session-start` puts the same message in the context for a version that is too old or unreadable. A table test covers
   older (2.1.313 too), equal, newer, unreadable and absent. `scripts/doctor.sh`, `docs/ENVIRONMENT.md` and R-ROLE-09 name the
-  same number as `MIN_CLAUDE_VERSIE`. The build PR records in the description what a version below 2.1.295 does with
-  the unknown key; if it rejects the hook or the whole file, the build stops and a decision PR comes first. Test: `test/hooks/claude-versie.test.ts`
+  same number as `MIN_CLAUDE_VERSIE`. Only the first build (#478) records in its description what a version below 2.1.295 does
+  with the unknown key, and stops for a decision PR if that version rejects the hook or the whole file; a PR that only raises the
+  minimum does not measure this again. Test: `test/hooks/claude-versie.test.ts`, `test/scripts/doctor-claude-versie.test.ts`,
+  `test/docs/rolhek-dicht-docs.test.ts`
 - **rolhek-dicht/AC-4** — With `block`, invalid output is also a failure. A test runs every output form of the role gate
   as a process (deny, ask, allow, context only, empty) and requires: exit code 0 or 2, and stdout empty or one JSON object with only
   the field names from the Claude Code docs for PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
