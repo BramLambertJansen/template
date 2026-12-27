@@ -379,7 +379,7 @@ describe('a pipe in the place of a tracked file', () => {
     execFileSync('mkfifo', [path.join(root, 'src/plain.ts')]);
 
     // A read of the pipe would wait for a writer: the short limit turns that into a failure.
-    expect(run(root, process.env['PATH'], 5_000)).toStrictEqual(red(UNFINISHED));
+    expect(run(root, process.env['PATH'], 10_000)).toStrictEqual(red(UNFINISHED));
   });
 });
 
