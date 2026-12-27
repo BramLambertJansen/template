@@ -17,19 +17,21 @@ falls behind the other. Each keeps its own file and its own rules.
 
 After each piece both guards work, so the work can stop there.
 
-**Source:** P9, D23, D54, §9 candidate 13; the known gaps in the role gate on `docs/roadmap.md`; `../guard-test-strength.md`; idea 4 of `../external-sweep-2026-12-25.md`
+**Source:** P9, D23, D54, §4 stage G and §9 candidate 13 of `../framework-refactor.md`; the known gaps in the role gate on `docs/roadmap.md`; `../guard-test-strength.md`; idea 4 of `../external-sweep-2026-12-25.md`
 
 **Holds for every piece**
 
 - [ ] Every existing test of both guards stays green; a row goes only as `framework-refactor.md` §3 says
+- [ ] Landing a PR gives no prompt in an app (§4, stage G); the landing floor it needs is there (ticket 56)
 - [ ] A throwaway script gives the old and the new guard the same commands and prints every different verdict. A looser verdict is a stop. Being equal is not
       being right, so the reader is also compared with what bash really does, in the cage
 
 **Piece 1**
 
 - [ ] One list of commands of the hard core (secrets, push to `main`, skipping hooks, writes outside the worktree, unreadable commands), and one test that gives
-      each to both guards. Where the two differ today, the stricter verdict holds
-- [ ] A command that one profile leaves to another layer on purpose (the sandbox, the permission list) stands in the list with that reason
+      each to both guards. First sort where the two differ: a difference that a profile makes on purpose, that an existing test expects, or that is left to another
+      layer (the sandbox, the permission list) stays, and stands in the list with its reason. For every other difference the stricter verdict holds
+- [ ] The spec names the differences that stay, and the owner sees them before the build
 - [ ] A command that is allowed in daily work stays allowed in both
 
 **Piece 2**
@@ -41,6 +43,7 @@ After each piece both guards work, so the work can stop there.
 
 **Pieces 3 and 4**
 
+- [ ] Each known gap of the role gate on `docs/roadmap.md` that a shared rule touches is weighed for both profiles: refuse, ask or leave, with a test
 - [ ] Each shared rule stands in one place, and both guards call it. What differs per profile is a setting, not a copy
 - [ ] A test shows that the app profile refuses what the kit profile allows
 

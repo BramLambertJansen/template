@@ -106,7 +106,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
 | 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with 42 |
-| 94 | One shared core for the two guards | none; in five pieces | 8 (G) | piece 1 open |
+| 94 | One shared core for the two guards | other open PRs on a guard; in five pieces | 8 (G) | piece 1 open |
 
 ## Planned, no ticket yet
 
