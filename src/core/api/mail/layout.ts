@@ -2,6 +2,7 @@
 // footer. All text is escaped (a name is input from a user); an action link must be http(s).
 // HTML with inline styles and a table as the button: mail clients ignore <style> and modern CSS.
 
+import { DEFAULT_UI_LANGUAGE } from '../../shared/language.ts';
 import { mailTexts, type CoreMailLanguage } from './texts.ts';
 
 type MailLayoutLanguage = {
@@ -92,7 +93,7 @@ function renderText(content: MailContent, url: string | undefined): string {
 }
 
 function renderHtml(content: MailContent, url: string | undefined, language?: MailLayoutLanguage): string {
-  const locale = language?.locale ?? 'nl';
+  const locale = language?.locale ?? DEFAULT_UI_LANGUAGE;
   const linkFallback = language?.texts.linkFallback ?? mailTexts.linkFallback;
   const body = [
     paragraph(content.greeting),

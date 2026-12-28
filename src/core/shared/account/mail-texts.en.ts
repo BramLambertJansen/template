@@ -5,4 +5,4 @@ export const invitationMailTextsEn = {
   action: 'Set password',
   closing: (days: number) =>
     `You can use the link once within ${String(days)} days. If you were not expecting this email, you can ignore it.`,
-};
+} as const;

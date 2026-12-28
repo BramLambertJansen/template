@@ -22,6 +22,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'e2e/login-user-switch.spec.ts': 'the layout: another user in a second tab',
   'e2e/shell.spec.ts': 'the layout and its menu',
   'e2e/start-screens.spec.ts': 'the start screens, the menu and the layout',
+  'src/api/domain/mail-language.test.ts': 'the app mail language, including the invitation texts',
   'src/shared/email-length.test.ts': 'the limits of the app, passed to the module',
   'src/web/copy/app-language.test.ts': 'the texts of the app, in its language',
   'src/web/copy/woordenlijst.test.ts': 'the texts of the app',
@@ -44,6 +45,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
 // The app files that hold the account module ("What the app holds").
 const APP_FILES = [
   'src/api/app.ts',
+  'src/api/domain/mail-language.ts',
   'src/api/server.ts',
   'src/api/services.ts',
   'src/shared/account.ts',

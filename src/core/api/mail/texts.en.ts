@@ -28,4 +28,4 @@ export const mailTextsEn = {
     intro: (appName: string, newEmail: string) =>
       `The email address for your ${appName} account is now ${newEmail}. Your other sessions have ended. If you did not make this change, contact an administrator immediately.`,
   },
-};
+} as const;

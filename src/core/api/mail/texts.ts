@@ -4,8 +4,6 @@ import type { TextsOf } from '../../shared/override-texts.ts';
 import { mailTextsEn } from './texts.en.ts';
 import { mailTextsNl } from './texts.nl.ts';
 
-export { invitationMailTextSets } from '../../shared/account/mail-texts.ts';
-
 type MailTexts = TextsOf<typeof mailTextsEn>;
 
 export const mailTextSets = { en: mailTextsEn, nl: mailTextsNl } satisfies Record<UiLanguage, MailTexts>;

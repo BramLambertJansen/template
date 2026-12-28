@@ -1,9 +1,10 @@
-import { invitationMailTextSets, mailTextSets } from '#core/api/mail/texts.ts';
+import { mailTextSets } from '#core/api/mail/texts.ts';
+import { invitationMailTextSets } from '#core/shared/account/mail-texts.ts';
+import { UI_LOCALES } from '#core/shared/language.ts';
 import { APP_LANGUAGE } from '#shared/app.ts';
 
 export const appMailLanguage = {
   texts: mailTextSets[APP_LANGUAGE],
   invitationTexts: invitationMailTextSets[APP_LANGUAGE],
-  // A language-only BCP 47 tag keeps the existing Dutch mail HTML at lang="nl".
-  locale: APP_LANGUAGE,
+  locale: UI_LOCALES[APP_LANGUAGE],
 };

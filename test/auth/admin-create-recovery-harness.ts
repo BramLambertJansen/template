@@ -4,8 +4,11 @@ import { expect } from 'vitest';
 import { z } from 'zod';
 import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { passwordResetMail } from '../../src/core/api/mail/password-reset.ts';
+import { mailTextSets } from '../../src/core/api/mail/texts.ts';
+import { invitationMailTextSets } from '../../src/core/shared/account/mail-texts.ts';
+import { UI_LOCALES } from '../../src/core/shared/language.ts';
 import { accountMailTexts } from '../../src/shared/account.ts';
-import { APP_NAME } from '../../src/shared/app.ts';
+import { APP_LANGUAGE, APP_NAME } from '../../src/shared/app.ts';
 import { createAccountTestApp, json, mailsTo, PASSWORD } from '../api/account-harness.ts';
 import { openAccessSteps, outcome, SESSION_COOKIE } from '../api/end-open-access-harness.ts';
 import { Browser, freshTotp, required } from './harness.ts';
@@ -15,8 +18,20 @@ import { Browser, freshTotp, required } from './harness.ts';
 
 // The subjects as the script writes them.
 const ANYONE = { name: 'x', url: 'http://localhost/x' };
-export const RESET_SUBJECT = passwordResetMail({ ...ANYONE, appName: APP_NAME, to: 'x@template.test' }).subject;
-const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
+const recoveryMailLanguage = {
+  texts: mailTextSets[APP_LANGUAGE],
+  invitationTexts: invitationMailTextSets[APP_LANGUAGE],
+  locale: UI_LOCALES[APP_LANGUAGE],
+};
+export const RESET_SUBJECT = passwordResetMail(
+  { ...ANYONE, appName: APP_NAME, to: 'x@template.test' },
+  recoveryMailLanguage,
+).subject;
+const invitationMail = createInvitationMail({
+  appName: APP_NAME,
+  texts: accountMailTexts,
+  language: recoveryMailLanguage,
+});
 const INVITATION_SUBJECT = invitationMail({ ...ANYONE, email: 'x@template.test' }).subject;
 export const BOTH_FLAGS = ['--reset-mfa', '--reset-password'];
 export const DEAD_SMTP = 'smtp://127.0.0.1:1';

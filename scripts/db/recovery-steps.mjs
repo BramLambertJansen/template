@@ -13,6 +13,7 @@ import { senderAddress } from '../../src/core/api/mail/sender.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import { mailTextSets } from '../../src/core/api/mail/texts.ts';
 import { invitationMailTextSets } from '../../src/core/shared/account/mail-texts.ts';
+import { UI_LOCALES } from '../../src/core/shared/language.ts';
 import { checkMailTarget, mailNeedsTls } from './database-guard.mjs';
 
 /** @param {string} name */
@@ -56,7 +57,7 @@ export async function openRecovery({ script, databaseUrls, authUrl }) {
   const mailLanguage = {
     texts: mailTextSets[APP_LANGUAGE],
     invitationTexts: invitationMailTextSets[APP_LANGUAGE],
-    locale: APP_LANGUAGE,
+    locale: UI_LOCALES[APP_LANGUAGE],
   };
   const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts, language: mailLanguage });
   const auth = createAuth({
