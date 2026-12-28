@@ -43,7 +43,7 @@ path, so the owner merges every part):
 |---|---|
 | deel A | `APP_LANGUAGE`, the core sets and `UiLanguageProvider`, language-aware `format`, `<html lang>`, key-equality tests |
 | deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:164`, `:169`, `:188`) into the sets; `pnpm new:resource` writes the texts of the new screen in the language of the app (D5); the design-system catalog in English |
-| deel C | mail texts (core and app) as language sets, `runServer({ language })`, `lang` in the mail layout |
+| deel C | mail texts (core and app) as language sets, `runServer` takes the mail texts and a locale, `lang` in the mail layout |
 | deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16) |
 
 Until deel D merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
@@ -91,8 +91,9 @@ No new component and no visual change. Design of the sets:
      `src/core/api/mail/texts.{en,nl}.ts` (password reset, the four e-mail change mails, the layout line),
      `src/core/shared/account/mail-texts.{en,nl}.ts` (invitation; the app keeps only its own wording, in `src/shared/account.ts`);
    - app: `src/web/copy/ui.{en,nl}.ts` (`copy`, `roleLabels`, `fileTypeLabels`, theme labels, dev role switcher),
-     `src/web/copy/errors.{en,nl}.ts`, `src/shared/copy/validation.{en,nl}.ts` (nieuw; the zod messages of
-     `src/core/shared/account/contracts.ts` and `schemas.ts` there);
+     `src/web/copy/errors.{en,nl}.ts`;
+   - core, deel B: `src/core/shared/account/validation-texts.{en,nl}.ts` (nieuw; the zod messages of `contracts.ts` and
+     `schemas.ts` there, point 7);
    - `src/core/web/copy/design-system.ts` stays one file: English in deel B (OV-1).
 
    `overrideTexts` stays: an app still lays its own words over a shipped set. The texts of an app's own screens stand in
@@ -117,16 +118,22 @@ No new component and no visual change. Design of the sets:
    `EUR` and `Europe/Amsterdam` fixed; `useFormat()` returns the one for the provider's locale, the same object as long as
    the locale stays. `format` stays exported for the default locale, for code outside React. The production files that
    import `format` (`relative-time.tsx`, `files-page.tsx`, `upload-dialog.tsx`, `account-row.tsx`, `idle-sign-out.tsx`,
-   `sessions-section.tsx`, `display-basics-examples.tsx`) move to the hook in deel A, and so does the generator template
-   `scripts/kit/templates/page.tsx.tmpl` (`format.dateTime` in a column).
+   `sessions-section.tsx`, `display-basics-examples.tsx`) move to the hook in deel A; a use in a module constant
+   (the columns of `files-page.tsx`, the help text of `upload-dialog.tsx`) moves into the component. The generator
+   template `scripts/kit/templates/page.tsx.tmpl` follows in deel B, with its columns inside the component.
 6. **App picks by constant.** `src/web/copy/ui.ts` exports `copy = sets[APP_LANGUAGE]` (and so on for every app
-   module); `src/web/main.tsx` wraps the tree in `UiLanguageProvider` with `UI_LOCALES[APP_LANGUAGE]` and
-   `uiTextSets[APP_LANGUAGE]`, and sets `document.documentElement.lang = APP_LANGUAGE` before the first render;
-   `src/web/index.html` gets `lang="en"` in deel D.
-   `src/api/server.ts` passes `language: APP_LANGUAGE` to `runServer`, which hands it to the core mails; the mail layout
-   writes `<html lang>` from it (`src/core/api/mail/layout.ts:96`).
-7. **Validation messages** are shared by API and web; the API never sends them out (it answers `VALIDATION`), so both
-   reading the same app constant is safe. A check without its own message (for example `.max(MAX_EMAIL_LENGTH)` at
+   module, deel B); already in deel A `src/web/copy/ui.ts` and `src/web/copy/errors.ts` lay the app's words over
+   `accountTextSets[APP_LANGUAGE]` and `coreErrorTextSets[APP_LANGUAGE]`, and `src/web/main.tsx` wraps the tree in
+   `UiLanguageProvider` with `UI_LOCALES[APP_LANGUAGE]` and `uiTextSets[APP_LANGUAGE]`. The provider sets
+   `document.documentElement.lang` to its locale before paint and again when the locale changes; `src/web/index.html`
+   gets `lang="en"` in deel D. Before deel B an app that picks `'en'` still sees the app's own screens in Dutch.
+   `src/api/server.ts` passes the mail texts of `APP_LANGUAGE` and its locale to `runServer`, which hands them to the core
+   mails; the mail layout writes `<html lang>` from the locale. As in the web, core takes texts and a tag and not a member
+   of `UiLanguage` (D6).
+7. **Validation messages** are shared by API and web; the API never sends them out (it answers `VALIDATION`). The sets
+   stand in core, next to the schemas that use them (core may not import app code, R-LAYER-02); core makes the schemas
+   from texts it is given (`createAccountContracts` and a factory for `schemas.ts`), and the app calls it once with the
+   set of `APP_LANGUAGE`. A check without its own message (for example `.max(MAX_EMAIL_LENGTH)` at
    `src/core/shared/account/contracts.ts`) gets an explicit message from the validation set, so a Dutch app never shows
    zod's English default.
 8. **Tests do not pin a language.** A test of the template that checks visible text takes it from the set of
@@ -150,27 +157,30 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-2** — For every pair of language files of "Hergebruik en UX" point 2 that exists (each deel adds its
   own) the Dutch set has exactly the key tree of the English set, every leaf is a non-empty string or a function with the same
   number of parameters, and calling it with sample values gives a non-empty string; a fixture with a missing key and one
-  with an extra key make the comparison fail. Toets: `src/core/shared/language.test.ts` (nieuw)
+  with an extra key make the comparison fail. One test outside `src`, because no layer may import all the sets. Toets:
+  `test/ui/language-sets.test.ts` (nieuw)
 - **ui-language/AC-3** — A core component without a provider shows the text of the set of `DEFAULT_UI_LANGUAGE`; inside
   `UiLanguageProvider` with the English set it shows the English text, with the Dutch set the Dutch one, and with a set
-  of its own (a third language) that text; when the provider gets another set, the same mounted component shows the new
-  text; a prop that replaces the word still wins (tested on the dialog close label and the copy button, compared with the
-  sets, not with literals). No production file in `src/core/web` except `copy/ui.ts`, `ui/ui-language.tsx`,
-  `lib/theme.ts` and the shell contract suite `ui/testing.tsx` imports `uiTexts`. Toets:
+  of its own (a third language) that text; a prop that replaces the word still wins (tested on the dialog close label and
+  the copy button, compared with the sets, not with literals). Toets: `src/core/web/ui/ui-language.test.tsx` (nieuw)
+- **ui-language/AC-12** — When the provider gets another set and locale, the same mounted component shows the new text,
+  and a component that formats (`RelativeTime`) and the search in `Combobox` follow the new locale. Toets:
   `src/core/web/ui/ui-language.test.tsx` (nieuw)
+- **ui-language/AC-13** — `UiLanguageProvider` sets `document.documentElement.lang` to its locale, and to the new one
+  when it changes. Toets: `src/core/web/ui/ui-language.test.tsx` (nieuw)
+- **ui-language/AC-14** — No production file in `src/core/web` except `copy/ui.ts`, `ui/ui-language.tsx`, `lib/theme.ts`
+  and the shell contract suite `ui/testing.tsx` imports `uiTexts`. Toets: `test/ui/language-sets.test.ts` (nieuw)
 - **ui-language/AC-4** — `createFormat('en-GB')` gives `6 December 2026` for `2026-12-06T10:00:00Z` and `€1,234.50` for
   123450 cents; `createFormat('nl-NL')` gives `6 december 2026` and `€ 1.234,50`; both show 11:00 for that instant (time zone
   `Europe/Amsterdam`); relative time one day back is `yesterday` and `gisteren`. The space after `€` in `nl-NL` is U+00A0
   and the test compares it as such. Toets: `src/core/web/lib/format.test.ts`
-- **ui-language/AC-5** — `runServer({ language })` sends every core mail (password reset, the four e-mail change mails)
+- **ui-language/AC-5** — `runServer`, given the mail texts and locale of a language, sends every core mail (password reset, the four e-mail change mails)
   and the app invitation with subject and body from the set of that language, and the mail HTML has `<html lang>` of that
   language; no Dutch set text appears in an English mail and the other way round. Toets:
   `src/core/api/mail/mail-language.test.ts` (nieuw)
-- **ui-language/AC-6** — With `APP_LANGUAGE` mocked to `'en'` the login schema rejects an empty e-mail with the English
-  message of `src/shared/copy/validation.en.ts`, and with it mocked to `'nl'` with the Dutch message of
-  `src/shared/copy/validation.nl.ts` (each case `vi.doMock` of `src/shared/app.ts` after `vi.resetModules()` and a
-  dynamic import, so neither case reads the app's real constant); the password-repeat refine gives the message of the
-  same set. Toets: `src/core/shared/account/validation-language.test.ts` (nieuw)
+- **ui-language/AC-6** — The login schema made with the English validation set rejects an empty e-mail with the message of
+  that set, made with the Dutch set with the Dutch one, and made with a set of its own with that text; the password-repeat
+  refine gives the message of the same set. Toets: `src/core/shared/account/validation-language.test.ts` (nieuw)
 - **ui-language/AC-7** — Dutch smoke test: with `APP_LANGUAGE` mocked to `'nl'` by a hoisted `vi.mock` of
   `src/shared/app.ts` in the test file (so `copy` and the zod schemas load Dutch) and the screens wrapped in
   `UiLanguageProvider` with the Dutch set (as `main.tsx` does, which tests do not render), the login screen, the accounts list,
@@ -208,7 +218,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 ## Raakt ook
 
-- Rule text (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
+- Rule text, in deel D, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
   text in the language sets, following the word list of its language"; R-CODE-10 names the Dutch set files as the fixed
   exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/gouden-pad.md:33`, `:220`, `:279`, `:291`;
   `docs/nieuwe-app.md` (choose `APP_LANGUAGE`).
@@ -223,7 +233,15 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `src/web/copy/ui.ts` (regex on `^  <naam>: `) and `scripts/kit/templates/page.tsx.tmpl:6` imports `copy`; in deel B
   it writes the key to `src/web/copy/ui.ts` in the language of `APP_LANGUAGE` (D5), with its fixtures under
   `test/scripts/` and the required check `check:new-resource`.
-- Deel A changes no existing test: core's default stays Dutch until deel D.
+- Deel A changes no test of a visible text: core's default stays Dutch until deel D. Two tests name the text files by
+  path and follow the split, just as strict (R-TEST-02): `test/rails/new-resource-kit-texts.test.ts` copies the language
+  files too, and `test/scripts/helpers/e2e-app-content.ts` counts the `.en` and `.nl` files of `account` and `errors` as
+  texts an app can override.
+- Deel D also moves the tests that read `uiTexts` through the app to `uiTextSets[APP_LANGUAGE]` (ten files in `e2e/`,
+  `src/web/features/layout/twee-schillen.test.tsx`), so that an app with `'nl'` stays green.
+- The catalog files that import `uiTexts` (`component-tokens-examples.tsx`, `theme-picker.tsx`,
+  `ui-basics-examples.tsx`) move to `useUiTexts()` in deel A; `theme-picker.tsx` passes the texts to `themeOptions`.
+- `relatieve-tijd` and `docs/ui-relative-time.md` name one fixed `nl-NL`; deel A makes that "the locale of the provider".
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx`, renders without a provider and compares with
   `uiTexts`, the same default set; that stays right in every language.
 - `pnpm check:catalogus` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`

@@ -50,7 +50,8 @@ Reuses `Intl.RelativeTimeFormat` within `src/core/web/lib/format.ts` and `format
 ### `format.relative(iso, now)`
 
 - Signature: `relative: (iso: string, now: Date): string`, as the fifth key next to `date`, `dateTime`, `cents` and `number`.
-- One module constant `new Intl.RelativeTimeFormat('nl-NL', { numeric: 'auto' })` with the existing `LOCALE`.
+- One `new Intl.RelativeTimeFormat(<locale>, { numeric: 'auto' })` per locale; `RelativeTime` takes the locale of
+  `UiLanguageProvider` (spec `ui-language`). The examples here are those of `nl-NL`.
 - `iso` goes through the existing `parse()`: an invalid ISO time throws `format: geen geldige ISO-tijd: '<iso>'`.
   A `now` with an invalid time (`Number.isNaN(now.getTime())`) throws `format: geen geldig referentietijdstip`.
 - Difference `d = (tijd(iso) − now) / 1000` in seconds, negative = past. `a = |d|`. Fixed bounds (no calendar arithmetic,

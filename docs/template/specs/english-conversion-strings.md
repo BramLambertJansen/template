@@ -61,7 +61,7 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   `test/scripts/leerpunt-sjabloon.test.ts:34`, `test/scripts/leerpunt-check.test.ts:20` and
   `test/rails/leerlus-herzien.test.ts:14`. Every app is created from the GitHub template repository
   (`scripts/kit/nieuwe-app.mjs:816`), so every template reaches every new app.
-- UI language: spec `ui-language` is proposed and not built (no `*.en.ts` exists); its OV-3 recommends its deel D before
+- UI language: spec `ui-language` is built in four parts (deel A to D); its OV-3 puts its deel D before
   the phase 6 parts of `src/web` and `e2e`.
 
 Decisions (D0 as in phase 5: the owner asked for the best and most future-proof option for every choice; the owner
