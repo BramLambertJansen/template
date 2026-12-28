@@ -152,9 +152,9 @@ test('github-front/AC-9: README.md opens with the status and links the contribut
 });
 
 // CHANGED (old-app-route-removed, ADR 0133): only the README of the template is left; the starter has its own README.
-test('github-front/AC-10: the template README links the licence', () => {
+test('github-front/AC-10: the template README links the licence and the contributing page', () => {
   if (!IS_TEMPLATE) return;
-  expect(links(read('README.md'))).toContain('LICENSE');
+  expect(links(read('README.md'))).toEqual(expect.arrayContaining(['LICENSE', 'CONTRIBUTING.md']));
 });
 
 test('github-front/AC-11: README.md holds no authenticator URI, demo password or port script', () => {

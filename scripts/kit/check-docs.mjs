@@ -38,9 +38,8 @@
 //     rulebook, spec and ADR are a metric in `pnpm leespad`, never a violation. `docsMeldingen` gives "let op" from 85 %
 //     of a limit; `docsKrimp` the shrink check (AC-6), which the ratchet keeps outside the baseline.
 //  12. No norm word under "Hoe (geen norm)" in .claude/rules/*.md (lesson #393, key `docs:<bestand>:hoe-norm:<woord>`).
-//  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): in the template byte-equal to `APP_STUB` from
-//     scripts/kit/app-init.mjs (an app rewrites the file, so the template does not change it), and tracked everywhere when
-//     `CLAUDE.md` has the line `@docs/app.md`.
+//  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): tracked, in the template and in an app, when
+//     `CLAUDE.md` has the line `@docs/app.md`; its text is free.
 //  14. An approved spec with at least one AC that any test file names (`genoemd`, ADR 0104) names between
 //     backticks no repo path (src/, scripts/, rails/, test/, e2e/, db/, deploy/, .claude/, .github/, with extension) that does
 //     not exist, unless followed by `(vervallen)`, `(nieuw)` or `(voorbeeld)` after whitespace with at most one line break
@@ -115,7 +114,6 @@ import {
 import { boomWerkmap, dekkingTegenBasis } from './ac-dekking.mjs';
 import { acTekstViolations } from './ac-tekst.mjs';
 import { ADR_MAPPEN, adrKopViolations, adrNumber, duplicateAdrNumbers, invalidAdrNames } from './adr-numbers.mjs';
-import { APP_STUB } from './app-init.mjs';
 import { CODEOWNERS, codeownersTekst, eersteGoedkeurder, HERSTEL } from './codeowners.mjs';
 import {
   basisVan,
@@ -936,8 +934,6 @@ function inTemplate(files, read) {
 }
 
 const APP_MD = 'docs/app.md';
-const APP_MD_STUB =
-  'differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)';
 const APP_MD_ONTBREEKT = 'is missing; CLAUDE.md imports it';
 
 /** Does the text outside a code block have a line that is only `@docs/app.md` (an import of Claude Code)? @param {string} text */
@@ -952,17 +948,12 @@ function importeertAppMd(text) {
 }
 
 /**
- * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`onderhoud.repository` in gates.json) byte-equal to
- * `APP_STUB`; an app rewrites the file with `app:init`, so a template change gave a conflict in every app. Everywhere:
- * when `CLAUDE.md` imports the file, it is tracked. Key `docs:app-md:<…>`.
+ * Rule 13 (spec app-agentregels): when `CLAUDE.md` imports `docs/app.md`, the file is tracked. Key `docs:app-md:<…>`.
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 function appMdViolations(files, read) {
-  /** @param {string} melding @returns {Violation} */
-  const fout = (melding) => ({ key: `docs:app-md:${melding}`, message: `${APP_MD}: ${melding}` });
-  if (!files.includes(APP_MD))
-    return files.includes('CLAUDE.md') && importeertAppMd(read('CLAUDE.md')) ? [fout(APP_MD_ONTBREEKT)] : [];
-  return inTemplate(files, read) && read(APP_MD) !== APP_STUB ? [fout(APP_MD_STUB)] : [];
+  if (files.includes(APP_MD) || !files.includes('CLAUDE.md') || !importeertAppMd(read('CLAUDE.md'))) return [];
+  return [{ key: `docs:app-md:${APP_MD_ONTBREEKT}`, message: `${APP_MD}: ${APP_MD_ONTBREEKT}` }];
 }
 
 /**

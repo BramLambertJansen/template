@@ -26,7 +26,7 @@ An app starts only from a release of the starter. Everything that only served an
 | `app-init.mjs`, `pnpm app:init`; in `check-docs.mjs` `APP_STUB` and the comparison with it | Goes. The comparison only prevented conflicts in a merge from the template. That `docs/app.md` exists when `CLAUDE.md` imports it stays checked | 5 |
 | `preflight`, `poorten` and `db-bewijs` in `nieuwe-app.mjs`; `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` | Stay: the start from the starter uses them | – |
 | `scripts/github-ruleset.sh`, `ruleset-controle.mjs`, `doctor.sh`, `bootstrap.sh` | Stay: the template itself uses them (R-REPO-02) | – |
-| `docs/app-naslag.md` | Stays: `README.md` and `docs/nieuwe-app.md` link to it. Only its section "The app's own agent instructions" goes | 5 |
+| `docs/app-naslag.md` | Stays: `README.md` and `docs/nieuwe-app.md` link to it. Only its section on the app's own agent instructions goes | 5 |
 | `template-release.mjs`, `docs/template-changelog.md` and its fragments, check-docs rule 19 | Stay: `starter-release-notes.mjs` and `starter:release` read them | – |
 | `new-resource.mjs` and its templates, `trial-copy.mjs` | Stay: the first ships in the starter, the second serves the skill trials | – |
 | `check-core`, `guard.yml`, and the branches "in an app" in scripts and guards | Stay for now, see OV-1 | – |
@@ -145,7 +145,7 @@ Usage: node scripts/kit/ruleset-controle.mjs
 | 4 | `template:status` | 3 | Yes |
 | 5 | `app:init`, the stub, the remaining mentions | 1, 3, OV-2 | Yes |
 
-Each PR leaves `main` green, so the work can stop after any of them. PR 3, 4 and 5 each get a changelog fragment that says an app from the starter has nothing to do.
+Parts 4 and 5 land in one pull request (28 December 2026): both only remove, their tests touch the same files, and the owner lands once less. Each PR leaves `main` green, so the work can stop after any of them. PR 3, 4 and 5 each get a changelog fragment that says an app from the starter has nothing to do.
 
 ### Criteria and tests that change
 
@@ -157,7 +157,7 @@ A withdrawn criterion gets `Withdrawn by ADR 0133 (<reason>). Was: …` in the P
 | 2 | – | leerlus-bewijs/AC-15 (the page) | `github-ruleset.test.ts` and `leerpunt-bijwerken-docs.test.ts` read the new place. `ruleset-controle.test.ts` keeps all its titles: two are in `.kit/floor.json` |
 | 3 | nieuwe-app-script/AC-3, AC-4, AC-9, AC-10 | nieuwe-app-script/AC-1, AC-2, AC-5, AC-15 (without the two subcommands) | Delete `nieuwe-app-koppel` and `nieuwe-app-repo-instellingen`. Change `nieuwe-app`, `nieuwe-app-kit.ts`, `nieuwe-app-script-docs`, `new-app-from-starter`, `workflow-push-docs` (step 8 goes; ADR 0093 and section 4.1 hold it), `leerpunt-sjabloon` and `expand-cli`: its comparison with the word table becomes "every word pair in the script is in the table", because the table does not change (OV-2) |
 | 4 | template-release/AC-4, AC-6 to AC-9; toolchain-bewaking/AC-11 | – | Delete `template-status` and `template-status-vooraf`. Change `template-release-kit.ts`, `expand-kit` and `expand-config` |
-| 5 | app-agentregels/AC-1, AC-2, AC-4; release-versie/AC-4, AC-5; template-repo/AC-9; english-part-tests-retired/AC-21 | app-agentregels/AC-3 (without the skeleton); github-front/AC-10 (only the README of the template) | In `nieuwe-app.test.ts` the case "the slug rule equals that of app-init" goes, with the comment above `SLUG` in `nieuwe-app.mjs`; the case before it guards the rule with fixed valid and invalid slugs. Delete `app-init`, `app-init-changelog`, `app-init-template`, `template-repo-app-init`, `app-agentregels-init` and `app-agentregels-merge`. Change `check-docs-app-agentregels`, `check-docs-changelog-fragment`, `app-agentregels-kit.ts`, `github-front`, `expand-kit`, `expand-cli` and `expand-config` |
+| 5 | app-agentregels/AC-1, AC-2, AC-4; release-versie/AC-4, AC-5; template-repo/AC-9; english-part-tests-retired/AC-21 | app-agentregels/AC-3 (without the skeleton); github-front/AC-10 (only the README of the template) | In `nieuwe-app.test.ts` the case "the slug rule equals that of app-init" goes, with the comment above `SLUG` in `nieuwe-app.mjs`; the case before it guards the rule with fixed valid and invalid slugs. Delete `app-init`, `app-init-changelog`, `app-init-template`, `template-repo-app-init`, `app-agentregels-init` and `app-agentregels-merge`. Change `check-docs-app-agentregels`, `check-docs-changelog-fragment`, `github-front`, `nieuwe-app-script-docs` (the removed section of `docs/app-naslag.md` may not come back), `language-detector` (two README headings that only `app-init.mjs` read), `expand-kit`, `expand-cli` and `expand-config` |
 
 **The keyword audit.** `parser-keywords-forms.test.ts` wants every word of `fixtures/english-conversion/parser-keywords-recall.json` in its file, and pins the number of files and words. So the row of a script, or the words that leave it, go in the same PR, with both numbers and, where needed, its list `ALSO_ENGLISH`: `draai-proef` (PR 1), the words of the two subcommands in `nieuwe-app` (PR 3), `template-status` (PR 4), `app-init` (PR 5).
 

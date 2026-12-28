@@ -38,7 +38,7 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
   ```
 
   The template does not change the stub after that: an app rewrites the file, and a later template change would then give a conflict in every app. `check-docs` makes a change visible: without `APP_STUB` changing along it is red, and with `APP_STUB` included the reviewer sees it (edge case below). Predecessor of this shape: `CHANGELOG.md`, which `app:init` also rewrites (spec [release-versie](release-versie.md)).
-- **In an app: the skeleton.** `app:init` rewrites the file with exactly this text, with `<App-naam>` filled in; the text is in one place, the function `appAgentregels()` in `scripts/kit/app-init.mjs`:
+- **In an app: the skeleton.** `app:init` rewrites the file with exactly this text, with `<App-naam>` filled in; the text is in one place, the function `appAgentregels()` in `scripts/kit/app-init.mjs` (withdrawn):
 
   ```markdown
   # <App-naam>
@@ -73,7 +73,7 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
   - in the template (`onderhoud.repository` is in `.claude/gates.json`): `differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)`, if the content is not byte-equal to the stub;
   - everywhere: `is missing; CLAUDE.md imports it`, if the file is not tracked while `CLAUDE.md` has the line `@docs/app.md`.
 
-  The stub text is in one place in code (`APP_STUB`, exported from `scripts/kit/app-init.mjs`); `check-docs` and the tests read it there.
+  The stub text is in one place in code (`APP_STUB`, exported from `scripts/kit/app-init.mjs` (withdrawn)); `check-docs` and the tests read it there.
 - **Size.** Measure only (the owner's choice): `pnpm leespad` gets the kind `app` in `SOORTEN` (`{ streefwaarde: 60, eenheid: 'regels', pad: /^docs\/app\.md$/ }`), never red, as R-DOC-01 says for everything outside `AGENTS.md` and `CLAUDE.md`; in R-DOC-01 "rule 60 en skill 200 regels" becomes "rule 60, `docs/app.md` 60 en skill 200 regels". The number is only there. The file counts in every scenario that contains `CLAUDE.md` ("nieuwe-feature" and "lichte-fix").
 - **Shrink.** Does not apply: `docs/app.md` is no binding document for R-DOC-07 (`bindend()` in `scripts/kit/normen.mjs` does not name it).
 - **Protection.** No change of the path table: `docs/**` has decision `agent` and write `vrij`. So the main session can merge a PR that touches only `docs/app.md` through `pnpm pr:merge`.
@@ -92,10 +92,10 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/app-init.mjs` — `appChangelog` and the row for `CHANGELOG.md` in `planAppInit`: a template file that becomes the app's.
+- `scripts/kit/app-init.mjs` (withdrawn) — `appChangelog` and the row for `CHANGELOG.md` in `planAppInit`: a template file that becomes the app's.
 - `scripts/kit/check-docs.mjs` — the app rules of the app file of the path table (`APP_TEMPLATE`) for "in the template".
 - `test/scripts/app-padtabel-merge.test.ts` — the template update in temporary repos.
-- `test/scripts/app-init-changelog.test.ts` — the test on a rewritten file.
+- `test/scripts/app-init-changelog.test.ts` (withdrawn) — the test on a rewritten file.
 
 ## Reuse and UX
 
@@ -103,10 +103,10 @@ No screens. The messages of `check-docs`, the stub and the skeleton are verbatim
 
 ## Acceptance criteria
 
-- **app-agentregels/AC-1** — `planAppInit` on a template copy returns a row for `docs/app.md` with exactly the skeleton from the Design and `<App-naam>` replaced by the given name; `--dry-run` names the path and writes nothing. Test: `test/scripts/app-agentregels-init.test.ts`
-- **app-agentregels/AC-2** — check-docs in the template: green with the stub; with one changed character in `docs/app.md` red with "differs from the stub"; `docs/app.md` in the repo itself is byte-equal to `APP_STUB`. Test: `test/rails/check-docs-app-agentregels.test.ts`
-- **app-agentregels/AC-3** — check-docs in an app (without `onderhoud`): the skeleton from AC-1 and a filled-in file are green; without `docs/app.md` and with `@docs/app.md` in `CLAUDE.md` red with "is missing"; without both green. Test: `test/rails/check-docs-app-agentregels.test.ts`
-- **app-agentregels/AC-4** — In a temporary app repo that starts with the output of `app:init` and in which `docs/app.md` was filled in afterwards: the template changes `CLAUDE.md`, `AGENTS.md` and a file under `.claude/rules/`, and the app runs `git merge template/main`; there is no conflict, `docs/app.md` is unchanged and the three template files have the new content. Test: `test/scripts/app-agentregels-merge.test.ts`
+- **app-agentregels/AC-1** — Withdrawn by ADR 0133 (`app:init` is gone; the starter has its own `docs/app.md`). Was: `planAppInit` on a template copy returns a row for `docs/app.md` with exactly the skeleton from the Design and `<App-naam>` replaced by the given name; `--dry-run` names the path and writes nothing. Test: `test/scripts/app-agentregels-init.test.ts` (withdrawn)
+- **app-agentregels/AC-2** — Withdrawn by ADR 0133 (old-app-route-removed/AC-13; no app merges the template, so the text is free). Was: check-docs in the template: green with the stub; with one changed character in `docs/app.md` red with "differs from the stub"; `docs/app.md` in the repo itself is byte-equal to `APP_STUB`. Test: `test/rails/check-docs-app-agentregels.test.ts`
+- **app-agentregels/AC-3** — check-docs in an app (without `onderhoud`): a filled-in file is green; without `docs/app.md` and with `@docs/app.md` in `CLAUDE.md` red with "is missing"; without both green. Test: `test/rails/check-docs-app-agentregels.test.ts`
+- **app-agentregels/AC-4** — Withdrawn by ADR 0133 (no app merges the template; `kit:update` leaves `docs/app.md` alone). Was: In a temporary app repo that starts with the output of `app:init` and in which `docs/app.md` was filled in afterwards: the template changes `CLAUDE.md`, `AGENTS.md` and a file under `.claude/rules/`, and the app runs `git merge template/main`; there is no conflict, `docs/app.md` is unchanged and the three template files have the new content. Test: `test/scripts/app-agentregels-merge.test.ts` (withdrawn)
 - **app-agentregels/AC-5** — `CLAUDE.md` has the line `@docs/app.md` outside a code block, and `pnpm leespad` counts the bytes of `docs/app.md` in "nieuwe-feature" and "lichte-fix" and not in "review"; a `docs/app.md` of 61 lines gives, against a base with at most 60 lines, the message `let op: app: docs/app.md 61 regels, nieuw boven de streefwaarde 60 regels` and exit 0, one of 60 lines does not. Test: `test/rails/app-agentregels-leespad.test.ts`
 - **app-agentregels/AC-6** — `feiten.mjs pad docs/app.md` gives `schrijven vrij` and `besluit agent`. Test: `test/scripts/app-agentregels-feiten.test.ts`
 
@@ -123,11 +123,11 @@ No screens. The messages of `check-docs`, the stub and the skeleton are verbatim
 
 ## Also affects
 
-- No risk work and not critical (`feiten.mjs pad`: the touched paths are at most `voorReview` with decision `eigenaar`). Protected paths, though: `CLAUDE.md`, `docs/framework.md`, `docs/nieuwe-app.md`, `scripts/kit/check-docs.mjs`, `scripts/kit/app-init.mjs`; the owner approves the PR.
+- No risk work and not critical (`feiten.mjs pad`: the touched paths are at most `voorReview` with decision `eigenaar`). Protected paths, though: `CLAUDE.md`, `docs/framework.md`, `docs/nieuwe-app.md`, `scripts/kit/check-docs.mjs`, `scripts/kit/app-init.mjs` (withdrawn); the owner approves the PR.
 - `CLAUDE.md` changes only with the import line; `AGENTS.md` is not in the diff (the reviewer checks that). `CLAUDE.md` is also in the open PRs #768 and #770, on other lines.
-- Code: `scripts/kit/app-init.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/leespad.mjs`.
+- Code: `scripts/kit/app-init.mjs` (withdrawn), `scripts/kit/check-docs.mjs`, `scripts/kit/leespad.mjs`.
 - Docs: `docs/app.md` (new, the stub), `docs/framework.md` (R-DOC-11 new, R-DOC-01), `docs/nieuwe-app.md`, `docs/template-changelog.md`.
-- Existing tests (R-TEST-02, with the reason in the PR): `test/scripts/app-init.test.ts`, `test/scripts/app-init-changelog.test.ts` and `test/scripts/app-init-template.test.ts` pin the full list of `planAppInit` and get the row; tests that pin the list or the bytes of a reading-path scenario (`test/rails/leesbudget*.test.ts`, `test/rails/meting-*-leespad.test.ts`) get the file.
+- Existing tests (R-TEST-02, with the reason in the PR): `test/scripts/app-init.test.ts` (withdrawn), `test/scripts/app-init-changelog.test.ts` (withdrawn) and `test/scripts/app-init-template.test.ts` (withdrawn) pin the full list of `planAppInit` and get the row; tests that pin the list or the bytes of a reading-path scenario (`test/rails/leesbudget*.test.ts`, `test/rails/meting-*-leespad.test.ts`) get the file.
 
 ## Out of scope
 
@@ -138,7 +138,7 @@ No screens. The messages of `check-docs`, the stub and the skeleton are verbatim
 
 ## Test plan
 
-- Unit: AC-1 against `planAppInit` and the CLI in `test/scripts/app-agentregels-init.test.ts`; AC-2 and AC-3 with fixture folders in `test/rails/check-docs-app-agentregels.test.ts`; AC-4 with temporary git repos in `test/scripts/app-agentregels-merge.test.ts`; AC-5 in `test/rails/app-agentregels-leespad.test.ts`; AC-6 in `test/scripts/app-agentregels-feiten.test.ts`. In AC-4 the app history has the template commit with the stub as an ancestor, as after the link-up.
+- Unit: AC-1 against `planAppInit` and the CLI in `test/scripts/app-agentregels-init.test.ts` (withdrawn); AC-2 and AC-3 with fixture folders in `test/rails/check-docs-app-agentregels.test.ts`; AC-4 with temporary git repos in `test/scripts/app-agentregels-merge.test.ts` (withdrawn); AC-5 in `test/rails/app-agentregels-leespad.test.ts`; AC-6 in `test/scripts/app-agentregels-feiten.test.ts`. In AC-4 the app history has the template commit with the stub as an ancestor, as after the link-up.
 - R-DOC-11 and R-DOC-01 in the rulebook: the reviewer checks the text (R-WORK-15); no test on doc text.
 - Regression, not a criterion of its own: the mandatory job `check:new-resource` runs `app:init` with the skeleton and then `gate:fast` (`scripts/kit/draai-proef.mjs`).
 - Order: no risk work, so the developer writes the tests first.

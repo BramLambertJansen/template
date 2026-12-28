@@ -221,15 +221,15 @@ n/a — no external service of the app; `gh` in build step 2 is the owner's CLI 
 
 No account management path from `docs/gouden-pad.md` fits (this is a setup script, not a feature). The shape comes from:
 
-- `scripts/kit/app-init.mjs` — `parseArgs`, its own error class, first plan then write, `--dry-run`, `import.meta.main`
+- `scripts/kit/app-init.mjs` (withdrawn) — `parseArgs`, its own error class, first plan then write, `--dry-run`, `import.meta.main`
 - `scripts/doctor.sh` — `ok`/`fail` with a fix line and the count at the end
 - `scripts/github-ruleset.sh` — reading `requiredChecks` from `.claude/decisions.json`, `gh api` with the payload through stdin
 - `test/scripts/github-ruleset.test.ts` — `gh` as a stub on `PATH`
-- `test/scripts/app-init.test.ts` — fixture repo in `mkdtempSync`, cleanup in `afterEach`
+- `test/scripts/app-init.test.ts` (withdrawn) — fixture repo in `mkdtempSync`, cleanup in `afterEach`
 
 ## Reuse and UX
 
-- Existing components: n/a — no UI. Reused: the slug rule from `scripts/kit/app-init.mjs` (copied, not
+- Existing components: n/a — no UI. Reused: the slug rule from `scripts/kit/app-init.mjs` (withdrawn) (copied, not
   imported, because of OV-3; a test keeps them equal), `requiredChecks` from `.claude/decisions.json`, and in build step 2
   the payload of `scripts/github-ruleset.sh` as the expected ruleset (through the test of AC-19, no second list in prose).
 - All visible text verbatim (`<…>` filled in):

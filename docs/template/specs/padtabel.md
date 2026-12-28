@@ -214,7 +214,7 @@ n/a — no external service.
   - **(ii) Rule dropped or new outcome:** `test/rails/check-docs-voorreview.test.ts` (`docs:spiegel:voorreview-gates:*`:
     dropped), `test/rails/check-docs-onderhoud.test.ts` (`altijdVragen` ⊆ `voorReview`: dropped), `test/rails/check-docs-gates.test.ts`
     and `test/rails/check-docs.test.ts` (fixture in the old shape: the expected keys get the migration message added),
-    `test/scripts/app-init-template.test.ts` (`toHaveProperty('gates')` becomes `toHaveProperty('paden')`).
+    `test/scripts/app-init-template.test.ts` (withdrawn) (`toHaveProperty('gates')` becomes `toHaveProperty('paden')`).
   - **Stays unchanged:** fixtures in the old shape for the readers and tests that only use `loadConfig`/`leesConfig` on the real
     `gates.json`; the derived shape is the same.
 - **OV-2 ✅ decided** — Strictest wins instead of first match (ADR 0079, Alternatives).

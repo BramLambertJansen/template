@@ -8,7 +8,7 @@
 // in the branch), and the zone in the merge equals the one in P2 (no own change in the merge itself).
 // A commit without a parent (orphan) always fails. Every message names the zone.
 // In the template itself the check is off: there `onderhoud.repository` is in the trusted `.claude/gates.json` (ADR 0045;
-// `pnpm app:init` removes that line in an app). Unreadable history or template counts as an error.
+// an app from the starter has no such line). Unreadable history or template counts as an error.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';

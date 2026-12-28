@@ -168,7 +168,7 @@ export function eigenaarVan(tekst, pad) {
 }
 
 async function main() {
-  // Loaded only here: app-init.mjs imports this file, and copies of app-init carry only padtabel.mjs along.
+  // Loaded only here: whoever imports the derivation needs only padtabel.mjs; the word table is for the CLI.
   const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
   const root = path.join(import.meta.dirname, '../..');
   /** @type {unknown} */
