@@ -125,3 +125,28 @@ describe('intake/AC-11: the plan card exists', () => {
     expect(step).toMatch(/\bplan card\b/i);
   });
 });
+
+describe('intake/AC-13: the exception in the rules', () => {
+  const agentsLine = (file: string) =>
+    section(file, 'Working agreements')
+      .split('\n')
+      .filter((line) => /`intake`/.test(line))
+      .join('\n');
+  const naming = (text: string, words: RegExp[]) => clauses(text).filter((c) => words.every((w) => w.test(c)));
+  const EXCEPTION = [/\bfull\b/i, /\bticket or issue\b/i, /\bchoose\b/i];
+
+  test.each([
+    ['the intake line of AGENTS.md', () => agentsLine('AGENTS.md')],
+    ['the intake line of starter/AGENTS.md', () => agentsLine('starter/AGENTS.md')],
+    ['R-WORK-02', () => rule('R-WORK-02')],
+  ])('intake/AC-13: %s names the exception in one clause, and that ultra waits', (_name, source) => {
+    // The match itself: conditions spread over clauses, or one left out, are not enough.
+    expect(naming('full ticket or issue choose', EXCEPTION)).toHaveLength(1);
+    for (const lacking of ['full; ticket or issue choose', 'full ticket or issue', 'ticket or issue choose']) {
+      expect(naming(lacking, EXCEPTION), lacking).toHaveLength(0);
+    }
+
+    expect(naming(source(), EXCEPTION)).not.toHaveLength(0);
+    expect(naming(source(), [/\bultra\b/i, /\bwait/i])).not.toHaveLength(0);
+  });
+});

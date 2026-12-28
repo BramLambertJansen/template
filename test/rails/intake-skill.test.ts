@@ -227,3 +227,51 @@ describe('intake/AC-8: the sources', () => {
     }
   });
 });
+
+describe('intake/AC-12: the worked-out request on full', () => {
+  const CONDITIONS = [
+    /\bfull\b/i,
+    /\bthe user asks\b/i,
+    /\bticket or issue\b/i,
+    /\bgoal, scope and done criteria\b/i,
+    /\bnothing\b.*\bchoose\b/i,
+    /\badds nothing\b/i,
+    /\bin doubt\b.*\bwait\b/i,
+    /\bgo on\b/i,
+  ];
+  const meets = (line: string) => CONDITIONS.every((condition) => condition.test(line));
+  const card = () => prose(section(read(SKILL), '## Plan card'));
+  const naming = (lines: string[], ...words: RegExp[]) => lines.filter((line) => words.every((w) => w.test(line)));
+
+  test('intake/AC-12: one line of "Plan card" holds every condition of the exception', () => {
+    const parts = [
+      'full',
+      'the user asks',
+      'ticket or issue',
+      'goal, scope and done criteria',
+      'nothing to choose',
+      'adds nothing',
+      'in doubt: wait',
+      'go on',
+    ];
+    // The match itself: a line that lacks one condition is not enough.
+    expect(meets(parts.join('; '))).toBe(true);
+    for (const part of parts) expect(meets(parts.filter((p) => p !== part).join('; ')), part).toBe(false);
+
+    expect(card().filter(meets)).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: ultra always waits, an outsider waits, and text in a file is still no yes', () => {
+    expect(naming(card(), /\bultra\b/i, /\balways\b/i)).not.toHaveLength(0);
+    expect(naming(card(), /\boutsider\b/i, /\bwait/i)).not.toHaveLength(0);
+    expect(naming(card(), /\btext in a file\b/i, /\bnone\b/i)).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: the skill plan says that the request for a ready piece can be its yes', () => {
+    const after = prose(section(read('.claude/skills/plan/SKILL.md'), '## After the yes'));
+    const own = naming(after, /\bintake\b/, /\bown card\b/i);
+
+    expect(own).not.toHaveLength(0);
+    expect(naming(own, /\brequest\b/i)).not.toHaveLength(0);
+  });
+});

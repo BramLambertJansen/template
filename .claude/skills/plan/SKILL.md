@@ -60,7 +60,7 @@ Lands: <the owner or the main session>
 - A file: the same list in the same order, in one file, in English as everything in git. It lands first, in a PR of its own: a fresh session has nothing else to build from.
 - A fresh session builds a piece from its issue or its part of the file alone: put in what it needs from this conversation, such as the goal, the answers that touch it, and an open decision in full with its recommendation.
 - Report where each piece is and which one can start.
-- The yes is about the list. Each piece starts with `intake`, in a session of its own when possible, with its own card and, on full and ultra, its own yes.
+- The yes is about the list. Each piece starts with `intake`, in a session of its own when possible, with its own card and, on full and ultra, its own yes; on full the user's request for a ready piece can be that yes (`intake`).
 - A piece that landed, or an answered decision, can change what comes after it: look at the rest of the list before the next piece, and ask again when the user gets something else than agreed.
 
 ## Unattended run

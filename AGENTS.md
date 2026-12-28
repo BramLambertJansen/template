@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Web app template, built by agents. Binding rulebook: `docs/framework.md` (R-ids; in case of doubt it wins, then the owner); open work: GitHub issues; the why `docs/template/adr/` (app: `docs/adr/`).
+Web app template, built by agents. Binding rulebook: `docs/framework.md` (R-ids; in doubt it wins, then the owner); open work: GitHub issues; the why `docs/template/adr/` (app: `docs/adr/`).
 
 ## Status
 
@@ -35,7 +35,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 - Functions ≤ 60 lines (`.ts`) or 120 (`.tsx`), max 3 parameters, depth 3 (R-CODE-02).
 
 **Tests**
-- Add tests; change an existing one only when a spec or task changes the behavior, with the reason in the PR; delete or skip only with owner approval; if it seems wrong: put it to the owner (R-TEST-02).
+- Add tests; change an existing one only when a spec or task changes the behavior, with the reason in the PR; delete or skip only with owner approval; if it seems wrong: ask the owner (R-TEST-02).
 - Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e on the real local stack, never mocked (R-TEST-01). New resource in `test/security/app/resources.ts` (`pnpm new:resource`, samples: tester) (R-TEST-04).
 
 **Repo and boundaries**
@@ -49,15 +49,15 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 
 ## Working agreements
 
-- Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes, and a complete unattended assignment is that yes (R-WORK-02).
-- Commands for the user: explanation (terminal, worktree, outcome) in text; commands bare in one block, one per line, values filled in, no numbers or prompt characters; split only for interaction, verification or another terminal; not in prose (R-WORK-21).
-- If a decision is missing: ask right away, no assumption (R-WORK-20), via the question prompt (concrete, bundled, apart from explanation); without a question tool: say so and ask separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
-- Behavior, API, configuration or conventions changed: the doc goes along in the same PR, briefly with `bestand:regel` (R-WORK-15).
+- Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes; a complete unattended assignment is that yes, on full also the user's request for a ready ticket or issue, nothing left to choose (R-WORK-02).
+- Commands for the user: explanation (terminal, worktree, outcome) in text; commands bare in one block, one per line, values filled in, no numbers or prompt characters; split only for interaction, verification or another terminal (R-WORK-21).
+- Decision missing: ask right away, no assumption (R-WORK-20), via the question prompt (concrete, bundled, apart from explanation); without a question tool: say so and ask separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
+- Behavior, API, configuration or conventions changed: the doc goes in the same PR, briefly with `bestand:regel` (R-WORK-15).
 - New feature/page/interaction, migration or route: full a brief (main session, skill `spec`), ultra (every permission) a spec (architect), after its review build in the same PR; a separate tester only on ultra; a path of R-WORK-05: the owner approves the PR, in an app first a decision PR (R-WORK-04, R-WORK-05, R-WORK-07).
-- Route: lite (limited fix, main session builds), full, or ultra (risk work, safeguards); in doubt the higher (R-WORK-03, R-WORK-04). Follow `docs/dod.md` aware of the phase; deliver only with a passing result of existing checks (or owner approval), report what does not exist yet (R-WORK-22).
-- Reply in the language the user writes in. Everything written to git or GitHub, and everything code prints, is English (R-CODE-10; UI text and parsed keywords switch in their own phase). New point of work, rail or ADR only with a trigger, otherwise ask the owner (R-PRIN-08). If a rule demonstrably makes the work worse or slower: report rule, cost, proposal; follow it until the owner decides (R-PRIN-12).
+- Route: lite (limited fix, main session builds), full, or ultra (risk work, safeguards); in doubt the higher (R-WORK-03, R-WORK-04). Follow `docs/dod.md` aware of the phase; deliver only with existing checks passing (or owner approval), report what does not exist yet (R-WORK-22).
+- Reply in the user's language. Everything written to git or GitHub, or printed by code, is English (R-CODE-10; UI text and parsed keywords switch in their own phase). New point of work, rail or ADR only with a trigger, else ask the owner (R-PRIN-08). A rule demonstrably makes work worse or slower: report rule, cost, proposal; follow it until the owner decides (R-PRIN-12).
 - Start with task-relevant facts (`node scripts/kit/feiten.mjs gates specs fase`; `componenten` only for UI; `recepten` for git, gh and CI; `where <word>` for where something is in the code); the rulebook per affected chapter: `feiten.mjs hoofdstuk <n>` (R-WORK-01, R-DOC-05).
-- Hooks in `.claude/` work only in Claude Code; elsewhere CI, the ruleset on GitHub and the owner merge are the boundary. Never claim a setting you cannot read (R-WORK-23).
+- Hooks in `.claude/` work only in Claude Code; elsewhere CI, the GitHub ruleset and the owner merge are the boundary. Never claim a setting you cannot read (R-WORK-23).
 
 ## Where a rule lives
 

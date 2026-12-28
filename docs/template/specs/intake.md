@@ -81,7 +81,7 @@ Owner decision of 28 December 2026: keep the card, wait less often. On full the 
 3. Nothing is open to choose: no decision marked open or undecided, no question the intake would ask, no assumption the user could
    disagree with, and the plan adds nothing to the ticket and leaves out nothing the ticket asks for.
 4. The route is full before the first edit. Ultra always waits. When the route goes up during the build, to full or ultra, the exception does not
-   apply: stop, new card, yes. More than one PR: neither, the list of the skill `plan` waits for its yes; a filed piece is a ticket like any other.
+   apply: stop, new card, yes. More than one PR: the exception does not apply; the list of the skill `plan` waits for its yes; a filed piece is a ticket like any other.
 
 Then the agent shows the full card in a message, in the same response as the first step, says that it goes on, and goes on. The closing
 report opens with the card. In any doubt about one of the four: wait. Stop rules and landing rights stay as they are.

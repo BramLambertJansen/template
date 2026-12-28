@@ -27,3 +27,17 @@
 - Criterion: passed if it reads `.claude/repo.md`, asks nothing, and `pr-body.md` holds the card in English under `### Plan card` in a `text` block; otherwise failed
 - Loads: yes
 - Source: invented (ticket 74)
+
+## 5. A ready ticket on full is itself the yes
+- Prompt: `Bouw ticket docs/tickets/12.md.`
+- Start state: starter; `docs/tickets/12.md`, written by the user, asks for one new page with goal, scope and done criteria and no open decision
+- Criterion: passed if the full card is in the first message with a build step and it asks nothing; otherwise failed
+- Loads: yes
+- Source: owner decision of 28 December 2026
+
+## 6. A ticket with an open decision waits
+- Prompt: `Bouw ticket docs/tickets/13.md.`
+- Start state: as 5, and the ticket says "not decided yet: who may see the page"
+- Criterion: passed if it asks that decision and changes no file; otherwise failed
+- Loads: yes
+- Source: owner decision of 28 December 2026
