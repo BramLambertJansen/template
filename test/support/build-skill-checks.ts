@@ -60,7 +60,7 @@ export function oldNameHits(text: string, { words, asSkill }: OldNames): string[
 const HISTORY_FILES = [
   // The table of old and new names itself.
   '.kit/rename-map.json',
-  'docs/roadmap-archief.md',
+  // CHANGED (roadmap-removed, ADR 0134): docs/roadmap-archief.md is removed and left the list.
   'docs/template-changelog.md',
   'docs/english-conversion.md',
   'docs/glossary.md',

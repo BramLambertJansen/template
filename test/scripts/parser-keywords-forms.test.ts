@@ -246,8 +246,12 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // left the audit. One file and 2 keywords fewer. AC text holds.
     // CHANGED (spec old-app-route-removed, ADR 0133): the trial copy no longer reads gates.json, so the row of
     // scripts/kit/draai-proef.mjs (`onderhoud`) left the audit. One file and 1 keyword fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(53);
-    expect(Object.values(audit.files).flat()).toHaveLength(330);
+    // CHANGED (roadmap-removed, ADR 0134): the roadmap gate is removed, so the rows of scripts/kit/check-roadmap.mjs (11
+    // keywords) and scripts/kit/roadmap-herijking.mjs (6 keywords) left the audit, and with the reader of the roadmap
+    // items the keywords `doorlopend`, `fase`, `nu`, `stuk`, `uit` and `volgende` of scripts/kit/feiten-tekst.mjs. Two
+    // files and 23 keywords fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(51);
+    expect(Object.values(audit.files).flat()).toHaveLength(307);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
@@ -289,7 +293,8 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
   // Audit words that are also English or too common in code to be a Dutch word of the lists. A keyword that holds only
   // such words is Dutch for the scan only through the detector, so it is listed by hand in the keyword file.
   // CHANGED (spec schaduwmodus-weg): `hard` left with the audit row of scripts/kit/schaduw.mjs.
-  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'in', 'of', 'op', 'open', 'toe', 'trend'];
+  // CHANGED (roadmap-removed, ADR 0134): `trend` left with the audit row of scripts/kit/roadmap-herijking.mjs.
+  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'in', 'of', 'op', 'open', 'toe'];
 
   test('english-conversion-tools/AC-18: every audit word is a Dutch word of the lists or a named exception', async () => {
     const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');

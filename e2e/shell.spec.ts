@@ -3,7 +3,7 @@ import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 
-// Accessible shell (roadmap 3f) against the real stack: page title per screen (WCAG 2.4.2), skip link as the first
+// Accessible shell against the real stack: page title per screen (WCAG 2.4.2), skip link as the first
 // Tab stop (2.4.1) and the focus to the h1 after a route change (2.4.3).
 
 test.beforeEach(async ({ context }) => {

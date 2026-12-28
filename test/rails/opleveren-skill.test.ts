@@ -196,9 +196,11 @@ describe('leerlus: framework and ST-09 protocol', () => {
     expect(flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m))).toContain('leerpunt');
   });
 
-  test('leerlus/AC-9: at ST09-09 the evidence is the chain lesson issue → roadmap item → template PR with merge commit', () => {
+  test('leerlus/AC-9: at ST09-09 the evidence is the chain lesson issue → template PR with merge commit', () => {
     // CHANGED (english-conversion-docs/AC-17): English key words; was /leerpunt-issue.*roadmap-item.*aanleiding.*template-PR.*merge-commit/.
-    const keten = /lesson issue.*roadmap item.*trigger.*template PR.*merge commit/;
+    // CHANGED (roadmap-removed, ADR 0134): the roadmap step left the chain; was
+    // /lesson issue.*roadmap item.*trigger.*template PR.*merge commit/.
+    const keten = /lesson issue → template PR.*merge commit/;
     expect(units(protocol).some((unit) => unit.includes('ST09-09') && keten.test(unit))).toBe(true);
   });
 

@@ -330,11 +330,9 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
 
 describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { timeout: 60_000 }, () => {
   const EXTRA_SPECS = Array.from({ length: 200 }, (_x, i) => `extra-${String(i).padStart(3, '0')}.md`);
-  const EXTRA_ADRS = Array.from({ length: 50 }, (_x, i) => `${String(200 + i).padStart(4, '0')}-extra-besluit.md`);
-  const VOLGENDE = Array.from(
-    { length: 50 },
-    (_x, i) => `- [ ] **Extra roadmap item ${String(i)}** (fase 2). Aanleiding: #1.`,
-  ).join('\n');
+  // CHANGED (roadmap-removed, ADR 0134): only specs and ADRs grow, the roadmap is gone. 150 extra ADRs instead of 50,
+  // because without the 50 roadmap items the growth with --alle stayed under the 10 KB that the last test wants.
+  const EXTRA_ADRS = Array.from({ length: 150 }, (_x, i) => `${String(200 + i).padStart(4, '0')}-extra-besluit.md`);
 
   // ADR 0104: built follows from the AC coverage, so the reader has a tree with a test file that names the AC of every
   // built extra spec (a reader without a tree gives every spec an empty `gebouwd`, and then the list shows them as
@@ -351,7 +349,7 @@ describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { t
     };
   };
 
-  /** The worktree plus 200 specs (100 built by coverage, 100 withdrawn), 50 accepted ADRs and 50 items under Next. */
+  /** The worktree plus 200 specs (100 built by coverage, 100 withdrawn) and 150 accepted ADRs. */
   const gegroeid = {
     boom,
     lees: (pad: string) => {
@@ -362,12 +360,7 @@ describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { t
           : '---\nstatus: vervallen\n---\n';
       const adr = /^docs\/adr\/(\d{4})-extra-besluit\.md$/.exec(pad);
       if (adr !== null) return `# ${adr[1] ?? ''} — Extra decision\n\nStatus: geaccepteerd\n`;
-      const tekst = werkmap.lees(pad);
-      // CHANGED (english-conversion-docs/AC-19): the roadmap heading is English since deel R; the "growth is real" test
-      // below fails when this replace finds no heading.
-      return pad === 'docs/roadmap.md' && tekst !== null
-        ? tekst.replace('## Next\n', `## Next\n\n${VOLGENDE}\n`)
-        : tekst;
+      return werkmap.lees(pad);
     },
     lijst: (map: string) => [
       ...werkmap.lijst(map),

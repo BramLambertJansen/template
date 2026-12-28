@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { escapeHtml, renderMail } from './layout.ts';
 
-// Mail layout (roadmap 3f): text and HTML with the same content; user input is escaped.
+// Mail layout: text and HTML with the same content; user input is escaped.
 const content = {
   appName: 'Mijn App',
   greeting: 'Hallo Ada,',

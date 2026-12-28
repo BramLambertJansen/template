@@ -4,7 +4,7 @@ import { build, type Rolldown } from 'vite';
 import { expect, test } from 'vitest';
 import { bundleBudgetKb } from '../../src/web/bundle-budget.ts';
 
-// Bundle budget (roadmap part 4; design-system/AC-7): the production bundle does not grow unnoticed. Measured with gzip,
+// Bundle budget (design-system/AC-7): the production bundle does not grow unnoticed. Measured with gzip,
 // as a browser fetches it, and per screen: the entry plus the chunks of that route (static closure, each chunk counted once;
 // routes under `_app/` also load the layout). Checked are the entry, the heaviest ordinary screen, /design-system separately,
 // /login above the entry (records the gain of `sideEffects`), the largest chunk and the CSS.

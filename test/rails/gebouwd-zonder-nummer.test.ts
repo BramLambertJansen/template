@@ -23,7 +23,6 @@ import { ruleId } from '../support/rule-ids.ts';
 // `pnpm docs:status` and the evidence test are withdrawn. Fixtures as inline text per AC; the role gate cases (AC-7,
 // AC-8) are beside the existing ones in test/hooks/rolhek-beslisroute.test.ts.
 const REPO = path.resolve(import.meta.dirname, '../..');
-const ROADMAP_MODULE = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
 const SHA = 'a'.repeat(40);
 
 const tijdelijk: string[] = [];
@@ -76,84 +75,11 @@ async function sleutels(files: Record<string, string>, deel: string): Promise<st
 const TEMPLATE_SPEC = 'docs/template/specs/demo.md';
 const APP_SPEC = 'docs/specs/demo.md';
 
-// --- AC-1 and AC-2: check:roadmap ------------------------------------------------------------------------------------
+// REMOVED (roadmap-removed, ADR 0134): the AC-1 cases ran on the roadmap gate, which is gone; AC-1 was already withdrawn
+// by ADR 0104.
 
-interface Melding {
-  key: string;
-  message: string;
-}
-
-async function roep(module: string, naam: string, ...args: unknown[]): Promise<unknown> {
-  const geladen: unknown = await import(/* @vite-ignore */ module);
-  if (typeof geladen !== 'object' || geladen === null || !(naam in geladen))
-    throw new Error(`${module} does not export ${naam}`);
-  const functie: unknown = Reflect.get(geladen, naam);
-  if (typeof functie !== 'function') throw new Error(`${module} does not export ${naam} as a function`);
-  const resultaat: unknown = await Reflect.apply(functie, undefined, args);
-  return resultaat;
-}
-
-function alsMeldingen(resultaat: unknown): Melding[] {
-  if (!Array.isArray(resultaat)) throw new Error('not a list of findings');
-  const lijst: unknown[] = resultaat;
-  return lijst.map((item) => {
-    if (
-      typeof item === 'object' &&
-      item !== null &&
-      'key' in item &&
-      typeof item.key === 'string' &&
-      'message' in item &&
-      typeof item.message === 'string'
-    )
-      return { key: item.key, message: item.message };
-    throw new Error('not a { key, message }');
-  });
-}
-
-function testpaden(): string[] {
-  const json: unknown = JSON.parse(lees('.claude/gates.json'));
-  if (typeof json !== 'object' || json === null || !('testpaden' in json) || !Array.isArray(json.testpaden))
-    throw new Error('gates.json without testpaden');
-  const lijst: unknown[] = json.testpaden;
-  return lijst.map(String);
-}
-
-async function roadmapMeldingen(basis: Record<string, string>, head: Record<string, string>): Promise<Melding[]> {
-  const resultaat = await roep(ROADMAP_MODULE, 'roadmapMeldingen', {
-    basis: { lees: (pad: string) => basis[pad] ?? null, bestanden: Object.keys(basis) },
-    head: { lees: (pad: string) => head[pad] ?? null, bestanden: Object.keys(head), hernoemd: {} },
-    scripts: { 'test:unit': 'vitest' },
-    testpaden: testpaden(),
-  });
-  return alsMeldingen(resultaat);
-}
-
-const SPEC_PAD = 'docs/specs/a.md';
-
-function eenvoudigeSpec(status: string, verwijzing = ''): string {
-  return `---\nstatus: ${status}\n---\n\n# Spec A\n\nA spec without a reference. ${verwijzing}\n`;
-}
-
-describe('gebouwd-zonder-nummer/AC-1: a spec to gebouwd without a roadmap id is green, without a number or with a comment', () => {
-  test.each([
-    ['status: gebouwd'],
-    ['status: gebouwd # #12'],
-    ['status: gebouwd # built in PR #51'],
-    ['status: gebouwd # test/rails/x.test.ts'],
-    [`status: gebouwd # #130; gevalideerd: ${SHA}`],
-  ])('gebouwd-zonder-nummer/AC-1: %s gives no finding at all', async (statusregel) => {
-    const meldingen = await roadmapMeldingen(
-      { [SPEC_PAD]: eenvoudigeSpec('goedgekeurd') },
-      { [SPEC_PAD]: eenvoudigeSpec(statusregel.replace('status: ', '')) },
-    );
-    expect(meldingen).toStrictEqual([]);
-    expect(meldingen.map(({ key }) => key).filter((key) => key.startsWith('spec:bewijs'))).toStrictEqual([]);
-  });
-});
-
-// AC-2, AC-3 and AC-4 were withdrawn by ADR 0104 (built follows from the AC coverage); their behaviour is tested by
-// AC-24, AC-17 and AC-16 in test/rails/check-roadmap-dekking.test.ts and test/rails/ac-dekking.test.ts. Removed with
-// the owner's approval (OV-7).
+// AC-2, AC-3 and AC-4 were withdrawn by ADR 0104 (built follows from the AC coverage); the behaviour of AC-17 and AC-16
+// that replaced AC-3 and AC-4 is tested in test/rails/ac-dekking.test.ts. Removed with the owner's approval (OV-7).
 
 // --- AC-5: which ACs are live ----------------------------------------------------------------------------------------
 
@@ -262,20 +188,18 @@ describe('gebouwd-zonder-nummer/AC-6: the marker of a dead path may stand after 
 
 // --- AC-8: follow-up build, the checks (the role gate is in test/hooks/rolhek-beslisroute.test.ts) -------------------
 
-describe('gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status line is green for check:docs and check:roadmap', () => {
-  const GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
+// CHANGED (roadmap-removed, ADR 0134): the half on the roadmap gate is gone with that gate; check:docs stays.
+describe('gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status line is green for check:docs', () => {
   const KAAL = '- **demo/AC-2** — Given more, then more.';
 
   test.each(['gebouwd # #12', 'gebouwd'])(
-    'gebouwd-zonder-nummer/AC-8: status %s, marker gone and test added: check:docs and check:roadmap green',
+    'gebouwd-zonder-nummer/AC-8: status %s, marker gone and test added: check:docs green',
     async (status) => {
       const files = {
         [TEMPLATE_SPEC]: specTekst(status, [KAAL]),
         'test/demo.test.ts': "test('demo/AC-1 and demo/AC-2: something', () => {});\n",
       };
       expect(await sleutels(files, 'docs:ac:')).toStrictEqual([]);
-      const basis = { [SPEC_PAD]: specTekst(status, [GEMARKEERD]) };
-      expect(await roadmapMeldingen(basis, { [SPEC_PAD]: specTekst(status, [KAAL]) })).toStrictEqual([]);
     },
   );
 });

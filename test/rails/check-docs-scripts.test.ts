@@ -69,6 +69,7 @@ test('vereiste-checks/AC-4 the path rule keeps its scope: AGENTS.md still gives 
   ]);
 });
 
-test('vereiste-checks/AC-4 a file outside the sources, such as docs/roadmap.md, is not checked for scripts', async () => {
-  expect(await sleutels('docs/roadmap.md', '`pnpm bestaat-niet`\n')).toStrictEqual([]);
+// CHANGED (roadmap-removed, ADR 0134): the sample file outside the sources was docs/roadmap.md.
+test('vereiste-checks/AC-4 a file outside the sources, such as docs/nieuwe-app.md, is not checked for scripts', async () => {
+  expect(await sleutels('docs/nieuwe-app.md', '`pnpm bestaat-niet`\n')).toStrictEqual([]);
 });

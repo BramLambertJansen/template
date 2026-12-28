@@ -7,7 +7,7 @@
 //     Violation = { key, message }, key non-empty and unique per violation. For each line added against the comparison
 //     base (vergelijkingsbasis) that cites an old R-id, as a whole id, of a prefix in state `both` or `new-only`, one
 //     violation whose message starts with `<file>:<line>: ` and names the id. Not read: docs/normen-vervallen.md,
-//     .kit/rename-map.json, .kit/parser-keywords.json, docs/roadmap-archief.md, docs/template-changelog.md,
+//     .kit/rename-map.json, .kit/parser-keywords.json, docs/template-changelog.md,
 //     test/scripts/fixtures/english-conversion/ (the AC-29 list). Without a base: at least one violation. Outside the
 //     template: none.
 //   check-docs rule 10 keeps its key shapes: `docs:<file>:r-id:<id>` for an unresolved citation and

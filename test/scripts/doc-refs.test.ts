@@ -818,8 +818,8 @@ describe('english-conversion-rulebook/AC-4: relative verdicts', () => {
 
 describe('english-conversion-rulebook/AC-5: sources', () => {
   const link = (up: string): string => `# H\n\n[x](${up}AGENTS.md#werkafspraken)\n`;
+  // CHANGED (roadmap-removed, ADR 0134): docs/roadmap-archief.md is removed and left the list.
   const EXCLUDED: [string, string][] = [
-    ['docs/roadmap-archief.md', '../'],
     ['docs/template-changelog.md', '../'],
     ['docs/template-changelog.d/entry.md', '../../'],
     ['CHANGELOG.md', ''],

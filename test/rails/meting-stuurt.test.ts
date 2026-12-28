@@ -1,21 +1,14 @@
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { adrOverzicht, faseOverzicht, faseVan, specsOverzicht } from '../../scripts/kit/feiten-tekst.mjs';
-import { herijkingMeldingen, openPerFase } from '../../scripts/kit/roadmap-herijking.mjs';
+import { adrOverzicht, specsOverzicht } from '../../scripts/kit/feiten-tekst.mjs';
 import { echteStap, trend } from '../../scripts/kit/meting-trend.mjs';
 
-// Spec meting-stuurt (ADR 0070): the trend reports a real step (AC-2), the notices are on the PR (AC-3), feiten.mjs has
-// ceilings (AC-5), and check:roadmap demands a recalibration when a phase closes (AC-7).
+// Spec meting-stuurt (ADR 0070): the trend reports a real step (AC-2), the notices are on the PR (AC-3) and feiten.mjs has
+// ceilings (AC-5).
 const root = process.cwd();
 const lees = (pad: string) => readFileSync(path.join(root, pad), 'utf8');
-const dirs: string[] = [];
-afterEach(() => {
-  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
-});
 
 describe('meting-stuurt/AC-2: the trend reports only a real step', () => {
   test.each([
@@ -141,190 +134,7 @@ describe('meting-stuurt/AC-5: ceilings in feiten.mjs', () => {
     expect(adrOverzicht(lijst, true).lijst).toHaveLength(16);
   });
 
-  const ROADMAP = [
-    '## Nu',
-    '',
-    ...Array.from({ length: 3 }, (_x, i) => `- [ ] **Nu ${String(i)}** (fase 1).`),
-    '',
-    '## Volgende',
-    '',
-    ...Array.from({ length: 8 }, (_x, i) => `- [ ] **Later ${String(i)}** (fase 2).`),
-    '',
-    '## Geparkeerd',
-  ].join('\n');
-
-  test('meting-stuurt/AC-5 fase: everything under Nu, the first five under Volgende and a count line; --alle everything', () => {
-    const kort = faseOverzicht({ roadmap: ROADMAP, dod: null, specs: [] });
-    const open = 'open' in kort ? kort.open : [];
-    expect(open.map((item) => item.split(' · ')[1])).toStrictEqual([
-      'Nu 0',
-      'Nu 1',
-      'Nu 2',
-      'Later 0',
-      'Later 1',
-      'Later 2',
-      'Later 3',
-      'Later 4',
-    ]);
-    expect(kort).toHaveProperty('overig', '3 more open under Volgende (feiten fase --alle)');
-    const alles = faseOverzicht({ roadmap: ROADMAP, dod: null, specs: [], alle: true });
-    expect('open' in alles ? alles.open : []).toHaveLength(11);
-    expect(alles).not.toHaveProperty('overig');
-  });
-
-  test.each([
-    ['(fase 1, stuk 6)', { nummer: 1, label: 'fase 1 (stuk 6)' }],
-    ['(stuk 3e)', { nummer: 1, label: 'fase 1 (stuk 3e)' }],
-    ['(fase 3, per app)', { nummer: 3, label: 'fase 3' }],
-    ['in de Playwright-image (uit fase 2).', null],
-    ['(fase 2; doorlopend, P5)', null],
-    ['(uit fase 2, nu fase 3)', { nummer: 3, label: 'fase 3' }],
-    ['(uit fase 2, stuk 3)', null],
-    ['(ADR 0051)', null],
-  ])('meting-stuurt/AC-7 faseVan(%s)', (tekst, verwacht) => {
-    expect(faseVan(tekst)).toStrictEqual(verwacht);
-  });
-});
-
-function git(cwd: string, ...args: string[]) {
-  const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' });
-  expect(r.status, r.stderr).toBe(0);
-}
-
-describe('meting-stuurt/AC-7: recalibrating when a phase closes', { timeout: 60_000 }, () => {
-  const roadmap = (nu: string[], volgende: string[] = [], geparkeerd: string[] = []) =>
-    [
-      '# Roadmap',
-      '',
-      '## Nu',
-      '',
-      ...nu,
-      '',
-      '## Volgende',
-      '',
-      ...volgende,
-      '',
-      '## Geparkeerd',
-      '',
-      ...geparkeerd,
-      '',
-    ].join('\n');
-  const ARCHIEF = '# Archief\n\n## Gebouwd\n\n### Fase 2 — Features\n\n- [x] iets (#1)\n\n### Fase 3 — Release\n';
-  const HERIJKING = 'Herijking fase 2: 2026-11-03, leespad 74 KB (nieuwe-feature), trend zonder let op.';
-  const met = (archief: string, regel: string) => archief.replace('- [x] iets (#1)\n', `- [x] iets (#1)\n${regel}\n`);
-  const OPEN2 = '- [ ] **Klus** (fase 2).';
-  const OPEN1 = '- [ ] **Ander** (fase 1).';
-
-  const meld = (basisRoadmap: string, nu: string, archieven: { archief?: string; basisArchief?: string } = {}) =>
-    herijkingMeldingen({
-      basisRoadmap,
-      roadmap: nu,
-      basisArchief: archieven.basisArchief ?? ARCHIEF,
-      archief: archieven.archief ?? ARCHIEF,
-    }).map(({ key }) => key);
-
-  test.each([
-    ['ticking off', roadmap([OPEN2, OPEN1]), roadmap(['- [x] **Klus** (fase 2). #9', OPEN1])],
-    ['parking', roadmap([OPEN1], [OPEN2]), roadmap([OPEN1], [], [OPEN2])],
-    ['moving (gone from Nu and Volgende)', roadmap([OPEN2, OPEN1]), roadmap([OPEN1])],
-  ])('meting-stuurt/AC-7 %s of the last open task of a phase asks for a recalibration line', (_naam, voor, na) => {
-    expect(meld(voor, na)).toStrictEqual(['roadmap:herijking:2']);
-    expect(meld(voor, na, { archief: met(ARCHIEF, HERIJKING) })).toStrictEqual([]);
-  });
-
-  test('meting-stuurt/AC-7 the notice names the phase and R-DOC-08', () => {
-    const [melding] = herijkingMeldingen({
-      basisRoadmap: roadmap([OPEN2]),
-      roadmap: roadmap([]),
-      basisArchief: ARCHIEF,
-      archief: ARCHIEF,
-    });
-    expect(melding?.message).toMatch(/fase 2[^]*R-DOC-08/);
-  });
-
-  test.each([
-    ['without a date', 'Herijking fase 2: leespad 74 KB, trend zonder let op.'],
-    ['without leespad in KB', 'Herijking fase 2: 2026-11-03, leespad hoog, trend zonder let op.'],
-    ['without trend', 'Herijking fase 2: 2026-11-03, leespad 74 KB.'],
-    ['under another phase', null],
-  ])('meting-stuurt/AC-7 a line %s does not count', (_naam, regel) => {
-    const archief =
-      regel === null
-        ? ARCHIEF.replace('### Fase 3 — Release\n', `### Fase 3 — Release\n${HERIJKING}\n`)
-        : met(ARCHIEF, regel);
-    expect(meld(roadmap([OPEN2]), roadmap([]), { archief })).toStrictEqual(['roadmap:herijking:2']);
-  });
-
-  test('meting-stuurt/AC-7 a line that was already on the base does not count; the PR may add the heading', () => {
-    const oud = met(ARCHIEF, HERIJKING);
-    expect(meld(roadmap([OPEN2]), roadmap([]), { archief: oud, basisArchief: oud })).toStrictEqual([
-      'roadmap:herijking:2',
-    ]);
-    const zonderKop = '# Archief\n\n## Gebouwd\n';
-    expect(
-      meld(roadmap([OPEN2]), roadmap([]), {
-        archief: `${zonderKop}\n### Fase 2\n${HERIJKING}\n`,
-        basisArchief: zonderKop,
-      }),
-    ).toStrictEqual([]);
-    expect(
-      meld(roadmap([OPEN2]), roadmap([]), {
-        archief: `${zonderKop}\n### Fase 20 — x\n${HERIJKING}\n`,
-        basisArchief: zonderKop,
-      }),
-    ).toStrictEqual(['roadmap:herijking:2']);
-  });
-
-  test('meting-stuurt/AC-7 two phases at once: one line per phase', () => {
-    expect(meld(roadmap([OPEN2, OPEN1]), roadmap([]))).toStrictEqual(['roadmap:herijking:1', 'roadmap:herijking:2']);
-  });
-
-  test('meting-stuurt/AC-7 no trigger: phase stays open, items without a phase, "uit fase", doorlopend, reopened item', () => {
-    expect(meld(roadmap([OPEN2, '- [ ] **Nog een** (fase 2).']), roadmap([OPEN2]))).toStrictEqual([]);
-    expect(meld(roadmap(['- [ ] **Los** (ADR 0051).']), roadmap([]))).toStrictEqual([]);
-    expect(meld(roadmap(['- [ ] **Beeld** (uit fase 2).']), roadmap([]))).toStrictEqual([]);
-    expect(meld(roadmap(['- [ ] **Steeds** (fase 2; doorlopend).']), roadmap([]))).toStrictEqual([]);
-    expect(meld(roadmap([]), roadmap([OPEN2]))).toStrictEqual([]);
-    expect([...openPerFase(roadmap([OPEN2, OPEN1], [OPEN2]))]).toStrictEqual([
-      [2, 2],
-      [1, 1],
-    ]);
-  });
-
-  test('meting-stuurt/AC-7 check:roadmap in a temporary repo: fails with the phase, passes with the line; without a base it fails', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'metrics-steers-roadmap-'));
-    dirs.push(dir);
-    const schrijf = (pad: string, inhoud: string) => {
-      mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-      writeFileSync(path.join(dir, pad), inhoud);
-    };
-    const check = () =>
-      spawnSync(process.execPath, [path.join(root, 'scripts/kit/check-roadmap.mjs')], {
-        cwd: dir,
-        encoding: 'utf8',
-        env: { ...process.env, GITHUB_ACTIONS: '' },
-      });
-    git(dir, 'init', '-q');
-    schrijf('package.json', '{}\n');
-    schrijf('docs/roadmap-archief.md', ARCHIEF);
-    schrijf('docs/roadmap.md', roadmap([OPEN2], [], []).replace('## Geparkeerd\n', '## Geparkeerd\n\n## Besluiten\n'));
-    git(dir, 'add', '-A');
-    git(dir, 'commit', '-qm', 'base');
-    expect(check().status).toBe(1); // without origin/main: an unreadable base fails as now
-    git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    schrijf(
-      'docs/roadmap.md',
-      roadmap([], [], [OPEN2.replace('.', '. Terug als: later.')]).replace(
-        '## Geparkeerd\n',
-        '## Geparkeerd\n\n## Besluiten\n',
-      ),
-    );
-    const rood = check();
-    expect(rood.status).toBe(1);
-    expect(rood.stderr).toMatch(/closes phase 2[^\n]*R-DOC-08/);
-    schrijf('docs/roadmap-archief.md', met(ARCHIEF, HERIJKING));
-    const groen = check();
-    expect(groen.stderr).toBe('');
-    expect(groen.status).toBe(0);
-  });
+  // REMOVED (roadmap-removed, ADR 0134): the ceiling on the list of `fase` is gone with the list (the new output is
+  // fixed by roadmap-removed/AC-1 in test/scripts/feiten.test.ts), and the AC-7 cases (recalibration when a phase closes,
+  // and `faseVan`) are gone with the roadmap and its gate.
 });

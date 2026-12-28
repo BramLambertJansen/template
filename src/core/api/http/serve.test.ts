@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { type RunningServer, startServer } from './serve.ts';
 
-// Graceful stop (roadmap part 7): after stop() no new connections, running requests finish, only then onStopped.
+// Graceful stop: after stop() no new connections, running requests finish, only then onStopped.
 
 interface Gate {
   readonly started: Promise<unknown>;

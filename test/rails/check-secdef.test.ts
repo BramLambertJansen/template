@@ -222,7 +222,7 @@ test('the migrations in db/migrations are green, and without `owner to app_defin
   ]);
 });
 
-// Views (roadmap part 4): a view without security_invoker reads with the rights of its owner, like a definer function.
+// Views: a view without security_invoker reads with the rights of its owner, like a definer function.
 const VIEW_FIXTURES = 'test/rails/fixtures/secdef-views';
 
 function viewFixture(naam: string): string[] {

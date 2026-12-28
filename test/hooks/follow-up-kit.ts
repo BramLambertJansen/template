@@ -130,41 +130,5 @@ export function maakRepo(opties: Opties): Fixture {
 // CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the helpers for `pnpm docs:status` (`bouw`, `ghStub`,
 // `draaiDocsStatus`, `maakSymlink`, `builtLine`, `statusOnly`) are gone with the script and the tests that used them.
 
-// --- loading modules without a static import (the new exports do not exist yet; see check-roadmap.test.ts) -------
-
-export async function exportVan(module: string, naam: string): Promise<unknown> {
-  const geladen: unknown = await import(/* @vite-ignore */ module);
-  if (typeof geladen !== 'object' || geladen === null) throw new Error(`${module} yields no module`);
-  if (!(naam in geladen)) throw new Error(`${module} does not export ${naam}`);
-  const waarde: unknown = Reflect.get(geladen, naam);
-  return waarde;
-}
-
-export async function roep(module: string, naam: string, ...args: unknown[]): Promise<unknown> {
-  const functie = await exportVan(module, naam);
-  if (typeof functie !== 'function') throw new Error(`${module} does not export ${naam} as a function`);
-  const resultaat: unknown = await Reflect.apply(functie, undefined, args);
-  return resultaat;
-}
-
-export const CHECK_ROADMAP = ['../../scripts/kit', 'check-roadmap.mjs'].join('/');
-
-export function testpaden(): string[] {
-  const json: unknown = JSON.parse(GATES);
-  if (typeof json !== 'object' || json === null || !('testpaden' in json) || !Array.isArray(json.testpaden))
-    throw new Error('gates.json without testpaden');
-  const lijst: unknown[] = json.testpaden;
-  return lijst.map(String);
-}
-
-/** The keys of `roadmapVanRepo(root, 'origin/main')`. */
-export async function roadmapSleutels(root: string): Promise<string[]> {
-  const resultaat = await roep(CHECK_ROADMAP, 'roadmapVanRepo', root, 'origin/main');
-  if (!Array.isArray(resultaat)) throw new Error('no list of messages');
-  const lijst: unknown[] = resultaat;
-  return lijst.map((melding) => {
-    if (typeof melding === 'object' && melding !== null && 'key' in melding && typeof melding.key === 'string')
-      return melding.key;
-    throw new Error('no message with key');
-  });
-}
+// REMOVED (roadmap-removed, ADR 0134): the loader of the roadmap gate (`CHECK_ROADMAP`, `roadmapSleutels`) and, with
+// their last callers, `exportVan`, `roep` and `testpaden` are gone.

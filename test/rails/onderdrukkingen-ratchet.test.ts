@@ -202,11 +202,12 @@ describe('onderdrukkingen-ratchet/AC-4: state and suppressions to clean up', () 
       nu: json({ 'a.ts': { complexity: 1, 'rails/x': 1 } }),
       gewijzigd: [],
     });
+    // CHANGED (roadmap-removed, ADR 0134): the target per lint rule is named by its rule; was "in docs/roadmap.md".
     expect(meldingen).toStrictEqual([
-      'eslint-suppressions.json: complexity 1 (base 3), rails/x 1 (base 1); target per lint rule in docs/roadmap.md',
+      'eslint-suppressions.json: complexity 1 (base 3), rails/x 1 (base 1); target per lint rule: R-CI-02',
     ]);
     expect(onderdrukkingMeldingen({ basis: json(BASIS), nu: json({}), gewijzigd: [] })).toStrictEqual([
-      'eslint-suppressions.json: complexity 0 (base 3), rails/x 0 (base 1); target per lint rule in docs/roadmap.md',
+      'eslint-suppressions.json: complexity 0 (base 3), rails/x 0 (base 1); target per lint rule: R-CI-02',
     ]);
   });
 

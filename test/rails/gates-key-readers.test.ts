@@ -506,7 +506,7 @@ const KNOWN_READERS: Record<string, string[]> = {
   'rails/hooks/lib/worktree-changes.mjs': ['werkmapNegeer'],
   'scripts/kit/check-core.mjs': ['onderhoud'],
   'scripts/kit/check-docs.mjs': ['onderhoud', 'paden', 'leerpunt', 'werkmapNegeer', 'testpaden', 'schrijfrecht'],
-  'scripts/kit/check-roadmap.mjs': ['testpaden'],
+  // CHANGED (roadmap-removed, ADR 0134): check-roadmap.mjs is removed.
   'scripts/kit/codeowners.mjs': ['goedkeurders'],
   // CHANGED (old-app-route-removed, ADR 0133): draai-proef.mjs no longer reads gates.json.
   'scripts/kit/issue-leerpunt.mjs': ['leerpunt'],

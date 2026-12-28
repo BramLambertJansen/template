@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docsKrimp, docsMeldingen, docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { roadmapVanRepo } from '../../scripts/kit/check-roadmap.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the AC coverage against the merge base with
 // origin/main. AC-18 (an AC loses its test), AC-19 (new `status: gebouwd`), AC-21 (new marker), AC-26 (no merge
@@ -420,7 +419,8 @@ describe('AC-26: without a merge-base with origin/main only the tree rules check
     [TEST]: testTekst('xn/AC-1'),
   };
 
-  test('gebouwd-zonder-nummer/AC-26: AC-18, AC-19 and AC-21 give no violation, and check:roadmap keeps roadmap:basis', async () => {
+  // CHANGED (roadmap-removed, ADR 0134): the assertion on roadmap:basis is gone with check:roadmap.
+  test('gebouwd-zonder-nummer/AC-26: AC-18, AC-19 and AC-21 give no violation', async () => {
     // Control: with a merge base the same head is red on AC-19 and AC-21.
     const metBasis = await repo({
       basis: { [SPEC]: spec('goedgekeurd', [ac(1)]), [TEST]: testTekst('xn/AC-1') },
@@ -430,7 +430,6 @@ describe('AC-26: without a merge-base with origin/main only the tree rules check
     await rood(metBasis, `docs:${SPEC}:merkteken:AC-2`);
     const r = await repo({ basis: ROOD_HEAD, zonderBasis: true, head: { [TEST]: null } });
     await groen(r, (sleutel) => isAcSleutel(sleutel) || isStatusSleutel(sleutel) || isMerkSleutel(sleutel));
-    expect(sleutelsVan(roadmapVanRepo(r.dir))).toStrictEqual(['roadmap:basis']);
   });
 
   // CHANGED (gate-basis/AC-5): without a base no "let op" message any more; docs:normen:geen-basis is red, locally
