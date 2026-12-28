@@ -15,7 +15,7 @@ Revised: 2026-12-25: point 3 and Consequences: a PR that only moves pinned versi
 28 lines of pins that formally needed a spec, a tester and two extra readers
 
 Revised: 2026-12-28: point 1 and Consequences: on ultra no separate tester and no extra readers when only words or one number change (`words only`,
-`.claude/review/README.md`); cause: lesson #1888, eight small PRs with seven to eight helper runs each
+`.claude/review/README.md`); cause: lesson #1888, eight small PRs; the four that list their helper runs had seven or eight
 
 Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
 [0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
@@ -66,7 +66,8 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
   independent check there.
 - Accepted risk: a pins-only PR gets no tester, extra readers or security review. The waiting time of 7 days, digests and SHAs, CI, the reviewer and
   the owner remain; outside npm only Renovate or evidence in the PR shows that age.
-- Accepted risk: on `words only` the builder writes the tests, and nobody looks separately for swallowed errors or tests that cannot fail. The spec
+- Accepted risk: on `words only` the builder writes the tests, and nobody looks separately for swallowed errors or tests that cannot fail; in those
+  eight PRs the readers found nothing blocking, but something small in each. The spec
   review, the reviewer, `security-review` and the owner remain. A blocking fault found after landing such a PR means that this was wrong: put both back.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.
 - Accepted risk: no script sees whether a card was shown or got a yes; the trial runs of spec intake are the proof.
