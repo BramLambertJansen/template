@@ -184,6 +184,12 @@ describe('not reported, beside a reported control', () => {
 });
 
 describe('the check that counts', () => {
+  test('file-system-race/AC-9: a check before a write with wx is reported, so the check has to go', async () => {
+    const source = [IMPORT, "if (!existsSync(p)) writeFileSync(p, '', { flag: 'wx' });"];
+
+    expect(await reports(source)).toStrictEqual([{ line: 2, message: message('writeFileSync', 'existsSync') }]);
+  });
+
   test('file-system-race/AC-8: each use after one check gives its own report', async () => {
     const source = [IMPORT, 'statSync(p);', 'readFileSync(p);', "writeFileSync(p, '');"];
 

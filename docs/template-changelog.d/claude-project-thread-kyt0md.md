@@ -9,6 +9,6 @@ soort: toegevoegd
 ### Bij een update
 
 - The update brings a lint rule that can report the app's own code: run `pnpm lint` and repair each report as the message
-  says, in the update PR. Keep what the check protected: `wx` where an existing file must stay, `O_NOFOLLOW` where a
+  says, in the update PR. Keep what the check protected: `wx` instead of the check where an existing file must stay, `O_NOFOLLOW` where a
   symlink was refused. Recording a report is no way out: `eslint-suppressions.json` is a kit file, `check:kit` is red
   when an app changes it, and the next update replaces it.
