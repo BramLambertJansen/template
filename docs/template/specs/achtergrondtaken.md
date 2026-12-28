@@ -210,7 +210,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   `{ ran: false }` (another instance holds the lock), `core.purge` stops for that table and continues with the next; no error, the
   rest follows in the next round. For this every table has the same job key of `core.purge` (one batch at a time across all instances).
 - **`src/core/shared/limits.ts`**: `MAX_PURGE_BATCH = 1000`, `MAX_PURGE_BATCHES_PER_ROUND = 100` (OV-D1), and for Better Auth (OV-A4):
-  - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: the default window, set explicitly in `src/core/api/auth/options.ts` (`rateLimit`, now `:184`)
+  - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: the default window, set explicitly in `src/core/api/auth/options.ts` (`rateLimit`, now `:256`)
     (`rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS }`); equal to the current default
     (`better-auth/dist/context/create-context.mjs:174`), so no change in behavior;
   - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: the purge period = the longest window that Better Auth 1.7.31 uses (the same in 1.7.7). Besides the default window
