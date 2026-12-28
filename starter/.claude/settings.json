@@ -5,6 +5,8 @@
     "deny": [
       "Read(.env)",
       "Read(.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
       "Edit(.env)",
       "Edit(.env.*)",
       "Read(./**/*secret*)",
@@ -124,7 +126,7 @@
     ],
     "filesystem": {
       "denyRead": ["~/.ssh", "~/.aws", "./**/*secret*"],
-      "allowRead": ["./.env.example"]
+      "allowRead": ["./**/.env.example"]
     },
     "network": {
       "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com"]

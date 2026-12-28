@@ -5,6 +5,8 @@
     "deny": [
       "Read(.env)",
       "Read(.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
       "Edit(.env)",
       "Edit(.env.*)",
       "Read(/*secret*)",
@@ -215,7 +217,7 @@
         "~/.ssh",
         "~/.aws"
       ],
-      "allowRead": ["./.env.example"]
+      "allowRead": ["./**/.env.example"]
     },
     "network": {
       "allowedDomains": [

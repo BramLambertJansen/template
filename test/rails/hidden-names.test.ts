@@ -84,6 +84,8 @@ test('the message names the fix: choose another name', async () => {
 const SAMPLES: Record<string, string> = {
   'Read(.env)': '.env',
   'Read(.env.*)': '.env.local',
+  'Read(**/.env)': 'a/b/.env',
+  'Read(**/.env.*)': 'a/.env.local',
   'Read(/*secret*)': 'a-secret.md',
   'Read(./.claude/*secret*)': '.claude/a-secret.md',
   'Read(./.claude/agents/**/*secret*)': '.claude/agents/a-secret.md',

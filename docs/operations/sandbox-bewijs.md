@@ -34,6 +34,13 @@ Two layers: an earlier, compound command that also read `.env` was already refus
   `denyOnly`; `probe-secret.txt` in the root and `.claude/` refused; `secret-utils.mjs` in `node_modules` and in
   `.claude/worktrees/*/node_modules` readable. If the sandbox reads `/` as absolute, the root is unprotected and a repair
   follows at once.
+- **Environment files outside the start folder** (measured 2026-12-28, Claude Code 2.1.358, Linux container, a throwaway
+  folder with fake values, the permission and sandbox settings of the template and of `starter/` passed with `--settings`): a
+  bare name such as `.env` reached only the folder where the session starts; the result above for `./*secret*` was another
+  version. With `Read(**/.env)` and `Read(**/.env.*)`, `/usr/bin/grep` could not read `.env` files in a subfolder, seven
+  folders deep, in a worktree, or made by an earlier command of the session (that last one tried with the template settings), also
+  not through a link named `.env.example`; a link of that name into a folder under `denyRead` gave nothing either. `.env.example` stayed readable in the root and a worktree with `allowRead` `./**/.env.example`; with
+  `./.env.example` it was hidden and `git status` showed it as changed. macOS was not tried. To repeat in a new session after landing.
 - **Stand-in files** (measured 6 November 2026, Claude Code 2.1.318): in the sandbox the measured shielded paths were
   a read-only binding of `/dev/null` (character device 1,3 owned by `nobody`, `rdev` 259); outside the sandbox none of the then
   seventeen paths of `SANDBOX_LEEG` existed. AC-11 also covers the form of an empty file, which was not seen in the measurement of AC-11 (f).

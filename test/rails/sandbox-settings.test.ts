@@ -7,11 +7,14 @@ import { expect, test } from 'vitest';
 // typed lint, unit tests and the pre-push hook failed only in the sandbox. `allowRead` cannot reopen that (a more
 // specific refusal wins). Hence one rule per tracked directory, and this test fails as soon as a tracked directory is
 // not covered: so the protection is not narrower than before the change (docs/reviews/2026-10-13-wrijving.md, S-2).
-// The root rule is `/*secret*`: `./*secret*` is a bare file name and, like `.env`, matches at any depth, so also in
-// node_modules; a single `/` anchors to the project root and `*` does not cross `/`
+// The root rule is `/*secret*`: `./*secret*` is a bare file name and, for the built-in file tools, matches at any depth,
+// so also in node_modules; a single `/` anchors to the project root and `*` does not cross `/`
 // (code.claude.com/docs/en/permissions). For the same reason `.claude` is covered per tracked subdirectory:
 // `./.claude/**/*secret*` hit the node_modules in `.claude/worktrees/`. "Not narrower" thus holds for tracked content;
 // untracked `.claude` content (the worktrees) is only covered by `.env*`.
+// In the sandbox a bare name such as `.env` reaches only the folder in which the session starts (measured 2026-12-28,
+// Claude Code 2.1.358, Linux). Hence also `**/.env` and `**/.env.*` (AC-15), and an `allowRead` for `.env.example` in
+// every folder (AC-16).
 type Json = Record<string, unknown>;
 
 function section(value: unknown): Json {
@@ -59,8 +62,24 @@ test('every tracked directory and the root are covered by a *secret* refusal', (
   expect(trackedDirs.filter((dir) => !deny.includes(`Read(./${dir}/**/*secret*)`))).toStrictEqual([]);
 });
 
-test('allowRead reopens only .env.example (no credentials, no whole directories)', () => {
-  expect(strings(filesystem['allowRead'])).toStrictEqual(['./.env.example']);
+// The template and the app starter ship the same environment-file rules.
+const bothSettings = ['.claude/settings.json', 'starter/.claude/settings.json'].map((path) => {
+  const parsed = section(JSON.parse(readFileSync(path, 'utf8')));
+  return {
+    path,
+    deny: strings(section(parsed['permissions'])['deny']),
+    allowRead: strings(section(section(parsed['sandbox'])['filesystem'])['allowRead']),
+  };
+});
+
+test.each(bothSettings)('claude-sandbox-werkstraat/AC-15: $path refuses environment files in every folder', (file) => {
+  expect(file.deny).toStrictEqual(
+    expect.arrayContaining(['Read(.env)', 'Read(.env.*)', 'Read(**/.env)', 'Read(**/.env.*)']),
+  );
+});
+
+test.each(bothSettings)('claude-sandbox-werkstraat/AC-16: $path reopens only .env.example, in every folder', (file) => {
+  expect(file.allowRead).toStrictEqual(['./**/.env.example']);
 });
 
 test('the boundary stays: sandbox mandatory, no escape, credentials and .env shielded', () => {
