@@ -112,11 +112,11 @@ Tried on 27 December 2026 in a scratch folder: the starter assembles, `new:resou
 
 ### Texts
 
-**`ruleset-controle.mjs`** (PR 2). The texts per finding are those of `BEVINDING_TEKST`. Where a repair names `docs/nieuwe-app.md`, it names `docs/app-naslag.md`. The repair for a setting becomes `the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")`.
+**`ruleset-controle.mjs`** (PR 2). The texts per finding are those of `BEVINDING_TEKST`. Where a repair names `docs/nieuwe-app.md`, it names `docs/app-naslag.md`. The repair for a setting becomes `the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")`, and the one for an unreadable answer `check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner`.
 
 ```text
-✓ ruleset: ruleset main equal to scripts/github-ruleset.sh
-✓ settings: repo settings equal to docs/app-naslag.md
+✓ ruleset: ruleset main of <owner>/<repo> equal to scripts/github-ruleset.sh
+✓ settings: repo settings of <owner>/<repo> equal to docs/app-naslag.md
 ✗ ruleset-controle: origin is no GitHub repository
 ✗ ruleset-controle: .claude/decisions.json: requiredChecks is missing or empty
 Usage: node scripts/kit/ruleset-controle.mjs

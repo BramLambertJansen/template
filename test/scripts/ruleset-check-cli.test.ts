@@ -32,8 +32,8 @@ const REPO_PATH = `repos/${REPO}`;
 const WORKFLOW_PATH = `repos/${REPO}/actions/permissions/workflow`;
 const ACTIONS_PATH = `repos/${REPO}/actions/permissions`;
 
-const RULESET_GREEN = '✓ ruleset: ruleset main equal to scripts/github-ruleset.sh';
-const SETTINGS_GREEN = '✓ settings: repo settings equal to docs/app-naslag.md';
+const RULESET_GREEN = `✓ ruleset: ruleset main of ${REPO} equal to scripts/github-ruleset.sh`;
+const SETTINGS_GREEN = `✓ settings: repo settings of ${REPO} equal to docs/app-naslag.md`;
 const NO_GITHUB = '✗ ruleset-controle: origin is no GitHub repository';
 const NO_CHECKS = '✗ ruleset-controle: .claude/decisions.json: requiredChecks is missing or empty';
 const USAGE = 'Usage: node scripts/kit/ruleset-controle.mjs';
@@ -41,7 +41,8 @@ const USAGE = 'Usage: node scripts/kit/ruleset-controle.mjs';
 // The spec names docs/app-naslag.md for the repairs that named docs/nieuwe-app.md, not the place in that page.
 const PAGE = String.raw`\(docs/app-naslag\.md(, [^)]+)?\)`;
 const RERUN = `the owner runs scripts/github-ruleset.sh ${REPO} again `;
-const READ_REPAIR = 'check gh auth status and run again; if it persists, ask the owner';
+const READ_REPAIR =
+  'check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner';
 const SETTING_REPAIR = 'the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")';
 const SHA_REPAIR = 'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA';
 
@@ -115,9 +116,9 @@ interface Run {
   calls: string[][];
 }
 
-function run(fx: Fixture, args: string[] = []): Run {
-  const r = spawnSync(process.execPath, ['scripts/kit/ruleset-controle.mjs', ...args], {
-    cwd: fx.repo,
+function run(fx: Fixture, args: string[] = [], cwd = fx.repo): Run {
+  const r = spawnSync(process.execPath, [path.join(fx.repo, 'scripts/kit/ruleset-controle.mjs'), ...args], {
+    cwd,
     encoding: 'utf8',
     timeout: 30_000,
     env: fx.env,
@@ -241,6 +242,11 @@ const settingCase = (name: string, options: Setup, finding: Finding): Case => ({
 const CASES: Case[] = [
   rulesetCase('a private repo without Pro', { extra: { [LIST_PATH]: faal(UPGRADE) } }, NOT_AVAILABLE),
   rulesetCase(
+    'a private repo without Pro, said on stdout',
+    { extra: { [LIST_PATH]: { stdout: UPGRADE, stderr: '', exit: 1 } } },
+    NOT_AVAILABLE,
+  ),
+  rulesetCase(
     'no ruleset main',
     {
       change: (a) => {
@@ -306,6 +312,16 @@ const CASES: Case[] = [
       },
     },
     mergeMethods('allow_rebase_merge'),
+  ),
+  settingCase(
+    'two merge settings under one code',
+    {
+      change: (a) => {
+        a.repo['allow_rebase_merge'] = true;
+        a.repo['allow_auto_merge'] = true;
+      },
+    },
+    mergeMethods('allow_rebase_merge, allow_auto_merge'),
   ),
   settingCase(
     'workflow permissions write',
@@ -378,9 +394,18 @@ describe('old-app-route-removed/AC-8: a right ruleset and right settings', () =>
   test.each([
     { name: 'an https origin', origin: ORIGIN },
     { name: 'an ssh origin in capitals', origin: 'git@github.com:A/B.git' },
+    { name: 'an ssh url', origin: 'ssh://git@github.com/a/b.git' },
     { name: 'an origin without .git', origin: 'https://github.com/a/b' },
   ])('old-app-route-removed/AC-8 $name: exactly the two green lines and exit code 0', ({ origin }) => {
     const r = run(setup({ origin }));
+
+    expect(r.status, r.output).toBe(0);
+    expect(r.stdout.trimEnd().split('\n'), r.output).toStrictEqual([RULESET_GREEN, SETTINGS_GREEN]);
+  });
+
+  test('old-app-route-removed/AC-8 started from another repo, it still checks the repo it belongs to', () => {
+    const other = setup({ origin: 'https://github.com/c/d.git' });
+    const r = run(setup(), [], other.repo);
 
     expect(r.status, r.output).toBe(0);
     expect(r.stdout.trimEnd().split('\n'), r.output).toStrictEqual([RULESET_GREEN, SETTINGS_GREEN]);
@@ -415,6 +440,8 @@ const NO_CALLS: string[][] = [];
 describe('old-app-route-removed/AC-10: refusals before any gh call', () => {
   test.each([
     { name: 'another host', origin: 'https://gitlab.com/a/b.git' },
+    { name: 'a host that ends on github.com', origin: 'https://notgithub.com/a/b.git' },
+    { name: 'github.com in the path of another host', origin: 'https://gitlab.com/github.com/a/b.git' },
     { name: 'a local path', origin: '/srv/git/a/b.git' },
     { name: 'no origin', origin: null },
   ])('old-app-route-removed/AC-10 $name: the origin text, exit code 1 and no gh call', ({ origin }) => {
@@ -431,6 +458,8 @@ describe('old-app-route-removed/AC-10: refusals before any gh call', () => {
     { name: 'an empty requiredChecks', decisions: decisionsWith([]) },
     { name: 'requiredChecks that is no list', decisions: decisionsWith('gate:fast') },
     { name: 'a name that is no text', decisions: decisionsWith(['gate:fast', 1]) },
+    { name: 'an empty name', decisions: decisionsWith(['gate:fast', '']) },
+    { name: 'null', decisions: 'null' },
     { name: 'no JSON', decisions: '{' },
   ])('old-app-route-removed/AC-10 $name: the requiredChecks text, exit code 1 and no gh call', ({ decisions }) => {
     const r = run(setup({ decisions }));

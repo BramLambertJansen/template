@@ -320,7 +320,8 @@ export function controleerInstellingen(gh, { repo }) {
 const USAGE = 'Usage: node scripts/kit/ruleset-controle.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const PAGE = 'docs/app-naslag.md, "Ruleset and repo settings"';
-const HERSTEL_LEZEN = 'check gh auth status and run again; if it persists, ask the owner';
+const HERSTEL_LEZEN =
+  'check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner';
 const HERSTEL_INSTELLING = `the owner sets it on GitHub (${PAGE})`;
 const SHA_PINNING = /** @type {const} */ ([
   'sha_pinning_required unknown',
@@ -384,13 +385,14 @@ function leesRequiredChecks(root) {
     return undefined;
   }
   const lijst = isObj(inhoud) ? inhoud['requiredChecks'] : undefined;
-  if (!Array.isArray(lijst) || lijst.length === 0 || !lijst.every((naam) => typeof naam === 'string')) return undefined;
+  if (!Array.isArray(lijst) || lijst.length === 0 || !lijst.every((naam) => typeof naam === 'string' && naam !== ''))
+    return undefined;
   return lijst.map(String);
 }
 
-/** @param {string} url */
+/** The host is anchored, so `notgithub.com/a/b` is no repo. @param {string} url */
 function githubRepo(url) {
-  return /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url.trim())?.[1]?.toLowerCase();
+  return /^(?:\w+:\/\/)?(?:[^/@]+@)?github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/i.exec(url.trim())?.[1]?.toLowerCase();
 }
 
 /**
@@ -429,9 +431,9 @@ function uitvoeren(args) {
   /** @type {Gh} */
   const gh = (ghArgs) => voer('gh', ghArgs);
   const ruleset = controleerRuleset(gh, { repo, requiredChecks });
-  meldBevindingen(ruleset, { repo, id: 'ruleset', ok: 'ruleset main equal to scripts/github-ruleset.sh' });
+  meldBevindingen(ruleset, { repo, id: 'ruleset', ok: `ruleset main of ${repo} equal to scripts/github-ruleset.sh` });
   const instellingen = controleerInstellingen(gh, { repo });
-  meldBevindingen(instellingen, { repo, id: 'settings', ok: 'repo settings equal to docs/app-naslag.md' });
+  meldBevindingen(instellingen, { repo, id: 'settings', ok: `repo settings of ${repo} equal to docs/app-naslag.md` });
   return ruleset.length + instellingen.length === 0 ? 0 : 1;
 }
 

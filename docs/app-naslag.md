@@ -68,7 +68,7 @@ Running it again updates the existing ruleset. The script writes to GitHub with 
 scripts/github-ruleset.sh BramLambertJansen/template
 ```
 
-**The check** only reads and may be run by anyone with `gh` access. It takes the repo from `origin` and compares the live ruleset with
+**The check** only reads. It needs `gh` with admin access to the repo: GitHub hides the settings of Actions from others. It takes the repo from `origin` and compares the live ruleset with
 the payload of the script and the settings below (`scripts/kit/ruleset-controle.mjs`):
 
 ```bash
