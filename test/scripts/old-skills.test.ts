@@ -32,7 +32,6 @@ const message = (file: string, line: number, { old, new: next }: Row = RENAMED) 
 const HISTORY = [
   'docs/template/specs/x.md',
   'docs/plans/x.md',
-  'docs/reviews/x.md',
   'docs/template-changelog.md',
   'docs/template-changelog.d/x.md',
   'docs/roadmap.md',

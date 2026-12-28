@@ -700,7 +700,7 @@ Deel K — R-ids
   prefix in state `planned` the English id is undefined. Test: `test/scripts/expand-rids.test.ts`
 - **english-conversion-expand/AC-29** — Given a prefix in state `both` or `new-only`, when a line added against the
   merge-base cites the old id outside `docs/normen-vervallen.md`, `.kit/rename-map.json`, `.kit/parser-keywords.json`,
-  `test/scripts/fixtures/english-conversion/**`, `docs/reviews/**`, `docs/roadmap-archief.md` and
+  `test/scripts/fixtures/english-conversion/**`, `docs/roadmap-archief.md` and
   `docs/template-changelog.md`, then the strict channel `old-rids` (`oldRidsViolations(root)` in
   `scripts/kit/old-rids.mjs`) is red with `<file>:<line>: old R-id <old id>, use <new id>`; `R-WERK-7a` is an old id
   reported whole and `R-WERKX-1` is no hit. The checks run in this order: outside the template it returns nothing;

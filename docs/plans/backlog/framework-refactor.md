@@ -302,9 +302,8 @@ unit tests; the `ask` rules for `new:resource`, `pr:log` and `pr:snapshot` remov
 **D. Cleanup round 1:** only what taxes every PR or moves a target: shadow mode; the lesson-evidence bot. Each PR
 states the floor test list before and after. The English-conversion tooling and its fixtures (ticket 25) moved to stage
 H (D4, owner, 20 December 2026). In stage H, candidate 1 starts with a floor-first classification: `bilingual.mjs` is imported by the role gate, and lessons #1347, #1237 and #1171 describe check gaps in
-guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The same PR removes the dead references to `docs/reviews/` (`scripts/kit/check-language.mjs`,
-`doc-refs.mjs`, `old-rids.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, the example comment in
-`scripts/kit/check-docs.mjs`) and leaves frozen history alone. The open
+guards that stay (#1347 and #1171 go first, before stage G: ticket 43). The dead references to `docs/reviews/` are gone, except
+the one in `scripts/kit/check-language.mjs`, which goes with that tooling; frozen history stays. The open
 lessons from the conversion, all under the tracking issue #1383 (nine left since 26 December 2026), are triaged by the owner in stage
 H (owner, 20 December 2026): each is closed as not planned with a one-line reason, or stays open when stage H reuses the
 tooling it describes.
@@ -439,7 +438,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 1 | English-conversion tooling: `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json`, `.kit/language-words.json`, `.kit/rename-map.json`, `check:language`, `check:invariance`, the per-part string tests; floor-first classification first (moved from stage D, D4) | H |
 | 2 | Shadow mode (R-PRIN-13) | D |
 | 3 | The lesson-evidence bot (`leerpunt-bewijs`) | D |
-| 4 | `docs/reviews/`: **done** in #1520. Left: the dead references (see stage D; with ticket 25) | H |
+| 4 | `docs/reviews/`: **done** in #1520. The dead references are gone too, except the one in `scripts/kit/check-language.mjs` (with ticket 25) | H |
 | 5 | The app update channel (`docs/template-changelog.md`, `template-release.mjs`, `template-status.mjs`, check-docs rule 19): replace it, with an ADR that revises ADR 0094 and a proof that an app still updates. Not a document move | H |
 | 6 | `docs/roadmap.md` and the archive: open items to issues (D12) | H |
 | 7 | Specs of built features whose ACs live in tests; factory ADRs and specs out of what ships (R19) | G |
@@ -453,7 +452,7 @@ Each one is checked under V5 first and keeps the floor tests green.
 | 15 | Old names left after D16 and D18: light/full/risk work, "werkstraat", Dutch skill names (`opleveren`, `nieuw-scherm`, …), `rails/` as a folder name; one rename PR in F, Dutch identifiers in code wait for H | F, H |
 | 16 | `docs/english-conversion.md`, ADR 0116 and the specs `english-conversion-*`: frozen or withdrawn once D4 holds, so no agent still reads them as binding | H |
 | 17 | `docs/roadmap-archief.md` and the closed roadmap items: out of the tree with D12 | H |
-| 18 | ST-14 remnants (roadmap): the superfluous `.gitkeep` files in `.claude` folders. Done with spec `workflow-shared-steps` (taken out of the parking, OV-4): the shared steps of `ci.yml` stand once (anchors), the other three `.gitkeep` files are removed; the SHA block in `guard.yml` was already gone and the other workflows stay | TBD, G |
+| 18 | ST-14 remnants (roadmap): the superfluous `.gitkeep` files in `.claude` folders. Done with spec `workflow-shared-steps` (taken out of the parking, OV-4): the shared steps of `ci.yml` stand once (anchors), all six superfluous `.gitkeep` files are removed; the SHA block in `guard.yml` was already gone and the other workflows stay | TBD, G |
 | 19 | Skills and agents nobody uses (count from `meting` and the retros), and skill text longer than the budget in `check:budget` | G |
 | 20 | The measurements in `docs/operations/token-baseline.md`: keep the last benchmark, the briefs and the conclusions, drop the separate runs (D49, ticket 71) | H, last |
 

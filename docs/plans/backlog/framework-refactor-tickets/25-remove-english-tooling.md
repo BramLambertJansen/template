@@ -14,7 +14,8 @@ rebuilt for the English work in stage H. Back when: the English conversion resta
 that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
 
 - [ ] Floor-first classification first: what the role gate imports (`bilingual.mjs`) stays or is replaced
-- [ ] Dead `docs/reviews/` references removed; frozen history left alone
+- [ ] Dead `docs/reviews/` references removed; frozen history left alone. Left: the exception in `scripts/kit/check-language.mjs`,
+      which goes with the language tooling itself
 - [ ] Floor test list before and after in the PR
 - [ ] The owner triages the conversion lessons in stage H: closed as not planned with one line each, or kept open when
       the tooling is reused. They are the sub-issues of #1383: #1180, #1230, #1249, #1318, #1320, #1321, #1349,

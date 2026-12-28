@@ -214,7 +214,7 @@ n/a — no external service. The G3 back-translator is a subagent of the same ru
 
 Channel rules (deel A):
 
-- Sources: every tracked `.md` file except the frozen history of D2 of the plan: `docs/reviews/`,
+- Sources: every tracked `.md` file except the frozen history of D2 of the plan:
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, `docs/template-changelog.d/` and `CHANGELOG.md`. Lines in
   fenced code blocks are skipped. Inside a code span, link syntax and quoted names are ignored (an example such as a
   backticked link is no reference), but a path in a code span counts as a target path for quote candidates.
@@ -307,7 +307,7 @@ Deel A — strict channel `doc-refs`
   in the same pair, it reports the new quote (known limit k-a); and given a head that translates a quote and adds a
   working quote of the same section in the same source, it reports nothing (known limit k-b). Test:
   `test/scripts/doc-refs.test.ts`
-- **english-conversion-rulebook/AC-5** — Given a broken reference whose source is `docs/reviews/r.md`,
+- **english-conversion-rulebook/AC-5** — Given a broken reference whose source is
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
   break in `docs/template/specs/s.md` or `docs/template/adr/0001-x.md` is reported. Test: `test/scripts/doc-refs.test.ts`
