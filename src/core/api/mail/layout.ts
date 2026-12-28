@@ -2,6 +2,13 @@
 // footer. All text is escaped (a name is input from a user); an action link must be http(s).
 // HTML with inline styles and a table as the button: mail clients ignore <style> and modern CSS.
 
+import { mailTexts, type CoreMailLanguage } from './texts.ts';
+
+type MailLayoutLanguage = {
+  readonly locale: CoreMailLanguage['locale'];
+  readonly texts: Pick<CoreMailLanguage['texts'], 'linkFallback'>;
+};
+
 export interface MailContent {
   readonly appName: string;
   readonly greeting: string;
@@ -55,7 +62,7 @@ function paragraph(text: string): string {
   return `<p style="${P}">${escapeHtml(oneLine(text))}</p>`;
 }
 
-function button(label: string, url: string): string {
+function button(label: string, url: string, linkFallback: string): string {
   const href = escapeHtml(url);
   return [
     // Padding on the cell, not on the link: Outlook ignores padding on an inline element.
@@ -63,7 +70,7 @@ function button(label: string, url: string): string {
     '<td style="border-radius:6px;background:#1f2933;padding:12px 20px;">',
     `<a href="${href}" style="font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;${FONT}">`,
     `${escapeHtml(label)}</a></td></tr></table>`,
-    `<p style="${SMALL}">Werkt de knop niet? Open dan deze link:<br>`,
+    `<p style="${SMALL}">${escapeHtml(linkFallback)}<br>`,
     `<a href="${href}" style="color:#1f2933;word-break:break-all;">${href}</a></p>`,
   ].join('');
 }
@@ -84,16 +91,18 @@ function renderText(content: MailContent, url: string | undefined): string {
   ].join('\n');
 }
 
-function renderHtml(content: MailContent, url: string | undefined): string {
+function renderHtml(content: MailContent, url: string | undefined, language?: MailLayoutLanguage): string {
+  const locale = language?.locale ?? 'nl';
+  const linkFallback = language?.texts.linkFallback ?? mailTexts.linkFallback;
   const body = [
     paragraph(content.greeting),
     ...content.paragraphs.map(paragraph),
-    ...(content.action === undefined || url === undefined ? [] : [button(content.action.label, url)]),
+    ...(content.action === undefined || url === undefined ? [] : [button(content.action.label, url, linkFallback)]),
     ...(content.closing ?? []).map(paragraph),
   ].join('');
   const footer = `<p style="${FOOTER}">${escapeHtml(content.appName)}</p>`;
   return [
-    '<!doctype html><html lang="nl"><head><meta charset="utf-8">',
+    `<!doctype html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8">`,
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escapeHtml(content.appName)}</title></head>`,
     '<body style="margin:0;padding:24px;background:#f5f7fa;">',
@@ -106,7 +115,7 @@ function renderHtml(content: MailContent, url: string | undefined): string {
   ].join('');
 }
 
-export function renderMail(content: MailContent): RenderedMail {
+export function renderMail(content: MailContent, language?: MailLayoutLanguage): RenderedMail {
   const url = content.action === undefined ? undefined : safeUrl(content.action.url);
-  return { text: renderText(content, url), html: renderHtml(content, url) };
+  return { text: renderText(content, url), html: renderHtml(content, url, language) };
 }

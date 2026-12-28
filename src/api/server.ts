@@ -1,6 +1,8 @@
+import { mailTextSets } from '#core/api/mail/texts.ts';
+import { invitationMailTextSets } from '#core/shared/account/mail-texts.ts';
 import { runServer } from '#core/api/server.ts';
 import { accountMailTexts, accountPaths, STAY_SIGNED_IN } from '#shared/account.ts';
-import { APP_NAME } from '#shared/app.ts';
+import { APP_LANGUAGE, APP_NAME } from '#shared/app.ts';
 import { FILE_LIMITS, IDLE_SIGN_OUT_SECONDS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
 import { buildApp } from './app.ts';
@@ -18,6 +20,11 @@ await runServer({
   appName: APP_NAME,
   devLogin: { roles, seedAccounts: SEED_ACCOUNTS },
   account: { paths: accountPaths, mailTexts: accountMailTexts },
+  mailLanguage: {
+    texts: mailTextSets[APP_LANGUAGE],
+    invitationTexts: invitationMailTextSets[APP_LANGUAGE],
+    locale: APP_LANGUAGE,
+  },
   createServices,
   buildApp,
   sessionIdleSeconds: IDLE_SIGN_OUT_SECONDS,

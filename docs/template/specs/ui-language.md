@@ -177,7 +177,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-5** — `runServer`, given the mail texts and locale of a language, sends every core mail (password reset, the four e-mail change mails)
   and the app invitation with subject and body from the set of that language, and the mail HTML has `<html lang>` of that
   language; no Dutch set text appears in an English mail and the other way round. Toets:
-  `src/core/api/mail/mail-language.test.ts` (nieuw)
+  `src/core/api/mail/mail-language.test.ts`
 - **ui-language/AC-6** — The login schema made with the English validation set rejects an empty e-mail with the message of
   that set, made with the Dutch set with the Dutch one, and made with a set of its own with that text; the password-repeat
   refine gives the message of the same set. Toets: `src/core/shared/account/validation-language.test.ts` (nieuw)
