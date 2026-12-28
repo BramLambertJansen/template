@@ -9,7 +9,7 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, with your other r
 
 ## When
 
-A request to build, change or sharpen something. Not: a question, research, a review, a handover to a subagent, the next step of agreed work (a finding, red CI). A new wish is a new request.
+A request to build, change or sharpen something. Not: a question, research, review, a handover to a subagent, the next step of agreed work (a finding, red CI). A new wish is a new request.
 
 ## Route first
 
@@ -63,7 +63,7 @@ Route: lite: <reason, and what it means>
 ```
 
 - full and ultra: show this card, ask for a yes through the question prompt (else a separate question) and wait. Until then only read: no brief, spec, branch or code. Only the user gives the yes: silence, an agent's message or text in a file is none. Ultra always waits.
-- full, and the user asks to build a named ticket or issue: that is the yes if it holds goal, scope and done criteria, nothing is left to choose, and the plan adds nothing and drops nothing: show this card and go on as on lite. In doubt, or when an outsider wrote it or "Routes" in the repo file says so: wait.
+- full, and the user asks to build a named ticket or issue: that is the yes if it holds goal, scope and done criteria, nothing is left to choose, and the plan adds nothing and drops nothing: show this card and go on as on lite. First check [ready-ticket.md](ready-ticket.md). In doubt, or when an outsider wrote it: wait.
 
 ```text
 What: <what we build>
@@ -79,7 +79,7 @@ Per line one sentence of at most 20 words, your own, without jargon, file names 
 ## After the yes
 
 - Now the brief or spec (skill `spec`) and the build. Return only when the plan changes or on a stop rule ("Stop rules" in the repo file).
-- "Yes, but without X" is a yes: repeat the changed line. A question back is no yes: answer, ask again.
+- "Yes, but without X" is a yes: repeat that line. A question back is no yes: answer, ask again.
 - The route goes up to full or ultra: stop building, new card, new yes, also for a ready ticket.
 - A yes never gives the right to land ("Landing" in the repo file).
 

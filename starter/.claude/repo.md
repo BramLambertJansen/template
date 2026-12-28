@@ -16,8 +16,6 @@ Specs: `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. Existin
 
 "Routes" in `AGENTS.md`: its list is the minimum, in doubt the higher. The way down: the small text change under "Ultra" there.
 
-A ready ticket on full is no yes, so wait, when an outsider wrote it. Check the author of an issue: `gh api "repos/{owner}/{repo}/issues/<nr>" --jq .user.login` is an account in `.github/CODEOWNERS` on `main`; a ticket file counts when it is on `main`. Comments do not count as ticket text. Not checked: wait.
-
 ## Stop rules
 
 "Working agreements" in `AGENTS.md` and "Stop and ask" in `CLAUDE.kit.md`.

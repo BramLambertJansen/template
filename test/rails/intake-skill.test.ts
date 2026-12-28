@@ -265,15 +265,15 @@ describe('intake/AC-12: the worked-out request on full', () => {
 
   const sentences = (lines: string[]) => lines.flatMap((line) => line.split(/(?<=\.)\s+/));
   const ULTRA = [/\bultra\b/i, /\balways\b/i, /\bwaits?\b/i];
-  const OUTSIDER = [/\boutsider\b/i, /\brepo file\b/i, /\bwait/i];
+  const OUTSIDER = [/\boutsider\b/i, /\bwait/i];
   const NEW_YES = [/\bnew yes\b/i, /\bready ticket\b/i];
 
   test('intake/AC-12: one sentence says that ultra always waits, one sends an outsider to wait', () => {
     // The match itself: words spread over two sentences of a line are not enough.
     expect(naming(sentences(['Ultra always waits.']), ...ULTRA)).toHaveLength(1);
     expect(naming(sentences(['Ultra is risky. It always waits.']), ...ULTRA)).toHaveLength(0);
-    expect(naming(sentences(['An outsider (repo file): wait.']), ...OUTSIDER)).toHaveLength(1);
-    expect(naming(sentences(['An outsider: see the repo file. Then wait.']), ...OUTSIDER)).toHaveLength(0);
+    expect(naming(sentences(['An outsider: wait.']), ...OUTSIDER)).toHaveLength(1);
+    expect(naming(sentences(['An outsider is different. Then wait.']), ...OUTSIDER)).toHaveLength(0);
 
     expect(naming(sentences(card()), ...ULTRA)).not.toHaveLength(0);
     expect(naming(sentences(card()), ...OUTSIDER)).not.toHaveLength(0);
@@ -287,14 +287,43 @@ describe('intake/AC-12: the worked-out request on full', () => {
     expect(naming(prose(section(read(SKILL), '## After the yes')), ...NEW_YES)).not.toHaveLength(0);
   });
 
-  test.each([
-    [TEMPLATE_REPO_FILE, ['user.login', 'leerpunt.accounts', 'ownSkills', 'wait']],
-    [STARTER_REPO_FILE, ['user.login', 'CODEOWNERS', 'wait']],
-  ])('intake/AC-12: "Routes" of %s says how to check who wrote a ticket', (file, names) => {
-    const lacking = (text: string) => names.filter((name) => !text.includes(name));
-    for (const name of names) expect(lacking(names.filter((n) => n !== name).join(' '))).toStrictEqual([name]);
+  const READY = '.claude/skills/intake/ready-ticket.md';
 
-    expect(lacking(section(read(file), '## Routes'))).toStrictEqual([]);
+  test('intake/AC-12: one line of "Plan card" links ready-ticket.md', () => {
+    const links = (lines: string[]) => naming(lines, /\]\((\.\/)?ready-ticket\.md\)/);
+    expect(links(['see [the check](ready-ticket.md)'])).toHaveLength(1);
+    expect(links(['see ready-ticket.md'])).toHaveLength(0);
+
+    expect(links(card())).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: ready-ticket.md has the six labels in order', () => {
+    const LABELS = ['Who asks', 'Who wrote it', 'What it holds', 'Nothing to choose', 'Your plan', 'The work'];
+    const labels = (text: string) => [...text.matchAll(/^- \*\*([^*]+?):\*\*/gm)].map((match) => match[1]);
+    const sample = (names: string[]) => names.map((name) => `- **${name}:** x`).join('\n');
+    expect(labels(sample(LABELS))).toStrictEqual(LABELS);
+    expect(labels(sample(LABELS.slice(1)))).not.toStrictEqual(LABELS);
+    expect(labels(sample([...LABELS].reverse()))).not.toStrictEqual(LABELS);
+
+    expect(labels(read(READY))).toStrictEqual(LABELS);
+  });
+
+  test('intake/AC-12: ready-ticket.md names the conditions of the check', () => {
+    const NAMED: [RegExp, string][] = [
+      [/\blogin\b/i, 'login'],
+      [/`AGENTS\.md`/, '`AGENTS.md`'],
+      [/`main`/, '`main`'],
+      [/\bcomments\b/i, 'comments'],
+      [/\bskill\b.*\bmain session may land\b/i, 'a skill the main session may land'],
+      [/\bnew yes\b/i, 'new yes'],
+      [/\bone\b.*\b(not check(ed)?|unchecked)\b.*\bwait\b/i, 'one not checked: wait'],
+    ];
+    const lacking = (text: string) => NAMED.filter(([word]) => !word.test(text)).map(([, part]) => part);
+    for (const [, part] of NAMED) {
+      expect(lacking(NAMED.flatMap(([, p]) => (p === part ? [] : [p])).join('\n'))).toStrictEqual([part]);
+    }
+
+    expect(lacking(read(READY))).toStrictEqual([]);
   });
 
   test('intake/AC-12: the skill plan says that the request for a ready piece can be its yes', () => {
