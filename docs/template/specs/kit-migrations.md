@@ -121,6 +121,7 @@ A safety rule keeps its own line and gets none of these: `check:kit` names an ed
 1. **The build in version order fails** (new; now `set -e` ends the script without a word). The first `runner.sh gen` gets the same form as the second: it fails, or there is no dump. Exit code 1, no comparison, no second build:
    `✗ check:snapshot: the build in version order fails, so nothing is compared. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If a migration fails that is your own and not on main yet, repair it; <kit_case>.`
    It says "if", because the runner also fails without a migration being the cause, such as an image that cannot be pulled.
+   If this build leaves a non-empty `schema-error.txt`, the message says that every migration applied and the schema files could not be generated, repeats the generator error with a prefix on every line, and asks the author to fix its cause and commit.
 2. **The build in order of arrival fails**: the message of now, with `<kit_case>` as its last part. One change, in the template too: `If the failing migration is not on main yet` becomes `If the failing migration is your own and not on main yet`,
    because a migration of the kit in an update is not on main either.
 3. **The two schemas differ**: the message of now, with `<herstel>` as its last part. In the template it stays the same.

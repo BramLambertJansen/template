@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
 // template-update PR 2, AC-7, level 2 (docs/template/specs/template-update.md): scripts/check-snapshot.sh runs the second
@@ -420,4 +420,88 @@ test('kit-migrations/AC-31: in the starter two different schemas give the starte
   expect(result.stderr).toBe(
     `✗ check:snapshot: in order of arrival (first the existing migrations, then ${VROEG}, ${TUSSEN}) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; give an older migration of your own, not on main yet, a newer timestamp; ${STARTER_CASE}.\n`,
   );
+});
+
+const SCHEMA_ERROR_FILE = '.runner-output/gen/schema-error.txt';
+const SCHEMA_ERROR_HEADER =
+  '✗ check:snapshot: every migration applied, but the schema files could not be generated, so nothing is compared.';
+const SCHEMA_ERROR = 'Columns without a branded ID: public.notes.id';
+
+function installFailingGenerator(dir: string, message: string): void {
+  write(dir, 'fixture/schema-error.txt', message);
+  write(
+    dir,
+    'scripts/runner.sh',
+    `#!/bin/bash
+set -euo pipefail
+mkdir -p logs .runner-output/gen
+echo "$1" >> logs/runner-aanroepen
+cp fixture/gen/schema.snapshot.sql .runner-output/gen/schema.snapshot.sql
+cp fixture/schema-error.txt .runner-output/gen/schema-error.txt
+exit 1
+`,
+  );
+}
+
+describe.each([
+  { name: 'template', source: script, kitCase: TEMPLATE_CASE },
+  { name: 'starter', source: starterScript, kitCase: STARTER_CASE },
+])('schema generation errors in the $name', ({ source, kitCase }) => {
+  test('when the schema generator fails, check:snapshot says that every migration applied and repeats the error of the generator', () => {
+    const dir = fixture({ source, hernoemingen: REGELS });
+    installFailingGenerator(dir, SCHEMA_ERROR);
+
+    const result = run(dir);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe(
+      `${SCHEMA_ERROR_HEADER}\n  | ${SCHEMA_ERROR}\nFix the cause above and commit the fix.\n`,
+    );
+    expect(aanroepen(dir)).toStrictEqual(['gen']);
+  });
+
+  test('every line of the repeated error has a prefix, so none of them is a workflow command', () => {
+    const dir = fixture({ source });
+    installFailingGenerator(dir, 'first line\r\n\n::warning::test\rsecond line ##[warning]test');
+
+    const result = run(dir);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr.split('\n').slice(1, -2)).toStrictEqual([
+      '  | first line',
+      '  | ',
+      '  | ::warning::test',
+      '  | second line # #[warning]test',
+    ]);
+  });
+
+  test('when the runner fails without an error file of the generator, the message about the build in version order stays the same', () => {
+    const dir = fixture({ source });
+
+    const result = run(dir, 'gen');
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toBe(`runner: gen fails (simulated)\n${versionOrderMessage(kitCase)}\n`);
+
+    installFailingGenerator(dir, '');
+    const emptyFile = run(dir);
+
+    expect(emptyFile.status).toBe(1);
+    expect(emptyFile.stderr).toBe(`${versionOrderMessage(kitCase)}\n`);
+  });
+
+  test('an error file of an earlier run does not count', () => {
+    const dir = fixture({ source });
+    installFailingGenerator(dir, SCHEMA_ERROR);
+    expect(run(dir).status).toBe(1);
+    expect(readFileSync(path.join(dir, SCHEMA_ERROR_FILE), 'utf8')).toBe(SCHEMA_ERROR);
+    write(dir, 'scripts/runner.sh', RUNNER);
+
+    const result = run(dir, 'gen');
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toBe(`runner: gen fails (simulated)\n${versionOrderMessage(kitCase)}\n`);
+    expect(() => readFileSync(path.join(dir, SCHEMA_ERROR_FILE), 'utf8')).toThrow(/ENOENT/);
+  });
 });
