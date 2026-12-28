@@ -3542,6 +3542,16 @@
       "class": "document"
     },
     {
+      "literal": "(docs/ENVIRONMENT.md, Terugval)",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "→ see docs/ENVIRONMENT.md, Terugval.",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
       "literal": "'ac-sjabloon' ruleNames entry",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
