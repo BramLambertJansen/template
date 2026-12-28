@@ -59,7 +59,7 @@ export function selectTests({ diff, byPath, tests, runsAll }) {
   const run = naming.filter((file) => !ELSEWHERE.test(file));
   const wholeSuite = diff.changed.filter(runsAll);
   const passed = diff.changed.filter((file) => !runsAll(file));
-  const related = [...new Set([...passed, ...(byPath.tests ?? []), ...run])];
+  const related = [...new Set([...passed, ...byPath, ...run])];
   return { naming, run, notRun: [...new Set(elsewhere)].toSorted(), wholeSuite, related };
 }
 
@@ -163,11 +163,10 @@ export async function touchedTests(root, { run, print }) {
   for (const file of notRun) print(`not run here: ${file}`);
   if (wholeSuite.length > 0)
     print(`whole suite left to the pre-push and CI, not passed to Vitest: ${wholeSuite.join(', ')}`);
-  if (byPath.fout !== null) print(`touched-tests: ${byPath.fout}; its by-path tests are not chosen`);
   for (const file of chosen.run) print(`names a changed file: ${file}`);
   const opdracht = commando('test:unit', { format: [], lint: [], related });
   const code = opdracht === null ? 0 : run(opdracht);
-  return code === 0 && byPath.fout === null ? 0 : 1;
+  return code === 0 ? 0 : 1;
 }
 
 /** @param {{ command: string, args: string[] }} opdracht */

@@ -106,7 +106,7 @@ Existing texts and tests this changes (R-TEST-02; the main session changes them,
 - reviewer-signals/AC-3 and OV-4 (`docs/template/specs/reviewer-signals.md:65`, `:108`): the owner's approval of a
   circumvention is the approving review on the head (AC-11 here, owner, 20 December 2026), no longer "a PR comment or
   review"; `test/rails/reviewer-signals.test.ts:66` pins the old phrase and gets `approving review on the head`.
-- `test/scripts/fixtures/english-conversion/strings/l.json` keeps the new Dutch parser literals (`Omzeiling: geen`, the
+- `test/scripts/fixtures/english-conversion/strings/l.json` (withdrawn) keeps the new Dutch parser literals (`Omzeiling: geen`, the
   `meting.mjs` import paths), so the part L strings test stays green.
 - signal-answers/AC-15 to AC-17 (OV-11, 22 December 2026): `Circumvention: none` no longer answers the unmeasured value. In
   `test/hooks/signal-not-measured.test.ts` two refused cases become accepted ones; in

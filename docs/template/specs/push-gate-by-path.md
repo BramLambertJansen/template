@@ -48,7 +48,6 @@ n/a — no external service.
 ## Reuse and UX
 
 - Reused: `vergelijkingsbasis()`, the fallback to the whole `gate:fast`, the existing tests. No new command, no dependency.
-- Text, verbatim, on an unreadable fixture: `gate:push: whole gate:fast (<fixture path> is unreadable)`.
 - States, focus order and keyboard: n/a, no UI.
 
 ### How it works (binding)
@@ -62,22 +61,13 @@ check and the limit of 500 look at every changed path, deleted ones too: deletin
 A path that starts with `-` gets `./` in front, so Vitest never reads a file name as an option (its parser takes paths behind
 `--` out of the list). A test file passed to `related` runs itself. The base is no longer an argument.
 
-**By-path tests**, each only when the test file exists. The lists are read from the fixtures at push time and never copied
-into the script, so a fixture or class that another PR changes needs no edit here.
+**By-path tests**, each only when the test file exists.
 
 1. A path is added: `test/scripts/starter-classes.test.ts`.
-2. For each existing `test/scripts/english-strings-<letter>.test.ts`: that one test, when `strings/<letter>.json` names a
-   changed path in `files`, `kept[].file`, `deferred[].file` or `removed[].file`, or when a changed path is a fixture of that
-   letter: `strings/<letter>.json` or `strings/<letter>-*` (today `v-doctor.json`, `z-form-en.yml`, `z-form-nl.yml`).
-3. `test/docs/rulebook-english.test.ts` and every `test/docs/english-docs-*.test.ts`, when a changed path
-   - has a verbatim file `rulebook/verbatim/<path with / as __>.json`,
-   - is under `rulebook/` or `docs/` of the fixtures, or
-   - is `docs/roadmap-archief.md` or `CHANGELOG.md`, the two guarded docs without a verbatim file
-     (`test/docs/english-docs-history.test.ts:21`, `test/docs/english-docs-changelog.test.ts:21`).
+2. Withdrawn by ADR 0132: the test of a strings part.
+3. Withdrawn by ADR 0132: the test of the rulebook and the tests of the docs parts.
 4. `src/web/features/design-system/toolbox.test.tsx`, when a changed path is under `src/core/web/ui/` or `src/web/ui/` and is no
    test. A new component that nothing imports yet is invisible to the import graph.
-
-The fixture paths in 2 and 3 are relative to `test/scripts/fixtures/english-conversion/`.
 
 5. **No stale component list.** `catalogusIndex` (`scripts/kit/catalogus-index.ts`) fills `src/web/ui/component-metadata.ts`
    from other files, while Vitest's module cache keys on that module's own text. The plugin gets a `configureVitest` hook
@@ -87,59 +77,54 @@ The fixture paths in 2 and 3 are relative to `test/scripts/fixtures/english-conv
 **Modules.** The rules are in the new `scripts/kit/push-by-path.mjs`, the rest stays in `scripts/kit/gate-push.mjs`:
 
 ```ts
-// push-by-path.mjs. `tests` is sorted and without duplicates; `fout` is the whole reason, `<fixture path> is unreadable`.
-byPathTests(root: string, diff: { changed: readonly string[]; added: readonly string[] }):
-  { tests: string[]; fout: null } | { tests: null; fout: string }
+// push-by-path.mjs. Sorted and without duplicates.
+byPathTests(root: string, diff: { changed: readonly string[]; added: readonly string[] }): string[]
 // gate-push.mjs
 type Diff = { changed: string[]; existing: string[]; added: string[] }; // changed = every path, existing = without deleted
 type Plan = { volledig: true; reden: string } | { volledig: false; format: string[]; lint: string[]; related: string[] };
 diffUitGit(uitvoer: string): Diff // replaces namenUitDiff; the output of git diff -z --name-status --no-renames
-plan(diff: Diff, byPath: ReturnType<typeof byPathTests>): Plan // related = changed, then the by-path tests, each once
+plan(diff: Diff, byPath: readonly string[]): Plan // related = changed, then the by-path tests, each once
 planVoor(root: string, basis: string): Plan | null // git diff in root, byPathTests, plan; null when git fails
 commando(script: string, files: { format; lint; related }): { command: string; args: string[] } | null
 ```
 
-`draaiPoort` prints `gate:push: whole gate:fast (<reden>)`, as today. A steering file or the limit wins over an unreadable fixture.
+`draaiPoort` prints `gate:push: whole gate:fast (<reden>)`, as today.
 
 ## Acceptance criteria
 
 - **push-gate-by-path/AC-1** — Given a diff that adds a path, when the by-path tests are chosen, then `test/scripts/starter-classes.test.ts` is one of them; with only changed or deleted paths it is not. Test: `test/scripts/push-by-path.test.ts`
-- **push-gate-by-path/AC-2** — Given a changed path that a strings fixture names in `files`, `kept`, `deferred` or `removed` (one case per list), then the test of that letter is chosen, and no strings part whose fixture does not name it. Test: `test/scripts/push-by-path.test.ts`
-- **push-gate-by-path/AC-3** — Given a changed `strings/<letter>.json`, `strings/v-doctor.json` or `strings/z-form-en.yml`, then the test of that letter (`v`, `z`) is chosen. Test: `test/scripts/push-by-path.test.ts`
-- **push-gate-by-path/AC-4** — Given a real git repository in which the branch deletes a file that a strings fixture lists, then `planVoor` chooses the test of that letter, while the format and lint lists do not hold the old path; for a rename (a second case) the new path also counts as added, so the test of AC-1 is chosen too. Test: `test/scripts/gate-push.test.ts`
-- **push-gate-by-path/AC-5** — Given a changed or deleted path that has a verbatim file, then `rulebook-english.test.ts` and all existing `english-docs-*.test.ts` files are chosen. Test: `test/scripts/push-by-path.test.ts`
-- **push-gate-by-path/AC-6** — Given a changed file under the fixture folders `rulebook/` or `docs/`, a changed `docs/roadmap-archief.md` or a changed `CHANGELOG.md` (one case each), then the same set as in AC-5 is chosen. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-2** — Withdrawn by ADR 0132 (rules 2 and 3 went with the part tests). Was: Given a changed path that a strings fixture names in `files`, `kept`, `deferred` or `removed` (one case per list), then the test of that letter is chosen, and no strings part whose fixture does not name it. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-3** — Withdrawn by ADR 0132 (rules 2 and 3 went with the part tests). Was: Given a changed `strings/<letter>.json`, `strings/v-doctor.json` or `strings/z-form-en.yml`, then the test of that letter (`v`, `z`) is chosen. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-4** — Changed by ADR 0132 (the strings parts went). Given a real git repository in which the branch deletes a file, then `planVoor` passes the old path to `vitest related`, while the format and lint lists do not hold it; for a rename (a second case) the new path also counts as added, so the test of AC-1 is chosen too. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-5** — Withdrawn by ADR 0132 (rules 2 and 3 went with the part tests). Was: Given a changed or deleted path that has a verbatim file, then `rulebook-english.test.ts` and all existing `english-docs-*.test.ts` files are chosen. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-6** — Withdrawn by ADR 0132 (rules 2 and 3 went with the part tests). Was: Given a changed file under the fixture folders `rulebook/` or `docs/`, a changed `docs/roadmap-archief.md` or a changed `CHANGELOG.md` (one case each), then the same set as in AC-5 is chosen. Test: `test/scripts/push-by-path.test.ts`
 - **push-gate-by-path/AC-7** — Given a new, nowhere imported component file under `src/core/web/ui/` or `src/web/ui/` (one case each), then the toolbox test is chosen; a changed `*.test.tsx` there does not choose it. Test: `test/scripts/push-by-path.test.ts`
-- **push-gate-by-path/AC-8** — Given a repository without the test files of rules 1 to 4, when paths change that match every rule, then the list is empty and there is no fallback. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-8** — Given a repository without the test files of the rules, when paths change that match every rule, then the list is empty and there is no fallback. Test: `test/scripts/push-by-path.test.ts`
 - **push-gate-by-path/AC-9** — Given a changed file that no rule matches, then the `test:unit` command is `vitest related` with exactly the changed paths and no by-path test. Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-10** — Given no changed file, when the `test:unit` arguments run in the real Vitest, then no test runs and the exit code is 0. Test: `test/scripts/gate-push.test.ts`
-- **push-gate-by-path/AC-11** — Given an existing strings part test whose fixture is missing or is no valid JSON, when any file changed, then `planVoor` gives the whole `gate:fast` with the reason `<fixture path> is unreadable`. Test: `test/scripts/gate-push.test.ts`
-- **push-gate-by-path/AC-12** — Given a strings fixture that is valid JSON but has no `files` list of strings, or an entry in `kept`, `deferred` or `removed` without a `file` text, then the result is the same as in AC-11; an absent `kept`, `deferred` or `removed` is valid. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-11** — Withdrawn by ADR 0132 (no rule reads a fixture any more). Was: Given an existing strings part test whose fixture is missing or is no valid JSON, when any file changed, then `planVoor` gives the whole `gate:fast` with the reason `<fixture path> is unreadable`. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-12** — Withdrawn by ADR 0132 (no rule reads a fixture any more). Was: Given a strings fixture that is valid JSON but has no `files` list of strings, or an entry in `kept`, `deferred` or `removed` without a `file` text, then the result is the same as in AC-11; an absent `kept`, `deferred` or `removed` is valid. Test: `test/scripts/push-by-path.test.ts`
 - **push-gate-by-path/AC-13** — Given a change to `scripts/kit/push-by-path.mjs`, then the plan is the whole `gate:fast`. Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-14** — Given the old state of lesson #1659, a clone of this repository with a new `e2e/files-extra.spec.ts` (example) that has no class, when the chosen `test:unit` arguments run, then Vitest is red with `"classes" gives no class: e2e/files-extra.spec.ts`. Test: `test/scripts/gate-push.test.ts`
-- **push-gate-by-path/AC-15** — Given the old state of lesson #1577, a clone of this repository with one changed string that a strings fixture keeps as `parsed-dutch`, when the chosen `test:unit` arguments run, then Vitest is red with `kept parsed-dutch entry gone`. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-15** — Withdrawn by ADR 0132 (rules 2 and 3 went with the part tests). Was: Given the old state of lesson #1577, a clone of this repository with one changed string that a strings fixture keeps as `parsed-dutch`, when the chosen `test:unit` arguments run, then Vitest is red with `kept parsed-dutch entry gone`. Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-16** — Given the plugin `catalogusIndex`, when Vitest calls its `configureVitest` hook, then the registered generator returns `false` for `src/web/ui/component-metadata.ts`, also with a query behind the id, and `undefined` for another module. Test: `test/scripts/catalogus-index.test.ts`
 - **push-gate-by-path/AC-17** — Given a Vitest run with the plugin that filled its module cache, when a component is added and the same run starts again with that cache, then the second run sees the new component. Test: `test/scripts/catalogus-index.test.ts`
-- **push-gate-by-path/AC-18** — Given the fixtures of this repository, when any path changes, then `byPathTests` reads them all without `fout`, so no push falls back on a real fixture. Test: `test/scripts/push-by-path.test.ts`
+- **push-gate-by-path/AC-18** — Withdrawn by ADR 0132 (no rule reads a fixture any more). Was: Given the fixtures of this repository, when any path changes, then `byPathTests` reads them all without `fout`, so no push falls back on a real fixture. Test: `test/scripts/push-by-path.test.ts`
 - **push-gate-by-path/AC-19** — Given a deleted file that steers every check, such as one under `rails/eslint/`, then the plan is the whole `gate:fast`; deleted paths also count for the limit of 500 (a second case). Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-20** — Given a by-path test that is itself changed and is chosen by more than one path, then the command holds it once. Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-21** — Given a changed file whose name starts with `-`, such as `--testNamePattern=x`, then the `test:unit` command holds it as `./--testNamePattern=x`. Test: `test/scripts/gate-push.test.ts`
 - **push-gate-by-path/AC-22** — Given a base that git cannot read, then `planVoor` gives `null`, so the whole `gate:fast` runs. Test: `test/scripts/gate-push.test.ts`
-- **push-gate-by-path/AC-23** — Given a steering file or more than 500 changed paths (one case each) and an unreadable fixture, then the reason names the steering file or the number, not the fixture. Test: `test/scripts/gate-push.test.ts`
+- **push-gate-by-path/AC-23** — Withdrawn by ADR 0132 (no rule reads a fixture any more). Was: Given a steering file or more than 500 changed paths (one case each) and an unreadable fixture, then the reason names the steering file or the number, not the fixture. Test: `test/scripts/gate-push.test.ts`
 
-AC-14 and AC-15 hold only in the template: elsewhere (`inTemplate` false) they check nothing and are not skipped, like the
-strings parts. They run Vitest directly in a `git clone --shared` with
-linked packages, an own module cache (`VITEST_FS_MODULE_CACHE_PATH`) and a test timeout of 180 s (about 20 s together when nothing else runs); the clone needs the full history,
-because a strings part reads its base commit.
+AC-14 holds only in the template: elsewhere (`inTemplate` false) it checks nothing and is not skipped. It runs Vitest
+directly in a `git clone --shared` with linked packages, an own module cache (`VITEST_FS_MODULE_CACHE_PATH`) and a test
+timeout of 180 s.
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A path matches several rules, or a by-path test is itself changed | every test once in the command (AC-20) | n/a |
-| A strings fixture is deleted but its test stays | AC-11: whole `gate:fast` | n/a |
-| A strings fixture and its test are both deleted | nothing chosen for that letter (AC-8) | n/a |
-| A sweep over many files touches many strings parts | all those parts run, which can take over a minute (named in the PR for the owner) | n/a |
 | `git diff` fails, no base, more than 500 files, a file that steers every check | whole `gate:fast`, as today | n/a |
 | Uncommitted changes when `gate:push` is started by hand | they no longer choose tests: `--changed` counted them, the diff to `HEAD` does not, just as for format and lint | n/a |
 | `vite.config.ts` or a nested `package.json` changes | the whole unit suite, as today: Vitest's `forceRerunTriggers` also hold for `related` | n/a |

@@ -1,13 +1,18 @@
 // Tests for deel B of docs/template/specs/english-conversion-tools.md: the span lexer, the unit extractor, the closed
-// exception list, the per-directory count, the shadow runner `check-language` and its CLI (AC-6, AC-7, AC-8, AC-24,
-// AC-25). The API is pinned in the header of check-language-kit.ts. Dutch test data lives only in the fixtures under
-// test/scripts/fixtures/english-conversion/language/ (spec "Rules for every part").
+// exception list and the per-directory count (AC-6, AC-7), and for the check on new Dutch of
+// docs/template/specs/english-part-tests-retired.md (AC-1 to AC-16, AC-24, AC-25). The API is pinned in the header of
+// check-language-kit.ts. The Dutch data of the first group lives in the fixtures under test/scripts/fixtures/english-conversion/language/ (spec "Rules for every part").
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { GIT_ENV } from '../support/git-env.ts';
 import {
   FIXTURES,
   GATES_APP_MIN,
+  ROOT,
+  tempDir,
   cleanup,
   corpusLines,
   gitOut,
@@ -17,7 +22,6 @@ import {
   loadDetector,
   loadLexer,
   makeRepo,
-  recordingReader,
   runCli,
   type ExceptionEntry,
   type Unit,
@@ -58,6 +62,13 @@ const tuple = (from: string, to: string): [string, string] => [from, to];
 const total = (counts: Record<string, number>): number => Object.values(counts).reduce((sum, n) => sum + n, 0);
 /** One Dutch comment unit per repetition. */
 const dutchComments = (n: number): string => samples.ts.repeat(n);
+/** What the check finds in the range of a repository: `<file>: +<new texts>` per finding. */
+async function found(repo: string): Promise<string[]> {
+  const { checkLanguage } = await loadCheckLanguage();
+  const result = await checkLanguage(repo);
+  expect(result.error).toBeNull();
+  return result.findings.map(({ file, fresh }) => `${file}: +${String(fresh.length)}`);
+}
 
 describe('english-conversion-tools/AC-6: span lexer and unit extractor', () => {
   test('english-conversion-tools/AC-6: the lexer emits comments, strings, regexes and template parts with their line', async () => {
@@ -280,8 +291,8 @@ describe('english-conversion-tools/AC-39: counting rules of the shadow adjustmen
     expect(total(mod.perDirectory(repo))).toBe(0);
   });
 
-  test('english-conversion-tools/AC-39: the shadow runner applies the same rules to a range', async () => {
-    const mod = await loadCheckLanguage();
+  // CHANGED (english-part-tests-retired, ADR 0132): the check reports per file, no longer per directory.
+  test('english-conversion-tools/AC-39: the check applies the same rules to a range', async () => {
     const repo = makeRepo({
       base: {},
       head: {
@@ -294,174 +305,12 @@ describe('english-conversion-tools/AC-39: counting rules of the shadow adjustmen
         },
       },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: ['src/api: +1 (Dutch units in changed files)'] });
+    expect(await found(repo)).toEqual(['src/api/note.ts: +1']);
   });
 });
 
-describe('english-conversion-tools/AC-8: shadow runner check-language', () => {
-  const hit = (dir: string, n: number): string => `${dir}: +${String(n)} (Dutch units in changed files)`;
-
-  test('english-conversion-tools/AC-8: a head that adds one Dutch line in src/web gives exactly one hit', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({ base: {}, head: { write: { 'src/web/note.ts': samples.ts } } });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hit('src/web', 1)] });
-  });
-
-  test('english-conversion-tools/AC-8: hits are per directory, sorted by directory name, and a root file counts under a dot', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      base: {},
-      head: {
-        write: {
-          'src/web/c.ts': samples.ts,
-          'src/api/b.ts': dutchComments(2),
-          'scripts/kit/a.ts': samples.ts,
-          'README.md': samples.md,
-        },
-      },
-    });
-    expect(await mod.checkLanguage(repo)).toEqual({
-      treffers: [hit('.', 1), hit('scripts/kit', 1), hit('src/api', 2), hit('src/web', 1)],
-    });
-  });
-
-  test('english-conversion-tools/AC-8: a renamed file carries its count, inside a directory and across directories', async () => {
-    const mod = await loadCheckLanguage();
-    const within = makeRepo({
-      base: { 'src/web/old-name.ts': samples.ts },
-      head: { rename: [['src/web/old-name.ts', 'src/web/new-name.ts']] },
-    });
-    expect(await mod.checkLanguage(within)).toEqual({ treffers: [] });
-    const across = makeRepo({
-      base: { 'src/web/moved.ts': samples.ts },
-      head: { rename: [['src/web/moved.ts', 'src/api/moved.ts']] },
-    });
-    expect(await mod.checkLanguage(across)).toEqual({ treffers: [] });
-  });
-
-  test('english-conversion-tools/AC-8: a renamed file that gains a Dutch line is a hit of the difference only', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      base: { 'src/web/moved.ts': samples.ts },
-      head: { rename: [['src/web/moved.ts', 'src/api/moved.ts']], write: { 'src/api/moved.ts': dutchComments(2) } },
-    });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hit('src/api', 1)] });
-  });
-
-  test('english-conversion-tools/AC-8: a drop or a deleted file gives no hit, and a drop does not hide a rise elsewhere', async () => {
-    const mod = await loadCheckLanguage();
-    const dropped = makeRepo({
-      base: { 'src/web/note.ts': samples.ts, 'src/api/gone.ts': samples.ts },
-      head: { write: { 'src/web/note.ts': samples.english }, remove: ['src/api/gone.ts'] },
-    });
-    expect(await mod.checkLanguage(dropped)).toEqual({ treffers: [] });
-    const mixed = makeRepo({
-      base: { 'src/web/note.ts': samples.ts },
-      head: { write: { 'src/web/note.ts': samples.english, 'scripts/kit/new.ts': samples.ts } },
-    });
-    expect(await mod.checkLanguage(mixed)).toEqual({ treffers: [hit('scripts/kit', 1)] });
-  });
-
-  test('english-conversion-tools/AC-8: a rename from an exception entry into a counted directory is a hit of the full count', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      base: { 'docs/reviews/x.md': samples.md },
-      head: { rename: [['docs/reviews/x.md', 'docs/operations/x.md']] },
-    });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hit('docs/operations', 1)] });
-  });
-
-  test('english-conversion-tools/AC-8: a rename from a counted directory into an exception entry gives no hit', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      base: { 'docs/operations/x.md': samples.md },
-      head: { rename: [['docs/operations/x.md', 'docs/reviews/x.md']] },
-    });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
-  });
-
-  test('english-conversion-tools/AC-8: a changed file with a non-ASCII name is counted', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({ base: {}, head: { write: { 'src/web/café.ts': samples.ts } } });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hit('src/web', 1)] });
-  });
-
-  test('english-conversion-tools/AC-8: without a merge-base it returns a hit, never a skip and never an exception', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({ origin: false, base: {}, head: { write: { 'src/web/note.ts': samples.ts } } });
-    const result = await mod.checkLanguage(repo);
-    expect(result).toEqual({ treffers: ['check-language: no merge-base'] });
-    expect(Object.keys(result)).toEqual(['treffers']);
-  });
-});
-
-describe('english-conversion-tools/AC-24: the shadow runner reads only the changed paths', () => {
-  const base = {
-    'src/web/a.ts': 'export const a = 1;\n',
-    'src/api/old-b.ts': samples.ts,
-    'src/web/untouched.ts': samples.ts,
-    'docs/untouched.md': samples.md,
-  };
-  const head = {
-    write: { 'src/web/a.ts': `${samples.ts}export const a = 1;\n`, 'docs/c.md': samples.md },
-    rename: [tuple('src/api/old-b.ts', 'src/api/new-b.ts')],
-  };
-
-  test('english-conversion-tools/AC-24: with 3 changed files it reads exactly those paths on the sides that exist', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({ base, head });
-    const baseSha = gitOut(repo, 'merge-base', 'refs/remotes/origin/main', 'HEAD');
-    const headSha = gitOut(repo, 'rev-parse', 'HEAD');
-    const { readBlob, calls } = recordingReader(repo);
-    const result = await mod.checkLanguage(repo, { readBlob });
-    // a.ts gained one Dutch line, docs/c.md is a new Dutch paragraph, the rename carries its count.
-    expect(result).toEqual({
-      treffers: ['docs: +1 (Dutch units in changed files)', 'src/web: +1 (Dutch units in changed files)'],
-    });
-    const side = (ref: string): string =>
-      ref === baseSha ? 'base' : ref === 'HEAD' || ref === headSha ? 'head' : `other(${ref})`;
-    const reads = new Set(calls.map((call) => `${side(call.ref)}:${call.file}`));
-    const required = [
-      'base:src/web/a.ts',
-      'head:src/web/a.ts',
-      'base:src/api/old-b.ts',
-      'head:src/api/new-b.ts',
-      'head:docs/c.md',
-    ];
-    const optional = ['base:docs/c.md'];
-    for (const read of required)
-      expect(reads.has(read), `${read} was not read; reads: ${[...reads].join(', ')}`).toBe(true);
-    const unexpected = [...reads].filter((read) => !required.includes(read) && !optional.includes(read));
-    expect(unexpected, 'files read that are not changed paths (or a wrong side)').toEqual([]);
-  });
-
-  test('english-conversion-tools/AC-24: the CLI still counts every tracked file, changed or not', () => {
-    const repo = makeRepo({
-      base: { 'src/web/old1.ts': samples.ts, 'src/web/old2.ts': samples.ts },
-      head: { write: { 'src/web/new.ts': samples.ts } },
-    });
-    const run = runCli(repo);
-    expect(run.output).toContain('src/web: 2 -> 3 (Dutch units)');
-    expect(run.status).toBe(1);
-  });
-
-  test('english-conversion-tools/AC-24: the CLI exits 0 when no directory rose', () => {
-    const repo = makeRepo({
-      base: { 'src/web/old1.ts': samples.ts },
-      head: { write: { 'src/web/other.ts': samples.english } },
-    });
-    const run = runCli(repo);
-    expect(run.output).not.toContain(' -> ');
-    expect(run.status).toBe(0);
-  });
-
-  test('english-conversion-tools/AC-24: the CLI without a merge-base names the base it needs and does not exit 0', () => {
-    const repo = makeRepo({ origin: false, base: {}, head: { write: { 'src/web/note.ts': samples.ts } } });
-    const run = runCli(repo);
-    expect(run.output).toContain('check:language: no base, run against origin/main');
-    expect(run.status).not.toBe(0);
-  });
-});
+// REMOVED with owner approval (ADR 0132, 27 December 2026): english-conversion-tools/AC-8, AC-24 and AC-25, the shadow
+// runner per directory. english-part-tests-retired/AC-1 to AC-16 and AC-24 below cover the check that replaced it.
 
 // Part A of docs/template/specs/english-conversion-comments.md: comment units for `.sql`, the `#` files, `.css` and
 // `.html` (AC-5, AC-29; "Check rules" rules 6 and 7). Dutch samples in fixtures/english-conversion/language/comment-samples.json.
@@ -476,7 +325,6 @@ interface CommentSamples {
   englishHtml: string;
 }
 const commentSamples = unsafeCast<CommentSamples>(languageJson('comment-samples.json'), 'fixture shape');
-const hitOf = (dir: string, n: number): string => `${dir}: +${String(n)} (Dutch units in changed files)`;
 const lines = (...items: string[]): string => `${items.join('\n')}\n`;
 const workflow = (comment: string): string => lines(comment, 'name: check', 'on: push');
 const pgtap = (comment: string): string => lines('select plan(1);', comment, "select ok(true, 'rows');");
@@ -544,8 +392,8 @@ describe('english-conversion-comments/AC-5: comment units for .sql and the `#` f
     expect(mod.perDirectory(repo)['.github/workflows']).toBe(1);
   });
 
-  test('english-conversion-comments/AC-5: a branch that changes no comment reports no directory', async () => {
-    const mod = await loadCheckLanguage();
+  // CHANGED (english-part-tests-retired, ADR 0132): the cases on a range expect the finding per file.
+  test('english-conversion-comments/AC-5: a branch that changes no comment reports nothing', async () => {
     const repo = makeRepo({
       base: {
         '.github/workflows/ci.yml': workflow(commentSamples.dutchHash),
@@ -557,27 +405,25 @@ describe('english-conversion-comments/AC-5: comment units for .sql and the `#` f
         },
       },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
+    expect(await found(repo)).toEqual([]);
   });
 
-  test('english-conversion-comments/AC-5: a changed .yml file that gains a Dutch comment raises its directory by 1', async () => {
-    const mod = await loadCheckLanguage();
+  test('english-conversion-comments/AC-5: a changed .yml file that gains a Dutch comment is a finding of 1', async () => {
     const repo = makeRepo({
       base: { '.github/workflows/ci.yml': workflow(commentSamples.englishHash) },
       head: {
         write: { '.github/workflows/ci.yml': `${commentSamples.dutchHash}\n${workflow(commentSamples.englishHash)}` },
       },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('.github/workflows', 1)] });
+    expect(await found(repo)).toEqual(['.github/workflows/ci.yml: +1']);
   });
 
-  test('english-conversion-comments/AC-5: a changed .sql file that gains a Dutch comment raises its directory by 1', async () => {
-    const mod = await loadCheckLanguage();
+  test('english-conversion-comments/AC-5: a changed .sql file that gains a Dutch comment is a finding of 1', async () => {
     const repo = makeRepo({
       base: { 'db/tests/a.sql': pgtap(commentSamples.englishSql) },
       head: { write: { 'db/tests/a.sql': `${commentSamples.dutchSql}\n${pgtap(commentSamples.englishSql)}` } },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('db/tests', 1)] });
+    expect(await found(repo)).toEqual(['db/tests/a.sql: +1']);
   });
 
   test('english-conversion-comments/AC-5: a translated Dutch comment lowers its directory and is not reported', async () => {
@@ -594,7 +440,7 @@ describe('english-conversion-comments/AC-5: comment units for .sql and the `#` f
         },
       },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
+    expect(await found(repo)).toEqual([]);
     const before = mod.perDirectory(repo, { ref: 'refs/remotes/origin/main' });
     const after = mod.perDirectory(repo, { ref: 'HEAD' });
     expect(before).toMatchObject({ '.github/workflows': 1, 'db/tests': 1 });
@@ -614,61 +460,24 @@ describe('english-conversion-comments/AC-29: comment units for .css and .html', 
     expect(commentLines('src/web/index.html', html)).toEqual([1, 3, 5]);
   });
 
-  test('english-conversion-comments/AC-29: a Dutch comment added to a .css file raises its directory', async () => {
-    const mod = await loadCheckLanguage();
+  // CHANGED (english-part-tests-retired, ADR 0132): the finding is per file.
+  test('english-conversion-comments/AC-29: a Dutch comment added to a .css file is a finding', async () => {
     const rule = ':root { --accent: #0a7; }';
     const repo = makeRepo({
       base: { 'src/web/styles/theme.css': lines(commentSamples.englishCss, rule) },
       head: { write: { 'src/web/styles/theme.css': lines(commentSamples.englishCss, commentSamples.dutchCss, rule) } },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('src/web', 1)] });
+    expect(await found(repo)).toEqual(['src/web/styles/theme.css: +1']);
   });
 
-  test('english-conversion-comments/AC-29: a Dutch comment added to an .html file raises its directory', async () => {
-    const mod = await loadCheckLanguage();
+  test('english-conversion-comments/AC-29: a Dutch comment added to an .html file is a finding', async () => {
     const repo = makeRepo({
       base: { 'src/web/index.html': lines(commentSamples.englishHtml, '<p>x</p>') },
       head: {
         write: { 'src/web/index.html': lines(commentSamples.englishHtml, commentSamples.dutchHtml, '<p>x</p>') },
       },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('src/web', 1)] });
-  });
-});
-
-describe('english-conversion-tools/AC-25: not the template', () => {
-  test('english-conversion-tools/AC-25: in an app a head that adds Dutch lines gives no hit and no error', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      gates: GATES_APP_MIN,
-      keywords: false,
-      base: {},
-      head: { write: { 'src/web/note.ts': dutchComments(3) } },
-    });
-    await expect(mod.checkLanguage(repo)).resolves.toEqual({ treffers: [] });
-  });
-
-  test('english-conversion-tools/AC-25: a repository without .claude/gates.json counts as an app', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      gates: null,
-      keywords: false,
-      base: {},
-      head: { write: { 'src/web/note.ts': samples.ts } },
-    });
-    await expect(mod.checkLanguage(repo)).resolves.toEqual({ treffers: [] });
-  });
-
-  test('english-conversion-tools/AC-25: in an app without a merge-base the runner still returns no hit', async () => {
-    const mod = await loadCheckLanguage();
-    const repo = makeRepo({
-      gates: GATES_APP_MIN,
-      keywords: false,
-      origin: false,
-      base: {},
-      head: { write: { 'src/web/note.ts': samples.ts } },
-    });
-    await expect(mod.checkLanguage(repo)).resolves.toEqual({ treffers: [] });
+    expect(await found(repo)).toEqual(['src/web/index.html: +1']);
   });
 });
 
@@ -760,24 +569,23 @@ describe('english-conversion-strings/AC-6: string units for the `#` files and te
     expect(await oneUnit('scripts/kit/templates/route.ts.tmpl', source, nlBody)).toEqual([{ kind: 'string', line: 2 }]);
   });
 
-  test('english-conversion-strings/AC-6: a Dutch value added to a changed .sh file raises its directory in checkLanguage', async () => {
-    const mod = await loadCheckLanguage();
+  // CHANGED (english-part-tests-retired, ADR 0132): the finding is per file.
+  test('english-conversion-strings/AC-6: a Dutch value added to a changed .sh file is a finding', async () => {
     const base = lines('#!/usr/bin/env bash', 'echo "Building the app"');
     const repo = makeRepo({
       base: { 'scripts/kit/build.sh': base },
       head: { write: { 'scripts/kit/build.sh': `${base}MESSAGE="${nlValue}"\n` } },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('scripts/kit', 1)] });
+    expect(await found(repo)).toEqual(['scripts/kit/build.sh: +1']);
   });
 
   test('english-conversion-strings/AC-6: a changed .sh file whose Dutch echo was already there raises nothing (both sides counted alike)', async () => {
-    const mod = await loadCheckLanguage();
     const base = lines('#!/usr/bin/env bash', `echo "${nlEcho}"`, 'exit 0');
     const repo = makeRepo({
       base: { 'scripts/kit/build.sh': base },
       head: { write: { 'scripts/kit/build.sh': base.replace('exit 0', 'exit 1') } },
     });
-    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
+    expect(await found(repo)).toEqual([]);
   });
 });
 
@@ -840,5 +648,485 @@ describe('english-conversion-strings/AC-6: string units of a .sql file skip comm
       { text: "it's", line: 1 },
       { text: '', line: 1 },
     ]);
+  });
+});
+
+// --- the check on new Dutch (spec english-part-tests-retired, ADR 0132) ---------------------------------------------------
+// Dutch sample sentences live in strings of this test file, which the check does not count.
+type Run = ReturnType<typeof runCli>;
+const PR = { GITHUB_EVENT_NAME: 'pull_request' };
+
+/** The CLI with only the environment that `env` names: the job around this test has its own event name and PR body. */
+function cli(repo: string, args: readonly string[], env: Readonly<Record<string, string>>): Run {
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/check-language-cli.mjs'), ...args], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...GIT_ENV, PATH: process.env['PATH'] ?? '/usr/bin:/bin', HOME: repo, ...env },
+    timeout: 60_000,
+  });
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+/** `pnpm check:language` on a pull request, with this PR body. */
+const check = (repo: string, body?: string): Run => cli(repo, [], body === undefined ? PR : { ...PR, PR_BODY: body });
+const finding = (file: string, added: number, gone: number): string =>
+  `check:language: ${file}: ${String(added)} new Dutch text(s), ${String(gone)} gone`;
+const ASK =
+  'check:language: write it in English, or name why it stays in the PR body on a line that starts with Dutch-kept: and gives the reason';
+const WARNING = '⚠ check:language: new Dutch in docs/a.md; pnpm check:language lists it';
+const DECLARED = 'check:language: the PR body declares it with a Dutch-kept: line';
+const outputLines = (run: Run): string[] => run.output.split('\n');
+const findingLines = (run: Run): string[] => outputLines(run).filter((line) => line.includes(' new Dutch text(s), '));
+/** The listed texts of one file as `<line> <text>`. */
+const listed = (run: Run, file: string): string[] =>
+  outputLines(run).flatMap((line) => {
+    if (!line.startsWith(`  ${file}:`)) return [];
+    const match = /^(\d+): (.*)$/.exec(line.slice(file.length + 3));
+    return match === null ? [line] : [`${match[1] ?? ''} ${(match[2] ?? '').trim()}`];
+  });
+
+/** Red on a pull request with exactly these findings (in any order) and the ask once. */
+function expectFindings(run: Run, findings: readonly string[]): void {
+  expect(findingLines(run).toSorted(), run.output).toEqual(findings.toSorted());
+  expect(
+    outputLines(run).filter((line) => line === ASK),
+    run.output,
+  ).toHaveLength(1);
+  expect(run.status, run.output).toBe(1);
+}
+
+/** Green with the clean line; `changed` is the number of changed files when the case pins it. */
+function expectClean(run: Run, changed?: number): void {
+  const count = changed === undefined ? String.raw`\d+` : String(changed);
+  const line = String.raw`^✓ check:language: no new Dutch in ${count} changed file\(s\)$`;
+  expect(run.output).toMatch(new RegExp(line, 'm'));
+  expect(findingLines(run), run.output).toEqual([]);
+  expect(run.status, run.output).toBe(0);
+}
+
+const NL_A = 'De eigenaar keurt elke wijziging goed voordat de samenvoeging plaatsvindt.';
+const NL_A_EDITED = 'De eigenaar keurt elke wijziging eerst goed voordat de samenvoeging plaatsvindt.';
+const NL_B = 'Het bestand wordt niet gelezen als de controle al klaar is.';
+const NL_C = 'Deze regel geldt ook voor de nieuwe mappen van het project.';
+const NL_D = 'Wij zetten hier de lijst met alle meldingen die nog niet zijn opgelost.';
+
+/** A Markdown page: an English heading, one paragraph per text and English filler, so a rename stays a rename. */
+const page = (...texts: string[]): string =>
+  `${['# Notes', ...texts, 'The first filler paragraph stays as it is.', 'The second filler paragraph stays too.'].join('\n\n')}\n`;
+/** A repository with one new Dutch paragraph in docs/a.md, on line 3. */
+const addsDutch = (options: { origin?: boolean; gates?: string | null } = {}): string =>
+  makeRepo({ ...options, base: { 'docs/a.md': page() }, head: { write: { 'docs/a.md': page(NL_A) } } });
+
+describe('english-part-tests-retired/AC-1: a new Dutch text is red on a pull request', () => {
+  test('english-part-tests-retired/AC-1: the samples are Dutch for the detector (precondition)', async () => {
+    const { isDutch } = await loadDetector();
+    for (const text of [NL_A, NL_A_EDITED, NL_B, NL_C, NL_D]) expect(isDutch(text, []), text).toBe(true);
+  });
+
+  test.each([
+    ['docs/a.md', ['# Notes\n\nShort page.\n', `# Notes\n\n${NL_A}\n`], 3],
+    ['src/a.ts', ['export const a = 1;\n', `export const a = 1;\n\n// ${NL_A}\nexport const b = 2;\n`], 3],
+    ['scripts/a.mjs', ['const a = 1;\n', `const a = 1;\nconsole.log('${NL_A}');\n`], 2],
+  ])(
+    'english-part-tests-retired/AC-1: %s names file, line, text and counts',
+    (file, [before = '', after = ''], line) => {
+      const run = check(makeRepo({ base: { [file]: before }, head: { write: { [file]: after } } }));
+      expectFindings(run, [finding(file, 1, 0)]);
+      expect(listed(run, file)).toEqual([`${String(line)} ${NL_A}`]);
+    },
+  );
+
+  test('english-part-tests-retired/AC-1: both counts, every new text of a file, and the ask once for two files', () => {
+    const repo = makeRepo({
+      base: { 'docs/a.md': page(NL_A), 'docs/b.md': page() },
+      head: { write: { 'docs/a.md': page(NL_B, NL_C), 'docs/b.md': page(NL_D) } },
+    });
+    const run = check(repo);
+    expectFindings(run, [finding('docs/a.md', 2, 1), finding('docs/b.md', 1, 0)]);
+    expect(listed(run, 'docs/a.md')).toEqual([`3 ${NL_B}`, `5 ${NL_C}`]);
+    expect(listed(run, 'docs/b.md')).toEqual([`3 ${NL_D}`]);
+  });
+
+  test('english-part-tests-retired/AC-1: a second copy of an existing Dutch text is new', () => {
+    const repo = makeRepo({ base: { 'docs/a.md': page(NL_A) }, head: { write: { 'docs/a.md': page(NL_A, NL_A) } } });
+    expectFindings(check(repo), [finding('docs/a.md', 1, 0)]);
+  });
+
+  test('english-part-tests-retired/AC-1: a control character is escaped and a line break stays on one line', () => {
+    const repo = makeRepo({
+      base: { 'docs/a.md': page(), 'docs/b.md': page() },
+      head: { write: { 'docs/a.md': page(`${NL_A} \u001b[31m`), 'docs/b.md': page(`${NL_B}\n${NL_C}`) } },
+    });
+    const run = check(repo);
+    expectFindings(run, [finding('docs/a.md', 1, 0), finding('docs/b.md', 1, 0)]);
+    expect(run.output).not.toContain('\u001b');
+    expect(listed(run, 'docs/a.md')).toHaveLength(1);
+    expect(listed(run, 'docs/a.md')[0]).toMatch(/\\(u001b|u\{1b\}|x1b|e)\[31m/i);
+    expect(listed(run, 'docs/b.md')).toHaveLength(1);
+    expect(listed(run, 'docs/b.md')[0]).toContain(NL_B);
+    expect(listed(run, 'docs/b.md')[0]).toContain(NL_C);
+  });
+
+  test('english-part-tests-retired/AC-1: a text of more than 160 characters is cut', () => {
+    const long = [NL_A, NL_B, NL_C, NL_D].join(' ');
+    const repo = makeRepo({ base: { 'docs/a.md': page() }, head: { write: { 'docs/a.md': page(long) } } });
+    const run = check(repo);
+    expectFindings(run, [finding('docs/a.md', 1, 0)]);
+    const shown = (listed(run, 'docs/a.md')[0] ?? '').replace(/^3 /, '');
+    expect(shown.length).toBeLessThanOrEqual(160);
+    expect(shown.length).toBeGreaterThanOrEqual(150);
+    expect(long.startsWith(shown.slice(0, 150))).toBe(true);
+  });
+});
+
+describe('english-part-tests-retired/AC-1: a path that git would quote', () => {
+  test('english-part-tests-retired/AC-1: a changed file with a non-ASCII name is checked', () => {
+    const repo = makeRepo({ base: {}, head: { write: { 'docs/café.md': page(NL_A) } } });
+    expectFindings(check(repo), [finding('docs/café.md', 1, 0)]);
+  });
+});
+
+describe('english-part-tests-retired/AC-2: an edit within a Dutch text stays allowed', () => {
+  test('english-part-tests-retired/AC-2: an edited Dutch paragraph that stays Dutch is no finding', () => {
+    const repo = makeRepo({ base: { 'docs/a.md': page(NL_A) }, head: { write: { 'docs/a.md': page(NL_A_EDITED) } } });
+    expectClean(check(repo), 1);
+  });
+});
+
+describe('english-part-tests-retired/AC-3: a moved text is no finding', () => {
+  test('english-part-tests-retired/AC-3: a text that moves to another changed file, in neither file', () => {
+    const repo = makeRepo({
+      base: { 'docs/old.md': page(NL_A, NL_B), 'docs/new.md': page() },
+      head: { write: { 'docs/old.md': page(NL_B), 'docs/new.md': page(NL_A) } },
+    });
+    expectClean(check(repo), 2);
+  });
+
+  test('english-part-tests-retired/AC-3: a text that moves out of a deleted file', () => {
+    const repo = makeRepo({
+      base: { 'docs/gone.md': `${NL_A}\n`, 'docs/new.md': page() },
+      head: { write: { 'docs/new.md': page(NL_A) }, remove: ['docs/gone.md'] },
+    });
+    expectClean(check(repo));
+  });
+});
+
+describe('english-part-tests-retired/AC-4: a departed text pays once', () => {
+  test('english-part-tests-retired/AC-4: the old file of a moved text that gets another Dutch text is a finding', () => {
+    const repo = makeRepo({
+      base: { 'docs/old.md': page(NL_A), 'docs/new.md': page() },
+      head: { write: { 'docs/old.md': page(NL_B), 'docs/new.md': page(NL_A) } },
+    });
+    const run = check(repo);
+    expectFindings(run, [finding('docs/old.md', 1, 0)]);
+    expect(listed(run, 'docs/old.md')).toEqual([`3 ${NL_B}`]);
+  });
+
+  test('english-part-tests-retired/AC-4: one departed text does not pay for two new copies', () => {
+    const repo = makeRepo({
+      base: { 'docs/old.md': page(NL_A), 'docs/x.md': page(), 'docs/y.md': page() },
+      head: { write: { 'docs/old.md': page(), 'docs/x.md': page(NL_A), 'docs/y.md': page(NL_A) } },
+    });
+    const run = check(repo);
+    expect(findingLines(run), run.output).toHaveLength(1);
+    expect(findingLines(run)[0]).toMatch(/docs\/[xy]\.md: 1 new Dutch text\(s\), 0 gone$/);
+    expect(run.status).toBe(1);
+  });
+
+  // Rule 4: the file with the most departed texts over new ones pays, so the one that also got a new text keeps its own.
+  test.each([
+    ['the first path', 'docs/a.md', 'docs/b.md'],
+    ['the second path', 'docs/b.md', 'docs/a.md'],
+  ])('english-part-tests-retired/AC-4: the file that can pay does, with the new text in %s', (_name, gets, other) => {
+    const repo = makeRepo({
+      base: { [gets]: page(NL_A), [other]: page(NL_A), 'docs/c.md': page() },
+      head: { write: { [gets]: page(NL_B), [other]: page(), 'docs/c.md': page(NL_A) } },
+    });
+    expectClean(check(repo), 3);
+  });
+
+  test('english-part-tests-retired/AC-4: at a tie the move takes the text from the first path', () => {
+    const repo = makeRepo({
+      base: { 'docs/a.md': page(NL_A), 'docs/b.md': page(NL_A), 'docs/c.md': page() },
+      head: { write: { 'docs/a.md': page(NL_B), 'docs/b.md': page(NL_C), 'docs/c.md': page(NL_A) } },
+    });
+    expectFindings(check(repo), [finding('docs/a.md', 1, 0)]);
+  });
+
+  test('english-part-tests-retired/AC-4: the difference is counted again after each move', () => {
+    const repo = makeRepo({
+      base: { 'docs/a.md': page(NL_A, NL_B), 'docs/b.md': page(NL_A, NL_B), 'docs/c.md': page() },
+      head: { write: { 'docs/a.md': page(NL_C), 'docs/b.md': page(NL_D), 'docs/c.md': page(NL_A, NL_B) } },
+    });
+    expectClean(check(repo), 3);
+  });
+});
+
+describe('english-part-tests-retired/AC-5: a rename pairs the old name with the new', () => {
+  const rename = [tuple('docs/old.md', 'docs/moved.md')];
+
+  test('english-part-tests-retired/AC-5: a renamed Dutch file is no finding', () => {
+    const repo = makeRepo({ base: { 'docs/old.md': page(NL_A, NL_B) }, head: { rename } });
+    expectClean(check(repo), 1);
+  });
+
+  test('english-part-tests-retired/AC-5: a renamed file with one Dutch text added prints only that text', () => {
+    const repo = makeRepo({
+      base: { 'docs/old.md': page(NL_A, NL_B) },
+      head: { rename, write: { 'docs/moved.md': page(NL_A, NL_B, NL_C) } },
+    });
+    const run = check(repo);
+    expectFindings(run, [finding('docs/moved.md', 1, 0)]);
+    expect(listed(run, 'docs/moved.md')).toEqual([`7 ${NL_C}`]);
+    expect(run.output).not.toContain(NL_A);
+  });
+});
+
+describe('english-part-tests-retired/AC-6: a Dutch-kept line in the PR body', () => {
+  test.each([
+    ['on its own line', 'Summary.\n\nDutch-kept: it quotes the message of an older app\n'],
+    ['as a list item with CRLF', 'Summary.\r\n- Dutch-kept: it quotes the message of an older app\r\n'],
+  ])('english-part-tests-retired/AC-6: with the reason %s the check is green and still lists', (_name, body) => {
+    const run = check(addsDutch(), body);
+    expect(findingLines(run), run.output).toHaveLength(1);
+    expect(findingLines(run)[0]).toContain('docs/a.md: 1 new Dutch text(s), 0 gone');
+    expect(listed(run, 'docs/a.md')).toEqual([`3 ${NL_A}`]);
+    expect(outputLines(run)).toContain(DECLARED);
+    expect(outputLines(run)).not.toContain(ASK);
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
+describe('english-part-tests-retired/AC-7: a line that declares nothing', () => {
+  test.each([
+    ['without a reason', 'Dutch-kept:\n'],
+    ['with the literal placeholder', 'Dutch-kept: <reason>\n'],
+    ['inside an HTML comment', '<!--\nDutch-kept: it quotes an older app\n-->\n'],
+  ])('english-part-tests-retired/AC-7: a line %s stays red', (_name, body) => {
+    const run = check(addsDutch(), body);
+    expectFindings(run, [finding('docs/a.md', 1, 0)]);
+    expect(run.output).not.toContain(DECLARED);
+  });
+});
+
+describe('english-part-tests-retired/AC-8: outside a pull request a finding is a notice', () => {
+  test.each([
+    ['without an event', {}],
+    ['on a push', { GITHUB_EVENT_NAME: 'push' }],
+  ])('english-part-tests-retired/AC-8: %s the finding is a notice and the exit code is 0', (_name, env) => {
+    const run = cli(addsDutch(), [], env);
+    expect(findingLines(run), run.output).toHaveLength(1);
+    expect(findingLines(run)[0]).toContain('docs/a.md: 1 new Dutch text(s), 0 gone');
+    expect(findingLines(run)[0]).toMatch(/^check:language: notice: /);
+    expect(listed(run, 'docs/a.md')).toEqual([`3 ${NL_A}`]);
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
+describe('english-part-tests-retired/AC-8: a green run with a finding is still seen', () => {
+  test.each([
+    ['a notice', { GITHUB_EVENT_NAME: 'push' }],
+    ['a declared finding', { ...PR, PR_BODY: 'Dutch-kept: it quotes an older app' }],
+  ])(
+    'english-part-tests-retired/AC-8: %s has the line that a green gate shows, and the CI summary lists it',
+    (_n, env) => {
+      const summary = path.join(tempDir('summary-'), 'summary.md');
+      const run = cli(addsDutch(), [], { ...env, GITHUB_STEP_SUMMARY: summary });
+      expect(outputLines(run)).toContain(WARNING);
+      expect(readFileSync(summary, 'utf8')).toContain(`  docs/a.md:3: ${NL_A}`);
+      expect(run.status, run.output).toBe(0);
+    },
+  );
+
+  test('english-part-tests-retired/AC-8: a red run has no such line, its own output is shown', () => {
+    expect(check(addsDutch()).output).not.toContain('⚠');
+  });
+});
+
+describe('english-part-tests-retired/AC-9: without a merge-base the check is red', () => {
+  test.each([
+    ['on a pull request', PR],
+    ['outside a pull request', {}],
+  ])('english-part-tests-retired/AC-9: %s it names the base it needs and exits 1', (_name, env) => {
+    const run = cli(addsDutch({ origin: false }), [], env);
+    expect(run.output).toMatch(/no base.*origin\/main/);
+    expect(run.output).not.toContain('✓');
+    expect(run.status, run.output).toBe(1);
+  });
+});
+
+/** A `git` in front of the real one on PATH: `body` runs first, with `$REAL` the real git. */
+function gitShim(body: string): string {
+  const bin = tempDir('git-shim-');
+  const dirsOnPath = (process.env['PATH'] ?? '/usr/bin:/bin').split(':');
+  const real = dirsOnPath.map((dir) => path.join(dir, 'git')).find((file) => existsSync(file)) ?? '/usr/bin/git';
+  writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nREAL='${real}'\n${body}\nexec "$REAL" "$@"\n`, { mode: 0o755 });
+  return `${bin}:${process.env['PATH'] ?? '/usr/bin:/bin'}`;
+}
+
+describe('english-part-tests-retired/AC-10: a failing git diff is red', () => {
+  const REFUSED = 'fatal: shim refused the diff';
+
+  test.each([
+    ['without a line', {}],
+    ['with a valid line', { PR_BODY: 'Dutch-kept: a real reason' }],
+    ['outside a pull request', { GITHUB_EVENT_NAME: 'push' }],
+  ])('english-part-tests-retired/AC-10: %s it exits 1 with the reason', (_name, env) => {
+    const failing = gitShim(`for a in "$@"; do if [ "$a" = diff ]; then echo '${REFUSED}' >&2; exit 128; fi; done`);
+    const run = cli(addsDutch(), [], { ...PR, ...env, PATH: failing });
+    expect(run.output).toContain(REFUSED);
+    expect(run.output).not.toContain('✓');
+    expect(run.status, run.output).toBe(1);
+  });
+});
+
+describe('english-part-tests-retired/AC-11: an unreadable blob is red', () => {
+  test.each([
+    ['at HEAD', 'HEAD'],
+    ['at the base', 'refs/remotes/origin/main'],
+  ])('english-part-tests-retired/AC-11: a blob missing %s names the file and exits 1, also with a line', (_n, ref) => {
+    const repo = addsDutch();
+    const sha = gitOut(repo, 'rev-parse', `${ref}:docs/a.md`);
+    rmSync(path.join(repo, '.git/objects', sha.slice(0, 2), sha.slice(2)));
+    for (const body of [undefined, 'Dutch-kept: a real reason']) {
+      const run = check(repo, body);
+      expect(run.output).toContain('docs/a.md');
+      expect(run.output).not.toContain('✓');
+      expect(run.status, run.output).toBe(1);
+    }
+  });
+});
+
+describe('english-part-tests-retired/AC-12: an app has nothing to check', () => {
+  test.each([
+    ['an app', { gates: GATES_APP_MIN }],
+    ['an app without a base', { gates: GATES_APP_MIN, origin: false }],
+    ['a repository without gates.json and without a base', { gates: null, origin: false }],
+  ])('english-part-tests-retired/AC-12: %s says so and exits 0', (_name, options) => {
+    const run = check(addsDutch(options));
+    expect(run.output).toMatch(/check:language: .*nothing to check/);
+    expect(findingLines(run)).toEqual([]);
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
+/** A git shim that logs each call and what `cat-file` reads from its input. */
+const recordingGit = (): string =>
+  gitShim(
+    [
+      'printf \'%s\\n\' "$*" >> "$GIT_LOG"',
+      'for a in "$@"; do if [ "$a" = cat-file ]; then tee -a "$GIT_LOG.stdin" | "$REAL" "$@"; exit $?; fi; done',
+    ].join('\n'),
+  );
+
+describe('english-part-tests-retired/AC-13: only the blobs of changed files, in one git process', () => {
+  test('english-part-tests-retired/AC-13: 25 changed files are read by one cat-file --batch', () => {
+    const changed = Array.from({ length: 25 }, (_, i) => `docs/c${String(i)}.md`);
+    const untouched = Array.from({ length: 5 }, (_, i) => `docs/u${String(i)}.md`);
+    const files = (list: readonly string[], text: string): Record<string, string> =>
+      Object.fromEntries(list.map((file) => [file, page(text, `Name of the page: ${file}.`)]));
+    const repo = makeRepo({
+      base: { ...files(changed, NL_A), ...files(untouched, NL_B) },
+      head: { write: files(changed, NL_A_EDITED) },
+    });
+    const log = path.join(tempDir('git-log-'), 'calls');
+    expectClean(cli(repo, [], { ...PR, PATH: recordingGit(), GIT_LOG: log }), 25);
+    const calls = readFileSync(log, 'utf8').split('\n').filter(Boolean);
+    const blobCalls = calls.filter((call) => /(^| )(cat-file|show)( |$)/.test(call));
+    expect(blobCalls, calls.join('\n')).toHaveLength(1);
+    expect(blobCalls[0]).toMatch(/(^| )cat-file --batch( |$)/);
+    const asked = readFileSync(`${log}.stdin`, 'utf8').split('\n').filter(Boolean);
+    const sha = (name: string): string => gitOut(repo, 'rev-parse', name);
+    const expected = changed.flatMap((file) => [sha(`HEAD:${file}`), sha(`refs/remotes/origin/main:${file}`)]);
+    expect([...new Set(asked.map(sha))].toSorted()).toEqual(expected.toSorted());
+  }, 60_000);
+});
+
+describe('english-part-tests-retired/AC-14: what the check does not count', () => {
+  test('english-part-tests-retired/AC-14: excepted files, a string in a test file and a string of two words', () => {
+    const repo = makeRepo({
+      base: { 'db/migrations/1.sql': 'select 1;\n' },
+      head: {
+        write: {
+          'db/migrations/1.sql': `-- ${NL_A}\nselect 1;\n`,
+          'docs/reviews/r.md': page(NL_B),
+          'test/x.test.ts': `export const message = '${NL_C}';\n`,
+          'src/short.ts': "export const state = 'niet toegestaan';\n",
+        },
+      },
+    });
+    expectClean(check(repo));
+  });
+});
+
+describe('english-part-tests-retired/AC-16: pnpm check:language --count', () => {
+  const base = { 'docs/a.md': page(NL_A), 'src/web/b.ts': `// ${NL_B}\n` };
+
+  test('english-part-tests-retired/AC-16: it prints the directories that rose and exits 1', () => {
+    const repo = makeRepo({
+      base,
+      head: { write: { 'docs/a.md': page(NL_A, NL_C), 'scripts/kit/n.mjs': `// ${NL_D}\n` } },
+    });
+    const run = cli(repo, ['--count'], PR);
+    expect(outputLines(run).filter((line) => line.includes(' -> '))).toEqual([
+      'docs: 1 -> 2 (Dutch units)',
+      'scripts/kit: 0 -> 1 (Dutch units)',
+    ]);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('english-part-tests-retired/AC-16: nothing rose gives the totals and exit 0', () => {
+    const repo = makeRepo({ base, head: { write: { 'docs/a.md': page(NL_A_EDITED) } } });
+    const run = cli(repo, ['--count'], PR);
+    expect(run.output).toContain('2 Dutch units at the base, 2 at HEAD');
+    expect(run.status, run.output).toBe(0);
+  });
+
+  test('english-part-tests-retired/AC-16: without a base it exits 2', () => {
+    const run = cli(makeRepo({ origin: false, base }), ['--count'], {});
+    expect(run.output).toContain('check:language: no base, run against origin/main');
+    expect(run.status, run.output).toBe(2);
+  });
+});
+
+describe('english-part-tests-retired/AC-24: an excepted file pays for nothing', () => {
+  test.each([
+    // docs/z.md is on the base, so git pairs no rename with the deleted file.
+    [
+      'moved out of a deleted excepted file',
+      'docs/z.md',
+      { write: { 'docs/z.md': page(NL_A) }, remove: ['docs/reviews/x.md'] },
+    ],
+    [
+      'moved out of an excepted file that stays',
+      'docs/a.md',
+      { write: { 'docs/a.md': page(NL_A), 'docs/reviews/x.md': page() } },
+    ],
+    ['renamed out of an excepted path', 'docs/a.md', { rename: [tuple('docs/reviews/x.md', 'docs/a.md')] }],
+  ])('english-part-tests-retired/AC-24: a text %s is a finding', (_name, file, head) => {
+    const repo = makeRepo({ base: { 'docs/reviews/x.md': page(NL_A), 'docs/z.md': page() }, head });
+    expectFindings(check(repo), [finding(file, 1, 0)]);
+  });
+});
+
+describe('english-part-tests-retired/AC-25: test names in templates and behind any modifier', () => {
+  const body = ', () => {});\n';
+  test.each([
+    ['a template with a hole before the text', `test(\`\${name} ${NL_A}\`${body}`],
+    ['a template with a hole after the text', `test(\`${NL_A} \${name}\`${body}`],
+    ['test.skipIf(…)(…)', `test.skipIf(true)('${NL_A}'${body}`],
+    ['it.runIf(…)(…)', `it.runIf(true)('${NL_A}'${body}`],
+    ['test.for(…)(…)', `test.for([1])('${NL_A}'${body}`],
+    ['describe.concurrent(…)', `describe.concurrent('${NL_A}'${body}`],
+    ['test.fails(…)', `test.fails('${NL_A}'${body}`],
+    ['two modifiers and a call', `describe.sequential.skipIf(true)('${NL_A}'${body}`],
+  ])('english-part-tests-retired/AC-25: %s is a test name and a finding', async (_name, source) => {
+    const file = 'test/a.test.ts';
+    const mod = await loadCheckLanguage();
+    const names = mod.extractUnits(file, source).filter((unit) => unit.kind === 'testName');
+    expect(names.map((unit) => unit.text).join(' '), source).toContain(NL_A);
+    const run = check(makeRepo({ base: {}, head: { write: { [file]: source } } }));
+    expectFindings(run, [finding(file, 1, 0)]);
+    expect(listed(run, file)[0]).toContain(NL_A);
   });
 });

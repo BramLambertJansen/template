@@ -3,6 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { doctorKort } from '../../rails/hooks/lib/werkstraat.mjs';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
@@ -116,6 +117,31 @@ test('quick keeps diagnostic exit code zero and starts no machine checks', () =>
   expect(result.stdout).toContain('not reachable');
   expect(result.calls).not.toContain('mise');
   expect(result.calls).not.toContain('docker');
+});
+
+/** The output of `doctor.sh --quick` with the stack down, one line per service. */
+function downRun(): string {
+  const result = run('doctor.sh', ['--quick']);
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout.split('\n').filter((line) => line.startsWith('✗'))).toHaveLength(4);
+  return result.stdout.trim();
+}
+
+/** One line that says the stack is down and names the four services. */
+function expectStackDown(folded: string): void {
+  expect(folded.split('\n'), folded).toHaveLength(1);
+  expect(folded).toMatch(/^stack down: Postgres, Mailpit, API, Web\b/);
+}
+
+test('english-part-tests-retired/AC-17: a session start folds the doctor run with the stack down into one line', () => {
+  expectStackDown(doctorKort(downRun()));
+});
+
+test('english-part-tests-retired/AC-18: the Dutch output of an older doctor folds the same way', () => {
+  const older = downRun().replaceAll('not reachable', 'niet bereikbaar');
+
+  expect(older).not.toContain('not reachable');
+  expectStackDown(doctorKort(older));
 });
 
 test('bootstrap stops on a failed installation, without starting doctor', () => {

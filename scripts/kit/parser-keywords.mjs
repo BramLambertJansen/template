@@ -112,7 +112,7 @@ function frozenWords() {
 const frozen = frozenWords();
 const SOURCES = [glossaryTerms(), frozen];
 
-/** The independent recall list used by the translation part tests, without glossary terms. @param {string} text */
+/** The independent recall list of `pnpm check:language --units`, without glossary terms. @param {string} text */
 export function hasRecallWord(text) {
   if ('error' in frozen) throw new Error(frozen.error);
   return words(text).some((word) => frozen.words.has(word));

@@ -41,7 +41,7 @@ test('template-release/AC-5: under [Unreleased] there is only the pointer to doc
   const inhoud = unreleasedBlok(echt).filter((regel) => regel.trim() !== '');
 
   // CHANGED (english-conversion-docs/AC-21): a structure assertion, not a whole sentence (D15): exactly one line that names
-  // the fragment folder; that the line is English is proven by test/docs/english-docs-changelog.test.ts.
+  // the fragment folder.
   expect(inhoud).toHaveLength(1);
   expect(inhoud[0]).toContain('`docs/template-changelog.d/`');
 });

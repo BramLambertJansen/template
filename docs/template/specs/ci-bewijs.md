@@ -246,7 +246,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
   `set -eu` and then the call of `runBlock`, so the extension to the starter goes through parameters.
 - `.kit/floor.json` holds two titles of that file. `on a PR only the commits of that PR, with its own config and without inline allows` stays literally. The
   AC-4 title that names `--log-opts` becomes `ci-bewijs/AC-4: every line with betterleaks git in the job has --revision`, also in
-  `test/scripts/fixtures/english-conversion/strings/o.json`; the PR body gets a line `Floor-drop:` for the old title.
+  `test/scripts/fixtures/english-conversion/strings/o.json` (withdrawn); the PR body gets a line `Floor-drop:` for the old title.
 - `scripts/cloud-setup.sh`, `scripts/doctor.sh` and `renovate.json` need no change: the names of the release files and the output of
   `betterleaks version` still fit.
 - `docs/template/specs/check-kit-shared.md`, the row of the ignore files and OV-2, and the comment above `OWN_CONFIGS` in `scripts/kit/kit-compare.mjs`: their

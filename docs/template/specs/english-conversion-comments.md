@@ -239,7 +239,6 @@ n/a — no external service.
   new file types.
 - `scripts/kit/ac-tekst.mjs` — `markeringen` and `canonicalKop`: the change-marker rule of D13.
 - `test/scripts/invariance-tokens.test.ts` — red and green cases of A4 in both directions, the shape of part A's cases.
-- `test/docs/english-docs-ui.test.ts` — a phase 4 part test with a fixed file list, the shape of the part tests of D9.
 
 ## Reuse and UX
 
@@ -339,8 +338,8 @@ Part A — tools
   with all of them kept is green, and an R-id under its Dutch name on the base and its new name on the head is green
   once its prefix is `both`. Test: `test/scripts/invariance-comments-refs.test.ts`
 - **english-conversion-comments/AC-5** — Given a branch that changes only the extractor, when `checkLanguage` runs, then
-  it reports no directory; given a changed `.yml` or `.sql` file that gains a Dutch comment, then its directory is
-  reported with `+1`, and a file whose Dutch comment is translated lowers its directory. Test:
+  it reports nothing; given a changed `.yml` or `.sql` file that gains a Dutch comment, then that file is a finding, and
+  a file whose Dutch comment is translated is none. Test:
   `test/scripts/check-language.test.ts`
 - **english-conversion-comments/AC-6** — Given a test file whose change-marker line `GEWIJZIGD (<ns>/AC-n): <Dutch
   reason>` is on the base, when a `comments` commit rewrites it as `CHANGED (<ns>/AC-n): <English reason>` or keeps
@@ -355,58 +354,58 @@ Part A — tools
 - **english-conversion-comments/AC-29** — Given a `.css` file and an `.html` file, when a `comments` commit translates
   only their `/* */` and `<!-- -->` comments, then A4 reports nothing; a changed declaration, a changed `/*` inside a
   quoted string or `url(…)`, or a changed `<!--` inside a `<script>` string is reported; and `extractUnits` yields one
-  `comment` unit per comment of both types, so a Dutch comment added to a `.css` file raises its directory in
+  `comment` unit per comment of both types, so a Dutch comment added to a `.css` file is a finding of
   `checkLanguage`. Test: `test/scripts/invariance-comments-files.test.ts`, `test/scripts/check-language.test.ts`
 
 Part B to V — translations
 
-- **english-conversion-comments/AC-7** — Given the fixture of part B (its file list and base, D5), when the part test
+- **english-conversion-comments/AC-7** — Withdrawn by ADR 0132 (the part tests went). Was: Given the fixture of part B (its file list and base, D5), when the part test
   runs on the head, then no listed file has a Dutch `comment` unit outside the kept list, every kept entry is present
   with a class of D9, and every AC id a listed file named at the base is still named in it; the test is red on the
   base. Test: `test/scripts/english-comments-b.test.ts`
-- **english-conversion-comments/AC-8** — The same as AC-7 for part C. Test:
+- **english-conversion-comments/AC-8** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part C. Test:
   `test/scripts/english-comments-c.test.ts`
-- **english-conversion-comments/AC-9** — The same as AC-7 for part D. Test:
+- **english-conversion-comments/AC-9** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part D. Test:
   `test/scripts/english-comments-d.test.ts`
-- **english-conversion-comments/AC-10** — The same as AC-7 for part E. Test:
+- **english-conversion-comments/AC-10** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part E. Test:
   `test/scripts/english-comments-e.test.ts`
-- **english-conversion-comments/AC-11** — The same as AC-7 for part F. Test:
+- **english-conversion-comments/AC-11** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part F. Test:
   `test/scripts/english-comments-f.test.ts`
-- **english-conversion-comments/AC-12** — The same as AC-7 for part G. Test:
+- **english-conversion-comments/AC-12** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part G. Test:
   `test/scripts/english-comments-g.test.ts`
-- **english-conversion-comments/AC-13** — The same as AC-7 for part H. Test:
+- **english-conversion-comments/AC-13** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part H. Test:
   `test/scripts/english-comments-h.test.ts`
-- **english-conversion-comments/AC-14** — The same as AC-7 for part I. Test:
+- **english-conversion-comments/AC-14** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part I. Test:
   `test/scripts/english-comments-i.test.ts`
-- **english-conversion-comments/AC-15** — The same as AC-7 for part J. Test:
+- **english-conversion-comments/AC-15** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part J. Test:
   `test/scripts/english-comments-j.test.ts`
-- **english-conversion-comments/AC-16** — The same as AC-7 for part K. Test:
+- **english-conversion-comments/AC-16** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part K. Test:
   `test/scripts/english-comments-k.test.ts`
-- **english-conversion-comments/AC-17** — The same as AC-7 for part L, and the docs test of the role gate still finds
-  the JSDoc block of `.claude/hooks/laden.mjs` by an English key word and its `onFailure: "block"` code span (D11).
-  Test: `test/scripts/english-comments-l.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
-- **english-conversion-comments/AC-18** — The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
+- **english-conversion-comments/AC-17** — The docs test of the role gate finds the JSDoc block of
+  `.claude/hooks/laden.mjs` by an English key word and its `onFailure: "block"` code span (D11). Test:
+  `test/docs/rolhek-dicht-docs.test.ts`
+- **english-conversion-comments/AC-18** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
   units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts`
-- **english-conversion-comments/AC-19** — The same as AC-7 for part N, and every listed file sorts after the `boundary`
+- **english-conversion-comments/AC-19** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part N, and every listed file sorts after the `boundary`
   of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts`
-- **english-conversion-comments/AC-20** — The same as AC-18 for part O and `test/rails` without `test/rails/fixtures/`.
+- **english-conversion-comments/AC-20** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-18 for part O and `test/rails` without `test/rails/fixtures/`.
   Test: `test/scripts/english-comments-o.test.ts`
-- **english-conversion-comments/AC-21** — The same as AC-19 for part P after the `boundary` of part O's fixture. Test:
+- **english-conversion-comments/AC-21** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-19 for part P after the `boundary` of part O's fixture. Test:
   `test/scripts/english-comments-p.test.ts`
-- **english-conversion-comments/AC-22** — The same as AC-18 for part Q and `test/scripts` with `test/scripts/helpers`,
+- **english-conversion-comments/AC-22** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-18 for part Q and `test/scripts` with `test/scripts/helpers`,
   without `test/scripts/fixtures/`. Test: `test/scripts/english-comments-q.test.ts`
-- **english-conversion-comments/AC-23** — The same as AC-19 for part R after the `boundary` of part Q's fixture. Test:
+- **english-conversion-comments/AC-23** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-19 for part R after the `boundary` of part Q's fixture. Test:
   `test/scripts/english-comments-r.test.ts`
-- **english-conversion-comments/AC-24** — The same as AC-7 for part S. Test:
+- **english-conversion-comments/AC-24** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part S. Test:
   `test/scripts/english-comments-s.test.ts`
-- **english-conversion-comments/AC-25** — The same as AC-7 for part T. Test:
+- **english-conversion-comments/AC-25** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part T. Test:
   `test/scripts/english-comments-t.test.ts`
-- **english-conversion-comments/AC-26** — The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
+- **english-conversion-comments/AC-26** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
   counted by part A's extractor. Test: `test/scripts/english-comments-u.test.ts`
-- **english-conversion-comments/AC-27** — The same as AC-7 for part V, with the non-code files counted by part A's
+- **english-conversion-comments/AC-27** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part V, with the non-code files counted by part A's
   extractor. Test: `test/scripts/english-comments-v.test.ts`
-- **english-conversion-comments/AC-30** — Given `.env.example` at the base of part V2, when its comments are translated,
+- **english-conversion-comments/AC-30** — Withdrawn by ADR 0132 (the part tests went). Was: Given `.env.example` at the base of part V2, when its comments are translated,
   then it has no Dutch `comment` unit, and the part V test no longer lists it in `DEFERRED`. Test:
   `test/scripts/english-comments-v2.test.ts` (new)
 

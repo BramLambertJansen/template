@@ -3,8 +3,8 @@
 // tests that import a changed file (`vitest related`) and on the by-path tests (scripts/kit/push-by-path.mjs). The other
 // fast gates (typecheck, ratchet, the checks) run as in gate:fast. CI runs the whole gate:fast and stays the boundary;
 // this only makes the push fast.
-// Without a base, when the branch changes a file that steers every check (configuration, the lint rules, the test setup,
-// `.claude/`, the workflows), or when a fixture of the by-path tests is unreadable, it runs the whole gate:fast instead.
+// Without a base, or when the branch changes a file that steers every check (configuration, the lint rules, the test
+// setup, `.claude/`, the workflows), it runs the whole gate:fast instead.
 // Known limit (owner decision 16 December 2026, ADR 0118): other tests that read a file by path, and a type-aware lint
 // error in an unchanged importer, show up only in CI.
 // As the pre-push hook (lefthook.yml sets GATE_PUSH_REFS) it also refuses a push whose checkout or outgoing ref is not,
@@ -68,12 +68,11 @@ export function plan(diff, byPath) {
   if (raakt !== undefined) return { volledig: true, reden: `${raakt} steers every check` };
   if (gewijzigd.length > MAX_BESTANDEN)
     return { volledig: true, reden: `${String(gewijzigd.length)} changed files, more than ${String(MAX_BESTANDEN)}` };
-  if (byPath.tests === null) return { volledig: true, reden: byPath.fout };
   return {
     volledig: false,
     format: [...diff.existing],
     lint: diff.existing.filter((pad) => LINTBAAR.test(pad)),
-    related: [...new Set([...gewijzigd, ...byPath.tests])],
+    related: [...new Set([...gewijzigd, ...byPath])],
   };
 }
 

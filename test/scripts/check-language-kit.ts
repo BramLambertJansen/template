@@ -28,8 +28,7 @@
 //     a multi-line text where every non-empty line is one unit; the 1-based numbers of the Dutch lines, ascending, each
 //     once. Empty lines are skipped but do count for the numbering.
 //
-// scripts/kit/check-language.mjs (ratchet shadow runner `check-language`; run on its own it exits 1 and names
-// `pnpm ratchet` and `check-language`, see ratchet-modules-los.test.ts)
+// scripts/kit/check-language.mjs (a library; run on its own it exits 1 and names `pnpm check:language`)
 //   EXCEPTIONS: readonly { path: string, presentOnBase: boolean }[]
 //     the frozen closed exception list (Object.freeze), in the order of the spec. `path` ending in `/` is a directory
 //     prefix, otherwise one file. `presentOnBase: true`: only the files that exist on the merge-base are excepted.
@@ -47,18 +46,14 @@
 //     directory is the first two path segments, `.` for a file at the root. Only directories with at least one Dutch
 //     unit appear. `base` (default: the merge-base from scripts/kit/basis.mjs) decides what `presentOnBase` entries
 //     except. ReadBlob = (ref: string, path: string) => string | null (default: git show <ref>:<path>).
-//   checkLanguage(root: string, options?: { readBlob?: ReadBlob }): Promise<{ treffers: string[] }>
-//     the shadow runner. Not in a template (inTemplate(root) false): { treffers: [] }, no throw, checked first. No
-//     merge-base: { treffers: ['check-language: no merge-base'] }. Otherwise it reads `git diff -M --name-status
-//     <base>...HEAD`, reads each changed path through readBlob (HEAD side with ref 'HEAD' or the head sha, base side with
-//     the base sha; the OLD name at the base for a rename; an added file has no base side, a deleted file no head side),
-//     and no other file. The base side of a renamed file is counted in the directory of its NEW name. It returns, sorted
-//     by directory name, one `<dir>: +<n> (Dutch units in changed files)` per directory whose count rose by n > 0.
+//   checkLanguage(root: string): Promise<CheckResult>   (docs/template/specs/english-part-tests-retired.md)
+//     the check on new Dutch in the changed files of <merge-base>...HEAD. `findings`, sorted by file: a file with more
+//     new Dutch texts (`fresh`) than departed ones (`gone`), counted after the moves. An app (inTemplate(root) false,
+//     checked first): `app: true` and no findings. No base, a failed git diff or an unreadable blob: `error`.
 //
 // scripts/kit/check-language-cli.mjs (`pnpm check:language`, run with cwd = the repository root)
-//   counts every tracked file at the base and at HEAD (perDirectory twice), prints `<dir>: <base> -> <head> (Dutch
-//   units)` per directory that rose and exits 1; exit 0 when nothing rose; without a merge-base it prints
-//   `check:language: no base, run against origin/main` and exits non-zero.
+//   without an argument the check; `--count` prints the table per directory (perDirectory at the base and at HEAD);
+//   `--units <file>` lists the texts of one file.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -108,6 +103,12 @@ export interface DetectorModule {
   /** Typed only; `loadDetector` does not assert it (spec english-conversion-comments part A uses it as a precondition). */
   isEnglish: (text: string, keywords: readonly string[]) => boolean;
 }
+export interface CheckResult {
+  findings: { file: string; fresh: { line: number; text: string }[]; gone: number }[];
+  files: number;
+  app: boolean;
+  error: string | null;
+}
 export interface CheckLanguageModule {
   EXCEPTIONS: readonly ExceptionEntry[];
   extractUnits: (file: string, text: string) => Unit[];
@@ -115,7 +116,7 @@ export interface CheckLanguageModule {
     root: string,
     options?: { ref?: string; base?: string | null; readBlob?: ReadBlob },
   ) => Record<string, number>;
-  checkLanguage: (root: string, options?: { readBlob?: ReadBlob }) => Promise<{ treffers: string[] }>;
+  checkLanguage: (root: string) => Promise<CheckResult>;
 }
 
 async function loadModule(file: string, names: readonly string[]): Promise<Record<string, unknown>> {
@@ -226,17 +227,6 @@ export function gitOut(dir: string, ...args: string[]): string {
   const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout.trim();
-}
-
-/** A ReadBlob over real git that records every call as `<ref>:<path>`. */
-export function recordingReader(dir: string): { readBlob: ReadBlob; calls: { ref: string; file: string }[] } {
-  const calls: { ref: string; file: string }[] = [];
-  const readBlob: ReadBlob = (ref, file) => {
-    calls.push({ ref, file });
-    const result = spawnSync('git', ['show', `${ref}:${file}`], { cwd: dir, encoding: 'utf8' });
-    return result.status === 0 ? result.stdout : null;
-  };
-  return { readBlob, calls };
 }
 
 export function runCli(dir: string): { status: number | null; output: string } {

@@ -117,7 +117,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
 
 ## Also affects
 
-- `test/docs/english-docs-environment.test.ts`: its ordered heading list gets `## Plugins from others`, with this spec as the reason (R-TEST-02).
+- `test/docs/english-docs-environment.test.ts` (withdrawn): its ordered heading list gets `## Plugins from others`, with this spec as the reason (R-TEST-02).
   english-conversion-docs/AC-23 stays true.
 - `docs/plans/backlog/skills-plugin.md` §4 (statuses, the paragraph on the setup script), D40 in `docs/plans/backlog/framework-refactor.md`, ticket 90 and its row in the tickets README:
   brought in line, with a link to the list.

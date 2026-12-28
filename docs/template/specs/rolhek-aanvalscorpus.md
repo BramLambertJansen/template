@@ -239,7 +239,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - A new fragment in `docs/template-changelog.d/`.
   - `docs/roadmap.md`, the same item: it already covers every GraphQL mutation; the review added one form that was open for all
     four names, a name split by a line continuation (`\` and a newline). No test records it.
-  - `test/scripts/fixtures/english-conversion/strings/n.json`: the new texts of `test/hooks/rolhek.test.ts` that hold a Dutch file or spec name.
+  - `test/scripts/fixtures/english-conversion/strings/n.json` (withdrawn): the new texts of `test/hooks/rolhek.test.ts` that hold a Dutch file or spec name.
   - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recepten.md` and `starter/`.
 - Not affected: no database, route or permission is added, so no `check:migrations`, `check:secdef`, `test:db`,
   policies, `test/security/resources.ts` or permission tests per forbidden role.

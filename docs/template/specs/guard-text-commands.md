@@ -151,7 +151,7 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
 - **Tests that change**, with this spec as the reason (R-TEST-02); any other red test is a stop:
   - `test/hooks/rolhek-aanvalscorpus.ts`: all 77 rows of `AANVAARD` go (every row is `eval 'b'`, `bash -c 'b'` or `bash <<<'b'`), with `PER_PROGRAMMA`, `gaten` and their constants. The list stays, empty, with its check (rolhek-aanvalscorpus/AC-5);
   - `test/hooks/rolhek-leerpunt.test.ts`, leerlus/AC-5, the case `bash -c`: from ask to deny, because the bare command is refused;
-  - `test/scripts/english-strings-k.test.ts`, A6: a case that hands over a text may differ from the base, but only as a decision that is at least as strict, like the exception for launchers there;
+  - `test/scripts/english-strings-k.test.ts` (withdrawn), A6: a case that hands over a text may differ from the base, but only as a decision that is at least as strict, like the exception for launchers there;
   - `test/hooks/hard-core-rows.ts`: the rows and the name in `SPECS`.
 - **Specs, by the main session:** `rolhek-aanvalscorpus` (the line on interpreters under "Forms", "Gap per program", OV-3 with the new decision), `guard-package-launchers` (`builtin` in the table of the reader; "Known limits": the line on text goes), `gate-launchers` ("Out of scope"), `leerlus` (AC-5) and `botgesprekken-sluiten` (the edge case that names `bash -c`).
 - **Docs in the same PR:**

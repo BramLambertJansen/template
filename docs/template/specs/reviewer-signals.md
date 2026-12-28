@@ -43,7 +43,7 @@ Existing tests this changes (R-TEST-02), because lesson #410 lives only in the T
 `testChangeRisk`, `rails/hooks/lib/testvoorwaarde.mjs`, stays and keeps its own tests):
 
 - `test/rails/review-checklists.test.ts:52`, review-checklists AC-2, drops `#410` from its lesson list;
-- `test/docs/english-docs-operations-o.test.ts:93`, english-conversion-docs/AC-16, drops `#410` from `LESSONS`. The AC-16
+- `test/docs/english-docs-operations-o.test.ts:93` (withdrawn), english-conversion-docs/AC-16, drops `#410` from `LESSONS`. The AC-16
   text (`docs/template/specs/english-conversion-docs.md:388`, "keeps `#395` to `#412`") stays true: both ends remain.
 
 Room in `reviewer.md` (owner, 20 December 2026; the 3900-byte cap stays): the signals step is paid for by dropping text

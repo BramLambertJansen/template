@@ -75,10 +75,7 @@ const HISTORY_PREFIXES = [
   'docs/template/specs/english-conversion-',
   'test/scripts/fixtures/',
 ];
-const NOT_HISTORY = [
-  'test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json',
-  'test/scripts/fixtures/english-conversion/rulebook/deel-f/fixture.json',
-];
+const NOT_HISTORY = ['test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json'];
 
 export function isHistory(file: string): boolean {
   if (NOT_HISTORY.includes(file)) return false;

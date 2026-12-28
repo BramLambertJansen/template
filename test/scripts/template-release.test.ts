@@ -45,13 +45,25 @@ interface Notitie {
 }
 interface ReleaseModule {
   releasesUit: (changelog: string) => Notitie[];
+  fragmentFout: (naam: string, tekst: string) => string | null;
 }
 const MIST = 'scripts/kit/template-release.mjs does not exist: the developer builds it (spec template-release)';
-const { releasesUit } = await laadModule<ReleaseModule>(RELEASE_SCRIPT, {
+const { releasesUit, fragmentFout } = await laadModule<ReleaseModule>(RELEASE_SCRIPT, {
   releasesUit: () => expect.fail(MIST),
+  fragmentFout: () => expect.fail(MIST),
 });
 
 afterEach(ruimOp);
+
+describe('english-part-tests-retired/AC-22: the error on a changelog fragment lists the kinds', () => {
+  test.each([
+    ['without front matter', '- A change.\n'],
+    ['without a kind', '---\nkind: \n---\n\n- A change.\n'],
+    ['with an unknown kind', '---\nkind: bugfix\n---\n\n- A change.\n'],
+  ])('english-part-tests-retired/AC-22: a fragment %s gets the five kinds', (_case, text) => {
+    expect(fragmentFout('demo.md', text)).toContain('choose from added, changed, fixed, removed, documentation');
+  });
+});
 
 const schoon = (tekst: string): string => tekst.replace(/^-\s+/, '').replace(/\s+/g, ' ').trim();
 

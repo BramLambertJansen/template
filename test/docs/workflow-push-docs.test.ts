@@ -10,14 +10,9 @@ import { describe, expect, test } from 'vitest';
 const nieuweApp = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
 // CHANGED (plan §9 candidate 14): the playbook follows the starter; the update procedure is on the page of the old route.
 const oldRoute = readFileSync(new URL('../../docs/operations/template-app.md', import.meta.url), 'utf8');
-// The update heading stays Dutch (D14, scripts/check-snapshot.sh cites it); it lives in the fixture of part W.
-const fixture: unknown = JSON.parse(
-  readFileSync(new URL('../scripts/fixtures/english-conversion/docs/deel-w/fixture.json', import.meta.url), 'utf8'),
-);
-const UPDATE_HEADING =
-  typeof fixture === 'object' && fixture !== null && 'updateHeading' in fixture && typeof fixture.updateHeading === 'string'
-    ? fixture.updateHeading
-    : '';
+// The update heading stays Dutch (D14, scripts/check-snapshot.sh cites it).
+// CHANGED (english-part-tests-retired, ADR 0132): a literal; the fixture that held it went with the part tests.
+const UPDATE_HEADING = '## Een template-update binnenhalen';
 
 /** The section from a heading line to the next heading of the same or a higher level; empty when the heading is missing. */
 function section(text: string, heading: string): string {

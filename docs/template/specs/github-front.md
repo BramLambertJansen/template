@@ -320,7 +320,7 @@ new app gets.
   the `if` of the job), which the new forms do not set. `scripts/kit/leerpunt-check.mjs:339` and `scripts/kit/issue-leerpunt.mjs:14`
   read `leerpunt.yml` by name; nothing reads every file in the folder.
 - **Language checks**: `scripts/kit/invariance-literals.mjs:75` matches the whole folder, but only to compare a translation commit.
-  `test/docs/rulebook-english.test.ts` holds `README.md`, `docs/README.md` and `docs/app-naslag.md` to their list of Dutch units, not
+  `test/docs/rulebook-english.test.ts` (withdrawn) holds `README.md`, `docs/README.md` and `docs/app-naslag.md` to their list of Dutch units, not
   to their text; the list of the README is empty. All new texts are English.
 - **Starter**: `.kit/starter.json` lists none of the new files, so the starter does not get them and needs no class for them.
 - **Existing tests**: none changes. `english-docs-setup`, `cloud-zelfinstallatie` and `setup-platforms` pin headings, the sentence

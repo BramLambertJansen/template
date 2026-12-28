@@ -3,9 +3,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { specViolations } from '../../scripts/kit/ac-toets.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence';
 import { plan } from '../../scripts/kit/new-resource.mjs';
+import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
 
 // The spec skeleton of `pnpm new:resource` (phase 1) follows the current template docs/specs/_template.md: the same ##
 // headings in the same order, a section "Copy the shape of" with an existing golden example, and under "Open questions"
@@ -126,6 +128,27 @@ async function overtredingen(spec: string) {
   execFileSync('git', ['add', '-A'], { cwd: root });
   return docsViolations(root);
 }
+
+describe('english-part-tests-retired/AC-20: the spec checks on the skeleton', () => {
+  const file = 'docs/specs/invoices.md';
+  const headingCheck = (text: string) => specKoppenViolations({ file, text, oud: null });
+  const acCheck = (text: string) => specViolations({ file, nu: text, toen: null }, new Set<string>());
+
+  test('english-part-tests-retired/AC-20: ac-toets and spec-koppen report nothing on it', async () => {
+    const spec = await gegenereerd();
+
+    expect(spec).toContain('invoices/AC-1');
+    expect(headingCheck(spec)).toStrictEqual([]);
+    expect(acCheck(spec)).toStrictEqual([]);
+  });
+
+  test('english-part-tests-retired/AC-20: both checks do report on a damaged copy of it', async () => {
+    const spec = await gegenereerd();
+
+    expect(headingCheck(spec.replace('## Edge cases', '## Renamed'))).not.toStrictEqual([]);
+    expect(acCheck(spec.replaceAll('Test:', 'Proof:'))).not.toStrictEqual([]);
+  });
+});
 
 describe('check-docs (d)', () => {
   test('no violations on the generated spec (headings, shape paths, open questions)', async () => {

@@ -1,15 +1,15 @@
-// `check-language` (spec english-conversion-tools, deel B; ADR 0116, criterion D1), no longer a runner of `pnpm ratchet`
-// (shadow mode is removed; this module goes with the English-conversion tooling). It
-// counts Dutch text units per directory and reports a directory whose count rose against the merge-base. A unit is a
-// Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges each
-// (scripts/kit/language-detector.mjs). Until phase 9 the count leaves out file names, strings in test files and strings
-// of at most two words (AC-39, shadow adjustment 2026-12-16); the extractor still reports them. The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
-// follows the size of the change; `pnpm check:language` (check-language-cli.mjs) counts every tracked file. Only in the
-// template: an app returns nothing.
+// The logic of `pnpm check:language` (spec english-part-tests-retired, ADR 0132): the fast gate that stops new Dutch.
+// Per changed file it compares the counted Dutch texts of the merge-base and of HEAD. A text that moved from another
+// changed file is not new; a file with more new texts than departed ones is a finding. A unit is a Markdown paragraph, a
+// comment, a string, a test name or a file name (extractUnits); the language detector judges each
+// (scripts/kit/language-detector.mjs). Not counted: file names, strings in test files and strings of at most two words
+// (english-conversion-tools/AC-39). It reads only the blobs of `git diff -M <base>...HEAD`, so its cost follows the size
+// of the change. Only in the template: an app has nothing to check. `perDirectory` is the count behind `--count`.
+import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';
-import { vergelijkingsbasis } from './basis.mjs';
+import { geenBasisTekst, vergelijkingsbasis } from './basis.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';
 import { literalSpans } from './invariance-literals.mjs';
 import { commentRanges } from './invariance-scan.mjs';
@@ -46,18 +46,19 @@ export const EXCEPTIONS = Object.freeze(
 
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST_CALLS = new Set(['describe', 'it', 'test']);
-const TEST_MODIFIERS = new Set(['skip', 'only', 'each']);
+const GITLINK = '160000';
 
-/** @param {string} root @param {readonly string[]} args */
-function git(root, args) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-  return { ok: r.status === 0, out: r.stdout ?? '' };
+/** @param {string} root @param {readonly string[]} args @param {string} [input] */
+function git(root, args, input) {
+  const r = spawnSync('git', args, { cwd: root, input, maxBuffer: 256 * 1024 * 1024 });
+  const out = r.stdout ?? Buffer.alloc(0);
+  return { ok: r.status === 0, out, err: r.error?.message ?? (r.stderr ?? '').toString('utf8').trim() };
 }
 
 /** @param {string} root @returns {ReadBlob} */
 const gitReader = (root) => (ref, file) => {
   const r = git(root, ['show', `${ref}:${file}`]);
-  return r.ok ? r.out : null;
+  return r.ok ? r.out.toString('utf8') : null;
 };
 
 /** The file name as one unit: the basename without extension, `-`, `_` and `.` as spaces. @param {string} file @returns {Unit} */
@@ -66,12 +67,22 @@ function pathUnit(file) {
   return { kind: 'path', text: base.replace(/[-_.]/g, ' '), line: 0 };
 }
 
-/** Whether a call's callee is describe/it/test, optionally with .skip, .only or .each (also `test.each(t)(…)`). @param {ts.Expression} callee */
+/** Whether a callee is describe/it/test behind any chain of modifiers and calls (`test.skipIf(c)`, `it.each(t)`). @param {ts.Expression} callee */
 function isTestCallee(callee) {
   let node = callee;
-  if (ts.isCallExpression(node)) node = node.expression;
-  while (ts.isPropertyAccessExpression(node) && TEST_MODIFIERS.has(node.name.text)) node = node.expression;
-  return ts.isIdentifier(node) && TEST_CALLS.has(node.text);
+  for (;;) {
+    if (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node)) node = node.expression;
+    else if (ts.isTaggedTemplateExpression(node)) node = node.tag;
+    else return ts.isIdentifier(node) && TEST_CALLS.has(node.text);
+  }
+}
+
+/** The literals of a test name: one string, or every literal part of a template. @param {ts.Expression | undefined} first */
+function nameLiterals(first) {
+  if (first === undefined) return [];
+  if (ts.isStringLiteral(first) || ts.isNoSubstitutionTemplateLiteral(first)) return [first];
+  if (ts.isTemplateExpression(first)) return [first.head, ...first.templateSpans.map((span) => span.literal)];
+  return [];
 }
 
 /** `line\0text` keys of the string first arguments of test calls. @param {string} file @param {string} text */
@@ -82,10 +93,9 @@ function testNameKeys(file, text) {
   /** @param {ts.Node} node */
   const visit = (node) => {
     if (ts.isCallExpression(node) && isTestCallee(node.expression)) {
-      const first = node.arguments[0];
-      if (first !== undefined && (ts.isStringLiteral(first) || ts.isNoSubstitutionTemplateLiteral(first))) {
-        const line = source.getLineAndCharacterOfPosition(first.getStart(source)).line + 1;
-        keys.add(`${String(line)}\u0000${ts.isStringLiteral(first) ? first.text : (first.rawText ?? first.text)}`);
+      for (const part of nameLiterals(node.arguments[0])) {
+        const line = source.getLineAndCharacterOfPosition(part.getStart(source)).line + 1;
+        keys.add(`${String(line)}\u0000${ts.isStringLiteral(part) ? part.text : (part.rawText ?? part.text)}`);
       }
     }
     ts.forEachChild(node, visit);
@@ -258,7 +268,8 @@ function countFile({ ref, file, keywords, readBlob }) {
 
 /** @param {string} root @param {string} ref */
 function trackedFiles(root, ref) {
-  return git(root, ['ls-tree', '-r', '--name-only', '-z', ref]).out.split('\u0000').filter(Boolean);
+  const { out } = git(root, ['ls-tree', '-r', '--name-only', '-z', ref]);
+  return out.toString('utf8').split('\u0000').filter(Boolean);
 }
 
 /**
@@ -283,67 +294,156 @@ export function perDirectory(root, options = {}) {
   return counts;
 }
 
+/** @typedef {{ status: string, from: string, to: string, fromMode: string, toMode: string, fromSha: string, toSha: string }} Change */
+/** @typedef {{ file: string, sha: string } | null} Side a side of a change that the check reads */
+/** @typedef {{ file: string, old: Side, head: Side }} Pair */
+/** @typedef {{ line: number, text: string }} Text */
+/** @typedef {{ file: string, fresh: Text[], left: Map<string, number>, gone: number }} Delta */
+/** @typedef {{ file: string, fresh: Text[], gone: number }} Finding */
+/** @typedef {{ findings: Finding[], files: number, app: boolean, error: string | null }} Result */
+
 /**
- * The changed paths of `<base>...HEAD`, NUL-separated so a non-ASCII name is not quoted; null when git fails.
- * @param {string} root @param {string} base
- * @returns {{ status: string, from: string, to: string }[] | null}
+ * The changed paths of `<base>...HEAD` with their blobs, NUL-separated so a non-ASCII name is not quoted.
+ * @param {string} root @param {string} base @returns {Change[]}
  */
 function changedPaths(root, base) {
-  const diff = git(root, ['diff', '-M', '-z', '--name-status', `${base}...HEAD`]);
-  if (!diff.ok) return null;
-  const fields = diff.out.split('\u0000');
-  /** @type {{ status: string, from: string, to: string }[]} */
+  const diff = git(root, ['diff', '--raw', '--no-abbrev', '-M', '-z', `${base}...HEAD`]);
+  if (!diff.ok) throw new Error(`git diff failed: ${diff.err}`);
+  const fields = diff.out.toString('utf8').split('\u0000');
+  /** @type {Change[]} */
   const changes = [];
   for (let i = 0; i < fields.length - 1;) {
-    const status = (fields[i] ?? '').charAt(0);
+    const [fromMode = '', toMode = '', fromSha = '', toSha = '', code = ''] = (fields[i] ?? '').slice(1).split(' ');
+    const status = code.charAt(0);
     const from = fields[i + 1] ?? '';
     const pair = status === 'R' || status === 'C';
-    changes.push({ status, from, to: pair ? (fields[i + 2] ?? '') : from });
+    const to = pair ? (fields[i + 2] ?? '') : from;
+    changes.push({ status, from, to, fromMode, toMode, fromSha, toSha });
     i += pair ? 3 : 2;
   }
   return changes;
 }
 
+/** A blob with texts to read; a submodule has none. @param {string} file @param {string} mode @param {string} sha */
+const side = (file, mode, sha) => (readable(file) && mode !== GITLINK ? { file, sha } : null);
+
 /**
- * The change in Dutch units of one changed path: 0 when its new path is excepted. The old side counts 0 when its old
- * path is excepted, as in the full count (`perDirectory`); a path under a `presentOnBase` entry is excepted when it
- * exists on the base (every status but added and copied).
- * @param {{ status: string, from: string, to: string }} change
- * @param {{ basis: string, keywords: readonly string[], readBlob: ReadBlob }} context
+ * What to read of one change: nothing when its new path is excepted, no old side when its old path is. A path under a
+ * `presentOnBase` entry is excepted when it exists on the base.
+ * @param {Change} change @returns {Pair}
  */
-function changeDelta({ status, from, to }, { basis, keywords, readBlob }) {
+function pairOf({ status, from, to, fromMode, toMode, fromSha, toSha }) {
   const hasBase = status !== 'A' && status !== 'C';
-  if (excepted(to, () => hasBase && from === to)) return 0;
-  const head = status === 'D' ? 0 : countFile({ ref: 'HEAD', file: to, keywords, readBlob });
-  const old = hasBase && !excepted(from, () => true) ? countFile({ ref: basis, file: from, keywords, readBlob }) : 0;
-  return head - old;
+  if (excepted(to, () => hasBase && from === to)) return { file: to, old: null, head: null };
+  const old = hasBase && !excepted(from, () => true) ? side(from, fromMode, fromSha) : null;
+  return { file: to, old, head: status === 'D' ? null : side(to, toMode, toSha) };
+}
+
+/** The contents of the blobs of all sides, in one git call. @param {string} root @param {readonly Pair[]} pairs */
+function readBlobs(root, pairs) {
+  const wanted = new Map(
+    pairs.flatMap(({ old, head }) => [old, head]).flatMap((s) => (s === null ? [] : [[s.sha, s.file]])),
+  );
+  /** @type {Map<string, string>} */
+  const blobs = new Map();
+  if (wanted.size === 0) return blobs;
+  const input = [...wanted.keys()].map((sha) => `${sha}\n`).join('');
+  const { ok, out, err } = git(root, ['cat-file', '--batch'], input);
+  let at = 0;
+  for (const [sha, file] of wanted) {
+    const end = out.indexOf('\n', at);
+    const [, type, size] = end === -1 ? [] : out.subarray(at, end).toString('utf8').split(' ');
+    const next = end + 1 + Number(size);
+    if (type !== 'blob' || next > out.length)
+      throw new Error(`${file}: git cat-file cannot read object ${sha} ${err}`.trim());
+    blobs.set(sha, out.subarray(end + 1, next).toString('utf8'));
+    at = next + 1;
+  }
+  if (!ok) throw new Error(`git cat-file failed: ${err}`);
+  return blobs;
+}
+
+/** The counted Dutch texts of one side. @param {Side} read @param {Map<string, string>} blobs @param {readonly string[]} keywords @returns {Text[]} */
+function dutchTexts(read, blobs, keywords) {
+  if (read === null) return [];
+  return extractUnits(read.file, blobs.get(read.sha) ?? '')
+    .filter((unit) => counted(read.file, unit) && isDutch(unit.text, keywords))
+    .map(({ line, text }) => ({ line, text }));
 }
 
 /**
- * The shadow runner: one hit per directory whose Dutch count rose in the changed files.
- * @param {string} root
- * @param {{ readBlob?: ReadBlob }} [options]
- * @returns {Promise<{ treffers: string[] }>}
+ * The new and the departed texts of one file, each as often as it occurs.
+ * @param {string} file @param {readonly Text[]} before @param {readonly Text[]} after @returns {Delta}
  */
-export function checkLanguage(root, options = {}) {
-  if (!inTemplate(root)) return Promise.resolve({ treffers: [] });
-  const { basis } = vergelijkingsbasis(root);
-  if (basis === null) return Promise.resolve({ treffers: ['check-language: no merge-base'] });
-  const changes = changedPaths(root, basis);
-  if (changes === null) return Promise.resolve({ treffers: ['check-language: git diff failed'] });
-  const context = { basis, keywords: readParserKeywords(root), readBlob: options.readBlob ?? gitReader(root) };
+function deltaOf(file, before, after) {
   /** @type {Map<string, number>} */
-  const delta = new Map();
-  for (const change of changes)
-    delta.set(directoryOf(change.to), (delta.get(directoryOf(change.to)) ?? 0) + changeDelta(change, context));
-  const treffers = [...delta]
-    .filter(([, n]) => n > 0)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([dir, n]) => `${dir}: +${String(n)} (Dutch units in changed files)`);
-  return Promise.resolve({ treffers });
+  const left = new Map();
+  for (const { text } of before) left.set(text, (left.get(text) ?? 0) + 1);
+  const fresh = after.filter(({ text }) => {
+    const n = left.get(text) ?? 0;
+    if (n > 0) left.set(text, n - 1);
+    return n === 0;
+  });
+  return { file, fresh, left, gone: [...left.values()].reduce((sum, n) => sum + n, 0) };
+}
+
+/**
+ * Lets each new text that left another file use up that departed text: from the file with the most departed texts over
+ * new ones, at a tie from the first path.
+ * @param {Delta[]} deltas sorted by file
+ */
+function settleMoves(deltas) {
+  const spare = (/** @type {Delta} */ delta) => delta.gone - delta.fresh.length;
+  for (const delta of deltas) {
+    for (const unit of [...delta.fresh]) {
+      const donors = deltas.filter((other) => (other.left.get(unit.text) ?? 0) > 0);
+      if (donors.length === 0) continue;
+      const donor = donors.reduce((best, other) => (spare(other) > spare(best) ? other : best));
+      donor.left.set(unit.text, (donor.left.get(unit.text) ?? 0) - 1);
+      donor.gone -= 1;
+      delta.fresh.splice(delta.fresh.indexOf(unit), 1);
+    }
+  }
+}
+
+/** @param {string} root @param {readonly Change[]} changes @returns {Finding[]} */
+function findingsIn(root, changes) {
+  const pairs = changes.map(pairOf).toSorted((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+  const blobs = readBlobs(root, pairs);
+  const keywords = readParserKeywords(root);
+  const deltas = pairs.map(({ file, old, head }) =>
+    deltaOf(file, dutchTexts(old, blobs, keywords), dutchTexts(head, blobs, keywords)),
+  );
+  settleMoves(deltas);
+  return deltas
+    .filter(({ fresh, gone }) => fresh.length > gone)
+    .map(({ file, fresh, gone }) => ({ file, fresh, gone }));
+}
+
+/** @param {string} root @returns {Result} */
+function newDutch(root) {
+  /** @type {Result} */
+  const none = { findings: [], files: 0, app: false, error: null };
+  try {
+    if (!inTemplate(root)) return { ...none, app: true };
+    const { basis, fout } = vergelijkingsbasis(root);
+    if (basis === null) return { ...none, error: fout ?? geenBasisTekst() };
+    const changes = changedPaths(root, basis);
+    return { ...none, files: changes.length, findings: findingsIn(root, changes) };
+  } catch (error) {
+    return { ...none, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/**
+ * The check: the files of the branch that gained Dutch texts. `error` is set when git or a file cannot be read.
+ * @param {string} root @returns {Promise<Result>}
+ */
+export function checkLanguage(root) {
+  return Promise.resolve(newDutch(root));
 }
 
 if (import.meta.main) {
-  console.error('✗ check-language: run through pnpm ratchet (shadow runner).');
+  console.error('✗ check-language: run through pnpm check:language.');
   process.exitCode = 1;
 }

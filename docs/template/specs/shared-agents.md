@@ -445,7 +445,7 @@ One text means that a rule of one side now also holds on the other. No right get
 | `test/hooks/agent-teksten.test.ts` | agents-leveren/AC-7 reads the line that starts with `- Hook:`, not point 4; the case on the docs agent goes (OV-1) | the hook exists only in the template, so it stands in the section |
 | `test/hooks/rolhek-testakkoord-melding.test.ts` | rolhek-herstel/AC-3 reads the line that starts with `- Existing tests:`, not point 5 | the same rule, in the section |
 | `test/rails/sharper-reviewer.test.ts` | sharper-reviewer/AC-11 looks for the template's point `8. `, was `7. `, and for round 3 in the section | one numbering; an app has no round 3 |
-| `test/docs/rulebook-english.test.ts` | `docs` out of `DEEL_E_AGENTS`; "five" becomes "four" | the agent and its fixture are gone |
+| `test/docs/rulebook-english.test.ts` (withdrawn) | `docs` out of `DEEL_E_AGENTS`; "five" becomes "four" | the agent and its fixture are gone |
 
 The other tests that name `.claude/agents` were green and do not change; among them `developer-skillrouter`, `agent-budget`, `agent-teksten-ac-samen`, `spec-koppen`, `koppeling-agentlaag`, `tdd-skill`, `code-map-repo`, `build-skills`,
 `starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above).
@@ -502,7 +502,7 @@ Also: `docs/framework.md` R-ROLE-01, the plan row and a changelog fragment. The 
 ## Open questions
 
 - **OV-1** — With the docs agent go the test cases that read its file. By name: "agents-leveren/AC-8 the docs agent names schrijfrecht.docs and no path list". Generated per role, the `docs` row of: the frontmatter, the
-  effort, no MCP and strict YAML in `test/hooks/agents.test.ts`, no Agent tool in `test/hooks/agent-budget.test.ts`, and AC-15 (and the file row of AC-20) in `test/docs/rulebook-english.test.ts`; plus one fixture. R-TEST-02 asks for
+  effort, no MCP and strict YAML in `test/hooks/agents.test.ts`, no Agent tool in `test/hooks/agent-budget.test.ts`, and AC-15 (and the file row of AC-20) in `test/docs/rulebook-english.test.ts` (withdrawn); plus one fixture. R-TEST-02 asks for
   the owner's approval. Recommendation: yes; they read a file that no longer exists. The PR names them, and landing it is the approval.
 - **OV-2** — Ticket 86 says that the differences go in the repo file; this spec puts them in a last section of the agent file itself. Recommendation: the section; it needs no extra read and no new file, and the shared text is still one text.
 - **OV-3** — R-TEST-02 gets an exception for a safety rule in a text for agents. Recommendation: yes; in PR #1714 tests stayed green in four places when a rule was turned around. To turn it back: AC-6, the `tdd` line, the

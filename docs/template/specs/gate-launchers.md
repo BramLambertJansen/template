@@ -448,7 +448,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   - `test/hooks/rolhek-aanvalscorpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
   - `test/hooks/rolhek-leerpunt.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
     `chroot` stay in it;
-  - `test/scripts/english-strings-k.test.ts`: it compares the decisions of the corpus with a fixed older gate. A corpus case behind a launcher
+  - `test/scripts/english-strings-k.test.ts` (withdrawn): it compares the decisions of the corpus with a fixed older gate. A corpus case behind a launcher
     of the table may differ, but only as a decision that is at least as strict. Every other case must still be equal. Same shape as the
     exception it already has for the replaced `gh` forms.
 - **Existing tests that stay green unchanged:** `rolhek-gh-allowlist`, `rolhek-zelfladend` (its `env -C` rows), `rolhek-lezen`,
@@ -495,7 +495,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   that returns empty lists and `unsure: null`; then the tester writes the tests.
 - The tester measures each command of AC-31 on `main` first, per role, and each bash row of AC-33 in the cage. The rows were written from the
   code, not run: a row that is not as written here goes back to the main session, not into the test as it is.
-- In that PR also run `test/hooks/shell-lezer-differentieel.test.ts` and `test/scripts/english-strings-k.test.ts`. A verdict that differs there may only
+- In that PR also run `test/hooks/shell-lezer-differentieel.test.ts` and `test/scripts/english-strings-k.test.ts` (withdrawn). A verdict that differs there may only
   be stricter; any other difference is a fault in the build.
 - While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and
   `test/starter/guard.test.ts`.

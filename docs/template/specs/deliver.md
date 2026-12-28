@@ -286,7 +286,7 @@ The tests on text check structure and key words; the literal blocks are compared
   | `test/rails/minimum-route-docs.test.ts` | paths `landing.md`, `cleanup.md` and `pull-request.md` |
   | `test/rails/handoff-skill.test.ts` | handoff/AC-9: the core, the new text, before `## Sources` |
   | `test/rails/merge-conflicts-skill.test.ts` | path of the core, and the name in its title |
-  | `test/docs/rulebook-english.test.ts` | the headings per file and the renamed verbatim files |
+  | `test/docs/rulebook-english.test.ts` (withdrawn) | the headings per file and the renamed verbatim files |
   | `test/docs/github-route-docs.test.ts`, `test/docs/github-route-reply-docs.test.ts`, `test/docs/github-route-replaced-docs.test.ts` | their file lists read `.claude/skills/*/*.md`, so the detail files stay checked; only wider |
   | `test/hooks/agents.test.ts`, `test/hooks/developer-skillrouter.test.ts` | the name in the list |
   | `test/rails/shared-skills.test.ts` | the made-up example of a one-sided skill |

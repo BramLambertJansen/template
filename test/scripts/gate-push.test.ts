@@ -1,14 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
@@ -18,7 +9,9 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 // CHANGED (ticket 76, spec push-gate-by-path, owner decision 23 December 2026): plan() takes the diff and the by-path
 // tests, test:unit runs `vitest related` on the changed paths, and the diff also carries deleted and added paths.
-const GEEN = { tests: [], fout: null };
+// CHANGED (english-part-tests-retired, ADR 0132, R-TEST-02): the by-path tests are a plain list; the rules that chose
+// the part tests of the translation are gone.
+const GEEN: string[] = [];
 const gewijzigd = (...paden: string[]) => ({ changed: paden, existing: paden, added: [] });
 
 // gate:push (pre-push, R-CI-04): the slow fast gates scoped to the changed files, the rest as in gate:fast, and the whole
@@ -116,8 +109,6 @@ describe('gate:push commands', () => {
 
 // Spec push-gate-by-path (ticket 76): the by-path tests in the plan and the command.
 const REPO = path.join(import.meta.dirname, '../..');
-const STRINGS = 'test/scripts/fixtures/english-conversion/strings/d.json';
-const PART = 'test/scripts/english-strings-d.test.ts';
 const CLASSES = 'test/scripts/starter-classes.test.ts';
 const UNIT = ['exec', 'vitest', 'related', '--run', '--project', 'unit', '--project', 'web', '--passWithNoTests'];
 const dirs: string[] = [];
@@ -151,7 +142,7 @@ function commit(dir: string): string {
   return git(dir, 'rev-parse', 'HEAD');
 }
 
-/** A committed repository with a strings part over two sources and every test a rule can choose. */
+/** A committed repository with four sources and every test a rule can choose. */
 function repository(extra: Readonly<Record<string, string>> = {}): { dir: string; basis: string } {
   const dir = tmp();
   git(dir, 'init', '-q');
@@ -160,10 +151,7 @@ function repository(extra: Readonly<Record<string, string>> = {}): { dir: string
     'src/b.ts': 'export const b = 2;\n',
     'src/other.ts': 'export const other = 3;\n',
     'src/gone.ts': 'export const gone = 4;\n',
-    [STRINGS]: JSON.stringify({ part: 'd', files: ['src/a.ts', 'src/b.ts'], kept: [], deferred: [] }),
-    [PART]: '// part test\n',
     [CLASSES]: '',
-    'test/docs/rulebook-english.test.ts': '',
     'src/web/features/design-system/toolbox.test.tsx': '',
     ...extra,
   });
@@ -205,14 +193,14 @@ function vitest(dir: string, args: readonly string[], cache = path.join(tmp(), '
 }
 
 describe('gate:push plan from a real repository', () => {
-  test('push-gate-by-path/AC-4: a deleted file of a strings part chooses that part, not for format or lint', () => {
+  test('push-gate-by-path/AC-4: a deleted file goes to vitest related, not to format or lint', () => {
     const { dir, basis } = repository();
     git(dir, 'rm', '-q', 'src/a.ts');
     commit(dir);
 
     const keuze = scoped(dir, basis);
 
-    expect(keuze.related).toContain(PART);
+    expect(keuze.related).toStrictEqual(['src/a.ts']);
     expect(keuze.format).not.toContain('src/a.ts');
     expect(keuze.lint).not.toContain('src/a.ts');
   });
@@ -224,7 +212,7 @@ describe('gate:push plan from a real repository', () => {
 
     const keuze = scoped(dir, basis);
 
-    expect(keuze.related).toEqual(expect.arrayContaining(['src/a.ts', 'src/renamed.ts', PART, CLASSES]));
+    expect(keuze.related).toStrictEqual(['src/a.ts', 'src/renamed.ts', CLASSES]);
     expect(keuze.format).toStrictEqual(['src/renamed.ts']);
   });
 
@@ -237,56 +225,26 @@ describe('gate:push plan from a real repository', () => {
     expect(unitArgs(scoped(dir, basis))).toStrictEqual([...UNIT, 'src/gone.ts', 'src/other.ts']);
   });
 
-  test.each([
-    ['missing', null],
-    ['no valid JSON', '{'],
-  ])('push-gate-by-path/AC-11: a strings fixture that is %s gives the whole gate:fast', (_name, fixture) => {
-    const { dir, basis } = repository();
-    if (fixture === null) git(dir, 'rm', '-q', STRINGS);
-    else write(dir, { [STRINGS]: fixture });
-    write(dir, { 'src/other.ts': 'export const other = 5;\n' });
-    commit(dir);
-
-    const keuze = planOf(dir, basis);
-
-    expect(keuze).toMatchObject({ volledig: true });
-    expect(keuze.volledig ? keuze.reden : '').toMatch(/^\S*strings\/d\.json is unreadable$/);
-  });
+  // REMOVED with owner approval (ADR 0132, 27 December 2026): push-gate-by-path/AC-11, AC-15 and AC-23; no by-path rule
+  // reads a fixture any more, so none can be unreadable.
 
   test('push-gate-by-path/AC-20: a changed by-path test chosen by two sources is in the command once', () => {
     const { dir, basis } = repository();
-    write(dir, { 'src/a.ts': 'a\n', 'src/b.ts': 'b\n', [PART]: '// changed\n' });
+    // Two added files both choose the class test, which is itself changed too.
+    write(dir, { 'src/new-a.ts': 'a\n', 'src/new-b.ts': 'b\n', [CLASSES]: '// changed\n' });
     commit(dir);
 
     const args = unitArgs(scoped(dir, basis));
 
-    expect(args.slice(UNIT.length).toSorted()).toStrictEqual(['src/a.ts', 'src/b.ts', PART]);
+    expect(args.slice(UNIT.length).toSorted()).toStrictEqual(['src/new-a.ts', 'src/new-b.ts', CLASSES]);
   });
 });
 
-describe('gate:push without a readable base, and the order of the reasons', () => {
-  const unreadable = { tests: null, fout: `${STRINGS} is unreadable` };
-
+describe('gate:push without a readable base', () => {
   test('push-gate-by-path/AC-22: a base that git cannot read gives null', () => {
     const { dir } = repository();
 
     expect(planVoor(dir, 'no-such-ref')).toBeNull();
-  });
-
-  test('push-gate-by-path/AC-23: a steering file wins over an unreadable fixture', () => {
-    expect(plan(gewijzigd('package.json'), unreadable)).toStrictEqual({
-      volledig: true,
-      reden: 'package.json steers every check',
-    });
-  });
-
-  test('push-gate-by-path/AC-23: more than 500 paths win over an unreadable fixture', () => {
-    const veel = Array.from({ length: 501 }, (_, i) => `docs/x${String(i)}.md`);
-
-    expect(plan(gewijzigd(...veel), unreadable)).toStrictEqual({
-      volledig: true,
-      reden: '501 changed files, more than 500',
-    });
   });
 });
 
@@ -354,8 +312,7 @@ afterAll(() => {
 });
 
 /**
- * One clone of the committed state with linked packages and one own module cache for both lessons, with its HEAD now as
- * the basis: a Vitest run with a cold module cache in a clone costs about 10 s more than the next one.
+ * A clone of the committed state with linked packages and its own module cache, with its HEAD now as the basis.
  */
 function clone(): { dir: string; basis: string; cache: string } {
   if (lessons === undefined) {
@@ -367,8 +324,8 @@ function clone(): { dir: string; basis: string; cache: string } {
   return { dir: lessons, basis: git(lessons, 'rev-parse', 'HEAD'), cache };
 }
 
-// Only in the template: the lessons are about its class list and its conversion fixtures.
-describe('gate:push catches the two counted lessons on a clone of this repository', () => {
+// Only in the template: the lesson is about its class list.
+describe('gate:push catches the counted lesson on a clone of this repository', () => {
   test('push-gate-by-path/AC-14: a new spec file without a class turns the chosen tests red (lesson #1659)', () => {
     if (!inTemplate(REPO)) return;
     const { dir, basis, cache } = clone();
@@ -378,23 +335,6 @@ describe('gate:push catches the two counted lessons on a clone of this repositor
     const run = vitest(dir, unitArgs(scoped(dir, basis)), cache);
 
     expect(run.uit).toContain('"classes" gives no class: e2e/files-extra.spec.ts');
-    expect(run.status).toBe(1);
-  }, 180_000);
-
-  test('push-gate-by-path/AC-15: a changed kept string turns the chosen tests red (lesson #1577)', () => {
-    if (!inTemplate(REPO)) return;
-    const { dir, basis, cache } = clone();
-    // A shell script that no test imports, kept by the small part V, so only that part runs.
-    const bestand = path.join(dir, 'scripts/check-image.sh');
-    const oud = readFileSync(bestand, 'utf8');
-    const kept = 'opstartcontrole: geen verbinding als app_jobs';
-    expect(oud).toContain(kept);
-    writeFileSync(bestand, oud.replace(kept, 'startup failure: no connection as app_jobs'));
-    commit(dir);
-
-    const run = vitest(dir, unitArgs(scoped(dir, basis)), cache);
-
-    expect(run.uit).toContain('kept parsed-dutch entry gone');
     expect(run.status).toBe(1);
   }, 180_000);
 });

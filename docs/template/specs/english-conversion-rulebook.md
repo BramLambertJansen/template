@@ -319,7 +319,7 @@ Deel A — strict channel `doc-refs`
 - **english-conversion-rulebook/AC-7** — Given `scripts/kit/ratchet.mjs`, when the modules are listed, then `doc-refs`
   is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Test:
   `test/scripts/ratchet-modules-los.test.ts`
-- **english-conversion-rulebook/AC-20** — Given the table-driven `test/docs/rulebook-english.test.ts` and no
+- **english-conversion-rulebook/AC-20** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the table-driven `test/docs/rulebook-english.test.ts` and no
   `verbatim/` folder yet, when it runs on its own fixture (an English source with one allowed Dutch unit in its verbatim file,
   under `deel-a/`), then it is green; when the fixture source gets one more Dutch sentence, or its verbatim file lists a
   unit the source no longer holds, it is red; a verbatim file whose source does not exist is red. Test:
@@ -343,7 +343,7 @@ Deel B — framework and rules
   and the English key word `approved` follows within 160 characters; the absence assertion on the old build-PR
   sentence gets an English equivalent ("in a normal commit of the build PR") beside the Dutch one. Test:
   `test/docs/cloud-pr-route.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
-- **english-conversion-rulebook/AC-10** — Given `docs/framework.md` and `.claude/rules/*.md` at the head, when the
+- **english-conversion-rulebook/AC-10** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `docs/framework.md` and `.claude/rules/*.md` at the head, when the
   language test runs, then the detector classes as Dutch only their units in their verbatim files (R-ids, code spans,
   `Meer laden`, `Annuleren`, `Annuleer`, quoted Dutch section names); the heading `Decided, not yet built` and
   `How (not a norm)` are English; a Dutch sentence added to a rules file makes it red. Test:
@@ -351,7 +351,7 @@ Deel B — framework and rules
 
 Deel C — AGENTS.md and CLAUDE.md
 
-- **english-conversion-rulebook/AC-11** — Given `AGENTS.md` and `CLAUDE.md` at the head, when the language test runs,
+- **english-conversion-rulebook/AC-11** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `AGENTS.md` and `CLAUDE.md` at the head, when the language test runs,
   then the detector classes as Dutch only their verbatim units (the quoted section names "Nieuw werk beginnen",
   "Grens van de sandbox" and "Branchwissels in een sandbox", code spans), `AGENTS.md` holds `## Working agreements` and
   the line `- Start with task-relevant facts`, and `CLAUDE.md` still holds the line `@docs/app.md`. Test:
@@ -364,7 +364,7 @@ Deel D — definition of done
   check`, `passed`, `approval` and `does not exist yet` and the code span `docs/roadmap.md` with `protected`; the
   sentence assertion becomes these key words (D14). The heading assertion is red on the Dutch base. Test:
   `test/rails/vereiste-checks.test.ts`
-- **english-conversion-rulebook/AC-13** — Given `docs/dod.md` at the head, when the language test runs, then the
+- **english-conversion-rulebook/AC-13** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `docs/dod.md` at the head, when the language test runs, then the
   detector classes as Dutch only its verbatim units. Test: `test/docs/rulebook-english.test.ts` (new)
 
 Deel E — agents
@@ -387,7 +387,7 @@ Deel E — agents
   `test/hooks/rolhek-testakkoord-melding.test.ts`, `test/rails/reviewer-ux-modus.test.ts`,
   `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`,
   `test/rails/review-checklists.test.ts`
-- **english-conversion-rulebook/AC-15** — Given `.claude/agents/*.md` at the head, when the language test runs, then
+- **english-conversion-rulebook/AC-15** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `.claude/agents/*.md` at the head, when the language test runs, then
   the detector classes as Dutch only their verbatim units (frontmatter `name:`, `## Bevindingen`, `Runnerbewijs:`,
   `Geen blokkerende bevindingen`, spec-template heading names, quoted Dutch section names). Test:
   `test/docs/rulebook-english.test.ts`
@@ -405,7 +405,7 @@ Deel F — skills except `opleveren`
   assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/ontwerp-overnemen-skill.test.ts`,
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-koppen.test.ts`,
   `test/hooks/agent-teksten-ac-samen.test.ts`
-- **english-conversion-rulebook/AC-17** — Given the eight skills at the head, when the language test runs, then the
+- **english-conversion-rulebook/AC-17** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the eight skills at the head, when the language test runs, then the
   detector classes as Dutch only their verbatim units, and `new-route` points to `docs/gouden-pad.md` with "Start with
   `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
 
@@ -422,7 +422,7 @@ Deel G — skill `opleveren`
   `test/rails/meting-stuurt.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`,
   `test/rails/gedragsbaseline.test.ts`, `test/rails/leerlus-herzien.test.ts`,
   `test/rails/opleveren-leerpunt-melding.test.ts`
-- **english-conversion-rulebook/AC-19** — Given the skill at the head, when the language test runs, then the detector
+- **english-conversion-rulebook/AC-19** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the skill at the head, when the language test runs, then the detector
   classes as Dutch only its verbatim units (the quoted section names of `docs/operations/agent-doorloop.md`,
   `docs/operations/review-checklists.md` and `docs/operations/recepten.md`, the PR-body forms, code spans). Test:
   `test/docs/rulebook-english.test.ts`

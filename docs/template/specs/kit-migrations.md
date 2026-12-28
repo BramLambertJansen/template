@@ -220,7 +220,7 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 
 **Permanent.** The criteria above: the exemption, its refusals and the messages with fixture repositories, and the shell script with a simulated runner. The tester writes them first. AC-10 to AC-14, AC-16 and AC-23 to AC-25 can
 pass before the build: they guard what must not change. A criterion with named test cases has one test title per case. Existing tests of the order rule keep their text: their fixtures with an older migration all have a
-`.claude/gates.json`. `test/scripts/english-strings-v.test.ts` has a fixture that holds the messages of `check-snapshot.sh`: run it, and change it only if it turns red. `scripts/kit/ci-cause.mjs` finds message 1 by its first words, `✗ check:snapshot:`.
+`.claude/gates.json`. `test/scripts/english-strings-v.test.ts` (withdrawn) has a fixture that holds the messages of `check-snapshot.sh`: run it, and change it only if it turns red. `scripts/kit/ci-cause.mjs` finds message 1 by its first words, `✗ check:snapshot:`.
 
 Commands: `pnpm exec vitest run test/rails test/scripts/check-snapshot-volgorde.test.ts test/scripts/starter-overlays.test.ts`, then `pnpm check:migrations`, `pnpm typecheck`, `pnpm lint`, `pnpm ratchet`.
 
