@@ -152,16 +152,16 @@ describe('old-app-route-removed/AC-6: the parts of the trial', () => {
 });
 
 describe('old-app-route-removed/AC-7: the linked node_modules is what an app installs', () => {
-  function versions(file: string): Map<string, string> {
+  function versions(file: string): Record<string, string> {
     const { dependencies, devDependencies } = packageJson(file);
-    return new Map([...Object.entries(dependencies), ...Object.entries(devDependencies)]);
+    return { ...dependencies, ...devDependencies };
   }
 
-  test('old-app-route-removed/AC-7 every package of starter/package.json has the same version in package.json', () => {
+  test('old-app-route-removed/AC-7 starter/package.json and package.json hold the same packages and versions, both ways', () => {
     const starter = versions('starter/package.json');
-    const template = versions('package.json');
-    expect(starter.size).toBeGreaterThan(30);
-    expect([...starter].filter(([name, version]) => template.get(name) !== version)).toEqual([]);
+    expect(Object.keys(starter).length).toBeGreaterThan(30);
+    // A package of the template alone would resolve in the trial through the link, and be missing in an app.
+    expect(starter).toEqual(versions('package.json'));
   });
 });
 

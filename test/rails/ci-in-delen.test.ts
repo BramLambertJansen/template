@@ -50,7 +50,9 @@ describe('ci-in-delen/AC-1: the shards cover exactly snelleGates()', () => {
     // CHANGED (old-app-route-removed, ADR 0133): the scripts are those of the starter, no longer snelleGates(); the
     // shard names and the choice still come from gate-fast.mjs. What each part runs: old-app-route-removed/AC-6.
     const names = /import \{([^}]*)\} from '\.\/gate-fast\.mjs';/.exec(bron)?.[1] ?? '';
-    expect(names.split(',').map((name) => name.trim())).toEqual(expect.arrayContaining(['DELEN', 'deelUitArgs']));
+    expect(names.split(',').map((name) => name.trim())).toEqual(
+      expect.arrayContaining(['DELEN', 'deel', 'deelUitArgs']),
+    );
   });
 });
 

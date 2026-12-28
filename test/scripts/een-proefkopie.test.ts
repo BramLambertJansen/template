@@ -37,8 +37,8 @@ import { LOG_PROBE, maakBron, schrijfDriver, steps, type BronOptions } from './t
 // REMOVED with owner approval (ADR 0133, 28 December 2026): een-proefkopie/AC-1 to AC-6, AC-11 and AC-12, the cases for
 // app:init in the copy, the app without app:init and the old closing lines. Their successors for the assembled starter
 // are old-app-route-removed/AC-1 to AC-4 in trial-in-starter.test.ts.
-// REMOVED with owner approval (ADR 0133, 28 December 2026): the AC-8 case "without .claude/gates.json"; the check no
-// longer reads that file (the source here has none, so every green run shows it is not needed).
+// REMOVED with owner approval (ADR 0133, 28 December 2026): the AC-8 case "without .claude/gates.json"; the trial no
+// longer reads that file to choose between the template and an app.
 const PREFIX = 'new-resource-';
 const NAAM = 'check:new-resource';
 const RED = `✗ ${NAAM}: faal fails after new:resource in the starter`;

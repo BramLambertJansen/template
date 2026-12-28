@@ -117,12 +117,15 @@ export function schrijfDriver(werkmap: Werkmap): string {
   return driver;
 }
 
-/** Stands in for scripts/kit/new-resource.mjs, so the real command line of the check runs in seconds. */
+/**
+ * Stands in for scripts/kit/new-resource.mjs, so the real command line of the check runs in seconds. Phase 2 leaves two
+ * traces, a file and a gate change, and every script below fails without them.
+ */
 const GENERATOR_STUB = [
   "import { mkdirSync, writeFileSync } from 'node:fs';",
-  'export const plan = async () => ({ gates: [] });',
-  'export const schrijf = async () => {};',
-  'export const pasToe = (text) => text;',
+  "export const plan = async () => ({ gates: [{ pad: 'gate.txt' }] });",
+  "export const schrijf = async (root) => { writeFileSync(`${root}/phase-2.txt`, 'x'); };",
+  "export const pasToe = (text) => text.replace('old', 'new');",
   "if (import.meta.main && !process.argv.includes('--dry-run')) {",
   "  mkdirSync('docs/specs', { recursive: true });",
   "  writeFileSync('docs/specs/time-entries.md', '---\\nstatus: proposed\\n---\\n');",
@@ -142,6 +145,14 @@ export function packageJson(file: string): z.infer<typeof packageSchema> {
   return packageSchema.parse(JSON.parse(readFileSync(path.join(ROOT, file), 'utf8')));
 }
 
+/** Records itself, and is red when phase 2 of the generator did not write its file or its gate change. */
+const AFTER_PHASE_2_PROBE = [
+  "import { existsSync, readFileSync } from 'node:fs';",
+  LOG_PROBE,
+  "if (!existsSync('phase-2.txt') || readFileSync('gate.txt', 'utf8') !== 'new') process.exit(1);",
+  '',
+].join('\n');
+
 /**
  * Runs the real command line of check:new-resource, from a copy of the scripts with a stub generator, on a source whose
  * starter has every script of the real `starter/package.json` as a probe that records itself.
@@ -150,8 +161,8 @@ export function runCheckCli(werkmap: Werkmap, args: readonly string[]): Uitslag 
   const names = Object.keys(packageJson('starter/package.json').scripts);
   maakBron(werkmap, {
     scripts: Object.fromEntries(names.map((name) => [name, `node probe/log.mjs ${name}`])),
-    probes: { 'log.mjs': LOG_PROBE },
-    listed: { 'scripts/kit/new-resource.mjs': GENERATOR_STUB },
+    probes: { 'log.mjs': AFTER_PHASE_2_PROBE },
+    listed: { 'scripts/kit/new-resource.mjs': GENERATOR_STUB, 'gate.txt': 'old' },
   });
   const kit = path.join(werkmap.base, 'kit');
   for (const part of ['scripts', 'rails', 'src/core/shared', '.claude/gates.json']) {

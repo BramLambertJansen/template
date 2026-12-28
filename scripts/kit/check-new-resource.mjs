@@ -44,7 +44,7 @@ const VOORSTEL = new RegExp(
 
 /**
  * The spec skeleton as the owner approves it: a status line `voorstel` or `proposed` becomes `status: goedgekeurd`, and
- * OV-1 goes to besloten (otherwise check-docs refuses the approved spec).
+ * OV-1 goes to besloten, as the owner does after answering.
  * @param {string} text @returns {string}
  */
 export function approveSkeleton(text) {
@@ -57,7 +57,6 @@ export async function genereer(root) {
   // the decision; here the check does it.
   await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM]);
   const spec = path.join(root, 'docs/specs', `${NAAM}.md`);
-  // OV-1 goes to besloten too, as the owner does after answering (otherwise check-docs refuses the approved spec).
   writeFileSync(spec, approveSkeleton(readFileSync(spec, 'utf8')));
   await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM, '--rollen', ROLLEN.join(','), '--dry-run']);
   // Phase 2 with the plan itself, so the check can apply the printed gate changes.

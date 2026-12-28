@@ -79,7 +79,7 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 - **old-app-route-removed/AC-5** — The list of scripts of the trial equals the matrix of job `fast` in `starter/github/workflows/ci.yml`, in both directions, and each is a script in `starter/package.json`. Test: `test/scripts/trial-in-starter.test.ts`
 - **old-app-route-removed/AC-6** — The part `checks` runs every script of AC-5 except `test:unit`; `test-1` and `test-2` each run one half of `test:unit`. The last line of a green part is `check:new-resource (<part>): time-entries passes part <part> of the fast checks of the starter`. Test: `test/rails/ci-in-delen.test.ts`
 - **old-app-route-removed/AC-14** — Given a red `typecheck` in the trial, then `scripts/kit/ci-cause.mjs` finds the TypeScript errors in the output that the check really wrote (it looks for `: typecheck fails after`). Test: `test/scripts/trial-in-starter.test.ts`
-- **old-app-route-removed/AC-7** — Every package in `starter/package.json` has the same version in `package.json`, so the linked `node_modules` is what an app installs. Test: `test/scripts/trial-in-starter.test.ts`
+- **old-app-route-removed/AC-7** — `starter/package.json` and `package.json` hold the same packages with the same versions, in both directions, and the starter ships the `pnpm-lock.yaml` of the template, so the linked `node_modules` is what an app installs. Test: `test/scripts/trial-in-starter.test.ts`
 
 **PR 2, the check of the ruleset**
 

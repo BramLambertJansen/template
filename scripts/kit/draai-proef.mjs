@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { bijSignaal, git, ruimOp, script } from './proef-kopie.mjs';
-import { assemble } from './starter-assemble.mjs';
+import { assemble, AssembleError } from './starter-assemble.mjs';
 
 /**
  * @typedef {object} Opties
@@ -54,8 +54,8 @@ function vul(bron, doel, naam) {
   try {
     assemble(doel, { trial: true, repo: bron });
   } catch (error) {
-    const reden = error instanceof Error ? error.message : String(error);
-    console.error(`✗ ${naam}: the starter cannot be assembled: ${reden}`);
+    if (!(error instanceof AssembleError)) throw error;
+    console.error(`✗ ${naam}: the starter cannot be assembled: ${error.message}`);
     return false;
   }
   symlinkSync(path.resolve(bron, 'node_modules'), path.join(doel, 'node_modules'), 'dir');
