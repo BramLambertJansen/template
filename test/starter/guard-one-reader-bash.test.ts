@@ -120,13 +120,17 @@ function bashMakes(rows: readonly Row[]): ReturnType<typeof outcome>[] {
 }
 
 describe('guard-one-reader/AC-9 against real bash (cage)', () => {
-  // Why the guard refuses such a target: bash takes the quotes off and expands it once more, so the file has another name.
-  test(`guard-one-reader/AC-9 bash reads the target of >& twice (${bashVersion})`, (ctx) => {
+  // Why the guard refuses such a target: bash 5.2 takes the quotes off and expands it once more, bash 5.3 does not, and the
+  // guard does not know which one runs. So the name of the file depends on the version.
+  test(`guard-one-reader/AC-9 the file behind >& depends on the version of bash (${bashVersion})`, (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const [made] = bashMakes([row("x >&'a\\b'", ['x'])]);
 
-    expect(made).toStrictEqual({ invalid: false, args: ['x'], files: ['ab'] });
+    expect([
+      { invalid: false, args: ['x'], files: ['ab'] },
+      { invalid: false, args: ['x'], files: ['a\\b'] },
+    ]).toContainEqual(made);
   }, 90_000);
 
   test(`guard-one-reader/AC-9 bash hands over the words and makes the files that the guard reads (${bashVersion})`, (ctx) => {

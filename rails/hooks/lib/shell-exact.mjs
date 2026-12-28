@@ -451,7 +451,7 @@ function addWord(state, word) {
 }
 
 /**
- * Behind `>&` bash takes the quotes away and then expands the word once more, so only plain characters stay as they are.
+ * Behind `>&` bash 5.2 takes the quotes away and then expands the word once more, 5.3 not: only plain characters are sure.
  * @param {Token | undefined} previous @param {string} value the word without its quotes @param {string} raw as typed
  */
 function checkReadTwice(previous, value, raw) {
