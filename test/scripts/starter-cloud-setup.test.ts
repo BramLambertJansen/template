@@ -71,8 +71,8 @@ function run(extra: Record<string, string> = {}, { metMise = true } = {}) {
   return { status: result.status, stderr: result.stderr, calls, home };
 }
 
-// Names with a slash that are no file of the repo: git refs and the GitHub action that pins the same mise.
-const NOT_FILES = /^(origin|refs)\/|^jdx\/mise-action$/;
+// Names with a slash that are no file of the repo: git refs.
+const NOT_FILES = /^(origin|refs)\//;
 
 /** The repo paths a script names: URLs, shell variables and paths outside the repo are left out. */
 function repoPaths(source: string): string[] {
