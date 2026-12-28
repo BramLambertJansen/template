@@ -7,6 +7,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 import klassenKit from './rails/eslint/klassen-kit.mjs';
+import fileSystemRace from './rails/eslint/file-system-race.mjs';
 
 // Rails (framework §2, §4, §7): each rule is its own alias of no-restricted-syntax, so that each rule has its own
 // file scope (one no-restricted-syntax per file would override each other). The message names the right helper.
@@ -42,7 +43,11 @@ const ruleNames = [
 ];
 // A rule that needs more than selectors (klassen-kit reads every class in a string) lives as a module in rails/eslint/.
 const rails = {
-  rules: { ...Object.fromEntries(ruleNames.map((name) => [name, restrictedSyntax])), 'klassen-kit': klassenKit },
+  rules: {
+    ...Object.fromEntries(ruleNames.map((name) => [name, restrictedSyntax])),
+    'klassen-kit': klassenKit,
+    'file-system-race': fileSystemRace,
+  },
 };
 
 const SRC = ['src/**/*.{ts,tsx}'];
@@ -631,6 +636,12 @@ export default defineConfig(
     ignores: ['**/*.test.{ts,tsx}'],
     plugins: { rails },
     rules: { 'rails/klassen-kit': 'error' },
+  },
+  // Rail file-system-race (spec file-system-race): what CodeQL reports as js/file-system-race, before the first CI run.
+  {
+    files: ['**/*.{js,mjs,ts,tsx}'],
+    plugins: { rails },
+    rules: { 'rails/file-system-race': 'error' },
   },
   // Rules of hooks (lesson #1031): a hook after an early return or in a condition changes the number of hooks per
   // render, and then React only throws in the browser. Only rules-of-hooks, not the React Compiler rules of the

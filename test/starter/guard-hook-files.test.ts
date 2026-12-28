@@ -153,6 +153,7 @@ const FIXED = [
   ...['.config/mise/config.toml', '.config/mise/conf.d/a.toml'],
   ...['scripts/kit/commit-msg.mjs', 'scripts/kit/main-achterstand.mjs', 'scripts/kit/betterleaks.toml'],
   'rails/eslint/klassen-kit.mjs',
+  'rails/eslint/file-system-race.mjs',
 ];
 const BY_BYTES = [...FIXED, ...EVERY_FOLDER, ...EVERY_FOLDER.map((name) => `src/deep/${name}`)];
 
@@ -603,6 +604,7 @@ describe('what the git hooks of the starter start', () => {
   test('starter-guard-commands/AC-18: the files and scripts that are found', () => {
     expect(started).toStrictEqual({
       files: [
+        'rails/eslint/file-system-race.mjs',
         'rails/eslint/klassen-kit.mjs',
         'scripts/kit/betterleaks.toml',
         'scripts/kit/commit-msg.mjs',

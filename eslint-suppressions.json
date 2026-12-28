@@ -32,6 +32,11 @@
       "count": 1
     }
   },
+  "scripts/kit/check-migrations.mjs": {
+    "rails/file-system-race": {
+      "count": 1
+    }
+  },
   "src/core/api/db/pool-privacy.test.ts": {
     "rails/afwezigheid": {
       "count": 1

@@ -547,3 +547,52 @@ describe('eslint-suppressions.json in the starter (spec kit-and-app-parts, PR 4a
     expect(files.filter((rel) => classes.get(rel) === 'seed')).toEqual([]);
   });
 });
+
+// Spec file-system-race: in an app a starter file stands on the path it replaces, and takes the entry of that path.
+describe('eslint-suppressions.json of files that starter/ replaces (spec file-system-race)', () => {
+  type Suppressions = Record<string, Record<string, { count: number } | undefined> | undefined>;
+  type Tree = { starter: string[]; inTemplate: (rel: string) => boolean; suppressions: Suppressions };
+
+  const isSuppressions = (value: unknown): value is Suppressions => typeof value === 'object' && value !== null;
+
+  /** The files under starter/ whose count of the rule would leave `pnpm lint` red in a new app. */
+  function refused({ starter, inTemplate: has, suppressions }: Tree): string[] {
+    const count = (file: string) => suppressions[file]?.['rails/file-system-race']?.count ?? 0;
+    return starter.filter((rel) => {
+      const target = overlayTarget(rel);
+      return count(`starter/${rel}`) !== (has(target) ? count(target) : 0);
+    });
+  }
+
+  test('file-system-race/AC-11: unequal counts and an entry on a new path are refused', () => {
+    const of = (value: number) => ({ 'rails/file-system-race': { count: value } });
+    const tree: Tree = {
+      starter: ['equal.mjs', 'none.mjs', 'more.mjs', 'only-starter.mjs', 'only-template.mjs', 'hooks/guard.mjs'],
+      inTemplate: (rel) => rel !== '.claude/hooks/guard.mjs',
+      suppressions: {
+        'starter/equal.mjs': of(2),
+        'equal.mjs': of(2),
+        'starter/more.mjs': of(2),
+        'more.mjs': of(1),
+        'starter/only-starter.mjs': of(1),
+        'only-template.mjs': of(1),
+        'starter/hooks/guard.mjs': of(1),
+      },
+    };
+
+    expect(refused(tree)).toEqual(['more.mjs', 'only-starter.mjs', 'only-template.mjs', 'hooks/guard.mjs']);
+  });
+
+  test('file-system-race/AC-11: the real tree has no refused file', () => {
+    if (!inTemplate(REAL_REPO)) return;
+
+    const suppressions: unknown = JSON.parse(readFileSync(path.join(REAL_REPO, 'eslint-suppressions.json'), 'utf8'));
+    if (!isSuppressions(suppressions)) throw new Error('eslint-suppressions.json is no object');
+    const starter = listAll(path.join(REAL_REPO, 'starter'));
+    expect(starter).toContain('hooks/guard.mjs');
+
+    const found = refused({ starter, inTemplate: (rel) => existsSync(path.join(REAL_REPO, rel)), suppressions });
+
+    expect(found).toEqual([]);
+  });
+});
