@@ -169,6 +169,7 @@ A criterion of `english-conversion-expand` stays: only its cases for a removed s
 - `git grep` for the names that the PR removes, with every hit outside the list below fixed in that PR, comments in tests included. These hits stay:
   - history: `docs/template/**`, `docs/plans/**`, `docs/roadmap*.md`, `docs/template-changelog.md`, `docs/english-conversion.md`;
   - data: files under `fixtures/` (except the audit above), `.kit/rename-map.json`, and names used only as a sample in `test/hooks/hard-core-rows.ts` and `test/rails/check-docs-drift-fragment.test.ts`;
+  - `docs/glossary.md` and `.kit/parser-dutch-words.json`, which follow the word table in `bilingual.mjs`;
   - `rails/hooks/lib/` (`bilingual.mjs`, and comments in `padtabel.mjs` and `rolhek.mjs`) and `test/hooks/**`: see OV-2;
   - "template merge" in `check-core`, `check:migrations` and their tests: see OV-1.
 - A living spec that names a deleted file as a path: `pnpm ratchet` shows it; correct the text in that PR.
