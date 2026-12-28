@@ -28,6 +28,8 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
 
 ## Design
 
+**Since ADR 0133 (28 December 2026)** the text, the message and the reason of the check on `docs/app.md` in the template are in the spec `old-app-route-removed` (AC-13 and "Texts"); the text stands in `scripts/kit/check-docs.mjs`. `app:init`, its skeleton, `APP_STUB` and the reference section on the app's own agent instructions are gone; an app gets `docs/app.md` from the starter. What the bullets below say about those is history.
+
 - **File and loading.** `docs/app.md`. `CLAUDE.md` gets the line `@docs/app.md` directly below `@AGENTS.md`; Claude Code loads an import together with the file that refers to it (Claude Code documentation, "memory", read on 2026-11-17). The file belongs to what is always needed, so an import fits (R-DOC-04).
 - **In the template: a fixed stub.** The target of an import must exist, so the template ships `docs/app.md` with exactly this text:
 

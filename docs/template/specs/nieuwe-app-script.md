@@ -85,7 +85,7 @@ agent's own check from the playbook, not instead of it.
    `gh-login` (logged in with scope `workflow`), `template` (`is_template` true for `template.repository`; without `.claude/gates.json` the starter from
    "You start a new application from [<owner>/<repo>]" in `START-NIEUWE-APP.md` next to the script or in `~/setup`, not the repo of its download links,
    without a literal repo in the script; unknown is an error), `plan` (only with `private`: `gh api user --jq .plan.name`; `null` is
-   the error "unknown"), `slug` (valid as in `app-init.mjs`, `~/code/<slug>` and `<login>/<slug>` do not exist; if they exist and
+   the error "unknown"), `slug` (valid: lower-case letters, digits and single hyphens between them, starts with a letter, at most 50 characters; `~/code/<slug>` and `<login>/<slug>` do not exist; if they exist and
    the `origin` of `~/code/<slug>` equals `<login>/<slug>`, then skipped with `resuming: check
    SETUP-PROGRESS.md`), `poorten` (the five default ports free according to the free rule of How it works item 6; taken is skipped
    with the message that `poorten` shifts).
@@ -229,8 +229,8 @@ No account management path from `docs/gouden-pad.md` fits (this is a setup scrip
 
 ## Reuse and UX
 
-- Existing components: n/a — no UI. Reused: the slug rule from `scripts/kit/app-init.mjs` (withdrawn) (copied, not
-  imported, because of OV-3; a test keeps them equal), `requiredChecks` from `.claude/decisions.json`, and in build step 2
+- Existing components: n/a — no UI. The slug rule stands in `scripts/kit/nieuwe-app.mjs`, with fixed
+  valid and invalid slugs in its test. Reused: `requiredChecks` from `.claude/decisions.json`, and in build step 2
   the payload of `scripts/github-ruleset.sh` as the expected ruleset (through the test of AC-19, no second list in prose).
 - All visible text verbatim (`<…>` filled in):
   - usage: `Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]`
