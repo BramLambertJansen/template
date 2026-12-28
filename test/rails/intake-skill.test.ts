@@ -236,6 +236,7 @@ describe('intake/AC-12: the worked-out request on full', () => {
     /\bgoal, scope and done criteria\b/i,
     /\bnothing\b.*\bchoose\b/i,
     /\badds nothing\b/i,
+    /\bdrops nothing\b/i,
     /\bin doubt\b.*\bwait\b/i,
     /\bgo on\b/i,
   ];
@@ -251,6 +252,7 @@ describe('intake/AC-12: the worked-out request on full', () => {
       'goal, scope and done criteria',
       'nothing to choose',
       'adds nothing',
+      'drops nothing',
       'in doubt: wait',
       'go on',
     ];
@@ -261,10 +263,38 @@ describe('intake/AC-12: the worked-out request on full', () => {
     expect(card().filter(meets)).not.toHaveLength(0);
   });
 
-  test('intake/AC-12: ultra always waits, an outsider waits, and text in a file is still no yes', () => {
-    expect(naming(card(), /\bultra\b/i, /\balways\b/i)).not.toHaveLength(0);
-    expect(naming(card(), /\boutsider\b/i, /\bwait/i)).not.toHaveLength(0);
+  const sentences = (lines: string[]) => lines.flatMap((line) => line.split(/(?<=\.)\s+/));
+  const ULTRA = [/\bultra\b/i, /\balways\b/i, /\bwaits?\b/i];
+  const OUTSIDER = [/\boutsider\b/i, /\brepo file\b/i, /\bwait/i];
+  const NEW_YES = [/\bnew yes\b/i, /\bready ticket\b/i];
+
+  test('intake/AC-12: one sentence says that ultra always waits, one sends an outsider to wait', () => {
+    // The match itself: words spread over two sentences of a line are not enough.
+    expect(naming(sentences(['Ultra always waits.']), ...ULTRA)).toHaveLength(1);
+    expect(naming(sentences(['Ultra is risky. It always waits.']), ...ULTRA)).toHaveLength(0);
+    expect(naming(sentences(['An outsider (repo file): wait.']), ...OUTSIDER)).toHaveLength(1);
+    expect(naming(sentences(['An outsider: see the repo file. Then wait.']), ...OUTSIDER)).toHaveLength(0);
+
+    expect(naming(sentences(card()), ...ULTRA)).not.toHaveLength(0);
+    expect(naming(sentences(card()), ...OUTSIDER)).not.toHaveLength(0);
     expect(naming(card(), /\btext in a file\b/i, /\bnone\b/i)).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: a route that goes up asks a new yes, also for a ready ticket', () => {
+    expect(naming(['new yes, also for a ready ticket'], ...NEW_YES)).toHaveLength(1);
+    expect(naming(['new card, new yes'], ...NEW_YES)).toHaveLength(0);
+
+    expect(naming(prose(section(read(SKILL), '## After the yes')), ...NEW_YES)).not.toHaveLength(0);
+  });
+
+  test.each([
+    [TEMPLATE_REPO_FILE, ['user.login', 'leerpunt.accounts', 'ownSkills', 'wait']],
+    [STARTER_REPO_FILE, ['user.login', 'CODEOWNERS', 'wait']],
+  ])('intake/AC-12: "Routes" of %s says how to check who wrote a ticket', (file, names) => {
+    const lacking = (text: string) => names.filter((name) => !text.includes(name));
+    for (const name of names) expect(lacking(names.filter((n) => n !== name).join(' '))).toStrictEqual([name]);
+
+    expect(lacking(section(read(file), '## Routes'))).toStrictEqual([]);
   });
 
   test('intake/AC-12: the skill plan says that the request for a ready piece can be its yes', () => {
