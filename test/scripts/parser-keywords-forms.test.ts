@@ -250,8 +250,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // keywords) and scripts/kit/roadmap-herijking.mjs (6 keywords) left the audit, and with the reader of the roadmap
     // items the keywords `doorlopend`, `fase`, `nu`, `stuk`, `uit` and `volgende` of scripts/kit/feiten-tekst.mjs. Two
     // files and 23 keywords fewer. AC text holds.
+    // CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are removed, so the keywords
+    // `beschrijving`, `controleer`, `instellingen` and `koppel` of scripts/kit/nieuwe-app.mjs left the audit. Four
+    // keywords fewer. AC text holds.
     expect(Object.keys(audit.files)).toHaveLength(51);
-    expect(Object.values(audit.files).flat()).toHaveLength(307);
+    expect(Object.values(audit.files).flat()).toHaveLength(303);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when

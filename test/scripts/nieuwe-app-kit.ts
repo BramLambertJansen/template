@@ -1,12 +1,12 @@
 // Shared fixtures for the tests of scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, namespace
-// nieuwe-app-script, build step 1), written before the build. No network and no docker: temporary git repos, a fake
-// template as a local repo (via `url.<pad>.insteadOf` in the fixture repo) and fake commands (`gh`, `psql`, `docker`,
-// `pnpm`, `npm`, `sudo`, `mise`) in their own `bin` directory, which is the only one on `PATH`.
+// nieuwe-app-script, build step 1), written before the build. No network and no docker: temporary git repos and fake
+// commands (`gh`, `psql`, `docker`, `pnpm`, `npm`, `sudo`, `mise`) in their own `bin` directory, which is the only one
+// on `PATH`.
 //
 // The interface the developer builds in scripts/kit/nieuwe-app.mjs (only `node:` imports, entry behind
 // `import.meta.main`):
 //
-//   CLI: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2;
+//   CLI: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2;
 //        output, closing line and result file literally as in the spec ("How it works" 2 and 3, "Reuse and UX").
 //   Step ids: preflight `os pad systemd tools inotify gh-login template plan slug poorten`; poorten `env-bestaand`
 //        (and free to choose for the rest); db-bewijs
@@ -27,10 +27,7 @@
 //   (path of an os-release file), NIEUWE_APP_PID1_COMM (path of a file with the name of PID 1),
 //   NIEUWE_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NIEUWE_APP_WERKMAP (the worktree for
 //   the step `pad`, default process.cwd()), NIEUWE_APP_BEZETTE_POORTEN (comma list; when set, even empty, it replaces
-//   the real bind of `poorten`, #856). WSL is: WSL_DISTRO_NAME is set. You read the remote URL of `template` with
-//   `git config --get
-//   remote.template.url`, not with `git remote get-url`: the latter applies `url.<x>.insteadOf`, which the fixtures
-//   use.
+//   the real bind of `poorten`, #856). WSL is: WSL_DISTRO_NAME is set.
 //   `gh` is used only as a command (`gh auth status`, `gh api <pad> [--jq <pad>]`, `gh repo view`), `psql` with a
 //   `postgres://` URL or -h/-p/-U, and psql output can contain command tags (BEGIN, SET, ROLLBACK) like the real psql.
 //
@@ -192,7 +189,7 @@ export function vindCommando(naam: string): string {
   throw new Error(`${naam} is not on PATH`);
 }
 
-// --- the template and the app fixture --------------------------------------------------------------------------------
+// --- the app fixture ------------------------------------------------------------------------------------------------
 
 /** Like `.env.example` after OV-6 (with API_PORT and WEB_PORT); for AC-7 and AC-16 the tests also read the real one. */
 export const ENV_EXAMPLE = `# Lokale demo-waarden. Nooit echte geheimen.
@@ -250,9 +247,8 @@ export function envLocalVoor(poorten: Poortenset, voorbeeld = ENV_EXAMPLE): stri
 
 export const MIGRATIES = 3;
 const TEMPLATE_REPO = 'owner/template';
-const TEMPLATE_URL = `https://github.com/${TEMPLATE_REPO}.git`;
 
-function templateBestanden(): Record<string, string> {
+function appBestanden(): Record<string, string> {
   const migraties = Object.fromEntries(
     Array.from({ length: MIGRATIES }, (_leeg, i) => [
       `db/migrations/2026010100000${String(i)}_m${String(i)}.sql`,
@@ -281,6 +277,8 @@ export interface GhDb {
   authStatus: string;
   scopes: string;
   api: Record<string, unknown>;
+  /** Per endpoint: the stderr of a failing `gh api` call (exit 1). */
+  faalt?: Record<string, string>;
 }
 
 function standaardGh(): GhDb {
@@ -342,6 +340,7 @@ if (commando === 'api') {
   const pad = (los[0] ?? '').replace(/^\\/+/, '').split('?')[0];
   const schrijvend = ['PUT', 'POST', 'PATCH', 'DELETE'].includes(String(vlaggen['-X'] ?? vlaggen['--method'] ?? 'GET').toUpperCase()) || vlaggen['--input'] !== undefined;
   if (schrijvend) { process.stdout.write('{}\\n'); process.exit(0); }
+  if (db.faalt?.[pad] !== undefined) { process.stderr.write(db.faalt[pad]); process.exit(1); }
   const waarde = db.api[pad];
   if (waarde === undefined) { process.stderr.write('gh: Not Found (HTTP 404)\\n'); process.exit(1); }
   const kop = vlaggen['-i'] || vlaggen['--include'] ? 'HTTP/2.0 200 OK\\nX-Oauth-Scopes: ' + db.scopes + '\\n\\n' : '';
@@ -402,16 +401,13 @@ export interface Fixture {
   home: string;
   bin: string;
   stub: string;
-  /** The worktree of the app: one parentless commit with the same tree as the template. */
+  /** The worktree of the app: one parentless commit. */
   repo: string;
-  template: string;
   env: Record<string, string>;
 }
 
 export interface FixtureOpties {
   zonderPsql?: boolean;
-  /** Extra files in the app repo before the first commit (makes the tree differ from the template). */
-  extra?: Record<string, string>;
   gh?: (db: GhDb) => GhDb;
   migraties?: number;
 }
@@ -424,18 +420,10 @@ export function maakFixture(opties: FixtureOpties = {}): Fixture {
   for (const map of [bin, stub, bestanden, path.join(home, 'code'), path.join(home, '.local/bin')])
     mkdirSync(map, { recursive: true });
 
-  const template = path.join(home, 'template-remote');
-  mkdirSync(template);
-  schrijfBestanden(template, templateBestanden());
-  git(template, 'init', '-q', '-b', 'main');
-  git(template, 'add', '-A');
-  git(template, 'commit', '-q', '-m', 'template');
-
   const repo = path.join(home, 'work', 'app');
   mkdirSync(repo, { recursive: true });
-  schrijfBestanden(repo, { ...templateBestanden(), ...opties.extra });
+  schrijfBestanden(repo, appBestanden());
   git(repo, 'init', '-q', '-b', 'main');
-  git(repo, 'config', `url.${template}.insteadOf`, TEMPLATE_URL);
   git(repo, 'add', '-A');
   git(repo, 'commit', '-q', '-m', 'Initial commit');
 
@@ -455,7 +443,6 @@ export function maakFixture(opties: FixtureOpties = {}): Fixture {
     bin,
     stub,
     repo,
-    template,
     env: {
       PATH: bin,
       HOME: home,
@@ -506,7 +493,7 @@ export function gestarteNepCommandos(fx: Fixture): string {
   return existsSync(bestand) ? readFileSync(bestand, 'utf8') : '';
 }
 
-/** Writing gh calls: `-X PUT/POST/PATCH/DELETE`, `--method …`, `--input` or `repo edit` (AC-5, AC-9, AC-10). */
+/** Writing gh calls: `-X PUT/POST/PATCH/DELETE`, `--method …`, `--input` or `repo edit` (AC-5). */
 export function schrijvendeGhAanroepen(fx: Fixture): string[][] {
   return ghLog(fx).filter((args) => {
     const gevolgd = args.join(' ');
@@ -588,5 +575,3 @@ export function stapStatus(resultaat: Resultaat, id: string): string {
 export function gegeven(resultaat: Resultaat, sleutel: string): unknown {
   return resultaat.gegevens?.[sleutel];
 }
-
-export const TEMPLATE_URL_FIXTURE = TEMPLATE_URL;

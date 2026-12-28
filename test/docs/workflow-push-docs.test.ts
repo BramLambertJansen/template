@@ -8,11 +8,8 @@ import { describe, expect, test } from 'vitest';
 // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; the two whole Dutch sentences became structure
 // assertions (the section or numbered point, its code spans and a few English key words, D15).
 const nieuweApp = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
-// CHANGED (plan §9 candidate 14): the playbook follows the starter; the update procedure is on the page of the old route.
-const oldRoute = readFileSync(new URL('../../docs/operations/template-app.md', import.meta.url), 'utf8');
-// The update heading stays Dutch (D14, scripts/check-snapshot.sh cites it).
-// CHANGED (english-part-tests-retired, ADR 0132): a literal; the fixture that held it went with the part tests.
-const UPDATE_HEADING = '## Een template-update binnenhalen';
+// CHANGED (old-app-route-removed, ADR 0133): step 8 of the update procedure left with the page of the old route;
+// ADR 0093 and 4.1 hold its rule.
 
 /** The section from a heading line to the next heading of the same or a higher level; empty when the heading is missing. */
 function section(text: string, heading: string): string {
@@ -25,11 +22,6 @@ function section(text: string, heading: string): string {
   return (end < 0 ? rest : rest.slice(0, end)).join('\n');
 }
 
-/** The numbered point `<n>. ` of a section with its indented continuation lines. */
-function point(text: string, n: number): string {
-  return new RegExp(`^${String(n)}\\. [^\\n]*(?:\\n {3}[^\\n]*)*`, 'm').exec(text)?.[0] ?? '';
-}
-
 describe('workflow push in docs/nieuwe-app.md follows ADR 0093 (lesson #816)', () => {
   test('4.1: the scope workflow is needed because the agent pushes under the login of the owner', () => {
     // CHANGED (english-conversion-docs/AC-24): was the whole Dutch sentence of 4.1.
@@ -37,13 +29,5 @@ describe('workflow push in docs/nieuwe-app.md follows ADR 0093 (lesson #816)', (
     const sentence = login.split('\n').find((line) => line.includes('`workflow` is needed')) ?? '';
     expect(sentence, '4.1 says why `workflow` is needed').not.toBe('');
     for (const word of ['agent', 'login', '`.github/workflows/`']) expect(sentence, word).toContain(word);
-  });
-
-  test('step 8 of the update procedure: the agent pushes, the owner merges', () => {
-    // CHANGED (english-conversion-docs/AC-24): were two whole Dutch sentences of step 8.
-    const step = point(section(oldRoute, UPDATE_HEADING), 8);
-    expect(step, 'step 8 of the update procedure exists').not.toBe('');
-    for (const word of ['The agent also pushes', '`.github/workflows/`', 'ADR 0093', '`.github/**`', 'protected path', 'owner'])
-      expect(step, word).toContain(word);
   });
 });

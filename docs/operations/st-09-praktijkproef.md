@@ -111,13 +111,10 @@ reproducible baseline. A green label without a check of the right SHA does not c
 Choose a reusable shortcoming that was actually found. Bring the generic improvement back with regression evidence through a
 separate template PR, with the required approvals, review and checks. No app code, app data or cosmetic
 dummy change to tick off an update. After the merge by the owner you take the change over in an app branch through the
-next release tag of the template (`git merge --no-edit template-v<x.y.z>`, ADR 0094), not through `template/main`;
-follow "Een template-update binnenhalen" in [An app made from the template](template-app.md). An app on `0.1.0` does not have `pnpm template:status` yet and
-reads the notes with `git show template-v<x.y.z>:docs/template-changelog.md` (step 2 there). Keep the merge parent, never
-squash. The owner merges the app PR as a merge commit.
+next release of the template (ADR 0094).
 
-An app from the starter takes it over in another way, not by a merge, and lands it as a squash. The section "Updating the kit" of
-`docs/landing-boundary.md` in the app says how:
+An app from the starter does not merge the template: it takes the release over with `kit:update` and lands it as a squash.
+The section "Updating the kit" of `docs/landing-boundary.md` in the app says how:
 
 ```text
 pnpm kit:update <tag> --apply

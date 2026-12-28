@@ -192,17 +192,7 @@
     "scripts/kit/merge-door.mjs": ["altijd", "besluit", "kritiek", "migraties", "niet", "onderhoud", "voor", "vragen"],
     "scripts/kit/meting.mjs": ["sessie", "tabel"],
     "scripts/kit/new-resource.mjs": ["goedgekeurd", "naam", "tabel", "voorstel"],
-    "scripts/kit/nieuwe-app.mjs": [
-      "beschrijving",
-      "bewijs",
-      "controleer",
-      "gegevens",
-      "instellingen",
-      "koppel",
-      "poorten",
-      "uitslag",
-      "zichtbaarheid"
-    ],
+    "scripts/kit/nieuwe-app.mjs": ["bewijs", "gegevens", "poorten", "uitslag", "zichtbaarheid"],
     "scripts/kit/normen.mjs": ["geschrapt"],
     "scripts/kit/pnpm-installeer.mjs": ["modus", "werkmap"],
     "scripts/kit/pr-merge.mjs": ["kritiek", "niet"],

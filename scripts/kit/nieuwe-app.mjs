@@ -1,10 +1,9 @@
 // The deterministic setup steps of docs/nieuwe-app.md as a script (spec docs/template/specs/nieuwe-app-script.md):
-// `node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]`. Per step ✓, · or ✗ with a repair,
+// `node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]`. Per step ✓, · or ✗ with a repair,
 // and a result file `.template/nieuwe-app-<deelcommando>.json` at the git root (outside a repo: ~/setup/.template/).
 // Exit 0 when every step is ok or skipped, 1 on an error, 2 on wrong usage (then no result file).
 // Only `node:` modules, so that the file also works on its own in ~/setup, before the clone. It never starts a container, a
 // package manager or a root command and does not push; other programs only with an argument list, without a shell.
-// Only `repo-instellingen --controleer` loads a repo module (scripts/kit/ruleset-controle.mjs, dynamically, behaviour 7).
 // scripts/poorten.mjs holds the same definition of a free port for scripts/dev.mjs; test/scripts/poorten-module.test.ts
 // keeps the two copies equal.
 // Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/poorten-module.test.ts.
@@ -25,8 +24,7 @@ import { homedir, networkInterfaces, release, type } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-const GEBRUIK =
-  'Usage: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
+const GEBRUIK = 'Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
 // Equal to scripts/kit/app-init.mjs (copied, not imported: this file works on its own; a test keeps them equal).
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 50;
@@ -455,139 +453,6 @@ async function poorten(v, ctx) {
   v.ok('env', '.env.local from .env.example with the chosen ports', true);
 }
 
-// --- koppel (playbook 5.1) -------------------------------------------------------------------------------------------
-
-const HERSTEL_EIGENAAR = 'stop and put it to the owner (docs/nieuwe-app.md, 5.1)';
-
-/** The parents of a commit; empty when the commit does not exist. @param {Programma} git @param {string} rev */
-function ouders(git, rev) {
-  const r = git('rev-list', '--parents', '-n', '1', rev);
-  return r.ok ? r.stdout.trim().split(' ').slice(1) : [];
-}
-
-/** @param {Programma} git @param {string} rev */
-function revParse(git, rev) {
-  const r = git('rev-parse', '--verify', '--quiet', rev);
-  return r.ok ? r.stdout.trim() : '';
-}
-
-/**
- * Already connected: HEAD or HEAD~1 (after the rename commit of 5.2) is a merge whose second parent is in template/main.
- * @param {Verloop} v @param {Programma} git
- */
-function alGekoppeld(v, git) {
-  if (revParse(git, 'refs/remotes/template/main') === '') return false;
-  for (const rev of ['HEAD', 'HEAD~1']) {
-    const [, tweede, ...meer] = ouders(git, rev);
-    if (tweede === undefined || meer.length > 0) continue;
-    if (!git('merge-base', '--is-ancestor', tweede, 'template/main').ok) continue;
-    v.gegevens = {
-      templateSha: tweede,
-      appTree: revParse(git, `${rev}^{tree}`),
-      templateTree: revParse(git, `${tweede}^{tree}`),
-    };
-    v.sla('merge', 'already linked to template/main');
-    return true;
-  }
-  return false;
-}
-
-/** The remote `template` with push URL DISABLED; an existing one with another URL is an error. @param {Verloop} v @param {Programma} git @param {string} url */
-function remoteKlaar(v, git, url) {
-  const bestaand = git('config', '--get', 'remote.template.url');
-  const huidig = bestaand.ok ? bestaand.stdout.trim() : null;
-  if (huidig !== null && huidig !== url)
-    return v.fout('remote', `remote template points to ${huidig}, expected ${url}`, HERSTEL_EIGENAAR);
-  if (huidig !== null && git('config', '--get', 'remote.template.pushurl').stdout.trim() === 'DISABLED')
-    return v.ok('remote', 'remote template exists with push URL DISABLED');
-  if (!v.dryRun) {
-    const stappen = [
-      ...(huidig === null ? [['remote', 'add', 'template', url]] : []),
-      ['remote', 'set-url', '--push', 'template', 'DISABLED'],
-    ];
-    for (const args of stappen) {
-      const r = git(...args);
-      if (!r.ok)
-        return v.fout('remote', `git ${args.slice(0, 2).join(' ')} failed: ${eersteRegel(r.stderr)}`, HERSTEL_EIGENAAR);
-    }
-  }
-  return v.ok('remote', `remote template (${url}) with push URL DISABLED`, true);
-}
-
-/**
- * Fetches template/main; with --dry-run only into FETCH_HEAD, without a remote or ref. Returns the ref, or null on an error.
- * @param {Verloop} v @param {Programma} git @param {string} url
- */
-function haalOp(v, git, url) {
-  const r = v.dryRun ? git('fetch', url, 'main') : git('fetch', 'template');
-  const ref = v.dryRun ? 'FETCH_HEAD' : 'template/main';
-  if (!r.ok || revParse(git, `${ref}^{commit}`) === '') {
-    v.fout(
-      'fetch',
-      `template/main not fetched: ${eersteRegel(r.stderr) || 'no branch main'}`,
-      'check the network and gh auth status; run koppel again',
-    );
-    return null;
-  }
-  v.ok('fetch', 'template/main fetched');
-  return ref;
-}
-
-/** Hard condition: the tree of HEAD is that of template/main; otherwise `-s ours` hides the difference. @param {Verloop} v @param {Programma} git @param {string} ref */
-function treeGelijk(v, git, ref) {
-  const appTree = revParse(git, 'HEAD^{tree}');
-  const templateTree = revParse(git, `${ref}^{tree}`);
-  v.gegevens = { templateSha: revParse(git, `${ref}^{commit}`), appTree, templateTree };
-  if (appTree === '' || appTree !== templateTree)
-    return v.fout(
-      'tree',
-      'tree of HEAD differs from template/main; not linked',
-      'stop and put a recovery choice to the owner (docs/nieuwe-app.md, 5.1)',
-    );
-  return v.ok('tree', `tree of HEAD equal to that of template/main (${appTree.slice(0, 12)})`);
-}
-
-/** @param {Verloop} v @param {Programma} git @param {string} ref */
-function koppelMerge(v, git, ref) {
-  const kort = git('rev-parse', '--short', ref).stdout.trim();
-  if (v.dryRun) return v.ok('merge', `link to template/main (${kort}) not carried out`, true);
-  const bericht = `chore: link to template (${kort})`;
-  const r = git('merge', '--allow-unrelated-histories', '-s', 'ours', 'template/main', '-m', bericht);
-  if (!r.ok) return v.fout('merge', `git merge failed: ${eersteRegel(r.stderr)}`, HERSTEL_EIGENAAR);
-  const diff = git('diff', 'HEAD~1', '--stat');
-  if (ouders(git, 'HEAD').length !== 2 || !diff.ok || diff.stdout.trim() !== '')
-    return v.fout(
-      'merge',
-      'check after the merge failed: expected two parents and an empty diff with HEAD~1',
-      HERSTEL_EIGENAAR,
-    );
-  return v.ok('merge', `linked to template/main (${kort})`, true);
-}
-
-/** @param {Verloop} v @param {Context} ctx */
-function koppel(v, ctx) {
-  const root = ctx.gitRoot;
-  if (root === null) return v.fout('werkmap', 'no git repo', 'run from ~/code/<slug>');
-  /** @type {Programma} */
-  const git = (...args) => voer('git', args, root);
-  const status = git('status', '--porcelain');
-  if (!status.ok || status.stdout.trim() !== '')
-    return v.fout('werkmap', 'working tree not clean', 'commit or restore first; koppel runs only on a fresh copy');
-  v.ok('werkmap', 'working tree clean');
-  const repo = templateRepo(root);
-  if (repo === undefined)
-    return v.fout('template-url', '.claude/gates.json: template.repository is missing', HERSTEL_EIGENAAR);
-  const url = `https://github.com/${repo}.git`;
-  if (alGekoppeld(v, git)) return true;
-  if (git('rev-list', '--count', 'HEAD').stdout.trim() !== '1')
-    return v.fout('geschiedenis', 'HEAD is not the only, parentless commit; not linked', HERSTEL_EIGENAAR);
-  v.ok('geschiedenis', 'HEAD is the only commit');
-  if (!remoteKlaar(v, git, url)) return false;
-  const ref = haalOp(v, git, url);
-  if (ref === null || !treeGelijk(v, git, ref)) return false;
-  return koppelMerge(v, git, ref);
-}
-
 // --- db-bewijs (playbook 8) ------------------------------------------------------------------------------------------
 
 const HERSTEL_BEVINDING =
@@ -904,234 +769,6 @@ async function preflight(v, ctx) {
   else v.sla('poorten', `default port taken (${bezet.join(', ')}): poorten moves to a free set`);
 }
 
-// --- repo-instellingen (playbook 6.1 check and 6.2) ------------------------------------------------------------------
-
-const REPO = /^[\w.-]+\/[\w.-]+$/;
-/** GitHub's limit for the description of a repo (spec behaviour 7). */
-const MAX_BESCHRIJVING = 350;
-const HERSTEL_GH = 'check gh auth status and the network; run repo-instellingen again';
-const HERSTEL_LEZEN = 'check gh auth status and run again; if it persists, ask the owner';
-const SHA_PINNING = /** @type {const} */ ([
-  'sha_pinning_required unknown',
-  'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA',
-]);
-
-/** @param {string} repo */
-function rulesetHerstel(repo) {
-  return `the owner runs scripts/github-ruleset.sh ${repo} again (docs/nieuwe-app.md, 6.2)`;
-}
-
-/** @param {string} repo */
-function instellingenHerstel(repo) {
-  return `node scripts/kit/nieuwe-app.mjs repo-instellingen --repo ${repo}`;
-}
-
-/**
- * Notice and repair per finding code of scripts/kit/ruleset-controle.mjs (spec, Hergebruik en UX).
- * @typedef {(repo: string, details: string) => readonly [string, string]} Tekst
- * @type {ReadonlyMap<string, Tekst>}
- */
-const BEVINDING_TEKST = new Map(
-  /** @type {Array<[string, Tekst]>} */ ([
-    [
-      'RULESETS_NIET_BESCHIKBAAR',
-      (r) => [
-        `GitHub gives no rulesets on ${r}: a private repo needs GitHub Pro or Team`,
-        `the owner chooses Pro, an organisation with Team, or public; then they run scripts/github-ruleset.sh ${r} (docs/nieuwe-app.md, 6.2)`,
-      ],
-    ],
-    [
-      'GEEN_RULESET',
-      (r) => [`no ruleset main on ${r}`, `the owner runs scripts/github-ruleset.sh ${r} (docs/nieuwe-app.md, 6.2)`],
-    ],
-    ['RULESET_NIET_ACTIEF', (r, d) => [`ruleset main is not active on the default branch: ${d}`, rulesetHerstel(r)]],
-    ['BYPASS', (r, d) => [`ruleset main has a bypass: ${d}`, rulesetHerstel(r)]],
-    ['REGELS', (r, d) => [`rules of ruleset main differ: ${d}`, rulesetHerstel(r)]],
-    ['CHECKS', (r, d) => [`required checks on main differ from requiredChecks: ${d}`, rulesetHerstel(r)]],
-    ['RULESET_ONLEESBAAR', (_r, d) => [`ruleset main cannot be read: ${d}`, HERSTEL_LEZEN]],
-    ['MERGE_METHODEN', (r, d) => [`merge settings differ: ${d}`, instellingenHerstel(r)]],
-    ['WORKFLOW_RECHTEN', (r, d) => [`workflow permissions differ: ${d}`, instellingenHerstel(r)]],
-    ['ACTIONS', (r, d) => [`Actions settings differ: ${d}`, instellingenHerstel(r)]],
-    ['SHA_PINNING_ONBEKEND', () => SHA_PINNING],
-    ['INSTELLINGEN_ONLEESBAAR', (_r, d) => [`repo settings cannot be read: ${d}`, HERSTEL_LEZEN]],
-  ]),
-);
-
-/**
- * Per finding a step `fout` (id: the code in lower case, `-` for `_`); without findings its own ok step.
- * @param {Verloop} v @param {{ code: string, details: string[] }[]} bevindingen
- * @param {{ repo: string, id: string, ok: string }} stap
- */
-function meldBevindingen(v, bevindingen, stap) {
-  if (bevindingen.length === 0) v.ok(stap.id, stap.ok);
-  for (const { code, details } of bevindingen) {
-    const tekst = BEVINDING_TEKST.get(code);
-    const [melding, herstel] =
-      tekst === undefined ? [`${code}: ${details.join(', ')}`, HERSTEL_LEZEN] : tekst(stap.repo, details.join(', '));
-    v.fout(code.toLowerCase().replaceAll('_', '-'), melding, herstel);
-  }
-}
-
-/** `requiredChecks` from `.claude/decisions.json` (ADR 0068 point 1), or undefined. @param {string} root */
-function leesRequiredChecks(root) {
-  const lijst = veld(leesJson(path.join(root, '.claude/decisions.json')), 'requiredChecks');
-  if (!Array.isArray(lijst) || lijst.length === 0 || !lijst.every((naam) => typeof naam === 'string')) return undefined;
-  return lijst.map(String);
-}
-
-/**
- * `--controleer`: ruleset and settings against scripts/github-ruleset.sh and playbook 6.2, read-only (behaviour 7).
- * Both functions always run.
- * @param {Verloop} v @param {string} root @param {string} repo
- */
-async function controleer(v, root, repo) {
-  const requiredChecks = leesRequiredChecks(root);
-  if (requiredChecks === undefined)
-    return v.fout(
-      'required-checks',
-      '.claude/decisions.json: requiredChecks is missing or empty',
-      'run from ~/code/<slug>; if it persists, ask the owner',
-    );
-  const { controleerRuleset, controleerInstellingen } = await import('./ruleset-controle.mjs');
-  /** @type {(args: string[]) => Uitvoer} */
-  const gh = (args) => voer('gh', args, root);
-  meldBevindingen(v, controleerRuleset(gh, { repo, requiredChecks }), {
-    repo,
-    id: 'ruleset',
-    ok: 'ruleset main equal to scripts/github-ruleset.sh',
-  });
-  meldBevindingen(v, controleerInstellingen(gh, { repo }), {
-    repo,
-    id: 'instellingen',
-    ok: 'repo settings equal to docs/nieuwe-app.md 6.2',
-  });
-  return true;
-}
-
-/**
- * The parents of a commit on GitHub (`gh api repos/<repo>/commits/<ref>`, without --jq): the shas, or the first line
- * of the gh notice (also on unreadable JSON) with `ontbreekt` true on a 404.
- * @param {Programma} gh @param {string} repo @param {string} ref
- * @returns {{ ouders: string[] } | { fout: string, ontbreekt?: boolean }}
- */
-function commitOuders(gh, repo, ref) {
-  const r = gh('api', `repos/${repo}/commits/${ref}`);
-  if (!r.ok) return { fout: eersteRegel(r.stderr), ontbreekt: r.stderr.includes('404') };
-  let ouders;
-  try {
-    ouders = veld(JSON.parse(r.stdout), 'parents');
-  } catch {
-    return { fout: 'no JSON' };
-  }
-  if (!Array.isArray(ouders)) return { fout: 'no parents in the answer' };
-  const shas = ouders.map((ouder) => veld(ouder, 'sha'));
-  if (!shas.every((sha) => typeof sha === 'string' && /^[\w-]+$/.test(sha))) return { fout: 'no sha in parents' };
-  return { ouders: shas.map(String) };
-}
-
-/**
- * `main` on GitHub has the shape rename commit (one parent) above connect merge (two parents), like the check of 6.1:
- * `commits/main`, then `commits/<sha van de eerste ouder>`. A 404 on `main` is the wrong shape (the push first);
- * every other gh error on either one is unreadable (behaviour 7).
- * @param {Verloop} v @param {Programma} gh @param {string} repo
- */
-function mainVorm(v, gh, repo) {
-  const main = commitOuders(gh, repo, 'main');
-  const eerste = 'ouders' in main ? main.ouders[0] : undefined;
-  const vorige = eerste === undefined ? { ouders: [] } : commitOuders(gh, repo, eerste);
-  // A 404 on `main` itself falls through to the shape error; on the first parent every error is unreadable.
-  const stuk = 'fout' in main && main.ontbreekt !== true ? main : 'fout' in vorige ? vorige : undefined;
-  if (stuk !== undefined) return v.fout('main-vorm', `main on GitHub cannot be read: ${stuk.fout}`, HERSTEL_GH);
-  const aantal = (/** @type {typeof main} */ r) => ('ouders' in r ? r.ouders.length : undefined);
-  if (aantal(main) !== 1 || aantal(vorige) !== 2)
-    return v.fout(
-      'main-vorm',
-      'main on GitHub does not have the rename commit above the koppel merge yet',
-      'first the push by the owner (docs/nieuwe-app.md, 6.1)',
-    );
-  return v.ok('main-vorm', 'main on GitHub has the rename commit above the koppel merge');
-}
-
-/**
- * One writing `gh` call as a step; with --dry-run only reported. On an error only the first stderr line.
- * @param {Verloop} v @param {Programma} gh @param {{ id: string, naam: string, wat: string, args: string[] }} stap
- */
-function schrijf(v, gh, stap) {
-  if (!v.dryRun) {
-    const r = gh(...stap.args);
-    if (!r.ok && `${r.stdout}\n${r.stderr}`.includes('sha_pinning_required'))
-      return v.fout('sha-pinning-onbekend', SHA_PINNING[0], SHA_PINNING[1]);
-    if (!r.ok) return v.fout(stap.id, `${stap.naam} not set: ${eersteRegel(r.stderr)}`, HERSTEL_GH);
-  }
-  return v.ok(stap.id, `${stap.naam} set: ${stap.wat}`, true);
-}
-
-/**
- * Writes exactly what MERGE_METHODEN, WORKFLOW_RECHTEN and ACTIONS check (playbook 6.2); the owner sets the ruleset.
- * @param {Verloop} v @param {Programma} gh @param {{ repo: string, beschrijving: string | undefined }} doel
- */
-function schrijfInstellingen(v, gh, doel) {
-  const { repo, beschrijving } = doel;
-  const omschrijving = beschrijving === undefined ? [] : [`--description=${beschrijving}`];
-  const methoden = ['--enable-merge-commit', '--enable-squash-merge', '--enable-rebase-merge=false'];
-  const stappen = [
-    {
-      id: 'merge-instellingen',
-      naam: 'merge settings',
-      wat: `merge commit and squash on, rebase and auto-merge off, branch deleted after the merge${beschrijving === undefined ? '' : '; description set'}`,
-      args: [
-        'repo',
-        'edit',
-        repo,
-        ...methoden,
-        '--delete-branch-on-merge',
-        '--enable-auto-merge=false',
-        ...omschrijving,
-      ],
-    },
-    {
-      id: 'workflow-rechten',
-      naam: 'workflow permissions',
-      wat: 'read only, no PR approval',
-      args: [
-        ...['api', '-X', 'PUT', `repos/${repo}/actions/permissions/workflow`],
-        ...['-f', 'default_workflow_permissions=read', '-F', 'can_approve_pull_request_reviews=false'],
-      ],
-    },
-    {
-      id: 'actions',
-      naam: 'Actions settings',
-      wat: 'on, all actions, on full SHA',
-      args: [
-        ...['api', '-X', 'PUT', `repos/${repo}/actions/permissions`],
-        ...['-F', 'enabled=true', '-f', 'allowed_actions=all', '-F', 'sha_pinning_required=true'],
-      ],
-    },
-  ];
-  for (const stap of stappen) if (!schrijf(v, gh, stap)) return false;
-  return true;
-}
-
-/** @param {Verloop} v @param {Context} ctx */
-async function repoInstellingen(v, ctx) {
-  const root = ctx.gitRoot;
-  if (root === null) return v.fout('werkmap', 'no git repo', 'run from ~/code/<slug>');
-  const repo = tekstOptie(ctx.waarden, 'repo') ?? '';
-  const origin = githubRepo(voer('git', ['config', '--get', 'remote.origin.url'], root).stdout);
-  if (origin !== repo.toLowerCase())
-    return v.fout(
-      'origin',
-      `--repo ${repo} is not the origin of this working tree`,
-      `run from ~/code/${repo.split('/')[1] ?? '<slug>'}`,
-    );
-  v.ok('origin', `--repo ${repo} is the origin of this working tree`);
-  if (ctx.waarden['controleer'] === true) return controleer(v, root, repo);
-  /** @type {Programma} */
-  const gh = (...args) => voer('gh', args, root);
-  if (!mainVorm(v, gh, repo)) return false;
-  return schrijfInstellingen(v, gh, { repo, beschrijving: tekstOptie(ctx.waarden, 'beschrijving') });
-}
-
 // --- entry point -----------------------------------------------------------------------------------------------------
 
 /**
@@ -1140,47 +777,34 @@ async function repoInstellingen(v, ctx) {
 /** @type {ReadonlyMap<string, Deelcommando>} */
 const DEELCOMMANDOS = new Map([
   ['preflight', { opties: { slug: { type: 'string' }, zichtbaarheid: { type: 'string' } }, voer: preflight }],
-  ['koppel', { opties: {}, voer: koppel }],
   ['poorten', { opties: { env: { type: 'boolean' } }, voer: poorten }],
   ['db-bewijs', { opties: { pg: { type: 'string' } }, voer: dbBewijs }],
-  [
-    'repo-instellingen',
-    {
-      opties: { repo: { type: 'string' }, beschrijving: { type: 'string' }, controleer: { type: 'boolean' } },
-      voer: repoInstellingen,
-    },
-  ],
 ]);
 
 // English names (spec english-conversion-expand, AC-19, AC-35): the Dutch word stays canonical (D2), so the
 // result file, `commando` and notices stay Dutch. This file works on its own in ~/setup and does not import the table;
-// the pairs are a copy of `newAppSubcommands` and `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
+// the pairs are a part of `newAppSubcommands` and `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
 /** @type {ReadonlyMap<string, string>} English subcommand → Dutch */
 const ENGELSE_DEELCOMMANDOS = new Map([
-  ['connect', 'koppel'],
   ['ports', 'poorten'],
   ['db-proof', 'db-bewijs'],
-  ['repo-settings', 'repo-instellingen'],
 ]);
-/** @type {ReadonlyArray<readonly [string, string, 'string' | 'boolean']>} [Dutch, English, type] */
+/** @type {ReadonlyArray<readonly [string, string]>} [Dutch, English]; every flag here takes a value */
 const ENGELSE_VLAGGEN = [
-  ['--zichtbaarheid', '--visibility', 'string'],
-  ['--beschrijving', '--description', 'string'],
-  ['--controleer', '--check', 'boolean'],
+  // One pair per line: test/scripts/expand-cli.test.ts reads this literal.
+  ['--zichtbaarheid', '--visibility'],
 ];
 
 /**
- * The arguments with every English flag (also `--vlag=waarde`) as a Dutch one, up to a bare `--`. A value flag under
- * both names is a usage error (D23); a boolean flag under both names counts as given twice, which parseArgs
- * allows. @param {string[]} args @returns {string[] | string} a text on wrong usage
+ * The arguments with every English flag (also `--vlag=waarde`) as a Dutch one, up to a bare `--`. A flag under both
+ * names is a usage error (D23). @param {string[]} args @returns {string[] | string} a text on wrong usage
  */
 function nederlandseVlaggen(args) {
   const einde = args.indexOf('--');
   const kop = einde === -1 ? args : args.slice(0, einde);
   const vlaggen = kop.map((arg) => arg.split('=')[0] ?? arg);
-  for (const [nl, en, soort] of ENGELSE_VLAGGEN)
-    if (soort === 'string' && vlaggen.includes(nl) && vlaggen.includes(en))
-      return `nieuwe-app.mjs: flag "${nl}" and "${en}" both given`;
+  for (const [nl, en] of ENGELSE_VLAGGEN)
+    if (vlaggen.includes(nl) && vlaggen.includes(en)) return `nieuwe-app.mjs: flag "${nl}" and "${en}" both given`;
   const vertaald = kop.map((arg, i) => {
     const nl = ENGELSE_VLAGGEN.find(([, en]) => en === vlaggen[i])?.[0];
     return nl === undefined ? arg : `${nl}${arg.slice(vlaggen[i]?.length ?? 0)}`;
@@ -1217,22 +841,7 @@ function leesOpties(deelcommando, ruweArgs) {
   const zichtbaarheid = tekstOptie(waarden, 'zichtbaarheid');
   if (zichtbaarheid !== undefined && zichtbaarheid !== 'public' && zichtbaarheid !== 'private')
     return `--zichtbaarheid ${zichtbaarheid}: choose public or private`;
-  if ('repo' in deelcommando.opties) return repoOptiesFout(waarden) ?? waarden;
   return waarden;
-}
-
-/**
- * Usage error in the options of repo-instellingen: `--repo` mandatory as `owner/slug`, `--beschrijving` at most
- * MAX_BESCHRIJVING characters. @param {Record<string, unknown>} waarden @returns {string | undefined}
- */
-function repoOptiesFout(waarden) {
-  const repo = tekstOptie(waarden, 'repo');
-  if (repo === undefined || !REPO.test(repo))
-    return `--repo <owner>/<slug> is missing or invalid${repo === undefined ? '' : ` (${repo})`}`;
-  const tekens = [...(tekstOptie(waarden, 'beschrijving') ?? '')].length;
-  if (tekens > MAX_BESCHRIJVING)
-    return `--beschrijving is longer than ${String(MAX_BESCHRIJVING)} characters (${String(tekens)})`;
-  return undefined;
 }
 
 /** @param {string[]} argv @returns {Promise<number>} the exit code */

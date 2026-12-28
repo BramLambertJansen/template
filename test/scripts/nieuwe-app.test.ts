@@ -1,20 +1,12 @@
-import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import {
-  endpointsVoor,
-  goedeAntwoorden,
-  mainVorm,
-  requiredChecks,
-  ruimGhStubOp,
-  zetGhStub,
-} from './helpers/gh-stub.ts';
 import {
   ROOT,
   SCRIPT,
   draai,
   eisScript,
+  ghLog,
   git,
   leesResultaat,
   luister,
@@ -31,15 +23,12 @@ import {
 // Tests for scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, build step 1), written before
 // the build. Here: AC-1 (no docker, pnpm, npm, sudo; only node: imports), AC-2 (result file and exit codes) and
 // AC-12 (preflight).
-// The tests of the subcommands koppel, poorten and db-bewijs are in nieuwe-app-koppel.test.ts,
-// nieuwe-app-poorten.test.ts and nieuwe-app-db-bewijs.test.ts.
-afterEach(async () => {
-  await ruimOp();
-  ruimGhStubOp();
-});
+// The tests of the subcommands poorten and db-bewijs are in nieuwe-app-poorten.test.ts and
+// nieuwe-app-db-bewijs.test.ts.
+afterEach(ruimOp);
 
-const GEBRUIK =
-  'Usage: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]';
+// CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are gone from the usage line.
+const GEBRUIK = 'Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
 
 function bron(): string {
   eisScript();
@@ -47,16 +36,7 @@ function bron(): string {
 }
 
 describe('nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: imports', () => {
-  const DEELCOMMANDOS: string[][] = [
-    ['preflight'],
-    ['koppel'],
-    ['poorten'],
-    ['poorten', '--env'],
-    ['db-bewijs', '--pg', '54332'],
-    // Build step 2 (AC-1: every subcommand): repo-instellingen, writing and with --controleer.
-    ['repo-instellingen', '--repo', 'a/b'],
-    ['repo-instellingen', '--repo', 'a/b', '--controleer'],
-  ];
+  const DEELCOMMANDOS: string[][] = [['preflight'], ['poorten'], ['poorten', '--env'], ['db-bewijs', '--pg', '54332']];
 
   test.each(DEELCOMMANDOS)(
     'nieuwe-app-script/AC-1 %s starts no docker, pnpm, npm or sudo, not even with --dry-run',
@@ -69,10 +49,9 @@ describe('nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: i
     },
   );
 
-  // CHANGED (spec nieuwe-app-script, bouwstap 2, R-TEST-02): AC-1 required zero dynamic imports and named
-  // pr-merge.mjs. The revised AC-1 (OV-8) allows exactly one dynamic import: `./ruleset-controle.mjs`, only in the path
-  // of `repo-instellingen --controleer`.
-  test('nieuwe-app-script/AC-1 the static imports have only the prefix node: and the only dynamic import() is ./ruleset-controle.mjs', () => {
+  // CHANGED (old-app-route-removed, ADR 0133): the one dynamic import, ./ruleset-controle.mjs for
+  // `repo-instellingen --controleer`, left with that subcommand, so there is none again.
+  test('nieuwe-app-script/AC-1 the static imports have only the prefix node: and there is no dynamic import()', () => {
     const tekst = bron();
     const statisch = [...tekst.matchAll(/^\s*(?:import|export)\s[^;]*?\sfrom\s+['"]([^'"]+)['"]/gm)].map(
       (m) => m[1] ?? '',
@@ -82,29 +61,7 @@ describe('nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: i
     expect(imports.length, 'the script imports at least node:util and node:child_process').toBeGreaterThan(1);
     expect(imports.filter((naam) => !naam.startsWith('node:'))).toStrictEqual([]);
     const dynamisch = [...tekst.matchAll(/\bimport\s*\(\s*([^)]*?)\s*\)/g)].map((m) => m[1] ?? '');
-    expect(dynamisch.map((arg) => arg.replace(/^['"`]|['"`]$/g, ''))).toStrictEqual(['./ruleset-controle.mjs']);
-  });
-
-  test('nieuwe-app-script/AC-1 ./ruleset-controle.mjs is only loaded in the path of repo-instellingen --controleer', () => {
-    const fx = maakFixture({
-      extra: { '.claude/decisions.json': `${JSON.stringify({ version: 1, requiredChecks: requiredChecks() })}\n` },
-    });
-    git(fx.repo, 'remote', 'add', 'origin', 'https://github.com/a/b.git');
-    zetGhStub(fx, endpointsVoor('a/b', goedeAntwoorden(), mainVorm('a/b', 1, 2)));
-    // A copy of the script without ruleset-controle.mjs beside it: only a path that loads the module fails on that.
-    eisScript();
-    const kopie = path.join(tijdelijk('nieuwe-app-copy-'), 'nieuwe-app.mjs');
-    copyFileSync(SCRIPT, kopie);
-    const uitvoer = (args: string[]): string => {
-      const r = spawnSync(process.execPath, [kopie, ...args], { cwd: fx.repo, env: fx.env, encoding: 'utf8' });
-      return `${r.stdout}\n${r.stderr}`;
-    };
-
-    for (const args of [['repo-instellingen', '--repo', 'a/b', '--dry-run'], ['poorten'], ['preflight']])
-      expect(uitvoer(args), `${args.join(' ')} does not load the module`).not.toContain('ruleset-controle');
-    expect(uitvoer(['repo-instellingen', '--repo', 'a/b', '--controleer']), '--controleer loads the module').toContain(
-      'ruleset-controle',
-    );
+    expect(dynamisch).toStrictEqual([]);
   });
 
   test('nieuwe-app-script/AC-1 the script does not call docker, pnpm, npm, sudo or git push (static source)', () => {
@@ -142,7 +99,6 @@ describe('nieuwe-app-script/AC-2: result file, exit code and usage', () => {
 
   test.each([
     { commando: 'preflight', args: ['preflight'] },
-    { commando: 'koppel', args: ['koppel'] },
     { commando: 'poorten', args: ['poorten'] },
     { commando: 'db-bewijs', args: ['db-bewijs', '--pg', '54332'] },
   ])(
@@ -166,6 +122,40 @@ describe('nieuwe-app-script/AC-2: result file, exit code and usage', () => {
     const fout = draai(maakFixture(), ['db-bewijs']);
     expect(fout.status).toBe(1);
     expect(fout.stdout).toMatch(/^✗ nieuwe-app db-bewijs: 1 error\(s\) → \.template\/nieuwe-app-db-bewijs\.json$/m);
+  });
+
+  // CHANGED (old-app-route-removed, ADR 0133): the two cases below held these through koppel and repo-instellingen.
+  test('nieuwe-app-script/AC-2 a failed run writes a fout step with its repair in the result file', () => {
+    const fx = maakFixture();
+    const r = draai(fx, ['db-bewijs']);
+    expect(r.status, r.uit).toBe(1);
+    const resultaat = leesResultaat(fx.repo, 'db-bewijs');
+    expect(resultaat.uitslag).toBe('fout');
+    expect(stap(resultaat, 'pg-poort').status).toBe('fout');
+    expect(stap(resultaat, 'pg-poort').herstel).toBe('first poorten, or pass --pg <port>');
+  });
+
+  test('nieuwe-app-script/AC-5 a failing dry run gives exit code 1 and a result file with uitslag fout and dryRun true', () => {
+    const fx = maakFixture();
+    const r = draai(fx, ['db-bewijs', '--dry-run']);
+    expect(r.status, r.uit).toBe(1);
+    expect(r.stdout).toContain('✗ PG port unknown');
+    const resultaat = leesResultaat(fx.repo, 'db-bewijs');
+    expect(resultaat.uitslag).toBe('fout');
+    expect(resultaat.dryRun).toBe(true);
+  });
+
+  test('nieuwe-app-script/AC-2 an invalid option value gives exit code 2, the reason, the usage line and no gh call', () => {
+    const fx = maakFixture();
+    const r = draai(fx, ['preflight', '--zichtbaarheid', 'internal']);
+    expect(r.status, r.uit).toBe(2);
+    expect(r.stderr.split('\n')).toStrictEqual([
+      '✗ nieuwe-app: --zichtbaarheid internal: choose public or private',
+      GEBRUIK,
+      '',
+    ]);
+    expect(ghLog(fx)).toStrictEqual([]);
+    expect(existsSync(resultaatPad(fx.repo, 'preflight')), 'no result file').toBe(false);
   });
 
   test('nieuwe-app-script/AC-2 .template/ is in .gitignore of the template', () => {
@@ -226,7 +216,16 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   };
 
   test('nieuwe-app-script/AC-12 a valid fixture gives exit code 0 and the closing line', () => {
-    const { r, resultaat } = preflight(fixture(), {}, ['--slug', 'mijn-app', '--zichtbaarheid', 'public']);
+    const fx = fixture();
+    const { r, resultaat } = preflight(fx, {}, ['--slug', 'mijn-app', '--zichtbaarheid', 'public']);
+    // CHANGED (old-app-route-removed, ADR 0133): "no writing gh call" was only held by the removed subcommands. The
+    // allowed calls are named, so that every other call is red, whatever its flags.
+    expect(ghLog(fx)).toStrictEqual([
+      ['auth', 'status'],
+      ['api', 'repos/owner/template', '--jq', '.is_template'],
+      ['api', 'user', '--jq', '.login'],
+      ['api', 'repos/tester/mijn-app', '--jq', '.full_name'],
+    ]);
     expect(r.status, r.uit).toBe(0);
     expect(r.stdout).toMatch(/^nieuwe-app preflight: ok \(\d+ steps\) → \.template\/nieuwe-app-preflight\.json$/m);
     for (const id of ['os', 'pad', 'tools', 'inotify', 'gh-login', 'template', 'slug'])
@@ -378,6 +377,17 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
         expect(r.stdout).toContain('→ run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo');
       }
     });
+  });
+
+  test('nieuwe-app-script/AC-12 a gh error on the template repo prints only its first line', () => {
+    const fx = fixture({
+      gh: (db) => ({ ...db, faalt: { 'repos/owner/template': 'gh: Server Error (HTTP 500)\nsecond line of gh\n' } }),
+    });
+    const { r, resultaat } = preflight(fx);
+    expect(r.status, r.uit).toBe(1);
+    expect(stap(resultaat, 'template').melding).toBe('owner/template cannot be read: gh: Server Error (HTTP 500)');
+    expect(r.stdout).toContain('✗ owner/template cannot be read: gh: Server Error (HTTP 500)\n  → ');
+    expect(r.uit).not.toContain('second line of gh');
   });
 
   test('nieuwe-app-script/AC-12 plan is fout at null with --zichtbaarheid private, and only then', () => {

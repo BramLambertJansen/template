@@ -182,7 +182,7 @@ In non-interactive shells `~/.bashrc` is not loaded. So always call mise as `~/.
 
 `nieuwe-app.mjs` carries out the deterministic steps and reports per step `✓`, `·` (skipped) or `✗` with a repair line
 (spec [nieuwe-app-script](template/specs/nieuwe-app-script.md)). For an app from the starter you use `preflight` (Phase 4.2), `poorten` (7.1)
-and `db-bewijs` (8). The other two subcommands, `koppel` and `repo-instellingen`, belong to the [old route](operations/template-app.md): never run them here.
+and `db-bewijs` (8).
 Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script starts no Docker, package manager or root command and does not push.
 
 - **Always the copy in `~/setup`** (START-NIEUWE-APP.md, step 6), also for steps in the app: the app does not hold the script.
@@ -900,10 +900,11 @@ Everything for daily work is in the app itself: `docs/gouden-pad.md` (how a feat
 
 An app from the starter gets a newer kit with `pnpm kit:update <tag> --apply`: the section "Updating the kit" of `docs/landing-boundary.md` in the app says how.
 
-For an app that was made from the template itself, by the old route, see
-[An app made from the template](operations/template-app.md#een-template-update-binnenhalen); messages of `scripts/` that name 5.1, 5.2, 6.1 or 6.2 of this file mean the same numbers there.
+For a red check on a migration, see [A red check on a migration](operations/testuitvoering.md#a-red-check-on-a-migration).
 
 ## Fout → oorzaak
+
+A red `check:migrations` or `check:snapshot`: [A red check on a migration](operations/testuitvoering.md#a-red-check-on-a-migration).
 
 | You see | Cause | Do |
 |---|---|---|

@@ -1,10 +1,10 @@
 // Shared helper for the `gh` stubs of the ruleset tests (spec nieuwe-app-script, build step 2, Test plan): one place
 // for
 //  1. running `scripts/github-ruleset.sh` with a `gh` stub that keeps the payload (moved from github-ruleset.test.ts),
-//  2. the payload that script really writes, as the expectation for `ruleset-controle.mjs` and
-//     `repo-instellingen --controleer`,
+//  2. the payload that script really writes, as the expectation for `ruleset-controle.mjs`,
 //  3. a `gh` stub per endpoint (answer and exit code), as a command on PATH and as an injected function,
-//  4. the answers of a healthy repo (ruleset equal to the payload, settings equal to playbook 6.2).
+//  4. the answers of a healthy repo (ruleset equal to the payload, settings equal to "Ruleset and repo settings" of
+//     docs/app-naslag.md).
 // Nothing goes to GitHub.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -111,7 +111,7 @@ export interface Antwoorden {
 
 export const RULESET_ID = 42;
 
-/** Ruleset equal to the payload of the script (completed, as AC-19) and settings equal to playbook 6.2. */
+/** Ruleset equal to the payload of the script (completed, as AC-19) and settings equal to docs/app-naslag.md. */
 export function goedeAntwoorden(): Antwoorden {
   return {
     lijst: [{ id: RULESET_ID, name: 'main', source_type: 'Repository', enforcement: 'active' }],
@@ -175,26 +175,6 @@ export function endpointsVoor(repo: string, a: Antwoorden, extra: Endpoints = {}
     [`repos/${repo}/rulesets`]: json(a.lijst),
     [`repos/${repo}/rulesets/${id}`]: json(a.detail),
     ...extra,
-  };
-}
-
-export const EERSTE_OUDER = 'sha-first-parent';
-
-/**
- * The shape of `main` on GitHub (spec werking 7): `repos/<repo>/commits/main` with `ouders` parents, the first with sha
- * `EERSTE_OUDER`, and `repos/<repo>/commits/<EERSTE_OUDER>` with `ouders1` parents. Correct is 1 and 2. There is no
- * `main~1` endpoint: a call with it gives 404. Without `--jq` the stub returns the full object
- * `{ sha, parents: [{ sha }, …] }`.
- */
-export function mainVorm(repo: string, ouders: number, ouders1: number): Endpoints {
-  const commit = (sha: string, n: number, eerste: string): Antwoord =>
-    json({
-      sha,
-      parents: Array.from({ length: n }, (_x, i) => ({ sha: i === 0 ? eerste : `${eerste}-${String(i)}` })),
-    });
-  return {
-    [`repos/${repo}/commits/main`]: commit('sha-main', ouders, EERSTE_OUDER),
-    [`repos/${repo}/commits/${EERSTE_OUDER}`]: commit(EERSTE_OUDER, ouders1, 'sha-grandparent'),
   };
 }
 

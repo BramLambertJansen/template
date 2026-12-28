@@ -54,7 +54,7 @@ interface Cases {
   pnpmInstall: { other: string; invalid: string; cloud: string };
   designMeasure: { source: string; name: string; out: string };
   newResource: { name: string; roles: string; otherRoles: string };
-  newApp: { repo: string; visibility: string; tooLongDescription: number; unknownSubcommand: string };
+  newApp: { visibility: string; unknownSubcommand: string };
   meting: { sessions: string[]; branch: string; unknownFlag: string };
   leespad: { ref: string; unknownFlag: string };
   reviewPacket: { unknownFlag: string };
@@ -962,28 +962,17 @@ describe('english-conversion-expand/AC-19: ontwerp-meten.mjs --naam and --uit', 
 
 describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags', { timeout: 120_000 }, () => {
   afterEach(nieuweAppOpruimen);
-  const [connectDutch, connectEnglish] = pair('newAppSubcommands', 0);
+  // CHANGED (old-app-route-removed, ADR 0133): the cases on connect and repo-settings and their flags left with those
+  // subcommands; the pairs stay in the word table.
   const [portsDutch, portsEnglish] = pair('newAppSubcommands', 1);
   const [proofDutch, proofEnglish] = pair('newAppSubcommands', 2);
-  const [settingsDutch, settingsEnglish] = pair('newAppSubcommands', 3);
   const [visibilityDutch, visibilityEnglish] = pair('newAppFlags', 0);
-  const [descriptionDutch, descriptionEnglish] = pair('newAppFlags', 1);
-  const [checkDutch, checkEnglish] = pair('newAppFlags', 2);
   const free = { NIEUWE_APP_BEZETTE_POORTEN: '' };
 
-  /** The fixture's own template commit, full and short: its SHA depends on the clock, so two fixtures can differ. */
-  const templateShas = (fx: { template: string }): string[] => [
-    git(fx.template, 'rev-parse', 'HEAD'),
-    git(fx.template, 'rev-parse', '--short', 'HEAD'),
-  ];
-  const maskShas = (text: string, shas: string[]): string =>
-    shas.reduce((rest, sha) => rest.split(sha).join('<template-sha>'), text);
-
-  /** What a result file says about the run, without the time and the head; the template SHA is masked. */
-  const summary = (fx: { repo: string; template: string }, command: string): unknown => {
+  /** What a result file says about the run, without the time and the head. */
+  const summary = (fx: { repo: string }, command: string): unknown => {
     const { commando, uitslag, dryRun, stappen } = leesResultaat(fx.repo, command);
-    const masked = maskShas(JSON.stringify({ commando, uitslag, dryRun, stappen }), templateShas(fx));
-    return JSON.parse(masked);
+    return { commando, uitslag, dryRun, stappen };
   };
 
   test('english-conversion-expand/AC-35: ports then db-proof find .template/nieuwe-app-poorten.json, and write the Dutch result files', () => {
@@ -1006,44 +995,6 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
     expect(summary(fx, proofDutch)).toStrictEqual(summary(control, proofDutch));
   });
 
-  test('english-conversion-expand/AC-19: connect gives the same result as koppel', () => {
-    const [control, fx] = [maakFixture(), maakFixture()];
-    const dutch = nieuweAppDraai(control, [connectDutch]);
-    const english = nieuweAppDraai(fx, [connectEnglish]);
-    expect(english.status, english.uit).toBe(dutch.status);
-    expect(maskShas(english.stdout, templateShas(fx))).toBe(maskShas(dutch.stdout, templateShas(control)));
-    expect(summary(fx, connectDutch)).toStrictEqual(summary(control, connectDutch));
-  });
-
-  test('english-conversion-expand/AC-19: repo-settings with --check and repo-instellingen with --controleer give the same result', () => {
-    const [control, fx] = [maakFixture(), maakFixture()];
-    for (const f of [control, fx])
-      git(f.repo, 'remote', 'add', 'origin', `https://github.com/${CASES.newApp.repo}.git`);
-    const dutch = nieuweAppDraai(control, [settingsDutch, '--repo', CASES.newApp.repo, checkDutch]);
-    const english = nieuweAppDraai(fx, [settingsEnglish, '--repo', CASES.newApp.repo, checkEnglish]);
-    expect(english.status, english.uit).toBe(dutch.status);
-    expect(maskShas(english.stdout, templateShas(fx))).toBe(maskShas(dutch.stdout, templateShas(control)));
-    expect(summary(fx, settingsDutch)).toStrictEqual(summary(control, settingsDutch));
-    expect(existsSync(path.join(fx.repo, '.template', `nieuwe-app-${settingsEnglish}.json`))).toBe(false);
-  });
-
-  test('english-conversion-expand/AC-19: --beschrijving and --description, also as --flag=value, are refused alike when too long', () => {
-    const fx = maakFixture();
-    const long = 'x'.repeat(CASES.newApp.tooLongDescription);
-    const base = [settingsDutch, '--repo', CASES.newApp.repo];
-    const control = nieuweAppDraai(fx, [...base, descriptionDutch, long]);
-    expect(control.status).toBe(2);
-    expect(control.stderr).toContain(String(CASES.newApp.tooLongDescription));
-    const english = nieuweAppDraai(fx, [settingsEnglish, '--repo', CASES.newApp.repo, descriptionEnglish, long]);
-    expect(english.status).toBe(2);
-    expect(english.stderr).toContain(String(CASES.newApp.tooLongDescription));
-    const equals = nieuweAppDraai(fx, [settingsEnglish, '--repo', CASES.newApp.repo, `${descriptionEnglish}=${long}`]);
-    expect(equals.status).toBe(2);
-    expect(equals.stderr).toContain(String(CASES.newApp.tooLongDescription));
-    const dutchEquals = nieuweAppDraai(fx, [...base, `${descriptionDutch}=${long}`]);
-    expect(dutchEquals.status).toBe(2);
-  });
-
   test('english-conversion-expand/AC-19: --zichtbaarheid and --visibility refuse an invalid value alike', () => {
     const fx = maakFixture();
     const control = nieuweAppDraai(fx, ['preflight', visibilityDutch, CASES.newApp.visibility]);
@@ -1059,17 +1010,6 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
 
   test('english-conversion-expand/AC-35: a value flag under both names is a usage error naming both', () => {
     const fx = maakFixture();
-    const result = nieuweAppDraai(fx, [
-      settingsDutch,
-      '--repo',
-      CASES.newApp.repo,
-      descriptionDutch,
-      'a',
-      descriptionEnglish,
-      'b',
-    ]);
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain(bothGiven('nieuwe-app.mjs', descriptionDutch, descriptionEnglish));
     const visibility = nieuweAppDraai(fx, ['preflight', visibilityDutch, 'public', visibilityEnglish, 'private']);
     expect(visibility.status).toBe(2);
     expect(visibility.stderr).toContain(bothGiven('nieuwe-app.mjs', visibilityDutch, visibilityEnglish));
@@ -1135,16 +1075,20 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs inlines the table pair
     });
   };
 
-  test('english-conversion-expand/AC-19 and D22: ENGELSE_DEELCOMMANDOS equals newAppSubcommands', () => {
+  // CHANGED (old-app-route-removed, ADR 0133, OV-2): the word table keeps the pairs of the removed subcommands and
+  // flags, so the script holds a part of it: every pair in the script is in the table, not the other way round.
+  test('english-conversion-expand/AC-19 and D22: every pair in ENGELSE_DEELCOMMANDOS is in newAppSubcommands', () => {
     const inlined = literal('ENGELSE_DEELCOMMANDOS').map(([english, dutch]) => [dutch, english]);
     expect(inlined.length).toBeGreaterThan(0);
-    expect(inlined).toStrictEqual(conceptOf('newAppSubcommands').pairs.map((words) => [...words]));
+    const table = conceptOf('newAppSubcommands').pairs.map((words) => [...words]);
+    for (const words of inlined) expect(table).toContainEqual(words);
   });
 
-  test('english-conversion-expand/AC-19 and D22: ENGELSE_VLAGGEN equals newAppFlags', () => {
+  test('english-conversion-expand/AC-19 and D22: every pair in ENGELSE_VLAGGEN is in newAppFlags', () => {
     const inlined = literal('ENGELSE_VLAGGEN').map(([dutch, english]) => [dutch, english]);
     expect(inlined.length).toBeGreaterThan(0);
-    expect(inlined).toStrictEqual(conceptOf('newAppFlags').pairs.map((words) => [...words]));
+    const table = conceptOf('newAppFlags').pairs.map((words) => [...words]);
+    for (const words of inlined) expect(table).toContainEqual(words);
   });
 });
 
@@ -1301,7 +1245,9 @@ describe('english-conversion-expand/AC-19: parser-keywords.json lists the CLI wo
     entries.filter((entry) => entry.file === file && entry.literal === literal).map((entry) => entry.class);
 
   const expected: [string, string, number[]][] = [
-    ['newAppSubcommands', 'scripts/kit/nieuwe-app.mjs', [0, 1, 2, 3]],
+    // CHANGED (old-app-route-removed, ADR 0133): the words of connect, repo-settings, --description and --check left
+    // nieuwe-app.mjs.
+    ['newAppSubcommands', 'scripts/kit/nieuwe-app.mjs', [1, 2]],
     ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', []],
     ['syncSubcommands', 'scripts/kit/bijhalen.mjs', [0, 1]],
     // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the subcommands of leerpunt-bewijs.mjs and their
@@ -1326,8 +1272,6 @@ describe('english-conversion-expand/AC-19: parser-keywords.json lists the CLI wo
       ['designMeasureFlags', 'scripts/kit/ontwerp-meten.mjs', 0],
       ['designMeasureFlags', 'scripts/kit/ontwerp-meten.mjs', 1],
       ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 0],
-      ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 1],
-      ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 2],
     ] as const) {
       const bare = pair(concept, index)[0].replace(/^--/, '');
       expect(classOf(file, bare), `${file} ${bare}`).toStrictEqual(['cli']);

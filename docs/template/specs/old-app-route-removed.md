@@ -42,7 +42,7 @@ An app starts only from a release of the starter. Everything that only served an
 | 6.2, what the API refuses | In the texts per finding of `ruleset-controle.mjs` (PR 2) |
 | Update, steps 1 to 9 | Dropped: `kit:update` replaces them |
 | Update, step 10 (when the ruleset changes) | `docs/app-naslag.md` (PR 2) |
-| Red checks: an own migration in `check:migrations`, all `check:snapshot` rows, the paragraph on rows that the comparison does not see, and from "Fout → oorzaak" the row on `permission denied for database` | `docs/operations/testuitvoering.md`, new section "A red check on a migration" (PR 3), without the words on an app and a template update |
+| Red checks: an own migration in `check:migrations`, all `check:snapshot` rows, the paragraph on rows that the comparison does not see, and from "Fout → oorzaak" the row on `permission denied for database` | `docs/operations/testuitvoering.md`, new section "A red check on a migration" (PR 3), without the words on a template update; the row on names of the kit says what holds in the template and what in an app |
 | Red checks: a template migration, `check-core`, `CODEOWNERS`, `docs/app.md`, `gates.app.json` | Dropped: they come only from merging the template into an app |
 | ADR numbering, "Fout → oorzaak" | Dropped: ADR 0089 and `docs/operations/agent-doorloop.md` hold the first; the other rows of the second are about the old route or repeat what `doctor.sh` and `preflight` print |
 
@@ -128,7 +128,7 @@ Usage: node scripts/kit/ruleset-controle.mjs
 
 - PR 3, R-LAYER-01, also in `.claude/rules/core.md`: "in an app only through a template merge" becomes "in an app only through `kit:update`". The first line under "How" there becomes "Core updates in an app through `kit:update` (R-LAYER-01);". R-ARCH-07 stays with `check-core` (OV-1).
 - PR 3, R-REPO-04: "An app starts from a release of the starter and takes over a newer one with `kit:update`, through a PR (0133); normal PRs squash (0040)".
-- PR 3, "Template updates to an app": "An app takes over a newer kit with `kit:update` on a branch through a PR (R-REPO-04); the notes are in its `.kit/release-notes.md`;" and then the existing part on lessons.
+- PR 3, "Template updates to an app": "An app takes over a newer kit with `kit:update` on a branch through a PR (R-REPO-04), which also brings the release notes;" (no path: that file exists only in an app, and check-docs checks paths) and then the existing part on lessons.
 - PR 5, R-PROV-04: `app:init` becomes `check:new-resource`; the same in step 3 of the major checklist in `.github/pull_request_template.md`.
 
 **`.github/ISSUE_TEMPLATE/leerpunt.yml`**, `template_sha` (PR 3, with `test/rails/leerpunt-sjabloon.test.ts`): "The commit in .kit/owned.json of the app, or unknown for a trial; in the template itself: HEAD."
@@ -169,6 +169,7 @@ A criterion of `english-conversion-expand` stays: only its cases for a removed s
 - `git grep` for the names that the PR removes, with every hit outside the list below fixed in that PR, comments in tests included. These hits stay:
   - history: `docs/template/**`, `docs/plans/**`, `docs/roadmap*.md`, `docs/template-changelog.md`, `docs/english-conversion.md`;
   - data: files under `fixtures/` (except the audit above), `.kit/rename-map.json`, and names used only as a sample in `test/hooks/hard-core-rows.ts` and `test/rails/check-docs-drift-fragment.test.ts`;
+  - `docs/glossary.md` and `.kit/parser-dutch-words.json`, which follow the word table in `bilingual.mjs`;
   - `rails/hooks/lib/` (`bilingual.mjs`, and comments in `padtabel.mjs` and `rolhek.mjs`) and `test/hooks/**`: see OV-2;
   - "template merge" in `check-core`, `check:migrations` and their tests: see OV-1.
 - A living spec that names a deleted file as a path: `pnpm ratchet` shows it; correct the text in that PR.
