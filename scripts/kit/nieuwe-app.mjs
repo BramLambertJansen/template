@@ -25,7 +25,6 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 const GEBRUIK = 'Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
-// Equal to scripts/kit/app-init.mjs (copied, not imported: this file works on its own; a test keeps them equal).
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 50;
 const MIN_INOTIFY = 524288;

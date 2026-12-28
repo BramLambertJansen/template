@@ -18,7 +18,6 @@ import {
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { trustedMerge } from '../../rails/hooks/lib/runner-authority.mjs';
-import { planAppInit } from '../../scripts/kit/app-init.mjs';
 import { migratieOordeel } from '../../scripts/kit/check-migrations.mjs';
 import { isTemplateRepo } from '../../scripts/kit/check-core.mjs';
 import { driftVanRepo } from '../../scripts/kit/check-docs-drift.mjs';
@@ -29,7 +28,6 @@ import { beschermdPad, mergeDoor } from '../../scripts/kit/merge-door.mjs';
 import { leesModus, padRedenen } from '../../scripts/kit/pr-merge.mjs';
 import { werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
 import { inTemplate, isTemplate } from '../../scripts/kit/template-release.mjs';
-import { templateStand } from '../../scripts/kit/template-status.mjs';
 import { git, maakRepo, ruimOp } from './repo-kit';
 
 // Spec english-conversion-expand, deel F (config keys and values): AC-16 the readers of .claude/gates.json accept the English
@@ -46,7 +44,7 @@ import { git, maakRepo, ruimOp } from './repo-kit';
 //   trustedMerge(root, { sha, read })                             rails/hooks/lib/runner-authority.mjs
 //   isTemplate(root), inTemplate(root)                            scripts/kit/template-release.mjs
 //   isTemplateRepo, driftVanRepo, docsViolations, onderhoudRepo, beschermdPad, mergeDoor, leesModus, padRedenen, werkmapNegeer,
-//   codeownersTekst, eersteGoedkeurder, planAppInit, templateStand, migratieOordeel  the check-* and pr-* modules of scripts/kit
+//   codeownersTekst, eersteGoedkeurder, migratieOordeel           the check-* and pr-* modules of scripts/kit
 // Readers that only go through the shared loader (loadConfig) are reached through it: recept-rolhek, werkstraat (its testpaden
 // getter reads rolhekContext), zelfladend, the pr:merge mode (leesModus). draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
 // without a new seam; see the report of the tester.
@@ -489,15 +487,6 @@ describe('english-conversion-expand/AC-16: an English-only maintenance key keeps
     );
     expect(warning(englishOnly)).toStrictEqual(control);
   });
-
-  test('english-conversion-expand/AC-16: template:status reports the template form for the English-only key', () => {
-    const files = { 'src/core/shared/template-version.ts': "export const TEMPLATE_VERSION = '1.2.3';\n" };
-    const stand = (gates: string) => settle(() => templateStand(folder({ ...files, '.claude/gates.json': gates })));
-    const control = stand(dutchGates);
-    expect(control).toHaveProperty('value');
-    expect(stand(englishOnly)).toStrictEqual(control);
-    expect(stand(app), 'an app reads differently from the template').not.toStrictEqual(control);
-  });
 });
 
 // --- AC-16: the other readers of the keys ---------------------------------------------------------------------------------
@@ -552,58 +541,6 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
     expect(pakket(english({ ...DUTCH, gegenereerd: [generated] }))).toContain(
       `Left out (generated, listed in Stat): ${generated}`,
     );
-  });
-
-  test('english-conversion-expand/AC-16: app:init removes the maintenance line and sets the approvers of the English file', () => {
-    const files = (gates: string): Record<string, string> => ({
-      'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
-      'README.md': '# App-template\n\nFoundation.\n\n## Starting a new app\n\nSetup.\n\n## Running locally\n\nStart.\n',
-      'CHANGELOG.md': '# Changelog\n\n## [Unreleased]\n\n- Template.\n\n## [0.1.0]\n\n- Base.\n',
-      'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
-      'src/web/index.html': '<!doctype html><html lang="nl"><head><title>App-template</title></head></html>\n',
-      '.github/CODEOWNERS': '/AGENTS.md @owner\n',
-      '.claude/gates.json': gates,
-    });
-    const spell = (dutch: string, language: 'dutch' | 'english'): string =>
-      language === 'dutch' ? dutch : (KEYMAP.keys[dutch] ?? dutch);
-    const gatesText = (language: 'dutch' | 'english'): string =>
-      [
-        '{\n',
-        `  "template": { "repository": "${CASES.appRepository}" },\n`,
-        `  "${spell('paden', language)}": {},\n`,
-        `  "${spell('onderhoud', language)}": { "repository": "${CASES.appRepository}" },\n`,
-        `  "${spell('goedkeurders', language)}": ["${CASES.approver}"]\n`,
-        '}\n',
-      ].join('');
-    interface Change {
-      pad: string;
-      inhoud: string;
-    }
-    const plan = (language: 'dutch' | 'english'): Outcome<Change[]> =>
-      settle(() =>
-        unsafeCast<Change[]>(
-          planAppInit(folder(files(gatesText(language))), {
-            slug: 'uren',
-            name: 'Uren',
-            sha: 'abc1234',
-            owner: 'acme/beheer',
-          }),
-          'planAppInit returns a list of changes',
-        ),
-      );
-    const changed = (outcome: Outcome<Change[]>, file: string): string =>
-      'value' in outcome ? (outcome.value.find((change) => change.pad === file)?.inhoud ?? '') : '';
-    const dutch = plan('dutch');
-    const found = plan('english');
-    expect(dutch).toHaveProperty('value');
-    expect(found).toHaveProperty('value');
-    const after = unsafeCast<Json>(
-      JSON.parse(changed(found, '.claude/gates.json') || '{}'),
-      'the changed gates file is an object',
-    );
-    expect(Object.keys(after)).not.toContain(spell('onderhoud', 'english'));
-    expect(after[spell('goedkeurders', 'english')]).toStrictEqual(['acme/beheer']);
-    expect(changed(found, '.github/CODEOWNERS')).toBe(changed(dutch, '.github/CODEOWNERS'));
   });
 });
 

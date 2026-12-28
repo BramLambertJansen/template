@@ -78,7 +78,7 @@ With a valid line the ask becomes `check:language: the PR body declares it with 
 | `english-strings-v` | the doctor's lines fold to one "stack down" line | moves: `test/scripts/doctor.test.ts`, AC-17 and AC-18 |
 | `english-docs-environment`, `english-docs-setup`, `english-docs-operations-o`, `english-docs-guides-u`, `rulebook-english` | a heading that a script or skill names exists in the doc | moves: `test/docs/cited-sections.test.ts` (new), AC-19 |
 | `english-strings-y` | the skeleton of `pnpm new:resource` passes the spec checks | moves: `test/rails/new-resource-spec-vorm.test.ts`, AC-20 |
-| `english-docs-setup` | `pnpm app:init` cuts the setup section from the real README | moves: `test/scripts/app-init-template.test.ts`, AC-21 |
+| `english-docs-setup` | `pnpm app:init` cuts the setup section from the real README | moves: `test/scripts/app-init-template.test.ts` (withdrawn), AC-21 |
 | `english-strings-j` | an error on a changelog fragment lists the kinds | moves: `test/scripts/template-release.test.ts`, AC-22 |
 | `english-strings-k` | the attack corpus does not shrink, get softer or gain an accepted gap unseen | moves: `test/rails/attack-corpus-size.test.ts`, AC-23; the verdict per row stays with `test/hooks/rolhek-aanvalscorpus.test.ts`, a dropped command with `test/hooks/dropped-rows.test.ts` |
 | `english-strings-h` | owners of paths | covered: `test/rails/codeowners-templateregime.test.ts` |
@@ -121,7 +121,7 @@ The moved protection:
 - **english-part-tests-retired/AC-18** — Given the same output in the Dutch form of an older app (`niet bereikbaar`), then it folds the same way. Test: `test/scripts/doctor.test.ts`
 - **english-part-tests-retired/AC-19** — Given the table of cited sections in the test (citing file, doc, start of the heading), then every citing file holds that text and the file name of the doc, and the doc has a heading that starts with it; a renamed heading in a copy of a doc is named as missing. Test: `test/docs/cited-sections.test.ts`
 - **english-part-tests-retired/AC-20** — Given the spec skeleton that `pnpm new:resource` writes, then `ac-toets` and `spec-koppen` report nothing on it. Test: `test/rails/new-resource-spec-vorm.test.ts`
-- **english-part-tests-retired/AC-21** — Given the README of this repository, when `pnpm app:init` plans, then the new README has no setup section of the template. Test: `test/scripts/app-init-template.test.ts`
+- **english-part-tests-retired/AC-21** — Withdrawn by ADR 0133 (`app:init` is gone; the starter has its own README). Was: Given the README of this repository, when `pnpm app:init` plans, then the new README has no setup section of the template. Test: `test/scripts/app-init-template.test.ts` (withdrawn)
 - **english-part-tests-retired/AC-22** — Given a changelog fragment without front matter, without a kind or with an unknown kind (one case each), then the error lists the five kinds. Test: `test/scripts/template-release.test.ts`
 - **english-part-tests-retired/AC-23** — Given the attack corpus, then its sizes are exactly those of today: 48 forms, 15 state setters, 50 pairs of a base row and a role that give `deny` and 2 that give `ask`, 13 pairs of an allowed row and a role, and no accepted gap (`AANVAARD`); so a dropped role, a softer outcome and a new accepted gap each make it red; and every state setter before an allowed row gives `deny`, not `ask`, for each of its roles. A deliberate change edits the number in the same PR. Test: `test/rails/attack-corpus-size.test.ts`
 

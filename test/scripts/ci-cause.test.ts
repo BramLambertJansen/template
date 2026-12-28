@@ -427,7 +427,11 @@ describe('ci-log/AC-13: incomplete causes keep the excerpt', () => {
     ['red vitest without a Failed heading', [' FAIL  unit  test/a.test.ts > t', ' Test Files  1 failed (1)', EXIT]],
     [
       'a red typecheck without an error TS line',
-      ['FATAL ERROR: heap out of memory', '✗ check:new-resource (checks): typecheck fails after app:init', EXIT],
+      [
+        'FATAL ERROR: heap out of memory',
+        '✗ check:new-resource (checks): typecheck fails after new:resource in the starter',
+        EXIT,
+      ],
     ],
     ['no red tool', ['something went wrong', EXIT]],
     [

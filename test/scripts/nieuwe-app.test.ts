@@ -464,14 +464,4 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
       expect(stapStatus(preflight(fx, {}, ['--slug', slug]).resultaat, 'slug'), slug).toBe('ok');
     }
   });
-
-  test('nieuwe-app-script/AC-12 the slug rule equals that of scripts/kit/app-init.mjs', () => {
-    const appInit = readFileSync(path.join(ROOT, 'scripts/kit/app-init.mjs'), 'utf8');
-    const regel = (tekst: string, naam: string): string | undefined =>
-      new RegExp(`^const ${naam} = (.+);$`, 'm').exec(tekst)?.[1];
-    for (const naam of ['SLUG', 'MAX_SLUG']) {
-      expect(regel(appInit, naam), `app-init.mjs has ${naam}`).toBeDefined();
-      expect(regel(bron(), naam), `nieuwe-app.mjs has a copied ${naam}`).toBe(regel(appInit, naam));
-    }
-  });
 });

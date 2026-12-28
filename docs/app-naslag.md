@@ -93,25 +93,6 @@ No allow rule names a repository (ADR 0101, 0120). It also sets the GitHub id an
 only these accounts can ask an agent for something in an issue, PR or comment (the scripts read the id, the agent the login).
 The owner of a fork gives its own `<owner>/<repo>` to the script above.
 
-## The app's own agent instructions
-
-`AGENTS.md`, `CLAUDE.md` and `.claude/` belong to the template; what every session must know about this app is in `docs/app.md`
-(spec [app-agentregels](template/specs/app-agentregels.md), R-DOC-11). `CLAUDE.md` imports the file, so Claude Code
-loads it at every session start; a runtime that does not follow imports reads it itself.
-
-- What belongs in it: facts of the app under the five headings of the skeleton: what the app is, provider and host, roles, terms,
-  own commands and pitfalls (what fails, and why).
-- What does not belong in it: a rule or a copy of the rulebook. A norm of the app is in an app ADR in `docs/adr/`;
-  `docs/app.md` refers to it by number.
-- Keeping it up to date: in the PR that changes one of those facts. `node scripts/kit/feiten.mjs pad docs/app.md` shows schrijven vrij and
-  besluit agent: the main session and the developer write it, and a PR that only touches such paths is merged by the main session via `pnpm pr:merge`.
-- Size: `pnpm leespad` measures the file as kind `app` against a target in lines (`scripts/kit/leespad.mjs`,
-  `SOORTEN`) and reports "let op" when it goes over; a measurement, not a red check.
-- An app from before this file has the template's stub after the template update ("Dit is de template zelf"). `app:init`
-  no longer runs there: the main session writes the skeleton from `appAgentregels()` in `scripts/kit/app-init.mjs` and fills it in.
-- `check-docs` reports `docs:app-md:<…>` if `CLAUDE.md` imports the file and it is missing
-  (`scripts/kit/check-docs.mjs`, `appMdViolations`).
-
 ## Automatic sign-out
 
 Whoever gives no input for the idle time of the app is signed out, in every role (spec

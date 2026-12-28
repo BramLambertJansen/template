@@ -232,8 +232,8 @@ A first app must still prove that starting goes smoothly; open work is in the [i
 The template has the [MIT licence]( LICENSE ). An app keeps that text for the code of the starter, and chooses its own licence for its own code, or none.
 ```
 
-The link to `LICENSE` stands only here, because `app:init` removes this section together with the file
-(`scripts/kit/app-init.mjs:123-125` and `:270`). Elsewhere it would be a dead link in every new app.
+The link to `LICENSE` stands only here, because `app:init` removed this section together with the file
+(`scripts/kit/app-init.mjs:123-125` (withdrawn) and `:270`). Elsewhere it would be a dead link in every new app.
 
 ### `docs/app-naslag.md` (changed): what moves out of the README
 
@@ -293,9 +293,7 @@ new app gets.
   "do not open an issue", "**Security**" and "**Report a vulnerability**". Test: `test/docs/github-front.test.ts`
 - **github-front/AC-9** — Given `README.md`, then line 5 starts with "The foundation is still in development.", and the text before
   the first `## ` links `CONTRIBUTING.md` and `SECURITY.md`. Test: `test/docs/github-front.test.ts`
-- **github-front/AC-10** — Given `README.md`, then it holds a link to `LICENSE`; given the README that `planAppInit` plans for a new app,
-  then it holds the link to `CONTRIBUTING.md` and none to `LICENSE`: `expectAbsent` with `/\]\(LICENSE\)/`, which recognizes
-  that link from the template README. Test: `test/docs/github-front.test.ts`
+- **github-front/AC-10** — Given `README.md`, then it holds a link to `LICENSE` and one to `CONTRIBUTING.md`. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-11** — Given `README.md`, then it holds no authenticator URI, demo password or port script: `expectAbsent` with
   `/otpauth:|lokaal-demo-wachtwoord|poorten --env/`, which recognizes each of the three. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-12** — Given the section `## Local accounts` of `docs/app-naslag.md`, then it holds both account addresses,
@@ -333,13 +331,13 @@ new app gets.
 ## Out of scope
 
 - The layout of the pull request template, app-starter, cleaning up issues and branches.
-- `LICENSE` and `SECURITY.md` (#1744), `scripts/kit/app-init.mjs`, and any GitHub setting.
+- `LICENSE` and `SECURITY.md` (#1744), `scripts/kit/app-init.mjs` (withdrawn), and any GitHub setting.
 - A bot that closes or labels reports.
 
 ## Test plan
 
 - The tester writes `test/docs/github-front.test.ts` first; without the new files and texts every criterion is red.
-- With it run `test/docs/` and `test/scripts/app-init-changelog.test.ts`, `template-repo-app-init.test.ts`,
+- With it run `test/docs/` and `test/scripts/app-init-changelog.test.ts` (withdrawn), `template-repo-app-init.test.ts` (withdrawn),
   `leerpunt-check.test.ts` and `test/rails/leerpunt-sjabloon.test.ts`, then `pnpm ratchet` (dead links in the README).
 - In the PR, not as a criterion: `git diff --stat origin/main -- .github/ISSUE_TEMPLATE/leerpunt.yml LICENSE SECURITY.md` is empty.
 - GitHub shows the forms only from the default branch. After landing, the owner opens **New issue** and sees Bug, Idea and Lesson; an

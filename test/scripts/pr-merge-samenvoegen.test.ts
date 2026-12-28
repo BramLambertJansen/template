@@ -32,8 +32,7 @@ function alsObject(ruw: unknown): Record<string, unknown> {
 
 const ECHT: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 // The path table of the template: the real gates.json with `onderhoud.repository` equal to REPO. Set explicitly,
-// because `pnpm app:init` removes `onderhoud`: in an app (and in check:new-resource, which runs app:init) the file
-// lacks it.
+// because an app has no `onderhoud`: there the file lacks it.
 const TEMPLATE_TABEL = { ...alsObject(ECHT), merge: 'niet-kritiek', onderhoud: { repository: REPO } };
 // The same table without `onderhoud`: this is what the path table of an app looks like.
 const APP_TABEL = Object.fromEntries(Object.entries(TEMPLATE_TABEL).filter(([sleutel]) => sleutel !== 'onderhoud'));

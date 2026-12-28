@@ -31,7 +31,7 @@
 /src/core/api/integrations/            @OWNER
 /src/core/api/http/partner-route.ts    @OWNER
 /src/api/integrations/                 @OWNER
-# Money: add the paths the app ADR names (code that handles Cents, payments, invoices); `pnpm app:init` asks for them.
+# Money: add the paths the app ADR names (code that handles Cents, payments, invoices).
 # Example: /src/api/payments/          @OWNER
 # The landing boundary itself.
 /package.json                          @OWNER

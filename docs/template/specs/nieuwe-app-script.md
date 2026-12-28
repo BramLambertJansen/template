@@ -85,7 +85,7 @@ agent's own check from the playbook, not instead of it.
    `gh-login` (logged in with scope `workflow`), `template` (`is_template` true for `template.repository`; without `.claude/gates.json` the starter from
    "You start a new application from [<owner>/<repo>]" in `START-NIEUWE-APP.md` next to the script or in `~/setup`, not the repo of its download links,
    without a literal repo in the script; unknown is an error), `plan` (only with `private`: `gh api user --jq .plan.name`; `null` is
-   the error "unknown"), `slug` (valid as in `app-init.mjs`, `~/code/<slug>` and `<login>/<slug>` do not exist; if they exist and
+   the error "unknown"), `slug` (valid: lower-case letters, digits and single hyphens between them, starts with a letter, at most 50 characters; `~/code/<slug>` and `<login>/<slug>` do not exist; if they exist and
    the `origin` of `~/code/<slug>` equals `<login>/<slug>`, then skipped with `resuming: check
    SETUP-PROGRESS.md`), `poorten` (the five default ports free according to the free rule of How it works item 6; taken is skipped
    with the message that `poorten` shifts).
@@ -221,16 +221,16 @@ n/a — no external service of the app; `gh` in build step 2 is the owner's CLI 
 
 No account management path from `docs/gouden-pad.md` fits (this is a setup script, not a feature). The shape comes from:
 
-- `scripts/kit/app-init.mjs` — `parseArgs`, its own error class, first plan then write, `--dry-run`, `import.meta.main`
+- `scripts/kit/app-init.mjs` (withdrawn) — `parseArgs`, its own error class, first plan then write, `--dry-run`, `import.meta.main`
 - `scripts/doctor.sh` — `ok`/`fail` with a fix line and the count at the end
 - `scripts/github-ruleset.sh` — reading `requiredChecks` from `.claude/decisions.json`, `gh api` with the payload through stdin
 - `test/scripts/github-ruleset.test.ts` — `gh` as a stub on `PATH`
-- `test/scripts/app-init.test.ts` — fixture repo in `mkdtempSync`, cleanup in `afterEach`
+- `test/scripts/app-init.test.ts` (withdrawn) — fixture repo in `mkdtempSync`, cleanup in `afterEach`
 
 ## Reuse and UX
 
-- Existing components: n/a — no UI. Reused: the slug rule from `scripts/kit/app-init.mjs` (copied, not
-  imported, because of OV-3; a test keeps them equal), `requiredChecks` from `.claude/decisions.json`, and in build step 2
+- Existing components: n/a — no UI. The slug rule stands in `scripts/kit/nieuwe-app.mjs`, with fixed
+  valid and invalid slugs in its test. Reused: `requiredChecks` from `.claude/decisions.json`, and in build step 2
   the payload of `scripts/github-ruleset.sh` as the expected ruleset (through the test of AC-19, no second list in prose).
 - All visible text verbatim (`<…>` filled in):
   - usage: `Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]`

@@ -72,7 +72,7 @@ Copy `guard files touched` with all its rows from the last review package. -->
 
 1. Changelog read; per breaking change one line on what it means for us:
 2. CI green plus `gate:slow` (evidence):
-3. `scripts/cloud-setup.sh` in a fresh cloud session and `pnpm app:init` in a trial copy:
+3. `scripts/cloud-setup.sh` in a fresh cloud session and `pnpm check:new-resource` in a trial copy:
 4. Version equal everywhere (`mise.toml`, `package.json`, Dockerfile, compose):
 5. Rolling back in one sentence:
 6. Node only: the tests of `scripts/kit/kit-plan-show.mjs` and `scripts/kit/kit-plan-apply.mjs` also ran once on the Node of the last release, which apps still have:

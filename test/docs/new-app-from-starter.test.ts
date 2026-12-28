@@ -80,7 +80,7 @@ test('a step of the playbook needs no file that only the template holds', () => 
   const targets = [...steps.matchAll(/\]\(([^)\s]+)\)/g)].map(([, target = '']) => target);
   expect(targets.length).toBeGreaterThan(0);
   expect(targets.filter((target) => !/^(?:https:|#)/.test(target))).toStrictEqual([]);
-  // `app:init` removes LICENSE from an app, so only the template can check the files behind the two addresses.
+  // An app has no LICENSE of the template, so only the template can check the files behind the two addresses.
   if (!inTemplate(ROOT)) return;
   for (const file of ['LICENSE', 'docs/app-naslag.md']) {
     expect(steps).toContain(`https://raw.githubusercontent.com/BramLambertJansen/template/main/${file}`);

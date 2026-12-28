@@ -102,9 +102,11 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     // fallback is gone and the Dutch heading may not come back in either file; AC text holds.
     const paren: [string, string][] = [
       ['## Reference: daily work', '## Naslag: dagelijks werken'],
-      ["## The app's own agent instructions", '## Eigen agentinstructies van de app'],
       ['## A protected path of your own', '## Een eigen beschermd pad'],
     ];
+    // CHANGED (old-app-route-removed, ADR 0133): this section described what `app:init` wrote; it may not come back.
+    for (const gone of ["## The app's own agent instructions", '## Eigen agentinstructies van de app'])
+      for (const tekst of [doel, playbook]) expect(sectie(tekst, gone), `${gone} is gone`).toBe('');
     // CHANGED (plan §9 candidate 14): the playbook follows the starter and has no pointer headings left.
     for (const [kop, nlKop] of paren) {
       expect(sectie(doel, kop).length, `${kop} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22): AC-tekst klopt

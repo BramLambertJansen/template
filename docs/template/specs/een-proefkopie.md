@@ -51,7 +51,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 
 ## Reuse and UX
 
-- Reused: `scripts/kit/app-init.mjs` and `scripts/kit/new-resource.mjs` as CLI, `snelleGates()`, the module `proef-kopie.mjs`.
+- Reused: `scripts/kit/app-init.mjs` (withdrawn) and `scripts/kit/new-resource.mjs` as CLI, `snelleGates()`, the module `proef-kopie.mjs`.
 - All visible text verbatim:
   - succeeded in the template: `check:new-resource: time-entries passes gate:fast after app:init`
   - succeeded in an app: `check:new-resource: time-entries passes gate:fast`

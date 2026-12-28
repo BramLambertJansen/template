@@ -246,11 +246,11 @@ On an error one of these lines follows:
   - sets `GITHUB_TOKEN` only in the step that runs the script;
   - runs `node scripts/kit/check-toolchain.mjs --issue`, without a condition on the repo.
   - Test: `test/rails/toolchain-workflow.test.ts`
-- **toolchain-bewaking/AC-11**
+- **toolchain-bewaking/AC-11** — Withdrawn by ADR 0133 (`template:status` is gone; the weekly workflow runs the check, and `docs/framework.md` names it). Was:
   - **Given:** the template, **when** `pnpm template:status` runs.
   - **Then:** the output contains the line `Toolchain: pnpm check:toolchain (weekly in the workflow toolchain)`, and the
     script fetches nothing itself.
-  - Test: `test/scripts/template-status.test.ts`
+  - Test: `test/scripts/template-status.test.ts` (withdrawn)
 
 ## Edge cases
 
@@ -276,7 +276,7 @@ On an error one of these lines follows:
   (R-CI-01). The reason is in the PR (R-TEST-02).
 - **`package.json`:** the script `check:toolchain`.
 - **`.github/workflows/toolchain.yml`:** new, protected path.
-- **`scripts/kit/template-status.mjs`:** the reference line (AC-11).
+- `scripts/kit/template-status.mjs` (withdrawn): the reference line (AC-11).
 
 ## Out of scope
 

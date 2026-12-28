@@ -1,8 +1,8 @@
 // The trial of check:new-resource (docs/template/specs/old-app-route-removed.md, ADR 0133): a temporary copy that is the
 // assembled starter, then (with `genereer`) the generator, and after that the fast checks once. So a test that passes only
 // in the template (lesson #334) or generated code that fails a check turns the template CI red instead of the first app.
-// `check:new-resource` calls `draaiProef` with the real generator; this module itself has no CLI any more (build PR 2 of
-// ADR 0073 removed `check:app-init`). No pnpm, no network, no Docker.
+// `check:new-resource` calls `draaiProef` with the real generator; this module itself has no CLI (ADR 0073). No pnpm,
+// no network, no Docker.
 import { existsSync, mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

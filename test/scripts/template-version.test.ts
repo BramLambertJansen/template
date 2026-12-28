@@ -11,7 +11,7 @@ const RELEASE = /^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$/;
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
 
 // The newest release version from the list; throws if the headings do not have the agreed shape. One parse, shared
-// with template:release and template:status (spec template-release, AC-2).
+// with template:release (spec template-release, AC-2).
 function latestRelease(changelog: string): string | undefined {
   return releasesUit(changelog)[0]?.versie;
 }
@@ -52,7 +52,7 @@ test('release-versie/AC-2: the changelog of the template has [Unreleased] and [0
   expect(heads).toContain('## [0.1.0] - 2026-11-15');
 });
 
-// CHANGELOG.md in the root belongs to the app (app:init rewrites it); in the template it is only a pointer. In both
+// CHANGELOG.md in the root belongs to the app; in the template it is only a pointer. In both
 // cases it holds no release of the template: no heading from docs/template-changelog.md appears in it literally.
 // Do not skip outside the template: a skipped test is red in CI (ADR 0088), also in an app.
 test('release-versie/AC-3: CHANGELOG.md in the root holds no release heading of the template', () => {

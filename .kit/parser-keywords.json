@@ -342,18 +342,8 @@
       "class": "document"
     },
     {
-      "literal": "# App-template",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Fundering",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "## Nieuwe app starten",
-      "file": "scripts/kit/app-init.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -1179,11 +1169,6 @@
     {
       "literal": "onderhoud",
       "file": "rails/hooks/lib/runner-authority.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "onderhoud",
-      "file": "scripts/kit/app-init.mjs",
       "class": "document"
     },
     {
@@ -2622,11 +2607,6 @@
       "class": "document"
     },
     {
-      "literal": "\"(goedkeurders|approvers)\"\\s*:\\s*\\[[^\\]]*\\]",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
       "literal": "scripts/kit/new-resource.mjs",
       "file": "scripts/kit/check-new-resource.mjs",
       "class": "document"
@@ -3033,11 +3013,6 @@
     },
     {
       "literal": "Eigen commando's en valkuilen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Fundering",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },

@@ -28,7 +28,7 @@ export function ruimOp(): void {
 }
 
 // The real path table of the template: check-docs in the temporary repo demands the floor, approvers and CODEOWNERS.
-// `onderhoud` always added: after `app:init` (check:new-resource) it is missing from the real path table.
+// `onderhoud` always added: in an app it is missing from the real path table.
 const GATES_ECHT: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 export const GATES_TEMPLATE = JSON.stringify({
   onderhoud: { repository: 'BramLambertJansen/template' },
