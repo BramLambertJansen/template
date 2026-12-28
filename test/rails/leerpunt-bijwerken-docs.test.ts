@@ -4,13 +4,13 @@ import { expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
 // Spec leerlus-bewijs AC-14 and AC-15, ADR 0101: text checks on the skill `deliver` (the lesson step), docs/framework.md,
-// AGENTS.md and docs/nieuwe-app.md. Only fragments that carry meaning, no whole sentences.
+// AGENTS.md and docs/app-naslag.md. Only fragments that carry meaning, no whole sentences.
 const SKILL = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
 const PULL_REQUEST = readFileSync('.claude/skills/deliver/pull-request.md', 'utf8');
 const framework = readFileSync('docs/framework.md', 'utf8');
 const agents = readFileSync('AGENTS.md', 'utf8');
-// CHANGED (plan §9 candidate 14): an app from the starter has no .claude/gates.json; the text is on the page of the old route.
-const nieuweApp = readFileSync('docs/operations/template-app.md', 'utf8');
+// CHANGED (old-app-route-removed, ADR 0133, PR 2): the text for a fork moved from the page of the old route to app-naslag.md.
+const naslag = readFileSync('docs/app-naslag.md', 'utf8');
 
 /** The lesson step of `deliver`, up to the next heading or the end. */
 // CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
@@ -130,7 +130,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
   });
 });
 
-describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 0101', () => {
+describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-naslag.md refer to ADR 0101', () => {
   test.each(['R-WERK-13', 'R-ROL-07', 'R-ROL-12', 'R-SEC-09'])(
     'leerlus-bewijs/AC-15: framework %s names updating and closing as a duplicate with ADR 0101',
     (id) => {
@@ -157,15 +157,15 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 
     expect(regel).toMatch(/\bupdate\b/i);
   });
 
-  test('leerlus-bewijs/AC-15: template-app.md refers to 0101', () => {
-    expect(nieuweApp).toContain('0101');
+  test('leerlus-bewijs/AC-15: app-naslag.md refers to 0101', () => {
+    expect(naslag).toContain('0101');
   });
 
   // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the four allow rules are gone; was that nieuwe-app.md names them at the fork.
-  test('leerlus-bewijs/AC-15: template-app.md says a fork changes template.repository and names no gh issue rule', () => {
-    const regel = regelMet(nieuweApp, 'A fork of the template changes `template.repository`');
+  test('leerlus-bewijs/AC-15: app-naslag.md says a fork changes template.repository and names no gh issue rule', () => {
+    const regel = regelMet(naslag, 'A fork of the template changes `template.repository`');
     expect(regel).toContain('pnpm issue:leerpunt');
-    expectAbsent(nieuweApp, /Bash\(gh issue/, {
+    expectAbsent(naslag, /Bash\(gh issue/, {
       recognizes: ['Bash(gh issue create --repo <repo> *)'],
       allows: ['pnpm issue:leerpunt'],
     });

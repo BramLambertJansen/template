@@ -225,6 +225,7 @@ const fs = require('node:fs');
 const dir = process.env.STUB_DIR;
 const args = process.argv.slice(2);
 fs.appendFileSync(dir + '/gh.log', JSON.stringify(args) + '\\n');
+fs.appendFileSync(dir + '/gh-host.log', (process.env.GH_HOST ?? '') + '\\n');
 const MET_WAARDE = new Set(['--jq', '-q', '-X', '--method', '-H', '--header', '-f', '-F', '--field', '--raw-field', '--input', '--hostname', '--cache', '-t', '--template', '--json', '--description', '-d']);
 function opties(lijst) {
   const vlaggen = {};

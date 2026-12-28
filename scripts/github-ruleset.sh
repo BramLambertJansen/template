@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets the ruleset `main` on an app repo (docs/nieuwe-app.md, phase 6.2), per framework §10 (R-REPO-02, ADR 0093 point 2):
+# Sets the ruleset `main` on a repo (docs/app-naslag.md, "Ruleset and repo settings"), per framework §10 (R-REPO-02, ADR 0093 point 2):
 # no delete or force push, PR required without review by a code owner and with zero required approvals,
 # an approval lapses on a new push, no resolved review conversations (the merge script checks the review threads, ADR 0120),
 # merge and squash, no up-to-date branch required,

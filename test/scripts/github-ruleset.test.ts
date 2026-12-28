@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { draaiRulesetScript as run, requiredChecks, ruimGhStubOp } from './helpers/gh-stub.ts';
 
-// scripts/github-ruleset.sh (docs/nieuwe-app.md, phase 6.2): the ruleset `main` for an app repo, with `gh` as a stub.
+// scripts/github-ruleset.sh (docs/app-naslag.md, "Ruleset and repo settings"): the ruleset `main` of a repo, with `gh` as a stub.
 // The stub logs every call and keeps the payload; nothing goes to GitHub.
 const ROOT = path.join(import.meta.dirname, '../..');
 const WORKFLOWS = path.join(ROOT, '.github/workflows');
@@ -118,12 +118,12 @@ describe('check names', () => {
     expect(checksUitWorkflows()).toStrictEqual(OPDRACHT.toSorted());
   });
 
-  test('the setup playbook names exactly the mandatory checks from the ruleset payload', () => {
+  // CHANGED (old-app-route-removed/AC-12, ADR 0133): was "the setup playbook names exactly the mandatory checks from the
+  // ruleset payload", read from the page of the old route; the list moved to docs/app-naslag.md.
+  test('old-app-route-removed/AC-12 docs/app-naslag.md names exactly the required checks of the ruleset payload', () => {
     const { status, payload } = run(['eigenaar/app']);
-    const playbook = readFileSync(path.join(ROOT, 'docs/operations/template-app.md'), 'utf8'); // CHANGED (plan §9 candidate 14): this ruleset belongs to the old route
-    // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; were '**Ruleset op `main` (overdracht).**'
-    // and ', alle van GitHub Actions)'.
-    const rulesetSection = playbook.split('**Ruleset on `main` (owner step).**')[1]?.split('\n\n')[0] ?? '';
+    const page = readFileSync(path.join(ROOT, 'docs/app-naslag.md'), 'utf8');
+    const rulesetSection = page.split(/^## Ruleset and repo settings$/m)[1]?.split(/^## /m)[0] ?? '';
     const list = /\((`[^`]+`(?:,\s*`[^`]+`)*), all from GitHub Actions\)/.exec(rulesetSection)?.[1] ?? '';
     const documented = [...list.matchAll(/`([^`]+)`/g)].map(([, name = '']) => name);
 

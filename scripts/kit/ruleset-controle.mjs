@@ -1,12 +1,17 @@
 // Read-only check of the ruleset `main` and the repo settings on GitHub (spec
-// docs/template/specs/nieuwe-app-script.md, behaviour 7, OV-8): the start of scripts/check-github.mjs from roadmap ST-01.
+// docs/template/specs/old-app-route-removed.md, PR 2): `node scripts/kit/ruleset-controle.mjs`, the start of
+// scripts/check-github.mjs from roadmap ST-01. Exit 0 equal, 1 a finding or refusal, 2 wrong usage.
 // `controleerRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `controleerInstellingen`
-// against playbook 6.2 (docs/nieuwe-app.md). Both return a list `{ code, details }` (empty = equal); `details` are
-// names (field, rule type, check name or endpoint), never a value from a response. No texts of its own: the caller
-// makes those.
+// against docs/app-naslag.md, "Ruleset and repo settings". Both return a list `{ code, details }` (empty = equal);
+// `details` are names (field, rule type, check name or endpoint), never a value from a response. The texts per finding
+// belong to the command line below.
 // `gh` is injected with the shape of `voer()` in scripts/kit/nieuwe-app.mjs, `(args) => { ok, stdout, stderr }`, and is
-// only called as `api <endpoint>`; never an exception on a gh error or invalid JSON. Only `node:` modules
-// (none here), so that scripts/kit/nieuwe-app.mjs can load it on its own. Tested in test/scripts/ruleset-controle.test.ts.
+// only called as `api <endpoint>`; never an exception on a gh error or invalid JSON. Only `node:` modules, so that
+// scripts/kit/nieuwe-app.mjs can load it on its own; an import runs nothing. Tested in
+// test/scripts/ruleset-controle.test.ts and test/scripts/ruleset-check-cli.test.ts.
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 /**
  * @typedef {{ ok: boolean, stdout: string, stderr: string }} GhUitvoer
@@ -282,7 +287,7 @@ export function controleerRuleset(gh, { repo, requiredChecks }) {
   return toetsDetail(json, requiredChecks);
 }
 
-// --- settings (playbook 6.2) -------------------------------------------------------------------------------------------
+// --- settings (docs/app-naslag.md) -------------------------------------------------------------------------------------
 
 /** ACTIONS; a missing `sha_pinning_required` is SHA_PINNING_ONBEKEND, no deviation. @param {Obj} actions @returns {Toets} */
 function toetsActions(actions) {
@@ -293,7 +298,7 @@ function toetsActions(actions) {
 }
 
 /**
- * The repo settings against playbook 6.2: merge methods, workflow permissions and Actions.
+ * The repo settings against docs/app-naslag.md: merge methods, workflow permissions and Actions.
  * @param {Gh} gh @param {{ repo: string }} opties @returns {Bevinding[]}
  */
 export function controleerInstellingen(gh, { repo }) {
@@ -309,3 +314,139 @@ export function controleerInstellingen(gh, { repo }) {
   const uit = verzamel(toetsen, 'INSTELLINGEN_ONLEESBAAR');
   return shaOnbekend ? [...uit, { code: 'SHA_PINNING_ONBEKEND', details: [] }] : uit;
 }
+
+// --- command line ------------------------------------------------------------------------------------------------------
+
+const USAGE = 'Usage: node scripts/kit/ruleset-controle.mjs';
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const PAGE = 'docs/app-naslag.md, "Ruleset and repo settings"';
+const HERSTEL_LEZEN =
+  'check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner';
+const HERSTEL_INSTELLING = `the owner sets it on GitHub (${PAGE})`;
+const SHA_PINNING = /** @type {const} */ ([
+  'sha_pinning_required unknown',
+  'Settings → Actions → General → Require actions to be pinned to a full-length commit SHA',
+]);
+
+/** @param {string} repo */
+function rulesetHerstel(repo) {
+  return `the owner runs scripts/github-ruleset.sh ${repo} again (${PAGE})`;
+}
+
+/**
+ * Notice and repair per finding code.
+ * @typedef {(repo: string, details: string) => readonly [string, string]} Tekst
+ * @type {ReadonlyMap<string, Tekst>}
+ */
+const BEVINDING_TEKST = new Map(
+  /** @type {Array<[string, Tekst]>} */ ([
+    [
+      'RULESETS_NIET_BESCHIKBAAR',
+      (r) => [
+        `GitHub gives no rulesets on ${r}: a private repo needs GitHub Pro or Team`,
+        `the owner chooses Pro, an organisation with Team, or public; then they run scripts/github-ruleset.sh ${r} (${PAGE})`,
+      ],
+    ],
+    ['GEEN_RULESET', (r) => [`no ruleset main on ${r}`, `the owner runs scripts/github-ruleset.sh ${r} (${PAGE})`]],
+    ['RULESET_NIET_ACTIEF', (r, d) => [`ruleset main is not active on the default branch: ${d}`, rulesetHerstel(r)]],
+    ['BYPASS', (r, d) => [`ruleset main has a bypass: ${d}`, rulesetHerstel(r)]],
+    ['REGELS', (r, d) => [`rules of ruleset main differ: ${d}`, rulesetHerstel(r)]],
+    ['CHECKS', (r, d) => [`required checks on main differ from requiredChecks: ${d}`, rulesetHerstel(r)]],
+    ['RULESET_ONLEESBAAR', (_r, d) => [`ruleset main cannot be read: ${d}`, HERSTEL_LEZEN]],
+    ['MERGE_METHODEN', (_r, d) => [`merge settings differ: ${d}`, HERSTEL_INSTELLING]],
+    ['WORKFLOW_RECHTEN', (_r, d) => [`workflow permissions differ: ${d}`, HERSTEL_INSTELLING]],
+    ['ACTIONS', (_r, d) => [`Actions settings differ: ${d}`, HERSTEL_INSTELLING]],
+    ['SHA_PINNING_ONBEKEND', () => SHA_PINNING],
+    ['INSTELLINGEN_ONLEESBAAR', (_r, d) => [`repo settings cannot be read: ${d}`, HERSTEL_LEZEN]],
+  ]),
+);
+
+/**
+ * Per finding a `✗` line with its repair; without findings the green line of this half.
+ * @param {Bevinding[]} bevindingen @param {{ repo: string, id: string, ok: string }} stap
+ */
+function meldBevindingen(bevindingen, stap) {
+  if (bevindingen.length === 0) console.log(`✓ ${stap.id}: ${stap.ok}`);
+  for (const { code, details } of bevindingen) {
+    const tekst = BEVINDING_TEKST.get(code);
+    const [melding, herstel] =
+      tekst === undefined ? [`${code}: ${details.join(', ')}`, HERSTEL_LEZEN] : tekst(stap.repo, details.join(', '));
+    console.log(`✗ ${code}: ${melding}\n  → ${herstel}`);
+  }
+}
+
+/** `requiredChecks` from `.claude/decisions.json` (ADR 0068 point 1), or undefined. @param {string} root */
+function leesRequiredChecks(root) {
+  /** @type {unknown} */
+  let inhoud;
+  try {
+    inhoud = JSON.parse(readFileSync(path.join(root, '.claude/decisions.json'), 'utf8'));
+  } catch {
+    return undefined;
+  }
+  const lijst = isObj(inhoud) ? inhoud['requiredChecks'] : undefined;
+  if (!Array.isArray(lijst) || lijst.length === 0 || !lijst.every((naam) => typeof naam === 'string' && naam !== ''))
+    return undefined;
+  return lijst.map(String);
+}
+
+/**
+ * The host is anchored, so `notgithub.com/a/b` is no repo; the name has the form of scripts/github-ruleset.sh, because it
+ * goes into endpoints and into a command for the owner.
+ * @param {string} url
+ */
+function githubRepo(url) {
+  const repo = /^(?:\w+:\/\/)?(?:[^/@]+@)?github\.com[:/]([a-z0-9][a-z0-9-]*\/[\w.-]+?)(?:\.git)?\/?$/i.exec(
+    url.trim(),
+  )?.[1];
+  return repo === undefined || /\/\.\.?$/.test(repo) ? undefined : repo.toLowerCase();
+}
+
+/**
+ * A program in the repo, without a shell and without an exception. `gh` speaks to github.com whatever the session says.
+ * @param {string} commando @param {string[]} args @returns {GhUitvoer}
+ */
+function voer(commando, args) {
+  try {
+    const stdout = execFileSync(commando, args, {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GH_HOST: 'github.com' },
+    });
+    return { ok: true, stdout, stderr: '' };
+  } catch (fout) {
+    const uit = (/** @type {string} */ naam) => (isObj(fout) && typeof fout[naam] === 'string' ? fout[naam] : '');
+    return { ok: false, stdout: uit('stdout'), stderr: uit('stderr') };
+  }
+}
+
+/** @param {string} reden */
+function weiger(reden) {
+  console.error(`✗ ruleset-controle: ${reden}`);
+  return 1;
+}
+
+/**
+ * Ruleset and settings of the repo of `origin`; both refusals come before any gh call, both halves always run.
+ * @param {string[]} args @returns {number} the exit code
+ */
+function uitvoeren(args) {
+  if (args.length > 0) {
+    console.error(USAGE);
+    return 2;
+  }
+  const repo = githubRepo(voer('git', ['config', '--get', 'remote.origin.url']).stdout);
+  if (repo === undefined) return weiger('origin is no GitHub repository');
+  const requiredChecks = leesRequiredChecks(ROOT);
+  if (requiredChecks === undefined) return weiger('.claude/decisions.json: requiredChecks is missing or empty');
+  /** @type {Gh} */
+  const gh = (ghArgs) => voer('gh', ghArgs);
+  const ruleset = controleerRuleset(gh, { repo, requiredChecks });
+  meldBevindingen(ruleset, { repo, id: 'ruleset', ok: `ruleset main of ${repo} equal to scripts/github-ruleset.sh` });
+  const instellingen = controleerInstellingen(gh, { repo });
+  meldBevindingen(instellingen, { repo, id: 'settings', ok: `repo settings of ${repo} equal to docs/app-naslag.md` });
+  return ruleset.length + instellingen.length === 0 ? 0 : 1;
+}
+
+if (import.meta.main) process.exitCode = uitvoeren(process.argv.slice(2));
