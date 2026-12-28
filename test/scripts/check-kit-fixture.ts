@@ -548,8 +548,10 @@ export function harness(base: string = temporary()): Harness {
   for (const dir of ['bin', 'home', 'tmp', 'remotes']) mkdirSync(path.join(base, dir), { recursive: true });
   const config = `[url "file://${base}/remotes/"]\n\tinsteadOf = https://github.com/\n\tinsteadOf = git@github.com:\n[protocol "https"]\n\tallow = never\n[protocol "ssh"]\n\tallow = never\n`;
   writeFileSync(path.join(base, 'home/.gitconfig'), config);
+  // A command that passes on only some variables would else read /etc/gitconfig, which can hold a name and an email.
   const shim = [
     '#!/bin/sh',
+    'export GIT_CONFIG_NOSYSTEM=1',
     `printf '%s\\n' "$*" >> '${base}/git.log'`,
     `if [ -n "$FAIL_GIT" ]; then case " $* " in *" $FAIL_GIT "*) echo 'fatal: text-of-git' >&2; exit 2;; esac; fi`,
     `exec '${realGit()}' "$@"`,

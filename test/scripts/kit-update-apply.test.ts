@@ -602,6 +602,19 @@ describe('the name and email of the commit', () => {
     expect(ran.stdout).toContain('kit:update: template-v1.0.0 to template-v1.1.0 fits this app.');
   });
 
+  test('the git of the harness does not read the name and email of the machine', () => {
+    const at = app();
+    const system = path.join(at.base, 'system.gitconfig');
+    writeFileSync(system, '[user]\n\tname = Machine\n\temail = machine@example.test\n');
+    // As kit-update.mjs calls git: without the GIT_* variables of the harness.
+    const env = { PATH: '/usr/bin:/bin', HOME: path.join(at.base, 'home'), GIT_CONFIG_SYSTEM: system };
+    const nameFrom = (git: string) =>
+      spawnSync(git, ['config', '--get', 'user.name'], { cwd: at.base, env, encoding: 'utf8' }).stdout;
+
+    expect(nameFrom('/usr/bin/git')).toBe('Machine\n');
+    expect(nameFrom(path.join(at.base, 'bin/git'))).toBe('');
+  });
+
   test('kit-update-apply/AC-15: both only in the configuration of the app are those of the commit', () => {
     const at = app();
     fx.git(at, fa.rootOf(at), ['config', 'user.name', '-Only App']);
