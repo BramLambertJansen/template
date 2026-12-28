@@ -64,7 +64,7 @@ n/a — no API route. Exit codes: 0 green, 1 a finding or failure, 2 wrong usage
 
 - `test/scripts/starter-generator.test.ts` — assembling with `assemble(root, { trial: true })` and running the generator there.
 - `test/scripts/proef-fixture.ts` — the small source repo; it gets a small `.kit/starter.json` and `starter/`. See `test/scripts/starter-assemble.test.ts` for the smallest manifest that assembles.
-- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` runs only inside the repo and imports `veld` from `scripts/kit/veld.mjs`: `test/scripts/veld-module.test.ts` forbids a second one.
+- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` also keeps to `node:` modules (nieuwe-app-script/AC-19) and reads `requiredChecks` with its own helpers: `test/scripts/veld-module.test.ts` forbids a second `veld`.
 
 ## Acceptance criteria
 

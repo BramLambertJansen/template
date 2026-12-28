@@ -51,6 +51,48 @@ otpauth://totp/localhost:admin%40template.test?secret=NRXWWYLBNQWWIZLNN4WXI33UOA
 
 These accounts and values are for local use only. For a first admin or account recovery in another environment, follow the [admin runbook](operations/eerste-admin.md).
 
+## Ruleset and repo settings
+
+For the template itself and a fork of it. An app from the starter has `.github/ruleset.json` and its own docs.
+
+**Ruleset on `main` (owner step).** `scripts/github-ruleset.sh` sets the ruleset `main` following framework §10: no delete or force push,
+a mandatory PR without review by a code owner and with 0 required approvals, no bypass, merge and squash,
+and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`gate:fast`, `gate:slow`,
+`secrets`, `image`, `check:new-resource`, `check-core`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). Resolved review conversations are not required: `pnpm pr:merge` checks the review threads (ADR 0120).
+`test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this list equal to the ruleset payload.
+Running it again updates the existing ruleset. The script writes to GitHub with the login of the owner:
+
+<!-- terminal: eigenaar -->
+
+```bash
+scripts/github-ruleset.sh BramLambertJansen/template
+```
+
+**The check** only reads and may be run by anyone with `gh` access. It takes the repo from `origin` and compares the live ruleset with
+the payload of the script and the settings below (`scripts/kit/ruleset-controle.mjs`):
+
+```bash
+node scripts/kit/ruleset-controle.mjs
+```
+
+Green is exit 0 with one line for the ruleset and one for the settings. Every finding is a `✗` line with its repair below it, exit 1.
+`pnpm pr:merge` does not read the ruleset (ADR 0093 point 5): run the check again if you doubt whether it is still in place.
+
+The settings it compares; the owner sets them on GitHub:
+
+- merge commit and squash on, rebase merge and auto-merge off, the branch is deleted after the merge;
+- workflow permissions read-only, and workflows may not approve pull requests;
+- Actions enabled, all actions allowed, and actions pinned to a full-length commit SHA.
+
+**When `requiredChecks` changes**, the owner runs the script again: for an added check after the PR has landed, for a removed check
+before it lands, from a checkout of that branch (its job no longer reports, so the PR would wait forever). All other required checks
+are green first (ADR 0073).
+
+**A fork.** A fork of the template changes `template.repository` in `.claude/gates.json`; `pnpm issue:leerpunt` and the lesson reads of the card follow it.
+No allow rule names a repository (ADR 0101, 0120). It also sets the GitHub id and the login of its own owner in `leerpunt.accounts` of that file:
+only these accounts can ask an agent for something in an issue, PR or comment (the scripts read the id, the agent the login).
+The owner of a fork gives its own `<owner>/<repo>` to the script above.
+
 ## The app's own agent instructions
 
 `AGENTS.md`, `CLAUDE.md` and `.claude/` belong to the template; what every session must know about this app is in `docs/app.md`
