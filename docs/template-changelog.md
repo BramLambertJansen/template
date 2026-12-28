@@ -16,6 +16,30 @@ notes are still open.
 
 Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 
+## [0.8.0] - 2026-12-28
+
+### Added
+
+- In the template, not in an app: `node scripts/kit/ruleset-controle.mjs` compares the live ruleset `main` and the repo settings of `origin` with what the
+  template wants, read-only; the list is in `docs/app-naslag.md`, "Ruleset and repo settings" (spec
+  `old-app-route-removed`).
+
+### Changed
+
+- The role gate of the kit judges a command that a shell gets as text (`eval`, `bash -c`, a here-string or here-document into a shell, `trap`, `alias`, `-c` of `npx`, `npm exec`, `pnpm` and `mise exec`) as it judges that command itself, also when such texts are nested (spec `docs/template/specs/guard-text-commands.md`). It refuses a text that the shell around it still fills in (`bash <<<"$X"`, `trap "rm $X" EXIT`), a text behind `xargs` or `find -exec`, and more than 32 texts in one command.
+- The guard of an app finds the words, redirects and here-documents of a command with the reader of the kit, in a new file `lib/shell-exact.mjs` next to the guard (spec `docs/template/specs/guard-one-reader.md`). No command gets a looser verdict. A few rare forms are refused from now on, such as a default with quotes in a here-document without quotes around its delimiter (`${X:-"a"}`; write `${X:-a}`). The role gate of the template and the guard of an app now refuse a target of `>&` with quotes that holds more than plain characters, such as `make >&"$LOG"`; write `make >out.txt 2>&1`. When the file is missing or broken, the guard refuses every command and says how to restore it.
+- The Bash sandbox refuses to read `.env` and `.env.<x>` in the folder where the session starts and in every folder below it, not only in that folder itself. `.env.example` stays readable there (spec `docs/template/specs/claude-sandbox-werkstraat.md`, AC-15 and AC-16; `.claude/settings.json`).
+- `pnpm new:resource` writes a comment in the migration that points at the migration step in `docs/gouden-pad.md`, not at a removed file. A migration
+  that exists already stays as it is (ticket 25).
+- `pnpm check:language` is a fast gate of the template: it names each changed file that gained Dutch texts against the merge-base and fails a pull request without a `Dutch-kept:` line in the body; the count per directory is now `pnpm check:language --count`. The tests that compared translated files with frozen lists are removed (spec `docs/template/specs/english-part-tests-retired.md`, ADR 0132).
+- `docs/nieuwe-app.md` and `docs/landing-boundary.md` of the starter no longer call the reason why `check:kit` does not start in a public repository a guess: the Actions policy of step 1 worked in a public app (ticket 62).
+
+### When updating
+
+- When the switch to the update branch stops halfway and the guard refuses every command, the owner runs `git restore --staged --worktree .claude/hooks` in a terminal of their own.
+- Start a new session after the update: a session reads its settings at the start.
+- A tracked `.env.<x>` in a subfolder, other than `.env.example`, is hidden in the sandbox, so git shows it as changed there. Give such a file another name.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added
