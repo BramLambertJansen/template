@@ -41,7 +41,7 @@ for (const width of [375, 1280]) {
       await role.press('Escape');
       const search = section.getByRole('searchbox', { name: 'Search', exact: true });
       await search.fill('onbekend');
-      await expect(table.getByRole('cell', { name: 'No results.', exact: true })).toBeVisible();
+      await expect(table.getByRole('cell', { name: 'Geen resultaten.', exact: true })).toBeVisible();
       await section.getByRole('button', { name: 'Filters wissen', exact: true }).click();
       await expect(search).toBeFocused();
       await expect(result).toHaveText('2 results; 0 selected');
