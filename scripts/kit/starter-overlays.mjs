@@ -198,7 +198,9 @@ const CLOUD_HEADER = `# Setup of this app in a cloud session of Claude Code: wha
 #
 # Set up the environment once on claude.ai/code, with network access Trusted. Put in its field "Setup script" the text of
 # https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
-# Start a session with one repository. By hand in a session: bash scripts/cloud-setup.sh. Running it again is safe.
+# Start a session with one repository. Claude Code runs the field once and keeps the result: after an update with another
+# version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session.
+# Running the script again is safe.
 #
 # When it stops: the line with ✗ says at which step. A network error: check the network access of the environment. A tool
 # or checksum of the fallback: the versions come from mise.toml, a file of the kit, so report it as a problem of the kit.
@@ -252,6 +254,7 @@ export function deriveCloudSetupOverlay(source) {
       [between(source, '# Pre-check from scripts/kit/toolchain.mjs', 'case "$(uname -m)" in'), ''],
       ['(docs/ENVIRONMENT.md, Terugval)', `(${see})`],
       ['→ see docs/ENVIRONMENT.md, Terugval.', `→ ${see}.`],
+      ['# Same version as jdx/mise-action in .github/workflows/.\n', ''],
       [between(source, '# One installation path for pnpm', '\n# Final check:'), CLOUD_INSTALL],
       ['→ see docs/ENVIRONMENT.md, Problemen\\n', `→ ${see}\\n`],
     ],

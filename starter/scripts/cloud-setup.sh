@@ -4,7 +4,9 @@
 #
 # Set up the environment once on claude.ai/code, with network access Trusted. Put in its field "Setup script" the text of
 # https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
-# Start a session with one repository. By hand in a session: bash scripts/cloud-setup.sh. Running it again is safe.
+# Start a session with one repository. Claude Code runs the field once and keeps the result: after an update with another
+# version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session.
+# Running the script again is safe.
 #
 # When it stops: the line with ✗ says at which step. A network error: check the network access of the environment. A tool
 # or checksum of the fallback: the versions come from mise.toml, a file of the kit, so report it as a problem of the kit.
@@ -123,7 +125,6 @@ case "$(uname -m)" in
   *) echo "✗ unknown architecture $(uname -m)" >&2; exit 1 ;;
 esac
 
-# Same version as jdx/mise-action in .github/workflows/.
 MISE_VERSION=v2026.9.18
 export PATH="$HOME/.local/bin:$PATH"
 

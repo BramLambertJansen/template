@@ -83,6 +83,7 @@ function repoPaths(source: string): string[] {
     .replace(/https?:\/\/[^\s"')]+|claude\.ai\/code/g, ' ')
     .replace(/(?:~|\$\{?\w+\}?)\/[^\s"'):;]*/g, ' ')
     .replace(/\$\{[^}]*\}/g, ' ')
+    .replace(/(?<![\w.])\.\//g, '')
     .replace(/(?<=[\s"'=(>])\/[\w./-]+/g, ' ');
   const found = text.match(
     /(?<![\w./-])\.?[\w-]+(?:\/[\w.-]+)+\/?|(?<![\w./-])[\w-]+\.(?:md|sh|mjs|json|ts|toml|ya?ml)\b/g,
@@ -118,9 +119,13 @@ describe('the cloud setup script of the starter', () => {
     const { overlay, classes } = plan(REPO);
     expect(overlay).toContainEqual({ from: 'starter/scripts/cloud-setup.sh', to: 'scripts/cloud-setup.sh' });
 
+    expect(repoPaths("#!x\nimport('./scripts/kit/x.mjs'); see docs/y.md")).toStrictEqual([
+      'scripts/kit/x.mjs',
+      'docs/y.md',
+    ]);
     const named = repoPaths(source);
     expect(named).toEqual(
-      expect.arrayContaining(['scripts/cloud-setup.sh', 'scripts/bootstrap.sh', 'mise.toml', '.github/workflows/']),
+      expect.arrayContaining(['scripts/cloud-setup.sh', 'scripts/bootstrap.sh', 'mise.toml', 'scripts/kit/kooi.mjs']),
     );
     const files = [...classes.keys()];
     const ships = (target: string) =>

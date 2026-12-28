@@ -41,7 +41,7 @@ You can also build your app in a cloud session of Claude Code (claude.ai/code), 
 
 Choose one repository per session, so that the hooks and permission rules of your app apply. `pnpm dev` does not run there: there is no database. CI runs the database and browser tests.
 
-After an update that brings another version of Node or pnpm, an environment can still hold the old one: run `scripts/cloud-setup.sh` once in the session.
+Claude Code runs the setup script once and keeps the result. After an update that brings another version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session: then the environment is built again.
 
 ## Where to look
 
