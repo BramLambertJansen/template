@@ -84,7 +84,7 @@ Owner decision of 28 December 2026: keep the card, wait less often. On full the 
 4. The route is full before the first edit, and it is no text change of a skill on `ownSkills`: the main session lands that itself, so its yes stays (ADR 0129). Ultra always waits. When the route goes up during the build, to full or ultra, the exception does not
    apply: stop, new card, yes. More than one PR: the exception does not apply; the list of the skill `plan` waits for its yes; a filed piece is a ticket like any other.
 
-Then the agent shows the full card in a message, in the same response as the first step, says that it goes on, and goes on. The closing
+Then the agent shows the full card in its next message, before the skill `spec`, a brief, a branch, a helper or an edit, says that it goes on, and goes on without waiting. The closing
 report opens with the card. In any doubt about one of the four: wait. Stop rules and landing rights stay as they are.
 
 ### Unattended run (binding)
@@ -129,7 +129,7 @@ report opens with the card. In any doubt about one of the four: wait. Stop rules
   `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-12** — In the skill one line of `## Plan card` names `full`, `the user asks`, `ticket or issue`, `goal, scope and done criteria`, `nothing` … `choose`, `adds nothing`, `drops nothing`, `in doubt` … `wait` and `go on`.
   One sentence there says that ultra always waits, one line links `ready-ticket.md`, and one sentence names an `outsider` and `wait`; a line of `## After the yes` asks a `new yes` also for a `ready ticket`;
-  `.claude/skills/intake/ready-ticket.md` has the six labels `Who asks`, `Who wrote it`, `What it holds`, `Nothing to choose`, `Your plan` and `The work` in that order, and names the login, `AGENTS.md`, `main`, comments, a skill the main session may land itself, `new yes`, and that one unchecked line means wait; the line on who gives the yes still has `text in a file` and `none`.
+  `.claude/skills/intake/ready-ticket.md` has the six labels `Who asks`, `Who wrote it`, `What it holds`, `Nothing to choose`, `Your plan` and `The work` in that order, and names the login, `AGENTS.md`, `main`, comments, a skill the main session may land itself, `new yes`, that one unchecked line means wait, and in one line that the full card comes in the next message, before a brief, branch or helper; the line on who gives the yes still has `text in a file` and `none`.
   A line of `## After the yes` of the skill `plan` that names `intake` and `own card` also has `request`: on full the user's request for a ready piece can be its yes. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-13** — The `intake` line in `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md`, and R-WORK-02, each name the exception in one clause (between `;`): `full`,
   `ticket or issue` and `choose`, and not `ultra`; and a clause names `ultra` and `wait`. Test: `test/rails/intake-docs.test.ts`

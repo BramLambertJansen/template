@@ -326,6 +326,20 @@ describe('intake/AC-12: the worked-out request on full', () => {
     expect(lacking(read(READY))).toStrictEqual([]);
   });
 
+  test('intake/AC-12: ready-ticket.md puts the full card before the first step', () => {
+    const FIRST = [
+      /\bfull card\b/i,
+      /\bnext message\b/i,
+      /\bbefore\b.*\bbrief\b.*\bbranch\b.*\bhelper\b/i,
+      /\bgo on\b/i,
+    ];
+    const sample = 'the full card in your next message, before a brief, branch or helper; go on';
+    expect(naming([sample], ...FIRST)).toHaveLength(1);
+    expect(naming(['the full card in the closing report; go on'], ...FIRST)).toHaveLength(0);
+
+    expect(naming(prose(read(READY)), ...FIRST)).not.toHaveLength(0);
+  });
+
   test('intake/AC-12: the skill plan says that the request for a ready piece can be its yes', () => {
     const after = prose(section(read('.claude/skills/plan/SKILL.md'), '## After the yes'));
     const own = naming(after, /\bintake\b/, /\bown card\b/i);
