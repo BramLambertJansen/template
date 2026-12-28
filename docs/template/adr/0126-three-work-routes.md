@@ -14,6 +14,9 @@ Revised: 2026-12-24: by [0129](0129-land-own-skills.md), point 3 and the row "La
 Revised: 2026-12-25: point 3 and Consequences: a PR that only moves pinned versions, no major, may be lite too (spec minimum-route, "Pins only"); cause: PR #1789,
 28 lines of pins that formally needed a spec, a tester and two extra readers
 
+Revised: 2026-12-28: point 1 and Consequences: on ultra no separate tester when only words or one number change (`words only`,
+`.claude/review/README.md`); cause: lesson #1888, eight small PRs; the four that list their helper runs had seven or eight
+
 Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
 [0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
 `framework-refactor`, 18 and 23 December 2026; ticket 65. Point 4 is a proposal in that ticket: the owner decides on it by landing.
@@ -31,7 +34,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
    |---|---|---|---|
    | When | at most the old light limit | everything between lite and ultra | risk work, a floor file, what guards the work |
    | Before the build | nothing written | spec, spec review | spec, spec review |
-   | Tests | main session, failing test first when behavior changes | developer, failing test first | tester, before the builder |
+   | Tests | main session, failing test first when behavior changes | developer, failing test first | tester, before the builder; the developer on `words only` |
    | Build | main session | developer | developer, medium effort |
    | Review | one fresh reviewer | reviewer | reviewer on the strongest model and the skill `security-review` |
    | Lands | by path | by path | the owner, always |
@@ -63,5 +66,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
   independent check there.
 - Accepted risk: a pins-only PR gets no tester, extra readers or security review. The waiting time of 7 days, digests and SHAs, CI, the reviewer and
   the owner remain; outside npm only Renovate or evidence in the PR shows that age.
+- Accepted risk: on `words only` the builder writes the tests. The extra readers stay for that reason: in those eight PRs they found something
+  small in each, such as a gap in a new test. The spec review, the reviewer, `security-review` and the owner remain too. A blocking fault found after landing such a PR means that this was wrong: put the tester back.
 - Older ADRs, specs and issues keep the old names; `docs/glossary.md` maps them.
 - Accepted risk: no script sees whether a card was shown or got a yes; the trial runs of spec intake are the proof.

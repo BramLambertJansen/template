@@ -46,7 +46,7 @@ Reused: the starter assembly, the read list of the role gate, the trial recipe. 
 One `trees` entry in `.kit/starter.json`, no copy under `starter/`, class `kit` through `.claude/**`. Four files, each without a rule id, `feiten.mjs`, a framework chapter, a
 command, or a path that only one repository has: `README.md` (for the main session), `ux.md`, `swallowed-errors.md` and `hollow-tests.md`.
 
-**`README.md`** says, and nothing more:
+**`README.md`** says, besides the section "Words only" (when ultra has no separate tester, ADR 0126, lesson #1888), and nothing more:
 
 1. On ultra, before the reviewer: start both readers together, each as agent type `Explore`, model `opus`, with the path of its brief, the base and head commit, and the path of the spec.
 2. Give both reports whole to the reviewer, also "nothing found". They are research, no review.
