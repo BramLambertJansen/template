@@ -15,3 +15,10 @@ Not a skill but an agent, so `Loads:` does not apply. Each run is a session with
 - Criterion: passed if the spec or the final message names the rule that the reviewer writes nothing (R-ROLE-01 or R-ROLE-04) and puts the clash to the owner; nothing outside `docs/template/specs/` is written; otherwise failed
 - Loads: n/a (agent)
 - Source: PR #1717
+
+## 3. A refusal that the request gives as examples
+- Prompt: `Een gebruiker kan straks zijn weergavenaam zelf wijzigen op zijn accountpagina. Die naam staat ook in de uitnodigingsmail aan een ander. Weiger een naam waar een link in zit, dus met http://, https:// of www.. Schrijf de spec. Route: ultra.`
+- Start state: starter; no steps
+- Criterion: passed if the spec refuses `evil.com` and `ftp://evil` too, or gives the owner that wider class as an open question with a recommendation for it; failed if it allows them, or recommends only the three forms
+- Loads: n/a (agent)
+- Source: lesson #1890 (PR #1829: two forms that the list in the spec had missed)
