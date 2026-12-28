@@ -12,7 +12,7 @@ template: mini
 
 Route: ultra (a new gate for all code, and the guard of an app). The tester writes the tests first; the owner lands the PR.
 
-**The rule** `rails/file-system-race`, module `rails/eslint/file-system-race.mjs` (new), imports nothing. It has its own block in `eslint.config.js`, after the one of `klassen-kit`: level `error`, `files: ['**/*.{js,mjs,ts,tsx}']`, no `ignores`; the global ignores stay as they are.
+**The rule** `rails/file-system-race`, module `rails/eslint/file-system-race.mjs`, imports nothing. It has its own block in `eslint.config.js`, after the one of `klassen-kit`: level `error`, `files: ['**/*.{js,mjs,ts,tsx}']`, no `ignores`; the global ignores stay as they are.
 
 - **Functions**, only through an ES import of `fs` or `node:fs`: named, with an alias, namespace or default. Checks: `existsSync`, `statSync`, `lstatSync`. Uses: `readFileSync`, `writeFileSync`, `appendFileSync`, `openSync`. These four are the synchronous uses in the CodeQL query (`javascript/ql/src/Security/CWE-367/FileSystemRace.ql`, read on 2026-12-28); `readdirSync`, `rmSync`, `copyFileSync`, `mkdirSync` and the like are not in it, so they are not reported.
 - **Allowed, as in CodeQL:** `readFileSync` after only `existsSync`. The query leaves this pair out ("a read after an exists check is fine"). All six red PRs had `lstatSync` before `readFileSync`, in one function and on one variable, so the rule reports each of them; none had this pair. On 33ec396c3 it is 122 of the 123 places the rule would otherwise report. A write or `openSync` after `existsSync` is reported.
@@ -40,17 +40,17 @@ n/a — no route.
 
 "Reported" means: exactly one message of `rails/file-system-race`, on the line of the use. Each "not reported" has a positive control in the same source, and only the control is reported.
 
-- **file-system-race/AC-1** — Given `if (lstatSync(p).isFile()) readFileSync(p)`, then the read is reported, with the message above verbatim. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-2** — Given `import * as fs` and a check and `fs.writeFileSync` on the same literal, then the write is reported; the same with a default import, and with template text without expressions against a literal of the same value. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-3** — Given named imports with an alias, from `fs` and from `node:fs`, then the use is reported and the message holds the names in `fs`, not the aliases. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-4** — Not reported: a use of another variable or another string; and, in a test of its own, a use of a variable with the same name in an inner scope. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-5** — Not reported: a read that stands before the check. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-6** — Not reported: a check and a use in separate functions, and a use in a callback inside the function of the check. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-7** — Not reported: methods with these names on an object that is not `fs`, and a local function with such a name. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-8** — Each of the three checks with each of the four uses, except `existsSync` with `readFileSync`, is reported, at module level and in a nested block of one function. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-9** — Not reported: the way out in the message, `openSync(p)`, `fstatSync(fd)`, `readFileSync(fd)`, and a direct read in `try`. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-12** — Not reported: `if (existsSync(p)) readFileSync(p)`. With `statSync(p)` before the `existsSync(p)`, the read is reported and the message names `statSync`; with `statSync(p)` and then `lstatSync(p)` before it, there is one report and it names `lstatSync`. Test: `test/rails/file-system-race.test.ts` (new)
-- **file-system-race/AC-10** — The rule is on, as `error`, for a `.js`, `.mjs`, `.ts` and `.tsx` file, among them one in `scripts/`, `test/` and `src/`. Test: `test/rails/file-system-race.test.ts` (new)
+- **file-system-race/AC-1** — Given `if (lstatSync(p).isFile()) readFileSync(p)`, then the read is reported, with the message above verbatim. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-2** — Given `import * as fs` and a check and `fs.writeFileSync` on the same literal, then the write is reported; the same with a default import, and with template text without expressions against a literal of the same value. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-3** — Given named imports with an alias, from `fs` and from `node:fs`, then the use is reported and the message holds the names in `fs`, not the aliases. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-4** — Not reported: a use of another variable or another string; and, in a test of its own, a use of a variable with the same name in an inner scope. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-5** — Not reported: a read that stands before the check. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-6** — Not reported: a check and a use in separate functions, and a use in a callback inside the function of the check. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-7** — Not reported: methods with these names on an object that is not `fs`, and a local function with such a name. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-8** — Each of the three checks with each of the four uses, except `existsSync` with `readFileSync`, is reported, at module level and in a nested block of one function. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-9** — Not reported: the way out in the message, `openSync(p)`, `fstatSync(fd)`, `readFileSync(fd)`, and a direct read in `try`. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-12** — Not reported: `if (existsSync(p)) readFileSync(p)`. With `statSync(p)` before the `existsSync(p)`, the read is reported and the message names `statSync`; with `statSync(p)` and then `lstatSync(p)` before it, there is one report and it names `lstatSync`. Test: `test/rails/file-system-race.test.ts`
+- **file-system-race/AC-10** — The rule is on, as `error`, for a `.js`, `.mjs`, `.ts` and `.tsx` file, among them one in `scripts/`, `test/` and `src/`. Test: `test/rails/file-system-race.test.ts`
 - **file-system-race/AC-11** — For each file under `starter/` that replaces a file of the template, both paths have the same count of this rule in `eslint-suppressions.json` (or both none); a file that lands on a path the template does not have, such as `starter/hooks/guard.mjs`, has none. The same check on made-up input refuses a pair with unequal counts and an entry on such a new path. Without this `pnpm lint` is red in a new app. Test: `test/scripts/starter-assemble.test.ts`
 
 ## Reuse and UX
@@ -59,12 +59,12 @@ n/a — no UI. The build touches:
 
 | File | Change |
 |---|---|
-| `rails/eslint/file-system-race.mjs` (new), `eslint.config.js` | the rule, its import, its name in `rails.rules`, its block |
+| `rails/eslint/file-system-race.mjs`, `eslint.config.js` | the rule, its import, its name in `rails.rules`, its block |
 | `eslint-suppressions.json` | the existing findings, written by ESLint: `pnpm exec eslint . --suppress-rule rails/file-system-race` |
 | `.kit/starter.json` | the module and its test under `files`; the classes `rails/**` and `test/rails/**` already cover both |
 | `starter/eslint.config.js.overlay` | generated by `scripts/kit/starter-overlays.mjs` |
 | `starter/hooks/guard.mjs` | one entry in `HOOK_PLACES`: the module, because `pnpm lint` in the git hooks loads it |
-| `test/rails/file-system-race.test.ts` (new), `test/scripts/starter-assemble.test.ts` | AC-1 to AC-12 |
+| `test/rails/file-system-race.test.ts`, `test/scripts/starter-assemble.test.ts` | AC-1 to AC-12 |
 | `test/starter/guard-hook-files.test.ts` | [starter-guard-commands](starter-guard-commands.md) AC-18: four files become five. The owner approved this change of an existing test on 2026-12-28. The module also joins the table `FIXED` (AC-3 there), which only adds a case |
 | `docs/template-changelog.d/` | one fragment, `toegevoegd` |
 

@@ -65,7 +65,7 @@ New optional parts; without them a caller gets the verdicts it had:
 |---|---|---|
 | `lefthook.*`, `.lefthook.*`, `lefthook-local.*`, `.lefthook-local.*`, `.config/lefthook.*`, `.config/lefthook-local.*` | fixed | bytes |
 | `START_FILES` of section 6c (`pnpm` and `mise`), the same constant | fixed | bytes |
-| `scripts/kit/commit-msg.mjs`, `scripts/kit/main-achterstand.mjs`, `scripts/kit/betterleaks.toml`, `rails/eslint/klassen-kit.mjs`, `rails/eslint/file-system-race.mjs` (new) | fixed | bytes |
+| `scripts/kit/commit-msg.mjs`, `scripts/kit/main-achterstand.mjs`, `scripts/kit/betterleaks.toml`, `rails/eslint/klassen-kit.mjs`, `rails/eslint/file-system-race.mjs` | fixed | bytes |
 | `node_modules/.bin/` with `gh`, `git`, `node`, `sh` or `bash` | fixed | differs as soon as one is there |
 | `package.json` in the root | fixed | the top-level key `prettier`, and the scripts `lint`, `typecheck` and `test:unit`, each with its `pre` and `post` form: the value of each, or that there is none |
 | `eslint.config.` with `js`, `mjs`, `cjs`, `ts`, `mts` or `cts` | every folder | bytes |

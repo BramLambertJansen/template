@@ -3825,7 +3825,7 @@ const HOOK_PLACES = [
   ...['lefthook.*', '.lefthook.*', 'lefthook-local.*', '.lefthook-local.*'],
   ...['.config/lefthook.*', '.config/lefthook-local.*', ...START_FILES],
   ...['commit-msg.mjs', 'main-achterstand.mjs', 'betterleaks.toml'].map((name) => `scripts/kit/${name}`),
-  ...['rails/eslint/klassen-kit.mjs', ...BIN_PROGRAMS],
+  ...['rails/eslint/klassen-kit.mjs', 'rails/eslint/file-system-race.mjs', ...BIN_PROGRAMS],
 ];
 // One pattern for all places and what lies under them: every path of the repository is tried.
 const HOOK_PLACE = new RegExp(`^(?:${HOOK_PLACES.map((place) => globSource(place)).join('|')})(?:/|$)`, 'i');
