@@ -323,6 +323,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
   test('english-conversion-expand/AC-27: new-resource writes the same files for an approved spec', async () => {
     const root = resourceRoot('---\nstatus: goedgekeurd\nnamespace: golden-items\n---\n\n# golden-items\n');
     const built = await plan(root, 'golden-items', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    // CHANGED (ticket 25): the golden `newResourceBuild` (was 82fa0b61…9531) follows the comment of the migration template,
+    // which now points at the golden path instead of a removed review.
     expect(hashOf(built.bestanden)).toBe(GOLDEN['newResourceBuild']);
     expect(sha256(JSON.stringify([built.gates, built.declaratie]))).toBe(GOLDEN['newResourceGates']);
     expect(sha256(JSON.stringify(bestandsplan(namen('golden-items'), '20000101000000')))).toBe(

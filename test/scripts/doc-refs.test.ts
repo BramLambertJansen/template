@@ -819,7 +819,6 @@ describe('english-conversion-rulebook/AC-4: relative verdicts', () => {
 describe('english-conversion-rulebook/AC-5: sources', () => {
   const link = (up: string): string => `# H\n\n[x](${up}AGENTS.md#werkafspraken)\n`;
   const EXCLUDED: [string, string][] = [
-    ['docs/reviews/r.md', '../../'],
     ['docs/roadmap-archief.md', '../'],
     ['docs/template-changelog.md', '../'],
     ['docs/template-changelog.d/entry.md', '../../'],

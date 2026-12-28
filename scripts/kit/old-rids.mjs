@@ -23,7 +23,7 @@ const EXCLUDED = Object.freeze([
   'docs/roadmap-archief.md',
   'docs/template-changelog.md',
 ]);
-const EXCLUDED_DIRS = Object.freeze(['test/scripts/fixtures/english-conversion/', 'docs/reviews/']);
+const EXCLUDED_DIRS = Object.freeze(['test/scripts/fixtures/english-conversion/']);
 
 /** A whole R-id: no word character or hyphen on either side, an optional letter suffix (`R-WERK-7a`). */
 const RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
@@ -75,13 +75,7 @@ const SKILL_HISTORY = Object.freeze([
   'docs/normen-vervallen.md',
   '.kit/rename-map.json',
 ]);
-const SKILL_HISTORY_DIRS = Object.freeze([
-  'docs/template/',
-  'docs/plans/',
-  'docs/reviews/',
-  'docs/template-changelog.d/',
-  'test/',
-]);
+const SKILL_HISTORY_DIRS = Object.freeze(['docs/template/', 'docs/plans/', 'docs/template-changelog.d/', 'test/']);
 
 /**
  * The four forms of an old skill name: a path, a code span (also with escaped backticks), after "skill(s)" and alone in

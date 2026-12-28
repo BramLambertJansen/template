@@ -648,8 +648,8 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   `docs/specs/taakmandaat-vervolg.md` (now taakmandaat-vervolg (deleted with the archive); R-TEST-02): `test/hooks/follow-up-kit.ts:7`,
   `test/rails/check-roadmap-bewijsvorm.test.ts:6`, `test/rails/check-roadmap.test.ts:443` and
   `test/scripts/runner-host-files.test.ts:7` (the recorded fixture `test/rails/fixtures/padtabel/decisions-30cc352.json` stays unchanged);
-  (b) three superfluous `.gitkeep` files in `.claude/agents`, `.claude/hooks` and `.claude/skills`, protected paths with other tracked files
-  (those in `.github/workflows`, `scripts` and `src/core/web/ui` are removed with spec `workflow-shared-steps`; taken out of the parking, OV-4); the empty-folder markers in `.github/settings`, `deploy`, `designs` and
+  (b) superfluous `.gitkeep` files: done, those in `.claude` with the owner's yes of 27 December 2026
+  and the others with spec `workflow-shared-steps` (taken out of the parking, OV-4); the empty-folder markers in `.github/settings`, `deploy`, `designs` and
   `src/api/domain` stay.
   trigger: the removed review `2026-10-15-principes-inventaris` (git history) (category C, decision 1)
   back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
