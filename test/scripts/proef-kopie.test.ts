@@ -30,7 +30,7 @@ import { maakBron, schrijfDriver } from './trial-fixture';
 // CHANGED (old-app-route-removed, ADR 0133): the copy is the assembled starter. The copy is tested through draaiProef
 // (the spec names no new function for it), no longer through `kopie()`.
 // REMOVED with owner approval (ADR 0133, 28 December 2026): the three cases for the history of the source in the copy
-// (lesson #363: parent commit, alternates, shallow boundary). The only test that needed it is the one of app:init.
+// (lesson #363: parent commit, alternates, shallow boundary). The only test that needed it was the one of app:init.
 const dirs: string[] = [];
 
 afterEach(() => {

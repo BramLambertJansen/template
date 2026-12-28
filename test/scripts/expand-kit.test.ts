@@ -4,14 +4,12 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
-import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
 import { bewakingMeldingIn } from '../../scripts/kit/bewaking.mjs';
 import { krapEnBelast, weinigGeheugen } from '../../scripts/kit/geheugen.mjs';
 import { feitenAanroepen } from '../../scripts/kit/leespad-feiten.mjs';
-import { APP_STUB, AppInitError, appAgentregels, planAppInit } from '../../scripts/kit/app-init.mjs';
 import { receptFouten } from '../../scripts/kit/check-schillen.mjs';
 import { maakEnvLocal } from '../../scripts/kit/nieuwe-app.mjs';
 import { bestandsplan, namen, plan } from '../../scripts/kit/new-resource.mjs';
@@ -20,22 +18,9 @@ import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { kaartRijen, receptRijen, receptenSectie } from '../../scripts/kit/recepten.mjs';
 import { fragmentFout, leesFragment, releaseSectie, releasesUit } from '../../scripts/kit/template-release.mjs';
-import { templateStand } from '../../scripts/kit/template-status.mjs';
 import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
 import { envPairs, envWithout } from '../support/env-pairs.ts';
 import { ruleId } from '../support/rule-ids.ts';
-import {
-  CHANGELOG,
-  FRAGMENTEN,
-  TEMPLATE_RELEASES,
-  bouwApp,
-  bouwTemplate,
-  changelogTekst,
-  git,
-  ruimOp,
-  schrijf,
-  tijdelijkeMap,
-} from './template-release-kit';
 
 // Spec english-conversion-expand, part J (generators and the rest of the kit): AC-26 the readers of the kit accept the
 // English forms (here: `normen` `dropped:` and `template-release` `kind:`, `### When updating`, the fragment kinds), AC-27
@@ -263,7 +248,6 @@ const GOLDEN = unsafeCast<Record<string, string>>(json('golden.json'), 'fixture 
 interface GoldenInputs {
   release: { versie: string; datum: string };
   fragments: { naam: string; tekst: string }[];
-  status: { version: string; readme: string; fragments: Record<string, string> };
 }
 const GOLDEN_INPUTS = unsafeCast<GoldenInputs>(
   json('golden-inputs.json'),
@@ -271,8 +255,8 @@ const GOLDEN_INPUTS = unsafeCast<GoldenInputs>(
 );
 const ROOT = path.resolve(import.meta.dirname, '../..');
 // The files plan() reads of the repo, frozen as they were on b56db7f's template (suffix `.fixture`, so no tool lints or
-// typechecks them). Not the live files: after `app:init` and `new:resource` (check:new-resource) those are the app's, and
-// a later template edit would move the golden too. Of db/migrations plan() reads only the names (the version after the
+// typechecks them). Not the live files: in an app, and after `new:resource` in the trial copy (check:new-resource), those
+// are the app's, and a later template edit would move the golden too. Of db/migrations plan() reads only the names (the version after the
 // latest) and whether a table `golden_items` exists, so one stub with the latest name is enough.
 const NEEDED = [
   '.prettierrc.json',
@@ -371,59 +355,6 @@ describe('generators: output is byte-equal to before phase 2', () => {
     const section = releaseSectie(GOLDEN_INPUTS.release, fragments);
     expect(section).toContain('### When updating\n');
     expect(sha256(section)).toBe(GOLDEN['releaseSection']);
-  });
-
-  test.each([
-    ['the tag is present', true, 'statusTagPresent'],
-    ['the tag is missing', false, 'statusTagMissing'],
-  ])(
-    'english-conversion-expand/AC-27: template-status writes the same lines in the template when %s',
-    (_when, tag, key) => {
-      const { version, readme, fragments } = GOLDEN_INPUTS.status;
-      const root = `${tijdelijkeMap('expand-kit-golden-status')}/template`;
-      mkdirSync(root);
-      bouwTemplate(root, { totEnMet: version });
-      if (!tag) git(root, 'tag', '-d', `template-v${version}`);
-      schrijf(root, {
-        [`${FRAGMENTEN}/README.md`]: readme,
-        ...Object.fromEntries(Object.entries(fragments).map(([name, text]) => [`${FRAGMENTEN}/${name}`, text])),
-      });
-      git(root, 'add', '-A');
-      git(root, 'commit', '-q', '-m', 'fragmenten');
-      expect(sha256(templateStand(root).join('\n'))).toBe(GOLDEN[key]);
-    },
-  );
-
-  test('english-conversion-expand/AC-27: app-init writes the same files', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'expand-kit-app-'));
-    dirs.push(root);
-    const files: Record<string, string> = {
-      'package.json': '{\n  "name": "app-template",\n  "type": "module"\n}\n',
-      'README.md':
-        '# App-template\n\nFundering voor apps.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
-      'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
-      'src/web/index.html': '<!doctype html><html><head><title>App-template</title></head></html>\n',
-      '.claude/gates.json':
-        '{\n  "paden": {\n    "AGENTS.md": { "besluit": "eigenaar" },\n    "src/**": { "besluit": "agent" }\n  },\n  "template": { "repository": "Owner/template" },\n  "goedkeurders": ["someone"]\n}\n',
-    };
-    for (const [file, content] of Object.entries(files)) {
-      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      writeFileSync(path.join(root, file), content);
-    }
-    const written = planAppInit(root, { slug: 'golden-app', name: 'Golden App', sha: 'abc1234', owner: 'owner-login' });
-    // CHANGED (english-conversion-docs/AC-24): golden `appInit` follows the English origin line `Built on […]` that app:init
-    // writes since part W (owner decision 2026-12-06); was dfd20370…607d. Every other byte of the output is unchanged.
-    // CHANGED (template release 0.5.0): the changelog of the app names the current template version, so a release changes the
-    // bytes. The golden is of version 0.4.0: that line is checked here and hashed with that version.
-    const started = (version: string): string => `- Started from template v${version} (abc1234).\n`;
-    const changelog = written.find(({ pad }) => pad === 'CHANGELOG.md');
-    expect(changelog?.inhoud).toContain(started(TEMPLATE_VERSION));
-    const ofGolden = written.map(({ pad, inhoud }) => ({
-      pad,
-      inhoud: inhoud.replace(started(TEMPLATE_VERSION), started('0.4.0')),
-    }));
-    expect(hashOf(ofGolden)).toBe(GOLDEN['appInit']);
-    expect(sha256(APP_STUB + appAgentregels('Golden App'))).toBe(GOLDEN['appAgentRules']);
   });
 
   test('english-conversion-expand/AC-27: nieuwe-app writes the same .env.local', () => {
@@ -821,203 +752,6 @@ describe('check-schillen: the shell heading in English', () => {
   test('english-conversion-expand/AC-26: the same message when the English heading comes first (D23)', () => {
     const both = `${ENGLISH_SHELL}\n\n{{lines}}\n\n${DUTCH_SHELL}`;
     expect(shellErrors({ heading: both })).toStrictEqual([SHELL.bothMessage]);
-  });
-});
-
-// --- AC-26: template-status (first in its own PR, ### When updating) -------------------------------------------------------
-
-interface StatusFixture {
-  notes: {
-    dutch: string;
-    english: string;
-    plain: string;
-    wrappedEnglish: string;
-    wrappedEnglishLine: string;
-    nearMiss: string[];
-  };
-  headings: { before: string; after: string };
-  fragment: string;
-  update: string;
-  updateHeadings: { dutch: string; english: string };
-  nearMissUpdateHeadings: string[];
-  countLine: string;
-}
-const STATUS = unsafeCast<StatusFixture>(
-  json('template-status.json'),
-  'fixture template-status.json has the shape of StatusFixture',
-);
-afterEach(ruimOp);
-
-/** An app on 0.2.0 whose template/main changelog carries these notes per release (as template-status-vooraf.test.ts). */
-function appWithNotes(notes: Record<string, string[]>): string {
-  const base = tijdelijkeMap('expand-kit-status');
-  const template = `${base}/template`;
-  mkdirSync(template);
-  const shas = bouwTemplate(template, { totEnMet: '0.4.0' });
-  const app = bouwApp({ template, shas, root: `${base}/app`, versie: '0.2.0' });
-  const releases = TEMPLATE_RELEASES.map((release) => ({ ...release, notities: notes[release.versie] ?? [] }));
-  schrijf(template, { [CHANGELOG]: changelogTekst(releases.toReversed()) });
-  git(template, 'commit', '-q', '-am', 'notities');
-  git(app, 'fetch', '-q', '--no-tags', path.resolve(template), 'main:refs/remotes/template/main');
-  return app;
-}
-
-/** A template on 0.3.0 with these fragments in the fragment folder. */
-function templateWith(fragments: Record<string, string>): string {
-  const base = tijdelijkeMap('expand-kit-status-template');
-  const root = `${base}/template`;
-  mkdirSync(root);
-  bouwTemplate(root, { totEnMet: '0.3.0' });
-  schrijf(root, {
-    [`${FRAGMENTEN}/README.md`]: '# Fragments\n',
-    ...Object.fromEntries(Object.entries(fragments).map(([name, text]) => [`${FRAGMENTEN}/${name}`, text])),
-  });
-  git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'fragmenten');
-  return root;
-}
-const fragmentWith = (heading: string | null): string =>
-  fill(STATUS.fragment, {
-    kind: 'toegevoegd',
-    update: heading === null ? '' : fill(STATUS.update, { heading }),
-  });
-const countLine = (total: number, withNote: number): string =>
-  fill(STATUS.countLine, { total: String(total), withNote: String(withNote) });
-
-describe('template-status: first in its own PR and the update heading in English', () => {
-  test('english-conversion-expand/AC-26: the English marker splits the notes like the Dutch marker', () => {
-    const { dutch, english, plain } = STATUS.notes;
-    const expected = templateStand(appWithNotes({ '0.3.0': [plain, dutch] }));
-    expect(expected).toContain(STATUS.headings.before);
-    expect(expected).toContain(STATUS.headings.after);
-    const actual = templateStand(appWithNotes({ '0.3.0': [plain, english] }));
-    expect(actual.map((line) => (line === `- ${english}` ? `- ${dutch}` : line))).toStrictEqual(expected);
-  });
-
-  test('english-conversion-expand/AC-26: the English marker counts with a capital and over a wrapped line', () => {
-    const lines = templateStand(appWithNotes({ '0.4.0': [STATUS.notes.wrappedEnglish] }));
-    const before = lines.indexOf(STATUS.headings.before);
-    const note = lines.indexOf(STATUS.notes.wrappedEnglishLine);
-    expect(before).toBeGreaterThan(-1);
-    expect(note).toBeGreaterThan(before);
-    expect(lines.indexOf(STATUS.headings.after)).toBeGreaterThan(note);
-  });
-
-  test.each(STATUS.notes.nearMiss)('english-conversion-expand/AC-26: the near miss %j is not the marker', (note) => {
-    const lines = templateStand(appWithNotes({ '0.3.0': [note] }));
-    expect(lines).toContain(`- ${note}`);
-    expect(lines).not.toContain(STATUS.headings.before);
-    expect(lines).not.toContain(STATUS.headings.after);
-  });
-
-  test('english-conversion-expand/AC-26: ### When updating counts as an update heading in the fragment count', () => {
-    const { dutch, english } = STATUS.updateHeadings;
-    const dutchRoot = templateWith({ 'one.md': fragmentWith(dutch), 'two.md': fragmentWith(null) });
-    const englishRoot = templateWith({ 'one.md': fragmentWith(english), 'two.md': fragmentWith(null) });
-    expect(templateStand(dutchRoot)[2]).toBe(countLine(2, 1));
-    expect(templateStand(englishRoot)[2]).toBe(countLine(2, 1));
-  });
-
-  test('english-conversion-expand/AC-26: Dutch, English and no update heading in three fragments count two', () => {
-    const { dutch, english } = STATUS.updateHeadings;
-    const root = templateWith({
-      'one.md': fragmentWith(dutch),
-      'two.md': fragmentWith(english),
-      'three.md': fragmentWith(null),
-    });
-    expect(templateStand(root)[2]).toBe(countLine(3, 2));
-  });
-
-  test.each(STATUS.nearMissUpdateHeadings)(
-    'english-conversion-expand/AC-26: the heading "%s" is not counted',
-    (heading) => {
-      const root = templateWith({ 'one.md': fragmentWith(heading) });
-      expect(templateStand(root)[2]).toBe(countLine(1, 0));
-    },
-  );
-});
-
-// --- AC-26: app-init (README headings) -------------------------------------------------------------------------------------
-
-interface AppInitFixture {
-  files: Record<string, string>;
-  options: { slug: string; name: string; sha: string; owner: string };
-  readme: string;
-  readmeLastSection: string;
-  dutch: { foundation: string; start: string };
-  english: { foundation: string; start: string };
-  mixed: { foundation: string; start: string }[];
-  nearMissFoundation: string[];
-  nearMissStart: string[];
-  bothStarts: string;
-  bothStartsEnglishFirst: string;
-  bothMessage: string;
-  removedMarker: string;
-}
-const APP_INIT = unsafeCast<AppInitFixture>(
-  json('app-init.json'),
-  'fixture app-init.json has the shape of AppInitFixture',
-);
-
-function initPlan(readme: string) {
-  const root = mkdtempSync(path.join(tmpdir(), 'expand-kit-readme-'));
-  dirs.push(root);
-  for (const [file, content] of Object.entries({ ...APP_INIT.files, 'README.md': readme })) {
-    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    writeFileSync(path.join(root, file), content);
-  }
-  return planAppInit(root, APP_INIT.options);
-}
-const readmeOf = (plan: { pad: string; inhoud: string }[]): string =>
-  plan.find(({ pad }) => pad === 'README.md')?.inhoud ?? '';
-const DUTCH_PLAN = initPlan(fill(APP_INIT.readme, APP_INIT.dutch));
-
-describe('app-init: the README headings in English', () => {
-  test.each([
-    ['English', APP_INIT.english],
-    ['a Dutch paragraph and an English section', APP_INIT.mixed[0]],
-    ['an English paragraph and a Dutch section', APP_INIT.mixed[1]],
-  ])('english-conversion-expand/AC-26: %s README gives the same plan as the Dutch one', (_name, words) => {
-    expect(readmeOf(DUTCH_PLAN)).not.toContain(APP_INIT.removedMarker);
-    const english = initPlan(fill(APP_INIT.readme, unsafeCast<Record<string, string>>(words, 'a fixture word record')));
-    expect(english).toStrictEqual(DUTCH_PLAN);
-  });
-
-  test('english-conversion-expand/AC-26: an English section that is the last heading is dropped to the end', () => {
-    const dutch = initPlan(fill(APP_INIT.readmeLastSection, APP_INIT.dutch));
-    expect(readmeOf(dutch)).not.toContain(APP_INIT.removedMarker);
-    expect(initPlan(fill(APP_INIT.readmeLastSection, APP_INIT.english))).toStrictEqual(dutch);
-  });
-
-  test.each(APP_INIT.nearMissFoundation)(
-    'english-conversion-expand/AC-26: the paragraph word "%s" is refused like a wrong Dutch word',
-    (foundation) => {
-      expect(() => initPlan(fill(APP_INIT.readme, { ...APP_INIT.dutch, foundation }))).toThrow(AppInitError);
-    },
-  );
-
-  test.each(APP_INIT.nearMissStart)(
-    'english-conversion-expand/AC-26: the heading "%s" is ignored like an unknown Dutch one',
-    (start) => {
-      const readme = readmeOf(initPlan(fill(APP_INIT.readme, { ...APP_INIT.dutch, start })));
-      expect(readme).toContain(start);
-      expect(readme).toContain(APP_INIT.removedMarker);
-    },
-  );
-
-  test('english-conversion-expand/AC-26: the Dutch and the English section both present is an error', () => {
-    const readme = fill(APP_INIT.readme, { ...APP_INIT.dutch, start: APP_INIT.bothStarts });
-    expect(() => initPlan(readme)).toThrow(AppInitError);
-  });
-
-  test.each([
-    ['Dutch first', APP_INIT.bothStarts],
-    ['English first', APP_INIT.bothStartsEnglishFirst],
-  ])('english-conversion-expand/AC-26: both sections present throw the exact D23 message (%s)', (_order, start) => {
-    const readme = fill(APP_INIT.readme, { ...APP_INIT.dutch, start });
-    expect(() => initPlan(readme)).toThrow(AppInitError);
-    // The message is compared as an exact string, not a substring.
-    expect(() => initPlan(readme)).toThrow(new RegExp(`^${escapeRegExp(APP_INIT.bothMessage)}$`));
   });
 });
 

@@ -20,7 +20,7 @@ Route: ultra (a gate, the rulebook, agent instructions, `.github/**`). Decision:
 
 Step 2 touches `test/hooks/**`, which #1887 held; that PR is on main since 28 December 2026, so both steps land together, each in commits of its own.
 
-**With the removal of `app:init`** (spec `old-app-route-removed`, ADR 0133): no fixed order. `app:init` does not read, write or cut the roadmap; it only names it in a comment at the top of `scripts/kit/app-init.mjs` and of its test, and PR 5 there deletes both files. So this PR does not touch them. Both plans change `.kit/parser-keywords.json`,
+**With the removal of `app:init`** (spec `old-app-route-removed`, ADR 0133): no fixed order. `app:init` does not read, write or cut the roadmap; it only names it in a comment at the top of `scripts/kit/app-init.mjs` (withdrawn) and of its test, and PR 5 there deletes both files. So this PR does not touch them. Both plans change `.kit/parser-keywords.json`,
 `parser-keywords-recall.json`, `docs/framework.md` and `.claude/gates.json`: the later one rebases and generates the first again.
 
 ## Roles and who sees what

@@ -5,7 +5,6 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
-import { STUB } from '../scripts/app-agentregels-kit';
 import { NIEUW_ALTIJD_VRAGEN, nieuw } from './padtabel-kit';
 
 // template-release/AC-1 (docs/template/specs/template-release.md): check-docs accepts a valid changelog fragment in
@@ -46,7 +45,6 @@ function repo(opzet: { template: boolean; fragmenten: Record<string, string> }):
       permissions: { ask: NIEUW_ALTIJD_VRAGEN.map((glob) => `Edit(${glob})`) },
     }),
     '.claude/gates.json': JSON.stringify(gates),
-    ...(opzet.template ? { 'docs/app.md': STUB } : {}),
     ...Object.fromEntries(Object.entries(opzet.fragmenten).map(([naam, tekst]) => [`${MAP}/${naam}`, tekst])),
   });
   execFileSync('git', ['init', '-q'], { cwd: root });

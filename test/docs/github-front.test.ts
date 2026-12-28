@@ -1,14 +1,11 @@
-// Spec github-front: the files GitHub shows to a visitor (contributing page, issue forms, README) and what a new app gets
-// of them. A file that does not exist yet reads as empty, so a test fails on its assertion and not on a crash.
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// Spec github-front: the files GitHub shows to a visitor (contributing page, issue forms, README). A file that does not
+// exist yet reads as empty, so a test fails on its assertion and not on a crash.
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterEach, expect, test } from 'vitest';
-import { planAppInit } from '../../scripts/kit/app-init.mjs';
+import { expect, test } from 'vitest';
 import { leesSjabloon } from '../../scripts/kit/leerpunt.mjs';
 import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
-import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -154,43 +151,10 @@ test('github-front/AC-9: README.md opens with the status and links the contribut
   expect(links(intro)).toEqual(expect.arrayContaining(['CONTRIBUTING.md', 'SECURITY.md']));
 });
 
-const APP_INIT_INPUTS = [
-  'package.json',
-  'README.md',
-  'CHANGELOG.md',
-  'docs/app.md',
-  'src/shared/app.ts',
-  'src/web/index.html',
-  '.github/CODEOWNERS',
-  '.claude/gates.json',
-];
-const plan = unsafeCast<(root: string, options: Record<string, string>) => { pad: string; inhoud: string }[]>(
-  planAppInit,
-  'JS module without types',
-);
-const dirs: string[] = [];
-afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
-});
-
-/** The README that `app:init` plans, computed on a temp copy of its inputs. */
-function plannedReadme(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'github-front-'));
-  dirs.push(dir);
-  for (const file of APP_INIT_INPUTS) {
-    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-    cpSync(path.join(ROOT, file), path.join(dir, file));
-  }
-  const changes = plan(dir, { slug: 'front-app', name: 'Front app', owner: 'example/owner', sha: 'abc1234' });
-  return changes.find((change) => change.pad === 'README.md')?.inhoud ?? '';
-}
-
-test('github-front/AC-10: the template README links the licence, the README of a new app only the contributing page', () => {
+// CHANGED (old-app-route-removed, ADR 0133): only the README of the template is left; the starter has its own README.
+test('github-front/AC-10: the template README links the licence and the contributing page', () => {
   if (!IS_TEMPLATE) return;
-  expect(links(read('README.md'))).toContain('LICENSE');
-  const planned = plannedReadme();
-  expect(links(planned)).toContain('CONTRIBUTING.md');
-  expectAbsent(planned, /\]\(LICENSE\)/, { recognizes: ['The template has the [MIT licence](LICENSE).'] });
+  expect(links(read('README.md'))).toEqual(expect.arrayContaining(['LICENSE', 'CONTRIBUTING.md']));
 });
 
 test('github-front/AC-11: README.md holds no authenticator URI, demo password or port script', () => {

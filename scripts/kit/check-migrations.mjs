@@ -432,8 +432,8 @@ function commitHasCard(root, commit) {
 /**
  * Where an added migration is recognized as one of the template or the kit (spec kit-migrations): in the template ref, on
  * the birth card, or nowhere. The template itself has `onderhoud.repository` (or `maintenance.repository`) in
- * `.claude/gates.json` (`pnpm app:init` removes that line). An unreadable or invalid file, or one with both names of the
- * maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs). With a
+ * `.claude/gates.json` (an app from the starter has no such line). An unreadable or invalid file, or one with both names
+ * of the maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs). With a
  * birth card in `bestaand` the file is no source either: an app from the starter added it.
  * @param {string} root
  * @param {string} bestaand

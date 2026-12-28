@@ -255,7 +255,9 @@ describe('english-conversion-tools/AC-19: parsed keywords come from .kit/parser-
       'Beginstand:',
       'Criterium:',
     ];
-    const dropped = ['Was:', 'Prompt:', 'zonder <a>/3, met <b>/3', '## Bevindingen', ...evidenceSection];
+    // CHANGED (old-app-route-removed, ADR 0133): only `app-init.mjs` read these two headings of the README.
+    const appInit = ['# App-template', '## Nieuwe app starten'];
+    const dropped = ['Was:', 'Prompt:', 'zonder <a>/3, met <b>/3', '## Bevindingen', ...evidenceSection, ...appInit];
     const actualLiterals = new Set(actual.entries.map((item) => item.literal));
     const handLiterals = [...new Set(handList.entries.map((item) => item.literal))];
     expect(actual.version).toBe(1);

@@ -61,7 +61,6 @@ interface Cases {
   runner: { unknownSuite: string; migrations: string[] };
   ruleset: { repo: string; unknownFlag: string };
   dbGenerate: { pr: string };
-  appInit: { slug: string; name: string; owner: string };
 }
 const KEYMAP = unsafeCast<{ concepts: Record<string, ConceptRow> }>(json('keymap.json'), 'keymap.json shape').concepts;
 const CASES = unsafeCast<Cases>(json('cli-cases.json'), 'cli-cases.json shape');
@@ -569,22 +568,6 @@ describe('english-conversion-expand/AC-19: new-resource.mjs --rollen', () => {
     const control = run([CASES.reviewPacket.unknownFlag]);
     expect(control.status).toBe(1);
     expect(run([CASES.reviewPacket.unknownFlag])).toStrictEqual(control);
-  });
-});
-
-// --- AC-19 and AC-35: app-init.mjs (no Dutch option; the English `=` form stays accepted) ---------------------------------------------
-
-describe('english-conversion-expand/AC-19: app-init.mjs keeps its options', () => {
-  test('english-conversion-expand/AC-35: --owner <x> and --owner=<x> read alike, an unknown flag is refused as before', () => {
-    const { slug, name, owner } = CASES.appInit;
-    const run = (args: string[]): Out =>
-      node(script('scripts/kit/app-init.mjs'), [slug, name, ...args], { cwd: tmp('expand-cli-init-') });
-    const control = run(['--owner', owner]);
-    expect(control.status).toBe(1);
-    expect(run([`--owner=${owner}`])).toStrictEqual(control);
-    const unknown = run([CASES.reviewPacket.unknownFlag]);
-    expect(unknown.status).toBe(1);
-    expect(unknown.stderr).toContain(CASES.reviewPacket.unknownFlag);
   });
 });
 

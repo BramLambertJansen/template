@@ -5,7 +5,7 @@
 // Usage: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. On an error: exit 1 and no file changed.
 //
 // This file is also the one parser of release headings (`releasesUit`) and of fragments (`fragmentFout`, `leesFragment`)
-// for check-docs, check:docs-drift and template:status. Importing does nothing; the CLI runs only when the script itself
+// for check-docs and check:docs-drift. Importing does nothing; the CLI runs only when the script itself
 // is called.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ export const UPDATE_KOP = '### When updating';
 // (spec english-conversion-expand, deel J); the release keeps writing the Dutch forms until phase 6 (AC-27).
 const UPDATE_KOPPEN = new Set(readWords('updateHeading').map((woord) => `### ${woord}`));
 /** Whether the line is the heading `### Bij een update`, in Dutch or English. @param {string} regel */
-export const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);
+const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);
 /** The Dutch and the English form of a pair, Dutch first (D23). @param {string} naam @param {string} prefix */
 const beideVormen = (naam, prefix) =>
   conceptOf(naam)
@@ -207,7 +207,7 @@ export function versieUit(tekst) {
  * @param {string} root
  * @returns {string[]}
  */
-export function fragmentNamen(root) {
+function fragmentNamen(root) {
   const map = path.join(root, FRAGMENT_MAP);
   if (!existsSync(map)) return [];
   return readdirSync(map)

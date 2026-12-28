@@ -253,8 +253,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are removed, so the keywords
     // `beschrijving`, `controleer`, `instellingen` and `koppel` of scripts/kit/nieuwe-app.mjs left the audit. Four
     // keywords fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(51);
-    expect(Object.values(audit.files).flat()).toHaveLength(303);
+    // CHANGED (old-app-route-removed, ADR 0133): template:status and app:init are removed, so the rows of
+    // scripts/kit/template-status.mjs (4 keywords) and scripts/kit/app-init.mjs (5 keywords) left the audit. Two files and
+    // 9 keywords fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(49);
+    expect(Object.values(audit.files).flat()).toHaveLength(294);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
@@ -297,7 +300,8 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
   // such words is Dutch for the scan only through the detector, so it is listed by hand in the keyword file.
   // CHANGED (spec schaduwmodus-weg): `hard` left with the audit row of scripts/kit/schaduw.mjs.
   // CHANGED (roadmap-removed, ADR 0134): `trend` left with the audit row of scripts/kit/roadmap-herijking.mjs.
-  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'in', 'of', 'op', 'open', 'toe'];
+  // CHANGED (old-app-route-removed, ADR 0133): `in` left with the audit row of scripts/kit/template-status.mjs.
+  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'of', 'op', 'open', 'toe'];
 
   test('english-conversion-tools/AC-18: every audit word is a Dutch word of the lists or a named exception', async () => {
     const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');

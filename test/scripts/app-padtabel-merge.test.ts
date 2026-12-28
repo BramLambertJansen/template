@@ -7,9 +7,9 @@ import { APP_PAYMENTS, laadLoadConfig, laadSamengevoegd } from '../rails/app-pad
 import { object } from '../rails/padtabel-kit';
 import { ONDERHOUD_REGEL, draai, gatesTekst, git, kopieerKit, nieuweMap, schrijf } from './app-padtabel-fixture';
 
-// app-padtabel/AC-12: an app starts with the output of `app:init` (`goedkeurders` changed, `onderhoud` gone, the same
-// edits as scripts/kit/app-init.mjs) and has its own `.claude/gates.app.json`. The template adds a row to
-// `.claude/gates.json` and the app runs `git merge template/main`: no conflict in gates.json, both rows apply.
+// app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `onderhoud` gone) and has its own
+// `.claude/gates.app.json`. The template adds a row to `.claude/gates.json` and the app runs `git merge template/main`:
+// no conflict in gates.json, both rows apply.
 // CODEOWNERS can conflict; the repair is generating it again (docs/nieuwe-app.md).
 const dirs: string[] = [];
 const APP_EIGENAAR = 'appowner';
@@ -22,8 +22,8 @@ afterEach(() => {
 const lees = (dir: string, rel: string) => readFileSync(path.join(dir, rel), 'utf8');
 const json = (tekst: string): Record<string, unknown> => object(JSON.parse(tekst));
 
-/** The edits of `app:init` on gates.json: the onderhoud line gone and the owner's handle in one place. */
-function naAppInit(tekst: string): string {
+/** The edits of an app on gates.json: the onderhoud line gone and the owner's handle in one place. */
+function alsApp(tekst: string): string {
   expect(tekst).toContain(ONDERHOUD_REGEL);
   return tekst
     .replace(ONDERHOUD_REGEL, '')
@@ -55,9 +55,9 @@ function bouw(): Samenvoeging {
 
   const app = path.join(nieuweMap('app-padtabel-app-', dirs), 'app');
   git(template, 'clone', '-q', '-o', 'template', template, app);
-  const init = naAppInit(base);
+  const init = alsApp(base);
   schrijf(app, { '.claude/gates.json': init, '.github/CODEOWNERS': codeowners(init, null, APP_EIGENAAR) });
-  git(app, 'commit', '-q', '-am', 'chore: app:init');
+  git(app, 'commit', '-q', '-am', 'chore: start the app');
   const appTekst = `${JSON.stringify(APP_PAYMENTS, null, 2)}\n`;
   schrijf(app, { '.claude/gates.app.json': appTekst, '.github/CODEOWNERS': codeowners(init, appTekst, APP_EIGENAAR) });
   git(app, 'add', '-A');
@@ -82,7 +82,7 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
 
     expect(ongemerged.filter((bestand) => bestand !== '.github/CODEOWNERS')).toEqual([]);
     expect(gates.split('\n').filter((regel) => /^(?:<<<<<<<|>>>>>>>)/.test(regel))).toEqual([]);
-    // The template row has come in and the changes of app:init have stayed.
+    // The template row has come in and the changes of the app have stayed.
     expect(gates).toContain(TEMPLATE_RIJ);
     expect(gates).toContain(`"goedkeurders": ["${APP_EIGENAAR}"]`);
     expect(gates).not.toContain('"onderhoud"');
