@@ -114,11 +114,11 @@ disk drops out of the list for all rules and gives the strict violation from Reu
   the same keys.
   Test: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-6** — Given a repo in which HEAD is at `origin/main` with a clean worktree and the last commit adds an
-  AC without `Toets:`, then `ac-toets` is red for that AC; if the last commit adds an `[x]` without evidence to
-  `docs/roadmap.md`, then `check:roadmap` is red; without such a change in the last commit, green. So on main the diff
+  AC without `Toets:`, then `ac-toets` is red for that AC; without such a change in the last commit, green (the case of
+  the roadmap went with it, ADR 0134). So on main the diff
   gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-toets.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
-  `check-roadmap.mjs`, `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
+  `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
   `['merge-base'`), and each one that compares against the base
   imports `vergelijkingsbasis` (directly or via `basisVan` from `leesbudget.mjs`). Test: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-8** — Given a tracked file `docs/café.md` and a tracked document that links to it

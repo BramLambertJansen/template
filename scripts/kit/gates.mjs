@@ -54,12 +54,6 @@ export const gates = [
     snel: true,
   },
   {
-    script: 'check:roadmap',
-    bewaakt:
-      'a new or changed [x] in docs/roadmap.md points to evidence (test path, check name or PR number) and a spec that the PR builds fully (AC coverage, ADR 0104) and that names a roadmap id changes docs/roadmap.md in the same PR, against origin/main (framework §8); if docs/roadmap.md has a heading ## Nu, the structure rules apply too: required headings, at most 3 open items under Nu, terug als: for parked, no dated status prose and aanleiding: for a new open item (ADR 0046)',
-    snel: true,
-  },
-  {
     script: 'check:floor',
     bewaakt:
       'the floor list .kit/floor.json: shape, every listed test file and title still in the tree, and against the merge-base no entry or title dropped unless the PR body names it on a Floor-drop: line (strict only on a pull_request; a notice elsewhere) (spec floor-gate)',

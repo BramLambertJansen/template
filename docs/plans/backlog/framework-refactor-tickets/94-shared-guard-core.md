@@ -18,7 +18,7 @@ falls behind the other. Each keeps its own file and its own rules.
 
 After each piece both guards work, so the work can stop there.
 
-**Source:** P9, D23, D54, §4 stage G and §9 candidate 13 of `../framework-refactor.md`; the known gaps in the role gate on `docs/roadmap.md`; `../guard-test-strength.md`; idea 4 of `../external-sweep-2026-12-25.md`
+**Source:** P9, D23, D54, §4 stage G and §9 candidate 13 of `../framework-refactor.md`; the known gaps in the role gate (`docs/operations/gate-limits.md`, "Known gaps in the role gate"); `../guard-test-strength.md`; idea 4 of `../external-sweep-2026-12-25.md`
 
 **Holds for every piece**
 
@@ -50,7 +50,7 @@ After each piece both guards work, so the work can stop there.
 
 **Pieces 3 and 4**
 
-- [ ] Each known gap of the role gate on `docs/roadmap.md` that a shared rule touches is weighed for both profiles: refuse, ask or leave, with a test
+- [ ] Each known gap of the role gate (`docs/operations/gate-limits.md`, "Known gaps in the role gate") that a shared rule touches is weighed for both profiles: refuse, ask or leave, with a test
 - [ ] Piece 3: both guards find the command behind a launcher (`timeout`, `env`, `npx`) with the same code
 - [ ] Each shared rule stands in one place, and both guards call it. What differs per profile is a setting, not a copy
 - [ ] A test shows that the app profile refuses what the kit profile allows

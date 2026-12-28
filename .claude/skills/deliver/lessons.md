@@ -12,7 +12,7 @@ much shorter or faster with equal behaviour. Keep each as a `- signal:` line in 
 - **Does it exist?** Before filing, and also with nothing to file, search the open lessons of `template.repository` with keywords from the touched paths and
   rules: "Search lessons" in `docs/operations/recepten.md`, which has every form below. No match: "no open lesson touched".
 - **Which outcome?** New: `pnpm issue:leerpunt create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Solved in this PR: `Closes #<nr>`
+  `.github/ISSUE_TEMPLATE/leerpunt.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Lesson solved in this PR: `Closes #<nr>`
   and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
   the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
   `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.

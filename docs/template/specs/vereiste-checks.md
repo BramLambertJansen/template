@@ -87,7 +87,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
   that runs only in CI is proven with `pnpm pr:verify <nr>` on the head SHA; for the whole `gate:fast` the pre-push hook is the
   local run and `pnpm pr:verify <nr>` the evidence; the sentence "Voer elke vereiste check uit die
   al bestaat" is no longer there. The rest of the item (passing result, approval of the owner, the exception for a
-  check with an open roadmap item, the rule about `docs/roadmap.md`) stays. Test: `test/rails/vereiste-checks.test.ts`
+  check whose issue is open, the sentence that opening an issue to bypass a check does not count (ADR 0134)) stays. Test: `test/rails/vereiste-checks.test.ts`
 - **vereiste-checks/AC-4** — Given a temporary repo with `pnpm bestaat-niet` between backticks in `docs/framework.md`,
   `docs/dod.md`, `docs/gouden-pad.md` or `docs/operations/recepten.md`, when `docsViolations` runs, then per file a
   violation `docs:<bestand>:script:bestaat-niet`; with a script that exists, or a pnpm command such as `pnpm install`,

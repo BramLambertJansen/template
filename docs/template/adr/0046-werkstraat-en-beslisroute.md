@@ -27,6 +27,7 @@ Revised: 2026-11-23 (#927): punt 20, het rolhek kijkt in de tip van `origin/main
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-23: P6 and point 37, a workflow change is judged on the retros of real PRs, no measurement before and after (R-PRIN-07, owner decision)
+Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 27: the roadmap is gone and with it its place in the list
 
 Supersedes 0025, 0027, 0030 and 0038; takes over the parts of 0029 that still applied through 0038 point 8. Threshold: A4.
 

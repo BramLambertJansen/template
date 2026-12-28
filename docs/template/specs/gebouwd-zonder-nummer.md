@@ -25,7 +25,7 @@ holes in it (lessons #1247 and #1138).
   also tests the behaviour (accepted risk, ADR 0104 Consequences), and holds every new AC in the form `Vervallen door ADR <nummer>`
   against that ADR.
 - **Owner:** the merge is the decision, as now. An app converts its old `gebouwd` lines whenever it wants.
-- **CI:** `check:docs` (via `pnpm ratchet`) and `check:roadmap` in `gate:fast` check the PR that changes the state.
+- **CI:** `check:docs` (via `pnpm ratchet`) in `gate:fast` checks the PR that changes the state.
 
 ## Data changes (with grants)
 
@@ -271,23 +271,22 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   none), and not when every live AC is in `genoemd` (also with an old `gebouwd` line, and also when a file outside the `Test:`
   fields names it) or for `vervallen`.
   Test: `test/rails/ac-dekking.test.ts`
-- **gebouwd-zonder-nummer/AC-24** — Given a spec that has state `niet` or `deels` on the merge-base (or does not exist
+- **gebouwd-zonder-nummer/AC-24** — Withdrawn by ADR 0134 (the roadmap and its gate are gone; the PR closes the issue). Was: given a spec that has state `niet` or `deels` on the merge-base (or does not exist
   there) and state `gebouwd` in the worktree, and that names a roadmap id, when `check:roadmap` runs and
   `docs/roadmap.md` does not change, then the result is red with the key `spec:roadmap:<specpad>` and the text from Reuse
   and UX. Green: `docs/roadmap.md` changes; the spec was already `gebouwd` on the merge-base; the spec only becomes `deels`; the spec
   names no roadmap id; only the status line goes from `gebouwd` to `goedgekeurd`; the spec is only renamed and was
   already `gebouwd` under its old name on the merge-base (looked up via `hernoemd`). No input gives the key
-  `spec:bewijs` any more. Test: `test/rails/check-roadmap-dekking.test.ts`
+  `spec:bewijs` any more.
 - **gebouwd-zonder-nummer/AC-25** — Given specs with state `gebouwd`, `deels` and `niet` and one with an old
   `gebouwd` line, when `node scripts/kit/feiten.mjs specs` runs, then the status column shows `gebouwd`, `deels <n>/<m>`
   or the owner status according to AC-16, the default list shows no spec with state `gebouwd` and the count line counts per state;
   with `--json` every spec has `{ spec, status, stand, gebouwd, levend }`. The test calls the pure function `specs(lezer, map)`
   with an in-memory reader (with `boom`), not the CLI. Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-26** — Given a worktree without a merge-base with `origin/main` (also a shallow clone), when
-  `pnpm ratchet` and `check:roadmap` run, then AC-18, AC-19, AC-21, AC-24 and AC-33 give no violation of their own, `docsKrimp`
+  `pnpm ratchet` runs, then AC-18, AC-19, AC-21 and AC-33 give no violation of their own, `docsKrimp`
   gives, locally and in CI, the strict violation `docs:normen:geen-basis` with the text from spec gate-basis and
-  `docsMeldingen` no longer contains a message without a base, `check:roadmap` keeps its existing message
-  `roadmap:basis`, and AC-16, AC-22, AC-23 and AC-25 give the same result as with a merge-base.
+  `docsMeldingen` no longer contains a message without a base, and AC-16, AC-22, AC-23 and AC-25 give the same result as with a merge-base.
   Test: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-27** — Given the repo after the build, when a test reads the tree, then
   `scripts/kit/vergeten-gebouwd.mjs` (withdrawn) and `test/rails/vergeten-gebouwd.test.ts` (withdrawn) do not exist, the
@@ -341,7 +340,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Spec built over several PRs | each partial PR raises `n/m`; nothing turns red; the PR that reaches `m/m` carries the roadmap-id rule (AC-24) | n/a |
+| Spec built over several PRs | each partial PR raises `n/m`; nothing turns red; the PR that reaches `m/m` closes the issue | n/a |
 | One AC never gets a test | the spec stays visibly `deels` in `feiten` and the AC table; not red (accepted risk, ADR 0104) | n/a |
 | Test names an AC id without testing the behaviour | counts as built, as now; the reviewer checks it (ADR 0104) | n/a |
 | New AC in a built spec | content change, so a decision (ADR 0080 point 4); without a test the state drops to `deels`, without a marker (AC-21) | n/a |
@@ -349,7 +348,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 | Test file renamed or test moved, `Test:` not updated | red (AC-18): the living spec points at the wrong file; the same PR updates `Test:`. Before AC-31 a renamed file was already red through the dead-path check | n/a |
 | Sample string with a real AC id in another test file | does not build the AC (AC-31) | n/a |
 | Sample string or comment with the id in the AC's own test file, real test gone | still counts as built (accepted risk); `test titles lost` in the review package shows the removed test | n/a |
-| Template update brings AC-31 to an app | no new red: the merge-base checks derive both sides with the same code, and rules 7 and 14 keep reading any test file (AC-22, AC-23). `feiten specs` can show an app spec as `deels` when a `Test:` file does not name its AC; the changelog fragment says how to repair it. If that spec names a roadmap id, the repair makes it fully built in that PR, so `check:roadmap` asks for a change of `docs/roadmap.md` (AC-24) | n/a |
+| Template update brings AC-31 to an app | no new red: the merge-base checks derive both sides with the same code, and rules 7 and 14 keep reading any test file (AC-22, AC-23). `feiten specs` can show an app spec as `deels` when a `Test:` file does not name its AC; the changelog fragment says how to repair it. | n/a |
 | Real test deleted and its `Test:` path marked `(withdrawn)`, id still in a sample elsewhere | not built, so red (AC-18, AC-32); withdraw the AC itself with an ADR | n/a |
 | Template update brings a proposed template spec with its tests | green in the app (AC-35): the app may not change `docs/template/` (`check-core`) | n/a |
 | App moves a template test that a spec in `docs/template/specs/` names | red (AC-18), and the app cannot change that spec: put the test back where the template has it | n/a |
@@ -495,11 +494,10 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   import specifiers of `rails/hooks/lib/ac-dekking.mjs` (new) contain no `node:fs`, `node:child_process` or `scripts/kit`.
 - Against the merge-base: `test/rails/ac-dekking-basis.test.ts` (new), a temporary git repo with `origin/main` per
   case: AC-18, AC-19, AC-21, AC-26, AC-29, AC-33, AC-34 and AC-35; per case also that `.kit/baseline.json` has no new key after `ratchet:update`.
-- `check-roadmap`: `test/rails/check-roadmap-dekking.test.ts` (new), with `roadmapMeldingen` and in-memory sources: AC-24.
 - Role gate: `test/hooks/rolhek-gebouwd-afgeleid.test.ts` (new), per role and per state of the trusted base: AC-20.
 - File tests: `test/rails/gebouwd-zonder-nummer.test.ts`: AC-27 and AC-28; AC-10 to AC-12 and AC-14 stay.
 - Every red fixture from ADR 0104 Consequences has a case: AC loses its test (AC-18), new `status: gebouwd`
-  (AC-19), new marker (AC-21), fully built with a roadmap id without a roadmap change (AC-24), dead path outside an
+  (AC-19), new marker (AC-21), dead path outside an
   AC item of a partly built spec (AC-22); green ones: withdrawn AC without a test (AC-5, AC-18), dead path in a non-built
   AC item (AC-22), old `gebouwd # #<n>` (AC-17, AC-19).
 - Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` and `pnpm gate:fast` green; "Done when" of ADR 0104 via AC-25

@@ -4,6 +4,7 @@ Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-23: only a test file from the `Test:` field of an AC counts (point 1, lesson #1247); a PR that builds a spec does not leave it proposed (point 3, lesson #1138)
+Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): `check-roadmap` and its rule on a spec that is fully built go; the PR closes the issue
 
 Changes [0054](0054-gebouwd-in-de-bouw-pr.md) points 1, 3 and 5, [0080](0080-specarchief-en-bouwvorm.md) points 4, 5 and 6,
 [0062](0062-spec-en-bouw-in-een-pr.md) point 4, [0095](0095-gebouwd-zonder-pr-nummer.md) points 1, 2, 3, 4, 5 and 7,

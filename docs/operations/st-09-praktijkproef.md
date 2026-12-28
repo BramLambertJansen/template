@@ -1,6 +1,6 @@
 # ST-09 — Generic protocol for the field trial
 
-This protocol belongs to [ST-09](../roadmap.md). It holds no chosen app, domain schema, seed data or filled-in
+This protocol belongs to [ST-09](https://github.com/BramLambertJansen/template/blob/d042c0b70/docs/roadmap.md). It holds no chosen app, domain schema, seed data or filled-in
 test results. The owner chooses a small real app; app name, description, scope, fixtures and results belong
 only in the separate app repo. A working setup is the first checkpoint, not the evidence that ST-09 is done.
 
@@ -54,7 +54,7 @@ the app repo, not with sample data in the template. The existing requirements fo
 | ST09-06 | App and template checks stay green | Exact SHA, required gates, build and actual CI output |
 | ST09-07 | Mobile, desktop, keyboard and accessibility | Playwright/axe at 375 and 1280 px, manual focus and keyboard check, and limitations |
 | ST09-08 | Friction is visible from the setup on | Ongoing log of owner tasks, errors, recovery and measured time; generic friction as an issue with label `leerpunt` |
-| ST09-09 | A real template improvement has been brought back and taken over | The chain lesson issue → roadmap item with that issue as its trigger → template PR with a merge commit; conflicts expected beforehand and the actual conflicts |
+| ST09-09 | A real template improvement has been brought back and taken over | The chain lesson issue → template PR with a merge commit; conflicts expected beforehand and the actual conflicts |
 | ST09-10 | The update keeps app functionality, data conventions and settings | The same regression matrix before and after the update on two exact SHAs |
 | ST09-11 | Evidence and follow-up stay findable | Checkpoint reports in the app repo, CI links and template findings as issues with label `leerpunt` |
 
@@ -98,7 +98,7 @@ handover and a question for the next task, not with silent feature work.
 After a follow-up task you record the first user flow and admin action in the required app spec according to ADR 0046.
 Use the existing generator and UI components where they fit; build no second auth mechanism. Scope growth,
 providers and dependencies need their existing decisions. A missing core component goes back to the template;
-do not change `src/core` in the app. Collect evidence and findings per app PR; do not secretly finish other roadmap items.
+do not change `src/core` in the app. Collect evidence and findings per app PR; do not secretly finish other open work.
 
 ### 3. Frozen baseline
 

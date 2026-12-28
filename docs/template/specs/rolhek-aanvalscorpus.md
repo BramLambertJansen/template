@@ -122,7 +122,7 @@ when a state setter precedes it.
 - **Gap per program:** closing it needs a rule per program, such as a program outside the tables of the reader. Such a
   rule may not be added (R-ROLE-10, ADR 0099). There is none now: the list is empty since spec `guard-text-commands`.
   - The gap goes as a row `{ basis, vorm, rol, reden, roadmap }` on the accepted list in `test/hooks/rolhek-aanvalscorpus.ts`.
-    `roadmap` names the item "Known gaps in the role gate" in `docs/roadmap.md`, which gets the form added.
+    `roadmap` names the section "Known gaps in the role gate" in `docs/operations/gate-limits.md`, which gets the form added (ADR 0134).
   - The test requires that every accepted gap is still open. If it is closed, the row must go.
   - No `test.skip`, `test.todo` or `test.fails`.
 
@@ -181,7 +181,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - Every row on the accepted list is still open on the head: for a form AC-2 would be red on it (the command passes,
     or is refused without the fragment of the rule); for a state setter the command passes. A closed gap makes
     the test red, with the message that the row must go.
-  - Every row names a reason and the roadmap item. That the item in `docs/roadmap.md` names the form is checked by the review, not
+  - Every row names a reason and the section "Known gaps in the role gate". That this section of `docs/operations/gate-limits.md` names the form is checked by the review, not
     by this test (no prose test).
   Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
 - **rolhek-aanvalscorpus/AC-6** — Merge queue through `gh`.
@@ -277,7 +277,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   main session asks the owner. It names the command, the alternative and whether it becomes an accepted false positive
   (R-ROLE-11) or an accepted gap.
 - **OV-3 ✅ decided** (owner 2026-11-19) — The forms also include wrappers and interpreters that the per-segment test
-  does not know. A gap that can only be closed with a rule per program goes to the accepted list and the roadmap.
+  does not know. A gap that can only be closed with a rule per program goes to the accepted list and that page.
   Revised by the owner on 27 December 2026 for text given to a shell: `eval`, `bash -c` and `bash <<<` are judged now (spec `guard-text-commands`).
 - **OV-4 ✅ decided** (owner 2026-12-25, lesson #1754) — Only the missing name is added. The gap of AC-9 and `curl -d @file` stay open and
   recorded, and the false positive of AC-8 is accepted.

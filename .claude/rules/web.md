@@ -59,4 +59,4 @@ Lite fixes without a document, other functional UI with a brief; route and roles
 Also in the kit: Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
 related Form fields, Combobox, FormComboboxField, Accordion, List and DescriptionList; findable catalogue examples. The
 current list is in `pnpm check:catalogus` and `node scripts/kit/feiten.mjs componenten`.
-Not yet: screenshot baselines of the catalogue in the Playwright image (roadmap, "Screenshot-baselines van de catalogus").
+Not yet: screenshot baselines of the catalogue in the Playwright image (issue #1886).

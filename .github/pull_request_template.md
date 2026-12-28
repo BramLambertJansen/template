@@ -44,7 +44,7 @@ circumvention, dropped protection and changed existing test: they may not stand 
 
 ## Evidence
 
-- Phase(s) from `docs/roadmap.md` and why:
+- Phase(s) from `docs/dod.md` and why:
 - Acceptance criteria this PR covers (e.g. `notes/AC-1`) and the tests that prove them:
 - For screen work: `ui:check` done for:
 - Changed existing tests, with the reason:

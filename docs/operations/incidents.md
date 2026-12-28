@@ -89,7 +89,7 @@ the app. Did a step on this page not work? Change the page in the same week.
 
 ## Not there yet
 
-- No alert: nobody is told when `ready` fails, a job fails or a browser crashes (roadmap ST-08). Until then someone has to look.
-- No backup and no tried restore in the template (roadmap ST-10a, ADR 0108, still proposed). An app arranges this with its
+- No alert: nobody is told when `ready` fails, a job fails or a browser crashes. Until then someone has to look.
+- No backup and no tried restore in the template (ADR 0108, still proposed). An app arranges this with its
   database provider and puts the way to restore in the table at the top.
 - No maintenance mode, and no command to end all sessions other than rotating `AUTH_SECRET`.

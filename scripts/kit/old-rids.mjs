@@ -20,7 +20,6 @@ const EXCLUDED = Object.freeze([
   'docs/normen-vervallen.md',
   '.kit/rename-map.json',
   '.kit/parser-keywords.json',
-  'docs/roadmap-archief.md',
   'docs/template-changelog.md',
 ]);
 const EXCLUDED_DIRS = Object.freeze(['test/scripts/fixtures/english-conversion/']);
@@ -67,8 +66,6 @@ export function oldRidsViolations(root) {
 
 /** Where the history keeps the old name of a skill (spec deliver); everything else is checked. */
 const SKILL_HISTORY = Object.freeze([
-  'docs/roadmap.md',
-  'docs/roadmap-archief.md',
   'docs/template-changelog.md',
   'docs/english-conversion.md',
   'docs/glossary.md',

@@ -45,7 +45,8 @@ option outside the table is refused for every role.
 is only certain with `cd x && …` without `(` or `)` in the whole command, without a keyword, assignment or launcher before the
 `cd` and not after `||` or a pipe; otherwise the self-loading test and the reviewer's read test check every segment after it in every
 possible directory, above 32 directories as an unknown directory (`naCd`, `uniekeMappen` and `perMap` in `rails/hooks/lib/rolhek.mjs`, spec
-`rolhek-aanvalscorpus`). Write and delete targets (`bashTarget`) still count from the cwd of the payload (see the roadmap).
+`rolhek-aanvalscorpus`). Write and delete targets (`bashTarget`) still count from the cwd of the payload (see "Known gaps in
+the role gate" below).
 A command that a package launcher starts (`pnpm`, `pnpx`, `npx`, `npm exec`, `yarn`, `bunx`, `mise exec`, `coproc`) the
 role gate also judges as that command itself, also behind `xargs` and `find -exec`; a launcher adds nothing else and moves
 no working directory of what follows (`launchedCommands` in `rails/hooks/lib/shell.mjs`, `judgeLaunched` in
@@ -79,13 +80,59 @@ formatting. The same rule covers `node scripts/kit/format-check.mjs --write` (al
 `pnpm format:check --write` (also `run … -- --write`; `wholeRepoFormat` in `rails/hooks/lib/rolhek.mjs`). `pnpm format` runs `scripts/kit/format-check.mjs --write`: the same selection as `pnpm format:check`, so an
 unreadable untracked overlay is skipped and named on stderr while an unreadable tracked file still fails. For cp/mv/ln/install the path check also follows `-t` and `--target-directory`.
 `git update-ref --stdin` (also abbreviated) is refused because the refs to change are not in the command.
-This closes known detours; scripts in the repo and interpreters (`node -e`) stay open, for the main session also `curl -K <bestand>`, as does a copy or link of gh under another name, or a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`); this class comes together with `node_modules/.bin` in a separate rail PR. Also open for the main session: (a) a program outside the launcher table before gh (label, `@file`/`--input`, `gh alias`), (b) xargs with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`), whose option value is read as the command word, and (c) `coreutils --coreutils-prog=env`; (a), (b) and (c) are in `docs/roadmap.md`. A boundary that stops these detours does not
-exist: the agent has the owner's login, so GitHub only stops a mistake (ruleset: a PR with green checks;
-ADR 0093, R-ROLE-10). Sandbox and CI stay necessary for unclassified programs.
+This closes known detours; what stays open stands under "Known gaps in the role gate" below.
 
 With deviating results, compare the Bash version in the output of `test/hooks/shell-glob-klasse-bash.test.ts`. If this
 test fails in CI, look in the log of the test shard concerned (`gate:fast (test-1)` or `gate:fast (test-2)`) on Ubuntu 24.04.
 The same pattern can match other names per Bash version (#626).
+
+## Known gaps in the role gate
+
+The role gate is a safety net, not a boundary (R-ROLE-10 in `docs/framework.md`). What it does not see or reads wrongly
+(`rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`):
+
+For every role:
+
+- Scripts in the repo, `node -e` and other interpreters.
+- `find -exec`/`-execdir`/`-ok`.
+- `sed -n` with the `w` or `e` command, for every role except the reviewer (spec rolhek-lezen, OV-5).
+- Globs in paths (`rm src/api/routes/*.test.ts`, `sed -i … docs/adr/archief/0*.md`).
+- Symlinks and hardlinks (`ln -s test t && rm -rf t/`, `cp -l`).
+- `git checkout <ref> <pad>` without `--`.
+- `git -c core.pager=<cmd>` and other `-c` settings that start a program.
+- `git -C <map>` and `cd x && …` within one command: paths count from the cwd of the payload, as do write and delete
+  targets (`bashTarget`).
+- `awk` with `-f`, a variable target, `system()` or `| "cmd"`, abbreviated long gawk options (`--sour=`, `--fi=`,
+  `--incl=`) and awk output via options
+  (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`).
+- `git restore <map>` and `git checkout -- <map>` for a locally missing folder: the folder rule looks at `isDir`, not at
+  the tracked files below it.
+- An assignment `CLAUDE_CODE_REMOTE=` is not refused: `worktree-install` and `pr:verify --zonder-werkmap` recognise the
+  cloud by this variable and behave differently there, and an agent can set it locally itself.
+
+The write side of these gaps (interpreters, scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) is an
+accepted risk for subagents too (ADR 0091); on a protected path there is the path test of the merge script (ADR 0093).
+
+For the main session:
+
+- `curl -K <bestand>`, a request body from a file (`curl -d @file`), and a GraphQL mutation right behind or with a JSON
+  escape in a `curl` body (`\n`, `\t`, `\u000a`, `\u006d` for a letter; `test/hooks/refused-word-forms.test.ts`) or split
+  by a line continuation (`\` and a newline, in double quotes or between two quoted parts).
+- A copy or link of `gh` under another name, a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`) and
+  `node_modules/.bin`.
+- A program outside the launcher table that starts another command hides that command from the `gh` rules (label,
+  `@file`/`--input`, `gh alias`).
+- `xargs` with a long option or a cluster with a value (`--arg-file F`, `-0a F`, `-rn 1`): the option value is read as the
+  command word (`xargsCall`).
+- `coreutils --coreutils-prog=env`, the same class.
+- A `gh` flag between group and action (`gh pr -b x review 1 --comment`): `ghForbidden` reads group and action by position
+  instead of via `ghCommandWords`.
+
+A refusal of a harmless command: `SHELL_TRICKS` reads no quotes and refuses, for every subagent, a quoted jq filter with
+` . ` (`select(. != null)` with `gh api`, spec rolhek-lezen/AC-21).
+
+A boundary that stops these detours does not exist: the agent has the owner's login, so GitHub only stops a mistake
+(ruleset: a PR with green checks; ADR 0093). Sandbox and CI stay necessary for unclassified programs.
 
 ## Known limitations
 

@@ -92,12 +92,10 @@ When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 - **Derived facts calls.** Per scenario, the output of the `feiten.mjs` calls that the scenario files
   prescribe counts: injections and the step "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); for `nieuwe-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.
-- **Ceilings in `feiten.mjs`.** `specs` shows open specs, `adr` the proposed and the ten newest accepted, `fase` everything
-  under "Now" and five under "Next", each with a count line (`scripts/kit/feiten-tekst.mjs`); `--alle` shows everything.
+- **Ceilings in `feiten.mjs`.** `specs` shows open specs, `adr` the proposed and the ten newest accepted, each with a
+  count line (`scripts/kit/feiten-tekst.mjs`); `--alle` shows everything.
 - **On the PR.** `ratchet` and `leespad` write to the summary of the CI job (`scripts/kit/samenvatting.mjs`); the
   skill `deliver` puts the "let op" lines in the PR description.
-- **Recalibrate.** If a PR closes a phase, `check:roadmap` demands under `### Fase <n>` in `docs/roadmap-archief.md` a line
-  `Herijking fase <n>: <datum>, leespad <n> KB, trend <uitslag>` (`scripts/kit/roadmap-herijking.mjs`, R-DOC-08).
 
 `weigeringen` is an upper bound: a received `PermissionDenied` counts, as does a `PreToolUse` with an ID for which no
 `PostToolUse` or `PostToolUseFailure` with the same ID has been registered yet. Both for the same ID count together

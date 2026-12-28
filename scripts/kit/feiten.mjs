@@ -9,7 +9,7 @@
 //        words stay as typed (spec code-map, code-map.mjs).
 // English sections, `path`, `chapter` and `--all` read as the Dutch ones (english-conversion-expand/AC-19, D2).
 // Without a section everything; every role asks in step 1 of its agent file only for what it needs (.claude/agents/*.md).
-// `specs`, `adr` and `fase` show a capped list with a count line by default; `--alle` shows everything (meting-stuurt/AC-5).
+// `specs` and `adr` show a capped list with a count line by default; `--alle` shows everything (meting-stuurt/AC-5).
 // The sections are in feiten-secties.mjs, rendering and filters in feiten-tekst.mjs; this file is only the CLI.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

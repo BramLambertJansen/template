@@ -541,7 +541,7 @@ Deel D — spec and ADR document words
 
 Deel E — roadmap and facts
 
-- **english-conversion-expand/AC-14** — Given a roadmap with the English headings `Now`, `Next`, `Parked` and
+- **english-conversion-expand/AC-14** — Withdrawn by ADR 0134 (the readers of the roadmap are gone). Was: given a roadmap with the English headings `Now`, `Next`, `Parked` and
   `Decisions`, items with `back when:`, `trigger:` at the start of a line (a continuation line of an item included) or
   list item, `phase <n>`, `phase <n>, part <n>`, `from phase <n>`, `ongoing` and `as of <YYYY-MM-DD>`, when
   `check-roadmap`, `feiten-tekst` and `roadmap-herijking` run, then each gives the same result as for the Dutch
@@ -549,16 +549,15 @@ Deel E — roadmap and facts
   dated state prose only at the start of a line or list item or right after a label such as `State:` (D9: `valid as
   of <date>` in a sentence is prose), while Dutch `stand <date>` stays dated anywhere in a line; `trigger:` and `back when:`
   in the middle of a sentence, a bare `part <n>` and any other order than `phase <n>, part <n>` are no keywords, while
-  a bare Dutch `stuk <n>` keeps its meaning (phase 1). The patterns live in `scripts/kit/roadmap-words.mjs`. Test:
-  `test/scripts/expand-roadmap.test.ts`
-- **english-conversion-expand/AC-15** — Given `docs/roadmap.md` copied with `g2Copy` for the deel E concepts (a bare
+  a bare Dutch `stuk <n>` keeps its meaning (phase 1). The patterns lived in `scripts/kit/roadmap-words.mjs` (withdrawn).
+- **english-conversion-expand/AC-15** — Withdrawn by ADR 0134 (the readers of the roadmap are gone). Was: given `docs/roadmap.md` copied with `g2Copy` for the deel E concepts (a bare
   `stuk <n>` stays Dutch in the copy, form `roadmapRef`), when `check-roadmap` (R1, R4 and the `[x]` rule),
   `roadmap-herijking` (`openPerFase`) and `feiten-tekst` (`fase`) run in the three runs of Edge cases "Double run",
-  then each gives the same verdict as Dutch against Dutch. Test: `test/scripts/expand-roadmap.test.ts`
-- **english-conversion-expand/AC-39** — Given a roadmap with both `## Nu` and `## Now` (or another pair of
+  then each gives the same verdict as Dutch against Dutch.
+- **english-conversion-expand/AC-39** — Withdrawn by ADR 0134 (the readers of the roadmap are gone). Was: given a roadmap with both `## Nu` and `## Now` (or another pair of
   `roadmapHeading`), when `check-roadmap` runs, then it is an error with `docs/roadmap.md: heading "## Nu" and "## Now"
   both present` (key `roadmap:kop-dubbel:<Dutch heading>`), one per pair, and no first match wins. One heading twice in
-  one language has no rule today and gets none here. Test: `test/scripts/expand-roadmap.test.ts`
+  one language has no rule today and gets none here.
 - **english-conversion-expand/AC-41** — Given a concept with `variants`, when `canonical`, `alternation`, `g2Copy` and
   `bilingual-table` run, then `canonical` maps the variant to the Dutch word, `alternation` matches it, `g2Copy` never
   writes it, it needs no glossary row, and a variant whose English is no pair of the concept is red. Test:
@@ -700,7 +699,7 @@ Deel K — R-ids
   prefix in state `planned` the English id is undefined. Test: `test/scripts/expand-rids.test.ts`
 - **english-conversion-expand/AC-29** — Given a prefix in state `both` or `new-only`, when a line added against the
   merge-base cites the old id outside `docs/normen-vervallen.md`, `.kit/rename-map.json`, `.kit/parser-keywords.json`,
-  `test/scripts/fixtures/english-conversion/**`, `docs/roadmap-archief.md` and
+  `test/scripts/fixtures/english-conversion/**` and
   `docs/template-changelog.md`, then the strict channel `old-rids` (`oldRidsViolations(root)` in
   `scripts/kit/old-rids.mjs`) is red with `<file>:<line>: old R-id <old id>, use <new id>`; `R-WERK-7a` is an old id
   reported whole and `R-WERKX-1` is no hit. The checks run in this order: outside the template it returns nothing;

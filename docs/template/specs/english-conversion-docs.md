@@ -391,11 +391,10 @@ Deel O to W — the other docs
 - **english-conversion-docs/AC-18** — Withdrawn by ADR 0132 (the part tests went). Was: Given the UI docs at the head, when the part test runs, then each has a verbatim
   file that lists only UI strings and quoted Dutch names, and its headings are English. Test:
   `test/docs/english-docs-ui.test.ts`
-- **english-conversion-docs/AC-19** — Given `docs/roadmap.md` at the head, when the tests run, then its headings are
+- **english-conversion-docs/AC-19** — Withdrawn by ADR 0134 (the roadmap is gone). Was: given `docs/roadmap.md` at the head, when the tests run, then its headings are
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
-  leespad test replaces the English `## Next` heading. Test:
-  `test/rails/meting-stuurt-leespad.test.ts`
+  leespad test replaces the English `## Next` heading.
 - **english-conversion-docs/AC-20** — Withdrawn by ADR 0132 (the part tests went). Was: Given `docs/roadmap-archief.md` at the head, when the part test runs, then a
   section `## Summary (English)` of at most 15 lines follows the title, the detector classes none of its units as Dutch,
   the rest of the file is byte-equal to the base (hash re-pinned on 2026-12-18), and the summary holds no `### Fase`

@@ -200,7 +200,7 @@ channel `old-skills`. This is the smallest place: the map, the kind `skill` and 
 - For every `skill` row in state `new-only` it reads all tracked text files, not only added lines, and refuses the old name in four forms: `skills/<old>`; the code span `` `<old>` `` or `` `/<old>` ``, also with escaped
   backticks; `skill <old>` or `skills <old>`, also with a capital S; and the name alone in quotes (`'<old>'`, `"<old>"`), as code and JSON hold it. A longer name (`<old>-x`) is no hit, nor is the bare word: some old names are ordinary Dutch words.
 - Message: `` <file>:<line>: the skill `opleveren` is now `deliver` ``.
-- History keeps the old name: `docs/template/`, `docs/plans/`, `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/roadmap.md`, `docs/roadmap-archief.md`, `docs/english-conversion.md`,
+- History keeps the old name: `docs/template/`, `docs/plans/`, `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/english-conversion.md`,
   `docs/glossary.md`, `docs/normen-vervallen.md`, `.kit/rename-map.json` and `test/`. Everything else is checked, so a new folder is too.
 - Only in the template, as the other channels on names. Nothing happens when someone types the old name: the role gate names no skill, its matcher does not see the Skill tool, and `.claude/settings.json` does not change.
 

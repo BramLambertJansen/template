@@ -1,4 +1,4 @@
-# CodeQL (framework §6, roadmap part 4): static analysis of the TypeScript and the workflows, on every PR, on main and
+# CodeQL (framework §6): static analysis of the TypeScript and the workflows, on every PR, on main and
 # weekly (new queries also hit code that does not change). Free for public repos; a private app needs
 # GitHub Advanced Security or switches this workflow off (ADR per app). Actions on full SHA; Renovate updates them.
 name: codeql

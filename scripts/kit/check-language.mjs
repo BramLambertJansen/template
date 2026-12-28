@@ -30,7 +30,6 @@ import { inTemplate } from './template-release.mjs';
 export const EXCEPTIONS = Object.freeze(
   [
     { path: 'docs/reviews/', presentOnBase: false },
-    { path: 'docs/roadmap-archief.md', presentOnBase: false },
     { path: 'docs/glossary.md', presentOnBase: false },
     { path: 'test/scripts/fixtures/english-conversion/', presentOnBase: false },
     { path: '.kit/rename-map.json', presentOnBase: false },

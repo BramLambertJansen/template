@@ -1,5 +1,5 @@
 // Read-only check of the ruleset `main` and the repo settings on GitHub (spec
-// docs/template/specs/nieuwe-app-script.md, behaviour 7, OV-8): the start of scripts/check-github.mjs from roadmap ST-01.
+// docs/template/specs/nieuwe-app-script.md, behaviour 7, OV-8): the start of scripts/check-github.mjs from ST-01.
 // `controleerRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `controleerInstellingen`
 // against playbook 6.2 (docs/nieuwe-app.md). Both return a list `{ code, details }` (empty = equal); `details` are
 // names (field, rule type, check name or endpoint), never a value from a response. No texts of its own: the caller
