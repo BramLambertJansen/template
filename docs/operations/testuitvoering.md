@@ -55,6 +55,28 @@ Integration tests hash passwords with the cheap `testPasswordHashing` (`src/core
 `test/auth/harness.ts`; spec `test-password-hashing`); the real Better Auth cost is covered by AC-1 in
 `test/auth/password-hashing.int.test.ts`.
 
+## A red check on a migration
+
+`check:migrations` runs in `gate:fast`, `check:snapshot` in `gate:slow`.
+
+| Check and message | Cause | Do |
+|---|---|---|
+| `check:migrations`: "not later than the newest existing version" | A migration that is not merged yet is older than a migration that is already on `main` | Give it a new timestamp (rename the file), `pnpm db:generate`, commit |
+| `check:migrations`: "…, or a reason directly above the statement: -- unsafe-ok(…)" (or "this unsafe-ok covers nothing") | A migration that is not merged yet would lock or lose data in a filled database (spec migration-safety) | Write the safe form that the message names, or give a reason directly above the statement: `-- unsafe-ok(<rule>): <reason>`; then `pnpm db:generate`, commit |
+| `check:migrations`: "changed" or "deleted" | A committed migration was changed, for example while resolving conflicts | Put it back as on `origin/main`; a change is a new migration |
+| `check:migrations`: "kept for the kit" or "is a name of the kit" | A migration takes a name (`kit_` or one of `scripts/kit/kit-names.json`) or a version (60 to 99) of the kit (spec kit-names) | Give it another name or a new timestamp |
+| `check:migrations` on `main` after the merge: "fix it with a new migration" | A migration arrived on `main` after a newer one (a PR that was green against an older `main`) | Do not rename; write a new migration that records the intended end result |
+| `check:snapshot` | The generated schema is behind the migrations | `pnpm db:generate` and commit; never edit by hand |
+| `check:snapshot`: "the build in version order fails" | A migration fails on a fresh database, for example one that is already on `main`, because an older migration now runs before it; or the runner itself failed, for example on an image | Take the first error in the runner output as the starting point. If the failing migration is not on `main` yet, repair it. Otherwise leave the PR open until the cause has a fix that can be carried out |
+| `check:snapshot`: "in order of arrival … the schema differs" | An added migration is older than an existing one and both touch the same object: production, where the older one runs after the newer one, gets a different schema than a fresh database | Do not rename or change the named migration; write a new migration that records the intended end result, then `pnpm db:generate` |
+| `check:snapshot`: "the build in order of arrival fails" | As above, but the older migration fails after the newer one: dbmate stops there, also in production, and reaches no later migration | A new migration at the end does not help here. Take the first error in the runner output as the starting point. If the failing migration is not on `main` yet, give it a newer timestamp. Otherwise leave the PR open until the cause has a fix that can be carried out (leerpunt #810) |
+| dbmate `permission denied for database app` | Run as the wrong role | Only through `pnpm db:migrate` / `scripts/db-migrate.sh` (uses `MIGRATOR_DATABASE_URL`) |
+
+A migration that is older than a migration a database has already applied runs there after that newer one, and on a fresh
+database before it. `check:snapshot` proves that the order makes no difference for the schema: it also builds the schema in
+order of arrival and compares the two dumps (`scripts/check-snapshot.sh`). Rows that a migration inserts or updates fall
+outside that comparison; check such a migration for that yourself.
+
 ## Temporary directories per run
 
 Each Vitest run gets one own root directory `vitest-run-*` under the caller's tmpdir (`vitest.config.ts:20`,

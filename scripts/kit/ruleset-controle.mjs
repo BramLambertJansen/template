@@ -5,9 +5,8 @@
 // against docs/app-naslag.md, "Ruleset and repo settings". Both return a list `{ code, details }` (empty = equal);
 // `details` are names (field, rule type, check name or endpoint), never a value from a response. The texts per finding
 // belong to the command line below.
-// `gh` is injected with the shape of `voer()` in scripts/kit/nieuwe-app.mjs, `(args) => { ok, stdout, stderr }`, and is
-// only called as `api <endpoint>`; never an exception on a gh error or invalid JSON. Only `node:` modules, so that
-// scripts/kit/nieuwe-app.mjs can load it on its own; an import runs nothing. Tested in
+// `gh` is injected, `(args) => { ok, stdout, stderr }`, and is only called as `api <endpoint>`; never an exception on
+// a gh error or invalid JSON. Only `node:` modules (nieuwe-app-script/AC-19); an import runs nothing. Tested in
 // test/scripts/ruleset-controle.test.ts and test/scripts/ruleset-check-cli.test.ts.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

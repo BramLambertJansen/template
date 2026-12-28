@@ -7,7 +7,7 @@ paths:
 
 Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
-- **R-LAYER-01** Zones: `src/core/{api,web,shared}` is template (in an app only through a template merge), including the account module in `account/` of each; app code in `src/{api,web,shared}` (0040, 0124)
+- **R-LAYER-01** Zones: `src/core/{api,web,shared}` is template (in an app only through `kit:update`), including the account module in `account/` of each; app code in `src/{api,web,shared}` (0040, 0124)
 - **R-ARCH-07** `check-core` makes a change of `src/core/` in an app fail except a trusted template merge; mandatory in the app ruleset. Known gap: a merge with an older template commit can revert or erase core (0040)
 - **R-REPO-03** The path table `paden` (`.claude/gates.json`, in an app extended with the optional app file gates.app.json next to it, which only adds or tightens) has two separate axes, each with its own term: a **gate path** has write `gate` or higher, the role gate reports or refuses the write per role (R-ROLE-01, R-ROLE-02, R-WORK-10); on an **owner path** the owner merges, `pnpm pr:merge` refuses (R-REPO-01); so `src/shared/permissions.ts` is no gate path but in the template it is an owner path; "protected path" is no longer a term; per path: `feiten.mjs pad <pad>` (write, decision, merge); do not edit generated files or `.env*` (0046, 0093)
 - **R-LAYER-02** App imports core, core never app; core gets app input as an argument from the composition root (`src/api/app.ts`, `src/api/kit.ts`, `src/api/server.ts`, `src/shared/account.ts`, `src/web/lib/api.ts`, `src/web/lib/account.ts`); the app zone holds configuration and registrations, no coupling between core parts (`runServer` in `src/core/api/server.ts` does that); no global registration or singleton (0040, 0124)
@@ -17,7 +17,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
 How (not a norm):
 
-- Core updates in an app through the merge of a `template-v` tag (R-LAYER-01); `check-core` is a job in `guard.yml` (`scripts/kit/check-core.mjs`) and is off in the template itself. In the template `src/core/**` is a gate path and an owner path: the owner merges (R-REPO-03).
+- Core updates in an app through `kit:update` (R-LAYER-01); `check-core` is a job in `guard.yml` (`scripts/kit/check-core.mjs`) and is off in the template itself. In the template `src/core/**` is a gate path and an owner path: the owner merges (R-REPO-03).
 - `src/shared` is app code, so core does not import from it (R-LAYER-02). Extension points: permissions, error codes, limits, env, component variants.
 - `roleLabels` is in `src/web/copy/ui.ts`; TypeScript enforces the seed account and the name, the dev role switcher then shows the role by itself.
 

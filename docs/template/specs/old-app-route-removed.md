@@ -128,7 +128,7 @@ Usage: node scripts/kit/ruleset-controle.mjs
 
 - PR 3, R-LAYER-01, also in `.claude/rules/core.md`: "in an app only through a template merge" becomes "in an app only through `kit:update`". The first line under "How" there becomes "Core updates in an app through `kit:update` (R-LAYER-01);". R-ARCH-07 stays with `check-core` (OV-1).
 - PR 3, R-REPO-04: "An app starts from a release of the starter and takes over a newer one with `kit:update`, through a PR (0133); normal PRs squash (0040)".
-- PR 3, "Template updates to an app": "An app takes over a newer kit with `kit:update` on a branch through a PR (R-REPO-04); the notes are in its `.kit/release-notes.md`;" and then the existing part on lessons.
+- PR 3, "Template updates to an app": "An app takes over a newer kit with `kit:update` on a branch through a PR (R-REPO-04), which also brings the release notes;" (no path: that file exists only in an app, and check-docs checks paths) and then the existing part on lessons.
 - PR 5, R-PROV-04: `app:init` becomes `check:new-resource`; the same in step 3 of the major checklist in `.github/pull_request_template.md`.
 
 **`.github/ISSUE_TEMPLATE/leerpunt.yml`**, `template_sha` (PR 3, with `test/rails/leerpunt-sjabloon.test.ts`): "The commit in .kit/owned.json of the app, or unknown for a trial; in the template itself: HEAD."

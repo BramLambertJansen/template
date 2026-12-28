@@ -1627,13 +1627,8 @@
       "class": "document"
     },
     {
-      "literal": " (docs/nieuwe-app.md, 6.2)",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "GEEN_RULESET",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
@@ -1663,33 +1658,23 @@
     },
     {
       "literal": "REGELS",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
       "literal": "RULESETS_NIET_BESCHIKBAAR",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
       "literal": "RULESET_NIET_ACTIEF",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
       "literal": "START-NIEUWE-APP.md",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
-    },
-    {
-      "literal": "beschrijving",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "controleer",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
     },
     {
       "literal": "db-bewijs",
@@ -1708,12 +1693,7 @@
     },
     {
       "literal": "koppel",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "main-vorm",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -1738,8 +1718,8 @@
     },
     {
       "literal": "repo-instellingen",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
     },
     {
       "literal": "uitslag",
@@ -1748,7 +1728,12 @@
     },
     {
       "literal": "werkmap",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap",
+      "file": "scripts/kit/pnpm-installeer.mjs",
       "class": "document"
     },
     {
@@ -1783,11 +1768,6 @@
     },
     {
       "literal": "fout",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "werkmap",
       "file": "scripts/kit/pnpm-installeer.mjs",
       "class": "document"
     },
@@ -1859,16 +1839,6 @@
     {
       "literal": "sinds",
       "file": "scripts/kit/reviewpakket.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "REGELS",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "RULESET_NIET_ACTIEF",
-      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
@@ -2037,32 +2007,17 @@
       "class": "document"
     },
     {
-      "literal": "INSTELLINGEN_ONLEESBAAR",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
       "literal": "MERGE_METHODEN",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
       "literal": "RULESET_ONLEESBAAR",
-      "file": "scripts/kit/nieuwe-app.mjs",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
       "literal": "SHA_PINNING_ONBEKEND",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "WORKFLOW_RECHTEN",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "MERGE_METHODEN",
       "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
@@ -2102,11 +2057,6 @@
       "class": "cli"
     },
     {
-      "literal": "RULESET_ONLEESBAAR",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
       "literal": "deels",
       "file": "rails/hooks/lib/ac-dekking.mjs",
       "class": "document"
@@ -2135,11 +2085,6 @@
       "literal": "soort",
       "file": "rails/hooks/lib/testvoorwaarde.mjs",
       "class": "github"
-    },
-    {
-      "literal": "onbekend",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
     },
     {
       "literal": "voorReview",
@@ -2235,21 +2180,6 @@
       "literal": "./recepten.mjs",
       "file": "scripts/kit/recept-rolhek.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "GEEN_RULESET",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "RULESETS_NIET_BESCHIKBAAR",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "SHA_PINNING_ONBEKEND",
-      "file": "scripts/kit/ruleset-controle.mjs",
-      "class": "document"
     },
     {
       "literal": "werkmap",
@@ -2892,17 +2822,7 @@
       "class": "document"
     },
     {
-      "literal": "koppel",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "poorten",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "repo-instellingen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2932,24 +2852,9 @@
       "class": "document"
     },
     {
-      "literal": "werkmap",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "ontwerp-meten.mjs",
       "file": "scripts/kit/ontwerp-meten.mjs",
       "class": "document"
-    },
-    {
-      "literal": "--beschrijving",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "--controleer",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "cli"
     },
     {
       "literal": "--zichtbaarheid",
