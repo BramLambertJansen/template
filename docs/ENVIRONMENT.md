@@ -18,6 +18,9 @@ One environment for all repos from the template, once per account:
 3. From now on, choose that environment for every session, for this repo and for every app from the template.
 4. Start every session with one repo, so that the hooks and permission rules from `.claude/settings.json` apply.
 
+The same environment serves an app made from the starter: it holds its own `scripts/cloud-setup.sh`, derived from the one
+here (`scripts/kit/starter-overlays.mjs`, `deriveCloudSetupOverlay`).
+
 To shrink the fixed load of every session ([measurement](operations/token-baseline.md)):
 
 - `permissions.deny` refuses the servers `claude-artifacts` and `Claude_Docs`: Claude cannot make artifacts or Claude Docs in this project.

@@ -63,7 +63,7 @@ Remaining risk, stated plainly:
 
 ## Setup (owner, once)
 
-Every new clone first runs `scripts/bootstrap.sh`: toolchain, packages and the git hooks of `lefthook.yml`.
+Every new clone first runs `scripts/bootstrap.sh`: toolchain, packages and the git hooks of `lefthook.yml`. In a cloud session the environment runs `scripts/cloud-setup.sh` instead (`README.md`).
 
 1. Fill `@OWNER` and the money paths in `.github/CODEOWNERS`; merge that through the first PR. The accounts named there are also the only ones that can ask an
    agent for something in an issue, PR or comment.
