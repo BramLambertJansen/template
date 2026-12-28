@@ -17,9 +17,9 @@ for all three routes unless a column says otherwise. The table only points the w
 | --- | --- | --- | --- | --- |
 | 1. Make a branch | From a fresh `main` | The same | The same | [Starting new work](#starting-new-work) |
 | 2. Write down what gets built | No document: the task says it | A brief (skill `spec`); the `reviewer` reads it before the build | A spec by the `architect`; the `reviewer` reads it before the build | [Routes and mini spec](#routes-and-mini-spec-adr-0046) |
-| 3. Test and build | The main session; first a failing test when behavior changes | The `developer`, failing tests first | The `tester` writes the tests, then the `developer` builds | [Targeted feedback](#targeted-feedback-the-full-gate-in-pre-push-and-ci) |
+| 3. Test and build | The main session; first a failing test when behavior changes | The `developer`, failing tests first | The `tester` writes the tests (not on `words only`), then the `developer` builds | [Targeted feedback](#targeted-feedback-the-full-gate-in-pre-push-and-ci) |
 | 4. Run what fits and commit | Database, screen and snapshot checks where the change touches them | The same | The same | [Development and runner checks](#development-and-runner-checks) |
-| 5. Review | A fresh `reviewer` | A fresh `reviewer`, with the brief as reviewed and as it is now | Two extra readers and the skill `security-review`, then a fresh `reviewer` | [Review](#review) |
+| 5. Review | A fresh `reviewer` | A fresh `reviewer`, with the brief as reviewed and as it is now | Two extra readers (not on `words only`) and the skill `security-review`, then a fresh `reviewer` | [Review](#review) |
 | 6. Write the PR text | Result, scope and evidence, with the measurements, the retro and the answers of the reviewer under `## Signals` | The same, with the brief under `## Spec` | The same, with the spec under `## Spec` | [Metingen lezen](#metingen-lezen) |
 | 7. Push, open the PR and wait for CI | The main session | The same | The same | [Finishing the PR and statuses](#finishing-the-pr-and-statuses) |
 | 8. Land | The main session, or the owner on an owner path, a changed status line or a PR that only moves pins | The same, but the owner when behavior is added or changed | Always the owner | [Finishing the PR and statuses](#finishing-the-pr-and-statuses) |

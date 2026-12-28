@@ -17,12 +17,12 @@ An ultra change is `words only` when the whole diff changes nothing but:
 
 - the words of a message, comment or description that already stands there and that no code reads: no condition, pattern, parser or other script depends on them, and a message does not send the reader another way than before; or
 - one number or version that already stands there, when no check, limit or right gets looser by it; and
-- with it: new tests, existing assertions that only follow the new words or number, the changelog, and docs that change no rule or instruction.
+- with it: new tests, existing assertions that only follow the new words or number, the changelog, the spec of this change, and docs that change no other rule or instruction.
 
 It is not when anything else changes: a condition, a pattern, a list of what is allowed or refused, an order, a setting, a step that comes or goes, a rule or instruction for people or agents, a test that is removed, skipped or loosened, or anything about login, rights, data isolation, money or a dependency.
 
 Then there is no separate tester and there are no extra readers: the builder writes the failing test first, as on full. The spec and its review, the reviewer, the skill `security-review` and the landing by the owner stay.
-The main session writes `words only` in the reason of the route line, and the handover to the reviewer says so. The reviewer checks it on the real diff; in doubt, or when a later commit goes beyond it, the tester's part and both readers still come before the approval.
+The main session writes `words only` in the reason of the route line, and the handover to the builder and to the reviewer says so. The reviewer checks it on the real diff; in doubt, or when a later commit goes beyond it, the tester's part and both readers still come before the approval.
 
 ## Sources
 
