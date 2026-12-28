@@ -62,7 +62,7 @@ address ends everything that was open on the account before it: other sessions, 
 - **`disabledPaths` added** (404, a test per path): `/update-user`, `/update-session`, `/list-sessions`, `/revoke-session`, `/revoke-sessions`,
   `/revoke-other-sessions`, `/send-verification-email` (anonymous: once `sendVerificationEmail` exists it mails every account with `emailVerified =
   false`, so every invitation) and `/verify-email` (GET; confirming goes via the own POST route). No new plugin (core of Better Auth 1.7.7).
-- **Open and closed endpoints of Better Auth** (ticket 35, better-auth 1.7.30). Better Auth also registers endpoints the template does not use, and an update can add one. A
+- **Open and closed endpoints of Better Auth** (ticket 35, better-auth 1.7.31). Better Auth also registers endpoints the template does not use, and an update can add one. A
   test compares what is registered (every entry of `auth.api` with a `path`, per method) with two lists: `OPEN_ENDPOINTS`, next to `DISABLED_PATHS` in
   `src/core/api/auth/options.ts`, and the closed ones. Neither list may miss an endpoint or name one that no longer exists.
   - **Open**, verbatim: `GET /get-session`, `POST /get-session`, `POST /sign-out`, `POST /sign-in/email`, `POST /reset-password`, `POST /change-email`,
@@ -74,7 +74,7 @@ address ends everything that was open on the account before it: other sessions, 
   - No code in `src`, `scripts`, `test` or `e2e` uses a newly closed path. `/verify-password` lets a session guess its own password without the rules of `/change-password`.
     The redirects to `/error` come only from endpoints that are closed as well.
   - **`/ok` is no health check:** that is `GET /api/health` (`Dockerfile`, `HEALTHCHECK`). A host that probes `/api/auth/ok` gets a 404; the changelog names it.
-  - **One exception:** `/two-factor/view-backup-codes` stays in `DISABLED_PATHS` (ADR 0113) although better-auth 1.7.30 registers it without a path (server-only).
+  - **One exception:** `/two-factor/view-backup-codes` stays in `DISABLED_PATHS` (ADR 0113) although better-auth 1.7.31 registers it without a path (server-only).
     If an update gives it a path again, it is closed at once.
   - Internal calls through `auth.api.*` keep working, as now with `/request-password-reset`.
 - `SessionInfo` in `src/core/api/auth/auth.ts` gets `sessionId`, so that a route knows which session is "this" one.
