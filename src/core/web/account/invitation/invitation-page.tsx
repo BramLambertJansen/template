@@ -1,6 +1,5 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { newPasswordInput } from '../../../shared/account/schemas.ts';
 import { createAuthApi } from '../../lib/auth.ts';
 import { CenteredCard } from '../../ui/centered-card.tsx';
 import { useErrorText } from '../../ui/error-texts.tsx';
@@ -9,6 +8,7 @@ import { Notice } from '../../ui/notice.tsx';
 import { PasswordInput } from '../../ui/password-input.tsx';
 import { useAccount } from '../provider.tsx';
 import { invitationSearch } from './search.ts';
+import { useAccountSchemas } from '../use-account-schemas.ts';
 
 // Accept invitation (spec accounts/AC-6): set a password with the token from the mail, then to the login screen with the
 // confirmation. Expired, used or unknown token: one message (INVITATION_INVALID). Through a reset link (kind 'reset',
@@ -19,6 +19,7 @@ export function InvitationPage(): ReactNode {
   const { texts, loginHref } = useAccount();
   const errorText = useErrorText();
   const navigate = useNavigate();
+  const { newPasswordInput } = useAccountSchemas();
   const form = useZodForm(newPasswordInput, { wachtwoord: '', herhaal: '' });
   const reset = soort === 'reset';
   const title = reset ? texts.invitation.resetTitle : texts.invitation.title;

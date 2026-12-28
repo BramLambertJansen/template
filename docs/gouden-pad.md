@@ -30,7 +30,8 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      `src/web/features/<naam>/queries.ts`, `src/web/features/<naam>/<naam>-page.tsx`, `src/web/routes/_app/<naam>.tsx`
      (and `src/web/routeTree.gen.ts` regenerated);
    - changed: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (created if it is missing) and `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
-     (page size), `src/web/copy/ui.ts` (texts, to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
+     (page size), `src/web/copy/ui.ts` (texts in the language of `APP_LANGUAGE` in `src/shared/app.ts`, Dutch without it;
+     to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
      `src/shared/permissions.ts` (`<naam>:read` and `<naam>:write`) and `src/api/app.ts` (the routes); those two are no longer a
      gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
      `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);

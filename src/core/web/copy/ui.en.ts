@@ -18,6 +18,9 @@ export const uiTextsEn = {
   // Empty DataTable and Gallery without their own emptyContent; ListToolbar: clear all filters and the search term.
   noResults: 'No results.',
   clearFilters: 'Clear filters',
+  // ListToolbar with showActiveFilters: the list of chips, and the button that removes a filter or the search term.
+  activeFilters: 'Active filters',
+  removeFilter: (name: string) => `Remove ${name}`,
   // AsyncView: loading the next page of an infinite list failed; the loaded rows stay in place.
   loadMoreFailed: 'Could not load more.',
   // AsyncView: a background refresh failed; the content stays.

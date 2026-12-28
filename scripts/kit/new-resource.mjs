@@ -17,6 +17,7 @@ import { unpluginRouterGeneratorFactory } from '@tanstack/router-plugin';
 import * as prettier from 'prettier';
 import ts from 'typescript';
 import { roles } from '../../src/shared/roles.ts';
+import { UI_LANGUAGES } from '../../src/core/shared/language.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const TEMPLATES = path.join(import.meta.dirname, 'templates');
@@ -123,6 +124,8 @@ function leesAls(root, pad) {
 
 const KIT_PERMISSIONS = 'src/core/shared/permissions.ts';
 const KIT_COPY = 'src/core/web/copy';
+const APP_COPY = 'src/web/copy';
+const APP_FILE = 'src/shared/app.ts';
 
 /**
  * The names the kit has for this resource: its permissions and its text groups, in every file of src/core/web/copy
@@ -155,6 +158,20 @@ function kitTeksten(root, n) {
 }
 
 /**
+ * A text group of the app with this name, in ui.ts or in a language file next to it (spec ui-language).
+ * @param {string} root
+ * @param {Namen} n
+ * @returns {string[]}
+ */
+function appTeksten(root, n) {
+  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm');
+  const bestanden = readdirSync(path.join(root, APP_COPY)).filter(
+    (file) => file === 'ui.ts' || UI_LANGUAGES.some((taal) => file.endsWith(`.${taal}.ts`)),
+  );
+  return bestanden.some((file) => groep.test(lees(root, `${APP_COPY}/${file}`))) ? [`teksten copy.${n.naamCamel}`] : [];
+}
+
+/**
  * What already exists and clashes; empty when the name is free.
  * @param {string} root
  * @param {Namen} n
@@ -171,9 +188,7 @@ export function botsingen(root, n) {
   ].filter((pad) => existsSync(path.join(root, pad)));
   const permissies = lees(root, 'src/shared/permissions.ts').includes(`'${n.naam}:`) ? [`permissie ${n.naam}:*`] : [];
   const kit = kitNamen(root, n);
-  const tekst = new RegExp(`^  ${n.naamCamel}: `, 'm').test(lees(root, 'src/web/copy/ui.ts'))
-    ? [`teksten copy.${n.naamCamel}`]
-    : [];
+  const tekst = appTeksten(root, n);
   const tabel = new RegExp(`\\b(?:table|view)\\s+(?:public|app)\\.${n.tabel}\\b`, 'i');
   const migraties = readdirSync(path.join(root, 'db/migrations'))
     .filter((bestand) => tabel.test(lees(root, `db/migrations/${bestand}`)))
@@ -336,13 +351,37 @@ function limits(root, n) {
   return breidLijstUit(bestand(metConstante, pad), /export const APP_LIMITS = \{([^}]*)\} as const;/, constante);
 }
 
+/**
+ * The language of the texts: APP_LANGUAGE in src/shared/app.ts (spec ui-language). Dutch without that constant, as in an
+ * app from before it.
+ * @param {string} root
+ * @returns {import('../../src/core/shared/language.ts').UiLanguage}
+ */
+function appTaal(root) {
+  const bron = ts.createSourceFile(APP_FILE, leesAls(root, APP_FILE) ?? '', ts.ScriptTarget.Latest, true);
+  const declaratie = bron.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => [...statement.declarationList.declarations])
+    .find(({ name }) => ts.isIdentifier(name) && name.text === 'APP_LANGUAGE');
+  if (declaratie === undefined) return 'nl';
+  let waarde = declaratie.initializer;
+  while (waarde !== undefined && (ts.isAsExpression(waarde) || ts.isSatisfiesExpression(waarde)))
+    waarde = waarde.expression;
+  const tekst = waarde !== undefined && ts.isStringLiteral(waarde) ? waarde.text : undefined;
+  const taal = UI_LANGUAGES.find((bekend) => bekend === tekst);
+  if (taal !== undefined) return taal;
+  throw new NewResourceError(
+    `${APP_FILE}: APP_LANGUAGE is not 'en' or 'nl'; the generator has no texts for it, add the resource yourself`,
+  );
+}
+
 /** @param {string} root @param {Namen} n */
 function copyUi(root, n) {
-  const pad = 'src/web/copy/ui.ts';
+  const pad = `${APP_COPY}/ui.ts`;
   return voegIn(
     bestand(lees(root, pad), pad),
     { vanaf: 'export const copy = {', anker: '\n} as const;' },
-    `\n  // ${n.naam} (pnpm new:resource): replace with the texts from the spec, verbatim.\n  ${n.naamCamel}: {\n    title: '${n.naam}',\n    empty: 'Nog niets.',\n    created: 'Aangemaakt',\n    more: 'Meer laden',\n    loadingMore: 'Meer laden…',\n    loading: 'Bezig met laden…',\n    refreshing: 'Lijst bijwerken…',\n    stale: 'De lijst is mogelijk niet bijgewerkt.',\n    shown: (count: number, more: boolean) => \`\${String(count)} ${n.naam} getoond.\${more ? ' Er zijn er meer.' : ''}\`,\n    search: 'Zoeken',\n    sort: 'Sorteren',\n    sorts: { nieuwste: 'Nieuwste eerst', oudste: 'Oudste eerst' },\n    emptyFiltered: 'Niets gevonden. Pas je zoekopdracht aan.',\n  },`,
+    `\n${vul(`copy.${appTaal(root)}.ts.tmpl`, n).trimEnd()}`,
   );
 }
 

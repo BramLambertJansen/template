@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { changePasswordInput } from '../../../shared/account/schemas.ts';
 import { useAccount } from '../provider.tsx';
 import { Card, CardContent } from '../../ui/card.tsx';
 import { Form, FormField, useZodForm } from '../../ui/form.tsx';
@@ -7,6 +6,7 @@ import { Notice } from '../../ui/notice.tsx';
 import { PasswordInput } from '../../ui/password-input.tsx';
 import { Section } from '../../ui/section.tsx';
 import { useChangePassword } from './queries.ts';
+import { useAccountSchemas } from '../use-account-schemas.ts';
 
 const empty = { huidig: '', nieuw: '', herhaal: '' };
 
@@ -15,6 +15,7 @@ export function PasswordSection() {
   const { account, login } = useAccount().texts;
   const change = useChangePassword();
   const [changed, setChanged] = useState(false);
+  const { changePasswordInput } = useAccountSchemas();
   const form = useZodForm(changePasswordInput, empty);
   const submit = async (values: { huidig: string; nieuw: string }) => {
     setChanged(false);

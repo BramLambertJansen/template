@@ -54,7 +54,7 @@ export function createAccountApi(config: {
     createDeactivateRoute(defineRoute),
     createActivateRoute(defineRoute),
     createDeleteAccountRoute(defineRoute),
-    createRenameRoute(defineRoute),
+    createRenameRoute(defineRoute, contracts),
     createSessionsListRoute(defineRoute),
     createRevokeSessionRoute(defineRoute),
     createRevokeOtherSessionsRoute(defineRoute),

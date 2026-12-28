@@ -1,6 +1,5 @@
 import { useSearch } from '@tanstack/react-router';
 import type { z } from 'zod';
-import { format } from '#core/web/lib/format.ts';
 import { uniqueById, useListSearch } from '#core/web/lib/list-search.ts';
 import { __naamCamel__Item, __naamCamel__Search } from '#shared/contracts/__naam__.ts';
 import { copy } from '#web/copy/ui.ts';
@@ -10,6 +9,7 @@ import {
   ListToolbar,
   PageHeader,
   Text,
+  useFormat,
   type DataTableColumn,
   type SelectOption,
 } from '#web/ui/index.ts';
@@ -27,12 +27,13 @@ const sortOptions: readonly SelectOption[] = [
 
 type __Naam__Item = z.output<typeof __naamCamel__Item>;
 
-const columns: readonly DataTableColumn<__Naam__Item>[] = [
-  { id: 'aangemaakt', header: copy.__naamCamel__.created, cell: (item) => format.dateTime(item.aangemaakt) },
-];
-
 export function __Naam__Page() {
   const list = useListSearch();
+  // The format of the language of the app, so inside the component (spec ui-language).
+  const format = useFormat();
+  const columns: readonly DataTableColumn<__Naam__Item>[] = [
+    { id: 'aangemaakt', header: copy.__naamCamel__.created, cell: (item) => format.dateTime(item.aangemaakt) },
+  ];
   // The router leaves invalid keys from the URL in place: clean again before use.
   const route = __naamCamel__Search.web.parse(useSearch({ from: '/_app/__naam__' }));
   const query = use__Naam__(route);

@@ -1,7 +1,6 @@
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { z } from 'zod';
-import { backupCodeInput, signInInput, totpInput } from '../../../shared/account/schemas.ts';
 import { ApiError } from '../../lib/api-client.ts';
 import { createAuthApi } from '../../lib/auth.ts';
 import { Button } from '../../ui/button.tsx';
@@ -16,6 +15,7 @@ import { BackupCodesList } from '../own-account/backup-codes-list.tsx';
 import { useAccount } from '../provider.tsx';
 import { useFinishLogin } from './queries.ts';
 import { loginSearch } from './search.ts';
+import { useAccountSchemas } from '../use-account-schemas.ts';
 
 // Login (spec accountbeheer) in steps within one route: password → code (admin with TOTP) or enrolment (admin without
 // TOTP). Password, TOTP key and recovery codes stay in the memory of this page, never in the URL or storage. Recovery
@@ -39,6 +39,7 @@ interface CredentialsProps {
 
 function Credentials({ onStep, finish, choice }: CredentialsProps) {
   const { texts, staySignedIn: offered } = useAccount();
+  const { signInInput } = useAccountSchemas();
   const form = useZodForm(signInInput, { email: '', password: '', staySignedIn: false });
   const submit = async ({ email, password, staySignedIn }: z.output<typeof signInInput>) => {
     choice.current = staySignedIn;
@@ -111,6 +112,7 @@ function CodeForm({
   autoFocus?: boolean;
 }) {
   const { texts } = useAccount();
+  const { totpInput } = useAccountSchemas();
   const form = useZodForm(totpInput, { code: '' });
   const submit = ({ code }: { code: string }) =>
     submitCode(() => createAuthApi(window.location.origin).verifyTotp(code, step.staySignedIn()), step);
@@ -128,6 +130,7 @@ function CodeForm({
 // Log in with a recovery code instead of TOTP; the same completion as after a TOTP code.
 function BackupCodeForm({ step, onStep }: { step: CodeStep; onStep: (step: Step) => void }) {
   const { texts } = useAccount();
+  const { backupCodeInput } = useAccountSchemas();
   const form = useZodForm(backupCodeInput, { code: '' });
   const submit = ({ code }: { code: string }) =>
     submitCode(() => createAuthApi(window.location.origin).verifyBackupCode(code, step.staySignedIn()), step);
