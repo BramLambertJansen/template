@@ -18,6 +18,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { templateUrl } from './gates-lezen.mjs';
 import { ownLine } from './starter-extensions.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -192,12 +193,14 @@ export function deriveSpecSkeletonOverlay(source) {
   );
 }
 
-// The header of the cloud setup in an app: the messages of the script point to it, an app has no environment document.
-const CLOUD_HEADER = `# Setup of this app in a cloud session of Claude Code: what scripts/bootstrap.sh does on your own computer, without
+/** The header of the cloud setup in an app: the messages of the script point to it, an app has no environment document. @param {string} url of the template */
+const cloudHeader = (
+  url,
+) => `# Setup of this app in a cloud session of Claude Code: what scripts/bootstrap.sh does on your own computer, without
 # Docker and without mise installed beforehand. Starter overlay of the template's cloud setup script.
 #
 # Set up the environment once on claude.ai/code, with network access Trusted. Put in its field "Setup script" the text of
-# https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
+# ${url}/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
 # Start a session with one repository. Claude Code runs the field once and keeps the result: after an update with another
 # version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session.
 # Running the script again is safe.
@@ -236,10 +239,11 @@ function between(text, from, to) {
 /** @param {string} source the template scripts/cloud-setup.sh @returns {string} */
 export function deriveCloudSetupOverlay(source) {
   const see = 'see the top of scripts/cloud-setup.sh';
+  const url = templateUrl(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')).replace(/\.git$/, '');
   return applyCuts(
     source,
     [
-      [between(source, '# Installation of the toolchain', 'set -euo pipefail'), CLOUD_HEADER],
+      [between(source, '# Installation of the toolchain', 'set -euo pipefail'), cloudHeader(url)],
       [
         '(what a cloud session gets) makes `pnpm ratchet` red with unrelated messages\n' +
           '# (lesson #1558): blame-ignore-revs SHAs are not reachable and the merge-base with origin/main is missing. An explicit\n' +
