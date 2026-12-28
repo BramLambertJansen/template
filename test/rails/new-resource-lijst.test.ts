@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 
 // Acceptance tests lijstpagina/AC-8 (docs/specs/lijstpagina.md, 'Generator'): the output of pnpm new:resource holds a
-// list with search and sort in the search params. That this output compiles and passes gate:fast is proven by
+// list with search and sort in the search params. That this output passes the fast checks of the starter is proven by
 // check:new-resource.
 
 const NODIG = [

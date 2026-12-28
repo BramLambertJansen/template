@@ -5,6 +5,8 @@ Status: accepted
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-24 (ticket 63, [0130](0130-release-to-the-starter-repository.md)): points 1 and 4, the tag may be annotated or lightweight; the owner
 sets it with a filled-in link of GitHub, which makes a lightweight one
+Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) points 1 to 3: in point 1 an app takes over a release with `kit:update` from the starter instead of merging the tag; in point 2 an app no longer fetches tags of the template;
+point 7 lapses. The rest of points 1 and 2, and points 3 to 6, stay
 
 Changes [0040](0040-template-app-en-grens-core-app.md) point 1 (after the link an app merges a release tag, not
 `template/main`) and [0059](0059-leerlus-van-app-naar-template.md) point 5 (spreading via the next release). Threshold: A1

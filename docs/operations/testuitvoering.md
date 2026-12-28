@@ -13,8 +13,8 @@ the lint fixtures work in memory and the bundle test writes no bundle to the pro
 
 In CI `gate:fast`, `check:new-resource` and `ui:check` run in shards side by side (ADR 0076, spec `ci-in-delen`).
 `pnpm gate:fast --deel checks` runs everything except `test:unit`; `--deel test-1` and `test-2` each run half of
-`test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` does
-the same in its own copy. `UI_DEEL=1/2` or `2/2` gives `ui:check` half of the e2e suite (`playwright.config.ts`,
+`test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` splits
+the fast checks of the starter the same way, in its own copy of the assembled starter (`scripts/kit/check-new-resource.mjs`). `UI_DEEL=1/2` or `2/2` gives `ui:check` half of the e2e suite (`playwright.config.ts`,
 `shard`). Without a shard choice everything runs, as locally with `pnpm gate:fast`; the pre-push hook runs `pnpm gate:push`, scoped to the branch's changes plus a few by-path tests (ADR 0118, `scripts/kit/push-by-path.mjs`). `test/rails/ci-in-delen.test.ts` proves that the
 shards together cover exactly the whole, without overlap. You replay a red shard locally with the same `--deel` or `UI_DEEL`.
 

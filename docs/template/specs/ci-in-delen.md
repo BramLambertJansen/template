@@ -66,8 +66,8 @@ n/a — no external service.
 - All visible text verbatim:
   - unknown part: `✗ gate:fast: unknown shard <name>; pick checks, test-1 or test-2`
   - final line per part of gate:fast: `✓ gate:fast (<deel>) green` or `✗ gate:fast (<deel>) red: <scripts>`
-  - final line per part of check:new-resource: `check:new-resource (<deel>): time-entries passes part <deel> of gate:fast after app:init`
-    (in an app without `after app:init`)
+  - final line per part of check:new-resource: `check:new-resource (<deel>): time-entries passes part <deel> of the fast checks of the starter`
+    (ADR 0133)
   - summary red: `::error title=<check>::a part of <check> is <uitslag>`
 - Focus order and keyboard: n/a, no UI.
 
@@ -81,8 +81,8 @@ n/a — no external service.
    `fail-fast: false`, and `fetch-depth: 0` in every part (check:migrations, ratchet and the copy read the history). The cage step is in every part (the cage tests can fall in either half). `pnpm build`,
    `pnpm check:docs-drift` and `pnpm leespad` (with `if: always()`) are only in part `checks`. Job `gate-fast` is named
    `gate:fast`, with `needs: gate-fast-part`, `if: always()` and red unless the result is `success`.
-3. **check:new-resource.** `pnpm check:new-resource --deel <naam>` makes its own copy, runs `app:init` in the template,
-   then the generator, then the chosen part of the suite (same names as step 1). Without `--deel` everything, as now. In CI a
+3. **check:new-resource.** `pnpm check:new-resource --deel <naam>` makes its own copy, the assembled starter (ADR 0133), runs
+   the generator, then the chosen part of the fast checks of the starter (same names as step 1). Without `--deel` everything, as now. In CI a
    matrix job `check-new-resource-part` with name `check:new-resource (${{ matrix.deel }})` and a summarizing job
    `check:new-resource`, as in step 2.
 4. **ui:check** (the revision of 2026-12-03 is withdrawn, see above). An environment variable `UI_DEEL` (`1/2` or `2/2`)
@@ -132,7 +132,7 @@ n/a — no external service.
 | A new fast gate in the registry | falls automatically into part `checks` (AC-1 stays green) | n/a |
 | A new test file | `vitest --shard` distributes it; AC-2 stays green | n/a |
 | A test that only passes after another one in the same process | Vitest already isolates files; such a test now also fails locally with `vitest related` | n/a |
-| In an app | the same parts and names; the ruleset of the app does not change | n/a |
+| In an app | the starter has its own CI (`starter/github/workflows/ci.yml`), without `check:new-resource` (ADR 0133) | n/a |
 
 ## Also affects
 
@@ -142,7 +142,7 @@ n/a — no external service.
 - Tests: new for AC-1 to AC-8; `test/rails/gate-slow-ci.test.ts` and `test/scripts/github-ruleset.test.ts` get the
   new matrix and the broader exception; `test/scripts/een-proefkopie.test.ts` (the run step moves to the
   matrix job), `test/rails/meting-stuurt.test.ts` (`pnpm leespad` is in `gate-fast-part`) and the contract comment in
-  `test/scripts/check-app-init.test.ts` (existing tests changed because this spec changes the behaviour, with the reason in the PR).
+  `test/scripts/check-app-init.test.ts` (withdrawn) (existing tests changed because this spec changes the behaviour, with the reason in the PR).
 - Revision marker (R-CI-05): ADR 0073 point 1 (in this decision PR); spec `samenhang-checks-rollen` AC-1 (in the build PR,
   because a built spec only changes together with code, ADR 0062).
 - Docs: `docs/operations/agent-doorloop.md` (reading the CI result per part), `docs/operations/testuitvoering.md`, `CHANGELOG.md`.

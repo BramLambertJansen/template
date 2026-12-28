@@ -258,11 +258,6 @@
       "count": 1
     }
   },
-  "test/scripts/check-app-init.test.ts": {
-    "rails/negatieve-tabel": {
-      "count": 1
-    }
-  },
   "test/scripts/check-image-inputs.test.ts": {
     "rails/negatieve-tabel": {
       "count": 2
@@ -295,7 +290,7 @@
   },
   "test/scripts/proef-kopie.test.ts": {
     "rails/afwezigheid": {
-      "count": 3
+      "count": 2
     }
   },
   "test/scripts/runner-inputs.test.ts": {

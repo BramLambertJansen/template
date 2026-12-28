@@ -4,6 +4,7 @@ Status: accepted
 
 Revised: 2026-12-22: point 1, `.kit/budget.json` no longer comes along next to a document; the file is gone (spec
 `budget-per-pr`).
+Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) point 4: the part `checks` of `check:new-resource` still runs on a docs-only PR, now in the assembled starter, where some documents ship
 
 Changes [0057](0057-risicogestuurde-werkstraat.md) (point 2 and "Selective CI is dropped"),
 [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) point 6, [0073](0073-een-proefkopie-per-pr.md) point 3,

@@ -1,20 +1,9 @@
-// Core of the trial copy of check:new-resource (docs/template/specs/een-proefkopie.md): a
-// temporary copy of the repo (git ls-files, also new files) with a link to node_modules, a
-// package.json script without pnpm, and a cleanup guard. No side effects on import. Every child process gets the environment
-// without git's repo variables (`git rev-parse --local-env-vars`, like test/setup/git-env.ts), so that a git hook
-// does not make the copy point to the source.
+// Core of the trial copy of check:new-resource (docs/template/specs/een-proefkopie.md): git in the copy, a
+// package.json script without pnpm, and a cleanup guard. draai-proef.mjs makes the copy itself. No side effects on
+// import. Every child process gets the environment without git's repo variables (`git rev-parse --local-env-vars`, like
+// test/setup/git-env.ts), so that a git hook does not make the copy point to the source.
 import { execFileSync, spawn } from 'node:child_process';
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -125,70 +114,6 @@ export async function script(root, naam, args = []) {
   }
 }
 
-/**
- * @param {string} bron
- * @param {string} prefix
- * @returns {string} the directory of the copy, directly under os.tmpdir()
- */
-export function kopie(bron, prefix) {
-  const doel = mkdtempSync(path.join(tmpdir(), prefix));
-  try {
-    vul(bron, doel);
-  } catch (error) {
-    // A failed copy leaves no directory behind (the caller does not know the path yet).
-    ruimOp(doel, prefix);
-    throw error;
-  }
-  return doel;
-}
-
-/**
- * Basis gets the HEAD of the source as parent, so that a test that looks for the template state in the history
- * (`test/scripts/app-init-template.test.ts` in an app) also finds it in the copy (lesson #363). The objects come via
- * alternates from the source, read-only; a shallow source passes on its shallow boundary.
- * @param {string} bron
- * @param {string} doel
- */
-function koppelGeschiedenis(bron, doel) {
-  const lees = (/** @type {string[]} */ args) =>
-    execFileSync('git', args, { cwd: bron, encoding: 'utf8', env: schoneEnv() }).trim();
-  const gemeenschappelijk = path.resolve(bron, lees(['rev-parse', '--git-common-dir']));
-  mkdirSync(path.join(doel, '.git/objects/info'), { recursive: true });
-  writeFileSync(path.join(doel, '.git/objects/info/alternates'), `${path.join(gemeenschappelijk, 'objects')}\n`);
-  const shallow = path.join(gemeenschappelijk, 'shallow');
-  if (existsSync(shallow)) cpSync(shallow, path.join(doel, '.git/shallow'));
-  git(doel, ['update-ref', 'refs/heads/main', lees(['rev-parse', 'HEAD'])]);
-}
-
-/**
- * @param {string} bron
- * @param {string} doel
- */
-function vul(bron, doel) {
-  const bestanden = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
-    cwd: bron,
-    encoding: 'utf8',
-    env: schoneEnv(),
-  })
-    .split('\0')
-    // node_modules comes as a link; in a worktree it is itself a link and git reports it as an untracked file.
-    .filter((pad) => pad !== '' && pad !== 'node_modules');
-  for (const pad of bestanden) {
-    // A deleted but not yet committed file is in the index, not on disk: skip it.
-    if (!existsSync(path.join(bron, pad))) continue;
-    mkdirSync(path.dirname(path.join(doel, pad)), { recursive: true });
-    cpSync(path.join(bron, pad), path.join(doel, pad), { force: true, errorOnExist: false });
-  }
-  symlinkSync(path.join(bron, 'node_modules'), path.join(doel, 'node_modules'), 'dir');
-  // check:migrations compares with origin/main: the copy without the generated files is that base.
-  git(doel, ['init', '-q', '-b', 'main']);
-  koppelGeschiedenis(bron, doel);
-  git(doel, ['add', '-A']);
-  // Empty when the source is clean: basis then equals the HEAD of the source in content.
-  git(doel, ['commit', '-q', '--allow-empty', '-m', 'basis']);
-  git(doel, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
-}
-
 /** @param {string} pad */
 function echt(pad) {
   try {
@@ -220,9 +145,9 @@ export function ruimOp(pad, prefix) {
 }
 
 /**
- * Cleans up the copy on SIGINT/SIGTERM (exit 130/143) and first stops the running children. Install it before `kopie()`
- * and report the directory with `zet()` as soon as `kopie()` returns: a signal during the synchronous copy is only
- * handled after that, so the directory is known by then. `ontkoppel()` removes the handlers again.
+ * Cleans up the copy on SIGINT/SIGTERM (exit 130/143) and first stops the running children. Install it before the copy
+ * is made and report its directory with `zet()` before filling it: a signal during the synchronous copy is only handled
+ * after that, so the directory is known by then. `ontkoppel()` removes the handlers again.
  * @param {string} prefix
  * @param {boolean} bewaar
  * @returns {{ zet: (doel: string) => void, ontkoppel: () => void }}

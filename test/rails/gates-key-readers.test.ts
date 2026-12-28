@@ -508,7 +508,7 @@ const KNOWN_READERS: Record<string, string[]> = {
   'scripts/kit/check-docs.mjs': ['onderhoud', 'paden', 'leerpunt', 'werkmapNegeer', 'testpaden', 'schrijfrecht'],
   'scripts/kit/check-roadmap.mjs': ['testpaden'],
   'scripts/kit/codeowners.mjs': ['goedkeurders'],
-  'scripts/kit/draai-proef.mjs': ['onderhoud'],
+  // CHANGED (old-app-route-removed, ADR 0133): draai-proef.mjs no longer reads gates.json.
   'scripts/kit/issue-leerpunt.mjs': ['leerpunt'],
   'scripts/kit/leerpunt-check.mjs': ['onderhoud', 'leerpunt'],
   'scripts/kit/merge-door.mjs': ['migraties', 'onderhoud'],

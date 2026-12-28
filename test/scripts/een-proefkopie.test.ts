@@ -1,5 +1,14 @@
-import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -10,19 +19,29 @@ import {
   CHECK,
   draaiNode,
   git,
-  maakBron,
+  MODULE,
   nieuweWerkmap,
   overgebleven,
   ROOT,
   type Werkmap,
 } from './proef-fixture';
+import { LOG_PROBE, maakBron, schrijfDriver, steps, type BronOptions } from './trial-fixture';
 
-// check:new-resource as one trial copy (docs/specs/een-proefkopie.md, ADR 0073). The real generator takes minutes; here
-// `genereer` is a step from the fixture that records what it sees and, per mode, writes a red file or fails.
+// check:new-resource as one trial copy (docs/template/specs/een-proefkopie.md, ADR 0073; the trial is the assembled
+// starter since docs/template/specs/old-app-route-removed.md). The real generator takes minutes; here `genereer` is a
+// step from the fixture that records itself and, per mode, writes a red file or fails.
 // Contract of scripts/kit/draai-proef.mjs for these tests:
-//   draaiProef(bron, scripts, { bewaar?, genereer, naam?, onderwerp? }): Promise<number>
+//   draaiProef(bron, scripts, { bewaar?, genereer }): Promise<number>
+// CHANGED (old-app-route-removed, ADR 0133): the source is one that assembles (trial-fixture.ts), not one with the
+// app:init input. The cases of AC-7, AC-8 and AC-13 of the deleted check-app-init.test.ts live here now.
+// REMOVED with owner approval (ADR 0133, 28 December 2026): een-proefkopie/AC-1 to AC-6, AC-11 and AC-12, the cases for
+// app:init in the copy, the app without app:init and the old closing lines. Their successors for the assembled starter
+// are old-app-route-removed/AC-1 to AC-4 in trial-in-starter.test.ts.
+// REMOVED with owner approval (ADR 0133, 28 December 2026): the AC-8 case "without .claude/gates.json"; the trial no
+// longer reads that file to choose between the template and an app.
 const PREFIX = 'new-resource-';
 const NAAM = 'check:new-resource';
+const RED = `✗ ${NAAM}: faal fails after new:resource in the starter`;
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -31,200 +50,273 @@ afterEach(() => {
 
 const PROBES: Record<string, string> = {
   'ok.mjs': 'process.exit(0);\n',
-  'teller.mjs': "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.TELLER, 'x');\n",
-  'onderhoud.mjs': [
-    "import { readFileSync } from 'node:fs';",
-    "const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));",
-    "if (gates.onderhoud === undefined) { console.error('onderhoud missing'); process.exit(1); }",
-    '',
-  ].join('\n'),
-  // Red as soon as the generator has written its file.
-  'gegenereerd.mjs': "import { existsSync } from 'node:fs';\nif (existsSync('gegenereerd.txt')) process.exit(1);\n",
+  'faal.mjs': 'process.exit(1);\n',
+  'log.mjs': LOG_PROBE,
 };
 const SCRIPTS: Record<string, string> = {
   ok: 'node probe/ok.mjs',
-  teller: 'node probe/teller.mjs',
-  'eist-onderhoud': 'node probe/onderhoud.mjs',
-  'without-generator': 'node probe/gegenereerd.mjs',
+  faal: 'node probe/faal.mjs',
+  teller: 'node probe/log.mjs teller',
+  samen: 'pnpm ok && node probe/ok.mjs',
 };
 
-/** The driver calls draaiProef with a generator step; MODUS chooses: ok, schrijf (red file) or faal. */
-function schrijfDriver(werkmap: Werkmap): string {
-  const driver = path.join(werkmap.base, 'driver.mjs');
-  writeFileSync(
-    driver,
-    [
-      "import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';",
-      "import path from 'node:path';",
-      `import { draaiProef } from ${JSON.stringify(CHECK)};`,
-      'const [bron, scripts, ...vlaggen] = process.argv.slice(2);',
-      'async function genereer(root) {',
-      "  const gates = JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'));",
-      "  const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));",
-      "  appendFileSync(process.env.ZICHT, JSON.stringify({ onderhoud: 'onderhoud' in gates, naam: pkg.name }) + '\\n');",
-      "  if (process.env.MODUS === 'schrijf') writeFileSync(path.join(root, 'gegenereerd.txt'), 'x');",
-      "  if (process.env.MODUS === 'faal') throw new Error('node scripts/kit/new-resource.mjs time-entries faalde');",
-      '}',
-      'process.exitCode = await draaiProef(bron, JSON.parse(scripts), {',
-      '  bewaar: vlaggen.includes("--bewaar"),',
-      '  genereer,',
-      `  naam: ${JSON.stringify(NAAM)},`,
-      "  onderwerp: 'time-entries',",
-      '});',
-      '',
-    ].join('\n'),
-  );
-  return driver;
-}
-
-interface Opzet {
+interface Setup {
   werkmap: Werkmap;
   driver: string;
-  zicht: string;
-  teller: string;
+  log: string;
+  scripts: readonly string[];
 }
 
-function opzet(options: Parameters<typeof maakBron>[1] = {}): Opzet {
+function opzet(scripts: readonly string[], options: BronOptions = {}): Setup {
   const werkmap = nieuweWerkmap(dirs);
   maakBron(werkmap, { scripts: SCRIPTS, probes: PROBES, ...options });
-  return {
-    werkmap,
-    driver: schrijfDriver(werkmap),
-    zicht: path.join(werkmap.base, 'zicht.jsonl'),
-    teller: path.join(werkmap.base, 'teller'),
-  };
+  return { werkmap, driver: schrijfDriver(werkmap), log: path.join(werkmap.base, 'log.jsonl'), scripts };
 }
 
-function draai(setup: Opzet, scripts: readonly string[], extra: { modus?: string; vlaggen?: string[] } = {}) {
+function draai(setup: Setup, extra: { vlaggen?: string[]; env?: Record<string, string> } = {}) {
   return draaiNode(
-    [setup.driver, setup.werkmap.bron, JSON.stringify(scripts), ...(extra.vlaggen ?? [])],
+    [setup.driver, setup.werkmap.bron, JSON.stringify(setup.scripts), ...(extra.vlaggen ?? [])],
     setup.werkmap.bron,
-    { TMPDIR: setup.werkmap.tmp, ZICHT: setup.zicht, TELLER: setup.teller, MODUS: extra.modus ?? 'ok' },
+    { TMPDIR: setup.werkmap.tmp, LOG: setup.log, ...extra.env },
   );
 }
 
-function laatsteRegel(uitvoer: string): string | undefined {
-  return uitvoer.split('\n').findLast((regel) => regel.trim() !== '');
-}
-
-function gezien(setup: Opzet): unknown[] {
-  if (!existsSync(setup.zicht)) return [];
-  return readFileSync(setup.zicht, 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map((regel): unknown => JSON.parse(regel));
-}
-
-const APP_GATES = '{\n  "altijdVragen": []\n}\n';
-
-describe('the order in the one copy', () => {
-  test('een-proefkopie/AC-1 (text) and een-proefkopie/AC-6: init before the generator, the suite once, exactly one copy, and the closing line', () => {
-    const setup = opzet();
-    const result = draai(setup, ['teller'], { vlaggen: ['--bewaar'] });
-    expect(result.code, result.alles).toBe(0);
-    expect(gezien(setup)).toEqual([{ onderhoud: false, naam: 'proef-app' }]);
-    expect(readFileSync(setup.teller, 'utf8')).toBe('x');
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([path.basename(bewaardPad(result.stdout))]);
-    expect(overgebleven(setup.werkmap, 'app-init-proef-')).toEqual([]);
-    const regels = result.stdout.split('\n').filter((regel) => regel.includes('passes gate:fast'));
-    expect(regels).toEqual([`${NAAM}: time-entries passes gate:fast after app:init`]);
+const escapeUnsafeJsLiteral = (str: string): string =>
+  str.replace(/[</>\u2028\u2029]/g, (ch) => {
+    switch (ch) {
+      case '<':
+        return '\\u003C';
+      case '>':
+        return '\\u003E';
+      case '/':
+        return '\\u002F';
+      case '\u2028':
+        return '\\u2028';
+      case '\u2029':
+        return '\\u2029';
+      default:
+        return ch;
+    }
   });
 
-  test('een-proefkopie/AC-5: in an app no app:init, but the generator and the suite, and the closing line without "after app:init"', () => {
-    const setup = opzet({ gates: APP_GATES });
-    const result = draai(setup, ['teller']);
-    expect(result.code, result.alles).toBe(0);
-    expect(gezien(setup)).toEqual([{ onderhoud: false, naam: 'app-template' }]);
-    expect(readFileSync(setup.teller, 'utf8')).toBe('x');
-    expect(laatsteRegel(result.stdout)).toBe(`${NAAM}: time-entries passes gate:fast`);
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
-  });
-});
-
-describe('red, with the steps in the message', () => {
-  test('een-proefkopie/AC-2: a test that passes only in the template fails after app:init and new:resource', () => {
-    const setup = opzet();
-    const result = draai(setup, ['eist-onderhoud']);
-    expect(result.code).not.toBe(0);
-    expect(result.alles).toContain('onderhoud missing');
-    expect(result.alles).toContain(`✗ ${NAAM}: eist-onderhoud fails after app:init and new:resource (see lesson #334)`);
-    expect(result.alles.indexOf('eist-onderhoud: "node probe/onderhoud.mjs" faalde')).toBeLessThan(
-      result.alles.indexOf(`✗ ${NAAM}: eist-onderhoud fails`),
-    );
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
-  });
-
-  test('een-proefkopie/AC-2: the same fixture without that dependency passes', () => {
-    const setup = opzet();
-    expect(draai(setup, ['ok']).code).toBe(0);
-  });
-
-  test('een-proefkopie/AC-3: generated code that turns a gate red fails even when app:init passes', () => {
-    const setup = opzet();
-    expect(draai(setup, ['without-generator']).code, 'without a generator file the gate is green').toBe(0);
-    const result = draai(setup, ['without-generator'], { modus: 'schrijf' });
-    expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(
-      `✗ ${NAAM}: without-generator fails after app:init and new:resource (see lesson #334)`,
-    );
-  });
-
-  test('een-proefkopie/AC-3 (app): in an app the message names only new:resource', () => {
-    const setup = opzet({ gates: APP_GATES });
-    const result = draai(setup, ['without-generator'], { modus: 'schrijf' });
-    expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: without-generator fails after new:resource`);
-    expect(result.alles).not.toContain('lesson #334');
-  });
-
-  test('een-proefkopie/AC-4: app:init fails: the message, and no generator and no gate', () => {
-    const setup = opzet({ readme: '# Something else\n\nNo template.\n' });
-    const result = draai(setup, ['teller']);
-    expect(result.code).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: app:init failed in the copy`);
-    expect(gezien(setup)).toEqual([]);
-    expect(existsSync(setup.teller)).toBe(false);
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
-  });
-
+describe('a failing generator step', () => {
   test('een-proefkopie/AC-7: the generator fails: the message, no gate; with --bewaar the copy stays', () => {
-    const setup = opzet();
-    const result = draai(setup, ['teller'], { modus: 'faal', vlaggen: ['--bewaar'] });
-    expect(result.code).not.toBe(0);
+    const setup = opzet(['teller']);
+    const result = draai(setup, { env: { MODE: 'fail' }, vlaggen: ['--bewaar'] });
+    expect(result.code, result.alles).not.toBe(0);
     expect(result.alles).toContain(`✗ ${NAAM}: node scripts/kit/new-resource.mjs time-entries faalde`);
-    expect(existsSync(setup.teller)).toBe(false);
+    expect(steps(setup.log).map(({ step }) => step)).toEqual(['generator']);
     const pad = bewaardPad(result.stdout);
     expect(result.stdout).toContain(`${NAAM}: kopie bewaard in ${pad}`);
     expect(existsSync(pad)).toBe(true);
   });
 });
 
-describe('een-proefkopie/AC-8: the safeguards of step 1 and 9, with the new name and the one prefix', () => {
-  test('after a passed and a failed run the copy is gone; the source is unchanged', () => {
-    const setup = opzet();
-    const status = git(setup.werkmap.bron, ['status', '--porcelain']);
-    const head = git(setup.werkmap.bron, ['rev-parse', 'HEAD']);
-    expect(draai(setup, ['ok']).code).toBe(0);
-    expect(draai(setup, ['eist-onderhoud']).code).not.toBe(0);
+describe('cleanup', () => {
+  test.each([
+    ['successful', ['ok']],
+    ['failed (red gate)', ['faal']],
+  ])('een-proefkopie/AC-8: after a %s run the temporary directory no longer exists', (_naam, scripts) => {
+    const setup = opzet(scripts);
+    const result = draai(setup);
+    if (scripts[0] === 'ok') expect(result.code, result.alles).toBe(0);
+    else expect(result.alles).toContain(RED);
     expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
-    expect(git(setup.werkmap.bron, ['status', '--porcelain'])).toBe(status);
-    expect(git(setup.werkmap.bron, ['rev-parse', 'HEAD'])).toBe(head);
   });
 
-  test('without node_modules: the message and no temporary directory', () => {
-    const setup = opzet({ nodeModules: false });
-    const result = draai(setup, ['ok']);
-    expect(result.code).not.toBe(0);
+  test('een-proefkopie/AC-8: --bewaar keeps the copy under TMPDIR, reports the path, origin/main is its HEAD', () => {
+    const setup = opzet(['ok']);
+    const result = draai(setup, { vlaggen: ['--bewaar'] });
+    expect(result.code, result.alles).toBe(0);
+    const kopie = bewaardPad(result.stdout);
+    expect(path.dirname(kopie)).toBe(setup.werkmap.tmp);
+    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([path.basename(kopie)]);
+    // check:migrations compares with origin/main (CHANGED: from the old AC-12 case).
+    expect(git(kopie, ['rev-parse', 'origin/main'])).toBe(git(kopie, ['rev-parse', 'HEAD']));
+    expect(git(kopie, ['status', '--porcelain'])).toBe('');
+  });
+
+  test.each([
+    ['SIGTERM', 143],
+    ['SIGINT', 130],
+  ] as const)(
+    'een-proefkopie/AC-8: %s during a running gate cleans up and ends with exit %i',
+    async (signal, verwacht) => {
+      const werkmap = nieuweWerkmap(dirs);
+      const marker = path.join(werkmap.base, 'gate-running');
+      const laat = path.join(werkmap.base, 'gate-still-alive');
+      maakBron(werkmap, {
+        scripts: { hang: 'node probe/hang.mjs' },
+        probes: {
+          'hang.mjs': [
+            "import { writeFileSync } from 'node:fs';",
+            `writeFileSync(${escapeUnsafeJsLiteral(JSON.stringify(marker))}, 'x');`,
+            `setTimeout(() => { writeFileSync(${escapeUnsafeJsLiteral(JSON.stringify(laat))}, 'x'); }, 2_000);`,
+            'setTimeout(() => {}, 15_000);',
+            '',
+          ].join('\n'),
+        },
+      });
+      const child = spawn(process.execPath, [schrijfDriver(werkmap), werkmap.bron, JSON.stringify(['hang'])], {
+        cwd: werkmap.bron,
+        env: { ...process.env, TMPDIR: werkmap.tmp },
+        stdio: 'ignore',
+      });
+      const klaar = new Promise<number | null>((resolve) =>
+        child.on('close', (code) => {
+          resolve(code);
+        }),
+      );
+      for (let poging = 0; poging < 200 && !existsSync(marker); poging += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(existsSync(marker), 'the gate never started').toBe(true);
+      expect(overgebleven(werkmap, PREFIX)).toHaveLength(1);
+      child.kill(signal);
+      const code = await Promise.race([
+        klaar,
+        new Promise<'too-late'>((resolve) =>
+          setTimeout(() => {
+            resolve('too-late');
+          }, 10_000),
+        ),
+      ]);
+      if (code === 'too-late') child.kill('SIGKILL');
+      expect(code).toBe(verwacht);
+      expect(overgebleven(werkmap, PREFIX)).toEqual([]);
+      // The detached gate has really stopped too: it no longer reaches its second marker (after 2 s).
+      await new Promise((resolve) => setTimeout(resolve, 2_500));
+      expect(readdirSync(werkmap.base), 'the gate keeps running after the signal').not.toContain(path.basename(laat));
+    },
+    30_000,
+  );
+});
+
+describe('the cleanup guard', () => {
+  function ruim(werkmap: Werkmap, pad: string, prefix: string) {
+    const driver = path.join(werkmap.base, 'ruim.mjs');
+    writeFileSync(
+      driver,
+      [
+        `import { ruimOp } from ${JSON.stringify(MODULE)};`,
+        'const [pad, prefix] = process.argv.slice(2);',
+        'console.log(`RESULTAAT:${await ruimOp(pad, prefix)}`);',
+        '',
+      ].join('\n'),
+    );
+    return draaiNode([driver, pad, prefix], werkmap.base, { TMPDIR: werkmap.tmp });
+  }
+
+  function slachtoffer(pad: string): string {
+    mkdirSync(pad, { recursive: true });
+    writeFileSync(path.join(pad, 'bestand'), 'x');
+    return pad;
+  }
+
+  test.each([
+    ['outside os.tmpdir()', (w: Werkmap) => path.join(w.base, `${PREFIX}x`), undefined],
+    ['without the prefix', (w: Werkmap) => path.join(w.tmp, 'other-x'), undefined],
+    ['deeper than directly under os.tmpdir()', (w: Werkmap) => path.join(w.tmp, 'sub', `${PREFIX}x`), undefined],
+    ['the old prefix of check:app-init', (w: Werkmap) => path.join(w.tmp, 'app-init-proef-x'), undefined],
+    [
+      // Offered path contains .. and points to <base>/<prefix>esc: outside os.tmpdir(), but with prefix.
+      'with .. that escapes os.tmpdir()',
+      (w: Werkmap) => [w.tmp, 'sub', '..', '..', `${PREFIX}esc`].join('/'),
+      (w: Werkmap) => path.join(w.base, `${PREFIX}esc`),
+    ],
+  ])('een-proefkopie/AC-8: refuses a path %s: nothing is removed and it is reported', (_naam, maak, bestaat) => {
+    const werkmap = nieuweWerkmap(dirs);
+    const pad = maak(werkmap);
+    const doel = slachtoffer(bestaat?.(werkmap) ?? pad);
+    const result = ruim(werkmap, pad, PREFIX);
+    expect(result.code, result.alles).toBe(0);
+    expect(result.stdout).toContain('RESULTAAT:false');
+    expect(result.alles).toContain(`✗ check:new-resource: refuses to remove ${pad}: not its own temporary directory`);
+    expect(existsSync(path.join(doel, 'bestand'))).toBe(true);
+  });
+
+  test('een-proefkopie/AC-8: its own temporary directory (directly under TMPDIR, with the prefix) is removed', () => {
+    const werkmap = nieuweWerkmap(dirs);
+    const pad = slachtoffer(path.join(werkmap.tmp, `${PREFIX}ok`));
+    const result = ruim(werkmap, pad, PREFIX);
+    expect(result.stdout).toContain('RESULTAAT:true');
+    expect(existsSync(pad)).toBe(false);
+  });
+});
+
+describe('the source stays untouched', () => {
+  function toestand(bron: string) {
+    return {
+      status: git(bron, ['status', '--porcelain']),
+      head: git(bron, ['rev-parse', 'HEAD']),
+      bin: readdirSync(path.join(bron, 'node_modules/.bin')).map((naam) => [
+        naam,
+        readFileSync(path.join(bron, 'node_modules/.bin', naam), 'utf8'),
+      ]),
+    };
+  }
+
+  test.each([
+    ['successful', ['ok']],
+    ['failed', ['faal']],
+  ])('een-proefkopie/AC-8: after a %s run status, HEAD and node_modules/.bin are the same', (_naam, scripts) => {
+    const setup = opzet(scripts);
+    const voor = toestand(setup.werkmap.bron);
+    const result = draai(setup);
+    if (scripts[0] === 'ok') expect(result.code, result.alles).toBe(0);
+    else expect(result.alles).toContain(RED);
+    expect(toestand(setup.werkmap.bron)).toEqual(voor);
+    expect(existsSync(path.join(setup.werkmap.bron, 'node_modules'))).toBe(true);
+  });
+
+  test('een-proefkopie/AC-8: GIT_DIR and GIT_INDEX_FILE pointing to the source (git hook): no commit, index unchanged, run succeeds', () => {
+    const setup = opzet(['ok']);
+    const gitDir = path.join(setup.werkmap.bron, '.git');
+    const indexVoor = readFileSync(path.join(gitDir, 'index'));
+    const voor = toestand(setup.werkmap.bron);
+    const result = draai(setup, { env: { GIT_DIR: gitDir, GIT_INDEX_FILE: path.join(gitDir, 'index') } });
+    expect(result.code, result.alles).toBe(0);
+    expect(readFileSync(path.join(gitDir, 'index')).equals(indexVoor)).toBe(true);
+    expect(toestand(setup.werkmap.bron)).toEqual(voor);
+    expect(git(setup.werkmap.bron, ['rev-list', '--count', 'HEAD'])).toBe('1');
+  });
+});
+
+describe('no pnpm, npm or docker', () => {
+  test('een-proefkopie/AC-8: fake executables at the front of PATH are never called', () => {
+    const setup = opzet(['samen']);
+    const nep = mkdtempSync(path.join(tmpdir(), 'fake-bin-'));
+    dirs.push(nep);
+    const marker = path.join(nep, 'called');
+    for (const naam of ['pnpm', 'npm', 'docker']) {
+      writeFileSync(path.join(nep, naam), `#!/bin/sh\necho ${naam} >> ${marker}\nexit 0\n`);
+      chmodSync(path.join(nep, naam), 0o755);
+    }
+    const result = draai(setup, { env: { PATH: `${nep}${path.delimiter}${process.env['PATH'] ?? ''}` } });
+    expect(result.code, result.alles).toBe(0);
+    expect(existsSync(marker)).toBe(false);
+  });
+});
+
+describe('stopping before the copy, and import', () => {
+  test('een-proefkopie/AC-8: without node_modules: exit ≠ 0 with the message and no temporary directory', () => {
+    const setup = opzet(['ok'], { nodeModules: false });
+    const result = draai(setup);
+    expect(result.code, result.alles).not.toBe(0);
     expect(result.alles).toContain(`✗ ${NAAM}: node_modules is missing; run pnpm install first`);
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
+    expect(readdirSync(setup.werkmap.tmp)).toEqual([]);
   });
 
-  test('without .claude/gates.json: exit 1, the message and no temporary directory', () => {
-    const setup = opzet({ gates: null });
-    const result = draai(setup, ['ok']);
-    expect(result.code).toBe(1);
-    expect(result.alles).toContain(`✗ ${NAAM}: .claude/gates.json is missing`);
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
+  test('een-proefkopie/AC-13: importing the module does nothing: no output, no directory, exit 0', () => {
+    const werkmap = nieuweWerkmap(dirs);
+    const leeg = path.join(werkmap.base, 'empty');
+    mkdirSync(leeg);
+    const result = draaiNode(['--input-type=module', '-e', `await import(${JSON.stringify(CHECK)});`], leeg, {
+      TMPDIR: werkmap.tmp,
+    });
+    expect(result.code, result.alles).toBe(0);
+    expect(result.stdout).toBe('');
+    expect(readdirSync(werkmap.tmp)).toEqual([]);
   });
 });
 
