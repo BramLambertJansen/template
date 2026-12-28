@@ -1,16 +1,26 @@
-import { existsSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
+import { differences } from '../ui/language-differences.ts';
 
 // Spec ui-language, point 6: the app files of the template pick their sets by APP_LANGUAGE. Only the template has this
 // test: an app may write its own words in ui.ts, errors.ts, themes.ts and account.ts.
 vi.mock('#core/web/copy/override.ts', () => ({ overrideTexts: (texts: unknown) => texts }));
 
-// test/ui/language-sets.test.ts compares the pairs that exist, because an app may lack them; the template has all.
-test('the template has a set per language for its screen texts, error texts and dev texts', () => {
-  const bases = ['src/web/copy/ui', 'src/web/copy/errors', 'src/web/dev/texts'];
-  const files = bases.flatMap((base) => [`${base}.en.ts`, `${base}.nl.ts`]);
+describe('ui-language/AC-2: the Dutch app set has exactly the key tree of the English one', () => {
+  test('screen texts and error texts', async () => {
+    const [english, dutch] = [await enSets(), await nlSets()];
 
-  expect(files.filter((file) => !existsSync(file))).toStrictEqual([]);
+    expect(differences(english, dutch, 'app')).toStrictEqual([]);
+    expect(Object.keys(english.ui).length).toBeGreaterThan(5);
+    expect(Object.keys(english.errors).length).toBeGreaterThan(0);
+  });
+
+  test('dev texts', async () => {
+    const { devTextsEn } = await import('#web/dev/texts.en.ts');
+    const { devTextsNl } = await import('#web/dev/texts.nl.ts');
+
+    expect(differences(devTextsEn, devTextsNl, 'dev')).toStrictEqual([]);
+    expect(Object.keys(devTextsEn).length).toBeGreaterThan(0);
+  });
 });
 
 describe.each(['en', 'nl'] as const)('ui-language: the app with APP_LANGUAGE %s', (language) => {

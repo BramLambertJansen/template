@@ -91,13 +91,14 @@ describe('ui-language: new:resource writes the texts in the language of the app'
     expect(same).toStrictEqual(['title']);
   });
 
-  test.each(["export const APP_LANGUAGE = 'de';", 'export const APP_LANGUAGE = fromElsewhere();'])(
-    'refuses %s: the generator has no texts for it and must not guess',
-    async (line) => {
-      await expect(generated(APP(line))).rejects.toThrow(NewResourceError);
-      await expect(generated(APP(line))).rejects.toThrow('APP_LANGUAGE');
-    },
-  );
+  test.each([
+    "export const APP_LANGUAGE = 'de';",
+    'export const APP_LANGUAGE = fromElsewhere();',
+    'export { language as APP_LANGUAGE };',
+  ])('refuses %s: the generator has no texts for it and must not guess', async (line) => {
+    await expect(generated(APP(line))).rejects.toThrow(NewResourceError);
+    await expect(generated(APP(line))).rejects.toThrow('APP_LANGUAGE');
+  });
 
   test('the generated page takes its format from useFormat() and makes the columns inside the component', async () => {
     const page = (await generated(null))['src/web/features/kit-probe-notes/kit-probe-notes-page.tsx'] ?? '';

@@ -163,8 +163,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-2** — For every pair of language files of "Hergebruik en UX" point 2 that exists (each deel adds its
   own) the Dutch set has exactly the key tree of the English set, every leaf is a non-empty string or a function with the same
   number of parameters, and calling it with sample values gives a non-empty string; a fixture with a missing key and one
-  with an extra key make the comparison fail. One test outside `src`, because no layer may import all the sets. Toets:
-  `test/ui/language-sets.test.ts`
+  with an extra key make the comparison fail. The tests are outside `src`, because no layer may import all the sets. Toets:
+  `test/ui/language-sets.test.ts` (core), `test/starter/app-language-sets.test.ts` (the template's app files; it stays in the
+  template, because an app may reword or drop those texts)
 - **ui-language/AC-3** — A core component without a provider shows the text of the set of `DEFAULT_UI_LANGUAGE`; inside
   `UiLanguageProvider` with the English set it shows the English text, with the Dutch set the Dutch one, and with a set
   of its own (a third language) that text; a prop that replaces the word still wins (tested on the dialog close label and

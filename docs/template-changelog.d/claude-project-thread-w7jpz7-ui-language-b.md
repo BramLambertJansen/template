@@ -14,6 +14,10 @@ soort: toegevoegd
 
 - Nothing has to happen: an app that does nothing keeps its Dutch texts. `src/web` and `src/shared` of an app are not
   replaced by an update.
+- The two sets of validation messages are part of the first load of every app (below 1 kB in the template). An app close to
+  the `entry` budget in `src/web/bundle-budget.ts` may have to raise it.
+- Do not set `APP_LANGUAGE = 'en'` in a finished app yet: the browser tests of the kit still look for Dutch words until
+  the last part (D).
 - For validation messages in the language of the app, in `src/shared/account.ts` pass
   `validationTextSets[APP_LANGUAGE]` as the second argument of `createAccountContracts`, with `validationTextSets` from
   `#core/shared/account/validation-texts.ts` and `APP_LANGUAGE` from `./app.ts`.

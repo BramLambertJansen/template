@@ -472,6 +472,7 @@
       "test/ui/componenttokens*.test.ts",
       "test/ui/contrast*.test.ts",
       "test/ui/fixtures/**",
+      "test/ui/language-differences.ts",
       "test/ui/language-sets.test.ts",
       "test/ui/oklch-contrast.ts",
       "test/ui/same-origin.test.ts",

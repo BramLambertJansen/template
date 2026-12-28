@@ -358,20 +358,21 @@ function limits(root, n) {
  * @returns {import('../../src/core/shared/language.ts').UiLanguage}
  */
 function appTaal(root) {
-  const bron = ts.createSourceFile(APP_FILE, leesAls(root, APP_FILE) ?? '', ts.ScriptTarget.Latest, true);
+  const inhoud = leesAls(root, APP_FILE) ?? '';
+  const bron = ts.createSourceFile(APP_FILE, inhoud, ts.ScriptTarget.Latest, true);
   const declaratie = bron.statements
     .filter(ts.isVariableStatement)
     .flatMap((statement) => [...statement.declarationList.declarations])
     .find(({ name }) => ts.isIdentifier(name) && name.text === 'APP_LANGUAGE');
-  if (declaratie === undefined) return 'nl';
-  let waarde = declaratie.initializer;
+  if (declaratie === undefined && !/\bAPP_LANGUAGE\b/.test(inhoud)) return 'nl';
+  let waarde = declaratie?.initializer;
   while (waarde !== undefined && (ts.isAsExpression(waarde) || ts.isSatisfiesExpression(waarde)))
     waarde = waarde.expression;
   const tekst = waarde !== undefined && ts.isStringLiteral(waarde) ? waarde.text : undefined;
   const taal = UI_LANGUAGES.find((bekend) => bekend === tekst);
   if (taal !== undefined) return taal;
   throw new NewResourceError(
-    `${APP_FILE}: APP_LANGUAGE is not 'en' or 'nl'; the generator has no texts for it, add the resource yourself`,
+    `${APP_FILE}: APP_LANGUAGE is not written here as 'en' or 'nl'; the generator has no texts for it, add the resource yourself`,
   );
 }
 
