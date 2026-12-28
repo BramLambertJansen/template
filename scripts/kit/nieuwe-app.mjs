@@ -783,7 +783,7 @@ const DEELCOMMANDOS = new Map([
 
 // English names (spec english-conversion-expand, AC-19, AC-35): the Dutch word stays canonical (D2), so the
 // result file, `commando` and notices stay Dutch. This file works on its own in ~/setup and does not import the table;
-// the pairs are a copy of `newAppSubcommands` and `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
+// the pairs are a part of `newAppSubcommands` and `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
 /** @type {ReadonlyMap<string, string>} English subcommand → Dutch */
 const ENGELSE_DEELCOMMANDOS = new Map([
   ['ports', 'poorten'],

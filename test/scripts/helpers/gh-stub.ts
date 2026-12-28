@@ -178,26 +178,6 @@ export function endpointsVoor(repo: string, a: Antwoorden, extra: Endpoints = {}
   };
 }
 
-export const EERSTE_OUDER = 'sha-first-parent';
-
-/**
- * The shape of `main` on GitHub (spec werking 7): `repos/<repo>/commits/main` with `ouders` parents, the first with sha
- * `EERSTE_OUDER`, and `repos/<repo>/commits/<EERSTE_OUDER>` with `ouders1` parents. Correct is 1 and 2. There is no
- * `main~1` endpoint: a call with it gives 404. Without `--jq` the stub returns the full object
- * `{ sha, parents: [{ sha }, …] }`.
- */
-export function mainVorm(repo: string, ouders: number, ouders1: number): Endpoints {
-  const commit = (sha: string, n: number, eerste: string): Antwoord =>
-    json({
-      sha,
-      parents: Array.from({ length: n }, (_x, i) => ({ sha: i === 0 ? eerste : `${eerste}-${String(i)}` })),
-    });
-  return {
-    [`repos/${repo}/commits/main`]: commit('sha-main', ouders, EERSTE_OUDER),
-    [`repos/${repo}/commits/${EERSTE_OUDER}`]: commit(EERSTE_OUDER, ouders1, 'sha-grandparent'),
-  };
-}
-
 export type GhUitvoer = { ok: boolean; stdout: string; stderr: string };
 export type GhFunctie = (args: string[]) => GhUitvoer;
 

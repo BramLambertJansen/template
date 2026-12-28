@@ -11,7 +11,7 @@
   "pnpmInstall": { "other": "setup", "invalid": "bogus", "cloud": "--cloud" },
   "designMeasure": { "source": "demo.html", "name": "demo", "out": "out-dir" },
   "newResource": { "name": "time-entries", "roles": "user,admin", "otherRoles": "user" },
-  "newApp": { "repo": "acme/app", "visibility": "internal", "tooLongDescription": 1000, "unknownSubcommand": "bogus" },
+  "newApp": { "visibility": "internal", "unknownSubcommand": "bogus" },
   "meting": { "sessions": ["a", "b"], "branch": "feat/een", "unknownFlag": "--bogus" },
   "leespad": { "ref": "HEAD", "unknownFlag": "--bogus" },
   "reviewPacket": { "unknownFlag": "--bogus" },

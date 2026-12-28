@@ -14,7 +14,6 @@ import {
   gestarteNepCommandos,
   resultaatPad,
   ruimOp,
-  schrijvendeGhAanroepen,
   stapStatus,
   stap,
   tijdelijk,
@@ -136,6 +135,16 @@ describe('nieuwe-app-script/AC-2: result file, exit code and usage', () => {
     expect(stap(resultaat, 'pg-poort').herstel).toBe('first poorten, or pass --pg <port>');
   });
 
+  test('nieuwe-app-script/AC-5 a failing dry run gives exit code 1 and a result file with uitslag fout and dryRun true', () => {
+    const fx = maakFixture();
+    const r = draai(fx, ['db-bewijs', '--dry-run']);
+    expect(r.status, r.uit).toBe(1);
+    expect(r.stdout).toContain('✗ PG port unknown');
+    const resultaat = leesResultaat(fx.repo, 'db-bewijs');
+    expect(resultaat.uitslag).toBe('fout');
+    expect(resultaat.dryRun).toBe(true);
+  });
+
   test('nieuwe-app-script/AC-2 an invalid option value gives exit code 2, the reason, the usage line and no gh call', () => {
     const fx = maakFixture();
     const r = draai(fx, ['preflight', '--zichtbaarheid', 'internal']);
@@ -209,9 +218,14 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   test('nieuwe-app-script/AC-12 a valid fixture gives exit code 0 and the closing line', () => {
     const fx = fixture();
     const { r, resultaat } = preflight(fx, {}, ['--slug', 'mijn-app', '--zichtbaarheid', 'public']);
-    // CHANGED (old-app-route-removed, ADR 0133): "no writing gh call" was only held by the removed subcommands.
-    expect(ghLog(fx).length, 'preflight asked gh').toBeGreaterThan(0);
-    expect(schrijvendeGhAanroepen(fx)).toStrictEqual([]);
+    // CHANGED (old-app-route-removed, ADR 0133): "no writing gh call" was only held by the removed subcommands. The
+    // allowed calls are named, so that every other call is red, whatever its flags.
+    expect(ghLog(fx)).toStrictEqual([
+      ['auth', 'status'],
+      ['api', 'repos/owner/template', '--jq', '.is_template'],
+      ['api', 'user', '--jq', '.login'],
+      ['api', 'repos/tester/mijn-app', '--jq', '.full_name'],
+    ]);
     expect(r.status, r.uit).toBe(0);
     expect(r.stdout).toMatch(/^nieuwe-app preflight: ok \(\d+ steps\) → \.template\/nieuwe-app-preflight\.json$/m);
     for (const id of ['os', 'pad', 'tools', 'inotify', 'gh-login', 'template', 'slug'])
@@ -363,6 +377,17 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
         expect(r.stdout).toContain('→ run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo');
       }
     });
+  });
+
+  test('nieuwe-app-script/AC-12 a gh error on the template repo prints only its first line', () => {
+    const fx = fixture({
+      gh: (db) => ({ ...db, faalt: { 'repos/owner/template': 'gh: Server Error (HTTP 500)\nsecond line of gh\n' } }),
+    });
+    const { r, resultaat } = preflight(fx);
+    expect(r.status, r.uit).toBe(1);
+    expect(stap(resultaat, 'template').melding).toBe('owner/template cannot be read: gh: Server Error (HTTP 500)');
+    expect(r.stdout).toContain('✗ owner/template cannot be read: gh: Server Error (HTTP 500)\n  → ');
+    expect(r.uit).not.toContain('second line of gh');
   });
 
   test('nieuwe-app-script/AC-12 plan is fout at null with --zichtbaarheid private, and only then', () => {

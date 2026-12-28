@@ -277,6 +277,8 @@ export interface GhDb {
   authStatus: string;
   scopes: string;
   api: Record<string, unknown>;
+  /** Per endpoint: the stderr of a failing `gh api` call (exit 1). */
+  faalt?: Record<string, string>;
 }
 
 function standaardGh(): GhDb {
@@ -338,6 +340,7 @@ if (commando === 'api') {
   const pad = (los[0] ?? '').replace(/^\\/+/, '').split('?')[0];
   const schrijvend = ['PUT', 'POST', 'PATCH', 'DELETE'].includes(String(vlaggen['-X'] ?? vlaggen['--method'] ?? 'GET').toUpperCase()) || vlaggen['--input'] !== undefined;
   if (schrijvend) { process.stdout.write('{}\\n'); process.exit(0); }
+  if (db.faalt?.[pad] !== undefined) { process.stderr.write(db.faalt[pad]); process.exit(1); }
   const waarde = db.api[pad];
   if (waarde === undefined) { process.stderr.write('gh: Not Found (HTTP 404)\\n'); process.exit(1); }
   const kop = vlaggen['-i'] || vlaggen['--include'] ? 'HTTP/2.0 200 OK\\nX-Oauth-Scopes: ' + db.scopes + '\\n\\n' : '';
@@ -490,7 +493,7 @@ export function gestarteNepCommandos(fx: Fixture): string {
   return existsSync(bestand) ? readFileSync(bestand, 'utf8') : '';
 }
 
-/** Writing gh calls: `-X PUT/POST/PATCH/DELETE`, `--method …`, `--input` or `repo edit` (AC-5, AC-12). */
+/** Writing gh calls: `-X PUT/POST/PATCH/DELETE`, `--method …`, `--input` or `repo edit` (AC-5). */
 export function schrijvendeGhAanroepen(fx: Fixture): string[][] {
   return ghLog(fx).filter((args) => {
     const gevolgd = args.join(' ');

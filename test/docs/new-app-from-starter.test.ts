@@ -165,7 +165,21 @@ test('both places that check-snapshot.sh names link to the section on a red chec
     expect(section(heading), heading).toContain('operations/testuitvoering.md#a-red-check-on-a-migration)');
   const [, after = ''] = read('docs/operations/testuitvoering.md').split('\n## A red check on a migration\n');
   const moved = after.split('\n## ')[0] ?? '';
-  for (const text of ['check:migrations', 'check:snapshot', 'permission denied for database']) expect(moved, text).toContain(text);
+  // One text per row, each found in that row only: the names of the checks also stand in the prose around the table.
+  for (const text of [
+    'not later than the newest existing version',
+    'this unsafe-ok covers nothing',
+    '"changed" or "deleted"',
+    '"does not start with kit_"',
+    '"kept for the kit" or "is a name of the kit"',
+    'fix it with a new migration',
+    'The generated schema is behind the migrations',
+    'the build in version order fails',
+    'the schema differs',
+    'the build in order of arrival fails',
+    'permission denied for database app',
+  ])
+    expect(moved.split(text), text).toHaveLength(2);
 });
 
 test('the playbook has the owner of a public repo allow check:kit before the ruleset, and says that this worked, with the way back', () => {
