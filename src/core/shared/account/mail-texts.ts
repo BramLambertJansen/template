@@ -1,13 +1,15 @@
-import type { TextOverrides } from '../override-texts.ts';
+import { DEFAULT_UI_LANGUAGE, type UiLanguage } from '../language.ts';
+import type { TextOverrides, TextsOf } from '../override-texts.ts';
+import { invitationMailTextsEn } from './mail-texts.en.ts';
+import { invitationMailTextsNl } from './mail-texts.nl.ts';
+
+export type InvitationMailTexts = TextsOf<typeof invitationMailTextsEn>;
+
+export const invitationMailTextSets = { en: invitationMailTextsEn, nl: invitationMailTextsNl } satisfies Record<
+  UiLanguage,
+  InvitationMailTexts
+>;
 
 // The texts of the invitation mail; an app lays its own over them (src/shared/account.ts).
-export const invitationMailTexts = {
-  subject: (appName: string) => `Uitnodiging voor ${appName}`,
-  greeting: (name: string) => `Hallo ${name},`,
-  intro: (appName: string) => `Je bent uitgenodigd voor ${appName}. Stel via deze link je wachtwoord in:`,
-  action: 'Wachtwoord instellen',
-  closing: (days: number) =>
-    `De link werkt ${String(days)} dagen en één keer. Verwachtte je deze mail niet, dan kun je hem negeren.`,
-} as const;
-
-export type AccountMailTexts = TextOverrides<typeof invitationMailTexts>;
+export const invitationMailTexts: InvitationMailTexts = invitationMailTextSets[DEFAULT_UI_LANGUAGE];
+export type AccountMailTexts = TextOverrides<typeof invitationMailTextsEn>;

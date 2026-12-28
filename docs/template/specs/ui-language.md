@@ -36,8 +36,8 @@ the texts from the composition root, the way `ErrorTextsProvider` gets the error
 (`src/core/web/ui/error-texts.tsx:5-15`, `src/web/main.tsx`). App code (`src/web`, `src/shared`, `src/api`) picks its
 own set from the constant.
 
-Parts, one PR each, in this order (full route; not risk work: no auth, rights or data change; `src/core/**` is an owner
-path, so the owner merges every part):
+Parts, one PR each, in this order. Parts A, B and D use the full route. Part C uses the ultra route because it touches
+`src/core/api/auth`. The owner merges every part because `src/core/**` is an owner path.
 
 | Part | Content |
 |---|---|
@@ -127,9 +127,10 @@ No new component and no visual change. Design of the sets:
    `UiLanguageProvider` with `UI_LOCALES[APP_LANGUAGE]` and `uiTextSets[APP_LANGUAGE]`. The provider sets
    `document.documentElement.lang` to its locale before paint and again when the locale changes; `src/web/index.html`
    gets `lang="en"` in deel D. Before deel B an app that picks `'en'` still sees the app's own screens in Dutch.
-   `src/api/server.ts` passes the mail texts of `APP_LANGUAGE` and its locale to `runServer`, which hands them to the core
-   mails; the mail layout writes `<html lang>` from the locale. As in the web, core takes texts and a tag and not a member
-   of `UiLanguage` (D6).
+   `src/api/domain/mail-language.ts` selects the mail sets of `APP_LANGUAGE` and `UI_LOCALES[APP_LANGUAGE]`.
+   `src/api/server.ts` imports this configuration and passes it to `runServer`. The recovery commands select the same
+   sets and locale in `scripts/db/recovery-steps.mjs`. The mail layout writes `<html lang>` from the locale and uses
+   `DEFAULT_UI_LANGUAGE` when the caller omits it. Core takes full text sets and a BCP 47 tag (D6).
 7. **Validation messages** are shared by API and web; the API never sends them out (it answers `VALIDATION`). The sets
    stand in core, next to the schemas that use them (core may not import app code, R-LAYER-02); core makes the schemas
    from texts it is given (`createAccountContracts` and a factory for `schemas.ts`), and the app calls it once with the
@@ -177,7 +178,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-5** — `runServer`, given the mail texts and locale of a language, sends every core mail (password reset, the four e-mail change mails)
   and the app invitation with subject and body from the set of that language, and the mail HTML has `<html lang>` of that
   language; no Dutch set text appears in an English mail and the other way round. Toets:
-  `src/core/api/mail/mail-language.test.ts` (nieuw)
+  `src/core/api/mail/mail-language.test.ts`
 - **ui-language/AC-6** — The login schema made with the English validation set rejects an empty e-mail with the message of
   that set, made with the Dutch set with the Dutch one, and made with a set of its own with that text; the password-repeat
   refine gives the message of the same set. Toets: `src/core/shared/account/validation-language.test.ts` (nieuw)

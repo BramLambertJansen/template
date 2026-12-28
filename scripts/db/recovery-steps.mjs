@@ -5,12 +5,15 @@
 import { randomBytes } from 'node:crypto';
 import { createInvitationMail } from '../../src/core/api/account/invitation-mail.ts';
 import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
-import { APP_NAME } from '../../src/shared/app.ts';
+import { APP_LANGUAGE, APP_NAME } from '../../src/shared/app.ts';
 import { createAuth } from '../../src/core/api/auth/index.ts';
 import { runWithMailOutcome } from '../../src/core/api/auth/mail-outcome.ts';
 import { readErrorClass } from '../../src/core/api/http/safe-error-log.ts';
 import { senderAddress } from '../../src/core/api/mail/sender.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
+import { mailTextSets } from '../../src/core/api/mail/texts.ts';
+import { invitationMailTextSets } from '../../src/core/shared/account/mail-texts.ts';
+import { UI_LOCALES } from '../../src/core/shared/language.ts';
 import { checkMailTarget, mailNeedsTls } from './database-guard.mjs';
 
 /** @param {string} name */
@@ -51,7 +54,12 @@ export async function openRecovery({ script, databaseUrls, authUrl }) {
   const smtpUrl = required('SMTP_URL');
   // APP_ENV is unknown here: every mail server that is not local must offer TLS.
   const sendMail = createSmtpMailer(smtpUrl, sender, { requireTls: mailNeedsTls(smtpUrl) });
-  const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
+  const mailLanguage = {
+    texts: mailTextSets[APP_LANGUAGE],
+    invitationTexts: invitationMailTextSets[APP_LANGUAGE],
+    locale: UI_LOCALES[APP_LANGUAGE],
+  };
+  const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts, language: mailLanguage });
   const auth = createAuth({
     origin,
     secret: required('AUTH_SECRET'),
@@ -61,6 +69,7 @@ export async function openRecovery({ script, databaseUrls, authUrl }) {
     // A reset for an account with a password sends the reset mail (1 hour, spec accountbeheer-uitbreiding); that
     // needs sendMail, otherwise sendResetPassword refuses (no fallback to the invitation).
     sendMail,
+    mailLanguage,
     appName: APP_NAME,
     // This process handles no sign-in (it creates accounts and sends mail), so the policy is never asked.
     loginRequiresMfa: () => Promise.resolve(false),

@@ -7,6 +7,7 @@ import {
 } from '../mail/email-change.ts';
 import { passwordResetMail } from '../mail/password-reset.ts';
 import type { SendMail } from '../mail/smtp.ts';
+import type { CoreMailLanguage } from '../mail/texts.ts';
 
 // What an email change sends (spec eigen-account). Present as soon as AuthConfig.sendMail exists; without it
 // `changeEmail` is off. Both links point to the screen of the SPA (path `emailConfirm`), which confirms with a POST
@@ -33,23 +34,32 @@ export interface Mailing {
 export interface MailingConfig {
   readonly origin: string;
   readonly sendMail?: SendMail | undefined;
+  readonly mailLanguage?: CoreMailLanguage;
   // Without it: the host name of the origin.
   readonly appName?: string | undefined;
   readonly paths: Pick<AccountPaths, 'emailConfirm'>;
 }
 
 export function createMailing(config: MailingConfig): Mailing | null {
-  const { sendMail } = config;
+  const { sendMail, mailLanguage } = config;
   if (sendMail === undefined) return null;
   const appName = config.appName ?? new URL(config.origin).hostname;
   const linkFor = (token: string) => `${config.origin}${config.paths.emailConfirm}?token=${encodeURIComponent(token)}`;
   return {
     confirmOld: (user, newEmail, token) =>
-      sendMail(confirmOldAddressMail({ appName, name: user.name, to: user.email, newEmail, url: linkFor(token) })),
+      sendMail(
+        confirmOldAddressMail(
+          { appName, name: user.name, to: user.email, newEmail, url: linkFor(token) },
+          mailLanguage,
+        ),
+      ),
     verifyNew: (user, token) =>
-      sendMail(verifyNewAddressMail({ appName, name: user.name, to: user.email, url: linkFor(token) })),
-    taken: (user, newEmail) => sendMail(addressTakenMail({ appName, name: user.name, to: user.email, newEmail })),
-    changed: (user, newEmail) => sendMail(emailChangedMail({ appName, name: user.name, to: user.email, newEmail })),
-    resetPassword: (user, url) => sendMail(passwordResetMail({ appName, name: user.name, to: user.email, url })),
+      sendMail(verifyNewAddressMail({ appName, name: user.name, to: user.email, url: linkFor(token) }, mailLanguage)),
+    taken: (user, newEmail) =>
+      sendMail(addressTakenMail({ appName, name: user.name, to: user.email, newEmail }, mailLanguage)),
+    changed: (user, newEmail) =>
+      sendMail(emailChangedMail({ appName, name: user.name, to: user.email, newEmail }, mailLanguage)),
+    resetPassword: (user, url) =>
+      sendMail(passwordResetMail({ appName, name: user.name, to: user.email, url }, mailLanguage)),
   };
 }

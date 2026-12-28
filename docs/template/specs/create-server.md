@@ -20,6 +20,9 @@ No change: no route, permission or screen changes. The behavior of the running s
   - `appName`;
   - `devLogin: { roles, seedAccounts }` as one field of the type `DevLoginConfig<Name>`, so that TypeScript keeps enforcing that every role has a seed account;
   - `account: { paths, mailTexts }`: the screen paths of the account module and the app's own texts for the invitation mail, which core makes (spec [account-module](account-module.md), PR 4; before that `invitationMail(invitation)`, the mail of the app). The login policy is made in core from `devLogin.roles` (spec account-module, PR 6);
+  - Optional `mailLanguage: { texts, invitationTexts, locale }` (spec [ui-language](ui-language.md), part C). The app
+    supplies the core mail set, the invitation set and a BCP 47 tag from `src/api/domain/mail-language.ts`. Core uses
+    its defaults when the field is omitted. `account.mailTexts` still overrides the invitation wording.
   - `createServices(auth, deps)` (`deps.files` since the extension of 2026-12-01, see "The file service via `createServices`");
   - `buildApp(deps)`, with `deps: ServerAppDeps<Services>` = what `buildApp` now gets from `server.ts`: `appOrigin`, `auth` (gateway), `withUser`, `services`, `log`, `ready` and, only locally, `devLogin` (otherwise absent, not `undefined`).
 - **Testable through injection.** `src/core/api/db/index.ts` calls `env()` on import and creates a pool; a module that imports it cannot be tested without a full environment. Hence two modules:

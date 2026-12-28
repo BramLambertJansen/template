@@ -28,6 +28,7 @@ import type { Roles } from '../../shared/roles.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { senderAddress } from '../mail/sender.ts';
 import type { SendMail, SmtpMailerOptions } from '../mail/smtp.ts';
+import type { MailLanguage } from '../mail/texts.ts';
 import { writeJsonLine, type RequestLog } from '../obs/request-log.ts';
 import { guardWithUser } from '../outbound/index.ts';
 import {
@@ -97,6 +98,8 @@ export interface ServerConfig<Services, Name extends string> {
     readonly paths: AccountPaths;
     readonly mailTexts: AccountMailTexts;
   };
+  // Without a language choice the mailers use their default texts and HTML language.
+  readonly mailLanguage?: MailLanguage;
   // deps.files: the file service from config.files (spec create-server, AC-12); without config.files the key is absent.
   readonly createServices: (auth: Auth, deps: { readonly files?: FileService }) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
@@ -229,6 +232,25 @@ function createSendMail(env: Env, parts: ServerParts): SendMail {
   return parts.createMailer(env.smtpUrl, from, { requireTls });
 }
 
+function createMailOptions(
+  config: Pick<ServerConfig<unknown, string>, 'account' | 'appName' | 'mailLanguage'>,
+  env: Env,
+  parts: ServerParts,
+): Pick<CreateAuthConfig, 'sendMail' | 'sendInvitation' | 'mailLanguage'> {
+  // Validate the app's wording before creating the mailer or auth.
+  const invitationMail = createInvitationMail({
+    appName: config.appName,
+    texts: config.account.mailTexts,
+    language: config.mailLanguage,
+  });
+  const sendMail = createSendMail(env, parts);
+  return {
+    sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
+    sendMail,
+    ...(config.mailLanguage === undefined ? {} : { mailLanguage: config.mailLanguage }),
+  };
+}
+
 // The login policy reads the registry of devLogin and the routes that of the app, so an app with another one or none
 // does not start (spec account-module, AC-31).
 function assertSameRegistry(app: App, roles: Roles): void {
@@ -264,9 +286,6 @@ export function composeServer<Services, Name extends string>(
     parts.withJob,
     'withJob returns what work returns; the type of parts only lacks the generic T',
   );
-  // First, so a wrong key in the own mail texts stops the start before anything is made.
-  const invitationMail = createInvitationMail({ appName: config.appName, texts: config.account.mailTexts });
-  const sendMail = createSendMail(env, parts);
   // One instance for services, gateway, dev login and closing the pool.
   const auth = parts.createAuth({
     origin: env.authBaseUrl,
@@ -274,9 +293,7 @@ export function composeServer<Services, Name extends string>(
     databaseUrl: env.authDatabaseUrl,
     clientIpHeader: env.clientIpHeader,
     paths: config.account.paths,
-    sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
-    // The mails of an email change (spec eigen-account).
-    sendMail,
+    ...createMailOptions(config, env, parts),
     appName: config.appName,
     loginRequiresMfa: createLoginPolicy(config.devLogin.roles, withUser),
     sessionIdleSeconds: config.sessionIdleSeconds,

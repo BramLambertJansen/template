@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
+import { mailTextSets } from '#core/api/mail/texts.ts';
+import { invitationMailTextSets } from '#core/shared/account/mail-texts.ts';
 import { accountTextSets } from '#core/web/copy/account.ts';
 import { coreErrorTextSets } from '#core/web/copy/errors.ts';
 import { uiTextSets } from '#core/web/copy/ui.ts';
@@ -41,6 +43,14 @@ describe('ui-language/AC-2: the Dutch set has exactly the key tree of the Englis
   test.each(PAIRS)('$name', ({ name, sets }) => {
     expect(differences(sets.en, sets.nl, name)).toStrictEqual([]);
     expect(Object.keys(sets.en).length).toBeGreaterThan(5);
+  });
+
+  test.each([
+    { name: 'mailTextSets', sets: mailTextSets, minimumKeys: 7 },
+    { name: 'invitationMailTextSets', sets: invitationMailTextSets, minimumKeys: 5 },
+  ])('$name', ({ name, sets, minimumKeys }) => {
+    expect(differences(sets.en, sets.nl, name)).toStrictEqual([]);
+    expect(Object.keys(sets.en).length).toBeGreaterThanOrEqual(minimumKeys);
   });
 
   test('the comparison fails on a missing key, an extra key, another parameter count and an empty text', () => {
