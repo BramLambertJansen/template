@@ -56,7 +56,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - **agent-samenvoegen/AC-2** — Path check, app: given a path table without `onderhoud` or with another repository, a
   path is protected only if its decision is `besluit-pr`, its write level is `voorReview` or `altijdVragen`, a glob from
   `migraties` matches, or it falls under `src/core/` or `docs/template/`. Free: `src/x.test.ts` (example),
-  `test/x.test.ts` (example), `docs/roadmap.md` (example), `docs/specs/x.md` (example), `src/api/app.ts`, `deploy/x/y.ts` (example) and
+  `test/x.test.ts` (example), `docs/nieuwe-app.md`, `docs/specs/x.md` (example), `src/api/app.ts`, `deploy/x/y.ts` (example) and
   `src/web/x.tsx` (example). Protected: `.github/workflows/x.yml` (example), `package.json`, `scripts/x.mjs` (example),
   `AGENTS.md`, `eslint.config.js`, `.claude/agents/x.md` (example), `docs/adr/0001-x.md` (example),
   `db/migrations/1_x.sql` (example), `src/core/api/auth/x.ts` (example), `src/core/web/x.tsx` (example) and

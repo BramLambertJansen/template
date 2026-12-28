@@ -68,7 +68,7 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
   const VRIJ = [
     'src/x.test.ts',
     'test/x.test.ts',
-    'docs/roadmap.md',
+    'docs/nieuwe-app.md',
     'docs/specs/x.md',
     'src/api/app.ts',
     'deploy/x/y.ts',
@@ -98,7 +98,7 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
 
   test('agent-samenvoegen/AC-2: also with maintenance of another repository the narrow list of an app counts', () => {
     expect(beschermdPad('src/x.test.ts', TEMPLATE_TABEL, APP)).toBe(false);
-    expect(beschermdPad('docs/roadmap.md', TEMPLATE_TABEL, APP)).toBe(false);
+    expect(beschermdPad('docs/nieuwe-app.md', TEMPLATE_TABEL, APP)).toBe(false);
     expect(beschermdPad('scripts/x.mjs', TEMPLATE_TABEL, APP)).toBe(true);
     expect(beschermdPad('src/core/web/x.tsx', TEMPLATE_TABEL, APP)).toBe(true);
   });
@@ -286,7 +286,7 @@ describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
     expect(app(zetBestanden(APP, bestanden('src/web/x.tsx', 'src/core/api/auth/x.ts')))).toEqual([
       beschermd('src/core/api/auth/x.ts'),
     ]);
-    expect(app(zetBestanden(APP, bestanden('src/x.test.ts', 'docs/roadmap.md', 'src/web/x.tsx')))).toEqual([]);
+    expect(app(zetBestanden(APP, bestanden('src/x.test.ts', 'docs/nieuwe-app.md', 'src/web/x.tsx')))).toEqual([]);
   });
 });
 
@@ -385,7 +385,7 @@ describe('agent-samenvoegen/AC-4 merging', () => {
   test('agent-samenvoegen/AC-4: a mode other than non-critical stops first, without reading the files', () => {
     const gelezen: string[] = [];
     const wereld = goed(REPO, { ...TEMPLATE_TABEL, merge: 'eigenaar' });
-    zetBestanden(REPO, bestanden('docs/roadmap.md'))(wereld);
+    zetBestanden(REPO, bestanden('docs/nieuwe-app.md'))(wereld);
     const redenen = beoordeel(wereld, REPO, gelezen);
     expect(redenen).toHaveLength(1);
     expect(redenen[0]).toMatch(/mode/);

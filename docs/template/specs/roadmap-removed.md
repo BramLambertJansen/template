@@ -69,7 +69,9 @@ No new script, check or dependency. No screen.
 | Two requirements that `docs/normen-vervallen.md` sent to points without an issue | R-DOC-09, how long measured data is kept: ticket 28 gets a line for it. R-CI-06, template documents only in `docs/template/`: lapses beyond what R-CI-06 says now, on ADRs and specs. The two rows stay as history |
 | Target per lint rule for the ESLint suppressions (R-CI-02) | #1884 |
 | Known gaps of the role gate (R-ROLE-10) | The description of each gap moves to `docs/operations/gate-limits.md`, new section "Known gaps in the role gate" (AC-3), merged with what that page says already. The planning words (triggers, "choose per gap", "in a separate PR") go: ticket 94 weighs the gaps |
-| An unreadable base is red, never "missing" (lesson #1171) | Stays for the other gates: `test/rails/gate-basis.test.ts` |
+| The role gate gives a notice when an agent edits the list of gaps (`schrijven: gate` of the roadmap) | Goes: `docs/operations/gate-limits.md` has no write level. The owner still lands it, and AC-3 keeps the list |
+| An unreadable base is red, never "missing" (lesson #1171) | Stays for the other gates: `test/rails/gate-basis.test.ts`, `test/rails/git-reads-basis.test.ts` |
+| `builtReference` reads the old build evidence | Moves to `test/rails/built-reference.test.ts` |
 | Four helpers and a pattern of `check-docs.mjs` work as described | Move to `test/rails/check-docs-helpers.test.ts` (AC-4) |
 
 ### Texts (binding)
@@ -80,6 +82,7 @@ No new script, check or dependency. No screen.
 - R-CODE-10: `docs/roadmap-archief.md` leaves the fixed exceptions, also in `.claude/rules/database.md`.
 - R-CI-02: "the target per lint rule is in issue #1884".
 - §8, "Enforced by": without `check-roadmap`. R-WORK-11: without "or a commit with only a roadmap tick".
+- R-WORK-01: "`specs` and `adr` are bounded" (`fase` has no list any more).
 - R-WORK-16: "Open work is a GitHub issue: the PR that completes one says `Closes #<n>` in its description and gives the evidence, never without evidence; a PR that does a part says what stays open; an agent gives the owner the text of a new issue and opens none itself, except a lesson (R-ROLE-12); the precise rule is in `docs/dod.md` (0134)".
 - R-DOC-02: "A rule that can be a check gets an issue; a path rule ends with …".
 - R-DOC-08: the last sentence, on closing a phase, goes.
@@ -92,7 +95,7 @@ No new script, check or dependency. No screen.
 **`docs/dod.md`**
 
 - Opening: "The reviewer first determines the phase from the work itself (R-PHASE-01): evidence for a decision is phase 0, the template itself phase 1, a feature phase 2 ("Features"), a release or the choice of a provider phase 3. `node scripts/kit/feiten.mjs fase` names the phases." The sentences on several phases, a lower phase and doubt stay.
-- Always, first point: the exception holds for a check whose issue is open; the last sentence becomes "Opening an issue to bypass a check does not count."
+- Always, first point: the exception holds for a check whose issue is open; the last sentence becomes "Opening or reopening an issue to bypass a check does not count."
 - Always, fourth point: "If this PR completes an issue, its description says `Closes #<n>` and gives the evidence (test path, check name or result). An issue that this PR completes but does not name is a finding of the reviewer, just like a `Closes` without evidence." The sentences on the AC coverage and on the old form with `; gevalideerd: <sha>` stay; the one on `check:roadmap` goes.
 - Phase 0 and 1: "the roadmap" becomes "the issue or spec"; "roadmap items stay open" becomes "the issue stays open".
 
@@ -168,7 +171,7 @@ That something is gone gets no lasting test (ADR 0100); the Test plan shows it o
 
 - **roadmap-removed/AC-1** — Given a DoD with the headings `Always`, `Phase 0 — Evidence` and `Phase 3 — Release`, when `faseOverzicht` runs on it, then the result is exactly `regel` with the text under "Texts" and `dod` with `Always · Phase 0 — Evidence · Phase 3 — Release`. Test: `test/scripts/feiten.test.ts`
 - **roadmap-removed/AC-2** — Given no DoD, or one without a `## ` heading, then `dod` is `unknown → read docs/dod.md`. Test: `test/scripts/feiten.test.ts`
-- **roadmap-removed/AC-3** — `docs/operations/gate-limits.md` has one section `Known gaps in the role gate`, R-ROLE-10 names that page and that section, and the section names each gap of this list, frozen in the test: `--arg-file F`, `gh pr -b x review 1 --comment`, `sed -n`, `\u000a`, `git restore <map>`, `awk`, `node -e`, `curl -K`, `curl -d @file`, `node_modules/.bin`, `-execdir`, `cp -l`, `git checkout <ref> <pad>`, `core.pager`, `git -C`, `--dump-variables`, `coreutils --coreutils-prog`, `CLAUDE_CODE_REMOTE=`. Test: `test/docs/known-gate-gaps.test.ts`
+- **roadmap-removed/AC-3** — `docs/operations/gate-limits.md` has one section `Known gaps in the role gate`, R-ROLE-10 names that page and that section, and the section names each gap of this list, frozen in the test: `--arg-file F`, `gh pr -b x review 1 --comment`, `sed -n`, `\u000a`, `git restore <map>`, awk with `-f`, `node -e`, `curl -K`, `curl -d @file`, `node_modules/.bin`, `-execdir`, `cp -l`, `git checkout <ref> <pad>` without `--`, `core.pager`, `git -C <map>`, `--dump-variables`, `coreutils --coreutils-prog`, `CLAUDE_CODE_REMOTE=`. Test: `test/docs/known-gate-gaps.test.ts`
 - **roadmap-removed/AC-4** — `doelPad`, `looksLikePath`, `pathExists`, `packageScripts` and `SPEC_STATUS` of `scripts/kit/check-docs.mjs` give the results that the last describe of `check-roadmap.test.ts` fixes today, with the same inputs. Test: `test/rails/check-docs-helpers.test.ts`
 - **roadmap-removed/AC-5** — In the real repository `node scripts/kit/feiten.mjs fase` ends with exit 0 and prints under `## fase` exactly the two lines, with the headings of `docs/dod.md`. Test: `test/scripts/feiten.test.ts`
 
@@ -188,7 +191,7 @@ That something is gone gets no lasting test (ADR 0100); the Test plan shows it o
   gebouwd-zonder-nummer/AC-24, meting-stuurt/AC-7. Rewritten: gebouwd-zonder-nummer/AC-26, gate-basis/AC-6 and AC-7, meting-stuurt/AC-5 and AC-6, vereiste-checks/AC-3, english-conversion-rulebook/AC-12, leerlus/AC-9, onderdrukkingen-ratchet/AC-4, rolhek-aanvalscorpus/AC-5 (the gap stands on the page of limits). In step 2: writing-repo-files/AC-2, agent-samenvoegen/AC-1 and AC-2, english-conversion-rulebook/AC-5, english-conversion-expand/AC-29, english-conversion-tools/AC-7, deliver/AC-23, and the lists they and `build-skills.md` quote.
 - **Texts in other specs that become untrue:** `github-front.md`, the binding README sentence; `gebouwd-zonder-nummer.md`, the edge case on a template update and the list of red fixtures; `english-conversion-expand.md`, the edge cases on permanent Dutch readers, common words, the double run and both names at once; `leesbudget.md` AC-8 ("a roadmap item" becomes ticket 28); `rolhek-aanvalscorpus.md`, where a new gap goes; `leerlus.md`, "Owner picks up a lesson".
 - **Removed paths in other specs** get `(withdrawn)`: `english-part-tests-retired.md`, `floor-gate.md`, `gate-basis.md`, `gebouwd-zonder-nummer.md`, `meting-stuurt.md`, `specarchief-en-bouwvorm.md`, `vervallen-documenten-weg.md`. `pnpm ratchet` names each one.
-- **ADRs:** a line `Revised:` in 0046 (point 27), 0070, 0095, 0104 and 0116.
+- **ADRs:** a line `Revised:` in 0046 (point 27), 0065 (point 5), 0070, 0095, 0104 and 0116.
 - **Generated:** CODEOWNERS (`node scripts/kit/codeowners.mjs --schrijf`) and `.kit/parser-keywords.json` (`node scripts/kit/parser-keywords.mjs --write`), after both steps.
 - **Changelog:** one fragment in `docs/template-changelog.d/`; it says that an app has nothing to do.
 - **Checks:** `pnpm ratchet`, `typecheck`, `lint`, `gate:fast`. `deliver` is not on `ownSkills`, so no `Trials:` line; `check:budget` asks for a `Factory-growth:` line if the skill grows. `check:roadmap` is no required check, so the ruleset does not change. No migration, permission, policy or `test/security/app/resources.ts`.

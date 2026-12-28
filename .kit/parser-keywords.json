@@ -324,7 +324,7 @@
     {
       "literal": "fase",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "stuk",
@@ -1439,7 +1439,7 @@
     {
       "literal": "./feiten-tekst.mjs",
       "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "cli"
+      "class": "document"
     },
     {
       "literal": "hoofdstuk",

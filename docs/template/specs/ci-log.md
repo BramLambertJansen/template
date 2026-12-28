@@ -254,7 +254,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 | PR without runs on the head | `No red jobs on <sha>.` | — |
 | Log not (or no longer) available (GitHub keeps logs for a limited time) | `GitHub cannot be read: <endpoint>`, exit code 1 | — |
 | A test prints text that looks like the summary of another tool | In `gate:fast` only the tool of that script is read; elsewhere that tool counts as red and without complete causes the excerpt stays | — |
-| Red `check:roadmap` in `gate:fast` | It writes its own `##[error]` line, so the segment is not complete and the excerpt stays | — |
+| Red `check:roadmap` in `gate:fast` (gone since ADR 0134) | It wrote its own `##[error]` line, so the segment is not complete and the excerpt stays | — |
 | Red pgTAP | No own shape yet (no real log at hand): the excerpt, with the `not ok` markers in front (ci-bewijs/AC-6) | — |
 | PR from a fork | Message of `parsePullRequest`, exit code 1 | — |
 | More than 100 runs or jobs | Only the first 100 per list (one page); deliberately no pagination | — |

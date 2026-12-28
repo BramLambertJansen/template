@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Thresholds: A3 (the gate `check:roadmap` and a set of binding steps go) and A4 (changes [0046](0046-werkstraat-en-beslisroute.md) point 27, [0070](0070-meting-die-stuurt.md) point 5, [0095](0095-gebouwd-zonder-pr-nummer.md) point 2, [0104](0104-gebouwd-uit-ac-dekking.md) and [0116](0116-english-as-repository-language.md) point 7).
+Thresholds: A3 (the gate `check:roadmap` and a set of binding steps go) and A4 (changes [0046](0046-werkstraat-en-beslisroute.md) point 27, [0065](0065-grenzen-als-meting.md) point 5, [0070](0070-meting-die-stuurt.md) point 5, [0095](0095-gebouwd-zonder-pr-nummer.md) point 2, [0104](0104-gebouwd-uit-ac-dekking.md) and [0116](0116-english-as-repository-language.md) point 7).
 Decision of the owner, 28 December 2026: `docs/roadmap.md` and `docs/roadmap-archief.md` go, and work is planned in issues from now on. Elaboration: [spec](../specs/roadmap-removed.md).
 
 ## Context
