@@ -21,4 +21,4 @@ None yet.
 
 ## Own commands and pitfalls
 
-- A new clone: `scripts/bootstrap.sh` once (toolchain, packages, git hooks), then `pnpm dev`.
+- A new clone: `scripts/bootstrap.sh` once, then `pnpm dev`; cloud: `scripts/cloud-setup.sh`.
