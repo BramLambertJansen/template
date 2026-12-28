@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.14
           install_args: node
       - id: lane
         run: node scripts/kit/docs-lane.mjs
@@ -64,7 +64,7 @@ jobs:
       - &node-pnpm
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.14
           install_args: node pnpm
       # The cage for adopted commands (ADR 0072, spec kooi AC-7): bubblewrap, and only /usr/bin/bwrap gets a
       # user namespace (Ubuntu 24.04 restricts it via AppArmor); the trial turns this job red when the cage does not shield.
@@ -227,7 +227,7 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.14
           install_args: betterleaks
       # On a PR only the commits of that PR, otherwise only the history of HEAD (so on main: main): a finding on
       # another branch would otherwise turn every open PR or main red (framework §6, #758). A secret in a PR commit stays

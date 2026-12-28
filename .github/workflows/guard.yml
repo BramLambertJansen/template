@@ -56,7 +56,7 @@ jobs:
           git cat-file -e "${BASE_SHA}^{commit}"
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.14
           install_args: node
       - name: check-core
         # check-core (ADR 0040): a PR in an app does not change src/core/, except via a template merge. Off in the template
