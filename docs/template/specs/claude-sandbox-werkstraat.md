@@ -90,8 +90,8 @@ is the auth method from `GIT_CONFIG_PARAMETERS`, which the runner clears. The ad
 
 ### Environment files in every folder
 
-Route ultra (settings that guard the work). Owner decision 2026-12-28: template and app get the same repair, in one PR.
-In both `.claude/settings.json` and `starter/.claude/settings.json`:
+Route ultra (settings that guard the work). Owner decision 2026-12-28: template and app both get the two `deny` lines, in one
+PR. The `allowRead` change was found while measuring; it opens a read, so the owner decides on it by landing the PR. In both `.claude/settings.json` and `starter/.claude/settings.json`:
 
 - `permissions.deny` gets `Read(**/.env)` and `Read(**/.env.*)`, directly after `Read(.env)` and `Read(.env.*)`, which stay.
 - `sandbox.filesystem.allowRead` becomes `["./**/.env.example"]` instead of `["./.env.example"]`.
@@ -101,10 +101,12 @@ Reason, measured with Claude Code 2.1.358 on Linux, with fake values and both se
 built-in file tools; the sandbox applied it only to the folder in which the session starts. With the two added lines the
 sandbox also refuses these files in subfolders, `node_modules` and worktrees. The wider `allowRead` belongs to it: without it a
 tracked `.env.example` in a worktree under `.claude/worktrees/` is hidden too and git reports it as changed. It also keeps the
-one in the root readable, which `./.env.example` did not do in this trial.
+one in the root readable, which `./.env.example` did not do in this trial. A link named `.env.example` that points to a `.env`
+or into a shielded folder stays unreadable, whether it was made before the session or in it.
 
-What it does not reach: commands in `excludedCommands` run outside the sandbox. A `.env.example` in `node_modules` stays
-readable, as before; such a file is meant to hold example values only. The Read tool still refuses `.env.example`. macOS was not tried.
+What it does not reach: the rules count from the folder where the session starts, and commands in `excludedCommands` run outside
+the sandbox. A `.env.example` is readable in every folder, also in `node_modules` (as before) and, in an app, in a folder with
+`secret` in its name (new); such a file is meant to hold example values only. The Read tool still refuses it. macOS was not tried.
 
 ## Acceptance criteria
 
@@ -212,8 +214,8 @@ permission tests: n/a — no database, route or permission.
 AC-15 and AC-16: the two settings files. Existing tests that change, reason this section (R-TEST-02):
 `test/rails/sandbox-settings.test.ts` (exact `allowRead`, the four refusals, both settings files, and its comment on how a bare
 name matches), `test/rails/hidden-names.test.ts` (`SAMPLES`: `a/b/.env` and `a/.env.local` for the new refusals) and
-`test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` (`deny` in the same order, and `allowRead`). No change:
-`scripts/kit/hidden-names.mjs`, which stays stricter than the sandbox for a `.env.example` below the root. Docs:
+`test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` (`deny` in the same order, and `allowRead`). `scripts/kit/hidden-names.mjs` changes only in its comment: the check stays stricter than the sandbox for a `.env.example`
+below the root. `docs/operations/gedragsbaseline.md` keeps its dated observation of 24 December. Docs:
 `docs/operations/sandbox-bewijs.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
 
 ## Out of scope
@@ -244,8 +246,9 @@ AC-13 and AC-14: a separate tester first writes the unit tests under `test/scrip
 the throwaway CI and `pnpm pr:verify` (R-RUNNER-03).
 
 AC-15 and AC-16: the tester first extends the settings tests (red on the current files), then the two settings files change.
-These tests cover the settings, not the behaviour of the sandbox: that is the measurement above, repeated in a new session
-after landing, because a session reads its settings at the start. Record the result in `docs/operations/sandbox-bewijs.md`.
+These tests cover the settings, not the behaviour of the sandbox: that is the measurement above, recorded in
+`docs/operations/sandbox-bewijs.md`. The main session repeats it in a new session after landing, because a session reads its
+settings at the start, and reports a different result to the owner.
 
 ## Open questions
 
