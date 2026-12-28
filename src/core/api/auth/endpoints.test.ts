@@ -40,7 +40,7 @@ const SPEC_NEWLY_CLOSED = [
   '/ok',
   '/error',
 ];
-// Stays listed although better-auth 1.7.30 registers it without a path (ADR 0113).
+// Stays listed although better-auth 1.7.31 registers it without a path (ADR 0113).
 const SERVER_ONLY = '/two-factor/view-backup-codes';
 
 interface Registered {

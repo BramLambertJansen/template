@@ -29,7 +29,7 @@ const EXPIRED = {
     where: `"expiresAt" < pg_catalog.now() - pg_catalog.make_interval(secs => $1)`,
     seconds: 0,
   },
-  // lastRequest is epoch ms (bigint): older than the longest fixed window of Better Auth 1.7.30.
+  // lastRequest is epoch ms (bigint): older than the longest fixed window of Better Auth 1.7.31.
   rateLimit: {
     table: 'better_auth."rateLimit"',
     where: `"lastRequest" < (pg_catalog.date_part('epoch', pg_catalog.now()) * 1000)::bigint - $1::bigint * 1000`,

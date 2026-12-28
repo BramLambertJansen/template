@@ -75,7 +75,7 @@ export const DISABLED_PATHS: readonly string[] = [
   '/request-password-reset',
   '/two-factor/send-otp',
   '/two-factor/verify-otp',
-  // ADR 0113: verify-backup-code and generate-backup-codes are open; reading the codes stays closed. better-auth 1.7.30
+  // ADR 0113: verify-backup-code and generate-backup-codes are open; reading the codes stays closed. better-auth 1.7.31
   // registers it without a path (server-only); listed so that a path in an update is closed at once.
   '/two-factor/view-backup-codes',
   // Spec eigen-account: name, sessions and email confirmation via own routes (zod, limits.ts, no tokens to the
