@@ -16,6 +16,62 @@ release it brings.
 
 Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 
+## [0.9.0] - 2026-12-28
+
+### Added
+
+- An app installs itself in a cloud session of Claude Code: the new `scripts/cloud-setup.sh` fetches mise, the tools,
+  the packages and the git hooks. The README of a new app says how to set up the environment (network access Trusted,
+  `scripts/cloud-omgeving.sh` of the template in the field "Setup script"). An existing app gets the script with
+  `pnpm kit:update`.
+- The lint rule `rails/file-system-race` (`rails/eslint/file-system-race.mjs`, spec `file-system-race`) reports a check of
+  a path followed by a read or write of it in the same function, what CodeQL calls "Potential file system race
+  condition", before the first CI run. The guard of an app asks before a commit or push when the module differs.
+- UI language sets, part A (spec `ui-language`): core ships an English and a Dutch set of its screen texts
+  (`src/core/web/copy/{ui,errors,account}.{en,nl}.ts`), `UiLanguageProvider` with `useUiTexts`, `useFormat` and
+  `useUiLocale` (`src/core/web/ui/ui-language.tsx`), `createFormat(locale)` (`src/core/web/lib/format.ts`) and
+  `APP_LANGUAGE` (`src/shared/app.ts`). Core's default and the template stay Dutch.
+- `WizardStepControls` has `previousLabel`, and `themeOptions` takes the texts as a second argument.
+
+### Changed
+
+- The skill `spec`, in the template and the starter, asks that a criterion which refuses something names the whole class or what alone is allowed, and takes the examples of the request as examples. A class that also stops harmless input goes to the owner as a question. When another program reads the same input, a test compares both (lesson #1890).
+- A change on the route ultra that only touches words nobody reads by script, or one number that loosens nothing, no longer needs a separate tester (`words only`, `.claude/review/README.md`, ADR 0126, lesson #1888). The spec, the two extra readers, the reviews and the landing by the owner stay.
+
+### Fixed
+
+- `scripts/kit/touched-tests.mjs` now selects tests that list a folder when files inside it change, appear or disappear.
+
+### Removed
+
+- The old way to make an app, from a clone of the template, is removed step by step (spec `old-app-route-removed`, ADR 0133): the subcommands
+  `koppel` and `repo-instellingen` of `scripts/kit/nieuwe-app.mjs` and `docs/operations/template-app.md` are gone. What a red check on a
+  migration means is in `docs/operations/testuitvoering.md`. An app from the starter has nothing to do.
+- The last tools of the old way to make an app are removed (spec `old-app-route-removed`, ADR 0133): `pnpm app:init` and
+  `pnpm template:status` with `scripts/kit/app-init.mjs` and `scripts/kit/template-status.mjs`. The fixed
+  text of `docs/app.md` in the template now stands in `check-docs`; where `CLAUDE.md` imports the file, it still has to
+  exist. An app from the starter has nothing to do.
+- The template plans its open work in GitHub issues: `docs/roadmap.md`, `docs/roadmap-archief.md` and `pnpm check:roadmap` are gone (ADR 0134).
+  An app from the starter never had them and has nothing to do.
+
+### When updating
+
+- The update brings a lint rule that can report the app's own code: run `pnpm lint` and repair each report as the message
+  says, in the update PR. Keep what the check protected: `wx` instead of the check where an existing file must stay, `O_NOFOLLOW` where a
+  symlink was refused. Recording a report is no way out: `eslint-suppressions.json` is a kit file, `check:kit` is red
+  when an app changes it, and the next update replaces it.
+- Name the language of the app in the update PR, also when it stays Dutch: the update adds `src/shared/app.test.ts` and
+  `src/web/copy/app-language.test.ts`, which are red until this is done. Add `export const APP_LANGUAGE: UiLanguage = 'nl'` to `src/shared/app.ts` (type from
+  `src/core/shared/language.ts`); in `src/web/copy/ui.ts` lay your words over `accountTextSets[APP_LANGUAGE]` instead
+  of the imported `accountTexts`, and in `src/web/copy/errors.ts` over `coreErrorTextSets[APP_LANGUAGE]` instead of the
+  imported `coreErrorTexts`; in `src/web/main.tsx` wrap the tree in
+  `<UiLanguageProvider locale={UI_LOCALES[APP_LANGUAGE]} texts={uiTextSets[APP_LANGUAGE]}>` (from
+  `src/core/web/ui/ui-language.tsx`, `src/core/shared/language.ts` and `src/core/web/copy/ui.ts`). With `'nl'` nothing changes on the screen.
+- Do not pick `'en'` for a finished app yet: the kit texts turn English, but validation messages, mails and the screens
+  of the app stay Dutch until parts B and C, and browser tests of the kit look for Dutch words.
+- The entry bundle grows by about 3 kB, because both sets ship. `src/web/bundle-budget.ts` belongs to the app: if
+  `test/ui/bundle-budget.test.ts` turns red on `entry`, raise the number there (the template: 175 to 178).
+
 ## [0.8.0] - 2026-12-28
 
 ### Added
