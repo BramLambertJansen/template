@@ -23,6 +23,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'e2e/shell.spec.ts': 'the layout and its menu',
   'e2e/start-screens.spec.ts': 'the start screens, the menu and the layout',
   'src/shared/email-length.test.ts': 'the limits of the app, passed to the module',
+  'src/web/copy/app-language.test.ts': 'the texts of the app, in its language',
   'src/web/copy/woordenlijst.test.ts': 'the texts of the app',
   'src/web/features/files/files-page.test.tsx': 'the files screen',
   'src/web/features/files/upload-close.test.tsx': 'the files screen',
@@ -65,6 +66,8 @@ const APP_FILES = [
 const MODULE_DIRS = /^src\/core\/(api|web|shared)\/account\//;
 const MODULE_FILES = [
   'src/core/web/copy/account',
+  'src/core/web/copy/account.en',
+  'src/core/web/copy/account.nl',
   'src/shared/account',
   'src/web/lib/account',
   'test/api/account-harness',
