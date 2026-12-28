@@ -73,7 +73,7 @@ function FormSubmissionExample() {
   };
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Field id="form-example-mode" label="Send outcome">
+      <Field id="form-example-mode" label="Outcome of sending">
         <Select
           id="form-example-mode"
           value={mode}
@@ -81,7 +81,7 @@ function FormSubmissionExample() {
           options={[
             { value: 'success', label: 'Success' },
             { value: 'server', label: 'Server error' },
-            { value: 'field', label: 'Server error at Name' },
+            { value: 'field', label: 'Server error on Name' },
             { value: 'pending', label: 'Stays busy until Finish' },
           ]}
           onChange={(event) => {

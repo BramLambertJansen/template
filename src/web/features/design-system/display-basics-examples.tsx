@@ -73,7 +73,7 @@ function StatTileSection() {
           trend={{ direction: 'down', label: '3 fewer than last week' }}
           description="Tasks without an owner do not count."
         />
-        <StatTile label="Langste wachtrij" value="Customer-Service-Northeast-Netherlands" />
+        <StatTile label="Longest queue" value="Customer-Service-Northeast-Netherlands" />
       </div>
     </Section>
   );

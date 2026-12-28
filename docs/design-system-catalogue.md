@@ -51,7 +51,7 @@ the real navigation and top bar; providers are demonstrated through their visibl
   Empty: default text shows the default text; the other EmptyState example demonstrates custom empty content with a
   description and an action.
 - **Form: states:** submit empty for errors on Input, Select, FormCheckboxField and FormRadioGroupField.
-  Fill in Name, Role, Notifications and Preference to try an outcome. Server error shows the form message; Server error at Name links the existing ALREADY_EXISTS code to Name and puts the focus there.
+  Fill in Name, Role, Notifications and Preference to try an outcome. Server error shows the form message; Server error on Name links the existing ALREADY_EXISTS code to Name and puts the focus there.
   With Stays busy until Finish the submit button stays disabled until you choose Finish.
   Disable fields demonstrates disabled input fields and both form adapters.
 - **Input and Select: disabled and invalid:** permanently inspectable basic examples with labels and linked error text.

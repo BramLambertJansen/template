@@ -126,7 +126,7 @@ async function measureDialogAndToast(run: Run, into: Record<string, Styles>) {
   await openVak(run, 'meldingen');
   await measureAll(page, [...NOTICES, ...BADGES], into);
   await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
-  const toast = page.getByRole('status').filter({ hasText: /^Wijziging opgeslagen\.$/ });
+  const toast = page.getByRole('status').filter({ hasText: /^Change saved\.$/ });
   // Held with the mouse: otherwise a toast disappears by itself. Hence measured last; the toast has no hover style.
   await toast.hover();
   into['toast'] = await styles(toast, ['max-width']);
@@ -230,7 +230,7 @@ async function openCatalogue(page: Page, vak: string) {
 async function showToast(page: Page): Promise<Locator> {
   await vakTabs(page).getByRole('tab', { name: 'Notices and status', exact: true }).click();
   await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
-  const toast = page.getByRole('status').filter({ hasText: /^Wijziging opgeslagen\.$/ });
+  const toast = page.getByRole('status').filter({ hasText: /^Change saved\.$/ });
   await toast.hover();
   return toast;
 }

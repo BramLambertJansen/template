@@ -131,7 +131,7 @@ function ComboboxFormExample() {
   const [sent, setSent] = useState<z.output<typeof schema> | null>(null);
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Field id="combobox-submit-mode" label="Send outcome">
+      <Field id="combobox-submit-mode" label="Outcome of sending">
         <Select
           id="combobox-submit-mode"
           value={mode}

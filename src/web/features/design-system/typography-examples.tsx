@@ -166,9 +166,9 @@ export function TypographyExamples() {
     >
       <TextExamples />
       <Stack gap="sm">
-        <Heading level={2}>Heading of level 2</Heading>
-        <Heading level={3}>Heading of level 3</Heading>
-        <Heading level={4}>Heading of level 4</Heading>
+        <Heading level={2}>Level 2 heading</Heading>
+        <Heading level={3}>Level 3 heading</Heading>
+        <Heading level={4}>Level 4 heading</Heading>
       </Stack>
       <StackExamples />
       <InlineExamples />

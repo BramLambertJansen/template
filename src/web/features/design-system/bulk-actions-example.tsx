@@ -37,7 +37,7 @@ export function BulkActionsExample() {
         selected.
       </p>
       <DataTable
-        label="Selecteer voorbeeldaccounts"
+        label="Select example accounts"
         rows={rows}
         columns={columns}
         getRowId={(row) => row.id}

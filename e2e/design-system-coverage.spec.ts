@@ -77,13 +77,13 @@ for (const width of [375, 1280]) {
       await form.getByLabel('Role', { exact: true }).selectOption('user');
       await form.getByLabel('Notifications').check();
       await form.getByRole('radio', { name: 'User' }).check();
-      await form.getByLabel('Send outcome').selectOption('field');
+      await form.getByLabel('Outcome of sending').selectOption('field');
       await form.getByRole('button', { name: 'Send example' }).click();
       await expect(form.getByText(errorTexts.ALREADY_EXISTS)).toBeVisible();
-      await form.getByLabel('Send outcome').selectOption('server');
+      await form.getByLabel('Outcome of sending').selectOption('server');
       await form.getByRole('button', { name: 'Send example' }).click();
       await expect(form.getByRole('alert')).toBeFocused();
-      await form.getByLabel('Send outcome').selectOption('pending');
+      await form.getByLabel('Outcome of sending').selectOption('pending');
       await form.getByRole('button', { name: 'Send example' }).click();
       await expect(form.getByRole('button', { name: 'Bezig…' })).toBeDisabled();
       await page.getByRole('button', { name: 'Donker thema' }).click();

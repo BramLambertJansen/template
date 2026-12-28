@@ -206,7 +206,7 @@ function TabsExamples() {
     { id: 'disabled', label: 'Disabled', content: <p>Not reachable.</p>, disabled: true },
   ];
   return (
-    <Section id="example-tabs" title="Tabs" description="Divide related content over one page." framed>
+    <Section id="example-tabs" title="Tabs" description="Split related content within one page." framed>
       <p>Arrow keys move the focus; Enter or Space activates. The input is kept when you switch.</p>
       <Tabs label="Example tabs" items={items} />
       <Tabs label="Controlled tabs" items={items} value={value} onValueChange={setValue} />

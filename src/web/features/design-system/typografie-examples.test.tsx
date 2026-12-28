@@ -61,7 +61,7 @@ test('typografie-en-layout/AC-10: Heading toont niveau 2, 3 en 4 binnen de secti
   setup();
   const view = await section();
   for (const level of [2, 3, 4]) {
-    const heading = view.getByRole('heading', { level, name: `Heading of level ${String(level)}` });
+    const heading = view.getByRole('heading', { level, name: `Level ${String(level)} heading` });
     expect(heading.tagName).toBe(`H${String(level)}`);
   }
 });

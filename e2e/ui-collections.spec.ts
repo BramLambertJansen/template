@@ -39,7 +39,7 @@ for (const width of [375, 1280]) {
       await input.press('ArrowDown');
       await input.press('Enter');
       await expect(input).toHaveValue('Administrator');
-      await expect(section.getByLabel('Rolwaarde')).toHaveText('admin');
+      await expect(section.getByLabel('Role value')).toHaveText('admin');
       await expect(input).toBeFocused();
       await section.getByRole('button', { name: 'Clear choice', disabled: false }).click();
       await expect(input).toHaveValue('');
@@ -89,7 +89,7 @@ for (const width of [375, 1280]) {
       await section.getByRole('button', { name: 'Cancel', exact: true }).click();
       await expect(role).toHaveValue('');
       await expect(preference).toHaveValue('User');
-      await section.getByLabel('Send outcome').selectOption('field');
+      await section.getByLabel('Outcome of sending').selectOption('field');
       await role.click();
       await section.getByRole('option', { name: 'User' }).click();
       await section.getByRole('button', { name: 'Send', exact: true }).click();

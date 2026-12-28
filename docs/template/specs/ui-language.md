@@ -48,7 +48,7 @@ Parts, one PR each, in this order. Parts A, B1, B2 and D use the full route. Par
 | deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16) |
 
 Until deel D merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
-screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch). Deel D sets both
+screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch), except the design-system page and its tests (deel B2). Deel D sets both
 to `'en'`.
 
 ## Rollen en wie wat ziet
@@ -147,10 +147,10 @@ No new component and no visual change. Design of the sets:
    the template (lesson #983), so an app that picks `'nl'` keeps a green `ui:check`.
 9. **Design-system catalog** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
    developer page, not app UI; it becomes English in deel B2 and is not part of a language set (OV-1).
-   Older specs quote Dutch texts of this page, some as "literal texts" (`csv-export`, `design-system`,
+   Older specs quote Dutch texts of this page, some as "literal texts" (among others `csv-export`, `design-system`,
    `designsystem-toolbox`, `kit-and-app-parts`, `relatieve-tijd`, `semantische-tokens`, `stappenformulier`, `text-link`,
-   `typografie-en-layout`, `ui-collections`, `ui-data-display`, `ui-weergave-basis`). For a text of this page the English
-   one on the page and in its tests replaces the quoted Dutch one; what those specs ask of the behaviour stays.
+   `typografie-en-layout`, `ui-collections`, `ui-data-display`, `ui-weergave-basis`). For a text of this page, and for the file names and
+   the headers of its example downloads, the English one on the page and in its tests replaces the quoted Dutch one; what those specs ask of the behaviour stays.
 10. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
    the stop messages of `src/core/api/env.ts` (operator text), internal messages such as `ongeldige cursor`
    (`src/core/shared/cursor.ts:51`): they are script or log output and follow phase 6.

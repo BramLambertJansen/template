@@ -54,14 +54,14 @@ test('Form toont adapterfouten, schakelt alle velden uit en demonstreert server-
   fireEvent.change(section.getByLabelText('Role'), { target: { value: 'user' } });
   fireEvent.click(section.getByLabelText('Notifications'));
   fireEvent.click(section.getByRole('radio', { name: 'User' }));
-  fireEvent.change(section.getByLabelText('Send outcome'), { target: { value: 'server' } });
+  fireEvent.change(section.getByLabelText('Outcome of sending'), { target: { value: 'server' } });
   fireEvent.click(section.getByRole('button', { name: 'Send example' }));
   await section.findByRole('alert');
-  fireEvent.change(section.getByLabelText('Send outcome'), { target: { value: 'field' } });
+  fireEvent.change(section.getByLabelText('Outcome of sending'), { target: { value: 'field' } });
   fireEvent.click(section.getByRole('button', { name: 'Send example' }));
   await section.findByText('Dit bestaat al.');
   expect(document.activeElement).toBe(section.getByLabelText('Name'));
-  fireEvent.change(section.getByLabelText('Send outcome'), { target: { value: 'pending' } });
+  fireEvent.change(section.getByLabelText('Outcome of sending'), { target: { value: 'pending' } });
   fireEvent.click(section.getByRole('button', { name: 'Send example' }));
   expect((await section.findByRole('button', { name: 'Bezig…' })).hasAttribute('disabled')).toBe(true);
   fireEvent.click(section.getByRole('button', { name: 'Finish' }));

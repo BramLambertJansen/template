@@ -47,7 +47,7 @@ test('designsystem-toolbox/AC-9: zoeken toont het gevonden component zonder bron
   expect(headers).toStrictEqual(['Component', 'Tab', 'Variants', 'Example']);
   const row = screen.getByRole('row', { name: /^RouteError Notices and status/ });
   expect(within(row).queryByText('src/core/web/ui/route-error.tsx')).toBeNull();
-  expect(within(row).queryByText(/Publiek|Intern/)).toBeNull();
+  expect(within(row).queryByText(/Public|Internal/)).toBeNull();
   fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'route-error.tsx' } });
   expect(screen.queryByRole('row', { name: /^RouteError / })).toBeNull();
   // Back to the name, so the checks below apply to the found RouteError row again.

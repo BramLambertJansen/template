@@ -103,7 +103,7 @@ test('UI-index toont tabblad zonder bronpad of importnaam; beide toastvoorbeelde
   const row = index.getByRole('row', { name: /RouteError/ });
   await expect(row).toContainText('Notices and status');
   await expect(row).not.toContainText('src/core/web/ui/route-error.tsx');
-  await expect(row).not.toContainText(/Publiek|Intern/);
+  await expect(row).not.toContainText(/Public|Internal/);
   const errors = page.getByRole('region', { name: 'RouteError and NotFound' });
   await errors.getByRole('button', { name: 'Opnieuw proberen' }).click();
   await expect(errors.getByRole('status')).toHaveText('Tried again (example).');

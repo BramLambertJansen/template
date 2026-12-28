@@ -59,21 +59,21 @@ test('csv-export/AC-10: Enter en Spatie op de gefocuste knop starten de export; 
   const button = section.getByRole('button', { name: 'CSV exporteren' });
   await button.focus();
   const viaEnter = await exportCsv(page, () => page.keyboard.press('Enter'));
-  expect(viaEnter.name).toBe('voorbeeldgegevens.csv');
+  expect(viaEnter.name).toBe('example-data.csv');
   await expect(button).toBeFocused();
   const viaSpace = await exportCsv(page, () => page.keyboard.press('Space'));
-  expect(viaSpace.name).toBe('voorbeeldgegevens.csv');
+  expect(viaSpace.name).toBe('example-data.csv');
   await expect(button).toBeFocused();
 });
 
 for (const width of [375, 1280]) {
-  test(`csv-export/AC-12: download voorbeeldgegevens.csv met BOM en koprij, axe en geen overflow op ${String(width)} px`, async ({
+  test(`csv-export/AC-12: download example-data.csv met BOM en koprij, axe en geen overflow op ${String(width)} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     const section = await openExample(page);
     const result = await exportCsv(page, () => section.getByRole('button', { name: 'CSV exporteren' }).click());
-    expect(result.name).toBe('voorbeeldgegevens.csv');
+    expect(result.name).toBe('example-data.csv');
     expect([...result.bytes.subarray(0, 3)]).toStrictEqual([0xef, 0xbb, 0xbf]);
     expect(lines(result.bytes)[0]).toBe(HEADER);
     await section.scrollIntoViewIfNeeded();
