@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import { uiTexts } from '../copy/ui.ts';
+import { useUiTexts } from './ui-language.tsx';
 import type { BuildInfo } from '../lib/api-client.ts';
 import { cn } from './cn.ts';
 import type { MenuItem } from './dropdown-menu.tsx';
@@ -175,6 +175,7 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
   useMarkScreenShown();
   useFocusOnRouteChange(mainRef, routeKey);
   usePrintInLightTheme();
+  const uiTexts = useUiTexts();
 
   return (
     <InsideFrameContext.Provider value={true}>

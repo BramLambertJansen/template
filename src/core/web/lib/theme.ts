@@ -1,4 +1,4 @@
-import { uiTexts } from '../copy/ui.ts';
+import { uiTexts, type UiTexts } from '../copy/ui.ts';
 import type { ThemeRegister } from './theme-register.ts';
 
 // Light or dark theme (framework §7: dark mode via [data-theme=dark] on <html>). The choice is kept in this browser;
@@ -62,9 +62,13 @@ export function applyStoredTheme(themes: ThemeRegister = {}, root: HTMLElement =
 }
 
 // Options for a picker: first "Standaard" (no theme, value ''), then each theme; empty if the registry is empty.
-export function themeOptions(themes: ThemeRegister): { readonly value: string; readonly label: string }[] {
+// A component passes the texts of the provider (useUiTexts()).
+export function themeOptions(
+  themes: ThemeRegister,
+  texts: Pick<UiTexts, 'defaultAppTheme'> = uiTexts,
+): { readonly value: string; readonly label: string }[] {
   const entries = Object.entries(themes).map(([value, { label }]) => ({ value, label }));
-  return entries.length === 0 ? [] : [{ value: '', label: uiTexts.defaultAppTheme }, ...entries];
+  return entries.length === 0 ? [] : [{ value: '', label: texts.defaultAppTheme }, ...entries];
 }
 
 function read(key: string): string | null {

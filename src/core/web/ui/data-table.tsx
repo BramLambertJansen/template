@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Checkbox } from './checkbox.tsx';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './table.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export interface DataTableColumn<Row> {
   readonly id: string;
@@ -111,6 +111,7 @@ function DataTableHeading<Row>({ table }: { readonly table: DataTableProps<Row> 
 }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
+  const uiTexts = useUiTexts();
   const ids = props.rows.map(props.getRowId);
   assert(ids.every((id) => id !== '') && new Set(ids).size === ids.length, 'DataTable rows need unique non-empty ids');
   const columnIds = props.columns.map((column) => column.id);

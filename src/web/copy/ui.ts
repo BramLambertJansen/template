@@ -1,6 +1,7 @@
-import { accountTexts } from '#core/web/copy/account.ts';
+import { accountTextSets } from '#core/web/copy/account.ts';
 import { designSystemTexts } from '#core/web/copy/design-system.ts';
 import { overrideTexts } from '#core/web/copy/override.ts';
+import { APP_LANGUAGE } from '#shared/app.ts';
 import type { FILE_LIMITS } from '#shared/limits.ts';
 import type { Role } from '#shared/roles.ts';
 
@@ -16,6 +17,9 @@ export const fileTypeLabels = { 'application/pdf': 'PDF' } as const satisfies Re
   (typeof FILE_LIMITS.allowedTypes)[number],
   string
 >;
+
+// The account texts of the kit in the language of the app (spec ui-language).
+const accountTexts = accountTextSets[APP_LANGUAGE];
 
 export const copy = {
   // The texts of the kit screens (/design-system); put an own text in the second argument.

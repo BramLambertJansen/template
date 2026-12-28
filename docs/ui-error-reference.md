@@ -23,7 +23,8 @@ dependency, route, permission or migration.
 - `supportReference(error)` is the only decision rule: an `ApiError` with `status >= 500` and `requestId !== null`. For
   4xx, network errors, `ForbiddenError` or any other error there is no reference.
 - Code, status, `message`, stack trace and other fields from the body never reach the screen. Texts are in
-  `src/core/web/copy/ui.ts` (`errorReference`, `copyErrorReference`, `errorReferenceCopied`); copying uses `CopyButton`.
+  `src/core/web/copy/ui.en.ts` and `ui.nl.ts` (`errorReference`, `copyErrorReference`, `errorReferenceCopied`);
+  copying uses `CopyButton`.
 
 ## Acceptance evidence
 

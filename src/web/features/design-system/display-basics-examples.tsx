@@ -1,7 +1,6 @@
 import { cents } from '#core/shared/money.ts';
-import { format } from '#core/web/lib/format.ts';
 import { accountPaths } from '#shared/account.ts';
-import { Avatar, Image, Inline, Section, Stack, StatTile, Text } from '#web/ui/kit.ts';
+import { Avatar, Image, Inline, Section, Stack, StatTile, Text, useFormat } from '#web/ui/kit.ts';
 
 // Examples of spec ui-weergave-basis, local sample data only (R-WEB-08).
 function AvatarSection() {
@@ -53,6 +52,7 @@ function ImageSection() {
 }
 
 function StatTileSection() {
+  const format = useFormat();
   return (
     <Section id="example-stat-tile" title="StatTile" description="KPI-tegels voor een dashboard, in een raster." framed>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

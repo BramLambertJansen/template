@@ -1,7 +1,7 @@
 import { type ReactElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { MAX_SEARCH_LENGTH } from '#core/shared/limits.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
+import { useUiTexts } from './ui-language.tsx';
 import { Field } from './field.tsx';
 import { Input } from './input.tsx';
 import { Combobox, type ComboboxOption } from './combobox.tsx';
@@ -88,6 +88,7 @@ function useDebouncedQuery(query: string, onQueryChange: (q: string) => void) {
 export function ListToolbar(props: ListToolbarProps): ReactElement {
   const { value, change, reset } = useDebouncedQuery(props.query, props.onQueryChange);
   const base = useId();
+  const uiTexts = useUiTexts();
   const searchId = `${base}-zoeken`;
   const sortId = `${base}-sorteren`;
   const searchRef = useRef<HTMLInputElement>(null);

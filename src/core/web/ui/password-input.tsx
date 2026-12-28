@@ -1,21 +1,17 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useId, useState, type ComponentProps } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { Input } from './input.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   readonly visibilityLabel?: string;
 };
 
-export function PasswordInput({
-  id,
-  disabled,
-  className,
-  visibilityLabel = uiTexts.visibilityToggle,
-  ...props
-}: PasswordInputProps) {
+export function PasswordInput({ id, disabled, className, visibilityLabel, ...props }: PasswordInputProps) {
+  const uiTexts = useUiTexts();
+  const toggle = visibilityLabel ?? uiTexts.visibilityToggle;
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [visible, setVisible] = useState(false);
@@ -37,7 +33,7 @@ export function PasswordInput({
         size="icon"
         className="h-control shrink-0"
         disabled={disabled}
-        title={visibilityLabel}
+        title={toggle}
         aria-pressed={visible}
         aria-controls={inputId}
         onClick={() => {
@@ -45,7 +41,7 @@ export function PasswordInput({
         }}
       >
         {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-        <span className="sr-only">{visibilityLabel}</span>
+        <span className="sr-only">{toggle}</span>
       </Button>
     </div>
   );

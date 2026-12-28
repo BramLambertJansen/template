@@ -1,15 +1,14 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import type { Me } from '../../shared/account/contracts.ts';
 import type { IdleClock } from '../lib/idle-clock.ts';
-import { format } from '../lib/format.ts';
 import { Button } from '../ui/button.tsx';
 import { Dialog } from '../ui/dialog.tsx';
 import { useErrorText } from '../ui/error-texts.tsx';
 import { Notice } from '../ui/notice.tsx';
 import { PageTitle } from '../ui/page-title.tsx';
+import { useFormat, useUiTexts } from '../ui/ui-language.tsx';
 import { isLeaving, leaveIfEnded, loadAgainIfLeft, mountIdleExit } from './idle-leave.ts';
 import { createOtherWindow } from './other-window.ts';
 import { useAccount } from './provider.tsx';
@@ -80,6 +79,8 @@ interface WarningProps {
 function IdleWarning({ endsAt, onStay }: WarningProps) {
   const { texts } = useAccount();
   const errorText = useErrorText();
+  const uiTexts = useUiTexts();
+  const format = useFormat();
   const { mutate, reset, isPending, isSuccess, error } = useWarningSignOut();
   const busy = isPending || isSuccess;
   const open = endsAt !== null;

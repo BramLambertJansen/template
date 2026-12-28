@@ -53,8 +53,8 @@ entirely in the browser: no route, permission or dependency. Example: the DataTa
   joiner, tag characters and so on); the apostrophe goes in front of the value as it is (csv-export/AC-13).
 - Loaded rows only: the button exports exactly the passed `rows`, in that order. With "Meer laden" or a cursor,
   an export of a partly loaded list holds only the loaded rows; no total or count line is added.
-- Formatting: `value` always returns a string. Format numbers, amounts and dates yourself via
-  `src/core/web/lib/format.ts`, so the Dutch format is in the file.
+- Formatting: `value` always returns a string. Format numbers, amounts and dates yourself with
+  `useFormat()` (`src/core/web/ui/ui-language.tsx:38`), so the file has the format of the language of the app.
 - Set `disabled` while the list is loading. An empty `filename`, empty `columns` or an empty header throws during render
   (ErrorBoundary); an error while building or downloading shows the error line below the button.
 

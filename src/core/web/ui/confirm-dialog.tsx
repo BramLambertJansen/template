@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Dialog } from './dialog.tsx';
 import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { Notice } from './notice.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // Confirmation before an action that is not easily undone: blocking, deleting, ending sessions. On open
 // the focus is on "Annuleren", so Enter or a double click breaks nothing. onConfirm fires at most once per open, until
@@ -118,6 +118,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const confirmOnce = useConfirmOnce(open, busy);
   const visibleError = useVisibleError(open, error);
+  const uiTexts = useUiTexts();
   return (
     <Dialog
       open={open}

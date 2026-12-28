@@ -1,8 +1,8 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
+import { useUiTexts } from './ui-language.tsx';
 
 // Dialog on the native <dialog> (showModal): modal, focus trapped, Esc cancels, focus back to the opener.
 // No Radix Dialog: it locks scrolling with an inline <style>, which the CSP (style-src 'self') blocks
@@ -146,7 +146,7 @@ export function Dialog({
   onOpenChange,
   title,
   description,
-  closeLabel = uiTexts.close,
+  closeLabel,
   variant = 'modal',
   children,
   footer,
@@ -156,10 +156,11 @@ export function Dialog({
 }: DialogProps) {
   const { ref, closing } = useModal(open);
   const id = useId();
+  const uiTexts = useUiTexts();
   const sheet = variant === 'sheet';
   const close = (className?: string) =>
     closeButton({
-      label: closeLabel,
+      label: closeLabel ?? uiTexts.close,
       disabled: !dismissible,
       onClose: () => {
         onOpenChange(false);

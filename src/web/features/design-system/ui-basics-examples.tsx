@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { z } from 'zod';
-import { uiTexts } from '#core/web/copy/ui.ts';
 import {
   Button,
   DropdownMenu,
@@ -15,6 +14,7 @@ import {
   RadioGroup,
   Section,
   Textarea,
+  useUiTexts,
   useZodForm,
 } from '#web/ui/kit.ts';
 import { useEmptyExampleQuery } from './queries.ts';
@@ -152,6 +152,7 @@ export function BusyMenuSection() {
 
 function BusyButtonExample() {
   const [busy, setBusy] = useState(false);
+  const uiTexts = useUiTexts();
   return (
     <div className="flex flex-wrap gap-3">
       <Button
@@ -180,6 +181,7 @@ function BusyButtonExample() {
 
 function BusyMenuExample() {
   const [busy, setBusy] = useState(false);
+  const uiTexts = useUiTexts();
   return (
     <div className="flex flex-wrap gap-3">
       <DropdownMenu
@@ -212,6 +214,7 @@ function BusyMenuExample() {
 function EmptyExample() {
   const query = useEmptyExampleQuery();
   const [done, setDone] = useState(false);
+  const uiTexts = useUiTexts();
   return (
     <div className="flex flex-col gap-4">
       <EmptyState title={uiTexts.empty} />

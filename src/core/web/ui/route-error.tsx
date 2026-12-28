@@ -1,5 +1,4 @@
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
-import { uiTexts } from '../copy/ui.ts';
 import { useDocumentTitle } from '../lib/document-title.ts';
 import { ForbiddenError } from '../lib/guard.ts';
 import { Button } from './button.tsx';
@@ -7,6 +6,7 @@ import { ErrorReference } from './error-reference.tsx';
 import { PageTitle } from './page-title.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { useInsideFrame } from './shell-frame.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // Inside a shell (a child route of _app) the frame already renders the only main; as a preview a surrounding page
 // exists.
@@ -20,6 +20,7 @@ function useContainer(preview: boolean): 'div' | 'main' {
 export function RouteError({ error, reset, preview = false }: ErrorComponentProps & { readonly preview?: boolean }) {
   const errorText = useErrorText();
   const router = useRouter();
+  const uiTexts = useUiTexts();
   const forbidden = error instanceof ForbiddenError;
   // Without an h1 (fixed spec text), but with its own page title: otherwise the one of the previous screen stays.
   useDocumentTitle(forbidden && !preview ? uiTexts.forbiddenTitle : null);
@@ -56,6 +57,7 @@ export function RouteError({ error, reset, preview = false }: ErrorComponentProp
 
 export function NotFound({ preview = false }: { readonly preview?: boolean; readonly isNotFound?: boolean }) {
   const Container = useContainer(preview);
+  const uiTexts = useUiTexts();
   return (
     <Container className="p-6">
       <PageTitle title={uiTexts.notFoundTitle} preview={preview} className="text-2xl font-semibold" />

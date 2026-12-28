@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export interface CopyButtonProps {
   readonly value: string;
@@ -10,13 +10,8 @@ export interface CopyButtonProps {
   readonly disabled?: boolean;
 }
 
-export function CopyButton({
-  value,
-  label = uiTexts.copy,
-  copiedLabel = uiTexts.copied,
-  errorLabel = uiTexts.copyFailed,
-  disabled = false,
-}: CopyButtonProps) {
+export function CopyButton({ value, label, copiedLabel, errorLabel, disabled = false }: CopyButtonProps) {
+  const uiTexts = useUiTexts();
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ value: string; ok: boolean } | null>(null);
@@ -48,10 +43,10 @@ export function CopyButton({
           void copy();
         }}
       >
-        {label}
+        {label ?? uiTexts.copy}
       </Button>
-      <p role="status">{current?.ok === true ? copiedLabel : ''}</p>
-      <p role="alert">{current?.ok === false ? errorLabel : ''}</p>
+      <p role="status">{current?.ok === true ? (copiedLabel ?? uiTexts.copied) : ''}</p>
+      <p role="alert">{current?.ok === false ? (errorLabel ?? uiTexts.copyFailed) : ''}</p>
     </div>
   );
 }

@@ -17,7 +17,10 @@ export interface AppTexts {
 }
 
 // An app can override the texts in these, so they do not count as texts that the kit writes itself.
-const OVERRIDABLE = ['account.ts', 'design-system.ts', 'errors.ts'].map((file) => `src/core/web/copy/${file}`);
+const OVERRIDABLE = [
+  ...['account', 'errors'].flatMap((set) => [`${set}.ts`, `${set}.en.ts`, `${set}.nl.ts`]),
+  'design-system.ts',
+].map((file) => `src/core/web/copy/${file}`);
 const NOT_KIT_CODE = /\.test\.tsx?$|\.test-helper\.|(?:^|\/)testing\.tsx$/;
 
 export const writesKitTexts = (file: string): boolean =>

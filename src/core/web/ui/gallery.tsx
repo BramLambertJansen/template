@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Dialog } from './dialog.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export interface GalleryItem {
   readonly id: string;
@@ -57,6 +57,7 @@ export function Gallery({ label, items, preview, unavailableText, emptyContent }
   const opener = useRef<HTMLButtonElement | null>(null);
   const wasOpen = useRef(false);
   const base = useId();
+  const uiTexts = useUiTexts();
   const active = preview === undefined ? undefined : items.find((item) => item.id === selected);
   useLayoutEffect(() => {
     if (wasOpen.current && active === undefined) {

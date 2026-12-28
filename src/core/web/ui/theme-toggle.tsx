@@ -1,13 +1,14 @@
 import { Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { currentTheme, setTheme } from '../lib/theme.ts';
 import { Button } from './button.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // Switch between light and dark theme (in the top bar via the shell, and on /design-system). A toggle button: the name
 // stays "Donker thema", aria-pressed says whether it is on; the icon shows what you get on click.
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => currentTheme() === 'dark');
+  const uiTexts = useUiTexts();
   return (
     <Button
       variant="ghost"

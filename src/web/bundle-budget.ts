@@ -5,10 +5,12 @@
 // heaviest route 251,2 (/account), /design-system 278,4, /login above the entry 38,8, largest chunk 65,8, CSS 7,8. The
 // entry budget was lowered from 190 to 175 when sign-out started to load the sign-in client on demand (the entry was
 // 180,7 while it held the client), so the client does not slip back in unnoticed. The other budgets are those of the
-// first introductions (2026-10-10 and 2026-10-22).
+// first introductions (2026-10-10 and 2026-10-22). Raised from 175 to 178 on 2026-12-28: core ships its fixed texts in
+// English and Dutch and the app picks one at run time (spec ui-language), 3,0 kB more (172,6 to 175,6). The sign-in client
+// (about 8) still does not fit unnoticed.
 export const bundleBudgetKb = {
   // What every screen loads, the login screen included.
-  entry: 175,
+  entry: 178,
   // The heaviest ordinary screen: entry plus layout plus route.
   zwaarsteRoute: 285,
   // /design-system (admins only): the catalogue with all components, separate so it does not set the size.

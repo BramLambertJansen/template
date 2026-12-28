@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { assertCsvColumns, toCsv, type CsvColumn } from './csv.ts';
 import { downloadBlob } from './download.ts';
+import { useUiTexts } from './ui-language.tsx';
 
 export interface ExportCsvButtonProps<Row> {
   readonly rows: readonly Row[];
@@ -25,11 +25,12 @@ export function ExportCsvButton<Row>({
   rows,
   columns,
   filename,
-  label = uiTexts.exportCsv,
-  doneLabel = uiTexts.exportCsvDone,
-  errorLabel = uiTexts.exportCsvFailed,
+  label,
+  doneLabel,
+  errorLabel,
   disabled = false,
 }: ExportCsvButtonProps<Row>) {
+  const uiTexts = useUiTexts();
   const name = csvFilename(filename);
   assertCsvColumns(columns);
   const [result, setResult] = useState<'done' | 'failed' | null>(null);
@@ -45,10 +46,10 @@ export function ExportCsvButton<Row>({
   return (
     <div className="flex min-w-0 flex-col items-start gap-2">
       <Button type="button" variant="outline" disabled={disabled} onClick={exportRows}>
-        {label}
+        {label ?? uiTexts.exportCsv}
       </Button>
-      <p role="status">{result === 'done' ? doneLabel : ''}</p>
-      <p role="alert">{result === 'failed' ? errorLabel : ''}</p>
+      <p role="status">{result === 'done' ? (doneLabel ?? uiTexts.exportCsvDone) : ''}</p>
+      <p role="alert">{result === 'failed' ? (errorLabel ?? uiTexts.exportCsvFailed) : ''}</p>
     </div>
   );
 }
