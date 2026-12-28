@@ -8,7 +8,6 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const OLD_ROUTE = 'docs/operations/template-app.md';
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
 const start = read('START-NIEUWE-APP.md');
 const playbook = read('docs/nieuwe-app.md');
@@ -45,7 +44,6 @@ test('the start guide and the playbook make the app from the starter and use no 
       recognizes: ['nieuwe-app.mjs koppel --dry-run', 'nieuwe-app.mjs repo-instellingen --repo a/b'],
       allows: ['nieuwe-app.mjs poorten --env', 'nieuwe-app.mjs preflight'],
     });
-  expect(flat(playbook)).toContain('`koppel` and `repo-instellingen`, belong to the [old route](operations/template-app.md): never run them here');
 });
 
 test('every app file and every pnpm command that the playbook names exists in the assembled starter', () => {
@@ -160,12 +158,14 @@ test('both guides say up front how a newer kit release reaches an app from the s
   }
 });
 
-test('the old route stands on its own page that says not to use it for a new app, and the playbook points there', () => {
-  const page = read(OLD_ROUTE);
-  expect(page.slice(0, page.indexOf('\n## '))).toContain('**Do not use this for a new app.**');
-  for (const heading of ['### 5.1 Connecting', '### 5.2 Renaming', '### 6.1 Push (owner step)', '### 6.2 Repo settings'])
-    expect(page.split('\n'), heading).toContain(heading);
-  expect(section('## Een template-update binnenhalen')).toContain('](operations/template-app.md#een-template-update-binnenhalen)');
+// CHANGED (old-app-route-removed, ADR 0133): the page of the old route is gone. The two places that
+// scripts/check-snapshot.sh sends the reader to link to the section that took over its rows on a red migration check.
+test('both places that check-snapshot.sh names link to the section on a red check on a migration', () => {
+  for (const heading of ['## Een template-update binnenhalen', '## Fout → oorzaak'])
+    expect(section(heading), heading).toContain('operations/testuitvoering.md#a-red-check-on-a-migration)');
+  const [, after = ''] = read('docs/operations/testuitvoering.md').split('\n## A red check on a migration\n');
+  const moved = after.split('\n## ')[0] ?? '';
+  for (const text of ['check:migrations', 'check:snapshot', 'permission denied for database']) expect(moved, text).toContain(text);
 });
 
 test('the playbook has the owner of a public repo allow check:kit before the ruleset, and says that this worked, with the way back', () => {

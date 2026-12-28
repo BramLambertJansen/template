@@ -25,20 +25,11 @@ function sectie(tekst: string, kop: string): string {
 }
 
 const playbook = lees('docs/nieuwe-app.md');
-// CHANGED (plan §9 candidate 14): the playbook follows the starter; the steps for an app made from the template itself are on this page.
-const oudeRoute = lees('docs/operations/template-app.md');
 const naslag = (): string => lees('docs/app-naslag.md');
 
+// CHANGED (old-app-route-removed, ADR 0133): the cases on 5.1 and 6.2 of docs/operations/template-app.md left with
+// koppel, repo-instellingen and that page.
 describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of the command blocks', () => {
-  test('nieuwe-app-script/AC-15 5.1 names koppel and the result file, no longer the merge commands', () => {
-    const tekst = sectie(oudeRoute, '### 5.1 Connecting'); // CHANGED (english-conversion-docs/AC-24): was '### 5.1 Koppelen'
-    expect(tekst, '5.1 exists').not.toBe('');
-    expect(tekst).toContain('nieuwe-app.mjs koppel');
-    expect(tekst).toContain('.template/nieuwe-app-koppel.json');
-    expect(tekst).not.toContain('git merge --allow-unrelated-histories');
-    expect(tekst).not.toContain('git remote add template');
-  });
-
   test('nieuwe-app-script/AC-15 7.1 names poorten (--env) and the result file, no longer cp or ss', () => {
     // CHANGED (english-conversion-docs/AC-24): was '### 7.1 Poorten en `.env.local`'
     const tekst = sectie(playbook, '### 7.1 Ports and `.env.local`');
@@ -101,10 +92,10 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       '## Fout → oorzaak',
     ])
       expect(playbook, kop).toContain(`\n${kop}\n`);
-    expect(sectie(oudeRoute, '## Een template-update binnenhalen').length, 'the section has not been emptied').toBeGreaterThan(2000);
   });
 
-  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and the page of the old route points there', () => {
+  // CHANGED (old-app-route-removed, ADR 0133): the page of the old route that pointed here is gone.
+  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and no longer in the playbook', () => {
     const doel = naslag();
     // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; AC text holds.
     // CHANGED (english-conversion-docs/AC-24): the playbook's pointer heading is the same English heading; the Dutch
@@ -114,10 +105,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       ["## The app's own agent instructions", '## Eigen agentinstructies van de app'],
       ['## A protected path of your own', '## Een eigen beschermd pad'],
     ];
-    // CHANGED (plan §9 candidate 14): the playbook follows the starter; docs/app-naslag.md serves the old route, so its page points there, in its
-    // opening, and the playbook has no pointer headings left.
-    const opening = oudeRoute.slice(0, oudeRoute.indexOf('\n## '));
-    expect(opening, 'the page of the old route points to the reference').toContain('](../app-naslag.md)');
+    // CHANGED (plan §9 candidate 14): the playbook follows the starter and has no pointer headings left.
     for (const [kop, nlKop] of paren) {
       expect(sectie(doel, kop).length, `${kop} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22): AC-tekst klopt
       expect(sectie(doel, nlKop), `${nlKop} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
@@ -126,22 +114,11 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     }
   });
 
-  // Build step 2 (repo-instellingen, the 6.2 sentence of AC-15 and How it works, item 10).
-  test('nieuwe-app-script/AC-15 6.2 names repo-instellingen, --controleer and the result file, no longer the command blocks', () => {
-    const tekst = sectie(oudeRoute, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
-    expect(tekst, '6.2 exists').not.toBe('');
-    expect(tekst).toContain('nieuwe-app.mjs repo-instellingen');
-    expect(tekst).toContain('--controleer');
-    expect(tekst).toContain('.template/nieuwe-app-repo-instellingen.json');
-    expect(tekst).not.toContain('gh repo edit "$R" --enable-merge-commit');
-    expect(tekst).not.toContain('gh api -X PUT "repos/$R/actions/permissions');
-  });
-
-  test('nieuwe-app-script/AC-15 6.2 names --controleer as the check of ruleset and settings', () => {
-    const tekst = sectie(oudeRoute, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
-    expect(tekst).toMatch(/repo-instellingen --repo \S+[^\n]*--controleer/);
-    const i = tekst.indexOf('--controleer');
-    expect(tekst.slice(Math.max(0, i - 400), i + 400), 'the check names the ruleset').toContain('ruleset');
+  // CHANGED (old-app-route-removed, ADR 0133): the check is `ruleset-controle.mjs`, documented in docs/app-naslag.md;
+  // was `repo-instellingen --controleer` in 6.2 of the removed page.
+  test('nieuwe-app-script/AC-15 the reference names ruleset-controle.mjs as the check of ruleset and settings', () => {
+    const tekst = sectie(naslag(), '## Ruleset and repo settings');
+    expect(tekst).toContain('node scripts/kit/ruleset-controle.mjs');
     expect(tekst).toContain('scripts/github-ruleset.sh');
   });
 

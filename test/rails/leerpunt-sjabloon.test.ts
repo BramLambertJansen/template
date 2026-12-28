@@ -110,7 +110,8 @@ const VELDEN = [
     id: 'template_sha',
     type: 'input',
     label: 'Template SHA of the app',
-    description: 'Output of git merge-base HEAD template/main (40 characters); in the template itself: HEAD.',
+    // CHANGED (old-app-route-removed, ADR 0133): an app from the starter has no remote `template` to merge-base with.
+    description: 'The commit in .kit/owned.json of the app, or unknown for a trial; in the template itself: HEAD.',
     required: true,
   },
   {
