@@ -15,8 +15,8 @@
 
 const MESSAGE =
   '{{use}} after {{check}} on the same path: the file can change in between (CodeQL js/file-system-race). ' +
-  'Read or write directly and handle the error (ENOENT for a missing file), or keep one file open: openSync, ' +
-  'fstatSync, readFileSync(fd).';
+  'Read directly and handle ENOENT; write a new file with the flag wx and handle EEXIST; or keep one file open: ' +
+  'openSync, fstatSync, readFileSync(fd). If the check refused a symlink, open with O_NOFOLLOW.';
 
 const CHECKS = new Set(['existsSync', 'statSync', 'lstatSync']);
 const USES = new Set(['readFileSync', 'writeFileSync', 'appendFileSync', 'openSync']);

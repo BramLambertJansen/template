@@ -24,8 +24,8 @@ async function reportedLines(source: readonly string[]): Promise<number[]> {
 
 const message = (use: string, check: string): string =>
   `${use} after ${check} on the same path: the file can change in between (CodeQL js/file-system-race). ` +
-  'Read or write directly and handle the error (ENOENT for a missing file), or keep one file open: openSync, ' +
-  'fstatSync, readFileSync(fd).';
+  'Read directly and handle ENOENT; write a new file with the flag wx and handle EEXIST; or keep one file open: ' +
+  'openSync, fstatSync, readFileSync(fd). If the check refused a symlink, open with O_NOFOLLOW.';
 
 const IMPORT =
   "import { appendFileSync, existsSync, fstatSync, lstatSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';";
@@ -143,17 +143,18 @@ describe('not reported, beside a reported control', () => {
     expect(await reportedLines(source)).toStrictEqual([10]);
   });
 
-  test('file-system-race/AC-9: one open file, and a direct read in try', async () => {
+  test('file-system-race/AC-9: one open file, a new file with wx, and a direct read in try', async () => {
     const source = [
       IMPORT,
-      'const fd = openSync(p);',
+      'const fd = openSync(p, constants.O_RDONLY | constants.O_NOFOLLOW);',
       'fstatSync(fd);',
       'readFileSync(fd);',
+      "try { writeFileSync(fresh, '', { flag: 'wx' }); } catch {}",
       'try { readFileSync(other); } catch {}',
       CONTROL,
     ];
 
-    expect(await reportedLines(source)).toStrictEqual([6]);
+    expect(await reportedLines(source)).toStrictEqual([7]);
   });
 
   test('file-system-race/AC-12: a read after only existsSync', async () => {
