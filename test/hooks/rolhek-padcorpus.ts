@@ -2410,9 +2410,10 @@ export const PADCORPUS: readonly Rij[] = [
   },
   {
     bron: 'rolhek-voorreview.test.ts',
-    commando: "sed -i 's/a/b/' docs/roadmap.md",
+    // CHANGED (roadmap-removed, ADR 0134): was docs/roadmap.md; this file has the same level (gate).
+    commando: "sed -i 's/a/b/' docs/nieuwe-app.md",
     rol: '',
-    bestanden: { 'docs/roadmap.md': null },
+    bestanden: { 'docs/nieuwe-app.md': null },
     uitkomst: 'melding',
   },
   {

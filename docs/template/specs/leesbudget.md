@@ -55,7 +55,7 @@ Rails PR:
 
 Instructions PR:
 
-- **leesbudget/AC-8** — Framework §9 holds the rules from ADR 0065 and ADR 0064 points 2, 4 and 7 as R-ids (without the retention period of metrics: a roadmap item), R-DOC-01 names target values instead of limits, and R-TEST-02 the rule about text tests; `.claude/rules/*` follow verbatim. The skill `opleveren` names a "let op" from AC-7 in the delivery. The shrinkage rule (R-DOC-07) follows [krimp-op-normen](krimp-op-normen.md) since ADR 0067.
+- **leesbudget/AC-8** — Framework §9 holds the rules from ADR 0065 and ADR 0064 points 2, 4 and 7 as R-ids (without the retention period of metrics: ticket 28 of the refactor plan), R-DOC-01 names target values instead of limits, and R-TEST-02 the rule about text tests; `.claude/rules/*` follow verbatim. The skill `opleveren` names a "let op" from AC-7 in the delivery. The shrinkage rule (R-DOC-07) follows [krimp-op-normen](krimp-op-normen.md) since ADR 0067.
   Test: `test/rails/leesbudget-instructies.test.ts`
 
 ## Edge cases

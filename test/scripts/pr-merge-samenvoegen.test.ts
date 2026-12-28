@@ -54,7 +54,9 @@ describe('agent-samenvoegen/AC-1 padtoets, template', () => {
     expect(nietVrij(['src/web/x.tsx', 'docs/x.md'], TEMPLATE_TABEL, REPO)).toEqual([]);
   });
 
-  test.each(['docs/roadmap.md', 'src/x.test.ts', 'scripts/x.mjs', 'package.json', 'LICENSE'])(
+  // CHANGED (roadmap-removed, ADR 0134): the cases that need a protected .md file use docs/nieuwe-app.md (level gate);
+  // without its row docs/roadmap.md falls under docs/**, which an agent may land.
+  test.each(['docs/nieuwe-app.md', 'src/x.test.ts', 'scripts/x.mjs', 'package.json', 'LICENSE'])(
     'agent-samenvoegen/AC-1: %s is protected (decision not agent, or no matching glob)',
     (pad) => {
       expect(beschermdPad(pad, TEMPLATE_TABEL, REPO)).toBe(true);
@@ -66,7 +68,7 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
   const VRIJ = [
     'src/x.test.ts',
     'test/x.test.ts',
-    'docs/roadmap.md',
+    'docs/nieuwe-app.md',
     'docs/specs/x.md',
     'src/api/app.ts',
     'deploy/x/y.ts',
@@ -96,7 +98,7 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
 
   test('agent-samenvoegen/AC-2: also with maintenance of another repository the narrow list of an app counts', () => {
     expect(beschermdPad('src/x.test.ts', TEMPLATE_TABEL, APP)).toBe(false);
-    expect(beschermdPad('docs/roadmap.md', TEMPLATE_TABEL, APP)).toBe(false);
+    expect(beschermdPad('docs/nieuwe-app.md', TEMPLATE_TABEL, APP)).toBe(false);
     expect(beschermdPad('scripts/x.mjs', TEMPLATE_TABEL, APP)).toBe(true);
     expect(beschermdPad('src/core/web/x.tsx', TEMPLATE_TABEL, APP)).toBe(true);
   });
@@ -217,16 +219,16 @@ describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
   });
 
   test('agent-samenvoegen/AC-3: a protected path gives exactly the reason with that path', () => {
-    expect(template(zetBestanden(REPO, bestanden('src/web/x.tsx', 'docs/roadmap.md', 'docs/x.md')))).toEqual([
-      beschermd('docs/roadmap.md'),
+    expect(template(zetBestanden(REPO, bestanden('src/web/x.tsx', 'docs/nieuwe-app.md', 'docs/x.md')))).toEqual([
+      beschermd('docs/nieuwe-app.md'),
     ]);
   });
 
   test('agent-samenvoegen/AC-3: renaming a protected path to a free path is protected (previous_filename)', () => {
-    const hernoemd = [{ filename: 'docs/x.md', previous_filename: 'docs/roadmap.md', status: 'renamed' }];
+    const hernoemd = [{ filename: 'docs/x.md', previous_filename: 'docs/nieuwe-app.md', status: 'renamed' }];
     const redenen = template(zetBestanden(REPO, hernoemd));
     expect(redenen).toHaveLength(1);
-    expect(redenen[0]).toMatch(/^touches a protected path \(.*docs\/roadmap\.md.*\): the owner lands it$/);
+    expect(redenen[0]).toMatch(/^touches a protected path \(.*docs\/nieuwe-app\.md.*\): the owner lands it$/);
   });
 
   test('agent-samenvoegen/AC-3: renaming a free path to a protected path is protected (filename)', () => {
@@ -240,13 +242,13 @@ describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
   });
 
   test('agent-samenvoegen/AC-3: at most five paths: with exactly five all five are listed, without "and <n> more"', () => {
-    const vijf = ['docs/roadmap.md', 'package.json', 'scripts/a.mjs', 'scripts/b.mjs', 'scripts/c.mjs'];
+    const vijf = ['docs/nieuwe-app.md', 'package.json', 'scripts/a.mjs', 'scripts/b.mjs', 'scripts/c.mjs'];
     expect(template(zetBestanden(REPO, bestanden(...vijf)))).toEqual([beschermd(vijf.join(', '))]);
   });
 
   test('agent-samenvoegen/AC-3: with seven protected paths the first five are listed, then ", and 2 more"', () => {
     const zeven = [
-      'docs/roadmap.md',
+      'docs/nieuwe-app.md',
       'package.json',
       'scripts/a.mjs',
       'scripts/b.mjs',
@@ -255,15 +257,22 @@ describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
       'scripts/e.mjs',
     ];
     expect(template(zetBestanden(REPO, bestanden(...zeven)))).toEqual([
-      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 2 more'),
+      beschermd('docs/nieuwe-app.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 2 more'),
     ]);
   });
 
   test('agent-samenvoegen/AC-3: free files are not in the list and do not count toward "more"', () => {
-    const zes = ['docs/roadmap.md', 'package.json', 'scripts/a.mjs', 'scripts/b.mjs', 'scripts/c.mjs', 'scripts/d.mjs'];
+    const zes = [
+      'docs/nieuwe-app.md',
+      'package.json',
+      'scripts/a.mjs',
+      'scripts/b.mjs',
+      'scripts/c.mjs',
+      'scripts/d.mjs',
+    ];
     const gemengd = bestanden('src/web/x.tsx', ...zes.slice(0, 3), 'docs/x.md', ...zes.slice(3), 'src/web/y.tsx');
     expect(template(zetBestanden(REPO, gemengd))).toEqual([
-      beschermd('docs/roadmap.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 1 more'),
+      beschermd('docs/nieuwe-app.md, package.json, scripts/a.mjs, scripts/b.mjs, scripts/c.mjs, and 1 more'),
     ]);
   });
 
@@ -277,7 +286,7 @@ describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
     expect(app(zetBestanden(APP, bestanden('src/web/x.tsx', 'src/core/api/auth/x.ts')))).toEqual([
       beschermd('src/core/api/auth/x.ts'),
     ]);
-    expect(app(zetBestanden(APP, bestanden('src/x.test.ts', 'docs/roadmap.md', 'src/web/x.tsx')))).toEqual([]);
+    expect(app(zetBestanden(APP, bestanden('src/x.test.ts', 'docs/nieuwe-app.md', 'src/web/x.tsx')))).toEqual([]);
   });
 });
 
@@ -376,7 +385,7 @@ describe('agent-samenvoegen/AC-4 merging', () => {
   test('agent-samenvoegen/AC-4: a mode other than non-critical stops first, without reading the files', () => {
     const gelezen: string[] = [];
     const wereld = goed(REPO, { ...TEMPLATE_TABEL, merge: 'eigenaar' });
-    zetBestanden(REPO, bestanden('docs/roadmap.md'))(wereld);
+    zetBestanden(REPO, bestanden('docs/nieuwe-app.md'))(wereld);
     const redenen = beoordeel(wereld, REPO, gelezen);
     expect(redenen).toHaveLength(1);
     expect(redenen[0]).toMatch(/mode/);
@@ -387,9 +396,9 @@ describe('agent-samenvoegen/AC-4 merging', () => {
     const rood = zet(REPO, `commits/${HEAD}/check-runs`, {
       check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('check-core', HEAD)],
     });
-    const redenen = template(zetBestanden(REPO, bestanden('docs/roadmap.md')), rood);
+    const redenen = template(zetBestanden(REPO, bestanden('docs/nieuwe-app.md')), rood);
     expect(redenen).toHaveLength(2);
-    expect(redenen[0]).toBe(beschermd('docs/roadmap.md'));
+    expect(redenen[0]).toBe(beschermd('docs/nieuwe-app.md'));
     expect(redenen[1]).toMatch(/required checks not green/);
   });
 

@@ -124,7 +124,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | One-off checks of the whole codebase: security scan, attack surface, architecture, tests, file structure, backend audit, automation advice | D38 | after G |
 | Property-based tests for permissions and data isolation | #1653 | after G |
 | What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H |
-| Update channel, roadmap and plan to issues, labels, conversion documents | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
+| Update channel, plan to issues, labels, conversion documents (the roadmap moved to issues: done, ADR 0134) | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
 | A kit script that files the pieces of a plan as issues from the template; until then the skill `plan` writes a file here | ticket 81, D37, ADR 0120 | start of H |
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |

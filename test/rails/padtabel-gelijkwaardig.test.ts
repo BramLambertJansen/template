@@ -26,6 +26,10 @@ function niveau(
   return past(voorReview, pad) ? 2 : 1;
 }
 
+// CHANGED (roadmap-removed, ADR 0134, owner decision 2026-12-28): both files are gone and so are their rows. Exactly these
+// two names; every other path of the frozen lists keeps its floor.
+const GONE = new Set(['docs/roadmap.md', 'docs/roadmap-archief.md']);
+
 function kandidaten(): string[] {
   const getrackt = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
   const paden = typeof RUW['paden'] === 'object' && RUW['paden'] !== null ? Object.keys(RUW['paden']) : [];
@@ -42,7 +46,7 @@ function kandidaten(): string[] {
     ...lijst('altijdVragen'),
     ...paden,
   ];
-  return [...new Set([...getrackt, ...globs.map(voorbeeldPad)])];
+  return [...new Set([...getrackt, ...globs.map(voorbeeldPad).filter((pad) => !GONE.has(pad))])];
 }
 
 describe('padtabel/AC-2 equivalence as a floor against 30cc352', () => {

@@ -27,7 +27,7 @@ Candidate tests (check each title against the file when building; prefer a `test
   convention without a check), the sandbox refuses `.env*` and `*secret*` (`test/rails/sandbox-settings.test.ts`), and
   the cloud network goes through an allowlist proxy (environment behaviour, `docs/ENVIRONMENT.md`, no test).
   `check-deployment-schema` would refuse a preview against the production database (ADR 0045 point 27), but it is
-  decided, not yet built (ADR 0045, `docs/roadmap.md`). No rule or test refuses a production database URL or key that
+  decided, not yet built (ADR 0045, issue #1875). No rule or test refuses a production database URL or key that
   reaches an agent session. This needs a rule and a check (with a test), not only a list entry; the form is open (spec
   first).
 - `data-access`: `test/rails/depcruise.test.ts` (depcruise rules `database-alleen-in-core-db` and `web-niet-naar-api`:

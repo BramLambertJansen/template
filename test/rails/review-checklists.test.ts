@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Roadmap item "Follow-up compact knowledge base", V3 "leaner review": the review checklists as a separate doc.
+// V3 "leaner review": the review checklists as a separate doc.
 const DOC = 'docs/operations/review-checklists.md';
 const REVIEWER = '.claude/agents/reviewer.md';
 const doc = existsSync(DOC) ? readFileSync(DOC, 'utf8') : '';

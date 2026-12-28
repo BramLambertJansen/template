@@ -7,6 +7,7 @@ punt 2 en 4
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-11-17 (#772): punt 4, de trend telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 5: closing a phase asks for no recalibration any more; the notices of `pnpm leespad` and the trend stay
 
 Revises [0064](0064-leesbudget-per-laag.md) points 1 and 3 and [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 3.
 Worked out in: spec [leesbudget](../specs/leesbudget.md).

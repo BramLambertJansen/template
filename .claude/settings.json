@@ -175,7 +175,6 @@
       "Bash(pnpm check:catalogus)",
       "Bash(pnpm check:migrations)",
       "Bash(pnpm check:secdef)",
-      "Bash(pnpm check:roadmap)",
       "Bash(pnpm check:docs-drift)",
       "Bash(pnpm pr:verify *)",
       "Bash(git push origin feat/*)",

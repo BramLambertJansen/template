@@ -138,12 +138,12 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 | 20 | Only output the main session fetched itself | core | `not the word of a helper` |
 | 21 | Red: the cause per job, the two card rows, skill `debug`; no fixed number of rounds | pr | `pnpm pr:log <nr>` · `"Red jobs of a run"` · `"Log of a job"` · `No fixed number of rounds` |
 | 22 | Every review gets the package, the brief and the opening lines; the route goes up, never down | pr | `node scripts/kit/reviewpakket.mjs --route` · `never down` · `the three opening lines when the PR has them` |
-| 23 | After a fix, `main` brought in or a roadmap tick: the reviewer looks at the difference, with the exceptions of the checklists | core, pr | core `the difference`; pr `git diff <reviewer-sha>..HEAD` · `docs/operations/review-checklists.md` · `roadmap tick` |
+| 23 | After a fix or `main` brought in: the reviewer looks at the difference, with the exceptions of the checklists | core, pr | core `the difference`; pr `git diff <reviewer-sha>..HEAD` · `docs/operations/review-checklists.md` |
 | 24 | Small findings in one list | pr | `## Kleine bevindingen` |
 | 25 | Still open after the fix: a fresh developer one level higher, then one bundled decision | pr | `one effort level higher` · `one bundled decision` |
 | 26 | The four reasons to stop. The number (three) and the word gate path hold only in the template, so they stand there | core, pr | core `weaken` · `outside the code` · `the hooks do not let you write` · `lesson step`; pr `three times in a row` · `gate path` |
 | 27 | No timer, token or credential work | core | `no timer, token or credential work` |
-| 28 | Built follows from the AC coverage; the roadmap tick in a normal commit; no status PR | pr | `gebouwd` · `There is no separate status PR` |
+| 28 | Built follows from the AC coverage; a work issue is closed by the PR; no status PR | pr | `gebouwd` · `completes a work issue` · `There is no separate status PR` |
 | 29 | Every "let op" line of trend and `leespad` in the PR and to the owner; unknown is unknown | pr | `pnpm meting --trend and pnpm leespad` · `"let op"` · `onbekend` |
 | 30 | The PR table and the `## Retro` block at the end of the session, from the script | pr | `pnpm meting --pr-tabel --branch <branch>` · `node scripts/kit/retro.mjs --branch <branch>` · `not from memory` · `[fill in]` |
 | 31 | A PR that never lands stops after CI, with lesson step and retro, and reports PR, SHA and rounds | pr | `never lands` · `keep the draft` |
@@ -200,7 +200,7 @@ channel `old-skills`. This is the smallest place: the map, the kind `skill` and 
 - For every `skill` row in state `new-only` it reads all tracked text files, not only added lines, and refuses the old name in four forms: `skills/<old>`; the code span `` `<old>` `` or `` `/<old>` ``, also with escaped
   backticks; `skill <old>` or `skills <old>`, also with a capital S; and the name alone in quotes (`'<old>'`, `"<old>"`), as code and JSON hold it. A longer name (`<old>-x`) is no hit, nor is the bare word: some old names are ordinary Dutch words.
 - Message: `` <file>:<line>: the skill `opleveren` is now `deliver` ``.
-- History keeps the old name: `docs/template/`, `docs/plans/`, `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/roadmap.md`, `docs/roadmap-archief.md`, `docs/english-conversion.md`,
+- History keeps the old name: `docs/template/`, `docs/plans/`, `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/english-conversion.md`,
   `docs/glossary.md`, `docs/normen-vervallen.md`, `.kit/rename-map.json` and `test/`. Everything else is checked, so a new folder is too.
 - Only in the template, as the other channels on names. Nothing happens when someone types the old name: the role gate names no skill, its matcher does not see the Skill tool, and `.claude/settings.json` does not change.
 

@@ -1,4 +1,4 @@
-// Readiness (roadmap part 7, framework §3): GET /api/ready says whether the API reaches the database, for the load
+// Readiness (framework §3): GET /api/ready says whether the API reaches the database, for the load
 // balancer or container host. Liveness stays GET /api/health (no dependencies). The response is kept briefly and at
 // most one check runs at a time, so a public route cannot load the database.
 

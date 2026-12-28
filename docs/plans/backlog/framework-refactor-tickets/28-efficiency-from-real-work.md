@@ -25,6 +25,7 @@ same or a better quality.
 - [ ] What waited for "after measurement round 1" goes to the owner here: does the reviewer still read every brief, and does the owner still land full work with
       new behavior (ADR 0128 points 5 and 6)
 - [ ] Look in the retros whether the brief is thick enough: more review rounds or blocking findings on full than before means too thin (ADR 0128)
+- [ ] Decide how long measured data is kept (R-DOC-09) and what is measured on tokens per role
 
 **History.** The small lite run before F1 (D47, 23 December 2026, #1668) stands in `docs/operations/token-baseline.md`, "lite between the levers and F1".
 The rest of the round was never run: six runs, the side-by-side reviews and the developer comparison lapsed with D52.

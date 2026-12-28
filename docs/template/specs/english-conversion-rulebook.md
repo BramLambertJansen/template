@@ -308,7 +308,7 @@ Deel A — strict channel `doc-refs`
   working quote of the same section in the same source, it reports nothing (known limit k-b). Test:
   `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-5** — Given a broken reference whose source is
-  `docs/roadmap-archief.md`, `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
+  `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
   break in `docs/template/specs/s.md` or `docs/template/adr/0001-x.md` is reported. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-6** — Given a repository without a merge-base, when the channel runs, then it
@@ -361,7 +361,7 @@ Deel D — definition of done
 
 - **english-conversion-rulebook/AC-12** — Given `docs/dod.md` at the head, when the test runs, then it splits on
   `## Always` (heading matcher kept) and the first `- [ ] ` item holds the English key words `locally`, `required
-  check`, `passed`, `approval` and `does not exist yet` and the code span `docs/roadmap.md` with `protected`; the
+  check`, `passed`, `approval`, `does not exist yet` and `issue is open` and the sentence on opening an issue to bypass a check (ADR 0134); the
   sentence assertion becomes these key words (D14). The heading assertion is red on the Dutch base. Test:
   `test/rails/vereiste-checks.test.ts`
 - **english-conversion-rulebook/AC-13** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `docs/dod.md` at the head, when the language test runs, then the

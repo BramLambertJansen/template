@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 
 // Spec ontwerp-overnemen, part 5a: the pure functions of `scripts/kit/ontwerp-meten.mjs` (AC-6 to AC-9). The module is
-// only loaded in the test (like check-roadmap-structuur.test.ts), so a missing export fails on an assertion.
+// only loaded in the test, so a missing export fails on an assertion.
 //
 // Contract this test pins (a proposal to the developer, within what the spec names):
 //   parseArgs(argv: string[])  argv without node and script, like process.argv.slice(2); does not check that the source

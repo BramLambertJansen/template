@@ -1,4 +1,4 @@
-// One base template for every mail (roadmap 3f): plain text and HTML with the same content, sender (app name) and
+// One base template for every mail: plain text and HTML with the same content, sender (app name) and
 // footer. All text is escaped (a name is input from a user); an action link must be http(s).
 // HTML with inline styles and a table as the button: mail clients ignore <style> and modern CSS.
 

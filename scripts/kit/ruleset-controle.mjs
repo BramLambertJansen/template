@@ -1,6 +1,6 @@
 // Read-only check of the ruleset `main` and the repo settings on GitHub (spec
 // docs/template/specs/old-app-route-removed.md, PR 2): `node scripts/kit/ruleset-controle.mjs`, the start of
-// scripts/check-github.mjs from roadmap ST-01. Exit 0 equal, 1 a finding or refusal, 2 wrong usage.
+// scripts/check-github.mjs from ST-01. Exit 0 equal, 1 a finding or refusal, 2 wrong usage.
 // `controleerRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `controleerInstellingen`
 // against docs/app-naslag.md, "Ruleset and repo settings". Both return a list `{ code, details }` (empty = equal);
 // `details` are names (field, rule type, check name or endpoint), never a value from a response. The texts per finding

@@ -30,7 +30,7 @@ import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
  */
 
 /** Frozen history (D2 of the plan): never a source. */
-const EXCLUDED = Object.freeze(['docs/roadmap-archief.md', 'docs/template-changelog.md', 'CHANGELOG.md']);
+const EXCLUDED = Object.freeze(['docs/template-changelog.md', 'CHANGELOG.md']);
 const EXCLUDED_DIRS = Object.freeze(['docs/template-changelog.d/']);
 
 const TAIL = 'resolved at the base and no longer resolves';

@@ -21,9 +21,9 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
    `node scripts/kit/bijhalen.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
    and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (`docs/operations/recepten.md`).
-2. **Lessons, before opening the PR.** Search the open lessons the work touches ("Search lessons" on `docs/operations/recepten.md`). If the PR resolves one, the description
+2. **Lessons, before opening the PR.** Search the open lessons the work touches ("Search lessons" on `docs/operations/recepten.md`). If the PR resolves a lesson, the description
    gets `Closes #<nr>` and the section `## Lesson` with evidence. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a
-   closing keyword there; the outcome is `deels` or a comment.
+   closing keyword there; the outcome is `deels` or a comment. A work issue gets only `Closes #<nr>`, with its evidence (step 10).
 3. **Preflight.** `pnpm pr:preflight <route> <body-file>` says who lands by path and refuses missing text (`pnpm check:brief <body-file>` included). Full with added or changed behavior is the owner's, also when it names the main session.
    On exit 1 fix the named cause. Never split one change to land part of it without the owner.
 4. **The description.**
@@ -57,13 +57,13 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
    (skill `debug`), commit, push and wait again. No fixed number of rounds; stop at the same error three times in a row, or a gate path that must change.
 9. **Review again.** Every review gets the path of `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]`, on full also
    the brief, and the three opening lines when the PR has them. On ultra two extra readers go first, and a question of the reviewer is answered in the PR with evidence:
-   `.claude/review/README.md`. Every finding gets one line in the PR: `fixed`, `partly` or `not`, with the cause. The route goes up when the work turns out heavier, never down. After a fix, after bringing in
-   `main` and after a commit with only a roadmap tick the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD`, per blocking finding
+   `.claude/review/README.md`. Every finding gets one line in the PR: `fixed`, `partly` or `not`, with the cause. The route goes up when the work turns out heavier, never down. After a fix and after bringing in
+   `main` the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD`, per blocking finding
    resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). Something still unresolved: a fresh developer, one effort level
    higher, gets only the open findings, the spec with its ACs or the brief, and the branch; their fix gets such a review again. Still open then: stop and put
    one bundled decision to the owner.
-10. **Built.** `gebouwd` follows from the AC coverage; nobody writes a status line. If the PR builds the spec completely and the spec names a roadmap item, set
-    the roadmap tick with a test path or check name in a normal commit, also before opening. There is no separate status PR.
+10. **Built.** `gebouwd` follows from the AC coverage; nobody writes a status line. If the PR completes a work issue, the description says
+    `Closes #<nr>` and gives the evidence. There is no separate status PR.
 11. **After green.** Put the table of `pnpm meting --pr-tabel --branch <branch>` in the description. Fill `## Retro` with the output of
     `node scripts/kit/retro.mjs --branch <branch>`, not from memory, at the end of the session: the metrics are local. Replace its signal placeholder by the
     `- signal:` lines from the body file and every other `[fill in]` by an answer ("nothing" is a good answer).

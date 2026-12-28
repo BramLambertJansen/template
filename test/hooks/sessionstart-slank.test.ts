@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// SessionStart lean (roadmap: Follow-up compact knowledge base): no spec list, the doctor as one line, e2e only on a
+// SessionStart lean: no spec list, the doctor as one line, e2e only on a
 // result that did not pass. The deps are simulated; the spec list and the doctor output are the current, full forms.
 const SPECS = Array.from({ length: 24 }, (_, i) => `docs/specs/spec-number-${String(i)}.md built`).join('\n');
 const STACK_UIT = [

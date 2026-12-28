@@ -34,8 +34,7 @@ const HISTORY = [
   'docs/plans/x.md',
   'docs/template-changelog.md',
   'docs/template-changelog.d/x.md',
-  'docs/roadmap.md',
-  'docs/roadmap-archief.md',
+  // CHANGED (roadmap-removed, ADR 0134): the roadmap and its archive are removed and left the list.
   'docs/english-conversion.md',
   'docs/glossary.md',
   'docs/normen-vervallen.md',

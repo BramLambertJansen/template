@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { adrOverzicht, componentenTekst, faseOverzicht, toText } from '../../scripts/kit/feiten-tekst.mjs';
 import { describe, expect, test } from 'vitest';
@@ -84,63 +85,35 @@ describe('adr', () => {
   // `--alle` in the real repo are in the new form in test/scripts/feiten-per-map.test.ts.
 });
 
-const ROADMAP = [
-  '# Roadmap',
-  '',
-  '## Nu',
-  '',
-  '- [ ] **ST-09 (P1) — trial-app** (fase 1, stuk 6). Goal: prove.',
-  '  **Work:** a follow-up line that names fase 2.',
-  '- [x] **Done item** (fase 1). Built in #1.',
-  '',
-  '## Volgende',
-  '',
-  '- [ ] **ST-04 (P0) — audit: follow-up** (ADR 0051, spec audit-log). Open: `/admin/audit`.',
-  '- [ ] **Version and build-SHA** (stuk 3f) in `GET /api/health`; see `docs/specs/accountbeheer.md`.',
-  '- [ ] **ST-10 (P1) — staging** (fase 3, per app).',
-  '',
-  '## Geparkeerd',
-  '',
-  '- [ ] **Parked item** (fase 2).',
-].join('\n');
 const DOD = '# Definition of Done\n\n## Always\n\n- [ ] x\n\n## Phase 0 — Evidence\n\n## Phase 3 — Release\n';
-const SPECS = [
-  { spec: 'audit-log.md', status: 'goedgekeurd' },
-  { spec: 'accountbeheer.md', status: 'gebouwd' },
-  { spec: 'audit.md', status: 'voorstel' },
-];
+const REGEL =
+  'choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)';
+const ONBEKEND = 'unknown → read docs/dod.md';
 
+// CHANGED (roadmap-removed, ADR 0134): the section `fase` no longer lists open roadmap items; `faseOverzicht` takes only
+// the text of the DoD. Was: the items under Nu and Volgende, and "unknown → read docs/roadmap.md" without a roadmap.
 describe('fase', () => {
-  test('open items under Nu and Volgende with phase, specs and line number; not the ticked ones and not Geparkeerd', () => {
-    const overzicht = faseOverzicht({ roadmap: ROADMAP, dod: DOD, specs: SPECS });
-
-    expect(overzicht).toHaveProperty('open', [
-      'Nu · ST-09 (P1) — trial-app · fase 1 (stuk 6) · docs/roadmap.md:5',
-      'Volgende · ST-04 (P0) — audit: follow-up · phase unknown → read docs/roadmap.md:11 · spec audit-log (goedgekeurd)',
-      'Volgende · Version and build-SHA · fase 1 (stuk 3f) · spec accountbeheer (gebouwd) · docs/roadmap.md:12',
-      'Volgende · ST-10 (P1) — staging · fase 3 · docs/roadmap.md:13',
-    ]);
-    expect(overzicht).toHaveProperty('dod', 'Always · Phase 0 — Evidence · Phase 3 — Release');
-    expect(overzicht).toHaveProperty('regel', expect.stringContaining('docs/dod.md:3'));
-    expect(overzicht).toHaveProperty('anders', expect.stringContaining('read docs/roadmap.md'));
+  test('roadmap-removed/AC-1 exactly the rule line and the headings of the DoD', () => {
+    expect(faseOverzicht(DOD)).toStrictEqual({ regel: REGEL, dod: 'Always · Phase 0 — Evidence · Phase 3 — Release' });
   });
 
   test.each([
-    { naam: 'no roadmap', roadmap: null },
-    { naam: 'roadmap without ## Nu and ## Volgende', roadmap: '# Roadmap\n\n## Built\n\n- [x] a\n' },
-  ])('$naam: fallback "unknown → read docs/roadmap.md"', ({ roadmap }) => {
-    expect(faseOverzicht({ roadmap, dod: DOD, specs: SPECS })).toStrictEqual({
-      fase: 'unknown → read docs/roadmap.md',
-    });
+    { naam: 'no DoD', dod: null },
+    { naam: 'a DoD without a "## " heading', dod: '# Definition of Done\n\n### Deeper\n\n- [ ] x\n' },
+  ])('roadmap-removed/AC-2 $naam: dod is "unknown → read docs/dod.md"', ({ dod }) => {
+    expect(faseOverzicht(dod)).toStrictEqual({ regel: REGEL, dod: ONBEKEND });
   });
 
-  test('in the real repo: compact, with the phase line from the DoD and the open items under Nu', () => {
+  test('roadmap-removed/AC-5 in the real repo: exit 0 and exactly the two lines, with the headings of docs/dod.md', () => {
+    const koppen = readFileSync(path.join(REPO, 'docs/dod.md'), 'utf8')
+      .split('\n')
+      .filter((regel) => regel.startsWith('## '))
+      .map((regel) => regel.slice(3));
     const r = feiten('fase');
 
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/^## fase\nregel: .*docs\/dod\.md:3/);
-    expect(r.stdout).toMatch(/^- Nu · .+ · docs\/roadmap\.md:\d+/m);
-    expect(Buffer.byteLength(r.stdout)).toBeLessThan(8_000);
+    expect(koppen.length).toBeGreaterThan(0);
+    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## fase', `regel: ${REGEL}`, `dod: ${koppen.join(' · ')}`]);
   });
 });
 

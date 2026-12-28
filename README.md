@@ -27,7 +27,7 @@ Start at the [reading guide](docs/README.md).
 | Document | When you need it |
 |---|---|
 | [Framework](docs/framework.md) | Architecture and development agreements |
-| [Roadmap](docs/roadmap.md) | Open work, priorities and acceptance criteria |
+| [Open work](https://github.com/BramLambertJansen/template/issues) | What is planned and why |
 | [Building a feature](docs/gouden-pad.md) | An extension from database to screen |
 | [Definition of Done](docs/dod.md) | Checking and delivering a change |
 | [Agent instructions](AGENTS.md) | Working with a code agent; Claude Code also reads [CLAUDE.md](CLAUDE.md) |
@@ -82,6 +82,6 @@ The [agent procedure](docs/operations/agent-doorloop.md) describes task-bound co
 
 Check the [supported operating systems](START-NIEUWE-APP.md#supported-operating-systems) first. Then start through [START-NIEUWE-APP.md](START-NIEUWE-APP.md), the only start route. The [setup playbook](docs/nieuwe-app.md) has the steps after that. An app is made from [app-starter](https://github.com/BramLambertJansen/app-starter), not from this repository, and cannot take over a newer version yet.
 
-A first app must still prove that starting goes smoothly; open work is on the [roadmap](docs/roadmap.md).
+A first app must still prove that starting goes smoothly; open work is in the [issues](https://github.com/BramLambertJansen/template/issues).
 
 The template has the [MIT licence](LICENSE). An app keeps that text for the code of the starter, and chooses its own licence for its own code, or none.

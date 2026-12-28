@@ -5,7 +5,7 @@ import { PageHeader } from './page-header.tsx';
 import { SidebarShell } from './sidebar-shell.tsx';
 import { ToastProvider, useToast } from './toast.tsx';
 
-// Accessible shell (roadmap 3f): skip link as the first Tab stop, page title per screen, focus to the h1 after a route
+// Accessible shell: skip link as the first Tab stop, page title per screen, focus to the h1 after a route
 // change.
 afterEach(() => {
   cleanup();

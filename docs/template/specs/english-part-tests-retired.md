@@ -84,8 +84,8 @@ With a valid line the ask becomes `check:language: the PR body declares it with 
 | `english-strings-h` | owners of paths | covered: `test/rails/codeowners-templateregime.test.ts` |
 | `english-strings-z` | issue form and PR template | covered: `test/rails/leerpunt-sjabloon.test.ts`, `test/scripts/lesson-lint.test.ts`, `test/rails/pr-text.test.ts` |
 | `english-docs-changelog` | release headings, no lost notes, one line under `[Unreleased]` | covered: `test/rails/changelog-behoud.test.ts`, `test/scripts/template-release.test.ts`, `test/scripts/template-changelog-unreleased.test.ts`; that the line is English: AC-1. The headings and example of the fragment README: dropped |
-| `english-docs-roadmap` | structure and statuses | covered: `check:roadmap` and its tests |
-| `english-docs-history` | the archive of the roadmap stays byte-equal | dropped: it stays an owner path (`test/rails/roadmap-archive-protection.test.ts`), and piece 3 of this cleanup takes the archive out of the tree |
+| `english-docs-roadmap` | structure and statuses | covered by `check:roadmap` and its tests until ADR 0134 removed the roadmap |
+| `english-docs-history` | the archive of the roadmap stays byte-equal | dropped: the archive itself went with ADR 0134 |
 | `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks, "Een tweede schil" in `docs/gouden-pad.md` | covered: `scripts/kit/normen.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts`, `pnpm check:schillen` (`test/rails/check-schillen.test.ts`) |
 | the other `english-strings-*`, `english-docs-*`, all `english-comments-*`, `english-part` | the translation itself | one-off proof, given; new Dutch: AC-1 |
 

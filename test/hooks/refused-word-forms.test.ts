@@ -109,7 +109,7 @@ describe('landing mutations in a curl body', () => {
   });
 
   // When this turns red because the gap is closed, move these forms to PLAIN_FORMS and take the JSON escape out of the
-  // roadmap item "Known gaps in the role gate".
+  // section "Known gaps in the role gate" of docs/operations/gate-limits.md.
   test('known gap: a landing mutation behind a JSON escape still passes with curl for the main session, a subagent is refused', () => {
     for (const name of MUTATIONS) {
       // Behind an escape, and with the first letter of the word itself as an escape.

@@ -253,32 +253,32 @@
     },
     {
       "literal": "Nu",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "Volgende",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "Geparkeerd",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "Besluiten",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "terug als:",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "aanleiding:",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -318,12 +318,22 @@
     },
     {
       "literal": "fase",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fase",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "stuk",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "stuk",
-      "file": "scripts/kit/feiten-tekst.mjs",
+      "file": "scripts/kit/g2-copy.mjs",
       "class": "document"
     },
     {
@@ -465,11 +475,6 @@
       "literal": "--zonder-werkmap",
       "file": "scripts/kit/pr-verify.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "\\bleespad\\b[^\\n]*?\\d+(?:[.,]\\d+)?\\s*KB\\b",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
     },
     {
       "literal": "RAILS_ANKER",
@@ -1107,23 +1112,18 @@
       "class": "document"
     },
     {
-      "literal": "^docs/(?:template/adr|adr(?:/archief)?)/",
-      "file": "scripts/kit/check-roadmap.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/roadmap-archief.md",
-      "file": "scripts/kit/check-roadmap.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gebouwd",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "literal": "testpaden",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "testpaden",
-      "file": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/route.mjs",
       "class": "document"
     },
     {
@@ -1227,11 +1227,6 @@
       "class": "document"
     },
     {
-      "literal": "fase",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "cli"
-    },
-    {
       "literal": "foutcodes",
       "file": "scripts/kit/feiten-secties.mjs",
       "class": "cli"
@@ -1255,16 +1250,6 @@
       "literal": "recepten",
       "file": "scripts/kit/feiten-secties.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "Nu",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Volgende",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
     },
     {
       "literal": "componenten",
@@ -1523,11 +1508,6 @@
     },
     {
       "literal": "schrijfrecht",
-      "file": "scripts/kit/route.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "testpaden",
       "file": "scripts/kit/route.mjs",
       "class": "document"
     },
@@ -1882,31 +1862,6 @@
       "class": "document"
     },
     {
-      "literal": "Herijking fase ",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Nu",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Volgende",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "^### Fase ",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/roadmap-archief.md",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
       "literal": "REGELS",
       "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
@@ -2067,11 +2022,6 @@
       "class": "document"
     },
     {
-      "literal": "\\btrend\\b",
-      "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
       "literal": "INSTELLINGEN_ONLEESBAAR",
       "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
@@ -2202,11 +2152,6 @@
       "class": "document"
     },
     {
-      "literal": "docs/roadmap-archief.md",
-      "file": "scripts/kit/check-language.mjs",
-      "class": "document"
-    },
-    {
       "literal": "gewijzigd",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -2289,11 +2234,6 @@
     {
       "literal": "./recepten.mjs",
       "file": "scripts/kit/recept-rolhek.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "./feiten-tekst.mjs",
-      "file": "scripts/kit/roadmap-herijking.mjs",
       "class": "cli"
     },
     {
@@ -2517,93 +2457,23 @@
       "class": "document"
     },
     {
-      "literal": "Besluiten",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Geparkeerd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Nu",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Volgende",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "aanleiding:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "doorlopend",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
-      "literal": "fase",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "stand",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "stuk",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "terug als:",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "uit fase",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "stand",
-      "file": "scripts/kit/check-roadmap.mjs",
       "class": "document"
     },
     {
       "literal": "\\broadmap stuk( \\d+[a-z]*)",
       "file": "scripts/kit/g2-copy.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "stuk",
-      "file": "scripts/kit/g2-copy.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "fase",
-      "file": "scripts/kit/roadmap-words.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "stand",
-      "file": "scripts/kit/roadmap-words.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "stuk",
-      "file": "scripts/kit/roadmap-words.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "uit fase",
-      "file": "scripts/kit/roadmap-words.mjs",
       "class": "document"
     },
     {
@@ -2678,11 +2548,6 @@
     },
     {
       "literal": "schrijven",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "testpaden",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -2808,11 +2673,6 @@
     },
     {
       "literal": "scripts/kit/status-git.mjs",
-      "file": "rails/hooks/lib/padtabel.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "testpaden",
       "file": "rails/hooks/lib/padtabel.mjs",
       "class": "document"
     },
@@ -3452,11 +3312,6 @@
       "class": "document"
     },
     {
-      "literal": "docs/roadmap-archief.md",
-      "file": "scripts/kit/old-rids.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Begin met de feiten",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -3499,11 +3354,6 @@
     {
       "literal": "METING_GH_TIMEOUT_MS",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "docs/roadmap-archief.md",
-      "file": "scripts/kit/doc-refs.mjs",
       "class": "document"
     },
     {

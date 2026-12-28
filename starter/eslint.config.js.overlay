@@ -543,7 +543,7 @@ const railConfigs = [
       `CallExpression[callee.tag.property.name=/^(each|for)$/]:has(${ONWAAR})`,
     ],
   ),
-  // Accessibility (framework §7, roadmap 3c): one axe scan without exceptions. Switching off a rule or element must
+  // Accessibility (framework §7): one axe scan without exceptions. Switching off a rule or element must
   // visibly be a gate change, not a line in a test.
   restrict(
     'axe-import',

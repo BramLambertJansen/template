@@ -35,5 +35,4 @@ Privacy: the mechanism `src/core/api/privacy` (`defineExporter`, `createApp({ pr
 
 ## Decided, not yet built
 
-ST-22 beheeroverzichten (spec `beheeroverzichten`, approved); the requirements are at that roadmap item (R-DOC-10).
-Build a core part only in the section of the roadmap where it belongs.
+ST-22 beheeroverzichten (spec `beheeroverzichten`, approved); the requirements are in issue #1881 (R-DOC-10).

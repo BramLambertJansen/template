@@ -6,7 +6,7 @@ import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { Notice } from './notice.tsx';
 
-// Confirmation before an action that is not easily undone (roadmap 3f): blocking, deleting, ending sessions. On open
+// Confirmation before an action that is not easily undone: blocking, deleting, ending sessions. On open
 // the focus is on "Annuleren", so Enter or a double click breaks nothing. onConfirm fires at most once per open, until
 // `busy` turns false again (after an error: try again). While `busy`, Esc, the close button and "Annuleren" close
 // nothing and the confirm button shows "Bezig…" (aria-disabled, so the focus stays on it). The parent closes it after

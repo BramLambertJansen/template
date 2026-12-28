@@ -4,6 +4,7 @@ Status: accepted
 
 Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 5: closing a phase asks for no recalibration line any more; point 4: `fase` has no list of items
 
 Changes [0064](0064-leesbudget-per-laag.md) point 1 (the threshold is shown alongside, "let op" comes only from the difference with
 the base) and [0065](0065-grenzen-als-meting.md) points 2 and 4 (when "let op" comes); the rest of both still applies.

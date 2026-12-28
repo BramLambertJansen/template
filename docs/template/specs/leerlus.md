@@ -22,7 +22,7 @@ Decision: [ADR 0059](../adr/0059-leerlus-van-app-naar-template.md) (owner, 2026-
 | main session (app or template) | collects the signal moments of the session in the closing step, decides per lesson whether it is generic or app-specific, files a generic lesson with `gh issue create` and shows the text in the final report | create an issue without asking in another repo or without label `leerpunt` (that stays the regular permission prompt); triage (an agreement: only the permission prompt stops it, the role gate does not enforce it) |
 | reviewer | states for every blocking finding whether it is a lesson, and of which kind | write or file anything (unchanged) |
 | other subagents | nothing new | `gh issue create` and every other writing `gh issue` command (deny); writing `gh api` stays deny (existing rule) |
-| owner | creates the label `leerpunt`, triages, closes, creates a roadmap item with the issue as trigger | — |
+| owner | creates the label `leerpunt`, triages, closes | — |
 
 **Signal moments and their source** (ADR 0059 point 1); the closing step walks through all five:
 
@@ -126,7 +126,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 - **leerlus/AC-9** — `docs/framework.md` §10 (Template updates to an app) and `docs/operations/st-09-praktijkproef.md`
   (at ST09-08, ST09-09 and ST09-11 and in the final report) name the label `leerpunt` as the channel with a link to ADR 0059;
   framework §8 (role gate table) names the new `gh issue` rules. The protocol explicitly says at ST09-09 that the evidence is the
-  chain lesson issue → roadmap item with that issue as trigger → template PR with merge commit. If one of the
+  chain lesson issue → template PR with merge commit (without the roadmap item since ADR 0134). If one of the
   mentions or that chain is missing, the test fails. Test: `test/rails/opleveren-skill.test.ts`
 - **leerlus/AC-11** — Changed by deliver/AC-9: the lesson step of `deliver` names all five signal moments (closing question, third CI round,
   owner correction, blocking review finding, second failed correction attempt) with their source from the table under "Roles and
@@ -151,7 +151,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 | Other `gh issue create` by the main session (no lesson) | Regular permission prompt to the owner; no deny | n/a |
 | Body contains app data anyway | Cannot be enforced technically; the agent shows the text, the owner edits or closes at triage | n/a |
 | Runtime without Claude hooks (Codex, cloud) | Role gate and permission rules do not apply; the restriction to repo and label is an agreement there | n/a |
-| Owner picks up a lesson | Roadmap item with `aanleiding: #nnn` (issue in the same repo; `check:roadmap` already accepts `#nnn`) | n/a |
+| Owner picks up a lesson | The lesson issue itself is the open work; the PR that solves it closes it (ADR 0134) | n/a |
 
 ## Also affects
 

@@ -12,7 +12,7 @@
 // Fail-closed: `alter function … security definer` fails, and so does `security definer` in a place the check does not
 // read as a create (a do block, dynamic SQL).
 //
-// Views (roadmap part 4): a view without `security_invoker = true` reads with the rights of its owner, just like a
+// Views: a view without `security_invoker = true` reads with the rights of its owner, just like a
 // security definer function (such as app.accounts, ADR 0043). Such a view:
 //  5. has a schema name and `security_barrier` (the filter goes before filters of the caller);
 //  6. names tables and functions only with a schema (rule 2);

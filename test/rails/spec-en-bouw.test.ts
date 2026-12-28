@@ -1,41 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, test } from 'vitest';
-import {
-  PR,
-  S1,
-  basisRoadmap,
-  commit,
-  doneItem,
-  maakRepo,
-  opruimen,
-  read,
-  roadmapSleutels,
-  roadmapTekst,
-  write,
-} from '../hooks/follow-up-kit';
+import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// gebouwd-zonder-nummer/AC-13 and AC-14 (ADR 0062): spec, tests, code, docs and `gebouwd` in one PR; only work on a path of R-WORK-05
-// first asks for a separate decision PR. Real temporary Git repositories; the checker runs as guard.yml runs it, with
-// main as trusted base and a `gh` stub (no network). `laneVan` is called dynamically: the parameter `mini` is dropped.
-afterEach(opruimen);
-const CODE = 'export const x = 1;\n';
-
-function zetStatusRegel(root: string, file: string, regel: string): void {
-  write(root, file, read(root, file).replace(/^status:.*$/m, regel));
-}
-
-describe('gebouwd-zonder-nummer/AC-13: gebouwd # #<n> without a SHA in its own PR', () => {
-  test('gebouwd-zonder-nummer/AC-13 check-roadmap accepts gebouwd # #<n> with the roadmap tick in the same PR', async () => {
-    const fixture = maakRepo({ specs: [S1], mandaat: [], roadmap: basisRoadmap() });
-    write(fixture.root, 'src/web/features/s1.tsx', CODE);
-    zetStatusRegel(fixture.root, S1, `status: gebouwd # #${String(PR)}`);
-    const [, ...rest] = basisRoadmap();
-    write(fixture.root, 'docs/roadmap.md', roadmapTekst([doneItem(S1), ...rest]));
-    commit(fixture.root, 'feat: s1 built');
-    expect(await roadmapSleutels(fixture.root)).not.toContain(`spec:bewijs:${S1}`);
-  });
-});
+// gebouwd-zonder-nummer/AC-14 (ADR 0062): spec, tests, code, docs and `gebouwd` in one PR; only work on a path of
+// R-WORK-05 first asks for a separate decision PR.
+// REMOVED (roadmap-removed, ADR 0134): the AC-13 case ran on the roadmap gate, which is gone; AC-13 was already
+// withdrawn by ADR 0104.
 
 /** From the heading `## <titel>` to the next level-2 heading, or the end. */
 function sectie(tekst: string, kop: string): string {

@@ -60,7 +60,7 @@ n/a — no UI. A violation names the lint rule, the count on the base and now, a
 - **onderdrukkingen-ratchet/AC-4** — `pnpm ratchet` reports (without a violation) per lint rule the sum now and on the
   base, and for every file that the worktree changes compared with the base and that has suppressions: the file, the lint
   rule and the count. That way the agent sees which suppressions can be cleaned up in its PR (the falling target per lint
-  rule is in `docs/roadmap.md`). Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+  rule is in issue #1884, R-CI-02). Test: `test/rails/onderdrukkingen-ratchet.test.ts`
 
 ## Edge cases
 

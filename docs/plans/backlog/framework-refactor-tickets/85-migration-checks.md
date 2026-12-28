@@ -8,7 +8,7 @@
 
 **Status:** done (#1695; spec `migration-safety`)
 
-**Source:** `../skills-plugin.md` §3 (Checks, not skills); backend-design `migration-safety`; R-DB-07; roadmap (squawk, parked)
+**Source:** `../skills-plugin.md` §3 (Checks, not skills); backend-design `migration-safety`; R-DB-07; issue #1886 (squawk, parked)
 
 - [x] First choose: extend `check-migrations.mjs`, or `squawk`, which is a new tool and needs the owner's approval. The extension is the default.
       Chosen: the extension (Bram, 23 December 2026)

@@ -7,7 +7,7 @@ import { SidebarShell } from './sidebar-shell.tsx';
 import * as toastModule from './toast.tsx';
 import { TopbarShell } from './topbar-shell.tsx';
 
-// Toast (roadmap "Toasts standaard in de basiskit"): context without a global store, success polite (status), error
+// Toast: context without a global store, success polite (status), error
 // immediate (alert), close button 'Sluiten', success disappears after 5 s, an error stays until the user closes it
 // (WCAG 2.2.1), the timer pauses on hover and focus, at most 3 at a time.
 beforeEach(() => {

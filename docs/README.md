@@ -34,7 +34,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Know how the tests run in parallel | [Test execution](operations/testuitvoering.md) |
 | Try a new skill, or prove that a changed text solves a lesson | [Trying a skill, and proving a text fix](operations/gedragsbaseline.md) |
 | Measure tokens per role or run the baseline task | [Token baseline](operations/token-baseline.md) |
-| Know what is still missing | [Roadmap](roadmap.md) |
+| Know what is still missing | [Open work](https://github.com/BramLambertJansen/template/issues) |
 | Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
 | Know what a template update changes | [Template changes](template-changelog.md) |
 | Know which template version a server runs | `GET /api/health` returns `version` and, with `BUILD_SHA` in the image, `build` (`src/core/shared/template-version.ts`) |
@@ -55,6 +55,6 @@ Read the spec of the feature you build or review. Consult the [README](../README
 
 ## Maintaining the documentation
 
-Describe how things currently work in concrete English: what a part does and what the reader must do, without marketing words or empty phrases. A technical term may stay if it is needed to understand the code. Planned work belongs on the roadmap, choices with their reason and consequences in decisions, and changes for app builders in the changelog.
+Describe how things currently work in concrete English: what a part does and what the reader must do, without marketing words or empty phrases. A technical term may stay if it is needed to understand the code. Planned work belongs in an issue, choices with their reason and consequences in decisions, and changes for app builders in the changelog.
 
 Put agent procedures with the development instructions. Name the rule, the command and the expected outcome. Keep examples, edge cases, pitfalls, recovery steps, information for whoever takes over the work and the reason behind limitations where the builder needs them. Keep them findable from the reading guide or the agent instructions. When shortening, check that lessons from reviews and discussions are kept, also for agents that load an instruction on its own. When in doubt, the information stays.

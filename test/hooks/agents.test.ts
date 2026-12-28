@@ -74,7 +74,7 @@ describe('skills', () => {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 
-  test('the skills from the roadmap (without release: phase 3)', () => {
+  test('the skills of the template (without release)', () => {
     expect(skills.sort()).toStrictEqual(
       [
         'council',

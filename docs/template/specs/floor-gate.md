@@ -38,7 +38,7 @@ lands it and reads every `Floor-drop:` line first.
 - `scripts/kit/floor.mjs` and `scripts/kit/floor-tests.mjs` with `test/rails/floor-list.test.ts`: pure functions over
   `.kit/floor.json`, fixture tests plus one test on the real file. The new `scripts/kit/floor-gate.mjs` reuses
   `floorShape` and `floorViolations` and does not parse titles itself.
-- `scripts/kit/check-roadmap.mjs`: a fast gate in `scripts/kit/gates.mjs` that compares with the base from
+- `scripts/kit/check-roadmap.mjs` (withdrawn): a fast gate in `scripts/kit/gates.mjs` that compares with the base from
   `scripts/kit/basis.mjs` (`git show <basis>:<file>`), with `::error::` output in GitHub Actions.
 - `scripts/kit/budget.mjs` with `test/rails/budget.test.ts`: `countedPaths` holds the floor exemption (spec budget-per-pr).
 

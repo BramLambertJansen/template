@@ -186,7 +186,6 @@ change by the owner. Keep the error message and this diagnosis; commit, restore 
 
 ## Preparing the decision and task scope
 
-`docs/roadmap-archief.md` holds historical build evidence and, like the active roadmap, is a gate path.
 CODEOWNERS is generated from the decision column of the path table in
 `.claude/gates.json` (`node scripts/kit/codeowners.mjs --schrijf`): every path with a decision other than `agent` has the owner.
 It is a readable list, not a boundary: the ruleset no longer demands a review by a code owner (ADR 0093 points 2 and 7).
@@ -229,7 +228,7 @@ Existing mini specs with `scope: functionele-ui` stay living (R-WORK-07); there 
   from the ultra list of R-WORK-04: no path of R-WORK-05 with code, no new or changed table, column, policy, grant, view or database function.
   A deleted existing test is out here too. The owner merges it when it adds or changes behavior, also after a yes on the plan card.
 - **Spec with build (ultra, ADR 0062):** one or more specs with an owner status (new, full or mini, or new
-  content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, the roadmap, `scripts/`,
+  content of an approved spec) together with code, tests and docs. Everything may change along (also `CHANGELOG.md`, `scripts/`,
   `rails/`, other `src/core`, agent instructions and generated files such as the schema snapshot), in the template also an ADR or path of R-WORK-05 (ADR 0090 point 4;
   `besluit-pr` or `altijdVragen` in the path table, among others `src/core/api/auth`, `src/core/api/db`, `db/init`, `rails/hooks/**`, every ADR and the decision, status and merge scripts);
   in any case not: a deleted existing test, a changed or deleted migration. A changed existing JS/TS test is in the PR with a reason and may not remove or skip cases; a changed pgTAP test falls outside this.
@@ -428,7 +427,7 @@ notice.
 The main session copies them under `## Signals` in the PR description, which `pnpm pr:merge` checks: every non-zero
 line answered, and a circumvention only with the owner's approving review on the head (spec `signal-answers`).
 Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123). `Circumvention: none` counts the same there.
-A commit after the approval that is not a fix, such as bringing in `main` or a roadmap tick, also gets a
+A commit after the approval that is not a fix, such as bringing in `main`, also gets a
 fix-diff review (`--sinds <goedgekeurde sha>`) before `pnpm pr:merge`, with the exceptions from
 `docs/operations/review-checklists.md`, "Way of working": there a full review of the touched part follows (R-WORK-11).
 
@@ -552,10 +551,7 @@ whole word; an `approved` spec is built when every living own AC is, otherwise
 `gebouwd` or the marker `(nog niet gebouwd)` after an AC: the role gate refuses a new built line for every role, and
 `pnpm ratchet` refuses a new built line, a new marker, a spec that the PR builds while it is still `proposed` (in an app not for `docs/template/specs/`),
 and an AC that was built on the merge base with `origin/main` and no longer is in the worktree: a test that moves takes
-its `Test:` path along (strict channel, never in the baseline). If the spec names a roadmap id (`ST-<n>` or
-"roadmap stuk <n>"), `check:roadmap` demands a change of `docs/roadmap.md` in the PR that builds it fully; the tick
-points to a test path or check name. `feiten.mjs specs` already shows that id at the start behind an open spec, with one line
-`roadmap:` to include `docs/roadmap.md` in the approval request (`scripts/kit/feiten-tekst.mjs`, roadmap/AC-18).
+its `Test:` path along (strict channel, never in the baseline).
 For an approved spec with an AC that any test file names, `check-docs` refuses a repo path that does not exist
 without `(vervallen)`, `(nieuw)` or `(voorbeeld)` after it (the marker may be on the next line), except inside the
 list item of an AC that no test file names. Without a base (no `origin/main`, no merge base or a shallow clone on main)
@@ -600,11 +596,11 @@ Does the pnpm version check give a SQLite warning and then a version other than 
    ```
 
 2. **The same terminal and worktree, once the version is right.** Repeat the original pnpm command with mise as
-   prefix and keep all arguments. The command is expected to start. Below is the roadmap check as an example.
-   Expect the confirmation that every new tick and every built spec points to evidence.
+   prefix and keep all arguments. The command is expected to start. Below is the floor check as an example.
+   Expect it to pass: no listed test file or title is missing.
 
    ```sh
-   mise exec -- pnpm check:roadmap
+   mise exec -- pnpm check:floor
    ```
 
 `pnpm` checks before `run` and `exec` whether the installation fits the workspace. `verifyDepsBeforeRun: error` in

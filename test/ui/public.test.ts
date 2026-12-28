@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Static base of the SPA (roadmap 3f): no indexing by default, an icon of its own. createWebApp (ADR 0049) and Vite
+// Static base of the SPA: no indexing by default, an icon of its own. createWebApp (ADR 0049) and Vite
 // serve src/web/public at the root.
 const read = (file: string) => readFileSync(new URL(`../../src/web/${file}`, import.meta.url), 'utf8');
 

@@ -262,8 +262,10 @@ describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
       ['the old sentence is gone', !punt.includes('Run every required check that already exists')],
       ['passed result', punt.includes('passed')],
       ['owner approval', punt.includes('approval')],
-      ['exception open roadmap item', punt.includes('does not exist yet') && punt.includes('(`[ ]`)')],
-      ['line about docs/roadmap.md', /`docs\/roadmap\.md` is a protected/.test(punt)],
+      // CHANGED (roadmap-removed, ADR 0134): the exception hangs on an open issue instead of an open roadmap item, and
+      // opening or reopening an issue replaces reopening a roadmap item as the bypass that does not count.
+      ['exception open issue', punt.includes('does not exist yet') && /issue is open/.test(punt)],
+      ['line about opening an issue', punt.includes('Opening or reopening an issue to bypass a check does not count.')],
     ];
     return eis.filter(([, ok]) => !ok).map(([naam]) => naam);
   }
@@ -297,7 +299,8 @@ describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
       'passed',
       'approval',
       'does not exist yet',
-      'is a protected',
+      'issue is open',
+      'Opening or reopening an issue to bypass a check does not count.',
     ]) {
       expect(tekort(punt.replaceAll(woord, 'XXX')).length).toBeGreaterThan(0);
     }

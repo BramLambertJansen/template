@@ -154,7 +154,7 @@ n/a — no external service; reading GitHub as now.
   - **(i) Path or text, outcome equal:** `test/docs/agent-merge-docs.test.ts` (withdrawn) (reads `docs/specs/agent-merge.md`: becomes
     the path that exists, archive or old); `test/rails/mandate-follow-up-docs.test.ts` (withdrawn) (same for `taakmandaat-frameworkwerk.md`,
     and the literal texts of `_template.md`, `gates.mjs` and `agent-doorloop.md`);
-    `test/rails/check-roadmap.test.ts` and `test/rails/check-roadmap-bewijsvorm.test.ts` (message without a SHA);
+    `test/rails/check-roadmap.test.ts` (withdrawn) and `test/rails/check-roadmap-bewijsvorm.test.ts` (withdrawn) (message without a SHA);
     `test/rails/gebouwd-na-merge-git.test.ts` (withdrawn) AC-1, first test of AC-8 and AC-9 (expected line `gebouwd # #<n>`).
   - **(ii) New outcome:** `test/hooks/authority.test.ts` (`changeStatus` without a SHA; refusals over the SHA dropped); `test/hooks/mandate-follow-up-status.test.ts` (withdrawn) ("schrijft alleen statusregel en vinkje":
     line without a SHA, guard with `PR_NUMBER=130`; "de verplichte checks ontbreken": docs:status now writes);

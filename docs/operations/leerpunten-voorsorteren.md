@@ -10,7 +10,7 @@ Weekly pre-sorting of lessons for the owner of the template repo (`onderhoud.rep
 `.claude/gates.json`). Answer in Dutch. You work read-only: no closing issues, no labels, no comments,
 no branches, commits or PRs. The owner decides; you only pre-sort.
 
-1. Read `AGENTS.md`, the part "Now" of `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) and
+1. Read `AGENTS.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) and
    [ADR 0081](../template/adr/0081-leerlus-schrappen-en-vereenvoudigen.md).
 2. Fetch all open issues with label `leerpunt`, and the closed issues with label `leerpunt-zonder-bewijs`. Read the text
    and the comments of each issue. Read GitHub only with `gh api`: the role gate refuses the GitHub MCP tools. For the
@@ -19,7 +19,7 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
    rows "View a lesson" and "PR comments" (which works for an issue too) of [the recipes](recepten.md); for a read without a
    row the line "Task not on this card" there applies.
 3. Check for each open issue whether it is already resolved on main: search for the issue number in `docs/template/specs/`,
-   `docs/template/adr/`, `docs/template-changelog.md`, `docs/roadmap.md` and in merged PRs that name the number.
+   `docs/template/adr/`, `docs/template-changelog.md` and in merged PRs that name the number.
    `docs/specs/` and `docs/adr/` are for an app and in the template hold only templates (R-WORK-06, R-WORK-07).
 4. Sort each issue into exactly one bin, with one sentence why and the evidence (PR number, `bestand:regel` or spec):
    - **Template or evidence missing**: label `leerpunt-onvolledig` (the issue does not follow the template; name the errors from

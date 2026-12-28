@@ -1,8 +1,7 @@
 # English conversion
 
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
-replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
-`## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
+replies in the language the user writes in. Terms: [glossary](glossary.md). Open work: issue #1383. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
 ticked; the phase line then names the PR that closed it (in its `Spec:` line when a spec quotes the phase heading).
 
 ## Rules for every conversion PR
@@ -89,7 +88,7 @@ dropped; the numbers stay).
   state: no Dutch path, script, job, label or skill name.
 - **D language check** `check:language`. D1 a fast gate on each pull request: no new Dutch per changed file, a moved
   text is not new (ADR 0132, spec `english-part-tests-retired`; replaces the count per directory). D2 end state 0 outside the closed list of
-  exceptions: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
+  exceptions: `docs/reviews/`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
   Dutch UI language set, and what must never change: committed migrations, merged changelog fragments and the rows of
   `docs/normen-vervallen.md` (owner, 2026-12-06). D3 the detector has its own test corpus. D4 a reading round per directory.
 - **E** one trial session in Dutch and one in English after phase 9.

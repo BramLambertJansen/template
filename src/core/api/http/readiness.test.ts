@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createReadiness } from './readiness.ts';
 
-// Readiness (roadmap part 7): result kept briefly, at most one check at a time, a hanging database counts as not ready.
+// Readiness: result kept briefly, at most one check at a time, a hanging database counts as not ready.
 
 function clock(start = 0) {
   let time = start;

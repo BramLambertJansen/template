@@ -142,7 +142,7 @@ export function onderdrukkingMeldingen({ basis, nu, gewijzigd, config = { basis:
   );
   return [
     ...nieuw,
-    ...(stand.length > 0 ? [`${BESTAND}: ${stand.join(', ')}; target per lint rule in docs/roadmap.md`] : []),
+    ...(stand.length > 0 ? [`${BESTAND}: ${stand.join(', ')}; target per lint rule: R-CI-02`] : []),
     ...(opruimbaar.length > 0
       ? [`${BESTAND}: this PR touches files with suppressions, clean them up if possible: ${opruimbaar.join('; ')}`]
       : []),

@@ -66,8 +66,8 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
 - **compacte-kennisbasis-rails/AC-9** — Red (1 KB = 1024 B; baseline with the current overruns): `AGENTS.md` > 100 lines or 9 KB,
   `CLAUDE.md` > 50 lines, growth of or a too generous value in the baseline. Chapter, rulebook, spec and ADR are a metric
   (leesbudget/AC-1 and AC-3, ADR 0065). Test: `test/rails/kennisbasis-budget.test.ts`
-- **compacte-kennisbasis-rails/AC-10** — `heeftAdr` and `mandate-follow-up-docs.test.ts` (fallback path, reason in the PR;
-  owner decision 2026-10-30) also find an ADR in `archief/`. Test: `test/rails/roadmap-adr-archief.test.ts`
+- **compacte-kennisbasis-rails/AC-10** — Withdrawn by ADR 0134 (the roadmap gate that looked up an ADR is gone). Was: `heeftAdr` and `mandate-follow-up-docs.test.ts` (fallback path, reason in the PR;
+  owner decision 2026-10-30) also find an ADR in `archief/`.
 
 **PR 6a — role gate (ADR 0063 point 7)**
 

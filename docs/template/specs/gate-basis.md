@@ -34,7 +34,7 @@ n/a — no external service.
 - `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, and on main the first parent of HEAD (lesson
   #809); `baseOnleesbaar` for the text with `git fetch origin main`.
 - `scripts/kit/leesbudget.mjs` — `basisVan` (already shared with `scripts/kit/ac-dekking.mjs` and `scripts/kit/check-docs.mjs`) and `zonderBasis`.
-- `scripts/kit/check-roadmap.mjs` — `existsSync` filter on `git ls-files -z`.
+- `scripts/kit/check-roadmap.mjs` (withdrawn) — `existsSync` filter on `git ls-files -z`.
 
 ## Reuse and UX
 
@@ -114,11 +114,11 @@ disk drops out of the list for all rules and gives the strict violation from Reu
   the same keys.
   Test: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-6** — Given a repo in which HEAD is at `origin/main` with a clean worktree and the last commit adds an
-  AC without `Toets:`, then `ac-toets` is red for that AC; if the last commit adds an `[x]` without evidence to
-  `docs/roadmap.md`, then `check:roadmap` is red; without such a change in the last commit, green. So on main the diff
+  AC without `Toets:`, then `ac-toets` is red for that AC; without such a change in the last commit, green (the case of
+  the roadmap went with it, ADR 0134). So on main the diff
   gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-toets.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
-  `check-roadmap.mjs`, `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
+  `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
   `['merge-base'`), and each one that compares against the base
   imports `vergelijkingsbasis` (directly or via `basisVan` from `leesbudget.mjs`). Test: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-8** — Given a tracked file `docs/café.md` and a tracked document that links to it
@@ -166,7 +166,7 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 ## Also affects
 
 `scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/leesbudget.mjs`,
-`scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs`,
+`scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs` (withdrawn),
 `scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
 "let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
 `test/scripts/ratchet-modules-los.test.ts` (the new module), the existing tests of the revised ACs (among others

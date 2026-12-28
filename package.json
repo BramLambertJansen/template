@@ -48,7 +48,6 @@
     "template:status": "node scripts/kit/template-status.mjs",
     "check:toolchain": "node scripts/kit/check-toolchain.mjs",
     "check:secdef": "node scripts/kit/check-secdef.mjs",
-    "check:roadmap": "node scripts/kit/check-roadmap.mjs",
     "check:language": "node scripts/kit/check-language-cli.mjs",
     "check:invariance": "node scripts/kit/invariance.mjs",
     "check:new-resource": "node scripts/kit/check-new-resource.mjs",

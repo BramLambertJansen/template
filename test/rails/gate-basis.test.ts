@@ -390,15 +390,6 @@ describe(
       return functie(dir).map(({ key }) => key);
     }
 
-    function roadmap(dir: string, inCi = false) {
-      const env = Object.fromEntries(Object.entries(process.env).filter(([naam]) => naam !== 'GITHUB_ACTIONS'));
-      return spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/check-roadmap.mjs')], {
-        cwd: dir,
-        encoding: 'utf8',
-        env: inCi ? { ...env, GITHUB_ACTIONS: 'true' } : env,
-      });
-    }
-
     test('gate-basis/AC-6: ac-toets is red when the last commit on main adds an AC without Toets', async () => {
       const dir = opMainMet(
         { [SPEC]: specTekst(OUD) },
@@ -420,44 +411,15 @@ describe(
       expect(await acToetsSleutels(zonder)).toStrictEqual([]);
     });
 
-    test('gate-basis/AC-6: check:roadmap is red when the last commit on main adds an [x] without evidence', () => {
-      const dir = opMainMet(
-        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [ ] Task A\n' },
-        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [x] Task A\n' },
-      );
-      const r = roadmap(dir);
-      expect(r.status).toBe(1);
-      expect(r.stderr).toContain('✗ check:roadmap: docs/roadmap.md:5: checkmark without evidence; ');
-      expect(roadmap(dir, true).stderr).toContain('::error::docs/roadmap.md:5: checkmark without evidence; ');
-    });
-
-    test('gate-basis/AC-6: check:roadmap is green without such a change in the last commit, or with evidence added', () => {
-      const zonder = opMainMet(
-        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [ ] Task A\n' },
-        { 'notities.txt': 'x\n' },
-      );
-      const gewoon = roadmap(zonder);
-      expect(gewoon.stderr).toBe('');
-      expect(gewoon.status).toBe(0);
-      const met = opMainMet(
-        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [ ] Task A\n' },
-        { 'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [x] Task A (#12)\n' },
-      );
-      expect(roadmap(met).status).toBe(0);
-    });
-
-    test('gate-basis/AC-6: a first commit on main (nothing to compare) is green for ac-toets and check:roadmap', async () => {
+    // REMOVED (roadmap-removed, ADR 0134): the two check:roadmap cases of AC-6, and the check:roadmap half of the next
+    // test, are gone with that gate; ac-toets keeps its cases.
+    test('gate-basis/AC-6: a first commit on main (nothing to compare) is green for ac-toets', async () => {
       const dir = nieuweRepo();
-      schrijf(dir, {
-        ...BASISBESTANDEN,
-        [SPEC]: specTekst('- **x/AC-1** — New without a field.'),
-        'docs/roadmap.md': '# Roadmap\n\n## Part\n\n- [x] Task A\n',
-      });
+      schrijf(dir, { ...BASISBESTANDEN, [SPEC]: specTekst('- **x/AC-1** — New without a field.') });
       git(dir, 'add', '-A');
       git(dir, 'commit', '-qm', 'first');
       zetOrigin(dir);
       expect(await acToetsSleutels(dir)).toStrictEqual([]);
-      expect(roadmap(dir).status).toBe(0);
     });
   },
 );
@@ -498,7 +460,7 @@ describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
     // CHANGED (spec schaduwmodus-weg, gate-basis/AC-7 rewritten): schaduw.mjs is gone.
     'leesbudget.mjs',
     'onderdrukkingen.mjs',
-    'check-roadmap.mjs',
+    // REMOVED (roadmap-removed, ADR 0134): check-roadmap.mjs is gone.
     'check-migrations.mjs',
     'check-docs.mjs',
   ];

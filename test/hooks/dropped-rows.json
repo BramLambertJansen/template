@@ -128,5 +128,10 @@
     "corpus": "PADCORPUS",
     "row": "pnpm run format",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
+  },
+  {
+    "corpus": "PADCORPUS",
+    "row": "sed -i 's/a/b/' docs/roadmap.md",
+    "reason": "the roadmap is gone (spec roadmap-removed, ADR 0134); the same row runs for docs/nieuwe-app.md, same level"
   }
 ]

@@ -115,7 +115,8 @@ n/a — no external service.
   every path from `git ls-files` and every `voorbeeldPad` of a glob from both: role gate level new ≥ old; `kritiekPad` old true
   ⇒ new true; `padReden` (status `M` and `A`) old not null ⇒ new not null. Lasting test: a later PR that makes one path
   looser than the fixture is red. The parts about `padReden` and `kritiekPad` were withdrawn with ADR 0089 point 5
-  (`agent-merge.mjs` and `kritiekPad` removed); the role gate level stays tested. Test: `test/rails/padtabel-gelijkwaardig.test.ts`
+  (`agent-merge.mjs` and `kritiekPad` removed); the role gate level stays tested. Since ADR 0134 the two
+  removed files `docs/roadmap.md` and `docs/roadmap-archief.md` of the old lists are left out. Test: `test/rails/padtabel-gelijkwaardig.test.ts`
 - **padtabel/AC-3** — A row with `altijdVragen` without `besluit-pr`, or schrijven ≥ gate with `agent`, gives the message from
   Reuse and UX. Test: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-4** — An unknown column or value: check-docs red and `padNiveau` altijdVragen/besluit-pr for that glob.

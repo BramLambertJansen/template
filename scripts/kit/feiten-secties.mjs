@@ -5,7 +5,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { adrStatus, dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap } from './ac-dekking.mjs';
-import { VERWIJZING } from './check-roadmap.mjs';
 import { BEWIJS, gates, vereisteChecks, vereisteRegel } from './gates.mjs';
 import {
   adrOverzicht,
@@ -168,9 +167,8 @@ function statusKolom({ stand, eigenaar, gebouwd, levend }, ruw) {
 
 /**
  * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd`
- * and `levend` as counts; when the spec names a roadmap id, also `roadmap` (the first hit of `VERWIJZING` from
- * check-roadmap.mjs, roadmap/AC-18). The tree comes from `lezer.boom` (lazy); a reader without a tree gives every
- * spec an empty `gebouwd`.
+ * and `levend` as counts. The tree comes from `lezer.boom` (lazy); a reader without a tree gives every spec an empty
+ * `gebouwd`.
  * @param {Lezer} lezer @param {string} [map]
  */
 export function specs(lezer, map = 'docs/specs') {
@@ -181,14 +179,12 @@ export function specs(lezer, map = 'docs/specs') {
     const text = lezer.lees(pad) ?? '';
     const ruw = /^status:\s*(\S+)/m.exec(text)?.[1] ?? 'onbekend';
     const dekking = dekkingVanSpec({ file: pad, text }, boom);
-    const roadmap = VERWIJZING.exec(text)?.[0];
     return {
       spec: file,
       status: statusKolom(dekking, ruw),
       stand: dekking.stand,
       gebouwd: dekking.gebouwd.length,
       levend: dekking.levend.length,
-      ...(roadmap === undefined ? {} : { roadmap }),
     };
   });
 }
@@ -227,9 +223,7 @@ function adrSectie(lezer, { alle, gereserveerd, volgende }) {
  * @returns {Record<(typeof LEZER_SECTIES)[number], () => unknown>}
  */
 export function lezerSecties(lezer, { alle, gereserveerd = {}, volgende }) {
-  // The AC coverage only in the section `specs` (ADR 0104): `fase` reads the specs without a tree.
-  const zonderBoom = { lees: lezer.lees, lijst: lezer.lijst };
-  const alleSpecs = () => SPEC_MAPPEN.flatMap((dir) => specs(zonderBoom, dir));
+  // The AC coverage only in the section `specs` (ADR 0104).
   return {
     specs: () => {
       const metBoom = eenBoom(lezer);
@@ -238,13 +232,7 @@ export function lezerSecties(lezer, { alle, gereserveerd = {}, volgende }) {
       );
     },
     adr: () => adrSectie(lezer, { alle, gereserveerd, volgende }),
-    fase: () =>
-      faseOverzicht({
-        roadmap: lezer.lees('docs/roadmap.md'),
-        dod: lezer.lees('docs/dod.md'),
-        specs: alleSpecs(),
-        alle,
-      }),
+    fase: () => faseOverzicht(lezer.lees('docs/dod.md')),
   };
 }
 

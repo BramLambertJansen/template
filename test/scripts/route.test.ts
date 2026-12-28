@@ -189,7 +189,7 @@ describe('minimum-route/AC-7: the judge lines', () => {
     ['permissions.ts at ultra', [PERMISSIONS, 'package.json']],
     ['an own-row .md at full', ['docs/operations/x.md', 'docs/specs/a.md']],
     ['an own-row .md at ultra', ['docs/operations/x.md', 'package.json']],
-    ['a .md with eigenaar from the default, at lite', ['docs/roadmap.md']],
+    ['a .md with eigenaar from the default, at lite', ['docs/nieuwe-app.md']],
     ['a file with decision agent', ['src/web/x.tsx']],
     ['a unit test file', ['src/core/shared/x.test.ts']],
     ['an e2e test file', ['e2e/x.spec.ts']],

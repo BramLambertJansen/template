@@ -5,6 +5,7 @@ Status: accepted
 Revised: 2026-11-19: punt 6: het AC-id blijft staan zolang de spec leeft; vervalt een hele template-spec, dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-CI-06)
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1 tot en met 7, punt 1, 3 en 7: geen `status: gebouwd` meer, door niemand; punt 2: de checks gaan af op de afgeleide stand tegenover de merge-base; punt 4: bestaande regels gelden als `goedgekeurd` en worden in de template omgezet; punt 5: het merkteken vervalt; geldt vanaf de bouw-PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 2: the rule on a roadmap id goes with `check:roadmap`
 
 Changes [0054](0054-gebouwd-in-de-bouw-pr.md) points 1 and 5, [0080](0080-specarchief-en-bouwvorm.md) points 4, 5, 6 and
 8, [0062](0062-spec-en-bouw-in-een-pr.md) point 4, [0046](0046-werkstraat-en-beslisroute.md) points 6 and 10,
