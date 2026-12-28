@@ -13,18 +13,16 @@ function ControlledIndex() {
 // Spec designsystem-toolbox/AC-4: the list stays closed until you search or open it.
 test('de lijst met alle componenten staat dicht en gaat open bij zoeken', () => {
   render(<ControlledIndex />);
-  expect(screen.getByRole('button', { name: 'Lijst met alle componenten' }).getAttribute('aria-expanded')).toBe(
-    'false',
-  );
+  expect(screen.getByRole('button', { name: 'List of all components' }).getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('table')).toBeNull();
-  fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'tabs' } });
-  expect(screen.getByRole('button', { name: 'Lijst met alle componenten' }).getAttribute('aria-expanded')).toBe('true');
-  expect(screen.getByRole('row', { name: /^Tabs Gegevens tonen/ })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'tabs' } });
+  expect(screen.getByRole('button', { name: 'List of all components' }).getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByRole('row', { name: /^Tabs Data display/ })).toBeTruthy();
 });
 
 test('de echte bronindex toont ook RouteError, NotFound en interne ToastCard', () => {
   render(<ControlledIndex />);
-  fireEvent.click(screen.getByRole('button', { name: 'Lijst met alle componenten' }));
+  fireEvent.click(screen.getByRole('button', { name: 'List of all components' }));
   const table = screen.getByRole('table');
   for (const name of ['Button', 'RouteError', 'NotFound', 'ToastCard']) {
     expect(within(table).getByText(name)).toBeTruthy();
@@ -36,7 +34,7 @@ test('de echte bronindex toont ook RouteError, NotFound en interne ToastCard', (
 
 test('zoeken op een variant vindt het herbruikbare component', () => {
   render(<ControlledIndex />);
-  fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'destructive' } });
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'destructive' } });
   expect(screen.getByRole('row', { name: /^Button / })).toBeTruthy();
 });
 
@@ -44,16 +42,16 @@ test('zoeken op een variant vindt het herbruikbare component', () => {
 // #501).
 test('designsystem-toolbox/AC-9: zoeken toont het gevonden component zonder bronpad of importnaam', () => {
   render(<ControlledIndex />);
-  fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'routeerror' } });
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'routeerror' } });
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
-  expect(headers).toStrictEqual(['Component', 'Tabblad', 'Varianten', 'Voorbeeld']);
-  const row = screen.getByRole('row', { name: /^RouteError Meldingen en status/ });
+  expect(headers).toStrictEqual(['Component', 'Tab', 'Variants', 'Example']);
+  const row = screen.getByRole('row', { name: /^RouteError Notices and status/ });
   expect(within(row).queryByText('src/core/web/ui/route-error.tsx')).toBeNull();
   expect(within(row).queryByText(/Publiek|Intern/)).toBeNull();
-  fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'route-error.tsx' } });
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'route-error.tsx' } });
   expect(screen.queryByRole('row', { name: /^RouteError / })).toBeNull();
   // Back to the name, so the checks below apply to the found RouteError row again.
-  fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'routeerror' } });
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'routeerror' } });
   expect(screen.queryByRole('row', { name: /^Button / })).toBeNull();
-  expect(screen.getByRole('status').textContent).toMatch(/^1 van \d+ componenten$/);
+  expect(screen.getByRole('status').textContent).toMatch(/^1 of \d+ components$/);
 });

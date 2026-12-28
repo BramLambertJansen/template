@@ -47,57 +47,58 @@ const buttons: Target[] = ['primary', 'secondary', 'outline', 'ghost', 'destruct
 
 const ACTIES: readonly Target[] = [
   ...buttons,
-  { name: 'tabs-selected', locate: (page) => vakTabs(page).getByRole('tab', { name: 'Acties', exact: true }) },
-  { name: 'tabs-unselected', locate: (page) => vakTabs(page).getByRole('tab', { name: 'Basis', exact: true }) },
+  { name: 'tabs-selected', locate: (page) => vakTabs(page).getByRole('tab', { name: 'Actions', exact: true }) },
+  { name: 'tabs-unselected', locate: (page) => vakTabs(page).getByRole('tab', { name: 'Basics', exact: true }) },
 ];
 
 const FORMULIEREN: readonly Target[] = [
   {
     name: 'control-input',
-    locate: (page) => region(page, 'Form, Field en Input').getByRole('textbox', { name: 'E-mailadres', exact: true }),
+    locate: (page) =>
+      region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true }),
     extra: ['height', 'min-height'],
   },
   {
     name: 'control-select',
-    locate: (page) => region(page, 'Form, Field en Input').getByRole('combobox', { name: 'Rol', exact: true }),
+    locate: (page) => region(page, 'Form, Field and Input').getByRole('combobox', { name: 'Role', exact: true }),
     extra: ['height', 'min-height'],
   },
 ];
 
 const NOTICES: Target[] = [
-  ['info', 'Uitnodiging verstuurd naar anna@example.test.'],
-  ['error', 'Er ging iets mis. Probeer het later opnieuw.'],
-  ['success', 'Wijzigingen opgeslagen.'],
-  ['warning', 'Je sessie verloopt over 5 minuten.'],
+  ['info', 'Invitation sent to anna@example.test.'],
+  ['error', 'Something went wrong. Try again later.'],
+  ['success', 'Changes saved.'],
+  ['warning', 'Your session expires in 5 minutes.'],
 ].map(([tone = '', text = '']) => ({
   name: `notice-${tone}`,
   locate: (page) => region(page, 'Notice').getByText(text, { exact: true }),
 }));
 
 const BADGES: Target[] = [
-  ['neutral', 'Uitgenodigd'],
-  ['accent', 'Actief'],
-  ['destructive', 'Geblokkeerd'],
-  ['success', 'Voltooid'],
-  ['warning', 'Verloopt binnenkort'],
+  ['neutral', 'Invited'],
+  ['accent', 'Active'],
+  ['destructive', 'Blocked'],
+  ['success', 'Completed'],
+  ['warning', 'Expires soon'],
 ].map(([tone = '', text = '']) => ({
   name: `badge-${tone}`,
   locate: (page) => region(page, 'StatusBadge').getByText(text, { exact: true }),
 }));
 
-const table = (page: Page) => page.getByRole('region', { name: 'Voorbeeldtabel', exact: true });
+const table = (page: Page) => page.getByRole('region', { name: 'Example table', exact: true });
 
 const GEGEVENS: readonly Target[] = [
   { name: 'table-wrapper', locate: table },
   { name: 'table-header', locate: (page) => table(page).locator('thead') },
-  { name: 'table-header-cell', locate: (page) => table(page).getByRole('columnheader', { name: 'Naam', exact: true }) },
+  { name: 'table-header-cell', locate: (page) => table(page).getByRole('columnheader', { name: 'Name', exact: true }) },
   { name: 'table-row', locate: (page) => table(page).getByRole('row').nth(1) },
   { name: 'table-cell', locate: (page) => table(page).getByRole('cell', { name: 'Anna de Vries', exact: true }) },
   {
     name: 'card',
-    // "Kaarttitel" is in CardHeader, which sits directly in Card.
+    // "Card title" is in CardHeader, which sits directly in Card.
     locate: (page) =>
-      region(page, 'Card').getByRole('heading', { name: 'Kaarttitel', exact: true }).locator('xpath=../..'),
+      region(page, 'Card').getByRole('heading', { name: 'Card title', exact: true }).locator('xpath=../..'),
     extra: ['max-width'],
   },
 ];
@@ -117,14 +118,14 @@ async function measureAll(page: Page, targets: readonly Target[], into: Record<s
 
 async function measureDialogAndToast(run: Run, into: Record<string, Styles>) {
   const { page } = run;
-  await region(page, 'Dialog').getByRole('button', { name: 'Dialoog openen', exact: true }).click();
-  into['dialog'] = await styles(page.getByRole('dialog', { name: 'Account uitnodigen' }), ['max-width']);
+  await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
+  into['dialog'] = await styles(page.getByRole('dialog', { name: 'Invite account' }), ['max-width']);
   await page.keyboard.press('Escape');
   await neutral(page);
 
   await openVak(run, 'meldingen');
   await measureAll(page, [...NOTICES, ...BADGES], into);
-  await region(page, 'Toast').getByRole('button', { name: 'Toon succes-toast', exact: true }).click();
+  await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
   const toast = page.getByRole('status').filter({ hasText: /^Wijziging opgeslagen\.$/ });
   // Held with the mouse: otherwise a toast disappears by itself. Hence measured last; the toast has no hover style.
   await toast.hover();
@@ -227,8 +228,8 @@ async function openCatalogue(page: Page, vak: string) {
 }
 
 async function showToast(page: Page): Promise<Locator> {
-  await vakTabs(page).getByRole('tab', { name: 'Meldingen en status', exact: true }).click();
-  await region(page, 'Toast').getByRole('button', { name: 'Toon succes-toast', exact: true }).click();
+  await vakTabs(page).getByRole('tab', { name: 'Notices and status', exact: true }).click();
+  await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
   const toast = page.getByRole('status').filter({ hasText: /^Wijziging opgeslagen\.$/ });
   await toast.hover();
   return toast;
@@ -254,8 +255,8 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
   // The toast is outside the scope (ToastProvider) and follows the document: the default radius.
   await expect(await showToast(page)).toHaveCSS('border-radius', '6px');
 
-  // Back to "Acties": showToast opened the "Meldingen en status" tab, where Button is hidden.
-  await vakTabs(page).getByRole('tab', { name: 'Acties', exact: true }).click();
+  // Back to "Actions": showToast opened the "Notices and status" tab, where Button is hidden.
+  await vakTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
   await select.selectOption({ label: 'Standaard' });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
@@ -285,13 +286,13 @@ test('app-thema/AC-14: ThemeScope met zacht in een document met strak rekent bin
   await expect(page.locator("[data-app-theme='zacht']")).toHaveCSS('display', 'contents');
 
   // A Dialog that opens inside the scope also uses zacht.
-  await region(page, 'Dialog').getByRole('button', { name: 'Dialoog openen', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Account uitnodigen' })).toHaveCSS('border-radius', '14px');
+  await region(page, 'Dialog').getByRole('button', { name: 'Open dialog', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Invite account' })).toHaveCSS('border-radius', '14px');
   await page.keyboard.press('Escape');
 
   // Zacht only sets --background; the derived --control-bg uses it inside the scope, the picker outside does not.
-  await vakTabs(page).getByRole('tab', { name: 'Formulieren', exact: true }).click();
-  const input = region(page, 'Form, Field en Input').getByRole('textbox', { name: 'E-mailadres', exact: true });
+  await vakTabs(page).getByRole('tab', { name: 'Forms', exact: true }).click();
+  const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
   const tokens = await input.evaluate(readStyles, ['--control-bg', '--background', 'background-color']);
   const outside = await select.evaluate(readStyles, ['--control-bg', 'background-color']);
   expect(tokens['--control-bg']).toBe(tokens['--background']);
@@ -305,7 +306,7 @@ test('app-thema/AC-14: ThemeScope met zacht in een document met strak rekent bin
 // Spec semantische-tokens/AC-6: with theme.css without an override the default equals the current Tailwind values.
 // A Button is 44 px high (--density-control via --control-h) and body has 16 px (--type-base), in light and dark.
 async function expectDefaults(page: Page) {
-  await expect(page.getByRole('button', { name: 'Dialoog openen' })).toHaveCSS('min-height', '44px');
+  await expect(page.getByRole('button', { name: 'Open dialog' })).toHaveCSS('min-height', '44px');
   await expect(page.locator('body')).toHaveCSS('font-size', '16px');
 }
 

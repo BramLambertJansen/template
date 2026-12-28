@@ -6,9 +6,7 @@ import { expectPath, signIn } from './support/eigen-account.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
-  const tab = page
-    .getByRole('tablist', { name: 'Onderdelen per soort' })
-    .getByRole('tab', { name: label, exact: true });
+  const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
@@ -20,10 +18,10 @@ for (const width of [375, 1280]) {
     const csp = collectCspViolations(page);
     await signIn(page, await createAccount('admin', { totp: true }));
     await page.goto('/design-system?vak=formulieren');
-    const inputs = page.getByRole('region', { name: 'PasswordInput en DateInput' });
-    const password = inputs.getByLabel('Voorbeeldwachtwoord', { exact: true });
-    const date = inputs.getByLabel('Voorbeelddatum', { exact: true });
-    await inputs.getByRole('button', { name: 'Voorbeeld versturen' }).click();
+    const inputs = page.getByRole('region', { name: 'PasswordInput and DateInput' });
+    const password = inputs.getByLabel('Example password', { exact: true });
+    const date = inputs.getByLabel('Example date', { exact: true });
+    await inputs.getByRole('button', { name: 'Send example' }).click();
     await expect(password).toBeFocused();
     await expect(date).toHaveAttribute('aria-invalid', 'true');
     await expect(date).toHaveAttribute('type', 'date');
@@ -35,24 +33,24 @@ for (const width of [375, 1280]) {
     await expect(toggle).toBeFocused();
     await toggle.press('Enter');
     await expect(password).toHaveAttribute('type', 'password');
-    await inputs.getByRole('button', { name: 'Voorbeeld versturen' }).click();
-    await expect(inputs.getByRole('status')).toHaveText('Voorbeeld verstuurd.');
-    await inputs.getByRole('button', { name: 'Wissen' }).click();
+    await inputs.getByRole('button', { name: 'Send example' }).click();
+    await expect(inputs.getByRole('status')).toHaveText('Example sent.');
+    await inputs.getByRole('button', { name: 'Clear' }).click();
     await expect(password).toHaveValue('');
     await expect(date).toHaveValue('');
-    await expect(inputs.getByLabel('Uitgeschakelde datum')).toBeDisabled();
-    await expect(inputs.getByLabel('Uitgeschakeld wachtwoord')).toBeDisabled();
-    await openVak(page, 'Acties');
+    await expect(inputs.getByLabel('Disabled date')).toBeDisabled();
+    await expect(inputs.getByLabel('Disabled password')).toBeDisabled();
+    await openVak(page, 'Actions');
     const copy = page.getByRole('region', { name: 'CopyButton', exact: true });
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    const copyButton = copy.getByRole('button', { name: 'E-mailadres kopiëren' });
+    const copyButton = copy.getByRole('button', { name: 'Copy email address' });
     await copyButton.press('Enter');
     await expect(copy.getByRole('status').first()).toHaveText('Gekopieerd.');
     expect(await page.evaluate<string>('navigator.clipboard.readText()')).toBe('anna@example.test');
     await expect(copyButton).toBeFocused();
-    await openVak(page, 'Navigatie en layout');
-    const breadcrumbs = page.getByRole('navigation', { name: 'Voorbeeldkruimelpad' });
-    await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Accountgegevens met een lange beschrijving');
+    await openVak(page, 'Navigation and layout');
+    const breadcrumbs = page.getByRole('navigation', { name: 'Example breadcrumbs' });
+    await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Account details with a long description');
     await scanAxe(page);
     await page.getByRole('button', { name: 'Donker thema' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

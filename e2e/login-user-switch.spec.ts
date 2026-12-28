@@ -52,9 +52,9 @@ test('two visible windows, sign-out in the second: the first goes to the sign-in
   });
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=patronen');
-  const detail = page.getByRole('region', { name: 'Detail bekijken en bewerken' });
-  await detail.getByRole('button', { name: 'Contactgegevens bewerken' }).click();
-  await detail.getByRole('textbox', { name: 'Naam', exact: true }).fill('Half getypt');
+  const detail = page.getByRole('region', { name: 'View and edit details' });
+  await detail.getByRole('button', { name: 'Edit contact details' }).click();
+  await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Half getypt');
   const second = await context.newPage();
   await second.goto('/');
 

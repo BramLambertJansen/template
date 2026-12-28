@@ -147,6 +147,10 @@ No new component and no visual change. Design of the sets:
    the template (lesson #983), so an app that picks `'nl'` keeps a green `ui:check`.
 9. **Design-system catalog** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
    developer page, not app UI; it becomes English in deel B2 and is not part of a language set (OV-1).
+   Older specs quote Dutch texts of this page, some as "literal texts" (`csv-export`, `design-system`,
+   `designsystem-toolbox`, `kit-and-app-parts`, `relatieve-tijd`, `semantische-tokens`, `stappenformulier`, `text-link`,
+   `typografie-en-layout`, `ui-collections`, `ui-data-display`, `ui-weergave-basis`). For a text of this page the English
+   one on the page and in its tests replaces the quoted Dutch one; what those specs ask of the behaviour stays.
 10. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
    the stop messages of `src/core/api/env.ts` (operator text), internal messages such as `ongeldige cursor`
    (`src/core/shared/cursor.ts:51`): they are script or log output and follow phase 6.

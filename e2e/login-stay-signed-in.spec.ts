@@ -84,7 +84,8 @@ test('stay-signed-in/AC-68: signing out in one tab brings the other to the sign-
   await expect(nameOn(second)).toBeVisible();
 
   await page.getByRole('button', { name: 'Profielmenu' }).click();
-  await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
+  // The profile menu says the same as the button of the idle warning; a kit spec may not write out an app text.
+  await page.getByRole('menuitem', { name: copy.idleSignOut.signOut }).click();
 
   await expectPath(page, accountPaths.login);
   await expect(submitOn(second)).toBeVisible();

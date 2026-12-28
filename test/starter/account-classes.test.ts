@@ -207,14 +207,7 @@ describe('the classes of the account tests in the assembled starter', () => {
 });
 
 // Text that a kit test may still write out, each with why.
-const EXCEPTIONS = [
-  {
-    file: 'e2e/login-idle-sign-out.spec.ts',
-    text: 'Naam',
-    count: 1,
-    reason: 'the field of the example form on /design-system, which is fixed',
-  },
-];
+const EXCEPTIONS: readonly { file: string; text: string; count: number; reason: string }[] = [];
 
 describe('what an account test writes out', () => {
   useStarter();

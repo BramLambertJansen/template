@@ -2,21 +2,21 @@ import { appExamples } from '../app-examples/examples.tsx';
 
 // The tabs of the catalogue, in this order (spec designsystem-toolbox). The id is in the search parameter `vak`.
 export const vakken = [
-  { id: 'basis', label: 'Basis' },
-  { id: 'acties', label: 'Acties' },
-  { id: 'formulieren', label: 'Formulieren' },
-  { id: 'meldingen', label: 'Meldingen en status' },
-  { id: 'gegevens', label: 'Gegevens tonen' },
-  { id: 'layout', label: 'Navigatie en layout' },
-  { id: 'schillen', label: 'Schillen' },
-  { id: 'patronen', label: 'Patronen' },
+  { id: 'basis', label: 'Basics' },
+  { id: 'acties', label: 'Actions' },
+  { id: 'formulieren', label: 'Forms' },
+  { id: 'meldingen', label: 'Notices and status' },
+  { id: 'gegevens', label: 'Data display' },
+  { id: 'layout', label: 'Navigation and layout' },
+  { id: 'schillen', label: 'Shells' },
+  { id: 'patronen', label: 'Patterns' },
 ] as const;
 
 export type KitVakId = (typeof vakken)[number]['id'];
 export type VakId = KitVakId | 'eigen';
 
 // The tab for the examples of the app, only there when it has one.
-export const OWN_VAK = { id: 'eigen', label: 'Eigen onderdelen' } as const;
+export const OWN_VAK = { id: 'eigen', label: 'Own components' } as const;
 
 export const tabs: readonly { readonly id: VakId; readonly label: string }[] =
   appExamples.length === 0 ? vakken : [...vakken, OWN_VAK];

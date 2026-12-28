@@ -23,14 +23,14 @@ test('AsyncView laat laden staan en herstelt een lokale fout met retry; leeg geb
       <AsyncStatesExample />
     </QueryClientProvider>,
   );
-  await screen.findByText('Voorbeeld geladen.');
-  const choice = screen.getByLabelText('AsyncView-toestand');
+  await screen.findByText('Example loaded.');
+  const choice = screen.getByLabelText('AsyncView state');
   fireEvent.change(choice, { target: { value: 'loading' } });
   expect(screen.getByRole('status').textContent).toBe('Laden…');
   fireEvent.change(choice, { target: { value: 'error' } });
   await screen.findByRole('alert');
   fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
-  await screen.findByText('Voorbeeld geladen.');
+  await screen.findByText('Example loaded.');
   fireEvent.change(choice, { target: { value: 'empty' } });
   await screen.findByText('Er is nog niets om te tonen.');
   fireEvent.change(choice, { target: { value: 'error' } });
@@ -39,33 +39,33 @@ test('AsyncView laat laden staan en herstelt een lokale fout met retry; leeg geb
 
 test('Form toont adapterfouten, schakelt alle velden uit en demonstreert server-, veldfout en pending-submit', async () => {
   render(<FormStateExamples />);
-  const section = within(screen.getByRole('region', { name: 'Formulier: toestanden' }));
-  const submit = section.getByRole('button', { name: 'Voorbeeld versturen' });
+  const section = within(screen.getByRole('region', { name: 'Form: states' }));
+  const submit = section.getByRole('button', { name: 'Send example' });
   fireEvent.click(submit);
-  await section.findByText('Schakel meldingen in voor dit voorbeeld.');
-  await section.findByText('Kies een voorkeur.');
-  expect(section.getByLabelText('Meldingen').getAttribute('aria-invalid')).toBe('true');
-  expect(section.getByRole('radio', { name: 'Gebruiker' }).getAttribute('aria-describedby')).toBeTruthy();
-  fireEvent.click(section.getByRole('button', { name: 'Velden uitschakelen' }));
-  expect(section.getByLabelText('Naam').hasAttribute('disabled')).toBe(true);
-  expect(section.getByLabelText('Meldingen').hasAttribute('disabled')).toBe(true);
-  fireEvent.click(section.getByRole('button', { name: 'Velden inschakelen' }));
-  fireEvent.change(section.getByLabelText('Naam'), { target: { value: 'Ada' } });
-  fireEvent.change(section.getByLabelText('Rol'), { target: { value: 'user' } });
-  fireEvent.click(section.getByLabelText('Meldingen'));
-  fireEvent.click(section.getByRole('radio', { name: 'Gebruiker' }));
-  fireEvent.change(section.getByLabelText('Uitkomst versturen'), { target: { value: 'server' } });
-  fireEvent.click(section.getByRole('button', { name: 'Voorbeeld versturen' }));
+  await section.findByText('Turn on notifications for this example.');
+  await section.findByText('Choose a preference.');
+  expect(section.getByLabelText('Notifications').getAttribute('aria-invalid')).toBe('true');
+  expect(section.getByRole('radio', { name: 'User' }).getAttribute('aria-describedby')).toBeTruthy();
+  fireEvent.click(section.getByRole('button', { name: 'Disable fields' }));
+  expect(section.getByLabelText('Name').hasAttribute('disabled')).toBe(true);
+  expect(section.getByLabelText('Notifications').hasAttribute('disabled')).toBe(true);
+  fireEvent.click(section.getByRole('button', { name: 'Enable fields' }));
+  fireEvent.change(section.getByLabelText('Name'), { target: { value: 'Ada' } });
+  fireEvent.change(section.getByLabelText('Role'), { target: { value: 'user' } });
+  fireEvent.click(section.getByLabelText('Notifications'));
+  fireEvent.click(section.getByRole('radio', { name: 'User' }));
+  fireEvent.change(section.getByLabelText('Send outcome'), { target: { value: 'server' } });
+  fireEvent.click(section.getByRole('button', { name: 'Send example' }));
   await section.findByRole('alert');
-  fireEvent.change(section.getByLabelText('Uitkomst versturen'), { target: { value: 'field' } });
-  fireEvent.click(section.getByRole('button', { name: 'Voorbeeld versturen' }));
+  fireEvent.change(section.getByLabelText('Send outcome'), { target: { value: 'field' } });
+  fireEvent.click(section.getByRole('button', { name: 'Send example' }));
   await section.findByText('Dit bestaat al.');
-  expect(document.activeElement).toBe(section.getByLabelText('Naam'));
-  fireEvent.change(section.getByLabelText('Uitkomst versturen'), { target: { value: 'pending' } });
-  fireEvent.click(section.getByRole('button', { name: 'Voorbeeld versturen' }));
+  expect(document.activeElement).toBe(section.getByLabelText('Name'));
+  fireEvent.change(section.getByLabelText('Send outcome'), { target: { value: 'pending' } });
+  fireEvent.click(section.getByRole('button', { name: 'Send example' }));
   expect((await section.findByRole('button', { name: 'Bezig…' })).hasAttribute('disabled')).toBe(true);
-  fireEvent.click(section.getByRole('button', { name: 'Afronden' }));
-  await section.findByText('Voorbeeld verstuurd.');
+  fireEvent.click(section.getByRole('button', { name: 'Finish' }));
+  await section.findByText('Example sent.');
 });
 
 test('Forbidden-preview toont de verbodstekst zonder retry, extra main of wijziging van de documenttitel', async () => {

@@ -13,19 +13,19 @@ function ErrorExamples() {
     <div className="flex flex-col gap-4">
       <RouteError
         preview
-        error={new Error('Voorbeeld')}
+        error={new Error('Example')}
         reset={() => {
           setRetried(true);
         }}
       />
-      {retried ? <p role="status">Opnieuw geprobeerd (voorbeeld).</p> : null}
+      {retried ? <p role="status">Tried again (example).</p> : null}
       <RouteError preview error={new ForbiddenError()} reset={() => undefined} />
       <NotFound preview />
     </div>
   );
 }
 
-// Own section: CopyButton always renders an (empty) status, which does not belong in the region "RouteError en NotFound".
+// Own section: CopyButton always renders an (empty) status, which does not belong in the region "RouteError and NotFound".
 function ErrorReferenceExamples() {
   return (
     <div className="flex flex-col gap-4">
@@ -40,11 +40,11 @@ export function CenteredCardSection() {
     <Section
       id="example-centered"
       title="CenteredCard"
-      description="Een scherm zonder app-layout, zoals inloggen."
+      description="A screen without the app layout, such as signing in."
       framed
     >
-      <CenteredCard preview title="Inloggen" description="Een voorbeeld van een scherm zonder app-layout.">
-        <p>De inhoud van de kaart.</p>
+      <CenteredCard preview title="Sign in" description="An example of a screen without the app layout.">
+        <p>The content of the card.</p>
       </CenteredCard>
     </Section>
   );
@@ -56,15 +56,15 @@ export function AsyncAndErrorSections() {
       <Section
         id="example-async"
         title="AsyncView"
-        description="Laden, fout, leeg en resultaat op één manier tonen."
+        description="Show loading, error, empty and result in one way."
         framed
       >
         <AsyncStatesExample />
       </Section>
       <Section
         id="example-errors"
-        title="RouteError en NotFound"
-        description="Foutschermen: iets ging mis, geen toegang, niet gevonden."
+        title="RouteError and NotFound"
+        description="Error screens: something went wrong, no access, not found."
         framed
       >
         <ErrorExamples />
@@ -72,7 +72,7 @@ export function AsyncAndErrorSections() {
       <Section
         id="example-error-reference"
         title="ErrorReference"
-        description="Een serverfout met referentie die de gebruiker kan kopiëren voor support."
+        description="A server error with a reference that the user can copy for support."
         framed
       >
         <ErrorReferenceExamples />

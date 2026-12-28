@@ -60,7 +60,7 @@ supplies exclusively local fictitious data; there are no new API calls or rights
 
 ## Links
 
-`TextLink` is a standalone link to a page within the app ("Naar Mijn account"): underlined, with a focus ring and a
+`TextLink` is a standalone link to a page within the app ("Go to My account"): underlined, with a focus ring and a
 44 px touch target, via the router (`src/core/web/ui/text-link.tsx`, [spec](template/specs/text-link.md)). If the link
 is a main action, use `Button asChild`; `NavLink` belongs only in the navigation. No bare router `Link` in a feature.
 
@@ -152,7 +152,7 @@ a literal value (shadow, border width `1px`), so the look stays the same without
 - `--button-shadow` is `none` by default. While a button has focus, the focus ring replaces the shadow; an
   app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
   `src/core/web/styles/index.css`).
-- The list with default and computed value is in the section "Componenttokens" (tab Basis) on `/design-system`
+- The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`
   (`src/web/features/design-system/component-tokens.ts`).
 
 Evidence: `test/ui/componenttokens.test.ts` (limit of six, source test per recipe, no `--p-*` as target, baseline of

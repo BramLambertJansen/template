@@ -33,7 +33,7 @@ export type Mode = 'licht' | 'donker';
 export type Styles = Record<string, string>;
 
 export const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
-export const vakTabs = (page: Page) => page.getByRole('tablist', { name: 'Onderdelen per soort' });
+export const vakTabs = (page: Page) => page.getByRole('tablist', { name: 'Components by kind' });
 
 // Runs in the browser. The node tsconfig of e2e has no DOM types, hence via Reflect and with `unknown` (like
 // setText in stappenformulier-lange-titel.spec.ts).

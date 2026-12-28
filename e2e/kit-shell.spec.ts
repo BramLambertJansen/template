@@ -31,7 +31,7 @@ async function expectSkipLink(page: Page): Promise<void> {
 
 async function expectFocusAfterNavigation(page: Page): Promise<void> {
   await openDesignSystem(page, '?vak=layout');
-  const breadcrumbs = page.getByRole('navigation', { name: 'Voorbeeldkruimelpad' });
+  const breadcrumbs = page.getByRole('navigation', { name: 'Example breadcrumbs' });
   await breadcrumbs.getByRole('link', { name: 'Accounts' }).click();
   await expect(page.getByRole('heading', { level: 1, name: copy.accounts.title, exact: true })).toBeFocused();
   await page.goBack();

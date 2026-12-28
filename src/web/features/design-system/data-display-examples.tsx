@@ -16,43 +16,43 @@ import {
 } from '#web/ui/kit.ts';
 
 const rows = [
-  { id: 'anna', name: 'Anna de Vries', role: 'user', roleLabel: 'Gebruiker' },
-  { id: 'bert', name: 'Bert Jansen', role: 'admin', roleLabel: 'Beheerder' },
+  { id: 'anna', name: 'Anna de Vries', role: 'user', roleLabel: 'User' },
+  { id: 'bert', name: 'Bert Jansen', role: 'admin', roleLabel: 'Administrator' },
   {
     id: 'clara',
-    name: 'Clara met een lange voorbeeldnaam voor responsive tabellen',
+    name: 'Clara with a long example name for responsive data tables',
     role: 'user',
-    roleLabel: 'Gebruiker',
+    roleLabel: 'User',
   },
 ];
 const columns: readonly DataTableColumn<(typeof rows)[number]>[] = [
-  { id: 'name', header: 'Naam', cell: (row) => row.name, sortable: true },
-  { id: 'role', header: 'Rol', cell: (row) => row.roleLabel, sortable: true },
+  { id: 'name', header: 'Name', cell: (row) => row.name, sortable: true },
+  { id: 'role', header: 'Role', cell: (row) => row.roleLabel, sortable: true },
 ];
 const csvColumns: readonly CsvColumn<(typeof rows)[number]>[] = [
-  { header: 'Naam', value: (row) => row.name },
-  { header: 'Rol', value: (row) => row.roleLabel },
+  { header: 'Name', value: (row) => row.name },
+  { header: 'Role', value: (row) => row.roleLabel },
 ];
 const media = [
-  { id: 'landscape', src: '/gallery-landscape.svg', alt: 'Groene bergen met een gele zon', caption: 'Landschap' },
+  { id: 'landscape', src: '/gallery-landscape.svg', alt: 'Green mountains with a yellow sun', caption: 'Landscape' },
   {
     id: 'architecture',
     src: '/gallery-architecture.svg',
-    alt: 'Geometrische gevel met drie verdiepingen',
-    caption: 'Architectuur',
+    alt: 'Geometric facade with three floors',
+    caption: 'Architecture',
   },
   {
     id: 'detail',
     src: '/gallery-landscape.svg',
     alt: '',
-    caption: 'Detail met een lange beschrijving die ook op een smal scherm binnen de kaart blijft',
+    caption: 'Detail with a long description that also stays within the card on a narrow screen',
   },
 ];
 const roleOptions = [
-  { value: '', label: 'Alle rollen' },
-  { value: 'user', label: 'Gebruiker' },
-  { value: 'admin', label: 'Beheerder' },
-  { value: 'disabled', label: 'Uitgeschakeld', disabled: true },
+  { value: '', label: 'All roles' },
+  { value: 'user', label: 'User' },
+  { value: 'admin', label: 'Administrator' },
+  { value: 'disabled', label: 'Disabled', disabled: true },
 ];
 
 function useExampleTable() {
@@ -65,14 +65,14 @@ function useExampleTable() {
   const [message, setMessage] = useState('');
   const filtered = rows.filter(
     (row) =>
-      row.name.toLocaleLowerCase('nl').includes(query.trim().toLocaleLowerCase('nl')) &&
+      row.name.toLocaleLowerCase('en').includes(query.trim().toLocaleLowerCase('en')) &&
       (role === '' || row.role === role),
   );
   const ordered = filtered.toSorted(
     (left, right) =>
       (sort.columnId === 'name'
-        ? left.name.localeCompare(right.name, 'nl')
-        : left.roleLabel.localeCompare(right.roleLabel, 'nl')) * (sort.direction === 'asc' ? 1 : -1),
+        ? left.name.localeCompare(right.name, 'en')
+        : left.roleLabel.localeCompare(right.roleLabel, 'en')) * (sort.direction === 'asc' ? 1 : -1),
   );
   const resetSelection = () => {
     setSelected([]);
@@ -120,32 +120,26 @@ function DataTableExample() {
       <Section
         id="example-data-table"
         title="DataTable"
-        description="Een tabel met zoeken, filteren, sorteren, selecteren en meer laden."
+        description="A table with search, filtering, sorting, selection and load more."
         framed
       >
         <p>
-          Zoek, filter en sorteer de lokale voorbeeldgegevens. Selecteer rijen of laad meer; dezelfde filters veranderen
-          de gallery.
+          Search, filter and sort the local example data. Select rows or load more; the same filters change the gallery.
         </p>
         <ExampleToolbar model={model} />
-        <ExportCsvButton
-          rows={ordered.slice(0, limit)}
-          columns={csvColumns}
-          filename="voorbeeldgegevens"
-          disabled={busy}
-        />
+        <ExportCsvButton rows={ordered.slice(0, limit)} columns={csvColumns} filename="example-data" disabled={busy} />
         <Checkbox
-          label="Tabel bezig"
+          label="Table busy"
           checked={busy}
           onChange={(event) => {
             setBusy(event.target.checked);
           }}
         />
-        <p role="status" aria-label="Tabelresultaat">
-          {String(Math.min(limit, ordered.length))} resultaten; {String(selected.length)} geselecteerd
+        <p role="status" aria-label="Table result">
+          {String(Math.min(limit, ordered.length))} results; {String(selected.length)} selected
         </p>
         <DataTable
-          label="Voorbeeldgegevens"
+          label="Example data"
           rows={ordered.slice(0, limit)}
           getRowId={(row) => row.id}
           columns={columns}
@@ -155,8 +149,8 @@ function DataTableExample() {
           selection={{
             selectedIds: selected,
             onSelectionChange: setSelected,
-            selectionLabel: (row) => `Selecteer ${row.name}`,
-            selectAllLabel: 'Selecteer alle zichtbare rijen',
+            selectionLabel: (row) => `Select ${row.name}`,
+            selectAllLabel: 'Select all visible rows',
           }}
           rowActions={(row) => (
             <Button
@@ -166,34 +160,34 @@ function DataTableExample() {
                 setMessage(row.name);
               }}
             >
-              Bekijken
+              View
             </Button>
           )}
-          actionsLabel="Acties"
+          actionsLabel="Actions"
           loadMore={{
             hasMore: limit < ordered.length,
             loading: false,
             onLoadMore: () => {
               setLimit(rows.length);
             },
-            label: 'Meer laden',
-            loadingLabel: 'Bezig met laden…',
+            label: 'Load more',
+            loadingLabel: 'Loading…',
           }}
         />
-        <p role="status" aria-label="Rijactie">
+        <p role="status" aria-label="Row action">
           {message}
         </p>
         <DataTable
-          label="Lege tabel"
+          label="Empty table"
           rows={[]}
           columns={columns}
           getRowId={(row) => row.id}
-          emptyContent="Geen resultaten."
+          emptyContent="No results."
         />
         <Gallery
-          label="Gefilterde afbeeldingen"
+          label="Filtered images"
           items={media.filter((_, index) => filtered.some((row) => row.id === rows[index]?.id))}
-          unavailableText="Afbeelding niet beschikbaar."
+          unavailableText="Image not available."
         />
       </Section>
     </>
@@ -203,20 +197,20 @@ function DataTableExample() {
 function TabsExamples() {
   const [value, setValue] = useState('overview');
   const items = [
-    { id: 'overview', label: 'Overzicht', content: <p>Voorbeeldinhoud.</p> },
+    { id: 'overview', label: 'Overview', content: <p>Example content.</p> },
     {
       id: 'details',
       label: 'Details',
-      content: <Input aria-label="Bewaarde invoer" placeholder="Typ hier en wissel van tab" />,
+      content: <Input aria-label="Kept input" placeholder="Type here and switch tab" />,
     },
-    { id: 'disabled', label: 'Uitgeschakeld', content: <p>Niet bereikbaar.</p>, disabled: true },
+    { id: 'disabled', label: 'Disabled', content: <p>Not reachable.</p>, disabled: true },
   ];
   return (
-    <Section id="example-tabs" title="Tabs" description="Verwante inhoud op één pagina verdelen." framed>
-      <p>Pijltjes verplaatsen focus; Enter of Spatie activeert. De invoer blijft bij wisselen bewaard.</p>
-      <Tabs label="Voorbeeldtabs" items={items} />
-      <Tabs label="Bestuurde tabs" items={items} value={value} onValueChange={setValue} />
-      <Tabs label="Lege tabs" items={[]} />
+    <Section id="example-tabs" title="Tabs" description="Divide related content over one page." framed>
+      <p>Arrow keys move the focus; Enter or Space activates. The input is kept when you switch.</p>
+      <Tabs label="Example tabs" items={items} />
+      <Tabs label="Controlled tabs" items={items} value={value} onValueChange={setValue} />
+      <Tabs label="Empty tabs" items={[]} />
     </Section>
   );
 }
@@ -224,26 +218,19 @@ function TabsExamples() {
 function GalleryExamples() {
   return (
     <>
-      <Section id="example-gallery" title="Gallery" description="Afbeeldingen in een raster, met preview." framed>
+      <Section id="example-gallery" title="Gallery" description="Images in a grid, with preview." framed>
         <Gallery
-          label="Voorbeeldafbeeldingen"
+          label="Example images"
           items={media}
-          unavailableText="Afbeelding niet beschikbaar."
-          preview={{ previewLabel: (item) => `Afbeelding bekijken: ${item.caption ?? item.id}`, closeLabel: 'Sluiten' }}
+          unavailableText="Image not available."
+          preview={{ previewLabel: (item) => `View image: ${item.caption ?? item.id}`, closeLabel: 'Close' }}
         />
         <Gallery
-          label="Ontbrekende afbeelding"
-          items={[
-            { id: 'missing', src: '/gallery-missing.svg', alt: 'Ontbrekend voorbeeld', caption: 'Afbeeldingsfout' },
-          ]}
-          unavailableText="Afbeelding niet beschikbaar."
+          label="Missing image"
+          items={[{ id: 'missing', src: '/gallery-missing.svg', alt: 'Missing example', caption: 'Image error' }]}
+          unavailableText="Image not available."
         />
-        <Gallery
-          label="Lege gallery"
-          items={[]}
-          unavailableText="Afbeelding niet beschikbaar."
-          emptyContent="Geen resultaten."
-        />
+        <Gallery label="Empty gallery" items={[]} unavailableText="Image not available." emptyContent="No results." />
       </Section>
     </>
   );
@@ -255,15 +242,15 @@ function DownloadJsonExample() {
     <Section
       id="example-download-json-button"
       title="DownloadJsonButton"
-      description="Gegevens pas bij een klik ophalen en als JSON-bestand downloaden."
+      description="Fetch data only on a click and download it as a JSON file."
       framed
     >
       <DownloadJsonButton
-        load={() => Promise.resolve({ voorbeeld: rows.map((row) => row.name) })}
-        filename="voorbeeldgegevens.json"
-        label="Voorbeeld downloaden"
-        busyLabel="Voorbeeld wordt opgehaald…"
-        doneLabel="Voorbeeld gedownload."
+        load={() => Promise.resolve({ example: rows.map((row) => row.name) })}
+        filename="example-data.json"
+        label="Download example"
+        busyLabel="Fetching example…"
+        doneLabel="Example downloaded."
       />
     </Section>
   );
@@ -284,7 +271,7 @@ function ExampleToolbar({ model }: { readonly model: ReturnType<typeof useExampl
   const { query, setQuery, role, setRole, sort, setSort, resetSelection } = model;
   return (
     <ListToolbar
-      searchLabel="Zoeken"
+      searchLabel="Search"
       query={query}
       onQueryChange={(value) => {
         setQuery(value);
@@ -294,7 +281,7 @@ function ExampleToolbar({ model }: { readonly model: ReturnType<typeof useExampl
       filters={[
         {
           id: 'role',
-          label: 'Rol',
+          label: 'Role',
           value: role,
           options: roleOptions,
           searchable: true,
@@ -304,11 +291,11 @@ function ExampleToolbar({ model }: { readonly model: ReturnType<typeof useExampl
           },
         },
       ]}
-      sortLabel="Sorteren"
+      sortLabel="Sort"
       sort={sort.direction}
       sortOptions={[
-        { value: 'asc', label: 'Oplopend' },
-        { value: 'desc', label: 'Aflopend' },
+        { value: 'asc', label: 'Ascending' },
+        { value: 'desc', label: 'Descending' },
       ]}
       onSortChange={(value) => {
         setSort({ columnId: sort.columnId, direction: value === 'desc' ? 'desc' : 'asc' });

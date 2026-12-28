@@ -4,22 +4,22 @@ import { ApiError } from '#core/web/lib/api-client.ts';
 import { Button, Combobox, Dialog, Field, Form, FormComboboxField, Section, Select, useZodForm } from '#web/ui/kit.ts';
 
 const options = [
-  { value: 'user', label: 'Gebruiker' },
-  { value: 'admin', label: 'Beheerder' },
-  { value: 'disabled', label: 'Uitgeschakeld', disabled: true },
+  { value: 'user', label: 'User' },
+  { value: 'admin', label: 'Administrator' },
+  { value: 'disabled', label: 'Disabled', disabled: true },
 ];
-const texts = { placeholder: 'Kies een optie', emptyText: 'Geen resultaten.' };
+const texts = { placeholder: 'Choose an option', emptyText: 'No results.' };
 const schema = z
-  .object({ role: z.string().min(1, 'Kies een rol.'), preference: z.string().min(1, 'Kies een voorkeur.') })
+  .object({ role: z.string().min(1, 'Choose a role.'), preference: z.string().min(1, 'Choose a preference.') })
   .strict();
 
 export function ComboboxExamples() {
   return (
     <>
-      <Section id="example-combobox" title="Combobox" description="Eén keuze uit een lange lijst, met zoeken." framed>
+      <Section id="example-combobox" title="Combobox" description="One choice from a long list, with search." framed>
         <p>
-          Zoek op een label. Kies met Enter of een klik; Escape of Tab behoudt je vorige keuze. Wissen maakt de keuze
-          leeg.
+          Search by label. Choose with Enter or a click; Escape or Tab keeps your previous choice. Clear empties the
+          choice.
         </p>
         <StandaloneComboboxes />
         <ComboboxDialogExample />
@@ -27,10 +27,10 @@ export function ComboboxExamples() {
       <Section
         id="example-form-combobox"
         title="FormComboboxField"
-        description="Een Combobox binnen een Form, met validatie."
+        description="A Combobox inside a Form, with validation."
         framed
       >
-        <p>Verstuur leeg voor validatie, of kies een serverveldfout. Annuleren herstelt ook een lopende zoekactie.</p>
+        <p>Send it empty to see validation, or choose a server field error. Cancel also restores a running search.</p>
         <ComboboxFormExample />
       </Section>
     </>
@@ -42,7 +42,7 @@ function StandaloneComboboxes() {
   const [empty, setEmpty] = useState('');
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Field id="combobox-role" label="Rol">
+      <Field id="combobox-role" label="Role">
         <Combobox
           id="combobox-role"
           value={value}
@@ -50,13 +50,13 @@ function StandaloneComboboxes() {
           options={options}
           {...texts}
           clearable
-          clearLabel="Keuze wissen"
+          clearLabel="Clear choice"
         />
       </Field>
-      <Field id="combobox-preference" label="Voorkeur">
+      <Field id="combobox-preference" label="Preference">
         <Combobox id="combobox-preference" value={empty} onValueChange={setEmpty} options={options} {...texts} />
       </Field>
-      <Field id="combobox-disabled" label="Uitgeschakeld">
+      <Field id="combobox-disabled" label="Disabled">
         <Combobox
           id="combobox-disabled"
           value="user"
@@ -65,10 +65,10 @@ function StandaloneComboboxes() {
           {...texts}
           disabled
           clearable
-          clearLabel="Keuze wissen"
+          clearLabel="Clear choice"
         />
       </Field>
-      <Field id="combobox-invalid" label="Rol: invalid" description="Kies een optie" error="Kies een rol.">
+      <Field id="combobox-invalid" label="Role: invalid" description="Choose an option" error="Choose a role.">
         <Combobox
           id="combobox-invalid"
           value=""
@@ -79,7 +79,7 @@ function StandaloneComboboxes() {
           aria-describedby="combobox-invalid-hulp combobox-invalid-fout"
         />
       </Field>
-      <output aria-label="Rolwaarde">{value}</output>
+      <output aria-label="Role value">{value}</output>
     </div>
   );
 }
@@ -95,11 +95,11 @@ function ComboboxDialogExample() {
           setOpen(true);
         }}
       >
-        Combobox in dialoog
+        Combobox in dialog
       </Button>
-      <Dialog open={open} onOpenChange={setOpen} title="Combobox in dialoog" description="Kies een rol.">
+      <Dialog open={open} onOpenChange={setOpen} title="Combobox in dialog" description="Choose a role.">
         <div className="flex flex-col gap-4 pb-4">
-          <Field id="combobox-dialog-role" label="Rol">
+          <Field id="combobox-dialog-role" label="Role">
             <Combobox
               id="combobox-dialog-role"
               value={value}
@@ -107,7 +107,7 @@ function ComboboxDialogExample() {
               options={options}
               {...texts}
               clearable
-              clearLabel="Keuze wissen"
+              clearLabel="Clear choice"
             />
           </Field>
           <Button
@@ -116,7 +116,7 @@ function ComboboxDialogExample() {
               setOpen(false);
             }}
           >
-            Annuleren
+            Cancel
           </Button>
         </div>
       </Dialog>
@@ -131,13 +131,13 @@ function ComboboxFormExample() {
   const [sent, setSent] = useState<z.output<typeof schema> | null>(null);
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Field id="combobox-submit-mode" label="Uitkomst versturen">
+      <Field id="combobox-submit-mode" label="Send outcome">
         <Select
           id="combobox-submit-mode"
           value={mode}
           options={[
-            { value: 'success', label: 'Succes' },
-            { value: 'field', label: 'Serverveldfout' },
+            { value: 'success', label: 'Success' },
+            { value: 'field', label: 'Server field error' },
           ]}
           onChange={(event) => {
             setMode(event.currentTarget.value);
@@ -151,7 +151,7 @@ function ComboboxFormExample() {
           setDisabled(!disabled);
         }}
       >
-        {disabled ? 'Velden inschakelen' : 'Velden uitschakelen'}
+        {disabled ? 'Enable fields' : 'Disable fields'}
       </Button>
       <Button
         variant="outline"
@@ -160,11 +160,11 @@ function ComboboxFormExample() {
           setSent(null);
         }}
       >
-        Annuleren
+        Cancel
       </Button>
       <Form
         form={form}
-        submitLabel="Versturen"
+        submitLabel="Send"
         fieldForCode={{ ALREADY_EXISTS: 'role' }}
         onSubmit={(values) => {
           setSent(null);
@@ -176,23 +176,23 @@ function ComboboxFormExample() {
         <FormComboboxField
           form={form}
           name="role"
-          label="Rol"
+          label="Role"
           options={options}
           disabled={disabled}
           {...texts}
-          description="Kies een rol."
+          description="Choose a role."
           clearable
-          clearLabel="Keuze wissen"
+          clearLabel="Clear choice"
         />
         <FormComboboxField
           form={form}
           name="preference"
           disabled={disabled}
-          label="Voorkeur"
+          label="Preference"
           options={options}
           {...texts}
           clearable
-          clearLabel="Keuze wissen"
+          clearLabel="Clear choice"
         />
       </Form>
       {sent === null ? null : <output>{JSON.stringify(sent)}</output>}

@@ -17,10 +17,10 @@ test('stappenformulier/AC-17 lange staptitel wrapt zonder overflow op 375 px', a
   await page.setViewportSize({ width: 375, height: 900 });
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=patronen');
-  const wizard = page.getByRole('region', { name: 'Stappenformulier' });
-  const heading = wizard.getByRole('heading', { name: 'Stap 1 van 3: Gegevens' });
+  const wizard = page.getByRole('region', { name: 'Multi-step form' });
+  const heading = wizard.getByRole('heading', { name: 'Stap 1 van 3: Details' });
   await expect(heading).toBeVisible();
-  const title = wizard.getByRole('list', { name: 'Voortgang aanmelding' }).getByText('Gegevens', { exact: true });
+  const title = wizard.getByRole('list', { name: 'Registration progress' }).getByText('Details', { exact: true });
   // The locators search by text and no longer find the element after the text change; hence handles up front.
   const titleHandle = await title.elementHandle();
   const headingHandle = await heading.elementHandle();

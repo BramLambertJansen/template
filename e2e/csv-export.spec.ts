@@ -6,10 +6,10 @@ import { signIn } from './support/eigen-account.ts';
 
 // Spec csv-export: the button in the DataTable example on the real stack.
 const BOM = '﻿';
-const HEADER = 'Naam;Rol';
-const ANNA = 'Anna de Vries;Gebruiker';
-const BERT = 'Bert Jansen;Beheerder';
-const CLARA = 'Clara met een lange voorbeeldnaam voor responsive tabellen;Gebruiker';
+const HEADER = 'Name;Role';
+const ANNA = 'Anna de Vries;User';
+const BERT = 'Bert Jansen;Administrator';
+const CLARA = 'Clara with a long example name for responsive data tables;User';
 
 async function openExample(page: Page): Promise<Locator> {
   await signIn(page, await createAccount('admin', { totp: true }));
@@ -41,13 +41,13 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('csv-export/AC-8: de export bevat precies de getoonde rijen, ook na "Meer laden"', async ({ page }) => {
+test('csv-export/AC-8: de export bevat precies de getoonde rijen, ook na "Load more"', async ({ page }) => {
   const section = await openExample(page);
   const button = section.getByRole('button', { name: 'CSV exporteren' });
   const first = await exportCsv(page, () => button.click());
   expect(lines(first.bytes)).toStrictEqual([HEADER, ANNA, BERT]);
   await expect(section.getByRole('status').filter({ hasText: 'CSV-bestand aangemaakt.' })).toBeVisible();
-  await section.getByRole('button', { name: 'Meer laden' }).click();
+  await section.getByRole('button', { name: 'Load more' }).click();
   const second = await exportCsv(page, () => button.click());
   expect(lines(second.bytes)).toStrictEqual([HEADER, ANNA, BERT, CLARA]);
 });
