@@ -64,7 +64,7 @@ test and disappears with the document.
 | agent-merge-niet-kritiek/AC-4 | agent-samenvoegen/AC-9 | `test/hooks/rolhek-pr-merge.test.ts:9`, `:45`, `:180` |
 | agent-merge-niet-kritiek/AC-7 | agent-samenvoegen/AC-10 | `test/scripts/pr-merge-omvang-steekproef.test.ts:93` |
 | agent-merge-niet-kritiek/AC-10 | agent-samenvoegen/AC-11 | `test/docs/geen-externe-review-docs.test.ts:4` (withdrawn), `:76`, `:104` |
-| spec-en-bouw/AC-8 | gebouwd-zonder-nummer/AC-13 | `test/rails/spec-en-bouw.test.ts:17`, `:27-28`; `test/hooks/rolhek-beslisroute.test.ts:148`, `:163`; comment `test/rails/check-roadmap-bewijsvorm.test.ts:74` |
+| spec-en-bouw/AC-8 | gebouwd-zonder-nummer/AC-13 | `test/rails/spec-en-bouw.test.ts:17`, `:27-28`; `test/hooks/rolhek-beslisroute.test.ts:148`, `:163`; comment `test/rails/check-roadmap-bewijsvorm.test.ts:74` (withdrawn) |
 | spec-en-bouw/AC-13 | gebouwd-zonder-nummer/AC-14 | `test/rails/spec-en-bouw.test.ts:49-62` |
 
 Not moved: rolhek-vooraf-krimp/AC-2, rolhek-vooraf-krimp/AC-4 through rolhek-vooraf-krimp/AC-9 and from

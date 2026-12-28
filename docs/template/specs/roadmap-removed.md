@@ -87,7 +87,7 @@ No new script, check or dependency. No screen.
 - R-PHASE-01: "with the list in issue #1886".
 - R-ROLE-10: "the known gaps that remain (main session, globs, links, `find -exec`) are in `docs/operations/gate-limits.md`, "Known gaps in the role gate"".
 
-**`AGENTS.md`**: "progress `docs/roadmap.md`" becomes "open work: the GitHub issues"; "Roadmap item, rail or ADR" becomes "New point of work, rail or ADR"; "is a roadmap task" becomes "gets an issue".
+**`AGENTS.md`**: "progress `docs/roadmap.md`" becomes "open work: GitHub issues"; "Roadmap item, rail or ADR" becomes "New point of work, rail or ADR"; "is a roadmap task" becomes "gets an issue".
 
 **`docs/dod.md`**
 

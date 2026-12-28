@@ -34,7 +34,7 @@ n/a — no external service.
 - `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, and on main the first parent of HEAD (lesson
   #809); `baseOnleesbaar` for the text with `git fetch origin main`.
 - `scripts/kit/leesbudget.mjs` — `basisVan` (already shared with `scripts/kit/ac-dekking.mjs` and `scripts/kit/check-docs.mjs`) and `zonderBasis`.
-- `scripts/kit/check-roadmap.mjs` — `existsSync` filter on `git ls-files -z`.
+- `scripts/kit/check-roadmap.mjs` (withdrawn) — `existsSync` filter on `git ls-files -z`.
 
 ## Reuse and UX
 
@@ -166,7 +166,7 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 ## Also affects
 
 `scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/leesbudget.mjs`,
-`scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs`,
+`scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs` (withdrawn),
 `scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
 "let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
 `test/scripts/ratchet-modules-los.test.ts` (the new module), the existing tests of the revised ACs (among others

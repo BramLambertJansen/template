@@ -28,7 +28,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/leespad.mjs` — `--ref` (metrics from a git ref) for measuring the base
-- `scripts/kit/check-roadmap.mjs` — the base as `git merge-base origin/main HEAD`, and the error message with `::error::` in CI
+- `scripts/kit/check-roadmap.mjs` (withdrawn) — the base as `git merge-base origin/main HEAD`, and the error message with `::error::` in CI
 - `scripts/kit/meting-trend.mjs` — `trend()` and `getal()` (rounding to two decimals)
 - `scripts/kit/feiten.mjs` — `--alle` for `adr` (short by default, complete on request)
 

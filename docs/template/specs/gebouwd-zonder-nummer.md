@@ -44,7 +44,7 @@ n/a — no external service.
 - `scripts/kit/check-docs.mjs` — `acViolations` (rule 6: id recognition, `dekt`, `vervallenAcs`), `doodPadViolations`
   (rule 14), `disciplineViolations` (rule 7), and `docsKrimp` with `fragmentBehoud` and `changelogBehoud` as the shape for a
   comparison with the merge-base that never goes into the baseline.
-- `scripts/kit/check-roadmap.mjs` — `specMeldingen` and the sources `basis`/`head` from `roadmapVanRepo`.
+- `scripts/kit/check-roadmap.mjs` (withdrawn) — `specMeldingen` and the sources `basis`/`head` from `roadmapVanRepo`.
 - `scripts/kit/ac-toets.mjs` — the diff shape against the merge-base and the message without a base.
 - `scripts/kit/feiten-secties.mjs` — `specs(lezer, map)` and `uitLezer`.
 - `rails/hooks/lib/document-state.mjs` — `acIds`, `documentInfo`, `MARKERING`.
@@ -418,7 +418,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   rule 7 (`:vorm`) follows AC-23; rule 14 follows AC-22 (`NIEUWE_AC` becomes "list item of a non-built AC"); new
   checks AC-19 and AC-21; rule 3 (`specVormViolations`, `:open-vraag`) reads the owner status; `docsMeldingen` loses
   `vergetenGebouwdMeldingen` and gets the message without a base; the header comment of rules 6, 7, 14 and 18 follows.
-- `scripts/kit/check-roadmap.mjs`: `specMeldingen` follows AC-24; the header comment (lines 2-3) and the one at `specMeldingen` name
+- `scripts/kit/check-roadmap.mjs` (withdrawn): `specMeldingen` follows AC-24; the header comment (lines 2-3) and the one at `specMeldingen` name
   ADR 0104. The description of `check:roadmap` in `scripts/kit/gates.mjs` follows if it names `gebouwd`.
 - `scripts/kit/feiten-secties.mjs` and `scripts/kit/feiten-tekst.mjs`: AC-25; the `Lezer` gets the optional field `boom`.
 - `scripts/kit/leespad.mjs`: the ref reader in `lezing` provides `boom` via `boomOpBasis`.
@@ -446,8 +446,8 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 
 - `test/rails/gebouwd-zonder-nummer.test.ts`: the cases of the withdrawn ACs (AC-1 to AC-4, AC-7 to AC-9,
   AC-13) go or move to the new outcome; AC-27 and AC-28 are added.
-- Probably affected, the build confirms per case: `test/rails/check-roadmap-bewijsvorm.test.ts`,
-  `test/rails/check-roadmap.test.ts`, `test/hooks/rolhek-beslisroute.test.ts`, `test/rails/specarchief-document-state.test.ts`,
+- Probably affected, the build confirms per case: `test/rails/check-roadmap-bewijsvorm.test.ts` (withdrawn),
+  `test/rails/check-roadmap.test.ts` (withdrawn), `test/hooks/rolhek-beslisroute.test.ts`, `test/rails/specarchief-document-state.test.ts`,
   `test/rails/bouwvorm-review.test.ts`, `test/rails/check-docs-dood-pad.test.ts`, `test/rails/specarchief-check-docs.test.ts`,
   `test/rails/archief-check-docs.test.ts`, `test/rails/spec-en-bouw.test.ts`, `test/docs/vervallen-documenten-weg.test.ts` (withdrawn).
   Search: `git grep -l -e 'status: gebouwd' -e 'nog niet gebouwd' -e 'vergeten-gebouwd' -e 'inPrGebouwd' -- test`.

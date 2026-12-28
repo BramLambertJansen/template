@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Web app template, built by agents. Binding rulebook: `docs/framework.md` (R-ids; in case of doubt it wins, then the owner); open work: the GitHub issues; the why `docs/template/adr/` (app: `docs/adr/`).
+Web app template, built by agents. Binding rulebook: `docs/framework.md` (R-ids; in case of doubt it wins, then the owner); open work: GitHub issues; the why `docs/template/adr/` (app: `docs/adr/`).
 
 ## Status
 

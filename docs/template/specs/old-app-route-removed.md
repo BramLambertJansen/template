@@ -64,7 +64,7 @@ n/a — no API route. Exit codes: 0 green, 1 a finding or failure, 2 wrong usage
 
 - `test/scripts/starter-generator.test.ts` — assembling with `assemble(root, { trial: true })` and running the generator there.
 - `test/scripts/proef-fixture.ts` — the small source repo; it gets a small `.kit/starter.json` and `starter/`. See `test/scripts/starter-assemble.test.ts` for the smallest manifest that assembles.
-- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` runs only inside the repo and imports `veld` from `scripts/kit/veld.mjs`: `test/scripts/veld-module.test.ts` forbids a second one.
+- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` also keeps to `node:` modules (nieuwe-app-script/AC-19) and reads `requiredChecks` with its own helpers: `test/scripts/veld-module.test.ts` forbids a second `veld`.
 
 ## Acceptance criteria
 
@@ -83,10 +83,10 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 
 **PR 2, the check of the ruleset**
 
-- **old-app-route-removed/AC-8** — Given a `gh` stub whose ruleset and settings are right, when `node scripts/kit/ruleset-controle.mjs` runs, then it prints the two green lines under "Texts" and ends with exit 0. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
-- **old-app-route-removed/AC-9** — Given one deviation per finding code, also several at once, then each finding gives a line `✗ <code>: <what>` with a line `→ <repair>` below it, and the exit code is 1. The ruleset and the settings are both always checked. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
-- **old-app-route-removed/AC-10** — The repository comes from `remote.origin.url`. Given an origin that is no GitHub repository, or a `.claude/decisions.json` without a filled `requiredChecks`, then exit 1 with the text under "Texts" and no `gh` call. Given any argument, then exit 2 with the usage line and no `gh` call. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
-- **old-app-route-removed/AC-11** — In every case of AC-8 and AC-9 each `gh` call is `api <endpoint>`, without a method, field or input flag. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
+- **old-app-route-removed/AC-8** — Given a `gh` stub whose ruleset and settings are right, when `node scripts/kit/ruleset-controle.mjs` runs, then it prints the two green lines under "Texts" and ends with exit 0. Every `gh` call goes to github.com, whatever `GH_HOST` says. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-9** — Given one deviation per finding code, also several at once, then each finding gives a line `✗ <code>: <what>` with a line `→ <repair>` below it, and the exit code is 1. The ruleset and the settings are both always checked. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-10** — The repository comes from `remote.origin.url`. Given an origin that is no GitHub repository (another host, or an owner or name with other characters than GitHub allows), or a `.claude/decisions.json` without a filled `requiredChecks`, then exit 1 with the text under "Texts" and no `gh` call. Given any argument, then exit 2 with the usage line and no `gh` call. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-11** — In every case of AC-8 and AC-9 each `gh` call is `api <endpoint>`, without a method, field or input flag. Test: `test/scripts/ruleset-check-cli.test.ts`
 - **old-app-route-removed/AC-12** — The section "Ruleset and repo settings" of `docs/app-naslag.md` names exactly the required checks of the payload of `scripts/github-ruleset.sh`. Test: `test/scripts/github-ruleset.test.ts`
 
 **PR 5, `docs/app.md`**
@@ -112,11 +112,11 @@ Tried on 27 December 2026 in a scratch folder: the starter assembles, `new:resou
 
 ### Texts
 
-**`ruleset-controle.mjs`** (PR 2). The texts per finding are those of `BEVINDING_TEKST`. Where a repair names `docs/nieuwe-app.md`, it names `docs/app-naslag.md`. The repair for a setting becomes `the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")`.
+**`ruleset-controle.mjs`** (PR 2). The texts per finding are those of `BEVINDING_TEKST`. Where a repair names `docs/nieuwe-app.md`, it names `docs/app-naslag.md`. The repair for a setting becomes `the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")`, and the one for an unreadable answer `check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner`.
 
 ```text
-✓ ruleset: ruleset main equal to scripts/github-ruleset.sh
-✓ settings: repo settings equal to docs/app-naslag.md
+✓ ruleset: ruleset main of <owner>/<repo> equal to scripts/github-ruleset.sh
+✓ settings: repo settings of <owner>/<repo> equal to docs/app-naslag.md
 ✗ ruleset-controle: origin is no GitHub repository
 ✗ ruleset-controle: .claude/decisions.json: requiredChecks is missing or empty
 Usage: node scripts/kit/ruleset-controle.mjs
