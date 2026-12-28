@@ -619,6 +619,8 @@ const IN_ANSI = "a control character, a zero or `\\x{` in `$'…'`";
 const NO_PLAIN_DELIMITER = 'a here-document delimiter that is no plain name';
 const CONTINUED_BODY = 'a line continuation in a here-document without quotes around its delimiter';
 
+const READ_TWICE = 'a target of `>&` that bash reads twice';
+
 /** The table of reasons of the spec, one row per example. */
 const UNFOLLOWED: readonly { command: string; reason: string }[] = [
   { command: 'echo "a', reason: UNCLOSED },
@@ -644,6 +646,9 @@ const UNFOLLOWED: readonly { command: string; reason: string }[] = [
   { command: `${'$('.repeat(21)}a${')'.repeat(21)}`, reason: 'more than 20 substitutions in each other' },
   { command: 'echo $(cat <<E+F\nx\nE+F\n)', reason: NO_PLAIN_DELIMITER },
   { command: 'echo $(cat <<EOF\na\\\nb\nEOF\n)', reason: CONTINUED_BODY },
+  { command: "echo x >&'a\\b'", reason: READ_TWICE },
+  { command: 'echo x >&"$X"', reason: READ_TWICE },
+  { command: "echo $(ls 2>& 'a*')", reason: READ_TWICE },
 ];
 
 /** The hidden-command denials of this reader, whatever their reason. */
@@ -658,6 +663,13 @@ describe('gate-launchers/AC-30 a text that the reader cannot follow is refused w
 
     expect(found).toStrictEqual(ROLLEN.map(() => [`${reason}${UNFOLLOWED_TAIL}`]));
   });
+
+  test.each(['ls 2>&1', 'ls >&-', 'ls >&out.txt', "ls >&'out.txt'", 'ls >&$X', "ls >'a b'", "ls '>&' 'a*'"])(
+    'gate-launchers/AC-30 a plain target of `>&` is followed: %s',
+    (command) => {
+      expect(ROLLEN.map((role) => unfollowed(command, role))).toStrictEqual(ROLLEN.map(() => []));
+    },
+  );
 
   test.each([
     { command: 'cat <<E+F\nx\nE+F', reason: NO_PLAIN_DELIMITER },

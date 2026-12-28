@@ -6,7 +6,8 @@
 import path from 'node:path';
 import { DEEP, hereBody, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARATORS } from './shell-exact.mjs';
 
-/** `sure`: the shell around it fills in nothing. @typedef {{ text: string, sure: boolean }} HereText */
+/** @typedef {import('./shell-exact.mjs').HereText} HereText */
+/** @typedef {import('./shell-exact.mjs').Token} Token */
 /**
  * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], ruim?: boolean,
  *   inputs?: string[], kopieen?: string[], scheiding?: string, here?: HereText[], group?: HereText[] }} Command
@@ -22,10 +23,6 @@ import { DEEP, hereBody, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARA
  * after a backslash are `QUOTED`; bash does not expand them there (spec rolhek-vooraf AC-2 (b)).
  * `ruim`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
  * then reads broadly (`globTekstRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
- */
-/**
- * `body`: on the delimiter of a here-document, what a shell reads from it.
- * @typedef {{ kind: 'word' | 'op', value: string, expands?: boolean, pattern?: string, raw?: string, body?: HereText }} Token
  */
 /**
  * A heredoc body: `start` to `end` (the closing line is outside it). `letterlijk`: bash runs nothing in it, because the

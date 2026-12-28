@@ -11,7 +11,7 @@ falls behind the other. Each keeps its own file and its own rules.
 
 1. Both guards refuse the same list of forbidden commands, in two PRs (agreed by the owner on 27 December 2026): the list and the rules on git, then package
    launchers (`pnpm`, `npx`, `mise`). Both are on `main` (#1860, #1863)
-2. Both guards read a command with the same reader, in two PRs: 2a, the kit reads a command that a shell gets as text (spec `guard-text-commands`), then 2b, the one reader. Blocked by 1
+2. Both guards read a command with the same reader, in two PRs: 2a, the kit reads a command that a shell gets as text (spec `guard-text-commands`, on `main`: #1867), then 2b, the one reader. Blocked by 1
 3. The rules for git and GitHub exist once. Blocked by 2 and 4: piece 4 lands first (agreed by the owner on 27 December 2026)
 4. The rules for secrets and for writing outside the worktree exist once. Blocked by 2
 5. Kit rules that protect nothing go. Blocked by 3, and by the owner's yes per rule
@@ -43,14 +43,15 @@ After each piece both guards work, so the work can stop there.
 
 **Piece 2b**
 
-- [ ] One reader follows quotes, substitutions, here-documents and launchers for both guards, and refuses what it cannot follow. A profile may refuse more: an
-      app refuses every substitution, the kit judges the command inside it
-- [ ] The starter ships the shared files, and everything of an app that names the guard file knows them too: the kit classes, the update, and the questions about changed hook files
-- [ ] The kit still runs its guard as it is on `main` of the remote
+- [x] One reader follows quotes, substitutions and here-documents for both guards, and refuses what it cannot follow. A profile may refuse more: an
+      app refuses every substitution, the kit judges the command inside it (spec `guard-one-reader`; launchers moved to piece 3, agreed by the owner on 27 December 2026)
+- [x] The starter ships the shared files, and everything of an app that names the guard file knows them too: the kit classes, the update, and the questions about changed hook files
+- [x] The kit still runs its guard as it is on `main` of the remote (`test/rails/guard-imports.test.ts`)
 
 **Pieces 3 and 4**
 
 - [ ] Each known gap of the role gate on `docs/roadmap.md` that a shared rule touches is weighed for both profiles: refuse, ask or leave, with a test
+- [ ] Piece 3: both guards find the command behind a launcher (`timeout`, `env`, `npx`) with the same code
 - [ ] Each shared rule stands in one place, and both guards call it. What differs per profile is a setting, not a copy
 - [ ] A test shows that the app profile refuses what the kit profile allows
 

@@ -9,6 +9,7 @@
 //   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
 //   starter/renovate.json             <- renovate.json (with a manager for the kit release and the rules of an app)
+//   starter/hooks/lib/shell-exact.mjs <- rails/hooks/lib/shell-exact.mjs (byte for byte: the guard of an app reads with it)
 //   starter/.claude/agents/{architect,developer,tester}.md <- .claude/agents/ (the shared part, with the frontmatter and the
 //                                        section "In this repository" of the starter file itself; spec shared-agents)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
@@ -30,6 +31,7 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: 'scripts/kit/ontwerp-meten.mjs', overlay: 'starter/scripts/kit/ontwerp-meten.mjs' },
   { source: '.dependency-cruiser.mjs', overlay: 'starter/.dependency-cruiser.mjs' },
   { source: 'renovate.json', overlay: 'starter/renovate.json' },
+  { source: 'rails/hooks/lib/shell-exact.mjs', overlay: 'starter/hooks/lib/shell-exact.mjs' },
   { source: '.claude/agents/architect.md', overlay: 'starter/.claude/agents/architect.md' },
   { source: '.claude/agents/developer.md', overlay: 'starter/.claude/agents/developer.md' },
   { source: '.claude/agents/tester.md', overlay: 'starter/.claude/agents/tester.md' },
@@ -501,6 +503,8 @@ const DERIVE = {
   'scripts/kit/ontwerp-meten.mjs': deriveMeasureOverlay,
   '.dependency-cruiser.mjs': deriveDependencyCruiserOverlay,
   'renovate.json': deriveRenovateOverlay,
+  // No header: the copy has the bytes of the reader, and nobody edits it.
+  'rails/hooks/lib/shell-exact.mjs': (/** @type {string} */ source) => source,
   '.claude/agents/architect.md': deriveAgentOverlay,
   '.claude/agents/developer.md': deriveAgentOverlay,
   '.claude/agents/tester.md': deriveAgentOverlay,

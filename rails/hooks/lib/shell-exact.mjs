@@ -1,17 +1,24 @@
 // The exact reader of the role gate (spec gate-launchers/AC-29 to AC-32): follows quotes, substitutions, here-documents
 // and comments nested in each other, as bash does, and finds where each really ends. `parseCommands` adds its reading to
 // the others, so it only ever shows more. A text it cannot follow for sure is refused as a whole (`unsure`), never guessed.
+// The guard of an app takes the borders of words, operators and here-documents from it (spec guard-one-reader): this file
+// ships byte for byte as starter/hooks/lib/shell-exact.mjs, so it imports nothing, also no type.
 
-/** @typedef {import('./shell.mjs').Token} Token */
+/** `sure`: the shell around it fills in nothing. @typedef {{ text: string, sure: boolean }} HereText */
+/**
+ * `body`: on the delimiter of a here-document, what a shell reads from it. `at`, `end`: the place of the token in the text
+ * of `readExactly` (spec guard-one-reader).
+ * @typedef {{ kind: 'word' | 'op', value: string, expands?: boolean, pattern?: string, raw?: string, body?: HereText, at?: number, end?: number }} Token
+ */
 /** `inner`: the texts that bash runs as a command of their own, one level deep. @typedef {{ tokens: Token[], inner: string[], unsure: string | null }} Exact */
 /** `token`: the delimiter, which gets the body. @typedef {{ delimiter: string, strip: boolean, quoted: boolean, token: Token }} Heredoc */
 /**
  * `closes`: the text runs up to the `)` that closes it. `text`: inside double quotes or a here-document, where `'` is an
  * ordinary character; in a here-document `"` too. `list`: inside `name=( … )`. `test`: inside `[[ ]]`. `open`: how
  * many brackets are open, `pattern`: how many of a pattern; `patternEnd`: where the last one closed. `wordEnd`:
- * where the last `<( )` closed. `depth`: how deep the nesting is. `groups`: where
- * a `((` turned out to be a group in a group.
- * @typedef {{ s: string, at: number, tokens: Token[], heredocs: Heredoc[], inner: string[], closes: boolean, depth: number, groups: Set<number>,
+ * where the last `<( )` closed. `depth`: how deep the nesting is. `lone`: the `(` that
+ * arithmetic found to close without a second `)` behind it, so a `((` that opens there is a group in a group.
+ * @typedef {{ s: string, at: number, tokens: Token[], heredocs: Heredoc[], inner: string[], closes: boolean, depth: number, lone: Set<number>,
  *   list?: boolean, test?: boolean, open?: number, pattern?: number, patternEnd?: number, wordEnd?: number }} State
  * @typedef {'' | 'double' | 'heredoc'} Text
  */
@@ -41,10 +48,10 @@ const HARMLESS_QUOTED = /^\$?'(?:[^'"`$\\{}\n]|\\[A-Za-z0-9])*'/;
 const ANSI_C = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', v: '\v' };
 
 /** @param {string} s @param {string[]} [inner] @param {number} [depth] @returns {State} */
-const newState = (s, inner = [], depth = 0) => ({ s, at: 0, tokens: [], heredocs: [], inner, closes: false, depth, groups: new Set() });
+const newState = (s, inner = [], depth = 0) => ({ s, at: 0, tokens: [], heredocs: [], inner, closes: false, depth, lone: new Set() });
 
 /** The commands from `at` to their `)`, in the same text. @param {State} state @param {number} at @param {string[]} inner @returns {State} */
-const nestedState = ({ s, depth, groups }, at, inner) => ({ ...newState(s, inner, depth), at, closes: true, groups });
+const nestedState = ({ s, depth, lone }, at, inner) => ({ ...newState(s, inner, depth), at, closes: true, lone });
 
 /**
  * @param {string} script
@@ -68,11 +75,13 @@ function readCommands(state) {
   while (state.at < s.length) {
     if (skipBlank(state)) continue;
     if (s[state.at] === ')' && state.closes && (state.open ?? 0) === 0) return closeCommands(state);
-    if (s.startsWith('((', state.at) && skipArithmetic(state, 1))
-      for (const value of ['(', '(', ')', ')']) state.tokens.push({ kind: 'op', value });
-    else if (/^[<>]\(/.test(s.slice(state.at, state.at + 2))) processSubstitution(state);
+    const from = state.at;
+    if (s.startsWith('((', from) && skipArithmetic(state, 1)) {
+      const to = state.at;
+      state.tokens.push(operator('(', from), operator('(', from + 1), operator(')', to - 2), operator(')', to - 1));
+    } else if (/^[<>]\(/.test(s.slice(state.at, state.at + 2))) processSubstitution(state);
     else {
-      const op = operatorAt(s, state.at);
+      const op = operatorAt(s, state.at, state.tokens.at(-1));
       if (op === null) readWord(state);
       else readOperator(state, op);
     }
@@ -120,9 +129,16 @@ function closeCommands(state) {
   state.at += 1;
 }
 
-/** @param {string} s @param {number} at @returns {{ value: string, length: number } | null} */
-function operatorAt(s, at) {
-  const descriptor = /^\d+(?=[<>])/.exec(s.slice(at, at + 12))?.[0].length ?? 0;
+/** An operator of one or more characters at `at`, without a descriptor. @param {string} value @param {number} at @returns {Token} */
+const operator = (value, at) => ({ kind: 'op', value, at, end: at + value.length });
+
+/**
+ * Behind the operator `>&` or `<&` a number is the target, also with a `<` or `>` right behind it.
+ * @param {string} s @param {number} at @param {Token | undefined} previous @returns {{ value: string, length: number } | null}
+ */
+function operatorAt(s, at, previous) {
+  const target = previous?.kind === 'op' && (previous.value === '>&' || previous.value === '<&');
+  const descriptor = target ? 0 : (/^\d+(?=[<>])/.exec(s.slice(at, at + 12))?.[0].length ?? 0);
   const value = OPERATORS.find((candidate) => s.startsWith(candidate, at + descriptor));
   return value === undefined ? null : { value, length: descriptor + value.length };
 }
@@ -134,7 +150,7 @@ function readOperator(state, { value, length }) {
   if (value === ')') state.list = false;
   if (state.list === true && /[<>]/.test(value)) throw new Unsure('a redirect inside `name=( )`');
   if (/^<<-?$/.test(value) && (state.test === true || (state.pattern ?? 0) > 0)) throw new Unsure(IN_PATTERN);
-  state.tokens.push({ kind: 'op', value });
+  state.tokens.push({ kind: 'op', value, at: state.at, end: state.at + length });
   state.at += length;
   countBrackets(state, value);
   if (value === '\n') for (const heredoc of state.heredocs.splice(0)) skipBody(state, heredoc);
@@ -155,7 +171,7 @@ function processSubstitution(state) {
   const { s, at, tokens } = state;
   const nested = nestedState({ ...state, depth: state.depth + 1 }, at + 2, state.inner);
   readCommands(nested);
-  tokens.push({ kind: 'op', value: s[at] ?? '' }, { kind: 'op', value: '(' }, ...nested.tokens, { kind: 'op', value: ')' });
+  tokens.push(operator(s[at] ?? '', at), operator('(', at + 1), ...nested.tokens, operator(')', nested.at - 1));
   state.at = nested.at;
   state.wordEnd = nested.at;
 }
@@ -169,14 +185,30 @@ function readNested(state) {
 }
 
 /**
+ * Moves past one character of arithmetic and returns what it adds to the depth. `open`: where the open `(` stand.
+ * @param {State} state @param {string} char @param {number[]} open
+ */
+function countBracket(state, char, open) {
+  if (char === '(') open.push(state.at);
+  state.at += 1;
+  if (char === '(') return 1;
+  if (char !== ')') return 0;
+  const closed = open.pop();
+  if (closed !== undefined && state.s[state.at] !== ')') state.lone.add(closed);
+  return -1;
+}
+
+/**
  * `(( … ))` or `$(( … ))`. When its brackets do not close together it is a group in a group: then false, and nothing is
  * read. `before`: the length of the opener up to its second bracket.
  * @param {State} state @param {number} before
  */
 function skipArithmetic(state, before) {
-  const { s, at, inner, groups } = state;
-  if (groups.has(at) || (before === 1 && (state.test === true || (state.pattern ?? 0) > 0))) return false;
+  const { s, at, inner, lone } = state;
+  if (lone.has(at + before) || (before === 1 && (state.test === true || (state.pattern ?? 0) > 0))) return false;
   const found = inner.length;
+  // The `(` that are open behind the first one; each that closes alone is remembered, so no `((` is read to its end twice.
+  const open = [at + before];
   state.at += before + 1;
   for (let depth = 2; depth > 0;) {
     const char = s[state.at];
@@ -184,11 +216,9 @@ function skipArithmetic(state, before) {
     if (/['"\\`]/.test(char)) throw new Unsure('a quote, backslash or backtick inside `((`');
     if (char === '$') readDollar(state, 'double');
     else {
-      depth += char === '(' ? 1 : char === ')' ? -1 : 0;
-      state.at += 1;
+      depth += countBracket(state, char, open);
       if (depth === 1 && s[state.at] !== ')') {
         state.at = at;
-        groups.add(at);
         inner.length = found;
         return false;
       }
@@ -373,23 +403,34 @@ function readWord(state) {
   let pattern = '';
   let expands = false;
   let subscript = 0;
+  /** @type {Before} */
+  let before = 'nothing';
   const assigns = startsCommand(state.tokens);
   while (state.at < s.length && !BREAK.test(s[state.at] ?? '')) {
     const from = state.at;
     // In `name[…]=` bash reads on over spaces and `#`, up to the `]`.
     const bracket = BRACKET[s[from] ?? ''] ?? 0;
-    if (bracket !== 0 && (subscript > 0 || opensSubscript(state, joined(s.slice(start, from)), assigns))) subscript = Math.max(0, subscript + bracket);
+    if (bracket !== 0 && (subscript > 0 || opensSubscript(state, before, assigns))) subscript = Math.max(0, subscript + bracket);
     const part = readPart(state);
+    before = grown(before, joined(s.slice(from, state.at)));
     expands ||= isExpanded(s.slice(from, state.at));
     value += part.value;
     pattern += part.quoted ? part.value.replace(/[*?[{,~]/g, QUOTED) : part.value;
   }
   if (subscript > 0) throw new Unsure('`name[` without its `]` in the same word');
-  addWord(state, { kind: 'word', value, expands, pattern, raw: s.slice(start, state.at) });
+  addWord(state, { kind: 'word', value, expands, pattern, raw: s.slice(start, state.at), at: start, end: Math.min(state.at, s.length) });
 }
 
-/** Whether a `[` behind this part of a word opens a subscript. @param {State} state @param {string} before @param {boolean} assigns */
-const opensSubscript = (state, before, assigns) => (assigns && /^[A-Za-z_]\w*$/.test(before)) || (state.list === true && before === '');
+/** What the text of a word so far is, without line continuations. Kept per part: reading it again each time takes long. @typedef {'nothing' | 'name' | 'other'} Before */
+
+/** @param {Before} before @param {string} part @returns {Before} */
+function grown(before, part) {
+  if (part === '' || before === 'other') return before;
+  return (before === 'name' ? /^\w+$/ : /^[A-Za-z_]\w*$/).test(part) ? 'name' : 'other';
+}
+
+/** Whether a `[` behind this part of a word opens a subscript. @param {State} state @param {Before} before @param {boolean} assigns */
+const opensSubscript = (state, before, assigns) => (assigns && before === 'name') || (state.list === true && before === 'nothing');
 
 /** Whether bash fills in something in this part of a word. @param {string} part */
 const isExpanded = (part) => /^[$`]/.test(part) || (part.startsWith('"') && /[$`]/.test(part.replace(/\\./g, '')));
@@ -399,6 +440,7 @@ function addWord(state, word) {
   const { tokens, closes } = state;
   const starts = startsCommand(tokens);
   const plain = joined(word.raw);
+  checkReadTwice(tokens.at(-1), word.value, plain);
   addHeredoc(state, word);
   // The `)` of a `case` pattern or of a regular expression has no partner, so it looks like the end of `$( )`.
   if (closes && plain === 'case' && starts) throw new Unsure('`case` inside `$( )`');
@@ -406,6 +448,15 @@ function addWord(state, word) {
   if (plain === '[[' && starts) state.test = true;
   if (plain === ']]' && (state.pattern ?? 0) === 0) state.test = false;
   tokens.push(word);
+}
+
+/**
+ * Behind `>&` bash 5.2 takes the quotes away and then expands the word once more, 5.3 not: only plain characters are sure.
+ * @param {Token | undefined} previous @param {string} value the word without its quotes @param {string} raw as typed
+ */
+function checkReadTwice(previous, value, raw) {
+  if (previous?.kind === 'op' && previous.value === '>&' && /['"\\]/.test(raw) && !/^[\w./:@%+=,-]*$/.test(value))
+    throw new Unsure('a target of `>&` that bash reads twice');
 }
 
 /** After `<<` and `<<-` the word is the delimiter of a here-document. @param {State} state @param {Token & { raw: string }} word */

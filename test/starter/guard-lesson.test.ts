@@ -726,6 +726,9 @@ describe('the repository of a real folder', () => {
     const home = repository();
     guard = path.join(home, '.claude/hooks/guard.mjs');
     put(home, '.claude/hooks/guard.mjs', readFileSync(GUARD, 'utf8'));
+    // CHANGED (guard-one-reader, "Tests that change"): the guard imports its reader from lib/, so the copy gets it too.
+    const reader = 'hooks/lib/shell-exact.mjs';
+    put(home, `.claude/${reader}`, readFileSync(path.resolve('starter', reader), 'utf8'));
     committed(home);
   });
   afterAll(() => {

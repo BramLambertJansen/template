@@ -372,7 +372,7 @@ What to do: this PR goes to a newer kit release, which is only right as a whole.
 2. `pnpm kit:update template-v<x.y.z>`, with a tag of the starter repository.
 3. Solve each block on that branch, commit, and run it again. A block that only the kit can solve says so: wait for a newer release.
 4. `pnpm kit:update template-v<x.y.z> --apply`. An agent asks the owner first, every time.
-5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it.
+5. `git switch kit-update/template-v<x.y.z>`. It changes `.claude/`, which a sandbox refuses: then the owner does it in a terminal of their own. Start a new session after it. When the switch stopped halfway, the guard can refuse every command because its reader is missing: the owner runs `git restore --staged --worktree .claude/hooks` in that terminal.
 6. Run the commands under "Make again after the update", from top to bottom, and commit what they change.
 
 The command fetches both releases from the starter repository and runs the script of the new one. It first checks that the release you have is still the same, and that the new one fits its own birth card. It cannot prove who made the new one.

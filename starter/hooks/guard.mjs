@@ -59,13 +59,68 @@ import { fileURLToPath } from 'node:url';
  *   `emptied`: `env` takes `GH_REPO` away; `fed`: the options of `xargs` and the words behind them */
 
 // ---------------------------------------------------------------------------------------------------------------
-// 1. Shell tokenizer. Reads quotes, escapes, operators, redirects and heredocs; refuses what it cannot read.
+// 1. Shell tokenizer. The exact reader of the kit gives the borders of words, operators and here-documents
+// (spec guard-one-reader); the guard reads the quotes and escapes inside each word and refuses what it cannot read.
+
+// The reader is a file beside this one, which a switch that stopped halfway can leave missing or broken. So it is loaded
+// by hand and has to read one fixed text as this guard needs it; without that, no command is read.
+const PROOF = 'a "b c" 2>&1<d <<E\nf\nE\n';
+/** Per token of `PROOF`: kind, value, raw, at, end and the body of the here-document. */
+const PROVEN = JSON.stringify([
+  ['word', 'a', 'a', 0, 1],
+  ['word', 'b c', '"b c"', 2, 7],
+  ['op', '>&', undefined, 8, 11],
+  ['word', '1', '1', 11, 12],
+  ['op', '<', undefined, 12, 13],
+  ['word', 'd', 'd', 13, 14],
+  ['op', '<<', undefined, 15, 17],
+  ['word', 'E', 'E', 17, 18, 'f\n'],
+  ['op', '\n', undefined, 18, 19],
+]);
+const NO_READER =
+  'the reader of the guard (.claude/hooks/lib/shell-exact.mjs) is missing or does not work, so no command is read: every command is refused. Route: the owner runs git restore --staged --worktree .claude/hooks in a terminal of their own (#12)';
+
+async function loadReader() {
+  try {
+    const { readExactly: read } = await import('./lib/shell-exact.mjs');
+    const { tokens, unsure } = read(PROOF);
+    const seen = tokens.map(({ kind, value, raw, at, end, body }) => [
+      kind,
+      value,
+      raw,
+      at,
+      end,
+      ...(body === undefined ? [] : [body.text]),
+    ]);
+    return unsure === null && JSON.stringify(seen) === PROVEN ? read : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether node runs this file as the hook. Node loads the file that a link points to, so both paths are followed first.
+ * A path that cannot be followed counts as the hook: that one judges or refuses, and never ends unjudged.
+ */
+function startedAsHook() {
+  const started = process.argv[1];
+  if (started === undefined) return false;
+  try {
+    return realpathSync(started) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return true;
+  }
+}
+
+const AS_HOOK = startedAsHook();
+// A file that never finishes loading ends node with code 13, which stops no tool call: so the code is 2 during the load.
+if (AS_HOOK) process.exitCode = 2;
+const readExactly = await loadReader();
+if (AS_HOOK) process.exitCode = 0;
 
 class Unparsable extends Error {}
 
 const STOP = new Set([' ', '\t', '\n', ';', '&', '|', '(', ')', '<', '>']);
-const REDIRECT = /^(&>>|&>|>>|>\||>&|<<<|<<-|<<|<&|<>|>|<)/;
-const OPERATOR = /^(&&|\|\||\|&|;|&|\||\(|\))/;
 
 // Also `$` before a line continuation: bash joins the lines first, so `(` can follow.
 const SUBSTITUTES = /^(`|\$([([]|\\\n))/;
@@ -256,57 +311,63 @@ function hasBraceGlob(unquoted) {
   return open >= 0 && close > open && /,|\.\./.test(unquoted.slice(open + 1, close));
 }
 
-/**
- * Skips the bodies of pending heredocs; an unquoted delimiter lets bash run `$(…)` in the body.
- * @param {string} s @param {number} start @param {{ delim: string, strip: boolean, quoted: boolean }[]} pending
- */
-function skipHeredocs(s, start, pending) {
-  let i = start;
-  for (const h of pending.splice(0)) {
-    let body = '';
-    while (i < s.length) {
-      const e = s.indexOf('\n', i);
-      const line = s.slice(i, e < 0 ? s.length : e);
-      i = e < 0 ? s.length : e + 1;
-      if ((h.strip ? line.replace(/^\t+/, '') : line) === h.delim) break;
-      body += `${line}\n`;
-    }
-    if (!h.quoted && /\$[([]|`/.test(body)) throw new Unparsable('command substitution in a heredoc body');
-    // bash joins the lines first: that hides a substitution, and a delimiter after it does not end the body
-    if (!h.quoted && body.includes('\\\n')) throw new Unparsable('a line continuation in a heredoc body');
-    if (!h.quoted && SETS.test(body)) throw new Unparsable('a computed variable in a heredoc body');
-  }
-  return i;
-}
-
 // `EOF`, `\EOF`, `'EOF'` or `"EOF"`: where another form ends its body, bash and the guard can read it differently.
 const DELIMITER = /^(\\?[\w.-]+|'[\w .-]+'|"[\w .-]+")$/;
 
-/**
- * One redirect at `i`: records its target on the segment and returns the next position.
- * @param {string} s
- * @param {{ i: number, seg: Segment, pending: { delim: string, strip: boolean, quoted: boolean }[] }} at
- */
-function readRedirect(s, { i, seg, pending }) {
-  const op = REDIRECT.exec(s.slice(i))?.[1] ?? '';
-  let at = i + op.length;
-  while (s[at] === ' ' || s[at] === '\t') at += 1;
-  // bash joins the lines before it reads the operator: `<`, a continuation and `<` are a here-document
-  if (s.startsWith('\\\n', at)) throw new Unparsable('a line continuation after a redirect');
-  const { word, end } = lexWord(s, at);
-  seg.redirects?.push({ op, word });
-  if (op === '<<' || op === '<<-') {
-    const raw = s.slice(at, end);
-    if (!DELIMITER.test(raw)) throw new Unparsable('a heredoc delimiter that is no plain name');
-    pending.push({ delim: word.t, strip: op === '<<-', quoted: /['"\\]/.test(raw) });
-  } else if (!(op.endsWith('&') && /^(\d+|-)$/.test(word.t))) {
-    (op === '<' || op === '<<<' || op === '<&' ? seg.ins : seg.outs).push(word);
-  }
-  return end;
+/** A token of the reader. @typedef {{ kind: string, value: string, raw?: string, at?: number, end?: number, body?: { text: string } }} Token */
+/** @typedef {{ segs: Segment[], seg: Segment, depth: number, opaque: string[] }} Scan */
+
+/** The word of a token, read to its end. @param {string} raw */
+function wordOf(raw) {
+  const found = lexWord(raw, 0);
+  // A safety line: no text is known in which the reader and `lexWord` end a word at another place.
+  if (found.end < raw.length) throw new Unparsable('a word that goes on past where the guard reads it');
+  return found;
 }
 
-/** @typedef {{ delim: string, strip: boolean, quoted: boolean }} Pending */
-/** @typedef {{ segs: Segment[], pending: Pending[], seg: Segment, depth: number, opaque: string[] }} Scan */
+/** What an unquoted delimiter lets bash do in the body of a here-document. @param {string} body */
+function checkBody(body) {
+  if (/\$[([]|`/.test(body)) throw new Unparsable('command substitution in a heredoc body');
+  // bash joins the lines first: that hides a substitution, and a delimiter after it does not end the body
+  if (body.includes('\\\n')) throw new Unparsable('a line continuation in a heredoc body');
+  if (SETS.test(body)) throw new Unparsable('a computed variable in a heredoc body');
+}
+
+/** The forms of a redirect that are not read, seen before its target. @param {string} s @param {Token} token @param {string[]} opaque */
+function checkRedirect(s, { value: op, end = 0 }, opaque) {
+  if (/^[<>]$/.test(op) && s[end] === '(') throw new Unparsable('process substitution');
+  if (opaque.length > 0 && op.startsWith('<<')) throw new Unparsable('`<<` next to `((`: a shift or a heredoc');
+  const behind = s.slice(end);
+  // bash joins the lines before it reads the operator: `<`, a continuation and `<` are a here-document
+  if (/^[ \t]*\\\n/.test(behind)) throw new Unparsable('a line continuation after a redirect');
+  if (/^[ \t]*#/.test(behind)) throw new Unparsable('a comment where a redirect needs its target');
+}
+
+/** The delimiter of a here-document, and its body when bash fills something in there. @param {Token | undefined} token */
+function checkHeredoc(token) {
+  const raw = token?.raw ?? '';
+  if (!DELIMITER.test(raw)) throw new Unparsable('a heredoc delimiter that is no plain name');
+  // The reader adds no newline behind a last line without one.
+  if (!/['"\\]/.test(raw)) checkBody(`${token?.body?.text ?? ''}\n`);
+}
+
+/**
+ * One redirect: records its target, the token behind it, and returns how many tokens that target takes.
+ * @param {string} s @param {{ op: Token, next: Token | undefined }} pair @param {Scan} sc
+ */
+function readRedirect(s, { op, next }, { seg, opaque }) {
+  checkRedirect(s, op, opaque);
+  const target = next?.kind === 'word' ? next : undefined;
+  const raw = target?.raw ?? '';
+  const { word } = wordOf(raw);
+  const { value } = op;
+  seg.redirects?.push({ op: value, word });
+  if (value === '<<' || value === '<<-') checkHeredoc(target);
+  else if (!(value.endsWith('&') && /^(\d+|-)$/.test(word.t))) {
+    (value === '<' || value === '<<<' || value === '<&' ? seg.ins : seg.outs).push(word);
+  }
+  return target === undefined ? 0 : 1;
+}
 
 /** Ends the current segment; `sep` is the operator after it, `depth` the number of open parentheses around it. @param {Scan} sc @param {string} sep */
 function closeSegment(sc, sep) {
@@ -316,15 +377,14 @@ function closeSegment(sc, sep) {
   sc.seg = { words: [], outs: [], ins: [], redirects: [] };
 }
 
-/** @param {string} s @param {number} i @param {Scan} sc @returns {number} */
-function scanOperator(s, i, sc) {
-  const op = OPERATOR.exec(s.slice(i))?.[1] ?? ';';
+/** An operator that is no redirect: it ends the segment. @param {string} s @param {Token} op @param {Scan} sc */
+function scanOperator(s, { value, at = 0, end = 0 }, sc) {
+  if (value === '\n') return closeSegment(sc, value);
   // bash joins the lines first: `&`, a continuation and `&` are one operator
-  if (/^(\\\n)+[&|;()<>]/.test(s.slice(i + op.length))) throw new Unparsable('a line continuation in an operator');
-  if (op === '(' && s[i - 1] === '(') sc.opaque.push('((');
-  closeSegment(sc, op);
-  sc.depth = Math.max(0, sc.depth + (op === '(' ? 1 : op === ')' ? -1 : 0));
-  return i + op.length;
+  if (/^(\\\n)+[&|;()<>]/.test(s.slice(end))) throw new Unparsable('a line continuation in an operator');
+  if (value === '(' && s[at - 1] === '(') sc.opaque.push('((');
+  closeSegment(sc, value);
+  sc.depth = Math.max(0, sc.depth + (value === '(' ? 1 : value === ')' ? -1 : 0));
 }
 
 /**
@@ -416,39 +476,68 @@ function listWords(word, mask, bareMask) {
     .filter((w) => w.t !== '');
 }
 
-/** One word; an empty word is dropped unless it was quoted (`""`), and a number before a redirect is its fd. @param {string} s @param {number} i @param {Scan} sc @returns {number} */
-function scanWord(s, i, sc) {
-  const { word, end, mask, bareMask } = lexWord(s, i);
-  const quoted = /['"]/.test(s.slice(i, end));
-  const fd = /^\d+$/.test(word.t) && (s[end] === '<' || s[end] === '>');
-  if (!fd && (word.t !== '' || quoted)) sc.seg.words.push(...listWords(word, mask, bareMask));
-  return end;
+/**
+ * One word; an empty word is dropped unless it was quoted (`""`). A number right against a `<` or `>` that is no
+ * descriptor for the reader was quoted, escaped, continued or too long: bash and the guard can read it differently.
+ * @param {string} s @param {Token} token @param {Scan} sc
+ */
+function scanWord(s, { raw = '', end = 0 }, sc) {
+  const { word, mask, bareMask } = wordOf(raw);
+  if (/^\d+$/.test(word.t) && (s[end] === '<' || s[end] === '>'))
+    throw new Unparsable('a quoted number in front of a redirect');
+  if (word.t !== '' || /['"]/.test(raw)) sc.seg.words.push(...listWords(word, mask, bareMask));
 }
 
-/** Blanks, a backslash-newline (a line continuation: whitespace, never a word) and a comment; `i` when none. @param {string} s @param {number} i */
-function skipTrivia(s, i) {
-  const c = s[i] ?? '';
-  if (c === ' ' || c === '\t') return i + 1;
-  if (c === '\\' && (s[i + 1] === '\n' || s.startsWith('\r\n', i + 1))) return i + (s[i + 1] === '\n' ? 2 : 3);
-  if (c !== '#') return i;
-  const eol = s.indexOf('\n', i);
-  return eol < 0 ? s.length : eol;
+/** @param {string} s @returns {Token[]} */
+function tokensOf(s) {
+  if (readExactly === null) throw new Unparsable(NO_READER);
+  const { tokens, unsure } = readExactly(s);
+  if (unsure !== null) throw new Unparsable(unsure);
+  return tokens;
 }
 
-/** The next token at `i`; returns the position after it. @param {string} s @param {number} i @param {Scan} sc @returns {number} */
-function scanAt(s, i, sc) {
-  const c = s[i] ?? '';
-  const rest = s.slice(i);
-  const trivia = skipTrivia(s, i);
-  if (trivia > i) return trivia;
-  if (c === '\n') {
-    closeSegment(sc, '\n');
-    return skipHeredocs(s, i + 1, sc.pending);
+/**
+ * The reader gives `(( … ))` as four brackets: what stands in it is the gap between the second and the third. Empty
+ * when `op` is not the second one.
+ * @param {string} s @param {(Token | undefined)[]} around the token before the operator, the operator and the one behind it
+ */
+function arithmeticText(s, [before, op, next]) {
+  const second = op?.value === '(' && before?.kind === 'op' && before.value === '(' && before.end === op.at;
+  return second && next?.kind === 'op' && next.value === ')' ? s.slice(op.end, next.at) : '';
+}
+
+/** What is refused in the text of a `(( … ))`. @param {string} inside @param {boolean} heredoc whether one waits for its body */
+function checkArithmetic(inside, heredoc) {
+  // The reader starts the body behind the line that closes the `((`, a reader that does not skip it starts earlier.
+  if (heredoc && inside.includes('\n')) throw new Unparsable('a line break in `(( ))` with a here-document open');
+  // For bash a `#` there is no comment, but the text is read as commands, where it would hide what follows.
+  if (/(^|[ \t\n;&|()<>])#/.test(inside)) throw new Unparsable('a `#` at the start of a word in `(( ))`');
+}
+
+/**
+ * Walks the tokens of `s` into the segments. What stands in `(( … ))` is read as commands, so every rule sees it.
+ * @param {string} s @param {Scan} sc @param {number} [nested] how many `((` stand around `s`
+ */
+function scan(s, sc, nested = 0) {
+  if (nested > 20) throw new Unparsable('more than 20 times `((` in each other');
+  const tokens = tokensOf(s);
+  // A here-document waits for its body from the next line break on.
+  let heredoc = false;
+  for (let i = 0; i < tokens.length; i += 1) {
+    const [before, token, next] = [tokens[i - 1], tokens[i], tokens[i + 1]];
+    if (token === undefined) break;
+    if (token.kind === 'word') scanWord(s, token, sc);
+    else if (/[<>]/.test(token.value)) {
+      heredoc ||= /^<<-?$/.test(token.value);
+      i += readRedirect(s, { op: token, next }, sc);
+    } else {
+      scanOperator(s, token, sc);
+      heredoc &&= token.value !== '\n';
+      const inside = arithmeticText(s, [before, token, next]);
+      checkArithmetic(inside, heredoc);
+      if (inside !== '') scan(inside, sc, nested + 1);
+    }
   }
-  if ((c === '<' || c === '>') && s[i + 1] === '(') throw new Unparsable('process substitution');
-  if (sc.opaque.length > 0 && rest.startsWith('<<')) throw new Unparsable('`<<` next to `((`: a shift or a heredoc');
-  if (REDIRECT.test(rest)) return readRedirect(s, { i, seg: sc.seg, pending: sc.pending });
-  return OPERATOR.test(rest) ? scanOperator(s, i, sc) : scanWord(s, i, sc);
 }
 
 /** @param {string} s @returns {{ segs: Segment[], opaque: string[] }} */
@@ -456,8 +545,8 @@ function segmentsOf(s) {
   // A carriage return is no line break for bash: `\<CR><LF>` is no continuation. Nobody needs one here: refuse.
   if (s.includes('\r')) throw new Unparsable('carriage return');
   /** @type {Scan} */
-  const sc = { segs: [], pending: [], seg: { words: [], outs: [], ins: [], redirects: [] }, depth: 0, opaque: [] };
-  for (let i = 0; i < s.length;) i = scanAt(s, i, sc);
+  const sc = { segs: [], seg: { words: [], outs: [], ins: [], redirects: [] }, depth: 0, opaque: [] };
+  scan(s, sc);
   closeSegment(sc, '');
   return { segs: sc.segs, opaque: sc.opaque };
 }
@@ -4730,6 +4819,8 @@ function checkVariables(cmd, set, out) {
 function decideBash({ input, role }, base, out) {
   const command = input['command'];
   if (typeof command !== 'string') return void out.deny.push('Bash without a command text: refused');
+  // Before every rule on commands, also the exact lesson command.
+  if (readExactly === null) return void out.deny.push(NO_READER);
   if (LESSON_COMMAND.test(command)) return lessonCommandRule(role, base, out);
   const env = { ...base, bareLine: command.replace(/^[ \t\n]+|[ \t\n]+$/g, '') };
   const parsed = parseBash(command);
@@ -4911,7 +5002,7 @@ function main() {
   if (result.code !== 0) process.exit(result.code);
 }
 
-if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (AS_HOOK) {
   try {
     main();
   } catch (error) {
