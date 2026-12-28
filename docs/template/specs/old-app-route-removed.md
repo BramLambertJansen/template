@@ -83,10 +83,10 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 
 **PR 2, the check of the ruleset**
 
-- **old-app-route-removed/AC-8** — Given a `gh` stub whose ruleset and settings are right, when `node scripts/kit/ruleset-controle.mjs` runs, then it prints the two green lines under "Texts" and ends with exit 0. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
-- **old-app-route-removed/AC-9** — Given one deviation per finding code, also several at once, then each finding gives a line `✗ <code>: <what>` with a line `→ <repair>` below it, and the exit code is 1. The ruleset and the settings are both always checked. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
-- **old-app-route-removed/AC-10** — The repository comes from `remote.origin.url`. Given an origin that is no GitHub repository, or a `.claude/decisions.json` without a filled `requiredChecks`, then exit 1 with the text under "Texts" and no `gh` call. Given any argument, then exit 2 with the usage line and no `gh` call. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
-- **old-app-route-removed/AC-11** — In every case of AC-8 and AC-9 each `gh` call is `api <endpoint>`, without a method, field or input flag. Test: `test/scripts/ruleset-check-cli.test.ts` (new)
+- **old-app-route-removed/AC-8** — Given a `gh` stub whose ruleset and settings are right, when `node scripts/kit/ruleset-controle.mjs` runs, then it prints the two green lines under "Texts" and ends with exit 0. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-9** — Given one deviation per finding code, also several at once, then each finding gives a line `✗ <code>: <what>` with a line `→ <repair>` below it, and the exit code is 1. The ruleset and the settings are both always checked. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-10** — The repository comes from `remote.origin.url`. Given an origin that is no GitHub repository, or a `.claude/decisions.json` without a filled `requiredChecks`, then exit 1 with the text under "Texts" and no `gh` call. Given any argument, then exit 2 with the usage line and no `gh` call. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-11** — In every case of AC-8 and AC-9 each `gh` call is `api <endpoint>`, without a method, field or input flag. Test: `test/scripts/ruleset-check-cli.test.ts`
 - **old-app-route-removed/AC-12** — The section "Ruleset and repo settings" of `docs/app-naslag.md` names exactly the required checks of the payload of `scripts/github-ruleset.sh`. Test: `test/scripts/github-ruleset.test.ts`
 
 **PR 5, `docs/app.md`**
