@@ -14,7 +14,7 @@
 //     of the template (as check-docs-drift.mjs uses `root = '.'`). Exit 0 on success; otherwise exit 1, a line
 //     `✗ template:release: <reden>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
 //     script itself is called.
-import { readdirSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   CHANGELOG,
@@ -429,6 +429,13 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
       opzet: { gates: KAPOT },
       melding: onderhoudMelding('broken'),
     },
+    // Taken over from the test of the removed `template:status` (old-app-route-removed, ADR 0133).
+    {
+      naam: 'a gates.json that is no JSON',
+      versie: '0.3.0',
+      opzet: { gates: '{' },
+      melding: 'gates.json cannot be read',
+    },
   ])('template-release/AC-3: $naam', ({ versie, opzet, melding }) => {
     const root = template(opzet);
     const voor = mapInhoud(root);
@@ -440,6 +447,16 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
     if (typeof melding === 'string') expect(uit.uit).toContain(melding);
     else expect(uit.uit).toMatch(melding);
     expect(mapInhoud(root)).toStrictEqual(voor);
+  });
+
+  test('template-release/AC-3: without a gates.json it refuses and does not take the directory for an app', () => {
+    const root = template();
+    rmSync(`${root}/.claude/gates.json`);
+
+    const uit = draai(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+
+    expect(uit.status, uit.uit).toBe(1);
+    expect(uit.uit).toContain('gates.json cannot be read');
   });
 
   test('template-release/AC-3: a fragment directory with only a README counts as no fragments', () => {

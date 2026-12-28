@@ -211,7 +211,7 @@ Steps: spec or brief, contract, tests, developer, reviewer (R-WORK-07 to 11; R-W
 
 ## 9. Documentation and token budget
 
-Enforced by: `check-docs` (the limits of `AGENTS.md` and `CLAUDE.md` as a ratchet in `.kit/baseline.json`, shrink check, in the template no growth of `AGENTS.md` against the merge-base; ADR 0065); measured by `pnpm leespad` and `pnpm meting --trend`.
+Enforced by: `check-docs` (the limits of `AGENTS.md` and `CLAUDE.md` as a ratchet in `.kit/baseline.json`, shrink check, in the template no growth of `AGENTS.md` against the merge-base, fixed text of `docs/app.md`; ADR 0065); measured by `pnpm leespad` and `pnpm meting --trend`.
 
 - **R-DOC-01** Hard only what every session loads: `AGENTS.md` ≤ 9 KB and 100 lines, `CLAUDE.md` ≤ 50 lines in `check-docs`, a notice from 85 %; existing overruns in `.kit/baseline.json`, which may only go down; over the limit first to a lower layer (type, check, golden path, rules), otherwise raising it as a gate change with a reason in the PR and owner approval. Everything else is a measurement against a target value in `pnpm leespad`, never red: chapter 12 KB, rulebook 40 KB, spec 10 KB, ADR 6 KB, rule 60, `docs/app.md` 60 and skill 200 lines; reading path (with facts output and path rules) new feature ≤ 50 KB, threshold 88 KB (review 34 KB, lite fix 22 KB), "let op" only on growth against the base (0063, 0064, 0065, 0070)
 - **R-DOC-02** A rule that can be a check gets an issue; a path rule ends with "Decided, not yet built" (fw)
@@ -223,7 +223,7 @@ Enforced by: `check-docs` (the limits of `AGENTS.md` and `CLAUDE.md` as a ratche
 - **R-DOC-08** Quality is the counter-measure: "let op" of `pnpm leespad` is a difference with the base, of `pnpm meting --trend` a real step; the main session names it in `deliver` and the owner decides. (0064, 0065, 0070)
 - **R-DOC-09** Scalability is a design requirement: what an agent reads as mandatory does not grow with the repo; what a check or measurement costs per PR does not grow with the history; enforce in the sandbox, CI and ruleset, the role gate is a safety net without a new exception without a lesson and a table test; the owner merge stays the decision, except where R-REPO-01 allows it (0064, 0069, 0093)
 - **R-DOC-10** This book names only what exists or already bounds what may be built. The requirements for a decided but not built part (function, table, route, file, check) are in the issue or the spec that builds it; the build PR puts them back in this book, as a new R-id or in an existing one. `(nog niet gebouwd)` stands only after a target path that an existing check already knows, never after an AC id (R-WORK-07, 0104); `check-docs` now only checks whether the path exists (#1886: a check that the rulebook names nothing that is not built) (fw)
-- **R-DOC-11** An app puts what every session must know about that app (goal, provider and host, roles, concepts, own commands and pitfalls) as facts in `docs/app.md`, which `CLAUDE.md` imports; in the template it only says that this is the template; it holds no norm, is measured in `pnpm leespad` (R-DOC-01) and goes along in the PR that changes one of those facts (fw)
+- **R-DOC-11** An app puts what every session must know about that app (goal, provider and host, roles, concepts, own commands and pitfalls) as facts in `docs/app.md`, which `CLAUDE.md` imports; in the template its text is fixed; it holds no norm, is measured in `pnpm leespad` (R-DOC-01) and goes along in the PR that changes one of those facts (fw)
 
 ## 10. Version control, CI and release
 

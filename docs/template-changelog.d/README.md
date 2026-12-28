@@ -53,7 +53,8 @@ soort: toegevoegd
 - Leave the steps for the ruleset of GitHub out of a note: the PR text of `pnpm kit:update` gives them with their moment
   (spec `kit-update-text`, "The ruleset").
 - The PR of `pnpm kit:update` shows the notes of every release it brings, under "What the app may have to change", and
-  `.kit/release-notes.md` holds them (`scripts/kit/kit-pr-text.mjs`). Nothing sorts them: if something has to happen
+  `.kit/release-notes.md` holds them (`scripts/kit/kit-pr-text.mjs`). A long text is cut there, with the newest release
+  first, and the PR says so; the file has all of it. Nothing sorts them: if something has to happen
   before the update (in its own PR on `main` of the app), the note says so itself.
 
 `check-docs` checks the shape (`docs:changelog-fragment:<bestand>`, via `pnpm ratchet`). In the template

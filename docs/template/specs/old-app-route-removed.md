@@ -23,7 +23,7 @@ An app starts only from a release of the starter. Everything that only served an
 | `docs/operations/template-app.md` | Goes, after its parts have moved: see the next table | 2, 3 |
 | `koppel` and `repo-instellingen` in `nieuwe-app.mjs` | Goes. The settings of a new app are in `docs/nieuwe-app.md` already, with `gh` | 3 |
 | `template-status.mjs`, `pnpm template:status` | Goes. An app has `kit:update` and `.kit/release-notes.md`. The template half goes too: `docs/operations/kit-release.md` has the tag step, `starter:release` reads the tag from GitHub, and the waiting fragments are the files in `docs/template-changelog.d/` | 4 |
-| `app-init.mjs`, `pnpm app:init`; in `check-docs.mjs` `APP_STUB` and the comparison with it | Goes. The comparison only prevented conflicts in a merge from the template. That `docs/app.md` exists when `CLAUDE.md` imports it stays checked | 5 |
+| `app-init.mjs`, `pnpm app:init`; in `check-docs.mjs` the import of `APP_STUB` | Goes. The fixed text moves to `check-docs.mjs` and the comparison stays: every session loads `docs/app.md` and `docs/**` lands without the owner, `check-docs.mjs` does not (found by the security review, 28 December 2026). That the file exists when `CLAUDE.md` imports it stays checked too | 5 |
 | `preflight`, `poorten` and `db-bewijs` in `nieuwe-app.mjs`; `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` | Stay: the start from the starter uses them | – |
 | `scripts/github-ruleset.sh`, `ruleset-controle.mjs`, `doctor.sh`, `bootstrap.sh` | Stay: the template itself uses them (R-REPO-02) | – |
 | `docs/app-naslag.md` | Stays: `README.md` and `docs/nieuwe-app.md` link to it. Only its section on the app's own agent instructions goes | 5 |
@@ -91,7 +91,7 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 
 **PR 5, `docs/app.md`**
 
-- **old-app-route-removed/AC-13** — Given a `CLAUDE.md` that imports `docs/app.md`, then check-docs is green in the template with any text in that file, and reports `docs:app-md:` when the file is missing. Test: `test/rails/check-docs-app-agentregels.test.ts`
+- **old-app-route-removed/AC-13** — Given a `CLAUDE.md` that imports `docs/app.md`, then check-docs in the template is green with the text under "Texts", reports `docs:app-md:` with "differs from the fixed text" for any other text, and reports `docs:app-md:` when the file is missing. Test: `test/rails/check-docs-app-agentregels.test.ts`
 
 ## Reuse and UX
 

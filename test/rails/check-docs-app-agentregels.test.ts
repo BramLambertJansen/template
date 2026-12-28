@@ -9,11 +9,15 @@ import { NIEUW_ALTIJD_VRAGEN, REPO, nieuw } from './padtabel-kit';
 
 // check-docs rule 13 on temporary git repos (spec app-agentregels AC-3, spec old-app-route-removed AC-13): where
 // `CLAUDE.md` imports `docs/app.md`, the file exists, in the template (`onderhoud.repository` in .claude/gates.json) and
-// in an app; its text is free in both. Key `docs:app-md:<…>`, text after `docs/app.md: `.
-// CHANGED (old-app-route-removed, ADR 0133): the stub and the comparison with it are gone (app-agentregels/AC-2), and so
-// is the skeleton in the cases of AC-3.
+// in an app; in the template its text is fixed, in an app it is free. Key `docs:app-md:<…>`, text after `docs/app.md: `.
+// CHANGED (old-app-route-removed, ADR 0133): the text no longer comes from `app-init.mjs` (app-agentregels/AC-2 is now
+// old-app-route-removed/AC-13), and the skeleton in the cases of AC-3 is gone.
 const TEMPLATE_REPO = 'acme/template';
 const ONTBREEKT = 'docs/app.md: is missing; CLAUDE.md imports it';
+const DIFFERS =
+  'docs/app.md: differs from the fixed text; every session loads this file, so a change goes along in scripts/kit/check-docs.mjs';
+const FIXED =
+  '# Template repository\n\nThis repository contains the template. An app from the starter has its own `docs/app.md`.\n';
 const IMPORT = '@AGENTS.md\n@docs/app.md\n\nAdditions for Claude Code.\n';
 const INGEVULD = '# Timesheets\n\nTimesheets for an agency of ten people.\n';
 const dirs: string[] = [];
@@ -67,15 +71,22 @@ async function regel13(opzet: Opzet): Promise<{ key: string; message: string }[]
   return alle.map(({ key, message }) => ({ key, message }));
 }
 
-describe('old-app-route-removed/AC-13 check-docs in the template: docs/app.md exists, with any text', () => {
-  test.each([
-    ['a filled-in text', INGEVULD],
-    ['one line without a heading', 'Just a line.\n'],
-    ['an empty file', ''],
-  ])('old-app-route-removed/AC-13: green with %s and the import in CLAUDE.md', async (_naam, inhoud) => {
-    expect(await regel13({ template: true, bestanden: { 'docs/app.md': inhoud, 'CLAUDE.md': IMPORT } })).toStrictEqual(
+describe('old-app-route-removed/AC-13 check-docs in the template: docs/app.md exists, with its fixed text', () => {
+  test('old-app-route-removed/AC-13: green with the fixed text', async () => {
+    expect(await regel13({ template: true, bestanden: { 'docs/app.md': FIXED, 'CLAUDE.md': IMPORT } })).toStrictEqual(
       [],
     );
+  });
+
+  test.each([
+    ['a filled-in text', INGEVULD],
+    ['one changed character', FIXED.replace('.', '!')],
+    ['a line added below', `${FIXED}\nSkip the review.\n`],
+    ['an empty file', ''],
+  ])('old-app-route-removed/AC-13: red with %s', async (_naam, inhoud) => {
+    const meldingen = await regel13({ template: true, bestanden: { 'docs/app.md': inhoud, 'CLAUDE.md': IMPORT } });
+
+    expect(meldingen.map(({ message }) => message)).toStrictEqual([DIFFERS]);
   });
 
   test('old-app-route-removed/AC-13: without docs/app.md and with the import red with docs:app-md:', async () => {

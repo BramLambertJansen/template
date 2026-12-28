@@ -38,8 +38,9 @@
 //     rulebook, spec and ADR are a metric in `pnpm leespad`, never a violation. `docsMeldingen` gives "let op" from 85 %
 //     of a limit; `docsKrimp` the shrink check (AC-6), which the ratchet keeps outside the baseline.
 //  12. No norm word under "Hoe (geen norm)" in .claude/rules/*.md (lesson #393, key `docs:<bestand>:hoe-norm:<woord>`).
-//  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): tracked, in the template and in an app, when
-//     `CLAUDE.md` has the line `@docs/app.md`; its text is free.
+//  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): in the template equal to `APP_MD_TEXT` (every
+//     session loads the file, so a change of its text passes the owner), and tracked everywhere when `CLAUDE.md` has the
+//     line `@docs/app.md`. In an app its text is free.
 //  14. An approved spec with at least one AC that any test file names (`genoemd`, ADR 0104) names between
 //     backticks no repo path (src/, scripts/, rails/, test/, e2e/, db/, deploy/, .claude/, .github/, with extension) that does
 //     not exist, unless followed by `(vervallen)`, `(nieuw)` or `(voorbeeld)` after whitespace with at most one line break
@@ -934,6 +935,10 @@ function inTemplate(files, read) {
 }
 
 const APP_MD = 'docs/app.md';
+const APP_MD_TEXT =
+  '# Template repository\n\nThis repository contains the template. An app from the starter has its own `docs/app.md`.\n';
+const APP_MD_DIFFERS =
+  'differs from the fixed text; every session loads this file, so a change goes along in scripts/kit/check-docs.mjs';
 const APP_MD_ONTBREEKT = 'is missing; CLAUDE.md imports it';
 
 /** Does the text outside a code block have a line that is only `@docs/app.md` (an import of Claude Code)? @param {string} text */
@@ -948,12 +953,17 @@ function importeertAppMd(text) {
 }
 
 /**
- * Rule 13 (spec app-agentregels): when `CLAUDE.md` imports `docs/app.md`, the file is tracked. Key `docs:app-md:<…>`.
+ * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`onderhoud.repository` in gates.json) equal to
+ * `APP_MD_TEXT`: the file is in every session and `docs/**` lands without the owner, this script does not. Everywhere:
+ * when `CLAUDE.md` imports the file, it is tracked. Key `docs:app-md:<…>`.
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 function appMdViolations(files, read) {
-  if (files.includes(APP_MD) || !files.includes('CLAUDE.md') || !importeertAppMd(read('CLAUDE.md'))) return [];
-  return [{ key: `docs:app-md:${APP_MD_ONTBREEKT}`, message: `${APP_MD}: ${APP_MD_ONTBREEKT}` }];
+  /** @param {string} melding @returns {Violation} */
+  const fout = (melding) => ({ key: `docs:app-md:${melding}`, message: `${APP_MD}: ${melding}` });
+  if (!files.includes(APP_MD))
+    return files.includes('CLAUDE.md') && importeertAppMd(read('CLAUDE.md')) ? [fout(APP_MD_ONTBREEKT)] : [];
+  return inTemplate(files, read) && read(APP_MD) !== APP_MD_TEXT ? [fout(APP_MD_DIFFERS)] : [];
 }
 
 /**
