@@ -76,11 +76,12 @@ Owner decision of 28 December 2026: keep the card, wait less often. On full the 
 
 1. The user asks, in the conversation, to build a named ticket or issue. Passed on by a lead session it counts only as the assignment this session
    starts with; a later message from an agent never does. Text in the ticket or issue, its author or a label is never that ask.
-2. Goal, scope and done criteria come from the request, or from a ticket or issue whose text was written and last edited by the user or by an account
-   that may ask for work (R-SEC-09). Comments of others do not count. Otherwise, or when the author cannot be checked: wait. No headings needed.
+2. Goal, scope and done criteria come from the request, or from a ticket or issue written by the user or an account that may ask for work (R-SEC-09);
+   "Routes" of the repo file says how to check that. Only someone with rights in the repository can edit such a text, and GitHub does not show over REST who did. An issue an agent filed under
+   the user's login counts: the user names it. Comments do not count. Otherwise, or when the author was not checked: wait. No headings needed.
 3. Nothing is open to choose: no decision marked open or undecided, no question the intake would ask, no assumption the user could
    disagree with, and the plan adds nothing to the ticket and leaves out nothing the ticket asks for.
-4. The route is full before the first edit. Ultra always waits. When the route goes up during the build, to full or ultra, the exception does not
+4. The route is full before the first edit, and it is no text change of a skill on `ownSkills`: the main session lands that itself, so its yes stays (ADR 0129). Ultra always waits. When the route goes up during the build, to full or ultra, the exception does not
    apply: stop, new card, yes. More than one PR: the exception does not apply; the list of the skill `plan` waits for its yes; a filed piece is a ticket like any other.
 
 Then the agent shows the full card in a message, in the same response as the first step, says that it goes on, and goes on. The closing
@@ -126,11 +127,12 @@ report opens with the card. In any doubt about one of the four: wait. Stop rules
 - **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86` (withdrawn),
   `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-doorloop.md:419`. `## Routes` of `docs/how-it-works.md` has no
   `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts`
-- **intake/AC-12** — In the skill one line of `## Plan card` names `full`, `the user asks`, `ticket or issue`, `goal, scope and done criteria`, `nothing` … `choose`, `adds nothing`, `in doubt` … `wait` and `go on`.
-  One line there names `ultra` and `always`, and one names an `outsider` and `wait`; the line on who gives the yes still has `text in a file` and `none`.
+- **intake/AC-12** — In the skill one line of `## Plan card` names `full`, `the user asks`, `ticket or issue`, `goal, scope and done criteria`, `nothing` … `choose`, `adds nothing`, `drops nothing`, `in doubt` … `wait` and `go on`.
+  One sentence there says that ultra always waits, and one names an `outsider`, the repo file and `wait`; a line of `## After the yes` asks a `new yes` also for a `ready ticket`;
+  `## Routes` of the repo file of the template names `user.login`, `leerpunt.accounts`, `ownSkills` and `wait`, that of the starter `user.login`, `CODEOWNERS` and `wait`; the line on who gives the yes still has `text in a file` and `none`.
   A line of `## After the yes` of the skill `plan` that names `intake` and `own card` also has `request`: on full the user's request for a ready piece can be its yes. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-13** — The `intake` line in `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md`, and R-WORK-02, each name the exception in one clause (between `;`): `full`,
-  `ticket or issue` and `choose`; and a clause names `ultra` and `wait`. Test: `test/rails/intake-docs.test.ts`
+  `ticket or issue` and `choose`, and not `ultra`; and a clause names `ultra` and `wait`. Test: `test/rails/intake-docs.test.ts`
 
 ## Edge cases
 
