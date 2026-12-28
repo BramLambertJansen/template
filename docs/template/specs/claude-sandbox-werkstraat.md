@@ -88,6 +88,24 @@ is the auth method from `GIT_CONFIG_PARAMETERS`, which the runner clears. The ad
 (runner outside the sandbox) stays. The runner supplements the message of ADR 0044 point 3 with the bare form; it replaces nothing
 (no A4), changes no permission or check (no A3) and discards the stderr of the read as it does now.
 
+### Environment files in every folder
+
+Route ultra (settings that guard the work). Owner decision 2026-12-28: template and app get the same repair, in one PR.
+In both `.claude/settings.json` and `starter/.claude/settings.json`:
+
+- `permissions.deny` gets `Read(**/.env)` and `Read(**/.env.*)`, directly after `Read(.env)` and `Read(.env.*)`, which stay.
+- `sandbox.filesystem.allowRead` becomes `["./**/.env.example"]` instead of `["./.env.example"]`.
+
+Reason, measured with Claude Code 2.1.358 on Linux, with fake values and both settings files, without hooks: the
+[documentation](https://code.claude.com/docs/en/permissions) says a bare name matches at any depth. That holds for the
+built-in file tools; the sandbox applied it only to the folder in which the session starts. With the two added lines the
+sandbox also refuses these files in subfolders, `node_modules` and worktrees. The wider `allowRead` belongs to it: without it a
+tracked `.env.example` in a worktree under `.claude/worktrees/` is hidden too and git reports it as changed. It also keeps the
+one in the root readable, which `./.env.example` did not do in this trial.
+
+What it does not reach: commands in `excludedCommands` run outside the sandbox. A `.env.example` in `node_modules` stays
+readable, as before; such a file is meant to hold example values only. The Read tool still refuses `.env.example`. macOS was not tried.
+
 ## Acceptance criteria
 
 - **claude-sandbox-werkstraat/AC-1** — The valid exact `packageManager` pin determines the mise selection; both the local
@@ -110,7 +128,8 @@ is the auth method from `GIT_CONFIG_PARAMETERS`, which the runner clears. The ad
   `git merge origin/main`, fast-forward and the existing safe task branch cleanup stay permitted, without new
   restrictions. Subagents keep refusing push and PR creation. Test: `test/hooks/rolhek-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-7** — Sandbox mandatory, fail-closed and without an escape route; existing
-  `ask`/`deny`, runner exceptions, network domains and `allowRead` are preserved. Only write access to `~/.cache/gh`,
+  `ask`/`deny`, runner exceptions, network domains and `allowRead` are preserved, except for
+  the change of AC-15 and AC-16. Only write access to `~/.cache/gh`,
   when proven necessary, is permitted; the pnpm store, mise installations and credentials stay unwritable.
   Test: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-8** — Supply chain settings and `verifyDepsBeforeRun: error` stay intact; a
@@ -150,6 +169,11 @@ is the auth method from `GIT_CONFIG_PARAMETERS`, which the runner clears. The ad
   contains no assignment to `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*` or `GIT_CONFIG_VALUE_*` (also
   not as a temporary assignment before a command), no `git -c` and no `--config-env`; `GIT_CONFIG_NOSYSTEM=1` stays. The existing runner tests stay green unchanged.
   Test: `test/scripts/runner-remote-melding.test.ts`
+- **claude-sandbox-werkstraat/AC-15** — Given `.claude/settings.json` and `starter/.claude/settings.json`, then
+  `permissions.deny` of each holds `Read(.env)`, `Read(.env.*)`, `Read(**/.env)` and `Read(**/.env.*)`; one missing line in one of
+  the two files fails. Test: `test/rails/sandbox-settings.test.ts`
+- **claude-sandbox-werkstraat/AC-16** — Given the same two files, then `sandbox.filesystem.allowRead` of each is exactly
+  `["./**/.env.example"]`: no other name and no whole folder. Test: `test/rails/sandbox-settings.test.ts`
 
 ## Edge cases
 
@@ -164,6 +188,7 @@ is the auth method from `GIT_CONFIG_PARAMETERS`, which the runner clears. The ad
 | Runner command with a pipe or another non-bare form | may stay in the sandbox; the message of AC-13 names the bare form | n/a |
 | Remote read hangs | stopped after 30 s; the same message as AC-13 | n/a |
 | Sha missing locally after a successful read | existing message with `git fetch origin main` | n/a |
+| Tracked `.env.<x>` in a subfolder, other than `.env.example` | hidden in the sandbox, git reports it as changed; in the template `hidden-names` refuses the name | n/a |
 
 ## Also affects
 
@@ -183,6 +208,13 @@ and `docs/operations/runner-invoer.md` (paragraph about the base: the supplement
 stay true. `.claude/hooks/laden.mjs` and `rails/hooks/lib/runner-authority.mjs`: no change. The PR closes #658 (section
 `## Leerpunt` in the PR body). `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` and
 permission tests: n/a — no database, route or permission.
+
+AC-15 and AC-16: the two settings files. Existing tests that change, reason this section (R-TEST-02):
+`test/rails/sandbox-settings.test.ts` (exact `allowRead`, the four refusals, both settings files, and its comment on how a bare
+name matches), `test/rails/hidden-names.test.ts` (`SAMPLES`: `a/b/.env` and `a/.env.local` for the new refusals) and
+`test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` (`deny` in the same order, and `allowRead`). No change:
+`scripts/kit/hidden-names.mjs`, which stays stricter than the sandbox for a `.env.example` below the root. Docs:
+`docs/operations/sandbox-bewijs.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
 
 ## Out of scope
 
@@ -210,6 +242,10 @@ that trial, no mocked replacement or skipping of checks.
 AC-13 and AC-14: a separate tester first writes the unit tests under `test/scripts/`, with real git and the real runner
 (red for AC-13; AC-14 is a regression pin). Because the PR changes host code, `test:db` and `ui:check` get their evidence via
 the throwaway CI and `pnpm pr:verify` (R-RUNNER-03).
+
+AC-15 and AC-16: the tester first extends the settings tests (red on the current files), then the two settings files change.
+These tests cover the settings, not the behaviour of the sandbox: that is the measurement above, repeated in a new session
+after landing, because a session reads its settings at the start. Record the result in `docs/operations/sandbox-bewijs.md`.
 
 ## Open questions
 
