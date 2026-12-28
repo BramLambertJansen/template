@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { jobLines } from '../../scripts/kit/ci-cause.mjs';
-import { bewaardPad, draaiNode, nieuweWerkmap, overgebleven, type Uitslag, type Werkmap } from './proef-fixture';
+import { bewaardPad, draaiNode, nieuweWerkmap, overgebleven, ROOT, type Uitslag, type Werkmap } from './proef-fixture';
 import {
   LOG_PROBE,
   maakBron,
@@ -162,6 +163,10 @@ describe('old-app-route-removed/AC-7: the linked node_modules is what an app ins
     expect(Object.keys(starter).length).toBeGreaterThan(30);
     // A package of the template alone would resolve in the trial through the link, and be missing in an app.
     expect(starter).toEqual(versions('package.json'));
+    // The lockfile of the template goes along unchanged, so the indirect versions are the same too.
+    const manifest: unknown = JSON.parse(readFileSync(path.join(ROOT, '.kit/starter.json'), 'utf8'));
+    expect(z.object({ rootFiles: z.array(z.string()) }).parse(manifest).rootFiles).toContain('pnpm-lock.yaml');
+    expect(existsSync(path.join(ROOT, 'starter/pnpm-lock.yaml'))).toBe(false);
   });
 });
 

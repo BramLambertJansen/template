@@ -103,7 +103,7 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 ### How the trial works (PR 1)
 
 1. Stop as today when `node_modules` is missing. `.claude/gates.json` is no longer read, and there is no branch "in an app".
-2. Make the folder with the prefix `new-resource-` and call `assemble(<folder>, { trial: true, repo: <source> })`. It reads the files on disk, so uncommitted work takes part.
+2. Make the folder with the prefix `new-resource-` and call `assemble(<folder>, { trial: true, repo: <source> })`. It reads the files on disk, so uncommitted work takes part. Files that git ignores and that lie in a folder of the manifest are copied too; CI has a clean checkout, so there are none.
 3. Link `node_modules`, `git init`, commit, and point `origin/main` at that commit: `check:migrations` compares with it. The link to the history of the source (lesson #363) goes with the only test that needed it.
 4. Run `genereer` as it is, then the scripts of AC-5 with `script()`. The cleanup, the signals, `--bewaar`, the clean git environment and "never `pnpm`" stay as in een-proefkopie/AC-7 and AC-8.
 5. In `ci.yml` only comments change: "app:init" becomes "the assembled starter". `fetch-depth: 0` stays (ci-in-delen/AC-6), and so does the docs-only lane.
