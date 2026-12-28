@@ -17,7 +17,7 @@ import {
 } from '../../scripts/kit/new-resource.mjs';
 
 // pnpm new:resource (ADR 0047): name, phases, roles, refusing without writing, gate changes that can be set with Edit,
-// the route tree without Vite and the file plan in docs/gouden-pad.md. That the output passes gate:fast is proven by
+// the route tree without Vite and the file plan in docs/gouden-pad.md. That the output passes the fast checks of the starter is proven by
 // check:new-resource (OV-7).
 
 // The files that phase 2 reads, in a temporary directory: the real repo stays untouched.

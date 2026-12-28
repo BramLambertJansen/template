@@ -9,7 +9,7 @@
 // Neither does it write test/security/app/resources.ts (spec security-suite, PR 4): it prints the declaration (APP_ROUTES
 // and APP_RESOURCES, samples as INVULLEN) and the tester takes it over and fills in the samples. The same holds for the
 // lines of APP_ORACLE in test/security/app/oracle.ts (spec suite-volgt-contract): printed, not written.
-// Templates in scripts/kit/templates/; check:new-resource proves that the output passes gate:fast (OV-7).
+// Templates in scripts/kit/templates/; check:new-resource proves that the output passes the fast checks of the starter (OV-7, ADR 0133).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';

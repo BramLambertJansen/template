@@ -81,8 +81,8 @@ n/a — no external service.
    `fail-fast: false`, and `fetch-depth: 0` in every part (check:migrations, ratchet and the copy read the history). The cage step is in every part (the cage tests can fall in either half). `pnpm build`,
    `pnpm check:docs-drift` and `pnpm leespad` (with `if: always()`) are only in part `checks`. Job `gate-fast` is named
    `gate:fast`, with `needs: gate-fast-part`, `if: always()` and red unless the result is `success`.
-3. **check:new-resource.** `pnpm check:new-resource --deel <naam>` makes its own copy, runs `app:init` in the template,
-   then the generator, then the chosen part of the suite (same names as step 1). Without `--deel` everything, as now. In CI a
+3. **check:new-resource.** `pnpm check:new-resource --deel <naam>` makes its own copy, the assembled starter (ADR 0133), runs
+   the generator, then the chosen part of the fast checks of the starter (same names as step 1). Without `--deel` everything, as now. In CI a
    matrix job `check-new-resource-part` with name `check:new-resource (${{ matrix.deel }})` and a summarizing job
    `check:new-resource`, as in step 2.
 4. **ui:check** (the revision of 2026-12-03 is withdrawn, see above). An environment variable `UI_DEEL` (`1/2` or `2/2`)
@@ -132,7 +132,7 @@ n/a — no external service.
 | A new fast gate in the registry | falls automatically into part `checks` (AC-1 stays green) | n/a |
 | A new test file | `vitest --shard` distributes it; AC-2 stays green | n/a |
 | A test that only passes after another one in the same process | Vitest already isolates files; such a test now also fails locally with `vitest related` | n/a |
-| In an app | the same parts and names; the ruleset of the app does not change | n/a |
+| In an app | the starter has its own CI (`starter/github/workflows/ci.yml`), without `check:new-resource` (ADR 0133) | n/a |
 
 ## Also affects
 
