@@ -60,14 +60,15 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   says, in the update PR. Keep what the check protected: `wx` instead of the check where an existing file must stay, `O_NOFOLLOW` where a
   symlink was refused. Recording a report is no way out: `eslint-suppressions.json` is a kit file, `check:kit` is red
   when an app changes it, and the next update replaces it.
-- To pick a language: add `export const APP_LANGUAGE: UiLanguage = 'nl'` (or `'en'`) to `src/shared/app.ts` (type from
+- Name the language of the app in the update PR, also when it stays Dutch: the update adds `src/shared/app.test.ts` and
+  `src/web/copy/app-language.test.ts`, which are red until this is done. Add `export const APP_LANGUAGE: UiLanguage = 'nl'` to `src/shared/app.ts` (type from
   `src/core/shared/language.ts`); in `src/web/copy/ui.ts` lay your words over `accountTextSets[APP_LANGUAGE]` instead
   of the imported `accountTexts`, and in `src/web/copy/errors.ts` over `coreErrorTextSets[APP_LANGUAGE]` instead of the
   imported `coreErrorTexts`; in `src/web/main.tsx` wrap the tree in
-  `<UiLanguageProvider locale={UI_LOCALES[APP_LANGUAGE]} texts={uiTextSets[APP_LANGUAGE]}>`. Without these steps the app
-  keeps the default set, Dutch for now. The screens of the app itself are not translated by this.
+  `<UiLanguageProvider locale={UI_LOCALES[APP_LANGUAGE]} texts={uiTextSets[APP_LANGUAGE]}>` (from
+  `src/core/web/ui/ui-language.tsx`, `src/core/shared/language.ts` and `src/core/web/copy/ui.ts`). With `'nl'` nothing changes on the screen.
 - Do not pick `'en'` for a finished app yet: the kit texts turn English, but validation messages, mails and the screens
-  of the app stay Dutch until parts B and C.
+  of the app stay Dutch until parts B and C, and browser tests of the kit look for Dutch words.
 - The entry bundle grows by about 3 kB, because both sets ship. `src/web/bundle-budget.ts` belongs to the app: if
   `test/ui/bundle-budget.test.ts` turns red on `entry`, raise the number there (the template: 175 to 178).
 
