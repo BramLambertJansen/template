@@ -120,7 +120,7 @@ A spelling of `to-file` counts only when no letter, digit, `_` or `-` follows. E
 
 ### The texts of the app (binding)
 
-`starter/AGENTS.md`, "Hard rules", which every session and agent of an app loads, gets this directly under the rule on `src/core` (not `starter/.claude/repo.md`: that file is at its limit of 2,048 bytes, shared-skills/AC-5). The form in full is in the line that `lint` prints. To stay within the 10,900 bytes of the loaded files (app-extensions/AC-4), `starter/CLAUDE.kit.md` says once instead of twice that GitHub does not enforce the owner boundary; no rule goes:
+`starter/AGENTS.md`, "Hard rules", which every session and agent of an app loads, gets this directly under the rule on `src/core` (not `starter/.claude/repo.md`: that file is at its limit of 2,048 bytes, shared-skills/AC-5). The form in full is in the line that `lint` prints. To stay within the 10,900 bytes of the loaded files (app-extensions/AC-4), `starter/CLAUDE.kit.md` points to `starter/AGENTS.md` for the text that GitHub does not enforce the owner boundary; no rule goes:
 
 ```text
 - A workaround for a problem of the kit carries the comment `kit-lesson: #<nr>` above it, or `kit-lesson: to-file` while unfiled, and leaves with it (`package.json`: in `keywords`).
