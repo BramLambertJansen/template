@@ -4,7 +4,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { DELEN, deel, deelUitArgs, gateFast, snelleGates } from '../../scripts/kit/gate-fast.mjs';
-import { CHECK, draaiNode, maakBron, nieuweWerkmap } from '../scripts/proef-fixture';
+import { CHECK, draaiNode, nieuweWerkmap } from '../scripts/proef-fixture';
+import { maakBron } from '../scripts/trial-fixture'; // CHANGED (old-app-route-removed): a source that assembles
 import { expectAbsent } from '../support/absence';
 import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 import { expandAliases } from './workflow-text.ts';
@@ -46,8 +47,10 @@ describe('ci-in-delen/AC-1: the shards cover exactly snelleGates()', () => {
 
   test('ci-in-delen/AC-1 check:new-resource uses the same shard definition', () => {
     const bron = readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8');
-    expect(bron).toContain("import { DELEN, deelUitArgs, snelleGates } from './gate-fast.mjs';");
-    expect(bron).toContain('keuze?.deel?.scripts ?? snelleGates()');
+    // CHANGED (old-app-route-removed, ADR 0133): the scripts are those of the starter, no longer snelleGates(); the
+    // shard names and the choice still come from gate-fast.mjs. What each part runs: old-app-route-removed/AC-6.
+    const names = /import \{([^}]*)\} from '\.\/gate-fast\.mjs';/.exec(bron)?.[1] ?? '';
+    expect(names.split(',').map((name) => name.trim())).toEqual(expect.arrayContaining(['DELEN', 'deelUitArgs']));
   });
 });
 
@@ -266,8 +269,9 @@ describe('ci-in-delen/AC-6: a shard in the copy of check:new-resource', () => {
     const r = draaiDeel('test-1', { lint: 'node probe/rood.mjs', 'test:unit': 'node probe/args.mjs' });
     expect(r.code, r.alles).toBe(0);
     expect(r.stdout).toContain('argumenten: --shard=1/2');
+    // CHANGED (old-app-route-removed/AC-6): the last line names the starter.
     expect(r.stdout).toContain(
-      'check:new-resource (test-1): time-entries passes part test-1 of gate:fast after app:init',
+      'check:new-resource (test-1): time-entries passes part test-1 of the fast checks of the starter',
     );
   });
 

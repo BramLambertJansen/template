@@ -64,7 +64,7 @@ n/a — no API route. Exit codes: 0 green, 1 a finding or failure, 2 wrong usage
 
 - `test/scripts/starter-generator.test.ts` — assembling with `assemble(root, { trial: true })` and running the generator there.
 - `test/scripts/proef-fixture.ts` — the small source repo; it gets a small `.kit/starter.json` and `starter/`. See `test/scripts/starter-assemble.test.ts` for the smallest manifest that assembles.
-- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` runs only inside the repo and imports `veld` from `./veld.mjs`: `veld-module.test.ts` forbids a second one.
+- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` runs only inside the repo and imports `veld` from `scripts/kit/veld.mjs`: `test/scripts/veld-module.test.ts` forbids a second one.
 
 ## Acceptance criteria
 
@@ -72,14 +72,14 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 
 **PR 1, the trial copy**
 
-- **old-app-route-removed/AC-1** — Given a small source with a manifest, when the check runs, then the generator and after it every script run once in exactly one copy, in that order. The copy has the `package.json` of `starter/` and `.kit/owned.json`, and has no file that the manifest leaves out. The run ends with exit 0 and `check:new-resource: time-entries passes the fast checks of the starter`. Test: `test/scripts/trial-in-starter.test.ts` (new)
-- **old-app-route-removed/AC-2** — Given a script that needs a file which exists only in the template, then it succeeds in the source, and the check ends with exit 1 and `✗ check:new-resource: <script> fails after new:resource in the starter` (lesson #334). Test: `test/scripts/trial-in-starter.test.ts` (new)
-- **old-app-route-removed/AC-3** — Given a generator step that writes a file which turns a script red, then the check ends with exit 1 and the message of AC-2, and a later script does not run. Test: `test/scripts/trial-in-starter.test.ts` (new)
-- **old-app-route-removed/AC-4** — Given a manifest that names a missing file, then the check ends with exit 1 and `✗ check:new-resource: the starter cannot be assembled: <reason>`; no generator and no script runs, and no copy is left behind. Test: `test/scripts/trial-in-starter.test.ts` (new)
-- **old-app-route-removed/AC-5** — The list of scripts of the trial equals the matrix of job `fast` in `starter/github/workflows/ci.yml`, in both directions, and each is a script in `starter/package.json`. Test: `test/scripts/trial-in-starter.test.ts` (new)
+- **old-app-route-removed/AC-1** — Given a small source with a manifest, when the check runs, then the generator and after it every script run once in exactly one copy, in that order. The copy has the `package.json` of `starter/` and `.kit/owned.json`, and has no file that the manifest leaves out. The run ends with exit 0 and `check:new-resource: time-entries passes the fast checks of the starter`. Test: `test/scripts/trial-in-starter.test.ts`
+- **old-app-route-removed/AC-2** — Given a script that needs a file which exists only in the template, then it succeeds in the source, and the check ends with exit 1 and `✗ check:new-resource: <script> fails after new:resource in the starter` (lesson #334). Test: `test/scripts/trial-in-starter.test.ts`
+- **old-app-route-removed/AC-3** — Given a generator step that writes a file which turns a script red, then the check ends with exit 1 and the message of AC-2, and a later script does not run. Test: `test/scripts/trial-in-starter.test.ts`
+- **old-app-route-removed/AC-4** — Given a manifest that names a missing file, then the check ends with exit 1 and `✗ check:new-resource: the starter cannot be assembled: <reason>`; no generator and no script runs, and no copy is left behind. Test: `test/scripts/trial-in-starter.test.ts`
+- **old-app-route-removed/AC-5** — The list of scripts of the trial equals the matrix of job `fast` in `starter/github/workflows/ci.yml`, in both directions, and each is a script in `starter/package.json`. Test: `test/scripts/trial-in-starter.test.ts`
 - **old-app-route-removed/AC-6** — The part `checks` runs every script of AC-5 except `test:unit`; `test-1` and `test-2` each run one half of `test:unit`. The last line of a green part is `check:new-resource (<part>): time-entries passes part <part> of the fast checks of the starter`. Test: `test/rails/ci-in-delen.test.ts`
-- **old-app-route-removed/AC-14** — Given a red `typecheck` in the trial, then `scripts/kit/ci-cause.mjs` finds the TypeScript errors in the output that the check really wrote (it looks for `: typecheck fails after`). Test: `test/scripts/trial-in-starter.test.ts` (new)
-- **old-app-route-removed/AC-7** — Every package in `starter/package.json` has the same version in `package.json`, so the linked `node_modules` is what an app installs. Test: `test/scripts/trial-in-starter.test.ts` (new)
+- **old-app-route-removed/AC-14** — Given a red `typecheck` in the trial, then `scripts/kit/ci-cause.mjs` finds the TypeScript errors in the output that the check really wrote (it looks for `: typecheck fails after`). Test: `test/scripts/trial-in-starter.test.ts`
+- **old-app-route-removed/AC-7** — Every package in `starter/package.json` has the same version in `package.json`, so the linked `node_modules` is what an app installs. Test: `test/scripts/trial-in-starter.test.ts`
 
 **PR 2, the check of the ruleset**
 

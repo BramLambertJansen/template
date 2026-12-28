@@ -208,7 +208,7 @@ an unpushed session on another machine stays invisible. Unreadable history is an
 Besides isolated fixtures, the app initialisation also has a compatibility trial with the real template files
 (`test/scripts/app-init-template.test.ts`). After initialisation that trial finds the original input in the linked
 Git history. CI fetches the full history for this; nothing is written back to the own checkout.
-`pnpm check:new-resource` (mandatory CI check) runs in one temporary copy first `app:init`, then `new:resource` and then the fast suite, so that a test that only passes in the template turns the template CI red (lesson #334, ADR 0073). In CI that check, like `gate:fast` and `ui:check`, runs in shards side by side; the summarising job keeps the mandatory name and is red when one shard does not pass. On red, read the shard with the error (`gate:fast (test-1)` etc.) and replay it with `--deel` (ADR 0076).
+`pnpm check:new-resource` (mandatory CI check) runs in one temporary copy, the assembled starter, first `new:resource` and then the fast checks of the starter, so that a test that only passes in the template turns the template CI red (lesson #334, ADR 0073, ADR 0133). In CI that check, like `gate:fast` and `ui:check`, runs in shards side by side; the summarising job keeps the mandatory name and is red when one shard does not pass. On red, read the shard with the error (`gate:fast (test-1)` etc.) and replay it with `--deel` (ADR 0076).
 
 ### Routes and mini spec (ADR 0046)
 

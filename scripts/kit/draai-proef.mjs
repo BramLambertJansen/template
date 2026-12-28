@@ -1,69 +1,67 @@
-// The trial in a temporary copy (docs/template/specs/een-proefkopie.md, ADR 0073): in the template first `app:init`,
-// then (with `genereer`) the generator, and after that the fast suite once. So a test that passes only in the template
-// (lesson #334) or generated code that fails gate:fast turns the template CI red instead of the first app.
+// The trial of check:new-resource (docs/template/specs/old-app-route-removed.md, ADR 0133): a temporary copy that is the
+// assembled starter, then (with `genereer`) the generator, and after that the fast checks once. So a test that passes only
+// in the template (lesson #334) or generated code that fails a check turns the template CI red instead of the first app.
 // `check:new-resource` calls `draaiProef` with the real generator; this module itself has no CLI any more (build PR 2 of
 // ADR 0073 removed `check:app-init`). No pnpm, no network, no Docker.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
-import { bijSignaal, git, kopie, ruimOp, script, start } from './proef-kopie.mjs';
+import { bijSignaal, git, ruimOp, script } from './proef-kopie.mjs';
+import { assemble } from './starter-assemble.mjs';
 
 /**
  * @typedef {object} Opties
  * @property {boolean} [bewaar] do not clean up the copy
  * @property {(root: string) => Promise<void>} genereer the generator step
  * @property {string} [naam] the name of the check in the messages
- * @property {string} [onderwerp] what passes gate:fast, in the closing line
+ * @property {string} [onderwerp] what passes the checks, in the closing line
  * @property {string} [deel] the part of the suite (ADR 0076), for the closing line
  * @property {Readonly<Record<string, readonly string[]>>} [args] extra arguments per script, such as `--shard=1/2`
  */
 
 /**
- * @typedef {{ naam: string, onderwerp: string, wat: string, stappen: string, genereer: Opties['genereer'],
+ * @typedef {{ naam: string, onderwerp: string, wat: string, genereer: Opties['genereer'],
  *   args: Readonly<Record<string, readonly string[]>> }} Vorm
  */
 
 /** The only prefix of the copy (spec een-proefkopie AC-8). */
 const PREFIX = 'new-resource-';
 
-/** An app has no `onderhoud` (or `maintenance`) in .claude/gates.json (ADR 0045). */
-function isTemplate(/** @type {string} */ bron) {
-  const gates = nederlandseGates(JSON.parse(readFileSync(path.join(bron, '.claude/gates.json'), 'utf8')));
-  return typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
-}
-
 /**
- * Name and messages; the message for a red gate names the steps that ran in the copy.
+ * Name and messages.
  * @param {Opties} opties
- * @param {boolean} template
  * @returns {Vorm}
  */
-function vorm(opties, template) {
+function vorm(opties) {
   return {
     naam: opties.naam ?? 'check:new-resource',
     onderwerp: opties.onderwerp ?? 'time-entries',
-    wat: opties.deel === undefined ? 'gate:fast' : `part ${opties.deel} of gate:fast`,
-    stappen: template ? 'app:init and new:resource (see lesson #334)' : 'new:resource',
+    wat: opties.deel === undefined ? 'the fast checks' : `part ${opties.deel} of the fast checks`,
     genereer: opties.genereer,
     args: opties.args ?? {},
   };
 }
 
 /**
- * app:init as a CLI (so main() takes part too, with --owner for the widest init), then the state of an app after the init PR.
+ * Fills the empty directory with the assembled starter as a git repo. It reads the files on disk, so uncommitted work
+ * takes part. check:migrations compares with origin/main: the copy before the generator is that base.
+ * @param {string} bron
  * @param {string} doel
  * @param {string} naam
- * @returns {Promise<boolean>}
+ * @returns {boolean} false when the starter cannot be assembled
  */
-async function initialiseer(doel, naam) {
-  git(doel, ['update-ref', 'refs/remotes/template/main', 'HEAD']);
-  const args = ['scripts/kit/app-init.mjs', 'proef-app', 'Proef-app', '--owner', 'proef-eigenaar'];
-  if ((await start(doel, 'node', args)) !== 0) {
-    console.error(`✗ ${naam}: app:init failed in the copy`);
+function vul(bron, doel, naam) {
+  try {
+    assemble(doel, { trial: true, repo: bron });
+  } catch (error) {
+    const reden = error instanceof Error ? error.message : String(error);
+    console.error(`✗ ${naam}: the starter cannot be assembled: ${reden}`);
     return false;
   }
+  symlinkSync(path.resolve(bron, 'node_modules'), path.join(doel, 'node_modules'), 'dir');
+  git(doel, ['init', '-q', '-b', 'main']);
   git(doel, ['add', '-A']);
-  git(doel, ['commit', '-q', '-m', 'chore: rename to proef-app']);
+  git(doel, ['commit', '-q', '-m', 'basis']);
   git(doel, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
   return true;
 }
@@ -86,66 +84,52 @@ async function genereerIn(doel, v) {
 /**
  * @param {string} doel
  * @param {readonly string[]} scripts
- * @param {{ v: Vorm, template: boolean }} context
+ * @param {Vorm} v
  * @returns {Promise<number>}
  */
-async function proefIn(doel, scripts, { v, template }) {
-  if (template && !(await initialiseer(doel, v.naam))) return 1;
+async function proefIn(doel, scripts, v) {
   if (!(await genereerIn(doel, v))) return 1;
   for (const naam of scripts) {
     try {
       await script(doel, naam, v.args[naam] ?? []);
     } catch (error) {
       if (error instanceof Error) console.error(error.message);
-      console.error(`✗ ${v.naam}: ${naam} fails after ${v.stappen}`);
+      console.error(`✗ ${v.naam}: ${naam} fails after new:resource in the starter`);
       return 1;
     }
   }
-  console.log(`${v.naam}: ${v.onderwerp} passes ${v.wat}${template ? ' after app:init' : ''}`);
   return 0;
 }
 
 /**
- * Stops before copying: no gates.json or no node_modules.
  * @param {string} bron
- * @param {Opties} opties
- * @returns {{ code: number } | { template: boolean }}
- */
-function voorcontrole(bron, opties) {
-  const naam = opties.naam ?? 'check:new-resource';
-  if (!existsSync(path.join(bron, '.claude/gates.json'))) {
-    console.error(`✗ ${naam}: .claude/gates.json is missing`);
-    return { code: 1 };
-  }
-  const template = isTemplate(bron);
-  if (!existsSync(path.join(bron, 'node_modules'))) {
-    console.error(`✗ ${naam}: node_modules is missing; run pnpm install first`);
-    return { code: 1 };
-  }
-  return { template };
-}
-
-/**
- * @param {string} bron
- * @param {readonly string[]} scripts the scripts from package.json that run after init and generator
+ * @param {readonly string[]} scripts the scripts of the starter's package.json that run after the generator
  * @param {Opties} opties
  * @returns {Promise<number>} exit code
  */
 export async function draaiProef(bron, scripts, opties) {
-  const controle = voorcontrole(bron, opties);
-  if ('code' in controle) return controle.code;
-  const v = vorm(opties, controle.template);
-  const bewaar = opties.bewaar === true;
+  const v = vorm(opties);
+  if (!existsSync(path.join(bron, 'node_modules'))) {
+    console.error(`✗ ${v.naam}: node_modules is missing; run pnpm install first`);
+    return 1;
+  }
+  let bewaar = opties.bewaar === true;
   const signaal = bijSignaal(PREFIX, bewaar);
   /** @type {string | undefined} */
   let doel;
+  let code = 1;
   try {
-    doel = kopie(bron, PREFIX);
+    doel = mkdtempSync(path.join(tmpdir(), PREFIX));
     signaal.zet(doel);
-    return await proefIn(doel, scripts, { v, template: controle.template });
+    if (vul(bron, doel, v.naam)) code = await proefIn(doel, scripts, v);
+    // Half a copy is nothing to look into: it goes, also with --bewaar.
+    else bewaar = false;
   } finally {
     signaal.ontkoppel();
     if (doel !== undefined && bewaar) console.log(`${v.naam}: kopie bewaard in ${doel}`);
     else if (doel !== undefined) ruimOp(doel, PREFIX);
   }
+  // Last, so a truncated or kept run still ends on the verdict.
+  if (code === 0) console.log(`${v.naam}: ${v.onderwerp} passes ${v.wat} of the starter`);
+  return code;
 }

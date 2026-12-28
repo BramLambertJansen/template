@@ -149,7 +149,6 @@
     "scripts/kit/check-schillen.mjs": ["een", "gouden", "pad", "schil", "schillen", "twee", "tweede"],
     "scripts/kit/check-toolchain.mjs": ["achterstand", "of", "volgende"],
     "scripts/kit/codeowners.mjs": ["goedkeurders", "schrijf"],
-    "scripts/kit/draai-proef.mjs": ["onderhoud"],
     "scripts/kit/feiten-secties.mjs": [
       "componenten",
       "door",

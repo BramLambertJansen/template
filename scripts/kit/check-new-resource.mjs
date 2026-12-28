@@ -1,18 +1,30 @@
-// check:new-resource (ADR 0047 point 9, ADR 0073): code from `pnpm new:resource` passes gate:fast, in the template after
-// `app:init`. One temporary copy (draaiProef in draai-proef.mjs): in the template first app:init, then both phases of the
-// generator with a fixed name and the gate changes as the main session makes them with Edit, then the fast suite once.
+// check:new-resource (ADR 0047 point 9, ADR 0073, ADR 0133): code from `pnpm new:resource` passes the fast checks of the
+// starter. One temporary copy that is the assembled starter (draaiProef in draai-proef.mjs): both phases of the generator
+// with a fixed name and the gate changes as the main session makes them with Edit, then the fast checks once.
 // A next generator joins here, without its own job (ADR 0073 point 4). Takes minutes: own job in CI, not in gate:fast.
-// gate:slow is left out on purpose: check-policies fails until the tester writes the pgTAP tests.
+// The database and browser checks are left out on purpose: check-policies fails until the tester writes the pgTAP tests.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { conceptOf, dutchFlags, escape } from '../../rails/hooks/lib/bilingual.mjs';
-import { DELEN, deelUitArgs, snelleGates } from './gate-fast.mjs';
+import { DELEN, deel, deelUitArgs } from './gate-fast.mjs';
 import { pasToe, plan, schrijf } from './new-resource.mjs';
 import { draaiProef } from './draai-proef.mjs';
 import { start } from './proef-kopie.mjs';
 
-// With a hyphen, so the derivation of table, camel and PascalCase names goes through gate:fast too.
+// With a hyphen, so the derivation of table, camel and PascalCase names goes through the checks too.
 const NAAM = 'time-entries';
+// The checks of job `fast` in starter/github/workflows/ci.yml; a test holds the two lists equal.
+const STARTER_CHECKS = [
+  'format:check',
+  'lint',
+  'typecheck',
+  'build',
+  'test:unit',
+  'check:secdef',
+  'check:catalogus',
+  'check:migrations',
+  'check:layers',
+];
 const ROLLEN = ['user', 'admin'];
 
 /** @param {string} cwd @param {string} commando @param {readonly string[]} args */
@@ -81,7 +93,7 @@ export function keepsCopy(args) {
 }
 
 if (import.meta.main) {
-  // `--deel` (ADR 0076): every shard makes its own copy with init and generator, and runs its part of the suite.
+  // `--deel` (ADR 0076): every shard makes its own copy with the generator, and runs its part of the checks.
   const argv = dutchArgs(process.argv.slice(2));
   const keuze = deelUitArgs(argv, 'check-new-resource.mjs');
   if (keuze !== null && keuze.deel === null) {
@@ -90,11 +102,12 @@ if (import.meta.main) {
     );
     process.exit(1);
   }
-  process.exitCode = await draaiProef(process.cwd(), keuze?.deel?.scripts ?? snelleGates(), {
+  const part = keuze === null ? null : deel(keuze.naam, STARTER_CHECKS);
+  process.exitCode = await draaiProef(process.cwd(), part?.scripts ?? STARTER_CHECKS, {
     bewaar: keepsCopy(argv),
     genereer,
     naam: keuze === null ? 'check:new-resource' : `check:new-resource (${keuze.naam})`,
     onderwerp: NAAM,
-    ...(keuze === null || keuze.deel === null ? {} : { deel: keuze.naam, args: keuze.deel.args }),
+    ...(keuze === null || part === null ? {} : { deel: keuze.naam, args: part.args }),
   });
 }

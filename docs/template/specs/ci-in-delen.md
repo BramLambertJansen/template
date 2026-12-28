@@ -66,8 +66,8 @@ n/a — no external service.
 - All visible text verbatim:
   - unknown part: `✗ gate:fast: unknown shard <name>; pick checks, test-1 or test-2`
   - final line per part of gate:fast: `✓ gate:fast (<deel>) green` or `✗ gate:fast (<deel>) red: <scripts>`
-  - final line per part of check:new-resource: `check:new-resource (<deel>): time-entries passes part <deel> of gate:fast after app:init`
-    (in an app without `after app:init`)
+  - final line per part of check:new-resource: `check:new-resource (<deel>): time-entries passes part <deel> of the fast checks of the starter`
+    (ADR 0133)
   - summary red: `::error title=<check>::a part of <check> is <uitslag>`
 - Focus order and keyboard: n/a, no UI.
 
@@ -142,7 +142,7 @@ n/a — no external service.
 - Tests: new for AC-1 to AC-8; `test/rails/gate-slow-ci.test.ts` and `test/scripts/github-ruleset.test.ts` get the
   new matrix and the broader exception; `test/scripts/een-proefkopie.test.ts` (the run step moves to the
   matrix job), `test/rails/meting-stuurt.test.ts` (`pnpm leespad` is in `gate-fast-part`) and the contract comment in
-  `test/scripts/check-app-init.test.ts` (existing tests changed because this spec changes the behaviour, with the reason in the PR).
+  `test/scripts/check-app-init.test.ts` (withdrawn) (existing tests changed because this spec changes the behaviour, with the reason in the PR).
 - Revision marker (R-CI-05): ADR 0073 point 1 (in this decision PR); spec `samenhang-checks-rollen` AC-1 (in the build PR,
   because a built spec only changes together with code, ADR 0062).
 - Docs: `docs/operations/agent-doorloop.md` (reading the CI result per part), `docs/operations/testuitvoering.md`, `CHANGELOG.md`.

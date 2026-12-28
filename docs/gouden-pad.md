@@ -53,8 +53,8 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
    `src/api/routes/files.ts` (`startFileRoute`): `tx.insert()` of Drizzle names every column, also `owner_id`, so the database refuses
    it and the route answers 403 `FORBIDDEN`. The steps below then apply per file.
 
-`pnpm check:new-resource` proves in a temporary copy that the output passes `pnpm gate:fast`, in the template after `app:init`
-(its own job in CI, not in every `gate:fast`; ADR 0073). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
+`pnpm check:new-resource` proves in a temporary copy of the assembled starter that the output passes the fast checks of the
+starter (its own job in CI, not in every `gate:fast`; ADR 0073, ADR 0133; `scripts/kit/draai-proef.mjs:1`). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
 (ADR 0047 point 8–9).
 
 ## Padparameters en foutvolgorde
