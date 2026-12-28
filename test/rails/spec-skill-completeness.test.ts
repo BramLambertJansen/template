@@ -33,32 +33,41 @@ test('the closing check of the skill spec holds a list derived from that proof t
   expect(derived).toMatch(/\bsame\b/i);
 });
 
-describe('the skill spec on a criterion that refuses something (lesson #1890)', () => {
-  const skill = readFileSync(SKILL, 'utf8');
-  const rule = /^ {3}- (an AC that refuses[^\n]*#1890\);)$/m.exec(skill)?.[1] ?? '';
+const REFUSAL_FILES = ['.claude/skills/spec/SKILL.md', 'starter/.claude/skills/spec/SKILL.md'];
 
-  test('the skill spec asks for the whole class or what alone is allowed, never the list of the request', () => {
+describe.each(REFUSAL_FILES)('a criterion that refuses something, in %s (lesson #1890)', (file) => {
+  const skill = readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8');
+  const rule = /^ {3}- (an AC that refuses something [^\n]*;)$/m.exec(skill)?.[1] ?? '';
+
+  test('the skill spec asks for the whole class or what alone is allowed, and reads the forms of the request as examples', () => {
     expect(rule).toContain('names the whole class');
     expect(rule).toContain('or what alone is allowed');
-    expect(rule).toContain('are examples, never the list');
+    expect(rule).toContain('are examples, unless the owner says the list is complete');
   });
 
-  test('the skill spec refuses a form that the request left out, or puts it to the owner with the wider class as recommendation', () => {
+  test('the skill spec refuses what is clearly the same thing, and asks the owner about a class that also stops harmless input', () => {
+    expect(rule).toContain('What is clearly the same thing is refused too');
     expect(rule).toContain(
-      'is refused too, or goes to the owner as an open question with that wider class as the `Recommendation:`',
+      'a class that also stops harmless input names that input and goes to the owner as an open question with a `Recommendation:`',
     );
   });
 
-  test('the skill spec asks for a comparison with the other program that reads the input, before the build', () => {
+  test('the skill spec asks for a test before the code that compares the refusal with the other program that reads the input', () => {
     expect(rule).toMatch(
-      /Another program reads the same input[^:]*: the Test plan compares both on generated input before the build/,
+      /Another program reads the same input[^:]*: a test, written before the code, gives generated input to the refusal and to that program and compares the answers/,
     );
   });
 
   test('the brief follows the same rule for a line that refuses something', () => {
     const brief = skill.split('\n## Brief (full)\n')[1]?.split('\n## Spec (ultra)\n')[0] ?? '';
-    expect(brief).toMatch(
-      /^- A line that refuses something follows the same rule as on ultra: the whole class, or what alone is allowed \(step 6\)\.$/m,
-    );
+    const line = /^- A line that refuses something [^\n]*$/m.exec(brief)?.[0] ?? '';
+    expect(line).toContain('names the whole class or what alone is allowed, as in step 6');
+    expect(line).toContain('ask the owner before the build');
+    expect(line).toContain('is a "Done when" line of its own');
   });
+});
+
+test('the skill spec of the template puts the limits of the role gate before the wider class', () => {
+  const rule = /^ {3}- an AC that refuses something [^\n]*$/m.exec(readFileSync(SKILL, 'utf8'))?.[0] ?? '';
+  expect(rule).toContain('For the role gate R-ROLE-10 and R-ROLE-11 go first');
 });

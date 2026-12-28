@@ -39,7 +39,7 @@ Rules, for the writer and the reviewer:
   text verbatim. What applies gets a line that can fail; two code paths are two lines (lesson #1553). Each line is one `- ` item with its own test, and the test title is the criterion, literally (a prefix `<name>: ` may stand before it): on full the tests are the only record, and `pnpm check:brief` compares them.
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that
   changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
-- A line that refuses something follows the same rule as on ultra: the whole class, or what alone is allowed (step 6).
+- A line that refuses something names the whole class or what alone is allowed, as in step 6. It may also stop harmless input: ask the owner before the build. The comparison with another program is a "Done when" line of its own.
 - "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.
 - A change of behavior on a screen has at least one "Done when" line whose test is in `e2e/`, so the browser test is there before the review.
 - "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e (lesson #1102).
@@ -92,7 +92,7 @@ Steps:
    - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it (PR #1706);
    - pre-steps preserve role and MFA errors. Test combined errors against the expected code;
    - each AC can fail. Its `Test:` file names its ID (`pnpm ratchet`, ac-toets); an AC over two code paths is two ACs (lesson #1553), and a testable rule under "Edge cases" is an AC too (lesson #1149);
-   - an AC that refuses something names the whole class ("anything a mail program makes a link of") or what alone is allowed. The forms in the request are examples, never the list: one that is left out is refused too, or goes to the owner as an open question with that wider class as the `Recommendation:`. Another program reads the same input (a shell, git, a mail program): the Test plan compares both on generated input before the build (lesson #1890);
+   - an AC that refuses something names the whole class ("anything a mail program makes a link of") or what alone is allowed. The forms in the request are examples, unless the owner says the list is complete. What is clearly the same thing is refused too; a class that also stops harmless input names that input and goes to the owner as an open question with a `Recommendation:`. Another program reads the same input (a shell, git, a mail program): a test, written before the code, gives generated input to the refusal and to that program and compares the answers. For the role gate R-ROLE-10 and R-ROLE-11 go first (lesson #1890);
    - an AC that a scan or generated list finds every X gets a second AC with evidence from outside that scan: a list made independently (an audit, another parser), frozen as a fixture, of which the scan finds each item in its own form, not as part of another entry, or a named exception list holds it; a list derived from that fixture gets the same AC (lesson #1145);
    - flag any AC that expands a skill's `allowed-tools`. Claude Code auto mode can refuse this even with chat approval.
      Before building, confirm with the owner who can edit the frontmatter (lesson #1537);
