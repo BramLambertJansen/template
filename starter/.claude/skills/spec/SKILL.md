@@ -9,7 +9,7 @@ Also read `docs/app-skills/spec.md` with your first reads: what this app adds to
 
 All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec**. A lite fix gets neither. In doubt the higher route. Read `src/shared/permissions.ts`, `src/shared/errors.ts` and `db/schema.snapshot.sql` for existing names.
 
-Before this comes the skill `intake`: the main session starts there and comes here after the yes on the plan card; a subagent skips it.
+Before this comes the skill `intake`; a subagent skips it. Main session: no plan card in a message of yours yet? Write the full card now, as text in this response, before any other step. Then wait for the yes, or go on when a ready ticket is the yes (`intake`).
 
 ## Brief (full)
 

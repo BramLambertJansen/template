@@ -121,7 +121,7 @@ report opens with the card. In any doubt about one of the four: wait. Stop rules
   `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-8** — In the skill `## Sources` names both sources by their id, `supermatt` and `mattpocock-skills`, and the path of the notices, which hold licence and holders (skill-size-credit/AC-11). Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
-  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it; `starter/CLAUDE.kit.md` lists it. Test: `test/rails/intake-docs.test.ts`
+  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it, and there also one line that has the main session write a missing full card first, before any other step; `starter/CLAUDE.kit.md` lists it. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
   names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86` (withdrawn),
