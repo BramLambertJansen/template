@@ -52,7 +52,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
    The PR description holds one line `Route: <lite|full|ultra>: <reason>`. `pnpm pr:merge` refuses a PR on ultra and one without that line (spec minimum-route).
 6. **Every build request starts with an intake that ends with a plan card** (spec intake). On lite the agent shows the card and goes on; on full
    and ultra it waits for a yes, the one exception to "no confirmation for allowed work". A complete assignment to run without the owner is
-   that yes. The user may raise the route, never below the minimum, except the way down of R-WORK-03. A yes is about the plan and never gives the right to land.
+   that yes, and so is, on full only, the user's own request to build a worked-out ticket or issue that leaves nothing to choose. The user may raise the route, never below the minimum, except the way down of R-WORK-03. A yes is about the plan and never gives the right to land.
 
 ## Alternatives
 
