@@ -1,10 +1,10 @@
 import type { UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { ApiError } from '../lib/api-client.ts';
 import { Button } from './button.tsx';
 import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 interface AsyncViewProps<Data> {
   readonly query: UseQueryResult<Data> | UseInfiniteQueryResult<Data>;
@@ -35,6 +35,7 @@ function useNextPageFailed<Data>(query: AsyncViewProps<Data>['query']): boolean 
 
 function NextPageError<Data>({ query }: { readonly query: AsyncViewProps<Data>['query'] }) {
   const errorText = useErrorText();
+  const uiTexts = useUiTexts();
   if (!('fetchNextPage' in query)) return null;
   return (
     <div role="alert" className="flex flex-col items-start gap-2">
@@ -52,6 +53,7 @@ function NextPageError<Data>({ query }: { readonly query: AsyncViewProps<Data>['
 // A failed background refresh without the prop refresh: a notice above the content, which stays mounted.
 function RefreshError<Data>({ query }: { readonly query: AsyncViewProps<Data>['query'] }) {
   const errorText = useErrorText();
+  const uiTexts = useUiTexts();
   return (
     <div role="alert" className="flex flex-col items-start gap-2">
       <p className="text-sm text-destructive">
@@ -78,6 +80,7 @@ function RefreshStatus<Data>({
   readonly nextPage: boolean;
 }) {
   const errorText = useErrorText();
+  const uiTexts = useUiTexts();
   return (
     <div className="flex flex-col items-start gap-2">
       <p role="status" className="text-sm text-muted-foreground">
@@ -110,15 +113,9 @@ function retainsData<Data>(query: AsyncViewProps<Data>['query']): boolean {
 }
 
 // Loading, error, empty and data in one place (framework §5): features never read isLoading or isError themselves.
-export function AsyncView<Data>({
-  query,
-  isEmpty,
-  emptyText = uiTexts.empty,
-  emptyContent,
-  refresh,
-  children,
-}: AsyncViewProps<Data>) {
+export function AsyncView<Data>({ query, isEmpty, emptyText, emptyContent, refresh, children }: AsyncViewProps<Data>) {
   const errorText = useErrorText();
+  const uiTexts = useUiTexts();
   const nextPage = useNextPageFailed(query);
   if (query.isPending) {
     return (
@@ -148,7 +145,7 @@ export function AsyncView<Data>({
         <RefreshError query={query} />
       ) : null}
       {isEmpty?.(query.data) === true
-        ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText}</p>)
+        ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText ?? uiTexts.empty}</p>)
         : children(query.data)}
       {nextPage && refresh === undefined ? <NextPageError query={query} /> : null}
     </>

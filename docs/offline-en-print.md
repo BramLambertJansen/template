@@ -18,7 +18,7 @@ events `online` and `offline` of `window`; no request goes to the server. After 
 
 The notice has `role="status"` (read out politely), is not a Tab stop and does not move the focus. The colors come
 from the recipe of Notice (`noticeVariants` in `src/core/web/ui/notice.tsx`, tones `warning` and `success`); the texts
-are in `uiTexts` (`src/core/web/copy/ui.ts`).
+come from `useUiTexts()` (the sets `src/core/web/copy/ui.en.ts` and `ui.nl.ts`).
 
 The frame under every shell (`ShellFrame` in `src/core/web/ui/shell-frame.tsx`) already renders the notice once,
 between the top bar and `main`, in the normal flow: it pushes the content down and covers nothing. So do not place

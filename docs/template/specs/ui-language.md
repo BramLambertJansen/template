@@ -153,23 +153,23 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 - **ui-language/AC-1** — `src/shared/app.ts` exports `APP_LANGUAGE` typed `UiLanguage`, and its value is a member of
   `UI_LANGUAGES` (`'en'`, `'nl'`); the test does not pin which one, so an app may pick either. Toets:
-  `src/shared/app.test.ts` (nieuw)
+  `src/shared/app.test.ts`
 - **ui-language/AC-2** — For every pair of language files of "Hergebruik en UX" point 2 that exists (each deel adds its
   own) the Dutch set has exactly the key tree of the English set, every leaf is a non-empty string or a function with the same
   number of parameters, and calling it with sample values gives a non-empty string; a fixture with a missing key and one
   with an extra key make the comparison fail. One test outside `src`, because no layer may import all the sets. Toets:
-  `test/ui/language-sets.test.ts` (nieuw)
+  `test/ui/language-sets.test.ts`
 - **ui-language/AC-3** — A core component without a provider shows the text of the set of `DEFAULT_UI_LANGUAGE`; inside
   `UiLanguageProvider` with the English set it shows the English text, with the Dutch set the Dutch one, and with a set
   of its own (a third language) that text; a prop that replaces the word still wins (tested on the dialog close label and
-  the copy button, compared with the sets, not with literals). Toets: `src/core/web/ui/ui-language.test.tsx` (nieuw)
+  the copy button, compared with the sets, not with literals). Toets: `src/core/web/ui/ui-language.test.tsx`
 - **ui-language/AC-12** — When the provider gets another set and locale, the same mounted component shows the new text,
   and a component that formats (`RelativeTime`) and the search in `Combobox` follow the new locale. Toets:
-  `src/core/web/ui/ui-language.test.tsx` (nieuw)
+  `src/core/web/ui/ui-language.test.tsx`
 - **ui-language/AC-13** — `UiLanguageProvider` sets `document.documentElement.lang` to its locale, and to the new one
-  when it changes. Toets: `src/core/web/ui/ui-language.test.tsx` (nieuw)
+  when it changes. Toets: `src/core/web/ui/ui-language.test.tsx`
 - **ui-language/AC-14** — No production file in `src/core/web` except `copy/ui.ts`, `ui/ui-language.tsx`, `lib/theme.ts`
-  and the shell contract suite `ui/testing.tsx` imports `uiTexts`. Toets: `test/ui/language-sets.test.ts` (nieuw)
+  and the shell contract suite `ui/testing.tsx` imports `uiTexts`. Toets: `test/ui/language-sets.test.ts`
 - **ui-language/AC-4** — `createFormat('en-GB')` gives `6 December 2026` for `2026-12-06T10:00:00Z` and `€1,234.50` for
   123450 cents; `createFormat('nl-NL')` gives `6 december 2026` and `€ 1.234,50`; both show 11:00 for that instant (time zone
   `Europe/Amsterdam`); relative time one day back is `yesterday` and `gisteren`. The space after `€` in `nl-NL` is U+00A0

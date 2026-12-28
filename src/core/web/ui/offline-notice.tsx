@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { cn } from './cn.ts';
 import { noticeVariants } from './notice.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // How long "Weer online." stays visible; the same as a success toast (SUCCESS_MS in toast.tsx).
 const BACK_ONLINE_MS = 5000;
@@ -49,6 +49,7 @@ function useConnection(): Connection {
 // yourself only on a screen without a shell (docs/offline-en-print.md).
 export function OfflineNotice() {
   const connection = useConnection();
+  const uiTexts = useUiTexts();
   if (connection === 'online') return null;
   const offline = connection === 'offline';
   return (

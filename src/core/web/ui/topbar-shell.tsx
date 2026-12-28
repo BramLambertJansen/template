@@ -1,7 +1,7 @@
 import { useRouter } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import { uiTexts } from '../copy/ui.ts';
+import { useUiTexts } from './ui-language.tsx';
 import { Button } from './button.tsx';
 import { DropdownMenu } from './dropdown-menu.tsx';
 import { NavLink, useIsActiveHref } from './nav-link.tsx';
@@ -22,6 +22,7 @@ export const TOPBAR_INLINE_ITEMS = 5;
 function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
   const router = useRouter();
   const isActive = useIsActiveHref();
+  const uiTexts = useUiTexts();
   const inline = items.slice(0, TOPBAR_INLINE_ITEMS);
   const more = items.slice(TOPBAR_INLINE_ITEMS);
   return (

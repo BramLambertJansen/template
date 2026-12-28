@@ -2,7 +2,6 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { sessionItem } from '../../../shared/account/contracts.ts';
-import { format } from '../../lib/format.ts';
 import { AsyncView } from '../../ui/async-view.tsx';
 import { Button } from '../../ui/button.tsx';
 import { Card, CardContent } from '../../ui/card.tsx';
@@ -12,6 +11,7 @@ import { Notice } from '../../ui/notice.tsx';
 import { Section } from '../../ui/section.tsx';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table.tsx';
 import { Text } from '../../ui/text.tsx';
+import { useFormat } from '../../ui/ui-language.tsx';
 import { useAccount } from '../provider.tsx';
 import { useRevokeOtherSessions, useRevokeSession } from './queries.ts';
 
@@ -20,6 +20,7 @@ type Message = { readonly tone: 'info'; readonly text: string } | null;
 
 function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (session: Session) => void }) {
   const texts = useAccount().texts.account.sessions;
+  const format = useFormat();
   return (
     <TableRow>
       <TableCell>

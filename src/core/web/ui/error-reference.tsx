@@ -1,6 +1,6 @@
-import { uiTexts } from '../copy/ui.ts';
 import { supportReference } from '../lib/api-client.ts';
 import { CopyButton } from './copy-button.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export interface ErrorReferenceProps {
   readonly error: unknown;
@@ -10,6 +10,7 @@ export interface ErrorReferenceProps {
 // nothing (no empty line). Never shows code, status, message or anything else of the error; the id is selectable text
 // if copying fails.
 export function ErrorReference({ error }: ErrorReferenceProps) {
+  const uiTexts = useUiTexts();
   const id = supportReference(error);
   if (id === null) return null;
   return (

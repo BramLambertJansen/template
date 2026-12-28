@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { uiTexts } from '#core/web/copy/ui.ts';
-import { Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#web/ui/kit.ts';
+import { Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useUiTexts } from '#web/ui/kit.ts';
 import { COMPONENT_TOKENS } from './component-tokens.ts';
 
 // Spec app-thema (AC-7): the section "Componenttokens" with token, component, default and the computed value.
@@ -26,6 +25,7 @@ function themeSnapshot(): string {
 
 export function ComponentTokensExamples() {
   useSyncExternalStore(subscribe, themeSnapshot);
+  const uiTexts = useUiTexts();
   return (
     <Section
       id="example-componenttokens"

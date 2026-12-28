@@ -11,12 +11,12 @@ import {
 } from 'react-hook-form';
 import type { z } from 'zod';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { Field } from './field.tsx';
 import { FormErrorSummary, type FormErrorSummaryOptions } from './form-error-summary.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // Forms (framework §5): zodResolver on the shared schema, validate on blur and then while typing
 // (mode onTouched), submit button off while submitting, server errors per field via setError. useForm only here.
@@ -49,6 +49,7 @@ interface FormProps<Input extends FieldValues, Output> {
 export function Form<Input extends FieldValues, Output>(props: FormProps<Input, Output>) {
   const { form, onSubmit, submitLabel, fieldForCode, secondaryAction, errorSummary, children } = props;
   const errorText = useErrorText();
+  const uiTexts = useUiTexts();
   // The error itself is kept for the reference (spec foutreferentie); the text always comes from useErrorText.
   const [formError, setFormError] = useState<{ readonly text: string; readonly error: unknown } | null>(null);
   const alert = useRef<HTMLParagraphElement>(null);

@@ -1,7 +1,7 @@
 import type { AccountItem } from '../../../shared/account/contracts.ts';
 import { accountTexts } from '../../copy/account.ts';
-import { format } from '../../lib/format.ts';
 import { TableCell, TableRow } from '../../ui/table.tsx';
+import { useFormat } from '../../ui/ui-language.tsx';
 import type { AccountTexts } from '../types.ts';
 import { useAccount } from '../provider.tsx';
 import { AccountActions, type AccountMessage } from './row-actions.tsx';
@@ -36,6 +36,7 @@ export function AccountRow({
   onMessage: (message: AccountMessage) => void;
 }) {
   const { texts, roleLabel } = useAccount();
+  const format = useFormat();
   return (
     <TableRow>
       <TableCell>{account.naam}</TableCell>

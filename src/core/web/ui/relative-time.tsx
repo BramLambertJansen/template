@@ -1,4 +1,4 @@
-import { format } from '../lib/format.ts';
+import { useFormat } from './ui-language.tsx';
 
 export interface RelativeTimeProps {
   readonly iso: string;
@@ -9,6 +9,7 @@ export interface RelativeTimeProps {
 // Static at render (spec relatieve-tijd): no timer or live refresh. The full date is in the tooltip and, because
 // `title` is not accessible, as hidden text for screen readers. It inherits colour and typography from the parent.
 export function RelativeTime({ iso, now = new Date() }: RelativeTimeProps) {
+  const format = useFormat();
   const full = format.dateTime(iso);
   return (
     <time dateTime={iso} title={full}>

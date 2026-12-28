@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
-import { format } from '#core/web/lib/format.ts';
 import type { fileItem } from '#shared/contracts/files.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
@@ -12,6 +11,7 @@ import {
   Inline,
   PageHeader,
   useErrorText,
+  useFormat,
   useToast,
   type DataTableColumn,
 } from '#web/ui/index.ts';
@@ -20,11 +20,14 @@ import { UploadDialog } from './upload-dialog.tsx';
 
 type FileItem = z.output<typeof fileItem>;
 
-const columns: readonly DataTableColumn<FileItem>[] = [
-  { id: 'naam', header: copy.files.name, cell: (file) => file.filename },
-  { id: 'grootte', header: copy.files.size, cell: (file) => format.bytes(file.sizeBytes) },
-  { id: 'geupload', header: copy.files.uploadedAt, cell: (file) => format.date(file.createdAt) },
-];
+function useColumns(): readonly DataTableColumn<FileItem>[] {
+  const format = useFormat();
+  return [
+    { id: 'naam', header: copy.files.name, cell: (file) => file.filename },
+    { id: 'grootte', header: copy.files.size, cell: (file) => format.bytes(file.sizeBytes) },
+    { id: 'geupload', header: copy.files.uploadedAt, cell: (file) => format.date(file.createdAt) },
+  ];
+}
 
 function RowActions({ file, onDelete }: { readonly file: FileItem; readonly onDelete: (file: FileItem) => void }) {
   const download = useDownloadFile();
@@ -119,6 +122,7 @@ function useFocusAfterDelete(empty: boolean) {
 // /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
 export function FilesPage() {
   const files = useFiles();
+  const columns = useColumns();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState<FileItem | null>(null);
   const rows = files.data?.pages.flatMap((page) => page.items) ?? [];

@@ -33,7 +33,7 @@ The four components are available via `src/web/ui/index.ts`. The reachable examp
 
 Use both input fields inside the existing Form/FormField binding. No new recipes are needed: focus ring,
 touch targets and colors follow Input, Button and NavLink. Sources: `src/core/web/ui/password-input.tsx`,
-`date-input.tsx`, `breadcrumbs.tsx`, `copy-button.tsx`; texts in `src/core/web/copy/ui.ts`.
+`date-input.tsx`, `breadcrumbs.tsx`, `copy-button.tsx`; texts in `src/core/web/copy/ui.en.ts` and `ui.nl.ts`, read with `useUiTexts()`.
 
 Behavior tests are next to the components; `input-utilities-form.test.tsx` checks the real RHF binding, payload,
 validation, error focus and reset. `e2e/input-utilities.spec.ts` checks the real stack at 375/1280 px, light/dark,

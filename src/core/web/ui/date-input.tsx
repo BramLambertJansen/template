@@ -1,10 +1,10 @@
 import { CalendarDays } from 'lucide-react';
 import { useId, useImperativeHandle, useRef, useState, type ComponentProps } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { Input } from './input.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export type DateInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   readonly pickerLabel?: string;
@@ -25,15 +25,9 @@ function openPicker(input: HTMLInputElement | null) {
 }
 
 // A calendar date stays YYYY-MM-DD (or empty); no Date, time zone or custom calendar.
-export function DateInput({
-  id,
-  ref,
-  className,
-  disabled,
-  readOnly,
-  pickerLabel = uiTexts.openCalendar,
-  ...props
-}: DateInputProps) {
+export function DateInput({ id, ref, className, disabled, readOnly, pickerLabel, ...props }: DateInputProps) {
+  const uiTexts = useUiTexts();
+  const picker = pickerLabel ?? uiTexts.openCalendar;
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const input = useRef<HTMLInputElement>(null);
@@ -68,8 +62,8 @@ export function DateInput({
           size="icon"
           className="h-control shrink-0"
           disabled={disabled || readOnly}
-          aria-label={pickerLabel}
-          title={pickerLabel}
+          aria-label={picker}
+          title={picker}
           aria-controls={inputId}
           onClick={() => {
             if (!openPicker(input.current)) setNativeOnly(true);

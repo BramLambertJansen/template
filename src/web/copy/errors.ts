@@ -1,6 +1,10 @@
-import { coreErrorTexts } from '#core/web/copy/errors.ts';
+import { coreErrorTextSets } from '#core/web/copy/errors.ts';
 import { overrideTexts } from '#core/web/copy/override.ts';
+import { APP_LANGUAGE } from '#shared/app.ts';
 import type { ErrorCode } from '#shared/errors.ts';
+
+// The kit texts in the language of the app (spec ui-language).
+const coreErrorTexts = coreErrorTextSets[APP_LANGUAGE];
 
 // Text per error code (framework §5): TypeScript requires one for every code from src/shared/errors.ts. Verbatim from
 // the spec where it gives a text.

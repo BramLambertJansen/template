@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
-import { uiTexts } from '../copy/ui.ts';
 import { NavLink } from './nav-link.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 export interface BreadcrumbItem {
   readonly id: string;
@@ -14,9 +14,10 @@ export interface BreadcrumbsProps {
   readonly label?: string;
 }
 
-export function Breadcrumbs({ items, currentPage, label = uiTexts.breadcrumbs }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, currentPage, label }: BreadcrumbsProps) {
+  const uiTexts = useUiTexts();
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label ?? uiTexts.breadcrumbs}>
       <ol className="flex min-w-0 flex-wrap items-center gap-2">
         {items.map((item) => (
           <li key={item.id} className="flex min-w-0 max-w-full items-center gap-2">

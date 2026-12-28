@@ -14,6 +14,8 @@ const NEEDED = [
   'src/core/shared/permissions.ts',
   'src/core/web/copy/design-system.ts',
   'src/core/web/copy/account.ts',
+  'src/core/web/copy/account.en.ts',
+  'src/core/web/copy/account.nl.ts',
   'src/shared/permissions.ts',
   'src/shared/permissions.test.ts',
   'src/shared/contracts/index.ts',

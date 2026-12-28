@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { uiTexts } from '../copy/ui.ts';
+import { useUiTexts } from './ui-language.tsx';
 import { Button } from './button.tsx';
 
 // Toast: short feedback after an action ("gelukt" or "fout"). Context without a global store: ToastProvider sits in the
@@ -204,6 +204,7 @@ export function useToast(): ToastApi {
 
 function ToastCard({ toast }: { readonly toast: ToastItem }) {
   const { dismiss, hold, release } = useContext(ToastStateContext);
+  const uiTexts = useUiTexts();
   const isError = toast.tone === 'error';
   return (
     <div

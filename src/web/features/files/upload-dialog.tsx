@@ -1,18 +1,14 @@
 import { useEffect, useId, useRef } from 'react';
 import { useController, type UseFormReturn } from 'react-hook-form';
 import { useSameUser } from '#core/web/account/queries.ts';
-import { format } from '#core/web/lib/format.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
 import { copy, fileTypeLabels } from '#web/copy/ui.ts';
-import { Button, Dialog, Field, Form, Input, useErrorText, useToast, useZodForm } from '#web/ui/index.ts';
+import { Button, Dialog, Field, Form, Input, useErrorText, useFormat, useToast, useZodForm } from '#web/ui/index.ts';
 import { useUploadFile } from './queries.ts';
 import { uploadSchema, type UploadValues } from './upload-schema.ts';
 
 const texts = copy.files.uploadDialog;
-const help = texts.help(
-  FILE_LIMITS.allowedTypes.map((type) => fileTypeLabels[type]).join(', '),
-  format.bytes(FILE_LIMITS.maxBytes),
-);
+const typeNames = FILE_LIMITS.allowedTypes.map((type) => fileTypeLabels[type]).join(', ');
 
 type UploadForm = UseFormReturn<{ file: File }, unknown, UploadValues>;
 
@@ -21,6 +17,8 @@ type UploadForm = UseFormReturn<{ file: File }, unknown, UploadValues>;
 function FileField({ form }: { readonly form: UploadForm }) {
   const { field, fieldState } = useController({ control: form.control, name: 'file' });
   const id = useId();
+  const format = useFormat();
+  const help = texts.help(typeNames, format.bytes(FILE_LIMITS.maxBytes));
   const error = fieldState.error?.message;
   const describedBy = [`${id}-hulp`, error === undefined ? null : `${id}-fout`].filter((part) => part !== null);
   return (

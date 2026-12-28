@@ -8,10 +8,10 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Input } from './input.tsx';
 import { cn } from './cn.ts';
+import { useUiLocale, useUiTexts } from './ui-language.tsx';
 
 export interface ComboboxOption {
   readonly value: string;
@@ -39,6 +39,7 @@ function useCombobox(props: ComboboxProps) {
   const input = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
+  const locale = useUiLocale();
   const previous = useRef([value, props.disabled, props.readOnly, resetKey]);
   const close = () => {
     setOpen(false);
@@ -65,8 +66,8 @@ function useCombobox(props: ComboboxProps) {
       document.removeEventListener('pointerdown', outside, true);
     };
   }, []);
-  const query = search?.trim().toLocaleLowerCase('nl') ?? '';
-  const filtered = options.filter((option) => option.label.toLocaleLowerCase('nl').includes(query));
+  const query = search?.trim().toLocaleLowerCase(locale) ?? '';
+  const filtered = options.filter((option) => option.label.toLocaleLowerCase(locale).includes(query));
   const enabled = filtered.filter((option) => !option.disabled);
   const locked = props.disabled === true || props.readOnly === true;
   const current = open && !locked ? enabled.find((option) => option.value === active) : undefined;
@@ -128,6 +129,7 @@ function ComboboxPopup({
   readonly props: ComboboxProps;
   readonly base: string;
 }) {
+  const uiTexts = useUiTexts();
   const label = props['aria-label'] ?? state.input.current?.labels?.[0]?.textContent ?? undefined;
   return (
     <div className="absolute start-0 top-full z-dropdown mt-2 max-h-64 w-full overflow-y-auto rounded-md border bg-background p-1 text-foreground shadow-md">

@@ -2,11 +2,15 @@
 
 Show a point in time relative to now ("3 minuten geleden", "gisteren", "over 2 dagen"). Spec:
 `docs/template/specs/relatieve-tijd.md`. No dependency, route, permission or migration: the text comes from the built-in
-`Intl.RelativeTimeFormat('nl-NL', { numeric: 'auto' })`.
+`Intl.RelativeTimeFormat(locale, { numeric: 'auto' })` with the locale of the provider (`UiLanguageProvider`,
+`src/core/web/ui/ui-language.tsx:22`; spec `docs/template/specs/ui-language.md`). The examples below are `nl-NL`, the
+locale without a provider.
 
 ## Usage
 
-- `format.relative(iso, now)` (`src/core/web/lib/format.ts`) returns the text. `now` is mandatory: the function never
+- `format.relative(iso, now)` returns the text: in a component `const format = useFormat()`
+  (`src/core/web/ui/ui-language.tsx:48`), outside React `format` or `createFormat(locale)`
+  (`src/core/web/lib/format.ts:74`). `now` is mandatory: the function never
   reads the clock itself and is therefore deterministically testable. An invalid `iso` throws the same error as
   `format.dateTime`; an invalid `now` throws `format: geen geldig referentietijdstip`.
 - `<RelativeTime iso={...} now={...} />` (`src/core/web/ui/relative-time.tsx`, via `src/web/ui/index.ts`) renders a

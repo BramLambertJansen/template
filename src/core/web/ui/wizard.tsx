@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { FieldPath, FieldValues, UseFormReturn } from 'react-hook-form';
 import { assert } from '#core/shared/assert.ts';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 import { Form } from './form.tsx';
 import type { FormErrorSummaryOptions } from './form-error-summary.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // Multi-step form (spec stappenformulier): per step one Form with its own schema that the caller owns. All steps
 // stay mounted (inactive ones with `hidden`), so values and focus are kept on "Vorige" and "Volgende".
@@ -22,6 +22,8 @@ export interface WizardStepConfig<Input extends FieldValues, Output> {
 
 export interface WizardStepControls {
   readonly submitLabel: string;
+  // The word for going back, from the texts of the provider: a step's render is a plain function and reads no hook.
+  readonly previousLabel: string;
   readonly onSubmit: () => Promise<unknown>;
   // Absent on step 1.
   readonly onPrevious?: (() => void) | undefined;
@@ -51,7 +53,7 @@ export function wizardStep<Input extends FieldValues, Output>(config: WizardStep
   return {
     id: config.id,
     title: config.title,
-    render: ({ submitLabel, onSubmit, onPrevious }) => (
+    render: ({ submitLabel, previousLabel, onSubmit, onPrevious }) => (
       <Form
         form={form}
         onSubmit={onSubmit}
@@ -69,7 +71,7 @@ export function wizardStep<Input extends FieldValues, Output>(config: WizardStep
               }}
               onClick={onPrevious}
             >
-              {uiTexts.wizardPrevious}
+              {previousLabel}
             </Button>
           )
         }
@@ -123,7 +125,8 @@ function useSubmitOnce(onSubmit: () => Promise<unknown>) {
   };
 }
 
-export function Wizard({ label, steps, onSubmit, submitLabel = uiTexts.wizardSubmit, headingLevel = 2 }: WizardProps) {
+export function Wizard({ label, steps, onSubmit, submitLabel, headingLevel = 2 }: WizardProps) {
+  const uiTexts = useUiTexts();
   const ids = steps.map((step) => step.id);
   assert(ids.length > 0, 'Wizard needs at least one step');
   assert(ids.every((id) => id !== '') && new Set(ids).size === ids.length, 'Wizard steps need unique non-empty ids');
@@ -178,7 +181,8 @@ export function Wizard({ label, steps, onSubmit, submitLabel = uiTexts.wizardSub
               {uiTexts.wizardStepHeading(index + 1, steps.length, step.title)}
             </Heading>
             {step.render({
-              submitLabel: index === last ? submitLabel : uiTexts.wizardNext,
+              submitLabel: index === last ? (submitLabel ?? uiTexts.wizardSubmit) : uiTexts.wizardNext,
+              previousLabel: uiTexts.wizardPrevious,
               onSubmit:
                 index === last
                   ? submitOnce

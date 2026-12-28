@@ -1,6 +1,19 @@
 import { describe, expect, test } from 'vitest';
 import { cents } from '../../shared/money.ts';
-import { format } from './format.ts';
+import { createFormat, format } from './format.ts';
+
+test.each([
+  { locale: 'en-GB', date: '6 December 2026', euro: '€1,234.50', yesterday: 'yesterday' },
+  { locale: 'nl-NL', date: '6 december 2026', euro: '€\u00a01.234,50', yesterday: 'gisteren' },
+])('ui-language/AC-4: createFormat($locale) formats in that locale, in EUR and Europe/Amsterdam', (expected) => {
+  const own = createFormat(expected.locale);
+
+  expect(own.date('2026-12-06T10:00:00Z')).toBe(expected.date);
+  expect(own.cents(cents(123450))).toBe(expected.euro);
+  expect(own.time('2026-12-06T10:00:00Z')).toBe('11:00');
+  expect(own.dateTime('2026-12-06T10:00:00Z')).toContain('11:00');
+  expect(own.relative('2026-12-05T10:00:00Z', new Date('2026-12-06T10:00:00Z'))).toBe(expected.yesterday);
+});
 
 describe('format (nl-NL, Europe/Amsterdam)', () => {
   test('datum en datum-tijd in de tijdzone van de gebruikers, ook over de datumgrens', () => {

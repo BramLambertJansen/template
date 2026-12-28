@@ -1,0 +1,65 @@
+// Fixed texts of the core components (AsyncView, RouteError, NotFound, Form, Wizard). The English set is the source of
+// the keys: every other set has the same ones (spec ui-language).
+export const uiTextsEn = {
+  loading: 'Loading…',
+  retry: 'Try again',
+  notFoundTitle: 'Page not found',
+  errorTitle: 'Something went wrong',
+  forbiddenTitle: 'No access',
+  empty: 'There is nothing to show yet.',
+  mainMenu: 'Main menu',
+  // Spec schillen: the horizontal navigation in TopbarShell and the menu with the items that do not fit in it.
+  mainNavigation: 'Main navigation',
+  more: 'More',
+  openMenu: 'Open menu',
+  // WCAG 2.5.3 (label in name): the visible initials are part of the accessible name of the profile button.
+  profileMenuLabel: (initials: string) => `Profile menu ${initials}`,
+  close: 'Close',
+  // Empty DataTable and Gallery without their own emptyContent; ListToolbar: clear all filters and the search term.
+  noResults: 'No results.',
+  clearFilters: 'Clear filters',
+  // AsyncView: loading the next page of an infinite list failed; the loaded rows stay in place.
+  loadMoreFailed: 'Could not load more.',
+  // AsyncView: a background refresh failed; the content stays.
+  refreshFailed: 'Could not refresh.',
+  busy: 'Working…',
+  cancel: 'Cancel',
+  darkTheme: 'Dark theme',
+  skipToContent: 'Skip to content',
+  // Spec release-versie: the footer of the shell.
+  buildInfo: (version: string, build: string | undefined) =>
+    build === undefined ? `Version ${version}` : `Version ${version} · build ${build}`,
+  visibilityToggle: 'Show password',
+  openCalendar: 'Open calendar',
+  breadcrumbs: 'Breadcrumbs',
+  copy: 'Copy',
+  copied: 'Copied.',
+  copyFailed: 'Could not copy. Select and copy the text yourself.',
+  wizardNext: 'Next',
+  wizardPrevious: 'Previous',
+  wizardSubmit: 'Send',
+  wizardStepHeading: (step: number, total: number, title: string) =>
+    `Step ${String(step)} of ${String(total)}: ${title}`,
+  // Spec csv-export: button and notices of ExportCsvButton.
+  exportCsv: 'Export CSV',
+  exportCsvDone: 'CSV file created.',
+  exportCsvFailed: 'Could not export. Try again.',
+  // Spec foutreferentie: the requestId with an unexpected server error, for support.
+  errorReference: 'Reference:',
+  copyErrorReference: 'Copy reference',
+  errorReferenceCopied: 'Reference copied.',
+  offline: 'You are offline. Changes are not saved until the connection is back.',
+  backOnline: 'Back online.',
+  // Spec app-thema: the section with component tokens on /design-system.
+  componentTokens: 'Component tokens',
+  componentTokensIntro:
+    'Shape and colour per component; an app overrides them in src/web/styles/theme.css on :root, [data-app-theme].',
+  componentTokensTable: 'List of component tokens',
+  tokenColumn: 'Token',
+  componentColumn: 'Component',
+  defaultColumn: 'Default',
+  valueColumn: 'Value',
+  // Spec app-thema (part C): the theme picker on /design-system.
+  appTheme: 'Theme',
+  defaultAppTheme: 'Default',
+} as const;

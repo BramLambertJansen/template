@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { initials } from './avatar.tsx';
 import { DropdownMenu, type MenuItem } from './dropdown-menu.tsx';
+import { useUiTexts } from './ui-language.tsx';
 
 // Initials for the profile button live with Avatar (spec ui-weergave-basis/AC-5); re-export for existing imports.
 export { initials };
@@ -20,6 +20,7 @@ interface TopbarProps {
 // initials, so the visible text is in the name; WCAG 2.5.3, axe label-content-name-mismatch).
 export function Topbar({ userName, menuItems, start, actions }: TopbarProps) {
   const letters = initials(userName);
+  const uiTexts = useUiTexts();
   return (
     <header className="flex min-h-shell-topbar items-center gap-2 border-shell-b bg-background px-3 print:hidden">
       {start}
