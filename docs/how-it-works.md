@@ -65,9 +65,9 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | When | A limited fix or small adjustment within existing behavior, or a PR that only moves pins | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work; not a PR that only moves pins |
 | Plan card | Two lines and the route, then on | The whole card, wait for a yes | The whole card with what can go wrong, wait for a yes; challenge questions first |
 | Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
-| Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer |
+| Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer; the developer when only words or one number change |
 | Build | The consultant | The developer | The developer, at medium effort |
-| Review | One fresh reviewer | A fresh reviewer | Two extra readers (swallowed errors, tests that prove nothing), then a fresh reviewer on the strongest model, and the skill `security-review` |
+| Review | One fresh reviewer | A fresh reviewer | Two extra readers (swallowed errors, tests that prove nothing; not when only words or one number change), then a fresh reviewer on the strongest model, and the skill `security-review` |
 | Lands | By path: the owner on an owner path, otherwise the consultant | The owner when behavior is added or changes (also after a yes on the card), otherwise by path | The owner, always |
 
 In a protected file, such as a decision record, only a small text change that alters no rule, decision, right or instruction may be

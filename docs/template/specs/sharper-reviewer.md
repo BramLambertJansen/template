@@ -46,11 +46,11 @@ Reused: the starter assembly, the read list of the role gate, the trial recipe. 
 One `trees` entry in `.kit/starter.json`, no copy under `starter/`, class `kit` through `.claude/**`. Four files, each without a rule id, `feiten.mjs`, a framework chapter, a
 command, or a path that only one repository has: `README.md` (for the main session), `ux.md`, `swallowed-errors.md` and `hollow-tests.md`.
 
-**`README.md`** says, and nothing more:
+**`README.md`** says, besides the section "Words only", and nothing more:
 
 1. On ultra, before the reviewer: start both readers together, each as agent type `Explore`, model `opus`, with the path of its brief, the base and head commit, and the path of the spec.
 2. Give both reports whole to the reviewer, also "nothing found". They are research, no review.
-3. A diff with only docs (every file is `.md`) has no readers; the handover to the reviewer says so. Any other diff has both: code without a test file can still make an old test untrue.
+3. A diff with only docs (every file is `.md`) or `words only` (its own section in the file, ADR 0126, lesson #1888) has no readers; the handover to the reviewer says so. Any other diff has both: code without a test file can still make an old test untrue.
 4. A reader that fails or gives no report is not started again: the reviewer covers its question, and also what a reader says it did not check.
 5. After a fix a reader runs again only when the fix touches a file that was not in the diff, and then on the fix alone.
 6. The main session answers every question with evidence in the PR. The answer to a question that blocks goes back to the reviewer, also without a change in the code; the reviewer calls it settled or not. While one is open the review is no approval.
@@ -114,7 +114,7 @@ In the template at the start of point 7, before the text on round 3; in the star
 
 ### Framework and ADR 0105 (binding, the smallest change)
 
-- R-WORK-04, ultra, after the separate tester: "two extra readers before the reviewer (`.claude/review/README.md`; not for a PR with only docs)".
+- R-WORK-04, ultra, after the separate tester: "two extra readers before the reviewer (`.claude/review/README.md`; not for `words only`, not for a PR with only docs)".
 - R-WORK-11, after "blocking findings handled before shipping": "one line per finding (`fixed`, `partly` or `not`, with the cause), questions answered with evidence, one that blocks judged by the reviewer".
 - R-ROLE-05: "an ad-hoc subagent, also an extra reader, is research, not review".
 - ADR 0105 point 1, last sentence: "When in doubt about its weight a finding is blocking; what is not shown to be true is a question, and one that would block if true blocks until the reviewer has judged the answer."
