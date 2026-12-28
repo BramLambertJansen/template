@@ -86,6 +86,23 @@ describe('reported', () => {
 });
 
 describe('not reported, beside a reported control', () => {
+  test('file-system-race/AC-4: template text with an expression', async () => {
+    const source = [IMPORT, 'statSync(`a${x}`);', 'readFileSync(`a${y}`);', CONTROL];
+
+    expect(await reportedLines(source)).toStrictEqual([4]);
+  });
+
+  test('file-system-race/AC-7: functions of fs that CodeQL does not count as a use', async () => {
+    const source = [
+      "import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';",
+      'statSync(p);',
+      ...['copyFileSync(p, q);', 'mkdirSync(p);', 'readdirSync(p);', 'rmSync(p);'],
+      CONTROL,
+    ];
+
+    expect(await reportedLines(source)).toStrictEqual([7]);
+  });
+
   test('file-system-race/AC-4: another variable or another string', async () => {
     const source = [
       IMPORT,
@@ -120,10 +137,11 @@ describe('not reported, beside a reported control', () => {
       '  lstatSync(p);',
       '  return [1].map(() => readFileSync(p));',
       '}',
+      'function method() { lstatSync(p); return { read() { return readFileSync(p); } }; }',
       CONTROL,
     ];
 
-    expect(await reportedLines(source)).toStrictEqual([8]);
+    expect(await reportedLines(source)).toStrictEqual([9]);
   });
 
   test('file-system-race/AC-7: another object, a local function and another module', async () => {
@@ -137,10 +155,11 @@ describe('not reported, beside a reported control', () => {
       'function readFileSync() {}',
       'statSync(p);',
       'readFileSync(p);',
+      "function inner(writeFileSync) { statSync(p); writeFileSync(p, ''); }",
       CONTROL,
     ];
 
-    expect(await reportedLines(source)).toStrictEqual([10]);
+    expect(await reportedLines(source)).toStrictEqual([11]);
   });
 
   test('file-system-race/AC-9: one open file, a new file with wx, and a direct read in try', async () => {
@@ -165,6 +184,12 @@ describe('not reported, beside a reported control', () => {
 });
 
 describe('the check that counts', () => {
+  test('file-system-race/AC-8: each use after one check gives its own report', async () => {
+    const source = [IMPORT, 'statSync(p);', 'readFileSync(p);', "writeFileSync(p, '');"];
+
+    expect(await reportedLines(source)).toStrictEqual([3, 4]);
+  });
+
   test.each([
     { form: 'statSync before existsSync', checks: ['statSync(p);', 'existsSync(p);'], named: 'statSync' },
     { form: 'statSync, then lstatSync', checks: ['statSync(p);', 'lstatSync(p);'], named: 'lstatSync' },
