@@ -1,12 +1,13 @@
 // touched-tests (lesson #1318): `node scripts/kit/touched-tests.mjs` runs, while building, the unit tests that the
 // changes of this branch touch, before the review: those that import a changed file (`vitest related`), those that name
-// one by its full path, and the by-path tests of gate:push (scripts/kit/push-by-path.mjs). Changed = committed,
-// uncommitted, untracked and deleted, against the base of scripts/kit/basis.mjs; on main or a clean fresh branch the
-// base is HEAD. Integration and e2e tests that are changed or name a changed file are printed, not run. This is for the
-// build only: the pre-push and CI keep their own choice (ADR 0118).
+// one by its full path or list a containing folder (readdir, glob, their sync forms or git ls-files), and the
+// by-path tests of gate:push (scripts/kit/push-by-path.mjs). Changed = committed, uncommitted, untracked and deleted,
+// against the base of scripts/kit/basis.mjs; on main or a clean fresh branch the base is HEAD. Integration and e2e
+// tests that are changed, name a changed file or list its folder are printed, not run. This is for the build only:
+// the pre-push and CI keep their own choice (ADR 0118).
 // A file that makes `vitest related` run the whole suite is not passed on: Vitest's forceRerunTriggers, the config file
 // with what it imports, and the setup and global setup files with their relative imports, all read at run time.
-// Known limits: a test that breaks for another reason, such as an exact list of a folder, is not found; a setup file's
+// Known limits: folder paths supplied by runtime variables cannot be resolved; a setup file's
 // import without an extension or through a `#` alias is not followed.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -38,6 +39,95 @@ const Config = Setup.extend({
 const UNIT = /^(src|test)\/.*\.test\.ts$|^src\/.*\.test\.tsx$/;
 const NO_TEST = /^test\/rails\/fixtures\//;
 
+/** @param {ts.Expression} expression */
+function callName(expression) {
+  if (ts.isPropertyAccessExpression(expression)) return expression.name.text;
+  return ts.isIdentifier(expression) ? expression.text : '';
+}
+
+/** @param {string} argument */
+function unquote(argument) {
+  const quote = argument.charAt(0);
+  return (quote === "'" || quote === '"') && argument.endsWith(quote) ? argument.slice(1, -1) : argument;
+}
+
+/** @param {TestFile} test */
+function listedFolders({ file, text }) {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+  /** @type {Map<string, string>} */
+  const constants = new Map();
+  /** @type {Set<string>} */
+  const folders = new Set();
+
+  /**
+   * Resolve only static paths, relative to the repository root.
+   * @param {ts.Expression | undefined} node
+   * @returns {string | undefined}
+   */
+  function literal(node) {
+    if (!node) return undefined;
+    if (ts.isStringLiteralLike(node)) return node.text;
+    if (ts.isIdentifier(node)) return constants.get(node.text);
+    if (ts.isPropertyAccessExpression(node) && node.getText(source) === 'import.meta.dirname')
+      return path.posix.dirname(file);
+    if (!ts.isCallExpression(node) || !['join', 'resolve'].includes(callName(node.expression))) return undefined;
+    const parts = node.arguments.map(literal);
+    return parts.every((part) => part !== undefined) ? path.posix.join(...parts) : undefined;
+  }
+
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      const value = literal(declaration.initializer);
+      if (value !== undefined && ts.isIdentifier(declaration.name)) constants.set(declaration.name.text, value);
+    }
+  }
+
+  /** @param {string | undefined} value */
+  function add(value) {
+    if (!value || value.startsWith('-')) return;
+    const star = value.indexOf('*');
+    const folder = star < 0 ? value : value.slice(0, value.lastIndexOf('/', star) + 1);
+    if (folder) folders.add(path.posix.join(folder, '/'));
+  }
+
+  /** @param {ts.CallExpression} call */
+  function listing(call) {
+    const name = callName(call.expression);
+    const [first] = call.arguments;
+    if (['readdirSync', 'readdir', 'globSync', 'glob'].includes(name)) {
+      if (first && ts.isArrayLiteralExpression(first)) first.elements.forEach((item) => add(literal(item)));
+      else add(literal(first));
+    }
+  }
+
+  /** @param {ts.CallExpression} call */
+  function gitListing(call) {
+    const name = callName(call.expression);
+    const [first, second] = call.arguments;
+    if (literal(first) === 'git' && second && ts.isArrayLiteralExpression(second)) {
+      const [command, ...args] = second.elements.map(literal);
+      if (command === 'ls-files') args.forEach(add);
+    }
+    if (name === 'git' && literal(first) === 'ls-files') call.arguments.slice(1).map(literal).forEach(add);
+    if (name === 'exec' || name === 'execSync') {
+      const [program, command, ...args] = literal(first)?.split(' ') ?? [];
+      if (program === 'git' && command === 'ls-files') args.map(unquote).forEach(add);
+    }
+  }
+
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      listing(node);
+      gitListing(node);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  return [...folders];
+}
+
 /**
  * The tests for a diff.
  * @param {object} input
@@ -45,22 +135,27 @@ const NO_TEST = /^test\/rails\/fixtures\//;
  * @param {ReturnType<typeof byPathTests>} input.byPath
  * @param {readonly TestFile[]} input.tests every test file of the repository with its text
  * @param {(file: string) => boolean} input.runsAll whether a change to the file makes Vitest run the whole suite
- * @returns {{ naming: string[], run: string[], notRun: string[], wholeSuite: string[], related: string[] }}
- *   naming = every test that names a changed file, run = those of them that run here, notRun = the integration and e2e
- *   tests that are changed or name one, wholeSuite = changed files kept from Vitest, related = what it gets
+ * @returns {{ naming: string[], listing: string[], run: string[], notRun: string[], wholeSuite: string[], related: string[] }}
+ *   naming = every test that names a changed file, listing = tests listing its folder, run = local matches,
+ *   notRun = changed or matching integration and e2e tests, wholeSuite = changed files kept from Vitest, related = what it gets
  */
 export function selectTests({ diff, byPath, tests, runsAll }) {
-  const naming = tests
-    .filter(({ file }) => !NO_TEST.test(file) && (UNIT.test(file) || ELSEWHERE.test(file)))
+  const candidates = tests.filter(({ file }) => !NO_TEST.test(file) && (UNIT.test(file) || ELSEWHERE.test(file)));
+  const listing = (diff.changed.length ? candidates : [])
+    .filter((test) => listedFolders(test).some((folder) => diff.changed.some((file) => file.startsWith(folder))))
+    .map((test) => test.file)
+    .toSorted();
+  const naming = candidates
     .filter(({ text }) => diff.changed.some((changed) => text.includes(changed)))
     .map(({ file }) => file)
     .toSorted();
-  const elsewhere = [...naming, ...diff.existing].filter((file) => ELSEWHERE.test(file));
-  const run = naming.filter((file) => !ELSEWHERE.test(file));
+  const matched = [...new Set([...naming, ...listing])];
+  const elsewhere = [...matched, ...diff.existing].filter((file) => ELSEWHERE.test(file));
+  const run = matched.filter((file) => !ELSEWHERE.test(file));
   const wholeSuite = diff.changed.filter(runsAll);
   const passed = diff.changed.filter((file) => !runsAll(file));
   const related = [...new Set([...passed, ...byPath, ...run])];
-  return { naming, run, notRun: [...new Set(elsewhere)].toSorted(), wholeSuite, related };
+  return { naming, listing, run, notRun: [...new Set(elsewhere)].toSorted(), wholeSuite, related };
 }
 
 /**
@@ -163,7 +258,10 @@ export async function touchedTests(root, { run, print }) {
   for (const file of notRun) print(`not run here: ${file}`);
   if (wholeSuite.length > 0)
     print(`whole suite left to the pre-push and CI, not passed to Vitest: ${wholeSuite.join(', ')}`);
-  for (const file of chosen.run) print(`names a changed file: ${file}`);
+  for (const file of chosen.run) {
+    if (naming.includes(file)) print(`names a changed file: ${file}`);
+    if (chosen.listing.includes(file)) print(`lists a changed folder: ${file}`);
+  }
   const opdracht = commando('test:unit', { format: [], lint: [], related });
   const code = opdracht === null ? 0 : run(opdracht);
   return code === 0 ? 0 : 1;

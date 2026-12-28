@@ -281,3 +281,70 @@ describe('touched-tests', () => {
     expect(r.status).toBe(1);
   });
 });
+
+describe('folder listings', () => {
+  const listing = 'test/list.test.ts';
+  const file = 'docs/sub/page.md';
+
+  async function change(source: string, changed = file) {
+    const dir = repository({ [listing]: source, [changed]: 'before' });
+    write(dir, { [changed]: 'after' });
+    return dryRun(dir);
+  }
+
+  test('a unit test that lists a folder runs when a file in that folder changes', async () => {
+    const run = await change("fs.readdirSync('docs/sub')");
+    expect(run.args).toContain(listing);
+  });
+
+  test('a test that lists a folder with git ls-files or a glob runs when a file under it changes', async () => {
+    for (const source of [
+      "execFileSync('git', ['ls-files', '--', 'docs/**.md'])",
+      `execSync("git ls-files -- 'docs/**.md'")`,
+      "globSync('docs/**/*.md')",
+      "await glob('docs/*')",
+    ])
+      expect((await change(source)).args, source).toContain(listing);
+  });
+
+  test('a folder that comes from a constant at the top of the test file counts too', async () => {
+    const source =
+      "const ROOT = path.resolve(import.meta.dirname, '..'); const folder = path.join(ROOT, 'docs'); await readdir(folder)";
+    expect((await change(source)).args).toContain(listing);
+  });
+
+  test('an added and a deleted file in a listed folder count as changed', async () => {
+    const dir = repository({ [listing]: "readdirSync('docs')", [file]: 'old' });
+    rmSync(path.join(dir, file));
+    expect((await dryRun(dir)).args).toContain(listing);
+    write(dir, { [file]: 'old', 'docs/new.md': 'new' });
+    expect((await dryRun(dir)).args).toContain(listing);
+  });
+
+  test('a folder whose name only starts the same does not choose the test', async () => {
+    expect((await change("globSync('docs/**')", 'docs-old/x.md')).args).not.toContain(listing);
+  });
+
+  test('a listing of a folder without a changed file does not choose the test', async () => {
+    expect((await change("readdirSync('src'); // glob('docs/*')")).args).not.toContain(listing);
+  });
+
+  test('an integration or e2e test that lists a folder with a changed file is printed as not run here', async () => {
+    const tests = ['test/db.int.test.ts', 'e2e/app.spec.ts'];
+    const dir = repository(Object.fromEntries(tests.map((name) => [name, "readdirSync('docs')"])));
+    write(dir, { [file]: 'new' });
+    const run = await dryRun(dir);
+    for (const name of tests) {
+      expect(run.output).toContain(`not run here: ${name}`);
+      expect(run.args).not.toContain(name);
+    }
+  });
+
+  test('the output names each test that was chosen because it lists a folder', async () => {
+    const dir = repository({ [listing]: "readdir('docs')", 'test/other.test.ts': "glob('docs/**')" });
+    write(dir, { [file]: 'new' });
+    const { output } = await dryRun(dir);
+    expect(output).toContain(`lists a changed folder: ${listing}`);
+    expect(output).toContain('lists a changed folder: test/other.test.ts');
+  });
+});
