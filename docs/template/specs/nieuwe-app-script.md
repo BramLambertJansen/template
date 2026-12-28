@@ -6,7 +6,7 @@ namespace: nieuwe-app-script
 # New app: deterministic setup steps as a script
 
 > Since plan D46 a new app starts from the starter. `docs/nieuwe-app.md` uses `preflight`, `poorten` and `db-bewijs`, always from the copy in
-> `~/setup`. ADR 0133 removed `koppel` and `repo-instellingen` with the page of the old route: what this spec says about them (How it works, items 5 and 7, their texts, and
+> `~/setup`. ADR 0133 removed `koppel` and `repo-instellingen` with the page of the old route: what this spec says about them and that page (How it works, items 5, 7 and 10, their texts, and
 > "playbook 5.1, 5.2, 6.1 and 6.2") is history. The check of the ruleset is `scripts/kit/ruleset-controle.mjs` (spec `old-app-route-removed`).
 
 ## Goal

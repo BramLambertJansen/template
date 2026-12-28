@@ -42,7 +42,7 @@ An app starts only from a release of the starter. Everything that only served an
 | 6.2, what the API refuses | In the texts per finding of `ruleset-controle.mjs` (PR 2) |
 | Update, steps 1 to 9 | Dropped: `kit:update` replaces them |
 | Update, step 10 (when the ruleset changes) | `docs/app-naslag.md` (PR 2) |
-| Red checks: an own migration in `check:migrations`, all `check:snapshot` rows, the paragraph on rows that the comparison does not see, and from "Fout → oorzaak" the row on `permission denied for database` | `docs/operations/testuitvoering.md`, new section "A red check on a migration" (PR 3), without the words on an app and a template update |
+| Red checks: an own migration in `check:migrations`, all `check:snapshot` rows, the paragraph on rows that the comparison does not see, and from "Fout → oorzaak" the row on `permission denied for database` | `docs/operations/testuitvoering.md`, new section "A red check on a migration" (PR 3), without the words on a template update; the row on names of the kit says what holds in the template and what in an app |
 | Red checks: a template migration, `check-core`, `CODEOWNERS`, `docs/app.md`, `gates.app.json` | Dropped: they come only from merging the template into an app |
 | ADR numbering, "Fout → oorzaak" | Dropped: ADR 0089 and `docs/operations/agent-doorloop.md` hold the first; the other rows of the second are about the old route or repeat what `doctor.sh` and `preflight` print |
 
