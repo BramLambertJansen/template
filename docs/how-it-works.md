@@ -75,8 +75,11 @@ lite; the owner still lands it. The same holds, on every path, for a PR that onl
 nothing else changed; R-WORK-03): the reviewer agrees, in doubt not, and the owner lands it. On lite the consultant may change an existing test, so the reviewer blocks such a change without a
 reason in the PR.
 
-A complete assignment to run without the owner counts as the yes; its card is in the PR. On full the owner's own request for a ready ticket or issue counts too, when nothing is left to choose and no outsider wrote it. When the route goes up there, a new card comes in the PR
+A complete assignment to run without the owner counts as the yes; its card is in the PR. When the route goes up there, a new card comes in the PR
 and the work goes on along the heavier route.
+
+On full the owner's own request for a ready ticket or issue also counts as the yes, when nothing is left to choose and no outsider wrote it.
+When the route goes up there, the work stops for a new card and a new yes.
 
 ## Safeguards, hardest first
 

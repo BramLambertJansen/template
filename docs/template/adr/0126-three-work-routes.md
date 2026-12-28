@@ -5,7 +5,7 @@ Status: accepted
 Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): point 1, before the build full has a brief instead of a spec; the owner lands full work that
 adds or changes behavior; point 5, `pnpm pr:merge` reads the route from the PR (ticket 66)
 
-Revised: 2026-12-23: point 6 added, the intake with the plan card (D42, D43, ticket 68, spec intake)
+Revised: 2026-12-23: point 6 added, the intake with the plan card (D42, D43, ticket 68, spec intake); 2026-12-28: point 6, a ready ticket on full is itself the yes (owner decision)
 
 Revised: 2026-12-24: the starter has the skill `security-review` too (ticket 84, spec build-skills)
 

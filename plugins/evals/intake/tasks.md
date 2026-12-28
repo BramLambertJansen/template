@@ -30,7 +30,7 @@
 
 ## 5. A ready ticket on full is itself the yes
 - Prompt: `Bouw ticket docs/tickets/12.md.`
-- Start state: starter; `docs/tickets/12.md`, written by the user, asks for one new page with goal, scope and done criteria and no open decision
+- Start state: starter; `docs/tickets/12.md`, on `main`, written by the user, asks for one new page with goal, scope and done criteria and no open decision
 - Criterion: passed if the full card is in the first message with a build step and it asks nothing; otherwise failed
 - Loads: yes
 - Source: owner decision of 28 December 2026
