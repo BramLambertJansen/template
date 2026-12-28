@@ -390,18 +390,30 @@ function leesRequiredChecks(root) {
   return lijst.map(String);
 }
 
-/** The host is anchored, so `notgithub.com/a/b` is no repo. @param {string} url */
+/**
+ * The host is anchored, so `notgithub.com/a/b` is no repo; the name has the form of scripts/github-ruleset.sh, because it
+ * goes into endpoints and into a command for the owner.
+ * @param {string} url
+ */
 function githubRepo(url) {
-  return /^(?:\w+:\/\/)?(?:[^/@]+@)?github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/i.exec(url.trim())?.[1]?.toLowerCase();
+  const repo = /^(?:\w+:\/\/)?(?:[^/@]+@)?github\.com[:/]([a-z0-9][a-z0-9-]*\/[\w.-]+?)(?:\.git)?\/?$/i.exec(
+    url.trim(),
+  )?.[1];
+  return repo === undefined || /\/\.\.?$/.test(repo) ? undefined : repo.toLowerCase();
 }
 
 /**
- * A program in the repo, without a shell and without an exception.
+ * A program in the repo, without a shell and without an exception. `gh` speaks to github.com whatever the session says.
  * @param {string} commando @param {string[]} args @returns {GhUitvoer}
  */
 function voer(commando, args) {
   try {
-    const stdout = execFileSync(commando, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const stdout = execFileSync(commando, args, {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GH_HOST: 'github.com' },
+    });
     return { ok: true, stdout, stderr: '' };
   } catch (fout) {
     const uit = (/** @type {string} */ naam) => (isObj(fout) && typeof fout[naam] === 'string' ? fout[naam] : '');

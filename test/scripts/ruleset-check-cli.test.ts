@@ -403,6 +403,16 @@ describe('old-app-route-removed/AC-8: a right ruleset and right settings', () =>
     expect(r.stdout.trimEnd().split('\n'), r.output).toStrictEqual([RULESET_GREEN, SETTINGS_GREEN]);
   });
 
+  test('old-app-route-removed/AC-8 every gh call goes to github.com, also when the session names another host', () => {
+    const fx = setup();
+    const r = run({ ...fx, env: { ...fx.env, GH_HOST: 'ghe.example.com' } });
+    const hosts = readFileSync(path.join(fx.stub, 'gh-host.log'), 'utf8').trimEnd().split('\n');
+
+    expect(r.status, r.output).toBe(0);
+    expect(hosts).toHaveLength(r.calls.length);
+    expect(new Set(hosts)).toStrictEqual(new Set(['github.com']));
+  });
+
   test('old-app-route-removed/AC-8 started from another repo, it still checks the repo it belongs to', () => {
     const other = setup({ origin: 'https://github.com/c/d.git' });
     const r = run(setup(), [], other.repo);
@@ -442,6 +452,12 @@ describe('old-app-route-removed/AC-10: refusals before any gh call', () => {
     { name: 'another host', origin: 'https://gitlab.com/a/b.git' },
     { name: 'a host that ends on github.com', origin: 'https://notgithub.com/a/b.git' },
     { name: 'github.com in the path of another host', origin: 'https://gitlab.com/github.com/a/b.git' },
+    { name: 'github.com as the user name of another host', origin: 'https://github.com:x@evil.com/b' },
+    { name: 'a parent folder as owner', origin: 'https://github.com/../b' },
+    { name: 'a parent folder as repo', origin: 'https://github.com/a/..' },
+    { name: 'a query', origin: 'https://github.com/a/b?x=1' },
+    { name: 'a fragment', origin: 'https://github.com/a/b#z' },
+    { name: 'a second command', origin: 'https://github.com/a/b;id' },
     { name: 'a local path', origin: '/srv/git/a/b.git' },
     { name: 'no origin', origin: null },
   ])('old-app-route-removed/AC-10 $name: the origin text, exit code 1 and no gh call', ({ origin }) => {

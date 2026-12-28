@@ -130,7 +130,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
   });
 });
 
-describe('leerlus-bewijs/AC-15 framework, AGENTS.md and nieuwe-app refer to ADR 0101', () => {
+describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-naslag.md refer to ADR 0101', () => {
   test.each(['R-WERK-13', 'R-ROL-07', 'R-ROL-12', 'R-SEC-09'])(
     'leerlus-bewijs/AC-15: framework %s names updating and closing as a duplicate with ADR 0101',
     (id) => {

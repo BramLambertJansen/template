@@ -139,7 +139,7 @@ a mandatory PR without review by a code owner and with 0 required approvals, no 
 and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`gate:fast`, `gate:slow`,
 `secrets`, `image`, `check:new-resource`, `check-core`, `codeql (actions)`, `codeql (javascript-typescript)`, `osv-scanner`, all from GitHub Actions). That is `main-dicht` of the template plus `codeql (javascript-typescript)`. Resolved review conversations are not required: `pnpm pr:merge` checks the review threads (ADR 0120).
 `check-core` guards in an app the boundary around `src/core` and `docs/template` (ADR 0040, ADR 0089); in the template that check is always green.
-`test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this playbook list equal to the ruleset payload.
+`test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows; the list it compares with the ruleset payload is in [app-naslag.md](../app-naslag.md#ruleset-and-repo-settings).
 Running it again updates the existing ruleset.
 The script writes to GitHub with the login of the owner; you do not run it.
 
