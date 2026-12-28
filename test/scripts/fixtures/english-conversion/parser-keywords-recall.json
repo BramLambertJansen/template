@@ -75,7 +75,6 @@
     "scripts/kit/ac-tekst.mjs": ["gewijzigd", "klopt", "tekst"],
     "scripts/kit/ac-toets.mjs": ["nieuw", "toets", "vervallen", "voorbeeld"],
     "scripts/kit/adr-numbers.mjs": ["archief", "en", "hergebruik", "lokale", "neutraal"],
-    "scripts/kit/app-init.mjs": ["fundering", "goedkeurders", "nieuwe", "onderhoud", "starten"],
     "scripts/kit/bijhalen.mjs": ["terug", "volg"],
     "scripts/kit/check-core.mjs": ["onderhoud"],
     "scripts/kit/check-docs.mjs": [
@@ -240,7 +239,6 @@
       "toegevoegd",
       "verwijderd"
     ],
-    "scripts/kit/template-status.mjs": ["een", "eerst", "eigen", "in"],
     "scripts/kit/zonder-prompt.mjs": ["en", "geaccepteerd", "of", "rolhek", "voorgesteld", "zonder"]
   }
 }

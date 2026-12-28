@@ -56,7 +56,7 @@ const schoon = (eigenaar: string | null): string | null => (eigenaar === null ? 
 const gatesTekst = readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8');
 const echteGates: unknown = JSON.parse(gatesTekst);
 // CHANGED (templateregime, ADR 0089 point 3): the owner is the first handle from `goedkeurders` of the real gates.json,
-// not a constant: `app:init --owner` sets that list in an app to the handle of the app.
+// not a constant: in an app that list holds the handle of the app.
 const EIGENAAR = eersteGoedkeurder(echteGates) ?? '';
 
 function getrackt(): string[] {
@@ -387,6 +387,16 @@ describe('templateregime/AC-3 codeownersTekst refuses a glob that GitHub reads d
       expect(() => codeownersTekst({ paden: { [glob]: rij } }, EIGENAAR)).toThrow(glob);
     },
   );
+
+  // CHANGED (old-app-route-removed, ADR 0133): moved here from the tests of app:init, the only other caller that showed
+  // this refusal.
+  test('templateregime/AC-3 a gates.json without a path table is refused, no CODEOWNERS out of nothing', async () => {
+    const { codeownersTekst } = await vereis();
+
+    expect(() => codeownersTekst({ goedkeurders: [EIGENAAR] }, EIGENAAR)).toThrow(
+      '.claude/gates.json: old form without paden',
+    );
+  });
 
   test('templateregime/AC-3 every glob from the real .claude/gates.json works, also the whole table at once', async () => {
     const { codeownersTekst } = await vereis();

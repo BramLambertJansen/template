@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { planAppInit } from '../../scripts/kit/app-init.mjs';
-import { echteGates, object, prop, templateRepositoryVan } from '../rails/template-repo-kit';
+import { echteGates, gatesMet, object, prop, templateRepositoryVan } from '../rails/template-repo-kit';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec leerlus (docs/specs/leerlus.md) AC-5 to AC-7, ADR 0059 point 3: only the main session files a lesson, with
@@ -317,19 +316,12 @@ describe('lesson form: empty words and a bare - before the subcommand', () => {
   });
 });
 
-// Issue #317: `pnpm app:init` removes `onderhoud` from gates.json; the lesson form must then keep working with
-// `template.repository` as target (leerlus AC-5/AC-6, ADR 0059; template-repo AC-3). Planned gates.json from
-// planAppInit.
-describe('after pnpm app:init: gates.json without onderhoud', () => {
-  // Planning works only in the template (in an app package.json is already renamed and planAppInit throws); there the
-  // real gates.json already has the app form.
-  const gatesText = (): string => {
-    const real = readFileSync('.claude/gates.json', 'utf8');
-    if (config.onderhoud === undefined) return real;
-    const options = { slug: 'timesheet', name: 'Timesheet', sha: 'abc1234' };
-    return planAppInit(process.cwd(), options).find((change) => change.pad === '.claude/gates.json')?.inhoud ?? real;
-  };
-  const appConfig = loadConfig(gatesText());
+// Issue #317: the gates.json of an app has no `onderhoud`; the lesson form must then keep working with
+// `template.repository` as target (leerlus AC-5/AC-6, ADR 0059; template-repo AC-3).
+// CHANGED (old-app-route-removed, ADR 0133): the test builds that file itself (the real one without the key `onderhoud`)
+// instead of taking it from app:init, which is gone.
+describe('an app: gates.json without onderhoud', () => {
+  const appConfig = loadConfig(gatesMet({ onderhoud: undefined }));
   const appCtx = () => ({ ...ctx(), config: appConfig });
   const appVerdict = (payload: unknown): Verdict => {
     const decision = decide(payload, appCtx());
@@ -338,7 +330,7 @@ describe('after pnpm app:init: gates.json without onderhoud', () => {
   };
   const FORM = leerpunt(`--repo ${REPO}`);
 
-  test('the planned gates.json contains no onderhoud, but does contain template.repository', () => {
+  test('the gates.json of an app contains no onderhoud, but does contain template.repository', () => {
     expect(appConfig.onderhoud).toBeUndefined();
     expect(prop(appConfig, 'template')).toStrictEqual({ repository: REPO });
   });

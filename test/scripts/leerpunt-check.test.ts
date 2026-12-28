@@ -135,7 +135,7 @@ describe('leerlus-bewijs/AC-5 and AC-6 which event checks what', () => {
   });
 
   test('leerlus-bewijs/AC-5: only in the maintenance repo', () => {
-    // Not the real gates.json: in an app (check:new-resource after app:init) `onderhoud` is gone.
+    // Not the real gates.json: an app has no `onderhoud`.
     expect(onderhoudRepo('{"onderhoud":{"repository":"eigenaar/template"}}')).toBe('eigenaar/template');
     expect(onderhoudRepo('{}')).toBeNull();
   });

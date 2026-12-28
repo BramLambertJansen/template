@@ -1,22 +1,21 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { APP_STUB } from '../../scripts/kit/app-init.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
-import { IN_TE_VULLEN, STUB, skelet } from '../scripts/app-agentregels-kit';
 import { NIEUW_ALTIJD_VRAGEN, REPO, nieuw } from './padtabel-kit';
 
-// app-agentregels/AC-2 and AC-3 (docs/template/specs/app-agentregels.md): check-docs rule 13 on temporary git repos. In
-// the template (`onderhoud.repository` in .claude/gates.json) `docs/app.md` is byte-equal to the stub; everywhere the
-// file exists if `CLAUDE.md` imports it. Key `docs:app-md:<…>`, text after `docs/app.md: `.
+// check-docs rule 13 on temporary git repos (spec app-agentregels AC-3, spec old-app-route-removed AC-13): where
+// `CLAUDE.md` imports `docs/app.md`, the file exists, in the template (`onderhoud.repository` in .claude/gates.json) and
+// in an app; its text is free in both. Key `docs:app-md:<…>`, text after `docs/app.md: `.
+// CHANGED (old-app-route-removed, ADR 0133): the stub and the comparison with it are gone (app-agentregels/AC-2), and so
+// is the skeleton in the cases of AC-3.
 const TEMPLATE_REPO = 'acme/template';
-const AFWIJKING =
-  'docs/app.md: differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)';
 const ONTBREEKT = 'docs/app.md: is missing; CLAUDE.md imports it';
 const IMPORT = '@AGENTS.md\n@docs/app.md\n\nAdditions for Claude Code.\n';
+const INGEVULD = '# Timesheets\n\nTimesheets for an agency of ten people.\n';
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -68,48 +67,25 @@ async function regel13(opzet: Opzet): Promise<{ key: string; message: string }[]
   return alle.map(({ key, message }) => ({ key, message }));
 }
 
-describe('app-agentregels/AC-2 check-docs in the template: docs/app.md is the stub', () => {
-  test('app-agentregels/AC-2: green with the stub, with and without the import in CLAUDE.md', async () => {
-    expect(await regel13({ template: true, bestanden: { 'docs/app.md': STUB } })).toStrictEqual([]);
-    expect(await regel13({ template: true, bestanden: { 'docs/app.md': STUB, 'CLAUDE.md': IMPORT } })).toStrictEqual(
+describe('old-app-route-removed/AC-13 check-docs in the template: docs/app.md exists, with any text', () => {
+  test.each([
+    ['a filled-in text', INGEVULD],
+    ['one line without a heading', 'Just a line.\n'],
+    ['an empty file', ''],
+  ])('old-app-route-removed/AC-13: green with %s and the import in CLAUDE.md', async (_naam, inhoud) => {
+    expect(await regel13({ template: true, bestanden: { 'docs/app.md': inhoud, 'CLAUDE.md': IMPORT } })).toStrictEqual(
       [],
     );
   });
 
-  test.each([
-    ['one character changed', STUB.replace('Template repository', 'Template Repository')],
-    ['one character added at the end', `${STUB}\n`],
-    ['the final newline removed', STUB.trimEnd()],
-    ['the skeleton of an app', skelet('Timesheets')],
-  ])('app-agentregels/AC-2: %s is red with "differs from the stub"', async (_naam, inhoud) => {
-    const meldingen = await regel13({ template: true, bestanden: { 'docs/app.md': inhoud } });
+  test('old-app-route-removed/AC-13: without docs/app.md and with the import red with docs:app-md:', async () => {
+    const meldingen = await regel13({ template: true, bestanden: { 'CLAUDE.md': IMPORT } });
 
-    expect(meldingen.map(({ message }) => message)).toStrictEqual([AFWIJKING]);
+    expect(meldingen.map(({ message }) => message)).toStrictEqual([ONTBREEKT]);
     expect(meldingen.map(({ key }) => key.startsWith('docs:app-md:'))).toStrictEqual([true]);
   });
 
-  test('app-agentregels/AC-2: APP_STUB from scripts/kit/app-init.mjs is exactly the stub from the spec', () => {
-    expect(APP_STUB).toBe(STUB);
-  });
-
-  test('app-agentregels/AC-2: docs/app.md in the repo itself is byte-equal to APP_STUB (in the template)', () => {
-    const gates: unknown = JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
-    const inTemplate = typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
-    const bestand = (() => {
-      try {
-        return readFileSync(path.join(REPO, 'docs/app.md'));
-      } catch {
-        return null;
-      }
-    })();
-
-    expect(bestand).not.toBeNull();
-    // In an app the file has been rewritten (check:new-resource runs this test after app:init); the stub does not apply
-    // there.
-    if (inTemplate) expect(bestand?.equals(Buffer.from(APP_STUB))).toBe(true);
-  });
-
-  test('app-agentregels/AC-2: the repo itself has no report of rule 13', async () => {
+  test('old-app-route-removed/AC-13: the repo itself has no report of rule 13', async () => {
     const meldingen = (await docsViolations(REPO)).filter(({ key }) => key.startsWith('docs:app-md:'));
 
     expect(meldingen).toStrictEqual([]);
@@ -117,25 +93,10 @@ describe('app-agentregels/AC-2 check-docs in the template: docs/app.md is the st
 });
 
 describe('app-agentregels/AC-3 check-docs in an app: the file exists if CLAUDE.md imports it', () => {
-  test('app-agentregels/AC-3: the skeleton of app:init is green', async () => {
-    const bestanden = { 'docs/app.md': skelet('Timesheets'), 'CLAUDE.md': IMPORT };
-
-    expect(await regel13({ template: false, bestanden })).toStrictEqual([]);
-  });
-
   test('app-agentregels/AC-3: a filled-in file is green', async () => {
-    const ingevuld = skelet('Timesheets').replace(IN_TE_VULLEN, 'Timesheets for an agency of ten people.');
-    expect(ingevuld).not.toBe(skelet('Timesheets'));
-
     expect(
-      await regel13({ template: false, bestanden: { 'docs/app.md': ingevuld, 'CLAUDE.md': IMPORT } }),
+      await regel13({ template: false, bestanden: { 'docs/app.md': INGEVULD, 'CLAUDE.md': IMPORT } }),
     ).toStrictEqual([]);
-  });
-
-  test('app-agentregels/AC-3: the stub of the template is green in an app too (existing app before the skeleton)', async () => {
-    expect(await regel13({ template: false, bestanden: { 'docs/app.md': STUB, 'CLAUDE.md': IMPORT } })).toStrictEqual(
-      [],
-    );
   });
 
   test('app-agentregels/AC-3: without docs/app.md and with @docs/app.md in CLAUDE.md red with "is missing"', async () => {
@@ -149,14 +110,8 @@ describe('app-agentregels/AC-3 check-docs in an app: the file exists if CLAUDE.m
     const meldingen = await regel13({
       template: false,
       bestanden: { 'CLAUDE.md': IMPORT },
-      ongetrackt: { 'docs/app.md': skelet('Timesheets') },
+      ongetrackt: { 'docs/app.md': INGEVULD },
     });
-
-    expect(meldingen.map(({ message }) => message)).toStrictEqual([ONTBREEKT]);
-  });
-
-  test('app-agentregels/AC-3: "is missing" applies everywhere, in the template too', async () => {
-    const meldingen = await regel13({ template: true, bestanden: { 'CLAUDE.md': IMPORT } });
 
     expect(meldingen.map(({ message }) => message)).toStrictEqual([ONTBREEKT]);
   });

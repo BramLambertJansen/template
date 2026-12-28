@@ -171,8 +171,7 @@ const check = (name: string, sha: string, conclusion = 'success') => ({
   app: { id: 15368 },
 });
 
-// The mode and `onderhoud` are set here: `pnpm app:init` removes `onderhoud`, so in an app copy (and in
-// check:new-resource) the real file has none.
+// The mode and `onderhoud` are set here: an app has no `onderhoud`, so there the real file has none.
 const TEMPLATE_GATES = { ...REAL_GATES, merge: 'niet-kritiek', onderhoud: { repository: REPO } };
 
 function mainGates({ list = LIST, gates = {} }: Scenario): Record<string, unknown> {

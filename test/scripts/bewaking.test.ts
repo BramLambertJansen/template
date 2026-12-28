@@ -287,7 +287,7 @@ describe('feiten.mjs error branch (bewaking-zichtbaar/AC-4)', () => {
 });
 
 describe('docs (bewaking-zichtbaar/AC-5)', () => {
-  // Not CHANGELOG.md: app:init rewrites it in an app (check:new-resource).
+  // Not CHANGELOG.md: in an app that file is the app's own.
   test.each(['docs/ENVIRONMENT.md'])('%s names the message of feiten.mjs', (bestand) => {
     expect(readFileSync(path.join(REPO, bestand), 'utf8').includes('⚠ safeguards inactive in this session')).toBe(true);
   });
