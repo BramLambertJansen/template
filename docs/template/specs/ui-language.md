@@ -42,7 +42,7 @@ path, so the owner merges every part):
 | Part | Content |
 |---|---|
 | deel A | `APP_LANGUAGE`, the core sets and `UiLanguageProvider`, language-aware `format`, `<html lang>`, key-equality tests |
-| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:164`, `:169`, `:188`) into the sets; `pnpm new:resource` writes the texts of the new screen in the language of the app (D5); the design-system catalog in English |
+| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:166`, `:171`, `:190`) into the sets; `pnpm new:resource` writes the texts of the new screen in the language of the app (D5); the design-system catalog in English |
 | deel C | mail texts (core and app) as language sets, `runServer` takes the mail texts and a locale, `lang` in the mail layout |
 | deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16) |
 
@@ -192,7 +192,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-9** — Outside the language files, the design-system catalog and test files, no production file in
   `src/core/web` or `src/web` has a JSX text node or an `aria-label`, `placeholder`, `title` or `alt` value that is a
   string literal or a template literal with a letter in its fixed part, except the names on an allow-list in the test
-  (brand names, `APP_NAME`); `src/core/web/ui/list-toolbar.tsx:164`, `:169` and `:188`,
+  (brand names, `APP_NAME`); `src/core/web/ui/list-toolbar.tsx:166`, `:171` and `:190`,
   `src/web/dev/role-switcher.tsx:63-89` and `src/web/styles/themes.ts:7-8` are the current hits. Toets:
   `test/ui/visible-text.test.ts` (nieuw)
 - **ui-language/AC-10** — No file under `e2e/` and no test file outside `src/core/web/copy/` and `src/web/copy/` holds a
@@ -245,7 +245,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx`, renders without a provider and compares with
   `uiTexts`, the same default set; that stays right in every language.
 - `pnpm check:catalogus` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
-  is an indexed lookup, so both sets always ship; deel B measures the growth against the budget.
+  is an indexed lookup, so both sets always ship. Deel A: 3,0 kB more, `entry` from 175 to 178; deel B measures its own growth.
 - `check:language` baseline: goes down in deel B to D.
 - Plan `docs/english-conversion.md`, section "UI language".
 
@@ -259,7 +259,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 ## Testplan
 
 - Deel A to C keep Dutch in the template and as core's default: the e2e suite and the unit tests stay green unchanged,
-  proof that the restructure changes no text; AC-1 to AC-4 come with deel A, AC-6 with deel B, AC-5 with deel C.
+  proof that the restructure changes no text; AC-1 to AC-4 and AC-12 to AC-14 come with deel A, AC-6 with deel B, AC-5 with deel C.
 - Deel D: switch to `'en'`, move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8), add
   AC-7 to AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).

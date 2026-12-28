@@ -47,6 +47,6 @@ failed background refresh keeps the data too, with its own notice (`docs/ui-ux-p
 ## Default texts
 
 Default texts of the kit are in the sets `src/core/web/copy/ui.en.ts` and `ui.nl.ts`; a component reads them with
-`useUiTexts()` (`src/core/web/ui/ui-language.tsx:38`), so the app picks the language through `UiLanguageProvider`
+`useUiTexts()` (`src/core/web/ui/ui-language.tsx:29`), so the app picks the language through `UiLanguageProvider`
 (`src/web/main.tsx`): `uiTexts.noResults` (empty DataTable and Gallery),
 `uiTexts.close` (Dialog, Gallery preview), `uiTexts.clearFilters` (ListToolbar), `uiTexts.loadMoreFailed` (AsyncView).
