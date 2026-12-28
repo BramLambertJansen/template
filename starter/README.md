@@ -32,6 +32,17 @@ The starter is made from [template](https://github.com/BramLambertJansen/templat
 
    The rest of the setup on GitHub is in [docs/landing-boundary.md](docs/landing-boundary.md).
 
+## Work in a cloud session
+
+You can also build your app in a cloud session of Claude Code (claude.ai/code), without Docker or mise on your own computer. Set up the environment once:
+
+1. Set its network access to **Trusted**.
+2. Put in its field **Setup script** the whole text of [cloud-omgeving.sh](https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh) from the template. It runs `scripts/cloud-setup.sh` of your clone.
+
+Choose one repository per session, so that the hooks and permission rules of your app apply. `pnpm dev` does not run there: there is no database. CI runs the database and browser tests.
+
+Claude Code runs the setup script once and keeps the result. After an update that brings another version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session: then the environment is built again.
+
 ## Where to look
 
 | File | What it tells you |

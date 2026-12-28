@@ -206,7 +206,7 @@ installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-
   `scripts/cloud-omgeving.sh` starts in that directory, then it runs both, sorted with `LC_ALL=C`, each with a line
   `→ <pad>` before it, and the exit code is that of the first script that fails, otherwise 0; a script in `node_modules` or deeper
   than `<naam>/scripts/` does not count. If it starts in the root of a repo, it runs `./scripts/cloud-setup.sh` of that
-  repo. If it finds nothing, it ends with exit 1 and
+  repo (in the template also the overlay `starter/scripts/cloud-setup.sh`; the field starts one level higher and does not reach it). If it finds nothing, it ends with exit 1 and
   `✗ scripts/cloud-setup.sh not found under <map>`. The file names no repo name and is smaller than 64 KB.
   Fails on the current setup (F1). Test: `test/scripts/cloud-omgeving.test.ts`
 - **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` names under "Opzetten" the file `scripts/cloud-omgeving.sh` as

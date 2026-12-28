@@ -11,6 +11,19 @@ For the main session. Points 1 to 5, the readers, are for ultra; point 6, the qu
 6. **A question.** Answer every question of the reviewer with evidence, in the PR. The answer to a question that blocks goes back to the reviewer, also without a change in the code; the reviewer calls it settled or not.
    While one is open the review is no approval. An answer that shows a defect makes it a finding with its own weight. Not settled after a second answer: put it to the owner, with the other open findings in one question.
 
+## Words only
+
+An ultra change is `words only` when the whole diff changes nothing but:
+
+- the words of a message, comment or description that already stands there and that no code reads: no condition, pattern, parser or other script depends on them, and a message does not send the reader another way than before; or
+- one number or version that already stands there, when no check, limit or right gets looser by it; and
+- with it: new tests, existing assertions that only follow the new words or number, the changelog, the spec of this change, and docs that change no other rule or instruction.
+
+It is not when anything else changes: a condition, a pattern, a list of what is allowed or refused, an order, a setting, a step that comes or goes, a rule or instruction for people or agents, a test that is removed, skipped or loosened, or anything about login, rights, data isolation, money or a dependency.
+
+Then there is no separate tester: the builder writes the failing test first, as on full. The spec and its review, both extra readers, the reviewer, the skill `security-review` and the landing by the owner stay.
+The main session writes `words only` in the reason of the route line, and the handover to the builder and to the reviewer says so. The reviewer checks it on the real diff; in doubt, or when a later commit goes beyond it, the tester's part still comes before the approval.
+
 ## Sources
 
 Ideas only, no text: pr-review-toolkit 1.0.1 (Anthropic, Apache-2.0, commit unknown) and supermatt 0.22.0 (MIT; its adversarial part comes from `ce-code-review` by Every, MIT).

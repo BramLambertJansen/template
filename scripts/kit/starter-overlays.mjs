@@ -2,6 +2,7 @@
 //   starter/eslint.config.js.overlay  <- eslint.config.js (without the KIT-ONLY block and the constant only it used)
 //   starter/scripts/kit/kooi.mjs      <- scripts/kit/kooi.mjs (without the lazy import of the Dutch flag table)
 //   starter/scripts/dev.mjs           <- scripts/dev.mjs (without the messages that point to scripts and docs of the kit)
+//   starter/scripts/cloud-setup.sh    <- scripts/cloud-setup.sh (own header, plain `pnpm install`, no docs or check of the kit)
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (with the markers and hint of the starter's own
@@ -17,6 +18,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { templateUrl } from './gates-lezen.mjs';
 import { ownLine } from './starter-extensions.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -25,6 +27,7 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: 'eslint.config.js', overlay: 'starter/eslint.config.js.overlay' },
   { source: 'scripts/kit/kooi.mjs', overlay: 'starter/scripts/kit/kooi.mjs' },
   { source: 'scripts/dev.mjs', overlay: 'starter/scripts/dev.mjs' },
+  { source: 'scripts/cloud-setup.sh', overlay: 'starter/scripts/cloud-setup.sh' },
   { source: 'scripts/kit/templates/spec.md.tmpl', overlay: 'starter/scripts/kit/templates/spec.md.tmpl' },
   { source: 'scripts/db-generate.sh', overlay: 'starter/scripts/db-generate.sh' },
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
@@ -187,6 +190,79 @@ export function deriveSpecSkeletonOverlay(source) {
       [', with the rows under `Wat standhoudt` and A1/A2 from the table-pattern review.', '.'],
     ],
     'scripts/kit/templates/spec.md.tmpl',
+  );
+}
+
+/** The header of the cloud setup in an app: the messages of the script point to it, an app has no environment document. @param {string} url of the template */
+const cloudHeader = (
+  url,
+) => `# Setup of this app in a cloud session of Claude Code: what scripts/bootstrap.sh does on your own computer, without
+# Docker and without mise installed beforehand. Starter overlay of the template's cloud setup script.
+#
+# Set up the environment once on claude.ai/code, with network access Trusted. Put in its field "Setup script" the text of
+# ${url}/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
+# Start a session with one repository. Claude Code runs the field once and keeps the result: after an update with another
+# version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session.
+# Running the script again is safe.
+#
+# When it stops: the line with ✗ says at which step. A network error: check the network access of the environment. A tool
+# or checksum of the fallback: the versions come from mise.toml, a file of the kit, so report it as a problem of the kit.
+#
+# Network only via the default allowlist of "Trusted": mise from github.com (mise.run is not on that list), then what mise
+# install and pnpm install fetch. The proxy can refuse the GitHub API that mise install asks: a fallback per tool then
+# fetches the same version. Node and pnpm get on PATH via links in ~/.local/bin (also for git hooks), a line in
+# CLAUDE_ENV_FILE and the same line in ~/.bashrc. bubblewrap and socat (for the cage) are not required to start.
+`;
+
+const CLOUD_INSTALL = `# The packages exactly as the lockfile says. A second run has no terminal: without the flag pnpm then stops instead of
+# replacing node_modules.
+install_status=0
+mise exec -- pnpm install --frozen-lockfile --config.confirm-modules-purge=false || install_status=$?
+if ((install_status != 0)); then
+  {
+    printf '✗ pnpm install failed (exit %s): see the pnpm error above.\\n' "$install_status"
+    printf '  → if it is a network error: is network access of the environment set to Trusted (claude.ai/code)?\\n'
+  } >&2
+  exit "$install_status"
+fi
+# lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds); the hooks come only from here.
+mise exec -- pnpm exec lefthook install
+`;
+
+/** The text from the first `from` up to the first `to`; empty when one is missing, which no cut accepts. @param {string} text @param {string} from @param {string} to */
+function between(text, from, to) {
+  const start = text.indexOf(from);
+  const end = text.indexOf(to, start);
+  return start < 0 || end < 0 ? '' : text.slice(start, end);
+}
+
+/** @param {string} source the template scripts/cloud-setup.sh @returns {string} */
+export function deriveCloudSetupOverlay(source) {
+  const see = 'see the top of scripts/cloud-setup.sh';
+  const url = templateUrl(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')).replace(/\.git$/, '');
+  return applyCuts(
+    source,
+    [
+      [between(source, '# Installation of the toolchain', 'set -euo pipefail'), cloudHeader(url)],
+      [
+        '(what a cloud session gets) makes `pnpm ratchet` red with unrelated messages\n' +
+          '# (lesson #1558): blame-ignore-revs SHAs are not reachable and the merge-base with origin/main is missing. An explicit\n' +
+          '# refspec, because a single-branch clone may not map main in its fetch refspec; so origin/main is (re)created with its full\n' +
+          '# history.',
+        '(what a cloud session gets) has no history and no merge-base with origin/main,\n' +
+          '# which checks of the kit need. An explicit refspec, because a single-branch clone may not map main in its fetch\n' +
+          '# refspec; so origin/main is (re)created with its full history.',
+      ],
+      ["'  → see docs/ENVIRONMENT.md, Problemen.\\n'", `'  → ${see}.\\n'`],
+      ['add one in scripts/cloud-setup.sh', 'report this as a problem of the kit'],
+      [between(source, '# Pre-check from scripts/kit/toolchain.mjs', 'case "$(uname -m)" in'), ''],
+      ['(docs/ENVIRONMENT.md, Terugval)', `(${see})`],
+      ['→ see docs/ENVIRONMENT.md, Terugval.', `→ ${see}.`],
+      ['# Same version as jdx/mise-action in .github/workflows/.\n', ''],
+      [between(source, '# One installation path for pnpm', '\n# Final check:'), CLOUD_INSTALL],
+      ['→ see docs/ENVIRONMENT.md, Problemen\\n', `→ ${see}\\n`],
+    ],
+    'scripts/cloud-setup.sh',
   );
 }
 
@@ -497,6 +573,7 @@ const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
   'scripts/kit/kooi.mjs': deriveKooiOverlay,
   'scripts/dev.mjs': deriveDevOverlay,
+  'scripts/cloud-setup.sh': deriveCloudSetupOverlay,
   'scripts/kit/templates/spec.md.tmpl': deriveSpecSkeletonOverlay,
   'scripts/db-generate.sh': deriveDbGenerateOverlay,
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,
