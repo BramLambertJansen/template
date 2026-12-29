@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
@@ -59,7 +59,7 @@ test('AC-11 en AC-12: blokkeren met bevestiging, de user is uitgelogd en ziet de
     exact: true,
   });
   await expect(dialog).toContainText(copy.accounts.blockDialog.description('Bea Blokkade'));
-  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await axeAtBothWidths(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await dialog.getByRole('button', { name: copy.accounts.block, exact: true }).click();
@@ -95,7 +95,7 @@ test('AC-11: annuleren in de dialoog blokkeert niet', async ({ page }) => {
   await menuItem(page, copy.accounts.block).click();
   await page
     .getByRole('alertdialog', { name: copy.accounts.blockDialog.title('Cor Annuleer'), exact: true })
-    .getByRole('button', { name: uiTexts.cancel, exact: true })
+    .getByRole('button', { name: coreTexts.cancel, exact: true })
     .click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);

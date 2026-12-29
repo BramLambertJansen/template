@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 async function expectNoOverflow(page: Page): Promise<void> {
   expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(
@@ -28,7 +29,7 @@ for (const width of [375, 1280]) {
     await section.scrollIntoViewIfNeeded();
     await scanAxe(page);
     await expectNoOverflow(page);
-    await page.getByRole('button', { name: 'Donker thema' }).click();
+    await page.getByRole('button', { name: coreTexts.darkTheme }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await scanAxe(page);
     await expectNoOverflow(page);

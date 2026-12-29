@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { scanAxe } from './support/axe.ts';
+import { coreTexts, format } from './support/language.ts';
+import { cents } from '../src/core/shared/money.ts';
 
 // Spec ui-weergave-basis: Avatar, Image and StatTile in the catalogue (AC-16 through AC-18).
 async function openCatalogue(page: Page, path: string, ready: string) {
@@ -70,7 +72,7 @@ for (const width of [375, 1280]) {
       const tiles = page.locator('#example-stat-tile').getByRole('group');
       await expect(tiles).toHaveCount(4);
       // Exact via textContent: toContainText normalizes whitespace and then misses a plain space instead of U+00A0.
-      expect(await tiles.nth(1).locator('p').nth(1).textContent()).toBe('€\u00a012.345,67');
+      expect(await tiles.nth(1).locator('p').nth(1).textContent()).toBe(format.cents(cents(1234567)));
       const boxes = [];
       for (let i = 0; i < 4; i++) {
         const tile = tiles.nth(i);
@@ -83,7 +85,7 @@ for (const width of [375, 1280]) {
       expect(tops.size).toBe(width === 375 ? 4 : 1);
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       await scanAxe(page);
-      await page.getByRole('button', { name: /Donker thema|Licht thema/ }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme, exact: true }).click();
       await scanAxe(page);
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
     });

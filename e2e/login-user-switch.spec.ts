@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { accountPaths } from '../src/shared/account.ts';
+import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
+import { profileMenu } from './support/language.ts';
 
 // The session cookie is shared between tabs (#1657): when a second tab signs out or signs in, the first tab lets go of
 // the previous user. The last two tests leave the first tab visible: no visibility event helps it.
@@ -15,11 +17,11 @@ test('The first tab leaves for the sign-in screen when an unfinished admin signs
 }) => {
   await signIn(page, await createAccount('user'));
   await page.goto('/bestanden');
-  await page.getByRole('button', { name: 'Bestand uploaden', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Bestand uploaden' });
+  await page.getByRole('button', { name: copy.files.upload, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: copy.files.uploadDialog.title });
   const file = { name: 'Geheim.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(2048, 7) };
-  await dialog.getByLabel('Bestand').setInputFiles(file);
-  await dialog.getByRole('button', { name: 'Uploaden', exact: true }).click();
+  await dialog.getByLabel(copy.files.uploadDialog.field).setInputFiles(file);
+  await dialog.getByRole('button', { name: copy.files.uploadDialog.submit, exact: true }).click();
   await expect(page.getByRole('row').filter({ hasText: 'Geheim.pdf' })).toBeVisible();
 
   // Signing in over the user's session: the login screen redirects a signed-in visitor, so sign out its cookie first.
@@ -27,16 +29,16 @@ test('The first tab leaves for the sign-in screen when an unfinished admin signs
   const second = await context.newPage();
   await context.clearCookies();
   await second.goto(accountPaths.login);
-  await second.getByLabel('E-mailadres').fill(admin.email);
-  await second.getByLabel('Wachtwoord').fill(PASSWORD);
-  await second.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(second.getByRole('heading', { name: 'Tweestapsverificatie instellen' })).toBeVisible();
+  await second.getByLabel(copy.login.email).fill(admin.email);
+  await second.getByLabel(copy.login.passwordLabel).fill(PASSWORD);
+  await second.getByRole('button', { name: copy.login.submit }).click();
+  await expect(second.getByRole('heading', { name: copy.totpSetup.title })).toBeVisible();
 
   await page.bringToFront();
   // Headless pages do not change visibility by themselves; this is the event TanStack Query listens to.
   await page.evaluate("window.dispatchEvent(new Event('visibilitychange'))");
 
-  await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: copy.login.submit })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?sessie=verlopen$`));
   await expect(page.getByText('Geheim.pdf')).toHaveCount(0);
 });
@@ -58,10 +60,10 @@ test('two visible windows, sign-out in the second: the first goes to the sign-in
   const second = await context.newPage();
   await second.goto('/');
 
-  await second.getByRole('button', { name: 'Profielmenu' }).click();
-  await second.getByRole('menuitem', { name: 'Uitloggen' }).click();
+  await second.getByRole('button', { name: profileMenu }).click();
+  await second.getByRole('menuitem', { name: copy.menu.logout }).click();
 
-  await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: copy.login.submit })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?(?=.*redirect=)(?=.*sessie=verlopen)`));
   await expect(detail).toHaveCount(0);
   expect(questions).toStrictEqual([]);
@@ -73,7 +75,7 @@ test('two visible windows, another user signs in through the second: the first s
 }) => {
   await signIn(page, await createAccount('user', { name: 'Gert Gebruiker' }));
   await page.goto(accountPaths.account);
-  const name = page.getByRole('textbox', { name: 'Naam' });
+  const name = page.getByRole('textbox', { name: copy.account.name.label });
   await expect(name).toHaveValue('Gert Gebruiker');
   await name.fill('Half getypt');
 
@@ -83,5 +85,5 @@ test('two visible windows, another user signs in through the second: the first s
   await signIn(second, next);
 
   await expect(name).toHaveValue('Noor Nieuw');
-  await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveText('NN');
+  await expect(page.getByRole('button', { name: profileMenu })).toHaveText('NN');
 });

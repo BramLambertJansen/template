@@ -6,6 +6,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts, profileMenu } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
@@ -51,7 +52,7 @@ for (const width of [375, 1280]) {
         await openVak(page, vak);
         await scanAxe(page);
       }
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       for (const vak of VAKKEN) {
         await openVak(page, vak);
@@ -61,8 +62,8 @@ for (const width of [375, 1280]) {
       }
 
       await expect(page.getByRole('main')).toHaveCount(1);
-      await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toHaveCount(width === 1280 ? 1 : 0);
-      await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveCount(1);
+      await expect(page.getByRole('navigation', { name: coreTexts.mainMenu })).toHaveCount(width === 1280 ? 1 : 0);
+      await expect(page.getByRole('button', { name: profileMenu })).toHaveCount(1);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 
       // As text: the e2e tsconfig has no DOM types.
@@ -105,13 +106,13 @@ test('UI-index toont tabblad zonder bronpad of importnaam; beide toastvoorbeelde
   await expect(row).not.toContainText('src/core/web/ui/route-error.tsx');
   await expect(row).not.toContainText(/Public|Internal/);
   const errors = page.getByRole('region', { name: 'RouteError and NotFound' });
-  await errors.getByRole('button', { name: 'Opnieuw proberen' }).click();
+  await errors.getByRole('button', { name: coreTexts.retry }).click();
   await expect(errors.getByRole('status')).toHaveText('Tried again (example).');
   await page.getByRole('button', { name: 'Show success toast' }).click();
   const success = page.getByRole('status').filter({ hasText: 'Change saved.' });
   await expect(success).toBeVisible();
   await scanAxe(page);
-  await success.getByRole('button', { name: 'Sluiten' }).click();
+  await success.getByRole('button', { name: coreTexts.close }).click();
   await expect(success).toHaveCount(0);
   await page.getByRole('button', { name: 'Show error toast' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Could not save. Try again later.' })).toBeVisible();
@@ -130,7 +131,7 @@ test('bevestigen: focus op Annuleren, Enter annuleert; tijdens Bezig… houdt oo
 
   await opener.click();
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Annuleren' })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel })).toBeFocused();
   await scanAxe(page);
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
@@ -139,7 +140,7 @@ test('bevestigen: focus op Annuleren, Enter annuleert; tijdens Bezig… houdt oo
 
   await opener.click();
   await dialog.getByRole('button', { name: 'Block' }).click();
-  await expect(dialog.getByRole('button', { name: 'Bezig…' })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.busy })).toBeFocused();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeVisible();
@@ -170,7 +171,7 @@ test('design-system/AC-3: de kop "Design system" staat in de echte AppShell, met
   await openDesignSystem(page);
 
   await expect(page.getByRole('main')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Profielmenu' })).not.toHaveText('AV');
+  await expect(page.getByRole('button', { name: profileMenu })).not.toHaveText('AV');
 });
 
 test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me', async ({ page }) => {
@@ -224,7 +225,7 @@ test('lijsttoolbar: zoeken met debounce, filter en sortering, wissen houdt sorte
   const search = section.getByLabel('Search');
   const role = section.getByLabel('Role');
   const sort = section.getByLabel('Sort');
-  const clear = section.getByRole('button', { name: 'Filters wissen' });
+  const clear = section.getByRole('button', { name: coreTexts.clearFilters });
   const status = section.getByRole('status');
 
   await expect(clear).toBeHidden();

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
 async function openCatalogue(page: Page) {
@@ -36,13 +37,13 @@ for (const width of [375, 1280]) {
       await section.getByRole('option', { name: 'Administrator', exact: true }).tap();
       await expect(result).toHaveText('1 results; 0 selected');
       await expect(table.getByRole('cell', { name: 'Bert Jansen', exact: true })).toBeVisible();
-      await section.getByRole('button', { name: 'Verwijder Role: Administrator', exact: true }).click();
+      await section.getByRole('button', { name: coreTexts.removeFilter('Role: Administrator'), exact: true }).click();
       await expect(role).toBeFocused();
       await role.press('Escape');
       const search = section.getByRole('searchbox', { name: 'Search', exact: true });
       await search.fill('onbekend');
-      await expect(table.getByRole('cell', { name: 'Geen resultaten.', exact: true })).toBeVisible();
-      await section.getByRole('button', { name: 'Filters wissen', exact: true }).click();
+      await expect(table.getByRole('cell', { name: coreTexts.noResults, exact: true })).toBeVisible();
+      await section.getByRole('button', { name: coreTexts.clearFilters, exact: true }).click();
       await expect(search).toBeFocused();
       await expect(result).toHaveText('2 results; 0 selected');
       await section.getByRole('checkbox', { name: 'Table busy', exact: true }).check();
@@ -83,7 +84,7 @@ for (const width of [375, 1280]) {
       await expect(opener).toBeFocused();
       await expect(gallery.getByRole('status')).toHaveText('Image not available.');
       await scanAxe(page);
-      await page.getByRole('button', { name: /Donker thema|Licht thema/ }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme, exact: true }).click();
       await scanAxe(page);
       expect(
         await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth'),

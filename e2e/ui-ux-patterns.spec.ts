@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/eigen-account.ts';
@@ -30,7 +31,7 @@ for (const width of [375, 1280]) {
     await name.fill('Bert');
     await detail.getByRole('link', { name: 'Back to accounts' }).click();
     const leave = page.getByRole('alertdialog', { name: 'Leave page?' });
-    await expect(leave.getByRole('button', { name: 'Annuleren' })).toBeFocused();
+    await expect(leave.getByRole('button', { name: coreTexts.cancel })).toBeFocused();
     await leave.press('Escape');
     await expect(leave).not.toBeVisible();
     await expect(page).toHaveURL(/design-system\?q=patronen&vak=patronen$/);
@@ -51,7 +52,7 @@ for (const width of [375, 1280]) {
     await expect(refresh.getByText('Existing data')).toBeVisible();
     await refresh.getByRole('button', { name: 'Let refreshing fail' }).click();
     await expect(refresh.getByRole('alert')).toContainText('may be out of date');
-    await refresh.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    await refresh.getByRole('button', { name: coreTexts.retry }).click();
     await refresh.getByRole('button', { name: 'Finish refreshing' }).click();
     await expect(refresh.getByText('Refreshed data')).toBeVisible();
     const bulk = page.getByRole('region', { name: 'Selection and bulk actions' });
@@ -66,7 +67,7 @@ for (const width of [375, 1280]) {
     await bulk.getByRole('button', { name: 'Finish' }).click();
     await expect(bulk.getByText('0 selected')).toBeVisible();
     await scanAxe(page);
-    await page.getByRole('button', { name: 'Donker thema' }).click();
+    await page.getByRole('button', { name: coreTexts.darkTheme }).click();
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(
       0,
@@ -93,7 +94,7 @@ test('an expired session leaves a form with unsaved changes for the sign-in scre
   await name.fill('Half getypt');
   await detail.getByRole('link', { name: 'Back to accounts' }).click();
   const leave = page.getByRole('alertdialog', { name: 'Leave page?' });
-  await leave.getByRole('button', { name: 'Annuleren' }).click();
+  await leave.getByRole('button', { name: coreTexts.cancel }).click();
   await expect(leave).toHaveCount(0);
   await expect(name).toHaveValue('Half getypt');
 

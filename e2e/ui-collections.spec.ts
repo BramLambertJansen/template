@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { errorTexts } from '../src/web/copy/errors.ts';
+import { coreTexts } from './support/language.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
@@ -134,7 +135,7 @@ for (const width of [375, 1280]) {
       await expect(descriptions.getByRole('term').first()).toHaveText('Name');
       await expect(descriptions.getByRole('definition').first()).toHaveText('Anna de Vries');
       await scanAxe(page);
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await scanAxe(page);
       const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
       expect(overflow).toBeLessThanOrEqual(0);

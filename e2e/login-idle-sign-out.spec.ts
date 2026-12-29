@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts, profileMenu } from './support/language.ts';
 import { SESSION_IDLE_WARNING_SECONDS as WARNING } from '../src/core/shared/limits.ts';
 import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
 import { copy } from '../src/web/copy/ui.ts';
@@ -45,7 +45,7 @@ async function onAccount(page: Page, account?: TestAccount): Promise<TestAccount
 
 async function expectSignInScreen(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: copy.login.submit, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: profileMenu })).toHaveCount(0);
 }
 
 // On the sign-in screen that is already there, so the return path stays in the address.
@@ -183,7 +183,7 @@ test('idle-sign-out/AC-36: Tab stays inside the open warning and axe finds no vi
   const warning = warningOn(page);
   await expect(stayOn(page)).toBeFocused();
 
-  for (const name of [idleSignOut.signOut, uiTexts.close, idleSignOut.stay]) {
+  for (const name of [idleSignOut.signOut, coreTexts.close, idleSignOut.stay]) {
     await page.keyboard.press('Tab');
     await expect(warning.getByRole('button', { name, exact: true })).toBeFocused();
   }

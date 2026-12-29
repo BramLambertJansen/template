@@ -71,6 +71,10 @@ function collectProblems(page: Page): Problems {
   return problems;
 }
 
+// The title of RouteError in either shipped set (spec ui-language): a smoke spec imports nothing from src/
+// (kit-app-parts/AC-91), so it cannot read the set of APP_LANGUAGE.
+const ERROR_TITLE = /^(?:Er ging iets mis|Something went wrong)$/;
+
 for (const path of ['/', '/admin/accounts']) {
   test(`productie-SPA toont op ${path} het foutscherm zonder console-fout of CSP-schending`, async ({ page }) => {
     const problems = collectProblems(page);
@@ -80,7 +84,7 @@ for (const path of ['/', '/admin/accounts']) {
 
     // soft: if the heading fails, the full list of problems below still lands in the CI log.
     await expect
-      .soft(page.locator('#root').getByRole('heading', { level: 1, name: 'Er ging iets mis' }))
+      .soft(page.locator('#root').getByRole('heading', { level: 1, name: ERROR_TITLE }))
       .toBeVisible({ timeout: 20_000 });
     await page.waitForLoadState('networkidle');
     await Promise.all(problems.pending);

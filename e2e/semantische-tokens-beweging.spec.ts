@@ -3,6 +3,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Spec semantische-tokens/AC-16: the open sheet dialog (main menu on a narrow screen) uses --motion-normal (0,2 s);
 // with prefers-reduced-motion the global rule sets every transition to 0 s (the AC demands ≤ 0,01 ms). The sheet only
@@ -10,8 +11,8 @@ import { signIn } from './support/eigen-account.ts';
 async function openSheet(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await openDesignSystem(page);
-  await page.locator('header').getByRole('button', { name: 'Menu openen' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Hoofdmenu' });
+  await page.locator('header').getByRole('button', { name: coreTexts.openMenu }).click();
+  const sheet = page.getByRole('dialog', { name: coreTexts.mainMenu });
   await expect(sheet.getByRole('link').first()).toBeVisible();
   return sheet;
 }

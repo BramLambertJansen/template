@@ -11,7 +11,7 @@ import {
   secondDevice,
   signIn,
 } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
@@ -76,7 +76,7 @@ test('eigen-account/AC-6: een andere sessie beëindigen via de dialoog; de eigen
   const dialog = page.getByRole('alertdialog', { name: sessions.revokeDialog.title, exact: true });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(sessions.revokeDialog.description(device), { exact: true })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await axeAtBothWidths(page);
 
   await dialog.getByRole('button', { name: sessions.revokeDialog.confirm, exact: true }).click();
@@ -97,7 +97,7 @@ test('eigen-account/AC-6: Annuleren in de dialoog beëindigt niets en geeft de f
   await page.goto(accountPaths.account);
   const { button } = await revokeButton(sessionsRegion(page));
   await button.click();
-  await page.getByRole('alertdialog').getByRole('button', { name: uiTexts.cancel, exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: coreTexts.cancel, exact: true }).click();
 
   await expect(page.getByRole('alertdialog')).toBeHidden();
   await expect(button).toBeFocused();

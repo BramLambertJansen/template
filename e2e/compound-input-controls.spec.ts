@@ -2,6 +2,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { readStyles } from './support/app-thema.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // The height and the gap follow the theme of the app (--density-control, --density-space); 44 px is the floor (R-UI-06).
 async function expectCompoundControl(input: Locator, action: Locator) {
@@ -30,9 +31,9 @@ for (const width of [375, 1280]) {
     await page.goto('/design-system?vak=formulieren');
     const inputs = page.getByRole('region', { name: 'PasswordInput and DateInput' });
     const password = inputs.getByLabel('Example password', { exact: true });
-    const toggle = inputs.getByRole('button', { name: 'Wachtwoord tonen', exact: true }).first();
+    const toggle = inputs.getByRole('button', { name: coreTexts.visibilityToggle, exact: true }).first();
     const date = inputs.getByLabel('Example date', { exact: true });
-    const calendar = inputs.getByRole('button', { name: 'Kalender openen', exact: true }).first();
+    const calendar = inputs.getByRole('button', { name: coreTexts.openCalendar, exact: true }).first();
     await expectCompoundControl(password, toggle);
     await expectCompoundControl(date, calendar);
     await date.fill('2026-10-20');
@@ -40,8 +41,8 @@ for (const width of [375, 1280]) {
     await page.keyboard.press('Escape');
     await expect(date).toHaveValue('2026-10-20');
     await expect(inputs.getByRole('status')).toHaveCount(0);
-    await expect(inputs.getByRole('button', { name: 'Kalender openen', exact: true }).nth(1)).toBeDisabled();
-    await page.getByRole('button', { name: 'Donker thema' }).click();
+    await expect(inputs.getByRole('button', { name: coreTexts.openCalendar, exact: true }).nth(1)).toBeDisabled();
+    await page.getByRole('button', { name: coreTexts.darkTheme }).click();
     await expectCompoundControl(password, toggle);
     await expectCompoundControl(date, calendar);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(

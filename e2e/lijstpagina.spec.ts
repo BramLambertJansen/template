@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 
@@ -52,7 +52,7 @@ test('lijstpagina/AC-4 en lijstpagina/AC-5: Terug herstelt het filter; zonder tr
 
   await search(page).fill('bestaat-echt-niet-xyz');
   await expect(page.getByText(copy.accounts.emptyFiltered, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: uiTexts.clearFilters, exact: true }).click();
+  await page.getByRole('button', { name: coreTexts.clearFilters, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${accountPaths.accounts}\\?sort=name-asc$`));
   await expect(search(page)).toBeFocused();
 });
