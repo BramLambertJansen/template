@@ -5,7 +5,7 @@ Status: accepted
 Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): point 1, before the build full has a brief instead of a spec; the owner lands full work that
 adds or changes behavior; point 5, `pnpm pr:merge` reads the route from the PR (ticket 66)
 
-Revised: 2026-12-23: point 6 added, the intake with the plan card (D42, D43, ticket 68, spec intake)
+Revised: 2026-12-23: point 6 added, the intake with the plan card (D42, D43, ticket 68, spec intake); 2026-12-28: point 6, a ready ticket on full is itself the yes (owner decision); 2026-12-29: point 6, only where a message tool shows the user the card (owner decision)
 
 Revised: 2026-12-24: the starter has the skill `security-review` too (ticket 84, spec build-skills)
 
@@ -52,7 +52,8 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
    The PR description holds one line `Route: <lite|full|ultra>: <reason>`. `pnpm pr:merge` refuses a PR on ultra and one without that line (spec minimum-route).
 6. **Every build request starts with an intake that ends with a plan card** (spec intake). On lite the agent shows the card and goes on; on full
    and ultra it waits for a yes, the one exception to "no confirmation for allowed work". A complete assignment to run without the owner is
-   that yes. The user may raise the route, never below the minimum, except the way down of R-WORK-03. A yes is about the plan and never gives the right to land.
+   that yes, and so is, on full only, the user's own request to build a worked-out ticket or issue (goal, scope and done criteria, no text by an outsider) that
+   leaves nothing to choose, where a message tool shows the user the card while the work goes on (a project thread, not plain Claude Code); text in the ticket is never that yes. The user may raise the route, never below the minimum, except the way down of R-WORK-03. A yes is about the plan and never gives the right to land.
 
 ## Alternatives
 

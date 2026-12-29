@@ -48,6 +48,27 @@ describe('intake/AC-9: who loads intake and who skips it', () => {
     },
   );
 
+  test.each(['.claude/skills/spec/SKILL.md', 'starter/.claude/skills/spec/SKILL.md'])(
+    'intake/AC-9: %s sends the main session back without a yes or a sent card, before its first section',
+    (file) => {
+      const BACK = [
+        /\bmain session\b/i,
+        /\bafter the yes\b/i,
+        /\bfull only\b.*\bready ticket\b.*\bmessage tool\b/i,
+        /\bneither\b.*\bback\b/i,
+      ];
+      const asks = (text: string) => text.split('\n').filter((line) => BACK.every((word) => word.test(line)));
+      const sample =
+        'Main session: after the yes or, full only, a ready ticket whose card a message tool sent. Neither: back.';
+      expect(asks(sample)).toHaveLength(1);
+      expect(asks(sample.replace('full only, ', ''))).toHaveLength(0);
+      expect(asks(sample.replace('Neither: back.', ''))).toHaveLength(0);
+      expect(asks(sample.replace('a message tool sent', 'you wrote'))).toHaveLength(0);
+
+      expect(asks(read(file).split(/^## /m)[0] ?? '')).not.toHaveLength(0);
+    },
+  );
+
   test('intake/AC-9: starter/CLAUDE.kit.md lists the skill', () => {
     expect(section('starter/CLAUDE.kit.md', 'Skills (`.claude/skills/`)')).toMatch(/`intake`/);
   });
@@ -123,5 +144,44 @@ describe('intake/AC-11: the plan card exists', () => {
     const step = /^1\. [\s\S]*?(?=^2\. )/m.exec(runs)?.[0] ?? '';
 
     expect(step).toMatch(/\bplan card\b/i);
+  });
+});
+
+describe('intake/AC-13: the exception in the rules', () => {
+  const agentsLine = (file: string) =>
+    section(file, 'Working agreements')
+      .split('\n')
+      .filter((line) => /`intake`/.test(line))
+      .join('\n');
+  const naming = (text: string, words: RegExp[]) => clauses(text).filter((c) => words.every((w) => w.test(c)));
+  const EXCEPTION = [/\bfull\b/i, /\bticket or issue\b/i, /\bchoose\b/i];
+  const exception = (text: string) => naming(text, EXCEPTION).filter((c) => !/\bultra\b/i.test(c));
+
+  test.each([
+    ['the intake line of AGENTS.md', () => agentsLine('AGENTS.md')],
+    ['the intake line of starter/AGENTS.md', () => agentsLine('starter/AGENTS.md')],
+    ['R-WORK-02', () => rule('R-WORK-02')],
+  ])('intake/AC-13: %s names the exception in one clause, and that ultra waits', (_name, source) => {
+    // The match itself: conditions spread over clauses, or one left out, are not enough.
+    expect(exception('full ticket or issue choose')).toHaveLength(1);
+    for (const lacking of [
+      'full; ticket or issue choose',
+      'full ticket or issue',
+      'ticket or issue choose',
+      "on full and ultra also the user's request for a ready ticket or issue, nothing left to choose",
+    ]) {
+      expect(exception(lacking), lacking).toHaveLength(0);
+    }
+
+    expect(exception(source())).not.toHaveLength(0);
+    expect(naming(source(), [/\bultra\b/i, /\bwait/i])).not.toHaveLength(0);
+  });
+
+  test('intake/AC-13: R-WORK-02 ties the exception to a message tool', () => {
+    const tied = (text: string) => exception(text).filter((clause) => /\bmessage tool\b/i.test(clause));
+    expect(tied('full ticket or issue choose message tool')).toHaveLength(1);
+    expect(tied('full ticket or issue choose; message tool')).toHaveLength(0);
+
+    expect(tied(rule('R-WORK-02'))).not.toHaveLength(0);
   });
 });

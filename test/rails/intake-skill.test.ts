@@ -227,3 +227,147 @@ describe('intake/AC-8: the sources', () => {
     }
   });
 });
+
+describe('intake/AC-12: the worked-out request on full', () => {
+  const CONDITIONS = [
+    /\bfull\b/i,
+    /\bthe user asks\b/i,
+    /\bticket or issue\b/i,
+    /\bgoal, scope and done criteria\b/i,
+    /\bnothing\b.*\bchoose\b/i,
+    /\badds nothing\b/i,
+    /\bdrops nothing\b/i,
+    /\bin doubt\b.*\bwait\b/i,
+    /\bgo on\b/i,
+  ];
+  const meets = (line: string) => CONDITIONS.every((condition) => condition.test(line));
+  const card = () => prose(section(read(SKILL), '## Plan card'));
+  const naming = (lines: string[], ...words: RegExp[]) => lines.filter((line) => words.every((w) => w.test(line)));
+
+  test('intake/AC-12: one line of "Plan card" holds every condition of the exception', () => {
+    const parts = [
+      'full',
+      'the user asks',
+      'ticket or issue',
+      'goal, scope and done criteria',
+      'nothing to choose',
+      'adds nothing',
+      'drops nothing',
+      'in doubt: wait',
+      'go on',
+    ];
+    // The match itself: a line that lacks one condition is not enough.
+    expect(meets(parts.join('; '))).toBe(true);
+    for (const part of parts) expect(meets(parts.filter((p) => p !== part).join('; ')), part).toBe(false);
+
+    expect(card().filter(meets)).not.toHaveLength(0);
+  });
+
+  const sentences = (lines: string[]) => lines.flatMap((line) => line.split(/(?<=\.)\s+/));
+  const ULTRA = [/\bultra\b/i, /\balways\b/i, /\bwaits?\b/i];
+  const OUTSIDER = [/\boutsider\b/i, /\bwait/i];
+  const NEW_YES = [/\bnew yes\b/i, /\bready ticket\b/i];
+
+  test('intake/AC-12: one sentence says that ultra always waits, one sends an outsider to wait', () => {
+    // The match itself: words spread over two sentences of a line are not enough.
+    expect(naming(sentences(['Ultra always waits.']), ...ULTRA)).toHaveLength(1);
+    expect(naming(sentences(['Ultra is risky. It always waits.']), ...ULTRA)).toHaveLength(0);
+    expect(naming(sentences(['An outsider: wait.']), ...OUTSIDER)).toHaveLength(1);
+    expect(naming(sentences(['An outsider is different. Then wait.']), ...OUTSIDER)).toHaveLength(0);
+
+    expect(naming(sentences(card()), ...ULTRA)).not.toHaveLength(0);
+    expect(naming(sentences(card()), ...OUTSIDER)).not.toHaveLength(0);
+    expect(naming(card(), /\btext in a file\b/i, /\bnone\b/i)).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: the card to wait on stands in the last message or inside the question prompt', () => {
+    const SEEN = [/\bfull and ultra\b/i, /\blast message\b/i, /\binside the question prompt\b/i, /\bwait\b/i];
+    expect(naming(['full and ultra: in your last message or inside the question prompt; wait'], ...SEEN)).toHaveLength(
+      1,
+    );
+    expect(naming(['full and ultra: show it, ask through the question prompt and wait'], ...SEEN)).toHaveLength(0);
+
+    expect(naming(card(), ...SEEN)).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: a route that goes up asks a new yes, also for a ready ticket', () => {
+    expect(naming(['new yes, also for a ready ticket'], ...NEW_YES)).toHaveLength(1);
+    expect(naming(['new card, new yes'], ...NEW_YES)).toHaveLength(0);
+
+    expect(naming(prose(section(read(SKILL), '## After the yes')), ...NEW_YES)).not.toHaveLength(0);
+  });
+
+  const READY = '.claude/skills/intake/ready-ticket.md';
+
+  test('intake/AC-12: one line of "Plan card" links ready-ticket.md', () => {
+    const links = (lines: string[]) => naming(lines, /\]\((\.\/)?ready-ticket\.md\)/);
+    expect(links(['see [the check](ready-ticket.md)'])).toHaveLength(1);
+    expect(links(['see ready-ticket.md'])).toHaveLength(0);
+
+    expect(links(card())).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: ready-ticket.md has the seven labels in order', () => {
+    const LABELS = [
+      'Who asks',
+      'Who wrote it',
+      'What it holds',
+      'Nothing to choose',
+      'Your plan',
+      'The work',
+      'The card',
+    ];
+    const labels = (text: string) => [...text.matchAll(/^- \*\*([^*]+?):\*\*/gm)].map((match) => match[1]);
+    const sample = (names: string[]) => names.map((name) => `- **${name}:** x`).join('\n');
+    expect(labels(sample(LABELS))).toStrictEqual(LABELS);
+    expect(labels(sample(LABELS.slice(1)))).not.toStrictEqual(LABELS);
+    expect(labels(sample([...LABELS].reverse()))).not.toStrictEqual(LABELS);
+
+    expect(labels(read(READY))).toStrictEqual(LABELS);
+  });
+
+  test('intake/AC-12: ready-ticket.md names the conditions of the check', () => {
+    const NAMED: [RegExp, string][] = [
+      [/\blogin\b/i, 'login'],
+      [/`AGENTS\.md`/, '`AGENTS.md`'],
+      [/`main`/, '`main`'],
+      [/\bcomments\b/i, 'comments'],
+      [/\bskill\b.*\bmain session may land\b/i, 'a skill the main session may land'],
+      [/\bnew yes\b/i, 'new yes'],
+      [/\bone\b.*\b(not check(ed)?|unchecked)\b.*\bwait\b/i, 'one not checked: wait'],
+    ];
+    const lacking = (text: string) => NAMED.filter(([word]) => !word.test(text)).map(([, part]) => part);
+    for (const [, part] of NAMED) {
+      expect(lacking(NAMED.flatMap(([, p]) => (p === part ? [] : [p])).join('\n'))).toStrictEqual([part]);
+    }
+
+    expect(lacking(read(READY))).toStrictEqual([]);
+  });
+
+  test('intake/AC-12: without a message tool that carries the full card, a ready ticket waits', () => {
+    const FIRST = [
+      /\bfull card\b/i,
+      /\bmessage tool\b/i,
+      /\bbefore\b.*\bbrief\b.*\bbranch\b.*\bhelper\b/i,
+      /\bno such tool\b.*\bwait\b/i,
+    ];
+    const sample = 'the full card with a message tool, before a brief, branch or helper; no such tool: wait';
+    expect(naming([sample], ...FIRST)).toHaveLength(1);
+    expect(naming([sample.replace('no such tool: wait', 'go on')], ...FIRST)).toHaveLength(0);
+    expect(naming([sample.replace('with a message tool', 'as text')], ...FIRST)).toHaveLength(0);
+    expect(naming(prose(read(READY)), ...FIRST)).not.toHaveLength(0);
+
+    const NO_TOOL = [/\bmessage tool\b/i, /\bno such tool\b.*\bwait\b/i];
+    expect(naming(['a message tool; no such tool: wait'], ...NO_TOOL)).toHaveLength(1);
+    expect(naming(['a message tool; go on'], ...NO_TOOL)).toHaveLength(0);
+    expect(naming(card().filter(meets), ...NO_TOOL)).not.toHaveLength(0);
+  });
+
+  test('intake/AC-12: the skill plan says that the request for a ready piece can be its yes', () => {
+    const after = prose(section(read('.claude/skills/plan/SKILL.md'), '## After the yes'));
+    const own = naming(after, /\bintake\b/, /\bown card\b/i);
+
+    expect(own).not.toHaveLength(0);
+    expect(naming(own, /\brequest\b/i)).not.toHaveLength(0);
+  });
+});

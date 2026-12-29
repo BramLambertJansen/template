@@ -63,7 +63,7 @@ the higher one. The binding rules are `docs/framework.md` §8 (R-WORK-02 to R-WO
 | | **lite** | **full** | **ultra** |
 |---|---|---|---|
 | When | A limited fix or small adjustment within existing behavior, or a PR that only moves pins | Everything between lite and ultra, such as a new feature or page | Risk work (permissions, data isolation, money, dependencies, integrations and the rest of the list in R-WORK-04), a floor file, or a change to what guards the work; not a PR that only moves pins |
-| Plan card | Two lines and the route, then on | The whole card, wait for a yes | The whole card with what can go wrong, wait for a yes; challenge questions first |
+| Plan card | Two lines and the route, then on | The whole card, wait for a yes; in a project thread no wait for a ready ticket with nothing left to choose | The whole card with what can go wrong, wait for a yes; challenge questions first |
 | Before the build | Nothing written | Brief, read by the reviewer | Spec and spec review |
 | Tests | The consultant, a failing test first when behavior changes | The developer, failing tests first | The tester, before the developer; the developer when only words or one number change and nothing gets looser |
 | Build | The consultant | The developer | The developer, at medium effort |
@@ -77,6 +77,10 @@ reason in the PR.
 
 A complete assignment to run without the owner counts as the yes; its card is in the PR. When the route goes up there, a new card comes in the PR
 and the work goes on along the heavier route.
+
+On full the owner's own request for a ready ticket or issue also counts as the yes, when nothing is left to choose and no outsider wrote it.
+That holds only where the consultant can send the card as a message while it works, such as in a project thread; plain Claude Code shows only a summary of such text, so there it waits.
+When the route goes up there, the work stops for a new card and a new yes.
 
 ## Safeguards, hardest first
 
