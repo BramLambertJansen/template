@@ -31,7 +31,8 @@ Where today's role gate asks the main session (#4), the starter hook asks the us
 For `tester` only: Edit, Write, MultiEdit and NotebookEdit outside the test paths are refused. Bash is an allow-list,
 not a block-list (a block-list misses `node -e`, `perl -pi`, `git apply`, `dd of=`, `git diff --output`): the
 reviewer's read list plus the test runners (`pnpm exec vitest run`, `pnpm test:unit`, `pnpm test:db`,
-`pnpm exec playwright test`) and `mkdir`, `cp`, `mv`, `rm` with every path inside the test paths; output redirects
+`pnpm exec playwright test`), the checks of its own files (`pnpm typecheck`, and `eslint` and `prettier --check` through
+`pnpm exec`, with the options the guard knows and without one that rewrites; spec `guard-fewer-questions`) and `mkdir`, `cp`, `mv`, `rm` with every path inside the test paths; output redirects
 only to a test path; anything else is refused. Test paths are a
 hard-coded list equal to today's `testpaden` (`.claude/gates.json:95`: `**/*.test.*`, `**/*.spec.*`, `e2e/**`,
 `db/tests/**`, `test/**`). Based on `decideByRole` `:729-731` (write rights per role), reduced to this one role.
@@ -61,11 +62,14 @@ behind, or at the same time as, a command on the same line that is not on its fr
 
 What the hook is, honestly (decision 11). It is a best-effort first line, not a complete filter: bash can express the
 same action in more ways than any parser here reads, and three review rounds each found new ones. So the hook is an
-allow-list with an ask fallback. It refuses the KEEP rows and the clearly dangerous forms; anything it does not
-recognise as safe asks the user, and a false positive asks rather than refuses.
+allow-list with an ask fallback. It refuses the KEEP rows and the clearly dangerous forms. It also refuses a known wrong
+form that has a right one, and names the right form, so that an unattended agent goes on by itself (#36, spec
+`docs/template/specs/guard-fewer-questions.md`). Anything else it does not recognise as safe asks the user, and a false
+positive there asks rather than refuses.
 
 - A command word must be on a fixed list (read tools, `pnpm`/`node` scripts by name, `git`, `gh`, the file writers
-  `cp mv mkdir rm rmdir touch tee sed ln chmod` and a few more). Any other program asks. Shell keywords (`while`, `!`,
+  `cp mv mkdir rm rmdir touch tee sed ln chmod`, `cut sort uniq tr` (`sort` and `uniq` only in a form that writes
+  nothing) and a few more). Any other program asks. A `for`, `while` or `until` loop is refused (#36). Shell keywords (`!`,
   `{`, `case`, `((`, `[[`) and builtins that assign or run text later (`trap`, `alias`, `let`, `mapfile`, `read`,
   `set`) ask; next to `git`, `gh`, a writer or a launcher they are refused.
 - `git` has its own subcommand list (read commands, `add commit switch checkout stash reset restore rm mv rebase clean
@@ -77,9 +81,11 @@ recognise as safe asks the user, and a false positive asks rather than refuses.
   with force, `rm -f` (spec `docs/template/specs/starter-guard-gaps.md`).
 - Launchers that run their arguments (`pnpm exec`, `npx`, `mise exec`, `env`, `nice`, `timeout`, `xargs`, `sudo`) are
   unwrapped with an exact option table and the inner command is checked as if typed alone; an option the table does
-  not know refuses (wrappers) or asks (`pnpm`, `npx`, `mise`). A `pnpm` script by name with extra arguments asks. Dev
+  not know refuses (wrappers) or asks (`pnpm`, `npx`, `mise`). A `pnpm` script by name with extra arguments asks, except
+  `test:unit` with what `vitest run` may have and `new:resource` in its own form. Dev
   tools (`vitest playwright tsc eslint prettier vite`) pass with the options of a small table; any other option asks,
   and `--outDir`, `--emptyOutDir`, `-o`, `--output*`, `--outFile`, `--config` and `-c` always ask.
+  `prettier --write` passes on files named one by one that Edit may change without a question.
   `xargs` with a program passes only directly behind a list of files (`git ls-files`, `git diff --name-only`, `git grep`,
   `grep` or `rg` with `-l`, `rg --files`, `ls`, `find`), with `grep`, `rg`, `head` or `tail` as filter, or behind an `echo`
   of plain names; each has a table of options that pass, and anything else is refused. A launcher under `xargs` counts as
@@ -191,12 +197,14 @@ whose cases the starter test copies.
 | 33 | A file that `gh` sends from outside the worktree and the temp directory | spec `guard-gaps-followup` | KEEP (ask) | `test/starter/guard.test.ts` |
 | 34 | A lesson or comment for the kit goes only through `pnpm issue:leerpunt`, in its exact forms, from the main session | spec `app-lessons` | KEEP (refuse and ask) | `test/starter/guard-lesson.test.ts` |
 | 35 | A commit or push while a file that decides what the git hooks start is not that of `origin/main`, or behind a command on the same line that is not on the free list | spec `starter-guard-commands` | KEEP (ask and refuse) | `test/starter/guard-hook-files.test.ts` |
+| 36 | A known wrong form that has a right one: `pnpm --dir` with its own folder, `sed` and `perl` in place, `python` with its script in the command, a loop | spec `guard-fewer-questions` | KEEP (refuse) | `test/starter/guard-fewer-questions.test.ts` |
 
 Totals: 31 categories, 20 KEEP, 11 KIT (approved by the owner on 17 December 2026, with #20 moved to KEEP).
 #32 was added later (the owner said yes on 24 December 2026): 32 categories, 21 KEEP, 11 KIT.
 #33 was added later (the owner said yes on 24 December 2026): 33 categories, 22 KEEP, 11 KIT.
 #34 was added later (the owner said yes on 26 December 2026): 34 categories, 23 KEEP, 11 KIT.
 #35 was added later (27 December 2026, on our recommendation; the owner decides by landing): 35 categories, 24 KEEP, 11 KIT.
+#36 was added later (the owner said yes on 29 December 2026): 36 categories, 25 KEEP, 11 KIT.
 #5, #6 and #7 follow the app table of spec `guard-hard-core` (the owner said yes on 27 December 2026); no category was added.
 
 **Honest size (full variant, approved).** The KEEP set needs a real shell tokenizer: categories 11, 12, 18 and 20 are
@@ -321,8 +329,9 @@ skills, sandbox) in ≤ 30 lines, as today.
     secrets in environments limited to `main` with the owner as required reviewer no longer work as a control, because
     the reviewer is the agent's own account. Setup detail: `starter/docs/landing-boundary.md`.
 11. Guard hook model (17 December 2026, after three review rounds with new bypasses each): the hook is an allow-list
-    with an ask fallback, not a deny-list (section 1). It refuses the KEEP rows and clearly dangerous forms, asks about
-    anything it does not recognise as safe, and prefers ask to refuse for a false positive. Its known gaps are named in
+    with an ask fallback, not a deny-list (section 1). It refuses the KEEP rows, clearly dangerous forms and, since
+    29 December 2026, a known wrong form that has a right one, with the right form in the text (#36); it asks about
+    anything else it does not recognise as safe, and prefers ask to refuse for a false positive there. Its known gaps are named in
     section 1; it makes no claim to be complete. Harness tools that cannot write files or run commands
     (`ReadNotifications`, `AskUserQuestion`, `Task*`, `Skill`, `Agent`, ...: `HARNESS_TOOLS` in `starter/hooks/guard.mjs`)
     and the `mcp__claude-code-remote__` session tools (`send_message`, `send_later`, `subscribe_pr_activity`) pass; a
