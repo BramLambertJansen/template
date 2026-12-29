@@ -451,12 +451,12 @@ are English; Dutch ships as the second set (`*.nl.ts`), picked with `APP_LANGUAG
       `accountItem` and `inviteInput`, the filter `role`, the status and invitation values,
       `test/api/accounts-english-fields.int.test.ts`.
 - [ ] The remaining Dutch contract names, out of scope for the items above (owner, 2026-12-06): `stap: oud|nieuw` and the
-      path `/me/email/bevestigen` in `me.ts`; the `exportOutput` keys `formaat`/`gemaakt` in `me.ts` and the fields `naam`,
-      `grootte`, `aangemaakt` of the exporter `bestanden` in `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this
-      track: its keys follow `app.export_me()`, which neither ADR 0117 nor the Database spec covers, so that PR needs a
-      migration and its own spec decision; `FILE_SORTS`
+      path `/me/email/bevestigen` in `me.ts`; `FILE_SORTS`
       `nieuwste` in `files.ts`, the sorts `nieuwste`/`oudste` of the `new:resource` templates and of spec beheeroverzichten; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary
       rows first.
+- [x] The data export, format 2 (one PR, no alias): the envelope and `core` in `src/core/shared/account/contracts.ts` and
+      the exporter `files` in `src/api/privacy.ts`, spec privacy part D, `test/api/me-english-export.int.test.ts`.
+- [ ] Drop `app.export_me()` (spec privacy, OV-10): a contract migration in its own PR, in a later release.
 
 ### Database
 

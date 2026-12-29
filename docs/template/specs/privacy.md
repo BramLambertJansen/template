@@ -147,7 +147,7 @@ database (`FORBIDDEN` when the actor was deleted or lost its admin role while wa
 `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
 an invalid ID gives `VALIDATION` for every role, a valid ID from a `user` gives `FORBIDDEN`.
 
-**Registration (core).** New: `src/core/api/privacy/index.ts` (new) with `defineExporter({ name, output, run })` and
+**Registration (core).** New: `src/core/api/privacy/index.ts` with `defineExporter({ name, output, run })` and
 `defineEraser({ name, run })`; `run` receives `(tx, userId)`. `createApp({ privacy: { exporters, erasers } })` accepts them;
 `routeHandler` in `create-app.ts` (where `services` and `audit` also enter the context, `create-app.ts:169`) gives the handler
 `ctx.privacy`, in the ordinary path, not in the prepare and partner paths (neither route uses them). The type is in
@@ -191,7 +191,7 @@ n/a — no external service.
 
 - Existing components: `ConfirmDialog` (role `alertdialog`), `Button` (variant `destructive` and `outline`), `Notice`, `Card`,
   `DropdownMenu` in the row actions. One new kit component: `DownloadJsonButton` in `src/core/web/ui/` (skill `new-component`),
-  with the download helper from `export-csv-button.tsx` moved to `src/core/web/ui/download.ts` (new) so both share it (OV-3).
+  with the download helper from `export-csv-button.tsx` moved to `src/core/web/ui/download.ts` so both share it (OV-3).
 - **Own account (`/account`)**, new card at the bottom:
   - title: `Mijn gegevens`
   - description: `Download alles wat deze app over jou bewaart, als JSON-bestand.`
@@ -284,23 +284,23 @@ n/a — no external service.
 
 - **privacy/AC-21** — Given the users of `db/tests/export_me.sql`, when `app.kit_export_me()` runs for A, then the result has exactly the keys and the
   nesting of part D under "Data changes": `account`, `sessions`, `mails` and `audit`, and in each of them exactly the keys listed there, with the values of
-  A. Test: `db/tests/kit_export_me.sql` (new)
+  A. Test: `db/tests/kit_export_me.sql`
 - **privacy/AC-22** — Given an audit row of B about A, one that A wrote himself and one without an actor about A, then `app.kit_export_me()` for A gives them
   `actor` `other` with `details` `{}` and without the ID of B, `self` with its own `details`, and `system` with `details` `{}`; the export over the API shows `other` and `self` in the same
-  way. Test: `db/tests/kit_export_me.sql` (new), `test/api/me-export.int.test.ts`
+  way. Test: `db/tests/kit_export_me.sql`, `test/api/me-export.int.test.ts`
 - **privacy/AC-23** — Given the same users, then the text of the result for A holds no session token, password hash, TOTP secret, backup code or address from
   `app.mail_outbox.recipient`, no name, user agent, mail or `details` of B or C and no ID of B; the ID of C is there only as `targetId` of A's own
-  action. The result for B holds none of the sessions and mails of A. Test: `db/tests/kit_export_me.sql` (new)
+  action. The result for B holds none of the sessions and mails of A. Test: `db/tests/kit_export_me.sql`
 - **privacy/AC-24** — `app.kit_export_me()` without an actor, with an empty actor and with the ID of a user that does not exist gives `P0001`
   `UNAUTHENTICATED`; it is `security definer` with owner `app_definer` and an empty `search_path`; `app_authenticated` has `execute`, and `public`,
-  `app_jobs`, `api_user` and `auth_service` have not. Test: `db/tests/kit_export_me.sql` (new)
+  `app_jobs`, `api_user` and `auth_service` have not. Test: `db/tests/kit_export_me.sql`
 - **privacy/AC-25** — After the migration `app.export_me()` still answers `app_authenticated` in format 1, and for the same actor each list has the same
-  length, order and values as that of `app.kit_export_me()`, apart from the names and the three values of `actor`. Test: `db/tests/kit_export_me.sql` (new)
+  length, order and values as that of `app.kit_export_me()`, apart from the names and the three values of `actor`. Test: `db/tests/kit_export_me.sql`
 - **privacy/AC-26** — Given a user without a role, session, mail or audit row, then `app.kit_export_me()` gives `account.role` `null` and `sessions`, `mails` and
-  `audit` as empty lists, without an error. Test: `db/tests/kit_export_me.sql` (new)
+  `audit` as empty lists, without an error. Test: `db/tests/kit_export_me.sql`
 - **privacy/AC-27** — Given a logged-in `user` with a session, a mail and an audit row, when he requests `GET /api/me/export`, then the answer has exactly the
   keys `format`, `createdAt`, `core` and `app`, `format` is `2`, and `core` has exactly the keys of part D at every level. Test:
-  `test/api/me-english-export.int.test.ts` (new)
+  `test/api/me-english-export.int.test.ts`
 - **privacy/AC-28** — The output schema of `exportContract` accepts a complete format 2 answer, and refuses it with `format` `1`, with any one key of the envelope
   or `core` replaced by its name of format 1, and with `actor` `zelf`, `ander` or `systeem` (one case each). Test: `src/core/shared/account/contracts.test.ts`
 - **privacy/AC-29** — Given a user with one finished file, when he requests the export, then `app.files` holds one item with exactly the keys `filename`,
@@ -381,7 +381,7 @@ n/a — no external service.
 - Part B: pgTAP for `app.export_me` (masking, grants), integration tests against the real stack with two users, unit for the
   registration, e2e with axe and a checked download.
 - Part D: risk work (`security definer`, personal data): a separate tester writes AC-21 to AC-29 before the build. Every statement of
-  `db/tests/kit_export_me.sql` (new) that touches the new function goes through a helper that catches the error, as in `db/tests/export_me.sql`, so a missing
+  `db/tests/kit_export_me.sql` that touches the new function goes through a helper that catches the error, as in `db/tests/export_me.sql`, so a missing
   function is a failing assert and not an aborted script. `db/tests/export_me.sql` stays green without a change: the proof that the
   API of before keeps working. The snapshot and the generated schema files come from CI where there is no runner.
 - Part C: risk work (definer function, `better_auth`, last-admin lock): a separate tester writes the tests before the build.

@@ -53,7 +53,7 @@ export interface BuildAppConfig {
   // without files leave it out. Here only limits and dev route: ctx.services.files comes from services, and runServer
   // puts the same service there via createServices(auth, { files }) (spec create-server, AC-13).
   readonly files?: FilesConfig;
-  // Exporters and erasers (spec privacy). Without: those of the template (`src/api/privacy.ts`, exporter `bestanden`);
+  // Exporters and erasers (spec privacy). Without: those of the template (`src/api/privacy.ts`, exporter `files`);
   // tests pass their own list.
   readonly privacy?: PrivacyConfig;
 }

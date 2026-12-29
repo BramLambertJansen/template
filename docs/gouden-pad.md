@@ -162,7 +162,7 @@ else's or a pending file: `NOT_FOUND`). A generator option for this only comes w
 
 ## Own data in the export and on deletion
 
-`GET /api/me/export` (spec [privacy](template/specs/privacy.md), part B; R-PRIV-04) returns `kern` from `app.export_me()` and under
+`GET /api/me/export` (spec [privacy](template/specs/privacy.md), parts B and D; R-PRIV-04) returns `core` from `app.kit_export_me()` and under
 `app` the output of every registered exporter. An app with its own table of personal data adds an exporter:
 
 - Define it with `defineExporter({ name, output, run })` (`src/core/api/privacy/index.ts`); example: `filesExporter` in
