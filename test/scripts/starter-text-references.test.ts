@@ -13,6 +13,10 @@ const TEXTS = ['docs/', 'scripts/kit/templates/', 'src/'];
 
 // Path with at least one folder and an extension; greedy, so a longer path or a URL counts as a whole.
 const FILE_PATH = /(?:[\w.-]+\/)+[\w.-]*\.\w+/g;
+// The target of a markdown link, without its anchor; it counts from the page, not from the root.
+const LINK = /\]\(([^)#\s:]+)/g;
+// A list item or a table row starts a block of its own.
+const ITEM = /^\s*(?:[-*]|\d+\.)\s|^\s*\|/;
 const COMMENT = /^\s*(?:\/\/|\/?\*|--|#|\{\/\*)/;
 const LEADER = /^\s*(?:\/\/+|\/?\*+|--|#+)?\s*/;
 const IN_TEMPLATE = /\bin the template\b/i;
@@ -37,7 +41,7 @@ function shippedFiles(): Shipped[] {
   return [...files].map(([to, from]) => ({ to, from }));
 }
 
-/** The paragraph around a line; in code the lines of the same comment. */
+/** The paragraph, list item or table row around a line; in code the lines of the same comment. */
 function blockAround(lines: readonly string[], at: number, code: boolean): string {
   const belongs = (index: number) => {
     const line = lines[index];
@@ -47,8 +51,9 @@ function blockAround(lines: readonly string[], at: number, code: boolean): strin
   let first = at;
   let last = at;
   if (belongs(at)) {
-    while (belongs(first - 1)) first -= 1;
-    while (belongs(last + 1)) last += 1;
+    const starts = (index: number) => !code && ITEM.test(lines[index] ?? '');
+    while (!starts(first) && belongs(first - 1)) first -= 1;
+    while (!starts(last + 1) && belongs(last + 1)) last += 1;
   }
   return lines
     .slice(first, last + 1)
@@ -56,14 +61,19 @@ function blockAround(lines: readonly string[], at: number, code: boolean): strin
     .join(' ');
 }
 
+/** The paths that a line names: from the root as written and, for a link, from the folder of the page. */
+function pathsIn(file: string, line: string): string[] {
+  const written = [...line.matchAll(FILE_PATH)].map(([target]) => target);
+  const linked = [...line.matchAll(LINK)].map(([, target = '']) => path.posix.join(path.posix.dirname(file), target));
+  return [...new Set([...written, ...linked])];
+}
+
 /** The paths in a text that `lost` calls missing in the app, without those whose block says "in the template". */
 function lostPaths(file: string, text: string, lost: (target: string) => boolean): string[] {
   const code = !file.endsWith('.md') && !file.endsWith('.md.tmpl');
   const lines = text.split('\n');
   return lines.flatMap((line, at) =>
-    [...line.matchAll(FILE_PATH)]
-      .map(([target]) => target)
-      .filter((target) => lost(target) && !IN_TEMPLATE.test(blockAround(lines, at, code))),
+    pathsIn(file, line).filter((target) => lost(target) && !IN_TEMPLATE.test(blockAround(lines, at, code))),
   );
 }
 
@@ -81,6 +91,8 @@ describe('paths in texts that ship', () => {
     const shipped = shippedFiles();
     const lost = staysBehind(shipped);
     const read = shipped.filter(({ to }) => TEXTS.some((folder) => to.startsWith(folder)));
+    for (const folder of TEXTS)
+      expect(read.filter(({ to }) => to.startsWith(folder)).length, folder).toBeGreaterThan(5);
     const found = read.flatMap(({ to, from }) =>
       lostPaths(to, readFileSync(path.join(REPO, from), 'utf8'), lost).map((target) => `${to}: ${target}`),
     );
@@ -128,9 +140,20 @@ describe('the reader of paths', () => {
   test.each([
     ['another paragraph', 'docs/a.md', 'This is in the template.\n\nRead `gone/page.md`.'],
     ['another comment', 'src/a.ts', '// This is in the template.\nconst a = 1;\n// Read gone/page.md.'],
+    ['another list item', 'docs/a.md', '- This is in the template.\n- Read `gone/page.md`.'],
+    ['another step', 'docs/a.md', '1. Read `gone/page.md`.\n2. This is in the template.'],
+    ['another table row', 'docs/a.md', '| In the template |\n| `gone/page.md` |'],
     ['the code under it', 'src/a.ts', "// This is in the template.\nconst page = 'gone/page.md';"],
   ])('the words in %s do not excuse a reference', (_where, file, text) => {
     expect(lostPaths(file, text, lost)).toStrictEqual(['gone/page.md']);
+  });
+
+  test.each([
+    ['gone/a.md', 'See [the page](page.md#part).'],
+    ['docs/a.md', 'See [the page](../gone/page.md).'],
+    ['gone/sub/a.md', 'See [the page](../page.md).'],
+  ])('a link counts from the folder of its page: %s, %s', (file, text) => {
+    expect(lostPaths(file, text, (target) => target === 'gone/page.md')).toStrictEqual(['gone/page.md']);
   });
 
   test.each([
