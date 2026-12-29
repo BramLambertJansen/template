@@ -6,20 +6,20 @@ import { z } from 'zod';
 import { baseRoles, defineRoles } from '../../src/core/shared/roles.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
-import type { AppRoute, Bron, RouteSample } from './fixtures.ts';
+import type { AppRoute, Source, RouteSample } from './fixtures.ts';
 import { joinOracle, joinSuite, type OracleParts, type SuitePart } from './join.ts';
-import type { ResourceRegel, RouteKlasse } from './resources.ts';
+import type { ResourceRow, RouteClass } from './resources.ts';
 
 // The security suite in a kit part and an app part (spec kit-and-app-parts, PR 3). It ships to every app, so it uses
 // fake parts and never the rows of the repo. Unit test without a database: fixtures.ts reads APP_ORIGIN on load, so
 // stub first and then import dynamically. The source checks parse with the TypeScript AST; each has a counter-example.
 
 let fixtures: typeof import('./fixtures.ts');
-let controles: typeof import('./controles.ts');
+let checks: typeof import('./controles.ts');
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
   fixtures = await import('./fixtures.ts');
-  controles = await import('./controles.ts');
+  checks = await import('./controles.ts');
 });
 afterAll(() => {
   vi.unstubAllEnvs();
@@ -42,13 +42,13 @@ const EMPTY_APP: OracleParts['app'] = { oracle: {}, roleGrants: {}, mfaRoles: []
 const oracleWith = (app: Partial<OracleParts['app']>) => () =>
   joinOracle(register, { kit: KIT_ORACLE, app: { ...EMPTY_APP, ...app } });
 
-const sample: RouteSample = { params: {}, invoer: { name: 'x' } };
-const row = (tabel: string): ResourceRegel => ({
-  tabel,
+const sample: RouteSample = { params: {}, input: { name: 'x' } };
+const row = (table: string): ResourceRow => ({
+  table,
   sample: { create: { label: 'a' }, createTweede: { label: 'b' } },
-  lijst: 'GET /rows',
+  list: 'GET /rows',
 });
-const ownAccount: RouteKlasse = { scope: 'eigen-account' };
+const ownAccount: RouteClass = { scope: 'eigen-account' };
 
 const KIT_SUITE: SuitePart = {
   routes: { 'GET /me': ownAccount, 'PATCH /me': ownAccount },
@@ -68,15 +68,15 @@ function messageOf(call: () => unknown): string {
   return 'no error';
 }
 
-function sourceOf(oracle: Pick<Bron, 'oracle' | 'mfaRollen'>): Bron {
+function sourceOf(oracle: Pick<Source, 'oracle' | 'mfaRollen'>): Source {
   return { register, ...oracle };
 }
 
-const outcomes = (bron: Bron): unknown[] =>
+const outcomes = (source: Source): unknown[] =>
   fixtures
-    .actorSoorten(bron)
-    .flatMap(({ soort }) =>
-      Object.keys(bron.oracle).map((name) => [soort, name, fixtures.verwachteUitkomst(soort, name, bron)]),
+    .actorKinds(source)
+    .flatMap(({ kind: soort }) =>
+      Object.keys(source.oracle).map((name) => [soort, name, fixtures.expectedOutcome(soort, name, source)]),
     );
 
 describe('refusals of the joins', () => {
@@ -128,7 +128,7 @@ describe('refusals of the joins', () => {
     const twice = granted(['auditor', 'auditor']);
 
     expect(outcomes(twice)).toStrictEqual(outcomes(once));
-    expect(fixtures.beheerrollenMet('design-system:read', twice)).toStrictEqual(['admin', 'auditor']);
+    expect(fixtures.adminRolesWith('design-system:read', twice)).toStrictEqual(['admin', 'auditor']);
   });
 
   test('kit-app-parts/AC-64: a grant for user or admin throws with permission and role', () => {
@@ -196,28 +196,28 @@ describe('refusals of the joins', () => {
 
 describe('the joined parts', () => {
   test('kit-app-parts/AC-33: a granted own beheer role needs MFA for design-system:read', () => {
-    const bron = sourceOf(
+    const source = sourceOf(
       oracleWith({
         roleGrants: { 'app.use': ['auditor', 'planner'], 'design-system:read': ['auditor'] },
         mfaRoles: ['auditor'],
       })(),
     );
 
-    expect(fixtures.verwachteUitkomst('auditorZonderMfa', 'design-system:read', bron)).toStrictEqual({
+    expect(fixtures.expectedOutcome('auditorZonderMfa', 'design-system:read', source)).toStrictEqual({
       toegestaan: false,
       status: 403,
       code: 'MFA_REQUIRED',
     });
-    expect(fixtures.verwachteUitkomst('auditorMfa', 'design-system:read', bron)).toStrictEqual({ toegestaan: true });
-    expect(fixtures.appUseVerschil(bron)).toStrictEqual([]);
-    expect(fixtures.beheerVerschil(bron)).toStrictEqual([]);
+    expect(fixtures.expectedOutcome('auditorMfa', 'design-system:read', source)).toStrictEqual({ toegestaan: true });
+    expect(fixtures.appUseDifference(source)).toStrictEqual([]);
+    expect(fixtures.adminDifference(source)).toStrictEqual([]);
   });
 
   test('kit-app-parts/AC-33: an own role that is missing in the app part is reported by name', () => {
-    const bron = sourceOf(oracleWith({ roleGrants: { 'app.use': ['planner'] } })());
+    const source = sourceOf(oracleWith({ roleGrants: { 'app.use': ['planner'] } })());
 
-    expect(fixtures.appUseVerschil(bron)).toStrictEqual(['auditor']);
-    expect(fixtures.beheerVerschil(bron)).toStrictEqual(['auditor']);
+    expect(fixtures.appUseDifference(source)).toStrictEqual(['auditor']);
+    expect(fixtures.adminDifference(source)).toStrictEqual(['auditor']);
   });
 
   test('kit-app-parts/AC-68: rows named constructor are ordinary rows', () => {
@@ -273,28 +273,28 @@ describe('the joined parts', () => {
 });
 
 describe('the messages of the suite', () => {
-  const inventory = (parts: Partial<Parameters<typeof controles.classificatieProblemen>[0]>) =>
-    controles.classificatieProblemen({
+  const inventory = (parts: Partial<Parameters<typeof checks.classificationProblems>[0]>) =>
+    checks.classificationProblems({
       routes: [],
       classificatie: {},
       resources: {},
-      eigenaarTabellen: [],
+      ownerTables: [],
       ...parts,
     });
 
   test('kit-app-parts/AC-70: without the files routes the resource row for public.files is enough', () => {
     const resources = { files: row('public.files') };
 
-    expect(inventory({ resources, eigenaarTabellen: ['public.files'] })).toStrictEqual([]);
-    expect(inventory({ eigenaarTabellen: ['public.files'] })).toStrictEqual([
+    expect(inventory({ resources, ownerTables: ['public.files'] })).toStrictEqual([]);
+    expect(inventory({ ownerTables: ['public.files'] })).toStrictEqual([
       expect.stringContaining("owner table 'public.files' has no entry in "),
     ]);
   });
 
   test('kit-app-parts/AC-71: a permission outside the oracle names APP_ORACLE', () => {
-    const bron: Bron = { register: baseRoles, oracle: {}, mfaRollen: ['admin'] };
+    const source: Source = { register: baseRoles, oracle: {}, mfaRollen: ['admin'] };
 
-    expect(messageOf(() => fixtures.verwachteUitkomst('user', 'missing:perm', bron))).toBe(
+    expect(messageOf(() => fixtures.expectedOutcome('user', 'missing:perm', source))).toBe(
       "permission 'missing:perm' is not in APP_ORACLE (test/security/app/oracle.ts)",
     );
   });
@@ -303,11 +303,11 @@ describe('the messages of the suite', () => {
     expect(inventory({ routes: ['GET /new'] })).toStrictEqual([
       "route 'GET /new' is not in APP_ROUTES (test/security/app/resources.ts)",
     ]);
-    const owner: RouteKlasse = { scope: 'eigenaar', resource: 'notes', actie: 'list' };
+    const owner: RouteClass = { scope: 'eigenaar', resource: 'notes', action: 'list' };
     expect(inventory({ routes: ['GET /notes'], classificatie: { 'GET /notes': owner } })).toStrictEqual([
       "route 'GET /notes' points to resource 'notes', which is not in APP_RESOURCES (test/security/app/resources.ts)",
     ]);
-    expect(inventory({ eigenaarTabellen: ['public.notes'] })).toStrictEqual([
+    expect(inventory({ ownerTables: ['public.notes'] })).toStrictEqual([
       "owner table 'public.notes' has no entry in APP_RESOURCES (test/security/app/resources.ts)",
     ]);
   });
@@ -515,11 +515,11 @@ describe('the messages in the source', () => {
     ]);
   });
 
-  const controlesTexts = () => stringsIn(readRepo('test/security/controles.ts'));
+  const checksTexts = () => stringsIn(readRepo('test/security/controles.ts'));
   const APP_RESOURCES_FILE = '(test/security/app/resources.ts)';
 
   test('kit-app-parts/AC-73: the messages of controles.ts that name a constant are those of the table', () => {
-    const naming = controlesTexts().filter((text) => /resources \(|APP_RESOURCES|APP_ROUTES/.test(text));
+    const naming = checksTexts().filter((text) => /resources \(|APP_RESOURCES|APP_ROUTES/.test(text));
     const noRow = `<role>: owner table without an entry in APP_RESOURCES ${APP_RESOURCES_FILE}`;
 
     expect(naming.sort()).toStrictEqual(
@@ -547,7 +547,7 @@ describe('the messages in the source', () => {
       'without a spoof field gave',
       'sample.spoof is missing',
     ];
-    const found = controlesTexts().filter((text) => text.endsWith(APP_RESOURCES_FILE) && !text.includes('APP_'));
+    const found = checksTexts().filter((text) => text.endsWith(APP_RESOURCES_FILE) && !text.includes('APP_'));
 
     expect(FRAGMENTS.filter((fragment) => !found.some((text) => text.includes(fragment)))).toStrictEqual([]);
     expect(found).toHaveLength(FRAGMENTS.length);

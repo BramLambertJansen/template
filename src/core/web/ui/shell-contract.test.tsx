@@ -141,7 +141,7 @@ const fixtureHeader = (label: string, extra?: ReactNode) => (
   </header>
 );
 
-function EigenSchil({ label, routeKey, buildInfo, children }: FixtureProps) {
+function OwnShell({ label, routeKey, buildInfo, children }: FixtureProps) {
   return (
     <ShellFrame
       className="flex flex-col"
@@ -156,7 +156,7 @@ function EigenSchil({ label, routeKey, buildInfo, children }: FixtureProps) {
 }
 
 // Spec release-versie: does not pass buildInfo on to ShellFrame.
-function SchilZonderBuildInfo({ label, routeKey, children }: FixtureProps) {
+function ShellWithoutBuildInfo({ label, routeKey, children }: FixtureProps) {
   return (
     <ShellFrame className="flex flex-col" routeKey={routeKey} header={fixtureHeader(label)} nav={null}>
       {children}
@@ -164,7 +164,7 @@ function SchilZonderBuildInfo({ label, routeKey, children }: FixtureProps) {
   );
 }
 
-function SchilZonderSkipLink({ label, children }: FixtureProps) {
+function ShellWithoutSkipLink({ label, children }: FixtureProps) {
   return (
     <div>
       {fixtureHeader(label)}
@@ -173,7 +173,7 @@ function SchilZonderSkipLink({ label, children }: FixtureProps) {
   );
 }
 
-function SchilMetTweedeMain({ label, routeKey, children }: FixtureProps) {
+function ShellWithSecondMain({ label, routeKey, children }: FixtureProps) {
   return (
     <ShellFrame className="flex flex-col" routeKey={routeKey} header={fixtureHeader(label)} nav={null}>
       <main>{children}</main>
@@ -181,7 +181,7 @@ function SchilMetTweedeMain({ label, routeKey, children }: FixtureProps) {
   );
 }
 
-function SchilMetEigenOfflineNotice({ label, routeKey, children }: FixtureProps) {
+function ShellWithOwnOfflineNotice({ label, routeKey, children }: FixtureProps) {
   return (
     <ShellFrame
       className="flex flex-col"
@@ -199,11 +199,11 @@ const fixtureProps = { props: { label: 'Own shell' } };
 // Runs every case and returns the names of the cases that fail.
 async function failingCases(cases: ReturnType<typeof shellContractCases>): Promise<string[]> {
   const failed: string[] = [];
-  for (const geval of cases) {
+  for (const testCase of cases) {
     try {
-      await geval.run();
+      await testCase.run();
     } catch {
-      failed.push(geval.naam);
+      failed.push(testCase.name);
     } finally {
       cleanup();
       vi.restoreAllMocks();
@@ -213,41 +213,41 @@ async function failingCases(cases: ReturnType<typeof shellContractCases>): Promi
 }
 
 async function expectCaseToFail(cases: ReturnType<typeof shellContractCases>, fragment: string) {
-  const geval = cases.find((candidate) => candidate.naam.includes(fragment));
-  expect(geval, `case with "${fragment}" is missing`).toBeDefined();
-  await expect(geval?.run()).rejects.toThrow();
+  const testCase = cases.find((candidate) => candidate.name.includes(fragment));
+  expect(testCase, `case with "${fragment}" is missing`).toBeDefined();
+  await expect(testCase?.run()).rejects.toThrow();
   cleanup();
   vi.restoreAllMocks();
 }
 
 describe('schillen/AC-10: shellContract on an own shell', () => {
   // The suite itself registers the cases as tests: a shell on ShellFrame passes all of them.
-  shellContract(EigenSchil, fixtureProps);
+  shellContract(OwnShell, fixtureProps);
 
   test('schillen/AC-10: shellContractCases gives structure and focus cases and an own shell passes all of them', async () => {
-    const cases = shellContractCases(EigenSchil, fixtureProps);
+    const cases = shellContractCases(OwnShell, fixtureProps);
     expect(cases.length).toBeGreaterThanOrEqual(7);
-    expect(cases.map((geval) => geval.naam)).toContain('OfflineNotice is there exactly once');
+    expect(cases.map((testCase) => testCase.name)).toContain('OfflineNotice is there exactly once');
     expect(await failingCases(cases)).toStrictEqual([]);
   });
 
   test('schillen/AC-10: a shell without a skip link makes the skip link case fail', async () => {
-    const cases = shellContractCases(SchilZonderSkipLink, fixtureProps);
+    const cases = shellContractCases(ShellWithoutSkipLink, fixtureProps);
     await expectCaseToFail(cases, 'the skip link is the first Tab stop');
   });
 
   test('schillen/AC-10: a shell with a second main makes the main case fail', async () => {
-    const cases = shellContractCases(SchilMetTweedeMain, fixtureProps);
+    const cases = shellContractCases(ShellWithSecondMain, fixtureProps);
     await expectCaseToFail(cases, 'exactly one main');
   });
 
   test('schillen/AC-10: a shell with its own OfflineNotice makes the OfflineNotice case fail', async () => {
-    const cases = shellContractCases(SchilMetEigenOfflineNotice, fixtureProps);
+    const cases = shellContractCases(ShellWithOwnOfflineNotice, fixtureProps);
     await expectCaseToFail(cases, 'OfflineNotice is there exactly once');
   });
 
   test('release-versie/AC-11: a shell that does not pass buildInfo on makes the footer case fail', async () => {
-    const cases = shellContractCases(SchilZonderBuildInfo, fixtureProps);
+    const cases = shellContractCases(ShellWithoutBuildInfo, fixtureProps);
     await expectCaseToFail(cases, 'with buildInfo the footer is there');
   });
 });

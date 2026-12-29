@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createDevLogin, type DevAuthSteps } from './login-as.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from './seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from './seed-accounts.ts';
 import { totpCode } from './totp.ts';
 import { baseRoles } from '../../shared/roles.ts';
 
@@ -52,7 +52,7 @@ describe('createDevLogin', () => {
 
     expect(calls.map((call) => call.step)).toStrictEqual(['signIn', 'verifyTotp']);
     expect(calls[1]?.cookie).toBe('__Host-auth.two_factor=tf1');
-    expect(calls[1]?.body).toStrictEqual({ code: totpCode(SEED_ADMIN_TOTP_SLEUTEL) });
+    expect(calls[1]?.body).toStrictEqual({ code: totpCode(SEED_ADMIN_TOTP_KEY) });
     expect(cookies).toHaveLength(2);
   });
 

@@ -4,12 +4,12 @@ import path from 'node:path';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import {
   neutral,
-  openVak,
+  openSection,
   readStyles,
   region,
   serveVariants,
   styles,
-  vakTabs,
+  sectionTabs,
   type Mode,
   type Run,
   type Styles,
@@ -49,8 +49,8 @@ const buttons: Target[] = ['primary', 'secondary', 'outline', 'ghost', 'destruct
 
 const ACTIES: readonly Target[] = [
   ...buttons,
-  { name: 'tabs-selected', locate: (page) => vakTabs(page).getByRole('tab', { name: 'Actions', exact: true }) },
-  { name: 'tabs-unselected', locate: (page) => vakTabs(page).getByRole('tab', { name: 'Basics', exact: true }) },
+  { name: 'tabs-selected', locate: (page) => sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }) },
+  { name: 'tabs-unselected', locate: (page) => sectionTabs(page).getByRole('tab', { name: 'Basics', exact: true }) },
 ];
 
 const FORMULIEREN: readonly Target[] = [
@@ -125,7 +125,7 @@ async function measureDialogAndToast(run: Run, into: Record<string, Styles>) {
   await page.keyboard.press('Escape');
   await neutral(page);
 
-  await openVak(run, 'meldingen');
+  await openSection(run, 'meldingen');
   await measureAll(page, [...NOTICES, ...BADGES], into);
   await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
   const toast = page.getByRole('status').filter({ hasText: /^Change saved\.$/ });
@@ -136,12 +136,12 @@ async function measureDialogAndToast(run: Run, into: Record<string, Styles>) {
 
 async function measureMode(run: Run): Promise<Record<string, Styles>> {
   const result: Record<string, Styles> = {};
-  await openVak(run, 'acties');
+  await openSection(run, 'acties');
   await measureAll(run.page, ACTIES, result);
   await measureDialogAndToast(run, result);
-  await openVak(run, 'formulieren');
+  await openSection(run, 'formulieren');
   await measureAll(run.page, FORMULIEREN, result);
-  await openVak(run, 'gegevens');
+  await openSection(run, 'gegevens');
   await measureAll(run.page, GEGEVENS, result);
   return result;
 }
@@ -230,7 +230,7 @@ async function openCatalogue(page: Page, vak: string) {
 }
 
 async function showToast(page: Page): Promise<Locator> {
-  await vakTabs(page).getByRole('tab', { name: 'Notices and status', exact: true }).click();
+  await sectionTabs(page).getByRole('tab', { name: 'Notices and status', exact: true }).click();
   await region(page, 'Toast').getByRole('button', { name: 'Show success toast', exact: true }).click();
   const toast = page.getByRole('status').filter({ hasText: /^Change saved\.$/ });
   await toast.hover();
@@ -262,7 +262,7 @@ test('app-thema/AC-16: the picker shows Default, Crisp and Soft; the examples sw
   await expect(await showToast(page)).toHaveCSS('border-radius', '6px');
 
   // Back to "Actions": showToast opened the "Notices and status" tab, where Button is hidden.
-  await vakTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
+  await sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
   await select.selectOption({ label: coreTexts.defaultAppTheme });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
@@ -297,7 +297,7 @@ test('app-thema/AC-14: ThemeScope with zacht in a document with strak uses zacht
   await page.keyboard.press('Escape');
 
   // Zacht only sets --background; the derived --control-bg uses it inside the scope, the picker outside does not.
-  await vakTabs(page).getByRole('tab', { name: 'Forms', exact: true }).click();
+  await sectionTabs(page).getByRole('tab', { name: 'Forms', exact: true }).click();
   const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
   const tokens = await input.evaluate(readStyles, ['--control-bg', '--background', 'background-color']);
   const outside = await select.evaluate(readStyles, ['--control-bg', 'background-color']);

@@ -22,25 +22,25 @@ export const accountTextsEn = {
     invitationFailed: 'Invited · email failed',
     reinvite: 'Invite again',
     // Spec accountbeheer-uitbreiding: menu per row and the block dialog.
-    rowActions: (naam: string) => `Actions for ${naam}`,
+    rowActions: (name: string) => `Actions for ${name}`,
     block: 'Block',
     unblock: 'Unblock',
     deactivate: 'Deactivate',
     activate: 'Activate',
     blockDialog: {
-      title: (naam: string) => `Block ${naam}?`,
-      description: (naam: string) =>
-        `${naam} will be signed out everywhere immediately and cannot sign in until you unblock the account.`,
+      title: (name: string) => `Block ${name}?`,
+      description: (name: string) =>
+        `${name} will be signed out everywhere immediately and cannot sign in until you unblock the account.`,
     },
-    blocked: (naam: string) => `${naam} has been blocked.`,
-    unblocked: (naam: string) => `${naam} has been unblocked.`,
+    blocked: (name: string) => `${name} has been blocked.`,
+    unblocked: (name: string) => `${name} has been unblocked.`,
     deactivateDialog: {
-      title: (naam: string) => `Deactivate ${naam}?`,
+      title: (name: string) => `Deactivate ${name}?`,
       description:
         'This account will lose access immediately. The data will be kept. Activating the account does not lift an existing block.',
     },
-    deactivated: (naam: string) => `${naam} has been deactivated.`,
-    activated: (naam: string) => `${naam} has been activated. An existing block still applies.`,
+    deactivated: (name: string) => `${name} has been deactivated.`,
+    activated: (name: string) => `${name} has been activated. An existing block still applies.`,
     // Spec accountbeheer-uitbreiding: revoke an invitation; ALREADY_ACTIVE has its own text here (the general one stays
     // for inviting again).
     revoke: 'Revoke invitation',
@@ -57,8 +57,8 @@ export const accountTextsEn = {
     resetLink: 'Send reset link',
     resetLinkDialog: {
       title: 'Send reset link?',
-      description: (naam: string) =>
-        `${naam} will receive an email with a link to set a new password. The current password will keep working until then.`,
+      description: (name: string) =>
+        `${name} will receive an email with a link to set a new password. The current password will keep working until then.`,
       confirm: 'Send link',
       deactivated: 'This account is deactivated. Activate it first.',
     },
@@ -66,12 +66,12 @@ export const accountTextsEn = {
     // Spec privacy, part C: delete account (last row action, destructive); cancel is the default text of ConfirmDialog.
     delete: 'Delete',
     deleteDialog: {
-      title: (naam: string) => `Delete ${naam}’s account?`,
+      title: (name: string) => `Delete ${name}’s account?`,
       description:
         'All data for this account will be permanently deleted. This cannot be undone. Audit records will be kept until their retention period ends.',
       confirm: 'Delete permanently',
     },
-    deleted: (naam: string) => `${naam} has been deleted.`,
+    deleted: (name: string) => `${name} has been deleted.`,
     invite: 'Invite account',
     empty: 'No accounts yet.',
     more: 'Load more',

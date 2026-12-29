@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { baseRoles } from '../roles.ts';
-import { blockContract, createAccountContracts, STATUSSEN, unblockContract } from './contracts.ts';
+import { blockContract, createAccountContracts, STATUSES, unblockContract } from './contracts.ts';
 
 // Spec lijstpagina: AC-6 (invalid values), AC-7 in part (strict API input), edge cases for q.
 const { accountItem, accountsListContract, accountsSearch } = createAccountContracts(baseRoles);
@@ -59,7 +59,7 @@ describe.each([
 });
 
 test('the status blocked is a valid status in the list, the filter and the item', () => {
-  expect(STATUSSEN).toContain('blocked');
+  expect(STATUSES).toContain('blocked');
   expect(api.parse({ status: 'blocked' })).toStrictEqual({ status: 'blocked', sort: 'newest' });
   const item = {
     id: 'a',

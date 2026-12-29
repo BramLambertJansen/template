@@ -11,7 +11,7 @@ import {
 // Spec files, AC-6: invalidFileLimits(limits, { hasStorage }) returns the names of the invalid keys (empty = valid);
 // createApp uses it for its message. Plus the fixed values of the hard limits from the spec ("Grenzen", OV-22).
 
-const GOED: FileLimits = {
+const GOOD: FileLimits = {
   maxBytes: 10_485_760,
   allowedTypes: ['application/pdf'],
   uploadUrlTtlSeconds: 300,
@@ -29,12 +29,12 @@ describe('files/AC-6: invalidFileLimits', () => {
   });
 
   test.each([true, false])('files/AC-6: valid values give [] (hasStorage %s)', (hasStorage) => {
-    expect(invalidFileLimits(GOED, { hasStorage })).toStrictEqual([]);
+    expect(invalidFileLimits(GOOD, { hasStorage })).toStrictEqual([]);
   });
 
   test('files/AC-6: every value above a hard limit is named', () => {
     const limits = {
-      ...GOED,
+      ...GOOD,
       maxBytes: MAX_FILE_BYTES + 1,
       uploadUrlTtlSeconds: MAX_FILE_URL_TTL_SECONDS + 1,
       downloadUrlTtlSeconds: MAX_FILE_URL_TTL_SECONDS + 1,
@@ -46,13 +46,13 @@ describe('files/AC-6: invalidFileLimits', () => {
   });
 
   test('files/AC-6: pendingTtlSeconds equal to uploadUrlTtlSeconds names pendingTtlSeconds', () => {
-    expect(invalidFileLimits({ ...GOED, pendingTtlSeconds: GOED.uploadUrlTtlSeconds }, { hasStorage: true })).toContain(
+    expect(invalidFileLimits({ ...GOOD, pendingTtlSeconds: GOOD.uploadUrlTtlSeconds }, { hasStorage: true })).toContain(
       'pendingTtlSeconds',
     );
   });
 
   test('files/AC-6: an empty allowedTypes names allowedTypes only with an adapter', () => {
-    expect(invalidFileLimits({ ...GOED, allowedTypes: [] }, { hasStorage: true })).toStrictEqual(['allowedTypes']);
-    expect(invalidFileLimits({ ...GOED, allowedTypes: [] }, { hasStorage: false })).toStrictEqual([]);
+    expect(invalidFileLimits({ ...GOOD, allowedTypes: [] }, { hasStorage: true })).toStrictEqual(['allowedTypes']);
+    expect(invalidFileLimits({ ...GOOD, allowedTypes: [] }, { hasStorage: false })).toStrictEqual([]);
   });
 });

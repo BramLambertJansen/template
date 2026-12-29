@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { DesignSystemPage } from '#web/features/design-system/design-system-page.tsx';
-import { schilSearch } from '#web/features/layout/schil-voorbeeld.ts';
+import { shellSearch } from '#web/features/layout/schil-voorbeeld.ts';
 import { guard } from '#web/lib/session.ts';
 
 // The component catalogue (framework §7, spec design-system): admins only, also in production. autoCodeSplitting
@@ -13,7 +13,7 @@ export const Route = createFileRoute('/_app/design-system')({
   validateSearch: z.object({
     q: z.string().optional().catch(undefined),
     vak: z.string().optional().catch(undefined),
-    ...schilSearch,
+    ...shellSearch,
   }),
   component: DesignSystemPage,
 });

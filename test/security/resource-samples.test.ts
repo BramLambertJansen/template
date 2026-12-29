@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import type { ResourceRegel } from './resources.ts';
+import type { ResourceRow } from './resources.ts';
 
 let controls: typeof import('./controles.ts');
 beforeAll(async () => {
@@ -14,24 +14,24 @@ afterAll(() => {
 function inventory(sample: object) {
   return {
     routes: ['GET /notes'],
-    classificatie: { 'GET /notes': { scope: 'eigenaar', resource: 'notes', actie: 'list' } } as const,
+    classificatie: { 'GET /notes': { scope: 'eigenaar', resource: 'notes', action: 'list' } } as const,
     resources: {
-      notes: unsafeCast<ResourceRegel>(
-        { tabel: 'public.notes', lijst: 'GET /notes', sample },
+      notes: unsafeCast<ResourceRow>(
+        { table: 'public.notes', list: 'GET /notes', sample },
         'Mutant metadata proves that missing pagination samples turn red',
       ),
     },
-    eigenaarTabellen: ['public.notes'],
+    ownerTables: ['public.notes'],
   };
 }
 
 test('an owner resource without a second create sample turns red before the pagination trial', () => {
-  const problems = controls.classificatieProblemen(inventory({ create: { label: 'one' } }));
+  const problems = controls.classificationProblems(inventory({ create: { label: 'one' } }));
   expect(problems.some((problem) => problem.includes('createTweede'))).toBe(true);
 });
 
 test('a second create sample allows a full pagination trial', () => {
   expect(
-    controls.classificatieProblemen(inventory({ create: { label: 'one' }, createTweede: { label: 'two' } })),
+    controls.classificationProblems(inventory({ create: { label: 'one' }, createTweede: { label: 'two' } })),
   ).toStrictEqual([]);
 });

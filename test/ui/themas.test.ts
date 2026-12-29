@@ -16,7 +16,7 @@ function themeProblems(register: Readonly<Record<string, unknown>>, css: string)
     ...[...blocks.keys()]
       .filter((name) => !registered.includes(name))
       .map((name) => `theme ${name}: block without registration in themes.ts`),
-    ...[...blocks].flatMap(([name, { licht, donker }]) =>
+    ...[...blocks].flatMap(([name, { light: licht, dark: donker }]) =>
       [...new Set([...licht.keys(), ...donker.keys()])]
         .filter((token) => !KNOWN.has(token))
         .map((token) => `theme ${name}: token ${token} does not exist`),
@@ -40,7 +40,7 @@ describe('app-thema/AC-11: registry and theme blocks', () => {
 
   test('app-thema/AC-11: every theme in the registry has a light block', () => {
     const blocks = themeBlocks(THEME);
-    expect(Object.keys(themes).filter((name) => (blocks.get(name)?.licht.size ?? 0) === 0)).toStrictEqual([]);
+    expect(Object.keys(themes).filter((name) => (blocks.get(name)?.light.size ?? 0) === 0)).toStrictEqual([]);
   });
 
   test('app-thema/AC-11: the fixture itself is in order', () => {

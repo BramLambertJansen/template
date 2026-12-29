@@ -1,9 +1,9 @@
 export interface ComponentMetadata {
-  readonly naam: string;
-  readonly bron: string;
-  readonly publiek: boolean;
-  readonly importnamen: readonly string[];
-  readonly varianten: Readonly<Record<string, readonly string[]>>;
+  readonly name: string;
+  readonly source: string;
+  readonly public: boolean;
+  readonly importNames: readonly string[];
+  readonly variants: Readonly<Record<string, readonly string[]>>;
 }
 
 function requireCatalogueBuild(): readonly ComponentMetadata[] {

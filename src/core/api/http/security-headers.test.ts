@@ -38,21 +38,24 @@ describe('files/AC-5: connect-src in security-headers.ts', () => {
   });
 
   test('files/AC-5: the origin does not touch the other directives or the nonce', () => {
-    const met = contentSecurityPolicy('abc', ORIGIN);
-    const zonder = contentSecurityPolicy('abc');
+    const withOrigin = contentSecurityPolicy('abc', ORIGIN);
+    const without = contentSecurityPolicy('abc');
 
-    expect(met.replace(` ${ORIGIN}`, '')).toBe(zonder);
-    expect(directive(met, 'script-src')).toStrictEqual(["'self'", "'nonce-abc'"]);
-    expect(directive(met, 'default-src')).toStrictEqual(["'self'"]);
+    expect(withOrigin.replace(` ${ORIGIN}`, '')).toBe(without);
+    expect(directive(withOrigin, 'script-src')).toStrictEqual(["'self'", "'nonce-abc'"]);
+    expect(directive(withOrigin, 'default-src')).toStrictEqual(["'self'"]);
   });
 
   test('files/AC-5: securityHeaders passes the origin on to the CSP and leaves the other headers unchanged', () => {
-    const met = securityHeaders(undefined, ORIGIN);
-    const zonder = securityHeaders();
+    const withOrigin = securityHeaders(undefined, ORIGIN);
+    const without = securityHeaders();
 
-    expect(directive(cspOf(met), 'connect-src')).toStrictEqual(["'self'", ORIGIN]);
-    expect(directive(cspOf(zonder), 'connect-src')).toStrictEqual(["'self'"]);
-    expect({ ...met, 'Content-Security-Policy': '' }).toStrictEqual({ ...zonder, 'Content-Security-Policy': '' });
+    expect(directive(cspOf(withOrigin), 'connect-src')).toStrictEqual(["'self'", ORIGIN]);
+    expect(directive(cspOf(without), 'connect-src')).toStrictEqual(["'self'"]);
+    expect({ ...withOrigin, 'Content-Security-Policy': '' }).toStrictEqual({
+      ...without,
+      'Content-Security-Policy': '',
+    });
   });
 
   test("files/AC-5: the headers that vite.config.ts uses (with and without a nonce, without an origin) have connect-src exactly 'self'", () => {

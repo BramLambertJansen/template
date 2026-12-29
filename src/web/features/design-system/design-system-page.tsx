@@ -6,8 +6,8 @@ import { PageHeader, Tabs, Text, ThemeScope } from '#web/ui/kit.ts';
 import { ComponentIndex } from './component-index.tsx';
 import { showExample, type ExampleTarget } from './example-targets.ts';
 import { ThemePicker } from './theme-picker.tsx';
-import { vakPanels } from './vak-panels.tsx';
-import { tabs, vakFrom } from './vakken.ts';
+import { sectionPanels } from './vak-panels.tsx';
+import { tabs, sectionFrom } from './vakken.ts';
 
 // Catalogue of the base kit as a toolbox for the admin (framework §7, specs design-system and designsystem-toolbox),
 // also in production behind guard('design-system:read'). Every component with every variant, divided over tabs; the
@@ -18,23 +18,23 @@ import { tabs, vakFrom } from './vakken.ts';
 // Show first opens the tab; only when that is visible can the section get the focus.
 function useCatalogueNavigation() {
   const { search, setQuery, setFilter } = useListSearch();
-  const vak = vakFrom(search['vak']);
+  const section = sectionFrom(search['vak']);
   const [pending, setPending] = useState<ExampleTarget | null>(null);
   useEffect(() => {
-    if (pending?.vak !== vak) return;
+    if (pending?.section !== section) return;
     showExample(pending.id);
     setPending(null);
-  }, [pending, vak]);
+  }, [pending, section]);
   return {
-    vak,
+    vak: section,
     query: search['q'] ?? '',
     setQuery,
     setVak: (id: string) => {
-      setFilter('vak', vakFrom(id));
+      setFilter('vak', sectionFrom(id));
     },
     show: (target: ExampleTarget) => {
       // Even without `vak` in the URL the tab gets in, so Back after Show is always one step (AC-3).
-      if (search['vak'] !== target.vak) setFilter('vak', target.vak);
+      if (search['vak'] !== target.section) setFilter('vak', target.section);
       setPending(target);
     },
   };
@@ -58,7 +58,7 @@ export function DesignSystemPage() {
           label="Components by kind"
           value={nav.vak}
           onValueChange={nav.setVak}
-          items={tabs.map((vak) => ({ id: vak.id, label: vak.label, content: vakPanels[vak.id] }))}
+          items={tabs.map((section) => ({ id: section.id, label: section.label, content: sectionPanels[section.id] }))}
         />
       </ThemeScope>
     </div>

@@ -214,10 +214,10 @@ async function confirm(browser: Browser, token: string): Promise<Response> {
 // Link 1 of a new email change, with the account and the new address.
 async function firstLink() {
   const account = await t.account('user');
-  const nieuw = uniqueEmail('new');
-  expect((await requestChange(account.browser, nieuw)).status).toBe(200);
+  const fresh = uniqueEmail('new');
+  expect((await requestChange(account.browser, fresh)).status).toBe(200);
   const token = confirmTokenFrom((await waitForMail(account.email, SUBJECT_OLD)).text);
-  return { ...account, nieuw, token };
+  return { ...account, nieuw: fresh, token };
 }
 
 // Is this link (of this user) claimed? Read as app_migrator (member of app_definer, the only role with a policy). The
@@ -253,18 +253,18 @@ function withPayload(token: string, change: (payload: Record<string, unknown>) =
 
 describe('email link: a link works once', () => {
   test('inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2', async () => {
-    const { browser, nieuw, token } = await firstLink();
+    const { browser, nieuw: fresh, token } = await firstLink();
     expect(otherSpelling(token)).not.toBe(token);
     expect((await confirm(browser, token)).status).toBe(200);
 
     const again = await confirm(browser, otherSpelling(token));
 
     expect([again.status, await json(again)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
-    expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
+    expect(await countMails(fresh, SUBJECT_NEW)).toBe(1);
   });
 
   test('inloggat-dichten/AC-7: two confirmations at the same time: one { step: old }, the other 409, and one mail 2', async () => {
-    const { browser, nieuw, token } = await firstLink();
+    const { browser, nieuw: fresh, token } = await firstLink();
 
     const responses = await Promise.all([confirm(browser, token), confirm(browser, token)]);
     const bodies = await Promise.all(responses.map(json));
@@ -272,11 +272,11 @@ describe('email link: a link works once', () => {
     expect(responses.map((response) => response.status).sort((a, b) => a - b)).toStrictEqual([200, 409]);
     expect(bodies).toContainEqual({ step: 'old' });
     expect(bodies).toContainEqual(expect.objectContaining({ code: 'EMAIL_LINK_INVALID' }));
-    expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
+    expect(await countMails(fresh, SUBJECT_NEW)).toBe(1);
   });
 
   test('inloggat-dichten/AC-12: the link of A in the session of B: 409 for B, and afterwards it still works for A', async () => {
-    const { browser, userId, nieuw, token } = await firstLink();
+    const { browser, userId, nieuw: fresh, token } = await firstLink();
     const intruder = await t.account('user');
 
     const theirs = await confirm(intruder.browser, token);
@@ -286,7 +286,7 @@ describe('email link: a link works once', () => {
     expect(await claimed(intruder.userId, token)).toBe(false);
     const mine = await confirm(browser, token);
     expect([mine.status, await json(mine)]).toStrictEqual([200, { step: 'old' }]);
-    await waitForMail(nieuw, SUBJECT_NEW);
+    await waitForMail(fresh, SUBJECT_NEW);
   });
 
   // Each row changes one condition of the real link; then the real link itself (the base) proves that it does work.
@@ -311,7 +311,7 @@ describe('email link: a link works once', () => {
   });
 
   test('inloggat-dichten/AC-15: a truncated link: 409 without a claim, afterwards the full link works', async () => {
-    const { browser, userId, nieuw, token } = await firstLink();
+    const { browser, userId, nieuw: fresh, token } = await firstLink();
 
     const truncated = await confirm(browser, token.slice(0, -1));
 
@@ -320,7 +320,7 @@ describe('email link: a link works once', () => {
     const full = await confirm(browser, token);
     expect([full.status, await json(full)]).toStrictEqual([200, { step: 'old' }]);
     expect(await claimed(userId, token)).toBe(true);
-    await waitForMail(nieuw, SUBJECT_NEW);
+    await waitForMail(fresh, SUBJECT_NEW);
   });
 
   test('the upper bound of app.claim_one_time_use is EMAIL_CHANGE_TTL_SECONDS, and auth_service may call the function', async () => {

@@ -167,7 +167,7 @@ describe('compose.yaml: fail closed without runner input', () => {
 
   // In the template db/tests contains tests, so no PGTAP_ALLOW_EMPTY exception: empty must always fail.
   test('test-pgtap: an empty test directory gives a non-zero exit code', (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
     const start = COMPOSE.indexOf('set -- /db/tests/*.sql;');
     const einde = COMPOSE.indexOf('fi;', start);
     expect(start).toBeGreaterThan(-1);

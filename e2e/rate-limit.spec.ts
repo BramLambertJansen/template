@@ -10,7 +10,7 @@ import { copy } from '../src/web/copy/ui.ts';
 
 // Rate limit against the real stack (spec rate-limit/AC-6): the real `duur` limit of the app (10 per 60 s here), no test
 // button or separate e2e limit. CSP on, axe at 375 and 1280 px with the RATE_LIMITED message visible.
-const DUUR = RATE_LIMITS.duur;
+const EXPENSIVE_LIMIT = RATE_LIMITS.duur;
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
@@ -32,7 +32,7 @@ test('AC-6: after 10 times "Invite again" the 11th gives the notice, and there a
     .getByRole('button', { name: copy.accounts.rowActions('Not Yet Active'), exact: true });
 
   const statuses: number[] = [];
-  for (let i = 0; i <= DUUR; i += 1) {
+  for (let i = 0; i <= EXPENSIVE_LIMIT; i += 1) {
     await actions.click();
     const [response] = await Promise.all([
       page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/reinvite')),
@@ -42,7 +42,7 @@ test('AC-6: after 10 times "Invite again" the 11th gives the notice, and there a
     await expect(actions).toBeEnabled();
   }
 
-  expect(statuses).toStrictEqual([...Array.from({ length: DUUR }, () => 200), 429]);
+  expect(statuses).toStrictEqual([...Array.from({ length: EXPENSIVE_LIMIT }, () => 200), 429]);
   await expect(page.getByRole('alert')).toHaveText(errorTexts.RATE_LIMITED);
   // Changed by spec mail-outbox (deel B): a reinvite puts a row in the outbox and adds none while one is pending
   // (outbox/AC-7); so the number of mails depends on the timing of the worker: at least one, at most the limit.
@@ -50,7 +50,7 @@ test('AC-6: after 10 times "Invite again" the 11th gives the notice, and there a
   // Let one worker round (5 s) pass: after that the row is sent and no late mail follows the refused attempt.
   await page.waitForTimeout(7000);
   const settled = await mailCount(invited.email);
-  expect(settled).toBeLessThanOrEqual(DUUR);
+  expect(settled).toBeLessThanOrEqual(EXPENSIVE_LIMIT);
   await page.waitForTimeout(500);
   expect(await mailCount(invited.email)).toBe(settled);
 

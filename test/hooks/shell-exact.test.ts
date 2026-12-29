@@ -334,7 +334,7 @@ function bashRuns(rows: readonly Row[]): string[][] {
 
 describe('gate-launchers/AC-33 against real bash (cage)', () => {
   test(`gate-launchers/AC-33 bash runs exactly the markers of each row (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const found = bashRuns(ROWS);
 

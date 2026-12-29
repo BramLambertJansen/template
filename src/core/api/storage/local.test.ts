@@ -103,8 +103,8 @@ async function expectError(response: Response, status: number, code: string): Pr
 
 // Changes the character at `index` into another character of the same alphabet.
 function tamper(token: string, index: number): string {
-  const teken = token[index] === 'A' ? 'B' : 'A';
-  return token.slice(0, index) + teken + token.slice(index + 1);
+  const char = token[index] === 'A' ? 'B' : 'A';
+  return token.slice(0, index) + char + token.slice(index + 1);
 }
 
 function withToken(url: string, token: string): string {
@@ -155,11 +155,11 @@ fileStorageContract('files/AC-1: local adapter', () => {
 async function failingCases(build: () => Promise<ContractSetup>): Promise<{ total: number; failed: string[] }> {
   const cases = fileStorageContractCases(build);
   const failed: string[] = [];
-  for (const geval of cases) {
+  for (const testCase of cases) {
     try {
-      await geval.run();
+      await testCase.run();
     } catch {
-      failed.push(geval.name);
+      failed.push(testCase.name);
     }
   }
   return { total: cases.length, failed };
@@ -393,11 +393,11 @@ describe('files/AC-3: an invalid token gives 403 FORBIDDEN and nothing is writte
 
   test.each([0, 0.5, 0.9, -5])(
     'files/AC-3: a changed token (character at position %s of the length) gives 403 and writes nothing',
-    async (positie) => {
+    async (position) => {
       const r = rig();
       const signed = r.storage.createUploadUrl(upload(KEY_X));
       const token = tokenOf(signed.url);
-      const index = positie < 0 ? token.length + positie : Math.floor(token.length * positie);
+      const index = position < 0 ? token.length + position : Math.floor(token.length * position);
 
       const response = await r.app.fetch(
         putRequest({ ...signed, url: withToken(signed.url, tamper(token, index)) }, bytes(SIZE)),
@@ -504,22 +504,22 @@ describe('files/AC-4: the size from the token and write-once', () => {
 
   test("files/AC-4: race test, two concurrent PUTs on one key give exactly one 201 and one 409 and the content is the winner's", async () => {
     const r = rig();
-    const eerste = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 1));
-    const tweede = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 2));
+    const first = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 1));
+    const second = putRequest(r.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE, 2));
 
-    const [a, b] = await Promise.all([r.app.fetch(eerste), r.app.fetch(tweede)]);
+    const [a, b] = await Promise.all([r.app.fetch(first), r.app.fetch(second)]);
 
     expect([a.status, b.status].toSorted((x, y) => x - y)).toStrictEqual([201, 409]);
-    const winnaar = a.status === 201 ? 1 : 2;
-    const verliezer = a.status === 201 ? b : a;
-    await expectError(verliezer, 409, 'ALREADY_EXISTS');
+    const winner = a.status === 201 ? 1 : 2;
+    const loser = a.status === 201 ? b : a;
+    await expectError(loser, 409, 'ALREADY_EXISTS');
     const download = r.storage.createDownloadUrl({ key: KEY_X, filename: 'a.pdf', ttlSeconds: DOWNLOAD_TTL });
     const content = new Uint8Array(await (await r.app.fetch(new Request(download.url))).arrayBuffer());
-    expect(content).toStrictEqual(bytes(SIZE, winnaar));
+    expect(content).toStrictEqual(bytes(SIZE, winner));
     // No temporary file from the loser: as many files as after one ordinary upload.
-    const basis = rig();
-    await basis.app.fetch(putRequest(basis.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE)));
-    expect(filesIn(r.dir)).toHaveLength(filesIn(basis.dir).length);
+    const base = rig();
+    await base.app.fetch(putRequest(base.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE)));
+    expect(filesIn(r.dir)).toHaveLength(filesIn(base.dir).length);
   });
 
   test('files/AC-4: an upload larger than MAX_BODY_BYTES succeeds via createApp (R-EXC-06: bodyLimit does not apply to the dev route)', async () => {

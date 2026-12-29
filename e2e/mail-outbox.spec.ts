@@ -24,10 +24,10 @@ const CLAIMS_SENT: RegExp = ({ en: /\bsent to\b/i, nl: /verstuurd naar/i } satis
   APP_LANGUAGE
 ];
 
-async function inviteViaUi(page: Page, naam: string, email: string): Promise<void> {
+async function inviteViaUi(page: Page, name: string, email: string): Promise<void> {
   await page.getByRole('button', { name: copy.accounts.invite, exact: true }).click();
   const dialog = page.getByRole('dialog', { name: copy.inviteDialog.title, exact: true });
-  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill(naam);
+  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill(name);
   await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill(email);
   await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
@@ -46,9 +46,9 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   const admin = await createAccount('admin', { totp: true });
   const tag = String(Date.now());
   const people = {
-    queued: { naam: 'Wies Queue', email: `queued-${tag}@template.test` },
-    sent: { naam: 'Vera Sent', email: `sent-${tag}@template.test` },
-    failed: { naam: 'Mo Failed', email: `failed-${tag}@template.test` },
+    queued: { name: 'Wies Queue', email: `queued-${tag}@template.test` },
+    sent: { name: 'Vera Sent', email: `sent-${tag}@template.test` },
+    failed: { name: 'Mo Failed', email: `failed-${tag}@template.test` },
   } as const;
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -56,8 +56,8 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
 
   // AC-31 (inviting): the message is the new text; the old one appears nowhere. Each invitation is a `duur` call and
   // another one follows (the re-invitation below), so the window ends after each.
-  for (const { naam, email } of Object.values(people)) {
-    await inviteViaUi(page, naam, email);
+  for (const { name, email } of Object.values(people)) {
+    await inviteViaUi(page, name, email);
     await endRateLimitWindow(admin.email);
   }
   await expect(page.getByText(CLAIMS_SENT)).toHaveCount(0);
@@ -85,7 +85,7 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
 
   // AC-30: for "failed" the row's action menu has the re-invitation; AC-31 (re-inviting): new message.
   const failedRow = page.getByRole('row').filter({ hasText: people.failed.email });
-  await failedRow.getByRole('button', { name: copy.accounts.rowActions(people.failed.naam), exact: true }).click();
+  await failedRow.getByRole('button', { name: copy.accounts.rowActions(people.failed.name), exact: true }).click();
   const reinvite = page.getByRole('menuitem', { name: copy.accounts.reinvite, exact: true });
   await expect(reinvite).toBeVisible();
   await scanAxe(page);

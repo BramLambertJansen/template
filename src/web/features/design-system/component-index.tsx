@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '#web/ui/kit.ts';
 import { exampleTarget, type ExampleTarget } from './example-targets.ts';
-import { vakLabel } from './vakken.ts';
+import { sectionLabel } from './vakken.ts';
 import { components, type ComponentMetadata } from '#web/ui/component-metadata.ts';
 
 const LIST_ID = 'alle-componenten';
@@ -21,7 +21,7 @@ const LIST_ID = 'alle-componenten';
 // Searches on what the list shows, name and variants; source path and import name are not on the page
 // (designsystem-toolbox/AC-9).
 function matches(item: ComponentMetadata, query: string): boolean {
-  return `${item.naam} ${Object.entries(item.varianten)
+  return `${item.name} ${Object.entries(item.variants)
     .flatMap(([name, values]) => [name, ...values])
     .join(' ')}`
     .toLocaleLowerCase('en')
@@ -92,18 +92,18 @@ function IndexTable({
       </TableHeader>
       <TableBody>
         {items.map((item) => {
-          const target = exampleTarget(item.naam);
+          const target = exampleTarget(item.name);
           return (
-            <TableRow key={`${item.bron}:${item.naam}`}>
-              <TableCell>{item.naam}</TableCell>
-              <TableCell>{target === undefined ? '—' : vakLabel(target.vak)}</TableCell>
+            <TableRow key={`${item.source}:${item.name}`}>
+              <TableCell>{item.name}</TableCell>
+              <TableCell>{target === undefined ? '—' : sectionLabel(target.section)}</TableCell>
               <TableCell>
-                {Object.entries(item.varianten)
+                {Object.entries(item.variants)
                   .map(([name, values]) => `${name}: ${values.join(', ')}`)
                   .join('; ') || '—'}
               </TableCell>
               <TableCell>
-                <ExampleLocation name={item.naam} target={target} onShow={onShow} />
+                <ExampleLocation name={item.name} target={target} onShow={onShow} />
               </TableCell>
             </TableRow>
           );

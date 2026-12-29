@@ -6,7 +6,7 @@ export const SEED_DEMO_WACHTWOORD = 'lokaal-demo-wachtwoord';
 
 // Fixed TOTP secret (32 characters, as Better Auth creates them) of the seed account of every admin role; the otpauth
 // URI is in docs/app-naslag.md in the template.
-export const SEED_ADMIN_TOTP_SLEUTEL = 'lokaal-demo-totp-sleutel-0000000';
+export const SEED_ADMIN_TOTP_KEY = 'lokaal-demo-totp-sleutel-0000000';
 
 export interface SeedAccount {
   readonly email: string;

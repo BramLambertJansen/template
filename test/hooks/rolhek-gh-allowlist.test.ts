@@ -1340,7 +1340,7 @@ describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
   });
 
   test(`differential (${BASH_VERSIE}): bash runs nothing in a quoted heredoc, but does in an unquoted one and with a shift`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
     const map = mkdtempSync(path.join(tmpdir(), 'heredoc-'));
     try {
       const draai = (naam: string, script: string): boolean => {

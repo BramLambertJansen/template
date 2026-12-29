@@ -146,7 +146,7 @@ test('files/AC-22: uploading works with only the keyboard (Enter, file chooser, 
   await chooser.setFiles(pdf('keyboard.pdf', 3072));
 
   const submit = submitButton(page);
-  for (let stap = 0; stap < 5; stap += 1) {
+  for (let step = 0; step < 5; step += 1) {
     if ((await submit.and(page.locator(':focus')).count()) === 1) break;
     await page.keyboard.press('Tab');
   }

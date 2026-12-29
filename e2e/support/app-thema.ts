@@ -33,7 +33,7 @@ export type Mode = 'licht' | 'donker';
 export type Styles = Record<string, string>;
 
 export const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
-export const vakTabs = (page: Page) => page.getByRole('tablist', { name: 'Components by kind' });
+export const sectionTabs = (page: Page) => page.getByRole('tablist', { name: 'Components by kind' });
 
 // Runs in the browser. The node tsconfig of e2e has no DOM types, hence via Reflect and with `unknown` (like
 // setText in stappenformulier-lange-titel.spec.ts).
@@ -84,9 +84,9 @@ export async function neutral(page: Page) {
 }
 
 // Opens a tab of the catalogue via the URL (no hover on a tab) and loads the style variant again.
-export async function openVak({ page, variant, mode }: Run, vak: string) {
-  await openDesignSystem(page, `?vak=${vak}`);
-  await expect(vakTabs(page).getByRole('tab', { selected: true })).toBeVisible();
+export async function openSection({ page, variant, mode }: Run, section: string) {
+  await openDesignSystem(page, `?vak=${section}`);
+  await expect(sectionTabs(page).getByRole('tab', { selected: true })).toBeVisible();
   if (variant !== 'standaard') await page.addStyleTag({ url: variantUrl(variant) });
   if (mode === 'donker') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await neutral(page);

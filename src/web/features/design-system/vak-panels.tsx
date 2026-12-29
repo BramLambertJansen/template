@@ -27,12 +27,12 @@ import {
 import { NextPageExample } from './next-page-example.tsx';
 import { RefreshErrorExample, RefreshExample } from './refresh-example.tsx';
 import { RelativeTimeSection } from './relative-time-examples.tsx';
-import { SchillenSection } from './schillen-examples.tsx';
+import { ShellsSection } from './schillen-examples.tsx';
 import { TextLinkSection } from './text-link-example.tsx';
 import { TokensExamples } from './tokens-examples.tsx';
 import { TypographyExamples } from './typography-examples.tsx';
 import { BusyButtonSection, BusyMenuSection, FormControlSections, StatusSections } from './ui-basics-examples.tsx';
-import type { VakId } from './vakken.ts';
+import type { SectionId } from './vakken.ts';
 import { WizardExample } from './wizard-example.tsx';
 
 // Which examples are in which tab (spec designsystem-toolbox). All panels are always rendered (Tabs hides
@@ -41,7 +41,7 @@ function Panel({ children }: { readonly children: ReactNode }) {
   return <div className="flex flex-col gap-10 pt-6">{children}</div>;
 }
 
-export const vakPanels: Readonly<Record<VakId, ReactNode>> = {
+export const sectionPanels: Readonly<Record<SectionId, ReactNode>> = {
   basis: (
     <Panel>
       <TokensExamples />
@@ -98,7 +98,7 @@ export const vakPanels: Readonly<Record<VakId, ReactNode>> = {
   ),
   schillen: (
     <Panel>
-      <SchillenSection />
+      <ShellsSection />
     </Panel>
   ),
   patronen: (

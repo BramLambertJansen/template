@@ -1,6 +1,6 @@
 import type { Roles } from '../../src/core/shared/roles.ts';
-import type { Bron, RouteSample } from './fixtures.ts';
-import type { ResourceRegel, RouteKlasse } from './resources.ts';
+import type { Source, RouteSample } from './fixtures.ts';
+import type { ResourceRow, RouteClass } from './resources.ts';
 
 // Joins the kit part and the app part of the security suite (spec kit-and-app-parts, PR 3). Only type imports, so a test
 // calls it with fake parts, without APP_ORIGIN or a database. A refused row throws while the suite loads, so the whole
@@ -49,7 +49,7 @@ function refuseOracle(register: Roles, { kit, app }: OracleParts): void {
 }
 
 // Together with `register` the result is a `Bron`.
-export function joinOracle(register: Roles, parts: OracleParts): Pick<Bron, 'oracle' | 'mfaRollen'> {
+export function joinOracle(register: Roles, parts: OracleParts): Pick<Source, 'oracle' | 'mfaRollen'> {
   refuseOracle(register, parts);
   const { kit, app } = parts;
   const grants = new Map(Object.entries(app.roleGrants));
@@ -63,8 +63,8 @@ export function joinOracle(register: Roles, parts: OracleParts): Pick<Bron, 'ora
 }
 
 export interface SuitePart {
-  readonly routes: Readonly<Record<string, RouteKlasse>>;
-  readonly resources: Readonly<Record<string, ResourceRegel>>;
+  readonly routes: Readonly<Record<string, RouteClass>>;
+  readonly resources: Readonly<Record<string, ResourceRow>>;
   readonly samples: Readonly<Record<string, RouteSample>>;
 }
 
@@ -77,12 +77,12 @@ export function joinSuite(kit: SuitePart, app: SuitePart): SuitePart {
     'joinSuite: APP_RESOURCES names a kit resource',
     Object.keys(app.resources).filter((name) => Object.hasOwn(kit.resources, name)),
   );
-  const kitTables = Object.values(kit.resources).map((row) => row.tabel);
+  const kitTables = Object.values(kit.resources).map((row) => row.table);
   refuse(
     'joinSuite: APP_RESOURCES names the table of a kit resource',
     Object.entries(app.resources)
-      .filter(([, row]) => kitTables.includes(row.tabel))
-      .map(([name, row]) => `${name} (${row.tabel})`),
+      .filter(([, row]) => kitTables.includes(row.table))
+      .map(([name, row]) => `${name} (${row.table})`),
   );
   refuse(
     'joinSuite: APP_SAMPLES names a kit route',

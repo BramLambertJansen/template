@@ -5,8 +5,8 @@ import path from 'node:path';
 // `[data-app-theme='<naam>']` and of the dark block (`[data-app-theme='<naam>'][data-theme='dark']` and/or
 // `[data-theme='dark'] [data-app-theme='<naam>']`). Shared by themas.test.ts and contrast-themas.test.ts.
 export interface ThemeBlocks {
-  readonly licht: ReadonlyMap<string, string>;
-  readonly donker: ReadonlyMap<string, string>;
+  readonly light: ReadonlyMap<string, string>;
+  readonly dark: ReadonlyMap<string, string>;
 }
 
 export const readSrc = (file: string) => readFileSync(path.join(import.meta.dirname, '../../src', file), 'utf8');
@@ -36,17 +36,17 @@ const nameFrom = (selector: string, patterns: readonly RegExp[]) =>
   patterns.map((pattern) => pattern.exec(selector)?.[1]).find((name) => name !== undefined);
 
 export function themeBlocks(css: string): Map<string, ThemeBlocks> {
-  const result = new Map<string, { licht: Map<string, string>; donker: Map<string, string> }>();
+  const result = new Map<string, { light: Map<string, string>; dark: Map<string, string> }>();
   const entry = (name: string) => {
-    const found = result.get(name) ?? { licht: new Map<string, string>(), donker: new Map<string, string>() };
+    const found = result.get(name) ?? { light: new Map<string, string>(), dark: new Map<string, string>() };
     result.set(name, found);
     return found;
   };
   const targetOf = (selector: string) => {
     const light = nameFrom(selector, LIGHT);
-    if (light !== undefined) return entry(light).licht;
+    if (light !== undefined) return entry(light).light;
     const dark = nameFrom(selector, DARK);
-    return dark === undefined ? undefined : entry(dark).donker;
+    return dark === undefined ? undefined : entry(dark).dark;
   };
   for (const rule of rules(css)) {
     const tokens = declarations(rule.body);

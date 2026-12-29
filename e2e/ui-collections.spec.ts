@@ -6,7 +6,7 @@ import { signIn } from './support/eigen-account.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
 // Open a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
-async function openVak(page: Page, label: string): Promise<void> {
+async function openSection(page: Page, label: string): Promise<void> {
   const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -110,7 +110,7 @@ for (const width of [375, 1280]) {
     }) => {
       const csp = collectCspViolations(page);
       await openCatalogue(page);
-      await openVak(page, 'Data display');
+      await openSection(page, 'Data display');
       const section = page.getByRole('region', { name: 'Accordion', exact: true });
       const general = section.getByRole('button', { name: 'General', exact: true }).first();
       const name = section.getByRole('textbox', { name: 'Name' });
@@ -168,7 +168,7 @@ test.describe('UI collections: local data only', () => {
     const form = page.getByRole('region', { name: 'FormComboboxField', exact: true });
     await form.getByRole('button', { name: 'Send', exact: true }).click();
     await form.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await openVak(page, 'Data display');
+    await openSection(page, 'Data display');
     const accordion = page.getByRole('region', { name: 'Accordion', exact: true });
     await accordion.getByRole('button', { name: 'General', exact: true }).first().click();
     const list = page.getByRole('region', { name: 'List', exact: true });

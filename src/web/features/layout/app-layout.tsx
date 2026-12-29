@@ -17,7 +17,7 @@ import {
   type MenuItem,
 } from '#web/ui/index.ts';
 import { useBuildInfo } from './queries.ts';
-import { schilKeuze, toontBuildInfo, voorbeeldNav } from './schil-voorbeeld.ts';
+import { shellChoice, showsBuildInfo, exampleNav } from './schil-voorbeeld.ts';
 
 function useMenuItems(): MenuItem[] {
   const logout = useLogout();
@@ -39,7 +39,7 @@ function useMenuItems(): MenuItem[] {
 }
 
 // In the shell switch on /design-system: back to the ordinary navigation (no navigation item, spec schillen).
-function voorbeeldActions(): ReactNode {
+function exampleActions(): ReactNode {
   return (
     <>
       {/* exact: active only on precisely this URL, so never in the shell switch itself. */}
@@ -120,22 +120,22 @@ export function AppLayout() {
   const location = useRouterState({ select: (state) => state.resolvedLocation ?? state.location });
   // Version and build at the bottom of the shell (spec release-versie); without an answer and on /design-system no
   // footer.
-  const metVoet = toontBuildInfo(location.pathname);
-  const buildData = useBuildInfo(metVoet).data;
-  const buildInfo = metVoet ? (buildData ?? undefined) : undefined;
+  const withFooter = showsBuildInfo(location.pathname);
+  const buildData = useBuildInfo(withFooter).data;
+  const buildInfo = withFooter ? (buildData ?? undefined) : undefined;
   if (me.data === undefined || unfinished) return null;
 
   const actor = actorFromMe(me.data);
-  const keuze = schilKeuze(location.pathname, location.search, can(actor, 'design-system:read'));
+  const choice = shellChoice(location.pathname, location.search, can(actor, 'design-system:read'));
   // Keyed on the user, so no form keeps what the previous one typed.
   const content = <Outlet key={me.data.id} />;
-  if (keuze?.schil === 'topbalk') {
+  if (choice?.schil === 'topbalk') {
     return (
       <TopbarShell
-        nav={voorbeeldNav(keuze)}
+        nav={exampleNav(choice)}
         userName={me.data.name}
         menuItems={menuItems}
-        topbarActions={voorbeeldActions()}
+        topbarActions={exampleActions()}
         routeKey={location.pathname}
         buildInfo={buildInfo}
       >
@@ -145,10 +145,10 @@ export function AppLayout() {
   }
   return (
     <SidebarShell
-      nav={keuze === null ? visibleNavItems(navItems, actor, can) : voorbeeldNav(keuze)}
+      nav={choice === null ? visibleNavItems(navItems, actor, can) : exampleNav(choice)}
       userName={me.data.name}
       menuItems={menuItems}
-      topbarActions={keuze === null ? <ThemeToggle /> : voorbeeldActions()}
+      topbarActions={choice === null ? <ThemeToggle /> : exampleActions()}
       routeKey={location.pathname}
       buildInfo={buildInfo}
     >

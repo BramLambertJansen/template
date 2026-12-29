@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { defineRoles, type Roles } from '../../src/core/shared/roles.ts';
 import { roles } from '../../src/shared/roles.ts';
-import type { AppRoute, Uitkomst } from './fixtures.ts';
+import type { AppRoute, Outcome } from './fixtures.ts';
 
 // suitecontract/AC-13 to AC-16 (docs/template/specs/suite-volgt-contract.md, design 7, lesson #719): the actor kinds of
 // the generic security suite come from the role registry; the permission oracle and `MFA_ROLLEN` stay by hand. Everything
@@ -63,7 +63,7 @@ afterAll(() => {
 // A missing export is a failed assertion, not an import error.
 const isFunctie = (waarde: unknown): boolean => typeof waarde === 'function';
 type SoortenFn = (bron?: Bron) => Soort[];
-type UitkomstFn = (soort: string, permissie: string, bron?: Bron) => Uitkomst;
+type UitkomstFn = (soort: string, permissie: string, bron?: Bron) => Outcome;
 type BeheerrollenFn = (permissie: string, bron?: Bron) => string[];
 type VerschilFn = (bron?: Bron) => string[];
 const soortenSchema = z.custom<SoortenFn>(isFunctie);
@@ -86,7 +86,7 @@ const soortenVan = (bron?: Bron): Soort[] => {
 // An unexpected error (like the old verwachteUitkomst that ignores the source and does not know the fake permission)
 // counts as a failed assertion, not as a load error: that way leerpunt-bewijs proves the test is red on the base for
 // the right reason.
-const uitkomst = (soort: string, permissie: string, bron?: Bron): Uitkomst => {
+const uitkomst = (soort: string, permissie: string, bron?: Bron): Outcome => {
   const functie = nodig('verwachteUitkomst', uitkomstSchema);
   try {
     return bron === undefined ? functie(soort, permissie) : functie(soort, permissie, bron);
@@ -199,10 +199,10 @@ const ECHTE_SOORTEN: Soort[] = [
   { soort: 'adminZonderMfa', rol: 'admin', mfa: false },
 ];
 
-const FORBIDDEN: Uitkomst = { toegestaan: false, status: 403, code: 'FORBIDDEN' };
-const MFA_REQUIRED: Uitkomst = { toegestaan: false, status: 403, code: 'MFA_REQUIRED' };
-const ONGEAUTHENTICEERD: Uitkomst = { toegestaan: false, status: 401, code: 'UNAUTHENTICATED' };
-const TOEGESTAAN: Uitkomst = { toegestaan: true };
+const FORBIDDEN: Outcome = { permitted: false, status: 403, code: 'FORBIDDEN' };
+const MFA_REQUIRED: Outcome = { permitted: false, status: 403, code: 'MFA_REQUIRED' };
+const ONGEAUTHENTICEERD: Outcome = { permitted: false, status: 401, code: 'UNAUTHENTICATED' };
+const TOEGESTAAN: Outcome = { permitted: true };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-13: actorSoorten
@@ -329,7 +329,7 @@ describe('suitecontract/AC-14: verwachteUitkomst with the frozen template source
   // otherwise every permission is for admin (with MFA) and refuses `user`.
   const USER_MAG = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
 
-  function handTabel(soort: string, permissie: string): Uitkomst {
+  function handTabel(soort: string, permissie: string): Outcome {
     if (soort === 'geenSessie') return ONGEAUTHENTICEERD;
     if (soort === 'zonderRol') return FORBIDDEN;
     if (soort === 'user') return USER_MAG.includes(permissie) ? TOEGESTAAN : FORBIDDEN;

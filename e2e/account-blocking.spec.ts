@@ -26,8 +26,8 @@ async function attemptSignIn(page: Page, account: { email: string }): Promise<vo
   await page.getByRole('button', { name: copy.login.submit, exact: true }).click();
 }
 
-const actionsButton = (page: Page | ReturnType<Page['getByRole']>, naam: string) =>
-  page.getByRole('button', { name: copy.accounts.rowActions(naam), exact: true });
+const actionsButton = (page: Page | ReturnType<Page['getByRole']>, name: string) =>
+  page.getByRole('button', { name: copy.accounts.rowActions(name), exact: true });
 const menuItem = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true });
 
 test.beforeEach(async ({ context }) => {

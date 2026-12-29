@@ -4,7 +4,7 @@ import { createServices } from '../../src/api/services.ts';
 import { authGateway } from '../../src/core/api/auth/index.ts';
 import { createDevLogin, devAuthSteps } from '../../src/core/api/dev/login-as.ts';
 import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
 import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 import { roles } from '../../src/shared/roles.ts';
 import { APP_ORIGIN, Browser, createTestApp } from './harness.ts';
@@ -27,7 +27,7 @@ beforeAll(async () => {
       email: account.email,
       name: account.name,
       password: SEED_DEMO_WACHTWOORD,
-      ...(role === 'admin' ? { totpSecret: SEED_ADMIN_TOTP_SLEUTEL } : {}),
+      ...(role === 'admin' ? { totpSecret: SEED_ADMIN_TOTP_KEY } : {}),
     });
   }
 });

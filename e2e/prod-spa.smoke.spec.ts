@@ -9,7 +9,7 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 // browsers ignore HSTS over http, so the assets simply load from the same origin.
 
 // A CSP violation is not always a console message; this event is. As a string: init scripts fall outside the CSP.
-const CSP_LUISTERAAR = `document.addEventListener('securitypolicyviolation', (event) => {
+const CSP_LISTENER = `document.addEventListener('securitypolicyviolation', (event) => {
   console.error('Content Security Policy violation: ' + event.violatedDirective + ' ' + event.blockedURI);
 });`;
 
@@ -80,7 +80,7 @@ for (const path of ['/', '/admin/accounts']) {
     page,
   }) => {
     const problems = collectProblems(page);
-    await page.addInitScript(CSP_LUISTERAAR);
+    await page.addInitScript(CSP_LISTENER);
 
     await page.goto(path);
 

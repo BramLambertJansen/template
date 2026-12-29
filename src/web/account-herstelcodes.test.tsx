@@ -17,12 +17,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function show(rol: 'user' | 'admin', tweestap: boolean) {
+function show(role: 'user' | 'admin', twoFactor: boolean) {
   vi.stubGlobal('fetch', (url: string) => {
     if (url.startsWith('/api/me/sessions')) return Promise.resolve(new Response(JSON.stringify({ items: [] })));
     return Promise.resolve(
       new Response(
-        JSON.stringify({ id: 'u1', name: 'Anna de Vries', email: 'anna@example.test', role: rol, twoFactor: tweestap }),
+        JSON.stringify({
+          id: 'u1',
+          name: 'Anna de Vries',
+          email: 'anna@example.test',
+          role: role,
+          twoFactor: twoFactor,
+        }),
       ),
     );
   });

@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { authGateway } from '../../src/core/api/auth/index.ts';
 import { createDevLogin, devAuthSteps } from '../../src/core/api/dev/login-as.ts';
 import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
 import { createApp } from '../../src/core/api/http/create-app.ts';
 import { defineRoles } from '../../src/core/shared/roles.ts';
 import { roles } from '../../src/shared/roles.ts';
@@ -157,7 +157,7 @@ describe('seed and dev-login with a role of the app (AC-15)', () => {
           email: account.email,
           name: account.name,
           password: SEED_DEMO_WACHTWOORD,
-          ...(testRoles.isBeheer(role) ? { totpSecret: SEED_ADMIN_TOTP_SLEUTEL } : {}),
+          ...(testRoles.isBeheer(role) ? { totpSecret: SEED_ADMIN_TOTP_KEY } : {}),
         });
         await migrator.query('select app.assign_role($1, $2)', [userId, role]);
       }

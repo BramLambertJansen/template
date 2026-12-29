@@ -63,9 +63,9 @@ export const AUTH_BASE_PATH = '/api/auth';
 
 // Link to the invitation screen; a reset link gets `&soort=reset` (spec accountbeheer-uitbreiding: title and error code
 // follow soort).
-function invitationLink({ origin, paths }: AuthConfig, token: string, soort: 'uitnodiging' | 'reset'): string {
+function invitationLink({ origin, paths }: AuthConfig, token: string, kind: 'uitnodiging' | 'reset'): string {
   const base = `${origin}${paths.invitation}?token=${encodeURIComponent(token)}`;
-  return soort === 'reset' ? `${base}&soort=reset` : base;
+  return kind === 'reset' ? `${base}&soort=reset` : base;
 }
 
 // Publicly closed (ADR 0043): 404 in the router; internal calls via auth.api.* keep working. disabledPaths compares
@@ -202,7 +202,7 @@ function emailAndPasswordOptions(config: AuthConfig, database: Pool, mailing: Ma
     sendResetPassword: createSendResetPassword({
       database,
       mailing,
-      linkFor: (token, soort) => invitationLink(config, token, soort),
+      linkFor: (token, kind) => invitationLink(config, token, kind),
       sendInvitation: config.sendInvitation,
     }),
   } satisfies BetterAuthOptions['emailAndPassword'];

@@ -7,97 +7,97 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 //   export function vermogen(naam: 'kooi', lees?: (sleutel: string) => unknown): { ontbreekt: boolean; melding: string }
 // `Proef` is `{ soort: 'goed' | 'start-niet' | 'schermt-niet-af', melding: string }` (kooi.mjs `oordeelProef`).
 // The setup passes the result on through provide('kooi', proef); `vermogen` reads it with `inject` (or `lees`).
-type Proef = { soort: 'goed' | 'start-niet' | 'schermt-niet-af'; melding: string };
-type Project = { provide: (sleutel: string, waarde: unknown) => void };
-type Setup = (project: Project, proef?: () => Proef) => unknown;
-type VermogenFn = (naam: string, lees?: (sleutel: string) => unknown) => { ontbreekt: boolean; melding: string };
+type Trial = { soort: 'goed' | 'start-niet' | 'schermt-niet-af'; melding: string };
+type Project = { provide: (key: string, value: unknown) => void };
+type Setup = (project: Project, trial?: () => Trial) => unknown;
+type CapabilityFn = (name: string, read?: (key: string) => unknown) => { missing: boolean; melding: string };
 
-const START_NIET: Proef = {
+const DOES_NOT_START: Trial = {
   soort: 'start-niet',
   melding: '✗ kooi: bubblewrap does not start (ENOSYS); the command was not run',
 };
-const GOED: Proef = { soort: 'goed', melding: 'goed' };
-const SCHERMT_NIET_AF: Proef = {
+const GOOD: Trial = { soort: 'goed', melding: 'goed' };
+const DOES_NOT_SHIELD: Trial = {
   soort: 'schermt-niet-af',
   melding: '✗ kooi: the trial wrote outside the worktree; the command was not run',
 };
 
-function isSetup(waarde: unknown): waarde is Setup {
-  return typeof waarde === 'function';
+function isSetup(value: unknown): value is Setup {
+  return typeof value === 'function';
 }
 
-function isVermogen(waarde: unknown): waarde is VermogenFn {
-  return typeof waarde === 'function';
+function isCapability(value: unknown): value is CapabilityFn {
+  return typeof value === 'function';
 }
 
-async function laad(): Promise<{ setup?: Setup; vermogen?: VermogenFn }> {
+async function load(): Promise<{ setup?: Setup; vermogen?: CapabilityFn }> {
   try {
     const mod: unknown = await import(/* @vite-ignore */ path.join(import.meta.dirname, 'vermogen.ts'));
     if (typeof mod !== 'object' || mod === null) return {};
     const setup: unknown = Reflect.get(mod, 'default');
     const vermogen: unknown = Reflect.get(mod, 'vermogen');
-    return { ...(isSetup(setup) ? { setup } : {}), ...(isVermogen(vermogen) ? { vermogen } : {}) };
+    return { ...(isSetup(setup) ? { setup } : {}), ...(isCapability(vermogen) ? { vermogen } : {}) };
   } catch {
     return {};
   }
 }
 
-async function metProef(proef: () => Proef): Promise<{ ontbreekt: boolean; melding: string } | undefined> {
-  const { setup, vermogen } = await laad();
+async function withTrial(trial: () => Trial): Promise<{ missing: boolean; melding: string } | undefined> {
+  const { setup, vermogen } = await load();
   expect(setup, 'default export of test/setup/vermogen.ts').toBeTypeOf('function');
   expect(vermogen, 'export vermogen of test/setup/vermogen.ts').toBeTypeOf('function');
   if (setup === undefined || vermogen === undefined) return undefined;
-  const geleverd = new Map<string, unknown>();
-  await setup({ provide: (sleutel, waarde) => void geleverd.set(sleutel, waarde) }, proef);
-  return vermogen('kooi', (sleutel) => geleverd.get(sleutel));
+  const provided = new Map<string, unknown>();
+  await setup({ provide: (key, value) => void provided.set(key, value) }, trial);
+  return vermogen('kooi', (key) => provided.get(key));
 }
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function geenCi() {
+function noCi() {
   vi.stubEnv('CI', '');
   vi.stubEnv('GITHUB_ACTIONS', '');
 }
 
 describe('vermogen kooi (AC-1)', () => {
   test('AC-1: a working cage: the cage is present', async () => {
-    geenCi();
-    expect(await metProef(() => GOED)).toStrictEqual({ ontbreekt: false, melding: GOED.melding });
+    noCi();
+    expect(await withTrial(() => GOOD)).toStrictEqual({ ontbreekt: false, melding: GOOD.melding });
   });
 
   test('AC-1: a cage that does not start: the cage is missing, with the message of the trial', async () => {
-    geenCi();
-    expect(await metProef(() => START_NIET)).toStrictEqual({ ontbreekt: true, melding: START_NIET.melding });
+    noCi();
+    expect(await withTrial(() => DOES_NOT_START)).toStrictEqual({ ontbreekt: true, melding: DOES_NOT_START.melding });
   });
 
   test('AC-1: a cage that does not shield: the cage is present (the tests fail), also locally', async () => {
-    geenCi();
-    const v = await metProef(() => SCHERMT_NIET_AF);
-    expect(v?.ontbreekt).toBe(false);
+    noCi();
+    const v = await withTrial(() => DOES_NOT_SHIELD);
+    expect(v?.missing).toBe(false);
   });
 });
 
 describe('failing closed (tests-naar-vermogen/AC-2)', () => {
   test('AC-2: if the trial itself throws, the setup fails with that error (no skipping)', async () => {
-    geenCi();
-    const { setup } = await laad();
+    noCi();
+    const { setup } = await load();
     expect(setup, 'default export of test/setup/vermogen.ts').toBeTypeOf('function');
     if (setup === undefined) return;
-    const aangeroepen: string[] = [];
+    const called: string[] = [];
     const run = () =>
       Promise.resolve().then(() =>
-        setup({ provide: (sleutel) => void aangeroepen.push(sleutel) }, () => {
+        setup({ provide: (key) => void called.push(key) }, () => {
           throw new Error('trial broken');
         }),
       );
     await expect(run()).rejects.toThrow('trial broken');
-    expect(aangeroepen).toStrictEqual([]);
+    expect(called).toStrictEqual([]);
   });
 
   test('AC-2: vermogen() without a provided result throws with the project name, never ontbreekt: true', async () => {
-    const { vermogen } = await laad();
+    const { vermogen } = await load();
     expect(vermogen, 'export vermogen of test/setup/vermogen.ts').toBeTypeOf('function');
     if (vermogen === undefined) return;
     // This file runs in the project `unit`.
@@ -106,7 +106,7 @@ describe('failing closed (tests-naar-vermogen/AC-2)', () => {
 });
 
 describe('CI marker and missing cage (tests-naar-vermogen/AC-6, tests-naar-vermogen/AC-7)', () => {
-  const MELDING_CI = `✗ cage missing in CI (${START_NIET.melding}); in CI no test is skipped (ADR 0088)`;
+  const MESSAGE_CI = `✗ cage missing in CI (${DOES_NOT_START.melding}); in CI no test is skipped (ADR 0088)`;
 
   test.each([
     ['GITHUB_ACTIONS', 'true'],
@@ -114,15 +114,15 @@ describe('CI marker and missing cage (tests-naar-vermogen/AC-6, tests-naar-vermo
     ['CI', 'true'],
     ['CI', '1'],
     ['CI', 'yes'],
-  ])('AC-7: %s=%s and the cage is missing: the setup fails with the CI message', async (naam, waarde) => {
-    geenCi();
-    vi.stubEnv(naam, waarde);
-    const { setup } = await laad();
+  ])('AC-7: %s=%s and the cage is missing: the setup fails with the CI message', async (name, value) => {
+    noCi();
+    vi.stubEnv(name, value);
+    const { setup } = await load();
     expect(setup, 'default export of test/setup/vermogen.ts').toBeTypeOf('function');
     if (setup === undefined) return;
-    await expect(Promise.resolve().then(() => setup({ provide: () => undefined }, () => START_NIET))).rejects.toThrow(
-      MELDING_CI,
-    );
+    await expect(
+      Promise.resolve().then(() => setup({ provide: () => undefined }, () => DOES_NOT_START)),
+    ).rejects.toThrow(MESSAGE_CI);
   });
 
   test.each([
@@ -132,21 +132,21 @@ describe('CI marker and missing cage (tests-naar-vermogen/AC-6, tests-naar-vermo
     ['GITHUB_ACTIONS', ''],
     ['GITHUB_ACTIONS', 'false'],
     ['GITHUB_ACTIONS', '0'],
-  ])('AC-6: %s=%j does not count as CI: a missing cage keeps skipping', async (naam, waarde) => {
-    geenCi();
-    vi.stubEnv(naam, waarde);
-    expect(await metProef(() => START_NIET)).toStrictEqual({ ontbreekt: true, melding: START_NIET.melding });
+  ])('AC-6: %s=%j does not count as CI: a missing cage keeps skipping', async (name, value) => {
+    noCi();
+    vi.stubEnv(name, value);
+    expect(await withTrial(() => DOES_NOT_START)).toStrictEqual({ ontbreekt: true, melding: DOES_NOT_START.melding });
   });
 
   test('AC-7: in CI with a working cage the setup does not fail', async () => {
-    geenCi();
+    noCi();
     vi.stubEnv('CI', 'true');
-    expect(await metProef(() => GOED)).toStrictEqual({ ontbreekt: false, melding: GOED.melding });
+    expect(await withTrial(() => GOOD)).toStrictEqual({ ontbreekt: false, melding: GOOD.melding });
   });
 
   test('AC-7: in CI with a cage that does not shield the setup does not fail (the tests fail themselves)', async () => {
-    geenCi();
+    noCi();
     vi.stubEnv('CI', 'true');
-    expect((await metProef(() => SCHERMT_NIET_AF))?.ontbreekt).toBe(false);
+    expect((await withTrial(() => DOES_NOT_SHIELD))?.missing).toBe(false);
   });
 });

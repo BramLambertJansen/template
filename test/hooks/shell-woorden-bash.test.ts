@@ -262,7 +262,7 @@ function bashNamen(rijen: readonly Rij[]): ReadonlyMap<string, ReadonlySet<strin
 
 describe('rolhek-herstel/AC-5: differential against real bash (cage)', () => {
   test(`rolhek-herstel/AC-5: every command name that bash observes is also a first word of the reader (${bashVersie})`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
     ctx.skip(bashHoofdversie < 5, `bash older than version 5 (${bashVersie})`);
     const waargenomen = bashNamen(RIJEN);
     const oordelen = Object.fromEntries(

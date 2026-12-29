@@ -13,7 +13,7 @@ test('text-link/AC-5: TextLink comes from the barrel src/web/ui/kit.ts', () => {
 
 test('text-link/AC-5: the example is in #example-text-link in the tab Actions, with links to pages', () => {
   expect(exampleTarget('TextLink')?.id).toBe('example-text-link');
-  expect(exampleTarget('TextLink')?.vak).toBe('acties');
+  expect(exampleTarget('TextLink')?.section).toBe('acties');
   const router = createRouter({
     routeTree: createRootRoute(),
     history: createMemoryHistory({ initialEntries: ['/'] }),

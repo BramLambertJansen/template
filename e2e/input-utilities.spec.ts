@@ -6,7 +6,7 @@ import { expectPath, signIn } from './support/eigen-account.ts';
 import { coreTexts } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
-async function openVak(page: Page, label: string): Promise<void> {
+async function openSection(page: Page, label: string): Promise<void> {
   const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -41,7 +41,7 @@ for (const width of [375, 1280]) {
     await expect(date).toHaveValue('');
     await expect(inputs.getByLabel('Disabled date')).toBeDisabled();
     await expect(inputs.getByLabel('Disabled password')).toBeDisabled();
-    await openVak(page, 'Actions');
+    await openSection(page, 'Actions');
     const copy = page.getByRole('region', { name: 'CopyButton', exact: true });
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const copyButton = copy.getByRole('button', { name: 'Copy email address' });
@@ -49,7 +49,7 @@ for (const width of [375, 1280]) {
     await expect(copy.getByRole('status').first()).toHaveText(coreTexts.copied);
     expect(await page.evaluate<string>('navigator.clipboard.readText()')).toBe('anna@example.test');
     await expect(copyButton).toBeFocused();
-    await openVak(page, 'Navigation and layout');
+    await openSection(page, 'Navigation and layout');
     const breadcrumbs = page.getByRole('navigation', { name: 'Example breadcrumbs' });
     await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Account details with a long description');
     await scanAxe(page);

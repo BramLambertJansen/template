@@ -261,8 +261,8 @@ const USAGE: readonly (readonly [string, readonly (readonly [string, string])[]]
 describe('designsystem-toolbox/AC-5: a usage sentence per section', () => {
   test.each(USAGE)(
     'designsystem-toolbox/AC-5: sections in ?vak=%s show their usage sentence under the title',
-    async (vak, sections) => {
-      setup(`/?vak=${vak}`);
+    async (section, sections) => {
+      setup(`/?vak=${section}`);
       await screen.findByRole('tablist', { name: 'Components by kind' });
       for (const [title, sentence] of sections) {
         const region = screen.getByRole('region', { name: title });
@@ -281,8 +281,8 @@ test('designsystem-toolbox/AC-7: every component from the source index has an ex
   setup('/');
   await screen.findByRole('tablist', { name: 'Components by kind' });
   const missing = components.filter((item) => {
-    const target = exampleTarget(item.naam);
+    const target = exampleTarget(item.name);
     return target === undefined || document.getElementById(target.id) === null;
   });
-  expect(missing.map((item) => item.naam)).toStrictEqual([]);
+  expect(missing.map((item) => item.name)).toStrictEqual([]);
 });

@@ -68,7 +68,7 @@ async function registerInTransaction(name: string, beheer: boolean): Promise<voi
 }
 
 // Two admins with different admin roles; other holders of an admin role go back to user.
-async function twoBeheerders(): Promise<[string, string]> {
+async function twoAdmins(): Promise<[string, string]> {
   const [a, b] = [uniqueId('race-a'), uniqueId('race-b')];
   await addAccount(migrator, a, { role: 'eigenaar' });
   await addAccount(migrator, b, { role: 'toezicht' });
@@ -76,7 +76,7 @@ async function twoBeheerders(): Promise<[string, string]> {
   return [a, b];
 }
 
-async function beheerdersAmong(ids: string[]): Promise<string[]> {
+async function adminsAmong(ids: string[]): Promise<string[]> {
   const { rows } = await migrator.query<{ user_id: string }>(
     `select ur.user_id from public.user_roles ur join app.roles r on r.name = ur.role
      where r.beheer and ur.user_id = any($1) order by 1`,
@@ -133,13 +133,13 @@ describe('two admins with different admin roles (AC-10a)', () => {
   test('rollenregister/AC-10a: eigenaar and toezicht demote each other at the same time: exactly one succeeds, the other gets FORBIDDEN', async () => {
     try {
       await registerTestRoles(migrator);
-      const [a, b] = await twoBeheerders();
+      const [a, b] = await twoAdmins();
 
       const results = await whileLockHeld(() => [degrade(a, b), degrade(b, a)]);
 
       expectOneWinner(results, 'FORBIDDEN');
       const winner = results[0].status === 'fulfilled' ? a : b;
-      expect(await beheerdersAmong([a, b])).toStrictEqual([winner]);
+      expect(await adminsAmong([a, b])).toStrictEqual([winner]);
       expect(await hasCountedBeheer(migrator)).toBe(true);
     } finally {
       await cleanupTestRoles(migrator);
@@ -149,7 +149,7 @@ describe('two admins with different admin roles (AC-10a)', () => {
   test('rollenregister/AC-10a: eigenaar and toezicht block each other at the same time: exactly one succeeds, the other gets FORBIDDEN', async () => {
     try {
       await registerTestRoles(migrator);
-      const [a, b] = await twoBeheerders();
+      const [a, b] = await twoAdmins();
 
       const results = await whileLockHeld(() => [block(a, b), block(b, a)]);
 
@@ -166,13 +166,13 @@ describe('two admins with different admin roles (AC-10a)', () => {
   test('rollenregister/AC-10a: one admin demotes the other while that one blocks them: exactly one succeeds, the other gets FORBIDDEN', async () => {
     try {
       await registerTestRoles(migrator);
-      const [a, b] = await twoBeheerders();
+      const [a, b] = await twoAdmins();
 
       const results = await whileLockHeld(() => [degrade(a, b), block(b, a)]);
 
       expectOneWinner(results, 'FORBIDDEN');
       const degraded = results[0].status === 'fulfilled';
-      expect(degraded ? await beheerdersAmong([a, b]) : await blockedAmong([a, b])).toStrictEqual([a]);
+      expect(degraded ? await adminsAmong([a, b]) : await blockedAmong([a, b])).toStrictEqual([a]);
       expect(await hasCountedBeheer(migrator)).toBe(true);
     } finally {
       await cleanupTestRoles(migrator);
@@ -253,7 +253,7 @@ describe('register_role without holders, open, against an assignment and a demot
           .map(isLastAdmin),
       ).toStrictEqual([true]);
       expect(await hasCountedBeheer(migrator)).toBe(true);
-      expect(await beheerdersAmong([a])).toStrictEqual([a]);
+      expect(await adminsAmong([a])).toStrictEqual([a]);
     } finally {
       if (t1 !== undefined) {
         await t1.query('rollback').catch(() => undefined);

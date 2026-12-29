@@ -22,19 +22,19 @@ import { defineContract } from '../../src/shared/contracts/kit.ts';
 import { errors } from '../../src/shared/errors.ts';
 import { APP_ORIGIN } from '../auth/harness.ts';
 import {
-  classificatieProblemen,
-  type Aanroep,
-  type EigenaarOpzet,
-  type Spelers,
-  type Wie,
-  type Zender,
+  classificationProblems,
+  type Call,
+  type OwnerSetup,
+  type Players,
+  type Who,
+  type Sender,
 } from './controles.ts';
-import { heeftBody, leesAntwoord, openProbe, openProbeDb, sjabloonStatements, type Probe } from './fixtures.ts';
-import { rijenVan } from './hulp.ts';
+import { hasBody, readAnswer, openProbe, openProbeDb, templateStatements, type Probe } from './fixtures.ts';
+import { rowsOf } from './hulp.ts';
 import {
   generatorProbeResources,
-  generatorProbeRouteClassificatie,
-  probeRouteClassificatie,
+  generatorProbeRouteClassification,
+  probeRouteClassification,
   resources,
 } from './resources.ts';
 
@@ -42,54 +42,54 @@ import {
 // resource: create, list with cursor and q, read, update and delete, all under RLS. Test fixtures, not app code.
 // The session comes from the test gateway of asUser (the table exists only inside the test transaction, see fixtures.ts).
 
-const rijSchema = z.object({ id: z.string(), label: z.string() }).strict();
-const labelVeld = { label: z.string().min(1).max(MAX_SEARCH_LENGTH) };
-const idVeld = { id: z.uuid() };
-const cursorSleutel = z.object({ id: z.uuid() }).strict();
+const rowSchema = z.object({ id: z.string(), label: z.string() }).strict();
+const labelField = { label: z.string().min(1).max(MAX_SEARCH_LENGTH) };
+const idField = { id: z.uuid() };
+const cursorKey = z.object({ id: z.uuid() }).strict();
 
-const SELECTEER = sql`select p.id::text as id, p.label from public.security_probes p`;
+const SELECT = sql`select p.id::text as id, p.label from public.security_probes p`;
 
-async function leesRij(tx: Tx, id: string): Promise<z.infer<typeof rijSchema>> {
-  const rijen = await rijenVan(tx, sql`${SELECTEER} where p.id = ${id}::uuid`);
-  if (rijen[0] === undefined) throw new AppError('NOT_FOUND');
-  return rijSchema.parse(rijen[0]);
+async function readRow(tx: Tx, id: string): Promise<z.infer<typeof rowSchema>> {
+  const rows = await rowsOf(tx, sql`${SELECT} where p.id = ${id}::uuid`);
+  if (rows[0] === undefined) throw new AppError('NOT_FOUND');
+  return rowSchema.parse(rows[0]);
 }
 
-async function maak({ tx, input }: { tx: Tx; input: { label: string } }) {
-  const rijen = await rijenVan(
+async function make({ tx, input }: { tx: Tx; input: { label: string } }) {
+  const rows = await rowsOf(
     tx,
     sql`insert into public.security_probes (label) values (${input.label}) returning id::text as id, label`,
   );
-  return rijSchema.parse(rijen[0]);
+  return rowSchema.parse(rows[0]);
 }
 
 const create = defineRoute(
   defineContract({
     method: 'POST',
     path: '/probes',
-    input: z.object(labelVeld).strict(),
-    output: rijSchema,
+    input: z.object(labelField).strict(),
+    output: rowSchema,
     permission: 'app.use',
   }),
-  maak,
+  make,
 );
 
 // Deliberately broken: the same route without .strict() (defineContract refuses that, defineRoute itself does not). Only
 // for the self-test (AC-13).
-const createLos = defineRoute(
-  { method: 'POST', path: '/probes', input: z.object(labelVeld), output: rijSchema, permission: 'app.use' },
-  maak,
+const createLoose = defineRoute(
+  { method: 'POST', path: '/probes', input: z.object(labelField), output: rowSchema, permission: 'app.use' },
+  make,
 );
 
 function cursorId(cursor: string): string {
   try {
-    return decodeCursor(cursor, cursorSleutel).id;
+    return decodeCursor(cursor, cursorKey).id;
   } catch {
     throw new AppError('VALIDATION');
   }
 }
 
-const lijstContract = defineContract({
+const listContract = defineContract({
   method: 'GET',
   path: '/probes',
   input: z
@@ -99,75 +99,75 @@ const lijstContract = defineContract({
       limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
     })
     .strict(),
-  output: pageSchema(rijSchema),
+  output: pageSchema(rowSchema),
   permission: 'app.use',
 });
 
-const lijst = defineRoute(lijstContract, async ({ tx, input }) => {
-  const na = input.cursor === undefined ? sql`` : sql`and p.id > ${cursorId(input.cursor)}::uuid`;
-  const zoek = input.q === undefined ? sql`` : sql`and position(lower(${input.q}) in lower(p.label)) > 0`;
-  const rijen = await rijenVan(tx, sql`${SELECTEER} where true ${na} ${zoek} order by p.id limit ${input.limit + 1}`);
-  const items = rijen.slice(0, input.limit).map((rij) => rijSchema.parse(rij));
-  const laatste = items.at(-1);
-  const nextCursor = rijen.length > input.limit && laatste !== undefined ? encodeCursor({ id: laatste.id }) : null;
+const list = defineRoute(listContract, async ({ tx, input }) => {
+  const after = input.cursor === undefined ? sql`` : sql`and p.id > ${cursorId(input.cursor)}::uuid`;
+  const search = input.q === undefined ? sql`` : sql`and position(lower(${input.q}) in lower(p.label)) > 0`;
+  const rows = await rowsOf(tx, sql`${SELECT} where true ${after} ${search} order by p.id limit ${input.limit + 1}`);
+  const items = rows.slice(0, input.limit).map((row) => rowSchema.parse(row));
+  const last = items.at(-1);
+  const nextCursor = rows.length > input.limit && last !== undefined ? encodeCursor({ id: last.id }) : null;
   return { items, nextCursor };
 });
 
 // Deliberately broken: the list gives every page the same cursor, so the pagination never ends (only for the self-test,
 // AC-13).
-const lijstOneindig = defineRoute(lijstContract, () => ({
+const listEndless = defineRoute(listContract, () => ({
   items: [],
   nextCursor: encodeCursor({ id: '00000000-0000-4000-8000-000000000000' }),
 }));
 
-const lees = defineRoute(
+const read = defineRoute(
   defineContract({
     method: 'GET',
     path: '/probes/:id',
-    input: z.object(idVeld).strict(),
-    output: rijSchema,
+    input: z.object(idField).strict(),
+    output: rowSchema,
     permission: 'app.use',
   }),
-  ({ tx, input }) => leesRij(tx, input.id),
+  ({ tx, input }) => readRow(tx, input.id),
 );
 
 // RLS filters out the rows of someone else: 0 rows is "does not exist", the same NOT_FOUND as for an unknown id.
-const wijzig = defineRoute(
+const update = defineRoute(
   defineContract({
     method: 'PATCH',
     path: '/probes/:id',
-    input: z.object({ ...idVeld, ...labelVeld }).strict(),
-    output: rijSchema,
+    input: z.object({ ...idField, ...labelField }).strict(),
+    output: rowSchema,
     permission: 'app.use',
   }),
   async ({ tx, input }) => {
-    const rijen = await rijenVan(
+    const rows = await rowsOf(
       tx,
       sql`update public.security_probes set label = ${input.label} where id = ${input.id}::uuid returning id::text as id, label`,
     );
-    if (rijen[0] === undefined) throw new AppError('NOT_FOUND');
-    return rijSchema.parse(rijen[0]);
+    if (rows[0] === undefined) throw new AppError('NOT_FOUND');
+    return rowSchema.parse(rows[0]);
   },
 );
 
-const verwijder = defineRoute(
+const remove = defineRoute(
   defineContract({
     method: 'DELETE',
     path: '/probes/:id',
-    input: z.object(idVeld).strict(),
+    input: z.object(idField).strict(),
     output: z.null(),
     permission: 'app.use',
   }),
   async ({ tx, input }) => {
-    const rijen = await rijenVan(tx, sql`delete from public.security_probes where id = ${input.id}::uuid returning id`);
-    if (rijen[0] === undefined) throw new AppError('NOT_FOUND');
+    const rows = await rowsOf(tx, sql`delete from public.security_probes where id = ${input.id}::uuid returning id`);
+    if (rows[0] === undefined) throw new AppError('NOT_FOUND');
     return null;
   },
 );
 
-export const EIGENAAR_ROUTES = [create, lijst, lees, wijzig, verwijder] as const;
-export const EIGENAAR_ROUTES_ONEINDIG = [create, lijstOneindig, lees, wijzig, verwijder] as const;
-export const EIGENAAR_ROUTES_LOS = [createLos, lijst, lees, wijzig, verwijder] as const;
+export const OWNER_ROUTES = [create, list, read, update, remove] as const;
+export const OWNER_ROUTES_ENDLESS = [create, listEndless, read, update, remove] as const;
+export const OWNER_ROUTES_LOOSE = [createLoose, list, read, update, remove] as const;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The probe in generator shape (spec suite-volgt-contract, design 6): what `pnpm new:resource` makes, minus editing. The
@@ -175,7 +175,7 @@ export const EIGENAAR_ROUTES_LOS = [createLos, lijst, lees, wijzig, verwijder] a
 // (decodeListCursor, containsPattern, input.limit); no PATCH and no GET /:id. That way generator shape goes through the
 // same checks.
 // ---------------------------------------------------------------------------------------------------------------------
-const GEN_PAD = '/probes-gen';
+const GEN_PATH = '/probes-gen';
 
 const genSearch = defineListSearch({
   sorts: ['newest', 'oldest'],
@@ -184,80 +184,80 @@ const genSearch = defineListSearch({
   pageSize: DEFAULT_PAGE_SIZE,
 });
 
-const genRij = z.object({ id: z.string(), label: z.string(), createdAt: z.string() }).strict();
+const genRow = z.object({ id: z.string(), label: z.string(), createdAt: z.string() }).strict();
 const genId = z.object({ id: z.string() }).strict();
 // ISO 8601 with microseconds: the same value goes back unchanged into the cursor (like src/core/api/account/accounts.ts).
-const GEN_SELECTEER = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as "createdAt"
+const GEN_SELECT = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as "createdAt"
   from public.security_probes_gen p`;
 
 const genCreate = defineRoute(
   defineContract({
     method: 'POST',
-    path: GEN_PAD,
-    input: z.object(labelVeld).strict(),
+    path: GEN_PATH,
+    input: z.object(labelField).strict(),
     output: genId,
     permission: 'app.use',
   }),
   async ({ tx, input }) => {
-    const rijen = await rijenVan(
+    const rows = await rowsOf(
       tx,
       sql`insert into public.security_probes_gen (label) values (${input.label}) returning id::text as id`,
     );
-    return genId.parse(rijen[0]);
+    return genId.parse(rows[0]);
   },
 );
 
-const genLijst = defineRoute(
+const genList = defineRoute(
   defineContract({
     method: 'GET',
-    path: GEN_PAD,
+    path: GEN_PATH,
     input: genSearch.api,
-    output: pageSchema(genRij),
+    output: pageSchema(genRow),
     permission: 'app.use',
   }),
   async ({ tx, input }) => {
     const { sort, q, limit } = input;
-    const van = decodeListCursor(genSearch, input, [listCursorTimestamp, z.uuid()]);
-    const aflopend = sort === 'newest';
-    const operator = aflopend ? sql`<` : sql`>`;
-    const na =
-      van === null ? sql`` : sql`and (p.created_at, p.id) ${operator} (${van[0]}::timestamptz, ${van[1]}::uuid)`;
-    const zoek = q === undefined ? sql`` : sql`and p.label ilike ${containsPattern(q)}`;
-    const volgorde = aflopend ? sql`p.created_at desc, p.id desc` : sql`p.created_at asc, p.id asc`;
-    const rijen = await rijenVan(
+    const from = decodeListCursor(genSearch, input, [listCursorTimestamp, z.uuid()]);
+    const descending = sort === 'newest';
+    const operator = descending ? sql`<` : sql`>`;
+    const after =
+      from === null ? sql`` : sql`and (p.created_at, p.id) ${operator} (${from[0]}::timestamptz, ${from[1]}::uuid)`;
+    const search = q === undefined ? sql`` : sql`and p.label ilike ${containsPattern(q)}`;
+    const order = descending ? sql`p.created_at desc, p.id desc` : sql`p.created_at asc, p.id asc`;
+    const rows = await rowsOf(
       tx,
-      sql`${GEN_SELECTEER} where true ${na} ${zoek} order by ${volgorde} limit ${limit + 1}`,
+      sql`${GEN_SELECT} where true ${after} ${search} order by ${order} limit ${limit + 1}`,
     );
-    const items = rijen.slice(0, limit).map((rij) => genRij.parse(rij));
-    const laatste = items.at(-1);
-    const meer = rijen.length > limit && laatste !== undefined;
-    return { items, nextCursor: meer ? genSearch.encodeCursor(sort, [laatste.createdAt, laatste.id]) : null };
+    const items = rows.slice(0, limit).map((row) => genRow.parse(row));
+    const last = items.at(-1);
+    const more = rows.length > limit && last !== undefined;
+    return { items, nextCursor: more ? genSearch.encodeCursor(sort, [last.createdAt, last.id]) : null };
   },
 );
 
-const genVerwijder = defineRoute(
+const genDelete = defineRoute(
   defineContract({
     method: 'DELETE',
-    path: `${GEN_PAD}/:id`,
-    input: z.object(idVeld).strict(),
+    path: `${GEN_PATH}/:id`,
+    input: z.object(idField).strict(),
     output: z.null(),
     permission: 'app.use',
   }),
   async ({ tx, input }) => {
-    const rijen = await rijenVan(
+    const rows = await rowsOf(
       tx,
       sql`delete from public.security_probes_gen where id = ${input.id}::uuid returning id`,
     );
-    if (rijen[0] === undefined) throw new AppError('NOT_FOUND');
+    if (rows[0] === undefined) throw new AppError('NOT_FOUND');
     return null;
   },
 );
 
-export const GENERATOR_ROUTES = [genCreate, genLijst, genVerwijder] as const;
+export const GENERATOR_ROUTES = [genCreate, genList, genDelete] as const;
 
-export const labelsVan = (
-  lijstMetRoutes: readonly { readonly contract: { method: string; path: string } }[],
-): string[] => lijstMetRoutes.map(({ contract }) => `${contract.method} ${contract.path}`);
+export const labelsOf = (
+  listWithRoutes: readonly { readonly contract: { method: string; path: string } }[],
+): string[] => listWithRoutes.map(({ contract }) => `${contract.method} ${contract.path}`);
 
 const notUsed = () => Promise.reject(new Error('not used in the probe app'));
 const unusedServices: AppServices = {
@@ -268,47 +268,45 @@ const unusedServices: AppServices = {
   ...{ files: createFileService(undefined) },
 };
 
-function verzoek(aanroep: Aanroep): Request {
-  const pad = aanroep.pad.replace(/:([A-Za-z0-9_]+)/g, (_, naam: string) =>
-    encodeURIComponent(aanroep.params[naam] ?? ''),
-  );
-  const body = heeftBody(aanroep.method);
+function request(call: Call): Request {
+  const path = call.path.replace(/:([A-Za-z0-9_]+)/g, (_, name: string) => encodeURIComponent(call.params[name] ?? ''));
+  const body = hasBody(call.method);
   const query = body
     ? ''
-    : `?${new URLSearchParams(Object.entries(aanroep.invoer).map(([naam, waarde]) => [naam, String(waarde)])).toString()}`;
-  return new Request(`${APP_ORIGIN}/api${pad}${query}`, {
-    method: aanroep.method,
+    : `?${new URLSearchParams(Object.entries(call.input).map(([name, value]) => [name, String(value)])).toString()}`;
+  return new Request(`${APP_ORIGIN}/api${path}${query}`, {
+    method: call.method,
     headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin', origin: APP_ORIGIN },
-    ...(body ? { body: JSON.stringify(aanroep.invoer) } : {}),
+    ...(body ? { body: JSON.stringify(call.input) } : {}),
   });
 }
 
 type Routes = NonNullable<AppConfig<AppServices>['routes']>;
 
-export interface EigenaarProbe {
+export interface OwnerProbe {
   readonly probe: Probe;
-  readonly spelers: Spelers;
+  readonly players: Players;
   // The setup for AC-9/AC-10 via the API: A and B call the same app (each with their own fixed session).
-  readonly opzet: (routes?: Routes) => EigenaarOpzet;
+  readonly opzet: (routes?: Routes) => OwnerSetup;
   // The raw app of one user, for a probe-specific request.
-  readonly appVoor: (wie: Wie, routes?: Routes) => App;
+  readonly appFor: (who: Who, routes?: Routes) => App;
   // Runs DDL as owner of the schema (app_migrator, like a migration); everything is rolled back.
-  readonly alsEigenaar: (statements: readonly string[]) => Promise<void>;
-  readonly sluit: () => Promise<void>;
+  readonly asOwner: (statements: readonly string[]) => Promise<void>;
+  readonly close: () => Promise<void>;
 }
 
-interface Bron {
+interface Source {
   readonly db: TestDb;
-  readonly gebruikers: Readonly<Record<Wie, TestUser>>;
+  readonly users: Readonly<Record<Who, TestUser>>;
 }
 
-type Declaratie = Pick<EigenaarOpzet, 'classificatie' | 'resources'>;
+type Declaration = Pick<OwnerSetup, 'classificatie' | 'resources'>;
 
-function appVan(bron: Bron, wie: Wie, routes: Routes): App {
+function appOf(source: Source, who: Who, routes: Routes): App {
   return createApp<AppServices>({
     appOrigin: APP_ORIGIN,
-    auth: bron.gebruikers[wie].auth,
-    withUser: bron.db.withUser,
+    auth: source.users[who].auth,
+    withUser: source.db.withUser,
     services: unusedServices,
     routes,
     errors,
@@ -317,58 +315,58 @@ function appVan(bron: Bron, wie: Wie, routes: Routes): App {
 
 // A and B call the same routes, each with their own fixed session; `routes` goes along, so the suite can read the list
 // contract.
-function opzetVan(bron: Bron, routes: Routes, declaratie: Declaratie): EigenaarOpzet & { readonly routes: Routes } {
-  const apps = { A: appVan(bron, 'A', routes), B: appVan(bron, 'B', routes) };
-  const zend: Zender = async (wie, aanroep) => leesAntwoord(await apps[wie].fetch(verzoek(aanroep)));
-  const { A, B } = bron.gebruikers;
-  return { zend, ...declaratie, routes, gebruikers: { A: A.actor.userId, B: B.actor.userId } };
+function setupOf(source: Source, routes: Routes, declaration: Declaration): OwnerSetup & { readonly routes: Routes } {
+  const apps = { A: appOf(source, 'A', routes), B: appOf(source, 'B', routes) };
+  const send: Sender = async (who, call) => readAnswer(await apps[who].fetch(request(call)));
+  const { A, B } = source.users;
+  return { send, ...declaration, routes, users: { A: A.actor.userId, B: B.actor.userId } };
 }
 
 // Opens the probe resource (fixtures.openProbe) with two plain users A and B.
-export async function openEigenaarProbe(): Promise<EigenaarProbe> {
+export async function openOwnerProbe(): Promise<OwnerProbe> {
   const probe = await openProbe();
-  const gebruikers = { A: await probe.db.asUser('user'), B: await probe.db.asUser('user') };
-  const bron: Bron = { db: probe.db, gebruikers };
-  const declaratie = { classificatie: probeRouteClassificatie, resources };
+  const users = { A: await probe.db.asUser('user'), B: await probe.db.asUser('user') };
+  const source: Source = { db: probe.db, users };
+  const declaration = { classificatie: probeRouteClassification, resources };
   return {
     probe,
-    spelers: { db: probe.db, A: gebruikers.A, B: gebruikers.B },
-    opzet: (routes = EIGENAAR_ROUTES) => opzetVan(bron, routes, declaratie),
-    appVoor: (wie, routes = EIGENAAR_ROUTES) => appVan(bron, wie, routes),
-    alsEigenaar: (statements) => alsEigenaar(probe.db, statements),
-    sluit: () => probe.sluit(),
+    players: { db: probe.db, A: users.A, B: users.B },
+    opzet: (routes = OWNER_ROUTES) => setupOf(source, routes, declaration),
+    appFor: (who, routes = OWNER_ROUTES) => appOf(source, who, routes),
+    asOwner: (statements) => asOwner(probe.db, statements),
+    close: () => probe.close(),
   };
 }
 
 export interface GeneratorProbe {
-  readonly spelers: Spelers;
-  readonly opzet: () => EigenaarOpzet & { readonly routes: Routes };
-  readonly sluit: () => Promise<void>;
+  readonly players: Players;
+  readonly opzet: () => OwnerSetup & { readonly routes: Routes };
+  readonly close: () => Promise<void>;
 }
 
-const GEN_TABEL = 'security_probes_gen';
+const GEN_TABLE = 'security_probes_gen';
 
 // Opens, in its own transaction that is rolled back, the probe in generator shape: the template table with the field
 // label and only `grant insert (label)` (the template gives select and delete; there is no update grant), with two plain
 // users A and B.
 export async function openGeneratorProbe(): Promise<GeneratorProbe> {
-  const { db, sluit } = await openProbeDb([
-    ...sjabloonStatements(GEN_TABEL),
-    `alter table public.${GEN_TABEL} add column label text not null`,
-    `grant insert (label) on public.${GEN_TABEL} to app_authenticated`,
+  const { db, close } = await openProbeDb([
+    ...templateStatements(GEN_TABLE),
+    `alter table public.${GEN_TABLE} add column label text not null`,
+    `grant insert (label) on public.${GEN_TABLE} to app_authenticated`,
   ]);
-  const gebruikers = { A: await db.asUser('user'), B: await db.asUser('user') };
-  const declaratie = { classificatie: generatorProbeRouteClassificatie, resources: generatorProbeResources };
+  const users = { A: await db.asUser('user'), B: await db.asUser('user') };
+  const declaration = { classificatie: generatorProbeRouteClassification, resources: generatorProbeResources };
   return {
-    spelers: { db, A: gebruikers.A, B: gebruikers.B },
-    opzet: () => opzetVan({ db, gebruikers }, GENERATOR_ROUTES, declaratie),
-    sluit,
+    players: { db, A: users.A, B: users.B },
+    opzet: () => setupOf({ db, users }, GENERATOR_ROUTES, declaration),
+    close,
   };
 }
 
-async function alsEigenaar(db: TestDb, statements: readonly string[]): Promise<void> {
-  const beheerder = await db.asUser('admin');
-  await db.withUser(beheerder.actor, async (tx) => {
+async function asOwner(db: TestDb, statements: readonly string[]): Promise<void> {
+  const admin = await db.asUser('admin');
+  await db.withUser(admin.actor, async (tx) => {
     // Back to the session user (app_migrator): DDL cannot run as app_authenticated. Everything is rolled back (see
     // fixtures.openProbe).
     await tx.execute(sql.raw('reset role'));
@@ -377,11 +375,11 @@ async function alsEigenaar(db: TestDb, statements: readonly string[]): Promise<v
 }
 
 // AC-11 for the probe app: every route of the probe app is classified and points to a declared resource.
-export function probeClassificatieProblemen(owner: readonly string[]): string[] {
-  return classificatieProblemen({
-    routes: labelsVan(EIGENAAR_ROUTES),
-    classificatie: probeRouteClassificatie,
+export function probeClassificationProblems(owner: readonly string[]): string[] {
+  return classificationProblems({
+    routes: labelsOf(OWNER_ROUTES),
+    classificatie: probeRouteClassification,
     resources,
-    eigenaarTabellen: owner,
+    ownerTables: owner,
   });
 }

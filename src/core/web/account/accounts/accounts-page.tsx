@@ -1,6 +1,6 @@
 import { useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ACCOUNT_SORTS, STATUSSEN, type AccountItem } from '../../../shared/account/contracts.ts';
+import { ACCOUNT_SORTS, STATUSES, type AccountItem } from '../../../shared/account/contracts.ts';
 import { uniqueById, useListSearch } from '../../lib/list-search.ts';
 import { AsyncView } from '../../ui/async-view.tsx';
 import { Button } from '../../ui/button.tsx';
@@ -195,7 +195,7 @@ function useFilterOptions() {
   ];
   const statuses: readonly SelectOption[] = [
     { value: '', label: texts.accounts.allStatuses },
-    ...STATUSSEN.map((status) => ({ value: status, label: texts.accounts.statuses[status] })),
+    ...STATUSES.map((status) => ({ value: status, label: texts.accounts.statuses[status] })),
   ];
   const sorts: readonly SelectOption[] = ACCOUNT_SORTS.map((sort) => ({
     value: sort,
