@@ -56,7 +56,7 @@ const beoordeel = (w: Wereld, head = HEAD) => beoordeelMerge(api(w), { repo: REP
 const OWNER_PAD = '.claude/settings.json';
 const SPEC = 'docs/template/specs/x.md';
 const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
-const padReden = (paden: string) => `touches a protected path (${paden}): the owner lands it`;
+const pathReason = (paths: string) => `touches a protected path (${paths}): the owner lands it`;
 const SPEC_REDEN = `changes the status line of a spec (${SPEC}): the owner lands it`;
 
 function metBestanden(bestanden: Record<string, unknown>[]): Wereld {
@@ -69,7 +69,7 @@ describe('agent-samenvoegen/AC-18: an owner path is refused, whatever the date',
   test('a spec status line change is refused, next to its owner path', () => {
     const w = metBestanden([{ filename: SPEC, status: 'modified', changes: 2, patch: PATCH_STATUS }]);
     // the spec path is also an owner path in the table
-    expect(beoordeel(w)).toEqual({ redenen: [padReden(SPEC), SPEC_REDEN] });
+    expect(beoordeel(w)).toEqual({ redenen: [pathReason(SPEC), SPEC_REDEN] });
   });
 
   test('a PR with both reasons names both files, then the status line', () => {
@@ -77,7 +77,7 @@ describe('agent-samenvoegen/AC-18: an owner path is refused, whatever the date',
       { filename: OWNER_PAD, status: 'modified' },
       { filename: SPEC, status: 'modified', changes: 2, patch: PATCH_STATUS },
     ]);
-    expect(beoordeel(w)).toEqual({ redenen: [padReden(`${OWNER_PAD}, ${SPEC}`), SPEC_REDEN] });
+    expect(beoordeel(w)).toEqual({ redenen: [pathReason(`${OWNER_PAD}, ${SPEC}`), SPEC_REDEN] });
   });
 
   test('a PR without protected paths gives no reason and no notice', () => {
@@ -85,7 +85,7 @@ describe('agent-samenvoegen/AC-18: an owner path is refused, whatever the date',
   });
 
   test('an owner path is refused', () => {
-    expect(beoordeel(wereld(OWNER_PAD))).toEqual({ redenen: [padReden(OWNER_PAD)] });
+    expect(beoordeel(wereld(OWNER_PAD))).toEqual({ redenen: [pathReason(OWNER_PAD)] });
   });
 });
 
@@ -95,7 +95,7 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
     w[`repos/${REPO}/commits/${HEAD}/check-runs`] = {
       check_runs: [check('gate:fast', HEAD, 'failure'), check('check-core', HEAD)],
     };
-    expect(beoordeel(w)).toEqual({ redenen: [padReden(OWNER_PAD), expect.stringMatching(/gate:fast/)] });
+    expect(beoordeel(w)).toEqual({ redenen: [pathReason(OWNER_PAD), expect.stringMatching(/gate:fast/)] });
   });
 
   test('draft PR', () => {
@@ -106,7 +106,7 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
       base: { ref: 'main' },
       head: { sha: HEAD, repo: { full_name: REPO } },
     };
-    expect(beoordeel(w)).toEqual({ redenen: [expect.stringMatching(/the PR is a draft/), padReden(OWNER_PAD)] });
+    expect(beoordeel(w)).toEqual({ redenen: [expect.stringMatching(/the PR is a draft/), pathReason(OWNER_PAD)] });
   });
 
   test('stale head', () => {
@@ -114,7 +114,7 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
     const ander = 'c'.repeat(40);
     w[`repos/${REPO}/commits/${ander}/check-runs`] = { check_runs: VEREIST.map((n) => check(n, ander)) };
     expect(beoordeel(w, ander)).toEqual({
-      redenen: [expect.stringMatching(/is not the local HEAD/), padReden(OWNER_PAD)],
+      redenen: [expect.stringMatching(/is not the local HEAD/), pathReason(OWNER_PAD)],
     });
   });
 
@@ -126,13 +126,13 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
       base: { ref: 'main' },
       head: { sha: HEAD, repo: { full_name: 'someone/fork' } },
     };
-    expect(beoordeel(w)).toEqual({ redenen: [expect.stringMatching(/\(fork\)/), padReden(OWNER_PAD)] });
+    expect(beoordeel(w)).toEqual({ redenen: [expect.stringMatching(/\(fork\)/), pathReason(OWNER_PAD)] });
   });
 
   test('red main', () => {
     const w = wereld(OWNER_PAD);
     w[`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`] = { check_runs: [check('gate:fast', MAIN, 'failure')] };
-    expect(beoordeel(w)).toEqual({ redenen: [padReden(OWNER_PAD), expect.stringMatching(/main is not green/)] });
+    expect(beoordeel(w)).toEqual({ redenen: [pathReason(OWNER_PAD), expect.stringMatching(/main is not green/)] });
   });
 
   test('mode on main is not niet-kritiek', () => {
@@ -194,17 +194,17 @@ describe('agent-samenvoegen/AC-18: what refuses and what lands, on landRedenen',
     'src/x.test.ts',
     'docs/template/adr/x.md',
   ])('%s gives only the path reason', (file) => {
-    expect(land(modified(file))).toStrictEqual({ redenen: [padReden(file)] });
+    expect(land(modified(file))).toStrictEqual({ redenen: [pathReason(file)] });
   });
 
   test('a spec without a changed status line gives only the path reason', () => {
     const file = { filename: SPEC, status: 'modified', changes: 2, patch: PATCH_TEXT };
-    expect(land(file)).toStrictEqual({ redenen: [padReden(SPEC)] });
+    expect(land(file)).toStrictEqual({ redenen: [pathReason(SPEC)] });
   });
 
   test('a spec with a changed status line gives path and status', () => {
     const file = { filename: SPEC, status: 'modified', changes: 2, patch: PATCH_STATUS };
-    expect(land(file)).toStrictEqual({ redenen: [padReden(SPEC), statusReden(SPEC)] });
+    expect(land(file)).toStrictEqual({ redenen: [pathReason(SPEC), statusReden(SPEC)] });
   });
 
   test('in an app a changed spec status line gives only the status reason', () => {
@@ -215,18 +215,18 @@ describe('agent-samenvoegen/AC-18: what refuses and what lands, on landRedenen',
 
   test('a floor file gives path and floor', () => {
     const file = 'scripts/kit/floor.mjs';
-    expect(land(modified(file))).toStrictEqual({ redenen: [padReden(file), floorReden(file)] });
+    expect(land(modified(file))).toStrictEqual({ redenen: [pathReason(file), floorReden(file)] });
   });
 
   test('a deleted test gives path and test', () => {
     const file = 'src/web/x.test.ts';
-    expect(land({ filename: file, status: 'removed' })).toStrictEqual({ redenen: [padReden(file), testReden(file)] });
+    expect(land({ filename: file, status: 'removed' })).toStrictEqual({ redenen: [pathReason(file), testReden(file)] });
   });
 
   test.each(['.claude/settings.json', '.github/x', 'rails/hooks/a.mjs', 'lefthook.yml'])(
     '%s gives path and settings',
     (file) => {
-      expect(land(modified(file))).toStrictEqual({ redenen: [padReden(file), settingsReden(file)] });
+      expect(land(modified(file))).toStrictEqual({ redenen: [pathReason(file), settingsReden(file)] });
     },
   );
 
