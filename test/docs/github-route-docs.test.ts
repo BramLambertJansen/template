@@ -196,7 +196,8 @@ const LESSON_ROWS = [
 const LESSON_READS = [
   [
     'Search lessons',
-    '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
+    // CHANGED (english-conversion-names, rule 5 point 7): the search names both labels.
+    '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" ' +
       "--jq '[.items[] | {number, title, user: .user.login}]'`",
   ],
   [

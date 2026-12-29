@@ -35,8 +35,9 @@ function run(tool: string, { agent = '', cloud = false, input = {} }: Stub) {
 const bash = (command: string, stub: Stub = {}) => run('Bash', { ...stub, input: { command } });
 
 // The lesson reads of Reuse and UX; the repository may be written as the placeholder of the spec or filled in.
+// CHANGED (english-conversion-names, rule 5 point 7): the search that the role gate prints names both labels.
 const searchRead = (repo: string, term: string) =>
-  `gh api "search/issues?q=repo:${repo}+is:issue+is:open+label:leerpunt+${term}" --jq '[.items[] | {number, title, user: .user.login}]'`;
+  `gh api "search/issues?q=repo:${repo}+is:issue+is:open+label:lesson,leerpunt+${term}" --jq '[.items[] | {number, title, user: .user.login}]'`;
 const viewRead = (repo: string, n: string) =>
   `gh api "repos/${repo}/issues/${n}" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`;
 const eitherRepo = (read: (repo: string) => string) => [read('<template.repository>'), read(TEMPLATE)];

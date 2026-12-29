@@ -77,8 +77,10 @@ const printed = (said: string, made: readonly string[]) => ({
 });
 
 const LIST_CALL = `GET repos/${KIT}/issues`;
+// CHANGED (english-conversion-names, rule 5 point 7): create lists the open lessons once per label name.
+const BOTH_LISTS = [LIST_CALL, LIST_CALL];
 const MADE: Record<Form, readonly string[]> = {
-  create: [LIST_CALL, CREATE],
+  create: [...BOTH_LISTS, CREATE],
   comment: [ISSUE, COMMENT],
   update: [ISSUE, PATCH],
 };
@@ -177,8 +179,10 @@ describe.concurrent('what a sent lesson does', () => {
   test('app-lessons/AC-3: create lists the open lessons and posts title, body and the label only', async () => {
     const ran = await send(words('create'));
     expect(outcome(ran)).toStrictEqual(printed(SENT.create, MADE.create));
-    expect(ran.calls[0]?.query).toStrictEqual({ labels: 'leerpunt', state: 'open', per_page: '100', page: '1' });
-    expect(JSON.parse(ran.calls[1]?.input ?? 'null')).toStrictEqual({ title: TITLE, body: BODY, labels: ['leerpunt'] });
+    expect(ran.calls.slice(0, 2).map((call) => call.query)).toStrictEqual(
+      ['leerpunt', 'lesson'].map((labels) => ({ labels, state: 'open', per_page: '100', page: '1' })),
+    );
+    expect(JSON.parse(ran.calls[2]?.input ?? 'null')).toStrictEqual({ title: TITLE, body: BODY, labels: ['leerpunt'] });
   });
 
   test('app-lessons/AC-3: comment reads the lesson and posts the body only', async () => {
@@ -412,14 +416,14 @@ describe.concurrent('a lesson that is open already', () => {
       [PAGE(2)]: { body: [same(90), same(40)] },
     };
     const ran = await send(words('create'), { routes });
-    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(40), [LIST_CALL, LIST_CALL]));
-    expect(ran.calls.map((call) => call.query['page'])).toStrictEqual(['1', '2']);
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(40), [...BOTH_LISTS, ...BOTH_LISTS]));
+    expect(ran.calls.map((call) => call.query['page'])).toStrictEqual(['1', '2', '1', '2']);
   });
 
   test('app-lessons/AC-8: a match on the second page only is found', async () => {
     const routes = { ...routesFor(TITLE), [LIST]: { body: hundred }, [PAGE(2)]: { body: [same(8)] } };
     const ran = await send(words('create'), { routes });
-    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(8), [LIST_CALL, LIST_CALL]));
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(8), [...BOTH_LISTS, ...BOTH_LISTS]));
   });
 
   test('app-lessons/AC-8: a pull request and a name in a sentence do not count', async () => {
@@ -440,7 +444,7 @@ describe.concurrent('a lesson that is open already', () => {
   ])('app-lessons/AC-8: a lesson with %s counts', async (_case, body) => {
     const routes = { ...routesFor(TITLE), [LIST]: { body: [{ number: 5, body }] } };
     const ran = await send(words('create'), { routes });
-    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(5), [LIST_CALL]));
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(5), BOTH_LISTS));
   });
 
   test('app-lessons/AC-11: update goes out on a lesson with this signal as one of two lines', async () => {
@@ -479,7 +483,7 @@ describe.concurrent('a lesson that is open already', () => {
 
   test('app-lessons/AC-9: 99 on page 10 is compared and the lesson goes out', async () => {
     const ran = await send(words('create'), { routes: full(99) });
-    expect(outcome(ran)).toStrictEqual(printed(SENT.create, [...TEN, CREATE]));
+    expect(outcome(ran)).toStrictEqual(printed(SENT.create, [...TEN, ...TEN, CREATE]));
   });
 });
 

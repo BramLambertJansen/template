@@ -94,7 +94,7 @@ function run(cwd: string, file: string, call: Call = {}) {
   const unset = ['RAILS_ANKER', 'RAILS_ANCHOR', 'CLAUDE_CODE_REMOTE', 'KIT_MELDING', 'KIT_NOTIFY'];
   const inherited = Object.entries({ ...process.env, ...GIT_ENV }).filter(([name]) => !unset.includes(name));
   const env = { ...Object.fromEntries(inherited), CLAUDE_PROJECT_DIR: cwd };
-  const result = spawnSync(process.execPath, [path.join(cwd, file), ...(call.args ?? [])], {
+  const result = spawnSync(process.execPath, [path.resolve(cwd, file), ...(call.args ?? [])], {
     cwd,
     encoding: 'utf8',
     input: call.input ?? '',
@@ -192,13 +192,31 @@ describe.each(WAYS)('english-conversion-names/AC-7: the same hook under both nam
   });
 });
 
+/** A work directory that needs a repair, so the hook gets as far as its anchor check. */
+function toolchainWork() {
+  const dir = tmp('doors-toolchain-');
+  git(dir, 'init', '-q', '-b', 'main');
+  write(dir, 'package.json', JSON.stringify({ name: 'x', packageManager: 'pnpm@12.21.0' }));
+  write(dir, 'mise.toml', '[tools]\nnode = "26.13.0"\n');
+  write(dir, 'bin/pnpm', '#!/bin/sh\necho 11.28.2\n');
+  chmodSync(path.join(dir, 'bin/pnpm'), 0o755);
+  return dir;
+}
+
 describe('english-conversion-names/AC-7: the toolchain event without an anchor', () => {
   // Through the entry only: a stub always sets an anchor, and a repair with one may install tools.
   test.each(['werkstraat', 'workflow'])(
     'english-conversion-names/AC-7: %s knows both event names in the cloud',
     (name) => {
+      const work = toolchainWork();
+      const env = {
+        CLAUDE_CODE_REMOTE: 'true',
+        HOME: tmp('doors-home-'),
+        PATH: `${path.join(work, 'bin')}${path.delimiter}${process.env['PATH'] ?? ''}`,
+      };
+      const input = JSON.stringify({ source: 'startup', cwd: work });
       const call = (event: string) =>
-        run(repo, `rails/hooks/${name}.mjs`, { args: [event], input: '{}', env: { CLAUDE_CODE_REMOTE: 'true' } });
+        run(work, path.join(repo, `rails/hooks/${name}.mjs`), { args: [event], input, env });
       const old = call('toolchain-herstel');
 
       expect(old.status, old.stderr).toBe(0);

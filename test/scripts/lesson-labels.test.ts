@@ -21,7 +21,7 @@ const ROOT = process.cwd();
 const GATES_TEXT = readFileSync('.claude/gates.json', 'utf8');
 const gates = z.object({
   template: z.object({ repository: z.string() }),
-  leerpunt: z.object({ accounts: z.array(z.object({ id: z.number() })).min(1) }),
+  leerpunt: z.object({ accounts: z.array(z.object({ id: z.number(), login: z.string() })).min(1) }),
 });
 const { template, leerpunt } = gates.parse(JSON.parse(GATES_TEXT));
 const TEMPLATE = template.repository;

@@ -7,7 +7,7 @@
 
    ```text
    gh api "search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+<name>%22" --jq '{total_count, incomplete_results, items: [.items[] | {number, title, user: .user.login}]}'
-   gh api "search/issues?q=repo:<kit>+is:issue+label:leerpunt+<word>" --jq '{total_count, incomplete_results, items: [.items[] | {number, state, title, user: .user.login}]}'
+   gh api "search/issues?q=repo:<kit>+is:issue+label:lesson,leerpunt+<word>" --jq '{total_count, incomplete_results, items: [.items[] | {number, state, title, user: .user.login}]}'
    ```
 
    In `<name>`: a space is `+`, a `+` is `%2B`. `<kit>` is `kit` of the birth card.

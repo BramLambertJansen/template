@@ -15,7 +15,7 @@ const CREATE = 'Main session only, after the push: `pnpm pr:create <title-file> 
 const REPO = '`gh api "repos/{owner}/{repo}" --jq \'{name, default_branch, private}\'` (not for the reviewer)';
 
 // The lesson forms (spec issue-leerpunt, row c): the reads with `template.repository`, the writes through the kit script.
-const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
+const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" ' +
   "--jq '[.items[] | {number, title, user: .user.login}]'`";
 const LESSON_VIEW = '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
   "'{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`";

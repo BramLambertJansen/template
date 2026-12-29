@@ -669,9 +669,10 @@ Deel I — hook reports and agent-read words
   the same result and output with the Dutch key (D2); given `KIT_NOTIFY` or `KIT_MELDING` with `off` or `uit` in any combination,
   `rails/hooks/lib/melding.mjs` sends no notification; both `KIT_MELDING` and `KIT_NOTIFY` set, with equal values
   too, is the error `environment: "KIT_MELDING" and "KIT_NOTIFY" both set`, which `melding` writes to stderr while it
-  sends nothing. `RAILS_ANKER` stays the only anchor name that `rails/hooks/lib/objecten.mjs`,
-  `rails/hooks/lib/toolchain-herstel.mjs` and `rails/hooks/lib/check-env.mjs` read; a set `RAILS_ANCHOR` changes
-  nothing (D25). Test: `test/hooks/expand-reports.test.ts`
+  sends nothing. Changed by spec english-conversion-names (rule 5 point 3): `rails/hooks/lib/objecten.mjs`,
+  `rails/hooks/lib/toolchain-herstel.mjs` and `rails/hooks/lib/check-env.mjs` read `RAILS_ANCHOR` beside `RAILS_ANKER`;
+  one present counts, two different values are a set but invalid anchor (english-conversion-names/AC-8). Test:
+  `test/hooks/expand-reports.test.ts`
 
 Deel J — generators and the rest of the kit
 
@@ -768,7 +769,7 @@ Deel L — gaps of the phase 2 audit
 | Both names at once (D8, D23) | Error naming both; the stricter value never silently wins and no first match wins. Covered by AC-17 (config files), AC-34 (spec key and headings), AC-39 (roadmap headings), AC-35 (value flags), AC-22 (issue headings) and AC-25 (environment) | n/a |
 | Case | A concept compares with the case its Dutch reader uses today; `alternation` adds no case variant the Dutch form does not have. Covered by AC-1 | n/a |
 | `vrij` as a written value | `vrij` is the default write level and is never written in a row (`rails/hooks/lib/padtabel.mjs`, `isSchrijven`); a row with `vrij` or `free` gets the same unknown-value error. Covered by AC-16 | n/a |
-| Mirror of the hooks | `.claude/hooks/` holds only stubs that load `rails/hooks` from `main` (`.claude/hooks/laden.mjs`); a `rails/hooks` change works in the hooks only after its merge. `laden.mjs` itself (`toolchain-herstel`, `RAILS_ANKER`) is phase 8: the loader always writes `RAILS_ANKER` for the hook it starts, so the anchor name moves together with the loader and no hook reads `RAILS_ANCHOR` before then (D25, AC-25). A fact about loading, not a rule a test can check here | n/a |
+| Mirror of the hooks | `.claude/hooks/` holds only stubs that load `rails/hooks` from `main` (`.claude/hooks/laden.mjs`); a `rails/hooks` change works in the hooks only after its merge. `laden.mjs` itself (`toolchain-herstel`, `RAILS_ANKER`) is phase 8: the loader always writes `RAILS_ANKER` for the hook it starts, so the anchor name moves together with the loader (D25). Since spec english-conversion-names the hooks read both names (AC-25). A fact about loading, not a rule a test can check here | n/a |
 | Agent-read words | `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` in an ADR header and the heading `Besloten, nog niet gebouwd`/`Decided, not yet built` in `.claude/rules/*.md` are read by the reviewer, not by a script; deel I adds one line naming these pairs to `docs/operations/review-checklists.md` and a pointer to it in `.claude/agents/reviewer.md`, both byte-neutral (D21). The reviewer line `Leerpunt: ja (<soort>)` stays Dutch until phase 3 translates `reviewer.md` and the skill `opleveren` that reads it, together. No script reads these words, so there is no test; the reviewer of deel I checks the two edits | n/a |
 | Spec templates | `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` stay Dutch and byte-equal until phase 6 (AC-27), because `test/rails/spec-koppen.test.ts`, `test/rails/koppeling-agentlaag.test.ts` and `test/rails/new-resource-spec-vorm.test.ts` pin their Dutch headings. Phase 6 moves the three templates and those three tests in one PR with owner approval (R-TEST-02); phase 4 leaves them out | n/a |
 | Norm words in translation | `verplicht` is a norm word whose natural English `required` is excluded on purpose; the glossary row `verplicht` → `mandatory` and the phase 3 back-translation (G3) check that each Dutch norm word stays a norm word of `NORMWOORD` in English. Phase 9 removes the Dutch norm words from `NORMWOORD` and `HOE_KOP` | n/a |
@@ -779,6 +780,8 @@ Deel L — gaps of the phase 2 audit
 
 ## Also affects
 
+- Spec english-conversion-names (rule 5 point 3) changes the anchor part of AC-25; the RAILS_ANCHOR block of
+  `test/hooks/expand-reports.test.ts` changes with it.
 - Route: full route and risk work for every part; `besluit-pr` for parts A to J, `eigenaar` for deel K (D13). Separate
   tester per part (R-WORK-04); the main session builds the modules (R-ROLE-02).
 - `pnpm ratchet`: new strict channels `bilingual-table` (deel A) and `old-rids` (deel K, registered in
