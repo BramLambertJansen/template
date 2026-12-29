@@ -11,6 +11,13 @@ kit_case="if it comes from a template release, hold the update back (leave the P
 
 rm -rf .runner-output/gen
 if ! scripts/runner.sh gen "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sql ]]; then
+  if [[ -s .runner-output/gen/schema-error.txt ]]; then
+    echo "✗ check:snapshot: every migration applied, but the schema files could not be generated, so nothing is compared." >&2
+    # Actions accepts legacy ##[ commands anywhere in a line, even with a prefix.
+    awk '{ sub(/\r$/, ""); gsub(/\r/, "\n  | "); gsub(/##[[]/, "# #["); print "  | " $0 }' .runner-output/gen/schema-error.txt >&2 || true
+    echo "Fix the cause above and commit the fix." >&2
+    exit 1
+  fi
   # The runner also fails without a migration being the cause (an image that cannot be pulled), so the message says "if".
   echo "✗ check:snapshot: the build in version order fails, so nothing is compared. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If a migration fails that is your own and not on main yet, repair it; $kit_case." >&2
   exit 1

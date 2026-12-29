@@ -306,3 +306,24 @@ describe('what ships', () => {
     expect(docPaths(text).filter((doc) => !existsSync(path.join(target, doc)))).toStrictEqual([]);
   });
 });
+
+test('in CI, a failing schema generator prints no line of a block', () => {
+  const repo = app();
+  writeExec(
+    repo,
+    'scripts/runner.sh',
+    `#!/bin/bash
+set -euo pipefail
+mkdir -p .runner-output/gen
+cp fixture/gen/schema.snapshot.sql .runner-output/gen/schema.snapshot.sql
+printf '%s\n' 'Columns without a branded ID: public.notes.id' > .runner-output/gen/schema-error.txt
+exit 1
+`,
+  );
+
+  const result = check(repo, inCi);
+
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('  | Columns without a branded ID: public.notes.id');
+  expectAbsent(`${result.stdout}${result.stderr}`, BLOCK_LINE, { recognizes: BLOCK_FORMS });
+});
