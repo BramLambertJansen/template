@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { JOB_LOCK_NAMESPACE } from '../../src/core/api/jobs/index.ts';
+import { encodeCursor } from '../../src/core/shared/cursor.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { MAX_FILE_BYTES, MAX_FILENAME_LENGTH } from '../../src/core/shared/limits.ts';
 import { FILE_LIMITS } from '../../src/shared/limits.ts';
@@ -205,6 +206,22 @@ describe('files/AC-7: the whole flow against the real stack', { timeout: LANG },
     await expectFailure(await call(user, 'GET /api/files?cursor=broken'), 400, 'VALIDATION');
   });
 });
+
+test(
+  'the files list answers VALIDATION, not 500, for a NUL in q and for a forged cursor',
+  { timeout: LANG },
+  async () => {
+    const user = await newUser();
+    const cursor = encodeCursor(['newest', '0000-01-02T03:04:05Z', UUID]);
+
+    for (const query of ['q=%00', `cursor=${cursor}`]) {
+      expect.soft(await failure(await call(user, `GET /api/files?${query}`)), query).toStrictEqual({
+        status: 400,
+        code: 'VALIDATION',
+      });
+    }
+  },
+);
 
 describe('files/AC-8 and files/AC-9: type and size are checked in the handler', { timeout: LANG }, () => {
   test('files/AC-8: a type outside allowedTypes gives FILE_TYPE_NOT_ALLOWED (409) and no row', async () => {

@@ -131,3 +131,10 @@ describe('defineListSearch: contract and reserved keys', () => {
     expect(search.web.parse({ q: 2026 })).toStrictEqual({ q: '2026' });
   });
 });
+
+test('a NUL in q is refused by the API and dropped by the web', () => {
+  const input = { q: 'a\u0000da', rol: 'admin' };
+
+  expect.soft(() => search.api.parse(input)).toThrow(z.ZodError);
+  expect(search.web.parse(input)).toStrictEqual({ rol: 'admin' });
+});

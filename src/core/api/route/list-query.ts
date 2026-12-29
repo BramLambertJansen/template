@@ -1,12 +1,23 @@
 import { z } from 'zod';
 import { assert } from '../../shared/assert.ts';
 import { decodeCursor } from '../../shared/cursor.ts';
+import { MAX_TIMESTAMP_LENGTH } from '../../shared/limits.ts';
 import type { ListSearch, ListSearchConfig } from '../../shared/list-search.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { AppError } from '../errors.ts';
 
 // Shared helpers for list routes (spec lijstpagina, "Lijstquery-helpers", lesson #662): one decoder for the cursor and
 // one escape for `ilike`, so a resource does not copy them. Lives in core/api because the decoder throws `AppError`.
+
+// PostgreSQL has no year zero and requires an absolute UTC offset below 16 hours.
+export const listCursorTimestamp = z
+  .string()
+  .max(MAX_TIMESTAMP_LENGTH)
+  .pipe(z.iso.datetime({ offset: true }))
+  .refine(
+    (value) => !value.startsWith('0000') && !/[+-](?:1[6-9]|2\d):\d{2}$/.test(value),
+    'Cursor timestamp is out of range',
+  );
 
 export type ListCursorParts = readonly [z.ZodType, ...z.ZodType[]];
 
@@ -36,6 +47,9 @@ export function decodeListCursor<Config extends ListSearchConfig, Parts extends 
   const schema = unsafeCast<z.ZodType<readonly unknown[]>>(
     z.tuple([z.literal(sort), ...parts]),
     'z.tuple with a spread tuple does not yield a fixed tuple; the schema parses an array',
+  ).refine(
+    (key) => !key.some((part) => typeof part === 'string' && part.includes('\u0000')),
+    'Cursor text must not contain NUL',
   );
   try {
     const [, ...key] = decodeCursor(cursor, schema);

@@ -5,7 +5,7 @@ import { ACCOUNTS_PAGE_SIZE } from '../../shared/limits.ts';
 import type { Roles } from '../../shared/roles.ts';
 import { appAccounts } from '../db/schema.ts';
 import type { Tx } from '../db/types.ts';
-import { containsPattern, decodeListCursor } from '../route/list-query.ts';
+import { containsPattern, decodeListCursor, listCursorTimestamp } from '../route/list-query.ts';
 import type { DefineAccountRoute } from './me.ts';
 
 // The account list (spec accountbeheer). app.accounts shows something only to an admin with MFA (view, pgTAP); can()
@@ -47,7 +47,7 @@ type Sort = (typeof ACCOUNT_SORTS)[number];
 // The cursor belongs to one sort order: [sort, key, id]; the helper supplies key and id, a foreign cursor gives
 // VALIDATION.
 function keyParts(sort: Sort): readonly [z.ZodType<string>, z.ZodType<string>] {
-  return [sort === 'newest' || sort === 'oldest' ? z.iso.datetime({ offset: true }) : z.string(), z.string()];
+  return [sort === 'newest' || sort === 'oldest' ? listCursorTimestamp : z.string(), z.string()];
 }
 
 const STATUS_COLUMN = {

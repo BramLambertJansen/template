@@ -40,7 +40,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 | GET | `/api/accounts?q=&role=&status=&sort=&cursor=` → `{ items, nextCursor }` | `accounts:read` (unchanged) | `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 
 - **Shared schema** in core: `defineListSearch({ sorts, filters, cursorKeys })` (`src/core/shared/list-search.ts`) makes one zod object with `q`
-  (`trim`, 1..`MAX_SEARCH_LENGTH`, empty = gone), the filters (each a `z.enum` from the contract) and `sort` (enum, with a default). The contracts
+  (`trim`, 1..`MAX_SEARCH_LENGTH`, empty = gone, NUL refused), the filters (each a `z.enum` from the contract) and `sort` (enum, with a default). The contracts
   use it `.strict()` as input (invalid → `VALIDATION`); the web route uses it with `.catch()` per field in `validateSearch` (invalid →
   default value, no error page) and does not write default values into the URL.
 - **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { role: ROLLEN, status: STATUSSEN },
@@ -96,7 +96,9 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     The error is thereby equal to what `src/core/api/account/accounts-cursor.test.ts` now requires (`rejects.toEqual(new AppError('VALIDATION'))`). Every
     other error passes through unchanged, so a bug becomes `INTERNAL_ERROR` and not `VALIDATION`; the current `catch {}` catches everything. Before
     decoding, `assert()` requires that `parts.length` equals `search.cursorKeys[sort].length` (otherwise `AssertionError` → `INTERNAL_ERROR`). So
-    decoding and `search.encodeCursor` follow the same declaration.
+    decoding and `search.encodeCursor` follow the same declaration. Text key parts containing NUL give `VALIDATION`.
+  - Use `listCursorTimestamp` for timestamp keys. It accepts ISO datetime strings with `Z` or a numeric offset below 16 hours
+    in absolute value, forbids year zero, and caps the length at `MAX_TIMESTAMP_LENGTH`. It preserves the input string and microseconds.
   - `src/core/api/account/accounts.ts` uses both and loses `after()`, `containsPattern()` and the import of `decodeCursor`. Behaviour and error codes of
     `GET /api/accounts` stay the same, and `src/core/api/account/accounts-cursor.test.ts` stays green unchanged.
   - **Rail `lijstquery`** (ESLint, `eslint.config.js`, fixtures in `test/rails/eslint.test.ts`; R-DOC-02) applies in `src/api/**/*.ts` outside tests
