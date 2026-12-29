@@ -140,12 +140,12 @@ PR keeps the relief of [ADR 0123](../adr/0123-not-measured-on-docs-only-prs.md).
 1. the folder `werkstraat/verdicts` does not exist, so no reviewer stop was ever recorded in this clone. One record of any head,
    `blocked` included, ends the relief;
 2. `landVerdict` gave no reason and gave the notice of signal-answers/AC-17. That already means: "refused then retried" is
-   `unknown (no measurement data)` in the package of the head, every changed file is a document, and the temporary exception lifted nothing.
+   `unknown (no measurement data)` in the package of the head, every changed file is a document, and none is on an owner path.
 
 The landing then prints, after the existing notice:
 `NOT PROVEN (spec reviewer-verdict): no reviewer verdict for the head <head7>, this clone has no verdict folder and the review package has no measurement data; accepted because the PR changes only documents`
 
-The temporary exception of R-REPO-01 never lifts a verdict reason.
+Nothing lifts a verdict reason, and an approval lifts no other reason.
 
 **7. Role gate.** Writing the record is refused already. Starting the hook by hand is not: `node rails/hooks/werkstraat.mjs subagent-stop`
 with a payload of its own passes for the main session and the developer (measured on `35bbc037`). New refusal for every role, id
@@ -177,8 +177,7 @@ Other texts, each in its own words and with the limit of "What it does and does 
 - `docs/framework.md`: R-REPO-01 names the recorded verdict next to the review package; R-ROLE-05 says the stop gate records the verdict
   and that this proves no independence.
 - `docs/operations/agent-doorloop.md`: the review package section gets the verdict line, where the record is, that the session must be in the
-  worktree of the branch when it starts the reviewer, which verdict wins and point 6;
-  "Temporary exception" says that a verdict reason is never lifted.
+  worktree of the branch when it starts the reviewer, which verdict wins and point 6.
 - A changelog fragment. Ticket 37: the box "Verdict".
 
 ## Acceptance criteria
@@ -256,7 +255,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   give no reason: the head check or the Signals reason refuses then. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-13** — `mergeVerdict` takes `verdicts` and adds the reason after the route reasons and before the thread reason;
   without the key it counts as `undefined`, so it refuses. On a PR where every other check passes: a matching approval lands, the other
-  states each give exactly their reason, also with an owner path that the temporary exception lifted; with a reason there are no
+  states each give exactly their reason. On an owner path the reason of the path check comes before it, and it is the only reason with a matching approval; with a reason there are no
   notices. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-14** — `recordedVerdicts(root, head)` in `scripts/kit/pr-merge.mjs` gives the result of `readVerdicts` on the
   `werkstraat/verdicts` folder in `git rev-parse --git-common-dir`, `undefined` when git fails. On a temporary repository a verdict
@@ -265,8 +264,8 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-15** — The relief of point 6: with `verdicts` `null` and a docs-only PR whose Signals answer is "not measured",
   `mergeVerdict` gives no reason and two notices, the one of signal-answers/AC-17 and then `NOT PROVEN …`. The fifth reason comes instead
-  with `verdicts` `[]`; with a code file in the PR; with a measured "refused then retried"; with an owner path or spec status line that the
-  temporary exception lifted; and next to any other reason of `landVerdict`. A `blocked` record or `undefined` gives its own reason
+  with `verdicts` `[]`; with a code file in the PR; with a measured "refused then retried"; and next to any other reason of
+  `landVerdict`, such as that of an owner path or a spec status line. A `blocked` record or `undefined` gives its own reason
   on that same docs-only PR. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-16** — `.claude/agents/reviewer.md` names `Verdict:`, the three verdict words and `Verdict: spec only` in its
   section "Report" and stays within 3900 bytes. `landing.md` of the skill `deliver` no longer says that the script does not check the

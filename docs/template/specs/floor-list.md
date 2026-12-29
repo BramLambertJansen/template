@@ -159,7 +159,7 @@ Security outcomes of the product and of the landing (AC-5, ticket 40):
 | `secrets` | Start-up checks of production: no demo secret or password, https, client IP header | `src/core/api/env-schema.test.ts` | `refuses in production: %s` |
 | `secrets` | The same for the jobs database | `src/core/api/env-jobs.test.ts` | `jobs/AC-16: password %s (DEMO_DB_PASSWORDS) fails in production` |
 | `supply-chain` | Every external GitHub action is pinned (AC-7) | `test/rails/action-pins.test.ts` | `floor-list/AC-7: every external action in the workflows is pinned to a full SHA`; `floor-list/AC-7: a tag, a branch, a short SHA or no ref is reported with file and line` |
-| `review-of-risk-work` | The landing script refuses floor files, hard paths and deleted tests | `test/scripts/pr-merge-vloer.test.ts` | `each own file of the floor mechanism is a floor file`; `the landing script, the attack corpora and the security registry are floor files: %s`; `a file listed in the floor list on main is a floor file`; `a floor file is refused while the temporary exception is active`; `a hard path stays refused while the temporary exception is active; the owner path moves to notes`; `a deleted test is refused while the temporary exception is active` |
+| `review-of-risk-work` | The landing script refuses floor files, hard paths and deleted tests | `test/scripts/pr-merge-vloer.test.ts` | `each own file of the floor mechanism is a floor file`; `the landing script, the attack corpora and the security registry are floor files: %s`; `a file listed in the floor list on main is a floor file`; `a floor file is refused, next to its owner path`; `a hard path is refused, next to its owner path`; `a deleted test is refused, next to its owner path` |
 | `agent-boundaries` | The hard core of the starter guard (D23): secrets, push to `main`, hook skipping, writes outside the worktree, unparsable commands | `test/starter/guard.test.ts` | `#$n $name: refused`; `#1 secrets: refused for Read, Edit and Grep`; `` S8 `git push origin @` from main is a push from main ``; `m4 file tools outside the worktree are refused like Bash #18`; `a secret path in any string input is refused, other text is not`; `an internal error fails closed (exit 2)` |
 
 The title `#$n $name: refused` in `test/starter/guard.test.ts` was a template literal in a loop, which AC-2 cannot
@@ -229,7 +229,7 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | `data-access` | The server composition imports no database module | `test/rails/create-server-compose-imports.test.ts` | `create-server/AC-9: src/core/api/server/compose.ts exists and imports no database module` |
 
 Every file in these two tables becomes a floor file: `pnpm pr:merge` leaves each change to it to the owner, also an added
-test. In the template the owner already lands every test path; the temporary exception of R-REPO-01 no longer covers these.
+test. In the template the owner lands every test path anyway (agent-samenvoegen/AC-18).
 
 A test in those three folders that is not on the floor list is not thereby free to go: candidate 10 still checks each one
 under V5.

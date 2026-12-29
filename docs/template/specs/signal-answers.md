@@ -214,7 +214,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   review list or no approver gives only
   `the Signals answers or the reviews of the PR cannot be read: the owner lands it`. `packageText` comes from
   `readHeadPackage` (AC-12) on `.reviewpakket/` of the worktree, `branchVan` and the local head: its `text`, or `null`
-  without a head package; `undefined` (unreadable) gives the unreadable reason above. The temporary exception (`TIJDELIJK_TOT`) never lifts these reasons. Any reason: no write
+  without a head package; `undefined` (unreadable) gives the unreadable reason above. Nothing lifts these reasons. Any reason: no write
   action. Test: `test/scripts/pr-merge-signals.test.ts`
 - **signal-answers/AC-11** — `.github/pull_request_template.md` has a `## Signals` heading after `## Evidence` with a
   comment saying: copy the reviewer's answer per non-zero line of the package, one line each
@@ -257,7 +257,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - **signal-answers/AC-16** — The third object of `signalReasons` has an optional `docsOnly` (absent counts as `false`). The
   labels of `notMeasuredLabels` never appear in reason (a) of AC-9, which goes away when no other label is left. With
   `docsOnly` `true` they give no reason. Otherwise they give one reason of their own, after (a) and before (b):
-  `not measured (<labels joined with ", ">) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`.
+  `not measured (<labels joined with ", ">) counts only on a docs-only PR: the owner lands it`.
   So `Circumvention: none` for that value lands a docs-only PR with the line of AC-17 and refuses every other PR.
   `docsOnly` changes nothing else: another unanswered label still gives (a), a circumvention without the owner's approval (b).
   Test: `test/scripts/pr-merge-not-measured.test.ts`
@@ -269,14 +269,14 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   without `filename` or more than ten pages gives only the unreadable reason of AC-10. With `docsOnly` `true`, at least one
   such label and no reason left `notities` is the one line
   `NOT MEASURED (ADR 0123): <labels joined with ", ">; accepted because the PR changes only documents`, otherwise `[]`.
-  `landVerdict(api, { repo, nummer, head, nu, branch, pakketten, packageText })` returns `{ redenen, notities }`: those of
+  `landVerdict(api, { repo, nummer, head, branch, pakketten, packageText })` returns `{ redenen, notities }`: those of
   `landRedenen`, then those of `signalOutcomeFrom` with `reliefAllowed` `true` only when `landRedenen` returned no `notities`
-  (the temporary exception lifted nothing). `packageText` `undefined` gives the unreadable reason of AC-10. With any
+  (so no notice of spec land-own-skills). `packageText` `undefined` gives the unreadable reason of AC-10. With any
   reason `notities` is `[]`; `main()` prints them before the merge (that `main()` calls `landVerdict` is checked in the review:
   a forgotten call refuses). Fixtures on `signalOutcomeFrom` with `reliefAllowed` `true`: only `docs/plans/a.md` (no reason, one line); a second
   file `scripts/a.mjs` (example), `docs/operations/a.md`, `docs/a.png` or `README.md` (each: the reason of AC-16); a rename from `src/a.ts` (example) to `docs/a.md`; the
-  one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md` before `TIJDELIJK_TOT`
-  (the reason of AC-16, although the owner path itself was lifted). Test: `test/scripts/pr-merge-not-measured.test.ts`
+  one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md`
+  (only the reason of the path check, agent-samenvoegen/AC-3, none of AC-16). Test: `test/scripts/pr-merge-not-measured.test.ts`
 - **signal-answers/AC-18** — The docs name the third answer. The signals line of `docs/operations/review-checklists.md` ("Way of
   working") gains: `` `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123).`` The file stays within its limit of 4600 bytes.
   The review package paragraph of `docs/operations/agent-doorloop.md` gains: ``Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).``
@@ -299,7 +299,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | The same with one code file, or a file renamed from code to a document | refused with the reason of AC-16 | n/a |
 | `Circumvention: none` for `unknown (no measurement data)` | `pnpm pr:merge` treats it as "not measured"; the SubagentStop gate still counts it as an answer (AC-15) | n/a |
 | "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
-| Owner-path document while the temporary exception is active | the path is lifted, "not measured" is not: refused (AC-17) | n/a |
+| Owner-path document, "not measured" in the description | refused with only the reason of the path check: the owner lands it (AC-17) | n/a |
 | Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
 | A symlink, executable file or submodule named `docs/x.md` | counts as a document here: the file list of GitHub has no modes; accepted (ADR 0123) | n/a |
 
@@ -332,8 +332,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 Unit tests with fake `deps` and a fake GitHub API per endpoint, a temporary metrics directory for AC-8. A test that runs
 the real hook (`test/hooks/werkstraat-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
 source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on a fake API
-with the endpoints of `test/scripts/pr-merge-tijdelijk.test.ts` plus `body`, the reviews and `.kit/floor.json`, with the paging of
-`test/scripts/pr-merge-signals.test.ts`, and a date before and after `TIJDELIJK_TOT`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
+with the endpoints of `test/scripts/pr-merge-owner-path.test.ts` (new) plus `body`, the reviews and `.kit/floor.json`, with the paging of
+`test/scripts/pr-merge-signals.test.ts`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
 
 ## Open questions
 

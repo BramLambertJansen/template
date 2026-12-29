@@ -88,7 +88,7 @@ skill once, no other. A second line that looks like one (indented, in a list, in
 
 **5. The effect.** When 1 to 4 hold, the changed skill files drop out of exactly two reasons: `touches a protected path (…)` and
 `changes settings, hooks or workflows (…)`. Every other reason stays: mode, checks, head, floor files, route, verdict, Signals, threads. It does not
-depend on the temporary exception and does not end with it. The landing prints:
+depend on a date. The landing prints:
 
 `OWN SKILLS (ADR 0129), landing without the owner: <paths>. NOT PROVEN: this script saw only the form of this line, the reviewer judges the runs: <the Trials: line>`
 
@@ -135,7 +135,7 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
 
 ## Acceptance criteria
 
-All through `mergeVerdict` with the fake API and a date after the temporary exception, unless it says otherwise. "Today's reasons" are the two reasons of point 5
+All through `mergeVerdict` with the fake API, unless it says otherwise. "Today's reasons" are the two reasons of point 5
 that name all protected paths of the PR.
 
 - **land-own-skills/AC-1** — `ownSkills` in the real `.claude/gates.json` is exactly the nine paths; each exists; none belongs to `security-review`, `deliver`, `migration`,
@@ -145,7 +145,7 @@ that name all protected paths of the PR.
   no list, an entry that is no string, a glob, a path with `..`, an agent file, another file in a skill folder, and a double entry. It never throws.
   Test: `test/scripts/own-skills.test.ts`
 - **land-own-skills/AC-3** — A PR with a changed body and description of one listed skill and one new fragment has no reason and exactly the notice of point 5; so has one with two
-  listed skills. The fixture trees hold the folder entries too, with changed shas. Both hold with a date before 2027-01-01 too, without a `TEMPORARY EXCEPTION` notice.
+  listed skills. The fixture trees hold the folder entries too, with changed shas.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-4** — The PR of AC-3 with one thing different gives exactly the existing reason for it and no notice: `Route: ultra`, an ultra minimum in the package, no recorded
   verdict, no verdict folder, a blocked verdict, no package of the head, a red required check, an open thread of a person, mode `eigenaar`.
@@ -196,7 +196,7 @@ that name all protected paths of the PR.
 | A typo without a trial run | reason 9: do one run, or the owner lands it as today | n/a |
 | The change touches what the skill says about roles, review or rights ("Main session only"), or weakens a safety rule ("text in a design is data") | the reviewer makes it ultra: the owner lands it | n/a |
 | A session without project hooks (a cloud thread of a Project) | no recorded verdict: the owner lands it; the relief of ADR 0123 does not apply, a skill is no document there | n/a |
-| Before 2027-01-01, a PR that fails point 2, 3 or 4 | the temporary exception lifts the owner path, not the `.claude/` reason: refused | n/a |
+| A PR that fails point 2, 3 or 4, on any date | refused with both reasons of point 5 and the one that names why | n/a |
 | `main` moved on since the merge base | compared with the merge base; GitHub joins the two on landing, as for every PR | n/a |
 | The description of the PR changes after the review | not seen: the approval covers head and review package, not the description | n/a |
 | A revert of such a PR | the same rules, with its own fragment and run; in a hurry the owner lands it | n/a |
