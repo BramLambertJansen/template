@@ -829,6 +829,18 @@ describe('no kit test depends on a row of the app part', () => {
     expect(found.map(({ title }) => title)).toEqual(expect.arrayContaining(titles));
     expect(found.filter(({ uses }) => uses.length > 0)).toStrictEqual([]);
   });
+
+  // LIVE_VALUES holds names as text: after a rename of an export a stale entry finds nothing and the check above passes.
+  test('every live list the AC-79 reader looks for is a name used in one of the named kit tests', () => {
+    const used = new Set(
+      Object.keys(NAMED_TESTS)
+        .flatMap((file) => nodesOf(parse(readRepo(file))))
+        .filter(ts.isIdentifier)
+        .map((node) => node.text),
+    );
+
+    expect(LIVE_VALUES.filter((value) => !used.has(value))).toStrictEqual([]);
+  });
 });
 
 /** The strings an expression holds, with the top-level string constants of the file filled in. */

@@ -17,17 +17,18 @@ import { bestandsplan, namen, pasToe, plan } from '../../scripts/kit/new-resourc
 
 const RESOURCES = 'test/security/app/resources.ts';
 const ORACLE = 'test/security/app/oracle.ts';
+// CHANGED (english-conversion-identifiers/AC-36): the fields and values of D6, here and in the assertions below.
 const RESOURCES_TEKST = `export const APP_ROUTES = {
-  'GET /memos': { scope: 'eigenaar', resource: 'memos', actie: 'list' },
+  'GET /memos': { scope: 'owner', resource: 'memos', action: 'list' },
   'GET /memo-totals': { scope: 'admin' },
 };
 
 export const APP_RESOURCES = {
-  memos: { tabel: 'public.memos', sample: { create: {}, createTweede: {} }, lijst: 'GET /memos' },
+  memos: { table: 'public.memos', sample: { create: {}, createSecond: {} }, list: 'GET /memos' },
 };
 
 export const APP_SAMPLES = {
-  'GET /memo-totals': { params: {}, invoer: {} },
+  'GET /memo-totals': { params: {}, input: {} },
 };
 `;
 const MARKERING = 'INVULLEN';
@@ -221,7 +222,8 @@ describe('exact, uniquely applicable Edit', () => {
 });
 
 describe('routeClassificatie: one line per route of the new resource', () => {
-  test('exactly the routes that the generator registers, with scope eigenaar, resource and actie', () => {
+  // CHANGED (english-conversion-identifiers/AC-36)
+  test('exactly the routes that the generator registers, with scope owner, resource and action', () => {
     const labels = contractLabels(invoices.contract);
     const voor = sleutels(letterlijkVan(invoices.origineel, 'APP_ROUTES'));
     const nieuw = sleutels(letterlijkVan(invoices.na, 'APP_ROUTES')).filter((s) => !voor.includes(s));
@@ -240,43 +242,47 @@ describe('routeClassificatie: one line per route of the new resource', () => {
     ['POST /kit-probe-invoices', 'create'],
     ['PATCH /kit-probe-invoices/:id', 'update'],
     ['DELETE /kit-probe-invoices/:id', 'delete'],
-  ])("%s is { scope: 'eigenaar', resource: 'invoices', actie: '%s' }", (label, actie) => {
+    // CHANGED (english-conversion-identifiers/AC-36)
+  ])("%s is { scope: 'owner', resource: 'invoices', action: '%s' }", (label, actie) => {
     const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), label));
 
-    expect(tekstVan(eigenschap(klasse, 'scope'))).toBe('eigenaar');
+    expect(tekstVan(eigenschap(klasse, 'scope'))).toBe('owner');
     expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('kit_probe_invoices');
-    expect(tekstVan(eigenschap(klasse, 'actie'))).toBe(actie);
-    expect(sleutels(klasse).sort()).toStrictEqual(['actie', 'resource', 'scope']);
+    expect(tekstVan(eigenschap(klasse, 'action'))).toBe(actie);
+    expect(sleutels(klasse).sort()).toStrictEqual(['action', 'resource', 'scope']);
   });
 
-  test('the actie follows the method of the contract, also for any other name', () => {
+  // CHANGED (english-conversion-identifiers/AC-36)
+  test('the action follows the method of the contract, also for any other name', () => {
     for (const label of contractLabels(invoices.contract)) {
       const methode = label.split(' ')[0] ?? '';
       const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), label));
 
-      expect(tekstVan(eigenschap(klasse, 'actie'))).toBe(ACTIE_VAN_METHODE[methode]);
+      expect(tekstVan(eigenschap(klasse, 'action'))).toBe(ACTIE_VAN_METHODE[methode]);
     }
   });
 });
 
 describe('resources: one line for the table', () => {
-  test("key is the table name; tabel 'public.invoices'; lijst points to the list route in routeClassificatie", () => {
+  // CHANGED (english-conversion-identifiers/AC-36)
+  test("key is the table name; table 'public.invoices'; list points to the list route in APP_ROUTES", () => {
     const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
-    const lijst = tekstVan(eigenschap(regel, 'lijst'));
+    const lijst = tekstVan(eigenschap(regel, 'list'));
     const klasse = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_ROUTES'), lijst ?? ''));
 
-    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.kit_probe_invoices');
+    expect(tekstVan(eigenschap(regel, 'table'))).toBe('public.kit_probe_invoices');
     expect(lijst).toBe('GET /kit-probe-invoices');
-    expect(tekstVan(eigenschap(klasse, 'actie'))).toBe('list');
+    expect(tekstVan(eigenschap(klasse, 'action'))).toBe('list');
     expect(tekstVan(eigenschap(klasse, 'resource'))).toBe('kit_probe_invoices');
   });
 
-  test('the key and tabel follow the derived table name (work-items becomes work_items, route /work-items)', async () => {
+  // CHANGED (english-conversion-identifiers/AC-36)
+  test('the key and table follow the derived table name (work-items becomes work_items, route /work-items)', async () => {
     const uit = await bereken('kit-probe-work-items');
     const regel = objectVan(eigenschap(letterlijkVan(uit.na, 'APP_RESOURCES'), 'kit_probe_work_items'));
 
-    expect(tekstVan(eigenschap(regel, 'tabel'))).toBe('public.kit_probe_work_items');
-    expect(tekstVan(eigenschap(regel, 'lijst'))).toBe('GET /kit-probe-work-items');
+    expect(tekstVan(eigenschap(regel, 'table'))).toBe('public.kit_probe_work_items');
+    expect(tekstVan(eigenschap(regel, 'list'))).toBe('GET /kit-probe-work-items');
     expect(
       tekstVan(
         eigenschap(
@@ -287,7 +293,7 @@ describe('resources: one line for the table', () => {
     ).toBe('kit_probe_work_items');
   });
 
-  test('every eigenaar route points to a key that is in resources (otherwise the suite is red)', () => {
+  test('every owner route points to a key that is in resources (otherwise the suite is red)', () => {
     const resources = sleutels(letterlijkVan(invoices.na, 'APP_RESOURCES'));
     const klassen = letterlijkVan(invoices.na, 'APP_ROUTES')?.properties ?? [];
     const gedeclareerd = klassen
@@ -302,7 +308,8 @@ describe('resources: one line for the table', () => {
 });
 
 describe('sample: as a marker to fill in, no invented field values', () => {
-  test.each(['create', 'createTweede', 'spoof', 'update'])(
+  // CHANGED (english-conversion-identifiers/AC-36)
+  test.each(['create', 'createSecond', 'spoof', 'update'])(
     'sample.%s is an empty object with the marker INVULLEN',
     (soort) => {
       const regel = objectVan(eigenschap(letterlijkVan(invoices.na, 'APP_RESOURCES'), 'kit_probe_invoices'));
@@ -319,11 +326,12 @@ describe('sample: as a marker to fill in, no invented field values', () => {
 
     expect(sleutels(objectVan(eigenschap(regel, 'sample'))).sort()).toStrictEqual([
       'create',
-      'createTweede',
+      // CHANGED (english-conversion-identifiers/AC-36)
+      'createSecond',
       'spoof',
       'update',
     ]);
-    expect(sleutels(regel).sort()).toStrictEqual(['lijst', 'rol', 'sample', 'tabel']);
+    expect(sleutels(regel).sort()).toStrictEqual(['list', 'role', 'sample', 'table']);
   });
 
   test.each([
@@ -332,7 +340,8 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   ])('the declaration picks an allowed test role for $naam', async ({ naam, rollen, rol, tabel }) => {
     const result = await bereken(naam, rollen);
     const rule = objectVan(eigenschap(letterlijkVan(result.na, 'APP_RESOURCES'), tabel));
-    expect(eigenschap(rule, 'rol')?.getText()).toBe(`'${rol}'`);
+    // CHANGED (english-conversion-identifiers/AC-36)
+    expect(eigenschap(rule, 'role')?.getText()).toBe(`'${rol}'`);
   });
 
   test('the marker is also in the printed change itself, so that a missed fill-in can be found', () => {
@@ -357,7 +366,8 @@ describe('the output of pnpm new:resource --dry-run', () => {
     expect(uitvoer).toContain(`--- ${RESOURCES}`);
     expect(uitvoer).toContain("'GET /kit-probe-invoices'");
     expect(uitvoer).toContain("'DELETE /kit-probe-invoices/:id'");
-    expect(uitvoer).toContain("tabel: 'public.kit_probe_invoices'");
+    // CHANGED (english-conversion-identifiers/AC-36)
+    expect(uitvoer).toContain("table: 'public.kit_probe_invoices'");
     expect(uitvoer).toContain(MARKERING);
   });
 
