@@ -300,6 +300,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // English spec skeleton scripts/kit/templates/spec.md.tmpl of phase 6 part Y (K5, D4 exception); was 5b34f8b8…2a65.
     // AC text holds: the AC keeps the generator output byte-equal until phase 6, and part Y is that phase-6 change.
     // CHANGED (account-module/AC-41): the example of a route is src/api/routes/files.ts; was 48371dde…a563.
+    // CHANGED (files-english-sort): the sorts of the spec skeleton are `newest` and `oldest`; was 22c3d019…1778.
     const skeleton = await plan(resourceRoot(null), 'golden-items');
     expect(sha256(skeleton.bestanden[0]?.inhoud ?? '')).toBe(GOLDEN['newResourceSkeleton']);
   });
@@ -311,6 +312,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // which now points at the golden path instead of a removed review.
     // CHANGED (ui-language, part B1): the page template formats with useFormat() and makes its columns inside the
     // component, so `newResourceBuild` follows it; was 1f174d00…7a63. The other files of the build are byte-equal.
+    // CHANGED (files-english-sort): the generated sorts are `newest` and `oldest` and the item field is `createdAt`;
+    // was eb6ac1de…05da.
     expect(hashOf(built.bestanden)).toBe(GOLDEN['newResourceBuild']);
     expect(sha256(JSON.stringify([built.gates, built.declaratie]))).toBe(GOLDEN['newResourceGates']);
     expect(sha256(JSON.stringify(bestandsplan(namen('golden-items'), '20000101000000')))).toBe(
@@ -333,6 +336,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // dab3c1c3…0eb1 and 054e97f3…2a78.
     // CHANGED (ADR 0100 point 4): the golden `specTemplate` (was 0265ecff…4984) follows the sentence that the absence of
     // something removed is no criterion.
+    // CHANGED (files-english-sort): `specSkeletonTemplate` names the sorts `newest` and `oldest`; was 8dd0feac…baf0.
     expect(sha256(specTemplate)).toBe(GOLDEN['specTemplate']);
     expect(sha256(readFileSync(path.join(ROOT, 'scripts/kit/templates/spec.md.tmpl'), 'utf8'))).toBe(
       GOLDEN['specSkeletonTemplate'],

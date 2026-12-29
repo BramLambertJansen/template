@@ -19,7 +19,7 @@ function exactDeclaration(sort: string): number | undefined {
 }
 
 describe('exactly on the limit (lijstpagina/AC-13)', () => {
-  const sort = 'nieuwste';
+  const sort = 'newest';
   const exact = exactDeclaration(sort);
 
   test('there is a declaration that comes to exactly MAX_CURSOR_LENGTH', () => {
@@ -30,11 +30,9 @@ describe('exactly on the limit (lijstpagina/AC-13)', () => {
     const length = exact ?? 0;
 
     expect(maxCursorLength([sort.length, length + 1])).toBeGreaterThan(MAX_CURSOR_LENGTH);
-    expect(() =>
-      defineListSearch({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [length] } }),
-    ).not.toThrow();
-    expect(() =>
-      defineListSearch({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [length + 1] } }),
-    ).toThrow(/nieuwste/);
+    expect(() => defineListSearch({ sorts: ['newest'], filters: {}, cursorKeys: { newest: [length] } })).not.toThrow();
+    expect(() => defineListSearch({ sorts: ['newest'], filters: {}, cursorKeys: { newest: [length + 1] } })).toThrow(
+      /newest/,
+    );
   });
 });

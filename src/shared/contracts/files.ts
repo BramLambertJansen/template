@@ -72,11 +72,11 @@ export const completeFileContract = defineContract({
 
 // Only ready files, newest first; the cursor is [sort, createdAt, id] of the last row. Via defineListSearch (rail
 // lijstquery): with it the list also knows q (search on file name); limit from 1 to FILE_LIMITS.pageSize.
-export const FILE_SORTS = ['nieuwste'] as const;
+export const FILE_SORTS = ['newest'] as const;
 export const filesSearch = defineListSearch({
   sorts: FILE_SORTS,
   filters: {},
-  cursorKeys: { nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
+  cursorKeys: { newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
   pageSize: FILE_LIMITS.pageSize,
 });
 
