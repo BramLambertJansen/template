@@ -246,9 +246,9 @@ describe('refusals leave nothing behind (outbox/AC-40)', () => {
   test('outbox/AC-40: ACCOUNT_INVITED for an invited account', async () => {
     const admin = await mfaAdmin();
     const invited = await t.call(admin.browser, INVITE, {
-      naam: 'Not Yet Active',
+      name: 'Not Yet Active',
       email: uniqueEmail('reset-outbox-invited'),
-      rol: 'user',
+      role: 'user',
     });
     const { id } = inviteContract.output.parse(await json(invited));
     const inviteRows = await outboxRows(t.migrator, id);
@@ -312,7 +312,7 @@ describe('refusals leave nothing behind (outbox/AC-40)', () => {
   });
 
   test.each([
-    ['an extra field in the body', (id: string) => ({ route: RESET(id), body: { rol: 'admin' } })],
+    ['an extra field in the body', (id: string) => ({ route: RESET(id), body: { role: 'admin' } })],
     ['an id of more than 200 characters', () => ({ route: RESET('x'.repeat(201)), body: {} })],
   ])('outbox/AC-40: VALIDATION for %s', async (_case, build) => {
     const admin = await mfaAdmin();

@@ -20,10 +20,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function account(id: string, naam: string, geblokkeerd: boolean) {
-  const email = `${naam.toLowerCase()}@x.test`;
-  const rest = { aangemaakt: '2026-10-21T08:00:00Z', laatstIngelogd: null, uitnodiging: null };
-  return { id, naam, email, rol: 'user', status: 'actief', ...rest, gedeactiveerd: false, geblokkeerd };
+function account(id: string, name: string, blocked: boolean) {
+  const email = `${name.toLowerCase()}@x.test`;
+  const rest = { createdAt: '2026-10-21T08:00:00Z', lastLoginAt: null, invitation: null };
+  return { id, name, email, role: 'user', status: 'active', ...rest, deactivated: false, blocked };
 }
 
 // A POST (unblock) and a next page stay pending until release() is called.
@@ -61,10 +61,10 @@ function show(lists: (call: number) => object) {
 }
 
 test('someone who moved the focus before unblocking finished keeps it there, also when the row leaves the filtered list', async () => {
-  search.current = { status: 'geblokkeerd' };
+  search.current = { status: 'blocked' };
   const anna = account('a-1', 'Anna', true);
   const bert = account('b-1', 'Bert', true);
-  for (const after of [[{ ...anna, geblokkeerd: false }, bert], [bert]]) {
+  for (const after of [[{ ...anna, blocked: false }, bert], [bert]]) {
     const release = show((call) => ({ items: call === 1 ? [anna, bert] : after, nextCursor: null }));
     const trigger = await screen.findByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
     trigger.focus();

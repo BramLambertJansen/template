@@ -47,7 +47,7 @@ describe('account-lifecycle: last successful login', () => {
     const response = await admin.browser.get(`/api/accounts?q=${encodeURIComponent(email)}`);
     expect(response.status).toBe(200);
     expect(accountsListContract.output.parse(await response.json()).items).toMatchObject([
-      { id: invitation.userId, laatstIngelogd: null },
+      { id: invitation.userId, lastLoginAt: null },
     ]);
     const token = tokenFrom((await latestMailTo(email)).text);
     expect(

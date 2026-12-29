@@ -39,15 +39,15 @@ afterEach(() => {
 const ADMIN = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'admin', twoFactor: true };
 const ANNA = {
   id: 'u1',
-  naam: 'Anna',
+  name: 'Anna',
   email: 'anna@example.test',
-  rol: 'user',
-  status: 'actief',
-  aangemaakt: '2026-10-21T08:00:00Z',
-  laatstIngelogd: null,
-  gedeactiveerd: false,
-  geblokkeerd: false,
-  uitnodiging: null,
+  role: 'user',
+  status: 'active',
+  createdAt: '2026-10-21T08:00:00Z',
+  lastLoginAt: null,
+  deactivated: false,
+  blocked: false,
+  invitation: null,
 };
 
 // The real list screen with the kit texts plus `own`; only the server is stubbed.

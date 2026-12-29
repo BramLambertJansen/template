@@ -12,11 +12,11 @@ import { copy, roleLabels } from '../src/web/copy/ui.ts';
 // (setInvitationState) and reload the list (the list does not refresh by itself).
 
 const TEXT = {
-  wachtrij: copy.accounts.invitationQueued,
-  verstuurd: copy.accounts.statuses.uitgenodigd,
-  mislukt: copy.accounts.invitationFailed,
+  queued: copy.accounts.invitationQueued,
+  sent: copy.accounts.statuses.invited,
+  failed: copy.accounts.invitationFailed,
 } as const;
-const STATES = ['wachtrij', 'verstuurd', 'mislukt'] as const;
+const STATES = ['queued', 'sent', 'failed'] as const;
 
 // A notice from before the outbox claimed that the mail had already left. No set holds that wording any more, so the
 // claim is written here per language; a new language is a type error until it has one.
@@ -46,9 +46,9 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   const admin = await createAccount('admin', { totp: true });
   const tag = String(Date.now());
   const people = {
-    wachtrij: { naam: 'Wies Queue', email: `wachtrij-${tag}@template.test` },
-    verstuurd: { naam: 'Vera Sent', email: `verstuurd-${tag}@template.test` },
-    mislukt: { naam: 'Mo Failed', email: `mislukt-${tag}@template.test` },
+    queued: { naam: 'Wies Queue', email: `queued-${tag}@template.test` },
+    sent: { naam: 'Vera Sent', email: `sent-${tag}@template.test` },
+    failed: { naam: 'Mo Failed', email: `failed-${tag}@template.test` },
   } as const;
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -66,15 +66,15 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   await page.reload();
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(tag);
 
-  // AC-30: the text per state, verbatim. For "verstuurd" it shows only the status, without a suffix.
+  // AC-30: the text per state, verbatim. For "sent" it shows only the status, without a suffix.
   for (const state of STATES) {
     const row = page.getByRole('row').filter({ hasText: people[state].email });
     await expect(row).toHaveCount(1);
     await expect(row.getByRole('cell', { name: TEXT[state], exact: true })).toHaveCount(1);
   }
-  const sentRow = page.getByRole('row').filter({ hasText: people.verstuurd.email });
-  await expect(sentRow).not.toContainText(TEXT.wachtrij);
-  await expect(sentRow).not.toContainText(TEXT.mislukt);
+  const sentRow = page.getByRole('row').filter({ hasText: people.sent.email });
+  await expect(sentRow).not.toContainText(TEXT.queued);
+  await expect(sentRow).not.toContainText(TEXT.failed);
 
   // AC-33: axe without errors with the three states in view, at both widths.
   for (const width of [375, 1280]) {
@@ -83,15 +83,15 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  // AC-30: for "mislukt" the row's action menu has the re-invitation; AC-31 (re-inviting): new message.
-  const failedRow = page.getByRole('row').filter({ hasText: people.mislukt.email });
-  await failedRow.getByRole('button', { name: copy.accounts.rowActions(people.mislukt.naam), exact: true }).click();
+  // AC-30: for "failed" the row's action menu has the re-invitation; AC-31 (re-inviting): new message.
+  const failedRow = page.getByRole('row').filter({ hasText: people.failed.email });
+  await failedRow.getByRole('button', { name: copy.accounts.rowActions(people.failed.naam), exact: true }).click();
   const reinvite = page.getByRole('menuitem', { name: copy.accounts.reinvite, exact: true });
   await expect(reinvite).toBeVisible();
   await scanAxe(page);
   await reinvite.click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(people.mislukt.email));
+  await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(people.failed.email));
   await expect(page.getByText(CLAIMS_SENT)).toHaveCount(0);
   expect(csp).toStrictEqual([]);
 });

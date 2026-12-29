@@ -20,18 +20,18 @@ afterEach(() => {
 
 const admin = { id: 'a1', name: 'Bea Beheer', email: 'bea@example.test', role: 'admin' };
 
-function account(id: string, naam: string) {
+function account(id: string, name: string) {
   return {
     id,
-    naam,
+    name,
     email: `${id}@example.test`,
-    rol: 'user',
-    status: 'actief',
-    aangemaakt: '2026-10-21T08:00:00Z',
-    laatstIngelogd: null,
-    gedeactiveerd: false,
-    geblokkeerd: false,
-    uitnodiging: null,
+    role: 'user',
+    status: 'active',
+    createdAt: '2026-10-21T08:00:00Z',
+    lastLoginAt: null,
+    deactivated: false,
+    blocked: false,
+    invitation: null,
   };
 }
 

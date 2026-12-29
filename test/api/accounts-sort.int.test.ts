@@ -46,7 +46,7 @@ describe('lijstpagina/AC-3 (API part): name A-Z with more than 25 accounts, curs
     const mine = new Map<string, string>();
     for (const name of names) mine.set((await db.asUser('user', { name })).actor.userId, name);
 
-    const seen: { id: string; naam: string }[] = [];
+    const seen: { id: string; name: string }[] = [];
     let pages = 0;
     let cursor: string | null = null;
     do {
@@ -60,9 +60,9 @@ describe('lijstpagina/AC-3 (API part): name A-Z with more than 25 accounts, curs
 
     expect(pages).toBeGreaterThan(1);
     expect(new Set(seen.map((item) => item.id)).size).toBe(seen.length);
-    const own = seen.filter((item) => mine.has(item.id)).map((item) => item.naam);
+    const own = seen.filter((item) => mine.has(item.id)).map((item) => item.name);
     expect(own).toStrictEqual([...names].sort());
-    const keys = seen.map((item) => item.naam.toLowerCase()).filter((key) => key.startsWith('sorting '));
+    const keys = seen.map((item) => item.name.toLowerCase()).filter((key) => key.startsWith('sorting '));
     expect(keys).toStrictEqual([...keys].sort());
   });
 });

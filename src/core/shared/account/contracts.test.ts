@@ -25,7 +25,7 @@ const EXPECTED = [
   'POST /me/sessions/revoke-others me:update schrijven',
 ];
 
-const INVITE = { naam: 'Anna', email: 'anna@example.test' };
+const INVITE = { name: 'Anna', email: 'anna@example.test' };
 const WITH_PLANNER = defineRoles({ planner: { beheer: false } });
 
 describe('createAccountContracts', () => {
@@ -47,10 +47,10 @@ describe('createAccountContracts', () => {
     ({ roles, accepted }) => {
       const { accountsListContract, inviteContract, accountsSearch, inviteInput } = createAccountContracts(roles);
       const schemas = [
-        { schema: accountsListContract.input, value: { rol: 'planner' }, neighbour: { rol: 'user' } },
-        { schema: accountsSearch.api, value: { rol: 'planner' }, neighbour: { rol: 'user' } },
-        { schema: inviteContract.input, value: { ...INVITE, rol: 'planner' }, neighbour: { ...INVITE, rol: 'user' } },
-        { schema: inviteInput, value: { ...INVITE, rol: 'planner' }, neighbour: { ...INVITE, rol: 'user' } },
+        { schema: accountsListContract.input, value: { role: 'planner' }, neighbour: { role: 'user' } },
+        { schema: accountsSearch.api, value: { role: 'planner' }, neighbour: { role: 'user' } },
+        { schema: inviteContract.input, value: { ...INVITE, role: 'planner' }, neighbour: { ...INVITE, role: 'user' } },
+        { schema: inviteInput, value: { ...INVITE, role: 'planner' }, neighbour: { ...INVITE, role: 'user' } },
       ];
 
       for (const { schema, value, neighbour } of schemas) {

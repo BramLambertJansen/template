@@ -29,7 +29,7 @@ export function ResetLinkDialog({
         if (!next) onClose();
       }}
       title={texts.accounts.resetLinkDialog.title}
-      description={texts.accounts.resetLinkDialog.description(account.naam)}
+      description={texts.accounts.resetLinkDialog.description(account.name)}
       confirmLabel={texts.accounts.resetLinkDialog.confirm}
       destructive={false}
       busy={send.isPending}

@@ -34,12 +34,12 @@ function AccountStatusDialog({
       }}
       title={
         action === 'block'
-          ? texts.accounts.blockDialog.title(account.naam)
-          : texts.accounts.deactivateDialog.title(account.naam)
+          ? texts.accounts.blockDialog.title(account.name)
+          : texts.accounts.deactivateDialog.title(account.name)
       }
       description={
         action === 'block'
-          ? texts.accounts.blockDialog.description(account.naam)
+          ? texts.accounts.blockDialog.description(account.name)
           : texts.accounts.deactivateDialog.description
       }
       confirmLabel={action === 'block' ? texts.accounts.block : texts.accounts.deactivate}
@@ -48,7 +48,7 @@ function AccountStatusDialog({
       onConfirm={() => {
         const since = Date.now();
         const text =
-          action === 'block' ? texts.accounts.blocked(account.naam) : texts.accounts.deactivated(account.naam);
+          action === 'block' ? texts.accounts.blocked(account.name) : texts.accounts.deactivated(account.name);
         mutation.mutateAsync(account.id).then(
           () => {
             onChanged(text, since);

@@ -11,12 +11,12 @@ type Account = AccountItem;
 export function statusTextIn(texts: AccountTexts['accounts']): (account: Account) => string {
   return (account) => {
     const labels = [
-      ...(account.geblokkeerd ? [texts.statuses.geblokkeerd] : []),
-      ...(account.gedeactiveerd ? [texts.statuses.gedeactiveerd] : []),
+      ...(account.blocked ? [texts.statuses.blocked] : []),
+      ...(account.deactivated ? [texts.statuses.deactivated] : []),
     ];
     if (labels.length > 0) return labels.join(', ');
-    if (account.status === 'uitgenodigd' && account.uitnodiging === 'wachtrij') return texts.invitationQueued;
-    if (account.status === 'uitgenodigd' && account.uitnodiging === 'mislukt') return texts.invitationFailed;
+    if (account.status === 'invited' && account.invitation === 'queued') return texts.invitationQueued;
+    if (account.status === 'invited' && account.invitation === 'failed') return texts.invitationFailed;
     return texts.statuses[account.status];
   };
 }
@@ -39,12 +39,12 @@ export function AccountRow({
   const format = useFormat();
   return (
     <TableRow>
-      <TableCell>{account.naam}</TableCell>
+      <TableCell>{account.name}</TableCell>
       <TableCell>{account.email}</TableCell>
-      <TableCell>{roleLabel(account.rol)}</TableCell>
+      <TableCell>{roleLabel(account.role)}</TableCell>
       <TableCell>{statusTextIn(texts.accounts)(account)}</TableCell>
       <TableCell>
-        {account.laatstIngelogd === null ? texts.accounts.unknownLogin : format.dateTime(account.laatstIngelogd)}
+        {account.lastLoginAt === null ? texts.accounts.unknownLogin : format.dateTime(account.lastLoginAt)}
       </TableCell>
       <TableCell>
         {myId === undefined ? null : (

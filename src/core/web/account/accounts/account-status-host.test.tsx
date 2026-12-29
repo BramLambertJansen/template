@@ -12,24 +12,24 @@ import { AccountsPage } from './accounts-page.tsx';
 // Block and deactivate under a status filter: the row goes away after the refetch, the dialog and the focus must not.
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
-  useSearch: () => ({ status: 'actief' }),
+  useSearch: () => ({ status: 'active' }),
   useNavigate: () => vi.fn(),
 }));
 
 type Account = AccountItem;
 
-function account(id: string, naam: string, geblokkeerd = false): Account {
+function account(id: string, name: string, blocked = false): Account {
   return {
     id,
-    naam,
-    email: `${naam.toLowerCase()}@example.test`,
-    rol: 'user',
-    status: 'actief',
-    aangemaakt: '2026-10-21T08:00:00Z',
-    laatstIngelogd: null,
-    gedeactiveerd: false,
-    geblokkeerd,
-    uitnodiging: null,
+    name,
+    email: `${name.toLowerCase()}@example.test`,
+    role: 'user',
+    status: 'active',
+    createdAt: '2026-10-21T08:00:00Z',
+    lastLoginAt: null,
+    deactivated: false,
+    blocked,
+    invitation: null,
   };
 }
 const ANNA = account('a-1', 'Anna');
@@ -142,7 +142,7 @@ test('unblocking that makes the row disappear puts the focus on the region "Acco
 });
 
 test('activating that makes the last row disappear puts the focus on "Invite account"', async () => {
-  await show([{ ...ANNA, gedeactiveerd: true }], []);
+  await show([{ ...ANNA, deactivated: true }], []);
   await choose(accountTexts.accounts.activate);
   await rowGone();
   await focused('button', accountTexts.accounts.invite);

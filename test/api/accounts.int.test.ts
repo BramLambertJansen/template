@@ -73,7 +73,7 @@ const invited = (value: unknown) => inviteContract.output.parse(value);
 describe('every account route: forbidden roles (spec accounts/AC-7) and admin without MFA', () => {
   const routes: [string, string, unknown][] = [
     ['GET /api/accounts', '/accounts', undefined],
-    ['POST /api/accounts/invite', '/accounts/invite', { naam: 'X', email: 'x@example.test', rol: 'user' }],
+    ['POST /api/accounts/invite', '/accounts/invite', { name: 'X', email: 'x@example.test', role: 'user' }],
     ['POST /api/accounts/:id/reinvite', '/accounts/unknown/reinvite', {}],
   ];
 
@@ -94,7 +94,7 @@ describe('GET /api/accounts', () => {
     const mine = new Set([admin.actor.userId]);
     for (let i = 0; i < 30; i += 1) mine.add((await db.asUser('user', { name: `User ${String(i)}` })).actor.userId);
 
-    const seen: { id: string; aangemaakt: string }[] = [];
+    const seen: { id: string; createdAt: string }[] = [];
     let cursor: string | null = null;
     do {
       const response = await call(
@@ -110,7 +110,7 @@ describe('GET /api/accounts', () => {
 
     expect(new Set(seen.map((item) => item.id)).size).toBe(seen.length);
     expect([...mine].filter((id) => !seen.some((item) => item.id === id))).toStrictEqual([]);
-    const order = seen.map((item) => item.aangemaakt);
+    const order = seen.map((item) => item.createdAt);
     expect(order).toStrictEqual([...order].sort((a, b) => Date.parse(b) - Date.parse(a)));
   });
 
@@ -119,8 +119,8 @@ describe('GET /api/accounts', () => {
     const result = page(await json(await call(admin, '/accounts')));
     const own = result.items.find((item) => item.id === admin.actor.userId);
 
-    expect(own).toMatchObject({ naam: 'Test Admin', rol: 'admin', status: 'uitgenodigd' });
-    expect(Number.isNaN(Date.parse(own?.aangemaakt ?? ''))).toBe(false);
+    expect(own).toMatchObject({ name: 'Test Admin', role: 'admin', status: 'invited' });
+    expect(Number.isNaN(Date.parse(own?.createdAt ?? ''))).toBe(false);
   });
 
   test('a tampered cursor: 400 VALIDATION, no SQL error', async () => {
@@ -137,12 +137,12 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
   test('an admin invites: account with role, status invited, mail with name and link', async () => {
     const admin = await db.asUser('admin');
     const email = uniqueEmail('invited');
-    const response = await call(admin, '/accounts/invite', { naam: 'Nieuwe Collega', email, rol: 'admin' });
+    const response = await call(admin, '/accounts/invite', { name: 'Nieuwe Collega', email, role: 'admin' });
 
     expect(response.status).toBe(200);
     const { id } = invited(await json(response));
     const listed = page(await json(await call(admin, '/accounts'))).items.find((item) => item.id === id);
-    expect(listed).toMatchObject({ naam: 'Nieuwe Collega', rol: 'admin', status: 'uitgenodigd' });
+    expect(listed).toMatchObject({ name: 'Nieuwe Collega', role: 'admin', status: 'invited' });
     // The row is in the test transaction (not committed): the mail the worker would send goes via sendCoreMail.
     await deliverInvitation(auth, id);
     const mail = await latestMailTo(email);
@@ -153,17 +153,17 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
   test('an existing email address (also in different case): 409 ALREADY_EXISTS', async () => {
     const admin = await db.asUser('admin');
     const email = uniqueEmail('duplicate');
-    expect((await call(admin, '/accounts/invite', { naam: 'First', email, rol: 'user' })).status).toBe(200);
+    expect((await call(admin, '/accounts/invite', { name: 'First', email, role: 'user' })).status).toBe(200);
 
-    const again = await call(admin, '/accounts/invite', { naam: 'Second', email: email.toUpperCase(), rol: 'user' });
+    const again = await call(admin, '/accounts/invite', { name: 'Second', email: email.toUpperCase(), role: 'user' });
     expect([again.status, await json(again)]).toMatchObject([409, { code: 'ALREADY_EXISTS' }]);
   });
 
   test.each([
-    ['invalid email address', { naam: 'X', email: 'not-an-address', rol: 'user' }],
-    ['empty name', { naam: '  ', email: 'empty@example.test', rol: 'user' }],
-    ['unknown role', { naam: 'X', email: 'role@example.test', rol: 'boss' }],
-    ['extra field', { naam: 'X', email: 'extra@example.test', rol: 'user', wachtwoord: 'x' }],
+    ['invalid email address', { name: 'X', email: 'not-an-address', role: 'user' }],
+    ['empty name', { name: '  ', email: 'empty@example.test', role: 'user' }],
+    ['unknown role', { name: 'X', email: 'role@example.test', role: 'boss' }],
+    ['extra field', { name: 'X', email: 'extra@example.test', role: 'user', wachtwoord: 'x' }],
   ])('%s: 400 VALIDATION', async (_, body) => {
     const admin = await db.asUser('admin');
     const response = await call(admin, '/accounts/invite', body);
@@ -176,7 +176,7 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
   test('an invited account gets a new mail; the old link no longer works', async () => {
     const admin = await db.asUser('admin');
     const email = uniqueEmail('again');
-    const { id } = invited(await json(await call(admin, '/accounts/invite', { naam: 'Again', email, rol: 'user' })));
+    const { id } = invited(await json(await call(admin, '/accounts/invite', { name: 'Again', email, role: 'user' })));
     await deliverInvitation(auth, id);
     const oldToken = tokenFrom((await latestMailTo(email)).text);
 
@@ -208,7 +208,7 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
 
 // Spec mail-outbox, part C (outbox/AC-29 and outbox/AC-32): the invitation status in the account list, against the
 // real stack with real sessions and committed rows (the test transaction above cannot update the outbox). The route
-// puts a row in the outbox (state "wachtrij"); `verstuurd` and `mislukt` the test sets the way the worker does
+// puts a row in the outbox (state "queued"); `sent` and `failed` the test sets the way the worker does
 // (sent_at, failed_at with a code from the fixed list).
 describe('account list: invitation (outbox/AC-29, outbox/AC-32)', () => {
   const t = createAccountTestApp();
@@ -229,9 +229,9 @@ describe('account list: invitation (outbox/AC-29, outbox/AC-32)', () => {
 
   async function inviteAs(admin: Admin, name: string): Promise<string> {
     const response = await t.call(admin.browser, 'POST /api/accounts/invite', {
-      naam: `Ac29 ${name}`,
+      name: `Ac29 ${name}`,
       email: emailOf(name),
-      rol: 'user',
+      role: 'user',
     });
     expect(response.status).toBe(200);
     return invited(await json(response)).id;
@@ -272,22 +272,22 @@ describe('account list: invitation (outbox/AC-29, outbox/AC-32)', () => {
 
     const items = await listed(admin);
     const byId = new Map(items.map((item) => [item.id, item]));
-    expect(byId.get(queued)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'wachtrij' });
-    expect(byId.get(sent)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'verstuurd' });
-    expect(byId.get(failed)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'mislukt' });
-    expect(byId.get(active.userId)).toMatchObject({ status: 'actief', uitnodiging: null });
-    expect(byId.get(blocked)).toMatchObject({ status: 'geblokkeerd', uitnodiging: null });
+    expect(byId.get(queued)).toMatchObject({ status: 'invited', invitation: 'queued' });
+    expect(byId.get(sent)).toMatchObject({ status: 'invited', invitation: 'sent' });
+    expect(byId.get(failed)).toMatchObject({ status: 'invited', invitation: 'failed' });
+    expect(byId.get(active.userId)).toMatchObject({ status: 'active', invitation: null });
+    expect(byId.get(blocked)).toMatchObject({ status: 'blocked', invitation: null });
   });
 
   test('the newest row decides: after inviting again after a failed invitation the list shows queued again', async () => {
     const admin = await mfaAdmin();
     const id = await inviteAs(admin, 'again');
     await markFailed(id);
-    expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('mislukt');
+    expect((await listed(admin)).find((item) => item.id === id)?.invitation).toBe('failed');
 
     const response = await t.call(admin.browser, `POST /api/accounts/${id}/reinvite`, {});
     expect(response.status).toBe(200);
-    expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('wachtrij');
+    expect((await listed(admin)).find((item) => item.id === id)?.invitation).toBe('queued');
   });
 
   test('outbox/AC-32: a user and an admin without MFA do not get the list, and the refusal does not name the invitation', async () => {
@@ -302,8 +302,8 @@ describe('account list: invitation (outbox/AC-29, outbox/AC-32)', () => {
     const bodies = [await json(forUser), await json(forNoMfa)];
     expect([forUser.status, bodies[0]]).toMatchObject([403, { code: 'FORBIDDEN' }]);
     expect([forNoMfa.status, bodies[1]]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
-    expect(JSON.stringify(bodies)).not.toContain('uitnodiging');
+    expect(JSON.stringify(bodies)).not.toContain('invitation');
     // The admin does see the status (so the refusal does not come from an empty list).
-    expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('wachtrij');
+    expect((await listed(admin)).find((item) => item.id === id)?.invitation).toBe('queued');
   });
 });

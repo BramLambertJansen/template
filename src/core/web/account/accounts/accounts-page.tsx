@@ -191,7 +191,7 @@ function useFilterOptions() {
   const { texts, contracts, roleLabel } = useAccount();
   const roles: readonly SelectOption[] = [
     { value: '', label: texts.accounts.allRoles },
-    ...contracts.roles.names.map((rol) => ({ value: rol, label: roleLabel(rol) })),
+    ...contracts.roles.names.map((role) => ({ value: role, label: roleLabel(role) })),
   ];
   const statuses: readonly SelectOption[] = [
     { value: '', label: texts.accounts.allStatuses },
@@ -216,12 +216,12 @@ function AccountsToolbar({ route }: { route: AccountsSearch }) {
       onQueryChange={list.setQuery}
       filters={[
         {
-          id: 'rol',
+          id: 'role',
           label: texts.accounts.role,
-          value: route.rol ?? '',
+          value: route.role ?? '',
           options: options.roles,
           onChange: (value) => {
-            list.setFilter('rol', value);
+            list.setFilter('role', value);
           },
         },
         {
@@ -251,7 +251,7 @@ export function AccountsPage() {
   // Not typed on a route: core does not know the app's route ids.
   const route = contracts.accountsSearch.web.parse(useSearch({ strict: false }));
   const accounts = useAccounts(route);
-  const filtered = route.q !== undefined || route.rol !== undefined || route.status !== undefined;
+  const filtered = route.q !== undefined || route.role !== undefined || route.status !== undefined;
   const [inviting, setInviting] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const focus = useFocusAfterRowChange(accounts);

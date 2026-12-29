@@ -94,7 +94,7 @@ describe.each([
   });
 
   test.each([
-    ['extra field in the body', 'something', { rol: 'admin' }],
+    ['extra field in the body', 'something', { role: 'admin' }],
     ['an id of more than 200 characters', 'x'.repeat(201), {}],
   ])('%s: 400 VALIDATION', async (_case, id, body) => {
     const admin = await mfaAdmin();
@@ -118,7 +118,7 @@ describe('blocking (AC-11)', () => {
     expect(await t.sessionsOf(user.userId)).toHaveLength(0);
     expect((await user.browser.get('/api/me')).status).toBe(401);
     expect((await second.get('/api/me')).status).toBe(401);
-    expect(await statusOf(admin.browser, user.email)).toBe('geblokkeerd');
+    expect(await statusOf(admin.browser, user.email)).toBe('blocked');
   });
 
   test('the list filters on the blocked status', async () => {
@@ -128,7 +128,7 @@ describe('blocking (AC-11)', () => {
 
     const response = await t.call(
       admin.browser,
-      `GET /api/accounts?status=geblokkeerd&q=${encodeURIComponent(user.email)}`,
+      `GET /api/accounts?status=blocked&q=${encodeURIComponent(user.email)}`,
     );
     const items = accountsListContract.output.parse(await json(response)).items;
     expect(items.map((item) => item.id)).toStrictEqual([user.userId]);
@@ -142,7 +142,7 @@ describe('blocking (AC-11)', () => {
     const second = await t.call(admin.browser, BLOCK(user.userId), {});
 
     expect([first.status, second.status]).toStrictEqual([200, 200]);
-    expect(await statusOf(admin.browser, user.email)).toBe('geblokkeerd');
+    expect(await statusOf(admin.browser, user.email)).toBe('blocked');
   });
 
   test('blocking an invited account: 409 ACCOUNT_INVITED, the status stays Invited', async () => {
@@ -154,7 +154,7 @@ describe('blocking (AC-11)', () => {
     const response = await t.call(admin.browser, BLOCK(userId), {});
 
     expect([response.status, await json(response)]).toMatchObject([409, { code: 'ACCOUNT_INVITED' }]);
-    expect(await statusOf(admin.browser, email)).toBe('uitgenodigd');
+    expect(await statusOf(admin.browser, email)).toBe('invited');
   });
 });
 
@@ -165,7 +165,7 @@ describe('own account (AC-14)', () => {
 
     expect([response.status, await json(response)]).toMatchObject([409, { code: 'OWN_ACCOUNT' }]);
     expect((await admin.browser.get('/api/me')).status).toBe(200);
-    expect(await statusOf(admin.browser, admin.email)).toBe('actief');
+    expect(await statusOf(admin.browser, admin.email)).toBe('active');
   });
 });
 
@@ -181,7 +181,7 @@ describe('unblocking (AC-12)', () => {
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
     const back = await t.signIn(user.email);
     expect((await back.get('/api/me')).status).toBe(200);
-    expect(await statusOf(admin.browser, user.email)).toBe('actief');
+    expect(await statusOf(admin.browser, user.email)).toBe('active');
   });
 
   test('unblocking an active account is no error (idempotent) and changes nothing', async () => {
@@ -191,7 +191,7 @@ describe('unblocking (AC-12)', () => {
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
     expect((await user.browser.get('/api/me')).status).toBe(200);
-    expect(await statusOf(admin.browser, user.email)).toBe('actief');
+    expect(await statusOf(admin.browser, user.email)).toBe('active');
   });
 });
 

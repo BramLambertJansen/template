@@ -24,9 +24,9 @@ import type { DefineAccountRoute } from './me.ts';
 export function createInviteRoute(defineRoute: DefineAccountRoute, contracts: AccountContracts) {
   return defineRoute(contracts.inviteContract, async ({ input, tx, services, afterRollback }) => {
     const { userId } = await services.invitations.invite(
-      { name: input.naam, email: input.email },
+      { name: input.name, email: input.email },
       async (id) => {
-        await tx.execute(sql`select app.assign_role(${id}, ${input.rol})`);
+        await tx.execute(sql`select app.assign_role(${id}, ${input.role})`);
         await tx.execute(sql`select app.audit_account_action('core.account.invite', ${id})`);
         await tx.execute(sql`select app.enqueue_mail('core.invitation', ${id})`);
       },

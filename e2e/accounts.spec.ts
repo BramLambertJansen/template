@@ -138,7 +138,7 @@ test('AC-5 and AC-6 and outbox/AC-27: inviting, mail through the worker within a
   const queuedAt = Date.now();
   const row = page.getByRole('row').filter({ hasText: 'nieuw@template.test' });
   await expect(row).toContainText(roleLabels.user);
-  await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
+  await expect(row).toContainText(copy.accounts.statuses.invited);
 
   // The invitee, in a browser context of its own (no admin session).
   const invitee = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
@@ -157,7 +157,7 @@ test('AC-5 and AC-6 and outbox/AC-27: inviting, mail through the worker within a
 
   await page.reload();
   await expect(page.getByRole('row').filter({ hasText: 'nieuw@template.test' })).toContainText(
-    copy.accounts.statuses.actief,
+    copy.accounts.statuses.active,
   );
   expect([...csp, ...inviteeCsp]).toStrictEqual([]);
 });

@@ -140,34 +140,34 @@ describe('account-lifecycle: independent administration', () => {
     const admin = await mfaAdmin();
     const target = await setup.account('user', 'Lifecycle Combinations');
     const original = await accountFromList(admin.browser, target.email);
-    expect(original).toMatchObject({ status: 'actief', gedeactiveerd: false, geblokkeerd: false });
-    expect(original?.laatstIngelogd).toEqual(expect.any(String));
+    expect(original).toMatchObject({ status: 'active', deactivated: false, blocked: false });
+    expect(original?.lastLoginAt).toEqual(expect.any(String));
 
     await setup.call(admin.browser, deactivate(target.userId), {});
     expect(await accountFromList(admin.browser, target.email)).toMatchObject({
-      status: 'gedeactiveerd',
-      gedeactiveerd: true,
-      geblokkeerd: false,
+      status: 'deactivated',
+      deactivated: true,
+      blocked: false,
     });
     await setup.call(admin.browser, block(target.userId), {});
-    for (const filter of ['gedeactiveerd', 'geblokkeerd']) {
+    for (const filter of ['deactivated', 'blocked']) {
       expect(await accountFromList(admin.browser, target.email, filter)).toMatchObject({
-        gedeactiveerd: true,
-        geblokkeerd: true,
-        laatstIngelogd: original?.laatstIngelogd,
+        deactivated: true,
+        blocked: true,
+        lastLoginAt: original?.lastLoginAt,
       });
     }
     await setup.call(admin.browser, activate(target.userId), {});
     expect(await accountFromList(admin.browser, target.email)).toMatchObject({
-      gedeactiveerd: false,
-      geblokkeerd: true,
+      deactivated: false,
+      blocked: true,
     });
     await expect(setup.signIn(target.email)).rejects.toThrow();
     await setup.call(admin.browser, deactivate(target.userId), {});
     await setup.call(admin.browser, unblock(target.userId), {});
     expect(await accountFromList(admin.browser, target.email)).toMatchObject({
-      gedeactiveerd: true,
-      geblokkeerd: false,
+      deactivated: true,
+      blocked: false,
     });
     await expect(setup.signIn(target.email)).rejects.toThrow();
     await setup.call(admin.browser, activate(target.userId), {});

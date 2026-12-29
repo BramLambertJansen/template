@@ -174,7 +174,7 @@ describe('rate limit (spec rate-limit)', () => {
 
   test('forbidden role on an expensive route: a user on inviting gets FORBIDDEN, then RATE_LIMITED (expensive)', async () => {
     const { browser } = await signedIn('user');
-    const invite = () => browser.post('/api/accounts/invite', { naam: 'X', email: uniqueEmail('never'), rol: 'user' });
+    const invite = () => browser.post('/api/accounts/invite', { name: 'X', email: uniqueEmail('never'), role: 'user' });
     for (let i = 0; i < LIMITS.duur; i += 1) expect(await outcome(await invite())).toStrictEqual([403, 'FORBIDDEN']);
     expect(await outcome(await invite())).toStrictEqual([429, 'RATE_LIMITED']);
     // Another category has its own counter.

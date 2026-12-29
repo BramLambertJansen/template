@@ -13,15 +13,15 @@ type Account = AccountItem;
 
 const ACTIVE: Account = {
   id: 'account-1',
-  naam: 'Anna',
+  name: 'Anna',
   email: 'anna@example.test',
-  rol: 'user',
-  status: 'actief',
-  aangemaakt: '2026-10-21T08:00:00Z',
-  laatstIngelogd: null,
-  gedeactiveerd: false,
-  geblokkeerd: false,
-  uitnodiging: null,
+  role: 'user',
+  status: 'active',
+  createdAt: '2026-10-21T08:00:00Z',
+  lastLoginAt: null,
+  deactivated: false,
+  blocked: false,
+  invitation: null,
 };
 
 afterEach(cleanup);
@@ -56,7 +56,7 @@ describe('separate account measures', () => {
   });
 
   test('with two measures offers both recovery actions separately', () => {
-    const account: Account = { ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true, gedeactiveerd: true };
+    const account: Account = { ...ACTIVE, status: 'blocked', blocked: true, deactivated: true };
     const actions = handlers();
     const items = itemsFor(account, false, actions);
     expect(items.map((item) => item.label)).toStrictEqual([
@@ -69,13 +69,13 @@ describe('separate account measures', () => {
     items[1]?.onSelect();
     expect(actions.activate).toHaveBeenCalledOnce();
     expect(accountStatusText(account)).toBe(
-      `${accountTexts.accounts.statuses.geblokkeerd}, ${accountTexts.accounts.statuses.gedeactiveerd}`,
+      `${accountTexts.accounts.statuses.blocked}, ${accountTexts.accounts.statuses.deactivated}`,
     );
   });
 
   test('deactivating and blocking stay separately available', () => {
-    const blocked: Account = { ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true };
-    const deactivated: Account = { ...ACTIVE, status: 'gedeactiveerd', gedeactiveerd: true };
+    const blocked: Account = { ...ACTIVE, status: 'blocked', blocked: true };
+    const deactivated: Account = { ...ACTIVE, status: 'deactivated', deactivated: true };
     expect(itemsFor(blocked, false, handlers()).map((item) => item.label)).toStrictEqual([
       accountTexts.accounts.unblock,
       accountTexts.accounts.deactivate,
@@ -84,18 +84,18 @@ describe('separate account measures', () => {
       accountTexts.accounts.block,
       accountTexts.accounts.activate,
     ]);
-    expect(accountStatusText(blocked)).toBe(accountTexts.accounts.statuses.geblokkeerd);
-    expect(accountStatusText(deactivated)).toBe(accountTexts.accounts.statuses.gedeactiveerd);
+    expect(accountStatusText(blocked)).toBe(accountTexts.accounts.statuses.blocked);
+    expect(accountStatusText(deactivated)).toBe(accountTexts.accounts.statuses.deactivated);
   });
 
   test('offers no disabling actions for yourself; an invitation offers inviting again and revoking', () => {
     expect(itemsFor(ACTIVE, true, handlers())).toStrictEqual([]);
-    expect(itemsFor({ ...ACTIVE, status: 'uitgenodigd' }, false, handlers()).map((item) => item.label)).toStrictEqual([
+    expect(itemsFor({ ...ACTIVE, status: 'invited' }, false, handlers()).map((item) => item.label)).toStrictEqual([
       accountTexts.accounts.reinvite,
       accountTexts.accounts.revoke,
     ]);
-    expect(accountStatusText(ACTIVE)).toBe(accountTexts.accounts.statuses.actief);
-    expect(accountStatusText({ ...ACTIVE, status: 'uitgenodigd' })).toBe(accountTexts.accounts.statuses.uitgenodigd);
+    expect(accountStatusText(ACTIVE)).toBe(accountTexts.accounts.statuses.active);
+    expect(accountStatusText({ ...ACTIVE, status: 'invited' })).toBe(accountTexts.accounts.statuses.invited);
   });
 });
 
@@ -121,7 +121,7 @@ describe('last login in the account list', () => {
   });
 
   test('shows the time in the Amsterdam time zone', () => {
-    show({ ...ACTIVE, laatstIngelogd: '2026-10-21T08:30:00Z' });
+    show({ ...ACTIVE, lastLoginAt: '2026-10-21T08:30:00Z' });
     expect(screen.getByRole('cell', { name: '21 oktober 2026 om 10:30' })).toBeTruthy();
     expect(screen.queryByText(accountTexts.accounts.unknownLogin)).toBeNull();
   });

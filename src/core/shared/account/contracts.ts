@@ -8,7 +8,7 @@ import { validationTexts as defaultValidationTexts, type ValidationTexts } from 
 
 // The contracts of the account module (ADR 0124): the /me routes and account management (spec accountbeheer). Only
 // GET /me, the list and the invitation depend on the role registry of the app; the other contracts are constants.
-export const STATUSSEN = ['actief', 'uitgenodigd', 'geblokkeerd', 'gedeactiveerd'] as const;
+export const STATUSSEN = ['active', 'invited', 'blocked', 'deactivated'] as const;
 export const ACCOUNT_SORTS = ['newest', 'oldest', 'name-asc', 'name-desc'] as const;
 
 const names = ['me:read', 'me:update', 'app.use', 'accounts:read', 'accounts:invite', 'accounts:manage'] as const;
@@ -231,24 +231,24 @@ type MeOutput = z.ZodObject<
 type AccountItemSchema = z.ZodObject<
   {
     id: z.ZodString;
-    naam: z.ZodString;
+    name: z.ZodString;
     email: z.ZodString;
-    rol: RoleSchema;
+    role: RoleSchema;
     status: z.ZodEnum<{ [Status in (typeof STATUSSEN)[number]]: Status }>;
-    aangemaakt: z.ZodString;
-    laatstIngelogd: z.ZodNullable<z.ZodISODateTime>;
-    gedeactiveerd: z.ZodBoolean;
-    geblokkeerd: z.ZodBoolean;
-    uitnodiging: z.ZodNullable<z.ZodEnum<{ wachtrij: 'wachtrij'; verstuurd: 'verstuurd'; mislukt: 'mislukt' }>>;
+    createdAt: z.ZodString;
+    lastLoginAt: z.ZodNullable<z.ZodISODateTime>;
+    deactivated: z.ZodBoolean;
+    blocked: z.ZodBoolean;
+    invitation: z.ZodNullable<z.ZodEnum<{ queued: 'queued'; sent: 'sent'; failed: 'failed' }>>;
   },
   z.core.$strict
 >;
 
-type InviteInput = z.ZodObject<{ naam: z.ZodString; email: z.ZodEmail; rol: RoleSchema }, z.core.$strict>;
+type InviteInput = z.ZodObject<{ name: z.ZodString; email: z.ZodEmail; role: RoleSchema }, z.core.$strict>;
 
 type AccountsSearch = ListSearch<{
   readonly sorts: typeof ACCOUNT_SORTS;
-  readonly filters: { readonly rol: Roles['names']; readonly status: typeof STATUSSEN };
+  readonly filters: { readonly role: Roles['names']; readonly status: typeof STATUSSEN };
   readonly cursorKeys: Readonly<Record<(typeof ACCOUNT_SORTS)[number], readonly [number, number]>>;
 }>;
 
@@ -331,30 +331,30 @@ function createMe(roles: Roles): Pick<AccountContracts, 'meContract' | 'meOutput
 }
 
 // Search, filter and sort (spec lijstpagina): one schema for the API (strict) and the web route (validateSearch).
-// cursorKeys: the key after the sort is (aangemaakt, id) or (lower(naam), id); lower() can lengthen a character
+// cursorKeys: the key after the sort is (createdAt, id) or (lower(name), id); lower() can lengthen a character
 // (İ → i + U+0307).
 function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract' | 'accountItem' | 'accountsSearch'> {
   const timeKey = [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] as const;
   const nameKey = [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH] as const;
   const accountsSearch = defineListSearch({
     sorts: ACCOUNT_SORTS,
-    filters: { rol: roles.names, status: STATUSSEN },
+    filters: { role: roles.names, status: STATUSSEN },
     cursorKeys: { newest: timeKey, oldest: timeKey, 'name-asc': nameKey, 'name-desc': nameKey },
   });
   const accountItem = z
     .object({
       id: z.string(),
-      naam: z.string(),
+      name: z.string(),
       email: z.string(),
-      rol: z.enum(roles.names),
+      role: z.enum(roles.names),
       status: z.enum(STATUSSEN),
       // ISO 8601 with time zone; display via format.dateTime.
-      aangemaakt: z.string(),
-      laatstIngelogd: z.iso.datetime({ offset: true }).nullable(),
-      gedeactiveerd: z.boolean(),
-      geblokkeerd: z.boolean(),
+      createdAt: z.string(),
+      lastLoginAt: z.iso.datetime({ offset: true }).nullable(),
+      deactivated: z.boolean(),
+      blocked: z.boolean(),
       // Status of the newest invitation mail (spec mail-outbox, part C); null for an account that was not invited.
-      uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable(),
+      invitation: z.enum(['queued', 'sent', 'failed']).nullable(),
     })
     .strict();
   const accountsListContract = defineContract({
@@ -370,9 +370,9 @@ function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract'
 function createInvite(roles: Roles, texts: ValidationTexts): Pick<AccountContracts, 'inviteContract' | 'inviteInput'> {
   const inviteInput = z
     .object({
-      naam: nameField(texts),
+      name: nameField(texts),
       email: z.email(texts.email).max(MAX_EMAIL_LENGTH, texts.maxLength(MAX_EMAIL_LENGTH)),
-      rol: z.enum(roles.names),
+      role: z.enum(roles.names),
     })
     .strict();
   const inviteContract = defineContract({

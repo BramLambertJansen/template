@@ -7,16 +7,26 @@ const { accountItem, accountsListContract, accountsSearch } = createAccountContr
 const api = accountsListContract.input;
 
 test('AC-6: web falls back to the default on invalid values, the API rejects them', () => {
-  expect(accountsSearch.web.parse({ sort: 'nonsense', rol: 'king' })).toStrictEqual({});
+  expect(accountsSearch.web.parse({ sort: 'nonsense', role: 'king' })).toStrictEqual({});
   expect(api.safeParse({ sort: 'nonsense' }).success).toBe(false);
-  expect(api.safeParse({ rol: 'king' }).success).toBe(false);
+  expect(api.safeParse({ role: 'king' }).success).toBe(false);
+});
+
+test('the web schema drops the old filter rol', () => {
+  expect(accountsSearch.web.parse({ role: 'admin' })).toStrictEqual({ role: 'admin' });
+  expect(accountsSearch.web.parse({ rol: 'admin' })).toStrictEqual({});
+});
+
+test('the web schema drops an old status value', () => {
+  expect(accountsSearch.web.parse({ status: 'active' })).toStrictEqual({ status: 'active' });
+  expect(accountsSearch.web.parse({ status: 'actief' })).toStrictEqual({});
 });
 
 test('the API accepts q, filters, sorting and cursor; sort has a default', () => {
-  expect(api.parse({ q: ' ada ', rol: 'admin', status: 'actief', sort: 'name-asc', cursor: 'x' })).toStrictEqual({
+  expect(api.parse({ q: ' ada ', role: 'admin', status: 'active', sort: 'name-asc', cursor: 'x' })).toStrictEqual({
     q: 'ada',
-    rol: 'admin',
-    status: 'actief',
+    role: 'admin',
+    status: 'active',
     sort: 'name-asc',
     cursor: 'x',
   });
@@ -48,43 +58,43 @@ describe.each([
   });
 });
 
-test('the status geblokkeerd is a valid status in the list, the filter and the item', () => {
-  expect(STATUSSEN).toContain('geblokkeerd');
-  expect(api.parse({ status: 'geblokkeerd' })).toStrictEqual({ status: 'geblokkeerd', sort: 'newest' });
+test('the status blocked is a valid status in the list, the filter and the item', () => {
+  expect(STATUSSEN).toContain('blocked');
+  expect(api.parse({ status: 'blocked' })).toStrictEqual({ status: 'blocked', sort: 'newest' });
   const item = {
     id: 'a',
-    naam: 'A',
+    name: 'A',
     email: 'a@x.test',
-    rol: 'user',
-    status: 'geblokkeerd',
-    aangemaakt: '2026-10-12T10:00:00Z',
-    laatstIngelogd: null,
-    gedeactiveerd: false,
-    geblokkeerd: true,
-    uitnodiging: null,
+    role: 'user',
+    status: 'blocked',
+    createdAt: '2026-10-12T10:00:00Z',
+    lastLoginAt: null,
+    deactivated: false,
+    blocked: true,
+    invitation: null,
   };
   expect(accountItem.safeParse(item).success).toBe(true);
 });
 
-// Spec mail-outbox, outbox/AC-29 (reason for the change above: the item gets the mandatory field `uitnodiging`).
-describe('accountItem.uitnodiging (outbox/AC-29)', () => {
+// Spec mail-outbox, outbox/AC-29 (reason for the change above: the item gets the mandatory field `invitation`).
+describe('accountItem.invitation (outbox/AC-29)', () => {
   const base = {
     id: 'a',
-    naam: 'A',
+    name: 'A',
     email: 'a@x.test',
-    rol: 'user',
-    status: 'uitgenodigd',
-    aangemaakt: '2026-10-12T10:00:00Z',
-    laatstIngelogd: null,
-    gedeactiveerd: false,
-    geblokkeerd: false,
+    role: 'user',
+    status: 'invited',
+    createdAt: '2026-10-12T10:00:00Z',
+    lastLoginAt: null,
+    deactivated: false,
+    blocked: false,
   };
 
-  test.each(['wachtrij', 'verstuurd', 'mislukt', null])('%s is a valid value', (uitnodiging) => {
-    expect(accountItem.safeParse({ ...base, uitnodiging }).success).toBe(true);
+  test.each(['queued', 'sent', 'failed', null])('%s is a valid value', (invitation) => {
+    expect(accountItem.safeParse({ ...base, invitation }).success).toBe(true);
   });
 
   test('the item stays strict: an extra field is rejected', () => {
-    expect(accountItem.safeParse({ ...base, uitnodiging: null, extra: 1 }).success).toBe(false);
+    expect(accountItem.safeParse({ ...base, invitation: null, extra: 1 }).success).toBe(false);
   });
 });

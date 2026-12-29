@@ -36,15 +36,15 @@ afterEach(() => {
 const ADMIN = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'admin', twoFactor: true };
 const ACCOUNT = {
   id: 'u1',
-  naam: 'Anna',
+  name: 'Anna',
   email: 'anna@example.test',
-  rol: 'user',
-  status: 'actief',
-  aangemaakt: '2026-10-21T08:00:00Z',
-  laatstIngelogd: null,
-  gedeactiveerd: false,
-  geblokkeerd: false,
-  uitnodiging: null,
+  role: 'user',
+  status: 'active',
+  createdAt: '2026-10-21T08:00:00Z',
+  lastLoginAt: null,
+  deactivated: false,
+  blocked: false,
+  invitation: null,
 };
 
 /** Every plain text in a set, at any depth; text functions are left out. */
@@ -128,7 +128,7 @@ describe('ui-language/AC-7: with APP_LANGUAGE nl the screens show the Dutch sets
     show(accountPaths.accounts);
 
     await heading(1, texts.accounts.title);
-    expect(await screen.findByRole('cell', { name: texts.accounts.statuses.actief })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: texts.accounts.statuses.active })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: texts.accounts.name })).toBeTruthy();
     expect(screen.getByRole('button', { name: texts.accounts.invite })).toBeTruthy();
     // The menu of the layout, a text of the app.

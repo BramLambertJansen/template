@@ -143,6 +143,9 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `bijhalen main` / `volg` / `terug` | `sync main` / `follow` / `back` |
 | metric names `eigenaarberichten`, `beurten`, `prompts` | `ownerMessages`, `turns`, `permissionRequests` |
 | `me` contract fields `naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`, `huidig` | `name`, `role`, `twoFactor`, `device`, `createdAt`, `lastActiveAt`, `current` |
+| account list and invitation fields `naam`, `rol`, `aangemaakt`, `laatstIngelogd`, `gedeactiveerd`, `geblokkeerd`, `uitnodiging` | `name`, `role`, `createdAt`, `lastLoginAt`, `deactivated`, `blocked`, `invitation` |
+| account status `actief`, `uitgenodigd`, `geblokkeerd`, `gedeactiveerd` | `active`, `invited`, `blocked`, `deactivated` |
+| invitation status `wachtrij`, `verstuurd`, `mislukt` | `queued`, `sent`, `failed` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
 | changelog fragment key `soort:` | `kind:` |

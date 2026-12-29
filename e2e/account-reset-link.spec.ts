@@ -46,7 +46,7 @@ test('accounts/AC-16 and outbox/AC-44: sending a reset link, notice "is ready to
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
   const row = await rowOf(page, user);
-  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row).toContainText(copy.accounts.statuses.active);
 
   await actionsOf(row, 'Rita Reset').click();
   // Spec privacy, part C: `Verwijderen` is the last action on every account except one's own.

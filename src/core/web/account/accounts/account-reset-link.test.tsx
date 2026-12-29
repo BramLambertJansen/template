@@ -20,15 +20,15 @@ type Account = AccountItem;
 
 const ACTIVE: Account = {
   id: 'account-1',
-  naam: 'Anna',
+  name: 'Anna',
   email: 'anna@example.test',
-  rol: 'user',
-  status: 'actief',
-  aangemaakt: '2026-10-21T08:00:00Z',
-  laatstIngelogd: null,
-  gedeactiveerd: false,
-  geblokkeerd: false,
-  uitnodiging: null,
+  role: 'user',
+  status: 'active',
+  createdAt: '2026-10-21T08:00:00Z',
+  lastLoginAt: null,
+  deactivated: false,
+  blocked: false,
+  invitation: null,
 };
 
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');

@@ -49,9 +49,9 @@ function show() {
     if (init.method === 'POST' || url.includes('cursor=')) return held();
     if (url.startsWith('/api/me'))
       return json(200, { id: 'admin-1', name: 'Admin', email: 'admin@x.test', role: 'admin', twoFactor: true });
-    const bert = { id: 'b-1', naam: 'Bert', email: 'bert@x.test', rol: 'user', status: 'actief' };
-    const rest = { aangemaakt: '2026-10-21T08:00:00Z', laatstIngelogd: null, uitnodiging: null };
-    return json(200, { items: [{ ...bert, ...rest, gedeactiveerd: false, geblokkeerd: false }], nextCursor: 'c2' });
+    const bert = { id: 'b-1', name: 'Bert', email: 'bert@x.test', role: 'user', status: 'active' };
+    const rest = { createdAt: '2026-10-21T08:00:00Z', lastLoginAt: null, invitation: null };
+    return json(200, { items: [{ ...bert, ...rest, deactivated: false, blocked: false }], nextCursor: 'c2' });
   });
   render(
     <ErrorTextsProvider texts={errorTexts}>

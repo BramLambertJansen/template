@@ -11,8 +11,8 @@ mail server; neither does the job's log.
 
 For an invited account the account list shows "Uitgenodigd · mail mislukt" if the last invitation has failed for good,
 and "Uitgenodigd · mail in de wachtrij" as long as it is still in the queue (spec mail-outbox, part C). The list reads the column
-`invitation` of `app.accounts` (`queued`, `sent`, `failed`) and shows it as `uitnodiging` (`wachtrij`, `verstuurd`, `mislukt`);
-with `verstuurd` or no row it shows only "Uitgenodigd". The list does not refresh by itself.
+`invitation` of `app.accounts` (`queued`, `sent`, `failed`);
+with `sent` or no row it shows only "Uitgenodigd". The list does not refresh by itself.
 
 In the database (as the owner of the migrations) the cause is in `last_error` of the user's newest `core.invitation` row:
 `select attempts, send_after, sent_at, failed_at, last_error from app.mail_outbox where user_id = '<id>' order by

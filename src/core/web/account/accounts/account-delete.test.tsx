@@ -21,15 +21,15 @@ type Account = AccountItem;
 
 const ACTIVE: Account = {
   id: 'actief-1',
-  naam: 'Anna',
+  name: 'Anna',
   email: 'anna@example.test',
-  rol: 'user',
-  status: 'actief',
-  aangemaakt: '2026-10-21T08:00:00Z',
-  laatstIngelogd: null,
-  gedeactiveerd: false,
-  geblokkeerd: false,
-  uitnodiging: null,
+  role: 'user',
+  status: 'active',
+  createdAt: '2026-10-21T08:00:00Z',
+  lastLoginAt: null,
+  deactivated: false,
+  blocked: false,
+  invitation: null,
 };
 
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
@@ -112,10 +112,8 @@ describe('privacy/AC-18: "Delete" in the menu', () => {
       itemsFor(account, isOwn, handlers(vi.fn())).map((item) => item.label);
 
     expect(labels(ACTIVE, false).at(-1)).toBe(accountTexts.accounts.delete);
-    expect(labels({ ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true }, false).at(-1)).toBe(
-      accountTexts.accounts.delete,
-    );
-    expect(labels({ ...ACTIVE, status: 'uitgenodigd' }, false)).toStrictEqual([
+    expect(labels({ ...ACTIVE, status: 'blocked', blocked: true }, false).at(-1)).toBe(accountTexts.accounts.delete);
+    expect(labels({ ...ACTIVE, status: 'invited' }, false)).toStrictEqual([
       accountTexts.accounts.reinvite,
       accountTexts.accounts.revoke,
       accountTexts.accounts.delete,

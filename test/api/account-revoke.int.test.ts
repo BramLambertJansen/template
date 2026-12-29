@@ -29,7 +29,7 @@ async function mfaAdmin(name = 'Admin') {
 // An invitation via the route (role and outbox row as in production); the mail goes after a round of the worker (spec
 // mail-outbox, part B), with the token from the mail.
 async function invited(admin: Browser, email = uniqueEmail('revoke')) {
-  const response = await t.call(admin, INVITE, { naam: 'Not Yet Active', email, rol: 'user' });
+  const response = await t.call(admin, INVITE, { name: 'Not Yet Active', email, role: 'user' });
   expect(response.status).toBe(200);
   const { id } = inviteContract.output.parse(await json(response));
   await deliverQueued(t.auth, id);
@@ -110,7 +110,7 @@ describe('DELETE /api/accounts/:id/invitation: permissions and input (spec accou
     const response = await t.call(user.browser, REVOKE(target.id), {});
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'FORBIDDEN' }]);
-    expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
+    expect((await listed(admin.browser, target.email))?.status).toBe('invited');
     expect(await tokenRows(target.token)).toBe(1);
   });
 
@@ -122,13 +122,13 @@ describe('DELETE /api/accounts/:id/invitation: permissions and input (spec accou
     const response = await t.call(zonderMfa.browser, REVOKE(target.id), {});
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
-    expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
+    expect((await listed(admin.browser, target.email))?.status).toBe('invited');
     expect(await tokenRows(target.token)).toBe(1);
   });
 
   test.each([
     // DELETE ignores the body (create-app.ts), so the extra field goes along as a query; .strict() refuses it.
-    ['extra field in the query', `${REVOKE('something')}?rol=admin`],
+    ['extra field in the query', `${REVOKE('something')}?role=admin`],
     ['an id of more than 200 characters', REVOKE('x'.repeat(201))],
   ])('accounts/AC-15: %s: 400 VALIDATION, before the handler', async (_case, request) => {
     const admin = await mfaAdmin();
@@ -142,7 +142,7 @@ describe('revoking (accounts/AC-15)', () => {
   test('the account disappears from the list, the link gives a 400 (INVITATION_INVALID in the web), the same address can be invited again', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
-    expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
+    expect((await listed(admin.browser, target.email))?.status).toBe('invited');
 
     const response = await t.call(admin.browser, REVOKE(target.id), {});
 
@@ -153,13 +153,13 @@ describe('revoking (accounts/AC-15)', () => {
     expect((await accept(target.token)).status).toBe(400);
 
     const mailsBefore = await mailCountNow(target.email);
-    const again = await t.call(admin.browser, INVITE, { naam: 'Again', email: target.email, rol: 'user' });
+    const again = await t.call(admin.browser, INVITE, { name: 'Again', email: target.email, role: 'user' });
     expect(again.status).toBe(200);
     const againId = inviteContract.output.parse(await json(again)).id;
     expect(againId).not.toBe(target.id);
     await deliverQueued(t.auth, againId);
     await expect.poll(() => mailCountNow(target.email)).toBe(mailsBefore + 1);
-    expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
+    expect((await listed(admin.browser, target.email))?.status).toBe('invited');
   });
 
   test('the role assignment of the account is deleted along with it (cascade on user_roles)', async () => {
@@ -228,7 +228,7 @@ describe('revoking an account that is not invited (RLS safety net, edge cases)',
 
     expect([response.status, await json(response)]).toMatchObject([409, { code: 'ALREADY_ACTIVE' }]);
     expect(await userExists(user.userId)).toBe(true);
-    expect((await listed(admin.browser, user.email))?.status).toBe('geblokkeerd');
+    expect((await listed(admin.browser, user.email))?.status).toBe('blocked');
   });
 
   test('deactivated: 409 ALREADY_ACTIVE, the account keeps existing', async () => {
