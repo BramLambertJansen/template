@@ -88,4 +88,33 @@ describe('english-conversion-names/AC-11: what keeps its name is not red', () =>
     });
     expect(run.status, run.output).toBe(0);
   });
+
+  test.each(['scripts/kit/merge-door.mjs', 'scripts/kit/norm-table.mjs'])(
+    'english-conversion-names/AC-11: %s holds an English word that reads as Dutch',
+    (file) => {
+      const run = added(file);
+      expect(run.status, run.output).toBe(0);
+    },
+  );
+
+  test('english-conversion-names/AC-11: an English name in a Dutch directory that is on the base', () => {
+    const run = check({ base: { 'src/lijst/index.ts': CODE }, head: { write: { 'src/lijst/view.ts': CODE } } });
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
+describe('english-conversion-names/AC-11: a new Dutch name beside names that are on the base', () => {
+  test('english-conversion-names/AC-11: a Dutch name in a Dutch directory that is on the base', () => {
+    const run = check({ base: { 'src/lijst/index.ts': CODE }, head: { write: { 'src/lijst/overzicht.ts': CODE } } });
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain('src/lijst/overzicht.ts');
+  });
+
+  // D3 keeps the names of committed migrations; a migration that the branch adds is a new name.
+  test('english-conversion-names/AC-11: a new migration file', () => {
+    const file = 'db/migrations/20260101000000_nieuwe_lijst.sql';
+    const run = check({ base: {}, head: { write: { [file]: '-- migrate:up\n' } } });
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(file);
+  });
 });

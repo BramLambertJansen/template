@@ -651,8 +651,8 @@ Deel H — GitHub text
   `Takeover:`, `Fallback:`), mixed with Dutch headings, and the English toolchain issue title, when
   `leerpunt-check.mjs` (missing, order, empty and option checks on the canonical headings), `leerpunt.mjs` and
   `check-toolchain.mjs` read them, then each gives the same result as the Dutch form; a heading in both forms is an
-  error with `issue #<n>: heading "### <dutch>" and "### <english>" both present`; labels are read and written in Dutch
-  only (D20), and the scripts keep writing the Dutch title. Test: `test/scripts/expand-github.test.ts`
+  error with `issue #<n>: heading "### <dutch>" and "### <english>" both present`; labels are written in
+  Dutch and read under both names since phase 8 (english-conversion-names, rule 5), and the scripts keep writing the Dutch title. Test: `test/scripts/expand-github.test.ts`
 - **english-conversion-expand/AC-23** — Given the frozen fixtures of Integration (merged PR bodies with `## Leerpunt` and
   owner comments read from GitHub), when they are copied with `g2Copy` for the deel H concepts and read again, then the
   results equal those of the frozen originals. Test: `test/scripts/expand-github.test.ts`

@@ -9,8 +9,8 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { isLessonTarget, judgeClosing, maintenanceRepo, toCheck } from '../../scripts/kit/leerpunt-check.mjs';
-import { prepareApp, routesFor, issue as kitIssue, run, text, type App } from '../support/app-lesson-app.ts';
-import { BODY as APP_BODY, TITLE as APP_TITLE } from '../support/app-lesson-form.ts';
+import { LIST, prepareApp, routesFor, issue as kitIssue, run, text, type App } from '../support/app-lesson-app.ts';
+import { BODY as APP_BODY, bodyOf, SECTIONS, TITLE as APP_TITLE, withValue } from '../support/app-lesson-form.ts';
 import { commit, git, removeFixtures, REPOSITORY, write } from '../support/github-route-fixture.ts';
 import { ghCalls, scriptEnv, scriptFixture, searchRoute, type Route } from '../support/github-route-stub.ts';
 import { GIT_ENV } from '../support/git-env.ts';
@@ -210,6 +210,13 @@ describe.each(KINDS)('english-conversion-names/AC-9: the $kind label and comment
       expect(after.labels).toContain(label);
     },
   );
+
+  test.each(LABELS)('english-conversion-names/AC-9: %s with both companion names keeps one', (label) => {
+    const after = check({ labels: [label, ...names], ...on });
+
+    expect(present(after.labels)).toHaveLength(1);
+    expect(after.labels).toContain(label);
+  });
 
   test.each(LABELS)('english-conversion-names/AC-9: %s loses the companion under both names', (label) => {
     const after = check({ labels: [label, ...names], ...off });
@@ -421,5 +428,15 @@ describe('english-conversion-names/AC-9: the lesson command of an app', () => {
         lists.some((call) => call.query['labels'] === undefined || call.query['labels'] === label),
         `${label}: ${JSON.stringify(lists.map((call) => call.query))}`,
       ).toBe(true);
+  });
+
+  test.each(LABELS)('english-conversion-names/AC-9: finds a duplicate that only the %s list holds', async (label) => {
+    const match = { number: 42, body: bodyOf(withValue('Source', '- signal: Check+Kit; the check; once', SECTIONS)) };
+    const routes = { ...routesFor(APP_TITLE), [`${LIST}&labels=${label}`]: { body: [match] } };
+    const ran = await run(app, ['create', text(app, `${APP_TITLE}\n`), text(app, APP_BODY), NO], { routes });
+
+    expect(ran.status).not.toBe(0);
+    expect(ran.stderr).toContain('#42 is open for this signal');
+    expect(ran.calls.filter((call) => call.method === 'POST')).toStrictEqual([]);
   });
 });

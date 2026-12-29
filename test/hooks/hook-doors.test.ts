@@ -130,7 +130,13 @@ describe.each(WAYS)('english-conversion-names/AC-7: the same hook under both nam
   test.each([
     { name: 'a payload that is no JSON', args: ['post-edit'], input: '{', env: {}, status: 2 },
     { name: 'an unknown event', args: ['toolchain-repairs'], input: '{}', env: {}, status: 0 },
-    { name: 'toolchain-herstel outside the cloud', args: ['toolchain-herstel'], input: '{}', env: {}, status: 0 },
+    {
+      name: 'toolchain-herstel outside the cloud, silent like an unknown event',
+      args: ['toolchain-herstel'],
+      input: '{}',
+      env: {},
+      status: 0,
+    },
   ])('english-conversion-names/AC-7: workflow, $name', ({ args, input, env, status }) => {
     const result = both('werkstraat', 'workflow', { args, input, env });
 

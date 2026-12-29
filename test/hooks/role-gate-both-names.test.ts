@@ -139,8 +139,7 @@ const renamedCase = (row: Case): Case => ({
 });
 
 /** Every role and variant in which the old and the new name get another verdict. */
-function deviations(row: Case, variants: typeof VARIANTS): string[] {
-  const next = renamedCase(row);
+function deviations(row: Case, variants: typeof VARIANTS, next = renamedCase(row)): string[] {
   return variants.flatMap((variant) =>
     ROLES.flatMap((role) => {
       const old = outcome(variant.make(row.command), role, row);
@@ -190,6 +189,30 @@ describe('english-conversion-names/AC-5: the new name gets the verdict of the ol
       BEHIND.map((tail) => ({ name: tail, make: (b: string) => `${b}${tail}` })),
     );
     expect(found.slice(0, 20), `${String(found.length)} deviations`).toEqual([]);
+  });
+});
+
+// Rows that the list of renames cannot derive: an English flag beside its old one, and the wildcard form of a hook file.
+const FLAG_PAIRS = [
+  { old: 'pnpm leespad --basis main', next: 'pnpm reading-path --base main' },
+  { old: 'node scripts/kit/feiten.mjs --alle', next: 'node scripts/kit/facts.mjs --all' },
+];
+const WILDCARD_PAIR = {
+  old: 'node rails/hooks/werk?traat.mjs subagent-stop',
+  next: 'node rails/hooks/work?low.mjs subagent-stop',
+};
+
+describe('english-conversion-names/AC-5: the new form of a command gets the verdict of the old form', () => {
+  test.each(FLAG_PAIRS)('english-conversion-names/AC-5: the reviewer may run $next', ({ old, next }) => {
+    expect(outcome(old, 'reviewer', { command: old })).toBe('door');
+    expect(outcome(next, 'reviewer', { command: next })).toBe('door');
+    expect(deviations({ command: old }, VARIANTS, { command: next }).slice(0, 20)).toEqual([]);
+  });
+
+  test('english-conversion-names/AC-5: a wildcard that names the new stop hook is judged like the old one', () => {
+    const { old, next } = WILDCARD_PAIR;
+    expect(ROLES.filter((role) => outcome(old, role, { command: old }) !== 'door')).not.toEqual([]);
+    expect(deviations({ command: old }, VARIANTS, { command: next }).slice(0, 20)).toEqual([]);
   });
 });
 
@@ -246,7 +269,10 @@ const CORPUS = PATH_CORPUS.filter(holdsOldName);
 
 describe('english-conversion-names/AC-5: the rows of the path corpus with an old name', () => {
   test('english-conversion-names/AC-5: the corpus holds such a row', () => {
-    expect(CORPUS.length).toBeGreaterThan(0);
+    expect(CORPUS.map((row) => row.command)).toStrictEqual([
+      "pnpm meting --branch '$(touch x)'",
+      "sed -i 's/a/b/' docs/nieuwe-app.md",
+    ]);
   });
 
   test.each(CORPUS.map((row) => [row.command, row] as const))('english-conversion-names/AC-5: %s', (_name, row) => {

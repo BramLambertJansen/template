@@ -168,7 +168,9 @@ describe('english-conversion-names/AC-3: rename-paths moves the files and makes 
 
   test('english-conversion-names/AC-3: a file with both names of an entry is listed', () => {
     done();
-    expect(run.output).toContain('docs/both.md');
+    expect(run.output.split('\n')).toContain(
+      'both names, left as they are: docs/both.md: RAILS_ANKER and RAILS_ANCHOR',
+    );
   });
 
   test('english-conversion-names/AC-3: the result passes check:invariance as a paths commit', () => {
@@ -213,6 +215,18 @@ describe('english-conversion-names/AC-3: nothing is written', () => {
     const run = runTool(dir, [moveKennel]);
     expect(run.status, run.output).toBe(1);
     expect(run.output).toContain('scripts/kit/cage.mjs');
+    expect(dirty(dir)).toBe('');
+  });
+
+  // The tool reads `"scripts": {}` up to the next closing line and takes the key under `config` for a script; the check
+  // counts the braces and does not.
+  test('english-conversion-names/AC-3: when the proof refuses what the tool matched', () => {
+    const metrics: RenameEntry = { kind: 'pnpm-script', old: 'meting', new: 'metrics', state: 'planned' };
+    const manifest = lines('{', '  "scripts": {},', '  "config": {', '    "meting": 1', '  }', '}');
+    const dir = repository({ ...files, 'package.json': manifest }, [moveKennel, metrics]);
+    const run = runTool(dir, [moveKennel, metrics]);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain('rename-paths: package.json: line 4: not a permitted replacement');
     expect(dirty(dir)).toBe('');
   });
 

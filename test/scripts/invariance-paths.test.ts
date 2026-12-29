@@ -41,6 +41,7 @@ const MAP: RenameEntry[] = [
   file('src/c/oud.ts', 'src/c/other.ts'),
   // A move to a directory that has files of its own.
   file('src/schil/use.ts', 'src/shell/use.ts'),
+  file('test/kooi.test.ts', 'test/cage.test.ts'),
   script('meting', 'metrics'),
   script('issue:leerpunt', 'issue:lesson'),
   script('check:catalogus', 'check:catalog'),
@@ -319,13 +320,20 @@ const RED: [string, string, Scenario][] = [
   [
     'an import with a permitted text that resolved to a file that is not moved',
     'src/b/use.ts',
+    among({ 'src/b/kooi.mjs': TARGET }, edit('src/b/use.ts', ["import './kooi.mjs';"], ["import './cage.mjs';"])),
+  ],
+  [
+    'an import that changes while its target is not moved',
+    'rails/hooks/entry.mjs',
     among(
-      {
-        'src/a/oud.ts': TARGET,
-        'src/b/oud.ts': TARGET,
-      },
-      edit('src/b/use.ts', ["import './oud.ts';"], ["import './new.ts';"]),
+      { 'rails/hooks/lib/rolhek.mjs': TARGET },
+      edit('rails/hooks/entry.mjs', ["import './lib/rolhek.mjs';"], ["import './lib/role-gate.mjs';"]),
     ),
+  ],
+  [
+    'a link that changes while its target is not moved',
+    'docs/index.md',
+    among({ 'docs/gouden-pad.md': '# Path\n' }, edit('docs/index.md', ['[a](gouden-pad.md)'], ['[a](golden-path.md)'])),
   ],
   [
     'an unchanged import in a file that moves, which then names another file',
@@ -450,9 +458,13 @@ const RED: [string, string, Scenario][] = [
   ],
   ['an environment name with a letter behind it', 'docs/a.md', edit('docs/a.md', ['RAILS_ANKERS'], ['RAILS_ANCHORS'])],
   [
-    'another order of imports',
+    'another order of imports beside a permitted replacement',
     'src/x.mjs',
-    edit('src/x.mjs', ["import './a.mjs';", "import './b.mjs';"], ["import './b.mjs';", "import './a.mjs';"]),
+    edit(
+      'src/x.mjs',
+      ["import './a.mjs';", "import './b.mjs';", "export const p = 'scripts/kit/kooi.mjs';"],
+      ["import './b.mjs';", "import './a.mjs';", "export const p = 'scripts/kit/cage.mjs';"],
+    ),
   ],
   [
     'a short flag that becomes a long one',
@@ -460,9 +472,13 @@ const RED: [string, string, Scenario][] = [
     edit('run.sh', ['#!/bin/sh', 'node scripts/kit/kooi.mjs -x'], ['#!/bin/sh', 'node scripts/kit/cage.mjs --x']),
   ],
   [
-    'other spaces inside a string',
+    'other spaces inside a string beside a permitted replacement',
     'src/x.mjs',
-    edit('src/x.mjs', ["export const t = 'one two';"], ["export const t = 'one  two';"]),
+    edit(
+      'src/x.mjs',
+      ["export const p = 'scripts/kit/kooi.mjs';", "export const t = 'one two';"],
+      ["export const p = 'scripts/kit/cage.mjs';", "export const t = 'one  two';"],
+    ),
   ],
   [
     'a path in the prose of an ADR',
@@ -472,14 +488,70 @@ const RED: [string, string, Scenario][] = [
   [
     'the label of a link in an ADR',
     'docs/template/adr/0001-x.md',
-    among(
-      { 'scripts/kit/kooi.mjs': TARGET },
-      edit(
-        'docs/template/adr/0001-x.md',
-        ['[scripts/kit/kooi.mjs](../../../scripts/kit/kooi.mjs)'],
-        ['[scripts/kit/cage.mjs](../../../scripts/kit/cage.mjs)'],
-      ),
+    {
+      base: {
+        'scripts/kit/kooi.mjs': TARGET,
+        'docs/template/adr/0001-x.md': lines('[scripts/kit/kooi.mjs](../../../scripts/kit/kooi.mjs)'),
+      },
+      change: {
+        move: [['scripts/kit/kooi.mjs', 'scripts/kit/cage.mjs']],
+        write: { 'docs/template/adr/0001-x.md': lines('[scripts/kit/cage.mjs](../../../scripts/kit/cage.mjs)') },
+      },
+    },
+  ],
+  [
+    'a path in the prose of a plan',
+    'docs/plans/p.md',
+    edit('docs/plans/p.md', ['We added scripts/kit/kooi.mjs.'], ['We added scripts/kit/cage.mjs.']),
+  ],
+  [
+    'a script name in the prose of an ADR',
+    'docs/template/adr/0001-x.md',
+    edit('docs/template/adr/0001-x.md', ['Run pnpm meting.'], ['Run pnpm metrics.']),
+  ],
+  [
+    'an environment name in the prose of an ADR',
+    'docs/template/adr/0001-x.md',
+    edit('docs/template/adr/0001-x.md', ['The loader sets RAILS_ANKER.'], ['The loader sets RAILS_ANCHOR.']),
+  ],
+  [
+    'a script name with a colon as a key of a JSON file',
+    'data.json',
+    edit('data.json', ['{ "check:catalogus": 1 }'], ['{ "check:catalog": 1 }']),
+  ],
+  [
+    'a script name with a colon as a string in a JSON file',
+    'data.json',
+    edit('data.json', ['{ "name": "issue:leerpunt" }'], ['{ "name": "issue:lesson" }']),
+  ],
+  [
+    'a script name with a colon as a key of a YAML file',
+    'ci.yml',
+    edit('ci.yml', ["'check:catalogus': 1"], ["'check:catalog': 1"]),
+  ],
+  [
+    'a script name with a colon as a string in a YAML file',
+    'ci.yml',
+    edit('ci.yml', ["name: 'issue:leerpunt'"], ["name: 'issue:lesson'"]),
+  ],
+  [
+    'an old code name in a fenced block',
+    'docs/template/specs/one.md',
+    edit(
+      'docs/template/specs/one.md',
+      ['```ts', 'const aantalRegels = 1;', '```'],
+      ['```ts', 'const lineCount = 1;', '```'],
     ),
+  ],
+  [
+    'an old code name as a flag in a code span',
+    'docs/template/specs/one.md',
+    edit('docs/template/specs/one.md', ['`--aantalRegels`'], ['`--lineCount`']),
+  ],
+  [
+    'an old code name as part of a longer word in a code span',
+    'docs/template/specs/one.md',
+    edit('docs/template/specs/one.md', ['`max-aantalRegels`'], ['`max-lineCount`']),
   ],
   [
     'another change in .kit/floor.json',
@@ -504,6 +576,18 @@ describe('english-conversion-names/AC-2: a paths commit with any other differenc
     const result = paths(scenario);
     expect(result.status, result.output).toBe(1);
     expect(result.output).toContain(`${result.sha} ${named} `);
+  });
+
+  test('english-conversion-names/AC-2: a test file that moves and loses a case is red by its inventory', () => {
+    const result = paths({
+      base: { 'test/kooi.test.ts': lines("test('a', () => {});", "test('b', () => {});") },
+      change: {
+        move: [['test/kooi.test.ts', 'test/cage.test.ts']],
+        write: { 'test/cage.test.ts': lines("test('a', () => {});") },
+      },
+    });
+    expect(result.status, result.output).toBe(1);
+    expect(result.output).toContain(`${result.sha} test/cage.test.ts A2: tests: 2 -> 1`);
   });
 
   test('english-conversion-names/AC-2: a removed test is red', () => {
@@ -550,9 +634,14 @@ describe('english-conversion-names/AC-4: the entries come from the merge-base wi
 
   test('english-conversion-names/AC-4: an entry added in the same commit as the move does not count', () => {
     const dir = unmapped();
-    commit(dir, { ...MOVE, write: { '.kit/rename-map.json': mapText([ENTRY]) } }, 'Invariance: paths: rename');
+    const sha = commit(
+      dir,
+      { ...MOVE, write: { '.kit/rename-map.json': mapText([ENTRY]) } },
+      'Invariance: paths: rename',
+    );
     const run = runCli(dir, rangeFromBase(dir));
     expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${sha} scripts/kit/cage.mjs paths: not a pure mapped rename`);
   });
 
   test('english-conversion-names/AC-4: an entry that origin/main got after the merge-base does not count', () => {
