@@ -124,6 +124,29 @@ const FORMAT1_NAMES: readonly (readonly [Path, string])[] = [
   [['core', 'audit', 0, 'targetId'], 'doelId'],
 ];
 
+// One key too many per level: a renamed key is refused as missing too, so only these rows prove .strict().
+const [EXPORT_SESSION, EXPORT_MAIL] = [EXPORT_V2.core.sessions[0], EXPORT_V2.core.mails[0]];
+const EXTRA_KEYS: readonly (readonly [string, unknown])[] = [
+  ['envelope with an extra key', { ...EXPORT_V2, formaat: 1 }],
+  ['core with an extra key', changed(EXPORT_V2, ['core'], { value: { ...EXPORT_V2.core, sessies: [] } })],
+  [
+    'core.account with an extra key',
+    changed(EXPORT_V2, ['core', 'account'], { value: { ...EXPORT_V2.core.account, rol: 'user' } }),
+  ],
+  [
+    'core.sessions.0 with an extra key',
+    changed(EXPORT_V2, ['core', 'sessions'], { value: [{ ...EXPORT_SESSION, token: 'x' }] }),
+  ],
+  [
+    'core.mails.0 with an extra key',
+    changed(EXPORT_V2, ['core', 'mails'], { value: [{ ...EXPORT_MAIL, recipient: 'x' }] }),
+  ],
+  [
+    'core.audit.0 with an extra key',
+    changed(EXPORT_V2, ['core', 'audit'], { value: [{ ...AUDIT_ROW, actor: 'other', actorId: 'u2' }] }),
+  ],
+];
+
 describe('exportContract.output', () => {
   const accepts = (value: unknown) => exportContract.output.safeParse(value).success;
 
@@ -133,6 +156,11 @@ describe('exportContract.output', () => {
 
   // Negative table in the shape of expectNegativeTable (lesson #401): first prove that the base holds, then change
   // exactly one thing per row. test/support/negative-table.ts uses node:util and does not fit this tsconfig.
+  test('privacy/AC-28: one key too many is refused on every level', () => {
+    expect(accepts(EXPORT_V2)).toBe(true);
+    expect(EXTRA_KEYS.filter(([, value]) => accepts(value)).map(([name]) => name)).toStrictEqual([]);
+  });
+
   test('privacy/AC-28: format 1, each name of format 1 and each actor of format 1 is refused', () => {
     expect(accepts(EXPORT_V2)).toBe(true);
     const cases: readonly (readonly [string, unknown])[] = [

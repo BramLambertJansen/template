@@ -302,7 +302,8 @@ n/a — no external service.
   keys `format`, `createdAt`, `core` and `app`, `format` is `2`, and `core` has exactly the keys of part D at every level. Test:
   `test/api/me-english-export.int.test.ts`
 - **privacy/AC-28** — The output schema of `exportContract` accepts a complete format 2 answer, and refuses it with `format` `1`, with any one key of the envelope
-  or `core` replaced by its name of format 1, and with `actor` `zelf`, `ander` or `systeem` (one case each). Test: `src/core/shared/account/contracts.test.ts`
+  or `core` replaced by its name of format 1, with `actor` `zelf`, `ander` or `systeem`, and with one key too many
+  on each level (one case each). Test: `src/core/shared/account/contracts.test.ts`
 - **privacy/AC-29** — Given a user with one finished file, when he requests the export, then `app.files` holds one item with exactly the keys `filename`,
   `contentType`, `sizeBytes`, `status` and `createdAt`, and `app` has no key `bestanden`. Test: `test/api/files-export.int.test.ts`
 
@@ -364,7 +365,7 @@ n/a — no external service.
 
 - The user deletes their own account (ADR 0051 Alternatives: not chosen).
 - Content of files in the export (OV-2); export to a format other than JSON.
-- More than one role per account in the export (known limit, owner 2026-12-08): `account.rol` holds one role
+- More than one role per account in the export (known limit, owner 2026-12-08): `account.role` holds one role
   (`src/core/shared/account/contracts.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
   `app.kit_export_me()`). A list `roles` with a new export `format` (now `2`) follows when an app gets several roles per account.
 - Part D: a reader or converter for files in format 1; new or fewer data in the export; the names of the constants `exportKern` and `exportOutput`

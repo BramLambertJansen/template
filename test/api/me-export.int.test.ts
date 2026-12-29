@@ -254,17 +254,21 @@ describe('privacy/AC-4: two users, no row of the other', () => {
     const b = await seeded('Chamois');
     await auditAsDefiner([
       { actor: b.userId, action: 'core.account.block', target: a.userId, details: { door: b.userId } },
-      { actor: a.userId, action: 'core.account.unblock', target: b.userId, details: {} },
+      { actor: a.userId, action: 'core.account.unblock', target: b.userId, details: { why: 'own-reason' } },
     ]);
 
     const { body } = await exportOf(a.browser);
 
     const door = body.core.audit.find((regel) => regel.action === 'core.account.block');
-    expect(door).toMatchObject({ actor: 'other', targetId: a.userId, details: {} });
+    expect(door).toMatchObject({ actor: 'other', targetId: a.userId });
+    // Exact: toMatchObject with an empty object accepts any details.
+    expect(door?.details).toStrictEqual({});
     const zelf = body.core.audit.find((regel) => regel.action === 'core.account.unblock');
     expect(zelf).toMatchObject({ actor: 'self', targetId: b.userId });
+    expect(zelf?.details).toStrictEqual({ why: 'own-reason' });
     const systeem = body.core.audit.find((regel) => regel.action === 'core.account.reinvite');
-    expect(systeem).toMatchObject({ actor: 'system', details: {} });
+    expect(systeem).toMatchObject({ actor: 'system' });
+    expect(systeem?.details).toStrictEqual({});
   });
 });
 

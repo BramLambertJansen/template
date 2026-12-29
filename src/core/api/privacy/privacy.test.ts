@@ -16,7 +16,7 @@ import { defineExporter, type Exporter } from './index.ts';
 // Spec privacy, part B: privacy/AC-6 (every exporter gets the request's tx and the ID of ctx.actor, output under its
 // name in `app`, an exporter that throws gives INTERNAL_ERROR) and privacy/AC-7 (createApp refuses duplicate or invalid
 // names at startup). Without database: a fake session and a fake withUser with a recognisable tx, and a test route that
-// only calls `ctx.privacy.exportForActor()` (the real route also runs app.export_me(): test/api/me-export.int.test.ts).
+// only calls `ctx.privacy.exportForActor()` (the real route also runs app.kit_export_me(): test/api/me-export.int.test.ts).
 afterEach(() => vi.restoreAllMocks());
 
 const permissions = definePermissions(baseRoles, { 'notes:read': { roles: ['user', 'admin'] } });
