@@ -10,8 +10,8 @@ namespace: handoff
 When a piece of work is finished or a session has to stop, the main session writes a short handover and says exactly what to type to go on in a fresh
 session, so nothing is explained twice; the status line shows how full the session is (ticket 75, owner decisions O25 and D39).
 
-Need: the main session uses most of the tokens of a run, almost all re-reading its own context: 73.3 % at an average of 251K tokens (`docs/operations/token-baseline.md:401`),
-and that average is the largest cost (`:680`). Compacting earlier with a ledger was tried and rejected (ticket 14, part C).
+Need: the main session uses most of the tokens of a run, almost all re-reading its own context: 73.3 % at an average of 251K tokens (`docs/operations/token-baseline.md`, "Where the tokens go"),
+and that average is the largest cost. Compacting earlier with a ledger was tried and rejected (ticket 14, part C).
 
 Ultra: the text goes to every app and holds rules on pushing, on permission and on what may leave the session.
 

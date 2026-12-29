@@ -401,8 +401,8 @@ then the check failed for another reason, such as the second build in order of a
 
 Without docker a cloud session cannot start the `ui-runner` image (`compose.yaml`, the Playwright version of
 `@playwright/test`), so `pnpm ui:check` does not run there. The browser that comes with the cloud container belongs to a
-different Playwright version: a run with it is no evidence and can hide a failure (baseline run 2: the container's 1.63
-against 1.65.1 in the image hid a dialog focus bug until CI, `docs/operations/token-baseline.md`). The evidence for `e2e/`
+different Playwright version: a run with it is no evidence and can hide a failure (#1486: the container's 1.63
+against 1.65.1 in the image hid a dialog focus bug until CI). The evidence for `e2e/`
 and screen work in the cloud is CI on the head: `gate:slow (ui:check 1/2)` and `gate:slow (ui:check 2/2)`. Push, wait with
 `pnpm pr:verify <nr> --watch`, and on red read the log with `pnpm pr:log <nr>` (`gh api` only as the fallback) and the
 traces and screenshots in the artifact `runner-output-<n>` before you fix.
