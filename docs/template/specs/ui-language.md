@@ -36,7 +36,7 @@ the texts from the composition root, the way `ErrorTextsProvider` gets the error
 (`src/core/web/ui/error-texts.tsx:5-15`, `src/web/main.tsx`). App code (`src/web`, `src/shared`, `src/api`) picks its
 own set from the constant.
 
-Parts, one PR each, in this order. Parts A, B1, B2, D1 and D2 use the full route. Part C uses the ultra route because it touches
+Parts, one PR each, in this order. Parts A, B1, B2, D1 and D2 use the full route. Parts C and D1b use the ultra route because they touch
 `src/core/api/auth`. The owner merges every part because `src/core/**` is an owner path.
 
 | Part | Content |
@@ -46,10 +46,11 @@ Parts, one PR each, in this order. Parts A, B1, B2, D1 and D2 use the full route
 | deel B2 | the design-system catalog in English (point 9), with its tests; independent of B1 |
 | deel C | mail texts (core and app) as language sets, `runServer` takes the mail texts and a locale, `lang` in the mail layout |
 | deel D1 | the tests of the template no longer pin a language (point 8, AC-10); nothing on a screen changes and `APP_LANGUAGE` stays `'nl'` |
+| deel D1b | the API sends no words for a device in the list of sessions (point 11), and the tests in an auth path that pin the Dutch mails follow point 8 |
 | deel D2 | the template switches to `APP_LANGUAGE = 'en'`: the Dutch smoke test, the word list per language, the scan on visible text, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16), and the rule texts |
 
-"Deel D" elsewhere in this spec is D1 and D2 together. Until deel D2 merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
-screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch), except the design-system page and its tests (deel B2). Deel D2 sets both
+"Deel D" elsewhere in this spec is D1, D1b and D2 together. Until deel D2 merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
+screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch), except the design-system page and its tests (deel B2) and the device names in the list of sessions (deel D1b). Deel D2 sets both
 to `'en'`.
 
 ## Rollen en wie wat ziet
@@ -161,6 +162,10 @@ No new component and no visual change. Design of the sets:
 10. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
    the stop messages of `src/core/api/env.ts` (operator text), internal messages such as `ongeldige cursor`
    (`src/core/shared/cursor.ts:51`): they are script or log output and follow phase 6.
+11. **The API sends no words of a language.** What a screen shows from an API answer is data (a name, a time, a code) or `null`, and the web adds the
+   words from its set. The one place that broke this is `device` of `GET /api/me/sessions` ("Firefox op Windows", "Onbekend apparaat"): it becomes
+   `Firefox, Windows` or `null`, and the web shows `unknownDevice`. The criteria are eigen-account/AC-41 to AC-49 in spec
+   [eigen-account](eigen-account.md).
 
 English words (word list for the English set, deel D): labels are imperative verbs (`Cancel`, `Save`, `Delete`, `Send`,
 `Close`, `Edit`, `Confirm`), `Sign in`/`Sign out` (not `Log in`, `Login`), `Email address` as a label and `email` in a
@@ -283,8 +288,13 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   proof that the restructure changes no text, except the tests of the catalog, which follow its English text in deel B2; AC-1 to AC-4 and AC-12 to AC-14 come with deel A, AC-6 with deel B1, AC-5 with deel C.
 - Deel D1: move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8) and add AC-10; the unit
   tests are run in the three states of point 8 (a step in the PR), the e2e suite is green in Dutch.
-  The two tests in an auth path that pin the Dutch mails (`src/core/api/auth/options-reset.test.ts`,
-  `test/auth/eenmalig.int.test.ts`) move in an ultra PR of their own before deel D2.
+- Deel D1b, an ultra PR of its own before deel D2: the criteria of point 11, and the tests in an auth path that pin the Dutch mails.
+  `src/core/api/auth/options-reset.test.ts` names the Dutch set (`mailLanguage`) and keeps its literals. `test/auth/eenmalig.int.test.ts` and
+  the shared steps in `test/api/end-open-access-harness.ts` take the two subjects from `mailTexts`, the default that the test app sends with;
+  `src/core/api/mail/texts.test.ts` pins their wording. The harness is no test file, so the scan of AC-10 does not see it. In the list of
+  AC-10 `options-reset.test.ts` gets its lasting reason, and `eenmalig.int.test.ts`, `user-agent.test.ts` and
+  `test/api/eigen-account-deel2.int.test.ts` leave it: the scan then proves that they hold no whole text of a set. The last one also compares the mail
+  for a taken address with `mailTexts.addressTaken.intro` instead of a Dutch fragment, which the scan cannot see. No assertion gets weaker.
 - Deel D2: switch to `'en'` and add AC-7 to AC-9 and AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).
 - `pnpm typecheck` proves point 3; `pnpm gate:fast` and `pnpm gate:slow` per part; evidence `pnpm pr:verify <nr>`.

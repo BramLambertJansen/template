@@ -272,3 +272,9 @@ describe('accountTexts: the own account', () => {
     expect(Object.keys(accountTexts.backupCodes).sort()).toStrictEqual(['explanation', 'saved', 'title']);
   });
 });
+
+// Spec ui-language point 11: the API sends no words for an unknown device, so each set has its own. The Dutch one is
+// pinned with the sessions above.
+test('eigen-account/AC-46: the English text for an unknown device', () => {
+  expect(accountTextSets.en.account.sessions.unknownDevice).toBe('Unknown device');
+});

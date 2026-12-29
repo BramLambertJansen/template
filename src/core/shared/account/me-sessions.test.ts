@@ -63,6 +63,30 @@ describe('sessionsListContract', () => {
     ]);
   });
 
+  test('eigen-account/AC-45: device is a text or null', () => {
+    expect(sessionItem.safeParse({ ...item, device: 'Firefox, Windows' }).success).toBe(true);
+    expect(sessionItem.safeParse({ ...item, device: null }).success).toBe(true);
+    expect(sessionsListContract.output.safeParse({ items: [{ ...item, device: null }] }).success).toBe(true);
+  });
+
+  test.each([
+    ['a number', 1],
+    ['a boolean', false],
+    ['an object', { browser: 'Firefox', system: 'Windows' }],
+    ['undefined', undefined],
+  ])('eigen-account/AC-45: device as %s is refused', (_, device) => {
+    const refused = sessionItem.safeParse({ ...item, device });
+
+    expect(refused.error?.issues.map((issue) => issue.path)).toStrictEqual([['device']]);
+  });
+
+  test('eigen-account/AC-45: an item without device is refused', () => {
+    const { device, ...without } = item;
+
+    expect(device).toBe('Firefox on Windows');
+    expect(sessionItem.safeParse(without).error?.issues.map((issue) => issue.path)).toStrictEqual([['device']]);
+  });
+
   test('no token, IP or user agent to the browser: strict', () => {
     expect(sessionItem.safeParse({ ...item, token: 'secret' }).success).toBe(false);
     expect(sessionItem.safeParse({ ...item, ipAddress: '10.0.0.1' }).success).toBe(false);
