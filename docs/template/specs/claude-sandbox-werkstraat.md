@@ -94,7 +94,7 @@ Route ultra (settings that guard the work). Owner decision 2026-12-28: template 
 PR. The `allowRead` change was found while measuring; it opens a read, so the owner decides on it by landing the PR. In both `.claude/settings.json` and `starter/.claude/settings.json`:
 
 - `permissions.deny` gets `Read(**/.env)` and `Read(**/.env.*)`, directly after `Read(.env)` and `Read(.env.*)`, which stay.
-- `sandbox.filesystem.allowRead` becomes `["./**/.env.example"]` instead of `["./.env.example"]`.
+- `sandbox.filesystem.allowRead` becomes `["./**/.env.example"]` instead of `["./.env.example"]` (the starter gets a second entry: see the next section).
 
 Reason, measured with Claude Code 2.1.358 on Linux, with fake values and both settings files, without hooks: the
 [documentation](https://code.claude.com/docs/en/permissions) says a bare name matches at any depth. That holds for the
@@ -107,6 +107,33 @@ or into a shielded folder stays unreadable, whether it was made before the sessi
 What it does not reach: the rules count from the folder where the session starts, and commands in `excludedCommands` run outside
 the sandbox. A `.env.example` is readable in every folder, also in `node_modules` (as before) and, in an app, in a folder with
 `secret` in its name (new); such a file is meant to hold example values only. The Read tool still refuses it. macOS was not tried.
+
+### Files with `secret` in the name, in an app
+
+Route ultra (settings that guard the work). `starter/.claude/settings.json` hides every file with `secret` in its name, also files of packages (`generate_secret.js` of jose), so in the
+sandbox of an app the tests that load them do not start.
+
+**Owner.** 2026-12-29: packages become readable again by reopening only `node_modules` (OV-1), instead of one rule per own folder.
+
+One line changes in `starter/.claude/settings.json`: `sandbox.filesystem.allowRead` becomes `["./**/.env.example", "./**/node_modules/**/*secret*"]`. The refusal `Read(./**/*secret*)` and the entry
+`./**/*secret*` in `denyRead` stay. So a file with such a name in an own folder, also a new one, stays hidden without a list or a check on new folders. The template keeps its list per folder.
+
+The limits, measured on 2026-12-29 with Claude Code 2.1.358 on Linux; macOS was not tried:
+
+- In any folder named `node_modules`, also one below an own folder (`src/node_modules/`), a file with `secret` in its name and everything in a folder with such a name is readable for a sandboxed command. That
+  includes a file named `.env.secret`. An `.env` or `.env.<x>` without `secret` in its own name stays hidden there, also inside a reopened folder (`node_modules/x/secrets/.env`).
+- An own file that a link in `node_modules` points to stays hidden, and so does a `node_modules` inside a hidden own folder, such as `src/secrets/`.
+- That a pattern in `allowRead` wins from a refusal is measured, not promised by the documentation; `./**/.env.example` already relies on it. If it stops, packages are hidden again and the tests do not start: it fails closed.
+- `allowRead` from the settings of the project does not count in a folder the user has not trusted, nor, because it has a wildcard, when managed settings switch the sandbox on and
+  `allowUnsandboxedCommands: false` (there or through `--settings`) or `allowManagedDomainsOnly` is set ([documentation](https://code.claude.com/docs/en/sandbox-admin-config)). Packages then stay hidden: also closed.
+- It concerns commands in the sandbox. The Read tool still refuses these files, also in `node_modules`. `starter/hooks/guard.mjs` refuses a command that names a file with `secret` in its own name; it does not refuse one that names
+  a file with another name in such a folder, and it does not see what a program opens itself.
+
+A list of file types instead (`*secret*.js`, `*secret*.mjs` and so on) would also keep `.env.secret` hidden, but it hides every package folder with `secret` in its name, such as `client-secrets-manager/`, so the same
+fault comes back with the next package. Not chosen.
+
+Vitest keeps a random key for its own local API in `.vitest-secret-token`: in `~/.local/share/vitest/`, outside the project, where no rule of this section ever counted, or else in `node_modules/.vitest/`, which this change
+makes readable, so that a next run can read it back. It never writes it to the root.
 
 ## Acceptance criteria
 
@@ -131,7 +158,7 @@ the sandbox. A `.env.example` is readable in every folder, also in `node_modules
   restrictions. Subagents keep refusing push and PR creation. Test: `test/hooks/rolhek-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-7** — Sandbox mandatory, fail-closed and without an escape route; existing
   `ask`/`deny`, runner exceptions, network domains and `allowRead` are preserved, except for
-  the change of AC-15 and AC-16. Only write access to `~/.cache/gh`,
+  the change of AC-15, AC-16 and, in the starter, AC-17. Only write access to `~/.cache/gh`,
   when proven necessary, is permitted; the pnpm store, mise installations and credentials stay unwritable.
   Test: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-8** — Supply chain settings and `verifyDepsBeforeRun: error` stay intact; a
@@ -174,8 +201,15 @@ the sandbox. A `.env.example` is readable in every folder, also in `node_modules
 - **claude-sandbox-werkstraat/AC-15** — Given `.claude/settings.json` and `starter/.claude/settings.json`, then
   `permissions.deny` of each holds `Read(.env)`, `Read(.env.*)`, `Read(**/.env)` and `Read(**/.env.*)`; one missing line in one of
   the two files fails. Test: `test/rails/sandbox-settings.test.ts`
-- **claude-sandbox-werkstraat/AC-16** — Given the same two files, then `sandbox.filesystem.allowRead` of each is exactly
-  `["./**/.env.example"]`: no other name and no whole folder. Test: `test/rails/sandbox-settings.test.ts`
+- **claude-sandbox-werkstraat/AC-16** — Given `.claude/settings.json`, then `sandbox.filesystem.allowRead` is exactly
+  `["./**/.env.example"]`: no other name and no whole folder. The starter: AC-17. Test: `test/rails/sandbox-settings.test.ts`
+- **claude-sandbox-werkstraat/AC-17** — Given `starter/.claude/settings.json`, then `sandbox.filesystem.allowRead` is exactly
+  `["./**/.env.example", "./**/node_modules/**/*secret*"]`: nothing else is reopened. Test: `test/rails/sandbox-settings.test.ts`
+- **claude-sandbox-werkstraat/AC-18** — Given the same file, then the only entry of `permissions.deny` with `secret` in it is `Read(./**/*secret*)`, and
+  `sandbox.filesystem.denyRead` is exactly `["~/.ssh", "~/.aws", "./**/*secret*"]`; a narrower rule in one of the two fails. Regression pin, already green on the current
+  file (no red test required). Test: `test/rails/sandbox-settings.test.ts`
+- **claude-sandbox-werkstraat/AC-19** — Given the same file, then `sandbox.enabled` and `sandbox.failIfUnavailable` are `true` and `sandbox.allowUnsandboxedCommands` is `false`: without these the rules above
+  shield nothing. Regression pin, already green on the current file (no red test required). Test: `test/rails/sandbox-settings.test.ts`
 
 ## Edge cases
 
@@ -191,6 +225,8 @@ the sandbox. A `.env.example` is readable in every folder, also in `node_modules
 | Remote read hangs | stopped after 30 s; the same message as AC-13 | n/a |
 | Sha missing locally after a successful read | existing message with `git fetch origin main` | n/a |
 | Tracked `.env.<x>` in a subfolder, other than `.env.example` | hidden in the sandbox, git reports it as changed; in the template `hidden-names` refuses the name | n/a |
+| New folder in an app with a file named `*secret*` | hidden, without a change of the settings | n/a |
+| App folder that the user has not trusted, or managed settings as named under the limits | `allowRead` does not count: packages stay hidden and tests that load them do not start | n/a |
 
 ## Also affects
 
@@ -217,6 +253,14 @@ name matches), `test/rails/hidden-names.test.ts` (`SAMPLES`: `a/b/.env` and `a/.
 `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` (`deny` in the same order, and `allowRead`). `scripts/kit/hidden-names.mjs` changes only in its comment: the check stays stricter than the sandbox for a `.env.example`
 below the root. `docs/operations/gedragsbaseline.md` keeps its dated observation of 24 December. Docs:
 `docs/operations/sandbox-bewijs.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
+
+AC-16 to AC-19: `starter/.claude/settings.json` (main session, with the owner's yes). Existing test that changes, reason this section (R-TEST-02): `test/rails/sandbox-settings.test.ts`; its test of AC-16 reads both files and now reads
+the template only, and its opening comment says that `allowRead` with a folder does not reopen a package and with a pattern does, instead of that it cannot. `test/rails/hidden-names.test.ts`, `boundaries.json`, `.kit/floor.json`
+and `.claude/settings.json` stay. Docs: `docs/operations/sandbox-bewijs.md` gets the measurement of 2026-12-29, with version, system, and each case with its result: the trial app before and after
+(`generate_secret.js`, a stand-in in `src/` and in a new folder, `playwright test --list`, the unit and the integration files of `test/security`, the token in both places); the edges (a package folder with
+`secret` in its name, `.env`, `.env.local` and `.env.secret` in a package, `.env` and `.env.local` in a reopened folder and one level deeper, `src/node_modules/`, `src/secrets/`, links from `node_modules`); and the forms that did not work
+(`allowRead` with the folder, `!node_modules/**` in `deny`). Also the line on `*secret*` in `docs/plans/backlog/framework-refactor-tickets/42-canary.md`, and a fragment
+`docs/template-changelog.d/claude-project-thread-i7foq6-4.md` (`opgelost`). Database checks, routes and permission tests: n/a.
 
 ## Out of scope
 
@@ -250,7 +294,20 @@ These tests cover the settings, not the behaviour of the sandbox: that is the me
 `docs/operations/sandbox-bewijs.md`. The main session repeats it in a new session after landing, because a session reads its
 settings at the start, and reports a different result to the owner.
 
+AC-17 to AC-19: the tester first changes the settings test (red on AC-17), then the settings file changes. The tests cover the settings, not the sandbox: that is the measurement in `docs/operations/sandbox-bewijs.md`, on an assembled trial
+app before and after the change. There the new `allowRead` came in through `--settings`, because in the environment of the measurement no folder counts as trusted. Still to prove, before the owner lands it: the same with
+`allowRead` only in the `.claude/settings.json` of an assembled trial app, in a session in a folder the user has trusted. Expected: the unit files of `test/security` load and pass, a stand-in in `src/` stays hidden. The
+PR gives the result, or says that it is missing. After landing the main session repeats it in the first app that takes the release.
+
 ## Open questions
 
 No undecided product choices. Compatibility and native output are explicit obligations of proof from AC-1/9,
 not results assumed to be achieved. The owner decides with his merge; this proposal contains no implementation.
+
+For AC-16 to AC-19:
+
+- **OV-1 ✅ decided** — The broad rule with only `node_modules` reopened, not one rule per own folder (owner, 2026-12-29).
+  Per folder is stricter on two points: a file such as `.env.secret` in `node_modules` stays hidden, and so does a file with `secret` in its name in a `node_modules` below an own folder, such as `src/node_modules/`.
+  The broad rule is stricter on three: a file with such a name stays hidden in a new folder, in a folder git does not track and in a worktree. Per folder also needs a list of 18 rules and a check on new folders, and an app cannot
+  add a rule in the settings it shares, because they are the kit's.
+  What the chosen form opens more normally belongs to packages, which anyone can download; what it keeps closed are the app's own files.
