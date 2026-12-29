@@ -14,12 +14,10 @@
 // files drop out of the protected-path and the settings reason. Besides the `Route:` line it reads
 // the description only for that `Trials:` line and for the `## Signals` section (spec signal-answers, AC-9 and AC-10: every non-zero line of the review package answered, a
 // circumvention only with the owner's approving review on the head). "refused then retried: not measured" (or "none" without
-// measurement data) counts only on a PR that changes only documents and only when the temporary exception lifted nothing
-// (AC-15 to AC-17, ADR 0123); only then the files of the PR are read for it, and the landing prints what was not measured. That the owner merges on
-// `geen test:`, `meting:`, `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078 points 1 and 2,
-// revised in #696 and for `baseline:` of a skill on `ownSkills` in ADR 0129).
-// TEMPORARY EXCEPTION (owner decision 2026-12-17, before 2027-01-01 00:00 UTC, see TIJDELIJK_TOT): the owner-path and
-// spec-status refusals are lifted when `main()` passes `nu`; every other condition stays (docs/operations/agent-doorloop.md).
+// measurement data) counts only on a PR that changes only documents and has no own-skills notice (AC-15 to AC-17,
+// ADR 0123); only then the files of the PR are read for it, and the landing prints what was not measured. That the owner
+// merges on `geen test:`, `meting:`, `baseline:` or `geen baseline:` in the Leerpunt section is a convention (ADR 0078
+// points 1 and 2, revised in #696 and for `baseline:` of a skill on `ownSkills` in ADR 0129).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -165,31 +163,11 @@ function padenVanBestand(item) {
 /**
  * The path check (spec agent-samenvoegen AC-3): the files of the PR, all pages, against the path table on the tip of main.
  * Every call is caught: an unreadable list, more than ten pages or an unreadable path table gives a reason, never
- * a crash and never a merge.
- * @param {Api} api @param {{ repo: string, nummer: number, mainSha: string, gates: unknown }} doel @returns {string[]}
- */
-export function padRedenen(api, doel) {
-  const { onleesbaar, beschermd } = padOordeel(api, doel);
-  return [...onleesbaar, ...beschermd];
-}
-
-// TEMPORARY EXCEPTION (owner decision of 2026-12-17, in chat): until repo split step 3 is done, at the latest on this
-// date, the main session may land a PR also with an owner path or a changed spec status line. Date-checked: from
-// this date on the normal rules apply again, with no code change. Only `main()` passes `nu`; without it the rules stay strict.
-export const TIJDELIJK_TOT = '2027-01-01';
-
-/** True while the temporary exception holds. @param {Date | undefined} nu */
-export function tijdelijkActief(nu) {
-  return nu !== undefined && nu.getTime() < Date.parse(`${TIJDELIJK_TOT}T00:00:00Z`);
-}
-
-/**
- * Splits the path check into `onleesbaar` (never lifted) and `beschermd` (owner path or spec status line). `excused`
- * paths (ADR 0129) drop out of the owner path only, never out of the spec status line.
+ * a crash and never a merge. `excused` paths (ADR 0129) drop out of the owner path only, never out of the spec status line.
  * @param {Api} api @param {{ repo: string, nummer: number, mainSha: string, gates: unknown, excused?: ReadonlySet<string> }} doel
- * @returns {{ onleesbaar: string[], beschermd: string[] }}
+ * @returns {string[]}
  */
-function padOordeel(api, { repo, nummer, mainSha, gates, excused = new Set() }) {
+export function padRedenen(api, { repo, nummer, mainSha, gates, excused = new Set() }) {
   try {
     const tabel = samengevoegd(gates, appBestand(api, { repo, sha: mainSha }));
     const bestanden = alle(api, `repos/${repo}/pulls/${String(nummer)}/files`);
@@ -199,15 +177,12 @@ function padOordeel(api, { repo, nummer, mainSha, gates, excused = new Set() }) 
     );
     // AC-12 (decision B1): the status line of a spec is always an owner decision, also in an app.
     const specs = [...new Set(bestanden.filter(specStatusGeraakt).map((item) => padenVanBestand(item)[0] ?? ''))];
-    return {
-      onleesbaar: [],
-      beschermd: [
-        ...(geraakt.length === 0 ? [] : [`touches a protected path (${genoemd(geraakt)}): the owner lands it`]),
-        ...(specs.length === 0 ? [] : [`changes the status line of a spec (${genoemd(specs)}): the owner lands it`]),
-      ],
-    };
+    return [
+      ...(geraakt.length === 0 ? [] : [`touches a protected path (${genoemd(geraakt)}): the owner lands it`]),
+      ...(specs.length === 0 ? [] : [`changes the status line of a spec (${genoemd(specs)}): the owner lands it`]),
+    ];
   } catch {
-    return { onleesbaar: [NIET_TE_LEZEN], beschermd: [] };
+    return [NIET_TE_LEZEN];
   }
 }
 
@@ -245,9 +220,9 @@ function verwijderdeTest(item) {
 }
 
 /**
- * Hard refusals (spec agent-samenvoegen AC-14): floor files, deleted tests, settings, hooks or workflows. Pure; the
- * temporary exception never lifts them (AC-16). Any invalid input gives one reason, never a crash. `excused` paths
- * (ADR 0129) drop out of the settings, hooks and workflows reason only.
+ * Hard refusals (spec agent-samenvoegen AC-14): floor files, deleted tests, settings, hooks or workflows. Pure. Any
+ * invalid input gives one reason, never a crash. `excused` paths (ADR 0129) drop out of the settings, hooks and
+ * workflows reason only.
  * @param {unknown[] | null} bestanden the files of the PR @param {unknown} vloer `.kit/floor.json` on main
  * @param {ReadonlySet<string>} [excused]
  * @returns {string[]}
@@ -332,9 +307,7 @@ export function signalReasons(packageText, body, who) {
         ]),
     ...(unmeasured.length === 0 || who.docsOnly === true
       ? []
-      : [
-          `not measured (${unmeasured.join(', ')}) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`,
-        ]),
+      : [`not measured (${unmeasured.join(', ')}) counts only on a docs-only PR: the owner lands it`]),
     ...(circumventions.length === 0 || ownerApproved(who.reviews, who)
       ? []
       : [
@@ -421,21 +394,18 @@ function hardeRedenenVan(api, { repo, nummer, excused }) {
 
 /**
  * What `main()` runs (spec agent-samenvoegen AC-16): `beoordeelMerge`, then the hard refusals, the own-skills reason
- * (ADR 0129) and the head check, which the temporary exception never lifts. Also added when `beoordeelMerge` stops early.
+ * (ADR 0129) and the head check. Also added when `beoordeelMerge` stops early.
  * @param {Api} api
- * @param {{ repo: string, nummer: number, head: string, nu?: Date, branch: string, pakketten: string[] }} doel
+ * @param {{ repo: string, nummer: number, head: string, branch: string, pakketten: string[] }} doel
  * @returns {{ redenen: string[], notities?: string[] }}
  */
-export function landRedenen(api, { repo, nummer, head, nu, branch, pakketten }) {
+export function landRedenen(api, { repo, nummer, head, branch, pakketten }) {
   const own = ownSkillsOutcome(api, { repo, nummer, head });
   const { excused } = own;
-  /** @type {{ redenen: string[], notities?: string[] }} */
+  /** @type {{ redenen: string[] }} */
   let basis;
   try {
-    basis = beoordeelMerge(
-      api,
-      nu === undefined ? { repo, nummer, head, excused } : { repo, nummer, head, nu, excused },
-    );
+    basis = beoordeelMerge(api, { repo, nummer, head, excused });
   } catch (error) {
     // A thrown read (e.g. of the tip of main) still lets AC-14 and AC-15 speak (AC-16).
     basis = { redenen: [error instanceof Error ? error.message : String(error)] };
@@ -446,22 +416,21 @@ export function landRedenen(api, { repo, nummer, head, nu, branch, pakketten }) 
     ...own.reasons,
     ...reviewRedenen(head, branch, pakketten),
   ];
-  const notities = [...(basis.notities ?? []), ...own.notices];
-  return notities.length === 0 ? { redenen } : { redenen, notities };
+  return own.notices.length === 0 ? { redenen } : { redenen, notities: own.notices };
 }
 
 /**
  * The whole verdict of `main()` (spec signal-answers/AC-17): the reasons of `landRedenen`, then those of the Signals
- * answers; the "not measured" relief only when the temporary exception lifted nothing. `packageText` `undefined` means the
- * package cannot be read. With a reason there are no notices.
+ * answers; the "not measured" relief only when `landRedenen` gave no notice. `packageText` `undefined` means the package
+ * cannot be read. With a reason there are no notices.
  * @param {Api} api
- * @param {{ repo: string, nummer: number, head: string, nu?: Date, branch: string, pakketten: string[], packageText: string | null | undefined }} doel
+ * @param {{ repo: string, nummer: number, head: string, branch: string, pakketten: string[], packageText: string | null | undefined }} doel
  * @returns {{ redenen: string[], notities: string[] }}
  */
 export function landVerdict(api, doel) {
   const { repo, nummer, head, packageText } = doel;
   const land = landRedenen(api, doel);
-  // Any notice counts, also the own-skills one (ADR 0129): intended, a PR that lands a skill gets no "not measured" relief.
+  // The own-skills notice (ADR 0129) ends the relief: intended, a PR that lands a skill gets no "not measured" relief.
   const reliefAllowed = land.notities === undefined;
   const signals =
     packageText === undefined
@@ -582,7 +551,7 @@ function reviewedReasons(packageText, line) {
 }
 
 /**
- * The route reasons of a PR; the temporary exception never lifts them.
+ * The route reasons of a PR.
  * @param {Api} api @param {{ repo: string, nummer: number, packageText: string | null | undefined }} doel
  */
 function routeReasons(api, doel) {
@@ -659,12 +628,11 @@ export function mergeVerdict(api, doel) {
 /**
  * The conditions of ADR 0069 point 3 and ADR 0093 point 3: mode, PR, path check, checks on the head, green main; no reasons
  * means merging. An unreadable or missing mode on main counts as `eigenaar`: never a crash, never a merge.
- * `nu` (only passed by `main()`) switches on the temporary exception (TIJDELIJK_TOT): the protected-path and spec-status
- * reasons then move to `notities`; every other reason stays. `excused`: see `padOordeel`.
- * @param {Api} api @param {{ repo: string, nummer: number, head: string, nu?: Date, excused?: ReadonlySet<string> }} doel
- * @returns {{ redenen: string[], notities?: string[] }} `notities` only when the temporary exception was used
+ * `excused`: see `padRedenen`.
+ * @param {Api} api @param {{ repo: string, nummer: number, head: string, excused?: ReadonlySet<string> }} doel
+ * @returns {{ redenen: string[] }}
  */
-export function beoordeelMerge(api, { repo, nummer, head, nu, excused = new Set() }) {
+export function beoordeelMerge(api, { repo, nummer, head, excused = new Set() }) {
   if (!SHA.test(head)) return { redenen: ['no valid local HEAD'] };
   const mainSha = tekst(pad(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) return { redenen: ['the tip of main cannot be read'] };
@@ -673,12 +641,9 @@ export function beoordeelMerge(api, { repo, nummer, head, nu, excused = new Set(
     return { redenen: ['the mode on main is not "niet-kritiek": the owner lands it'] };
   const vereist = requiredChecks(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/decisions.json' }));
   const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
-  const padUitkomst = padOordeel(api, { repo, nummer, mainSha, gates, excused });
-  const uitzondering = tijdelijkActief(nu) && padUitkomst.beschermd.length > 0;
   const redenen = [
     ...prRedenen(pull, { repo, head }),
-    ...padUitkomst.onleesbaar,
-    ...(uitzondering ? [] : padUitkomst.beschermd),
+    ...padRedenen(api, { repo, nummer, mainSha, gates, excused }),
     ...checkRedenen(alle(api, `repos/${repo}/commits/${head}/check-runs`, 'check_runs'), { names: vereist, sha: head }),
     // filter=all: also earlier attempts of a restarted check, so that a red first attempt stays visible (without a filter
     // GitHub gives only the last attempt per name; mainRedenen picks the last itself and looks at earlier red ones).
@@ -687,11 +652,7 @@ export function beoordeelMerge(api, { repo, nummer, head, nu, excused = new Set(
       sha: mainSha,
     }),
   ];
-  if (!uitzondering) return { redenen };
-  const notities = padUitkomst.beschermd.map(
-    (r) => `TEMPORARY EXCEPTION until ${TIJDELIJK_TOT} (owner decision of 2026-12-17) lifted: ${r}`,
-  );
-  return { redenen, notities };
+  return { redenen };
 }
 
 /** The conditions of `beoordeelMerge`; an empty list means merging. @param {Api} api @param {{ repo: string, nummer: number, head: string }} doel */
@@ -750,7 +711,7 @@ function main() {
   const branch = branchVan(root);
   const found = readHeadPackage(path.join(root, PACKAGE_DIR), branch, head);
   const packageText = found === undefined ? undefined : (found?.text ?? null);
-  const doel = { repo, nummer, head, nu: new Date(), branch, pakketten: pakketNamen(root), packageText };
+  const doel = { repo, nummer, head, branch, pakketten: pakketNamen(root), packageText };
   const { redenen, notities } = mergeVerdict(gh, { ...doel, verdicts: recordedVerdicts(root, head) });
   if (redenen.length > 0) throw new Error(`No merge (ADR 0069):\n${redenen.map((r) => `- ${r}`).join('\n')}`);
   for (const regel of notities) console.log(regel);
