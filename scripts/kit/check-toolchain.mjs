@@ -513,7 +513,7 @@ function githubEnv(env) {
 
 /**
  * The whole check: read the pins, fetch the sources, assess and with `--issue` keep the issue up to date. Every error is
- * exit code 2, with `--json` as `{ "error": … }`.
+ * exit code 2, with `--json` as `{ "fout": … }`.
  * @param {{ args: string[], env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, now: number, read: Reader }} env
  * @returns {Promise<Result>}
  */
@@ -534,7 +534,7 @@ export async function run({ args, env, fetch, now, read }) {
     return { code: 0, text: json ? text : `${text}\n${line}` };
   } catch (error) {
     // Every error is exit code 2, also an unexpected one: never green and never confused with backlog (AC-8).
-    return { code: 2, text: json ? JSON.stringify({ error: notice(error) }) : notice(error) };
+    return { code: 2, text: json ? JSON.stringify({ fout: notice(error) }) : notice(error) };
   }
 }
 

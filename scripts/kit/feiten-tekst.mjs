@@ -91,7 +91,7 @@ export function specsText(section) {
 
 /**
  * One section with a heading per directory (templateregime/AC-11): the list under the directory name, the count line under
- * `overig <map>`. So every list stays a list of its own in the text rendering.
+ * `rest <map>`. So every list stays a list of its own in the text rendering.
  * @param {readonly { map: string, overview: unknown }[]} parts
  * @returns {Record<string, unknown>}
  */

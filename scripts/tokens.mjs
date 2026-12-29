@@ -234,6 +234,30 @@ export function readTokens() {
   return tokenOverview(css, paths);
 }
 
+/**
+ * The items as `--json` prints them. The fields keep their Dutch names until the last phase of the English conversion:
+ * the script is in every app, so code there may read them.
+ * @param {Record<string, readonly TokenItem[]>} groups
+ */
+function jsonForm(groups) {
+  return Object.fromEntries(
+    Object.entries(groups).map(([group, items]) => [
+      group,
+      items.map(({ token, classes, light, dark, app, source, layer, component, standard }) => ({
+        token,
+        klassen: classes,
+        licht: light,
+        donker: dark,
+        app,
+        bron: source,
+        laag: layer,
+        component,
+        standaard: standard,
+      })),
+    ]),
+  );
+}
+
 /** The text form of one section: the lines per group. @param {Record<string, readonly string[]>} text */
 function textForm(text) {
   return Object.entries(text)
@@ -247,7 +271,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const groups = readTokens();
   process.stdout.write(
     process.argv.includes('--json')
-      ? `${JSON.stringify({ tokens: groups }, null, 2)}\n`
+      ? `${JSON.stringify({ tokens: jsonForm(groups) }, null, 2)}\n`
       : `## tokens\n${textForm(tokensText(groups))}\n`,
   );
 }

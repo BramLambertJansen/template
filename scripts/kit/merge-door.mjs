@@ -102,7 +102,7 @@ export function specStatusTouched(item) {
 }
 
 /**
- * Who merges a PR that touches this path (AC-13): `eigenaar (mode)` outside mode `niet-kritiek`, `eigenaar` on an owner
+ * Who merges a PR that touches this path (AC-13): `eigenaar (modus)` outside mode `niet-kritiek`, `eigenaar` on an owner
  * path, otherwise `hoofdsessie`, for a spec path with ` (statusregel van een spec: eigenaar)`. The repository: the one
  * from `onderhoud` in the template, otherwise none (app). @param {string} path @param {unknown} raw @returns {string}
  */

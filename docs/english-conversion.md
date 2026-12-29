@@ -388,7 +388,7 @@ with the docs and tests that quote the message. The same part checks the prose t
 
 ### Phase 7 — identifiers
 
-Spec: `docs/template/specs/english-conversion-identifiers.md` (part A to G, one PR each, in this order: first the tools,
+Spec: `docs/template/specs/english-conversion-identifiers.md` (part A, part B, then C to G in one PR, in this order: first the tools,
 then what apps receive, then the factory). The proof is read from the diff, without entries in the rename map (ADR 0135).
 
 - [x] Identifiers per area (A5).

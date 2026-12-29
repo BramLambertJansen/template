@@ -52,19 +52,19 @@ names it. It imports `src/api/integrations/index.ts` (free of side effects, spec
 `integrationTraitCatalog`, and passes both to the pure function `koppelingenOverzicht(defs, catalogus)` in
 `scripts/kit/feiten-tekst.mjs`. No env, database, network, TypeScript compiler or catalogue.
 
-JSON: `{ register: 'src/api/integrations/index.ts', geregistreerd: [{ naam, hosts, kenmerken }], kenmerken: [{ kenmerk,
-lijst, gebouwd, ontbreekt }] }`. Text, with `kop` like `componenten`:
+JSON: `{ register: 'src/api/integrations/index.ts', registered: [{ name, hosts, traits }], traits: [{ trait, list, built,
+missing }] }`. Text, with `heading` like `componenten`:
 
 ```
 ## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill new-integration)
-geregistreerd:
+registered:
 - <naam> · hosts: <host>, <host> · auth=<v> direction=<v>|<v> cadence=<v> sensitivity=<v> cost=<v> source=<v>
-kenmerken:
+traits:
 - auth · gebouwd: none, app-key · ontbreekt: app-oauth2, on-behalf-of-user
 - direction (list) · gebouwd: read · ontbreekt: write, callback
 ```
 
-Empty registry: `(none)` under `geregistreerd:`; nothing missing: `ontbreekt: (none)`.
+Empty registry: `(none)` under `registered:`; nothing missing: `ontbreekt: (none)`.
 
 ### Skill `.claude/skills/new-integration/SKILL.md`
 
@@ -146,7 +146,7 @@ n/a — no screen.
 "Catalogue" is `integrationTraitCatalog()`; "fixture registry" is `registerIntegrations` with two integrations on `127.0.0.1`.
 
 - **koppeling-agentlaag/AC-1** — On the empty template registry `feiten.mjs koppelingen` gives exit 0, the heading from "Text",
-  `(none)` under `geregistreerd:` and six trait lines (`auth`, `direction`, `cadence`, `sensitivity`, `cost`, `source`) with
+  `(none)` under `registered:` and six trait lines (`auth`, `direction`, `cadence`, `sensitivity`, `cost`, `source`) with
   `gebouwd` and `ontbreekt` equal to the catalogue; `--json` gives the same data.
   Test: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-2** — With the fixture registry `koppelingenOverzicht` gives per integration, in registry order, the

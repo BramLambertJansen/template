@@ -7,7 +7,7 @@ import { declaredTokens } from './token-resolve.ts';
 
 // app-thema/AC-7: every component token from components.css (except --layer-*, which are under Lagen in the section Tokens) is
 // in the section "Componenttokens" on /design-system with component and default, and `scripts/tokens.mjs --json` (the
-// product script; `feiten.mjs tokens` shows the same) gives it `laag`, `component` and `standard` (the check of AC-7).
+// product script; `feiten.mjs tokens` shows the same) gives it `laag`, `component` and `standaard` (the check of AC-7).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
@@ -55,7 +55,7 @@ test('app-thema/AC-7: scripts/tokens.mjs --json gives every component token laag
   const items = factsTokenItems();
   const actual = DECLARATIONS.map(({ token }) => {
     const item = items.find((candidate) => candidate['token'] === token);
-    return { token, layer: item?.['layer'], component: item?.['component'], standard: item?.['standard'] };
+    return { token, layer: item?.['laag'], component: item?.['component'], standard: item?.['standaard'] };
   });
   expect(actual).toStrictEqual(DECLARATIONS.map((declaration) => ({ ...declaration, layer: 'component' })));
 });

@@ -438,7 +438,7 @@ describe('toolchain-bewaking: errors', () => {
       expect(issue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
       const json = await check({ ...setup, args: ['--json'] });
       expect(json.code).toBe(2);
-      expect(JSON.parse(json.text)).toStrictEqual({ error: issue.text });
+      expect(JSON.parse(json.text)).toStrictEqual({ fout: issue.text });
     },
   );
 
@@ -684,10 +684,10 @@ describe('toolchain-bewaking: empty sources', () => {
       expect(issue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
       const json = await check({ ...setup, args: ['--json'] });
       expect(json.code).toBe(2);
-      expect(JSON.parse(json.text)).toStrictEqual({ error: line });
+      expect(JSON.parse(json.text)).toStrictEqual({ fout: line });
       const jsonIssue = await check({ ...setup, args: ['--json', '--issue'], env: ENV });
       expect(jsonIssue.code).toBe(2);
-      expect(JSON.parse(jsonIssue.text)).toStrictEqual({ error: line });
+      expect(JSON.parse(jsonIssue.text)).toStrictEqual({ fout: line });
       expect(jsonIssue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
     },
   );
