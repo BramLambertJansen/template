@@ -129,6 +129,15 @@
     border-color: var(--border);
   }
 
+  /* What the browser draws itself (scrollbars, date pickers) follows the theme. */
+  :root {
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -153,6 +162,13 @@
     ::backdrop {
       animation-duration: 0.01ms !important;
       transition-duration: 0s !important;
+    }
+
+    /* `*` does not reach the pseudo-elements of a view transition. */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
     }
   }
 }

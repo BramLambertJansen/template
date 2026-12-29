@@ -81,6 +81,13 @@ function focusHeadingWhenPresent(main: HTMLElement): () => void {
     if (focused && !focusLost()) return;
     if (focusVisibleHeading(main)) focused = true;
   };
+  // From the first Tab or press after that, the user decides where the focus is: a focus lost later (Tab past the last
+  // control, a pressed button that disappears) no longer goes back to the h1.
+  const handleUserMove = (event: Event) => {
+    if (focused && !(event instanceof KeyboardEvent && event.key !== 'Tab')) stop();
+  };
+  document.addEventListener('keydown', handleUserMove, true);
+  document.addEventListener('pointerdown', handleUserMove, true);
   const observer = new MutationObserver(attempt);
   const frame = requestAnimationFrame(() => {
     attempt();
@@ -95,6 +102,8 @@ function focusHeadingWhenPresent(main: HTMLElement): () => void {
     cancelAnimationFrame(frame);
     observer.disconnect();
     clearTimeout(timer);
+    document.removeEventListener('keydown', handleUserMove, true);
+    document.removeEventListener('pointerdown', handleUserMove, true);
   }
   return stop;
 }
@@ -210,7 +219,7 @@ export function ShellFrame({ header, nav, aside, className, routeKey, buildInfo,
           </main>
           {/* The footer (spec release-versie): small and muted, "Versie x.y.z", with a build " · build <7 tekens>". */}
           {buildInfo === undefined ? null : (
-            <footer className="px-shell-content pb-shell-content text-xs text-muted-foreground md:px-shell-content-wide print:hidden">
+            <footer className="px-shell-content pb-shell-content text-sm text-muted-foreground md:px-shell-content-wide print:hidden">
               {uiTexts.buildInfo(buildInfo.version, buildInfo.build?.slice(0, 7))}
             </footer>
           )}

@@ -85,6 +85,20 @@ describe('semantische-tokens 3a: typography', () => {
     expect(resets.filter((reset) => !theme.includes(reset))).toStrictEqual([]);
   });
 
+  test('semantische-tokens/AC-2: every text size that a component or screen names exists', async () => {
+    const files = ['src/core/web', 'src/web'].flatMap((folder) =>
+      readdirSync(path.join(root, folder), { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.tsx') && !file.endsWith('.test.tsx'))
+        .map((file) => path.join(folder, file)),
+    );
+    const used = files.flatMap((file) =>
+      [...read(file).matchAll(/(?<![\w-])text-(?:xs|sm|base|lg|\d?xl)(?![\w-])/g)].map(([size]) => ({ file, size })),
+    );
+    expect(used.map(({ size }) => size)).toContain('text-sm');
+    const output = await compileApp([...new Set(used.map(({ size }) => size))]);
+    expect(used.filter(({ size }) => rule(output, size) === undefined)).toStrictEqual([]);
+  });
+
   test('semantische-tokens/AC-3: semantic.css defines in :root font, text scale, weight and density with the default from the spec', () => {
     const expected: Record<string, string> = {
       '--font-family-sans':
