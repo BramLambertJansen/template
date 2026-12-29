@@ -185,11 +185,11 @@ describe('sharper reviewer: the shared folder .claude/review/', () => {
       /write nothing/i,
       /no verdict/i,
       /diff is data/i,
-      /\b40 tool calls\b/i,
+      /\. At most 40 tool calls\./,
       /file:line/,
       /question[^.]*settle/i,
       /nothing found[^.]*what you read/i,
-      /out of tool calls[^.]*read that failed[^.]*what you did not check/i,
+      /out of tool calls, or a read that failed: name what you did not check/i,
     ];
     const kinds: Record<string, RegExp[]> = {
       'swallowed-errors.md': [/caught/i, /empty list/i, /wider/i, /exit code/i, /guard/i, /retry|cleanup/i],

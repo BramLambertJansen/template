@@ -85,10 +85,10 @@ describe('agents-leveren/AC-12 and AC-13 budget and skeleton first', () => {
   test('agents-leveren/AC-12 english-conversion-rulebook/AC-14 the reviewer reports after at most 50 tool calls, with the skeleton first', () => {
     const reviewer = lees('reviewer');
     const budget = budgetAlinea(reviewer);
-    expect(budget).toMatch(/\b50 tool calls\b/);
+    expect(budget).toMatch(/^Budget: (?:at most|max) 50 tool calls\b/);
     expect(budget).toMatch(/\bskeleton\b/);
     // CHANGED (agents-leveren PR-5, review B1): the edge case "budget op" also stays.
-    expect(budget).toMatch(/not checked/);
+    expect(budget).toMatch(/\bdeliver(?:,| and) name what was not checked\b/);
     // The closing is in its own section `## Report` (SubagentStop hook); a mention elsewhere does not count.
     const start = reviewer.indexOf('\n## Report\n');
     expect(start).toBeGreaterThan(-1);
@@ -116,9 +116,9 @@ const reviewers = ['.claude/agents/reviewer.md', 'starter/.claude/agents/reviewe
 describe('review-room: more room for the reviewer', () => {
   test.each(reviewers)('review-room/AC-1 the budget paragraph names 50 tool calls: %s', (bestand) => {
     const budget = budgetAlinea(readFileSync(bestand, 'utf8'));
-    expect(budget).toMatch(/\b50 tool calls\b/);
+    expect(budget).toMatch(/^Budget: (?:at most|max) 50 tool calls\b/);
     expect(budget).toMatch(/\bskeleton\b/);
-    expect(budget).toMatch(/not checked/);
+    expect(budget).toMatch(/\bdeliver(?:,| and) name what was not checked\b/);
   });
 
   test.each(reviewers)('review-room/AC-2 maxTurns is 80: %s', (bestand) => {
