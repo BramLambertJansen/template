@@ -8,6 +8,8 @@ namespace: kit-lesson-marker
 Ticket 61 of the plan `framework-refactor`, piece 2 (D27, D30). Decision: [ADR 0127](../adr/0127-stricter-learning-loop.md) point 5; no new ADR. Piece 1, how an app files a lesson, is [app-lessons](app-lessons.md).
 Ultra: a check that every app must pass. The tester writes the tests of the ACs marked **risk** first; the owner lands the PR.
 
+Revised 2026-12-29 (trial build, ticket 42): a run that stops on one file names that file (AC-20 to AC-24, "The file it could not read").
+
 Words: **kit**, **starter**, **app** and **birth card** as in [app-lessons](app-lessons.md). The **class file** is `.kit/classes.json`: whose each file of the release is (`kit`, `seed`, `merged`, `generated`). A **marker** is `kit-lesson: #<nr>` or `kit-lesson: to-file`. An **attempt** is a text that is meant as a marker, right or wrong.
 
 ## Goal
@@ -68,9 +70,22 @@ Git starts with the `PATH` of `cleanEnvironment()` in `scripts/kit/app-lesson.mj
 - a binary file;
 - a submodule (mode 160000 in the index) and a symbolic link (mode 120000 in the index, or a link in the worktree). Neither is followed. Only the path itself is judged: a folder above it that someone replaced by a link in the worktree is read through; git shows that change, and a checkout in CI cannot have it.
 
-A file is judged and read through one descriptor. One that is gone from the worktree is passed over. A folder, or anything else that is no regular file, in the place of a tracked file ends the run as could not finish.
+A file is judged and read through one descriptor. One that is gone from the worktree is passed over. A folder, or anything else that is no regular file, in the place of a tracked file ends the run as could not finish, and so does one that cannot be opened or read.
 
 There is no list of exceptions.
+
+### The file it could not read
+
+In a sandbox a tracked file such as `.env.example` can be hidden: it is there, but as a device or without the right to read it. The run then stops, as before, and now says on which file. It stays red: a file that was not read proves nothing.
+
+The pre-push hook of the starter runs `pnpm lint` (`starter/lefthook.yml:22`), so a push from inside such a sandbox stays blocked as well, also when CI could read the file. The line therefore sends the reader to the user, not to CI, and says that the hook is never skipped. An agent does not leave its sandbox by itself.
+
+- One place, where a tracked file is opened, judged and read, knows the path. It covers the files of the app and the class file. A failure there is thrown again as an error of the script's own that holds only the tracked path; what the system or git said is dropped.
+- `main()` prints the line with the name for that error only, with the path through `shown()`. Every other failure keeps the old line: git, a name that is not UTF-8, a class file that is missing, not tracked or has the wrong content.
+- A tracked file that is gone or a link stays passed over (AC-17, AC-8).
+- The class file is read first, then the other files in the order of git. The run stops at the first one that cannot be read. Wrong markers found before it are not printed.
+- A file that is not read ("What is read": class `kit` or `generated`, Markdown) does not stop the run, whatever stands in its place.
+- No list of files that may be hidden, and no setting to pass one over: that would be a way to keep a marker out of sight.
 
 ### The form
 
@@ -158,7 +173,12 @@ The command, on a real git repository with a class file:
 - **kit-lesson-marker/AC-17** — Given a tracked file that is gone from the worktree, then it is passed over and the other files are still judged. Test: `test/scripts/lesson-marker-command.test.ts`
 - **kit-lesson-marker/AC-18** (risk) — Given a `git` in `node_modules/.bin` that stands first in `PATH`, then the script starts the one in the next folder. Test: `test/scripts/lesson-marker-command.test.ts`
 - **kit-lesson-marker/AC-19** — Given a file with a wrong marker during a merge conflict, then each place comes once. Test: `test/scripts/lesson-marker-command.test.ts`
-- **kit-lesson-marker/AC-11** (risk) — Given, in a titled test per cause, no git repository, no `git` on `PATH` (an absolute, empty folder), a class file that is missing, not tracked, no JSON, without an object `classes` or with an unknown class, a tracked name that is not UTF-8, or a folder in the place of a tracked file (that one also fails for root), then the could-not-finish line and nothing else, exit 1. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-11** (risk) — Given, in a titled test per cause, no git repository, no `git` on `PATH` (an absolute, empty folder), a class file that is missing, not tracked, no JSON, without an object `classes` or with an unknown class, or a tracked name that is not UTF-8, then the could-not-finish line without a name and nothing else, exit 1. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-20** (risk) — Given, in a titled test per cause, a folder or a pipe in the place of a tracked file, or a folder in the place of the class file, then the could-not-finish line with the path of that file and nothing else, exit 1. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-21** (risk) — Given a tracked file that is there but cannot be opened (a listening socket in its place, which also fails for root: `ENXIO`, tried), then the same line with its path, and no word of the error of the system (`ENXIO`, `open`, the absolute path of the repository). Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-22** (risk) — Given each name of AC-12 for a tracked file with a folder in its place, then exactly one line, with the name as in AC-12. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-23** — In a titled test per case: given a wrong marker in a file before the one that cannot be read, and a second one that cannot be read behind it, then only the line with the first of the two; given the class file and a file whose path comes before it, both not readable, then only the line with the class file; exit 1. Test: `test/scripts/lesson-marker-command.test.ts`
+- **kit-lesson-marker/AC-24** — Given a folder in the place of a tracked file of class `kit` and of a tracked `.md` file, then green, exit 0. Test: `test/scripts/lesson-marker-command.test.ts`
 - **kit-lesson-marker/AC-12** (risk) — Given a wrong marker in a file whose name holds a line end and then `::error::x`, `##[error]`, an escape character or U+202E, or has 300 characters, then every line of the output starts with `lesson-marker: `, none holds `##[` or a character outside space to `~` except the `…` of a name that was cut, and none repeats text of the refused line. Test: `test/scripts/lesson-marker-command.test.ts`
 
 The real starter and its texts:
@@ -177,7 +197,8 @@ Every line starts with `lesson-marker: `. Green goes to stdout, red to stderr. `
 | All right, also with no marker at all | `<m> markers in <n> files, each in its form.` | 0 |
 | Wrong form | `<path>:<line>: not a marker in its fixed form. Write "kit-lesson: #<nr>" with the number of the lesson in the kit, or "kit-lesson: to-file" while there is none: small letters, one space, and a space or the end of the line behind it.` | 1 |
 | A second one on a line | `<path>:<line>: a second marker on one line. Give each lesson a line of its own.` | 1 |
-| Git, the class file or a tracked file cannot be read | `the check could not finish, so nothing is proven: git, .kit/classes.json or a tracked file cannot be read. Run it in the checkout of the app; .kit/classes.json must be as it is on main.` | 1 |
+| Git fails, a tracked name is not UTF-8, or the class file is missing, not tracked or has the wrong content | `the check could not finish, so nothing is proven: git, .kit/classes.json or a tracked file cannot be read. Run it in the checkout of the app; .kit/classes.json must be as it is on main.` | 1 |
+| A tracked file that the check reads, also the class file, is there but cannot be opened or read, or is no regular file | `the check could not finish, so nothing is proven: <path> is not a regular file that can be read here. Put it back; when a sandbox hides it, ask the user to run this, and a push, outside that sandbox. Never skip the hook.` | 1 |
 
 `<n>` counts the files that were read. An app folder without git, such as a trial that was just assembled, gives the last line until `git init` and `git add`. So does a checkout that belongs to another user, such as a mount in a container: git refuses it, and `gitBytes()` does not read the `safe.directory` of the user.
 
@@ -190,6 +211,8 @@ Not touched: `starter/github/ruleset.json`, `starter/github/workflows/ci.yml`, `
 
 - `test/scripts/starter-started-scripts.test.ts`, `starter-hollow-scripts/AC-6`: the row `lint` gets the new command.
 - `test/rails/app-lesson-texts.test.ts`: gets AC-16; its present assertions stay.
+
+For the revision of 2026-12-29 (searched: `could not finish, so nothing is proven`, `expectUnfinished` in `test/`), in `test/scripts/lesson-marker-command.test.ts`, by the main session: the case "a folder in the place of a tracked file" and the case "a FIFO ends the run as could not finish" expect the line with the name and move from AC-11 to AC-20. All other cases of AC-11 stay as they are.
 
 These stay and must stay green: `check-kit-shared/AC-40` and `AC-43` (`lint` is tied already and still starts only `node`), `test/rails/lint-heap.test.ts` (the template's own `lint`), `app-lessons/AC-32` to `AC-35` and `deliver/AC-11` (620 words).
 
@@ -220,4 +243,5 @@ These stay and must stay green: `check-kit-shared/AC-40` and `AC-43` (`lint` is 
 ## Open questions
 
 - **OV-1 ✅ decided** — A wrong marker turns the PR of the app red with the place and the right form; a workaround without a marker is not seen; `to-file` is green; the list comes with ticket 59; the owner lands this PR (owner, on the plan card).
+- **OV-3 ✅ decided** — The line names the file it could not read (owner, 29 December 2026, on the plan card).
 - **OV-2 ✅ decided** — Chosen by the architect, for the owner to accept by landing: the check is part of `lint`; Markdown is not read; a marker has one line of its own per lesson, with only white space or a closing mark behind it.

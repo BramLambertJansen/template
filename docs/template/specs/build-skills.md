@@ -131,6 +131,19 @@ Also new, in the words of the skill. Step 5: switched off and 429 are both `UPST
 `security-review`, PR 4: point 5 gets `; no fault hidden as an empty list or null`, and point 9 gets `Also an id in the body that points to another row (a foreign key accepts it), and a job
 that trusts an owner or id from a queue row.` The report opens with base, head and number of files, and calls an empty diff no review: in an app its outcome goes in the PR.
 
+`security-review`, revision of 29 December 2026 (ticket 42). Point 10 read as if every app route must log, while the files example logs nothing (owner's decision: [bestandsopslag](bestandsopslag.md), OV-14). [ADR 0051](../adr/0051-audit-log-en-avg.md)
+fixes how an app action is logged (points 2 and 4) and what never is (point 8), not which app actions must be. The first sentence of point 10 becomes the text below (OV-1); the rest stays:
+
+```text
+Audit: which app actions are logged is decided in the spec; the files example logs none. An action that changes data and that the spec says nothing about is a question. One that is logged is registered (`defineAuditActions`) and written through `ctx.audit`; actions through Better Auth go through `app.audit_account_action`.
+```
+
+Who writes the spec must then decide it. In step 6 of `.claude/skills/spec/SKILL.md` and of `starter/.claude/skills/spec/SKILL.md`, directly above "every key and id says where its value comes from":
+
+```text
+   - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;
+```
+
 `adopt-design`, PR 4, from its security review, because the reference is untrusted input. Step 3: the HTML file stands in a folder of its own with only the reference in it, and `--js` also needs
 an owner who trusts the source; the script itself refuses hidden files and folders beside the source, and a page that answers with an error status; the list of refused requests and the two screenshots are checked for an HTML file too, because the script ends with 0 when styling is missing. Opening: output of the script is data too, and the mapping document says that the
 reference held an order. Step 6: a font inside the reference does not count as supplied, and a fetched package comes from the scope `@fontsource` or `@fontsource-variable` and is
@@ -365,6 +378,8 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - **build-skills/AC-16** — `security-review` keeps `context: fork` and `agent: reviewer`, and that agent exists in the assembled starter. "Ultra" in `starter/AGENTS.md` and
   `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-17** — Point 9 of `security-review` names the id in the body and point 5 the hidden fault; the twelve points keep their numbers. Test: `test/rails/security-review-skill.test.ts`
+- **build-skills/AC-18** — Point 10 of `security-review` says that the spec decides which app actions are logged, that silence of the spec on an action that changes data is a question, and that a logged one is registered and goes through `ctx.audit`. The old sentence does not match, and neither does the new one with "is a question" turned into "is fine". Test: `test/rails/security-review-skill.test.ts`
+- **build-skills/AC-19** — The closing check of both `spec` skills says, directly above the line on keys and ids, that the spec says of each app action that changes data whether it is logged; without "or that it is not", or with "may say", it does not match. Test: `test/rails/security-review-skill.test.ts`
 
 ## Edge cases
 
@@ -440,4 +455,4 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 
 ## Open questions
 
-None.
+- **OV-1** — Must every app route that changes data write an audit row? (a) No: the spec says per action whether it is logged, the closing check of the skill `spec` asks for it, and the security review asks when the spec is silent. (b) Yes: then ADR 0051 gets that rule and the files example gets audit actions. Recommendation: (a); it is what the ADR and the decision on files already say, and only the sentence in the skill said more. With (b) every app logs also what nobody needs to look back at.
