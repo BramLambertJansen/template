@@ -337,9 +337,9 @@
           "each own file of the floor mechanism is a floor file",
           "the landing script, the attack corpora and the security registry are floor files: %s",
           "a file listed in the floor list on main is a floor file",
-          "a floor file is refused while the temporary exception is active",
-          "a hard path stays refused while the temporary exception is active; the owner path moves to notes",
-          "a deleted test is refused while the temporary exception is active"
+          "a floor file is refused, next to its owner path",
+          "a hard path is refused, next to its owner path",
+          "a deleted test is refused, next to its owner path"
         ]
       },
       {

@@ -16,8 +16,6 @@ const HEAD_TREE = 'd'.repeat(40);
 const BASE_TREE = 'e'.repeat(40);
 const PULL = `repos/${REPO}/pulls/7`;
 const REQUIRED = ['gate:fast', 'check-core'];
-const BEFORE = new Date('2026-12-31T23:59:59Z');
-const AFTER = new Date('2027-01-01T00:00:00Z');
 
 const repoJson = (file: string): Record<string, unknown> =>
   unsafeCast(JSON.parse(readFileSync(path.join(ROOT, file), 'utf8')), 'a JSON object of this repository');
@@ -155,7 +153,6 @@ interface Scenario {
   body?: string | null;
   /** What GitHub says the PR changes, when it is not what the trees hold. */
   files?: unknown[];
-  nu?: Date;
   comments?: unknown[];
   checks?: string;
   doel?: Record<string, unknown>;
@@ -232,13 +229,12 @@ function fakeApi(w: World, calls: string[] = []) {
   };
 }
 
-/** `mergeVerdict` on the scenario, after the temporary exception unless `nu` says otherwise. */
+/** `mergeVerdict` on the scenario. */
 function run(scenario: Scenario = {}, calls: string[] = []) {
   const doel = {
     repo: REPO,
     nummer: 7,
     head: HEAD,
-    nu: scenario.nu ?? AFTER,
     branch: 'feat-x',
     pakketten: ['feat-x-abcdef1.md'],
     packageText: PACKAGE,
@@ -277,18 +273,12 @@ const BOTH: Changes = { ...OWN_PR, [TDD]: NEW_TDD };
 const TWO_TRIALS = 'Trials: debug 2, #1718; tdd 1: all passed';
 
 describe('land-own-skills/AC-3: text of listed skills lands', () => {
-  test.each([
-    ['after the temporary exception', AFTER],
-    ['before 2027-01-01', BEFORE],
-  ])('land-own-skills/AC-3: one listed skill and one new fragment, %s', (_name, nu) => {
-    expect(run({ nu })).toStrictEqual(landed(DEBUG, TRIALS));
+  test('land-own-skills/AC-3: one listed skill and one new fragment', () => {
+    expect(run()).toStrictEqual(landed(DEBUG, TRIALS));
   });
 
-  test.each([
-    ['after the temporary exception', AFTER],
-    ['before 2027-01-01', BEFORE],
-  ])('land-own-skills/AC-3: two listed skills, %s', (_name, nu) => {
-    const result = run({ nu, changes: BOTH, body: prBody(TWO_TRIALS) });
+  test('land-own-skills/AC-3: two listed skills', () => {
+    const result = run({ changes: BOTH, body: prBody(TWO_TRIALS) });
 
     expect(result).toStrictEqual(landed(`${DEBUG}, ${TDD}`, TWO_TRIALS));
   });

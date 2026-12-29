@@ -243,7 +243,6 @@ const DOEL = {
   repo: REPO,
   nummer: 7,
   head: HEAD,
-  nu: new Date('2026-12-31T23:59:59Z'),
   branch: 'feat-x',
   pakketten: ['feat-x-abcdef1.md'],
   packageText: PACKAGE,

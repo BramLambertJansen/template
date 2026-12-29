@@ -10,7 +10,7 @@ import { mergeVerdict, recordedVerdicts, verdictReasons } from '../../scripts/ki
 import { nieuw } from '../rails/padtabel-kit';
 
 // Spec reviewer-verdict AC-12 to AC-15: the verdict reasons of `pnpm pr:merge`. A fake GitHub API per endpoint, as in
-// pr-merge-route.test.ts; the temporary exception is active (`nu`).
+// pr-merge-route.test.ts.
 const MODULE = path.join(import.meta.dirname, '../../scripts/kit/pr-merge.mjs');
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
@@ -129,7 +129,6 @@ const DOEL = {
   repo: REPO,
   nummer: 7,
   head: HEAD,
-  nu: new Date('2026-12-31T23:59:59Z'),
   branch: 'feat-x',
   pakketten: ['feat-x-abcdef1.md'],
   packageText: PACKAGE,
@@ -141,6 +140,7 @@ function land(options: Options, extra: Record<string, unknown>) {
   return mergeVerdict(fakeApi(world(options)), doel);
 }
 
+const protectedPath = (file: string) => `touches a protected path (${file}): the owner lands it`;
 const refusal = (...redenen: string[]) => ({ redenen, notities: [] });
 
 const openThread = {
@@ -171,14 +171,12 @@ describe('reviewer-verdict/AC-13: mergeVerdict adds the verdict reason', () => {
     ]);
   });
 
-  test('reviewer-verdict/AC-13: an owner path lifted by the temporary exception still needs the approval', () => {
-    const lifted = { file: 'package.json' };
-    const passing = land(lifted, { verdicts: [approved()] });
+  test('reviewer-verdict/AC-13: an owner path is refused, also with an approval', () => {
+    const owned = { file: 'package.json' };
 
-    expect(passing.redenen).toStrictEqual([]);
-    expect(passing.notities).toStrictEqual([expect.stringMatching(/TEMPORARY EXCEPTION until 2027-01-01/)]);
-    expect(land(lifted, { verdicts: [] })).toStrictEqual(refusal(NONE));
-    expect(land(lifted, { verdicts: [blocked()] })).toStrictEqual(refusal(BLOCKED));
+    expect(land(owned, { verdicts: [approved()] })).toStrictEqual(refusal(protectedPath('package.json')));
+    expect(land(owned, { verdicts: [] })).toStrictEqual(refusal(protectedPath('package.json'), NONE));
+    expect(land(owned, { verdicts: [blocked()] })).toStrictEqual(refusal(protectedPath('package.json'), BLOCKED));
   });
 });
 
@@ -292,8 +290,7 @@ describe('reviewer-verdict/AC-15: the relief for a docs-only PR without hooks', 
     'NOT MEASURED (ADR 0123): refused then retried; accepted because the PR changes only documents';
   const NOT_PROVEN =
     'NOT PROVEN (spec reviewer-verdict): no reviewer verdict for the head abcdef1, this clone has no verdict folder and the review package has no measurement data; accepted because the PR changes only documents';
-  const NOT_MEASURED_REASON =
-    'not measured (refused then retried) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it';
+  const NOT_MEASURED_REASON = 'not measured (refused then retried) counts only on a docs-only PR: the owner lands it';
 
   test('reviewer-verdict/AC-15: no reason and the two notices in order', () => {
     expect(land(docs, without)).toStrictEqual({ redenen: [], notities: [NOT_MEASURED_NOTICE, NOT_PROVEN] });
@@ -303,11 +300,16 @@ describe('reviewer-verdict/AC-15: the relief for a docs-only PR without hooks', 
     expect(land(docs, { ...without, verdicts: [] })).toStrictEqual(refusal(NONE));
   });
 
-  test.each([
-    ['a code file', 'src/web/features/a/page.tsx'],
-    ['an owner path lifted by the temporary exception', 'docs/adr/0001-a.md'],
-  ])('reviewer-verdict/AC-15: %s gives the fifth reason', (_name, file) => {
+  test('reviewer-verdict/AC-15: a code file gives the fifth reason', () => {
+    const file = 'src/web/features/a/page.tsx';
+
     expect(land({ ...docs, file }, without)).toStrictEqual(refusal(NOT_MEASURED_REASON, NONE));
+  });
+
+  test('reviewer-verdict/AC-15: an owner path gives its own reason and the fifth', () => {
+    const file = 'docs/adr/0001-a.md';
+
+    expect(land({ ...docs, file }, without)).toStrictEqual(refusal(protectedPath(file), NONE));
   });
 
   test('reviewer-verdict/AC-15: a measured "refused then retried" gives the fifth reason', () => {
@@ -316,13 +318,19 @@ describe('reviewer-verdict/AC-15: the relief for a docs-only PR without hooks', 
     expect(land(measured, { verdicts: null, packageText: MEASURED })).toStrictEqual(refusal(NONE));
   });
 
-  test('reviewer-verdict/AC-15: a lifted spec status line gives the fifth reason', () => {
+  test('reviewer-verdict/AC-15: a spec status line gives the reasons of the path check and the fifth', () => {
     const w = world({ ...docs, file: 'docs/template/specs/a.md' });
     w[`${PULL}/files`] = [
       { filename: 'docs/template/specs/a.md', status: 'modified', patch: '-status: proposed\n+status: approved' },
     ];
 
-    expect(mergeVerdict(fakeApi(w), { ...DOEL, ...without })).toStrictEqual(refusal(NOT_MEASURED_REASON, NONE));
+    expect(mergeVerdict(fakeApi(w), { ...DOEL, ...without })).toStrictEqual(
+      refusal(
+        protectedPath('docs/template/specs/a.md'),
+        'changes the status line of a spec (docs/template/specs/a.md): the owner lands it',
+        NONE,
+      ),
+    );
   });
 
   test('reviewer-verdict/AC-15: next to another reason of landVerdict the fifth reason stays', () => {

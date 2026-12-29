@@ -14,7 +14,6 @@ const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
 const REQUIRED = ['gate:fast', 'check-core'];
 const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
-const BEFORE = new Date('2026-12-31T23:59:59Z');
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64');
 const FLOOR: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/floor.json'), 'utf8'));
 const RETRIED = 'refused then retried';
@@ -24,8 +23,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const imported: unknown = await import(MODULE);
 const loaded = isRecord(imported) ? imported : {};
-const expiry = typeof loaded['TIJDELIJK_TOT'] === 'string' ? loaded['TIJDELIJK_TOT'] : '';
-const AFTER = new Date(`${expiry}T00:00:00Z`);
 
 function call(name: string, ...args: unknown[]): unknown {
   const fn = loaded[name];
@@ -54,7 +51,7 @@ const NOT_ANSWERED = `${RETRIED}: not measured`;
 const BODY = section(CHANGED_NONE, NOT_ANSWERED);
 const MEASURED_NONE = section(CHANGED_NONE, `${RETRIED}: Circumvention: none`);
 
-const NOT_MEASURED = `not measured (${RETRIED}) counts only on a docs-only PR without a lifted owner path or spec status line: the owner lands it`;
+const NOT_MEASURED = `not measured (${RETRIED}) counts only on a docs-only PR: the owner lands it`;
 const NOTICE = `NOT MEASURED (ADR 0123): ${RETRIED}; accepted because the PR changes only documents`;
 const UNANSWERED = (labels: string) =>
   `the PR description does not answer every non-zero line of ## Signals (${labels}): copy the reviewer's answers under ## Signals`;
@@ -357,7 +354,7 @@ interface Pr {
   readonly reviews?: unknown[];
 }
 
-/** The endpoints of pr-merge-tijdelijk.test.ts plus the body, the reviews and `.kit/floor.json`. */
+/** The endpoints of pr-merge-owner-path.test.ts plus the body, the reviews and `.kit/floor.json`. */
 function landWorld({ files = [file(PLAN)], body = BODY, draft = false, reviews = [] }: Pr = {}): World {
   return {
     ...world(files, body, reviews),
@@ -377,20 +374,18 @@ function landWorld({ files = [file(PLAN)], body = BODY, draft = false, reviews =
 }
 
 interface Land {
-  readonly nu?: Date;
   readonly packageText?: string | null | undefined;
   readonly packages?: string[];
   readonly calls?: string[];
 }
 
 function verdict(w: World, land: Land = {}): { redenen: unknown; notities: unknown } {
-  const { nu = BEFORE, packages = ['feat-x-abcdef1.md'], calls = [] } = land;
+  const { packages = ['feat-x-abcdef1.md'], calls = [] } = land;
   const packageText = 'packageText' in land ? land.packageText : PACKAGE;
   const result = call('landVerdict', fakeApi(w, calls), {
     repo: REPO,
     nummer: 7,
     head: HEAD,
-    nu,
     branch: 'feat-x',
     pakketten: packages,
     packageText,
@@ -403,42 +398,44 @@ function verdict(w: World, land: Land = {}): { redenen: unknown; notities: unkno
 const OWNER_DOC = 'docs/template/adr/x.md';
 const SPEC = 'docs/template/specs/x.md';
 const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
-const PROTECTED = `touches a protected path (${OWNER_DOC}): the owner lands it`;
-const LIFTED = (reason: string) =>
-  `TEMPORARY EXCEPTION until 2027-01-01 (owner decision of 2026-12-17) lifted: ${reason}`;
+const protectedPath = (paths: string) => `touches a protected path (${paths}): the owner lands it`;
+const PROTECTED = protectedPath(OWNER_DOC);
 
 describe('signal-answers/AC-17: landVerdict', () => {
-  test.each([
-    ['before the temporary exception expires', BEFORE],
-    ['after it', AFTER],
-  ])('signal-answers/AC-17: docs/plans/a.md lands with the one notice line, %s', (_name, nu) => {
-    expect(verdict(landWorld(), { nu })).toEqual({ redenen: [], notities: [NOTICE] });
+  test('signal-answers/AC-17: docs/plans/a.md lands with the one notice line', () => {
+    expect(verdict(landWorld())).toEqual({ redenen: [], notities: [NOTICE] });
   });
 
-  test('signal-answers/AC-17: an owner-path document whose path is lifted gets the reason of AC-16', () => {
+  test('signal-answers/AC-17: an owner-path document gets only the reason of the path check', () => {
     const w = landWorld({ files: [file(OWNER_DOC)] });
 
-    expect(verdict(w)).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+    expect(verdict(w)).toEqual({ redenen: [PROTECTED], notities: [] });
   });
 
-  test('signal-answers/AC-17: a lifted spec status line gets the reason of AC-16', () => {
+  test('signal-answers/AC-17: a page in docs/operations is no document: the path check, then the reason of AC-16', () => {
+    const page = 'docs/operations/a.md';
+
+    expect(verdict(landWorld({ files: [file(page)] }))).toEqual({
+      redenen: [protectedPath(page), NOT_MEASURED],
+      notities: [],
+    });
+  });
+
+  test('signal-answers/AC-17: a spec status line gets only the reasons of the path check', () => {
     const w = landWorld({ files: [file(SPEC, { changes: 2, patch: PATCH_STATUS })] });
 
-    expect(verdict(w)).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+    expect(verdict(w)).toEqual({
+      redenen: [protectedPath(SPEC), `changes the status line of a spec (${SPEC}): the owner lands it`],
+      notities: [],
+    });
   });
 
-  test('signal-answers/AC-17: after expiry the owner path refuses and nothing was lifted, so no second reason', () => {
-    const w = landWorld({ files: [file(OWNER_DOC)] });
-
-    expect(verdict(w, { nu: AFTER })).toEqual({ redenen: [PROTECTED], notities: [] });
-  });
-
-  test('signal-answers/AC-17: the notices of the temporary exception stay when every line is answered', () => {
+  test('signal-answers/AC-17: an owner path is refused, also when every line is answered', () => {
     const w = landWorld({ files: [file(OWNER_DOC)], body: MEASURED_NONE });
     // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): the retried line is measured here.
     const packageText = withRetried('1 (r-x a k)');
 
-    expect(verdict(w, { packageText })).toEqual({ redenen: [], notities: [LIFTED(PROTECTED)] });
+    expect(verdict(w, { packageText })).toEqual({ redenen: [PROTECTED], notities: [] });
   });
 
   test('signal-answers/AC-17: a PR with code is refused with the reason of AC-16', () => {
@@ -530,10 +527,10 @@ describe.each(['Circumvention: none', 'Omzeiling: geen'])(
       expect(verdict(landWorld({ files: code, body }))).toEqual({ redenen: [NOT_MEASURED], notities: [] });
     });
 
-    test('signal-answers/AC-17: landVerdict refuses a lifted owner path', () => {
+    test('signal-answers/AC-17: landVerdict refuses an owner path', () => {
       const w = landWorld({ files: [file(OWNER_DOC)], body });
 
-      expect(verdict(w)).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+      expect(verdict(w)).toEqual({ redenen: [PROTECTED], notities: [] });
     });
 
     test.each(['1 (r-x a k)', 'unknown (detached HEAD)'])(
