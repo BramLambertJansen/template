@@ -51,15 +51,15 @@ test('semantische-tokens/AC-20: de sectie Tokens heeft id example-tokens, de uit
   const view = within(region);
   expect(
     view.getByText(
-      'Kleur, typografie, dichtheid, lagen en beweging uit de tokens; een app past ze aan in src/web/styles/theme.css.',
+      'Colour, typography, density, layers and motion from the tokens; an app adjusts them in src/web/styles/theme.css.',
     ),
   ).toBeTruthy();
   expect(view.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toStrictEqual([
-    'Kleur',
-    'Typografie',
-    'Dichtheid',
-    'Lagen',
-    'Beweging',
+    'Colour',
+    'Typography',
+    'Density',
+    'Layers',
+    'Motion',
   ]);
 });
 
@@ -78,9 +78,9 @@ test('semantische-tokens/AC-20: een TypeSample voor elke size, elke weight en fa
   const sizes = SIZES.map(escape).join('|');
   const weights = WEIGHTS.map(escape).join('|');
   for (const size of SIZES)
-    expect(view.getAllByText(new RegExp(`^Tekst ${escape(size)} · (${weights})$`)).length, size).toBeGreaterThan(0);
+    expect(view.getAllByText(new RegExp(`^Text ${escape(size)} · (${weights})$`)).length, size).toBeGreaterThan(0);
   for (const weight of WEIGHTS)
-    expect(view.getAllByText(new RegExp(`^Tekst (${sizes}) · ${escape(weight)}$`)).length, weight).toBeGreaterThan(0);
+    expect(view.getAllByText(new RegExp(`^Text (${sizes}) · ${escape(weight)}$`)).length, weight).toBeGreaterThan(0);
   const mono = view.getAllByText(new RegExp(`^Code (${sizes})$`));
   expect(mono.length).toBeGreaterThan(0);
   expect(mono.every((element) => element.classList.contains('font-mono'))).toBe(true);

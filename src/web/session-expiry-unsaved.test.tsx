@@ -59,8 +59,8 @@ async function showTypedForm() {
       </QueryClientProvider>
     </ErrorTextsProvider>,
   );
-  fireEvent.click(await screen.findByRole('button', { name: 'Contactgegevens bewerken' }, { timeout: 5000 }));
-  const form = screen.getByRole('button', { name: 'Contactgegevens opslaan' }).closest('form');
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit contact details' }, { timeout: 5000 }));
+  const form = screen.getByRole('button', { name: 'Save contact details' }).closest('form');
   const name = form?.querySelector<HTMLInputElement>('input[name="name"]');
   if (name === null || name === undefined) throw new Error('the example form has no field "name"');
   fireEvent.change(name, { target: { value: 'Half getypt' } });
@@ -69,7 +69,7 @@ async function showTypedForm() {
   act(() => {
     void router.navigate({ to: '/' });
   });
-  const warning = await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' });
+  const warning = await screen.findByRole('alertdialog', { name: 'Leave page?' });
   fireEvent.click(within(warning).getByRole('button', { name: 'Annuleren' }));
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
@@ -108,7 +108,7 @@ test('an expired session also leaves while the warning about unsaved changes is 
   act(() => {
     void tab.router.navigate({ to: '/' });
   });
-  await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' });
+  await screen.findByRole('alertdialog', { name: 'Leave page?' });
 
   tab.expire();
   await act(() => tab.queryClient.refetchQueries({ queryKey: ['me'], exact: true }));

@@ -7,12 +7,12 @@ export function TextLinkSection() {
     <Section
       id="example-text-link"
       title="TextLink"
-      description="Een link naar een andere pagina binnen de app. Voor een actie gebruik je Button."
+      description="A link to another page within the app. For an action you use Button."
       framed
     >
       <Stack gap="sm">
-        <TextLink href={accountPaths.account}>Naar Mijn account</TextLink>
-        <TextLink href={accountPaths.accounts}>Terug naar accounts</TextLink>
+        <TextLink href={accountPaths.account}>Go to My account</TextLink>
+        <TextLink href={accountPaths.accounts}>Back to accounts</TextLink>
       </Stack>
     </Section>
   );

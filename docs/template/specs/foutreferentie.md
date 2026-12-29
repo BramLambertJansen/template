@@ -180,7 +180,7 @@ Files the build touches (all in the template; in the template core changes with 
 - Barrel: `src/web/ui/index.ts` (export `ErrorReference`).
 - Catalog: `src/web/features/design-system/additional-examples.tsx` (example `ErrorReference` and RouteError with a
   fictitious `ApiError('INTERNAL_ERROR', 500, '<voorbeeld-id>')`; example data only, R-WEB-08).
-- User doc: `docs/design-system-catalogue.md` (line at "RouteError en NotFound" and a line for `ErrorReference`).
+- User doc: `docs/design-system-catalogue.md` (line at "RouteError and NotFound" and a line for `ErrorReference`).
 - Checks: `pnpm check:catalogus`, `pnpm gate:fast`, `pnpm ui:check`. Not touched: `check:migrations`, `check:secdef`,
   `test:db`/policies, `test/security/resources.ts` and permission tests per forbidden role (no migration, function, resource or
   permission).

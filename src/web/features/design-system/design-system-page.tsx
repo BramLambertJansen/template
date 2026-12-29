@@ -15,7 +15,7 @@ import { tabs, vakFrom } from './vakken.ts';
 // the chunk is static and downloadable by everyone (design-system/AC-10). Layout and providers are demonstrated through
 // the real app composition (ADR 0048); screen components have previews.
 
-// Toon first opens the tab; only when that is visible can the section get the focus.
+// Show first opens the tab; only when that is visible can the section get the focus.
 function useCatalogueNavigation() {
   const { search, setQuery, setFilter } = useListSearch();
   const vak = vakFrom(search['vak']);
@@ -33,7 +33,7 @@ function useCatalogueNavigation() {
       setFilter('vak', vakFrom(id));
     },
     show: (target: ExampleTarget) => {
-      // Even without `vak` in the URL the tab gets in, so Back after Toon is always one step (AC-3).
+      // Even without `vak` in the URL the tab gets in, so Back after Show is always one step (AC-3).
       if (search['vak'] !== target.vak) setFilter('vak', target.vak);
       setPending(target);
     },
@@ -48,14 +48,14 @@ export function DesignSystemPage() {
     <div className="flex flex-col gap-10">
       <PageHeader title={copy.designSystem.title} />
       <Text tone="muted">
-        De gereedschapskist van deze app: alle onderdelen en stijlen waarmee schermen worden gebouwd, met live
-        voorbeelden in het echte thema. Alles hier is voorbeelddata; niets wijzigt echte gegevens.
+        The toolbox of this app: all components and styles that screens are built with, with live examples in the real
+        theme. Everything here is sample data; nothing changes real data.
       </Text>
       <ComponentIndex search={nav.query} onSearchChange={nav.setQuery} onShow={nav.show} />
       <ThemePicker themes={themes} value={previewTheme} onChange={setPreviewTheme} />
       <ThemeScope theme={previewTheme}>
         <Tabs
-          label="Onderdelen per soort"
+          label="Components by kind"
           value={nav.vak}
           onValueChange={nav.setVak}
           items={tabs.map((vak) => ({ id: vak.id, label: vak.label, content: vakPanels[vak.id] }))}

@@ -9,13 +9,13 @@ export function useRefreshExampleQuery() {
   const release = useRef<{ resolve: (data: string[]) => void; reject: (error: Error) => void } | null>(null);
   useEffect(
     () => () => {
-      release.current?.reject(new Error('Voorbeeld gesloten'));
+      release.current?.reject(new Error('Example closed'));
     },
     [],
   );
   const query = useQuery({
     queryKey: ['design-system', 'refresh', instance],
-    initialData: ['Bestaande gegevens'],
+    initialData: ['Existing data'],
     staleTime: Infinity,
     gcTime: 0,
     retry: false,
@@ -26,8 +26,8 @@ export function useRefreshExampleQuery() {
       }),
   });
   const finish = (fail: boolean) => {
-    if (fail) release.current?.reject(new Error('Voorbeeldfout'));
-    else release.current?.resolve(['Vernieuwde gegevens']);
+    if (fail) release.current?.reject(new Error('Example error'));
+    else release.current?.resolve(['Refreshed data']);
     release.current = null;
   };
   return { query, finish };
@@ -53,7 +53,7 @@ export function useNextPageExampleQuery() {
     queryFn: ({ pageParam }) => {
       if (pageParam === 1 && !failed.current) {
         failed.current = true;
-        return Promise.reject(new ApiError('INTERNAL_ERROR', 500, 'voorbeeld-ref-2'));
+        return Promise.reject(new ApiError('INTERNAL_ERROR', 500, 'example-ref-2'));
       }
       return Promise.resolve(NEXT_PAGE_EXAMPLE[pageParam === 1 ? 1 : 0]);
     },
@@ -80,9 +80,9 @@ export function useStateExampleQuery(mode: string, run: number) {
     queryFn: () => {
       if (mode === 'error' && failedRun.current !== run) {
         failedRun.current = run;
-        throw new Error('Voorbeeldfout');
+        throw new Error('Example error');
       }
-      return Promise.resolve(mode === 'empty' ? [] : ['Voorbeeld geladen.']);
+      return Promise.resolve(mode === 'empty' ? [] : ['Example loaded.']);
     },
   });
 }

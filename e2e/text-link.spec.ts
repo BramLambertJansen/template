@@ -14,7 +14,7 @@ for (const width of [375, 1280]) {
     await signIn(page, await createAccount('admin', { totp: true }));
     await page.goto('/design-system?vak=acties');
     const section = page.locator('#example-text-link');
-    const link = section.getByRole('link', { name: 'Naar Mijn account', exact: true });
+    const link = section.getByRole('link', { name: 'Go to My account', exact: true });
     await expect(link).toBeVisible();
     // The direct parent is the flex column (Stack) of the example in text-link-example.tsx; in it a link without
     // self-start would stretch over the full width. If the example gets an extra wrapper, adjust this locator.

@@ -11,12 +11,12 @@ test('de mislukte verversing houdt de inhoud staan met een melding; opnieuw prob
       <RefreshErrorExample />
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Verversen laten mislukken' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Let refreshing fail' }));
   expect((await screen.findByRole('alert')).textContent).toContain('Verversen is niet gelukt.');
-  expect(screen.getByText('Bestaande gegevens')).toBeDefined();
+  expect(screen.getByText('Existing data')).toBeDefined();
   fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Verversen afronden' }));
-  expect(await screen.findByText('Vernieuwde gegevens')).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: 'Finish refreshing' }));
+  expect(await screen.findByText('Refreshed data')).toBeDefined();
   expect(screen.queryByRole('alert')).toBeNull();
 });

@@ -12,17 +12,17 @@ test.each([true, false])('later gemount formulier toont foutoverzicht; blurvalid
     await router.load();
   });
   render(<RouterProvider router={router} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Contactgegevens bewerken' }));
-  const detail = within(screen.getByRole('region', { name: 'Contactgegevens' }));
-  const name = detail.getByRole('textbox', { name: 'Naam' });
-  const email = detail.getByRole('textbox', { name: 'E-mailadres' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit contact details' }));
+  const detail = within(screen.getByRole('region', { name: 'Contact details' }));
+  const name = detail.getByRole('textbox', { name: 'Name' });
+  const email = detail.getByRole('textbox', { name: 'Email address' });
   fireEvent.change(name, { target: { value: '' } });
   fireEvent.blur(name);
-  if (settled) await detail.findByText('Vul een naam in.');
+  if (settled) await detail.findByText('Enter a name.');
   fireEvent.change(email, { target: { value: 'ongeldig' } });
   fireEvent.blur(email);
-  if (settled) await detail.findByText('Vul een geldig e-mailadres in.');
-  const submit = detail.getByRole('button', { name: 'Contactgegevens opslaan' });
+  if (settled) await detail.findByText('Enter a valid email address.');
+  const submit = detail.getByRole('button', { name: 'Save contact details' });
   let submitted = 0;
   submit.closest('form')?.addEventListener('submit', () => {
     submitted += 1;
@@ -31,7 +31,7 @@ test.each([true, false])('later gemount formulier toont foutoverzicht; blurvalid
   expect(submitted).toBe(0);
   fireEvent.click(submit);
   expect(submitted).toBe(1);
-  const summary = await detail.findByRole('heading', { name: 'Controleer de invoer' });
+  const summary = await detail.findByRole('heading', { name: 'Check your input' });
   await waitFor(() => {
     expect(document.activeElement).toBe(summary.parentElement);
   });

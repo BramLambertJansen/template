@@ -5,19 +5,19 @@ import { Accordion, Button, DescriptionList, Field, Input, List, ListItem, Secti
 const items = [
   {
     id: 'general',
-    title: 'Algemeen',
+    title: 'General',
     content: (
-      <Field id="accordion-name" label="Naam">
+      <Field id="accordion-name" label="Name">
         <Input id="accordion-name" />
       </Field>
     ),
   },
-  { id: 'notifications', title: 'Meldingen', content: 'Voorbeeldinhoud.' },
-  { id: 'disabled', title: 'Uitgeschakeld', content: 'Voorbeeldinhoud.', disabled: true },
+  { id: 'notifications', title: 'Notifications', content: 'Example content.' },
+  { id: 'disabled', title: 'Disabled', content: 'Example content.', disabled: true },
 ];
 const metadata = [
-  { id: 'name', term: 'Naam', value: 'Anna de Vries' },
-  { id: 'role', term: 'Rol', value: 'Beheerder' },
+  { id: 'name', term: 'Name', value: 'Anna de Vries' },
+  { id: 'role', term: 'Role', value: 'Administrator' },
 ];
 
 export function CollectionExamples() {
@@ -25,18 +25,18 @@ export function CollectionExamples() {
   const [done, setDone] = useState(false);
   return (
     <>
-      <Section id="example-accordion" title="Accordion" description="Secundaire inhoud in- en uitklappen." framed>
-        <p>Single: één sectie tegelijk; de eerste staat open. Gesloten inhoud blijft bewaard.</p>
+      <Section id="example-accordion" title="Accordion" description="Expand and collapse secondary content." framed>
+        <p>Single: one section at a time; the first one is open. Closed content is kept.</p>
         <Accordion mode="single" defaultValue={['general']} items={items} />
-        <p>Multiple: de ouder beheert de open secties. Annuleren sluit ze allemaal.</p>
+        <p>Multiple: the parent controls the open sections. Cancel closes them all.</p>
         <Accordion
           mode="multiple"
           value={open}
           onValueChange={setOpen}
           items={[
-            { id: 'general', title: 'Algemeen', content: 'Voorbeeldinhoud.' },
-            { id: 'notifications', title: 'Meldingen', content: 'Voorbeeldinhoud.' },
-            { id: 'disabled', title: 'Uitgeschakeld', content: 'Voorbeeldinhoud.', disabled: true },
+            { id: 'general', title: 'General', content: 'Example content.' },
+            { id: 'notifications', title: 'Notifications', content: 'Example content.' },
+            { id: 'disabled', title: 'Disabled', content: 'Example content.', disabled: true },
           ]}
         />
         <Button
@@ -45,42 +45,42 @@ export function CollectionExamples() {
             setOpen([]);
           }}
         >
-          Annuleren
+          Cancel
         </Button>
       </Section>
-      <Section id="example-list" title="List" description="Items onder elkaar, elk met een eigen actie." framed>
-        <List aria-label="Gebruikers">
+      <Section id="example-list" title="List" description="Items below each other, each with its own action." framed>
+        <List aria-label="Users">
           <ListItem
             title="Anna de Vries"
-            description="Gebruiker"
+            description="User"
             leading={<Bell />}
             actions={
               <Button
                 variant="outline"
-                aria-label="Bekijken Anna de Vries"
+                aria-label="View Anna de Vries"
                 onClick={() => {
                   setDone(true);
                 }}
               >
-                Bekijken
+                View
               </Button>
             }
           />
-          <ListItem title="Bert Jansen" description="Gebruiker" />
-          <ListItem title={'Anna de Vries '.repeat(12)} description={'Gebruiker'.repeat(20)} />
+          <ListItem title="Bert Jansen" description="User" />
+          <ListItem title={'Anna de Vries '.repeat(12)} description={'User'.repeat(40)} />
         </List>
-        <p>Een lege lijst laat de keuze voor een lege melding aan het scherm.</p>
-        <List aria-label="Lege lijst">{null}</List>
+        <p>An empty list leaves the choice of an empty message to the screen.</p>
+        <List aria-label="Empty list">{null}</List>
         {done ? <p role="status">Anna de Vries</p> : null}
       </Section>
       <Section
         id="example-description-list"
         title="DescriptionList"
-        description="Kenmerken van één item: term en waarde."
+        description="Properties of one item: term and value."
         framed
       >
         <DescriptionList items={metadata} />
-        <DescriptionList items={[{ id: 'long', term: 'Naam'.repeat(20), value: 'Anna de Vries '.repeat(15) }]} />
+        <DescriptionList items={[{ id: 'long', term: 'Name'.repeat(20), value: 'Anna de Vries '.repeat(15) }]} />
         <DescriptionList items={[]} />
       </Section>
     </>

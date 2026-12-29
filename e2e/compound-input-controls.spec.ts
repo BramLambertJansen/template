@@ -28,10 +28,10 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await signIn(page, await createAccount('admin', { totp: true }));
     await page.goto('/design-system?vak=formulieren');
-    const inputs = page.getByRole('region', { name: 'PasswordInput en DateInput' });
-    const password = inputs.getByLabel('Voorbeeldwachtwoord', { exact: true });
+    const inputs = page.getByRole('region', { name: 'PasswordInput and DateInput' });
+    const password = inputs.getByLabel('Example password', { exact: true });
     const toggle = inputs.getByRole('button', { name: 'Wachtwoord tonen', exact: true }).first();
-    const date = inputs.getByLabel('Voorbeelddatum', { exact: true });
+    const date = inputs.getByLabel('Example date', { exact: true });
     const calendar = inputs.getByRole('button', { name: 'Kalender openen', exact: true }).first();
     await expectCompoundControl(password, toggle);
     await expectCompoundControl(date, calendar);

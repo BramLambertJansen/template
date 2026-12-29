@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export interface AppExample {
   // The components it shows, as in the index.
   readonly names: readonly string[];
-  // The id of its `Section`, so "Toon" can focus it.
+  // The id of its `Section`, so "Show" can focus it.
   readonly id: string;
   // One sentence for the index, as in the kit groups.
   readonly text: string;

@@ -24,12 +24,12 @@ function matches(item: ComponentMetadata, query: string): boolean {
   return `${item.naam} ${Object.entries(item.varianten)
     .flatMap(([name, values]) => [name, ...values])
     .join(' ')}`
-    .toLocaleLowerCase('nl')
+    .toLocaleLowerCase('en')
     .includes(query);
 }
 
 // Search in the source index (ADR 0048). The list is closed by default and opens as soon as there is a search
-// (spec designsystem-toolbox/AC-4); Toon opens the tab of the example and puts the focus there (AC-3).
+// (spec designsystem-toolbox/AC-4); Show opens the tab of the example and puts the focus there (AC-3).
 export function ComponentIndex({
   search,
   onSearchChange,
@@ -40,12 +40,12 @@ export function ComponentIndex({
   readonly onShow: (target: ExampleTarget) => void;
 }) {
   const [open, setOpen] = useState(search.trim() !== '');
-  const query = search.trim().toLocaleLowerCase('nl');
+  const query = search.trim().toLocaleLowerCase('en');
   const items = components.filter((item) => matches(item, query));
   return (
-    <Section title="Componentenindex">
-      <p>Zoek een onderdeel op naam of variant. Toon opent het juiste tabblad en springt naar het voorbeeld.</p>
-      <Field id="component-search" label="Component zoeken">
+    <Section title="Component index">
+      <p>Find a component by name or variant. Show opens the right tab and jumps to the example.</p>
+      <Field id="component-search" label="Search components">
         <Input
           id="component-search"
           value={search}
@@ -56,7 +56,7 @@ export function ComponentIndex({
         />
       </Field>
       <p role="status">
-        {items.length} van {components.length} componenten
+        {items.length} of {components.length} components
       </p>
       <Accordion
         mode="multiple"
@@ -66,7 +66,7 @@ export function ComponentIndex({
           setOpen(value.includes(LIST_ID));
         }}
         items={[
-          { id: LIST_ID, title: 'Lijst met alle componenten', content: <IndexTable items={items} onShow={onShow} /> },
+          { id: LIST_ID, title: 'List of all components', content: <IndexTable items={items} onShow={onShow} /> },
         ]}
       />
     </Section>
@@ -81,13 +81,13 @@ function IndexTable({
   readonly onShow: (target: ExampleTarget) => void;
 }) {
   return (
-    <Table label="Beschikbare UI-componenten">
+    <Table label="Available UI components">
       <TableHeader>
         <TableRow>
           <TableHead>Component</TableHead>
-          <TableHead>Tabblad</TableHead>
-          <TableHead>Varianten</TableHead>
-          <TableHead>Voorbeeld</TableHead>
+          <TableHead>Tab</TableHead>
+          <TableHead>Variants</TableHead>
+          <TableHead>Example</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -122,7 +122,7 @@ function ExampleLocation({
   readonly target: ExampleTarget | undefined;
   readonly onShow: (target: ExampleTarget) => void;
 }) {
-  if (target === undefined) return <p>Voorbeeldlocatie ontbreekt.</p>;
+  if (target === undefined) return <p>Example location missing.</p>;
   return (
     <div className="flex flex-col gap-2">
       <Button
@@ -132,7 +132,7 @@ function ExampleLocation({
           onShow(target);
         }}
       >
-        Toon {name}
+        Show {name}
       </Button>
       <p>{target.text}</p>
     </div>

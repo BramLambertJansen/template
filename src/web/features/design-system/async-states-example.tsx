@@ -7,16 +7,16 @@ export function AsyncStatesExample() {
   const query = useStateExampleQuery(choice.mode, choice.run);
   return (
     <div className="flex flex-col gap-4">
-      <p>Kies een toestand. Laden blijft zichtbaar; Opnieuw proberen herstelt de voorbeeldfout zonder API-aanroep.</p>
-      <Field id="async-example-mode" label="AsyncView-toestand">
+      <p>Choose a state. Loading stays visible; Try again recovers from the example error without an API call.</p>
+      <Field id="async-example-mode" label="AsyncView state">
         <Select
           id="async-example-mode"
           value={choice.mode}
           options={[
-            { value: 'data', label: 'Resultaat' },
-            { value: 'loading', label: 'Laden' },
-            { value: 'error', label: 'Fout met opnieuw proberen' },
-            { value: 'empty', label: 'Leeg: standaardtekst' },
+            { value: 'data', label: 'Result' },
+            { value: 'loading', label: 'Loading' },
+            { value: 'error', label: 'Error with retry' },
+            { value: 'empty', label: 'Empty: default text' },
           ]}
           onChange={(event) => {
             setChoice({ mode: event.currentTarget.value, run: choice.run + 1 });

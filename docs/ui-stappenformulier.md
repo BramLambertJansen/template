@@ -3,7 +3,7 @@
 `Wizard` spreads input over several steps: a progress list, validation per step, Vorige without data loss and one
 submit action on the last step ([spec stappenformulier](template/specs/stappenformulier.md)). Import from
 `src/web/ui/index.ts`; the component is in [wizard.tsx](../src/core/web/ui/wizard.tsx). Working example:
-`/design-system?vak=patronen`, section "Stappenformulier"
+`/design-system?vak=patronen`, section "Multi-step form"
 ([wizard-example.tsx](../src/web/features/design-system/wizard-example.tsx)).
 
 ## Contract
@@ -33,7 +33,7 @@ submit action on the last step ([spec stappenformulier](template/specs/stappenfo
 `Wizard` renders no `UnsavedChangesGuard`. Put one next to it yourself, with `when` = "one of the step forms is dirty
 and not yet submitted" and `busy` = `isSubmitting` of the form of the last step; see `WizardExample` in
 [wizard-example.tsx](../src/web/features/design-system/wizard-example.tsx). What happens after a successful submit is
-up to the caller; the example shows a success notice with focus and a button "Nieuwe aanmelding". The example
+up to the caller; the example shows a success notice with focus and a button "New registration". The example
 takes an optional `send` (by default immediately successful) as a placeholder for the server request; a test passes it
 a deferred promise to see the guard during "Bezig…".
 

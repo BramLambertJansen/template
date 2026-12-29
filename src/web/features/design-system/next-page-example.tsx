@@ -1,15 +1,15 @@
 import { AsyncView, Button, Section } from '#web/ui/kit.ts';
 import { useNextPageExampleQuery } from './queries.ts';
 
-// Spec web-kit-correctheid: "Meer laden" fails the first time; the loaded rows stay and "Opnieuw proberen" fetches
+// Spec web-kit-correctheid: "Load more" fails the first time; the loaded rows stay and "Try again" fetches
 // only the next page.
 export function NextPageExample() {
   const query = useNextPageExampleQuery();
   return (
     <Section
       id="example-next-page"
-      title="Mislukte volgende pagina"
-      description="Meer laden faalt de eerste keer; de geladen rijen blijven staan."
+      title="Failed next page"
+      description="Load more fails the first time; the loaded rows stay."
       framed
     >
       <AsyncView query={query}>
@@ -24,7 +24,7 @@ export function NextPageExample() {
             </ul>
             {query.hasNextPage ? (
               <Button variant="outline" busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-                Meer laden
+                Load more
               </Button>
             ) : null}
           </div>

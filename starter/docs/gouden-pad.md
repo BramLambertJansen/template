@@ -64,7 +64,7 @@ writing; if a target already exists, nothing is written.
    `src/web/features/files/files-page.tsx`). A plain `Table` only for a fixed table without pagination.
    No component fits: skill `new-component`. An own component goes in `src/web/ui/`, with its export in
    `src/web/ui/index.ts` and its example in `src/web/features/app-examples/examples.tsx` (`/design-system`, tab
-   `Eigen onderdelen`); `src/web/ui/kit.ts` is the kit's. A design to adopt: skill `adopt-design`.
+   `Own components`); `src/web/ui/kit.ts` is the kit's. A design to adopt: skill `adopt-design`.
 10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
 11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/files.spec.ts`).

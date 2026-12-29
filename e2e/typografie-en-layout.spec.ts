@@ -9,7 +9,7 @@ import { signIn } from './support/eigen-account.ts';
 async function openCatalog(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await openDesignSystem(page, '?vak=layout');
-  await expect(page.getByRole('heading', { name: 'Text, Heading, Stack en Inline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Text, Heading, Stack and Inline' })).toBeVisible();
 }
 
 test.beforeEach(async ({ context }) => {

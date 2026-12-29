@@ -36,28 +36,28 @@ import {
 // designsystem-toolbox). Sample data only and no API calls (spec design-system/AC-10).
 
 const voorbeeld = z.object({
-  naam: z.string().min(1, 'Vul een naam in.'),
-  email: z.email('Vul een geldig e-mailadres in.'),
+  naam: z.string().min(1, 'Enter a name.'),
+  email: z.email('Enter a valid email address.'),
   rol: z.enum(['user', 'admin']),
 });
 
 function FormExample() {
   const form = useZodForm(voorbeeld, { naam: '', email: '', rol: 'user' });
   return (
-    <Form form={form} onSubmit={() => Promise.resolve()} submitLabel="Versturen">
-      <FormField form={form} name="naam" label="Naam">
+    <Form form={form} onSubmit={() => Promise.resolve()} submitLabel="Send">
+      <FormField form={form} name="naam" label="Name">
         {(field) => <Input {...field} autoComplete="name" />}
       </FormField>
-      <FormField form={form} name="email" label="E-mailadres" description="We sturen hier een uitnodiging heen.">
+      <FormField form={form} name="email" label="Email address" description="We send an invitation here.">
         {(field) => <Input {...field} type="email" autoComplete="email" />}
       </FormField>
-      <FormField form={form} name="rol" label="Rol">
+      <FormField form={form} name="rol" label="Role">
         {(field) => (
           <Select
             {...field}
             options={[
-              { value: 'user', label: 'Gebruiker' },
-              { value: 'admin', label: 'Beheerder' },
+              { value: 'user', label: 'User' },
+              { value: 'admin', label: 'Administrator' },
             ]}
           />
         )}
@@ -66,11 +66,11 @@ function FormExample() {
   );
 }
 
-// Example with an action that takes a moment (like a mutation): during "Bezig…" the dialog does not close, afterwards a
+// Example with an action that takes a moment (like a mutation): while busy the dialog does not close, afterwards a
 // status.
 const EXAMPLE_ACTION_MS = 1500;
 
-// "Mislukt" shows the error in the dialog (prop error, with error reference); after Annuleren and reopening it is gone.
+// "Let confirmation fail" shows the error in the dialog (prop error, with error reference); after Cancel and reopening it is gone.
 function ConfirmDialogExample() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,7 +87,7 @@ function ConfirmDialogExample() {
           setOpen(true);
         }}
       >
-        Account blokkeren
+        Block account
       </Button>
       <Button
         variant="outline"
@@ -97,15 +97,15 @@ function ConfirmDialogExample() {
           setOpen(true);
         }}
       >
-        Bevestiging laten mislukken
+        Let confirmation fail
       </Button>
-      {done ? <p role="status">Geblokkeerd (voorbeeld)</p> : null}
+      {done ? <p role="status">Blocked (example)</p> : null}
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Account blokkeren?"
-        description="Een voorbeeld: de focus staat op Annuleren, de actie is rood."
-        confirmLabel="Blokkeren"
+        title="Block account?"
+        description="An example: the focus is on Cancel, the action is red."
+        confirmLabel="Block"
         busy={busy}
         error={error}
         onConfirm={() => {
@@ -114,7 +114,7 @@ function ConfirmDialogExample() {
           setTimeout(() => {
             setBusy(false);
             if (failing) {
-              setError(new ApiError('INTERNAL_ERROR', 500, 'voorbeeld-ref-1'));
+              setError(new ApiError('INTERNAL_ERROR', 500, 'example-ref-1'));
               return;
             }
             setOpen(false);
@@ -127,15 +127,15 @@ function ConfirmDialogExample() {
 }
 
 const EXAMPLE_ROLES = [
-  { value: '', label: 'Alle rollen' },
-  { value: 'user', label: 'Gebruiker' },
-  { value: 'admin', label: 'Beheerder' },
+  { value: '', label: 'All roles' },
+  { value: 'user', label: 'User' },
+  { value: 'admin', label: 'Administrator' },
 ];
 const EXAMPLE_SORTS = [
-  { value: 'newest', label: 'Nieuwste eerst' },
-  { value: 'oldest', label: 'Oudste eerst' },
-  { value: 'name-asc', label: 'Naam A–Z' },
-  { value: 'name-desc', label: 'Naam Z–A' },
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'name-asc', label: 'Name A–Z' },
+  { value: 'name-desc', label: 'Name Z–A' },
 ];
 
 // Local state instead of search params: the catalogue has no list and no API. On a real page this is in useListSearch.
@@ -143,17 +143,17 @@ function ListToolbarExample() {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('');
   const [sort, setSort] = useState('newest');
-  const roleLabel = role === '' ? 'alle' : (EXAMPLE_ROLES.find((option) => option.value === role)?.label ?? role);
+  const roleLabel = role === '' ? 'all' : (EXAMPLE_ROLES.find((option) => option.value === role)?.label ?? role);
   const sortLabel = EXAMPLE_SORTS.find((option) => option.value === sort)?.label ?? sort;
   return (
     <div className="flex flex-col gap-4">
       <ListToolbar
-        searchLabel="Zoeken"
-        searchHint="Zoek op naam of e-mailadres."
+        searchLabel="Search"
+        searchHint="Search by name or email address."
         query={query}
         onQueryChange={setQuery}
-        filters={[{ id: 'rol', label: 'Rol', value: role, options: EXAMPLE_ROLES, onChange: setRole }]}
-        sortLabel="Sorteren"
+        filters={[{ id: 'rol', label: 'Role', value: role, options: EXAMPLE_ROLES, onChange: setRole }]}
+        sortLabel="Sort"
         sort={sort}
         sortOptions={EXAMPLE_SORTS}
         onSortChange={setSort}
@@ -162,7 +162,7 @@ function ListToolbarExample() {
           setRole('');
         }}
       />
-      <p role="status">{`Zoeken: ${query === '' ? 'geen' : query}; rol: ${roleLabel}; sortering: ${sortLabel}`}</p>
+      <p role="status">{`Search: ${query === '' ? 'none' : query}; role: ${roleLabel}; sorting: ${sortLabel}`}</p>
     </div>
   );
 }
@@ -177,13 +177,13 @@ function DialogExample() {
           setOpen(true);
         }}
       >
-        Dialoog openen
+        Open dialog
       </Button>
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Account uitnodigen"
-        description="Een voorbeeld van een dialoog met knoppen."
+        title="Invite account"
+        description="An example of a dialog with buttons."
         footer={
           <>
             <Button
@@ -192,19 +192,19 @@ function DialogExample() {
                 setOpen(false);
               }}
             >
-              Annuleren
+              Cancel
             </Button>
             <Button
               onClick={() => {
                 setOpen(false);
               }}
             >
-              Bevestigen
+              Confirm
             </Button>
           </>
         }
       >
-        <p>De inhoud van de dialoog.</p>
+        <p>The content of the dialog.</p>
       </Dialog>
     </>
   );
@@ -217,18 +217,18 @@ function ToastExample() {
       <Button
         variant="outline"
         onClick={() => {
-          toast.success('Wijziging opgeslagen.');
+          toast.success('Change saved.');
         }}
       >
-        Toon succes-toast
+        Show success toast
       </Button>
       <Button
         variant="outline"
         onClick={() => {
-          toast.error('Opslaan mislukt. Probeer het later opnieuw.');
+          toast.error('Could not save. Try again later.');
         }}
       >
-        Toon fout-toast
+        Show error toast
       </Button>
       <Button
         variant="outline"
@@ -236,7 +236,7 @@ function ToastExample() {
           toast.clear();
         }}
       >
-        Wis meldingen
+        Clear notifications
       </Button>
     </div>
   );
@@ -246,11 +246,11 @@ export function LayoutSection() {
   return (
     <Section
       id="example-layout"
-      title="Navigatie en layout"
-      description="De zijbalk, topbalk, profielmenu en themaschakelaar rondom deze pagina zijn de echte onderdelen; op smalle schermen opent Menu openen de navigatie."
+      title="Navigation and layout"
+      description="The sidebar, topbar, profile menu and theme switch around this page are the real components; on narrow screens Open menu opens the navigation."
       framed
     >
-      <p>Providers werken via de voorbeelden in de andere tabbladen.</p>
+      <p>Providers work through the examples in the other tabs.</p>
     </Section>
   );
 }
@@ -260,7 +260,7 @@ export function ButtonSection() {
     <Section
       id="example-button"
       title="Button"
-      description="Voor een actie. Eén primary per scherm; destructive alleen voor iets wat niet terug kan."
+      description="For an action. One primary per screen; destructive only for something that cannot be undone."
       framed
     >
       <div className="flex flex-wrap gap-3">
@@ -271,8 +271,8 @@ export function ButtonSection() {
         <Button variant="outline">outline</Button>
         <Button variant="ghost">ghost</Button>
         <Button variant="destructive">destructive</Button>
-        <Button disabled>Uitgeschakeld</Button>
-        <Button size="icon" variant="outline" aria-label="Meldingen">
+        <Button disabled>Disabled</Button>
+        <Button size="icon" variant="outline" aria-label="Notifications">
           <Bell aria-hidden="true" />
         </Button>
       </div>
@@ -283,8 +283,8 @@ export function ButtonSection() {
 export function FormSection() {
   return (
     <Section
-      title="Form, Field en Input"
-      description="Elk formulier gaat via Form; Field geeft label, uitleg en foutmelding."
+      title="Form, Field and Input"
+      description="Every form goes through Form; Field gives the label, explanation and error message."
       framed
     >
       <div className="max-w-sm">
@@ -299,26 +299,21 @@ export function PageHeaderSection() {
     <Section
       id="example-header"
       title="PageHeader"
-      description="De kop van elke pagina, met titel en hoofdactie."
+      description="The header of every page, with title and main action."
       framed
     >
-      <PageHeader title="Accounts" preview actions={<Button>Account uitnodigen</Button>} />
+      <PageHeader title="Accounts" preview actions={<Button>Invite account</Button>} />
     </Section>
   );
 }
 
 export function NoticeSection() {
   return (
-    <Section
-      id="example-notice"
-      title="Notice"
-      description="Een melding die op de pagina blijft staan, in vier tonen."
-      framed
-    >
-      <Notice>Uitnodiging verstuurd naar anna@example.test.</Notice>
-      <Notice tone="error">Er ging iets mis. Probeer het later opnieuw.</Notice>
-      <Notice tone="success">Wijzigingen opgeslagen.</Notice>
-      <Notice tone="warning">Je sessie verloopt over 5 minuten.</Notice>
+    <Section id="example-notice" title="Notice" description="A notice that stays on the page, in four tones." framed>
+      <Notice>Invitation sent to anna@example.test.</Notice>
+      <Notice tone="error">Something went wrong. Try again later.</Notice>
+      <Notice tone="success">Changes saved.</Notice>
+      <Notice tone="warning">Your session expires in 5 minutes.</Notice>
     </Section>
   );
 }
@@ -328,7 +323,7 @@ export function ToastSection() {
     <Section
       id="example-toast"
       title="Toast"
-      description="Een korte bevestiging na een actie, die vanzelf verdwijnt."
+      description="A short confirmation after an action, which disappears by itself."
       framed
     >
       <ToastExample />
@@ -338,13 +333,13 @@ export function ToastSection() {
 
 export function TableSection() {
   return (
-    <Section id="example-table" title="Table" description="Een eenvoudige tabel met vaste rijen." framed>
-      <Table label="Voorbeeldtabel">
+    <Section id="example-table" title="Table" description="A simple table with fixed rows." framed>
+      <Table label="Example table">
         <TableHeader>
           <TableRow>
-            <TableHead>Naam</TableHead>
-            <TableHead>E-mailadres</TableHead>
-            <TableHead>Rol</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Email address</TableHead>
+            <TableHead>Role</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -352,14 +347,14 @@ export function TableSection() {
           <TableRow>
             <TableCell>Anna de Vries</TableCell>
             <TableCell>anna@example.test</TableCell>
-            <TableCell>Beheerder</TableCell>
-            <TableCell>Actief</TableCell>
+            <TableCell>Administrator</TableCell>
+            <TableCell>Active</TableCell>
           </TableRow>
           <TableRow>
             <TableCell>Bert Jansen</TableCell>
             <TableCell>bert@example.test</TableCell>
-            <TableCell>Gebruiker</TableCell>
-            <TableCell>Uitgenodigd</TableCell>
+            <TableCell>User</TableCell>
+            <TableCell>Invited</TableCell>
           </TableRow>
         </TableBody>
       </Table>
@@ -372,27 +367,27 @@ export function QrCodeSection() {
     <Section
       id="example-qr"
       title="QrCode"
-      description="Een QR-code, bijvoorbeeld om een authenticator-app te koppelen."
+      description="A QR code, for example to connect an authenticator app."
       framed
     >
-      <QrCode value="otpauth://totp/voorbeeld?secret=JBSWY3DPEHPK3PXP" label="Voorbeeld-QR-code" />
+      <QrCode value="otpauth://totp/example?secret=JBSWY3DPEHPK3PXP" label="Example QR code" />
     </Section>
   );
 }
 
 export function CardSection() {
   return (
-    <Section id="example-card" title="Card" description="Een afgebakend blok met titel, inhoud en actie." framed>
+    <Section id="example-card" title="Card" description="A bounded block with title, content and action." framed>
       <Card className="max-w-sm">
         <CardHeader>
-          <CardTitle>Kaarttitel</CardTitle>
-          <CardDescription>Een korte beschrijving.</CardDescription>
+          <CardTitle>Card title</CardTitle>
+          <CardDescription>A short description.</CardDescription>
         </CardHeader>
         <CardContent>
-          <p>Inhoud van de kaart.</p>
+          <p>Content of the card.</p>
         </CardContent>
         <CardFooter>
-          <Button variant="secondary">Actie</Button>
+          <Button variant="secondary">Action</Button>
         </CardFooter>
       </Card>
     </Section>
@@ -402,13 +397,18 @@ export function CardSection() {
 export function DialogSections() {
   return (
     <>
-      <Section id="example-dialog" title="Dialog" description="Een korte taak die de pagina even onderbreekt." framed>
+      <Section
+        id="example-dialog"
+        title="Dialog"
+        description="A short task that interrupts the page for a moment."
+        framed
+      >
         <DialogExample />
       </Section>
       <Section
         id="example-confirm"
         title="ConfirmDialog"
-        description="Een onomkeerbare actie laten bevestigen; de focus staat op Annuleren."
+        description="Have an irreversible action confirmed; the focus is on Cancel."
         framed
       >
         <ConfirmDialogExample />
@@ -419,12 +419,7 @@ export function DialogSections() {
 
 export function ListToolbarSection() {
   return (
-    <Section
-      id="example-toolbar"
-      title="ListToolbar"
-      description="Zoeken, filteren en sorteren boven een lijst."
-      framed
-    >
+    <Section id="example-toolbar" title="ListToolbar" description="Search, filter and sort above a list." framed>
       <ListToolbarExample />
     </Section>
   );
@@ -435,15 +430,15 @@ export function DropdownSection() {
     <Section
       id="example-dropdown"
       title="DropdownMenu"
-      description="Een paar acties achter één knop, zoals een profielmenu."
+      description="A few actions behind one button, such as a profile menu."
       framed
     >
       <DropdownMenu
         align="start"
-        trigger={<Button variant="outline">Menu openen</Button>}
+        trigger={<Button variant="outline">Open menu</Button>}
         items={[
-          { label: 'Profiel', onSelect: () => undefined },
-          { label: 'Uitloggen', onSelect: () => undefined },
+          { label: 'Profile', onSelect: () => undefined },
+          { label: 'Sign out', onSelect: () => undefined },
         ]}
       />
     </Section>

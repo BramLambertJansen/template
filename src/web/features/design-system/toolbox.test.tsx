@@ -35,20 +35,20 @@ function setup(entry: string) {
 }
 
 const TABS = [
-  'Basis',
-  'Acties',
-  'Formulieren',
-  'Meldingen en status',
-  'Gegevens tonen',
-  'Navigatie en layout',
-  'Schillen',
-  'Patronen',
+  'Basics',
+  'Actions',
+  'Forms',
+  'Notices and status',
+  'Data display',
+  'Navigation and layout',
+  'Shells',
+  'Patterns',
   // The tab for the examples of the app, last and only when there is one.
-  ...(appExamples.length > 0 ? ['Eigen onderdelen'] : []),
+  ...(appExamples.length > 0 ? ['Own components'] : []),
 ];
 
 const INTRO =
-  'De gereedschapskist van deze app: alle onderdelen en stijlen waarmee schermen worden gebouwd, met live voorbeelden in het echte thema. Alles hier is voorbeelddata; niets wijzigt echte gegevens.';
+  'The toolbox of this app: all components and styles that screens are built with, with live examples in the real theme. Everything here is sample data; nothing changes real data.';
 
 function normalized(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
@@ -59,12 +59,12 @@ function precedes(first: Element, second: Element): boolean {
 }
 
 function selectedTab(): string {
-  const tablist = screen.getByRole('tablist', { name: 'Onderdelen per soort' });
+  const tablist = screen.getByRole('tablist', { name: 'Components by kind' });
   return normalized(within(tablist).getByRole('tab', { selected: true }).textContent);
 }
 
 function listToggle(): HTMLElement {
-  return screen.getByRole('button', { name: 'Lijst met alle componenten' });
+  return screen.getByRole('button', { name: 'List of all components' });
 }
 
 describe('designsystem-toolbox/AC-1: opbouw van de pagina', () => {
@@ -74,16 +74,16 @@ describe('designsystem-toolbox/AC-1: opbouw van de pagina', () => {
     const intro = screen.getByText(
       (_, element) => element?.tagName === 'P' && normalized(element.textContent) === INTRO,
     );
-    const index = screen.getByRole('region', { name: 'Componentenindex' });
+    const index = screen.getByRole('region', { name: 'Component index' });
     expect(
       within(index).getByText(
-        'Zoek een onderdeel op naam of variant. Toon opent het juiste tabblad en springt naar het voorbeeld.',
+        'Find a component by name or variant. Show opens the right tab and jumps to the example.',
       ),
     ).toBeTruthy();
-    expect(
-      within(index).getByRole('button', { name: 'Lijst met alle componenten' }).getAttribute('aria-expanded'),
-    ).toBe('false');
-    const tablist = screen.getByRole('tablist', { name: 'Onderdelen per soort' });
+    expect(within(index).getByRole('button', { name: 'List of all components' }).getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+    const tablist = screen.getByRole('tablist', { name: 'Components by kind' });
     expect(
       within(tablist)
         .getAllByRole('tab')
@@ -98,9 +98,9 @@ describe('designsystem-toolbox/AC-1: opbouw van de pagina', () => {
 describe('designsystem-toolbox/AC-2: tabblad uit de zoekparameter vak', () => {
   test('designsystem-toolbox/AC-2: ?vak=formulieren maakt Formulieren actief en verbergt de andere panelen', async () => {
     setup('/?vak=formulieren');
-    expect(await screen.findByRole('region', { name: 'Formulier: toestanden' })).toBeTruthy();
-    expect(selectedTab()).toBe('Formulieren');
-    const tablist = screen.getByRole('tablist', { name: 'Onderdelen per soort' });
+    expect(await screen.findByRole('region', { name: 'Form: states' })).toBeTruthy();
+    expect(selectedTab()).toBe('Forms');
+    const tablist = screen.getByRole('tablist', { name: 'Components by kind' });
     const panels = within(tablist)
       .getAllByRole('tab')
       .map((tab) => ({
@@ -117,18 +117,18 @@ describe('designsystem-toolbox/AC-2: tabblad uit de zoekparameter vak', () => {
   test.each(['/?vak=onzin', '/'])('designsystem-toolbox/AC-2: %s selecteert Basis', async (entry) => {
     setup(entry);
     expect(await screen.findByRole('region', { name: 'Tokens' })).toBeTruthy();
-    expect(selectedTab()).toBe('Basis');
-    expect(screen.queryByRole('region', { name: 'Formulier: toestanden' })).toBeNull();
+    expect(selectedTab()).toBe('Basics');
+    expect(screen.queryByRole('region', { name: 'Form: states' })).toBeNull();
   });
 
   test('designsystem-toolbox/AC-2: een ander tabblad kiezen zet vak in de URL', async () => {
     const router = setup('/');
-    await screen.findByRole('tablist', { name: 'Onderdelen per soort' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Acties' }));
+    await screen.findByRole('tablist', { name: 'Components by kind' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Actions' }));
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({ vak: 'acties' });
     });
-    expect(selectedTab()).toBe('Acties');
+    expect(selectedTab()).toBe('Actions');
     expect(screen.getByRole('region', { name: 'Button' })).toBeTruthy();
   });
 });
@@ -136,21 +136,21 @@ describe('designsystem-toolbox/AC-2: tabblad uit de zoekparameter vak', () => {
 describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbeeld', () => {
   test('designsystem-toolbox/AC-3: Toon Combobox vanaf Basis opent Formulieren als nieuwe stap, q blijft, sectie heeft focus', async () => {
     const router = setup('/');
-    await screen.findByRole('tablist', { name: 'Onderdelen per soort' });
-    fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'Combobox' } });
+    await screen.findByRole('tablist', { name: 'Components by kind' });
+    fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'Combobox' } });
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({ q: 'Combobox' });
     });
-    expect(selectedTab()).toBe('Basis');
+    expect(selectedTab()).toBe('Basics');
     const historyBefore = router.history.length;
 
-    const show = screen.getByRole('button', { name: 'Toon Combobox' });
+    const show = screen.getByRole('button', { name: 'Show Combobox' });
     const targetId = show.getAttribute('aria-controls');
     expect(targetId).toBeTruthy();
     fireEvent.click(show);
 
     await waitFor(() => {
-      expect(selectedTab()).toBe('Formulieren');
+      expect(selectedTab()).toBe('Forms');
     });
     await waitFor(() => {
       expect(document.activeElement?.id).toBe(targetId);
@@ -164,17 +164,17 @@ describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbe
     // Going back in the browser restores the previous tab (spec: Focus en toetsenbord).
     router.history.back();
     await waitFor(() => {
-      expect(selectedTab()).toBe('Basis');
+      expect(selectedTab()).toBe('Basics');
     });
   });
 
   test('designsystem-toolbox/AC-3: Toon TokenSwatch zonder vak in de URL zet vak=basis als nieuwe stap en focust', async () => {
     const router = setup('/?q=TokenSwatch');
-    await screen.findByRole('tablist', { name: 'Onderdelen per soort' });
-    expect(selectedTab()).toBe('Basis');
+    await screen.findByRole('tablist', { name: 'Components by kind' });
+    expect(selectedTab()).toBe('Basics');
     const historyBefore = router.history.length;
 
-    const show = screen.getByRole('button', { name: 'Toon TokenSwatch' });
+    const show = screen.getByRole('button', { name: 'Show TokenSwatch' });
     const targetId = show.getAttribute('aria-controls');
     fireEvent.click(show);
 
@@ -189,17 +189,17 @@ describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbe
 describe('designsystem-toolbox/AC-4: de lijst volgt de zoekopdracht', () => {
   test('designsystem-toolbox/AC-4: met ?q=tabs bij openen is de lijst open', async () => {
     setup('/?q=tabs');
-    await screen.findByRole('region', { name: 'Componentenindex' });
+    await screen.findByRole('region', { name: 'Component index' });
     expect(listToggle().getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Toon Tabs' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Show Tabs' })).toBeTruthy();
   });
 
   test('designsystem-toolbox/AC-4: zonder q dicht, tijdens typen open', async () => {
     setup('/');
-    await screen.findByRole('region', { name: 'Componentenindex' });
+    await screen.findByRole('region', { name: 'Component index' });
     expect(listToggle().getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('button', { name: 'Toon Tabs' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'tabs' } });
+    expect(screen.queryByRole('button', { name: 'Show Tabs' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'tabs' } });
     await waitFor(() => {
       expect(listToggle().getAttribute('aria-expanded')).toBe('true');
     });
@@ -208,52 +208,52 @@ describe('designsystem-toolbox/AC-4: de lijst volgt de zoekopdracht', () => {
 
 // Sample from each tab: section title and usage sentence verbatim from the table in the spec.
 const USAGE: readonly (readonly [string, readonly (readonly [string, string])[]])[] = [
-  ['basis', [['Tokens', 'De basis van het uiterlijk: alle andere onderdelen gebruiken deze waarden.']]],
+  ['basis', [['Tokens', 'The basis of the appearance: all other components use these values.']]],
   [
     'acties',
     [
-      ['Button', 'Voor een actie. Eén primary per scherm; destructive alleen voor iets wat niet terug kan.'],
-      ['CopyButton', 'Een waarde zoals een adres of code met één klik kopiëren.'],
-      ['ConfirmDialog', 'Een onomkeerbare actie laten bevestigen; de focus staat op Annuleren.'],
+      ['Button', 'For an action. One primary per screen; destructive only for something that cannot be undone.'],
+      ['CopyButton', 'Copy a value such as an address or code with one click.'],
+      ['ConfirmDialog', 'Have an irreversible action confirmed; the focus is on Cancel.'],
     ],
   ],
   [
     'formulieren',
     [
-      ['Form, Field en Input', 'Elk formulier gaat via Form; Field geeft label, uitleg en foutmelding.'],
-      ['Combobox', 'Eén keuze uit een lange lijst, met zoeken.'],
-      ['PasswordInput en DateInput', 'Een wachtwoord dat je kunt tonen, en een datum.'],
+      ['Form, Field and Input', 'Every form goes through Form; Field gives the label, explanation and error message.'],
+      ['Combobox', 'One choice from a long list, with search.'],
+      ['PasswordInput and DateInput', 'A password that you can show, and a date.'],
     ],
   ],
   [
     'meldingen',
     [
-      ['Notice', 'Een melding die op de pagina blijft staan, in vier tonen.'],
-      ['StatusBadge', 'De status van een item in een lijst of tabel.'],
-      ['RouteError en NotFound', 'Foutschermen: iets ging mis, geen toegang, niet gevonden.'],
+      ['Notice', 'A notice that stays on the page, in four tones.'],
+      ['StatusBadge', 'The status of an item in a list or table.'],
+      ['RouteError and NotFound', 'Error screens: something went wrong, no access, not found.'],
     ],
   ],
   [
     'gegevens',
     [
-      ['DataTable', 'Een tabel met zoeken, filteren, sorteren, selecteren en meer laden.'],
-      ['DescriptionList', 'Kenmerken van één item: term en waarde.'],
-      ['QrCode', 'Een QR-code, bijvoorbeeld om een authenticator-app te koppelen.'],
+      ['DataTable', 'A table with search, filtering, sorting, selection and load more.'],
+      ['DescriptionList', 'Properties of one item: term and value.'],
+      ['QrCode', 'A QR code, for example to connect an authenticator app.'],
     ],
   ],
   [
     'layout',
     [
-      ['PageHeader', 'De kop van elke pagina, met titel en hoofdactie.'],
-      ['Breadcrumbs', 'Laat zien waar een pagina in de structuur zit.'],
-      ['Text, Heading, Stack en Inline', 'Tekst, koppen en afstand; gebruik deze in plaats van eigen klassen.'],
+      ['PageHeader', 'The header of every page, with title and main action.'],
+      ['Breadcrumbs', 'Shows where a page sits in the structure.'],
+      ['Text, Heading, Stack and Inline', 'Text, headings and spacing; use these instead of your own classes.'],
     ],
   ],
   [
     'patronen',
     [
-      ['Selectie en bulkacties', 'Meerdere rijen kiezen en in één keer verwerken.'],
-      ['Verversen met behoud van inhoud', 'Gegevens verversen terwijl de oude inhoud zichtbaar blijft.'],
+      ['Selection and bulk actions', 'Choose several rows and process them in one go.'],
+      ['Refresh that keeps the content', 'Refresh data while the old content stays visible.'],
     ],
   ],
 ];
@@ -263,7 +263,7 @@ describe('designsystem-toolbox/AC-5: gebruikszin per sectie', () => {
     'designsystem-toolbox/AC-5: secties in ?vak=%s tonen hun gebruikszin onder de titel',
     async (vak, sections) => {
       setup(`/?vak=${vak}`);
-      await screen.findByRole('tablist', { name: 'Onderdelen per soort' });
+      await screen.findByRole('tablist', { name: 'Components by kind' });
       for (const [title, sentence] of sections) {
         const region = screen.getByRole('region', { name: title });
         const heading = within(region).getAllByRole('heading', { level: 2, name: title })[0];
@@ -279,7 +279,7 @@ describe('designsystem-toolbox/AC-5: gebruikszin per sectie', () => {
 // in a tab, and that section is in the page (even if its tab is closed). check:catalogus proves the source.
 test('designsystem-toolbox/AC-7: elk component uit de bronindex heeft een voorbeeld in een tabblad', async () => {
   setup('/');
-  await screen.findByRole('tablist', { name: 'Onderdelen per soort' });
+  await screen.findByRole('tablist', { name: 'Components by kind' });
   const missing = components.filter((item) => {
     const target = exampleTarget(item.naam);
     return target === undefined || document.getElementById(target.id) === null;
