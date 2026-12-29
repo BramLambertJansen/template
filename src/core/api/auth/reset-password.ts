@@ -62,11 +62,17 @@ async function sendResetOrInvitation(deps: ResetMailDeps, user: ResetUser, token
   await mailing.resetPassword(user, linkFor(token, 'reset'));
 }
 
-const resetBody = z.object({ token: z.string().min(1) });
+const resetBody = z.object({
+  token: z
+    .string()
+    .min(1)
+    .refine((token) => !token.includes('\0')),
+});
 
 // Before /reset-password (spec eigen-account). The token counts only in the body: Better Auth takes
-// `body.token || query.token`, and a token in a URL ends up in logs. Returns whose link it is, to end what was open
-// after a successful reset (by then the row is gone), or null when there is no such link (the endpoint refuses).
+// `body.token || query.token`, and a token in a URL ends up in logs. A NUL is refused here: Postgres cannot read it.
+// Returns whose link it is, to end what was open after a successful reset (by then the row is gone), or null when there
+// is no such link (the endpoint refuses).
 export function createResetOwner(database: Pool) {
   return async (requestBody: unknown): Promise<string | null> => {
     const body = resetBody.safeParse(requestBody);
