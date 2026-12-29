@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): F1 and F3 are done, except 91; next are G and H. The app track runs next to it, as a guideline first when both
-need the owner. F2 is done and the trial build (42) has run. 28 and 71 come at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner. F2 is done and the trial build (42) has run. 28 and 71 come at the end of H. No ticket waits for a measurement round: there are none any more. 36 is done. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -49,7 +49,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654; leftovers #1747, #1814) |
 | 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
-| 36 | What changes on 1 January 2027 | none; **deadline 1 January** | now | allow rules gone (23 December); the PR of early January is open |
+| 36 | What changes on 1 January 2027 | none | done | done: allow rules gone (23 December), exception removed (29 December) |
 | 37 | Reviewer verdict and text from outsiders | none | 4 | done (#1720, #1728, #1730), the point on the starter stays open |
 | 38 | No prompt for following a PR | none | 4 | built (#1647, #1655, #1663); 0 prompts in the small lite run, the check-in is still to be seen in an ordinary cloud session |
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |

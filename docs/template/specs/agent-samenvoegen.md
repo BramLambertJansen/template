@@ -249,17 +249,17 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   for each example in the table above exactly the reasons of its row, in that order, and no `notities`, with the real `.claude/gates.json` as path table (the fixture
   `nieuw()` of `test/rails/padtabel-kit.ts` protects fewer paths); for the app row with the same table without `onderhoud`. For `src/web/x.tsx` (example) and `docs/plans/a.md` (example) it gives `{ redenen: [] }`. A PR with an owner path that fails another
   condition too (a red required check, draft, another head, a fork, a red `main`) gives both reasons from `beoordeelMerge` in the order of AC-4;
-  with an unreadable file list `beoordeelMerge` gives only the reason of AC-3, in another mode only that of the mode. Test: `test/scripts/pr-merge-owner-path.test.ts` (new)
+  with an unreadable file list `beoordeelMerge` gives only the reason of AC-3, in another mode only that of the mode. Test: `test/scripts/pr-merge-owner-path.test.ts`
 - **agent-samenvoegen/AC-19** — The clock does not matter (ticket 36). (a) `scripts/kit/pr-merge.mjs` has no export `TIJDELIJK_TOT` or
   `tijdelijkActief`. `mergeVerdict` called with a leftover key `nu` of 2026-12-31T23:59:59Z, of
   2027-01-01T00:00:00Z or without the key gives equal results, for `package.json` (path) and for the docs-only PR with "not measured" (lands with the notice of
   signal-answers/AC-17). (b) The script itself, run as `node scripts/kit/pr-merge.mjs 7` in a temporary repository with a fake `gh` first on `PATH` and
   the clock of the process fixed on each of those two moments: with `package.json` it exits 1, prints the path reason and no notice and sends no `PUT`; with
-  `docs/plans/a.md` (example) it exits 0 and sends one `PUT`. Test: `test/scripts/pr-merge-clock.test.ts` (new)
+  `docs/plans/a.md` (example) it exits 0 and sends one `PUT`. Test: `test/scripts/pr-merge-clock.test.ts`
 - **agent-samenvoegen/AC-20** — No rule promises the exception (ticket 36): `AGENTS.md`, `docs/framework.md` and
   `docs/operations/agent-doorloop.md` hold no `temporary exception` (any letter case; a line break, a run of spaces or a backtick between the words does not hide it), `TIJDELIJK_TOT` or `tijdelijkActief`, and the line of `AGENTS.md` that starts with `- Spec status:`
   holds `Only the owner merges, except a PR without an owner path`. Texts that tell what was true (specs, ADRs, plans, the changelog) may name it as
-  history. Test: `test/rails/landing-rule-docs.test.ts` (new)
+  history. Test: `test/rails/landing-rule-docs.test.ts`
 
 ## Edge cases
 
@@ -413,7 +413,7 @@ exactly 24 cases of the landing tests fail, all in the five files marked with *.
 
 | File | Goes | Changes | Stays |
 |---|---|---|---|
-| `test/scripts/pr-merge-tijdelijk.test.ts` (withdrawn) * | the notice before expiry; `without a date the rules stay strict` (the same call as `from the expiry date …` once the date is gone) | renamed with `git mv` to `test/scripts/pr-merge-owner-path.test.ts` (new); the other 11, see below | none unchanged |
+| `test/scripts/pr-merge-tijdelijk.test.ts` (withdrawn) * | the notice before expiry; `without a date the rules stay strict` (the same call as `from the expiry date …` once the date is gone) | renamed with `git mv` to `test/scripts/pr-merge-owner-path.test.ts`; the other 11, see below | none unchanged |
 | `test/scripts/pr-merge-vloer.test.ts` * | `after the exception the owner path and the hard reason are both refused`: the same call as the second floor title, which takes over its assertions | the three floor titles (the floor file and the deleted test with the real `.claude/gates.json`, AC-18); `order: …` and `an unreadable floor.json …` gain the path reason; `reasons from AC-14 and AC-15 never lift, also without nu` becomes `the reasons of the path check, AC-14 and AC-15 come together` with the exact list | all of AC-14, AC-15, `pakketNamen` and floor-gate/AC-5; the rest of AC-16, only without `nu` in the helper |
 | `test/scripts/pr-merge-route.test.ts` * | none | the six cases of `the temporary exception lifts an owner path, not %s` become `an owner path is refused next to %s`: path reason, then the route reason; `a lifted owner path with a lite line passes …` becomes `an owner path is refused on route lite and on ultra`: path reason; path and ultra reason | everything else, without `nu` in `DOEL` |
 | `test/scripts/pr-merge-verdict.test.ts` * | none | AC-13 `an owner path lifted …` becomes `an owner path is refused, also with an approval`: path reason alone, with no record next to the fifth reason, with `blocked` next to that one; AC-15: `docs/adr/0001-a.md` (example) gives path and fifth reason, the spec status line gives path, status and fifth reason; the constant with the reason of signal-answers/AC-16 | everything else, without `nu` in `DOEL`; the code file keeps the reason of signal-answers/AC-16 and the fifth reason |
