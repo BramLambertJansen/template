@@ -140,7 +140,7 @@ test.each([
   { testCase: 'a target that already exists', lines: `${EARLY} ${BASE}\n` },
   { testCase: 'the same source twice', lines: `${EARLY} ${RENAMED}\n${EARLY} 20261009000002_vroeg.sql\n` },
   { testCase: 'no lines', lines: '' },
-])('template-update/AC-7: gen-volgorde stops at $geval, before the container', ({ lines }) => {
+])('template-update/AC-7: gen-volgorde stops at $testCase, before the container', ({ lines }) => {
   const dir = fixture(lines);
 
   const result = run(dir, 'gen-volgorde');

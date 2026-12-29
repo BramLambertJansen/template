@@ -4,6 +4,7 @@ soort: gewijzigd
 
 - The names in the scripts of the kit, their tests and `test/setup` are English (spec `english-conversion-identifiers`,
   parts C to G). Commands, flags, file names, messages and the keys of `.claude/gates.json` keep their names.
+  The fields of `stijlen.json` (`scripts/kit/ontwerp-meten.mjs`) are English too, except `geblokkeerd`.
 
 ### Bij een update
 

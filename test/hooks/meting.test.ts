@@ -146,7 +146,7 @@ test.each(bashSecrets)('Bash %j gives key %j without secrets', (command, key, se
   for (const secret of secrets) expect(readFileSync(path.join(dir, `${SESSION}.jsonl`), 'utf8')).not.toContain(secret);
 });
 
-test.each(keys)('$naam', ({ payload, expected }) => {
+test.each(keys)('$name', ({ payload, expected }) => {
   const dir = tmp('meting-dir-');
   const cwd = repo('ref: refs/heads/step-3\n');
 

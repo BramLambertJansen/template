@@ -101,7 +101,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     },
     { name: 'a spec above it grows less than 1 KB', before: SPEC(11 * KB), after: SPEC(12 * KB - 1), expected: null },
     { name: 'a spec above it stays equal', before: SPEC(11 * KB), after: SPEC(11 * KB), expected: null },
-  ])('meting-stuurt/AC-1 per unit: $naam', ({ before, after, expected }) => {
+  ])('meting-stuurt/AC-1 per unit: $name', ({ before, after, expected }) => {
     const r = readPath(repo({ 'docs/specs/a.md': before }, { 'docs/specs/a.md': after }));
     expect(r.status).toBe(0);
     if (expected === null) {

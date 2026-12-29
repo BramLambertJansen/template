@@ -6,10 +6,10 @@ import { pathToFileURL } from 'node:url';
 // Spec ontwerp-overnemen/AC-10: the measuring script in the runner of `pnpm ui:check` (Chromium is not in the agent
 // sandbox). The fixture has a known card colour, family and radius, a script that changes the background and an
 // external image. Contract this test pins (proposal to the developer, within what the spec names):
-//   loadSource(page, bron, { js })  bron is an absolute path to an .html file; blocks everything except file: requests
-//     within the folder of the file → Promise<{ geblokkeerd: string[] }>
-//   measurePage(page) → Promise<{ screenshots: { '375': Buffer, '1280': Buffer }, stijlen }>, stijlen as in stijlen.json
-//     minus bron and geblokkeerd: { breedtes, kleuren: { tekst, vlak, rand }, lettertypen, afstanden, radii }
+//   loadSource(page, source, { js })  source is an absolute path to an .html file; blocks everything except file: requests
+//     within the folder of the file → Promise<{ blocked: string[] }>
+//   measurePage(page) → Promise<{ screenshots: { '375': Buffer, '1280': Buffer }, styles }>, styles as in stijlen.json
+//     minus source and geblokkeerd: { widths, colors: { text, surface, border }, fonts, distances, radii }
 // JavaScript is a context option: the test creates the context itself with javaScriptEnabled and also passes { js }.
 const MODULE = ['../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 const FIXTURE = path.join(import.meta.dirname, 'fixtures/ontwerp-voorbeeld.html');
@@ -51,7 +51,7 @@ function field(value: unknown, ...keys: string[]): unknown {
 }
 
 function values(list: unknown): string[] {
-  return Array.isArray(list) ? list.map((item: unknown) => String(field(item, 'waarde'))) : [];
+  return Array.isArray(list) ? list.map((item: unknown) => String(field(item, 'value'))) : [];
 }
 
 // Reference: sRGB → OKLab → OKLCH after Björn Ottosson, as in test/scripts/ontwerp-meten.test.ts.
@@ -103,7 +103,7 @@ async function meet(browser: Browser, js: boolean) {
     const loaded = await (await fn('loadSource'))(page, FIXTURE, { js });
     const loadedImages = await images(page);
     const measured = await (await fn('measurePage'))(page);
-    return { blocked: field(loaded, 'geblokkeerd'), measured, images: loadedImages };
+    return { blocked: field(loaded, 'blocked'), measured, images: loadedImages };
   } finally {
     await context.close();
   }
@@ -123,10 +123,10 @@ test.describe('ontwerp-meten on a local fixture', () => {
 
     expect(pngSize(field(measured, 'screenshots', '375'))).toBeGreaterThan(0);
     expect(pngSize(field(measured, 'screenshots', '1280'))).toBeGreaterThan(0);
-    expect(field(measured, 'stijlen', 'breedtes')).toStrictEqual([375, 1280]);
-    expect(containsColor(field(measured, 'stijlen', 'kleuren', 'vlak'), CARD)).toBe(true);
-    expect(values(field(measured, 'stijlen', 'lettertypen', 'families'))).toContain('Voorbeeldletter, serif');
-    expect(values(field(measured, 'stijlen', 'radii'))).toContain('0.75rem');
+    expect(field(measured, 'styles', 'widths')).toStrictEqual([375, 1280]);
+    expect(containsColor(field(measured, 'styles', 'colors', 'surface'), CARD)).toBe(true);
+    expect(values(field(measured, 'styles', 'fonts', 'families'))).toContain('Voorbeeldletter, serif');
+    expect(values(field(measured, 'styles', 'radii'))).toContain('0.75rem');
   });
 
   test('ontwerp-overnemen/AC-10: the external image is listed under geblokkeerd', async ({ browser }) => {
@@ -159,7 +159,7 @@ test.describe('ontwerp-meten on a local fixture', () => {
   }) => {
     const { measured } = await meet(browser, false);
 
-    expect(containsColor(field(measured, 'stijlen', 'kleuren', 'rand'), BOTTOM_EDGE)).toBe(true);
+    expect(containsColor(field(measured, 'styles', 'colors', 'border'), BOTTOM_EDGE)).toBe(true);
   });
 
   test('ontwerp-overnemen/AC-10: execute with Chromium writes 375.png, 1280.png and stijlen.json', async ({
@@ -179,20 +179,20 @@ test.describe('ontwerp-meten on a local fixture', () => {
     expect(code, messages.join('\n')).toBe(0);
     for (const png of ['375.png', '1280.png']) expect(statSync(path.join(out, png)).size).toBeGreaterThan(0);
     const json: unknown = JSON.parse(readFileSync(path.join(out, 'stijlen.json'), 'utf8'));
-    const measured = String(field(json, 'gemeten'));
-    expect(String(field(json, 'bron'))).toMatch(/ontwerp-voorbeeld\.html$/);
+    const measured = String(field(json, 'measured'));
+    expect(String(field(json, 'source'))).toMatch(/ontwerp-voorbeeld\.html$/);
     expect(new Date(measured).toISOString()).toBe(measured);
     expect(field(json, 'geblokkeerd')).toContain(EXTERN);
-    expect(field(json, 'breedtes')).toStrictEqual([375, 1280]);
-    expect(containsColor(field(json, 'kleuren', 'vlak'), CARD)).toBe(true);
+    expect(field(json, 'widths')).toStrictEqual([375, 1280]);
+    expect(containsColor(field(json, 'colors', 'surface'), CARD)).toBe(true);
   });
 
   test('ontwerp-overnemen/AC-10: invisible elements do not count in the colors', async ({ browser }) => {
     const { measured } = await meet(browser, false);
-    const colors = field(measured, 'stijlen', 'kleuren');
+    const colors = field(measured, 'styles', 'colors');
 
-    expect(values(field(colors, 'tekst')).length).toBeGreaterThan(0);
-    for (const kind of ['tekst', 'vlak', 'rand'])
+    expect(values(field(colors, 'text')).length).toBeGreaterThan(0);
+    for (const kind of ['text', 'surface', 'border'])
       for (const rgb of INVISIBLE)
         expect(containsColor(field(colors, kind), rgb), `${kind} ${rgb.join(',')}`).toBe(false);
   });
@@ -221,8 +221,8 @@ test.describe('ontwerp-meten on a local fixture', () => {
     const without = await meet(browser, false);
     const withIt = await meet(browser, true);
 
-    expect(containsColor(field(without.measured, 'stijlen', 'kleuren', 'vlak'), [255, 255, 255])).toBe(true);
-    expect(containsColor(field(without.measured, 'stijlen', 'kleuren', 'vlak'), SCRIPT_COLOR)).toBe(false);
-    expect(containsColor(field(withIt.measured, 'stijlen', 'kleuren', 'vlak'), SCRIPT_COLOR)).toBe(true);
+    expect(containsColor(field(without.measured, 'styles', 'colors', 'surface'), [255, 255, 255])).toBe(true);
+    expect(containsColor(field(without.measured, 'styles', 'colors', 'surface'), SCRIPT_COLOR)).toBe(false);
+    expect(containsColor(field(withIt.measured, 'styles', 'colors', 'surface'), SCRIPT_COLOR)).toBe(true);
   });
 });

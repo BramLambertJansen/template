@@ -118,7 +118,7 @@ describe('werkstraat run: a process that did start but was aborted', () => {
       message: 'output too large',
     },
   ])(
-    '$naam with many lines: the error line survives the truncation by the hook',
+    '$name with many lines: the error line survives the truncation by the hook',
     async ({ script, timeout, message }) => {
       const run = await loadRunCommand();
 

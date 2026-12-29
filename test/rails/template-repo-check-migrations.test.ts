@@ -144,7 +144,7 @@ describe('template-repo/AC-8: check-migrations reads the template URL from origi
     { name: 'with template without owner/repo', main: { template: { repository: 'real' } } },
     { name: 'with an extra key in template', main: { template: { repository: REAL, x: 1 } } },
   ])(
-    'template-repo/AC-8: origin/main $naam → red with the message, even when the worktree has a valid key',
+    'template-repo/AC-8: origin/main $name → red with the message, even when the worktree has a valid key',
     ({ main }) => {
       const { root, template } = appRepo({ main, work: withTemplate(REAL) });
       const result = runCli(root, { repo: REAL, to: template });

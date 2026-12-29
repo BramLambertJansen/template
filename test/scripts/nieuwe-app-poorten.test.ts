@@ -157,7 +157,7 @@ describe('nieuwe-app-script/AC-7: poorten --env writes .env.local from .env.exam
     { source: 'the fixture .env.example', example: ENV_EXAMPLE },
     { source: 'the real .env.example of the template', example: real },
   ])(
-    'nieuwe-app-script/AC-7 makeEnvLocal differs from $bron only in the keys of how it works item 6',
+    'nieuwe-app-script/AC-7 makeEnvLocal differs from $source only in the keys of how it works item 6',
     ({ example }) => {
       const local = mod.makeEnvLocal(example, PLUS_TEN);
       expect(mod.ENV_KEYS, 'the script exports ENV_KEYS').toStrictEqual(KEYS);
@@ -281,7 +281,7 @@ describe('nieuwe-app-script/AC-8: an existing .env.local is never overwritten', 
     { key: 'DATABASE_URL', update: (t: string) => t.replace(/^(DATABASE_URL=.*):54332\//m, '$1:54322/') },
     { key: 'APP_ORIGIN', update: (t: string) => t.replace(/^APP_ORIGIN=.*$/m, 'APP_ORIGIN=http://localhost:5173') },
   ])(
-    'nieuwe-app-script/AC-8 an inconsistent .env.local ($sleutel) gives exit code 1, stays byte-identical and shows no values',
+    'nieuwe-app-script/AC-8 an inconsistent .env.local ($key) gives exit code 1, stays byte-identical and shows no values',
     ({ key, update }) => {
       const fx = makeFixture();
       const broken = update(envLocalFor(PLUS_TEN));

@@ -49,7 +49,7 @@ describe('settings: no allow rules for updating and closing lessons', () => {
     { name: 'comment', command: `gh issue comment --repo ${REPO} 5 --body-file f.md` },
     { name: 'edit', command: `gh issue edit --repo ${REPO} 5 --title Title` },
     { name: 'close', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
-  ])('leerlus-bewijs/AC-12: the old lesson form of $naam falls under no allow rule', ({ command }) => {
+  ])('leerlus-bewijs/AC-12: the old lesson form of $name falls under no allow rule', ({ command }) => {
     expect(coveredBy(command)).toStrictEqual([]);
   });
 
@@ -61,7 +61,7 @@ describe('settings: no allow rules for updating and closing lessons', () => {
       { name: `${action}: number before --repo`, command: `gh issue ${action} 5 --repo ${REPO}` },
       { name: `${action}: --repo= with an equals sign`, command: `gh issue ${action} --repo=${REPO} 5` },
     ]),
-  )('leerlus-bewijs/AC-12: $naam falls under no allow rule at all', ({ command }) => {
+  )('leerlus-bewijs/AC-12: $name falls under no allow rule at all', ({ command }) => {
     expect(allow.length).toBeGreaterThan(0);
     expect(coveredBy(command)).toStrictEqual([]);
   });
@@ -85,7 +85,7 @@ describe('settings: closing as resolved (AC-19)', () => {
   test.each([
     { name: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
     { name: '--duplicate-of', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
-  ])('leerlus-bewijs/AC-19: close $naam falls under no allow rule', ({ command }) => {
+  ])('leerlus-bewijs/AC-19: close $name falls under no allow rule', ({ command }) => {
     expect(coveredBy(command)).toStrictEqual([]);
   });
 

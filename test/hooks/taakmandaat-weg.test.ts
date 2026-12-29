@@ -119,7 +119,7 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   );
 
   test.each(testCases)(
-    'role "$rol", $pad, maintenance=$onderhoud: with a record the same verdict as without, never an allow or Taakmandaat',
+    'role "$role", $filePath, maintenance=$onderhoud: with a record the same verdict as without, never an allow or Taakmandaat',
     ({ role, filePath, onderhoud }) => {
       const withRecord = repoWithRecord();
       const without = repoWithoutRecord();
@@ -225,7 +225,7 @@ describe('compacte-kennisbasis-rails/AC-18: a changed or deleted mandate test as
   });
 
   test.each(TESTS.flatMap((file) => SUBAGENTS.map((role) => ({ file, role }))))(
-    '$rol: a changed $bestand without test cases is refused',
+    '$role: a changed $file without test cases is refused',
     ({ file, role }) => {
       const result = decide(
         {

@@ -391,6 +391,17 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
     expect(newApprovals(list(entry('rm a', 'PADCORPUS')), list(entry('rm a'))).approvals).toStrictEqual([]);
   });
 
+  test('rolhek-leerpunten/AC-17: a list under its former name in the worktree does not hide a dropped row', async () => {
+    const files = corpusFiles('old');
+    const both = {
+      ...files,
+      [PATHS]: "export const PATH_CORPUS = [];\nexport const PADCORPUS = [{ command: 'old' }];",
+    };
+    const { base, now, causes } = await loadCorpora(worktree(both), AT, fakeGit(files));
+    expect(causes).toStrictEqual([]);
+    expect(vanishedRows(base, now, [])).toStrictEqual([gone('old', 'PATH_CORPUS')]);
+  });
+
   test('rolhek-leerpunten/AC-17: a corpus file that is not on the base is an empty side without a cause', async () => {
     const files = Object.fromEntries(Object.entries(corpusFiles('old')).filter(([file]) => file !== COMMENTS));
     const result = await loadCorpora(worktree(corpusFiles('new')), AT, fakeGit(files));

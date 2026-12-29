@@ -80,7 +80,7 @@ describe('main session: the former lesson forms → refused', () => {
     { name: 'close --duplicate-of=3', command: `gh issue close -R ${REPO} 5 --duplicate-of=3` },
     { name: 'close repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --duplicate-of 3` },
     { name: 'close options before issue', command: `gh --repo ${REPO} issue close 5 --duplicate-of 3` },
-  ])('leerlus-bewijs/AC-11: $naam', ({ command }) => {
+  ])('leerlus-bewijs/AC-11: $name', ({ command }) => {
     expect(onlyReplacedIssue(decide(bash(command), ctx()).deny)).toBe(true);
     expect(decide(bash(command), ctx()).ask).toStrictEqual([]);
   });
@@ -156,7 +156,7 @@ describe('main session: every other form → refused too', () => {
     { name: 'two numbers (close)', command: `${X} 6 --duplicate-of 3` },
     { name: 'unknown option (comment)', command: `${C} -F f.md --foo` },
     { name: 'unknown short option (close)', command: `${X} --duplicate-of 3 -z` },
-  ])('leerlus-bewijs/AC-11: $naam', ({ command }) => {
+  ])('leerlus-bewijs/AC-11: $name', ({ command }) => {
     expectReplaced(command);
   });
 
@@ -166,7 +166,7 @@ describe('main session: every other form → refused too', () => {
   test.each([
     { name: '$( ) in the value', command: `${C} --body-file "$(mktemp)"` },
     { name: 'backticks in the value', command: `${C} --body-file \`mktemp\`` },
-  ])('leerlus-bewijs/AC-11: command substitution, $naam → ask or deny, never allow', ({ command }) => {
+  ])('leerlus-bewijs/AC-11: command substitution, $name → ask or deny, never allow', ({ command }) => {
     expect(['ask', 'deny']).toContain(verdict(bash(command)));
   });
 
@@ -245,7 +245,7 @@ describe('leerlus-bewijs/AC-16 close as resolved: the former forms → refused',
     { name: 'repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --reason completed` },
     { name: 'options before issue', command: `gh --repo ${REPO} issue close 5 --reason completed` },
     { name: 'options between issue and action', command: `gh issue -R ${REPO} close 5 --reason completed` },
-  ])('leerlus-bewijs/AC-16: $naam', ({ command }) => {
+  ])('leerlus-bewijs/AC-16: $name', ({ command }) => {
     expect(onlyReplacedIssue(decide(bash(command), ctx()).deny)).toBe(true);
     expect(decide(bash(command), ctx()).ask).toStrictEqual([]);
   });
@@ -280,7 +280,7 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → refused to
     { name: 'unknown short option', command: `${X} --reason completed -z` },
     { name: '-- (end of the options)', command: `${X} --reason completed -- 6` },
     { name: 'without --reason and without --duplicate-of', command: X },
-  ])('leerlus-bewijs/AC-16: $naam', ({ command }) => {
+  ])('leerlus-bewijs/AC-16: $name', ({ command }) => {
     expectReplaced(command);
   });
 
@@ -291,7 +291,7 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → refused to
   test.each([
     { name: '$( ) in the value', command: `${X} --reason "$(echo completed)"` },
     { name: 'backticks in the value', command: `${X} --reason \`echo completed\`` },
-  ])('leerlus-bewijs/AC-16: command substitution, $naam → ask or deny, never allow', ({ command }) => {
+  ])('leerlus-bewijs/AC-16: command substitution, $name → ask or deny, never allow', ({ command }) => {
     expect(['ask', 'deny']).toContain(verdict(bash(command)));
   });
 

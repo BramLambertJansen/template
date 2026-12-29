@@ -167,7 +167,7 @@ test.each([
   { name: 'repository with a space', onderhoud: { repository: 'a b/c' } },
   { name: 'repository empty', onderhoud: { repository: '' } },
   { name: 'extra keys', onderhoud: { repository: 'BramLambertJansen/template', extra: true } },
-])('B4: onderhoud as $naam is a report', async ({ onderhoud }) => {
+])('B4: onderhoud as $name is a report', async ({ onderhoud }) => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'], onderhoud });
 
   expect(names(await messages(root), /onderhoud/i)).not.toStrictEqual([]);

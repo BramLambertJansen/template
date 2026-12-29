@@ -55,7 +55,7 @@ describe('rolhek-dicht/AC-4: uitvoer(decision) per form', () => {
     { form: 'empty', decision: { deny: [], ask: [], context: [] } },
   ];
 
-  test.each(FORMS)('rolhek-dicht/AC-4: $vorm meets the form rules', ({ decision }) => {
+  test.each(FORMS)('rolhek-dicht/AC-4: $form meets the form rules', ({ decision }) => {
     expect(formErrors(output(decision))).toStrictEqual([]);
   });
 
@@ -209,7 +209,7 @@ describe('rolhek-dicht/AC-4: the role gate as a process', () => {
       expected: { exitCode: 0, stdoutLeeg: true, permissionDecision: undefined, context: false },
     },
   ])(
-    'rolhek-dicht/AC-4: $vorm as a process meets the form rules and gives the right kind of output',
+    'rolhek-dicht/AC-4: $form as a process meets the form rules and gives the right kind of output',
     ({ input, expected }) => {
       const result = run(input);
 

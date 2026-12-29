@@ -409,7 +409,7 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
     { name: 'second number', args: ['12', '13'] },
     { name: 'more than three arguments', args: ['12', '--watch', '--zonder-werkmap', '--watch'] },
     { name: 'unknown flag as the third', args: ['12', '--watch', '--unknown'] },
-  ])('cloud-werkmap-herstel/AC-6: the usage message for $naam', ({ args }) => {
+  ])('cloud-werkmap-herstel/AC-6: the usage message for $name', ({ args }) => {
     expect(argumentsFor(args, true)).toStrictEqual({ ok: false, error: USAGE });
     expect(argumentsFor(args, false)).toStrictEqual({ ok: false, error: USAGE });
   });
@@ -417,7 +417,7 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
   test.each([
     { name: 'only --zonder-werkmap', args: ['12', '--zonder-werkmap'] },
     { name: '--watch and --zonder-werkmap', args: ['12', '--watch', '--zonder-werkmap'] },
-  ])('cloud-werkmap-herstel/AC-6: outside the cloud $naam gives the cloud notice', ({ args }) => {
+  ])('cloud-werkmap-herstel/AC-6: outside the cloud $name gives the cloud notice', ({ args }) => {
     expect(argumentsFor(args, false)).toStrictEqual({ ok: false, error: CLOUD_MESSAGE });
   });
 

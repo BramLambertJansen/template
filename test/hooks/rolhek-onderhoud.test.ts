@@ -61,7 +61,7 @@ describe('B1: loadConfig reads onderhoud and altijdVragen', () => {
     { name: 'repository not a string', onderhoud: { repository: 1 } },
     { name: 'repository missing', onderhoud: {} },
     { name: 'extra keys', onderhoud: { repository: REPOSITORY, extra: true } },
-  ])('B1: onderhoud as $naam: loadConfig throws', ({ onderhoud }) => {
+  ])('B1: onderhoud as $name: loadConfig throws', ({ onderhoud }) => {
     expect(() => loadConfig(withKeys({ onderhoud }))).toThrow(/onderhoud/);
   });
 
@@ -70,7 +70,7 @@ describe('B1: loadConfig reads onderhoud and altijdVragen', () => {
     { name: 'a list with a number', altijdVragen: ['.github/**', 1] },
     { name: 'an object', altijdVragen: { path: '.github/**' } },
     { name: 'null', altijdVragen: null },
-  ])('B1: altijdVragen as $naam: loadConfig throws', ({ altijdVragen }) => {
+  ])('B1: altijdVragen as $name: loadConfig throws', ({ altijdVragen }) => {
     expect(() => loadConfig(withKeys({ altijdVragen }))).toThrow(/altijdVragen/);
   });
 });
@@ -375,7 +375,7 @@ describe('B2: the script turns onderhoud on with a trusted key and a matching or
     { name: 'different case', url: `https://github.com/${REPOSITORY.toUpperCase()}.git` },
     { name: 'lower case', url: `https://github.com/${REPOSITORY.toLowerCase()}.git` },
   ])(
-    'B2: on with a matching repository ($naam): voorReview path outside altijdVragen gives a notice, no ask',
+    'B2: on with a matching repository ($name): voorReview path outside altijdVragen gives a notice, no ask',
     ({ url }) => {
       const { dir } = scriptRepo({ origin: WITH_MAINTENANCE, url });
 

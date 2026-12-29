@@ -315,7 +315,7 @@ describe('rolhek-lezen/AC-2: git diff|log|show --output and git grep -O for ever
   // AC-6: `-e <patroon>` is allowed for every role, also for the reviewer; `-e -O` searches the text `-O`.
   const GREP_PATTERN = ['git grep -e FOO', 'git grep -e -O'];
 
-  describe.each(ALL_ROLES.map((role) => ({ role, name: roleName(role) })))('$naam', ({ role }) => {
+  describe.each(ALL_ROLES.map((role) => ({ role, name: roleName(role) })))('$name', ({ role }) => {
     test.each(FAMILY)('%s → deny', (command) => {
       expect(verdict(command, role)).toBe('deny');
     });
@@ -411,7 +411,7 @@ describe('rolhek-lezen/AC-4: no variable before a command of the reviewer', () =
 describe('rolhek-lezen/AC-5: main session, developer and tester unchanged outside AC-2', () => {
   const READING = ['git ls-files', 'git ls-files -o', 'git ls-files -- src'];
   describe.each([undefined, 'developer', 'tester'].map((role) => ({ role, name: roleName(role) })))(
-    '$naam',
+    '$name',
     ({ role }) => {
       test.each(READING)('%s → allow as now', (command) => {
         expect(verdict(command, role)).toBe('allow');
@@ -914,7 +914,7 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
     { path: 'docs/*.md', result: 'does not count' },
     { path: ':(top)docs/framework.md', result: 'does not count' },
     { path: 'does-not-exist.md', result: 'does not count' },
-  ])('rolhek-lezen/AC-11: entry, $pad $uitslag as tracked', ({ path, result }) => {
+  ])('rolhek-lezen/AC-11: entry, $path $result as tracked', ({ path, result }) => {
     expect(counts(followedOf(followedRepo())([path]), path)).toBe(result);
   });
 
@@ -1165,7 +1165,7 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
       },
     },
     { name: 'ctx.worktrees is missing', worktrees: undefined },
-  ])('rolhek-lezen/AC-15: without a list ($naam) only ctx.root counts', ({ worktrees }) => {
+  ])('rolhek-lezen/AC-15: without a list ($name) only ctx.root counts', ({ worktrees }) => {
     expect(verdictRead('git -C /repo log', REVIEWER, readContext(worktrees))).toBe('allow');
     expect(verdictRead('git -C /wt/ander status', REVIEWER, readContext(worktrees))).toBe('deny');
   });
@@ -1391,7 +1391,7 @@ describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing st
     'gh issue list --search ratchet --state open',
   ];
 
-  describe.each(OTHER_ROLES)('$naam', ({ role }) => {
+  describe.each(OTHER_ROLES)('$name', ({ role }) => {
     test.each(READ_FORMS)('rolhek-lezen/AC-20: %s → without refusal', (command) => {
       expect(verdictRead(command, role, readContext(WORKTREES))).not.toBe('deny');
     });

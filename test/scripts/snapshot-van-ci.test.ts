@@ -193,7 +193,7 @@ describe('lesson #1079/#1047: fetchSnapshot', () => {
     { testCase: 'green', options: { conclusion: 'success' }, reason: /green/ },
     { testCase: 'still running', options: { conclusion: null, status: 'in_progress' }, reason: /running/ },
     { testCase: 'absent', options: { withoutJob: true }, reason: /gate:slow \(check:snapshot\)/ },
-  ])('a check:snapshot job that is $geval is refused', ({ options, reason }) => {
+  ])('a check:snapshot job that is $testCase is refused', ({ options, reason }) => {
     const { api } = fakeApi(options);
     expect(() => fetchSnapshot(api, { repository: REPO, number: 42, head: SHA })).toThrow(reason);
   });

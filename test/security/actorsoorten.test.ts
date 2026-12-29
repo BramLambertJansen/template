@@ -289,7 +289,7 @@ describe('suitecontract/AC-14: expectedOutcome follows can() with the source', (
     { kind: 'planner', permission: 'eigen:beheer', expected: FORBIDDEN },
     { kind: 'zonderRol', permission: 'plan:read', expected: FORBIDDEN },
     { kind: 'geenSessie', permission: 'plan:read', expected: UNAUTHENTICATED },
-  ])('suitecontract/AC-14: $soort on $permissie gives $verwacht', ({ kind, permission, expected }) => {
+  ])('suitecontract/AC-14: $kind on $permission gives $expected', ({ kind, permission, expected }) => {
     expect(outcome(kind, permission, source)).toStrictEqual(expected);
   });
 

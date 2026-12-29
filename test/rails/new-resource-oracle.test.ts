@@ -207,7 +207,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
     { roles: ['user', 'admin'], expected: ['admin', 'user'] },
     { roles: ['admin', 'user'], expected: ['admin', 'user'] },
   ])(
-    'suitecontract/AC-4: --rollen $rollen gives the roles $verwacht in the oracle (order unimportant)',
+    'suitecontract/AC-4: --rollen $roles gives the roles $expected in the oracle (order unimportant)',
     async ({ roles, expected }) => {
       const out = await compute('kit-probe-mixed-notes', roles);
       const oracle = oracleOf(out.after);

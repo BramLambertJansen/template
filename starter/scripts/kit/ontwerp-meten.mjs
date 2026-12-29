@@ -212,12 +212,12 @@ export function summarizeStyles(elements) {
   const color = (/** @type {string} */ key) => tel(column(key).map(toOklch));
   const distances = ['padding', 'margin', 'gap'].flatMap((key) => column(key).flatMap(parts));
   return {
-    colors: { text: color('color'), surface: color('backgroundColor'), rand: color('borderColor') },
-    lettertypen: {
+    colors: { text: color('color'), surface: color('backgroundColor'), border: color('borderColor') },
+    fonts: {
       families: tel(column('fontFamily').map((family) => withoutQuotes(family) || null)),
       sizes: tel(column('fontSize').map(toRem)),
-      gewichten: tel(column('fontWeight').map((weight) => weight || null)),
-      regelhoogtes: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
+      weights: tel(column('fontWeight').map((weight) => weight || null)),
+      lineHeights: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
     },
     distances: tel(distances.map(toRem)),
     radii: tel(column('borderRadius').flatMap(parts).map(toRem)),
@@ -434,7 +434,7 @@ export async function measurePage(page) {
     const measured = await page.evaluate(ELEMENTS_IN_BROWSER);
     elements.push(...measured);
   }
-  return { screenshots, stijlen: { breedtes: WIDTHS, ...summarizeStyles(elements) } };
+  return { screenshots, styles: { widths: WIDTHS, ...summarizeStyles(elements) } };
 }
 
 /**
@@ -449,12 +449,13 @@ async function measureAndWrite(browser, { source, js, out }) {
   });
   const page = await context.newPage();
   const loaded = await loadSource(page, source, { js });
-  const { screenshots, stijlen } = await measurePage(page);
+  const { screenshots, styles } = await measurePage(page);
   // Only after both widths: requests that arise only at 1280 px are in it too.
   const { blocked } = loaded;
   mkdirSync(out, { recursive: true });
   for (const [width, png] of Object.entries(screenshots)) writeFileSync(path.join(out, `${width}.png`), png);
-  const json = { source, measured: new Date().toISOString(), ...stijlen, geblokkeerd: blocked };
+  // `geblokkeerd` keeps its Dutch name as long as the skill adopt-design reads it (phase 8).
+  const json = { source, measured: new Date().toISOString(), ...styles, geblokkeerd: blocked };
   writeFileSync(path.join(out, 'stijlen.json'), `${JSON.stringify(json, null, 2)}\n`);
 }
 

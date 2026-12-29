@@ -42,7 +42,7 @@ describe('template-repo/AC-1: templateOf', () => {
   test.each([
     { name: 'owner with a hyphen and repo with a dot', repository: 'Bram-L/app.template' },
     { name: 'owner with an underscore', repository: 'bram_l/template' },
-  ])('template-repo/AC-1: $naam is valid (same regular expression as onderhoud)', ({ repository }) => {
+  ])('template-repo/AC-1: $name is valid (same regular expression as onderhoud)', ({ repository }) => {
     expect(attemptQuery(() => exported(roleGate, 'templateOf')({ repository }))).toStrictEqual({
       value: { repository },
     });
@@ -61,7 +61,7 @@ describe('template-repo/AC-1: templateOf', () => {
     { name: 'a string instead of an object', value: 'a/b' },
     { name: 'a list', value: ['a/b'] },
     { name: 'null', value: null },
-  ])('template-repo/AC-1: $naam throws', ({ value }) => {
+  ])('template-repo/AC-1: $name throws', ({ value }) => {
     const outcome = attemptQuery(() => exported(roleGate, 'templateOf')(value));
     expect(outcome.error, 'templateOf should throw').toMatch(/template is not \{ "repository": "<owner>\/<repo>" \}/);
   });
@@ -91,7 +91,7 @@ describe('template-repo/AC-1: loadConfig sets config.template', () => {
     { name: 'a string', template: 'acme/vork' },
     { name: 'an extra key', template: { repository: 'acme/vork', extra: 1 } },
     { name: 'no owner/repo', template: { repository: 'vork' } },
-  ])('template-repo/AC-1: an invalid template ($naam) makes loadConfig throw', ({ template }) => {
+  ])('template-repo/AC-1: an invalid template ($name) makes loadConfig throw', ({ template }) => {
     const outcome = attemptQuery(() =>
       loadConfig(appGates(undefined).replace(/\}$/, `,"template":${JSON.stringify(template)}}`)),
     );
@@ -160,7 +160,7 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
     { name: 'repository with a space', template: { repository: 'a b/c' } },
     { name: 'repository empty', template: { repository: '' } },
     { name: 'extra keys', template: { repository: 'acme/vork', extra: true } },
-  ])('template-repo/AC-2: template as $naam is red (wrong shape)', async ({ template }) => {
+  ])('template-repo/AC-2: template as $name is red (wrong shape)', async ({ template }) => {
     expect(await templateMessages({ template })).toContainEqual(TEMPLATE_FORM);
   });
 

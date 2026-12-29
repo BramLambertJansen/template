@@ -143,7 +143,7 @@ describe('compacte-kennisbasis-rails/AC-4: links resolve to archief/', () => {
       link: '[x](archief/0099-weg.md)',
       heading: ADR_ACTIVE,
     },
-  ])('compacte-kennisbasis-rails/AC-4 a non-existing path $naam: red', async ({ file, link, heading }) => {
+  ])('compacte-kennisbasis-rails/AC-4 a non-existing path $name: red', async ({ file, link, heading }) => {
     const fresh = await added({ 'docs/adr/archief/0060-doel.md': TARGET }, { [file]: `${heading}\n${link}\n` });
     expect(fresh.some(({ message }) => message.includes(file))).toBe(true);
   });

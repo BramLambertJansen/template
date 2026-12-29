@@ -233,7 +233,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   test.each([
     { name: 'Ubuntu 22.04', content: 'NAME="Ubuntu"\nID=ubuntu\nVERSION_ID="22.04"\n', contains: '22.04' },
     { name: 'macOS (no /etc/os-release)', content: null, contains: '' },
-  ])('nieuwe-app-script/AC-12 os is fout with $naam', ({ content, contains }) => {
+  ])('nieuwe-app-script/AC-12 os is fout with $name', ({ content, contains }) => {
     const fx = fixture();
     const env: Record<string, string> = {};
     if (content === null) env['NIEUWE_APP_OS_RELEASE'] = path.join(fx.home, 'does-not-exist');

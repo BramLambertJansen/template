@@ -401,7 +401,7 @@ describe.skipIf(!bashPresent)(
         decide({ tool_name: 'Bash', tool_input: { command }, agent_type: 'developer' }, ctx).deny.length > 0;
 
       test.each(RAW_TRUNKS)(
-        '$naam: every raw word that bash matches is deny for the developer',
+        '$name: every raw word that bash matches is deny for the developer',
         ({ trunk, name, command }) => {
           const words = rawClasses().map((className) => trunk + className);
           const hits = bashRawHits(name, words);

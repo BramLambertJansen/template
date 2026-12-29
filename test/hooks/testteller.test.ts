@@ -412,7 +412,7 @@ describe('testteller: conditionally registered tests', () => {
       name: 'if around a typed describe.each',
       after: lines("if (ok) describe.each<Theme>(rows)('s', () => {", `  ${LOOSE_A}`, `  ${LOOSE_B}`, '});'),
     },
-  ])('voorwaardelijke-tests/AC-1: $naam → skip', ({ after }) => {
+  ])('voorwaardelijke-tests/AC-1: $name → skip', ({ after }) => {
     expect(testChangeRisk(BASE, after, FILE)).toBe('skip');
   });
 
@@ -449,7 +449,7 @@ describe('testteller: conditionally registered tests', () => {
     { name: 'of', after: lines('for (const x of test) use(x);', BASE) },
     { name: 'in', after: lines('for (const k in describe) use(k);', BASE) },
     { name: 'parameter annotation after (', after: lines('function f(test: string) { return 1; }', BASE) },
-  ])('voorwaardelijke-tests/AC-1/AC-2: $naam → null', ({ after }) => {
+  ])('voorwaardelijke-tests/AC-1/AC-2: $name → null', ({ after }) => {
     expect(testChangeRisk(BASE, after, FILE)).toBeNull();
   });
 

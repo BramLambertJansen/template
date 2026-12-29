@@ -112,7 +112,7 @@ describe('agent-samenvoegen/AC-9 role gate on pnpm pr:merge', () => {
   describe.each([
     { agent: undefined, name: 'main session' },
     ...['developer', 'tester', 'architect', 'reviewer'].map((agent) => ({ agent, name: agent })),
-  ])('reading with a quoted glob: $naam', ({ agent }) => {
+  ])('reading with a quoted glob: $name', ({ agent }) => {
     test.each(["git ls-files -- 'docs/**'", "git grep -n -e x -- 'scripts/kit/*'"])('%s → not deny', (command) => {
       expect(verdict(command, agent === undefined ? {} : { agent }).result).not.toBe('deny');
     });

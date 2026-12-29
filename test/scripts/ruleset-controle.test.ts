@@ -418,8 +418,8 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     { group: 'REGELS', testCases: LINES },
     { group: 'CHECKS', testCases: CHECKS },
     { group: 'RULESET_ONLEESBAAR and the precedence rule', testCases: UNREADABLE },
-  ])('$groep', ({ testCases }) => {
-    test.each(testCases)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (testCase) => {
+  ])('$group', ({ testCases }) => {
+    test.each(testCases)('nieuwe-app-script/AC-19 $name gives exactly $code', async (testCase) => {
       requirementCase(await ruleset(testCase.build()), testCase);
     });
   });
@@ -628,7 +628,7 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
   ];
 
-  test.each(SETTINGS)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (g) => {
+  test.each(SETTINGS)('nieuwe-app-script/AC-19 $name gives exactly $code', async (g) => {
     requirementCase(await settings(g.build()), g);
   });
 

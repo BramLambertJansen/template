@@ -153,7 +153,7 @@ function expectedRenamed(root: string, outcome: Outcome, kind: Kind): void {
 }
 
 describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, without a git call', () => {
-  test.each(EVENTS)('plain file: $naam $args -> $soort', ({ name, args, kind }) => {
+  test.each(EVENTS)('plain file: $name $args -> $kind', ({ name, args, kind }) => {
     const root = newRepo();
     plant(root);
 
@@ -265,7 +265,7 @@ describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, withou
     expect(exists(path.join(gitDir(main), 'worktrees', 'wt', 'commondir'))).toBe(true);
   });
 
-  test.each(EVENTS)('without .git/commondir: $naam $args calls git and renames nothing', ({ name, args }) => {
+  test.each(EVENTS)('without .git/commondir: $name $args calls git and renames nothing', ({ name, args }) => {
     const root = newRepo();
 
     const outcome = run(root, name, args);

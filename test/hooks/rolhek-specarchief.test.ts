@@ -58,7 +58,7 @@ describe('specarchief-en-bouwvorm/AC-3: every Bash write action in docs/specs/ar
     `cp ${LAPSED} docs/specs/archief/`,
   ];
   test.each(ROLES.flatMap((role) => WRITING.map((command) => ({ role: name(role), agent: role, command }))))(
-    'specarchief-en-bouwvorm/AC-3 $rol: $command',
+    'specarchief-en-bouwvorm/AC-3 $role: $command',
     ({ agent, command }) => {
       expect(bash(command, agent).join('\n')).toContain(MESSAGE);
     },
@@ -66,7 +66,7 @@ describe('specarchief-en-bouwvorm/AC-3: every Bash write action in docs/specs/ar
 
   const GONE = [`rm ${ARCHIVE}`, `git rm -q ${ARCHIVE}`, `mv ${ARCHIVE} /tmp/x`, `unlink ${ARCHIVE}`];
   test.each(ROLES.flatMap((role) => GONE.map((command) => ({ role: name(role), agent: role, command }))))(
-    'specarchief-en-bouwvorm/AC-3 $rol deletes: $command is deny',
+    'specarchief-en-bouwvorm/AC-3 $role deletes: $command is deny',
     ({ agent, command }) => {
       expect(bash(command, agent)).not.toStrictEqual([]);
     },

@@ -434,7 +434,7 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
       setup: { gates: '{' },
       message: 'gates.json cannot be read',
     },
-  ])('template-release/AC-3: $naam', ({ version, setup, message }) => {
+  ])('template-release/AC-3: $name', ({ version, setup, message }) => {
     const root = template(setup);
     const before = dirContent(root);
 

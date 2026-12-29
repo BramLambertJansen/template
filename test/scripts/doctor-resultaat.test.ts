@@ -103,7 +103,7 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
     { args: ['--machine'], name: 'doctor-machine.json', options: {} },
     { args: [], name: 'doctor-full.json', options: { stack: true } },
   ])(
-    'nieuwe-app-script/AC-13 a port in DATABASE_URL that does not match PG_PORT gives exit 1 ($naam failed)',
+    'nieuwe-app-script/AC-13 a port in DATABASE_URL that does not match PG_PORT gives exit 1 ($name failed)',
     ({ args, name, options }) => {
       const root = fixture();
       writeEnvLocal(root, WITH_DIFFERENCE);
@@ -124,7 +124,7 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
     { args: ['--machine'], name: 'doctor-machine.json', options: {} },
     { args: [], name: 'doctor-full.json', options: { stack: true } },
   ])(
-    'nieuwe-app-script/AC-13 a consistent .env.local gives exit 0 and result ok in $naam',
+    'nieuwe-app-script/AC-13 a consistent .env.local gives exit 0 and result ok in $name',
     ({ args, name, options }) => {
       const root = fixture();
       writeEnvLocal(root, envLocalFor(PLUS_TEN));
@@ -222,7 +222,7 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
       options: { watches: 'abc' },
     },
   ])(
-    'nieuwe-app-script/AC-13 $naam has the same shape as the other results: gegevens is an empty object',
+    'nieuwe-app-script/AC-13 $name has the same shape as the other results: gegevens is an empty object',
     ({ args, file, options }) => {
       const root = fixture();
       run(root, args, options);

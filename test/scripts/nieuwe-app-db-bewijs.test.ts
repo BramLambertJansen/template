@@ -119,7 +119,7 @@ describe('nieuwe-app-script/AC-11: db-bewijs', () => {
     { name: 'a head other than HEAD', options: { head: 'oud' } },
   ];
   test.each(UNRELIABLE)(
-    'nieuwe-app-script/AC-11 a ports file with $naam does not count: ✗ PG port unknown, no psql call',
+    'nieuwe-app-script/AC-11 a ports file with $name does not count: ✗ PG port unknown, no psql call',
     ({ options }) => {
       const fx = makeFixture();
       writePortsFile(fx, 54999, options);

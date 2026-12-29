@@ -21,7 +21,7 @@ test.each([
 test.each([
   { total: 8 * GIB, expected: true },
   { total: 8 * GIB + 1, expected: false },
-])('macOS with total $totaal: up to and including 8 GiB is low', ({ total, expected }) => {
+])('macOS with total $total: up to and including 8 GiB is low', ({ total, expected }) => {
   expect(littleMemory({ ...clean, total, platform: 'darwin' })).toBe(expected);
 });
 
@@ -57,7 +57,7 @@ test.each([
   { name: 'load above cpus', measurement: { ...clean, last: 12.5, cpus: 8 } },
   { name: 'load equal to cpus on win32', measurement: { ...clean, last: 4, cpus: 4, platform: 'win32' } },
   { name: 'load equal to cpus on darwin', measurement: { ...clean, last: 4, cpus: 4, platform: 'darwin' } },
-])('high CPU load with enough memory: $naam is low', ({ measurement }) => {
+])('high CPU load with enough memory: $name is low', ({ measurement }) => {
   expect(littleMemory(measurement)).toBe(true);
 });
 
@@ -105,7 +105,7 @@ test.each([
     measurement: { ...quiet, available: GIB, platform: 'darwin' },
     expected: false,
   },
-])('memory rules unchanged at low load: $naam', ({ measurement, expected }) => {
+])('memory rules unchanged at low load: $name', ({ measurement, expected }) => {
   expect(littleMemory(measurement)).toBe(expected);
 });
 
@@ -187,7 +187,7 @@ test('tightAndLoaded: the other three combinations of tight and load are false, 
 });
 
 test.each([{ limited: true }, { limited: false }])(
-  'vitestWorkers with tightAndLoaded beperkt=$beperkt gives 1, also at 16 cpus',
+  'vitestWorkers with tightAndLoaded beperkt=$limited gives 1, also at 16 cpus',
   ({ limited }) => {
     expect(vitestWorkers({ limited, cpus: 16, tightAndLoaded: true })).toBe(1);
   },
@@ -199,7 +199,7 @@ test.each([
   { limited: true, tightAndLoaded: undefined, cpus: 16, expected: 2 },
   { limited: false, tightAndLoaded: undefined, cpus: 2, expected: 2 },
 ])(
-  'vitestWorkers without tightAndLoaded ($tightAndLoaded) stays unchanged: beperkt=$beperkt cpus=$cpus',
+  'vitestWorkers without tightAndLoaded ($tightAndLoaded) stays unchanged: beperkt=$limited cpus=$cpus',
   ({ tightAndLoaded: kb, ...rest }) => {
     const { expected, ...options } = rest;
     expect(vitestWorkers(kb === undefined ? options : { ...options, tightAndLoaded: kb })).toBe(expected);

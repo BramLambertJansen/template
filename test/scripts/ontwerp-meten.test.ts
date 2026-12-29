@@ -9,20 +9,20 @@ import { afterAll, describe, expect, test } from 'vitest';
 //
 // Contract this test pins (a proposal to the developer, within what the spec names):
 //   parseArgs(argv: string[])  argv without node and script, like process.argv.slice(2); does not check that the source
-//     exists → { ok: true, opties: { bron, naam, js, uit } } | { ok: false, code: 2, melding }
+//     exists → { ok: true, options: { source, name, js, out } } | { ok: false, code: 2, message }
 //   toOklch(css: string) → 'oklch(L C H)' | 'oklch(L C H / a)' | null (fully transparent)
-//   summarizeStyles(elementen) → { kleuren: { tekst, vlak, rand }, lettertypen: { families, maten, gewichten, regelhoogtes },
-//     afstanden, radii }, every list [{ waarde: string, aantal: number }]; an element is an object with the computed
-//     styles in camelCase (see ELEMENTEN)
-//   outputPermitted(pad: string, isIgnored: (pad) => boolean) → { ok: true } | { ok: false, code: 2, melding }
-//   execute(argv: string[], { launcher: { launch(opties) }, isIgnored, meld: (regel) => void }) → Promise<number>
+//   summarizeStyles(elements) → { colors: { text, surface, border }, fonts: { families, sizes, weights, lineHeights },
+//     distances, radii }, every list [{ value: string, count: number }]; an element is an object with the computed
+//     styles in camelCase (see ELEMENTS)
+//   outputPermitted(path: string, isIgnored: (path) => boolean) → { ok: true } | { ok: false, code: 2, message }
+//   execute(argv: string[], { launcher: { launch(options) }, isIgnored, report: (line) => void }) → Promise<number>
 //     (exit code); for a local file launch gets { args } with --host-resolver-rules=MAP * ~NOTFOUND
-//   requestPermitted(bron: string, url: string) → boolean; bron is an absolute path to the .html file (or an
+//   requestPermitted(source: string, url: string) → boolean; source is an absolute path to the .html file (or an
 //     https URL); a symlink inside the directory that points outside counts as outside (realpath of both sides)
-//   followRedirects(bron: string, url: string, haal: (url) => Promise<{ status, headers }>) →
-//     Promise<{ toegestaan: boolean, antwoord?: <last result of haal>, geblokkeerd: string[] }>; follows 3xx with
-//     headers.location (relative to the current step), never calls haal for a target that requestPermitted refuses,
-//     and stops after at most 20 calls of haal (then toegestaan: false)
+//   followRedirects(source: string, url: string, fetch: (url) => Promise<{ status, headers }>) →
+//     Promise<{ permitted: boolean, answer?: <last result of fetch>, blocked: string[] }>; follows 3xx with
+//     headers.location (relative to the current step), never calls fetch for a target that requestPermitted refuses,
+//     and stops after at most 20 calls of fetch (then permitted: false)
 //   toOklch: also oklab() and oklch() with alpha; an unknown modern format (color(), lab()) stays the raw value
 const MODULE = ['../../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 
@@ -67,11 +67,14 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
     { testCase: 'an http source', argv: ['http://example.com', '--naam', 'ex'], message: ONLY_HTML },
     { testCase: 'a file source', argv: ['file:///tmp/voorbeeld.html', '--naam', 'ex'], message: ONLY_HTML },
     { testCase: 'an ftp source', argv: ['ftp://example.com/voorbeeld.html', '--naam', 'ex'], message: ONLY_HTML },
-  ])('ontwerp-overnemen/AC-6: refuses $geval with exit code 2 and the literal message', async ({ argv, message }) => {
-    const result = await call('parseArgs', argv);
+  ])(
+    'ontwerp-overnemen/AC-6: refuses $testCase with exit code 2 and the literal message',
+    async ({ argv, message }) => {
+      const result = await call('parseArgs', argv);
 
-    expect(result).toStrictEqual({ ok: false, code: 2, message });
-  });
+      expect(result).toStrictEqual({ ok: false, code: 2, message });
+    },
+  );
 
   test('ontwerp-overnemen/AC-6: accepts a local html file with the default output directory', async () => {
     const result = await call('parseArgs', ['example.html', '--naam', 'my-source']);
@@ -126,7 +129,7 @@ describe('ontwerp-overnemen/AC-7: toOklch', () => {
   test.each([
     { css: '#ffffff', expected: 'oklch(1 0 0)' },
     { css: 'rgb(0, 0, 0)', expected: 'oklch(0 0 0)' },
-  ])('ontwerp-overnemen/AC-7: $css becomes $verwacht', async ({ css, expected }) => {
+  ])('ontwerp-overnemen/AC-7: $css becomes $expected', async ({ css, expected }) => {
     expect(await call('toOklch', css)).toBe(expected);
   });
 
@@ -158,7 +161,7 @@ describe('ontwerp-overnemen/AC-7: toOklch', () => {
   test.each([
     { css: 'oklab(0.5 0.1 -0.1)', expected: 'oklch(0.5 0.141 315)' },
     { css: 'oklab(0.5 0.1 -0.1 / 0.5)', expected: 'oklch(0.5 0.141 315 / 0.5)' },
-  ])('ontwerp-overnemen/AC-7: $css becomes $verwacht', async ({ css, expected }) => {
+  ])('ontwerp-overnemen/AC-7: $css becomes $expected', async ({ css, expected }) => {
     expect(await call('toOklch', css)).toBe(expected);
   });
 
@@ -242,23 +245,23 @@ describe('ontwerp-overnemen/AC-8: summarizeStyles', () => {
         { value: 'oklch(0 0 0)', count: 1 },
         { value: 'oklch(1 0 0)', count: 1 },
       ],
-      rand: [{ value: 'oklch(0 0 0)', count: 2 }],
+      border: [{ value: 'oklch(0 0 0)', count: 2 }],
     });
   });
 
   test('ontwerp-overnemen/AC-8: sizes in rem and families without quotes', async () => {
     const together = await call('summarizeStyles', ELEMENTS);
 
-    expect(field(together, 'lettertypen', 'families')).toStrictEqual([{ value: 'Inter, sans-serif', count: 3 }]);
-    expect(field(together, 'lettertypen', 'sizes')).toStrictEqual([
+    expect(field(together, 'fonts', 'families')).toStrictEqual([{ value: 'Inter, sans-serif', count: 3 }]);
+    expect(field(together, 'fonts', 'sizes')).toStrictEqual([
       { value: '1rem', count: 2 },
       { value: '0.875rem', count: 1 },
     ]);
-    expect(field(together, 'lettertypen', 'regelhoogtes')).toStrictEqual([
+    expect(field(together, 'fonts', 'lineHeights')).toStrictEqual([
       { value: '1.5rem', count: 2 },
       { value: '1.25rem', count: 1 },
     ]);
-    expect(values(field(together, 'lettertypen', 'gewichten')).map(String)).toStrictEqual(['400', '700']);
+    expect(values(field(together, 'fonts', 'weights')).map(String)).toStrictEqual(['400', '700']);
   });
 
   test('ontwerp-overnemen/AC-8: spacings and radii without duplicate values', async () => {

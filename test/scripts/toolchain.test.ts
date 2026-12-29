@@ -85,7 +85,7 @@ describe('toolchainProblem', () => {
       contains: ['node_modules is missing'],
       mist: ['v22.22.0'],
     },
-  ])('$naam', ({ node, toml, nm, contains, mist, nul }) => {
+  ])('$name', ({ node, toml, nm, contains, mist, nul }) => {
     const line = toolchainProblem({ node, miseToml: toml, nodeModules: nm });
 
     if (nul) {
@@ -148,7 +148,7 @@ describe('toolchainProblem the repair per problem (AC-12)', () => {
     { name: 'only node_modules gone', node: 'v26.11.1', nm: false },
     { name: 'different Node and node_modules gone', node: 'v22.22.0', nm: false },
     { name: 'different Node', node: 'v22.22.0', nm: true },
-  ])('main checkout ($naam): every repair stays bootstrap/cloud-setup, never the worktree script', ({ node, nm }) => {
+  ])('main checkout ($name): every repair stays bootstrap/cloud-setup, never the worktree script', ({ node, nm }) => {
     const line = withWorktree({ node, miseToml: MISE, nodeModules: nm }, false);
 
     expect(line).toContain('scripts/bootstrap.sh');
@@ -198,7 +198,7 @@ describe('toolchainProblem the repair per problem (AC-12)', () => {
   test.each([
     { name: 'linked worktree', git: 'file' },
     { name: 'main checkout', git: 'directory' },
-  ])('pin missing next to missing node_modules ($naam): both reported, pin with bootstrap', ({ git }) => {
+  ])('pin missing next to missing node_modules ($name): both reported, pin with bootstrap', ({ git }) => {
     const root = mkdtempSync(path.join(tmpdir(), 'toolchain-pin-'));
     dirs.push(root);
     if (git === 'file') writeFileSync(path.join(root, '.git'), 'gitdir: /nowhere/.git/worktrees/wt\n');
@@ -224,7 +224,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
   test.each([
     { name: 'linked worktree (.git is a file)', gitIsBestand: true },
     { name: 'main checkout (.git is a directory)', gitIsBestand: false },
-  ])('without node_modules in $naam: the repair fits the checkout (AC-12)', ({ gitIsBestand }) => {
+  ])('without node_modules in $name: the repair fits the checkout (AC-12)', ({ gitIsBestand }) => {
     const root = mkdtempSync(path.join(tmpdir(), 'feiten-'));
     dirs.push(root);
     const kit = path.join(root, 'scripts/kit');
@@ -282,7 +282,7 @@ describe('scripts/kit/feiten.mjs precheck', () => {
     { name: 'empty directory node_modules', files: [] },
     { name: 'node_modules with only .modules.yaml, without typescript', files: ['.modules.yaml'] },
     { name: 'node_modules with typescript but without .modules.yaml', files: ['typescript/package.json'] },
-  ])('incomplete install ($naam): status 1, readable line, no stack trace', ({ files }) => {
+  ])('incomplete install ($name): status 1, readable line, no stack trace', ({ files }) => {
     const root = mkdtempSync(path.join(tmpdir(), 'feiten-'));
     dirs.push(root);
     const kit = path.join(root, 'scripts/kit');

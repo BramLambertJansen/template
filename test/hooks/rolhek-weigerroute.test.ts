@@ -35,7 +35,7 @@ describe('rolhek-weigerroute/AC-1 bare glob', () => {
   const globs = ['ls docs/*', 'rm -r dist/*', 'cat g?'];
 
   test.each(ROLES.flatMap((role) => globs.map((command) => ({ role, command }))))(
-    'rolhek-weigerroute/AC-1: $rol, `$command` stays refused and names the route',
+    'rolhek-weigerroute/AC-1: $role, `$command` stays refused and names the route',
     ({ role, command }) => {
       const { result, reason } = verdict(command, role);
 
@@ -149,7 +149,7 @@ const ROUTES: { command: string; role: Role; fragment: string }[] = [
 
 describe('rolhek-weigerroute/AC-4 every refusal contains a route', () => {
   test.each(ROUTES)(
-    'rolhek-weigerroute/AC-4: $rol, `$commando` contains "$fragment"',
+    'rolhek-weigerroute/AC-4: $role, `$command` contains "$fragment"',
     ({ command, role, fragment }) => {
       const { result, reason } = verdict(command, role);
 

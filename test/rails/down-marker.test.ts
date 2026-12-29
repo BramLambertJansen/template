@@ -80,7 +80,7 @@ const CASES: TestCase[] = [
 const sqlWith = ({ marking, end }: TestCase, statement: string): string =>
   ['-- migrate:up', marking, statement, ''].join(end);
 
-describe.each(CASES)('migratiepoorten/AC-14: $geval', (testCase) => {
+describe.each(CASES)('migratiepoorten/AC-14: $testCase', (testCase) => {
   const verdict = testCase.isMarking ? 'is the marker' : 'is no marker';
 
   test(`migratiepoorten/AC-14: ${testCase.testCase} ${verdict} for check:secdef`, () => {

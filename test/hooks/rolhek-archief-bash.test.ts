@@ -56,7 +56,7 @@ describe('archive: every Bash write or delete action is deny', () => {
   ];
 
   test.each(ROLES.flatMap((role) => COMMANDS.map((command) => ({ role, command }))))(
-    '$rol: $command',
+    '$role: $command',
     ({ role, command }) => {
       expect([name(role), verdict(command, role)]).toStrictEqual([name(role), 'deny']);
     },

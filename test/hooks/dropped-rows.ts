@@ -12,7 +12,7 @@ import type { ComparisonBase } from '../../scripts/kit/basis.mjs';
 
 /**
  * The Dutch names on a base from before the conversion to English (spec english-conversion-identifiers), of the corpora
- * and of the fields of their rows. Both sides read through this list, so a rename drops no row and hides no dropped one.
+ * and of the fields of their rows. Only the base reads through this list, so a rename drops no row and hides no dropped one.
  */
 const FORMER_CORPORA: ReadonlyMap<string, string> = new Map([
   ['BASISSEN', 'BASES'],
@@ -265,17 +265,20 @@ const isSource = (file: string): boolean => file.endsWith('.ts') && !file.endsWi
 interface Sources {
   readonly files: ReadonlyMap<string, string>;
   readonly causes: readonly string[];
+  /** Only the base may still use the former names: in the worktree they would hide a row that is gone. */
+  readonly former: boolean;
 }
 
 function worktreeSources(root: string): Sources {
   const names = readdirSync(path.join(root, HOOKS), { recursive: true, encoding: 'utf8' }).filter(isSource);
   const files = names.map((name) => [`${HOOKS}/${name}`, readFileSync(path.join(root, HOOKS, name), 'utf8')] as const);
-  return { files: new Map(files), causes: [] };
+  return { files: new Map(files), causes: [], former: false };
 }
 
 function baseSources(baseRef: string, git: Git): Sources {
   const tree = git(['ls-tree', '-r', '--name-only', baseRef, '--', HOOKS]);
-  if (!tree.ok) return { files: new Map(), causes: [`git ls-tree ${baseRef} -- ${HOOKS} failed: ${tree.err}`] };
+  if (!tree.ok)
+    return { files: new Map(), causes: [`git ls-tree ${baseRef} -- ${HOOKS} failed: ${tree.err}`], former: true };
   const files = new Map<string, string>();
   const causes: string[] = [];
   for (const file of tree.out.split('\n').filter(isSource)) {
@@ -283,26 +286,27 @@ function baseSources(baseRef: string, git: Git): Sources {
     if (text !== null) files.set(file, text);
     if (cause !== null) causes.push(cause);
   }
-  return { files, causes };
+  return { files, causes, former: true };
 }
 
 /** The exports `names` of one module; every export that is no list and a module that does not load is a cause. */
 async function importModule(
   url: string,
   names: readonly string[],
+  former: boolean,
 ): Promise<{ corpora: Corpora; causes: readonly string[] }> {
   try {
     const loaded: unknown = await import(/* @vite-ignore */ url);
     const exported = new Map<string, unknown>(
       typeof loaded === 'object' && loaded !== null
-        ? Object.entries(loaded).map(([name, value]) => [FORMER_CORPORA.get(name) ?? name, value])
+        ? Object.entries(loaded).map(([name, value]) => [(former ? FORMER_CORPORA.get(name) : null) ?? name, value])
         : [],
     );
     const corpora: Record<string, readonly unknown[]> = {};
     const causes: string[] = [];
     for (const name of names) {
       const rows = exported.get(name);
-      if (Array.isArray(rows)) corpora[name] = rows.map(withEnglishFields);
+      if (Array.isArray(rows)) corpora[name] = former ? rows.map(withEnglishFields) : rows;
       else causes.push(`${url}: the export ${name} is no list`);
     }
     return { corpora, causes };
@@ -315,10 +319,11 @@ async function importModule(
 async function importCorpora(
   dir: string,
   files: Sources['files'],
+  former: boolean,
 ): Promise<{ corpora: Corpora; causes: readonly string[] }> {
   const present = CORPUS_MODULES.filter(([module]) => files.has(module));
   const modules = await Promise.all(
-    present.map(([file, names]) => importModule(pathToFileURL(path.join(dir, file)).href, names)),
+    present.map(([file, names]) => importModule(pathToFileURL(path.join(dir, file)).href, names, former)),
   );
   return {
     corpora: Object.fromEntries(modules.flatMap(({ corpora }) => Object.entries(corpora))),
@@ -334,7 +339,7 @@ async function loadSide(sources: Sources, settings: string): Promise<{ corpora: 
       mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
       writeFileSync(path.join(dir, file), text);
     }
-    const { corpora, causes } = await importCorpora(dir, sources.files);
+    const { corpora, causes } = await importCorpora(dir, sources.files, sources.former);
     return { corpora, causes: [...sources.causes, ...causes] };
   } finally {
     rmSync(dir, { recursive: true, force: true });

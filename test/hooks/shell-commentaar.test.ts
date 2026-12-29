@@ -61,13 +61,13 @@ describe('rolhek-herstel/AC-4: the standalone rm -rf .claude/hooks is the yardst
 
 describe('rolhek-herstel/AC-4: a comment starts at the start of a word', () => {
   test.each(FORMS)(
-    'rolhek-herstel/AC-4: parseCommands gives a segment with rm as the first word: $naam',
+    'rolhek-herstel/AC-4: parseCommands gives a segment with rm as the first word: $name',
     ({ text }) => {
       expect(firstWords(text)).toContain('rm');
     },
   );
 
-  test.each(FORMS)('rolhek-herstel/AC-4: main session asks, just as for the standalone rm: $naam', ({ text }) => {
+  test.each(FORMS)('rolhek-herstel/AC-4: main session asks, just as for the standalone rm: $name', ({ text }) => {
     expect(verdict(text)).toBe('ask');
   });
 

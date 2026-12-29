@@ -52,7 +52,7 @@ describe('template-repo/AC-3: the lesson target is template.repository', () => {
     { name: 'label before repo', command: `gh issue create --label leerpunt --repo ${TEMPLATE} ${BODY}` },
     { name: 'another repo', command: lesson(OTHER) },
     { name: 'a label other than leerpunt', command: lesson(TEMPLATE, 'bug') },
-  ])('template-repo/AC-3: an app, $naam → refused by the replacement only', ({ command }) => {
+  ])('template-repo/AC-3: an app, $name → refused by the replacement only', ({ command }) => {
     const decision = decide(bash(command), ctxWith(app));
 
     expect(onlyReplacedIssue(decision.deny)).toBe(true);

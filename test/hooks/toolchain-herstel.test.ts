@@ -23,7 +23,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 //
 // Expected signatures (the module does not exist yet; the developer builds them exactly like this):
 //   rails/hooks/lib/toolchain-herstel.mjs
-//     export const INVOER: readonly string[]       pathspecs, each with `:(glob)` from the root (design point 5)
+//     export const INPUT: readonly string[]       pathspecs, each with `:(glob)` from the root (design point 5)
 //     export const DEADLINE_MS: number             540_000 (< 600 s of the settings entry)
 //     export const KILL_GRACE_MS: number           5_000 (between SIGTERM and SIGKILL)
 //     export async function toolchainRepair(payload: unknown, deps: RepairDeps): Promise<{ stdout?: string; exit?: number }>
@@ -84,7 +84,7 @@ async function load(): Promise<RepairModule> {
   const mod: unknown = await import(/* @vite-ignore */ MODULE_PATH);
   if (!isModule(mod))
     throw new Error(
-      'rails/hooks/lib/toolchain-herstel.mjs does not export INVOER, DEADLINE_MS, KILL_GRACE_MS and toolchainRepair',
+      'rails/hooks/lib/toolchain-herstel.mjs does not export INPUT, DEADLINE_MS, KILL_GRACE_MS and toolchainRepair',
     );
   return mod;
 }
@@ -464,7 +464,7 @@ function importTreePaths(start: string): string[] {
   return [...visited].map((b) => path.relative(REPO, b));
 }
 
-describe('cloud-toolchain-zelfherstel/AC-5 INVOER covers what the script reads or runs', () => {
+describe('cloud-toolchain-zelfherstel/AC-5 INPUT covers what the script reads or runs', () => {
   test('cloud-toolchain-zelfherstel/AC-5 every pathspec is in :(glob) form', async () => {
     const { INPUT } = await load();
 
@@ -484,7 +484,7 @@ describe('cloud-toolchain-zelfherstel/AC-5 INVOER covers what the script reads o
     expect(mist).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-5 the import tree of pnpm-installeer.mjs and toolchain.mjs, and every script or kit path in cloud-setup.sh, falls under INVOER', async () => {
+  test('cloud-toolchain-zelfherstel/AC-5 the import tree of pnpm-installeer.mjs and toolchain.mjs, and every script or kit path in cloud-setup.sh, falls under INPUT', async () => {
     const { INPUT } = await load();
     const script = readFileSync(path.join(REPO, 'scripts/cloud-setup.sh'), 'utf8');
     const code = script
@@ -591,7 +591,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 input deviates from the anchor', () =
     expect(scriptStarted(w)).toBe(false);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 a changed file outside INVOER (src/) does not stop the repair', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 a changed file outside INPUT (src/) does not stop the repair', async () => {
     const w = makeWorktree();
     writeFileSync(path.join(w.root, 'src/x.ts'), 'export const x = 2;\n');
 
@@ -677,7 +677,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 comparison by content (B1) and nested
     expect(errors).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-6 B1c an INVOER path that is a symlink, even to a file with the same content: deviation', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 B1c an INPUT path that is a symlink, even to a file with the same content: deviation', async () => {
     const w = makeWorktree();
     writeFileSync(path.join(w.root, 'src/doel.txt'), '// kit\n');
     rmSync(path.join(w.root, 'scripts/kit/toolchain.mjs'));
@@ -763,7 +763,7 @@ describe('cloud-toolchain-zelfherstel/AC-6 comparison by content (B1) and nested
     },
   ];
 
-  test('cloud-toolchain-zelfherstel/AC-6 B2 a symlink in place of an INVOER directory or leading component: deviation, !-line with the path, no install', async () => {
+  test('cloud-toolchain-zelfherstel/AC-6 B2 a symlink in place of an INPUT directory or leading component: deviation, !-line with the path, no install', async () => {
     const errors: string[] = [];
     for (const { name, filePath, make } of symlinkCases) {
       const w = makeWorktree();
@@ -858,7 +858,7 @@ describe('cloud-toolchain-zelfherstel/AC-8 deadline stops the whole process grou
     { name: 'SIGTERM suffices', negeerTerm: '' },
     { name: 'the script ignores SIGTERM: SIGKILL after the grace period', negeerTerm: '1' },
   ])(
-    'cloud-toolchain-zelfherstel/AC-8 $naam: no process from the group stays alive, one ✗ line',
+    'cloud-toolchain-zelfherstel/AC-8 $name: no process from the group stays alive, one ✗ line',
     async ({ negeerTerm }) => {
       const w = makeWorktree({ script: PENDING });
       const pids = tmp('th-pids-');

@@ -63,7 +63,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     { key: 'WEB_PORT', occupied: 'web' },
     { key: 'API_PORT', occupied: 'api' },
   ])(
-    'nieuwe-app-script/AC-14 an occupied $sleutel stops with exit 1 and the message, before docker compose',
+    'nieuwe-app-script/AC-14 an occupied $key stops with exit 1 and the message, before docker compose',
     async ({ key, occupied }) => {
       const [occupiedPort, free] = [await freePort(), await freePort()];
       expect(await listen(occupiedPort, '127.0.0.1')).toBe(true);
@@ -145,7 +145,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     { key: 'MAIL_UI_PORT', field: 'mailUi' },
     { key: 'SMTP_PORT', field: 'smtp' },
   ] as const)(
-    'nieuwe-app-script/AC-14 without .env.local and with an occupied $sleutel default port dev.mjs stops with message and repair line',
+    'nieuwe-app-script/AC-14 without .env.local and with an occupied $key default port dev.mjs stops with message and repair line',
     ({ key, field }) => {
       const port = DEFAULT_PORTS[field];
       const { root, log } = fixture(null);

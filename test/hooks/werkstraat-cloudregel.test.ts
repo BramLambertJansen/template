@@ -50,7 +50,7 @@ describe('cloud-netwerkvorm/AC-10 start message in the cloud', () => {
     { name: 'CLAUDE_CODE_REMOTE empty', env: { CLAUDE_CODE_REMOTE: '' } },
     { name: 'CLAUDE_CODE_REMOTE=1', env: { CLAUDE_CODE_REMOTE: '1' } },
     { name: 'CLAUDE_CODE_REMOTE not set (undefined)', env: { CLAUDE_CODE_REMOTE: undefined } },
-  ])('cloud-netwerkvorm/AC-10 no line that starts with Cloud: $naam', ({ env }) => {
+  ])('cloud-netwerkvorm/AC-10 no line that starts with Cloud: $name', ({ env }) => {
     const text = env === undefined ? stdout() : stdout({ env });
 
     expect(cloudLines(text)).toStrictEqual([]);

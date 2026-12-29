@@ -123,7 +123,7 @@ describe('app-padtabel/AC-2 the same glob in template and app: per column the st
       app: { besluit: 'eigenaar' },
       expected: { schrijven: 'gate', besluit: 'besluit-pr' },
     },
-  ])('app-padtabel/AC-2: docs/adr/** (gate, besluit-pr) with app $naam', async ({ app, expected }) => {
+  ])('app-padtabel/AC-2: docs/adr/** (gate, besluit-pr) with app $name', async ({ app, expected }) => {
     const together = (await loadCombined())(RAW, { paden: { 'docs/adr/**': app } });
 
     expect(row(together, 'docs/adr/**')).toEqual(expected);
@@ -163,7 +163,7 @@ describe('app-padtabel/AC-2 the same glob in template and app: per column the st
     { name: 'with paden as a list', app: { paden: [] } },
     { name: 'with paden as a string', app: { paden: 'x' } },
     { name: 'with paden null', app: { paden: null } },
-  ])('app-padtabel/AC-2: samengevoegd throws when the app file is $naam', async ({ app }) => {
+  ])('app-padtabel/AC-2: samengevoegd throws when the app file is $name', async ({ app }) => {
     const together = await loadCombined();
 
     expect(() => together(RAW, app)).toThrow();
@@ -206,7 +206,7 @@ describe('app-padtabel/AC-3 an app row never loosens anything when read', () => 
     { name: 'a row that is no object', row: 'x' },
     { name: 'a row that is a list', row: ['gate'] },
   ])(
-    'app-padtabel/AC-3: an unreadable app row ($naam) gives altijdVragen and besluit-pr',
+    'app-padtabel/AC-3: an unreadable app row ($name) gives altijdVragen and besluit-pr',
     async ({ row: unreadable }) => {
       const together = (await loadCombined())(RAW, { paden: { 'payments/**': unreadable } });
 
@@ -291,7 +291,7 @@ describe('app-padtabel/AC-6 role gate on .claude/gates.app.json', () => {
   test.each([
     { name: 'the fixture with the floor row', text: JSON.stringify(RAW) },
     { name: 'the real .claude/gates.json', text: readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8') },
-  ])('app-padtabel/AC-6: $naam: the developer is refused and the main session asks', ({ text }) => {
+  ])('app-padtabel/AC-6: $name: the developer is refused and the main session asks', ({ text }) => {
     const config = loadConfig(text);
 
     expect(config.altijdVragen).toContain('.claude/gates.app.json');

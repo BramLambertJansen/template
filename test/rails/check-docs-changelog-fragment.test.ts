@@ -154,7 +154,7 @@ describe('template-release/AC-1: an invalid fragment is red with docs:changelog-
     { name: 'with an underscore in the file name', file: 'with_underscore.md', text: VALID, reason: /name/i },
     { name: 'with a file name that starts with a dash', file: '-dash.md', text: VALID, reason: /name/i },
     { name: 'with a dot in the file name', file: 'a.b.md', text: VALID, reason: /name/i },
-  ])('template-release/AC-1: $naam', async ({ file, text, reason }) => {
+  ])('template-release/AC-1: $name', async ({ file, text, reason }) => {
     const messages = await fragmentMessages({ template: false, fragments: { [file]: text } });
 
     expect(messages).toHaveLength(1);

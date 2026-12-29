@@ -114,7 +114,7 @@ describe('pr:verify --zonder-werkmap as a subprocess', () => {
     { name: 'green checks', check: { status: 'completed', conclusion: 'success' } },
     { name: 'running checks', check: { status: 'in_progress', conclusion: null } },
   ])(
-    'cloud-werkmap-herstel/AC-8 (a): another head SHA on a later read gives a mismatch and exit 1, $naam',
+    'cloud-werkmap-herstel/AC-8 (a): another head SHA on a later read gives a mismatch and exit 1, $name',
     ({ check }) => {
       const setup = fixture();
       stubGh(setup, [setup.head, 'f'.repeat(40)], check);

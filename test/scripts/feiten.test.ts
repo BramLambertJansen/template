@@ -100,7 +100,7 @@ describe('fase', () => {
   test.each([
     { name: 'no DoD', dod: null },
     { name: 'a DoD without a "## " heading', dod: '# Definition of Done\n\n### Deeper\n\n- [ ] x\n' },
-  ])('roadmap-removed/AC-2 $naam: dod is "unknown → read docs/dod.md"', ({ dod }) => {
+  ])('roadmap-removed/AC-2 $name: dod is "unknown → read docs/dod.md"', ({ dod }) => {
     expect(phaseOverview(dod)).toStrictEqual({ line: LINE, dod: UNKNOWN });
   });
 

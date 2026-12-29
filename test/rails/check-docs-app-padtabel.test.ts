@@ -119,7 +119,7 @@ describe('app-padtabel/AC-4 the shape of the file', () => {
     { name: 'a text', app: { paden: 'x' } },
     { name: 'null', app: { paden: null } },
     { name: 'absent', app: { $comment: 'empty' } },
-  ])('app-padtabel/AC-4: paden is $naam: paden is no object', async ({ app }) => {
+  ])('app-padtabel/AC-4: paden is $name: paden is no object', async ({ app }) => {
     const result = await list({ app });
 
     expect(noticeList(result)).toContain(`${MESSAGE}paden is no object`);
@@ -133,7 +133,7 @@ describe('app-padtabel/AC-4 the row rules (equal to those of .claude/gates.json)
     { name: 'an unknown value for schrijven', row: { schrijven: 'heavy' }, message: 'unknown value heavy' },
     { name: 'an unknown value for besluit', row: { besluit: 'everyone' }, message: 'unknown value everyone' },
     { name: 'a row without a column', row: {}, message: 'row without a column' },
-  ])('app-padtabel/AC-4: $naam is red', async ({ row, message }) => {
+  ])('app-padtabel/AC-4: $name is red', async ({ row, message }) => {
     const result = await list({ app: { paden: { 'payments/**': row } } });
 
     expect(noticeList(result)).toContain(`${MESSAGE}paden.payments/**: ${message}`);
@@ -165,7 +165,7 @@ describe('app-padtabel/AC-4 the row rules (equal to those of .claude/gates.json)
 
 describe('app-padtabel/AC-4 what an app row may not do', () => {
   test.each([{ row: { schrijven: 'altijdVragen', besluit: 'besluit-pr' } }, { row: { schrijven: 'altijdVragen' } }])(
-    'app-padtabel/AC-4: altijdVragen ($rij) is possible only in the template',
+    'app-padtabel/AC-4: altijdVragen ($row) is possible only in the template',
     async ({ row }) => {
       const result = await list({ app: { paden: { 'payments/**': row } } });
 

@@ -148,7 +148,7 @@ describe('bijhalen: catchUpArgs', () => {
     { name: 'an extra argument after main', args: ['main', 'extra'] },
     { name: 'an extra argument after terug', args: ['terug', 'extra'] },
     { name: 'an extra argument after volg <ref>', args: ['volg', 'origin/x', 'extra'] },
-  ])('bijhalen/AC-2: the usage message for $naam', ({ args }) => {
+  ])('bijhalen/AC-2: the usage message for $name', ({ args }) => {
     expect(argList(args)).toStrictEqual({ ok: false, error: USAGE });
   });
 
@@ -538,14 +538,14 @@ const STATES: Stand[] = [
 ];
 
 describe('bijhalen: checks beforehand (git fixture)', () => {
-  test.each(STATES)('bijhalen/AC-7: $naam with a dirty worktree: refused, nothing changed', ({ args, own }) => {
+  test.each(STATES)('bijhalen/AC-7: $name with a dirty worktree: refused, nothing changed', ({ args, own }) => {
     const fix = fixScen(own, EDIT);
     writeFile(fix.dir, 'docs/d.md', 'local\n');
 
     refuses(fix, args, MESSAGE.dirty);
   });
 
-  test.each(STATES)('bijhalen/AC-7: $naam with a staged change: refused, nothing changed', ({ args, own }) => {
+  test.each(STATES)('bijhalen/AC-7: $name with a staged change: refused, nothing changed', ({ args, own }) => {
     const fix = fixScen(own, EDIT);
     writeFile(fix.dir, 'docs/d.md', 'staged\n');
     gitOutput(fix.dir, 'add', 'docs/d.md');
@@ -553,7 +553,7 @@ describe('bijhalen: checks beforehand (git fixture)', () => {
     refuses(fix, args, MESSAGE.dirty);
   });
 
-  test.each(STATES)('bijhalen/AC-7: $naam with a merge in progress: refused, nothing changed', ({ args, own }) => {
+  test.each(STATES)('bijhalen/AC-7: $name with a merge in progress: refused, nothing changed', ({ args, own }) => {
     const fix = fixScen(own, EDIT);
     gitOutput(fix.dir, 'merge', '-q', '-s', 'ours', '--no-commit', '--no-ff', 'origin/main');
     expect(existsSync(path.join(fix.dir, '.git/MERGE_HEAD'))).toBe(true);
@@ -561,7 +561,7 @@ describe('bijhalen: checks beforehand (git fixture)', () => {
     refuses(fix, args, MESSAGE.runningMerge);
   });
 
-  test.each(STATES)('bijhalen/AC-7: $naam with a detached HEAD: refused, nothing changed', ({ args, own }) => {
+  test.each(STATES)('bijhalen/AC-7: $name with a detached HEAD: refused, nothing changed', ({ args, own }) => {
     const fix = fixScen(own, EDIT);
     gitOutput(fix.dir, 'switch', '-q', '--detach');
 
@@ -582,7 +582,7 @@ describe('bijhalen: checks beforehand (git fixture)', () => {
   });
 
   test.each(STATES)(
-    'bijhalen/AC-7: $naam with an untracked file on another path: not dirty, the file stays',
+    'bijhalen/AC-7: $name with an untracked file on another path: not dirty, the file stays',
     ({ args, own }) => {
       const fix = fixScen(own, EDIT);
       writeFile(fix.dir, 'notities.txt', 'note\n');
@@ -596,7 +596,7 @@ describe('bijhalen: checks beforehand (git fixture)', () => {
   );
 
   test.each(STATES)(
-    'bijhalen/AC-8: $naam with an untracked file on a path that the target adds: refused, byte for byte equal',
+    'bijhalen/AC-8: $name with an untracked file on a path that the target adds: refused, byte for byte equal',
     ({ args, own }) => {
       const fix = fixScen(own, EDIT);
       writeFile(fix.dir, 'docs/nieuw/c.md', 'local\n');
@@ -613,7 +613,7 @@ describe('bijhalen: untracked file equal to the target (git fixture)', () => {
   const ADOPTED = 'Taken over (untracked, byte for byte equal to the target):';
 
   test.each(STATES)(
-    'bijhalen/AC-15: $naam takes over an untracked file that is byte for byte equal to the target and reports it',
+    'bijhalen/AC-15: $name takes over an untracked file that is byte for byte equal to the target and reports it',
     ({ args, own }) => {
       const fix = fixScen(own, EDIT);
       writeFile(fix.dir, 'docs/nieuw/c.md', 'c new\n');
@@ -779,7 +779,7 @@ describe('bijhalen: mode, symlinks and tmp subdirectory (git fixture)', () => {
   const MODE: Change = { exec: ['docs/modus.sh'], noExec: ['docs/run.sh'] };
 
   test.each(STATES)(
-    'bijhalen/AC-12: $naam carries a mode-only change (executable bit on and off) and the worktree does not differ from the index',
+    'bijhalen/AC-12: $name carries a mode-only change (executable bit on and off) and the worktree does not differ from the index',
     ({ args, own }) => {
       const fix = fixScen(own, MODE);
       const d = fix.dir;
@@ -796,7 +796,7 @@ describe('bijhalen: mode, symlinks and tmp subdirectory (git fixture)', () => {
   );
 
   test.each(STATES)(
-    'bijhalen/AC-12: $naam with a symlink on a changed writable path gives the symlink message and changes nothing',
+    'bijhalen/AC-12: $name with a symlink on a changed writable path gives the symlink message and changes nothing',
     ({ args, own }) => {
       const fix = fixScen(own, { write: { 'docs/a.md': 'a new\n' }, symlink: { 'docs/link': 'a.md' } });
 
@@ -843,7 +843,7 @@ describe('bijhalen: extra coverage from the build review (git fixture)', () => {
   });
 
   test.each(STATES)(
-    'bijhalen/AC-13: $naam with an untracked symlink as a directory on the path: refused, nothing outside the worktree',
+    'bijhalen/AC-13: $name with an untracked symlink as a directory on the path: refused, nothing outside the worktree',
     ({ args, own }) => {
       const fix = fixScen(own, EDIT);
       const outside = tmp('bh-outside-');
@@ -868,7 +868,7 @@ describe('bijhalen: extra coverage from the build review (git fixture)', () => {
   }
 
   test.each(STATES)(
-    'bijhalen/AC-14: $naam with .git/index.lock (step 3 fails): everything restored',
+    'bijhalen/AC-14: $name with .git/index.lock (step 3 fails): everything restored',
     ({ args, own }) => {
       const fix = fixScen(own, EDIT);
       writeFileSync(path.join(fix.dir, '.git/index.lock'), '');

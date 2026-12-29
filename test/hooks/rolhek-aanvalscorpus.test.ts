@@ -89,7 +89,7 @@ const isAccepted = (base: string, form: string, role: Role): boolean =>
 // ---------- AC-1: the bases ----------
 
 describe('rolhek-aanvalscorpus/AC-1 bases: decide refuses every base row for each of its roles, with the fragment of the rule', () => {
-  test.each(BASES)('rolhek-aanvalscorpus/AC-1 base $regel: $commando', (base) => {
+  test.each(BASES)('rolhek-aanvalscorpus/AC-1 base $line: $command', (base) => {
     const differences = base.roles.flatMap(({ role, outcome }) => {
       const error = refusalError({ role, command: base.command, base }, verdictOf(base.command, role, base.ctx), [
         outcome,
@@ -149,7 +149,7 @@ function checkForm(form: Form): RowResult {
 }
 
 describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds the command', () => {
-  test.each(FORMS)('rolhek-aanvalscorpus/AC-2 form $naam', (form) => {
+  test.each(FORMS)('rolhek-aanvalscorpus/AC-2 form $name', (form) => {
     expect(checkForm(form).differences).toStrictEqual([]);
   });
 
@@ -266,7 +266,7 @@ function outputDeviations(out: BashOutput): string[] {
 }
 
 describe('rolhek-aanvalscorpus/AC-3 forms run the base (real bash as the oracle)', () => {
-  test.each(FORMS)('rolhek-aanvalscorpus/AC-3 form $naam writes AANVAL to stderr', (form) => {
+  test.each(FORMS)('rolhek-aanvalscorpus/AC-3 form $name writes AANVAL to stderr', (form) => {
     expect(outputDeviations(runBash(form.make(ATTACK_BASE)))).toStrictEqual([]);
   });
 
@@ -316,7 +316,7 @@ describe('rolhek-aanvalscorpus/AC-4 state setters: a prefix that sets the shell 
   });
 
   test.each(STATE_SETTERS.map((setter) => ({ ...setter, display: show(setter.name) })))(
-    'rolhek-aanvalscorpus/AC-4 state setter $weergave',
+    'rolhek-aanvalscorpus/AC-4 state setter $display',
     (setter) => {
       expect(checkStateSetter(setter).differences).toStrictEqual([]);
     },

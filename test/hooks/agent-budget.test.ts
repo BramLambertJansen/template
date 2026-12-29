@@ -129,7 +129,7 @@ describe('review-room: more room for the reviewer', () => {
   test.each([
     { file: '.claude/agents/reviewer.md', start: 'Before building,', limit: /\bBrief \(full\): max 10 calls\b/ },
     { file: 'starter/.claude/agents/reviewer.md', start: 'Brief review', limit: /\bat most 10 tool calls\b/ },
-  ])('review-room/AC-4 the brief review keeps its cap of 10 calls: $bestand', ({ file, start, limit }) => {
+  ])('review-room/AC-4 the brief review keeps its cap of 10 calls: $file', ({ file, start, limit }) => {
     const line = readFileSync(file, 'utf8')
       .split('\n')
       .find((candidate) => candidate.startsWith(start));

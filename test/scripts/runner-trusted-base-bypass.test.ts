@@ -206,7 +206,7 @@ describe('runner.sh: bypasses of the trusted base', () => {
     { name: 'CI=true', env: { CI: 'true' }, flag: undefined },
     { name: 'the override flag', env: {}, flag: OVERRIDE },
   ])(
-    '4f. with $naam the config check does not run: a global insteadOf still does not change the behavior',
+    '4f. with $name the config check does not run: a global insteadOf still does not change the behavior',
     (testCase) => {
       const environment = makeRepo();
       const fake = fakeRemote(environment, changeCompose(environment));

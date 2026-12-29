@@ -223,7 +223,7 @@ test.each([
   { testCase: 'without an older added migration', renames: [] },
   { testCase: 'with an older added migration', renames: LINES },
 ])(
-  'template-update/AC-7: if the first dump differs from db/schema.snapshot.sql, the check is red $geval',
+  'template-update/AC-7: if the first dump differs from db/schema.snapshot.sql, the check is red $testCase',
   ({ renames }) => {
     const deviating = dump({ color: 'green' });
     const dir = fixture({ renames, gen: deviating, order: deviating });

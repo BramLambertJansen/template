@@ -553,7 +553,7 @@ describe('files/AC-18: roles, MFA and session', { timeout: LANG }, () => {
   ] as const;
 
   test.each(forbidden)(
-    'files/AC-18: $naam: all five routes give the fixed code, also when prepare fails',
+    'files/AC-18: $name: all five routes give the fixed code, also when prepare fails',
     async ({ who, status, code }) => {
       const account = await who();
       files.control.failStat = true;
@@ -568,7 +568,7 @@ describe('files/AC-18: roles, MFA and session', { timeout: LANG }, () => {
   );
 
   test.each(forbidden)(
-    'files/AC-18: $naam: also without an adapter every route gives the fixed code, never STORAGE_UNAVAILABLE',
+    'files/AC-18: $name: also without an adapter every route gives the fixed code, never STORAGE_UNAVAILABLE',
     async ({ who, status, code }) => {
       const without = createAccountTestApp({ files: filesWithoutAdapter() });
       try {

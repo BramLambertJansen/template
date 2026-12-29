@@ -47,13 +47,13 @@ afterAll(async () => {
 function kit(plannerBeheer: boolean) {
   const register = defineRoles({
     planner: { beheer: plannerBeheer },
-    owner: { beheer: true },
-    supervisor: { beheer: true },
+    eigenaar: { beheer: true },
+    toezicht: { beheer: true },
   });
   const permissions = definePermissions(
     register,
     {},
-    { planner: ['me:read'], owner: ['accounts:read', 'accounts:manage'], supervisor: ['me:read'] },
+    { planner: ['me:read'], eigenaar: ['accounts:read', 'accounts:manage'], toezicht: ['me:read'] },
   );
   const { defineContract } = createContracts(permissions);
   const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });

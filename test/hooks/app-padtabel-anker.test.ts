@@ -213,7 +213,7 @@ describe('app-padtabel/AC-7 trustedTextOptional(root, sha, pad)', () => {
   test.each([
     { name: 'a submodule (160000)', path: 'submodule' },
     { name: 'a tree', path: 'diep/in' },
-  ])('app-padtabel/AC-7: $naam on the path throws', async ({ path }) => {
+  ])('app-padtabel/AC-7: $name on the path throws', async ({ path }) => {
     const read = await loadTrustedTextOptional();
     const { dir, sha } = withApp();
 
@@ -390,7 +390,7 @@ describe('app-padtabel/AC-8 role gate in a hook: the app file from the anchor', 
     { name: 'not an object', app: '[]' },
     { name: 'without paden', app: '{}' },
     { name: 'paden as a list', app: '{"paden":[]}' },
-  ])('app-padtabel/AC-8: an app file in the anchor with $naam makes the role gate fail closed (exit 2)', ({ app }) => {
+  ])('app-padtabel/AC-8: an app file in the anchor with $name makes the role gate fail closed (exit 2)', ({ app }) => {
     const { dir, anchor } = anchorRepo({ app });
 
     expect(runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer').status).toBe(2);

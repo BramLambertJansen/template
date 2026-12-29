@@ -53,7 +53,7 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     COMMANDS.flatMap((base) => FLAGS.map((flag) => ({ role, agent, command: `${base} ${flag}` }))),
   );
 
-  test.each(testCases)('compacte-kennisbasis-rails/AC-17 $rol: $command → deny', ({ agent, command }) => {
+  test.each(testCases)('compacte-kennisbasis-rails/AC-17 $role: $command → deny', ({ agent, command }) => {
     expect(verdict(command, agent)).toBe('deny');
   });
 
@@ -81,7 +81,7 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
   ];
   const detourCases = ROLES.flatMap(({ role, agent }) => DETOURS.map((command) => ({ role, agent, command })));
 
-  test.each(detourCases)('compacte-kennisbasis-rails/AC-17 detour $rol: $command → deny', ({ agent, command }) => {
+  test.each(detourCases)('compacte-kennisbasis-rails/AC-17 detour $role: $command → deny', ({ agent, command }) => {
     expect(verdict(command, agent)).toBe('deny');
   });
 
@@ -93,7 +93,7 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     expect(verdict('gh pr edit 1 --title t')).toBe('allow');
   });
 
-  test.each(ROLES)('compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused', ({ agent }) => {
+  test.each(ROLES)('compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused', ({ agent }) => {
     expect(verdict('gh pr review 1 --approve', agent)).toBe('deny');
     expect(verdict('gh api repos/o/r/issues/1/labels -f labels[]=bug', agent)).toBe('deny');
     expect(verdict('gh api repos/o/r/pulls/1/reviews -f event=APPROVE', agent)).toBe('deny');

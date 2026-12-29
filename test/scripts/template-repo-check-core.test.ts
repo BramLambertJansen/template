@@ -49,7 +49,7 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
     { name: 'repository not text', gates: JSON.stringify({ template: { repository: 3 } }) },
     { name: 'template with extra key', gates: JSON.stringify({ template: { repository: FORK, x: 1 } }) },
     { name: 'not JSON', gates: '{ broken' },
-  ])('template-repo/AC-7: $naam throws', ({ gates }) => {
+  ])('template-repo/AC-7: $name throws', ({ gates }) => {
     const outcome = templateUrl(gates);
 
     expect(outcome.error, 'templateUrl should throw').toEqual(expect.any(String));
@@ -169,7 +169,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
     { name: 'with template as text', gates: { template: FORK } },
     { name: 'with template without owner/repo', gates: { template: { repository: 'fork' } } },
     { name: 'with an extra key in template', gates: { template: { repository: FORK, extra: true } } },
-  ])('template-repo/AC-7: an app $naam is red with message and annotation, without fetching anything', ({ gates }) => {
+  ])('template-repo/AC-7: an app $name is red with message and annotation, without fetching anything', ({ gates }) => {
     const result = runCheckCore({ gates, redirected: [FORK] });
 
     expect(result.stdout).toContain(MISSING);

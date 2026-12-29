@@ -83,7 +83,7 @@ const EXISTING: { name: string; committed: Committed }[] = [
   { name: 'without origin (fails closed)', committed: 'zonder-origin' },
 ];
 
-describe.each(EXISTING)('existing test file $naam: developer stays locked', ({ committed }) => {
+describe.each(EXISTING)('existing test file $name: developer stays locked', ({ committed }) => {
   test('developer Edit stays a deny with "is an existing test"', () => {
     const d = verdictOf(edit('developer'), committed);
     expect(d.deny.some((m) => m.includes('is an existing test'))).toBe(true);

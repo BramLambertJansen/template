@@ -22,7 +22,7 @@ test.each([
   { file: 'src/api/x.ts', n: 16, expected: ['complexity'] },
   { file: 'scripts/x.mjs', n: 16, expected: ['complexity'] },
   { file: 'src/api/x.test.ts', n: 16, expected: ['complexity'] },
-])('samenhang-checks-rollen/AC-2 $bestand with complexity $n', async ({ file, n, expected }) => {
+])('samenhang-checks-rollen/AC-2 $file with complexity $n', async ({ file, n, expected }) => {
   const code = file.endsWith('.mjs') ? functionWith(n).replaceAll(': number', '') : functionWith(n);
   expect(await complexity(file, code)).toStrictEqual(expected);
 });

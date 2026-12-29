@@ -35,7 +35,7 @@ describe('rolhek-dicht/AC-3: claudeVersionMessage', () => {
     { testCase: 'unreadable', output: 'banana', expected: UNREADABLE },
     { testCase: 'absent (null)', output: null, expected: [] },
     { testCase: 'absent (empty string)', output: '', expected: [] },
-  ])('rolhek-dicht/AC-3: $geval ($uitvoer)', ({ output, expected }) => {
+  ])('rolhek-dicht/AC-3: $testCase ($output)', ({ output, expected }) => {
     expect(claudeVersionMessage(output)).toStrictEqual(expected);
   });
 });
@@ -87,7 +87,7 @@ describe('rolhek-dicht/AC-3: session-start puts the notice in the context', () =
     { testCase: 'claude is missing (exit 1, no output)', claude: { code: 1, output: '' } },
     { testCase: 'new version', claude: { code: 0, output: '2.1.317 (Claude Code)\n' } },
     { testCase: 'equal version', claude: { code: 0, output: '2.1.314 (Claude Code)\n' } },
-  ])('rolhek-dicht/AC-3: no notice with $geval', ({ claude }) => {
+  ])('rolhek-dicht/AC-3: no notice with $testCase', ({ claude }) => {
     const out = lines(claude);
 
     expect(out.filter((line) => line.includes('Claude Code'))).toStrictEqual([]);

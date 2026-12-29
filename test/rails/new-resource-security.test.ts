@@ -332,7 +332,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   test.each([
     { name: 'kit-probe-admin-notes', roles: ['admin'], role: 'admin', table: 'kit_probe_admin_notes' },
     { name: 'kit-probe-mixed-notes', roles: ['admin', 'user'], role: 'user', table: 'kit_probe_mixed_notes' },
-  ])('the declaration picks an allowed test role for $naam', async ({ name, roles, role, table }) => {
+  ])('the declaration picks an allowed test role for $name', async ({ name, roles, role, table }) => {
     const result = await compute(name, roles);
     const rule = objectOf(property(literalOf(result.after, 'APP_RESOURCES'), table));
     // CHANGED (english-conversion-identifiers/AC-36)

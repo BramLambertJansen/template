@@ -42,6 +42,6 @@ test.each([
   { file: 'src/web/features/layout/x.tsx', code: inCondition, expected: ['react-hooks/rules-of-hooks'] },
   { file: 'src/core/web/ui/x.tsx', code: afterEarlyReturn, expected: ['react-hooks/rules-of-hooks'] },
   { file: 'src/web/features/layout/x.tsx', code: beforeEarlyReturn, expected: [] },
-])('lesson #1031: $bestand, hook after or before the early return', async ({ file, code, expected }) => {
+])('lesson #1031: $file, hook after or before the early return', async ({ file, code, expected }) => {
   expect(await hookErrors(file, code)).toStrictEqual(expected);
 });

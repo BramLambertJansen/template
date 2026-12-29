@@ -67,7 +67,7 @@ const forbiddenRows = KIT_PATHS.flatMap((path) =>
 
 describe('rails/klassen-kit: forbidden forms (AC-8)', () => {
   test.each(forbiddenRows)(
-    'app-thema/AC-8: $klasse in $drager ($pad) gives one report',
+    'app-thema/AC-8: $className in $carrier ($path) gives one report',
     async ({ path, carrier, className }) => {
       expect(await messages(path, withCarrier(carrier, className))).toHaveLength(1);
     },
@@ -117,14 +117,14 @@ describe('rails/klassen-kit: style (AC-8)', () => {
   ];
 
   test.each(fixed.flatMap((code) => KIT_PATHS.map((path) => ({ path, code }))))(
-    'app-thema/AC-8: style with a fixed value is reported: $code ($pad)',
+    'app-thema/AC-8: style with a fixed value is reported: $code ($path)',
     async ({ path, code }) => {
       expect(await messages(path, code)).toHaveLength(1);
     },
   );
 
   test.each(computed.flatMap((code) => KIT_PATHS.map((path) => ({ path, code }))))(
-    'app-thema/AC-8: style with only computed values is allowed, provided the rail itself is on: $code ($pad)',
+    'app-thema/AC-8: style with only computed values is allowed, provided the rail itself is on: $code ($path)',
     async ({ path, code }) => {
       // Positive baseline: the same fixture with one fixed value added reports exactly that one.
       const withFixed = code.replace('style={{', 'style={{ top: 1,');
@@ -140,12 +140,15 @@ describe('rails/klassen-kit: allowed forms (AC-8)', () => {
     DRAGERS.flatMap((carrier) => PERMITTED.map((className) => ({ path, carrier, className }))),
   );
 
-  test.each(rows)('app-thema/AC-8: $klasse in $drager ($pad) gives no report', async ({ path, carrier, className }) => {
-    // Positive baseline: with one forbidden token added the rule reports exactly that token, so the rule runs for this
-    // path.
-    expect(await messages(path, withCarrier(carrier, `${className} w-[13rem]`))).toHaveLength(1);
-    expect(await messages(path, withCarrier(carrier, className))).toStrictEqual([]);
-  });
+  test.each(rows)(
+    'app-thema/AC-8: $className in $carrier ($path) gives no report',
+    async ({ path, carrier, className }) => {
+      // Positive baseline: with one forbidden token added the rule reports exactly that token, so the rule runs for this
+      // path.
+      expect(await messages(path, withCarrier(carrier, `${className} w-[13rem]`))).toHaveLength(1);
+      expect(await messages(path, withCarrier(carrier, className))).toStrictEqual([]);
+    },
+  );
 });
 
 describe('rails/klassen-kit: scope in the config (AC-8)', () => {

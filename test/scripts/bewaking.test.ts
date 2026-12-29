@@ -56,7 +56,7 @@ describe('monitorMessage (bewaking-zichtbaar/AC-1)', () => {
     { name: 'no metrics', facts: { recentMeasurement: false }, hooks: true, sandbox: false },
     { name: 'parent writable', facts: { outsideWorktreeWritable: true }, hooks: false, sandbox: true },
     { name: 'both', facts: { recentMeasurement: false, outsideWorktreeWritable: true }, hooks: true, sandbox: true },
-  ])('$naam: one line with exactly the parts found and the consequences', ({ facts, hooks, sandbox }) => {
+  ])('$name: one line with exactly the parts found and the consequences', ({ facts, hooks, sandbox }) => {
     const line = monitorMessage({ ...BASE, ...facts }) ?? '';
 
     expect(line).toMatch(/^⚠ safeguards inactive in this session:/);
@@ -155,7 +155,7 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
       },
       session: 'session-1',
     },
-  ])('$naam: message about hooks (fails closed)', ({ make, session }) => {
+  ])('$name: message about hooks (fails closed)', ({ make, session }) => {
     const map = temporary();
     make(map);
     const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: session, METING_DIR: map };

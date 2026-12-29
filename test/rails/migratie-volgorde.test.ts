@@ -266,7 +266,7 @@ test('template-update/AC-7: on main a merge that added an older migration is to 
 test.each([
   { testCase: 'a later migration', names: [LATER] },
   { testCase: 'no migration', names: [] },
-])('template-update/AC-7: on main a merge with $geval is not to be renamed', async ({ names }) => {
+])('template-update/AC-7: on main a merge with $testCase is not to be renamed', async ({ names }) => {
   const root = repo(false);
   mergeSideBranch(root, names);
 

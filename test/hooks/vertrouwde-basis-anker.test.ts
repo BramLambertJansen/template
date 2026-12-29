@@ -158,7 +158,7 @@ describe('A1: trustedText(root, sha, pad)', () => {
     { name: 'a symlink (120000)', path: 'link' },
     { name: 'a submodule (160000)', path: 'submodule' },
     { name: 'a path through a file', path: 'script.sh/inside' },
-  ])('A1: $naam returns null', async ({ path }) => {
+  ])('A1: $name returns null', async ({ path }) => {
     const { dir, sha } = a1Repo();
 
     expect(await trustedText(dir, sha, path)).toBeNull();
@@ -344,7 +344,7 @@ describe('A3: readAuthority without base with RAILS_ANKER', () => {
     { name: 'no oid', value: 'no-oid' },
     { name: 'too short', value: 'abc123' },
     { name: 'valid form but unknown object', value: 'a'.repeat(40) },
-  ])('A3: a set but invalid or unreadable anchor ($naam) returns null, no fallback to origin/main', ({ value }) => {
+  ])('A3: a set but invalid or unreadable anchor ($name) returns null, no fallback to origin/main', ({ value }) => {
     const { dir } = twoBases();
     vi.stubEnv('RAILS_ANKER', value);
 
@@ -532,7 +532,7 @@ describe('A5: role gate script with RAILS_ANKER: configuration from the anchor, 
   test.each([
     { name: 'a missing object', value: (): string => 'a'.repeat(40) },
     { name: 'no oid', value: (): string => 'no-oid' },
-  ])('A5: a set but $naam anchor: exit 2 and no fallback to the valid gates.json in the worktree', ({ value }) => {
+  ])('A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree', ({ value }) => {
     const { dir } = scriptRepo({
       origin: BEFORE(['scripts/**']),
       anchor: BEFORE(['scripts/**']),

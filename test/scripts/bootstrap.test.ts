@@ -169,7 +169,7 @@ describe('nieuwe-app-script/AC-17: bootstrap writes its result, also on an error
     { name: 'a failing mise install', options: { miseFails: 'install' } },
   ];
   test.each(RUNS)(
-    'nieuwe-app-script/AC-17 the file has the same shape as the other results: gegevens is an empty object for $naam',
+    'nieuwe-app-script/AC-17 the file has the same shape as the other results: gegevens is an empty object for $name',
     ({ options }) => {
       const root = fixture(options);
       run(root, options);

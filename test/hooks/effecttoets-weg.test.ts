@@ -72,7 +72,7 @@ const ROLES = [
 // list (framework §8), with one notice.
 const CHECKS = ['pnpm pr:verify 1', 'pnpm ratchet'] as const;
 
-describe.each(ROLES)('effecttoets-weg: an ordinary check for $naam', ({ name, agent }) => {
+describe.each(ROLES)('effecttoets-weg: an ordinary check for $name', ({ name, agent }) => {
   test.each(CHECKS)('%s: only the reviewer gets a deny, nobody an ask', (command) => {
     const decision = decide(bash(command, agent), ctx);
     expect({ deny: decision.deny.length, ask: decision.ask.length }).toStrictEqual({

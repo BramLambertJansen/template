@@ -138,7 +138,7 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
   test.each([
     { name: 'uncommitted change', step: 'worktree' },
     { name: 'committed change', step: 'commit' },
-  ])('an extended list in the worktree version ($naam) is ignored', ({ step }) => {
+  ])('an extended list in the worktree version ($name) is ignored', ({ step }) => {
     const main = JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] });
     const local = JSON.stringify({ werkmapNegeer: ['.claude/launch.json', 'src/', '.mcp.json'] });
     const { root, base } = fixture(main, local);
@@ -161,7 +161,7 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
     { name: 'not an array', main: '{"werkmapNegeer":".claude/launch.json"}' },
     { name: 'array with non-text', main: '{"werkmapNegeer":[1,null]}' },
     { name: 'gates.json missing on main', main: null },
-  ])('unreadable or invalid ($naam): empty list', ({ main }) => {
+  ])('unreadable or invalid ($name): empty list', ({ main }) => {
     const { root, base } = fixture(main, JSON.stringify({ werkmapNegeer: ['src/'] }));
 
     expect(werkmapNegeer(root, base)).toStrictEqual([]);

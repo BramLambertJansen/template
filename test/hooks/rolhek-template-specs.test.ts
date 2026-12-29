@@ -105,7 +105,7 @@ describe('templateregime/AC-10 role gate: docs/template/specs/ is a spec directo
     },
   );
 
-  describe.each(DIRS)('directory $naam ($spec/)', (map) => {
+  describe.each(DIRS)('directory $name ($spec/)', (map) => {
     const path = `${map.spec}/x.md`;
 
     test('templateregime/AC-10 the developer writes no spec: new spec and change refused with a reference to the architect', () => {
@@ -168,7 +168,7 @@ describe('templateregime/AC-11 role gate: docs/template/adr/ is an ADR directory
     },
   );
 
-  describe.each(DIRS)('directory $naam ($adr/)', (map) => {
+  describe.each(DIRS)('directory $name ($adr/)', (map) => {
     const path = `${map.adr}/0001-x.md`;
 
     test('templateregime/AC-11 the architect and the main session write a new proposed ADR', () => {
@@ -205,7 +205,7 @@ const rewrite = (path: string, [content, base]: [string, string], role: string |
     path,
   );
 
-describe.each(DIRS)('rolhek-lezen/AC-19 directory $naam ($spec/): the content of a withdrawn spec', (map) => {
+describe.each(DIRS)('rolhek-lezen/AC-19 directory $name ($spec/): the content of a withdrawn spec', (map) => {
   const path = `${map.spec}/x.md`;
 
   test.each(DECIDING_ROLE)(
@@ -240,7 +240,7 @@ describe.each(DIRS)('rolhek-lezen/AC-19 directory $naam ($spec/): the content of
   });
 });
 
-describe.each(DIRS)('rolhek-lezen/AC-19 directory $naam ($adr/): a withdrawn ADR stays unchangeable', (map) => {
+describe.each(DIRS)('rolhek-lezen/AC-19 directory $name ($adr/): a withdrawn ADR stays unchangeable', (map) => {
   const path = `${map.adr}/0001-x.md`;
   const [from, to] = ADR_LAPSED_CONTENT;
 
@@ -260,7 +260,7 @@ describe.each(DIRS)('rolhek-lezen/AC-19 directory $naam ($adr/): a withdrawn ADR
 });
 
 describe.each(DIRS)(
-  'rolhek-lezen/AC-19 directory $naam ($spec/): a refused spec transition names the transition',
+  'rolhek-lezen/AC-19 directory $name ($spec/): a refused spec transition names the transition',
   (map) => {
     const path = `${map.spec}/x.md`;
     const backApproved = spec('approved', 'Other kit.');

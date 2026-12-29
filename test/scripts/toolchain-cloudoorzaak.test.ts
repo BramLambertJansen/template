@@ -60,7 +60,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProblem', () => {
     { name: 'different Node', node: 'v22.22.0', nm: true, text: OLD(NODE_REASON) },
     { name: 'only node_modules gone', node: 'v26.11.1', nm: false, text: OLD(MODULES_REASON) },
     { name: 'both', node: 'v22.22.0', nm: false, text: OLD(NODE_REASON, MODULES_REASON) },
-  ])('cloud-toolchain-zelfherstel/AC-11 without (or with cloud: false) the text from before the spec: $naam', (g) => {
+  ])('cloud-toolchain-zelfherstel/AC-11 without (or with cloud: false) the text from before the spec: $name', (g) => {
     expect(toolchainProblem(facts(g.node, g.nm))).toBe(g.text);
     expect(toolchainProblem(facts(g.node, g.nm, false))).toBe(g.text);
   });
@@ -93,7 +93,7 @@ describe('lesson #1087: cloud message names the route for a pin bump on the bran
       name: 'pnpm',
       line: () => toolchainProblemIn(projectDir('11.28.1', true), { cloud: true, pnpmTimeoutMs: 20_000 }),
     },
-  ])('lesson #1087 a too old $naam in the cloud names mise exec next to the new session', ({ line }) => {
+  ])('lesson #1087 a too old $name in the cloud names mise exec next to the new session', ({ line }) => {
     const text = line() ?? '';
 
     expect(text).toContain('pin bump), a new session does not help: run `mise exec -- <commando>`');

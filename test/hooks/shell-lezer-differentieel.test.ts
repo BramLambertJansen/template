@@ -394,7 +394,7 @@ function weaker(old: Readers, fresh: Readers, input: readonly Input[]): string[]
 
 describe('rolhek-leerpunten/AC-1 the new reader sees on every input at least what the reader of origin/main saw', () => {
   test.each(GROUPS)(
-    'rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $naam',
+    'rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $name',
     (group) => {
       expect(OLD !== null, OLD_CAUSE).toBe(true);
       if (OLD === null) return;
@@ -408,7 +408,7 @@ describe('rolhek-leerpunten/AC-1 the new reader sees on every input at least wha
 
 describe('rolhek-leerpunten/AC-2 the new reader sees every first word at least as often as the reader of origin/main', () => {
   test.each(GROUPS)(
-    'rolhek-leerpunten/AC-2: first words per row and wrapper, maximum over the readings: $naam',
+    'rolhek-leerpunten/AC-2: first words per row and wrapper, maximum over the readings: $name',
     (group) => {
       expect(OLD !== null, OLD_CAUSE).toBe(true);
       if (OLD === null) return;

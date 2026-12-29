@@ -218,7 +218,7 @@ describe('raw-text-rule', () => {
   test.each([
     { command: 'grep gh x', refused: 'grep gh /home/x/.config/gh/hosts.yml' },
     { command: 'cat x | grep api.github.com', refused: 'cat x | grep api.github.com | sh' },
-  ])('rolhek-lezen/AC-18: subagent allowed: $command; $geweigerd stays refused', ({ command, refused }) => {
+  ])('rolhek-lezen/AC-18: subagent allowed: $command; $refused stays refused', ({ command, refused }) => {
     for (const role of SUBAGENTS) {
       expect(run(command, role).deny, `${role}: ${command}`).toEqual([]);
       expect(run(refused, role).deny.length, `${role}: ${refused}`).toBeGreaterThan(0);

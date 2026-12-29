@@ -22,12 +22,12 @@ test.each([
   { limited: true, cpus: 1, expected: 1 },
   { limited: false, cpus: 8, expected: 4 },
   { limited: false, cpus: 2, expected: 2 },
-])('vitestWorkers beperkt=$beperkt cpus=$cpus gives $verwacht', ({ limited, cpus, expected }) => {
+])('vitestWorkers beperkt=$limited cpus=$cpus gives $expected', ({ limited, cpus, expected }) => {
   expect(workers({ limited, cpus })).toBe(expected);
 });
 
 test.each([{ limited: true }, { limited: false }])(
-  "vitestWorkers beperkt=$beperkt with 0 cpu's gives at least 1 (lower bound)",
+  "vitestWorkers beperkt=$limited with 0 cpu's gives at least 1 (lower bound)",
   ({ limited }) => {
     expect(workers({ limited, cpus: 0 })).toBe(1);
   },

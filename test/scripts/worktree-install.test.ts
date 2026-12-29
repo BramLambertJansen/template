@@ -459,7 +459,7 @@ describe('node scripts/kit/worktree-install.mjs (fake pnpm)', () => {
   test.each([
     { name: 'empty directory', files: new Array<string>() },
     { name: 'half install (only .modules.yaml)', files: ['.modules.yaml'] },
-  ])('node_modules is a real $naam: pnpm install --frozen-lockfile is called', ({ files }) => {
+  ])('node_modules is a real $name: pnpm install --frozen-lockfile is called', ({ files }) => {
     const { wt } = fixture();
     mkdirSync(path.join(wt, 'node_modules'));
     for (const name of files) writeFileSync(path.join(wt, 'node_modules', name), 'layoutVersion: 5\n');

@@ -88,7 +88,7 @@ describe('messageCommand', () => {
     { name: 'null', payload: null },
     { name: 'empty strings', payload: { title: '', message: '' } },
     { name: 'no strings', payload: { title: 42, message: ['x'] } },
-  ])('default title and text with $naam', ({ payload }) => {
+  ])('default title and text with $name', ({ payload }) => {
     expect(messageCommand(payload, env({}, always))?.args).toStrictEqual([
       '--app-name=Claude Code',
       '--',

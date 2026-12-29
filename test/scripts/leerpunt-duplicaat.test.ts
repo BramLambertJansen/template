@@ -50,7 +50,7 @@ describe('leerlus-bewijs/AC-13 the closing reason comes from the payload', () =>
     { name: 'issues', action: 'closed', reason: 'completed' },
     { name: 'issues', action: 'closed', reason: 'not_planned' },
     { name: 'issue_comment', action: 'created', reason: 'duplicate' },
-  ])('leerlus-bewijs/AC-13: $naam $actie with state_reason $reden from the payload', ({ name, action, reason }) => {
+  ])('leerlus-bewijs/AC-13: $name $action with state_reason $reason from the payload', ({ name, action, reason }) => {
     const event = {
       action,
       issue: { number: NR, state: 'closed', state_reason: reason, body: '', labels: [{ name: 'leerpunt' }] },

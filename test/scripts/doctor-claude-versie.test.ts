@@ -81,7 +81,7 @@ const MODI = [
 ];
 
 describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
-  test.each(MODI)('rolhek-dicht/AC-3: $modus fails at 2.1.294 with the too-old message', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $mode fails at 2.1.294 with the too-old message', ({ args, stack }) => {
     const result = run(args, { stack, claude: '2.1.294 (Claude Code)' });
     const i = result.lines.indexOf('✗ Claude Code 2.1.294 is too old: the minimum is 2.1.314');
 
@@ -92,7 +92,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
   });
 
   test.each(MODI.flatMap((mode) => ['2.1.40', '2.1.295', '2.1.313'].map((version) => ({ ...mode, version }))))(
-    'rolhek-dicht/AC-3: $modus refuses $versie, below the minimum',
+    'rolhek-dicht/AC-3: $mode refuses $version, below the minimum',
     ({ args, stack, version }) => {
       const result = run(args, { stack, claude: `${version} (Claude Code)` });
       const i = result.lines.indexOf(`✗ Claude Code ${version} is too old: the minimum is 2.1.314`);
@@ -103,7 +103,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     },
   );
 
-  test.each(MODI)('rolhek-dicht/AC-3: $modus fails on unreadable output', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $mode fails on unreadable output', ({ args, stack }) => {
     const result = run(args, { stack, claude: 'banana' });
     const i = result.lines.indexOf('✗ Claude Code version unreadable: the minimum is 2.1.314');
 
@@ -113,7 +113,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
   });
 
   test.each(MODI.flatMap((mode) => ['2.1.314', '2.1.317', '2.1.1000'].map((version) => ({ ...mode, version }))))(
-    'rolhek-dicht/AC-3: $modus passes at $versie with a ✓ line',
+    'rolhek-dicht/AC-3: $mode passes at $version with a ✓ line',
     ({ args, stack, version }) => {
       const result = run(args, { stack, claude: `${version} (Claude Code)` });
 
@@ -123,7 +123,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     },
   );
 
-  test.each(MODI)('rolhek-dicht/AC-3: $modus without claude on the path skips the check', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $mode without claude on the path skips the check', ({ args, stack }) => {
     const result = run(args, { stack, claude: null });
 
     expect(result.lines, result.stdout).toContain('· Claude Code not found: version check skipped');
