@@ -123,7 +123,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | One security scan of the whole codebase; the other one-off checks wait in #1941 | D38, D55 | after 25 |
 | Property-based tests for permissions and data isolation | #1653 | the issue itself |
 | What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H, now in #1960 |
-| Update channel, plan to issues, labels, conversion documents (the roadmap moved to issues: done, ADR 0134) | §9 candidates 5, 6, 16, 17; P10, D12 | the update channel in #1960, the conversion documents with 25; the rest is done |
+| Update channel, plan to issues, labels, conversion documents (the roadmap moved to issues: done, ADR 0134) | §9 candidates 5, 6, 16, 17; P10, D12 | the update channel and the labels in #1960, the conversion documents with 25; the plan to issues: done with #1958 to #1960 |
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | lapsed on 29 December 2026 with ticket 94: a write by such a helper shows in the diff, the review and the CI, and an app may have helpers that write |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84, now in #1960 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work, now in #1960 |
