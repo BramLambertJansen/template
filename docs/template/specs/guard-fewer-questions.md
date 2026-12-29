@@ -196,6 +196,8 @@ Every other question and refusal keeps its text.
 | `test/starter/guard.test.ts`, `m3 hook and settings files ask: asks` | `sed -i s/a/b/ .claude/hooks/x.mjs` | asks | refused |
 | `test/starter/guard-script-names.test.ts`, the row of `new:resource` | `node scripts/kit/new-resource.mjs invoices` | asks | passes |
 
+The three rows of `ORDINARY` and the five of `guard.test.ts` each have a line in `test/hooks/dropped-rows.json`, which the owner lands with the PR (spec `rolhek-leerpunten`).
+
 `pnpm exec prettier --write src/a.ts` in `hard-core-rows.ts` keeps `QQDD`: that test has no such file.
 
 **Living specs and the design**, changed in the same PR by the main session:
