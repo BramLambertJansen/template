@@ -186,7 +186,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
   (`rails/hooks/lib/verse-main.mjs`) go: each repaired leftover options for one rule only.
 - **The table is not shared with the starter guard.** An app gets the exact reader (spec `guard-one-reader`), and the
-  tables of launchers of the two guards differ on purpose. Sharing them is piece 3 of ticket 94. AC-15 keeps the two alike until then.
+  tables of launchers of the two guards differ on purpose. Sharing them lapsed with ticket 94; AC-15 keeps the two alike.
 - **An unknown option is refused for every role**, as in the starter guard. A question would let an unattended session stop on a
   typing error, and passing is the gap itself. The table holds the documented options in common use, so that ordinary commands stay
   allowed (AC-10).

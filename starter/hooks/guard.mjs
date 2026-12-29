@@ -33,8 +33,10 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
  *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv,
- *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, mark?: Mark, fed?: boolean, fetched?: boolean, pnpx?: boolean }} Env
- *   `bareLine`: the whole line; `ownRoot`: the session stands in the root of the repository of this guard, or of a
+ *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, mark?: Mark, fed?: boolean, fetched?: boolean, pnpx?: boolean,
+ *   askedFiles?: () => string[], eachFolder?: boolean }} Env
+ *   `askedFiles`: those that git tracks and Edit asks about, from the root; `eachFolder`: `find -execdir` or `-okdir`
+ *   runs this command; `bareLine`: the whole line; `ownRoot`: the session stands in the root of the repository of this guard, or of a
  *   worktree of it; `scripts`: those of package.json in the root (null: it cannot be read); `mark`: of the command of the
  *   line; `fed`: a launcher under `xargs` starts this command; `fetched`: `npx` or `pnpx` starts it, `pnpx`: the latter */
 /**
@@ -2749,12 +2751,33 @@ function sensitiveReason(text, destructive, env) {
   return rel === undefined ? null : `${rel} holds the agent's hooks or settings: confirm the change`;
 }
 
+// Edit asks about these by the settings of the app, so a shell write to one asks too.
+const ASKED_FILES = /^\.github(\/|$)|(^|\/)(package\.json|pnpm-lock\.yaml)$/i;
+
+/** The first of those which a pattern of git matches: the two in the root, or one that git tracks. @param {string[]} patterns from the root @param {Env} env */
+function matchedAsked(patterns, env) {
+  const regexes = patterns.map(pathspecRegex);
+  const files = ['package.json', 'pnpm-lock.yaml', ...(env.askedFiles?.() ?? [])];
+  return files.find((file) => regexes.some((re) => re.test(file)));
+}
+
+/** Why a write to this path asks as Edit does, or null. @param {Word} word @param {Env} env @returns {string | null} */
+function askedReason({ t, glob, pathspec }, env) {
+  const rels = relsOf(t, env).filter((r) => !r.startsWith('..'));
+  // git expands a pattern itself, so it counts as the files it matches.
+  const file =
+    rels.find((r) => ASKED_FILES.test(r)) ?? (pathspec === true && glob ? matchedAsked(rels, env) : undefined);
+  return file === undefined ? null : `this changes ${printable(file)}, which Edit asks about too: confirm`;
+}
+
 /** @param {Reach} target @param {Env} env @param {Out} out */
 function checkTarget({ word, destructive, ask }, env, out) {
   if (outside(word.t, env))
     return void out.deny.push(`${word.t} is outside the worktree: destructive writes stay inside it (#18)`);
   const sensitive = sensitiveReason(word.t, destructive, env);
   if (sensitive !== null) out.ask.push(sensitive);
+  const asked = askedReason(word, env);
+  if (asked !== null) out.ask.push(asked);
   const why = protectedReason({ text: word.t, glob: word.glob, destructive, pathspec: word.pathspec === true }, env);
   if (why === null) return;
   const inGit = relsOf(word.t, env).some((rel) => /^\.git(\/|$)/i.test(rel));
@@ -2897,6 +2920,8 @@ function checkWrites(cmd, env, out) {
   if (gitDir || written.some((w) => hasGitSegment(w.t))) out.deny.push('writes into .git are refused (#5)');
   if (all.length > 0 && (env.unrooted === true || hasGitSegment(env.cwd)))
     out.deny.push('the working directory is inside .git or not in a repository: writes are refused (#5)');
+  if (all.length > 0 && env.eachFolder === true)
+    out.ask.push(`${cmd.program} under find -execdir or -okdir writes in the folder of each file: confirm`);
   for (const target of all) checkTarget(target, env, out);
 }
 
@@ -3004,7 +3029,8 @@ function checkIndirect(cmd, env, out) {
   checkFindWords(cmd.args, out);
   // `-execdir` and `-okdir` run in the folder of each file that `find` meets.
   const moves = cmd.args.some((w) => /^-(execdir|okdir)$/.test(w.t));
-  const inner = moves ? { ...env, unsureCwd: true } : env;
+  // The mark of its own: `unsureCwd` is set by a `cd` too.
+  const inner = moves ? { ...env, unsureCwd: true, eachFolder: true } : env;
   for (const body of findExecs(cmd.args)) {
     if (runsGitOrGh(body))
       out.deny.push('git and gh under find -exec work on paths and arguments the guard cannot see (#12, #18)');
@@ -3089,6 +3115,17 @@ function npxInner(words) {
   return execInner(words.slice(i));
 }
 
+/** `npx` surely runs a package of the app only for the name of a dev tool, as typed; `pnpx` can always fetch. @param {string} launcher @param {Word[]} args */
+function fetchPlan(launcher, args) {
+  const plan = npxInner(args);
+  const name = plan.inner?.[0]?.t;
+  if (name === undefined || (launcher === 'npx' && DEV_TOOLS.has(name))) return plan;
+  return { ...plan, ask: `${launcher} can fetch ${printable(name)} as a package` };
+}
+
+// The tools of `mise exec` that the app has itself.
+const APP_TOOL = /^(node|pnpm)(@[\w.-]+)?$/;
+
 /** `mise exec|x [tool@version…] -- cmd`. @param {Word[]} args */
 function miseInner(args) {
   const dashes = args.findIndex((w) => w.t === '--');
@@ -3097,7 +3134,10 @@ function miseInner(args) {
     return { ask: 'mise only runs through `mise exec <tool> -- <command>`' };
   if (specs.some(expands))
     return { deny: 'a tool name of `mise exec` has $, a glob or a brace: write it literally (#12)' };
-  return execInner(args.slice(dashes));
+  const plan = execInner(args.slice(dashes));
+  const other = specs.find((w) => !APP_TOOL.test(w.t));
+  if (plan.inner === undefined || other === undefined) return plan;
+  return { ...plan, ask: `mise exec can install ${printable(other.t)} first` };
 }
 
 /**
@@ -3133,7 +3173,7 @@ function launcherPlan(cmd, env) {
   const first = args[0]?.t ?? '';
   if (onlyTells(cmd, env)) return { ok: true, notFree: true };
   if (p === 'mise') return miseInner(args);
-  if (p === 'npx' || p === 'pnpx') return npxInner(args);
+  if (p === 'npx' || p === 'pnpx') return fetchPlan(p, args);
   if (p === 'pnpm' && first === 'exec') return execInner(args.slice(1));
   return showsKitPlan(env) ? { ok: true } : scriptPlan(cmd, env);
 }
@@ -3391,9 +3431,10 @@ function checkAllowed(cmd, env, out) {
     const pnpx = env.pnpx === true || cmd.program === 'pnpx';
     const fetched = pnpx || env.fetched === true || cmd.program === 'npx';
     const under = { ...env, fed: isFed(cmd, env), pnpx, fetched };
+    // A question of the launcher stands next to what the command behind it gives.
+    if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
     if (plan.inner !== undefined) return checkInner(plan.inner, under, out);
     if (plan.deny !== undefined) out.deny.push(plan.deny);
-    if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
     return;
   }
   const files = namedWrites(cmd, env);
@@ -5158,7 +5199,7 @@ export function decide(payload, base) {
   const tool = str(p, 'tool_name');
   const input = asRecord(p['tool_input']) ?? {};
   const role = str(p, 'agent_type');
-  const env = { ...base, migrations: once(base.migrations) };
+  const env = { ...base, migrations: once(base.migrations), askedFiles: once(base.askedFiles ?? (() => [])) };
   if (tool.startsWith('mcp__')) {
     checkMcp(tool, input, out);
     lessonMcpRule({ tool, input }, env, out);
@@ -5200,6 +5241,13 @@ function inOwnRoot(cwd) {
   return roots.some((root) => realResolve(root) === realResolve(cwd));
 }
 
+/** The files under `root` that git tracks and Edit asks about; none when git fails. @param {string} root */
+function trackedAsked(root) {
+  const specs = [':(icase).github', ':(glob,icase)**/package.json', ':(glob,icase)**/pnpm-lock.yaml'];
+  const listed = gitIn(root, ['ls-files', '-z', '--', ...specs]) ?? '';
+  return listed.split('\0').filter((file) => file !== '');
+}
+
 /** @param {string} cwd @returns {Env} */
 function realEnv(cwd) {
   const git = (/** @type {string[]} */ args) => gitIn(cwd, args);
@@ -5220,6 +5268,7 @@ function realEnv(cwd) {
     tmp: process.env['TMPDIR'] ?? tmpdir(),
     cdpath: process.env['CDPATH'] ?? '',
     migrations,
+    askedFiles: () => trackedAsked(root),
     branch: () => git(['symbolic-ref', '--short', '-q', 'HEAD']) ?? '',
     lesson: () => realLesson({ root, cwd }),
     ownRoot: () => inOwnRoot(cwd),

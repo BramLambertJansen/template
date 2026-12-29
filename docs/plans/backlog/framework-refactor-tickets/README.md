@@ -107,7 +107,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
 | 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with the first real app |
 | 93 | Cleanup at the start of stage G | none | 8 (G) | in progress: the test files are done, single cases are left; two questions for the owner in the ticket |
-| 94 | One shared core for the two guards | other open PRs on a guard; in five pieces | 8 (G) | piece 1 open |
+| 94 | One shared core for the two guards | other open PRs on a guard; in five pieces | 8 (G) | closed: pieces 1, 2 and 4a done (#1860, #1863, #1867, #1887, #1894), the rest lapsed (the owner, 29 December 2026) |
 
 ## Planned, no ticket yet
 
@@ -126,7 +126,7 @@ Work the plan names that had no ticket on 23 December 2026, listed so that nothi
 | What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H |
 | Update channel, plan to issues, labels, conversion documents (the roadmap moved to issues: done, ADR 0134) | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
 | A kit script that files the pieces of a plan as issues from the template; until then the skill `plan` writes a file here | ticket 81, D37, ADR 0120 | start of H |
-| The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | after 57, in a PR of its own |
+| The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | lapsed on 29 December 2026 with ticket 94: a write by such a helper shows in the diff, the review and the CI, and an app may have helpers that write |
 | Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
 | Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
 | Mutation testing | D39 | decided on 25 December 2026: a step in `tdd`, no tool |
