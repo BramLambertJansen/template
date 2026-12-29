@@ -112,6 +112,17 @@
           "paths": ["skills/security-discipline", "skills/error-handling-as-design"]
         }
       }
+    },
+    {
+      "id": "agent-skills",
+      "repository": "https://github.com/addyosmani/agent-skills",
+      "version": "0.6.21",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "licence": "MIT",
+      "copyright": ["Copyright (c) 2025 Addy Osmani"],
+      "skills": {
+        "intake": { "use": "pattern", "paths": ["skills/interview-me"] }
+      }
     }
   ]
 }
