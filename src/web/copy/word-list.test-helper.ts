@@ -1,4 +1,4 @@
-// What the word-list tests of both languages share (framework §7, .claude/rules/web.md): read every text of a set and
+// What the word-list tests of both languages share (framework §7, in the template): read every text of a set and
 // report the ones that use a label or a word from the avoid list of that language.
 
 export type Entry = readonly [path: string, text: string];

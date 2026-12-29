@@ -5,7 +5,7 @@ import { unsafeCast } from '#core/shared/unsafe-cast.ts';
 import { buildApp, type BuildAppConfig } from './app.ts';
 import type { AppServices } from './services.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-8, the app's part: buildApp passes `build` from its
+// Spec release-versie (in the template), AC-8, the app's part: buildApp passes `build` from its
 // config on to createApp, so that GET /api/health shows it. Health does not touch auth, database or services; the
 // mocked parts prove that.
 function config(): BuildAppConfig {

@@ -62,8 +62,9 @@ writing; if a target already exists, nothing is written.
    `src/web/features/<name>/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app: `src/web/features/<name>/`. A list
    with search and sorting in the search params uses `defineListSearch`, `useListSearch`, `uniqueById` and `ListToolbar`;
-   a list that loads more is `DataTable` with `loadMore` inside `AsyncView` with `refresh` (shape:
-   `src/web/features/files/files-page.tsx`). A plain `Table` only for a fixed table without pagination.
+   a list that loads more is `DataTable` with `loadMore` inside `AsyncView` (shape:
+   `src/web/features/files/files-page.tsx`), with `refresh` to show that a refresh is running (shape:
+   `src/web/features/design-system/refresh-example.tsx`). A plain `Table` only for a fixed table without pagination.
    No component fits: skill `new-component`. An own component goes in `src/web/ui/`, with its export in
    `src/web/ui/index.ts` and its example in `src/web/features/app-examples/examples.tsx` (`/design-system`, tab
    `Own components`); `src/web/ui/kit.ts` is the kit's. A design to adopt: skill `adopt-design`.

@@ -13,7 +13,7 @@ import { appUiTextsEn } from './ui.en.ts';
 import { copy, roleLabels } from './ui.ts';
 import { englishViolations, texts, type Entry } from './word-list.test-helper.ts';
 
-// The mail texts of the API are checked in test/starter/app-language-sets.test.ts.
+// The mail texts of the API are checked in the template.
 const SHIPPED: readonly Entry[] = [
   ...texts(uiTextSets.en, 'uiTexts'),
   ...texts(accountTextSets.en, 'accountTexts'),

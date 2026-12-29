@@ -776,7 +776,7 @@ function verslag(p, proef) {
     ...gates,
     ...declaratie,
     '',
-    'Then: pnpm db:generate (runner) and pnpm gate:fast. The tester writes the tests (framework §8); the handlers return 501 until then.',
+    'Then: pnpm db:generate (runner), pnpm typecheck and pnpm lint. The tester writes the tests; the handlers return 501 until then.',
   ];
 }
 

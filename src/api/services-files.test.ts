@@ -9,7 +9,7 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 import { buildApp } from './app.ts';
 import { createServices, type AppServices } from './services.ts';
 
-// create-server/AC-13 (docs/template/specs/create-server.md): createServices(auth, { files }) puts the given service in
+// create-server/AC-13 (spec in the template): createServices(auth, { files }) puts the given service in
 // services.files; without files a service without an adapter (STORAGE_UNAVAILABLE); buildApp with services.files = A
 // and files.service = B makes GET /api/files use A. Without a database: a fake withUser and a fake AuthGateway with a
 // session.
