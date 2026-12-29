@@ -256,8 +256,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // CHANGED (old-app-route-removed, ADR 0133): template:status and app:init are removed, so the rows of
     // scripts/kit/template-status.mjs (4 keywords) and scripts/kit/app-init.mjs (5 keywords) left the audit. Two files and
     // 9 keywords fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(49);
-    expect(Object.values(audit.files).flat()).toHaveLength(294);
+    // CHANGED (english-conversion-names, AC-3): the code of rails/hooks/werkstraat.mjs moved to rails/hooks/workflow.mjs, and
+    // its keyword `herstel` with it; rails/hooks/lib/check-env.mjs reads the anchor names from objecten.mjs, whose row
+    // already holds `anker`. One file and 1 keyword fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(48);
+    expect(Object.values(audit.files).flat()).toHaveLength(293);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when

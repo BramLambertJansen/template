@@ -50,14 +50,15 @@ const REPO = 'starter/.claude/repo.md';
 
 const R = {
   R1: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] | {number, title, state, user: .user.login}'`,
-  R2: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`,
+  // CHANGED (english-conversion-names, rule 5 point 7): R2, R6 and R9 search for lessons under both labels.
+  R2: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`,
   R3: `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`,
   R4: `gh api "repos/<template.repository>/issues/<n>" --jq '{user: .user.login, title, body}'`,
   R5: `gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[] | {number, title, state, user: .user.login}'`,
-  R6: `gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'`,
+  R6: `gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:lesson,leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'`,
   R7: `gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] | {n: .number, user: .user.login, sharpened: (.body | tostring | split("Sharpened: ") | .[1:][] | .[0:400])}'`,
   R8: `gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] | {n: .number, user: .user.login, retro: (.body | tostring | split(" Retro") | .[1:] | join(" Retro") | split(" Checklist") | first)})'`,
-  R9: `gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'`,
+  R9: `gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:lesson,leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'`,
   R10: `gh api --paginate 'repos/<template-repo>/issues?state=all&labels=leerpunt&per_page=100' --jq '.[] | select(.pull_request == null) | {number, created_at, html_url, user: .user.login, body}'`,
   R11: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`,
 } as const;

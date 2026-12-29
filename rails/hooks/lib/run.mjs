@@ -1,4 +1,4 @@
-// `run` of the workflow hooks (rails/hooks/werkstraat.mjs): one command, synchronous, result `{ code, output }`.
+// `run` of the workflow hooks (rails/hooks/workflow.mjs): one command, synchronous, result `{ code, output }`.
 // Tested in test/hooks/werkstraat-afgebroken.test.ts and, via the entry script, test/hooks/werkstraat-startfout.test.ts.
 import { spawnSync } from 'node:child_process';
 import { checkEnv } from './check-env.mjs';

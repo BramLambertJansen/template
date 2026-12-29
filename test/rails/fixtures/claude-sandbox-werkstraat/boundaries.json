@@ -161,6 +161,7 @@
     "pnpm pr:create *",
     "pnpm pr:reply *",
     "pnpm issue:leerpunt *",
+    "pnpm issue:lesson *",
     "pnpm starter:release *",
     "pnpm test:db *",
     "pnpm ui:check *",
@@ -172,6 +173,7 @@
     "gh api *",
     "pnpm pr:verify *",
     "pnpm meting *",
+    "pnpm metrics *",
     "node scripts/kit/signal-search.mjs *",
     "node scripts/kit/retro.mjs *"
   ],

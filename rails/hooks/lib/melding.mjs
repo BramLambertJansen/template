@@ -1,5 +1,5 @@
 // Notification hook "melding" (framework §8): a desktop notification when Claude Code waits for the owner (Notification
-// event). Pure: this module decides which command runs; rails/hooks/melding.mjs starts it. Title and text come from the
+// event). Pure: this module decides which command runs; rails/hooks/notification.mjs starts it. Title and text come from the
 // payload and never go into the arguments of a shell (under WSL via the environment and WSLENV with `/w`: from WSL to
 // Win32), so that a message cannot execute anything.
 

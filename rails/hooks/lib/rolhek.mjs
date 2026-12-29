@@ -1,6 +1,6 @@
 // Role gate (framework §8, ADR 0045): decides per tool use whether it is allowed (allow), the owner must choose (ask)
 // or it is forbidden (deny). Pure: everything that comes from disk or git is in `ctx`, so that test/hooks/rolhek.test.ts
-// can prove every rule with real payloads. The stdin/stdout side is in rails/hooks/rolhek.mjs.
+// can prove every rule with real payloads. The stdin/stdout side is in rails/hooks/role-gate.mjs.
 // A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
@@ -194,8 +194,22 @@ const LESSON_ARGS = `(?:create ${PLAIN_WORD} ${PLAIN_WORD}|comment ${ISSUE_NR} $
 const STARTER_ARGS = String.raw`(?:template-v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}|--trial [0-9a-f]{40})`;
 const STARTER_FALLBACK = 'Run it in a worktree on main: git fetch origin main, then git worktree add --detach <dir> origin/main; ' +
   'set it up as in docs/operations/kit-release.md.';
-const LESSON_FALLBACK = 'Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same ' +
-  'pnpm issue:leerpunt create <title-file> <body-file> once the PR has landed.';
+/**
+ * Spec issue-leerpunt: the one writer of lesson issues, one entry per name of the command and its script file (spec
+ * english-conversion-names, rule 5 point 4).
+ * @param {string} word @param {string} baseName
+ */
+function lessonScript(word, baseName) {
+  const fallback = 'Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same ' +
+    `pnpm ${word} create <title-file> <body-file> once the PR has landed.`;
+  return kitScript({ name: 'issue', word, baseName, document: true, source: 'ADR 0120', trusted: 'kit',
+    subagent: `Only the main session writes a lesson via pnpm ${word} (ADR 0120)`,
+    form: `The lesson script runs only as exactly \`pnpm ${word} create <title-file> <body-file>\`, ` +
+      '`… comment <nr> <body-file>`, `… update <nr> <title-file> <body-file>`, `… close-duplicate <nr> <nr>` or ' +
+      "`… close-resolved <nr> <reference>` (`'#<nr>'` in quotes, a 40-character SHA or " +
+      '`docs/template/adr/<NNNN>-<slug>.md`) (ADR 0120)',
+    args: LESSON_ARGS, card: `. ${CARD}`, wayOut: () => fallback });
+}
 
 /**
  * The scripts the main session runs only as exactly `pnpm <script> <args>`, with the anchor as trusted base:
@@ -222,14 +236,8 @@ const KIT_SCRIPTS = [
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
   kitScript({ name: 'snapshot', source: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', form: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', trusted: 'kit',
     wayOut: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),
-  // Spec issue-leerpunt: the one writer of lesson issues.
-  kitScript({ name: 'issue', word: 'issue:leerpunt', baseName: 'issue-leerpunt', document: true, source: 'ADR 0120', trusted: 'kit',
-    subagent: 'Only the main session writes a lesson via pnpm issue:leerpunt (ADR 0120)',
-    form: 'The lesson script runs only as exactly `pnpm issue:leerpunt create <title-file> <body-file>`, ' +
-      '`… comment <nr> <body-file>`, `… update <nr> <title-file> <body-file>`, `… close-duplicate <nr> <nr>` or ' +
-      "`… close-resolved <nr> <reference>` (`'#<nr>'` in quotes, a 40-character SHA or " +
-      '`docs/template/adr/<NNNN>-<slug>.md`) (ADR 0120)',
-    args: LESSON_ARGS, card: `. ${CARD}`, wayOut: () => LESSON_FALLBACK }),
+  lessonScript('issue:leerpunt', 'issue-leerpunt'),
+  lessonScript('issue:lesson', 'issue-lesson'),
   kitScript({ name: 'create', source: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', form: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', trusted: 'kit',
     args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, card: `. ${CARD}`, wayOut: createWayOut }),
   // ADR 0130: the one writer in the starter repository.
@@ -305,9 +313,10 @@ const REPLACED_RESOLVE = {
 // The stop hook of a subagent is started only by Claude Code (spec reviewer-verdict/AC-11): a command that names both the
 // file and the event, unless every part starts nothing.
 const STOP_HOOK_FILE = {
-  script: /werkstraat\.mjs/,
-  file: /werkstraat\.mjs/,
-  targets: ['werkstraat.mjs', 'rails/hooks/werkstraat.mjs', './rails/hooks/werkstraat.mjs', '.claude/hooks/werkstraat.mjs'],
+  script: /(?:werkstraat|workflow)\.mjs/,
+  file: /(?:werkstraat|workflow)\.mjs/,
+  targets: ['werkstraat.mjs', 'workflow.mjs'].flatMap((file) =>
+    [file, `rails/hooks/${file}`, `./rails/hooks/${file}`, `.claude/hooks/${file}`]),
 };
 const STOP_HOOK_EVENT = { script: /subagent/, file: /subagent/, targets: [] };
 const STOP_HOOK_BY_HAND =
@@ -1832,8 +1841,12 @@ const REVIEWER_COMMANDS = [
   { pattern: /^git show$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '--no-patch', '-s'], values: [], positional: ALL, paths: true } },
   { pattern: /^git status$/, read: { flags: ['--short', '-s', '--porcelain', '-b', '--branch'], values: [], positional: ALL, paths: true } },
   // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); feiten.mjs writes nothing.
-  { pattern: /^node scripts\/kit\/feiten\.mjs$/, read: { flags: ['--alle', '--json'], values: [], positional: ALL } },
+  { pattern: /^node scripts\/kit\/(?:feiten|facts)\.mjs$/, read: { flags: ['--alle', '--json'], values: [], positional: ALL } },
 ];
+
+// The reads that have two script names (spec english-conversion-names, rule 5 point 4): one option list for both.
+const READING_PATH_READ = { flags: ['--json'], values: ['--ref', '--basis'], positional: 0 };
+const METRICS_READ = { flags: ['--json', '--pr-tabel', '--trend', '--help'], values: ['--branch', '--sessie'], positional: 0 };
 
 /**
  * Read commands of the reviewer with a fixed option list (spec rolhek-lezen/AC-1). `values`: options that always take
@@ -1844,8 +1857,10 @@ const REVIEWER_COMMANDS = [
 const REVIEWER_READS = {
   'gh issue view': { flags: ['--comments'], values: ['--json', '--jq'], positional: 1 },
   'gh issue list': { flags: [], values: ['--label', '--state', '--limit', '--json', '--jq', '--search', '--author'], positional: 0 },
-  'pnpm leespad': { flags: ['--json'], values: ['--ref', '--basis'], positional: 0 },
-  'pnpm meting': { flags: ['--json', '--pr-tabel', '--trend', '--help'], values: ['--branch', '--sessie'], positional: 0 },
+  'pnpm leespad': READING_PATH_READ,
+  'pnpm reading-path': READING_PATH_READ,
+  'pnpm meting': METRICS_READ,
+  'pnpm metrics': METRICS_READ,
   // Spec english-conversion-tools, deel C: the range CLI reads git only; its range is one positional word.
   'pnpm check:invariance': { flags: ['--require-trailer', '--one-kind', '--names'], values: [], positional: 1 },
 };
@@ -1982,8 +1997,11 @@ function readListMessage(head, read) {
  */
 const READ_DRAFTS = {
   'node scripts/kit/feiten.mjs': ['factsFlags'],
+  'node scripts/kit/facts.mjs': ['factsFlags'],
   'pnpm leespad': ['readingPathFlags'],
+  'pnpm reading-path': ['readingPathFlags'],
   'pnpm meting': ['metricsFlags'],
+  'pnpm metrics': ['metricsFlags'],
 };
 
 /**
@@ -2002,7 +2020,7 @@ function readFlag(head, arg) {
 // D14: the runner's host check is refused in both forms, anywhere in the command, as the Dutch flag always was.
 const RUNNER_FLAGS = conceptOf('runnerFlags').pairs.flat();
 
-const FACTS = 'scripts/kit/feiten.mjs';
+const FACTS_FILES = ['scripts/kit/feiten.mjs', 'scripts/kit/facts.mjs'];
 const FACTS_MESSAGE =
   'reviewer: feiten.mjs only as node scripts/kit/feiten.mjs … from the worktree root, or with the absolute path to a ' +
   'worktree from git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)';
@@ -2011,16 +2029,18 @@ const FACTS_MESSAGE =
  * `node <root>/scripts/kit/feiten.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
  * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/feiten.mjs` for a root from `ctx.worktrees()`, without
  * normalization (spec rolhek-weigerroute/AC-2). Another path that ends in `scripts/kit/feiten.mjs`: null (its own refusal).
+ * The same for `facts.mjs` (`FACTS_FILES`).
  * @param {readonly string[]} core @param {{ parsed: Command, facts: ReadFacts }} source
  * @returns {readonly string[] | null}
  */
 function factsCore(core, { parsed, facts }) {
   const filePath = core[1] ?? '';
-  if (core[0] !== 'node' || filePath === FACTS || !filePath.endsWith(FACTS)) return core;
+  const script = FACTS_FILES.find((file) => filePath.endsWith(file));
+  if (core[0] !== 'node' || script === undefined || filePath === script) return core;
   const word = asWords(core, parsed)[1];
   if (word === undefined || word.expands || /[$`~*?[{]/.test(word.word)) return null;
-  const known = facts.worktrees().some((root) => word.word === `${root}/${FACTS}`);
-  return known ? ['node', FACTS, ...core.slice(2)] : null;
+  const known = facts.worktrees().some((root) => word.word === `${root}/${script}`);
+  return known ? ['node', script, ...core.slice(2)] : null;
 }
 
 // rolhek-lezen/AC-21: the endpoints of `gh api` for the reviewer, with `{owner}` and `{repo}` literal (gh fills in the

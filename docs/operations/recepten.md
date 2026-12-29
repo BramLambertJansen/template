@@ -48,7 +48,7 @@ applies to agent commands or skills.
 | Update the title and body of a lesson (main session only) | `pnpm issue:leerpunt update <nr> <title-file> <body-file>`; prints `lesson #<n> updated`; refuses a title or body that does not follow the lesson form and names what is missing | same |
 | Close a lesson as a duplicate (main session only) | `pnpm issue:leerpunt close-duplicate <nr> <nr>` (the second number is the lesson that stays); posts `duplicaat van #<nr>`; prints `lesson #<n> closed as duplicate of #<m>` | same |
 | Close a lesson as resolved (main session only) | `pnpm issue:leerpunt close-resolved <nr> '#<nr>'`, the second argument a merged PR (in quotes: a bare `#` starts a shell comment); instead also a 40-character SHA on `main` or `docs/template/adr/<NNNN>-<slug>.md` of an accepted ADR; posts `opgelost: <reference>` (an ADR path as ADR and its number); prints `lesson #<n> closed as completed: <reference>` | same |
-| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] \| {number, title, user: .user.login}]'`; prints one array of `{number, title, user}` | same |
+| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" --jq '[.items[] \| {number, title, user: .user.login}]'`; prints one array of `{number, title, user}` | same |
 | View a lesson (every role) | `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`; prints one object; its text: `gh api "repos/<template.repository>/issues/<n>" --jq '{user: .user.login, title, body}'` | same |
 | Search a signal name in merged PRs and open lessons (main session, developer) | `node scripts/kit/signal-search.mjs <name>`; prints a line per hit, then the count line; exit 1 or 2: not a full search | same |
 | File a lesson when `issue:leerpunt` is refused (the branch changes `scripts/`, `rails/` or a host file; main session only) | Put the text in the PR body under `## Lesson (to file)`; once the PR has landed, `pnpm issue:leerpunt create <title-file> <body-file>`; prints `lesson #<n> <url>` | same |
@@ -132,7 +132,7 @@ gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[]
 ```
 
 ```sh
-gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'
+gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:lesson,leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'
 ```
 
 Always quote a URL with `&`. The merge state of a PR is readable with `--jq .mergeable_state` on "State and head of a PR".

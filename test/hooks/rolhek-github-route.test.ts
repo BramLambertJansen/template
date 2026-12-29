@@ -277,11 +277,14 @@ describe('anchor check: files on disk', () => {
     },
   );
 
-  test.each(['gh', 'git', 'node'])('github-route/AC-3: node_modules/.bin/%s', (program) => {
-    const { tree, root } = setup();
-    write(tree, `node_modules/.bin/${program}`, '#!/bin/sh\n');
-    expect(anchorRefusal(tree, root)).toStrictEqual(REFUSED);
-  });
+  test.each(['gh', 'git', 'node', 'issue:lesson', 'pr:create'])(
+    'github-route/AC-3: node_modules/.bin/%s',
+    (program) => {
+      const { tree, root } = setup();
+      write(tree, `node_modules/.bin/${program}`, '#!/bin/sh\n');
+      expect(anchorRefusal(tree, root)).toStrictEqual(REFUSED);
+    },
+  );
 
   test('github-route/AC-3: a disk change next to a committed one gets the anchor-check reason', () => {
     const { tree, root } = setup();

@@ -46,21 +46,22 @@ function oneLine(text) {
  * @param {Result} result
  * @param {{ strict: boolean, declared: boolean }} context
  */
-function report({ findings, names }, { strict, declared }) {
+function report({ findings, names, paths }, { strict, declared }) {
   const mark = strict ? '' : 'notice: ';
   const section = (/** @type {Result['findings']} */ found, /** @type {string} */ what) =>
     found.flatMap(({ file, fresh, gone }) => [
       `${PREFIX}${mark}${oneLine(file)}: ${String(fresh.length)} new Dutch ${what}(s), ${String(gone)} gone`,
       ...fresh.map(({ line, text }) => `  ${oneLine(file)}:${String(line)}: ${oneLine(text)}`),
     ]);
-  return [...section(findings, 'text'), ...section(names, 'name'), `${PREFIX}${declared ? DECLARED : ASK}`];
+  const found = [...section(findings, 'text'), ...section(names, 'name'), ...section(paths, 'path name')];
+  return [...found, `${PREFIX}${declared ? DECLARED : ASK}`];
 }
 
 /** The check of the branch. @param {NodeJS.ProcessEnv} env */
 async function check(env) {
   const result = await checkLanguage(root);
-  const { findings, names, files, app, error } = result;
-  const flagged = [...new Set([...findings, ...names].map(({ file }) => file))];
+  const { findings, names, paths, files, app, error } = result;
+  const flagged = [...new Set([...findings, ...names, ...paths].map(({ file }) => file))];
   if (error !== null) {
     console.error(`${PREFIX}${error}`);
     process.exitCode = 1;

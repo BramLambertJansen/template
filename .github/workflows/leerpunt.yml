@@ -21,7 +21,7 @@ concurrency:
 jobs:
   leerpunt-check:
     name: leerpunt-check
-    if: contains(github.event.issue.labels.*.name, 'leerpunt')
+    if: contains(github.event.issue.labels.*.name, 'leerpunt') || contains(github.event.issue.labels.*.name, 'lesson')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

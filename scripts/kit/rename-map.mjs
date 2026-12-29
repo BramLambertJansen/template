@@ -58,11 +58,19 @@ function isObject(value) {
  */
 export function readRenameMap(root) {
   const file = path.join(root, RENAME_MAP);
-  if (!existsSync(file)) return { error: 'missing' };
+  return existsSync(file) ? parseRenameMap(readFileSync(file, 'utf8')) : { error: 'missing' };
+}
+
+/**
+ * The map as the text of the file, from the working tree or from a commit.
+ * @param {string} text
+ * @returns {{ entries: Entry[] } | { error: string }}
+ */
+export function parseRenameMap(text) {
   /** @type {unknown} */
   let data;
   try {
-    data = JSON.parse(readFileSync(file, 'utf8'));
+    data = JSON.parse(text);
   } catch {
     return { error: 'not valid JSON' };
   }

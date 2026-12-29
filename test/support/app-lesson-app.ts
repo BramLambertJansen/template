@@ -43,7 +43,9 @@ const sent = method === 'GET' ? null : input ?? JSON.stringify(Object.fromEntrie
 fs.appendFileSync(dir + '/hosts', (process.env.GH_HOST ?? '') + '\\n');
 fs.appendFileSync(dir + '/log.jsonl', JSON.stringify({ method, endpoint, query, input: sent }) + '\\n');
 const routes = JSON.parse(fs.readFileSync(dir + '/routes.json', 'utf8'));
-const { status = 200, body = { message: 'Not Found' }, raw, sleepMs } = routes[key] ?? { status: 404 };
+// A list route under key + '&labels=<name>' answers that label only; without one the plain list answers every label.
+const route = routes[key + '&labels=' + query.labels] ?? routes[key] ?? { status: 404 };
+const { status = 200, body = { message: 'Not Found' }, raw, sleepMs } = route;
 if (sleepMs !== undefined) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, sleepMs);
 if (raw !== undefined) process.stdout.write(raw);
 else if (status >= 400) {

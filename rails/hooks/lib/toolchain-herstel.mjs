@@ -1,7 +1,7 @@
 // SessionStart hook `werkstraat toolchain-herstel` (ADR 0112, spec cloud-toolchain-zelfherstel): in a new cloud session
 // whose environment cache predates a pin bump, it runs `scripts/cloud-setup.sh`, but only if the input of the installation
 // equals the anchor (main). Locally and on resume, clear, compact and fork it does nothing (ADR 0085).
-// Only `node:` modules: on a cold VM it runs on Node 22 (spec, Design point 8; AC-4).
+// Only `node:` modules and modules under rails/hooks/: on a cold VM it runs on Node 22 (spec, Design point 8; AC-4).
 // The detection follows `toolchainProblemIn` in scripts/kit/toolchain.mjs; the loader unpacks only rails/hooks/, so the
 // rules exist twice and AC-3 keeps them equal.
 import { spawn, spawnSync } from 'node:child_process';
@@ -9,6 +9,7 @@ import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, rea
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { clearTimeout, setTimeout } from 'node:timers';
+import { anchor, CONFLICTING_ANCHOR } from './objecten.mjs';
 
 /** Own deadline, well within the `timeout: 600` of the SessionStart entry in .claude/settings.json (AC-9). */
 export const DEADLINE_MS = 540_000;
@@ -416,13 +417,16 @@ export async function toolchainRepair(payload, deps) {
   const detection = detect(deps, home);
   if (detection.kind === 'klopt') return { exit: 0 };
   if (detection.kind === 'stop') return { stdout: `${detection.line}\n`, exit: 0 };
-  const anchor = deps.env['RAILS_ANKER'] ?? '';
-  if (!OID.test(anchor))
-    return { stdout: `! toolchain not repaired: no anchor to compare the input with main; ${FIELD}\n`, exit: 0 };
-  const paden = deviating(deps, anchor);
+  const fixed = anchor(deps.env) ?? '';
+  if (!OID.test(fixed))
+    return {
+      stdout: `! toolchain not repaired: ${fixed === CONFLICTING_ANCHOR ? fixed : 'no anchor to compare the input with main'}; ${FIELD}\n`,
+      exit: 0,
+    };
+  const paden = deviating(deps, fixed);
   if (paden.length > 0)
     return {
-      stdout: `! toolchain not repaired: ${nameIt(paden)} differ from main (${anchor.slice(0, 12)}); ${FIELD}\n`,
+      stdout: `! toolchain not repaired: ${nameIt(paden)} differ from main (${fixed.slice(0, 12)}); ${FIELD}\n`,
       exit: 0,
     };
   return { stdout: `${await repair(deps, detection.parts, home)}\n`, exit: 0 };

@@ -6,11 +6,11 @@ import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { dutchGates, templateFromGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { call, git, GitHubError, readInput, Refusal, run } from './github-rest.mjs';
-import { readTemplate, checkBody } from './leerpunt.mjs';
+import { readTemplate, checkBody, isLessonLabel, LESSON_LABELS } from './leerpunt.mjs';
 import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'issue:leerpunt';
-const LABEL = 'leerpunt';
+const [LABEL] = LESSON_LABELS;
 const FORM = '.github/ISSUE_TEMPLATE/leerpunt.yml';
 const TITLE = /^Lesson: .*\S/;
 /** `update` also accepts the Dutch title of an older lesson. */
@@ -108,7 +108,7 @@ function checkLesson({ repo }, n) {
   const labels = fieldOf(issue, 'labels');
   const here = String(fieldOf(issue, 'repository_url')).toLowerCase().endsWith(`/repos/${repo.toLowerCase()}`);
   const lesson = here && fieldOf(issue, 'state') === 'open' && fieldOf(issue, 'pr') === false;
-  if (!lesson || !Array.isArray(labels) || !labels.includes(LABEL))
+  if (!lesson || !Array.isArray(labels) || !labels.some(isLessonLabel))
     throw new Refusal(`${SCRIPT}: #${n} is not an open lesson`);
 }
 

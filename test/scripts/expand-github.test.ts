@@ -257,15 +257,19 @@ describe('english-conversion-expand/AC-22: the lesson labels', () => {
       'issues',
     );
 
-  test('english-conversion-expand/AC-22: the label "lesson" stays Dutch-only (D20): it does not select an issue like "leerpunt"', () => {
+  // CHANGED (english-conversion-names, rule 5 point 7): phase 8 reads the label `lesson` as `leerpunt`; another label still
+  // selects nothing.
+  test('english-conversion-expand/AC-22: the label "lesson" selects an issue like "leerpunt", another label does not', () => {
     expect(toCheck(event('leerpunt')).close).toBe(true);
-    expect(toCheck(event('lesson'))).toEqual(toCheck(event('bug')));
-    expect(toCheck(event('lesson'))).not.toEqual(toCheck(event('leerpunt')));
+    expect(toCheck(event('lesson'))).toEqual(toCheck(event('leerpunt')));
+    expect(toCheck(event('lesson'))).not.toEqual(toCheck(event('bug')));
+    expect(toCheck(event('lessons'))).toEqual(toCheck(event('bug')));
   });
 
-  test('english-conversion-expand/AC-22: a closing target with the label "lesson" stays Dutch-only (D20)', () => {
+  // CHANGED (english-conversion-names, rule 5 point 7): as above.
+  test('english-conversion-expand/AC-22: a closing target with the label "lesson" is a lesson, "lessons" is not', () => {
     expect(isLessonTarget({ number: 7, labels: [{ name: 'leerpunt' }] })).toBe(true);
-    expect(isLessonTarget({ number: 7, labels: [{ name: 'lesson' }] })).toBe(false);
+    expect(isLessonTarget({ number: 7, labels: [{ name: 'lesson' }] })).toBe(true);
     expect(isLessonTarget({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
   });
 

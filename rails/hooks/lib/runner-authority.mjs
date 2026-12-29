@@ -1,5 +1,5 @@
 // Only fixed runner commands with unchanged host code may run without a manual prompt (ADR 0044 point 5).
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { checkAnchor } from './anchor-check.mjs';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
@@ -117,9 +117,14 @@ export function trustedKitScript(root, base = trustedBase(root, undefined), sess
   return kitCheck(root, base, sessionRoot).trusted;
 }
 
-/** `pnpm run` puts `node_modules/.bin` at the front of PATH; no gh, git or node belongs there (ADR 0069 point 4). @param {string} root */
+/**
+ * `pnpm run` puts `node_modules/.bin` at the front of PATH; no gh, git or node belongs there (ADR 0069 point 4). Nor a name
+ * with a `:`: every kit script has one, and `pnpm <name>` runs that file in a worktree whose package.json lacks the script.
+ * @param {string} root
+ */
 function ownBinary(root) {
-  return MERGE_BIN.some((name) => existsSync(path.join(root, 'node_modules', '.bin', name)));
+  const bin = path.join(root, 'node_modules', '.bin');
+  return existsSync(bin) && readdirSync(bin).some((name) => MERGE_BIN.includes(name) || name.includes(':'));
 }
 
 /**

@@ -11,6 +11,16 @@ export { fieldOf } from './veld.mjs';
 
 /** @typedef {{ label: string, mandatory: boolean, options: string[] }} Field */
 
+/**
+ * The two names of the lesson label (spec english-conversion-names, rule 5 point 7): every reader takes both, every
+ * writer the first. An app on an older release writes only the first.
+ * @type {readonly string[]}
+ */
+export const LESSON_LABELS = ['leerpunt', 'lesson'];
+
+/** Whether a label name is that of a lesson. @param {unknown} name */
+export const isLessonLabel = (name) => LESSON_LABELS.some((label) => label === name);
+
 export const LADDER = ['Type', 'Check', 'Gouden pad of generator', 'Skill', 'Padregel', 'AGENTS.md'];
 /** The place next to the ladder for dropping, simplifying or speeding up (ADR 0081 point 1); the choice list is `SPOTS`. */
 export const DROP_SPOT = 'Schrappen of vereenvoudigen';

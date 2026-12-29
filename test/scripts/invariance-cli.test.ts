@@ -52,11 +52,20 @@ function single(name: string, trailer: string | undefined, ...flags: string[]): 
   return { ...runCli(dir, rangeFromBase(dir), ...flags), sha };
 }
 
+/**
+ * Makes the base of the repo `origin/main`: under `paths` the entries come from the merge-base with it
+ * (english-conversion-names, rule 6).
+ */
+function onMain(dir: string): string {
+  git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', rev(dir, 'HEAD'));
+  return dir;
+}
+
 /** A repo with the old file of the scenario at `from`; the commit moves it to `to` and writes `content`. */
 function moved(name: string, move: [string, string], content: 'same' | 'new'): Run {
   const s = scenario(name);
   const [from, to] = move;
-  const dir = makeRepo({ [from]: text(s.old) }, f.map);
+  const dir = onMain(makeRepo({ [from]: text(s.old) }, f.map));
   const change = { move: [move], ...(content === 'new' ? { write: { [to]: text(s.new) } } : {}) };
   const sha = commit(dir, change, 'Invariance: paths: rename');
   return { ...runCli(dir, rangeFromBase(dir)), sha };
@@ -241,10 +250,17 @@ describe('english-conversion-tools/AC-22: fail closed on a file type without a c
 });
 
 describe('english-conversion-tools/AC-29: paths and test-names', () => {
-  test('english-conversion-tools/AC-29: a rename below 100 % similarity exits 1', () => {
+  // CHANGED (english-conversion-names, rule 6 and "Also affects"): `paths` now allows the replacements of the map, so a
+  // rename below 100 % is red for a difference that is none, and green for one that is.
+  test('english-conversion-tools/AC-29: a rename with a difference that is no mapped replacement exits 1', () => {
     const run = moved('pathsChanged', ['scripts/oud.yml', 'scripts/new.yml'], 'new');
     expect(run.status, run.output).toBe(1);
-    expect(run.output).toContain(`${line(run.sha, 'scripts/new.yml', 'paths')}not a pure mapped rename`);
+    expect(run.output).toContain(line(run.sha, 'scripts/new.yml', 'paths'));
+  });
+
+  test('english-conversion-tools/AC-29: a rename below 100 % with only a mapped replacement exits 0', () => {
+    const run = moved('pathsReplaced', ['scripts/oud.yml', 'scripts/new.yml'], 'new');
+    expect(run.status, run.output).toBe(0);
   });
 
   test('english-conversion-tools/AC-29: a pure rename that is not a `file` entry of the map exits 1', () => {
@@ -260,9 +276,12 @@ describe('english-conversion-tools/AC-29: paths and test-names', () => {
   });
 
   test('english-conversion-tools/AC-29: a content change without a rename under `paths` exits 1', () => {
-    const run = single('plain', 'Invariance: paths: rename');
+    const s = scenario('plain');
+    const dir = onMain(makeRepo({ [s.path]: text(s.old) }, f.map));
+    const sha = commit(dir, { write: { [s.path]: text(s.new) } }, 'Invariance: paths: rename');
+    const run = runCli(dir, rangeFromBase(dir));
     expect(run.status, run.output).toBe(1);
-    expect(run.output).toContain(`${line(run.sha, 'src/plain.ts', 'paths')}not a pure mapped rename`);
+    expect(run.output).toContain(line(sha, s.path, 'paths'));
   });
 
   test('english-conversion-tools/AC-29: a pure rename of a mapped .yml file exits 0', () => {

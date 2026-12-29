@@ -11,7 +11,6 @@
       "voorgesteld",
       "voorstel"
     ],
-    "rails/hooks/lib/check-env.mjs": ["anker"],
     "rails/hooks/lib/document-state.mjs": [
       "archief",
       "door",
@@ -71,7 +70,7 @@
       "van",
       "voorbehoud"
     ],
-    "rails/hooks/werkstraat.mjs": ["herstel"],
+    "rails/hooks/workflow.mjs": ["herstel"],
     "scripts/kit/ac-tekst.mjs": ["gewijzigd", "klopt", "tekst"],
     "scripts/kit/ac-toets.mjs": ["nieuw", "toets", "vervallen", "voorbeeld"],
     "scripts/kit/adr-numbers.mjs": ["archief", "en", "hergebruik", "lokale", "neutraal"],

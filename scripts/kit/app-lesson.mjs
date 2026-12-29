@@ -9,7 +9,9 @@ import { CARD, CLASSES_FILE, entriesOf, gitBytes, objectIn } from './kit-card.mj
 import { formProblems, isName, leakLine, leaks, readsAsClosing, signalName, signalNames } from './lesson-lint.mjs';
 
 const SCRIPT = 'issue:leerpunt';
-const LABEL = 'leerpunt';
+// Both names of the lesson label (spec english-conversion-names, rule 5 point 7): read both, write the first.
+const LABELS = ['leerpunt', 'lesson'];
+const [LABEL] = LABELS;
 const TIMEOUT_MS = 30_000;
 const LINE_BYTES = 512;
 const MAX_BYTES = 65_536;
@@ -311,7 +313,7 @@ const field = (answer, key) => entriesOf(answer)?.get(key);
 /** Whether an issue carries the label of a lesson. @param {unknown} issue */
 function labelled(issue) {
   const labels = field(issue, 'labels');
-  return Array.isArray(labels) && labels.some((label) => field(label, 'name') === LABEL);
+  return Array.isArray(labels) && labels.some((label) => LABELS.some((name) => field(label, 'name') === name));
 }
 
 /** The address of an answer, only when it is one of the kit. @param {unknown} answer @param {Call} call @param {string} kit */
@@ -323,9 +325,9 @@ function addressOf(answer, call, kit) {
   return url;
 }
 
-/** @param {string} kit @param {number} page @returns {unknown[]} */
-function openPage(kit, page) {
-  const query = { labels: LABEL, state: 'open', per_page: PER_PAGE, page };
+/** @param {{ kit: string, label: string }} of @param {number} page @returns {unknown[]} */
+function openPage({ kit, label }, page) {
+  const query = { labels: label, state: 'open', per_page: PER_PAGE, page };
   /** @type {Call} */
   const call = { method: 'GET', template: 'repos/{kit}/issues', path: `repos/${kit}/issues`, query };
   const answer = api(call);
@@ -333,16 +335,22 @@ function openPage(kit, page) {
   return answer;
 }
 
-/** Every open lesson of the kit. @param {string} kit */
-function openLessons(kit) {
+/** Every open lesson of the kit with this label. @param {{ kit: string, label: string }} of */
+function labelledLessons(of) {
   const all = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
-    const found = openPage(kit, page);
+    const found = openPage(of, page);
     all.push(...found.filter((item) => (field(item, 'pull_request') ?? null) === null));
     if (found.length < PER_PAGE) return all;
   }
   throw new Stop(`too many open lessons to compare; nothing was sent. ${TO_FILE}`, 2);
 }
+
+/**
+ * Every open lesson of the kit, one list per label: GitHub reads `labels=a,b` as both. An issue with both comes twice.
+ * @param {string} kit
+ */
+const openLessons = (kit) => LABELS.flatMap((label) => labelledLessons({ kit, label }));
 
 /** The signal names of a lesson of the kit, lower case. @param {unknown} issue */
 const signalsOf = (issue) => signalNames(String(field(issue, 'body') ?? '')).map((name) => name.toLowerCase());

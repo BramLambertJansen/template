@@ -66,6 +66,8 @@ test('deny and ask stay unchanged next to the targeted new allows', () => {
 // replaces the close script.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): `pnpm issue:leerpunt *` is added, under the anchor check.
 // CHANGED (owner decision, spec starter-release, ADR 0130, R-TEST-02): `pnpm starter:release *` is added, under the anchor check.
+// CHANGED (owner decision, spec english-conversion-names, rule 5 point 6, R-TEST-02): `pnpm issue:lesson *` and
+// `pnpm metrics *` are added, the English names of two scripts that are in the list already.
 const RUNNER = [
   'pnpm pr:merge *',
   'pnpm pr:log *',
@@ -73,6 +75,7 @@ const RUNNER = [
   'pnpm pr:create *',
   'pnpm pr:reply *',
   'pnpm issue:leerpunt *',
+  'pnpm issue:lesson *',
   'pnpm starter:release *',
   'pnpm test:db *',
   'pnpm ui:check *',
@@ -88,6 +91,7 @@ const CLOUD_ROUTE = [
   'gh api *',
   'pnpm pr:verify *',
   'pnpm meting *',
+  'pnpm metrics *',
   'node scripts/kit/signal-search.mjs *',
   'node scripts/kit/retro.mjs *',
 ];

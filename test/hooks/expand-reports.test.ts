@@ -22,7 +22,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 import { envWith, envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Spec english-conversion-expand, deel I (hook reports and agent-read words): AC-24 the reviewer report at stop, AC-25
-// metrics records, KIT_NOTIFY (and its D23 clash with KIT_MELDING) and the unread RAILS_ANCHOR (D25). The Dutch and English test data lives in the fixture files of
+// metrics records, KIT_NOTIFY (and its D23 clash with KIT_MELDING) and RAILS_ANCHOR beside RAILS_ANKER. The Dutch and English test data lives in the fixture files of
 // test/scripts/fixtures/english-conversion/expand/deel-i/; this file holds none.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const FIXTURES = path.join(REPO, 'test/scripts/fixtures/english-conversion/expand/deel-i');
@@ -302,11 +302,13 @@ describe('english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (
   });
 });
 
-describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside RAILS_ANKER', () => {
+// CHANGED (english-conversion-names, rule 5 point 3 and AC-8): D25 left RAILS_ANCHOR unread; it now counts. One name
+// present: that one. Both present and different: a set but invalid anchor.
+describe('english-conversion-expand/AC-25: RAILS_ANCHOR beside RAILS_ANKER', () => {
   const [dutchName, englishName] = ENV_NAMES.anchor;
   const SHA = 'a'.repeat(40);
 
-  test('english-conversion-expand/AC-25: rails/hooks/lib/objecten.mjs anker() reads only RAILS_ANKER (D25)', () => {
+  test('english-conversion-expand/AC-25: rails/hooks/lib/objecten.mjs anker() reads RAILS_ANKER (D25)', () => {
     vi.stubEnv(dutchName, SHA);
     vi.stubEnv(englishName, '');
     expect(anchor(), dutchName).toBe(SHA);
@@ -314,26 +316,25 @@ describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside R
     expect(anchor(), 'neither name').toBeNull();
   });
 
-  test('english-conversion-expand/AC-25: a set RAILS_ANCHOR changes nothing for anker(), alone or next to RAILS_ANKER', () => {
+  test('english-conversion-expand/AC-25: anker() reads RAILS_ANCHOR alone and beside an equal RAILS_ANKER, and not two that differ', () => {
     vi.stubEnv(dutchName, '');
     vi.stubEnv(englishName, SHA);
-    expect(anchor(), `${englishName} alone`).toBeNull();
-    for (const other of [SHA, 'b'.repeat(40)]) {
-      vi.stubEnv(dutchName, SHA);
-      vi.stubEnv(englishName, other);
-      expect(anchor(), `${englishName}=${other.slice(0, 1)} beside ${dutchName}`).toBe(SHA);
-    }
+    expect(anchor(), `${englishName} alone`).toBe(SHA);
+    vi.stubEnv(dutchName, SHA);
+    expect(anchor(), 'both, equal').toBe(SHA);
+    vi.stubEnv(englishName, 'b'.repeat(40));
+    expect(anchor(), 'two that differ are not "no anchor"').not.toBeNull();
+    expect(anchor(), 'the old name does not win').not.toBe(SHA);
+    expect(anchor(), 'the new name does not win').not.toBe('b'.repeat(40));
   });
 
-  test('english-conversion-expand/AC-25: checkEnv still removes RAILS_ANKER and gives RAILS_ANCHOR no special treatment', () => {
+  test('english-conversion-expand/AC-25: checkEnv removes RAILS_ANKER and RAILS_ANCHOR', () => {
     expect(checkEnv({ PATH: '/bin', [dutchName]: SHA }, undefined)).toStrictEqual({ PATH: '/bin' });
     expect(checkEnv({ PATH: '/bin', [dutchName]: SHA, [englishName]: SHA }, undefined)).toStrictEqual({
       PATH: '/bin',
-      [englishName]: SHA,
     });
     expect(checkEnv({ PATH: '/bin', [englishName]: SHA }, { A: '1' })).toStrictEqual({
       PATH: '/bin',
-      [englishName]: SHA,
       A: '1',
     });
   });
@@ -393,14 +394,15 @@ describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside R
     expect(dutch).toContain(w.anchor.slice(0, 12));
   }, 60_000);
 
-  test('english-conversion-expand/AC-25: toolchain-herstel ignores RAILS_ANCHOR: alone it finds no anchor, beside RAILS_ANKER it changes nothing', async () => {
+  test('english-conversion-expand/AC-25: toolchain-herstel reads RAILS_ANCHOR alone like RAILS_ANKER, and compares with neither of two that differ', async () => {
     const w = workdir();
     const dutch = await recover({ ...w.env, [dutchName]: w.anchor }, w.root);
     const alone = await recover({ ...w.env, [englishName]: w.anchor }, w.root);
     const both = await recover({ ...w.env, [dutchName]: w.anchor, [englishName]: 'b'.repeat(40) }, w.root);
 
-    expect(alone).toContain('no anchor');
-    expect(alone).not.toContain('scripts/kit/toolchain.mjs');
-    expect(both).toBe(dutch);
+    expect(alone).toBe(dutch);
+    expect(alone).toContain('scripts/kit/toolchain.mjs');
+    expect(both).toContain('! toolchain not repaired:');
+    expect(both).not.toContain(w.anchor.slice(0, 12));
   }, 60_000);
 });

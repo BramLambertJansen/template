@@ -107,8 +107,18 @@ export function trustedCommit(root, sha) {
   }
 }
 
-/** The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts). */
-export function anchor() {
-  const value = process.env['RAILS_ANKER'];
-  return value === undefined || value === '' ? null : value;
+/** The two environment names of the anchor (spec english-conversion-names, rule 5 point 3). */
+export const ANCHOR_NAMES = ['RAILS_ANKER', 'RAILS_ANCHOR'];
+// No object id, so every reader takes it as a set but unusable anchor, never as "no anchor".
+export const CONFLICTING_ANCHOR = 'RAILS_ANKER and RAILS_ANCHOR differ';
+
+/**
+ * The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts). Either name
+ * counts; two different values are an invalid anchor.
+ * @param {Record<string, string | undefined>} [env]
+ */
+export function anchor(env = process.env) {
+  const values = new Set(ANCHOR_NAMES.map((name) => env[name] ?? '').filter((value) => value !== ''));
+  if (values.size > 1) return CONFLICTING_ANCHOR;
+  return [...values][0] ?? null;
 }

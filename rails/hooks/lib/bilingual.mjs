@@ -199,8 +199,8 @@ export const WORDS = Object.freeze({
     ['verwijderen', 'remove'],
   ], { kind: 'config-key' }),
   shadowKind: concept([['lintregel', 'lint-rule']], { kind: 'config-value' }),
-  // Deel I: the environment name that switches the desktop notification off and its off value. `RAILS_ANKER` is not
-  // here: it moves with the loader in phase 8 (D25).
+  // Deel I: the environment name that switches the desktop notification off and its off value. The two names of the
+  // anchor are not here: `anchor()` in ./objecten.mjs reads them.
   notifyEnv: concept([['KIT_MELDING', 'KIT_NOTIFY']], { kind: 'config-key' }),
   notifyOff: concept([['uit', 'off']], { kind: 'config-value' }),
   // Deel L: the environment names a person sets for the local planning and the metrics store (D27, AC-44), and the facts
