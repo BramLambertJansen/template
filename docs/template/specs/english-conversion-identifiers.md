@@ -48,7 +48,7 @@ exactly (rule 7), and each part counts at its own base.
   `lezen` and `schrijven` (`src/core/shared/limits.ts`), `Schil` and `naam` (`src/core/web/ui/testing.tsx`), `soort`
   (`src/core/api/auth/reset-password.ts`), and 66 in `test/security/*.ts` and `test/setup/vermogen.ts` (for example the
   `ResourceRegel` type with fields `pad`, `tabel`, `rol`, `stap`). The code templates hold no Dutch identifier; their
-  sort values `nieuwste`/`oudste` belong to the API-contract track.
+  sort values are English (`newest`/`oldest`, the API-contract track).
 - Other tracks: `beheer`, `isBeheer`, `beheerDiffers` (`src/core/shared/roles.ts`) and the generated
   `src/api/db/schema.ts` follow the database names (ADR 0117); contract fields (`naam`, `rol`, `aangemaakt`, `stap` in
   `src/shared/contracts/*.ts`) are the API-contract track; the keys of the UI text modules (`src/web/copy/ui.ts`) are

@@ -8,9 +8,9 @@ import { unsafeCast } from './unsafe-cast.ts';
 // pageSize the API schema gets the field `limit` (1 to pageSize, default pageSize); without it the schema stays as it was (no `limit`).
 const PAGE_SIZE = 10;
 const basis = {
-  sorts: ['nieuwste', 'oudste'],
+  sorts: ['newest', 'oldest'],
   filters: {},
-  cursorKeys: { nieuwste: [48, 200], oudste: [48, 200] },
+  cursorKeys: { newest: [48, 200], oldest: [48, 200] },
 } as const;
 
 const metPageSize = defineListSearch({ ...basis, pageSize: PAGE_SIZE });
@@ -32,14 +32,14 @@ describe('suitecontract/AC-1: limit in the API schema', () => {
     const result = metPageSize.api.safeParse({ limit });
 
     expect(result.success).toBe(true);
-    expect(result.data).toStrictEqual({ sort: 'nieuwste', limit: Number(limit) });
+    expect(result.data).toStrictEqual({ sort: 'newest', limit: Number(limit) });
   });
 
   test('suitecontract/AC-1: without limit it equals pageSize', () => {
     const result = metPageSize.api.safeParse({});
 
     expect(result.success).toBe(true);
-    expect(result.data).toStrictEqual({ sort: 'nieuwste', limit: PAGE_SIZE });
+    expect(result.data).toStrictEqual({ sort: 'newest', limit: PAGE_SIZE });
   });
 
   test.each([
@@ -63,11 +63,11 @@ describe('suitecontract/AC-1: limit in the API schema', () => {
     const met = defineListSearch({ ...basis, filters: { rol: ['user', 'admin'] }, pageSize: PAGE_SIZE });
 
     expect(
-      met.api.safeParse({ q: ' ada ', rol: 'admin', sort: 'oudste', cursor: 'abc', limit: '3' }).data,
+      met.api.safeParse({ q: ' ada ', rol: 'admin', sort: 'oldest', cursor: 'abc', limit: '3' }).data,
     ).toStrictEqual({
       q: 'ada',
       rol: 'admin',
-      sort: 'oudste',
+      sort: 'oldest',
       cursor: 'abc',
       limit: 3,
     });
@@ -76,7 +76,7 @@ describe('suitecontract/AC-1: limit in the API schema', () => {
   test('suitecontract/AC-1: pageSize is the default value, also when pageSize is 1 (limit can then only be 1)', () => {
     const een = defineListSearch({ ...basis, pageSize: 1 });
 
-    expect(een.api.safeParse({}).data).toStrictEqual({ sort: 'nieuwste', limit: 1 });
+    expect(een.api.safeParse({}).data).toStrictEqual({ sort: 'newest', limit: 1 });
     expect(een.api.safeParse({ limit: 2 }).success).toBe(false);
   });
 
@@ -97,8 +97,8 @@ describe('suitecontract/AC-1: the web schema and ListSearch.pageSize', () => {
   });
 
   test('suitecontract/AC-1: the web schema without limit gives the same result as without pageSize', () => {
-    expect(metPageSize.web.safeParse({ sort: 'oudste', q: 'ada' }).data).toStrictEqual(
-      zonderPageSize.web.safeParse({ sort: 'oudste', q: 'ada' }).data,
+    expect(metPageSize.web.safeParse({ sort: 'oldest', q: 'ada' }).data).toStrictEqual(
+      zonderPageSize.web.safeParse({ sort: 'oldest', q: 'ada' }).data,
     );
     expect(metPageSize.web.safeParse({}).data).toStrictEqual({});
   });
@@ -116,7 +116,7 @@ describe('suitecontract/AC-1: without pageSize everything stays as it is now', (
 
   test('suitecontract/AC-1: the API schema has no limit and no default value for it', () => {
     expect(Object.hasOwn(zonderPageSize.api.shape, 'limit')).toBe(false);
-    expect(zonderPageSize.api.safeParse({}).data).toStrictEqual({ sort: 'nieuwste' });
+    expect(zonderPageSize.api.safeParse({}).data).toStrictEqual({ sort: 'newest' });
   });
 
   test('suitecontract/AC-1: ListSearch.pageSize is undefined', () => {

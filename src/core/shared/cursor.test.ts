@@ -36,26 +36,26 @@ describe('cursor contract (framework §5)', () => {
 
 // Spec lijstpagina: the cursor is tied to the sort, `encodeCursor([sort, ...sleutel])` with a tuple per sort.
 describe('cursor per sort order (spec lijstpagina)', () => {
-  const byDate = z.tuple([z.literal('nieuwste'), z.string(), z.string()]);
-  const byName = z.tuple([z.literal('naam-az'), z.string(), z.string()]);
+  const byDate = z.tuple([z.literal('newest'), z.string(), z.string()]);
+  const byName = z.tuple([z.literal('name-asc'), z.string(), z.string()]);
 
   test('a cursor makes the round trip with its own sort order', () => {
-    const cursor = encodeCursor(['naam-az', 'ada', 'id-1']);
+    const cursor = encodeCursor(['name-asc', 'ada', 'id-1']);
 
-    expect(decodeCursor(cursor, byName)).toStrictEqual(['naam-az', 'ada', 'id-1']);
+    expect(decodeCursor(cursor, byName)).toStrictEqual(['name-asc', 'ada', 'id-1']);
   });
 
   test('a cursor of another sort order gives a ZodError (lijstpagina/AC-7)', () => {
-    const cursor = encodeCursor(['nieuwste', '2026-10-09T12:00:00.000Z', 'id-1']);
+    const cursor = encodeCursor(['newest', '2026-10-09T12:00:00.000Z', 'id-1']);
 
     expect(() => decodeCursor(cursor, byName)).toThrow(z.ZodError);
-    expect(decodeCursor(cursor, byDate)[0]).toBe('nieuwste');
+    expect(decodeCursor(cursor, byDate)[0]).toBe('newest');
   });
 
   test('a cursor with a wrong key type gives a ZodError', () => {
-    expect(() => decodeCursor(encodeCursor(['naam-az', 42, 'id-1']), byName)).toThrow(z.ZodError);
-    expect(() => decodeCursor(encodeCursor(['naam-az', 'ada']), byName)).toThrow(z.ZodError);
-    expect(() => decodeCursor(encodeCursor(['naam-az', 'ada', 'id-1', 'extra']), byName)).toThrow(z.ZodError);
+    expect(() => decodeCursor(encodeCursor(['name-asc', 42, 'id-1']), byName)).toThrow(z.ZodError);
+    expect(() => decodeCursor(encodeCursor(['name-asc', 'ada']), byName)).toThrow(z.ZodError);
+    expect(() => decodeCursor(encodeCursor(['name-asc', 'ada', 'id-1', 'extra']), byName)).toThrow(z.ZodError);
   });
 
   test('a cursor without a sort order (old format) is refused', () => {

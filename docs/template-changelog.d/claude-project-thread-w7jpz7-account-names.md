@@ -10,6 +10,7 @@ soort: gewijzigd
 
 - An own caller or test of the email confirmation takes the new names: the path `/api/me/email/bevestigen` is
   `/api/me/email/confirm`, and the answer `{ stap: 'oud' | 'nieuw' }` is `{ step: 'old' | 'new' }`.
+  `services.profile.confirmEmail` returns `'old' | 'new'` too, so a comparison with `'nieuw'` no longer compiles.
 - An own script or test that calls `POST /api/dev/login-as` locally sends `{ role }` instead of `{ rol }`. The route
   does not exist in production.
 - A browser tab with the page `/email-bevestigen` that was open during the update needs a reload before "Bevestigen"

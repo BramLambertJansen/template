@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import ts from 'typescript';
 import { z } from 'zod';
 import { plan } from '../../scripts/kit/new-resource.mjs';
+import { expectAbsent } from '../support/absence.ts';
 
 // Acceptance tests lijstpagina/AC-8 (docs/specs/lijstpagina.md, 'Generator'): the output of pnpm new:resource holds a
 // list with search and sort in the search params. That this output passes the fast checks of the starter is proven by
@@ -61,7 +62,7 @@ describe('contract (lijstpagina/AC-8)', () => {
 
     expect(contract).toContain("from '#core/shared/list-search.ts'");
     expect(contract).toMatch(/defineListSearch\(\s*\{/);
-    expect(contract).toMatch(/sorts:\s*\[\s*'nieuwste',\s*'oudste'\s*\]/);
+    expect(contract).toMatch(/sorts:\s*\[\s*'newest',\s*'oldest'\s*\]/);
     expect(contract).toMatch(/kitProbeNotitiesSearch\.api/);
     expect(contract).not.toMatch(/input:\s*z\.object\(\{\s*cursor/);
   });
@@ -120,9 +121,11 @@ describe('texts (lijstpagina/AC-8)', () => {
 // the generated ids.ts and the permissions after the gate change, and the real kit.ts.
 const searchModule = z.object({
   kitProbeNotitiesSearch: z.object({ api: z.instanceof(z.ZodType), web: z.instanceof(z.ZodType) }),
+  kitProbeNotitiesItem: z.instanceof(z.ZodType),
 });
 const werkmap = path.join(import.meta.dirname, `.tmp-lijst-${String(process.pid)}`);
 let search: z.infer<typeof searchModule>['kitProbeNotitiesSearch'] | undefined;
+let item: z.infer<typeof searchModule>['kitProbeNotitiesItem'] | undefined;
 const copyModule = z.object({
   copy: z.object({
     kitProbeNotities: z.object({
@@ -160,6 +163,7 @@ describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
     );
     const geparsed = searchModule.safeParse(mod);
     search = geparsed.success ? geparsed.data.kitProbeNotitiesSearch : undefined;
+    item = geparsed.success ? geparsed.data.kitProbeNotitiesItem : undefined;
   });
 
   afterAll(() => {
@@ -171,9 +175,22 @@ describe('generated contract, really loaded (lijstpagina/AC-8)', () => {
   });
 
   test('api: valid input is accepted', () => {
-    expect(search?.api.safeParse({ q: ' cheese ', sort: 'oudste' }).success).toBe(true);
+    expect(search?.api.safeParse({ q: ' cheese ', sort: 'oldest' }).success).toBe(true);
     expect(search?.api.safeParse({}).success).toBe(true);
     expect(search?.api.safeParse({ limit: 1 }).success).toBe(true);
+  });
+
+  test('the generated contract takes newest without a sort, accepts newest and oldest, and refuses nieuwste and oudste', () => {
+    expect(search?.api.safeParse({}).data).toMatchObject({ sort: 'newest' });
+    for (const sort of ['newest', 'oldest']) expect(search?.api.safeParse({ sort }).success, sort).toBe(true);
+    for (const sort of ['nieuwste', 'oudste']) expect(search?.api.safeParse({ sort }).success, sort).toBe(false);
+  });
+
+  test('the generated list item has createdAt and refuses aangemaakt', () => {
+    const row = { id: '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b', createdAt: '2026-01-01T12:00:00.000Z' };
+
+    expect(item?.safeParse(row).success).toBe(true);
+    expect(item?.safeParse({ ...row, aangemaakt: row.createdAt }).success).toBe(false);
   });
 
   test.each([
@@ -224,6 +241,26 @@ describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
   test('names ListToolbar and useListSearch among the components', () => {
     expect(spec).toContain('ListToolbar');
     expect(spec).toContain('useListSearch');
+  });
+});
+
+describe('no Dutch sort or field name in the generated code', () => {
+  test('the generated contract, route, page and spec hold no nieuwste, oudste or aangemaakt', async () => {
+    const root = tijdelijk('new-resource-lijst-namen-');
+    for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
+    mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
+    const skeleton = await plan(root, 'kit-probe-notities');
+    const files = [
+      inhoud('src/shared/contracts/kit-probe-notities.ts'),
+      inhoud('src/api/routes/kit-probe-notities.ts'),
+      inhoud('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx'),
+      skeleton.bestanden.find(({ pad }) => pad === 'docs/specs/kit-probe-notities.md')?.inhoud ?? '',
+    ];
+
+    for (const text of files) {
+      expect(text).not.toBe('');
+      expectAbsent(text, /nieuwste|oudste|aangemaakt/i, { recognizes: ['nieuwste', 'oudste', 'Aangemaakt'] });
+    }
   });
 });
 

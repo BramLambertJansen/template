@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import ts from 'typescript';
 
 // Acceptance test lijstpagina/AC-16 (lesson #444): the contract template of pnpm new:resource declares the cursor
-// budget (`cursorKeys`) for every sort it ships: 'nieuwste' and 'oudste'.
+// budget (`cursorKeys`) for every sort it ships: 'newest' and 'oldest'.
 const SJABLOON = 'scripts/kit/templates/contract.ts.tmpl';
 
 function argumentVanDefineListSearch(): ts.ObjectLiteralExpression | undefined {
@@ -28,7 +28,7 @@ function eigenschap(letterlijk: ts.ObjectLiteralExpression, naam: string): ts.Ex
 }
 
 describe('contract template (lijstpagina/AC-16)', () => {
-  test('defineListSearch gets cursorKeys with a non-empty list for nieuwste and oudste', () => {
+  test('defineListSearch gets cursorKeys with a non-empty list for newest and oldest', () => {
     const config = argumentVanDefineListSearch();
     expect(config).toBeDefined();
     if (config === undefined) return;
@@ -37,7 +37,7 @@ describe('contract template (lijstpagina/AC-16)', () => {
     expect(cursorKeys !== undefined && ts.isObjectLiteralExpression(cursorKeys)).toBe(true);
     if (cursorKeys === undefined || !ts.isObjectLiteralExpression(cursorKeys)) return;
 
-    for (const sortering of ['nieuwste', 'oudste']) {
+    for (const sortering of ['newest', 'oldest']) {
       const lengtes = eigenschap(cursorKeys, sortering);
       expect(lengtes !== undefined && ts.isArrayLiteralExpression(lengtes), sortering).toBe(true);
       if (lengtes === undefined || !ts.isArrayLiteralExpression(lengtes)) continue;

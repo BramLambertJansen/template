@@ -72,7 +72,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 - **Accounts `cursorKeys`:** `newest`/`oldest` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; `name-asc`/`name-desc` `[2 * MAX_NAME_LENGTH, MAX_ID_LENGTH]`,
   because the key is `lower(name)` and lowercasing can lengthen a character (İ → i + U+0307). Budget at most 3286 characters (`maxCursorLength([9, 200, 200])`,
   9 is the length of `name-desc`).
-  `src/core/api/account/accounts.ts` uses `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` for `nieuwste` and `oudste` with
+  `src/core/api/account/accounts.ts` uses `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` for `newest` and `oldest` with
   `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; the route uses `__naamCamel__Search.encodeCursor`.
 - **Deduplication:** keyset pagination guarantees nothing if a row changes sort key between two pages (e.g. renamed): it can
   then come back on a later page or be skipped. `useInfiniteQuery` therefore merges the pages with deduplication on `id`
@@ -221,8 +221,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   - with `q=5%` only "Search 5%", exactly once;
   - with `q=\` "Search a\b" is in `items` exactly once, and none of the other four.
   Test: `test/api/accounts-search-escape.int.test.ts`
-- **lijstpagina/AC-19** — Given `decodeListCursor` with a `defineListSearch` whose `cursorKeys.nieuwste` has two parts:
-  without `cursor` → `null`; with `search.encodeCursor('nieuwste', [t, id])` → `[t, id]`; with a cursor of a different sorting, no base64url, no
+- **lijstpagina/AC-19** — Given `decodeListCursor` with a `defineListSearch` whose `cursorKeys.newest` has two parts:
+  without `cursor` → `null`; with `search.encodeCursor('newest', [t, id])` → `[t, id]`; with a cursor of a different sorting, no base64url, no
   JSON, a key part of the wrong type or a different number of parts → `AppError` with `code` `VALIDATION`.
   Test: `src/core/api/route/list-query.test.ts`
 - **lijstpagina/AC-20** — Given `decodeListCursor` with `parts` of a different length than `cursorKeys[sort]`, then an
@@ -339,10 +339,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   a separate track), the values in `src/web/features/design-system/page-examples.tsx`, the existing tests that name a sort value
   (`src/shared/contracts/accounts*.test.ts`, `src/core/api/account/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
   `test/api/accounts-sort.int.test.ts`, `e2e/lijstpagina.spec.ts`, `e2e/lijstpagina-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
-  A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change: `FILE_SORTS` in
-  `src/shared/contracts/files.ts`, the sortings of the generator (`scripts/kit/templates/`), of spec beheeroverzichten and of the security suite,
-  the filters and the fields of `accountItem` and `inviteInput` (English since a later PR, item under "API contracts" in
-  `docs/english-conversion.md`). Core tests that use `nieuwste` or `naam-az` as an arbitrary example value stay, as does the
+  A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change, and English
+  since later PRs (items under "API contracts" in `docs/english-conversion.md`): the filters and the fields of
+  `accountItem` and `inviteInput`; `FILE_SORTS` in `src/shared/contracts/files.ts`, the sortings of the generator
+  (`scripts/kit/templates/`), of spec beheeroverzichten and of the security suite, and the example values in core tests.
+  Stays: the
   frozen fixture `test/scripts/fixtures/english-conversion/expand/deel-j/new-resource/src/web/copy/ui.ts.fixture`.
 - **PR split** (R-WORK-05, R-WORK-07, ADR 0080 point 4; no path is `besluit-pr` or `altijdVragen`, so no critical work):
   1. **Decision PR (#669, merged):** only `docs/template/specs/lijstpagina.md`, with AC-17 to AC-23 as `(nog niet gebouwd)`. The status stayed
@@ -402,7 +403,7 @@ key part derived from `cursorKeys`.
 - **OV-3** — Sort by name with `lower()` in the database's default collation, or an ICU collation (`nl-NL`)? Recommendation: default collation now;
   an ICU collation depends on the app's managed database (ADR per app).
 - **OV-4** — Index for search (`pg_trgm`) already now? Recommendation: no; only for a list that is demonstrably slow, with an ADR for the extension.
-- **OV-5** — Which sortings does the generator get by default? Recommendation: only "Nieuwste eerst" and "Oudste eerst" on `aangemaakt` plus search;
+- **OV-5** — Which sortings does the generator get by default? Recommendation: only "Nieuwste eerst" and "Oudste eerst" on `createdAt` plus search;
   filters per resource from the spec.
 - **OV-6** — The security suite does not test the escape (lesson #662, step 4). Include it now or as a follow-up? Recommendation: as a follow-up, after #656, #657 and
   #661. Those work in `test/security/`, and a simultaneous change collides. After their merge a roadmap item or lesson: per resource with
