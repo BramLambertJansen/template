@@ -70,8 +70,12 @@ describe('een-proefkopie/AC-13: shared by both checks', () => {
     expect(importRegel, `${naam} does not import from ./proef-kopie.mjs`).not.toBeNull();
     const namen = (importRegel?.[1] ?? '').split(',').map((deel) => deel.trim().split(/\s+as\s+/)[0]);
     expect(namen).toContain('script');
-    expect(tekst).not.toMatch(/function\s+(kopie|script)\b/);
-    expect(tekst).not.toMatch(/(const|let)\s+(kopie|script)\s*=/);
+    expectAbsent(tekst, /function\s+(kopie|script)\b/, {
+      recognizes: ['export function kopie(bron, prefix) {', 'export async function script(root, naam, args = []) {'],
+    });
+    expectAbsent(tekst, /(const|let)\s+(kopie|script)\s*=/, {
+      recognizes: ['const kopie = (bron, prefix) => {', 'let script = async (root, naam, args = []) => {'],
+    });
   });
 
   test('check-new-resource.mjs uses draaiProef from ./draai-proef.mjs and does not define kopie and script', () => {
