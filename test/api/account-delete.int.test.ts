@@ -390,7 +390,7 @@ describe('privacy/AC-13: permissions and input', () => {
   test('privacy/AC-13: an extra field in the query is refused (input .strict()): 400 VALIDATION', async () => {
     const admin = await mfaAdmin();
 
-    const response = await t.call(admin.browser, `${DELETE('something')}?rol=admin`);
+    const response = await t.call(admin.browser, `${DELETE('something')}?role=admin`);
 
     expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
   });

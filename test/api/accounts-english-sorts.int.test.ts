@@ -57,13 +57,13 @@ describe('lijstpagina/AC-24: English sort values newest, oldest, name-asc, name-
     for (const name of ['Bravo', 'Alfa', 'Charlie']) await db.asUser('user', { name: `${prefix} ${name}` });
 
     const ascending = await list(admin, `q=${prefix}&sort=name-asc`);
-    expect(ascending.items.map((item) => item.naam)).toStrictEqual([
+    expect(ascending.items.map((item) => item.name)).toStrictEqual([
       `${prefix} Alfa`,
       `${prefix} Bravo`,
       `${prefix} Charlie`,
     ]);
     const descending = await list(admin, `q=${prefix}&sort=name-desc`);
-    expect(descending.items.map((item) => item.naam)).toStrictEqual([
+    expect(descending.items.map((item) => item.name)).toStrictEqual([
       `${prefix} Charlie`,
       `${prefix} Bravo`,
       `${prefix} Alfa`,

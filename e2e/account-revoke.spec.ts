@@ -60,7 +60,7 @@ test('accounts/AC-15: revoking with confirmation; row gone, focus on the table, 
   await endRateLimitWindow(admin.email);
   const link = await invitationLink(email);
   const row = page.getByRole('row').filter({ hasText: email });
-  await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
+  await expect(row).toContainText(copy.accounts.statuses.invited);
 
   await actionsOf(row, 'Ivo Revoke').click();
   // Spec privacy, part C: `Verwijderen` is the last action on every account except one's own, also when invited.
@@ -91,7 +91,7 @@ test('accounts/AC-15: revoking with confirmation; row gone, focus on the table, 
   await expect(invitee.getByRole('alert')).toHaveText(errorTexts.INVITATION_INVALID);
 
   await inviteViaUi(page, 'Ivo Again', email);
-  await expect(page.getByRole('row').filter({ hasText: email })).toContainText(copy.accounts.statuses.uitgenodigd);
+  await expect(page.getByRole('row').filter({ hasText: email })).toContainText(copy.accounts.statuses.invited);
   expect(csp).toStrictEqual([]);
 });
 
@@ -105,11 +105,9 @@ test('accounts/AC-15: filter Status Invited with one row: after revoking the lis
   await inviteViaUi(page, 'Lea Empty', email);
   await endRateLimitWindow(admin.email);
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(email);
-  await page
-    .getByLabel(copy.accounts.status, { exact: true })
-    .selectOption({ label: copy.accounts.statuses.uitgenodigd });
+  await page.getByLabel(copy.accounts.status, { exact: true }).selectOption({ label: copy.accounts.statuses.invited });
   await expect(page).toHaveURL(
-    ({ searchParams }) => searchParams.get('q') === email && searchParams.get('status') === 'uitgenodigd',
+    ({ searchParams }) => searchParams.get('q') === email && searchParams.get('status') === 'invited',
   );
   await expect(page.getByRole('table')).toHaveAttribute('aria-busy', 'false');
   const row = page.getByRole('row').filter({ hasText: email });
@@ -140,7 +138,7 @@ test('accounts/AC-15: canceling in the dialog revokes nothing; the focus returns
   await dialogOf(page).getByRole('button', { name: coreTexts.cancel, exact: true }).click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
+  await expect(row).toContainText(copy.accounts.statuses.invited);
   await expect(menuButton).toBeFocused();
 });
 
@@ -170,5 +168,5 @@ test('accounts/AC-15: revoking while the invitee already accepted: ALREADY_ACTIV
   await expect(dialog.getByRole('alert')).toHaveText(revokeDialog.alreadyActive);
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: coreTexts.cancel, exact: true }).click();
-  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row).toContainText(copy.accounts.statuses.active);
 });

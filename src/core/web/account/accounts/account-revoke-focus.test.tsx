@@ -25,18 +25,18 @@ const REFETCH_FAILS = { timeout: 8000 };
 
 type Account = AccountItem;
 
-function account(id: string, naam: string, status: Account['status'] = 'uitgenodigd'): Account {
+function account(id: string, name: string, status: Account['status'] = 'invited'): Account {
   return {
     id,
-    naam,
-    email: `${naam.toLowerCase()}@example.test`,
-    rol: 'user',
+    name,
+    email: `${name.toLowerCase()}@example.test`,
+    role: 'user',
     status,
-    aangemaakt: '2026-10-21T08:00:00Z',
-    laatstIngelogd: null,
-    gedeactiveerd: false,
-    geblokkeerd: false,
-    uitnodiging: null,
+    createdAt: '2026-10-21T08:00:00Z',
+    lastLoginAt: null,
+    deactivated: false,
+    blocked: false,
+    invitation: null,
   };
 }
 

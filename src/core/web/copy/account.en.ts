@@ -12,10 +12,10 @@ export const accountTextsEn = {
     // Heading of the column with the menu per row; for screen readers only.
     actions: 'Actions',
     statuses: {
-      actief: 'Active',
-      uitgenodigd: 'Invited',
-      geblokkeerd: 'Blocked',
-      gedeactiveerd: 'Deactivated',
+      active: 'Active',
+      invited: 'Invited',
+      blocked: 'Blocked',
+      deactivated: 'Deactivated',
     },
     // Spec mail-outbox, part C: status of the invitation mail next to 'Invited'.
     invitationQueued: 'Invited · email queued',

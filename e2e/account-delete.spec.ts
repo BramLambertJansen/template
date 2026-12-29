@@ -82,6 +82,6 @@ test('privacy/AC-18: for the own account Delete is not in the menu', async ({ pa
   await expect(row).toHaveCount(1);
 
   // The own active row has no actions at all (accounts/AC-14), so no menu that could offer Verwijderen.
-  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row).toContainText(copy.accounts.statuses.active);
   await expect(row.getByRole('button')).toHaveCount(0);
 });

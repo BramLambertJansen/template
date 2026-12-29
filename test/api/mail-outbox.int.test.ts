@@ -120,7 +120,7 @@ async function mfaAdmin() {
 type Admin = Awaited<ReturnType<typeof mfaAdmin>>;
 
 async function invite(admin: Admin, email: string): Promise<{ id: string; response: Response }> {
-  const response = await t.call(admin.browser, INVITE, { naam: 'Nieuwe Collega', email, rol: 'user' });
+  const response = await t.call(admin.browser, INVITE, { name: 'Nieuwe Collega', email, role: 'user' });
   expect(response.status).toBe(200);
   return { id: inviteContract.output.parse(await json(response.clone())).id, response };
 }
@@ -469,7 +469,7 @@ describe('transaction of the route fails (outbox/AC-23)', () => {
     try {
       await lock.query('begin');
       await lock.query('lock table app.audit_log in access exclusive mode');
-      const response = await t.call(admin.browser, INVITE, { naam: 'Rollback', email, rol: 'user' });
+      const response = await t.call(admin.browser, INVITE, { name: 'Rollback', email, role: 'user' });
       expect(response.status).toBe(500);
     } finally {
       await lock.query('rollback');
@@ -581,7 +581,7 @@ describe('forbidden roles (outbox/AC-26)', () => {
     const { id } = await invite(admin, uniqueEmail('outbox-forbidden'));
     const before = await outboxCount();
 
-    const invited = await t.call(user.browser, INVITE, { naam: 'X', email: uniqueEmail('outbox-user'), rol: 'user' });
+    const invited = await t.call(user.browser, INVITE, { name: 'X', email: uniqueEmail('outbox-user'), role: 'user' });
     const reinvited = await t.call(user.browser, reinviteOf(id), {});
 
     expect([invited.status, await json(invited)]).toMatchObject([403, { code: 'FORBIDDEN' }]);
@@ -596,9 +596,9 @@ describe('forbidden roles (outbox/AC-26)', () => {
     const before = await outboxCount();
 
     const invited = await t.call(withoutMfa.browser, INVITE, {
-      naam: 'X',
+      name: 'X',
       email: uniqueEmail('outbox-nomfa'),
-      rol: 'user',
+      role: 'user',
     });
     const reinvited = await t.call(withoutMfa.browser, reinviteOf(id), {});
 

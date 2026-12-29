@@ -34,10 +34,10 @@ async function show(path: string) {
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (failure !== null) return json(failure.status, { code: failure.code });
     if (url.startsWith('/api/accounts')) {
-      const account = { id: 'a1', naam: 'Bert', email: 'bert@x.test', rol: 'user', status: 'actief' };
-      const rest = { aangemaakt: '2026-10-21T08:00:00Z', laatstIngelogd: null, uitnodiging: null };
+      const account = { id: 'a1', name: 'Bert', email: 'bert@x.test', role: 'user', status: 'active' };
+      const rest = { createdAt: '2026-10-21T08:00:00Z', lastLoginAt: null, invitation: null };
       return json(200, {
-        items: [{ ...account, ...rest, gedeactiveerd: false, geblokkeerd: false }],
+        items: [{ ...account, ...rest, deactivated: false, blocked: false }],
         nextCursor: null,
       });
     }

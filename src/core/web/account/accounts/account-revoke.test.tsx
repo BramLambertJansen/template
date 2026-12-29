@@ -25,15 +25,15 @@ type Account = AccountItem;
 
 const INVITED: Account = {
   id: 'uitgenodigd-1',
-  naam: 'Anna',
+  name: 'Anna',
   email: 'anna@example.test',
-  rol: 'user',
-  status: 'uitgenodigd',
-  aangemaakt: '2026-10-21T08:00:00Z',
-  laatstIngelogd: null,
-  gedeactiveerd: false,
-  geblokkeerd: false,
-  uitnodiging: null,
+  role: 'user',
+  status: 'invited',
+  createdAt: '2026-10-21T08:00:00Z',
+  lastLoginAt: null,
+  deactivated: false,
+  blocked: false,
+  invitation: null,
 };
 
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
@@ -253,8 +253,8 @@ function renderObserved(
 }
 
 describe('accounts/AC-15: refetch race with a real list observer', () => {
-  test('accounts/AC-15: after the mutation the list reports "actief" (409 ALREADY_ACTIVE): the dialog stays open with its own text', async () => {
-    const active: Account = { ...INVITED, status: 'actief' };
+  test('accounts/AC-15: after the mutation the list reports "active" (409 ALREADY_ACTIVE): the dialog stays open with its own text', async () => {
+    const active: Account = { ...INVITED, status: 'active' };
     vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
       if (init?.method === 'DELETE') {
         return Promise.resolve(
@@ -278,14 +278,14 @@ describe('accounts/AC-15: refetch race with a real list observer', () => {
 
     // First wait until the refetch shows the row 'Actief', only then check that the dialog keeps its own error.
     await waitFor(() => {
-      expect(screen.queryByRole('row')?.textContent).toContain(accountTexts.accounts.statuses.actief);
+      expect(screen.queryByRole('row')?.textContent).toContain(accountTexts.accounts.statuses.active);
     });
     expect(screen.queryByRole('alertdialog')?.textContent).toContain(accountTexts.accounts.revokeDialog.alreadyActive);
     expect(screen.queryByRole('alertdialog')?.textContent).not.toContain(errorTexts.ALREADY_ACTIVE);
   });
 
-  test('accounts/AC-15: observer with status filter uitgenodigd: the row disappears after the refetch, the dialog stays open with the error', async () => {
-    const search = accountsSearch.web.parse({ status: 'uitgenodigd' });
+  test('accounts/AC-15: observer with status filter invited: the row disappears after the refetch, the dialog stays open with the error', async () => {
+    const search = accountsSearch.web.parse({ status: 'invited' });
     vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
       if (init?.method === 'DELETE') {
         return Promise.resolve(

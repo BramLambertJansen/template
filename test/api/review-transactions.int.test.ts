@@ -23,7 +23,11 @@ test('a failed role/audit transaction cleans up the new auth user only after rol
   try {
     await lock.query('begin');
     await lock.query('lock table app.audit_log in access exclusive mode');
-    const response = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Rollback', email, rol: 'user' });
+    const response = await t.call(owner.browser, 'POST /api/accounts/invite', {
+      name: 'Rollback',
+      email,
+      role: 'user',
+    });
     expect(response.status).toBe(500);
   } finally {
     await lock.query('rollback');
@@ -31,7 +35,7 @@ test('a failed role/audit transaction cleans up the new auth user only after rol
   }
   const { rows } = await t.authDb.query('select id from "user" where email = $1', [email]);
   expect(rows).toHaveLength(0);
-  const retry = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Retry', email, rol: 'user' });
+  const retry = await t.call(owner.browser, 'POST /api/accounts/invite', { name: 'Retry', email, role: 'user' });
   expect(retry.status).toBe(200);
 }, 20000);
 
@@ -45,9 +49,9 @@ test('outbox/AC-15: inviting no longer touches better_auth.verification: with th
     await lock.query('begin');
     await lock.query('lock table better_auth.verification in access exclusive mode');
     const response = await t.call(owner.browser, 'POST /api/accounts/invite', {
-      naam: 'Committed',
+      name: 'Committed',
       email,
-      rol: 'user',
+      role: 'user',
     });
     expect(response.status).toBe(200);
   } finally {
@@ -67,7 +71,7 @@ test('outbox/AC-15: inviting no longer touches better_auth.verification: with th
   expect(queued.rows).toHaveLength(1);
   const list = await t.call(owner.browser, `GET /api/accounts?q=${encodeURIComponent(email)}`);
   expect(list.status).toBe(200);
-  expect(await list.json()).toMatchObject({ items: [{ id, status: 'uitgenodigd' }] });
+  expect(await list.json()).toMatchObject({ items: [{ id, status: 'invited' }] });
   expect((await t.call(owner.browser, `POST /api/accounts/${id}/reinvite`, {})).status).toBe(200);
 }, 20000);
 
@@ -111,7 +115,7 @@ test('a session expired by the idle period is no longer among the active devices
 test('outbox/AC-21: a failed deletion of tokens before the commit: 500, no new row and no audit row, the old link still works', async () => {
   const owner = await admin();
   const email = uniqueEmail('reinvite-failure');
-  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Again', email, rol: 'user' });
+  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { name: 'Again', email, role: 'user' });
   expect(invite.status).toBe(200);
   const id = (await t.migrator.query<{ id: string }>('select id from better_auth."user" where email = $1', [email]))
     .rows[0]?.id;
@@ -162,7 +166,7 @@ test('outbox/AC-21: a failed deletion of tokens before the commit: 500, no new r
 test('outbox/AC-21: if the enqueue fails after wiping the tokens: 500, old link invalid, no new row, inviting again recovers', async () => {
   const owner = await admin();
   const email = uniqueEmail('reinvite-enqueue-failure');
-  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { naam: 'Again', email, rol: 'user' });
+  const invite = await t.call(owner.browser, 'POST /api/accounts/invite', { name: 'Again', email, role: 'user' });
   expect(invite.status).toBe(200);
   const id = (await t.migrator.query<{ id: string }>('select id from better_auth."user" where email = $1', [email]))
     .rows[0]?.id;

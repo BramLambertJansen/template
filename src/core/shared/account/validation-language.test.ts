@@ -65,15 +65,15 @@ const CASES: readonly (readonly [name: string, schema: z.ZodType, input: unknown
     { name: 'n'.repeat(MAX_NAME_LENGTH + 1) },
     `own-max ${String(MAX_NAME_LENGTH)}`,
   ],
-  ['invite name', contracts.inviteInput, { naam: ' ', email: 'a@b.test', rol: 'user' }, 'own-name'],
+  ['invite name', contracts.inviteInput, { name: ' ', email: 'a@b.test', role: 'user' }, 'own-name'],
   [
     'invite name length',
     contracts.inviteInput,
-    { naam: 'n'.repeat(MAX_NAME_LENGTH + 1), email: 'a@b.test', rol: 'user' },
+    { name: 'n'.repeat(MAX_NAME_LENGTH + 1), email: 'a@b.test', role: 'user' },
     `own-max ${String(MAX_NAME_LENGTH)}`,
   ],
-  ['invite email', contracts.inviteInput, { naam: 'N', email: 'x', rol: 'user' }, 'own-email'],
-  ['invite email length', contracts.inviteInput, { naam: 'N', email: longEmail, rol: 'user' }, maxEmail],
+  ['invite email', contracts.inviteInput, { name: 'N', email: 'x', role: 'user' }, 'own-email'],
+  ['invite email length', contracts.inviteInput, { name: 'N', email: longEmail, role: 'user' }, maxEmail],
 ];
 
 describe('ui-language/AC-6: validation messages come from the set the schemas are made with', () => {

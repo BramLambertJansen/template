@@ -17,8 +17,8 @@ afterEach(() => {
 });
 
 const ANNA = { id: 'u1', name: 'Anna', email: 'anna@x.test', role: 'admin', twoFactor: true };
-const ROW = { id: 'b-1', naam: 'Secret Person', email: 'secret@x.test', rol: 'user', status: 'actief' };
-const ROW_REST = { aangemaakt: '2026-10-21T08:00:00Z', laatstIngelogd: null, uitnodiging: null };
+const ROW = { id: 'b-1', name: 'Secret Person', email: 'secret@x.test', role: 'user', status: 'active' };
+const ROW_REST = { createdAt: '2026-10-21T08:00:00Z', lastLoginAt: null, invitation: null };
 
 async function show(path: string) {
   let switched = false;
@@ -33,7 +33,7 @@ async function show(path: string) {
     }
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (url.startsWith('/api/me')) return json(200, ANNA);
-    const item = { ...ROW, ...ROW_REST, gedeactiveerd: false, geblokkeerd: false };
+    const item = { ...ROW, ...ROW_REST, deactivated: false, blocked: false };
     return json(200, { items: [item], nextCursor: null });
   });
   const queryClient = createQueryClient();

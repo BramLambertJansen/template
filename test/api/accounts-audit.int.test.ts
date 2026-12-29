@@ -61,7 +61,7 @@ const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const UNBLOCK = (id: string) => `POST /api/accounts/${id}/unblock`;
 
 async function invite(admin: Browser, email = uniqueEmail('audit-invite')) {
-  const response = await t.call(admin, INVITE, { naam: 'Invitee', email, rol: 'user' });
+  const response = await t.call(admin, INVITE, { name: 'Invitee', email, role: 'user' });
   expect(response.status).toBe(200);
   return { id: inviteContract.output.parse(await json(response)).id, email, requestId: requestIdOf(response) };
 }
@@ -94,7 +94,7 @@ describe('inviting (audit/AC-22, audit/AC-23)', () => {
   test('an existing email address (ALREADY_EXISTS) writes no row', async () => {
     const admin = await mfaAdmin();
     const first = await invite(admin.browser);
-    const again = await t.call(admin.browser, INVITE, { naam: 'Twice', email: first.email, rol: 'user' });
+    const again = await t.call(admin.browser, INVITE, { name: 'Twice', email: first.email, role: 'user' });
 
     expect([again.status, await json(again)]).toMatchObject([409, { code: 'ALREADY_EXISTS' }]);
     expect(await rowsFor(requestIdOf(again))).toStrictEqual([]);
@@ -220,7 +220,7 @@ describe('an X-Request-Id from the client (audit/AC-26)', () => {
       return { response, forgedId: headers['X-Request-Id'] };
     };
     const calls = [
-      await withForged(INVITE, { naam: 'Forged', email: uniqueEmail('audit-forged'), rol: 'user' }, 'invite'),
+      await withForged(INVITE, { name: 'Forged', email: uniqueEmail('audit-forged'), role: 'user' }, 'invite'),
       await withForged(BLOCK(user.userId), {}, 'block'),
       await withForged(UNBLOCK(user.userId), {}, 'unblock'),
     ];
@@ -238,7 +238,7 @@ describe('an X-Request-Id from the client (audit/AC-26)', () => {
 
 describe('forbidden roles (audit/AC-27): no row', () => {
   const routes = [
-    ['invite', () => INVITE, { naam: 'X', email: 'x@example.test', rol: 'user' }],
+    ['invite', () => INVITE, { name: 'X', email: 'x@example.test', role: 'user' }],
     ['reinvite', (id: string) => REINVITE(id), {}],
     ['block', (id: string) => BLOCK(id), {}],
     ['unblock', (id: string) => UNBLOCK(id), {}],

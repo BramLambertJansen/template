@@ -35,7 +35,7 @@ export function itemsIn(texts: AccountTexts['accounts']) {
   return (account: Account, isOwn: boolean, handlers: AccountHandlers): readonly MenuItem[] => {
     const remove: readonly MenuItem[] =
       handlers.askDelete === undefined ? [] : [{ label: texts.delete, onSelect: handlers.askDelete }];
-    if (account.status === 'uitgenodigd') {
+    if (account.status === 'invited') {
       return [
         { label: texts.reinvite, onSelect: handlers.reinvite },
         { label: texts.revoke, onSelect: handlers.askRevoke },
@@ -44,13 +44,13 @@ export function itemsIn(texts: AccountTexts['accounts']) {
     }
     if (isOwn) return [];
     const resetLink: readonly MenuItem[] =
-      account.status === 'actief' ? [{ label: texts.resetLink, onSelect: () => handlers.askResetLink?.() }] : [];
+      account.status === 'active' ? [{ label: texts.resetLink, onSelect: () => handlers.askResetLink?.() }] : [];
     return [
       ...resetLink,
-      account.geblokkeerd
+      account.blocked
         ? { label: texts.unblock, onSelect: handlers.unblock }
         : { label: texts.block, onSelect: handlers.askBlock },
-      account.gedeactiveerd
+      account.deactivated
         ? { label: texts.activate, onSelect: handlers.activate }
         : { label: texts.deactivate, onSelect: handlers.askDeactivate },
       ...remove,
@@ -124,10 +124,10 @@ export function AccountActions({
   };
   const items = itemsIn(texts.accounts)(account, isOwn, {
     unblock: () => {
-      run(() => unblock.mutateAsync(account.id), texts.accounts.unblocked(account.naam));
+      run(() => unblock.mutateAsync(account.id), texts.accounts.unblocked(account.name));
     },
     activate: () => {
-      run(() => activate.mutateAsync(account.id), texts.accounts.activated(account.naam));
+      run(() => activate.mutateAsync(account.id), texts.accounts.activated(account.name));
     },
     reinvite: () => {
       run(() => reinvite.mutateAsync(account.id), texts.inviteDialog.sent(account.email));
@@ -160,7 +160,7 @@ export function AccountActions({
       <DropdownMenu
         trigger={
           <Button ref={trigger} variant="outline" busy={busy || pending} {...keepMenuShut(busy || pending)}>
-            {texts.accounts.rowActions(account.naam)}
+            {texts.accounts.rowActions(account.name)}
           </Button>
         }
         items={items.map((item) => ({ ...item, disabled: busy || pending }))}

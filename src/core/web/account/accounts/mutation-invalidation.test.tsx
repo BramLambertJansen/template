@@ -12,7 +12,7 @@ afterEach(() => {
 
 function useInviteAction(): () => Promise<unknown> {
   const mutation = useInvite();
-  return () => mutation.mutateAsync({ naam: 'New', email: 'new@example.test', rol: 'user' });
+  return () => mutation.mutateAsync({ name: 'New', email: 'new@example.test', role: 'user' });
 }
 
 function useBlockAction(): () => Promise<unknown> {

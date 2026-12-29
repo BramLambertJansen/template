@@ -118,14 +118,14 @@ export async function invitationLink(email: string): Promise<string> {
 }
 
 // Pins the invitation state of an account as the worker would leave it (spec mail-outbox, outbox/AC-30): the worker
-// runs every 5 s, so "wachtrij" can only stay with a send_after in the future. Updates the newest core.invitation row
+// runs every 5 s, so "queued" can only stay with a send_after in the future. Updates the newest core.invitation row
 // of the address; the row must exist (the invitation via the UI or the API is done).
-export async function setInvitationState(email: string, state: 'wachtrij' | 'verstuurd' | 'mislukt'): Promise<void> {
+export async function setInvitationState(email: string, state: 'queued' | 'sent' | 'failed'): Promise<void> {
   const set = {
-    wachtrij:
+    queued:
       "sent_at = null, failed_at = null, last_error = null, locked_until = null, send_after = now() + interval '1 hour'",
-    verstuurd: 'sent_at = now(), failed_at = null, last_error = null, locked_until = null, recipient = null',
-    mislukt: "failed_at = now(), sent_at = null, last_error = 'SMTP_ERROR', locked_until = null, recipient = null",
+    sent: 'sent_at = now(), failed_at = null, last_error = null, locked_until = null, recipient = null',
+    failed: "failed_at = now(), sent_at = null, last_error = 'SMTP_ERROR', locked_until = null, recipient = null",
   }[state];
   const { rowCount } = await migrator.query(
     `update app.mail_outbox set ${set}

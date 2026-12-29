@@ -24,11 +24,11 @@ function InviteForm({
 }) {
   const { texts, contracts, roleLabel } = useAccount();
   const errorTexts = useErrorTexts();
-  const form = useZodForm(contracts.inviteInput, { naam: '', email: '', rol: 'user' });
+  const form = useZodForm(contracts.inviteInput, { name: '', email: '', role: 'user' });
   const roleOptions = contracts.roles.names.map((role) => ({ value: role, label: roleLabel(role) }));
   // In this form ALREADY_EXISTS means: this email address already has an account (spec accountbeheer).
   const inviteErrorTexts = { ...errorTexts, ALREADY_EXISTS: texts.inviteDialog.exists };
-  const submit = async (values: { naam: string; email: string; rol: string }) => {
+  const submit = async (values: { name: string; email: string; role: string }) => {
     await invite.mutateAsync(values);
     onInvited(values.email);
     onDone();
@@ -46,13 +46,13 @@ function InviteForm({
           </Button>
         }
       >
-        <FormField form={form} name="naam" label={texts.inviteDialog.name}>
+        <FormField form={form} name="name" label={texts.inviteDialog.name}>
           {(field) => <Input {...field} autoComplete="off" />}
         </FormField>
         <FormField form={form} name="email" label={texts.inviteDialog.email}>
           {(field) => <Input {...field} type="email" autoComplete="off" />}
         </FormField>
-        <FormField form={form} name="rol" label={texts.inviteDialog.role}>
+        <FormField form={form} name="role" label={texts.inviteDialog.role}>
           {(field) => <Select {...field} options={roleOptions} />}
         </FormField>
       </Form>

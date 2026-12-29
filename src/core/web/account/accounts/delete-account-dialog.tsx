@@ -34,14 +34,14 @@ export function DeleteAccountDialog({
           onClose();
         }
       }}
-      title={texts.accounts.deleteDialog.title(account.naam)}
+      title={texts.accounts.deleteDialog.title(account.name)}
       description={texts.accounts.deleteDialog.description}
       confirmLabel={texts.accounts.deleteDialog.confirm}
       busy={remove.isPending}
       onConfirm={() => {
         remove.mutateAsync(account.id).then(
           () => {
-            onDeleted(texts.accounts.deleted(account.naam));
+            onDeleted(texts.accounts.deleted(account.name));
           },
           () => undefined,
         );

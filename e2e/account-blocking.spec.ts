@@ -49,7 +49,7 @@ test('AC-11 and AC-12: blocking with confirmation, the user is signed out and se
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(accountPaths.accounts);
   const row = page.getByRole('row').filter({ hasText: user.email });
-  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row).toContainText(copy.accounts.statuses.active);
   await actionsButton(row, 'Bea Blockade').click();
   await expect(menuItem(page, copy.accounts.unblock)).toHaveCount(0);
   await menuItem(page, copy.accounts.block).click();
@@ -66,7 +66,7 @@ test('AC-11 and AC-12: blocking with confirmation, the user is signed out and se
 
   await expect(page.getByRole('status')).toHaveText(copy.accounts.blocked('Bea Blockade'));
   await expect(dialog).toBeHidden();
-  await expect(row).toContainText(copy.accounts.statuses.geblokkeerd);
+  await expect(row).toContainText(copy.accounts.statuses.blocked);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
   await attemptSignIn(userPage, user);
   await expect(userPage.getByRole('alert')).toHaveText(errorTexts.INVALID_CREDENTIALS);
@@ -78,7 +78,7 @@ test('AC-11 and AC-12: blocking with confirmation, the user is signed out and se
   await menuItem(page, copy.accounts.unblock).click();
   await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Bea Blockade'));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row).toContainText(copy.accounts.statuses.active);
 
   await signIn(userPage, user);
   await expectPath(userPage, accountPaths.home);
@@ -99,7 +99,7 @@ test('AC-11: canceling in the dialog does not block', async ({ page }) => {
     .click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(row).toContainText(copy.accounts.statuses.actief);
+  await expect(row).toContainText(copy.accounts.statuses.active);
 });
 
 test('AC-14: the own active row has no menu button, other active rows do', async ({ page }) => {
@@ -110,7 +110,7 @@ test('AC-14: the own active row has no menu button, other active rows do', async
   const ownRow = page.getByRole('row').filter({ hasText: admin.email });
   const otherRow = page.getByRole('row').filter({ hasText: other.email });
 
-  await expect(ownRow).toContainText(copy.accounts.statuses.actief);
+  await expect(ownRow).toContainText(copy.accounts.statuses.active);
   await expect(actionsButton(otherRow, 'Eva Other')).toBeVisible();
   // The own active row has no actions at all, so no menu button under any name.
   await expect(ownRow.getByRole('button')).toHaveCount(0);

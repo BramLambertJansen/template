@@ -4,7 +4,7 @@ import { ACCOUNT_SORTS, renameInput } from '#core/shared/account/contracts.ts';
 import { MAX_CURSOR_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH } from '#core/shared/limits.ts';
 import { accountContracts } from '../account.ts';
 // Spec lijstpagina, cursor budget (lesson #411, AC-9): when sorting by name the accounts list makes a cursor
-// [sort, lower(naam), id]; every name the contracts allow gives a cursor that the list accepts again.
+// [sort, lower(name), id]; every name the contracts allow gives a cursor that the list accepts again.
 
 const { accountsSearch, inviteInput } = accountContracts;
 
@@ -33,6 +33,6 @@ test('the reproduction from #411 gives true everywhere', () => {
   const cursor = encodeCursor(['name-asc', naam, 'a'.repeat(32)]);
 
   expect(renameInput.safeParse({ name: naam }).success).toBe(true);
-  expect(inviteInput.safeParse({ naam, email: 'fixture@example.test', rol: 'user' }).success).toBe(true);
+  expect(inviteInput.safeParse({ name: naam, email: 'fixture@example.test', role: 'user' }).success).toBe(true);
   expect(accountsSearch.api.safeParse({ sort: 'name-asc', cursor }).success).toBe(true);
 });

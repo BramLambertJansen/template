@@ -19,15 +19,15 @@ export const accountStatus = z.enum(['active', 'invited', 'blocked', 'deactivate
 function accountRowOf(roles: Roles) {
   return z.object({
     id: z.string(),
-    naam: z.string(),
+    name: z.string(),
     email: z.string(),
-    rol: z.enum(roles.names),
+    role: z.enum(roles.names),
     status: accountStatus,
-    aangemaakt: z.string(),
-    naamKey: z.string(),
-    laatstIngelogd: z.string().nullable(),
-    gedeactiveerd: z.boolean(),
-    geblokkeerd: z.boolean(),
+    createdAt: z.string(),
+    nameKey: z.string(),
+    lastLoginAt: z.string().nullable(),
+    deactivated: z.boolean(),
+    blocked: z.boolean(),
     invitation: z.enum(['queued', 'sent', 'failed']).nullable(),
   });
 }
@@ -51,27 +51,18 @@ function keyParts(sort: Sort): readonly [z.ZodType<string>, z.ZodType<string>] {
 }
 
 const STATUS_COLUMN = {
-  actief: sql`${appAccounts.status} = 'active'`,
-  uitgenodigd: sql`${appAccounts.status} = 'invited'`,
-  geblokkeerd: sql`${appAccounts.blockedAt} is not null`,
-  gedeactiveerd: sql`${appAccounts.deactivatedAt} is not null`,
+  active: sql`${appAccounts.status} = 'active'`,
+  invited: sql`${appAccounts.status} = 'invited'`,
+  blocked: sql`${appAccounts.blockedAt} is not null`,
+  deactivated: sql`${appAccounts.deactivatedAt} is not null`,
 };
 
-const STATUS_LABEL = {
-  active: 'actief',
-  invited: 'uitgenodigd',
-  blocked: 'geblokkeerd',
-  deactivated: 'gedeactiveerd',
-} as const;
-
-const INVITATION_LABEL = { queued: 'wachtrij', sent: 'verstuurd', failed: 'mislukt' } as const;
-
-const naamKey = sql<string>`lower(${appAccounts.name})`;
-const aangemaaktKey = sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`;
+const nameKey = sql<string>`lower(${appAccounts.name})`;
+const createdAtKey = sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`;
 
 // The filter, the search and the place after the cursor.
 function listConditions(input: ListContext['input'], from: readonly [string, string] | null): SQL[] {
-  const { sort, q, rol, status } = input;
+  const { sort, q, role, status } = input;
   const byName = sort === 'name-asc' || sort === 'name-desc';
   const descending = sort === 'newest' || sort === 'name-desc';
   const keyColumn = byName ? sql`lower(${appAccounts.name})` : sql`${appAccounts.createdAt}`;
@@ -81,7 +72,7 @@ function listConditions(input: ListContext['input'], from: readonly [string, str
     const pattern = containsPattern(q);
     conditions.push(sql`(${appAccounts.name} ilike ${pattern} or ${appAccounts.email} ilike ${pattern})`);
   }
-  if (rol !== undefined) conditions.push(eq(appAccounts.role, rol));
+  if (role !== undefined) conditions.push(eq(appAccounts.role, role));
   if (status !== undefined) conditions.push(STATUS_COLUMN[status]);
   if (from !== null) {
     const operator = descending ? sql`<` : sql`>`;
@@ -99,21 +90,21 @@ async function listAccounts({ accountsSearch, accountRow }: List, { input, tx }:
   const rows = await tx
     .select({
       id: appAccounts.id,
-      naam: appAccounts.name,
+      name: appAccounts.name,
       email: appAccounts.email,
-      rol: appAccounts.role,
+      role: appAccounts.role,
       status: appAccounts.status,
       // ISO 8601 with microseconds: the same value goes back unchanged into the cursor.
-      aangemaakt: aangemaaktKey,
-      naamKey,
-      laatstIngelogd: sql<string | null>`to_json(${appAccounts.lastLoginAt}) #>> '{}'`,
-      gedeactiveerd: sql<boolean>`${appAccounts.deactivatedAt} is not null`,
-      geblokkeerd: sql<boolean>`${appAccounts.blockedAt} is not null`,
+      createdAt: createdAtKey,
+      nameKey,
+      lastLoginAt: sql<string | null>`to_json(${appAccounts.lastLoginAt}) #>> '{}'`,
+      deactivated: sql<boolean>`${appAccounts.deactivatedAt} is not null`,
+      blocked: sql<boolean>`${appAccounts.blockedAt} is not null`,
       invitation: appAccounts.invitation,
     })
     .from(appAccounts)
     .where(conditions.length === 0 ? undefined : and(...conditions))
-    .orderBy(order(byName ? naamKey : appAccounts.createdAt), order(appAccounts.id))
+    .orderBy(order(byName ? nameKey : appAccounts.createdAt), order(appAccounts.id))
     .limit(ACCOUNTS_PAGE_SIZE + 1);
 
   const page = rows.slice(0, ACCOUNTS_PAGE_SIZE).map((row) => accountRow.parse(row));
@@ -121,19 +112,19 @@ async function listAccounts({ accountsSearch, accountRow }: List, { input, tx }:
   return {
     items: page.map((row) => ({
       id: row.id,
-      naam: row.naam,
+      name: row.name,
       email: row.email,
-      rol: row.rol,
-      aangemaakt: row.aangemaakt,
-      status: STATUS_LABEL[row.status],
-      laatstIngelogd: row.laatstIngelogd,
-      gedeactiveerd: row.gedeactiveerd,
-      geblokkeerd: row.geblokkeerd,
-      uitnodiging: row.invitation === null ? null : INVITATION_LABEL[row.invitation],
+      role: row.role,
+      createdAt: row.createdAt,
+      status: row.status,
+      lastLoginAt: row.lastLoginAt,
+      deactivated: row.deactivated,
+      blocked: row.blocked,
+      invitation: row.invitation,
     })),
     nextCursor:
       rows.length > ACCOUNTS_PAGE_SIZE && last !== undefined
-        ? accountsSearch.encodeCursor(sort, [byName ? last.naamKey : last.aangemaakt, last.id])
+        ? accountsSearch.encodeCursor(sort, [byName ? last.nameKey : last.createdAt, last.id])
         : null,
   };
 }

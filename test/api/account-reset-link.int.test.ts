@@ -149,7 +149,7 @@ describe('POST /api/accounts/:id/reset-link: permissions and input (spec account
 
   // POST reads the body (create-app.ts), so the extra field goes in the body; .strict() refuses it.
   test.each([
-    ['extra field in the body', 'something', { rol: 'admin' }],
+    ['extra field in the body', 'something', { role: 'admin' }],
     ['an id of more than 200 characters', 'x'.repeat(201), {}],
   ])('accounts/AC-16: %s: 400 VALIDATION, before the handler', async (_case, id, body) => {
     const admin = await mfaAdmin();
@@ -172,7 +172,7 @@ describe('status mapping (RLS safety net, edge cases)', () => {
   test('invited: 409 ACCOUNT_INVITED and no reset mail', async () => {
     const admin = await mfaAdmin();
     const email = uniqueEmail('reset-invited');
-    const invite = await t.call(admin.browser, INVITE, { naam: 'Not Yet Active', email, rol: 'user' });
+    const invite = await t.call(admin.browser, INVITE, { name: 'Not Yet Active', email, role: 'user' });
     const { id } = inviteContract.output.parse(await json(invite));
 
     const response = await requestReset(admin.browser, id);
