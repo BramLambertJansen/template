@@ -14,7 +14,7 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht en geeft de keu
   render(<ThemePicker themes={themes} value={null} onChange={onChange} />);
   const select = screen.getByRole('combobox', { name: uiTexts.appTheme });
   expect(screen.getAllByRole('option').map((option) => option.textContent)).toStrictEqual([
-    uiTexts.defaultColumn,
+    uiTexts.defaultAppTheme,
     'Strak',
     'Zacht',
   ]);

@@ -101,7 +101,7 @@ test('AC-4: een admin zonder TOTP moet eerst instellen; tot dan MFA_REQUIRED', a
 
   await page.getByRole('button', { name: copy.totpSetup.showKey, exact: true }).click();
   const secret = (await page.locator('code').textContent()) ?? '';
-  await page.getByLabel(copy.totpSetup.code, { exact: true }).fill(freshTotpFor(base32Decode(secret)));
+  await page.getByLabel(copy.totp.code, { exact: true }).fill(freshTotpFor(base32Decode(secret)));
   await page.getByRole('button', { name: copy.totpSetup.submit, exact: true }).click();
   // Since spec accountbeheer-uitbreiding accounts/AC-17 the enrolment shows the backup codes first.
   await expect(heading(page)).toHaveText(copy.backupCodes.title);

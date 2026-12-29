@@ -180,9 +180,9 @@ const submit = () => {
 };
 
 async function signIn(): Promise<void> {
-  await field(accountTexts.accounts.email);
-  type(accountTexts.accounts.email, EMAIL);
-  type(accountTexts.invitation.passwordLabel, PASSWORD);
+  await field(accountTexts.login.email);
+  type(accountTexts.login.email, EMAIL);
+  type(accountTexts.login.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -200,7 +200,7 @@ const MODES = {
   totp: {
     call: VERIFY,
     title: accountTexts.totp.title,
-    label: 'Code',
+    label: accountTexts.totp.code,
     code: '123456',
     other: accountTexts.totp.useBackupCode,
   },
@@ -246,8 +246,8 @@ async function endedForm(): Promise<void> {
     expect(document.activeElement).toBe(screen.getByText(ENDED));
   });
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.getByLabelText<HTMLInputElement>(accountTexts.accounts.email).value).toBe('');
-  expect(screen.getByLabelText<HTMLInputElement>(accountTexts.invitation.passwordLabel).value).toBe('');
+  expect(screen.getByLabelText<HTMLInputElement>(accountTexts.login.email).value).toBe('');
+  expect(screen.getByLabelText<HTMLInputElement>(accountTexts.login.passwordLabel).value).toBe('');
 }
 
 async function goesOnWithoutSending(mode: Mode): Promise<void> {
@@ -352,8 +352,8 @@ describe('login screen: the sign-in or the session is gone', () => {
     await signIn();
     await titled(accountTexts.totpSetup.title);
 
-    await field('Code');
-    type('Code', '123456');
+    await field(accountTexts.totp.code);
+    type(accountTexts.totp.code, '123456');
     submit();
 
     await endedForm();
@@ -389,7 +389,7 @@ describe('login screen: the sign-in or the session is gone', () => {
 
       await alertText(expected);
       expect(heading()).toBe(accountTexts.login.title);
-      expect(screen.getByLabelText(accountTexts.accounts.email)).toBeDefined();
+      expect(screen.getByLabelText(accountTexts.login.email)).toBeDefined();
       expect(screen.queryByText(text('INVALID_CREDENTIALS'))).toBeNull();
       expect(server.count(ENABLE)).toBe(1);
       cleanup();

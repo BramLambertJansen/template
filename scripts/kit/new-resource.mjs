@@ -463,7 +463,7 @@ function app(root, n) {
 }
 
 /**
- * The menu test (spec accountbeheer, AC-2/AC-3) names the links per role literally; the new menu item is added for every
+ * The menu test (spec accountbeheer, AC-2/AC-3) names the links per role, literally or from `copy.nav`; the new menu item is added for every
  * role from --rollen. The role of an expectation is that of the last `show(…, <rol>)` before it.
  * @param {string} root
  * @param {Namen} n
@@ -474,7 +474,7 @@ function menuTest(root, n, rollen) {
   const pad = 'src/web/routes.test.tsx';
   const tekst = leesAls(root, pad);
   if (tekst === null) return {};
-  const nieuw = tekst.replace(/\.toStrictEqual\(\[('Home'[^\]]*)\]\)/g, (geheel, lijst, index) => {
+  const nieuw = tekst.replace(/\.toStrictEqual\(\[((?:'Home'|copy\.nav\.home)[^\]]*)\]\)/g, (geheel, lijst, index) => {
     const rol = [...tekst.slice(0, Number(index)).matchAll(/show\('[^']*', (\w+)\)/g)].at(-1)?.[1];
     return rol !== undefined && rollen.includes(rol) ? `.toStrictEqual([${String(lijst)}, '${n.naam}'])` : geheel;
   });

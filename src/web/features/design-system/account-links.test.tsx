@@ -1,5 +1,4 @@
 import { uiTexts } from '#core/web/copy/ui.ts';
-import { copy } from '#web/copy/ui.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -65,7 +64,7 @@ async function show() {
   return router;
 }
 
-test.each(['Back to accounts', copy.accounts.title])('%s bereikt de bestaande accountbeheerroute', async (name) => {
+test.each(['Back to accounts', 'Accounts'])('%s bereikt de bestaande accountbeheerroute', async (name) => {
   const router = await show();
   const link = screen.getByRole('link', { name });
   expect(link.getAttribute('href')).toBe(accountPaths.accounts);

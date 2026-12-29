@@ -219,12 +219,12 @@ describe('invitation screen', () => {
     expect(screen.getByLabelText(accountTexts.invitation.passwordLabel)).toBeDefined();
     expect(screen.getByLabelText(accountTexts.invitation.repeat)).toBeDefined();
     expect(screen.getByText(accountTexts.invitation.help)).toBeDefined();
-    expect(own.buttons).toStrictEqual([label, label, accountTexts.invitation.title]);
+    expect(own.buttons).toStrictEqual([label, label, accountTexts.invitation.submit]);
     expect(own.titles).toStrictEqual([label, label, null]);
     expect(kit.buttons).toStrictEqual([
       accountTexts.login.visibilityLabel,
       accountTexts.login.visibilityLabel,
-      accountTexts.invitation.title,
+      accountTexts.invitation.submit,
     ]);
     // Nothing else differs from the screen with the kit texts: the first match of the title is the heading.
     expect(own.text).toBe(

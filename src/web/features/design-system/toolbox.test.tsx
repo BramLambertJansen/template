@@ -35,14 +35,14 @@ function setup(entry: string) {
 }
 
 const TABS = [
-  copy.schillen.voorbeeld.basis,
-  copy.schillen.voorbeeld.acties,
-  copy.schillen.voorbeeld.formulieren,
-  copy.schillen.voorbeeld.meldingen,
+  'Basics',
+  'Actions',
+  'Forms',
+  'Notices and status',
   'Data display',
-  copy.schillen.voorbeeld.layout,
-  copy.schillen.voorbeeld.schillen,
-  copy.schillen.voorbeeld.patronen,
+  'Navigation and layout',
+  'Shells',
+  'Patterns',
   // The tab for the examples of the app, last and only when there is one.
   ...(appExamples.length > 0 ? ['Own components'] : []),
 ];
@@ -99,7 +99,7 @@ describe('designsystem-toolbox/AC-2: tabblad uit de zoekparameter vak', () => {
   test('designsystem-toolbox/AC-2: ?vak=formulieren maakt Formulieren actief en verbergt de andere panelen', async () => {
     setup('/?vak=formulieren');
     expect(await screen.findByRole('region', { name: 'Form: states' })).toBeTruthy();
-    expect(selectedTab()).toBe(copy.schillen.voorbeeld.formulieren);
+    expect(selectedTab()).toBe('Forms');
     const tablist = screen.getByRole('tablist', { name: 'Components by kind' });
     const panels = within(tablist)
       .getAllByRole('tab')
@@ -117,18 +117,18 @@ describe('designsystem-toolbox/AC-2: tabblad uit de zoekparameter vak', () => {
   test.each(['/?vak=onzin', '/'])('designsystem-toolbox/AC-2: %s selecteert Basis', async (entry) => {
     setup(entry);
     expect(await screen.findByRole('region', { name: 'Tokens' })).toBeTruthy();
-    expect(selectedTab()).toBe(copy.schillen.voorbeeld.basis);
+    expect(selectedTab()).toBe('Basics');
     expect(screen.queryByRole('region', { name: 'Form: states' })).toBeNull();
   });
 
   test('designsystem-toolbox/AC-2: een ander tabblad kiezen zet vak in de URL', async () => {
     const router = setup('/');
     await screen.findByRole('tablist', { name: 'Components by kind' });
-    fireEvent.click(screen.getByRole('tab', { name: copy.schillen.voorbeeld.acties }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Actions' }));
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({ vak: 'acties' });
     });
-    expect(selectedTab()).toBe(copy.schillen.voorbeeld.acties);
+    expect(selectedTab()).toBe('Actions');
     expect(screen.getByRole('region', { name: 'Button' })).toBeTruthy();
   });
 });
@@ -141,7 +141,7 @@ describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbe
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({ q: 'Combobox' });
     });
-    expect(selectedTab()).toBe(copy.schillen.voorbeeld.basis);
+    expect(selectedTab()).toBe('Basics');
     const historyBefore = router.history.length;
 
     const show = screen.getByRole('button', { name: 'Show Combobox' });
@@ -150,7 +150,7 @@ describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbe
     fireEvent.click(show);
 
     await waitFor(() => {
-      expect(selectedTab()).toBe(copy.schillen.voorbeeld.formulieren);
+      expect(selectedTab()).toBe('Forms');
     });
     await waitFor(() => {
       expect(document.activeElement?.id).toBe(targetId);
@@ -164,14 +164,14 @@ describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbe
     // Going back in the browser restores the previous tab (spec: Focus en toetsenbord).
     router.history.back();
     await waitFor(() => {
-      expect(selectedTab()).toBe(copy.schillen.voorbeeld.basis);
+      expect(selectedTab()).toBe('Basics');
     });
   });
 
   test('designsystem-toolbox/AC-3: Toon TokenSwatch zonder vak in de URL zet vak=basis als nieuwe stap en focust', async () => {
     const router = setup('/?q=TokenSwatch');
     await screen.findByRole('tablist', { name: 'Components by kind' });
-    expect(selectedTab()).toBe(copy.schillen.voorbeeld.basis);
+    expect(selectedTab()).toBe('Basics');
     const historyBefore = router.history.length;
 
     const show = screen.getByRole('button', { name: 'Show TokenSwatch' });

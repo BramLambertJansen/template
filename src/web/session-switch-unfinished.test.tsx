@@ -78,7 +78,7 @@ async function show(path: string) {
 }
 
 async function expectSignIn(tab: Awaited<ReturnType<typeof show>>) {
-  await screen.findByRole('button', { name: copy.login.title });
+  await screen.findByRole('button', { name: copy.login.submit });
   await waitFor(() => {
     expect(tab.router.state.location.href).toBe(`${accountPaths.login}?sessie=verlopen`);
   });

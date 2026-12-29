@@ -90,7 +90,7 @@ async function expectSignIn(tab: Awaited<ReturnType<typeof showTypedForm>>) {
   await waitFor(() => {
     expect(tab.router.state.location.pathname).toBe(accountPaths.login);
   });
-  expect(await screen.findByLabelText(copy.invitation.passwordLabel)).toBeDefined();
+  expect(await screen.findByLabelText(copy.login.passwordLabel)).toBeDefined();
   expect(screen.queryByDisplayValue('Half getypt')).toBeNull();
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(tab.router.state.location.search).toEqual({ redirect: FORM_PAGE, sessie: 'verlopen' });

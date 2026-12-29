@@ -15,6 +15,7 @@ import {
   plan,
   routeTree,
 } from '../../scripts/kit/new-resource.mjs';
+import { expectAbsent } from '../support/absence.ts';
 
 // pnpm new:resource (ADR 0047): name, phases, roles, refusing without writing, gate changes that can be set with Edit,
 // the route tree without Vite and the file plan in docs/gouden-pad.md. That the output passes the fast checks of the starter is proven by
@@ -48,6 +49,9 @@ function kopie(spec: string | null): string {
 const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n';
 
 // The lines of the menu test that name the new menu item.
+// The menu test names the link literally or from the texts of the app.
+const DASHBOARD = /'Dashboard'|copy\.nav\.dashboard/;
+
 function menuRegels(tekst: string | undefined): string[] {
   return (tekst ?? '').split('\n').filter((regel) => regel.includes("'kit-probe-invoices'"));
 }
@@ -232,7 +236,9 @@ describe('plan', () => {
     expect(inhoud('src/api/app.ts')?.inhoud).toMatch(/kitProbeInvoicesDeleteRoute,?\s*\] as const;/);
     expect(na['src/shared/permissions.test.ts']).toContain("'kit-probe-invoices:read': ['user'],");
     // Only the expectation of the user gets the menu item; that of the admin (with Dashboard) stays the same.
-    expect(menuRegels(na['src/web/routes.test.tsx'])).toStrictEqual([expect.not.stringContaining("'Dashboard'")]);
+    const menu = menuRegels(na['src/web/routes.test.tsx']);
+    expect(menu).toHaveLength(1);
+    expectAbsent(menu.join('\n'), DASHBOARD, { recognizes: ["'Dashboard'", 'copy.nav.dashboard'] });
   });
 
   test('the file plan: permissions.ts and app.ts are under gewijzigd, not under gates', () => {
@@ -249,7 +255,7 @@ describe('plan', () => {
     if (wijziging === undefined) throw new Error('no change of the menu test');
 
     const na = pasToe(readFileSync(path.join(root, wijziging.pad), 'utf8'), wijziging);
-    expect(menuRegels(na)).toStrictEqual([expect.stringContaining("'Dashboard'")]);
+    expect(menuRegels(na)).toStrictEqual([expect.stringMatching(DASHBOARD)]);
   });
 
   test('an unchanged file: gate changes unchanged, the plan writes nothing in the directory', async () => {

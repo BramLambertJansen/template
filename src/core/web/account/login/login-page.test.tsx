@@ -179,15 +179,15 @@ const submit = () => {
 };
 
 async function signIn(): Promise<void> {
-  await field(accountTexts.accounts.email);
-  type(accountTexts.accounts.email, EMAIL);
-  type(accountTexts.invitation.passwordLabel, PASSWORD);
+  await field(accountTexts.login.email);
+  type(accountTexts.login.email, EMAIL);
+  type(accountTexts.login.passwordLabel, PASSWORD);
   submit();
 }
 
 async function giveCode(): Promise<void> {
-  await field('Code');
-  type('Code', '123456');
+  await field(accountTexts.totp.code);
+  type(accountTexts.totp.code, '123456');
   submit();
 }
 
@@ -209,8 +209,8 @@ async function toRecoveryCodes(): Promise<void> {
 }
 
 async function formWithoutNotice(): Promise<void> {
-  await field(accountTexts.accounts.email);
-  expect(screen.getByLabelText(accountTexts.invitation.passwordLabel)).toBeDefined();
+  await field(accountTexts.login.email);
+  expect(screen.getByLabelText(accountTexts.login.passwordLabel)).toBeDefined();
   expect(heading()).toBe(accountTexts.login.title);
   for (const notice of NOTICES) expect(screen.queryByText(notice)).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
@@ -254,7 +254,7 @@ describe('login screen: notices and a failing /me', () => {
   ])('account-module/AC-80: %s shows one notice above the form', async (search, expected) => {
     show(search);
 
-    const email = await field(accountTexts.accounts.email);
+    const email = await field(accountTexts.login.email);
     expect(NOTICES.filter((notice) => screen.queryByText(notice) !== null)).toStrictEqual([expected]);
     expect(screen.getByText(expected).compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
@@ -273,7 +273,7 @@ describe('login screen: notices and a failing /me', () => {
     server.on(ME, me('user'));
     const { router } = show('?sessie=verlopen', server);
 
-    await field(accountTexts.accounts.email);
+    await field(accountTexts.login.email);
     expect(server.count(ME)).toBe(0);
 
     await signIn();
@@ -308,7 +308,7 @@ describe('login screen: notices and a failing /me', () => {
 
     await alertText(INTERNAL);
     expect(heading()).toBe(accountTexts.login.title);
-    expect(screen.getByLabelText(accountTexts.accounts.email)).toBeDefined();
+    expect(screen.getByLabelText(accountTexts.login.email)).toBeDefined();
     expect(server.count(SIGN_IN)).toBe(1);
     expect(server.count(ENABLE)).toBe(0);
   });
@@ -346,14 +346,14 @@ describe('login screen: the second step', () => {
     press(accountTexts.totp.useBackupCode);
 
     await titled(accountTexts.backupCode.title);
-    expect(document.activeElement).toBe(screen.getByLabelText(accountTexts.backupCode.title));
-    expect(screen.queryByLabelText('Code')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText(accountTexts.backupCode.code));
+    expect(screen.queryByLabelText(accountTexts.totp.code)).toBeNull();
 
     press(accountTexts.backupCode.useTotp);
 
     await titled(accountTexts.totp.title);
-    expect(document.activeElement).toBe(screen.getByLabelText('Code'));
-    expect(screen.queryByLabelText(accountTexts.backupCode.title)).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText(accountTexts.totp.code));
+    expect(screen.queryByLabelText(accountTexts.backupCode.code)).toBeNull();
     expect(server.log).toStrictEqual(requests);
   });
 

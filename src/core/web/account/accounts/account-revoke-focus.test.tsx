@@ -103,7 +103,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
       expect(screen.queryByText('anna@example.test')).toBeNull();
     });
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Accounts' }));
+      expect(document.activeElement).toBe(screen.getByRole('region', { name: accountTexts.accounts.title }));
     });
   });
 
@@ -114,7 +114,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
     });
-    expect(screen.queryByRole('region', { name: 'Accounts' })).toBeNull();
+    expect(screen.queryByRole('region', { name: accountTexts.accounts.title })).toBeNull();
   });
 
   test('accounts/AC-15: de refetch faalt en de rij blijft: de focus verschuift niet naar de region', async () => {
@@ -131,7 +131,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     });
     // AsyncView shows the error above the table; the row is still in the cached data, so the focus stays.
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0);
-    expect(document.activeElement).not.toBe(screen.getByRole('region', { name: 'Accounts' }));
+    expect(document.activeElement).not.toBe(screen.getByRole('region', { name: accountTexts.accounts.title }));
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
   }, 15_000);
 
@@ -150,7 +150,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
       expect(state?.isInvalidated === false && state.fetchStatus === 'idle').toBe(true);
     });
     expect(screen.getByText('anna@example.test')).toBeDefined();
-    const region = screen.getByRole('region', { name: 'Accounts' });
+    const region = screen.getByRole('region', { name: accountTexts.accounts.title });
     expect(document.activeElement).not.toBe(region);
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
   });

@@ -52,8 +52,8 @@ describe('the profile menu (spec eigen-account)', () => {
     // Radix opens the menu on keyboard or pointer, not on a bare click.
     fireEvent.keyDown(await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') }), { key: 'Enter' });
     const items = await screen.findAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toStrictEqual([copy.account.title, copy.idleSignOut.signOut]);
-    fireEvent.click(screen.getByRole('menuitem', { name: copy.account.title }));
+    expect(items.map((item) => item.textContent)).toStrictEqual([copy.menu.account, copy.menu.logout]);
+    fireEvent.click(screen.getByRole('menuitem', { name: copy.menu.account }));
 
     expect(await screen.findByRole('heading', { level: 1, name: copy.account.title })).toBeTruthy();
     expect(router.state.location.pathname).toBe(accountPaths.account);
@@ -62,7 +62,7 @@ describe('the profile menu (spec eigen-account)', () => {
   test('AC-2: a saved name gives new initials in the profile menu', async () => {
     show(accountPaths.account, 'Anna de Vries');
 
-    fireEvent.change(await screen.findByRole('textbox', { name: copy.accounts.name }), {
+    fireEvent.change(await screen.findByRole('textbox', { name: copy.account.name.label }), {
       target: { value: 'Nieuwe Naam' },
     });
     fireEvent.click(screen.getByRole('button', { name: copy.account.name.submit }));

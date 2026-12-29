@@ -146,7 +146,7 @@ const submit = () => {
 };
 const passwordForm = () =>
   waitFor(() => {
-    expect(screen.queryByLabelText(accountTexts.accounts.email)).not.toBeNull();
+    expect(screen.queryByLabelText(accountTexts.login.email)).not.toBeNull();
   });
 
 function tick(): void {
@@ -159,8 +159,8 @@ function tick(): void {
 async function signIn(options: { readonly ticked: boolean }): Promise<void> {
   await passwordForm();
   if (options.ticked) tick();
-  type(accountTexts.accounts.email, EMAIL);
-  type(accountTexts.invitation.passwordLabel, PASSWORD);
+  type(accountTexts.login.email, EMAIL);
+  type(accountTexts.login.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -238,7 +238,7 @@ describe('the sign-in screen', () => {
     await signIn({ ticked: true });
     await titled(accountTexts.totp.title);
 
-    await giveCode('Code', '123456');
+    await giveCode(accountTexts.totp.code, '123456');
 
     expect(await sent(server, VERIFY)).toMatchObject({ code: '123456', staySignedIn: true });
   });
@@ -250,7 +250,7 @@ describe('the sign-in screen', () => {
     fireEvent.click(screen.getByRole('button', { name: accountTexts.totp.useBackupCode }));
     await titled(accountTexts.backupCode.title);
 
-    await giveCode(accountTexts.backupCode.title, 'aaaaa-11111');
+    await giveCode(accountTexts.backupCode.code, 'aaaaa-11111');
 
     expect(await sent(server, RECOVER)).toMatchObject({ code: 'aaaaa-11111', staySignedIn: true });
   });
@@ -261,7 +261,7 @@ describe('the sign-in screen', () => {
     show(server);
     await signIn({ ticked: true });
     await titled(accountTexts.totp.title);
-    await giveCode('Code', '123456');
+    await giveCode(accountTexts.totp.code, '123456');
     await passwordForm();
     expect(screen.getByText(accountTexts.login.sessionExpired)).toBeDefined();
 
@@ -271,7 +271,7 @@ describe('the sign-in screen', () => {
     expect(Object.keys(await sent(server, SIGN_IN, 2))).not.toContain('staySignedIn');
     // The choice of the first attempt is gone for the code too.
     await titled(accountTexts.totp.title);
-    await giveCode('Code', '654321');
+    await giveCode(accountTexts.totp.code, '654321');
     const code = await sent(server, VERIFY, 2);
     expect(code).toMatchObject({ code: '654321' });
     expect(Object.keys(code)).not.toContain('staySignedIn');

@@ -1,9 +1,8 @@
-import { accountTextSets } from '../../src/core/web/copy/account.ts';
 import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
-import { Browser, uniqueEmail } from '../auth/harness.ts';
+import { APP_ORIGIN, Browser, uniqueEmail } from '../auth/harness.ts';
 import { expectAbsent } from '../support/absence.ts';
 import {
   confirmTokenFrom,
@@ -96,11 +95,7 @@ describe('GET /api/me/sessions', () => {
 
     const devices = (await listSessions(bare)).map((item) => item.device).sort();
 
-    expect(devices).toStrictEqual([
-      'Firefox op Windows',
-      accountTextSets.nl.account.sessions.unknownDevice,
-      accountTextSets.nl.account.sessions.unknownDevice,
-    ]);
+    expect(devices).toStrictEqual(['Firefox op Windows', 'Onbekend apparaat', 'Onbekend apparaat']);
   });
 
   test('a session older than 7 days is not in the list', async () => {
@@ -291,7 +286,8 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect((await browser.get('/api/me')).status).toBe(200);
     const notice = await waitForMail(email, SUBJECT_CHANGED);
     expect(notice.text).toContain(nieuw);
-    expect(notice.text).toContain(mailTexts.emailChanged.intro('', nieuw).split('. ')[1]);
+    // No app name in this Better Auth, so the mail names the host of the origin.
+    expect(notice.text).toContain(mailTexts.emailChanged.intro(new URL(APP_ORIGIN).hostname, nieuw));
   });
 
   test('after step 2 the address is verified (emailVerified)', async () => {

@@ -70,9 +70,11 @@ function show() {
 test('de uitnodigdialoog is tijdens het versturen niet te sluiten; na een fout wel', async () => {
   const api = show();
   fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.invite }));
-  const dialog = await screen.findByRole('dialog', { name: accountTexts.accounts.invite });
-  fireEvent.change(within(dialog).getByLabelText(accountTexts.accounts.name), { target: { value: 'Nieuw' } });
-  fireEvent.change(within(dialog).getByLabelText(accountTexts.accounts.email), { target: { value: 'nieuw@x.test' } });
+  const dialog = await screen.findByRole('dialog', { name: accountTexts.inviteDialog.title });
+  fireEvent.change(within(dialog).getByLabelText(accountTexts.inviteDialog.name), { target: { value: 'Nieuw' } });
+  fireEvent.change(within(dialog).getByLabelText(accountTexts.inviteDialog.email), {
+    target: { value: 'nieuw@x.test' },
+  });
   fireEvent.click(within(dialog).getByRole('button', { name: accountTexts.inviteDialog.submit }));
 
   const cancel = within(dialog).getByRole('button', { name: accountTexts.inviteDialog.cancel });

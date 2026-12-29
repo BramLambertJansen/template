@@ -2,7 +2,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { uiTexts } from '../copy/ui.ts';
-import { accountTexts } from '../copy/account.ts';
+import { accountTexts, accountTextSets } from '../copy/account.ts';
 import { coreErrorTexts } from '../copy/errors.ts';
 import {
   advance,
@@ -97,7 +97,9 @@ describe('the warning', () => {
 
     const dialog = screen.getByRole('alertdialog', { name: texts.title });
     expect(within(dialog).getByText(texts.description('13:30'))).toBeDefined();
-    expect(texts.description('13:30')).toBe(accountTexts.idleSignOut.description('13:30'));
+    expect(accountTextSets.nl.idleSignOut.description('13:30')).toBe(
+      'Je wordt om 13:30 automatisch uitgelogd, omdat je een tijd niets hebt gedaan. Wat je nog niet hebt opgeslagen, gaat dan verloren.',
+    );
     expect(within(dialog).getByRole('button', { name: accountTexts.idleSignOut.signOut })).toBeDefined();
     expect(within(dialog).getByRole('button', { name: uiTexts.close })).toBeDefined();
     expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: accountTexts.idleSignOut.stay }));

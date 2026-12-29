@@ -55,4 +55,14 @@ describe('coreErrorTexts', () => {
 
     expect(texts[code]).toBe(text);
   });
+
+  test.each([
+    ['UPSTREAM_INVALID', 'Een externe dienst gaf een onverwacht antwoord. Probeer het later opnieuw.'],
+    ['UPSTREAM_UNAVAILABLE', 'Een externe dienst is nu niet bereikbaar. Probeer het later opnieuw.'],
+    ['UPSTREAM_TIMEOUT', 'Een externe dienst reageerde niet op tijd. Probeer het later opnieuw.'],
+  ])('uitgaande-client/AC-16: %s has its text', (code, text) => {
+    const texts: Readonly<Record<string, string>> = coreErrorTextSets.nl;
+
+    expect(texts[code]).toBe(text);
+  });
 });

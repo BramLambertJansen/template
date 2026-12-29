@@ -1,4 +1,5 @@
 import { accountTexts } from '../../copy/account.ts';
+import { uiTexts } from '../../copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
@@ -105,8 +106,8 @@ test('Blokkeren: de fout blijft zichtbaar als de rij door het filter verdwijnt; 
 
   const dialog = screen.getByRole('alertdialog');
   expect(await within(dialog).findByText(errorTexts.INTERNAL_ERROR)).toBeDefined();
-  fireEvent.click(within(dialog).getByRole('button', { name: accountTexts.inviteDialog.cancel }));
-  await focused('region', 'Accounts');
+  fireEvent.click(within(dialog).getByRole('button', { name: uiTexts.cancel }));
+  await focused('region', accountTexts.accounts.title);
 });
 
 for (const item of [accountTexts.accounts.block, accountTexts.accounts.deactivate]) {
@@ -114,7 +115,7 @@ for (const item of [accountTexts.accounts.block, accountTexts.accounts.deactivat
     await show([ANNA, BERT], [BERT]);
     await confirm(item);
     await rowGone();
-    await focused('region', 'Accounts');
+    await focused('region', accountTexts.accounts.title);
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 }
@@ -137,7 +138,7 @@ test('deblokkeren dat de rij laat verdwijnen zet de focus op de region "Accounts
   await show([account('a-1', 'Anna', true), BERT], [BERT]);
   await choose(accountTexts.accounts.unblock);
   await rowGone();
-  await focused('region', 'Accounts');
+  await focused('region', accountTexts.accounts.title);
 });
 
 test('activeren dat de laatste rij laat verdwijnen zet de focus op "Account uitnodigen"', async () => {

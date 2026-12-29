@@ -151,7 +151,7 @@ No new component and no visual change. Design of the sets:
    component without a provider through `uiTexts`, the default of core. In an app with `'nl'` those last two differ, so the
    tests stay green in three states: core and app both Dutch, both English, and core English with the app Dutch. A test
    whose subject is the text or the format itself names its set or locale (`coreErrorTextSets.nl`, `createFormat('nl-NL')`)
-   and keeps its literals.
+   and keeps its literals. A wording that a spec quotes stays pinned that way, in a copy test next to its set.
 9. **Design-system catalog** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
    developer page, not app UI; it becomes English in deel B2 and is not part of a language set (OV-1).
    Older specs quote Dutch texts of this page, some as "literal texts" (among others `csv-export`, `design-system`,
@@ -218,7 +218,8 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   count): template tests take visible text from the set of `APP_LANGUAGE` or select by role or structure. Two exceptions: a
   text that the design-system catalog itself writes out (it is English in every app, point 9) in a test of that page, and
   the test files whose subject is one named set or locale, on a list in the test with the reason per file. The scan
-  stays in the template, because an app may write its own texts out in its own tests. Toets:
+  stays in the template, because an app may write its own texts out in its own tests. It reads string literals; a text in
+  a regular expression, in JSX or built by a text function is for the review. Toets:
   `test/starter/test-language.test.ts`
 - **ui-language/AC-11** — `check:language` skips the Dutch set files (the `*.nl.ts` of point 2, listed by path in
   `EXCEPTIONS`, `scripts/kit/check-language.mjs:26`) and counts the English ones. Toets:
@@ -258,8 +259,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   path and follow the split, just as strict (R-TEST-02): `test/rails/new-resource-kit-texts.test.ts` copies the language
   files too, and `test/scripts/helpers/e2e-app-content.ts` counts the `.en` and `.nl` files of `account` and `errors` as
   texts an app can override.
-- Deel D1 also moves the tests that read `uiTexts` through the app to `uiTextSets[APP_LANGUAGE]` (ten files in `e2e/`,
-  `src/web/features/layout/twee-schillen.test.tsx`), so that an app with `'nl'` stays green.
+- Deel D1 also moves the tests that read `uiTexts` through the app to `uiTextSets[APP_LANGUAGE]` (ten files in `e2e/`), so that an app with `'nl'` stays green.
 - The catalog files that import `uiTexts` (`component-tokens-examples.tsx`, `theme-picker.tsx`,
   `ui-basics-examples.tsx`) move to `useUiTexts()` in deel A; `theme-picker.tsx` passes the texts to `themeOptions`.
 - `relatieve-tijd` and `docs/ui-relative-time.md` name one fixed `nl-NL`; deel A makes that "the locale of the provider".
@@ -283,6 +283,8 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   proof that the restructure changes no text, except the tests of the catalog, which follow its English text in deel B2; AC-1 to AC-4 and AC-12 to AC-14 come with deel A, AC-6 with deel B1, AC-5 with deel C.
 - Deel D1: move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8) and add AC-10; the unit
   tests are run in the three states of point 8 (a step in the PR), the e2e suite is green in Dutch.
+  The two tests in an auth path that pin the Dutch mails (`src/core/api/auth/options-reset.test.ts`,
+  `test/auth/eenmalig.int.test.ts`) move in an ultra PR of their own before deel D2.
 - Deel D2: switch to `'en'` and add AC-7 to AC-9 and AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).
 - `pnpm typecheck` proves point 3; `pnpm gate:fast` and `pnpm gate:slow` per part; evidence `pnpm pr:verify <nr>`.

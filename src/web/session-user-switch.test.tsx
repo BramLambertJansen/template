@@ -57,7 +57,7 @@ async function show(path: string, first: typeof ANNA) {
 }
 
 async function typeName() {
-  const naam = await screen.findByRole<HTMLInputElement>('textbox', { name: copy.accounts.name });
+  const naam = await screen.findByRole<HTMLInputElement>('textbox', { name: copy.account.name.label });
   fireEvent.change(naam, { target: { value: 'Half getypt' } });
   return naam;
 }
@@ -76,7 +76,7 @@ test('een ander id wist de gecachete gegevens en het getypte formulier', async (
   await tab.become({ ...ANNA, id: 'u2', name: 'Bert' });
 
   await waitFor(() => {
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: copy.accounts.name }).value).toBe('Bert');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: copy.account.name.label }).value).toBe('Bert');
   });
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toBeUndefined();
   expect(tab.queryClient.getMutationCache().getAll()).toHaveLength(0);
@@ -90,7 +90,7 @@ test('hetzelfde id (naam gewijzigd) wist niets', async () => {
   await tab.become({ ...ANNA, name: 'Anna de Vries' });
 
   await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') });
-  expect(screen.getByRole('textbox', { name: copy.accounts.name })).toBe(naam);
+  expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(naam);
   expect(naam.value).toBe('Half getypt');
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toStrictEqual({ private: 'Anna' });
 });

@@ -81,7 +81,7 @@ test('An error message on screen disappears when the tab leaves for the sign-in 
 
     await tab.become(status, { code, requestId: 'r1' });
 
-    await screen.findByRole('button', { name: copy.login.title });
+    await screen.findByRole('button', { name: copy.login.submit });
     await messageGone();
     cleanup();
   }

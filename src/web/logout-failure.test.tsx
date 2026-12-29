@@ -45,7 +45,7 @@ async function logOut(signOutStatus: number) {
     </ErrorTextsProvider>,
   );
   fireEvent.keyDown(await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') }), { key: 'Enter' });
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.idleSignOut.signOut }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.menu.logout }));
   return { router, queryClient };
 }
 
@@ -55,7 +55,7 @@ test('een mislukte uitlog toont de fout en laat de pagina en de cache staan', as
   expect((await screen.findByRole('alert')).textContent).toContain(errorTexts.INTERNAL_ERROR);
   expect(router.state.location.pathname).toBe(accountPaths.account);
   expect(queryClient.getQueryData(meQuery.queryKey)?.id).toBe('u1');
-  expect(screen.getByRole('textbox', { name: copy.accounts.name })).toBeDefined();
+  expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBeDefined();
 });
 
 test('een geslaagde uitlog gaat naar /login en wist de cache', async () => {

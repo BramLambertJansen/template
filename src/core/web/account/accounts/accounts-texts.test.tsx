@@ -103,7 +103,7 @@ describe('account list texts', () => {
       accountTexts.accounts.name,
       accountTexts.accounts.email,
       accountTexts.accounts.role,
-      'Status',
+      accountTexts.accounts.status,
       accountTexts.accounts.lastLogin,
       accountTexts.accounts.actions,
     ]);
@@ -119,9 +119,10 @@ describe('account list texts', () => {
       expect(own.text).toContain(part);
     }
     // Nothing else differs from the screen with the kit texts.
-    expect(kit.text).toContain('Accounts');
-    expect(own.text).toBe(kit.text.replaceAll('Accounts', 'Teamleden'));
-    expect(own.labels).toStrictEqual(kit.labels.map((label) => label?.replaceAll('Accounts', 'Teamleden') ?? null));
+    const { title } = accountTexts.accounts;
+    expect(kit.text).toContain(title);
+    expect(own.text).toBe(kit.text.replaceAll(title, 'Teamleden'));
+    expect(own.labels).toStrictEqual(kit.labels.map((label) => label?.replaceAll(title, 'Teamleden') ?? null));
   });
 
   test('account-module/AC-14: the role filter and the invite form offer an own role under its name', async () => {
@@ -138,7 +139,7 @@ describe('account list texts', () => {
       'Planning',
     ]);
     fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.invite }));
-    expect(options(accountTexts.accounts.role, await screen.findByRole('dialog'))).toStrictEqual([
+    expect(options(accountTexts.inviteDialog.role, await screen.findByRole('dialog'))).toStrictEqual([
       'Gewoon',
       'Beheer',
       'Planning',

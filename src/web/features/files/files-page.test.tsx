@@ -89,15 +89,15 @@ async function rowOf(name: string) {
 
 test('web-kit-correctheid/AC-7: een mislukte verwijdering staat in de dialoog; bij een ander bestand is die fout weg', async () => {
   show();
-  (await rowOf('offerte.pdf')).getByRole('button', { name: copy.accounts.delete }).click();
+  (await rowOf('offerte.pdf')).getByRole('button', { name: copy.files.delete }).click();
   const dialog = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
-  fireEvent.click(within(dialog).getByRole('button', { name: copy.accounts.delete }));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.files.delete }));
 
   expect(await within(dialog).findByText('req-del')).toBeTruthy();
   expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
 
   fireEvent.click(within(dialog).getByRole('button', { name: uiTexts.cancel }));
-  (await rowOf('factuur.pdf')).getByRole('button', { name: copy.accounts.delete }).click();
+  (await rowOf('factuur.pdf')).getByRole('button', { name: copy.files.delete }).click();
   const again = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
   expect(within(again).queryByText(errorTexts.INTERNAL_ERROR)).toBeNull();
   expect(within(again).queryByText('req-del')).toBeNull();
@@ -106,7 +106,7 @@ test('web-kit-correctheid/AC-7: een mislukte verwijdering staat in de dialoog; b
 test('web-kit-correctheid/AC-8: een mislukte "Meer laden" laat de tabel staan; opnieuw proberen haalt alleen de volgende pagina', async () => {
   const calls = show({ failNextPage: true });
   await rowOf('offerte.pdf');
-  fireEvent.click(screen.getByRole('button', { name: copy.accounts.more }));
+  fireEvent.click(screen.getByRole('button', { name: copy.files.more }));
 
   expect(await screen.findByText('req-page')).toBeTruthy();
   expect(screen.getByText('offerte.pdf')).toBeTruthy();

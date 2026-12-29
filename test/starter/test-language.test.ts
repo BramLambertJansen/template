@@ -26,7 +26,12 @@ const OPENS_CATALOGUE = [/^\/design-system(?:$|\?)/, /\/design-system\.ts$/];
 const NAMED_SUBJECT: Readonly<Record<string, string>> = {
   'src/core/api/auth/user-agent.test.ts': 'core writes a fixed Dutch device name, not a text of a set',
   'src/core/api/account/invitation-mail.test.ts': 'the Dutch invitation mail, sent with the set named',
-  'src/core/api/auth/options-reset.test.ts': 'the Dutch reset mail, sent with the set named',
+  'src/core/api/auth/options-reset.test.ts': 'an auth path: named in its own pull request before deel D2',
+  'src/core/api/mail/texts.test.ts': 'the Dutch subjects of the e-mail change mails, with the set named',
+  'src/core/shared/account/validation-texts.test.ts': 'the Dutch messages the specs quote, with the set named',
+  'test/auth/eenmalig.int.test.ts': 'an auth path: moves in its own pull request before deel D2',
+  'test/api/eigen-account-deel2.int.test.ts': 'core writes a fixed Dutch device name, not a text of a set',
+  'test/ui/bundle.test.ts': 'texts that may not be in the bundle, in both languages',
   'src/core/api/mail/layout.test.ts': 'the Dutch mail layout, rendered with the set named',
   'test/rails/new-resource-language.test.ts': 'what the generator writes for each named language',
   'test/rails/new-resource-lijst.test.ts': 'what the generator writes into the copy of a Dutch app',
@@ -92,9 +97,13 @@ function catalogueTexts(): Set<string> {
 }
 
 test('ui-language/AC-10: no test of the template writes out a text of a language set', () => {
-  const scanned = files(['src/**/*.test.ts', 'src/**/*.test.tsx', 'test/**/*.test.ts', 'e2e/**/*.ts']).filter(
-    (file) => !file.startsWith('src/core/web/copy/') && !file.startsWith('src/web/copy/'),
-  );
+  const scanned = files([
+    'src/**/*.test.ts',
+    'src/**/*.test.tsx',
+    'test/**/*.test.ts',
+    'test/**/*.test.tsx',
+    'e2e/**/*.ts',
+  ]).filter((file) => !file.startsWith('src/core/web/copy/') && !file.startsWith('src/web/copy/'));
   const catalogue = catalogueTexts();
 
   expect(scanned.length).toBeGreaterThan(200);

@@ -75,7 +75,7 @@ describe('routes van de app', () => {
   test('user op /: Home, sidebar met alleen Home, profielmenu rechts (AC-2)', async () => {
     show('/', user);
 
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.nav.home);
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.home.title);
     const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
     // Spec bestandsopslag (files/AC-7): since part B every logged-in user also sees "Bestanden", last in
     // src/web/lib/nav.ts.
@@ -96,8 +96,10 @@ describe('routes van de app', () => {
   test('admin op /admin: Dashboard met de link Accounts, sidebar met Home en Dashboard (AC-3)', async () => {
     show('/admin', admin);
 
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.nav.dashboard);
-    expect(screen.getByRole('link', { name: copy.accounts.title }).getAttribute('href')).toBe(accountPaths.accounts);
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
+    expect(screen.getByRole('link', { name: copy.dashboard.accounts }).getAttribute('href')).toBe(
+      accountPaths.accounts,
+    );
     const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
     expect(
       within(nav ?? document.body)
@@ -110,7 +112,7 @@ describe('routes van de app', () => {
     for (const me of [user, admin]) {
       show('/bestanden', me);
 
-      expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.nav.files);
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.files.title);
       const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
       const link = within(nav ?? document.body).getByRole('link', { name: copy.nav.files });
       expect(link.getAttribute('href')).toBe('/bestanden');
@@ -146,7 +148,7 @@ describe('routes van de app', () => {
   test('al ingelogd op /login: door naar de start van de rol', async () => {
     const router = show(accountPaths.login, admin);
 
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.nav.dashboard);
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
     expect(router.state.location.pathname).toBe('/admin');
   });
 
@@ -226,16 +228,16 @@ describe('/design-system (spec design-system)', () => {
   test('design-system/AC-8: admin op het dashboard: link "Design system" naar /design-system, geen sidebar-item', async () => {
     show('/admin', admin);
 
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.nav.dashboard);
-    expect(screen.getByRole('link', { name: copy.designSystem.title }).getAttribute('href')).toBe('/design-system');
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
+    expect(screen.getByRole('link', { name: copy.dashboard.designSystem }).getAttribute('href')).toBe('/design-system');
     const nav = screen.getAllByRole('navigation', { name: uiTexts.mainMenu })[0];
-    expect(within(nav ?? document.body).queryByRole('link', { name: copy.designSystem.title })).toBeNull();
+    expect(within(nav ?? document.body).queryByRole('link', { name: copy.dashboard.designSystem })).toBeNull();
   });
 
   test('design-system/AC-8: een user ziet nergens een link of sidebar-item "Design system"', async () => {
     show('/', user);
 
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.nav.home);
-    expect(screen.queryByRole('link', { name: copy.designSystem.title })).toBeNull();
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.home.title);
+    expect(screen.queryByRole('link', { name: copy.dashboard.designSystem })).toBeNull();
   });
 });

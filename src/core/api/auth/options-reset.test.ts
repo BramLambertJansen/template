@@ -1,4 +1,3 @@
-import { mailTextSets } from '../mail/texts.ts';
 import type { Pool } from 'pg';
 import { describe, expect, test, vi } from 'vitest';
 import { defineAccountPaths } from '../../shared/account/paths.ts';
@@ -68,8 +67,6 @@ function fixture(options: FixtureOptions = {}): Fixture {
     secret: 'x'.repeat(32),
     sendInvitation,
     appName: 'Voorbeeld',
-    // The subject is the Dutch mail text, so the set is named.
-    mailLanguage: { texts: mailTextSets.nl, locale: 'nl' },
     paths: defineAccountPaths(invitation === undefined ? {} : { invitation }),
     ...(mail ? { sendMail } : {}),
     // This test signs nobody in, so the policy is never asked.

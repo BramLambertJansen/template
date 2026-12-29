@@ -166,9 +166,9 @@ const field = (label: string) =>
   });
 
 async function signIn(): Promise<void> {
-  await field(accountTexts.accounts.email);
-  type(accountTexts.accounts.email, 'bea@example.test');
-  type(accountTexts.invitation.passwordLabel, PASSWORD);
+  await field(accountTexts.login.email);
+  type(accountTexts.login.email, 'bea@example.test');
+  type(accountTexts.login.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -233,7 +233,7 @@ describe('the screens of core with another value for every path', () => {
 
     await signIn();
     await titled(accountTexts.totp.title);
-    await give('Code', '123456');
+    await give(accountTexts.totp.code, '123456');
 
     await lands(router, PATHS.adminHome);
     expect(await screen.findByText('beheerstart')).toBeDefined();
@@ -247,7 +247,7 @@ describe('the screens of core with another value for every path', () => {
     await signIn();
     await titled(accountTexts.totp.title);
     press(accountTexts.totp.useBackupCode);
-    await give(accountTexts.backupCode.title, CODES[0] ?? '');
+    await give(accountTexts.backupCode.code, CODES[0] ?? '');
 
     await lands(router, PATHS.adminHome);
     expect(await screen.findByText('beheerstart')).toBeDefined();
@@ -265,7 +265,7 @@ describe('the screens of core with another value for every path', () => {
 
     await signIn();
     await titled(accountTexts.totpSetup.title);
-    await give('Code', '123456');
+    await give(accountTexts.totp.code, '123456');
 
     await titled(accountTexts.backupCodes.title);
     for (const code of CODES) expect(screen.getByText(code)).toBeDefined();
