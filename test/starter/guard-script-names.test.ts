@@ -34,7 +34,6 @@ const ASKED: readonly (readonly [command: string, run: string, name: string])[] 
   [`timeout 60 ${MERGE} 12`, MERGE, 'pr:merge'],
   [`pnpm exec ${MERGE} 12`, MERGE, 'pr:merge'],
   [`echo 12 | xargs ${MERGE}`, MERGE, 'pr:merge'],
-  ['node scripts/kit/new-resource.mjs invoices', 'node scripts/kit/new-resource.mjs', 'new:resource'],
   ['node scripts/kit/schema-from-ci.mjs', 'node scripts/kit/schema-from-ci.mjs', 'schema:from-ci'],
   ['node scripts/seed.mjs', 'node scripts/seed.mjs', 'db:seed'],
   ['node scripts/admin-create.mjs', 'node scripts/admin-create.mjs', 'admin:create'],
@@ -45,6 +44,11 @@ const ASKED: readonly (readonly [command: string, run: string, name: string])[] 
 describe('a repo script whose pnpm name asks', () => {
   test.each(ASKED)('starter-guard-commands/AC-28: `%s` asks', (command, run, name) => {
     expect(judge(command)).toStrictEqual({ deny: [], ask: [nameText(run, name)] });
+  });
+
+  // Asked until spec guard-fewer-questions, which lets `new:resource` pass in its own form.
+  test('guard-fewer-questions/AC-9: `node scripts/kit/new-resource.mjs invoices` passes by its name', () => {
+    expect(judge('node scripts/kit/new-resource.mjs invoices')).toStrictEqual({ deny: [], ask: [] });
   });
 
   // Spec kit-update-text refuses this one to every agent; the question on its name stays beside that.

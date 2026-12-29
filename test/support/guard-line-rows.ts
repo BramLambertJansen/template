@@ -159,7 +159,6 @@ export const ALLOWED: readonly string[] = [
   'pnpm exec eslint src && git commit -m x',
   'npx prettier --check . && git commit -m x',
   'git ls-files | xargs eslint && git commit -m x',
-  'sed -i s/a/b/ src/a.ts && git commit -m x',
   'touch src/c.ts && git commit -m x',
   'cp a.ts src && git commit -m x',
   'git push -u origin feat/x && gh pr create --fill',
@@ -169,6 +168,11 @@ export const ALLOWED: readonly string[] = [
   'NODE_ENV=test; git commit -m x',
   'git commit -m x || cp x lefthook.yml',
   'tsc --noEmit && git commit -m x',
+];
+
+/** Rows that stayed allowed until spec guard-fewer-questions: `sed` in place is refused (#36). */
+export const IN_PLACE: readonly string[] = [
+  'sed -i s/a/b/ src/a.ts && git commit -m x',
   'sed -i -e s/a/b/ src/a.ts && git commit -m x',
 ];
 

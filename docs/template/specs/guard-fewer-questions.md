@@ -119,7 +119,7 @@ No program that newly passes is on the free list. In front of `git commit` or `g
 | `python` | `python with its script in the command: change a file with Edit or Write, read one with cat, sed -n or grep, compute with node and a script under scripts/ (#36)` |
 | A loop | `a loop hides what runs: write the commands out, name all files in one command, or wait with one sleep per call (#36)` |
 | `sort`, `uniq` | `<program> in this form can write a file, start a program or is not known to the guard: confirm` |
-| `prettier --write`, points 4 and 5 | `prettier --write changes <path>, which Edit asks about too: confirm` |
+| `prettier --write`, points 4 and 5 | `prettier --write changes <path>, which Edit asks about too: confirm`; `<path>` from the root of the repository |
 
 Every other question and refusal keeps its text.
 

@@ -46,7 +46,6 @@ const ALLOWED: string[] = [
   `sed --l 5 -n 1p ${M}`,
   `sed -es/i/x/ ${M}`,
   `sed --follow-symlinks -n 1p ${M}`,
-  'sed --in-p s/a/b/ src/a.ts',
   'sed -n 1p a.ts --sandbox',
 ];
 
@@ -78,6 +77,13 @@ describe('options of sed in every form', () => {
 
   test.each(ALLOWED)('starter-guard-commands/AC-37: %s passes', (command) => {
     expect(outcome(command)).toEqual({ deny: [], ask: [] });
+  });
+
+  // Allowed until spec guard-fewer-questions: a change in place is refused with the way on.
+  test('starter-guard-commands/AC-37: sed --in-p s/a/b/ src/a.ts is refused since guard-fewer-questions (#36)', () => {
+    expect(outcome('sed --in-p s/a/b/ src/a.ts').deny).toStrictEqual([
+      'sed changes a file from the command line here: use Edit, or Write for the whole file (#36)',
+    ]);
   });
 
   test.each(SCRIPTS_THAT_REACH)('starter-guard-commands/AC-44: %s is refused %s', (command, number) => {
