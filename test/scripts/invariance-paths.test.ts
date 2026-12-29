@@ -461,13 +461,10 @@ const RED: [string, string, Scenario][] = [
   [
     'a whole path in a file that holds the bare new name',
     'src/x.mjs',
-    among(
-      { 'scripts/kit/kooi.mjs': TARGET },
-      edit(
-        'src/x.mjs',
-        ["export const names = ['scripts/kit/kooi.mjs', 'cage.mjs'];"],
-        ["export const names = ['scripts/kit/cage.mjs', 'cage.mjs'];"],
-      ),
+    edit(
+      'src/x.mjs',
+      ["export const names = ['scripts/kit/kooi.mjs', 'cage.mjs'];"],
+      ["export const names = ['scripts/kit/cage.mjs', 'cage.mjs'];"],
     ),
   ],
   [

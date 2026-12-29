@@ -16,8 +16,8 @@ loaded, in a session that started after PR 1 (D5).
 
 Facts, counted on the branch of the phase 7 names (`56d6aad06`); PR 1 counts again at its start:
 
-- 742 files get a new name: 169 of the table in rule 1 and 573 under `test/` (188 of them fixtures). No new name exists already. 1,276 files
-  name one of them.
+- 742 files get a new name: 169 of the table in rule 1 and 573 under `test/` (188 of them fixtures). No new name exists already.
+  1,276 files name one of them.
 - `check:language` still counts 215 Dutch names in code: keys, output fields, names in `.claude/hooks/`, placeholders.
 - 110 specs hold 443 old code names from phase 7.
 - No required check of this repository has a Dutch name (`.claude/decisions.json`), so its ruleset does not change. An app
@@ -27,7 +27,7 @@ Facts, counted on the branch of the phase 7 names (`56d6aad06`); PR 1 counts aga
   reads `.claude/gates.json` and the settings from the anchor.
 - `pnpm kit:update` deletes a `kit` file and a `package.json` script that the new release dropped, and writes the new
   ones. A `seed` file (the app's own from birth) it never deletes: there the old file stays beside the new one.
-- All 741 moves with their references, tried in a scratch clone: git pairs 734 of them, and every check that compares with
+- All 741 moves the list then had, with their references, tried in a scratch clone: git pairs 734 of them, and every check that compares with
   `main` still works. Rule 6 has the four lines and notes that the PR needs.
 
 Decisions, confirmed by the owner with the merge:
@@ -175,7 +175,7 @@ e2e/fixtures/          app-thema-baseline.json > app-theme-baseline.json, ontwer
 ### Rule 2 — files under `test/`
 
 Each part of the path between slashes, up to its first dot, is split at `-` and translated from left to right; at each
-place the longest phrase wins, then the single word. A part that is not in the lists stays. The outcome is the 572 `file`
+place the longest phrase wins, then the single word. A part that is not in the lists stays. The outcome is the 573 `file`
 entries that PR 1 puts in the map; the reviewer reads that list.
 
 ```text
@@ -319,15 +319,16 @@ The closed list; each is a reader outside the commit (D2).
   repository formats the file, it equals the new text. A name may stay. The places:
   - a `file` entry: the whole path, a tail of it that starts after a `/`, and a relative import or link, which must
     resolve to the old file before and to the new file after. A bare file name counts only when every entry with that
-    name gives the same new name.
-    In an ADR or plan only the target of a link;
+    name gives the same new name and the files of all of them have moved. A path or tail keeps its name while the old file stays where it is, and when it is
+    also the end of another file's path. In an ADR or plan only the target of a link;
   - a `pnpm-script` entry: after `pnpm` or `pnpm run`, as a key of `scripts` in a `package.json`, and a name with a `:`
     also as a whole string or code span;
   - a `token` entry (environment variable): the whole word;
   - an `identifier` entry: a code span of a `.md` file under its `scope`.
 
-  In a file whose old text holds both names of an entry (`identifier` excepted), that entry replaces nothing: the doubles of
-  rule 5 change only in a `none` commit. Workflow, job, hook, label and required-check names, keys and values
+  In a file whose old text holds both names of an entry (`identifier` excepted), in any spelling, that entry replaces
+  nothing: the doubles of rule 5 change only in a `none` commit. A bare new name that several entries share holds all of
+  them. Workflow, job, hook, label and required-check names, keys and values
   are always `none`. In PR 2 `.kit/floor.json` changes only in `paths` commits.
 - **The entries come from the merge-base with `origin/main`**, so an entry added in the same branch excuses nothing. PR 1
   has no `paths` commit; PR 2 starts from a `main` that has PR 1, and changes in the map only `state`.
@@ -517,7 +518,7 @@ The owner said yes to OV-1 and OV-5 on 2026-12-29; the others follow the recomme
 - **OV-3** — What stays Dutch for good (D3): addresses that users see, names of specs and ADRs, the privacy register and
   the local metrics directory. Recommendation: agree. Changing an address breaks links in mail and bookmarks; that is a
   product choice, not part of this conversion.
-- **OV-4** — Rename the 572 test and fixture files as well? Recommendation: yes. The tool does it and the proof covers it;
+- **OV-4** — Rename the 573 test and fixture files as well? Recommendation: yes. The tool does it and the proof covers it;
   leaving them out keeps `check:language` from ever being strict.
 - **OV-5** — Remove the stub `.claude/hooks/effect.mjs`, which starts nothing and which no setting names? Recommendation:
   yes. Without that yes it stays and gets the new loader name.
