@@ -238,18 +238,34 @@ test('a table outside public and app is not reported', () => {
   expectMissing({ [ADDED]: sql }, 'app.jobs.id');
 });
 
+test.each(['set local search_path = app', 'set "Search_Path" to app', "set schema 'app'"])(
+  'a table without a schema is not reported after the migration changes search_path: %s',
+  (change) => {
+    const sql = `${UP}create table first_one (id uuid);\n${change};\ncreate table unknown_place (id uuid);\ncreate table public.named (id uuid);\n`;
+    expectMissing({ [ADDED]: sql }, 'public.first_one.id', 'public.named.id');
+    // The next migration starts with the path of the database again.
+    const later = { [ADDED]: `${UP}${change};\n`, [LATER]: `${UP}create table next_one (id uuid);\n` };
+    expectMissing(later, 'public.next_one.id');
+  },
+);
+
 test.each([
-  'set local search_path = app',
-  'set "Search_Path" to app',
-  "set schema 'app'",
-  'reset search_path',
-  'reset all',
-])('a table without a schema is not reported after the migration changes search_path: %s', (change) => {
-  const sql = `${UP}create table first_one (id uuid);\n${change};\ncreate table unknown_place (id uuid);\ncreate table public.named (id uuid);\n`;
-  expectMissing({ [ADDED]: sql }, 'public.first_one.id', 'public.named.id');
-  // The next migration starts with the path of the database again.
-  const later = { [ADDED]: `${UP}${change};\n`, [LATER]: `${UP}create table next_one (id uuid);\n` };
-  expectMissing(later, 'public.next_one.id');
+  'set local search_path = better_auth;\nreset search_path',
+  'set local search_path = better_auth;\nreset all',
+  'set constraints all deferred',
+  "set local lock_timeout = '5s'",
+  'reset lock_timeout',
+])(
+  'a table without a schema counts as public again after a reset, and after a setting that is not the path: %s',
+  (change) => {
+    const sql = `${UP}${change};\ncreate table widgets (id uuid);\n`;
+    expectMissing({ [ADDED]: sql }, 'public.widgets.id');
+  },
+);
+
+test('a reset of another setting does not bring the path back', () => {
+  const sql = `${UP}set local search_path = better_auth;\nreset lock_timeout;\ncreate table widgets (id uuid);\n`;
+  expectGreen(repo({ [ADDED]: sql }));
 });
 
 test.each([
