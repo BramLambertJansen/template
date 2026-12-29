@@ -21,15 +21,38 @@ out what does not work there.
 
 ## Left from the run
 
-From "What got stuck" in PR 17 of `app-starter`, without a place yet. Each becomes a repair or a lesson, or lapses by a decision of the owner.
+The full text is "What got stuck" in [PR 17 of `app-starter`](https://github.com/BramLambertJansen/app-starter/pull/17); on a difference that text counts. What stands
+here has no place yet. Each point becomes a repair or a lesson, or lapses by a decision of the owner.
+
+In the sandbox or the cloud:
 
 - [ ] The deny rule `*secret*` in the settings of the starter also hides files of packages, so 14 of the 15 unit files of the security suite, the integration
-      files and `playwright --list` do not load in the sandbox
-- [ ] `pnpm lint` stops in the sandbox in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
-- [ ] `git diff --stat` fails in the sandbox on `.env.example` ("unsupported file type")
+      files and `playwright --list` do not load
+- [ ] `pnpm lint` stops in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
+- [ ] `git diff --stat` fails on `.env.example` ("unsupported file type")
+- [ ] `pnpm test:db` without Docker blames a slow or unreachable registry
+- [ ] `node scripts/kit/kooi.mjs`: bubblewrap does not start, so its tests are skipped
+- [ ] `git -C <path> commit` cannot sign, and `gh api` inside a compound command gives 401
+- [ ] The guard refuses saving a memory
+- [ ] `check:kit` is red on every feature PR in the starter repository and says to close it. By design, and only there: an app is compared with its release
+
+Texts and steps that contradict each other or lack something:
+
 - [ ] `starter/AGENTS.md` says to commit before the review, step 7 of the skill `spec` has the review before the commit
 - [ ] The pre-push hook runs all unit tests, so red tests that ultra asks for first cannot be pushed
 - [ ] The skill `security-review` wants an audit action per route, and the example feature has none
+- [ ] The text of the tester names `beginTestDb` and `asUser`, the example tests use real accounts
+- [ ] The spec had no signatures for the query hooks, so tester and developer had to agree on them afterwards
+- [ ] The commit trailer names the model of the main session, also for work of another model
+- [ ] The reviewer and the readers used up their calls and left parts unread; the architect took 81 calls where its text says at most 15
+
+Generator, tests and code:
+
+- [ ] `pnpm new:resource` prints a label that is not in the language of the app, does not name `e2e/start-screens.spec.ts`, which has to change too, and says
+      `--rollen` where the docs say `--roles`
+- [ ] The comments of `scripts/kit/new-resource.mjs` and the header of the files migration name what only the template has. A committed migration never changes
 - [ ] No helper in `e2e/` for a write that needs an `origin`
-- [ ] `pnpm new:resource` prints a label that is not in the language of the app and does not name `e2e/start-screens.spec.ts`, which has to change too
-- [ ] The architect, the reviewer and the readers ran out of their calls and left parts unread
+- [ ] `vitest --silent` still prints the whole DOM when a screen test fails
+- [ ] No `user-event`, so Enter during a save was not tested
+- [ ] `.max()` of zod counts code points, the limits count UTF-16 units
+- [ ] `CopyButton` always renders an empty `role="alert"`
