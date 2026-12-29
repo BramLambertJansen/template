@@ -141,7 +141,7 @@ describe('the activity report', () => {
 
   test('idle-sign-out/AC-57: a late answer to a report does not put me back while the screens are still there', async () => {
     const { report, client } = await signOutWithReportWaiting();
-    expect(screen.getByRole('heading', { level: 1, name: 'Bestanden' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'File overview' })).toBeDefined();
     expect(client.getQueryData(['me'])).toBeUndefined();
 
     report.answer(200, ME);

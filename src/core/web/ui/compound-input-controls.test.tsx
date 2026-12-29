@@ -35,8 +35,8 @@ test('the separate calendar button opens only its own date field and does not su
   const secondPicker = vi.fn();
   render(
     <form onSubmit={submit}>
-      <DateInput ref={first} aria-label="Begindatum" pickerLabel="Open start calendar" />
-      <DateInput ref={second} aria-label="Einddatum" pickerLabel="Open end calendar" />
+      <DateInput ref={first} aria-label="Start date" pickerLabel="Open start calendar" />
+      <DateInput ref={second} aria-label="End date" pickerLabel="Open end calendar" />
     </form>,
   );
   Object.defineProperty(first.current, 'showPicker', { value: firstPicker });

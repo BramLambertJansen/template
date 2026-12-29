@@ -24,7 +24,7 @@ afterAll(() => {
   }
 });
 afterEach(cleanup);
-const item = { id: '__proto__', src: '/land.svg', alt: 'Mountains', caption: 'Landschap' };
+const item = { id: '__proto__', src: '/land.svg', alt: 'Mountains', caption: 'Landscape' };
 const base = { label: 'Photos', items: [item], unavailableText: 'Not available' };
 const preview = { previewLabel: () => 'View', closeLabel: uiTexts.close };
 
@@ -36,7 +36,7 @@ test('an error keeps the caption and a new src tries again; empty content is con
   fireEvent.error(screen.getByRole('img', { name: 'Mountains' }));
   expect(screen.queryByRole('img')).toBeNull();
   expect(screen.getByText('Not available')).toBeTruthy();
-  expect(screen.getByText('Landschap')).toBeTruthy();
+  expect(screen.getByText('Landscape')).toBeTruthy();
   rerender(<Gallery {...base} items={[{ ...item, src: '/new.svg' }]} />);
   expect(screen.getByRole('img', { name: 'Mountains' }).getAttribute('src')).toBe('/new.svg');
   rerender(<Gallery {...base} items={[]} emptyContent="Empty gallery" />);
@@ -50,7 +50,7 @@ test('the preview closes with cancel and restores the opener; removal focuses th
   opener.focus();
   fireEvent.click(opener);
   fireEvent(
-    screen.getByRole('dialog', { name: 'Landschap' }),
+    screen.getByRole('dialog', { name: 'Landscape' }),
     new Event('cancel', { bubbles: true, cancelable: true }),
   );
   // The browser follows a non-cancelled cancel event with close.

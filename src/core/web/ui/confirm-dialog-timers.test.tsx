@@ -34,7 +34,7 @@ function show() {
     onOpenChange: vi.fn(),
     title: 'Confirm?',
     description: 'This action will be carried out.',
-    confirmLabel: 'Uitvoeren',
+    confirmLabel: 'Run it',
     onConfirm: vi.fn(),
   };
   return { ...render(<ConfirmDialog {...props} />), props };
@@ -46,7 +46,7 @@ function advance(ms: number) {
   });
 }
 function confirm() {
-  fireEvent.click(screen.getByRole('button', { name: 'Uitvoeren' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Run it' }));
 }
 
 test('the timer of a previous opening does not lift the new double-click protection', () => {

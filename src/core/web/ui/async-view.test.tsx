@@ -26,7 +26,7 @@ function List({ load }: { load: () => Promise<string[]> }) {
 
 function show(load: () => Promise<string[]>) {
   render(
-    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'Something went wrong.', FORBIDDEN: 'No access.' }}>
+    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'That failed here.', FORBIDDEN: 'No access.' }}>
       <QueryClientProvider client={new QueryClient()}>
         <List load={load} />
       </QueryClientProvider>
@@ -66,6 +66,6 @@ describe('AsyncView', () => {
   test('an unknown error gets the general text', async () => {
     show(() => Promise.reject(new Error('SELECT * FROM secret')));
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong.');
+    expect((await screen.findByRole('alert')).textContent).toContain('That failed here.');
   });
 });

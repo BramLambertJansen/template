@@ -5,9 +5,9 @@ import { Accordion } from './accordion.tsx';
 afterEach(cleanup);
 
 const items = [
-  { id: 'general', title: 'Algemeen', content: <input aria-label="Name" /> },
-  { id: 'alerts', title: 'Notifications', content: 'Meldinginhoud' },
-  { id: 'off', title: 'Uitgeschakeld', content: 'Not available', disabled: true },
+  { id: 'general', title: 'General', content: <input aria-label="Name" /> },
+  { id: 'alerts', title: 'Notifications', content: 'Alert content' },
+  { id: 'off', title: 'Disabled', content: 'Not available', disabled: true },
 ];
 
 function expanded(name: string) {
@@ -17,9 +17,9 @@ function expanded(name: string) {
 // ui-collections/AC-6
 test('AC-6: single closes the previous section and lets all sections close', () => {
   render(<Accordion items={items} mode="single" defaultValue={['general']} />);
-  expect(expanded('Algemeen')).toBe('true');
+  expect(expanded('General')).toBe('true');
   fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
-  expect(expanded('Algemeen')).toBe('false');
+  expect(expanded('General')).toBe('false');
   expect(expanded('Notifications')).toBe('true');
   fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
   expect(expanded('Notifications')).toBe('false');
@@ -31,10 +31,10 @@ test('AC-6: single closes the previous section and lets all sections close', () 
 test('AC-6: multiple keeps other sections open; a disabled toggle does nothing', () => {
   render(<Accordion items={items} mode="multiple" defaultValue={['general']} />);
   fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Uitgeschakeld' }));
-  expect(expanded('Algemeen')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Disabled' }));
+  expect(expanded('General')).toBe('true');
   expect(expanded('Notifications')).toBe('true');
-  expect(expanded('Uitgeschakeld')).toBe('false');
+  expect(expanded('Disabled')).toBe('false');
 });
 
 // ui-collections/AC-6
@@ -43,10 +43,10 @@ test('AC-6: controlled waits for the parent and restores focus when the parent c
   const { rerender } = render(<Accordion items={items} mode="single" value={['general']} onValueChange={change} />);
   fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
   expect(change).toHaveBeenCalledWith(['alerts']);
-  expect(expanded('Algemeen')).toBe('true');
+  expect(expanded('General')).toBe('true');
   screen.getByRole('textbox', { name: 'Name' }).focus();
   rerender(<Accordion items={items} mode="single" value={[]} onValueChange={change} />);
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Algemeen' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'General' }));
 });
 
 // ui-collections/AC-6
@@ -57,9 +57,9 @@ test('AC-6: headings and panels are linked, ids are unique and unknown ids open 
       <Accordion items={items} mode="single" />
     </>,
   );
-  expect(screen.getByRole('heading', { level: 2, name: 'Algemeen' })).toBeDefined();
-  expect(screen.getByRole('heading', { level: 3, name: 'Algemeen' })).toBeDefined();
-  const triggers = screen.getAllByRole('button', { name: 'Algemeen' });
+  expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeDefined();
+  expect(screen.getByRole('heading', { level: 3, name: 'General' })).toBeDefined();
+  const triggers = screen.getAllByRole('button', { name: 'General' });
   const ids = triggers.map((trigger) => {
     const id = trigger.getAttribute('aria-controls');
     expect(id).toBeTruthy();
@@ -80,7 +80,7 @@ test.each([true, false])(
     const { rerender } = render(
       <Accordion
         mode="single"
-        items={[{ id: 'general', title: 'Algemeen', content, disabled }]}
+        items={[{ id: 'general', title: 'General', content, disabled }]}
         value={['general']}
         onValueChange={() => undefined}
       />,
@@ -89,12 +89,12 @@ test.each([true, false])(
     rerender(
       <Accordion
         mode="single"
-        items={[{ id: 'general', title: 'Algemeen', content, disabled: true }]}
+        items={[{ id: 'general', title: 'General', content, disabled: true }]}
         value={[]}
         onValueChange={() => undefined}
       />,
     );
-    const trigger = screen.getByRole('button', { name: 'Algemeen' });
+    const trigger = screen.getByRole('button', { name: 'General' });
     expect(document.activeElement).toBe(trigger);
     expect(trigger.getAttribute('aria-disabled')).toBe('true');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');

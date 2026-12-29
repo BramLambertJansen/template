@@ -26,7 +26,7 @@ for (const width of [375, 1280]) {
     await expect(password).toBeFocused();
     await expect(date).toHaveAttribute('aria-invalid', 'true');
     await expect(date).toHaveAttribute('type', 'date');
-    await password.fill('voorbeeld');
+    await password.fill('example-value');
     await date.fill('2026-10-20');
     const toggle = inputs.getByRole('button', { name: coreTexts.visibilityToggle, exact: true }).first();
     await toggle.press('Space');

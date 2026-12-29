@@ -49,7 +49,7 @@ function expectStillThere(server: Server, rendered: Awaited<ReturnType<typeof sh
   expect(rendered.navigate).not.toHaveBeenCalled();
   expect(warning()).toBeNull();
   expect(server.count(SIGN_OUT)).toBe(0);
-  expect(screen.queryByRole('heading', { level: 1, name: 'Bestanden' })).not.toBeNull();
+  expect(screen.queryByRole('heading', { level: 1, name: 'File overview' })).not.toBeNull();
 }
 
 // Another window signed out or signed in: it removes the key.

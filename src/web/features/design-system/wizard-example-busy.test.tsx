@@ -71,7 +71,7 @@ test('stappenformulier/AC-15 during Working… the guard blocks leaving; after s
   await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
   type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
-  type(scope, 'City', 'Voorbeeldstad');
+  type(scope, 'City', 'Exampletown');
   await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
   fireEvent.click(scope.getByRole('checkbox', { name: 'I confirm that these details are correct.' }));
   fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));

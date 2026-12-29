@@ -18,16 +18,16 @@ afterAll(() => {
 });
 
 test.each([
-  <Input key="disabled" disabled aria-label="Overslaan" />,
+  <Input key="disabled" disabled aria-label="Skip this" />,
   <Input key="hidden-input" type="hidden" />,
   <fieldset key="disabled-fieldset" disabled>
-    <Input aria-label="Overslaan" />
+    <Input aria-label="Skip this" />
   </fieldset>,
   <div key="hidden" hidden>
-    <Input aria-label="Overslaan" />
+    <Input aria-label="Skip this" />
   </div>,
   <div key="inert" inert>
-    <Input aria-label="Overslaan" />
+    <Input aria-label="Skip this" />
   </div>,
   <Button key="disabled-autofocus" data-autofocus="" disabled>
     Overslaan
@@ -48,7 +48,7 @@ test.each([
 
 test('a usable autofocus target after a blocked target takes precedence over the first field', () => {
   render(
-    <Dialog open onOpenChange={() => undefined} title="Bevestigen">
+    <Dialog open onOpenChange={() => undefined} title="Please confirm">
       <Button data-autofocus="" disabled>
         Overslaan
       </Button>

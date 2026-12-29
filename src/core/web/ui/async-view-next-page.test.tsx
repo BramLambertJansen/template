@@ -54,7 +54,7 @@ function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; wi
 
 function show(load: (page: number) => Promise<Page>, withRefresh = false) {
   render(
-    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'Something went wrong.' }}>
+    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'That failed here.' }}>
       <QueryClientProvider client={new QueryClient()}>
         <List load={load} withRefresh={withRefresh} />
       </QueryClientProvider>
@@ -81,7 +81,7 @@ test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; try
 
   fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
 
-  const alert = await screen.findByText(`${uiTexts.loadMoreFailed} Something went wrong.`);
+  const alert = await screen.findByText(`${uiTexts.loadMoreFailed} That failed here.`);
   expect(alert.closest('[role="alert"]')).not.toBeNull();
   expect(screen.getByText('req-9')).toBeTruthy();
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
@@ -98,7 +98,7 @@ test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; try
 test('web-kit-correctheid/AC-6: if the first page fails, the normal error view stays', async () => {
   show(() => Promise.reject(new ApiError('INTERNAL_ERROR', 500)));
 
-  expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong.');
+  expect((await screen.findByRole('alert')).textContent).toContain('That failed here.');
   expect(screen.queryByRole('list')).toBeNull();
 });
 

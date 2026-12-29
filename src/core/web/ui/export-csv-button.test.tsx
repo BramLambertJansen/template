@@ -112,7 +112,7 @@ test('csv-export/AC-9: a throwing value function gives the alert, no status and 
     {
       header: 'Name',
       value: () => {
-        throw new Error('kapot');
+        throw new Error('broken');
       },
     },
   ];

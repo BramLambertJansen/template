@@ -38,7 +38,7 @@ const THEME_TWEE = 'fixture-two';
 const portaalItem: NavItem<Permission> = { label: 'Portal', href: '/portal', permission: 'accounts:read' };
 // The navigation list of the second shell is in the test itself (recipe step 6: own export in nav.ts).
 const portaalNav: readonly NavItem<Permission>[] = [
-  { label: 'Portaaloverzicht', href: '/portal', permission: 'accounts:read' },
+  { label: 'Portal overview', href: '/portal', permission: 'accounts:read' },
   { label: 'Back to app', href: '/', permission: 'app.use' },
 ];
 

@@ -9,7 +9,7 @@ function Example() {
   const [editing, setEditing] = useState(false);
   return (
     <EditableSection
-      title="Gegevens"
+      title="Details"
       editing={editing}
       editLabel="Edit"
       onEdit={() => {
@@ -32,7 +32,7 @@ test('switches between viewing and editing with focus on the heading and then th
   expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
   expect(screen.queryByText('Summary')).toBeNull();
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Gegevens' }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Details' }));
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.getByText('Summary')).toBeDefined();
   await waitFor(() => {
@@ -42,7 +42,7 @@ test('switches between viewing and editing with focus on the heading and then th
 test('controlled: without a parent change the summary stays', () => {
   const onEdit = vi.fn();
   render(
-    <EditableSection title="Gegevens" editing={false} editLabel="Edit" onEdit={onEdit} summary="Summary">
+    <EditableSection title="Details" editing={false} editLabel="Edit" onEdit={onEdit} summary="Summary">
       Editor
     </EditableSection>,
   );

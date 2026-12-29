@@ -71,7 +71,7 @@ for (const [status, code] of failures) {
     const section = screen.getByRole('button', { name: copy.account.backupCodes.submit }).closest('form');
     if (section === null) throw new Error('no recovery code form');
     fireEvent.change(within(section).getByLabelText(copy.account.backupCodes.current), {
-      target: { value: 'wachtwoord' },
+      target: { value: 'password-value' },
     });
     fireEvent.click(within(section).getByRole('button', { name: copy.account.backupCodes.submit }));
     await screen.findByText('code-one');

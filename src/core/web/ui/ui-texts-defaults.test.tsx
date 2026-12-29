@@ -24,7 +24,7 @@ test('web-kit-correctheid/AC-9: an empty DataTable and Gallery without emptyCont
   render(
     <>
       <DataTable
-        label="Personen"
+        label="People"
         rows={[]}
         getRowId={() => ''}
         columns={[{ id: 'naam', header: 'Name', cell: () => '' }]}

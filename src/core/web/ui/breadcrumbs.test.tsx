@@ -52,8 +52,8 @@ test('only the current page is current; ancestors navigate through the router an
 });
 
 test('without ancestors the current page is a named breadcrumb trail without links or separators', () => {
-  render(<Breadcrumbs label="Locatie" items={[]} currentPage="Start" />);
-  const nav = screen.getByRole('navigation', { name: 'Locatie' });
+  render(<Breadcrumbs label="Location" items={[]} currentPage="Start" />);
+  const nav = screen.getByRole('navigation', { name: 'Location' });
   expect(within(nav).getAllByRole('listitem')).toHaveLength(1);
   expect(within(nav).queryByRole('link')).toBeNull();
   expect(nav.querySelector('svg')).toBeNull();

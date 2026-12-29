@@ -15,7 +15,7 @@ import { TopbarShell } from './topbar-shell.tsx';
 const nav: NavItem<string>[] = [
   { label: 'Home', href: '/', permission: 'app.use' },
   { label: 'Accounts', href: '/accounts', permission: 'app.use' },
-  { label: 'Instellingen', href: '/instellingen', permission: 'app.use' },
+  { label: 'Settings page', href: '/instellingen', permission: 'app.use' },
 ];
 const props = { nav, userName: 'Ada Admin', menuItems: [] };
 
@@ -59,7 +59,7 @@ const topbar = (title: string) => (
     <PageHeader title={title} />
   </TopbarShell>
 );
-const login = <CenteredCard title="Inloggen">form</CenteredCard>;
+const login = <CenteredCard title="Sign in here">form</CenteredCard>;
 
 async function settle() {
   await nextFrame();
@@ -96,7 +96,7 @@ describe('schillen/AC-16: focus on the mount of a shell', () => {
 
   test('schillen/AC-16: a shell that replaces another one: focus on the h1', async () => {
     const wrap = appWithRouter();
-    const { rerender } = render(wrap(sidebar('Beheer')));
+    const { rerender } = render(wrap(sidebar('Management')));
     await settle();
     expect(document.activeElement).toBe(document.body);
     rerender(wrap(topbar('Portal')));

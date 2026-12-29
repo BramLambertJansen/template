@@ -5,7 +5,7 @@ import { Tabs } from './tabs.tsx';
 afterEach(cleanup);
 
 const items = [
-  { id: 'disabled', label: 'Off', content: 'Uitgeschakeld', disabled: true },
+  { id: 'disabled', label: 'Off', content: 'Disabled', disabled: true },
   { id: 'first', label: 'First', content: 'First content' },
   { id: 'second', label: 'Second', content: 'Second content' },
 ];
@@ -17,30 +17,30 @@ function expectSelected(label: string, content: string) {
 
 // ui-data-display/AC-4, ui-data-display/AC-8
 test('tabs loaded later choose the first enabled tab and keep it when reordered', () => {
-  const { rerender } = render(<Tabs label="Dossier" items={[]} />);
+  const { rerender } = render(<Tabs label="Case file" items={[]} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  rerender(<Tabs label="Dossier" items={items} />);
+  rerender(<Tabs label="Case file" items={items} />);
   expectSelected('First', 'First content');
-  rerender(<Tabs label="Dossier" items={items.toReversed()} />);
+  rerender(<Tabs label="Case file" items={items.toReversed()} />);
   expectSelected('First', 'First content');
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
 test('a collection that is fully disabled at first activates the first tab that becomes available', () => {
-  const { rerender } = render(<Tabs label="Dossier" items={items.map((item) => ({ ...item, disabled: true }))} />);
+  const { rerender } = render(<Tabs label="Case file" items={items.map((item) => ({ ...item, disabled: true }))} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  rerender(<Tabs label="Dossier" items={items} />);
+  rerender(<Tabs label="Case file" items={items} />);
   expectSelected('First', 'First content');
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
 test('an empty intermediate state does not prevent selection recovery when new tabs appear', () => {
-  const { rerender } = render(<Tabs label="Dossier" items={items} />);
+  const { rerender } = render(<Tabs label="Case file" items={items} />);
   fireEvent.click(screen.getByRole('tab', { name: 'Second' }));
   expectSelected('Second', 'Second content');
-  rerender(<Tabs label="Dossier" items={[]} />);
+  rerender(<Tabs label="Case file" items={[]} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  rerender(<Tabs label="Dossier" items={items} />);
+  rerender(<Tabs label="Case file" items={items} />);
   expectSelected('First', 'First content');
 });
 
@@ -49,7 +49,7 @@ test('after temporarily disabling all tabs the selection recovers without steali
   const view = (disabled: boolean) => (
     <>
       <button type="button">Outside</button>
-      <Tabs label="Dossier" items={disabled ? items.map((item) => ({ ...item, disabled: true })) : items} />
+      <Tabs label="Case file" items={disabled ? items.map((item) => ({ ...item, disabled: true })) : items} />
     </>
   );
   const { rerender } = render(view(false));
@@ -65,7 +65,7 @@ test('after temporarily disabling all tabs the selection recovers without steali
 
 // ui-data-display/AC-8
 test('an explicit unknown defaultValue stays unknown after loading and emptying', () => {
-  const view = (loaded: boolean) => <Tabs label="Dossier" items={loaded ? items : []} defaultValue="missing" />;
+  const view = (loaded: boolean) => <Tabs label="Case file" items={loaded ? items : []} defaultValue="missing" />;
   const { rerender } = render(view(false));
   rerender(view(true));
   expect(screen.queryByRole('tabpanel')).toBeNull();
@@ -79,7 +79,7 @@ test('an explicit unknown defaultValue stays unknown after loading and emptying'
 test('a controlled value stays leading and loading triggers no choice callback', () => {
   const onValueChange = vi.fn();
   const view = (value: string, loaded: boolean) => (
-    <Tabs label="Dossier" items={loaded ? items : []} value={value} onValueChange={onValueChange} />
+    <Tabs label="Case file" items={loaded ? items : []} value={value} onValueChange={onValueChange} />
   );
   const { rerender } = render(view('missing', false));
   rerender(view('missing', true));

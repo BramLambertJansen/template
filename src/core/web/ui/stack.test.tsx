@@ -39,11 +39,11 @@ test.each([
   ['ol', 'OL'],
 ] as const)('typografie-en-layout/AC-5: as="%s" renders that element and native props pass through', (as, tag) => {
   render(
-    <Stack as={as} aria-label="Voorbeeldstapel">
+    <Stack as={as} aria-label="Example stack">
       {as === 'section' ? <p>First</p> : <li>First</li>}
     </Stack>,
   );
-  const element = screen.getByLabelText('Voorbeeldstapel');
+  const element = screen.getByLabelText('Example stack');
   expect(element.tagName).toBe(tag);
   expect([...element.classList]).toEqual(expect.arrayContaining(['flex', 'flex-col', 'gap-4']));
 });

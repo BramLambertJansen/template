@@ -7,8 +7,8 @@ import { Input } from './input.tsx';
 function ControlledSection({ editing }: { readonly editing: boolean }) {
   return (
     <>
-      <EditableSection title="Gegevens" editing={editing} editLabel="Edit" onEdit={vi.fn()} summary={<p>Summary</p>}>
-        <Input aria-label="Editorveld" />
+      <EditableSection title="Details" editing={editing} editLabel="Edit" onEdit={vi.fn()} summary={<p>Summary</p>}>
+        <Input aria-label="Editor field" />
         <Button>Save</Button>
         <Button>Cancel</Button>
       </EditableSection>
@@ -21,7 +21,7 @@ function ControlledSection({ editing }: { readonly editing: boolean }) {
 function openSection() {
   const view = render(<ControlledSection editing={false} />);
   view.rerender(<ControlledSection editing />);
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Gegevens' }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Details' }));
   return view;
 }
 
@@ -48,7 +48,7 @@ test.each(['heading', 'Save', 'Cancel', 'lost editor focus'])(
       screen.getByRole('button', { name: origin }).focus();
     }
     if (origin === 'lost editor focus') {
-      const editor = screen.getByRole('textbox', { name: 'Editorveld' });
+      const editor = screen.getByRole('textbox', { name: 'Editor field' });
       editor.focus();
       editor.blur();
       expect(document.activeElement).toBe(document.body);
@@ -92,7 +92,7 @@ test('reopening cleans up a close timer that is still waiting and keeps the head
   view.rerender(<ControlledSection editing />);
   expect(vi.getTimerCount()).toBe(baseline);
   flushFocusTimer();
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Gegevens' }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Details' }));
 });
 
 test('unmount cleans up a close timer that is still waiting', () => {

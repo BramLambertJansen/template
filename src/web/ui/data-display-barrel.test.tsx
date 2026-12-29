@@ -22,13 +22,11 @@ const images: readonly GalleryItem[] = [{ id: 'a', src: '/land.svg', alt: 'Mount
 
 // ui-data-display/AC-1
 test('components and types come from the app barrel and work without optional props', () => {
-  render(
-    <DataTable rows={[{ id: 'a', name: 'Anna' }]} getRowId={(row) => row.id} columns={columns} label="Personen" />,
-  );
+  render(<DataTable rows={[{ id: 'a', name: 'Anna' }]} getRowId={(row) => row.id} columns={columns} label="People" />);
   expect(screen.getByRole('table')).toBeTruthy();
   expect(screen.queryByRole('checkbox')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
-  render(<Tabs label="Voorbeeld" items={tabs} />);
+  render(<Tabs label="Example" items={tabs} />);
   expect(screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected')).toBe('true');
   render(<Gallery label="Photos" items={images} unavailableText="Not available" />);
   expect(screen.getByRole('list', { name: 'Photos' })).toBeTruthy();

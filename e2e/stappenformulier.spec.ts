@@ -34,10 +34,10 @@ for (const width of [375, 1280]) {
     await email.press('Enter');
     await expect(wizard.getByRole('textbox', { name: 'Postcode' })).toHaveValue('1234 AB');
     const city = wizard.getByRole('textbox', { name: 'City' });
-    await city.fill('Voorbeeldstad');
+    await city.fill('Exampletown');
     await city.press('Enter');
     await expect(wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(3, 3, 'Review') })).toBeFocused();
-    await expect(wizard.getByText('Voorbeeldstad')).toBeVisible();
+    await expect(wizard.getByText('Exampletown')).toBeVisible();
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(
       0,

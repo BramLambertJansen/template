@@ -25,7 +25,7 @@ function props(): ListToolbarProps {
         options: [
           { value: '', label: accountTexts.accounts.allRoles },
           { value: 'admin', label: 'Administrator' },
-          { value: 'off', label: 'Uitgeschakeld', disabled: true },
+          { value: 'off', label: 'Disabled', disabled: true },
         ],
       },
     ],
@@ -56,7 +56,7 @@ test('the searchable adapter uses the empty option as placeholder and respects d
   expect(field.getAttribute('placeholder')).toBe(accountTexts.accounts.allRoles);
   fireEvent.keyDown(field, { key: 'ArrowDown' });
   expect(screen.queryByRole('option', { name: accountTexts.accounts.allRoles })).toBeNull();
-  expect(screen.getByRole('option', { name: 'Uitgeschakeld' }).getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('option', { name: 'Disabled' }).getAttribute('aria-disabled')).toBe('true');
   fireEvent.keyDown(field, { key: 'Enter' });
   expect(onChange).toHaveBeenCalledWith('admin');
 });

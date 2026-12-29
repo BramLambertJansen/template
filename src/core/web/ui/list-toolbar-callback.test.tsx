@@ -48,7 +48,7 @@ function ControlledList() {
           setSearch({ ...search, sort });
         }}
       />
-      <output aria-label="Lijststatus">{`${search.query} | ${search.sort}`}</output>
+      <output aria-label="List status">{`${search.query} | ${search.sort}`}</output>
     </>
   );
 }
@@ -58,11 +58,11 @@ test('searching keeps the sorting that the parent changed during the debounce', 
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Ada' } });
   await advance(250);
   fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'naam-az' } });
-  expect(screen.getByLabelText('Lijststatus').textContent).toBe(' | naam-az');
+  expect(screen.getByLabelText('List status').textContent).toBe(' | naam-az');
 
   await advance(50);
 
-  expect(screen.getByLabelText('Lijststatus').textContent).toBe('Ada | naam-az');
+  expect(screen.getByLabelText('List status').textContent).toBe('Ada | naam-az');
   expect(screen.getByDisplayValue(accountTexts.accounts.sorts['name-asc'])).toBe(screen.getByLabelText('Sort'));
 });
 

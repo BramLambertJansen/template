@@ -61,7 +61,7 @@ async function show(own: TextOverrides<typeof accountTexts>, roles: Roles = defi
     contracts: createAccountContracts(roles),
     paths: defineAccountPaths({}),
     texts: overrideTexts(accountTexts, own),
-    roleLabels: { user: 'Gewoon', admin: 'Beheer', planner: 'Planning' },
+    roleLabels: { user: 'Regular', admin: 'Management', planner: 'Planning' },
   });
   const root = createRootRoute();
   const route = createRoute({
@@ -95,9 +95,9 @@ describe('account list texts', () => {
     const kit = await show({});
     cleanup();
 
-    const own = await show({ accounts: { title: 'Teamleden' } });
+    const own = await show({ accounts: { title: 'Team members' } });
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teamleden');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Team members');
     expect(screen.getByRole('table')).toBeDefined();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toStrictEqual([
       accountTexts.accounts.name,
@@ -113,7 +113,7 @@ describe('account list texts', () => {
       accountTexts.accounts.allRoles,
       accountTexts.accounts.allStatuses,
       accountTexts.accounts.sort,
-      'Gewoon',
+      'Regular',
       accountTexts.accounts.shown(1, false),
     ]) {
       expect(own.text).toContain(part);
@@ -121,8 +121,8 @@ describe('account list texts', () => {
     // Nothing else differs from the screen with the kit texts.
     const { title } = accountTexts.accounts;
     expect(kit.text).toContain(title);
-    expect(own.text).toBe(kit.text.replaceAll(title, 'Teamleden'));
-    expect(own.labels).toStrictEqual(kit.labels.map((label) => label?.replaceAll(title, 'Teamleden') ?? null));
+    expect(own.text).toBe(kit.text.replaceAll(title, 'Team members'));
+    expect(own.labels).toStrictEqual(kit.labels.map((label) => label?.replaceAll(title, 'Team members') ?? null));
   });
 
   test('account-module/AC-14: the role filter and the invite form offer an own role under its name', async () => {
@@ -134,14 +134,14 @@ describe('account list texts', () => {
 
     expect(options(accountTexts.accounts.role, document.body)).toStrictEqual([
       accountTexts.accounts.allRoles,
-      'Gewoon',
-      'Beheer',
+      'Regular',
+      'Management',
       'Planning',
     ]);
     fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.invite }));
     expect(options(accountTexts.inviteDialog.role, await screen.findByRole('dialog'))).toStrictEqual([
-      'Gewoon',
-      'Beheer',
+      'Regular',
+      'Management',
       'Planning',
     ]);
   });

@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 function renderTable(regionRef?: ReturnType<typeof createRef<HTMLDivElement>>) {
   render(
-    <Table label="Personen" regionRef={regionRef}>
+    <Table label="People" regionRef={regionRef}>
       <TableBody>
         <TableRow>
           <TableCell>Anna</TableCell>
@@ -20,7 +20,7 @@ function renderTable(regionRef?: ReturnType<typeof createRef<HTMLDivElement>>) {
 test('regionRef points to the focusable region wrapper with name and focus ring', () => {
   const ref = createRef<HTMLDivElement>();
   renderTable(ref);
-  const region = screen.getByRole('region', { name: 'Personen' });
+  const region = screen.getByRole('region', { name: 'People' });
   expect(ref.current).toBe(region);
   expect(region.tabIndex).toBe(0);
   expect(region.className).toContain('focus-visible:ring-2');
@@ -33,5 +33,5 @@ test('the table itself has no name or tabIndex of its own: no double accessible 
   const table = screen.getByRole('table');
   expect(table.hasAttribute('aria-label')).toBe(false);
   expect(table.hasAttribute('tabindex')).toBe(false);
-  expect(screen.queryByRole('table', { name: 'Personen' })).toBeNull();
+  expect(screen.queryByRole('table', { name: 'People' })).toBeNull();
 });

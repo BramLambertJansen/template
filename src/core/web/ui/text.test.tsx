@@ -29,7 +29,7 @@ test.each([
 // typografie-en-layout/AC-2
 test('typografie-en-layout/AC-2: size="sm" gives text-sm and no text-base', () => {
   render(<Text size="sm">Klein</Text>);
-  const classes = classesOf(screen.getByText('Klein'));
+  const classes = classesOf(screen.getByText('Small text'));
   expect(classes).toContain('text-sm');
   expect(classes).not.toContain('text-base');
 });
@@ -37,7 +37,7 @@ test('typografie-en-layout/AC-2: size="sm" gives text-sm and no text-base', () =
 // typografie-en-layout/AC-2
 test('typografie-en-layout/AC-2: size="base" gives text-base and no text-sm', () => {
   render(<Text size="base">Basis</Text>);
-  const classes = classesOf(screen.getByText('Basis'));
+  const classes = classesOf(screen.getByText('Base text'));
   expect(classes).toContain('text-base');
   expect(classes).not.toContain('text-sm');
 });
@@ -45,7 +45,7 @@ test('typografie-en-layout/AC-2: size="base" gives text-base and no text-sm', ()
 // typografie-en-layout/AC-2
 test('typografie-en-layout/AC-2: tone="muted" gives text-muted-foreground and no text-foreground', () => {
   render(<Text tone="muted">Gedempt</Text>);
-  const classes = classesOf(screen.getByText('Gedempt'));
+  const classes = classesOf(screen.getByText('Muted text'));
   expect(classes).toContain('text-muted-foreground');
   expect(classes).not.toContain('text-foreground');
 });
@@ -53,7 +53,7 @@ test('typografie-en-layout/AC-2: tone="muted" gives text-muted-foreground and no
 // typografie-en-layout/AC-2
 test('typografie-en-layout/AC-2: weight="medium" gives font-medium and no font-normal', () => {
   render(<Text weight="medium">Nadruk</Text>);
-  const classes = classesOf(screen.getByText('Nadruk'));
+  const classes = classesOf(screen.getByText('Emphasis'));
   expect(classes).toContain('font-medium');
   expect(classes).not.toContain('font-normal');
 });

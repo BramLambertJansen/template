@@ -136,11 +136,11 @@ test('the skip link moves the focus to main, without a fragment in the URL', () 
 test('an example PageHeader with documentTitle={false} leaves the page title as it is', () => {
   render(
     <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-      <PageHeader title="Overzichtspagina" />
+      <PageHeader title="Overview page" />
       <PageHeader title="Accounts" documentTitle={false} />
     </AppShell>,
   );
-  expect(document.title).toBe('Overzichtspagina');
+  expect(document.title).toBe('Overview page');
 });
 
 // Toasts: ToastProvider renders the notices (spec schillen); a toast called via useToast inside the shell is visible.

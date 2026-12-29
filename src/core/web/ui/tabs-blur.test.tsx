@@ -11,12 +11,12 @@ test('a parent change does not pull focus back after deliberately leaving the pa
     { id: 'second', label: 'Second', content: 'Second content' },
   ];
   const onValueChange = vi.fn();
-  const { rerender } = render(<Tabs label="Dossier" items={items} value="first" onValueChange={onValueChange} />);
+  const { rerender } = render(<Tabs label="Case file" items={items} value="first" onValueChange={onValueChange} />);
   const input = screen.getByRole('textbox', { name: 'Input' });
   input.focus();
   input.blur();
   expect(document.activeElement).toBe(document.body);
-  rerender(<Tabs label="Dossier" items={items} value="second" onValueChange={onValueChange} />);
+  rerender(<Tabs label="Case file" items={items} value="second" onValueChange={onValueChange} />);
   expect(screen.getByRole('tab', { name: 'Second' }).getAttribute('aria-selected')).toBe('true');
   expect(document.activeElement).toBe(document.body);
   expect(onValueChange).not.toHaveBeenCalled();

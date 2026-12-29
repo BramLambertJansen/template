@@ -123,7 +123,7 @@ function show(search = '', server: Server = stubServer(), texts: TextOverrides<t
   const router = createRouter({
     routeTree: root.addChildren([
       login,
-      page('/', 'startscherm'),
+      page('/', 'start screen'),
       page('/admin', 'beheerscherm'),
       page('/bestanden', 'bestandenscherm'),
     ]),
@@ -240,7 +240,7 @@ describe('login screen: where signing in leads', () => {
     await signIn();
 
     await lands(router, '/');
-    expect(await screen.findByText('startscherm')).toBeDefined();
+    expect(await screen.findByText('start screen')).toBeDefined();
   });
 });
 
@@ -408,14 +408,14 @@ describe('login screen: the second step', () => {
     };
     const kit = await run({}, [accountTexts.login.title, accountTexts.totp.title]);
 
-    const own = await run({ login: { title: 'Aanmelden' }, totp: { title: 'Second step' } }, [
-      'Aanmelden',
+    const own = await run({ login: { title: 'Log in here' }, totp: { title: 'Second step' } }, [
+      'Log in here',
       'Second step',
     ]);
 
-    // The first match of each title is the heading; the button "Inloggen" keeps the kit text.
+    // The first match of each title is the heading; the button keeps the kit text.
     expect(own).toStrictEqual([
-      kit[0].replace(accountTexts.login.title, 'Aanmelden'),
+      kit[0].replace(accountTexts.login.title, 'Log in here'),
       kit[1].replace(accountTexts.totp.title, 'Second step'),
     ]);
   });

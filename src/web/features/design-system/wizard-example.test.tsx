@@ -58,7 +58,7 @@ async function fillAll(scope: Scope) {
   await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
   type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
-  type(scope, 'City', 'Voorbeeldstad');
+  type(scope, 'City', 'Exampletown');
   await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
 }
 
@@ -93,12 +93,12 @@ test('stappenformulier/AC-14 example shows the literal texts of all three steps'
   expect(scope.getAllByText('Enter a city.').length).toBeGreaterThan(0);
   type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
-  type(scope, 'City', 'Voorbeeldstad');
+  type(scope, 'City', 'Exampletown');
   await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
   for (const term of ['Name', 'Email address', 'Street and house number', 'Postcode', 'City']) {
     expect(scope.getByText(term, { selector: 'dt' })).toBeTruthy();
   }
-  for (const value of ['Anna de Vries', 'anna@example.test', 'Dorpsstraat 1', '1234 AB', 'Voorbeeldstad']) {
+  for (const value of ['Anna de Vries', 'anna@example.test', 'Dorpsstraat 1', '1234 AB', 'Exampletown']) {
     expect(scope.getByText(value, { selector: 'dd' })).toBeTruthy();
   }
   fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));

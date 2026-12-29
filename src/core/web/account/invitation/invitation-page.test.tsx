@@ -141,7 +141,7 @@ async function acceptAndLand(soort: string, expected: string): Promise<void> {
     expect(router.state.location.pathname).toBe('/aanmelden');
   });
   expect(router.state.location.searchStr).toBe(expected);
-  expect(await screen.findByText('aanmeldscherm')).toBeDefined();
+  expect(await screen.findByText('login screen')).toBeDefined();
   // Inside the same router: a step added to its history, no document navigation.
   expect(router.history).toBe(history);
   expect(history.length).toBe(before + 1);

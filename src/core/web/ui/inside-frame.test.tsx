@@ -40,7 +40,7 @@ describe('one main inside a shell', () => {
     render(<NotFound />);
     expect(screen.getAllByRole('main')).toHaveLength(1);
     cleanup();
-    render(<CenteredCard title="Inloggen">content</CenteredCard>);
+    render(<CenteredCard title="Sign in here">content</CenteredCard>);
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 });

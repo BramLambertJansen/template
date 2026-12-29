@@ -124,7 +124,7 @@ function show(search = '', server: Server = stubServer()) {
   const router = createRouter({
     routeTree: root.addChildren([
       login,
-      page('/', 'startscherm'),
+      page('/', 'start screen'),
       page('/admin', 'beheerscherm'),
       page('/bestanden', 'bestandenscherm'),
     ]),

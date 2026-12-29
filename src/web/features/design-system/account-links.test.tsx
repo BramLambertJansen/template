@@ -69,7 +69,7 @@ test.each(['Back to accounts', 'Accounts'])('%s reaches the existing account man
   const link = screen.getByRole('link', { name });
   expect(link.getAttribute('href')).toBe(accountPaths.accounts);
   fireEvent.click(link);
-  await screen.findByRole('heading', { name: 'Accountbeheerbestemming' });
+  await screen.findByRole('heading', { name: 'Account management destination' });
   expect(router.state.location.pathname).toBe(accountPaths.accounts);
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
@@ -95,5 +95,5 @@ test('changed input stays after canceling; discarding follows the account link',
   await waitFor(() => {
     expect(router.state.location.pathname).toBe(accountPaths.accounts);
   });
-  expect(screen.getByRole('heading', { name: 'Accountbeheerbestemming' })).toBeDefined();
+  expect(screen.getByRole('heading', { name: 'Account management destination' })).toBeDefined();
 });

@@ -14,7 +14,7 @@ afterEach(cleanup);
 
 const options = [
   { value: 'user', label: 'User' },
-  { value: 'off', label: 'Uitgeschakeld', disabled: true },
+  { value: 'off', label: 'Disabled', disabled: true },
   { value: 'admin', label: 'Administrator' },
 ];
 
@@ -110,7 +110,7 @@ test('AC-3: pointer chooses an enabled option and a disabled control does not op
   const change = vi.fn();
   const { rerender } = render(<Combobox aria-label="Role" value="user" onValueChange={change} options={options} />);
   fireEvent.focus(screen.getByRole('combobox'));
-  fireEvent.click(screen.getByRole('option', { name: 'Uitgeschakeld' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Disabled' }));
   expect(change).not.toHaveBeenCalled();
   fireEvent.pointerDown(screen.getByRole('option', { name: 'Administrator' }), { pointerType: 'touch' });
   fireEvent.click(screen.getByRole('option', { name: 'Administrator' }));
@@ -217,7 +217,7 @@ test('AC-3/4: only disabled options stay unselectable, also after arrows and Ent
       aria-label="Role"
       value=""
       onValueChange={change}
-      options={[{ value: 'off', label: 'Uitgeschakeld', disabled: true }]}
+      options={[{ value: 'off', label: 'Disabled', disabled: true }]}
     />,
   );
   const input = screen.getByRole('combobox');

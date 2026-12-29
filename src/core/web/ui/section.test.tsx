@@ -28,23 +28,23 @@ test('a section gets its title as accessible name', () => {
 // Spec designsystem-toolbox: description and framed are optional; without both the section stays as it was.
 test('without description and framed the heading is directly in the section and the content has no surface', () => {
   render(
-    <Section title="Gewoon" id="gewoon">
+    <Section title="Regular" id="regular">
       <p>Content</p>
     </Section>,
   );
-  const region = screen.getByRole('region', { name: 'Gewoon' });
+  const region = screen.getByRole('region', { name: 'Regular' });
   expect(region.firstElementChild?.tagName).toBe('H2');
   expect(screen.getByText('Content').parentElement).toBe(region);
 });
 
 test('description is under the title and framed puts the content on its own surface', () => {
   render(
-    <Section title="Voorbeeld" description="What you use this for." framed>
+    <Section title="Example" description="What you use this for." framed>
       <p>Content</p>
     </Section>,
   );
-  const region = screen.getByRole('region', { name: 'Voorbeeld' });
-  const heading = screen.getByRole('heading', { level: 2, name: 'Voorbeeld' });
+  const region = screen.getByRole('region', { name: 'Example' });
+  const heading = screen.getByRole('heading', { level: 2, name: 'Example' });
   const description = screen.getByText('What you use this for.');
   expect(heading.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   const frame = screen.getByText('Content').parentElement;

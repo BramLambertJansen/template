@@ -28,7 +28,7 @@ function Example({ code, fieldError }: { readonly code: string; readonly fieldEr
   );
 }
 
-test.each(['constructor', 'toString', '__proto__', 'onbekend'])(
+test.each(['constructor', 'toString', '__proto__', 'unknown'])(
   'unregistered error code %s becomes a form notice',
   async (code) => {
     const fieldError = vi.fn();

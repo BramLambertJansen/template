@@ -41,7 +41,7 @@ function Example({ submit }: { submit: (values: z.output<typeof schema>) => Prom
 }
 
 test('RHF keeps validation, error focus, string payload and reset for both fields', async () => {
-  const enteredValue = 'voorbeeld';
+  const enteredValue = 'example-value';
   const submit = vi.fn(() => Promise.resolve());
   render(
     <ErrorTextsProvider texts={{}}>

@@ -7,14 +7,14 @@ afterEach(cleanup);
 test('no selection and busy block all actions; the status stays reachable', () => {
   const onClear = vi.fn();
   const run = vi.fn();
-  const props = { selectedCount: 0, summary: '0 selected', label: 'Selectieacties', clearLabel: 'Clear', onClear };
+  const props = { selectedCount: 0, summary: '0 selected', label: 'Selection actions', clearLabel: 'Clear', onClear };
   const view = render(
     <BulkActions {...props}>
       <Button onClick={run}>Verwerken</Button>
     </BulkActions>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Verwerken' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Process items' }));
   expect(onClear).not.toHaveBeenCalled();
   expect(run).not.toHaveBeenCalled();
   const status = screen.getByRole('status');
@@ -23,7 +23,7 @@ test('no selection and busy block all actions; the status stays reachable', () =
       <Button onClick={run}>Verwerken</Button>
     </BulkActions>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Verwerken' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Process items' }));
   expect(run).not.toHaveBeenCalled();
   expect(screen.getByRole('status')).toBe(status);
   view.rerender(
@@ -31,7 +31,7 @@ test('no selection and busy block all actions; the status stays reachable', () =
       <Button onClick={run}>Verwerken</Button>
     </BulkActions>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Verwerken' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Process items' }));
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   expect(run).toHaveBeenCalledOnce();
   expect(onClear).toHaveBeenCalledOnce();

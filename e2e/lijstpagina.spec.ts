@@ -19,20 +19,20 @@ test('lijstpagina/AC-1 and lijstpagina/AC-2: searching and filtering are in the 
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const gezocht = await createAccount('user', { name: 'Zoekbaar Lijstje' });
+  const gezocht = await createAccount('user', { name: 'Findable Person' });
   await createAccount('user', { name: 'Other Person' });
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
 
-  await search(page).fill('Zoekbaar');
-  await expect(page).toHaveURL(/[?&]q=Zoekbaar/);
+  await search(page).fill('Findable');
+  await expect(page).toHaveURL(/[?&]q=Findable/);
   const table = page.getByRole('region', { name: copy.accounts.title, exact: true });
   await expect(table.getByText(gezocht.email)).toBeVisible();
   await expect(table.getByText('Other Person')).toHaveCount(0);
 
   await role(page).selectOption('user');
   await page.reload();
-  await expect(search(page)).toHaveValue('Zoekbaar');
+  await expect(search(page)).toHaveValue('Findable');
   await expect(role(page)).toHaveValue('user');
   await expect(table.getByText(gezocht.email)).toBeVisible();
 });

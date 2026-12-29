@@ -89,7 +89,7 @@ test('canceling keeps the route; discarding resumes the original navigation incl
   });
   await screen.findByRole('alertdialog');
   fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
-  await screen.findByText('Bestemming');
+  await screen.findByText('Destination');
   expect(router.state.location.searchStr).toBe('?q=Anna');
 });
 

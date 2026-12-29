@@ -9,7 +9,7 @@ const rows = [
 const columns: readonly DataTableColumn<(typeof rows)[number]>[] = [
   { id: 'name', header: 'Name', cell: (row) => row.name, sortable: true },
 ];
-const base = { rows, columns, getRowId: (row: (typeof rows)[number]) => row.id, label: 'Personen' };
+const base = { rows, columns, getRowId: (row: (typeof rows)[number]) => row.id, label: 'People' };
 afterEach(cleanup);
 
 // ui-data-display/AC-2, ui-data-display/AC-8
