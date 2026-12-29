@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { beoordeelMerge } from '../../scripts/kit/pr-merge.mjs';
+import { beoordeelMerge, landRedenen } from '../../scripts/kit/pr-merge.mjs';
 import { nieuw } from '../rails/padtabel-kit';
 
 // Spec agent-samenvoegen/AC-18: the owner lands a PR with an owner path or a changed spec status line, whatever else holds.
@@ -145,5 +147,90 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
     expect(beoordeel(w)).toEqual({
       redenen: ['the files of the PR or the path table on main cannot be read: the owner lands it'],
     });
+  });
+});
+
+// The table "What refuses and what lands" of the spec, on `landRedenen` with the path table of this repository: the
+// fixture `nieuw()` protects fewer paths.
+const readJson = (file: string): unknown =>
+  JSON.parse(readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8'));
+const GATES = readJson('.claude/gates.json');
+const FLOOR = readJson('.kit/floor.json');
+/** The same table without `onderhoud`: an app. */
+const APP_GATES =
+  typeof GATES === 'object' && GATES !== null
+    ? Object.fromEntries(Object.entries(GATES).filter(([key]) => key !== 'onderhoud'))
+    : {};
+
+const PACKAGE = [`feat-x-${HEAD.slice(0, 7)}.md`];
+const statusReden = (file: string) => `changes the status line of a spec (${file}): the owner lands it`;
+const floorReden = (file: string) => `touches a floor file (${file}): the owner lands it`;
+const testReden = (file: string) => `deletes a test (${file}): the owner lands it`;
+const settingsReden = (file: string) => `changes settings, hooks or workflows (${file}): the owner lands it`;
+const PATCH_TEXT = '@@ -10,3 +10,3 @@\n context\n-old words\n+new words\n context';
+
+const modified = (filename: string) => ({ filename, status: 'modified' });
+
+function land(file: Record<string, unknown>, gates: unknown = GATES) {
+  const w = wereld(OWNER_PAD);
+  w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64(gates) };
+  w[`repos/${REPO}/contents/.kit/floor.json?ref=${MAIN}`] = { content: b64(FLOOR) };
+  w[`repos/${REPO}/pulls/7/files`] = [file];
+  return landRedenen(api(w), { repo: REPO, nummer: 7, head: HEAD, branch: 'feat/x', pakketten: PACKAGE });
+}
+
+describe('agent-samenvoegen/AC-18: what refuses and what lands, on landRedenen', () => {
+  test.each([
+    'AGENTS.md',
+    'docs/framework.md',
+    'docs/operations/agent-doorloop.md',
+    'src/core/api/auth/x.ts',
+    'db/init/x.sql',
+    'db/migrations/1_x.sql',
+    'package.json',
+    'mise.toml',
+    'compose.yaml',
+    'scripts/x.mjs',
+    'src/x.test.ts',
+    'docs/template/adr/x.md',
+  ])('%s gives only the path reason', (file) => {
+    expect(land(modified(file))).toStrictEqual({ redenen: [padReden(file)] });
+  });
+
+  test('a spec without a changed status line gives only the path reason', () => {
+    const file = { filename: SPEC, status: 'modified', changes: 2, patch: PATCH_TEXT };
+    expect(land(file)).toStrictEqual({ redenen: [padReden(SPEC)] });
+  });
+
+  test('a spec with a changed status line gives path and status', () => {
+    const file = { filename: SPEC, status: 'modified', changes: 2, patch: PATCH_STATUS };
+    expect(land(file)).toStrictEqual({ redenen: [padReden(SPEC), statusReden(SPEC)] });
+  });
+
+  test('in an app a changed spec status line gives only the status reason', () => {
+    const spec = 'docs/specs/x.md';
+    const file = { filename: spec, status: 'modified', changes: 2, patch: PATCH_STATUS };
+    expect(land(file, APP_GATES)).toStrictEqual({ redenen: [statusReden(spec)] });
+  });
+
+  test('a floor file gives path and floor', () => {
+    const file = 'scripts/kit/floor.mjs';
+    expect(land(modified(file))).toStrictEqual({ redenen: [padReden(file), floorReden(file)] });
+  });
+
+  test('a deleted test gives path and test', () => {
+    const file = 'src/web/x.test.ts';
+    expect(land({ filename: file, status: 'removed' })).toStrictEqual({ redenen: [padReden(file), testReden(file)] });
+  });
+
+  test.each(['.claude/settings.json', '.github/x', 'rails/hooks/a.mjs', 'lefthook.yml'])(
+    '%s gives path and settings',
+    (file) => {
+      expect(land(modified(file))).toStrictEqual({ redenen: [padReden(file), settingsReden(file)] });
+    },
+  );
+
+  test.each(['src/web/x.tsx', 'docs/plans/a.md'])('%s lands, without a notice', (file) => {
+    expect(land(modified(file))).toStrictEqual({ redenen: [] });
   });
 });
