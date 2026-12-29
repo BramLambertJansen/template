@@ -22,7 +22,7 @@ out what does not work there.
 ## Left from the run
 
 The full text is "What got stuck" in [PR 17 of `app-starter`](https://github.com/BramLambertJansen/app-starter/pull/17); on a difference that text counts. Each
-point below became a repair, or lapsed by a decision of the owner.
+point below became a repair or lapsed by a decision of the owner, except the word `--rollen`, which goes with ticket 25.
 
 Decided by the owner on 29 December 2026: "Lapsed" below means that nobody repairs it, because it comes from the environment, is meant to be so, or a
 repair brings too little. The rest came in three PRs: the message without Docker (#1947), the texts of the starter with the file name in `lesson-marker.mjs` (#1949), and the

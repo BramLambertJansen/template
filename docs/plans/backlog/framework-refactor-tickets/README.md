@@ -38,7 +38,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 22 | `Signals` block | 03 | 5 | done |
 | 23 | Reviewer answers every signal | 22 | 5 | done |
 | 24 | Floor PR, rest of stage C | 08 | 5 | done |
-| 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24, stage H | 8 (H) | paused until H |
+| 25 | Remove the English-conversion tooling | 23, 24, stage H | 8 (H) | in progress |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Efficiency from real work | none | 8 (H), near the end | done |
@@ -48,9 +48,9 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 32 | Floor scope: agent boundaries and data access | 08 | 5 (with 24) | done (#1621, #1623), temporary exception removed |
 | 33 | Second factor and account recovery | none | now, apart from the refactor | done |
 | 34 | Small fixes in the web app | none | now, apart from the refactor | done (#1654; leftovers #1747, #1814) |
-| 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) |
+| 35 | Hardening of the API and the database | none | now, apart from the refactor | done, except database TLS (hosting ADR) (#1958) |
 | 36 | What changes on 1 January 2027 | none | done | done: allow rules gone (23 December), exception removed (29 December) |
-| 37 | Reviewer verdict and text from outsiders | none | 4 | done (#1720, #1728, #1730), the point on the starter stays open |
+| 37 | Reviewer verdict and text from outsiders | none | 4 | done (#1720, #1728, #1730), the point on the starter stays open (#1960) |
 | 38 | No prompt for following a PR | none | 4 | built (#1647, #1655, #1663); 0 prompts in the small lite run, the check-in is still to be seen in an ordinary cloud session (#1959) |
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
@@ -68,13 +68,13 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
 | 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | done (#1773, #1772, #1779, #1798, #1806, #1812, #1823) |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | done (#1797, #1801, #1805, #1813), except a setting of the owner in the starter: make `check:kit` a required check |
-| 56 | Landing floor of an app | 40, 55 | 7 (F2) | done (#1826) |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | done (#1797, #1801, #1805, #1813), except a setting of the owner in the starter: make `check:kit` a required check (#1959) |
+| 56 | Landing floor of an app | 40, 55 | 7 (F2) | done (#1826) (#1959) |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | pieces 1 to 3 on `main` (#1818, #1822, #1824); piece 4 only when first needed (#1960) |
 | 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | pieces 1 and 2 on `main` (#1830, #1831, #1849, #1852), and piece 3, the PR text and the steps for the ruleset (#1858, #1861); `db/init`, lessons and piece 4 only when first needed (#1960) |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | done (#1825) |
-| 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | done (#1829, #1833), except a try from a local session: with the first real app |
+| 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | done (#1829, #1833), except a try from a local session: with the first real app (#1959) |
 | 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | done: the update is on `main` of the trial repository and Renovate reports the next release there |
 | 63 | Release to the starter repository | 41, 50 | 7 (F2) | done (#1735); 0.5.0 is the first release there |
 | 64 | What landing and the retro cost today | none | 7 (F1) | done |
@@ -88,7 +88,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 72 | Failed commands in the friction table | none | n/a | stopped: the counts do not show what to fix |
 | 73 | A map of the code, made from the code | none | alongside, asked by the owner | done (#1673) |
 | 74 | How we make and try a skill | none | 7 (F3) | done |
-| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | done (#1706); one check by hand left |
+| 75 | Skill `handoff`: stop and go on in a fresh session | 74 | 7 (F3) | done (#1706); one check by hand left (#1959) |
 | 76 | Before the push: the checks that CI will turn red | none | 7 (F3) | done (#1696) |
 | 77 | A sharper reviewer | 29 and 74 | 7 (F3) | done (#1714) |
 | 78 | Skill `deliver`, in place of `opleveren` | 17, 69, 74 | 7 (F3) | done (#1712) |
@@ -96,38 +96,38 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 80 | Skill `tdd` | 74 | 7 (F3) | done |
 | 81 | Skill `plan`: cut large work into pieces | 74 | 7 (F3) | done (#1703) |
 | 82 | Skill `council`: several views on a large idea | 74 and 81 | 7 (F3) | done (#1707) |
-| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | done (#1708); trial with a real package left |
+| 83 | Skill `dependency-vetting` | 74 | 7 (F3) | done (#1708); trial with a real package left (#1959) |
 | 84 | Build skills: one name, one source, more depth | 74 | 7 (F3) | done (#1711, #1719, #1722, #1725) |
 | 85 | A check for migrations that hurt a full database | none | 7 (F3) | done (#1695) |
 | 86 | The other agents: architect, developer, tester and docs | 74, 77, 79, 80, 84 | 7 (F3) | done (#1734) |
 | 87 | Sharpening skills from real work | 17, 69, 74 | 7 (F3) | done (#1713, #1718) |
-| 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | done (#1732), one box waits for the first real landing |
+| 88 | The agent lands its own changes to ordinary skills | 37, 40, 87 | 7 (F3) | done (#1732), one box waits for the first real landing (#1959) |
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) (#1960) |
-| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with the first real app |
+| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with the first real app (#1959) |
 | 93 | Cleanup at the start of stage G | none | 8 (G) | done; the single cases that are left go with their file (#1960), unused skills are #1942 |
 | 94 | One shared core for the two guards | other open PRs on a guard; in five pieces | 8 (G) | closed: pieces 1, 2 and 4a done (#1860, #1863, #1867, #1887, #1894), the rest lapsed (the owner, 29 December 2026) |
 
 ## Planned, no ticket yet
 
-Work the plan names that had no ticket on 23 December 2026, listed so that nothing drops out of sight (D44). Each gets its ticket at the moment in the last column.
+Work the plan names that had no ticket on 23 December 2026, listed so that nothing drops out of sight (D44). Since 29 December 2026 each stands in an issue or an open ticket, or is settled; the last column says where.
 
 | What | Source | Ticket when |
 |---|---|---|
-| Old names that 78 and 84 leave: "werkstraat", light/full/risk, `rails/` | §9 candidate 15 | after 84 |
-| The text of R-SEC-09 | §9 candidate 12 | not picked up with 78; the moment is open |
-| The tone of the consultant as a setting | V14, §7 | after 78 |
-| Which app layers two apps both wrote | D30 | after two real apps |
-| The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release |
+| Old names that 78 and 84 leave: "werkstraat", light/full/risk, `rails/` | §9 candidate 15 | with 25 |
+| The text of R-SEC-09 | §9 candidate 12 | not picked up with 78; the moment is open, now in #1960 |
+| The tone of the consultant as a setting | V14, §7 | after 78, now in #1960 |
+| Which app layers two apps both wrote | D30 | after two real apps, now in #1960 |
+| The vision checked against practice once per release | §8 (last paragraph), O14 | with the first kit release, now in #1960 |
 | One security scan of the whole codebase; the other one-off checks wait in #1941 | D38, D55 | after 25 |
-| Property-based tests for permissions and data isolation | #1653 | after G |
-| What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H |
-| Update channel, plan to issues, labels, conversion documents (the roadmap moved to issues: done, ADR 0134) | §9 candidates 5, 6, 16, 17; P10, D12 | start of H |
+| Property-based tests for permissions and data isolation | #1653 | the issue itself |
+| What is left of the split into two repositories after D46 (`cruft` or `copier` were candidates before `kit:update`) | §4 stage H | start of H, now in #1960 |
+| Update channel, plan to issues, labels, conversion documents (the roadmap moved to issues: done, ADR 0134) | §9 candidates 5, 6, 16, 17; P10, D12 | the update channel in #1960, the conversion documents with 25; the rest is done |
 | The guard of the app holds only `reviewer` and `tester` to a role; an ad-hoc subagent there is kept to reading by its text alone | ticket 77, spec sharper-reviewer OV-1 | lapsed on 29 December 2026 with ticket 94: a write by such a helper shows in the diff, the review and the CI, and an app may have helpers that write |
-| Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84 |
-| Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work |
+| Which skill runs at which step and route, as one table; whether an explorer role is missing | §10 (Skill route, Roles) | after 84, now in #1960 |
+| Whether the council runs by default on ultra: what it found that the intake had missed | D39, D53, ticket 82 | after five uses in real work, now in #1960 |
 | Mutation testing | D39 | decided on 25 December 2026: a step in `tdd`, no tool |
-| Design track; ready-made modules for apps | D14, O6 | the owner starts it |
+| Design track; ready-made modules for apps | D14, O6 | the owner starts it, now in #1960 |
 
 What lapsed instead of waiting (Ponytail as a working mode, Sonnet as consultant, a smaller helper model, folding a role) stands in D52 and ticket 28; what lapsed on 29 December 2026 stands in D55.

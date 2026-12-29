@@ -7,8 +7,7 @@ docs frozen where they no longer bind, and the floor list is unchanged.
 
 **Lands:** the owner where owner paths are touched
 
-**Status:** paused until stage H (owner, 20 December 2026). The tooling stays in place rather than being removed now and
-rebuilt for the English work in stage H. Back when: the English conversion restarts in stage H.
+**Status:** in progress since 27 December 2026. It was paused until stage H (owner, 20 December 2026), so that the tooling could serve the English work first
 
 **Source:** stage H (moved from stage D, D4), cleanup candidates 1, 4 and 16; lesson #1237 (guards
 that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
@@ -24,5 +23,7 @@ that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
       into #1383; #1184 was closed as not needed
 - [x] The part tests go, with rules 2 and 3 of the push gate (`scripts/kit/push-by-path.mjs`, ticket 76), before the rest
       is translated; one check on new Dutch takes their place (ADR 0132; owner, 27 December 2026)
+- [ ] From ticket 42: `pnpm new:resource` and the golden path say `--roles` instead of `--rollen`
+- [ ] The old names of cleanup candidate 15 that are left, and candidate 16: the documents of the conversion no longer bind
 - Moved out on 22 December 2026: #1102, #1145 and #1208 to ticket 29; #1128, #1138, #1149, #1210 and #1247 to stage F
   (plan §4); #1286 to ticket 45
