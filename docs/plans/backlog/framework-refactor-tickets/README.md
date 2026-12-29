@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): F1 and F3 are done, except 91; next are G and H. The app track runs next to it, as a guideline first when both
-need the owner. F2 is done and the trial build (42) has run. 28 and 71 come at the end of H. No ticket waits for a measurement round: there are none any more. 36 is done. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner. F2 is done and the trial build (42) has run. 28 and 71 are done. No ticket waits for a measurement round: there are none any more. 36 is done. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -41,7 +41,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 25 | Remove the English-conversion tooling (paused until stage H) | 23, 24, stage H | 8 (H) | paused until H |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
-| 28 | Efficiency from real work | 25 (the names in one script) | 8 (H), near the end | chosen, one change left |
+| 28 | Efficiency from real work | none | 8 (H), near the end | done |
 | 29 | Live lessons outside the plan | none | alongside | done (#1690) |
 | 30 | Tool exploration: graphify once under D20 | 02 | 4 (alongside), at the latest before 8 (G) | done (`../graphify-run.md`): not adopted |
 | 31 | First external sweep | none | 7, alongside F3 | done (`../external-sweep-2026-12-25.md`) |
