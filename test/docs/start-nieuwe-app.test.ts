@@ -67,7 +67,7 @@ done`,
 }
 
 test('step 6 starts Claude from the setup directory after both instructions are fetched', (ctx) => {
-  ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+  ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
   const { result, setup, calls } = runBootstrap();
   expect(result.status, result.stderr).toBe(0);
   expect(calls).toEqual([
@@ -82,7 +82,7 @@ test('step 6 starts Claude from the setup directory after both instructions are 
 });
 
 // test.each passes no test context: here the form with skipIf (tests-naar-vermogen AC-3, fallback).
-test.skipIf(vermogen('kooi').ontbreekt).each([
+test.skipIf(vermogen('kooi').missing).each([
   { failure: 'mkdir', expected: ['mkdir'] },
   { failure: firstDocument, expected: ['mkdir', `curl ${firstDocument}`] },
   { failure: secondDocument, expected: ['mkdir', `curl ${firstDocument}`, `curl ${secondDocument}`] },

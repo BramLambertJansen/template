@@ -20,18 +20,18 @@ async function axeAtBothWidths(page: Page): Promise<void> {
 }
 
 // An invitation through the UI (the mail with the link is then in Mailpit).
-async function inviteViaUi(page: Page, naam: string, email: string): Promise<void> {
+async function inviteViaUi(page: Page, name: string, email: string): Promise<void> {
   await page.getByRole('button', { name: copy.accounts.invite, exact: true }).click();
   const dialog = page.getByRole('dialog', { name: copy.inviteDialog.title, exact: true });
-  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill(naam);
+  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill(name);
   await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill(email);
   await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
   await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(email));
 }
 
-const actionsOf = (row: ReturnType<Page['getByRole']>, naam: string) =>
-  row.getByRole('button', { name: copy.accounts.rowActions(naam), exact: true });
+const actionsOf = (row: ReturnType<Page['getByRole']>, name: string) =>
+  row.getByRole('button', { name: copy.accounts.rowActions(name), exact: true });
 const menuItem = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true });
 const dialogOf = (page: Page) => page.getByRole('alertdialog', { name: revokeDialog.title, exact: true });
 

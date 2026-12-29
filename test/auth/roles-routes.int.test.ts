@@ -267,21 +267,21 @@ describe('the admin flag changes along with the register', () => {
 // AC-4 and AC-5 with the real withUser and committed accounts: set_account_blocked requires an account with a password, and
 // the test kit cannot create one. The form per function is in db/tests/roles.sql.
 describe('account management is for admin roles with mfa (database)', () => {
-  const eig = UserId.parse(uniqueId('roles-eig'));
+  const ownerId = UserId.parse(uniqueId('roles-eig'));
   const pl = UserId.parse(uniqueId('roles-pl'));
   const tgt = UserId.parse(uniqueId('roles-tgt'));
   beforeAll(async () => {
-    await addAccount(migrator, eig, { role: 'eigenaar' });
+    await addAccount(migrator, ownerId, { role: 'eigenaar' });
     await addAccount(migrator, pl, { role: 'planner' });
     await addAccount(migrator, tgt, { role: 'user' });
   });
 
   test('rollenregister/AC-4: eigenaar with mfa: assign_role and set_account_blocked succeed and app.audit_log is readable', async () => {
-    const blocked = await withApiUser({ userId: eig, sessionStrength: 'mfa' }, async (tx) => {
+    const blocked = await withApiUser({ userId: ownerId, sessionStrength: 'mfa' }, async (tx) => {
       await tx.execute(sql`select app.assign_role(${tgt}, 'user')`);
       await tx.execute(sql`select app.set_account_blocked(${tgt}, true)`);
       const { rows } = await tx.execute<{ n: number }>(
-        sql`select count(*)::integer as n from app.audit_log where action = 'core.account.block' and target_id = ${tgt} and actor_id = ${eig}`,
+        sql`select count(*)::integer as n from app.audit_log where action = 'core.account.block' and target_id = ${tgt} and actor_id = ${ownerId}`,
       );
       await tx.execute(sql`select app.set_account_blocked(${tgt}, false)`);
       return rows[0]?.n;

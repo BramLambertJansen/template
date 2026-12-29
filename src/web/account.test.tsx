@@ -25,7 +25,7 @@ interface Call {
 
 function show(path: string, me: { name: string } | null) {
   const calls: Call[] = [];
-  let naam = me?.name ?? '';
+  let name = me?.name ?? '';
   vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
     const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
@@ -34,11 +34,11 @@ function show(path: string, me: { name: string } | null) {
     // The sessions section (part 2) reads the own sessions; these tests are about name and password.
     if (url.startsWith('/api/me/sessions')) return Promise.resolve(new Response(JSON.stringify({ items: [] })));
     if (method === 'PATCH' && typeof body === 'object' && body !== null && 'name' in body) {
-      naam = String(body.name);
+      name = String(body.name);
       return Promise.resolve(new Response('null'));
     }
     return Promise.resolve(
-      new Response(JSON.stringify({ id: 'u1', name: naam, email: 'anna@example.test', role: 'user' })),
+      new Response(JSON.stringify({ id: 'u1', name: name, email: 'anna@example.test', role: 'user' })),
     );
   });
   const queryClient = createQueryClient();

@@ -31,10 +31,10 @@ test('eigen-account/AC-2: a new name is saved and reaches /api/me', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.account.title);
   await axeAtBothWidths(page);
 
-  const naam = page.getByRole('textbox', { name: copy.account.name.label, exact: true });
-  await expect(naam).toHaveValue('Gert Guest');
-  await naam.fill('New Name');
-  await naam.press('Enter');
+  const name = page.getByRole('textbox', { name: copy.account.name.label, exact: true });
+  await expect(name).toHaveValue('Gert Guest');
+  await name.fill('New Name');
+  await name.press('Enter');
 
   await expect(page.getByRole('status')).toHaveText(copy.account.name.saved);
   expect(await (await page.request.get('/api/me')).json()).toMatchObject({ name: 'New Name' });

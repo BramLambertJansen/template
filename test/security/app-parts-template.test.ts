@@ -40,7 +40,7 @@ const FILES = {
 
 describe('the joined security suite of the template', () => {
   test('kit-app-parts/AC-31: the oracle and the MFA roles are those of before the split', () => {
-    expect(fixtures.PERMISSIE_ORACLE).toStrictEqual({
+    expect(fixtures.PERMISSION_ORACLE).toStrictEqual({
       'app.use': ['user', 'admin'],
       'me:read': ['user', 'admin'],
       'me:update': ['user', 'admin'],
@@ -51,11 +51,11 @@ describe('the joined security suite of the template', () => {
       'files:read': ['user', 'admin'],
       'files:write': ['user', 'admin'],
     });
-    expect(fixtures.MFA_ROLLEN).toStrictEqual(['admin']);
+    expect(fixtures.MFA_ROLES).toStrictEqual(['admin']);
   });
 
   test('kit-app-parts/AC-31: the route classes are those of before the split', () => {
-    expect(suite.routeClassificatie).toStrictEqual({
+    expect(suite.routeClassification).toStrictEqual({
       'GET /me': ownAccount,
       'PATCH /me': ownAccount,
       'GET /me/sessions': ownAccount,

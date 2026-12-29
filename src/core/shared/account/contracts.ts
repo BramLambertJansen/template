@@ -8,7 +8,7 @@ import { validationTexts as defaultValidationTexts, type ValidationTexts } from 
 
 // The contracts of the account module (ADR 0124): the /me routes and account management (spec accountbeheer). Only
 // GET /me, the list and the invitation depend on the role registry of the app; the other contracts are constants.
-export const STATUSSEN = ['active', 'invited', 'blocked', 'deactivated'] as const;
+export const STATUSES = ['active', 'invited', 'blocked', 'deactivated'] as const;
 export const ACCOUNT_SORTS = ['newest', 'oldest', 'name-asc', 'name-desc'] as const;
 
 const names = ['me:read', 'me:update', 'app.use', 'accounts:read', 'accounts:invite', 'accounts:manage'] as const;
@@ -164,7 +164,7 @@ export const confirmEmailContract = defineContract({
 
 // Spec privacy, parts B and D: everything the app stores about the own user. `core` has the shape of app.kit_export_me();
 // `app` the output of every registered exporter under its name (createApp({ privacy })). Times ISO 8601 with time zone.
-export const exportKern = z
+export const exportCore = z
   .object({
     account: z
       .object({
@@ -197,7 +197,7 @@ export const exportOutput = z
   .object({
     format: z.literal(2),
     createdAt: z.string(),
-    core: exportKern,
+    core: exportCore,
     app: z.record(z.string(), z.unknown()),
   })
   .strict();
@@ -234,7 +234,7 @@ type AccountItemSchema = z.ZodObject<
     name: z.ZodString;
     email: z.ZodString;
     role: RoleSchema;
-    status: z.ZodEnum<{ [Status in (typeof STATUSSEN)[number]]: Status }>;
+    status: z.ZodEnum<{ [Status in (typeof STATUSES)[number]]: Status }>;
     createdAt: z.ZodString;
     lastLoginAt: z.ZodNullable<z.ZodISODateTime>;
     deactivated: z.ZodBoolean;
@@ -248,7 +248,7 @@ type InviteInput = z.ZodObject<{ name: z.ZodString; email: z.ZodEmail; role: Rol
 
 type AccountsSearch = ListSearch<{
   readonly sorts: typeof ACCOUNT_SORTS;
-  readonly filters: { readonly role: Roles['names']; readonly status: typeof STATUSSEN };
+  readonly filters: { readonly role: Roles['names']; readonly status: typeof STATUSES };
   readonly cursorKeys: Readonly<Record<(typeof ACCOUNT_SORTS)[number], readonly [number, number]>>;
 }>;
 
@@ -338,7 +338,7 @@ function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract'
   const nameKey = [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH] as const;
   const accountsSearch = defineListSearch({
     sorts: ACCOUNT_SORTS,
-    filters: { role: roles.names, status: STATUSSEN },
+    filters: { role: roles.names, status: STATUSES },
     cursorKeys: { newest: timeKey, oldest: timeKey, 'name-asc': nameKey, 'name-desc': nameKey },
   });
   const accountItem = z
@@ -347,7 +347,7 @@ function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract'
       name: z.string(),
       email: z.string(),
       role: z.enum(roles.names),
-      status: z.enum(STATUSSEN),
+      status: z.enum(STATUSES),
       // ISO 8601 with time zone; display via format.dateTime.
       createdAt: z.string(),
       lastLoginAt: z.iso.datetime({ offset: true }).nullable(),

@@ -35,7 +35,7 @@ function serverSays(status: number, body: unknown) {
 }
 
 const location = { href: '/admin/accounts' };
-const me = (rol: string) => ({ id: 'u1', name: 'Anna', email: 'anna@example.test', role: rol });
+const me = (role: string) => ({ id: 'u1', name: 'Anna', email: 'anna@example.test', role: role });
 
 async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown> {
   try {
@@ -48,15 +48,15 @@ async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown
 
 describe('actorFromMe with a role registry', () => {
   test('rollenregister/AC-6: an admin role (admin, eigenaar, toezicht) gets mfa, another role password', () => {
-    expect(['admin', 'eigenaar', 'toezicht', 'planner', 'user'].map((rol) => actorFromMe({ role: rol }))).toStrictEqual(
-      [
-        { role: 'admin', sessionStrength: 'mfa' },
-        { role: 'eigenaar', sessionStrength: 'mfa' },
-        { role: 'toezicht', sessionStrength: 'mfa' },
-        { role: 'planner', sessionStrength: 'password' },
-        { role: 'user', sessionStrength: 'password' },
-      ],
-    );
+    expect(
+      ['admin', 'eigenaar', 'toezicht', 'planner', 'user'].map((role) => actorFromMe({ role: role })),
+    ).toStrictEqual([
+      { role: 'admin', sessionStrength: 'mfa' },
+      { role: 'eigenaar', sessionStrength: 'mfa' },
+      { role: 'toezicht', sessionStrength: 'mfa' },
+      { role: 'planner', sessionStrength: 'password' },
+      { role: 'user', sessionStrength: 'password' },
+    ]);
   });
 });
 
@@ -66,7 +66,7 @@ describe('homeFor with a role registry', () => {
   });
 
   test('rollenregister/AC-6: toezicht (admin role, without accounts:read) and planner go to /', () => {
-    expect(['toezicht', 'planner', 'user'].map((rol) => homeFor(actorFromMe({ role: rol })))).toStrictEqual([
+    expect(['toezicht', 'planner', 'user'].map((role) => homeFor(actorFromMe({ role: role })))).toStrictEqual([
       '/',
       '/',
       '/',

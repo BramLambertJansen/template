@@ -190,7 +190,7 @@ const NO_SESSION = [
 ];
 
 const NO_SESSION_PATHS = ['/two-factor/enable', '/change-password'];
-const NO_SESSION_CASES = NO_SESSION.flatMap((kase) => NO_SESSION_PATHS.map((path) => ({ ...kase, path })));
+const NO_SESSION_CASES = NO_SESSION.flatMap((testCase) => NO_SESSION_PATHS.map((path) => ({ ...testCase, path })));
 
 describe('no session while reading works', () => {
   test.each(NO_SESSION_CASES)('account-lifecycle/AC-18: $kind on $path: 401 as before', async ({ lose, path }) => {

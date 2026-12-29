@@ -93,7 +93,7 @@ function expected(): Outcome[] {
 }
 
 describe('docs-lane/AC-6: the summary jobs over every combination', () => {
-  test.skipIf(vermogen('kooi').ontbreekt).each(['gate-slow', 'image'])(
+  test.skipIf(vermogen('kooi').missing).each(['gate-slow', 'image'])(
     'docs-lane/AC-6 %s is green only on a successful part or a skip the classifier decided',
     (id) => {
       const block = runBlock(id);

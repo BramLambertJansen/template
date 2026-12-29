@@ -82,8 +82,8 @@ function show(account: Account = ACTIVE, myId = 'admin-1') {
   return { client, key, onMessage };
 }
 
-async function openMenu(naam = 'Anna'): Promise<void> {
-  const trigger = screen.queryByRole('button', { name: accountTexts.accounts.rowActions(naam) });
+async function openMenu(name = 'Anna'): Promise<void> {
+  const trigger = screen.queryByRole('button', { name: accountTexts.accounts.rowActions(name) });
   expect(trigger).not.toBeNull();
   if (trigger === null) return;
   fireEvent.keyDown(trigger, { key: 'Enter' });

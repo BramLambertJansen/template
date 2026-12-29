@@ -288,10 +288,10 @@ describe('privacy/AC-11: an admin with MFA deletes a full account', () => {
         expect.stringMatching(/^lifecycle:2fa-other-/),
       ]),
     );
-    const blijft = await t.migrator.query(
+    const stays = await t.migrator.query(
       `select identifier from better_auth.verification where identifier like 'stays-%'`,
     );
-    expect(blijft.rows.length).toBeGreaterThanOrEqual(2);
+    expect(stays.rows.length).toBeGreaterThanOrEqual(2);
     // Exactly one audit row, the old ID as target, details empty, in the same request.
     expect(await auditRowsFor(requestIdOf(response))).toStrictEqual([
       {
@@ -362,9 +362,9 @@ describe('privacy/AC-13: permissions and input', () => {
 
   test('privacy/AC-13: admin without MFA: 403 MFA_REQUIRED; the account still exists', async () => {
     const victim = await t.account('user', 'Victim Two');
-    const zonderMfa = await t.account('admin', 'Without MFA');
+    const withoutMfa = await t.account('admin', 'Without MFA');
 
-    const response = await t.call(zonderMfa.browser, DELETE(victim.userId));
+    const response = await t.call(withoutMfa.browser, DELETE(victim.userId));
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     expect(await userExists(victim.userId)).toBe(true);
@@ -552,10 +552,10 @@ const fixtureEraser = defineEraser({
     await tx.execute(sql`select ${sql.raw(FIXTURE_FN)}(${userId})`);
   },
 });
-const GEHEIM = 'BROKEN-ERASER';
-const kapotteEraser = defineEraser({
+const SECRET = 'BROKEN-ERASER';
+const brokenEraser = defineEraser({
   name: 'broken',
-  run: () => Promise.reject(new Error(GEHEIM)),
+  run: () => Promise.reject(new Error(SECRET)),
 });
 
 function appWith(erasers: PrivacyConfig['erasers']) {
@@ -590,7 +590,7 @@ describe('privacy/AC-16: registered erasers', () => {
     const before = await rowsOf(target.userId);
 
     const response = await t.callWith(admin.browser, DELETE(target.userId), {
-      app: appWith([fixtureEraser, kapotteEraser]),
+      app: appWith([fixtureEraser, brokenEraser]),
     });
     const text = await response.text();
 
@@ -598,7 +598,7 @@ describe('privacy/AC-16: registered erasers', () => {
     expect(z.object({ code: z.string(), requestId: z.string() }).strict().parse(JSON.parse(text))).toMatchObject({
       code: 'INTERNAL_ERROR',
     });
-    expect(text).not.toContain(GEHEIM);
+    expect(text).not.toContain(SECRET);
     expect(await rowsOf(target.userId)).toStrictEqual(before);
     expect(before).toMatchObject({ user: 1, roles: 1, files: 2, mails: 2, twoFactor: 1, fixture: 1 });
     expect(await auditRowsFor(requestIdOf(response))).toStrictEqual([]);

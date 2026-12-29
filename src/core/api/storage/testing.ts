@@ -138,6 +138,6 @@ export function fileStorageContractCases(setup: () => Promise<ContractSetup>): r
 
 export function fileStorageContract(name: string, setup: () => Promise<ContractSetup>): void {
   describe(`fileStorageContract: ${name}`, () => {
-    for (const geval of fileStorageContractCases(setup)) test(geval.name, geval.run);
+    for (const testCase of fileStorageContractCases(setup)) test(testCase.name, testCase.run);
   });
 }

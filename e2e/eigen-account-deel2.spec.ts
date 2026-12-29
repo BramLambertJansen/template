@@ -137,12 +137,12 @@ test('eigen-account/AC-8: changing the email address with both links; signing in
   const other = await secondDevice(browser, user);
   await page.goto(accountPaths.account);
   await expect(page.getByText(emailTexts.current(user.email), { exact: true })).toBeVisible();
-  const nieuw = newAddress();
+  const freshAddress = newAddress();
 
-  await requestEmailChange(page, nieuw);
+  await requestEmailChange(page, freshAddress);
   await expect(page.getByRole('status').filter({ hasText: emailTexts.requested(user.email) })).toBeVisible();
   const oldMail = await mailText(user.email, MAIL.old);
-  expect(oldMail).toContain(nieuw);
+  expect(oldMail).toContain(freshAddress);
 
   await page.goto(await confirmLink(user.email, MAIL.old));
   await expect(page.getByRole('heading', { level: 1, name: confirmEmail.title, exact: true })).toBeVisible();
@@ -152,18 +152,18 @@ test('eigen-account/AC-8: changing the email address with both links; signing in
   await endRateLimitWindow(user.email);
   await axeAtBothWidths(page);
 
-  await page.goto(await confirmLink(nieuw, MAIL.next));
+  await page.goto(await confirmLink(freshAddress, MAIL.next));
   await confirmButton(page).click();
   await expect(page.getByText(confirmEmail.newDone, { exact: true })).toBeVisible();
   await axeAtBothWidths(page);
   await page.getByRole('link', { name: confirmEmail.toAccount, exact: true }).click();
-  await expect(page.getByText(emailTexts.current(nieuw), { exact: true })).toBeVisible();
+  await expect(page.getByText(emailTexts.current(freshAddress), { exact: true })).toBeVisible();
 
   expect((await other.request.get('/api/me')).status()).toBe(401);
   expect(await mailSubjects(user.email)).toContain(MAIL.changed);
-  const renamed: TestAccount = { ...user, email: nieuw };
+  const renamed: TestAccount = { ...user, email: freshAddress };
   const fresh = await secondDevice(browser, renamed);
-  expect(await (await fresh.request.get('/api/me')).json()).toMatchObject({ email: nieuw });
+  expect(await (await fresh.request.get('/api/me')).json()).toMatchObject({ email: freshAddress });
   const stale = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   await stale.goto(accountPaths.login);
   await stale.getByLabel(copy.login.email, { exact: true }).fill(user.email);
@@ -231,8 +231,8 @@ test('eigen-account/AC-11: another signed-in user: "This link has expired or has
   const intruder = await createAccount('user');
   await signIn(page, user);
   await page.goto(accountPaths.account);
-  const nieuw = newAddress();
-  await requestEmailChange(page, nieuw);
+  const freshAddress = newAddress();
+  await requestEmailChange(page, freshAddress);
   const link = await confirmLink(user.email, MAIL.old);
   const other = await secondDevice(browser, intruder);
 
@@ -240,7 +240,7 @@ test('eigen-account/AC-11: another signed-in user: "This link has expired or has
   await confirmButton(other).click();
 
   await expect(other.getByRole('alert')).toHaveText(errorTexts.EMAIL_LINK_INVALID);
-  expect(await mailSubjects(nieuw)).toStrictEqual([]);
+  expect(await mailSubjects(freshAddress)).toStrictEqual([]);
   expect(await (await page.request.get('/api/me')).json()).toMatchObject({ email: user.email });
   expect(await (await other.request.get('/api/me')).json()).toMatchObject({ email: intruder.email });
 });

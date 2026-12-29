@@ -5,7 +5,7 @@ import { parseEnv, readEnv, Secret, secret, type SecretOptions } from './env.ts'
 
 // Spec geheimen-in-env: secret() as the only schema for a secret of an integration.
 // Test values built from repetition with a fictitious prefix, so Betterleaks does not see them as a real key.
-const geldig = 'ab12'.repeat(10); // 40 bytes
+const valid = 'ab12'.repeat(10); // 40 bytes
 const KEY = 'PARTNER_API_KEY';
 const ENVS = ['local', 'test', 'staging', 'production'] as const;
 type AppEnvName = (typeof ENVS)[number];
@@ -90,7 +90,7 @@ describe('secret(): rules per environment', () => {
   });
 
   test('geheimen-in-env/AC-2: minBytes 64 refuses 40 bytes in staging', () => {
-    stub('staging', geldig);
+    stub('staging', valid);
 
     expectRejected('shorter than 64 bytes', { minBytes: 64 });
   });
@@ -101,7 +101,7 @@ describe('secret(): rules per environment', () => {
     ['staging', 'contains a demo value'],
     ['production', 'contains a demo value'],
   ] as const)('geheimen-in-env/AC-3: demo value in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
-    const demo = `${geldig}-Demo`;
+    const demo = `${valid}-Demo`;
     stub(appEnv, demo);
 
     if (rule === null) expectAccepted(demo);
@@ -114,7 +114,7 @@ describe('secret(): rules per environment', () => {
     ['staging', 'live key outside production'],
     ['production', null],
   ] as const)('geheimen-in-env/AC-4: live key in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
-    const live = `partner_live_${geldig}`;
+    const live = `partner_live_${valid}`;
     const options = { livePattern: /^partner_live_/ };
     stub(appEnv, live);
 
@@ -128,7 +128,7 @@ describe('secret(): rules per environment', () => {
     ['staging', null],
     ['production', 'test key in production'],
   ] as const)('geheimen-in-env/AC-5: test key in %s → %s', (appEnv: AppEnvName, rule: string | null) => {
-    const testKey = `partner_test_${geldig}`;
+    const testKey = `partner_test_${valid}`;
     const options = { testPattern: /^partner_test_/ };
     stub(appEnv, testKey);
 
@@ -159,21 +159,21 @@ describe('secret(): message without the value', () => {
 
 describe('Secret: does not leak when serialised', () => {
   test('geheimen-in-env/AC-7: only reveal() gives the value', () => {
-    stub('local', geldig);
+    stub('local', valid);
     const k = readPartner().PARTNER_API_KEY;
     // As unknown: this way the test checks the runtime, not what the type promises. String() and a template literal
     // both go through ToPrimitive with hint 'string', so String() also covers `${k}`.
     const loose: unknown = k;
 
-    expect(k.reveal()).toBe(geldig);
+    expect(k.reveal()).toBe(valid);
     expect(String(loose)).toBe('[secret]');
     expect(JSON.stringify({ k })).toBe('{"k":"[secret]"}');
     expect(inspect(k)).toBe('[secret]');
     // { ...k } copies exactly the own enumerable keys; there may be none.
     expect(Reflect.ownKeys(k)).toStrictEqual([]);
     const clone: unknown = structuredClone(k);
-    expect(JSON.stringify(clone)).not.toContain(geldig);
-    expect(inspect(clone)).not.toContain(geldig);
+    expect(JSON.stringify(clone)).not.toContain(valid);
+    expect(inspect(clone)).not.toContain(valid);
   });
 });
 
@@ -187,7 +187,7 @@ describe('secret(): configuration error at startup', () => {
   ] as const)(
     'geheimen-in-env/AC-8: %s fails in local too',
     (_label: string, options: SecretOptions, message: string) => {
-      stub('local', geldig);
+      stub('local', valid);
 
       const error = caught(() => readPartner(options));
 
@@ -205,7 +205,7 @@ describe('readEnv with a schema function: APP_ENV first', () => {
   ] as const)(
     'geheimen-in-env/AC-9: APP_ENV %s → error and function not called',
     (_label: string, appEnv: string | undefined) => {
-      stub(appEnv, geldig);
+      stub(appEnv, valid);
       const build = vi.fn(() => z.object({ [KEY]: z.string() }));
 
       const error = caught(() => readEnv(build));
@@ -217,7 +217,7 @@ describe('readEnv with a schema function: APP_ENV first', () => {
   );
 
   test.each(ENVS)('geheimen-in-env/AC-9: APP_ENV %s arrives as ctx.appEnv', (appEnv: AppEnvName) => {
-    stub(appEnv, geldig);
+    stub(appEnv, valid);
     const seen: string[] = [];
 
     readEnv((ctx) => {
@@ -236,9 +236,9 @@ describe('regression: the existing form keeps working', () => {
   ] as const)(
     'geheimen-in-env/AC-10: a plain schema does not read APP_ENV (APP_ENV %s)',
     (_label: string, appEnv: string | undefined) => {
-      stub(appEnv, geldig);
+      stub(appEnv, valid);
 
-      expect(readEnv(z.object({ [KEY]: z.string() }))).toStrictEqual({ [KEY]: geldig });
+      expect(readEnv(z.object({ [KEY]: z.string() }))).toStrictEqual({ [KEY]: valid });
     },
   );
 
@@ -247,7 +247,7 @@ describe('regression: the existing form keeps working', () => {
       APP_ENV: 'production',
       APP_ORIGIN: 'https://app.example.com',
       AUTH_BASE_URL: 'https://app.example.com',
-      AUTH_SECRET: geldig,
+      AUTH_SECRET: valid,
       DATABASE_URL: 'postgres://api_user:Kp4wQ9zL2xR7@db.example.com:5432/app',
       AUTH_DATABASE_URL: 'postgres://auth_service:Vb8nM3cT6yH1@db.example.com:5432/app',
       JOBS_DATABASE_URL: 'postgres://app_jobs:Qw7zP2kL9xR4@db.example.com:5432/app',
@@ -255,7 +255,7 @@ describe('regression: the existing form keeps working', () => {
       CLIENT_IP_HEADER: 'x-real-ip',
     };
 
-    expect(parseEnv(production).authSecret).toBe(geldig);
+    expect(parseEnv(production).authSecret).toBe(valid);
     const error = caught(() => parseEnv({ ...production, AUTH_SECRET: 'ab12-Demo' }));
     expect(issueLines(error)).toStrictEqual([
       '- AUTH_SECRET: shorter than 32 bytes',

@@ -9,9 +9,9 @@ import { createFileService } from './service.ts';
 // The route part of AC-31 (an :id that is not a uuid) is part B.
 
 const UUID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
-const GOED = `files/${UUID}`;
+const GOOD = `files/${UUID}`;
 
-const FOUT = [
+const ERROR = [
   ['a file name as key', 'report.pdf'],
   ['a path with ..', '../x'],
   ['a path with an escaped slash', `files/..%2Fx`],
@@ -44,7 +44,7 @@ function adapter() {
 
 // Every operation, called with a key; a synchronous throw also counts as a rejection (see `afgewezen`).
 type Service = ReturnType<typeof adapter>['service'];
-const BEWERKINGEN = [
+const OPERATIONS = [
   [
     'createUploadUrl',
     (s: Service, key: string) =>
@@ -55,7 +55,7 @@ const BEWERKINGEN = [
   ['delete', (s: Service, key: string) => s.delete(key)],
 ] as const;
 
-async function afgewezen(run: () => unknown): Promise<unknown> {
+async function rejected(run: () => unknown): Promise<unknown> {
   try {
     await run();
   } catch (error) {
@@ -65,13 +65,13 @@ async function afgewezen(run: () => unknown): Promise<unknown> {
 }
 
 describe('files/AC-31: createFileService and a key outside ^files/<uuid>$', () => {
-  describe.each(BEWERKINGEN)('%s', (naam, bewerking) => {
-    test.each(FOUT)(
-      `files/AC-31: ${naam} with %s throws a plain Error and does not call the adapter`,
+  describe.each(OPERATIONS)('%s', (name, operation) => {
+    test.each(ERROR)(
+      `files/AC-31: ${name} with %s throws a plain Error and does not call the adapter`,
       async (_, key) => {
         const { spies, service } = adapter();
 
-        const error = await afgewezen(() => bewerking(service, key));
+        const error = await rejected(() => operation(service, key));
 
         expect(error).toBeInstanceOf(Error);
         expect(error).not.toBeInstanceOf(AppError);
@@ -79,25 +79,25 @@ describe('files/AC-31: createFileService and a key outside ^files/<uuid>$', () =
       },
     );
 
-    test(`files/AC-31: ${naam} with a valid key files/<uuid> does call the adapter (check on the test itself)`, async () => {
+    test(`files/AC-31: ${name} with a valid key files/<uuid> does call the adapter (check on the test itself)`, async () => {
       const { spies, service } = adapter();
 
-      const error = await afgewezen(() => bewerking(service, GOED));
+      const error = await rejected(() => operation(service, GOOD));
 
       expect(error).toBeUndefined();
-      expect(spies[naam]).toHaveBeenCalledTimes(1);
-      expect(spies[naam].mock.calls[0]).toBeDefined();
+      expect(spies[name]).toHaveBeenCalledTimes(1);
+      expect(spies[name].mock.calls[0]).toBeDefined();
     });
   });
 
   test('files/AC-31: the valid key goes unchanged to the adapter', async () => {
     const { spies, service } = adapter();
 
-    await service.stat(GOED);
-    await service.delete(GOED);
+    await service.stat(GOOD);
+    await service.delete(GOOD);
 
-    expect(spies.stat).toHaveBeenCalledExactlyOnceWith(GOED);
-    expect(spies.delete).toHaveBeenCalledExactlyOnceWith(GOED);
+    expect(spies.stat).toHaveBeenCalledExactlyOnceWith(GOOD);
+    expect(spies.delete).toHaveBeenCalledExactlyOnceWith(GOOD);
   });
 });
 
@@ -121,17 +121,17 @@ function brokenService(options?: { timeoutMs?: number }) {
 }
 
 describe('files/AC-31: every adapter error becomes STORAGE_UNAVAILABLE', () => {
-  test.each(BEWERKINGEN)(
+  test.each(OPERATIONS)(
     'files/AC-31: %s with a failing adapter gives AppError STORAGE_UNAVAILABLE',
-    async (_, bewerking) => {
-      const error = await afgewezen(() => bewerking(brokenService(), GOED));
+    async (_, operation) => {
+      const error = await rejected(() => operation(brokenService(), GOOD));
 
       expect(codeOf(error)).toBe('STORAGE_UNAVAILABLE');
     },
   );
 
   test('files/AC-31: the error message of the adapter does not leak into the error to the outside', async () => {
-    const error = await afgewezen(() => brokenService().stat(GOED));
+    const error = await rejected(() => brokenService().stat(GOOD));
 
     expect(error).toBeInstanceOf(AppError);
     expect(error instanceof Error ? error.message : '').not.toContain('adapter broken');
@@ -139,7 +139,7 @@ describe('files/AC-31: every adapter error becomes STORAGE_UNAVAILABLE', () => {
 });
 
 describe('files/AC-31: the time-out on stat', () => {
-  const hangend = (options?: { timeoutMs?: number }) =>
+  const pending = (options?: { timeoutMs?: number }) =>
     createFileService(
       defineFileStorage({
         createUploadUrl: () => ({ url: 'https://opslag.test/up', method: 'PUT', headers: {} }),
@@ -152,7 +152,7 @@ describe('files/AC-31: the time-out on stat', () => {
     );
 
   test('files/AC-31: a stat that takes longer than timeoutMs gives STORAGE_UNAVAILABLE', async () => {
-    const error = await afgewezen(() => hangend({ timeoutMs: 20 }).stat(GOED));
+    const error = await rejected(() => pending({ timeoutMs: 20 }).stat(GOOD));
 
     expect(codeOf(error)).toBe('STORAGE_UNAVAILABLE');
   });
@@ -161,7 +161,7 @@ describe('files/AC-31: the time-out on stat', () => {
     vi.useFakeTimers();
     try {
       let result: unknown = 'pending';
-      void afgewezen(() => hangend().stat(GOED)).then((error) => {
+      void rejected(() => pending().stat(GOOD)).then((error) => {
         result = error;
       });
       await vi.advanceTimersByTimeAsync(STORAGE_CALL_TIMEOUT_MS - 1);
@@ -176,7 +176,7 @@ describe('files/AC-31: the time-out on stat', () => {
   test('files/AC-31: a stat within the time-out gives the result of the adapter', async () => {
     const { service } = adapter();
 
-    await expect(service.stat(GOED)).resolves.toStrictEqual({ sizeBytes: 1, contentType: 'application/pdf' });
+    await expect(service.stat(GOOD)).resolves.toStrictEqual({ sizeBytes: 1, contentType: 'application/pdf' });
   });
 });
 
@@ -187,13 +187,13 @@ describe('files/AC-31: without an adapter', () => {
     expect(service.available).toBe(false);
     expect(
       codeOf(
-        await afgewezen(() => {
+        await rejected(() => {
           service.ensureAvailable();
         }),
       ),
     ).toBe('STORAGE_UNAVAILABLE');
-    for (const [, bewerking] of BEWERKINGEN) {
-      expect(codeOf(await afgewezen(() => bewerking(service, GOED)))).toBe('STORAGE_UNAVAILABLE');
+    for (const [, operation] of OPERATIONS) {
+      expect(codeOf(await rejected(() => operation(service, GOOD)))).toBe('STORAGE_UNAVAILABLE');
     }
   });
 
@@ -213,7 +213,7 @@ test('files/AC-25: a hanging delete reports STORAGE_UNAVAILABLE at the storage d
     const { spies, service } = adapter();
     spies.delete.mockReturnValueOnce(new Promise<never>(() => undefined));
     const settled = vi.fn();
-    void afgewezen(() => service.delete(GOED)).then(settled);
+    void rejected(() => service.delete(GOOD)).then(settled);
     await vi.advanceTimersByTimeAsync(STORAGE_CALL_TIMEOUT_MS - 1);
     expect(settled).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);

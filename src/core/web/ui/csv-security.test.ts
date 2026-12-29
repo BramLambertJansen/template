@@ -400,8 +400,8 @@ const OV8_RUNS: readonly (readonly [number[], string])[] = [
 ];
 const OV8_CELLS = OV8_RUNS.map(([lead, tail]) => [cp(...lead) + tail, `'${cp(...lead)}${tail}`] as const);
 const OV8_HEADERS = OV8_RUNS.map(([lead, tail]) => {
-  const kop = `${tail.charAt(0)}Head`;
-  return [cp(...lead) + kop, `'${cp(...lead)}${kop}`] as const;
+  const head = `${tail.charAt(0)}Head`;
+  return [cp(...lead) + head, `'${cp(...lead)}${head}`] as const;
 });
 
 test.each(OV8_CELLS)(

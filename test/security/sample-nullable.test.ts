@@ -37,7 +37,7 @@ test.each([
   { type: 'boolean', field: z.boolean().nullable(), sample: true },
   { type: 'enum', field: z.enum(['low', 'high']).nullable(), sample: 'low' },
 ])('a nullable field gets a real sample value, not null: $type', ({ field, sample }) => {
-  expect(fixtures.sampleFor(routeWith(field)).invoer).toStrictEqual({ note: sample });
+  expect(fixtures.sampleFor(routeWith(field)).input).toStrictEqual({ note: sample });
 });
 
 test.each([
@@ -46,11 +46,11 @@ test.each([
   { type: 'boolean', field: z.boolean().nullable() },
   { type: 'enum', field: z.enum(['low', 'high']).nullable() },
 ])('a nullable field gets a wrong value that its schema refuses: $type', ({ field }) => {
-  const wrong = fixtures.onjuisteVelden(routeWith(field));
+  const wrong = fixtures.wrongFields(routeWith(field));
 
   expect(wrong).toHaveLength(1);
   expect(field.parse(null)).toBeNull();
-  expect(() => field.parse(wrong[0]?.waarde)).toThrow(z.ZodError);
+  expect(() => field.parse(wrong[0]?.value)).toThrow(z.ZodError);
 });
 
 test.each([
@@ -60,15 +60,15 @@ test.each([
   { order: 'default, nullable', field: z.string().default('x').nullable() },
   { order: 'nullable, transform', field: z.string().nullable().transform(String) },
 ])('nullable combined with optional, default or a transform is unwrapped in every order: $order', ({ field }) => {
-  const wrong = fixtures.onjuisteVelden(routeWith(field));
+  const wrong = fixtures.wrongFields(routeWith(field));
 
   expect(wrong).toHaveLength(1);
-  expect(() => field.parse(wrong[0]?.waarde)).toThrow(z.ZodError);
+  expect(() => field.parse(wrong[0]?.value)).toThrow(z.ZodError);
 });
 
 test('a mandatory nullable field counts as mandatory', () => {
-  expect(fixtures.verplichteVelden(routeWith(z.string().nullable()))).toStrictEqual(['note']);
-  expect(fixtures.verplichteVelden(routeWith(z.string().nullable().optional()))).toStrictEqual([]);
+  expect(fixtures.requiredFields(routeWith(z.string().nullable()))).toStrictEqual(['note']);
+  expect(fixtures.requiredFields(routeWith(z.string().nullable().optional()))).toStrictEqual([]);
 });
 
 test.each([
@@ -78,5 +78,5 @@ test.each([
   const message = `${UNKNOWN_TYPE} (field 'note', type '${type}')`;
 
   expect(() => fixtures.sampleFor(routeWith(field))).toThrow(message);
-  expect(() => fixtures.onjuisteVelden(routeWith(field))).toThrow(message);
+  expect(() => fixtures.wrongFields(routeWith(field))).toThrow(message);
 });

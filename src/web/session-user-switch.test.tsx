@@ -57,9 +57,9 @@ async function show(path: string, first: typeof ANNA) {
 }
 
 async function typeName() {
-  const naam = await screen.findByRole<HTMLInputElement>('textbox', { name: copy.account.name.label });
-  fireEvent.change(naam, { target: { value: 'Half typed' } });
-  return naam;
+  const name = await screen.findByRole<HTMLInputElement>('textbox', { name: copy.account.name.label });
+  fireEvent.change(name, { target: { value: 'Half typed' } });
+  return name;
 }
 
 test('another id clears the cached data and the typed form', async () => {
@@ -84,14 +84,14 @@ test('another id clears the cached data and the typed form', async () => {
 
 test('the same id (name changed) clears nothing', async () => {
   const tab = await show(accountPaths.account, ANNA);
-  const naam = await typeName();
+  const name = await typeName();
   tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
 
   await tab.become({ ...ANNA, name: 'Anna de Vries' });
 
   await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') });
-  expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(naam);
-  expect(naam.value).toBe('Half typed');
+  expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(name);
+  expect(name.value).toBe('Half typed');
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toStrictEqual({ private: 'Anna' });
 });
 

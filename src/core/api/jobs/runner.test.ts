@@ -207,8 +207,8 @@ describe('startJobs: error in a job', () => {
     expect(line).toMatchObject({ job: 'app.broken', outcome: 'error', errorClass: 'Error' });
     expect(typeof line?.['durationMs']).toBe('number');
     const text = JSON.stringify(line);
-    for (const verboden of ['ECONNREFUSED', 'secretword', 'db.internal.example', 'postgres://', 'message']) {
-      expect(text).not.toContain(verboden);
+    for (const forbidden of ['ECONNREFUSED', 'secretword', 'db.internal.example', 'postgres://', 'message']) {
+      expect(text).not.toContain(forbidden);
     }
     await jobs.stop();
   });
@@ -254,9 +254,11 @@ describe('startJobs: error in a job', () => {
   });
 
   test('jobs/AC-26: an error without a pg code logs the name of the constructor', async () => {
-    class VerbindingFout extends Error {}
+    class ConnectionFailure extends Error {}
     const log = vi.fn<(line: LogLine) => void>();
-    const jobs = startJobs(config({ log, app: [job(['app.a', 100], () => Promise.reject(new VerbindingFout('x')))] }));
+    const jobs = startJobs(
+      config({ log, app: [job(['app.a', 100], () => Promise.reject(new ConnectionFailure('x')))] }),
+    );
     await settle();
 
     expect(log).toHaveBeenCalledWith(expect.objectContaining({ errorClass: 'VerbindingFout' }));

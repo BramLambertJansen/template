@@ -71,13 +71,13 @@ function hiddenInPrint(element: Element, root: Element): boolean {
 // One case of the contract test: a name and a run that throws on a violation. The caller cleans up after each case
 // (cleanup, vi.restoreAllMocks); shellContract does that in afterEach.
 export interface ShellContractCase {
-  readonly naam: string;
+  readonly name: string;
   readonly run: () => Promise<void>;
 }
 
 // Internal: a case may be synchronous; shellContractCases turns it into a Promise.
-interface Geval {
-  readonly naam: string;
+interface TestCase {
+  readonly name: string;
   readonly run: () => void | Promise<void>;
 }
 
@@ -86,46 +86,46 @@ type ShellFactory = (routeKey: string, title: string) => ReactNode;
 // The cases of the contract test on their own (spec schillen, AC-10): so a test can check that a broken shell fails the
 // suite. shellContract registers exactly these cases as tests.
 export function shellContractCases<Props extends ContractShellProps>(
-  Schil: ComponentType<Props>,
-  opties: ShellContractOptions<Props>,
+  Shell: ComponentType<Props>,
+  options: ShellContractOptions<Props>,
 ): readonly ShellContractCase[] {
   const shell: ShellFactory = (routeKey, title) =>
     createElement(
-      Schil,
+      Shell,
       unsafeCast<Props>(
-        { ...opties.props, routeKey, children: <PageHeader title={title} /> },
+        { ...options.props, routeKey, children: <PageHeader title={title} /> },
         'props without children and routeKey plus those two together form the props of the shell',
       ),
     );
   // With buildInfo (spec release-versie): the shell must pass it on to ShellFrame, even if its props do not name it.
   const withBuild: ShellFactory = (routeKey, title) =>
     createElement(
-      Schil,
+      Shell,
       unsafeCast<Props>(
-        { ...opties.props, routeKey, buildInfo: CONTRACT_BUILD_INFO, children: <PageHeader title={title} /> },
+        { ...options.props, routeKey, buildInfo: CONTRACT_BUILD_INFO, children: <PageHeader title={title} /> },
         'the props of the shell plus buildInfo from ShellProps; a shell that does not pass it on fails on the footer',
       ),
     );
   // Every case with its own router, also outside shellContract.
-  return [...structureCases(shell), ...focusCases(shell), ...buildCases(withBuild)].map((geval) => ({
-    naam: geval.naam,
+  return [...structureCases(shell), ...focusCases(shell), ...buildCases(withBuild)].map((testCase) => ({
+    name: testCase.name,
     run: async () => {
       router = testRouter();
-      await geval.run();
+      await testCase.run();
     },
   }));
 }
 
 export function shellContract<Props extends ContractShellProps>(
-  Schil: ComponentType<Props>,
-  opties: ShellContractOptions<Props>,
+  Shell: ComponentType<Props>,
+  options: ShellContractOptions<Props>,
 ): void {
-  describe(`shellContract: ${Schil.displayName ?? Schil.name}`, () => {
+  describe(`shellContract: ${Shell.displayName ?? Shell.name}`, () => {
     afterEach(() => {
       cleanup();
       vi.restoreAllMocks();
     });
-    for (const geval of shellContractCases(Schil, opties)) test(geval.naam, geval.run);
+    for (const testCase of shellContractCases(Shell, options)) test(testCase.name, testCase.run);
   });
 }
 
@@ -133,10 +133,10 @@ const CONTRACT_BUILD_INFO = { version: '9.8.7', build: 'abc1234' } as const;
 
 // Spec release-versie: the footer with version and build sits below the shell, outside main, and is hidden when
 // printing.
-function buildCases(shell: ShellFactory): Geval[] {
+function buildCases(shell: ShellFactory): TestCase[] {
   return [
     {
-      naam: 'with buildInfo the footer is there with version and build, outside main and hidden when printing',
+      name: 'with buildInfo the footer is there with version and build, outside main and hidden when printing',
       run: () => {
         const { container } = render(wrap(shell('/', 'Dashboard'), {}));
         const footer = screen.getByRole('contentinfo');
@@ -148,10 +148,10 @@ function buildCases(shell: ShellFactory): Geval[] {
   ];
 }
 
-function structureCases(shell: ShellFactory): Geval[] {
+function structureCases(shell: ShellFactory): TestCase[] {
   return [
     {
-      naam: 'exactly one main; the skip link is the first Tab stop and moves the focus to main',
+      name: 'exactly one main; the skip link is the first Tab stop and moves the focus to main',
       run: () => {
         const { container } = render(wrap(shell('/', 'Home'), {}));
         expect(screen.getAllByRole('main')).toHaveLength(1);
@@ -163,7 +163,7 @@ function structureCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'OfflineNotice is there exactly once',
+      name: 'OfflineNotice is there exactly once',
       run: () => {
         vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
         render(wrap(shell('/', 'Home'), {}));
@@ -174,7 +174,7 @@ function structureCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'the shell renders no notices: no [data-toaster] inside the shell',
+      name: 'the shell renders no notices: no [data-toaster] inside the shell',
       run: () => {
         const { container } = render(wrap(shell('/', 'Home'), {}));
         expect(shellRoot(container).querySelector('[data-toaster]')).toBeNull();
@@ -182,7 +182,7 @@ function structureCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'when printing, skip link, navigation and bar are hidden',
+      name: 'when printing, skip link, navigation and bar are hidden',
       run: () => {
         const { container } = render(wrap(shell('/', 'Home'), {}));
         const root = shellRoot(container);
@@ -197,10 +197,10 @@ function structureCases(shell: ShellFactory): Geval[] {
   ];
 }
 
-function focusCases(shell: ShellFactory): Geval[] {
+function focusCases(shell: ShellFactory): TestCase[] {
   return [
     {
-      naam: 'after a change of routeKey the focus is on the h1; not on the first screen (without a provider)',
+      name: 'after a change of routeKey the focus is on the h1; not on the first screen (without a provider)',
       run: async () => {
         const { rerender } = render(wrap(shell('/', 'Home'), {}));
         await nextFrame();
@@ -211,7 +211,7 @@ function focusCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'first render under StrictMode with ShellSessionProvider: the focus stays on body',
+      name: 'first render under StrictMode with ShellSessionProvider: the focus stays on body',
       run: async () => {
         render(wrap(shell('/', 'Home'), { session: true, strict: true }));
         await nextFrame();
@@ -220,7 +220,7 @@ function focusCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'mount after the document already showed a screen (StrictMode): the focus is on the h1',
+      name: 'mount after the document already showed a screen (StrictMode): the focus is on the h1',
       run: async () => {
         const setup = { session: true, strict: true };
         const { rerender } = render(wrap(<CenteredCard title="Sign in">form</CenteredCard>, setup));

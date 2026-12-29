@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { defineRoles } from '../../shared/roles.ts';
 import { createDevLogin, type DevAuthSteps } from './login-as.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from './seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from './seed-accounts.ts';
 import { totpCode } from './totp.ts';
 
 // createDevLogin(steps, { roles, seedAccounts }) (spec rollenregister, AC-15): the seed account comes from the app's
@@ -52,7 +52,7 @@ describe('createDevLogin with a role registry', () => {
       expect(calls.map((call) => call.step)).toStrictEqual(['signIn', 'verifyTotp']);
       expect(calls[0]?.body).toStrictEqual({ email: seedAccounts[role].email, password: SEED_DEMO_WACHTWOORD });
       expect(calls[1]?.cookie).toBe('__Host-auth.two_factor=tf1');
-      expect(calls[1]?.body).toStrictEqual({ code: totpCode(SEED_ADMIN_TOTP_SLEUTEL) });
+      expect(calls[1]?.body).toStrictEqual({ code: totpCode(SEED_ADMIN_TOTP_KEY) });
       expect(cookies).toHaveLength(2);
     },
   );

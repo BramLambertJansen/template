@@ -44,9 +44,9 @@ describe('DevRoleSwitcher', () => {
 
     const labels = new Map(Object.entries(roleLabels));
     const label = (role: string) => {
-      const naam = labels.get(role);
-      if (naam === undefined) throw new Error(`no label for role ${role}`);
-      return naam;
+      const name = labels.get(role);
+      if (name === undefined) throw new Error(`no label for role ${role}`);
+      return name;
     };
     const buttons = roles.names.map((role) => screen.getByRole('button', { name: label(role) }));
     expect(buttons).toHaveLength(roles.names.length);

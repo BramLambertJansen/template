@@ -56,138 +56,138 @@ const joined = joinOracle(roles, {
   app: { oracle: APP_ORACLE, roleGrants: APP_ROLE_GRANTS, mfaRoles: APP_MFA_ROLES },
 });
 
-export const PERMISSIE_ORACLE: Readonly<Record<string, readonly string[]>> = joined.oracle;
-export const MFA_ROLLEN: readonly string[] = joined.mfaRollen;
+export const PERMISSION_ORACLE: Readonly<Record<string, readonly string[]>> = joined.oracle;
+export const MFA_ROLES: readonly string[] = joined.mfaRollen;
 
 // A kind from actorSoorten(bron): 'geenSessie', 'zonderRol', a role name, or '<rol>Mfa'/'<rol>ZonderMfa' for a role from
 // MFA_ROLLEN. A string, because the registry is broadly typed (spec suite-volgt-contract, design 7).
-export type ActorSoort = string;
+export type ActorKind = string;
 
 // Where the suite reads its expectation from: the role registry, the oracle and the MFA roles. Unit tests pass a fake source.
-export interface Bron {
+export interface Source {
   readonly register: Roles;
   readonly oracle: Readonly<Record<string, readonly string[]>>;
   readonly mfaRollen: readonly string[];
 }
 
-const STANDAARD_BRON: Bron = { register: roles, oracle: PERMISSIE_ORACLE, mfaRollen: MFA_ROLLEN };
+const DEFAULT_SOURCE: Source = { register: roles, oracle: PERMISSION_ORACLE, mfaRollen: MFA_ROLES };
 
-export interface SoortRegel {
-  readonly soort: ActorSoort;
-  readonly rol: string | null;
+export interface KindRow {
+  readonly kind: ActorKind;
+  readonly role: string | null;
   readonly mfa: boolean;
 }
 
 // The actor kinds in fixed order: geenSessie, zonderRol, then per role from register.names one kind, or for a role from
 // mfaRollen '<rol>Mfa' and '<rol>ZonderMfa'. A role name has no capital letter, so no kind name clashes with a role.
-export function actorSoorten(bron: Bron = STANDAARD_BRON): SoortRegel[] {
-  const perRol = bron.register.names.flatMap((rol): SoortRegel[] =>
-    bron.mfaRollen.includes(rol)
+export function actorKinds(source: Source = DEFAULT_SOURCE): KindRow[] {
+  const perRole = source.register.names.flatMap((role): KindRow[] =>
+    source.mfaRollen.includes(role)
       ? [
-          { soort: `${rol}Mfa`, rol, mfa: true },
-          { soort: `${rol}ZonderMfa`, rol, mfa: false },
+          { kind: `${role}Mfa`, role, mfa: true },
+          { kind: `${role}ZonderMfa`, role, mfa: false },
         ]
-      : [{ soort: rol, rol, mfa: false }],
+      : [{ kind: role, role, mfa: false }],
   );
-  return [{ soort: 'geenSessie', rol: null, mfa: false }, { soort: 'zonderRol', rol: null, mfa: false }, ...perRol];
+  return [{ kind: 'geenSessie', role: null, mfa: false }, { kind: 'zonderRol', role: null, mfa: false }, ...perRole];
 }
 
-function soortRegel(soort: ActorSoort, bron: Bron): SoortRegel {
-  const regel = actorSoorten(bron).find((kandidaat) => kandidaat.soort === soort);
-  if (regel === undefined) {
-    throw new Error(`unknown actor kind '${soort}' (not in actorSoorten of the role registry)`);
+function kindRow(kind: ActorKind, source: Source): KindRow {
+  const entry = actorKinds(source).find((candidate) => candidate.kind === kind);
+  if (entry === undefined) {
+    throw new Error(`unknown actor kind '${kind}' (not in actorSoorten of the role registry)`);
   }
-  return regel;
+  return entry;
 }
 
-function oracleRollen(permissie: string, bron: Bron): readonly string[] {
-  const rollen = new Map(Object.entries(bron.oracle)).get(permissie);
-  if (rollen === undefined)
-    throw new Error(`permission '${permissie}' is not in APP_ORACLE (test/security/app/oracle.ts)`);
-  return rollen;
+function oracleRoles(permission: string, source: Source): readonly string[] {
+  const roles = new Map(Object.entries(source.oracle)).get(permission);
+  if (roles === undefined)
+    throw new Error(`permission '${permission}' is not in APP_ORACLE (test/security/app/oracle.ts)`);
+  return roles;
 }
 
-export type Uitkomst =
-  | { readonly toegestaan: true }
+export type Outcome =
+  | { readonly permitted: true }
   | {
-      readonly toegestaan: false;
+      readonly permitted: false;
       readonly status: 401 | 403;
       readonly code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'MFA_REQUIRED';
     };
 
 // What a route with this permission must do for this actor, without calling check(); follows the order of can():
 // FORBIDDEN goes before MFA_REQUIRED.
-export function verwachteUitkomst(soort: ActorSoort, permissie: string, bron: Bron = STANDAARD_BRON): Uitkomst {
-  const rollen = oracleRollen(permissie, bron);
-  const { rol, mfa } = soortRegel(soort, bron);
-  if (soort === 'geenSessie') return { toegestaan: false, status: 401, code: 'UNAUTHENTICATED' };
-  if (rol === null || !rollen.includes(rol)) return { toegestaan: false, status: 403, code: 'FORBIDDEN' };
-  if (bron.mfaRollen.includes(rol) && !mfa) return { toegestaan: false, status: 403, code: 'MFA_REQUIRED' };
-  return { toegestaan: true };
+export function expectedOutcome(kind: ActorKind, permission: string, source: Source = DEFAULT_SOURCE): Outcome {
+  const roles = oracleRoles(permission, source);
+  const { role, mfa } = kindRow(kind, source);
+  if (kind === 'geenSessie') return { permitted: false, status: 401, code: 'UNAUTHENTICATED' };
+  if (role === null || !roles.includes(role)) return { permitted: false, status: 403, code: 'FORBIDDEN' };
+  if (source.mfaRollen.includes(role) && !mfa) return { permitted: false, status: 403, code: 'MFA_REQUIRED' };
+  return { permitted: true };
 }
 
 // The roles from mfaRollen that the oracle names for this permission, in the order of register.names.
-export function beheerrollenMet(permissie: string, bron: Bron = STANDAARD_BRON): string[] {
-  const rollen = oracleRollen(permissie, bron);
-  return bron.register.names.filter((rol) => rollen.includes(rol) && bron.mfaRollen.includes(rol));
+export function adminRolesWith(permission: string, source: Source = DEFAULT_SOURCE): string[] {
+  const roles = oracleRoles(permission, source);
+  return source.register.names.filter((role) => roles.includes(role) && source.mfaRollen.includes(role));
 }
 
-interface MinimaleRoute {
+interface MinimalRoute {
   readonly contract: { readonly method: string; readonly path: string; readonly permission: string };
 }
 
-export interface Geval<R> {
-  readonly soort: ActorSoort;
+export interface TestCase<R> {
+  readonly kind: ActorKind;
   readonly route: R;
 }
 
 // security/AC-4: every pair (soort, route) for which the oracle prescribes 403 FORBIDDEN; geenSessie belongs to AC-2.
-export function ac4Gevallen<R extends MinimaleRoute>(routes: readonly R[], bron: Bron = STANDAARD_BRON): Geval<R>[] {
-  const soorten = actorSoorten(bron).filter(({ soort }) => soort !== 'geenSessie');
+export function ac4Cases<R extends MinimalRoute>(routes: readonly R[], source: Source = DEFAULT_SOURCE): TestCase<R>[] {
+  const kinds = actorKinds(source).filter(({ kind }) => kind !== 'geenSessie');
   return routes.flatMap((route) =>
-    soorten.flatMap(({ soort }) => {
-      const uitkomst = verwachteUitkomst(soort, route.contract.permission, bron);
-      return !uitkomst.toegestaan && uitkomst.code === 'FORBIDDEN' ? [{ soort, route }] : [];
+    kinds.flatMap(({ kind }) => {
+      const outcome = expectedOutcome(kind, route.contract.permission, source);
+      return !outcome.permitted && outcome.code === 'FORBIDDEN' ? [{ kind, route }] : [];
     }),
   );
 }
 
 // security/AC-5: per route and per admin role of the permission '<rol>ZonderMfa' (403 MFA_REQUIRED) and, on a GET,
 // '<rol>Mfa' for the MFA pass-through (mfaDoorgangProbleem).
-export function ac5Gevallen<R extends MinimaleRoute>(routes: readonly R[], bron: Bron = STANDAARD_BRON): Geval<R>[] {
+export function ac5Cases<R extends MinimalRoute>(routes: readonly R[], source: Source = DEFAULT_SOURCE): TestCase<R>[] {
   return routes.flatMap((route) =>
-    beheerrollenMet(route.contract.permission, bron).flatMap((rol) => [
-      { soort: `${rol}ZonderMfa`, route },
-      ...(route.contract.method === 'GET' ? [{ soort: `${rol}Mfa`, route }] : []),
+    adminRolesWith(route.contract.permission, source).flatMap((role) => [
+      { kind: `${role}ZonderMfa`, route },
+      ...(route.contract.method === 'GET' ? [{ kind: `${role}Mfa`, route }] : []),
     ]),
   );
 }
 
 // The roles from the registry that are not in oracle['app.use']: core gives app.use to every role.
-export function appUseVerschil(bron: Bron = STANDAARD_BRON): string[] {
-  const rollen = new Map(Object.entries(bron.oracle)).get('app.use') ?? [];
-  return bron.register.names.filter((rol) => !rollen.includes(rol));
+export function appUseDifference(source: Source = DEFAULT_SOURCE): string[] {
+  const roles = new Map(Object.entries(source.oracle)).get('app.use') ?? [];
+  return source.register.names.filter((role) => !roles.includes(role));
 }
 
 // The roles where the counts-as-admin flag of the registry and mfaRollen differ, in the order of register.names.
-export function beheerVerschil(bron: Bron = STANDAARD_BRON): string[] {
-  return bron.register.names.filter((rol) => bron.register.isBeheer(rol) !== bron.mfaRollen.includes(rol));
+export function adminDifference(source: Source = DEFAULT_SOURCE): string[] {
+  return source.register.names.filter((role) => source.register.isBeheer(role) !== source.mfaRollen.includes(role));
 }
 
 // Red when a new permission is not in the oracle (or the other way round): no permission falls outside it.
-export function oracleSleutelsVerschil(): { readonly alleenInOracle: string[]; readonly alleenInTabel: string[] } {
-  const inOracle = Object.keys(PERMISSIE_ORACLE);
-  const inTabel: string[] = [...permissions.names];
+export function oracleKeysDifference(): { readonly onlyInOracle: string[]; readonly onlyInTable: string[] } {
+  const inOracle = Object.keys(PERMISSION_ORACLE);
+  const inTable: string[] = [...permissions.names];
   return {
-    alleenInOracle: inOracle.filter((naam) => !inTabel.includes(naam)),
-    alleenInTabel: inTabel.filter((naam) => !inOracle.includes(naam)),
+    onlyInOracle: inOracle.filter((name) => !inTable.includes(name)),
+    onlyInTable: inTable.filter((name) => !inOracle.includes(name)),
   };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Sample input and invalid variants, derived from the zod schema of the contract (zod v4 introspection).
 // ---------------------------------------------------------------------------------------------------------------------
-const SAMPLE_BOODSCHAP = 'add a sample to test/security/app/resources.ts';
+const SAMPLE_MESSAGE = 'add a sample to test/security/app/resources.ts';
 export const SAMPLE_EMAIL_PREFIX = 'securitytest-sample';
 // Fixed uuid (version 4, RFC variant) that z.uuid() accepts; deterministic, so repeatable tests.
 const SAMPLE_UUID = '6f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b';
@@ -196,165 +196,165 @@ export interface RouteSample {
   // Values for the path parameters (`:id`).
   readonly params: Readonly<Record<string, string>>;
   // Other fields: body (POST, PUT, PATCH) or query string (GET, DELETE).
-  readonly invoer: Readonly<Record<string, unknown>>;
+  readonly input: Readonly<Record<string, unknown>>;
 }
 
-export const heeftBody = (method: Method): boolean => method !== 'GET' && method !== 'DELETE';
+export const hasBody = (method: Method): boolean => method !== 'GET' && method !== 'DELETE';
 
-function padSleutels(path: string): string[] {
+function pathKeys(path: string): string[] {
   return [...path.matchAll(/:([A-Za-z0-9_]+)/g)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));
 }
 
 // From optional/nullable/default/pipe the actual schema layer under the wrappers.
-function kern(field: z.core.$ZodType): z.core.$ZodType {
-  if (field instanceof z.ZodOptional || field instanceof z.ZodNullable || field instanceof z.ZodDefault) {
-    return kern(field.unwrap());
+function core(coreField: z.core.$ZodType): z.core.$ZodType {
+  if (coreField instanceof z.ZodOptional || coreField instanceof z.ZodNullable || coreField instanceof z.ZodDefault) {
+    return core(coreField.unwrap());
   }
-  if (field instanceof z.ZodPipe) return kern(field.def.in);
-  return field;
+  if (coreField instanceof z.ZodPipe) return core(coreField.def.in);
+  return coreField;
 }
 
-const isZodType = (waarde: unknown): waarde is z.core.$ZodType =>
-  typeof waarde === 'object' && waarde !== null && '_zod' in waarde;
+const isZodType = (value: unknown): value is z.core.$ZodType =>
+  typeof value === 'object' && value !== null && '_zod' in value;
 
 // The fields of the input schema of the route (zod object, strict).
-function veldenVan(route: AppRoute): [string, z.core.$ZodType][] {
-  const velden: [string, z.core.$ZodType][] = [];
-  for (const [naam, veld] of Object.entries(z.record(z.string(), z.unknown()).parse(route.contract.input.shape))) {
-    if (!isZodType(veld)) throw new Error(`${routeLabel(route)}: field '${naam}' is not a zod schema`);
-    velden.push([naam, veld]);
+function fieldsOf(route: AppRoute): [string, z.core.$ZodType][] {
+  const fields: [string, z.core.$ZodType][] = [];
+  for (const [name, field] of Object.entries(z.record(z.string(), z.unknown()).parse(route.contract.input.shape))) {
+    if (!isZodType(field)) throw new Error(`${routeLabel(route)}: field '${name}' is not a zod schema`);
+    fields.push([name, field]);
   }
-  return velden;
+  return fields;
 }
 
-const isOptioneel = (field: z.core.$ZodType): boolean => z.safeParse(field, undefined).success;
+const isOptional = (coreField: z.core.$ZodType): boolean => z.safeParse(coreField, undefined).success;
 
-function getal(field: object, naam: string): number | undefined {
-  const waarde: unknown = naam in field ? Reflect.get(field, naam) : undefined;
-  return typeof waarde === 'number' ? waarde : undefined;
+function digits(coreField: object, name: string): number | undefined {
+  const value: unknown = name in coreField ? Reflect.get(coreField, name) : undefined;
+  return typeof value === 'number' ? value : undefined;
 }
 
-function sampleString(field: z.core.$ZodType): string {
-  const format: unknown = 'format' in field ? field.format : undefined;
+function sampleString(coreField: z.core.$ZodType): string {
+  const format: unknown = 'format' in coreField ? coreField.format : undefined;
   if (format === 'email') return `${SAMPLE_EMAIL_PREFIX}@template.test`;
   if (format === 'uuid') return SAMPLE_UUID;
-  if (typeof format === 'string') throw new Error(`${SAMPLE_BOODSCHAP} (string format '${format}')`);
-  const min = getal(field, 'minLength') ?? 1;
-  const max = getal(field, 'maxLength') ?? 50;
+  if (typeof format === 'string') throw new Error(`${SAMPLE_MESSAGE} (string format '${format}')`);
+  const min = digits(coreField, 'minLength') ?? 1;
+  const max = digits(coreField, 'maxLength') ?? 50;
   return 'securitytestdata'.padEnd(min, 'x').slice(0, Math.max(min, Math.min(max, 16)));
 }
 
-function sampleWaarde(naam: string, veld: z.core.$ZodType): unknown {
-  const field = kern(veld);
-  const type = field._zod.def.type;
-  if (type === 'string') return sampleString(field);
+function sampleValue(name: string, field: z.core.$ZodType): unknown {
+  const coreField = core(field);
+  const type = coreField._zod.def.type;
+  if (type === 'string') return sampleString(coreField);
   if (type === 'number') {
-    return Math.min(getal(field, 'minValue') ?? 1, getal(field, 'maxValue') ?? Number.MAX_SAFE_INTEGER);
+    return Math.min(digits(coreField, 'minValue') ?? 1, digits(coreField, 'maxValue') ?? Number.MAX_SAFE_INTEGER);
   }
   if (type === 'boolean') return true;
-  if (field instanceof z.ZodEnum) return field.options[0];
-  if (field instanceof z.ZodLiteral) return field.value;
-  throw new Error(`${SAMPLE_BOODSCHAP} (field '${naam}', type '${type}')`);
+  if (coreField instanceof z.ZodEnum) return coreField.options[0];
+  if (coreField instanceof z.ZodLiteral) return coreField.value;
+  throw new Error(`${SAMPLE_MESSAGE} (field '${name}', type '${type}')`);
 }
 
 // Valid sample input: only the mandatory fields; optional fields and fields with a default value are left out.
 export function sampleFor(route: AppRoute): RouteSample {
   const params: Record<string, string> = {};
-  const invoer: Record<string, unknown> = {};
-  const inPad = padSleutels(route.contract.path);
-  for (const [naam, veld] of veldenVan(route)) {
-    if (isOptioneel(veld)) continue;
-    const waarde = sampleWaarde(naam, veld);
-    if (inPad.includes(naam)) params[naam] = String(waarde);
-    else invoer[naam] = waarde;
+  const input: Record<string, unknown> = {};
+  const inPath = pathKeys(route.contract.path);
+  for (const [name, field] of fieldsOf(route)) {
+    if (isOptional(field)) continue;
+    const value = sampleValue(name, field);
+    if (inPath.includes(name)) params[name] = String(value);
+    else input[name] = value;
   }
-  for (const naam of inPad) {
-    if (!(naam in params)) throw new Error(`${SAMPLE_BOODSCHAP} (path parameter '${naam}' is not in the schema)`);
+  for (const name of inPath) {
+    if (!(name in params)) throw new Error(`${SAMPLE_MESSAGE} (path parameter '${name}' is not in the schema)`);
   }
-  return { params, invoer };
+  return { params, input };
 }
 
 // Fields that are not in the path: only those can be missing or get a wrong type.
-function invoerVelden(route: AppRoute): [string, z.core.$ZodType][] {
-  const inPad = padSleutels(route.contract.path);
-  return veldenVan(route).filter(([naam]) => !inPad.includes(naam));
+function inputFields(route: AppRoute): [string, z.core.$ZodType][] {
+  const inPath = pathKeys(route.contract.path);
+  return fieldsOf(route).filter(([name]) => !inPath.includes(name));
 }
 
-export function verplichteVelden(route: AppRoute): string[] {
-  return invoerVelden(route)
-    .filter(([, veld]) => !isOptioneel(veld))
-    .map(([naam]) => naam);
+export function requiredFields(route: AppRoute): string[] {
+  return inputFields(route)
+    .filter(([, field]) => !isOptional(field))
+    .map(([name]) => name);
 }
 
 // A value that is never valid for the field. In a query string everything is text: a string cannot have a wrong type
 // there (no value), the other types get nonsense.
-function onjuisteWaarde(naam: string, veld: z.core.$ZodType, method: Method): { readonly waarde: unknown } | null {
-  const type = kern(veld)._zod.def.type;
+function wrongValue(name: string, field: z.core.$ZodType, method: Method): { readonly value: unknown } | null {
+  const type = core(field)._zod.def.type;
   if (!['string', 'number', 'boolean', 'enum', 'literal'].includes(type)) {
-    throw new Error(`${SAMPLE_BOODSCHAP} (field '${naam}', type '${type}')`);
+    throw new Error(`${SAMPLE_MESSAGE} (field '${name}', type '${type}')`);
   }
-  if (heeftBody(method)) return { waarde: { onjuist: true } };
-  return type === 'string' ? null : { waarde: 'invalid-§' };
+  if (hasBody(method)) return { value: { wrong: true } };
+  return type === 'string' ? null : { value: 'invalid-§' };
 }
 
-export function onjuisteVelden(route: AppRoute): { readonly veld: string; readonly waarde: unknown }[] {
-  return invoerVelden(route).flatMap(([naam, veld]) => {
-    const onjuist = onjuisteWaarde(naam, veld, route.contract.method);
-    return onjuist === null ? [] : [{ veld: naam, waarde: onjuist.waarde }];
+export function wrongFields(route: AppRoute): { readonly field: string; readonly value: unknown }[] {
+  return inputFields(route).flatMap(([name, field]) => {
+    const wrong = wrongValue(name, field, route.contract.method);
+    return wrong === null ? [] : [{ field: name, value: wrong.value }];
   });
 }
 
-export const metVeld = (sample: RouteSample, veld: string, waarde: unknown): RouteSample => ({
+export const withField = (sample: RouteSample, field: string, value: unknown): RouteSample => ({
   ...sample,
-  invoer: { ...sample.invoer, [veld]: waarde },
+  input: { ...sample.input, [field]: value },
 });
 
-export const zonderVeld = (sample: RouteSample, veld: string): RouteSample => ({
+export const withoutField = (sample: RouteSample, field: string): RouteSample => ({
   ...sample,
-  invoer: Object.fromEntries(Object.entries(sample.invoer).filter(([naam]) => naam !== veld)),
+  input: Object.fromEntries(Object.entries(sample.input).filter(([name]) => name !== field)),
 });
 
 // A body above MAX_BODY_BYTES (limit from core/limits, never an own number).
-export const teGroteBody = (): string => JSON.stringify({ vulling: 'x'.repeat(MAX_BODY_BYTES) });
+export const tooLargeBody = (): string => JSON.stringify({ vulling: 'x'.repeat(MAX_BODY_BYTES) });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Responses and the error shape (AC-7).
 // ---------------------------------------------------------------------------------------------------------------------
-export interface Antwoord {
+export interface Answer {
   readonly status: number;
-  readonly tekst: string;
+  readonly text: string;
   readonly json: unknown;
   readonly requestId: string | null;
 }
 
-export async function leesAntwoord(response: Response): Promise<Antwoord> {
-  const tekst = await response.text();
+export async function readAnswer(response: Response): Promise<Answer> {
+  const text = await response.text();
   let json: unknown;
   try {
-    json = JSON.parse(tekst);
+    json = JSON.parse(text);
   } catch {
     json = undefined;
   }
-  return { status: response.status, tekst, json, requestId: response.headers.get('x-request-id') };
+  return { status: response.status, text, json, requestId: response.headers.get('x-request-id') };
 }
 
 // What an error response to the outside may not contain: stack trace, SQL, table or constraint names (framework §6).
-const LEK =
+const LEAK =
   /\bat\s+\S+\s+\(|\bstack\b|\bselect\b|\binsert\b|\bupdate\b|\bdelete\b|\bconstraint\b|security_probes|\bpg_|\.ts\b|node_modules|duplicate key|violates|division by zero/i;
 
-const foutBody = z.object({ code: z.string(), requestId: z.string() }).strict();
+const errorBody = z.object({ code: z.string(), requestId: z.string() }).strict();
 
 // Empty = in order: exactly { code, requestId }, requestId equal to X-Request-Id, public code, no leak.
-export function foutvormProblemen(antwoord: Antwoord): string[] {
-  const problemen: string[] = [];
-  const body = foutBody.safeParse(antwoord.json);
-  if (!body.success) return [`body is not exactly { code, requestId }: ${antwoord.tekst.slice(0, 200)}`];
-  if (body.data.requestId === '' || body.data.requestId !== antwoord.requestId) {
-    problemen.push(`requestId '${body.data.requestId}' is not equal to X-Request-Id '${String(antwoord.requestId)}'`);
+export function errorShapeProblems(answer: Answer): string[] {
+  const problems: string[] = [];
+  const body = errorBody.safeParse(answer.json);
+  if (!body.success) return [`body is not exactly { code, requestId }: ${answer.text.slice(0, 200)}`];
+  if (body.data.requestId === '' || body.data.requestId !== answer.requestId) {
+    problems.push(`requestId '${body.data.requestId}' is not equal to X-Request-Id '${String(answer.requestId)}'`);
   }
-  if (!errors.is(body.data.code)) problemen.push(`code '${body.data.code}' is not a public code`);
-  if (LEK.test(antwoord.tekst)) problemen.push(`the response leaks internal details: ${antwoord.tekst.slice(0, 200)}`);
-  return problemen;
+  if (!errors.is(body.data.code)) problems.push(`code '${body.data.code}' is not a public code`);
+  if (LEAK.test(answer.text)) problems.push(`the response leaks internal details: ${answer.text.slice(0, 200)}`);
+  return problems;
 }
 
 const codeBody = z.object({ code: z.string() });
@@ -363,19 +363,19 @@ const codeBody = z.object({ code: z.string() });
 // allowlist. Good is only 200, or 404 with code NOT_FOUND (an unknown sample id: the handler was reached, so the MFA check
 // was passed). Every other response does not prove that, also 400 VALIDATION and 429 RATE_LIMITED (those come before the
 // MFA check).
-export function mfaDoorgangProbleem(antwoord: Antwoord): string | undefined {
-  const gelezen = codeBody.safeParse(antwoord.json);
-  const code = gelezen.success ? gelezen.data.code : undefined;
-  if (antwoord.status === 200) return undefined;
-  if (antwoord.status === 404 && code === 'NOT_FOUND') return undefined;
-  return `adminMfa got ${String(antwoord.status)} ${code ?? '(no code)'}; only 200 or 404 NOT_FOUND is good (otherwise it is not proven that the MFA check was passed)`;
+export function mfaPassageProblem(answer: Answer): string | undefined {
+  const parsed = codeBody.safeParse(answer.json);
+  const code = parsed.success ? parsed.data.code : undefined;
+  if (answer.status === 200) return undefined;
+  if (answer.status === 404 && code === 'NOT_FOUND') return undefined;
+  return `adminMfa got ${String(answer.status)} ${code ?? '(no code)'}; only 200 or 404 NOT_FOUND is good (otherwise it is not proven that the MFA check was passed)`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Actors and requests against the real route registry (real Better Auth sessions, real database, Mailpit).
 // ---------------------------------------------------------------------------------------------------------------------
 export interface Actor {
-  readonly soort: ActorSoort;
+  readonly kind: ActorKind;
   readonly userId: string;
   readonly email: string;
   readonly browser: Browser;
@@ -383,44 +383,44 @@ export interface Actor {
   readonly hits: Map<RateLimitCategory, number>;
 }
 
-export interface Verzoek {
+export interface SentRequest {
   readonly sample: RouteSample;
   // A raw body instead of JSON of `sample.invoer` (broken JSON, array body, too large).
-  readonly ruw?: string;
+  readonly raw?: string;
 }
 
-function padMet(route: AppRoute, sample: RouteSample): string {
-  const pad = route.contract.path.replace(/:([A-Za-z0-9_]+)/g, (_, naam: string) =>
-    encodeURIComponent(sample.params[naam] ?? ''),
+function pathWith(route: AppRoute, sample: RouteSample): string {
+  const path = route.contract.path.replace(/:([A-Za-z0-9_]+)/g, (_, name: string) =>
+    encodeURIComponent(sample.params[name] ?? ''),
   );
-  const query = heeftBody(route.contract.method)
+  const query = hasBody(route.contract.method)
     ? ''
-    : `?${new URLSearchParams(Object.entries(sample.invoer).map(([naam, waarde]) => [naam, String(waarde)])).toString()}`;
-  return `/api${pad}${query === '?' ? '' : query}`;
+    : `?${new URLSearchParams(Object.entries(sample.input).map(([name, value]) => [name, String(value)])).toString()}`;
+  return `/api${path}${query === '?' ? '' : query}`;
 }
 
-function bodyVan(route: AppRoute, verzoek: Verzoek): string | undefined {
-  if (verzoek.ruw !== undefined) return verzoek.ruw;
-  return heeftBody(route.contract.method) ? JSON.stringify(verzoek.sample.invoer) : undefined;
+function bodyOf(route: AppRoute, request: SentRequest): string | undefined {
+  if (request.raw !== undefined) return request.raw;
+  return hasBody(route.contract.method) ? JSON.stringify(request.sample.input) : undefined;
 }
 
 // The source decides which kinds and roles exist; the API itself (createAccountTestApp) always uses the real registry.
 // The suite runs with the local file adapter connected (spec bestandsopslag, "Also affects"): otherwise the file routes
 // give STORAGE_UNAVAILABLE and AC-5 (the handler of every GET of an admin role is reached) proves nothing.
 export function createSecurityFixtures(
-  bron: Bron = STANDAARD_BRON,
-  bestanden: LocalFiles = createLocalFiles(APP_ORIGIN),
+  source: Source = DEFAULT_SOURCE,
+  files: LocalFiles = createLocalFiles(APP_ORIGIN),
 ) {
-  const h = createAccountTestApp({ files: bestanden.config });
-  const pools = new Map<ActorSoort, Actor[]>();
-  const alleIds = new Set<string>();
+  const h = createAccountTestApp({ files: files.config });
+  const pools = new Map<ActorKind, Actor[]>();
+  const allIds = new Set<string>();
 
-  function nieuweActor(soort: ActorSoort, account: { userId: string; email: string; browser: Browser }): Actor {
-    alleIds.add(account.userId);
-    return { soort, ...account, hits: new Map() };
+  function newActor(kind: ActorKind, account: { userId: string; email: string; browser: Browser }): Actor {
+    allIds.add(account.userId);
+    return { kind, ...account, hits: new Map() };
   }
 
-  async function zonderRolAccount() {
+  async function withoutRoleAccount() {
     const email = uniqueEmail('security-no-role');
     const { userId } = await inviteAndSend(h.auth, { name: 'No Role', email });
     const token = tokenFrom((await latestMailTo(email)).text);
@@ -429,29 +429,29 @@ export function createSecurityFixtures(
   }
 
   // Role and session strength come from actorSoorten(bron); zonderRol has no role, '<rol>Mfa' enrols TOTP.
-  async function maak(soort: ActorSoort): Promise<Actor> {
-    const { rol, mfa } = soortRegel(soort, bron);
-    if (rol === null) return nieuweActor(soort, await zonderRolAccount());
-    const account = await h.account(rol);
+  async function make(kind: ActorKind): Promise<Actor> {
+    const { role, mfa } = kindRow(kind, source);
+    if (role === null) return newActor(kind, await withoutRoleAccount());
+    const account = await h.account(role);
     if (mfa) await h.enableTotp(account.browser);
-    return nieuweActor(soort, account);
+    return newActor(kind, account);
   }
 
   // An actor of this kind with room under the rate limit of the category; otherwise a fresh one (spec: count budget).
-  async function actor(soort: ActorSoort, categorie: RateLimitCategory): Promise<Actor> {
-    soortRegel(soort, bron);
-    if (soort === 'geenSessie') {
-      return { soort, userId: '', email: '', browser: new Browser(h.app), hits: new Map() };
+  async function actor(kind: ActorKind, category: RateLimitCategory): Promise<Actor> {
+    kindRow(kind, source);
+    if (kind === 'geenSessie') {
+      return { kind, userId: '', email: '', browser: new Browser(h.app), hits: new Map() };
     }
-    const lijst = pools.get(soort) ?? [];
-    const gevonden = lijst.find((kandidaat) => (kandidaat.hits.get(categorie) ?? 0) < RATE_LIMITS[categorie]);
-    if (gevonden !== undefined) return gevonden;
-    const vers = await maak(soort);
-    pools.set(soort, [...lijst, vers]);
-    return vers;
+    const list = pools.get(kind) ?? [];
+    const found = list.find((candidate) => (candidate.hits.get(category) ?? 0) < RATE_LIMITS[category]);
+    if (found !== undefined) return found;
+    const newest = await make(kind);
+    pools.set(kind, [...list, newest]);
+    return newest;
   }
 
-  async function stuurMetBrowser(browser: Browser, route: AppRoute, verzoek: Verzoek): Promise<Antwoord> {
+  async function sendWithBrowser(browser: Browser, route: AppRoute, request: SentRequest): Promise<Answer> {
     const headers = new Headers({
       'content-type': 'application/json',
       'sec-fetch-site': 'same-origin',
@@ -459,19 +459,19 @@ export function createSecurityFixtures(
     });
     headers.set(required('CLIENT_IP_HEADER'), browser.ip);
     if (browser.cookies.size > 0) {
-      headers.set('cookie', [...browser.cookies].map(([naam, waarde]) => `${naam}=${waarde}`).join('; '));
+      headers.set('cookie', [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; '));
     }
-    const body = bodyVan(route, verzoek);
+    const body = bodyOf(route, request);
     const init = { method: route.contract.method, headers, ...(body === undefined ? {} : { body }) };
-    const response = await h.app.fetch(new Request(`${APP_ORIGIN}${padMet(route, verzoek.sample)}`, init));
-    return leesAntwoord(response);
+    const response = await h.app.fetch(new Request(`${APP_ORIGIN}${pathWith(route, request.sample)}`, init));
+    return readAnswer(response);
   }
 
-  async function stuurAls(soort: ActorSoort, route: AppRoute, verzoek: Verzoek): Promise<Antwoord> {
-    const categorie = rateLimitCategory(route.contract);
-    const wie = await actor(soort, categorie);
-    wie.hits.set(categorie, (wie.hits.get(categorie) ?? 0) + 1);
-    return stuurMetBrowser(wie.browser, route, verzoek);
+  async function sendAs(kind: ActorKind, route: AppRoute, request: SentRequest): Promise<Answer> {
+    const category = rateLimitCategory(route.contract);
+    const who = await actor(kind, category);
+    who.hits.set(category, (who.hits.get(category) ?? 0) + 1);
+    return sendWithBrowser(who.browser, route, request);
   }
 
   // Idle expiry: Better Auth enforces the idle term via expiresAt. ageSession() only shifts createdAt/updatedAt
@@ -480,16 +480,16 @@ export function createSecurityFixtures(
     await h.authDb.query(`update session set "expiresAt" = now() - interval '1 minute' where token = $1`, [token]);
   }
 
-  let verlopenAccount: Promise<Actor> | undefined;
+  let expiredAccount: Promise<Actor> | undefined;
   // The account whose extra sessions expire; its first session stays valid (proof that nothing was revoked).
-  function verlopenBron(): Promise<Actor> {
-    verlopenAccount ??= h.account('user').then((account) => nieuweActor('user', account));
-    return verlopenAccount;
+  function expiredSource(): Promise<Actor> {
+    expiredAccount ??= h.account('user').then((account) => newActor('user', account));
+    return expiredAccount;
   }
 
   // A fresh session of the source account, expired absolutely (> 7 days) or idle (expiresAt passed).
-  async function verlopenBrowser(variant: 'absoluut' | 'idle'): Promise<Browser> {
-    const { email, userId } = await verlopenBron();
+  async function expiredBrowser(variant: 'absoluut' | 'idle'): Promise<Browser> {
+    const { email, userId } = await expiredSource();
     const browser = await h.signIn(email);
     const token = (await h.sessionsOf(userId)).at(-1)?.token;
     if (token === undefined) throw new Error('expired session: no session found after signing in');
@@ -498,58 +498,58 @@ export function createSecurityFixtures(
     return browser;
   }
 
-  const benoemd = new Map<string, Promise<Actor>>();
+  const named = new Map<string, Promise<Actor>>();
   // A and B stay the same two accounts per role; a role from mfaRollen gets MFA ('<rol>Mfa'), another role the kind with
   // the role name. A role outside the registry of the source is an error, not a silent user account.
-  function eerste(naam: 'A' | 'B', rol: string): Promise<Actor> {
-    if (!bron.register.names.includes(rol)) {
+  function first(name: 'A' | 'B', role: string): Promise<Actor> {
+    if (!source.register.names.includes(role)) {
       return Promise.reject(
-        new Error(`role '${rol}' is not in the role registry (${naam} in test/security/fixtures.ts)`),
+        new Error(`role '${role}' is not in the role registry (${name} in test/security/fixtures.ts)`),
       );
     }
-    const sleutel = `${naam}:${rol}`;
-    const bestaand = benoemd.get(sleutel);
-    if (bestaand !== undefined) return bestaand;
-    const soort = bron.mfaRollen.includes(rol) ? `${rol}Mfa` : rol;
-    const nieuw = naam === 'A' ? actor(soort, 'lezen') : maak(soort);
-    benoemd.set(sleutel, nieuw);
-    return nieuw;
+    const key = `${name}:${role}`;
+    const existing = named.get(key);
+    if (existing !== undefined) return existing;
+    const kind = source.mfaRollen.includes(role) ? `${role}Mfa` : role;
+    const fresh = name === 'A' ? actor(kind, 'lezen') : make(kind);
+    named.set(key, fresh);
+    return fresh;
   }
 
   // State that a handler would change and that the suite can see: name, block and sessions of the fixtures, and whether an
   // account was created for the sample email address (invite). Equal before and after = the handler did not run.
-  async function bijwerkingen(ids: readonly string[] = [...alleIds]) {
-    const gebruikers = await h.authDb.query(
+  async function sideEffects(ids: readonly string[] = [...allIds]) {
+    const users = await h.authDb.query(
       'select id, name, email, blocked_at from "user" where id = any($1) order by id',
       [ids],
     );
-    const sessies = await h.authDb.query(
+    const sessions = await h.authDb.query(
       'select "userId", count(*)::int as aantal from session where "userId" = any($1) group by "userId" order by "userId"',
       [ids],
     );
-    const voorbeelden = await h.authDb.query('select count(*)::int as aantal from "user" where email like $1', [
+    const examples = await h.authDb.query('select count(*)::int as aantal from "user" where email like $1', [
       `${SAMPLE_EMAIL_PREFIX}%`,
     ]);
-    return { ids, gebruikers: gebruikers.rows, sessies: sessies.rows, voorbeelden: voorbeelden.rows };
+    return { ids, users: users.rows, sessions: sessions.rows, examples: examples.rows };
   }
 
   return {
     ...h,
     // The storage of the file adapter: dir, clock and switches (test/support/files.ts).
-    files: bestanden,
+    files: files,
     close: async () => {
       await h.close();
-      await bestanden.cleanup();
+      await files.cleanup();
     },
     actor,
-    stuurAls,
-    stuurMetBrowser,
+    stuurAls: sendAs,
+    stuurMetBrowser: sendWithBrowser,
     expireSession,
-    verlopenBron,
-    verlopenBrowser,
-    bijwerkingen,
-    A: (rol: string = 'user') => eerste('A', rol),
-    B: (rol: string = 'user') => eerste('B', rol),
+    verlopenBron: expiredSource,
+    verlopenBrowser: expiredBrowser,
+    bijwerkingen: sideEffects,
+    A: (role: string = 'user') => first('A', role),
+    B: (role: string = 'user') => first('B', role),
   };
 }
 
@@ -560,16 +560,16 @@ export type SecurityFixtures = ReturnType<typeof createSecurityFixtures>;
 // that is rolled back; the probe app uses the test gateway of asUser(...).auth, because Better Auth does not see the
 // table.
 // ---------------------------------------------------------------------------------------------------------------------
-const PROBE_TABEL = 'security_probes';
+const PROBE_TABLE = 'security_probes';
 
 // The statements of the generator template (scripts/kit/templates/migratie.sql.tmpl) for this table, without comments.
-export function sjabloonStatements(tabel: string): string[] {
-  const sjabloon = readFileSync(new URL('../../scripts/kit/templates/migratie.sql.tmpl', import.meta.url), 'utf8');
-  return sjabloon
-    .replaceAll('__tabel__', tabel)
-    .replaceAll('__naam__', tabel.replaceAll('_', '-'))
+export function templateStatements(table: string): string[] {
+  const template = readFileSync(new URL('../../scripts/kit/templates/migratie.sql.tmpl', import.meta.url), 'utf8');
+  return template
+    .replaceAll('__tabel__', table)
+    .replaceAll('__naam__', table.replaceAll('_', '-'))
     .split('\n')
-    .filter((regel) => !regel.trimStart().startsWith('--'))
+    .filter((entry) => !entry.trimStart().startsWith('--'))
     .join('\n')
     .split(';')
     .map((statement) => statement.trim())
@@ -579,31 +579,31 @@ export function sjabloonStatements(tabel: string): string[] {
 // The generator template, so a template change visibly turns red, plus the one field from a follow-up migration.
 function probeStatements(): string[] {
   return [
-    ...sjabloonStatements(PROBE_TABEL),
-    `alter table public.${PROBE_TABEL} add column label text not null`,
-    `create unique index ${PROBE_TABEL}_owner_label_key on public.${PROBE_TABEL} (owner_id, label)`,
-    `grant insert (label), update (label) on public.${PROBE_TABEL} to app_authenticated`,
+    ...templateStatements(PROBE_TABLE),
+    `alter table public.${PROBE_TABLE} add column label text not null`,
+    `create unique index ${PROBE_TABLE}_owner_label_key on public.${PROBE_TABLE} (owner_id, label)`,
+    `grant insert (label), update (label) on public.${PROBE_TABLE} to app_authenticated`,
   ];
 }
 
-const leeg = z.object({}).strict();
-const nergens = z.null();
+const empty = z.object({}).strict();
+const nothing = z.null();
 
 // Every route fails with a database error or an unexpected exception; the handler never reaches a response.
-const probeDubbel = defineRoute(
-  defineContract({ method: 'POST', path: '/probes/duplicate', input: leeg, output: nergens, permission: 'app.use' }),
+const probeDouble = defineRoute(
+  defineContract({ method: 'POST', path: '/probes/duplicate', input: empty, output: nothing, permission: 'app.use' }),
   async ({ tx }) => {
     await tx.execute(sql`insert into public.security_probes (label) values ('duplicate')`);
     await tx.execute(sql`insert into public.security_probes (label) values ('duplicate')`);
     return null;
   },
 );
-const probeOnbekendDoel = defineRoute(
+const probeUnknownTarget = defineRoute(
   defineContract({
     method: 'POST',
     path: '/probes/unknown-target',
-    input: leeg,
-    output: nergens,
+    input: empty,
+    output: nothing,
     permission: 'accounts:manage',
   }),
   async ({ tx }) => {
@@ -611,19 +611,19 @@ const probeOnbekendDoel = defineRoute(
     return null;
   },
 );
-const probeVerboden = defineRoute(
-  defineContract({ method: 'POST', path: '/probes/forbidden', input: leeg, output: nergens, permission: 'app.use' }),
+const probeForbidden = defineRoute(
+  defineContract({ method: 'POST', path: '/probes/forbidden', input: empty, output: nothing, permission: 'app.use' }),
   async ({ tx, actor }) => {
     await tx.execute(sql`select app.assign_role(${actor.userId}, 'admin')`);
     return null;
   },
 );
-const probeDeelDoorNul = defineRoute(
+const probeDivideByZero = defineRoute(
   defineContract({
     method: 'GET',
     path: '/probes/divide-by-zero',
-    input: leeg,
-    output: nergens,
+    input: empty,
+    output: nothing,
     permission: 'app.use',
   }),
   async ({ tx }) => {
@@ -631,19 +631,19 @@ const probeDeelDoorNul = defineRoute(
     return null;
   },
 );
-const probeUitzondering = defineRoute(
-  defineContract({ method: 'GET', path: '/probes/exception', input: leeg, output: nergens, permission: 'app.use' }),
+const probeException = defineRoute(
+  defineContract({ method: 'GET', path: '/probes/exception', input: empty, output: nothing, permission: 'app.use' }),
   () => {
     throw new Error('select * from public.security_probes violates constraint security_probes_owner_label_key');
   },
 );
 
 export const PROBE_ROUTES = [
-  probeDubbel,
-  probeOnbekendDoel,
-  probeVerboden,
-  probeDeelDoorNul,
-  probeUitzondering,
+  probeDouble,
+  probeUnknownTarget,
+  probeForbidden,
+  probeDivideByZero,
+  probeException,
 ] as const;
 
 const notUsed = () => Promise.reject(new Error('not used in the probe app'));
@@ -658,29 +658,29 @@ const unusedServices: AppServices = {
 export interface Probe {
   readonly db: TestDb;
   // The app for one test user: real pipeline and database, session via the test gateway.
-  readonly appVoor: (user: TestUser) => App;
-  readonly stuur: (app: App, method: Method, path: string) => Promise<Antwoord>;
-  readonly sluit: () => Promise<void>;
+  readonly appFor: (user: TestUser) => App;
+  readonly send: (app: App, method: Method, path: string) => Promise<Answer>;
+  readonly close: () => Promise<void>;
 }
 
 export interface ProbeDb {
   readonly db: TestDb;
-  readonly sluit: () => Promise<void>;
+  readonly close: () => Promise<void>;
 }
 
 // Opens a test transaction that is rolled back and runs the statements in it (as app_migrator, like a migration).
 export async function openProbeDb(statements: readonly string[]): Promise<ProbeDb> {
   const pool: pg.Pool = createPool(required('MIGRATOR_DATABASE_URL'));
   const db = await beginTestDb(pool);
-  const beheerder = await db.asUser('admin');
-  await db.withUser(beheerder.actor, async (tx) => {
+  const admin = await db.asUser('admin');
+  await db.withUser(admin.actor, async (tx) => {
     // Back to the session user (app_migrator): DDL cannot run as app_authenticated. Everything is rolled back.
     await tx.execute(sql.raw('reset role'));
     for (const statement of statements) await tx.execute(sql.raw(statement));
   });
   return {
     db,
-    sluit: async () => {
+    close: async () => {
       await db.rollback();
       await pool.end();
     },
@@ -689,10 +689,10 @@ export async function openProbeDb(statements: readonly string[]): Promise<ProbeD
 
 // Opens a test transaction that is rolled back and builds the probe table in it.
 export async function openProbe(): Promise<Probe> {
-  const { db, sluit } = await openProbeDb(probeStatements());
+  const { db, close } = await openProbeDb(probeStatements());
   return {
     db,
-    appVoor: (user) =>
+    appFor: (user) =>
       createApp<AppServices>({
         appOrigin: APP_ORIGIN,
         auth: user.auth,
@@ -701,16 +701,16 @@ export async function openProbe(): Promise<Probe> {
         routes: PROBE_ROUTES,
         errors,
       }),
-    stuur: async (app, method, path) =>
-      leesAntwoord(
+    send: async (app, method, path) =>
+      readAnswer(
         await app.fetch(
           new Request(`${APP_ORIGIN}/api${path}`, {
             method,
             headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin', origin: APP_ORIGIN },
-            ...(heeftBody(method) ? { body: '{}' } : {}),
+            ...(hasBody(method) ? { body: '{}' } : {}),
           }),
         ),
       ),
-    sluit,
+    close,
   };
 }

@@ -304,7 +304,7 @@ function bashRuns(text: string): boolean {
 
 describe('guard-package-launchers/AC-4: coproc in the real bash (cage)', () => {
   test('guard-package-launchers/AC-4: without the marker in the line, nothing is seen to run', (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
     expect(bashRuns('coproc true')).toBe(false);
   });
 
@@ -314,7 +314,7 @@ describe('guard-package-launchers/AC-4: coproc in the real bash (cage)', () => {
   });
 
   test.for(COPROCESSES)('guard-package-launchers/AC-4: the real bash runs m1 in %s', (text, ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
     expect(bashRuns(text)).toBe(true);
   });
 });

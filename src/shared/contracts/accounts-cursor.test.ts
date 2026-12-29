@@ -21,18 +21,18 @@ test('the budget of the account key fits within MAX_CURSOR_LENGTH', () => {
 
 describe.each(['name-asc', 'name-desc'] as const)('lijstpagina/AC-9: roundtrip for %s', (sort) => {
   test.each(WORST)('name of maximal length from %j', (char) => {
-    const naam = fill(char, MAX_NAME_LENGTH);
-    const cursor = encodeCursor([sort, naam, 'i'.repeat(MAX_ID_LENGTH)]);
+    const name = fill(char, MAX_NAME_LENGTH);
+    const cursor = encodeCursor([sort, name, 'i'.repeat(MAX_ID_LENGTH)]);
 
     expect(accountsSearch.api.safeParse({ sort, cursor }).success).toBe(true);
   });
 });
 
 test('the reproduction from #411 gives true everywhere', () => {
-  const naam = 'a' + '\u0001'.repeat(98) + 'b';
-  const cursor = encodeCursor(['name-asc', naam, 'a'.repeat(32)]);
+  const name = 'a' + '\u0001'.repeat(98) + 'b';
+  const cursor = encodeCursor(['name-asc', name, 'a'.repeat(32)]);
 
-  expect(renameInput.safeParse({ name: naam }).success).toBe(true);
-  expect(inviteInput.safeParse({ name: naam, email: 'fixture@example.test', role: 'user' }).success).toBe(true);
+  expect(renameInput.safeParse({ name: name }).success).toBe(true);
+  expect(inviteInput.safeParse({ name: name, email: 'fixture@example.test', role: 'user' }).success).toBe(true);
   expect(accountsSearch.api.safeParse({ sort: 'name-asc', cursor }).success).toBe(true);
 });
