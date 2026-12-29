@@ -85,7 +85,7 @@ The default directory follows the worktree root; for sessions started elsewhere 
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
 - **Against the base.** `pnpm leespad` also measures the base, by default `git merge-base origin/main HEAD`
-  (`scripts/kit/leespad.mjs:baseOf`), with the current code on the files of the base (`git show`). A scenario gets
+  (`scripts/kit/leespad.mjs:baseOf`), with the current code on the files of the base (from git). A scenario gets
   "let op" at 1 KB growth or more, a unit (spec, ADR, chapter, rule, skill) when it newly comes above its target value
   or grows 1 KB (5 lines) above it (`unitMessages`). Otherwise it says "equal to the base" or "was M".
 - **Real step in the trend.** "let op: <maat> rose" only at 0.5 or more and 25 % higher (`meting-trend.mjs:realStep`).
