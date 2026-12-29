@@ -131,7 +131,7 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
                 options={filter.options.filter((option) => option.value !== '')}
                 placeholder={filter.options.find((option) => option.value === '')?.label}
                 clearable
-                clearLabel={`Verwijder ${filter.label}`}
+                clearLabel={uiTexts.removeFilter(filter.label)}
                 onValueChange={filter.onChange}
               />
             ) : (
@@ -163,12 +163,12 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
         ) : null}
       </div>
       {props.showActiveFilters === true ? (
-        <ul aria-label="Actieve filters" className="flex flex-wrap gap-2">
+        <ul aria-label={uiTexts.activeFilters} className="flex flex-wrap gap-2">
           {props.query === '' ? null : (
             <li>
               <Button
                 variant="outline"
-                aria-label={`Verwijder ${props.searchLabel}: ${props.query}`}
+                aria-label={uiTexts.removeFilter(`${props.searchLabel}: ${props.query}`)}
                 onClick={() => {
                   reset();
                   props.onQueryChange('');
@@ -187,7 +187,7 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
                 <li key={filter.id}>
                   <Button
                     variant="outline"
-                    aria-label={`Verwijder ${text}`}
+                    aria-label={uiTexts.removeFilter(text)}
                     onClick={() => {
                       filter.onChange('');
                       document.getElementById(`${base}-filter-${encodeURIComponent(filter.id)}`)?.focus();

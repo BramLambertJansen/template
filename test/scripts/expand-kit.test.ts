@@ -309,6 +309,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
     const built = await plan(root, 'golden-items', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
     // CHANGED (ticket 25): the golden `newResourceBuild` (was 82fa0b61…9531) follows the comment of the migration template,
     // which now points at the golden path instead of a removed review.
+    // CHANGED (ui-language, part B1): the page template formats with useFormat() and makes its columns inside the
+    // component, so `newResourceBuild` follows it; was 1f174d00…7a63. The other files of the build are byte-equal.
     expect(hashOf(built.bestanden)).toBe(GOLDEN['newResourceBuild']);
     expect(sha256(JSON.stringify([built.gates, built.declaratie]))).toBe(GOLDEN['newResourceGates']);
     expect(sha256(JSON.stringify(bestandsplan(namen('golden-items'), '20000101000000')))).toBe(

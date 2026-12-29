@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { generateBackupCodesInput } from '../../../shared/account/schemas.ts';
 import { useAccount } from '../provider.tsx';
 import { Card, CardContent } from '../../ui/card.tsx';
 import { Form, FormField, useZodForm } from '../../ui/form.tsx';
@@ -8,6 +7,7 @@ import { Section } from '../../ui/section.tsx';
 import { Text } from '../../ui/text.tsx';
 import { BackupCodesList } from './backup-codes-list.tsx';
 import { useGenerateBackupCodes } from './queries.ts';
+import { useAccountSchemas } from '../use-account-schemas.ts';
 
 const empty = { huidig: '' };
 // Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret (as in
@@ -21,6 +21,7 @@ export function BackupCodesSection() {
   const { account, backupCodes, login } = useAccount().texts;
   const generate = useGenerateBackupCodes();
   const [codes, setCodes] = useState<readonly string[] | null>(null);
+  const { generateBackupCodesInput } = useAccountSchemas();
   const form = useZodForm(generateBackupCodesInput, empty);
   const submit = async ({ huidig }: { huidig: string }) => {
     const created = await generate.mutateAsync(huidig);
