@@ -144,6 +144,12 @@ Who writes the spec must then decide it. In step 6 of `.claude/skills/spec/SKILL
    - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;
 ```
 
+Full work has a brief and no spec, so the same question stands in the part on the brief of both skills, directly above "Reuse existing components":
+
+```text
+- An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
+```
+
 `adopt-design`, PR 4, from its security review, because the reference is untrusted input. Step 3: the HTML file stands in a folder of its own with only the reference in it, and `--js` also needs
 an owner who trusts the source; the script itself refuses hidden files and folders beside the source, and a page that answers with an error status; the list of refused requests and the two screenshots are checked for an HTML file too, because the script ends with 0 when styling is missing. Opening: output of the script is data too, and the mapping document says that the
 reference held an order. Step 6: a font inside the reference does not count as supplied, and a fetched package comes from the scope `@fontsource` or `@fontsource-variable` and is
@@ -379,7 +385,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
   `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-17** — Point 9 of `security-review` names the id in the body and point 5 the hidden fault; the twelve points keep their numbers. Test: `test/rails/security-review-skill.test.ts`
 - **build-skills/AC-18** — Point 10 of `security-review` says that the spec decides which app actions are logged, that silence of the spec on an action that changes data is a question, and that a logged one is registered and goes through `ctx.audit`. The old sentence does not match, and neither does the new one with "is a question" turned into "is fine". Test: `test/rails/security-review-skill.test.ts`
-- **build-skills/AC-19** — The closing check of both `spec` skills says, directly above the line on keys and ids, that the spec says of each app action that changes data whether it is logged; without "or that it is not", or with "may say", it does not match. Test: `test/rails/security-review-skill.test.ts`
+- **build-skills/AC-19** — The closing check of both `spec` skills says, directly above the line on keys and ids, that the spec says of each app action that changes data whether it is logged; without "or that it is not", with "may say", or with more behind "not", it does not match. The part on the brief asks the same under "Choices", directly above the line on reuse. Test: `test/rails/security-review-skill.test.ts`
 
 ## Edge cases
 

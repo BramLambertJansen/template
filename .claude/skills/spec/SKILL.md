@@ -46,6 +46,7 @@ Rules, for the writer and the reviewer:
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md` and `.dependency-cruiser.mjs` (lesson #1103).
 - "Living specs": search the specs for the behavior and for every test file that changes (`git grep -n -F -e '<test file>' -- docs/specs docs/template/specs`).
   A criterion that becomes untrue is updated in this PR by the main session; new behavior beside it needs no new criterion (lesson #1210).
+- An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices".
 - A missing owner decision is no choice: ask it first (R-WORK-20).
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features

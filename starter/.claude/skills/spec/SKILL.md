@@ -36,6 +36,7 @@ Choices: <question: option taken, why>, or none
 - "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e.
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md`.
 - "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
+- An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices". A missing owner decision is no choice: ask it first.
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features build on gets a spec, also on full.
 - A line that changes after the review goes under "Choices" with its old and new text, and the reviewer reads it again.

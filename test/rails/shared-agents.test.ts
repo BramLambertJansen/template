@@ -613,7 +613,7 @@ const TEST_USERS =
   /^3\. .*\btest kit\b[^()\n]*; real accounts for a race, a real session or committed rows: `docs\/gouden-pad\.md`/m;
 
 const THREE_CASES =
-  /two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts\b/;
+  /\. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts\b/;
 const INTEGRATION_NAMES = [
   'The test kit is the default',
   '`createSecurityFixtures`',
@@ -629,7 +629,7 @@ const COMMIT_ORDER = /(?:^|\. )Except a spec: commit first, then have that commi
 const SPEC_ORDER =
   /^7\. Have the reviewer check the spec in spec review mode before building; the reviewer reads the file, so it need not be committed yet\. Then commit the spec, before the first code or test\./m;
 const HOOK_LINE =
-  /^ +- a new or changed hook in `queries\.ts` \(query or mutation\): the spec gives its name, input and result under "Reuse and UX"/;
+  /^ +- a new or changed hook in `queries\.ts` \(query or mutation\): the spec gives its name, input and result under "Reuse and UX", as the tester and the developer both build on it;$/;
 
 /** The step **Integration tests** of a golden path, on one line; '' when it is not there. */
 function integrationStep(page: string): string {
@@ -694,6 +694,7 @@ describe('the texts of the trial build', () => {
 
       const page = read(file);
       const step = integrationStep(page);
+      expect(step, '`.claude/rules/api.md` sends the reader to step 6').toMatch(/^6\. /);
       expect(step).toMatch(THREE_CASES);
       expect(INTEGRATION_NAMES.filter((name) => !step.includes(name))).toStrictEqual([]);
 

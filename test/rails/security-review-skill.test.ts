@@ -147,7 +147,7 @@ const auditPoint = (text: string): string =>
   (/^10\. (.*(?:\n {3}.*)*)/m.exec(text)?.[1] ?? '').replaceAll('`', '').replace(/\s+/g, ' ');
 
 const LOG_LINE =
-  /^ +- each app action that changes data\b[^:]*: the spec says that it is logged \(`ctx\.audit`\), or that it is not\b/;
+  /^ +- each app action that changes data\b[^:]*: the spec says that it is logged \(`ctx\.audit`\), or that it is not;$/;
 const KEYS_LINE = /^ +- every key and id says where\b/;
 
 /** The line directly above the one on keys and ids in step 6, the closing check, of a `spec` skill. */
@@ -179,10 +179,20 @@ describe('logging of app actions', () => {
       const good =
         '   - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;';
       expect(good).toMatch(LOG_LINE);
-      const turned = [good.replace(', or that it is not', ''), good.replace('the spec says', 'the spec may say')];
+      const turned = [
+        good.replace(', or that it is not', ''),
+        good.replace('the spec says', 'the spec may say'),
+        good.replace('is not;', 'is not needed to say so;'),
+      ];
       expect(turned.filter((sample) => LOG_LINE.test(sample))).toStrictEqual([]);
 
       expect(aboveKeys(file)).toMatch(LOG_LINE);
+
+      const lines = readFileSync(file, 'utf8').split('\n');
+      const reuse = lines.findIndex((line) => line.startsWith('- Reuse existing components'));
+      expect(lines[reuse - 1]).toBe(
+        '- An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.',
+      );
     },
   );
 });

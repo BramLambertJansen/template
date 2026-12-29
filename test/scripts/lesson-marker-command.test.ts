@@ -396,7 +396,7 @@ describe('a name from the PR in the output', () => {
 
 /** The could-not-finish line for one file that is there and cannot be read; `file` as the output prints it. */
 const unread = (file: string): string =>
-  `the check could not finish, so nothing is proven: ${file} is not a regular file that can be read here. Put it back; when a sandbox hides it, ask the user to run this, and a push, outside that sandbox. Never skip the hook.`;
+  `the check could not finish, so nothing is proven: a tracked file is there but cannot be read here as a regular file. When a sandbox hides it, ask the user to run "pnpm lint" outside that sandbox; when something else took its place, restore it. Never skip the hook. File: ${file}`;
 
 /** A folder in the place of a file: it is there and it is no regular file, also for root. */
 function folderAt(root: string, file: string): void {

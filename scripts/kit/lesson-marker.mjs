@@ -87,7 +87,7 @@ const UNFINISHED =
   'the check could not finish, so nothing is proven: git, .kit/classes.json or a tracked file cannot be read. Run it in the checkout of the app; .kit/classes.json must be as it is on main.';
 /** @param {string} file */
 const unreadable = (file) =>
-  `the check could not finish, so nothing is proven: ${shown(file)} is not a regular file that can be read here. Put it back; when a sandbox hides it, ask the user to run this, and a push, outside that sandbox. Never skip the hook.`;
+  `the check could not finish, so nothing is proven: a tracked file is there but cannot be read here as a regular file. When a sandbox hides it, ask the user to run "pnpm lint" outside that sandbox; when something else took its place, restore it. Never skip the hook. File: ${shown(file)}`;
 
 /** A tracked file that is there but was not read. It holds the tracked path only, never what the system said. */
 class UnreadFile extends Error {
