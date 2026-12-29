@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
+import { appMailLanguage } from '../../src/api/domain/mail-language.ts';
 import { createServices } from '../../src/api/services.ts';
 import { createLoginPolicy } from '../../src/core/api/account/login-policy.ts';
 import { roles } from '../../src/shared/roles.ts';
@@ -22,7 +23,12 @@ export function required(name: string): string {
 }
 
 export const APP_ORIGIN = required('APP_ORIGIN');
-const invitationMail = createInvitationMail({ appName: APP_NAME, texts: accountMailTexts });
+// The invitation as the running app and the scripts write it: in the language of the app.
+export const invitationMail = createInvitationMail({
+  appName: APP_NAME,
+  texts: accountMailTexts,
+  language: appMailLanguage,
+});
 
 export interface TestAppOptions {
   // Opt-in for tests that hold a lock on purpose: the app connections (api_user and auth_service) then fail after that many
