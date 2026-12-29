@@ -20,4 +20,5 @@ hold also during the temporary exception, which keeps lifting only the owner-pat
 - [x] Head check: a review package exists for exactly the landed head (#1517). It does not prove that a reviewer approved
       that head; ticket 37 settles that before the `ask` rule goes
 - [ ] The `ask` rule on the landing script is removed in the same PR; the pinned settings fixture updated
+- [ ] The same choice for an app, where the guard asks before the landing script runs (from ticket 94)
 - [ ] The `ask` rules on hooks, settings, `.github/` and the gate files stay

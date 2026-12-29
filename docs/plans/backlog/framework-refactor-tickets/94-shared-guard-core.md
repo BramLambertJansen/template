@@ -3,28 +3,37 @@
 **What to build:** the role gate of the kit and the guard of an app judge the hard core with the same code, so a repair is made once and neither
 falls behind the other. Each keeps its own file and its own rules.
 
-**Blocked by:** nothing for piece 1. Any other open PR on a guard lands first
-
 **Lands:** the owner, every piece (`rails/hooks/**`, `starter/hooks/**`). Risk work: a separate tester
 
-**Status:** cut in five pieces (agreed by the owner on 27 December 2026, D54), each its own PR, all ultra, each with its own plan card and yes:
+**Status:** closed. Pieces 1, 2 and 4a are done, and pieces 3, 4b, 4c and 5 lapse (the owner, 29 December 2026; "Why the rest lapses" below).
+It was cut in five pieces (agreed by the owner on 27 December 2026, D54), each its own PR, all ultra, each with its own plan card and yes:
 
 1. Both guards refuse the same list of forbidden commands, in two PRs (agreed by the owner on 27 December 2026): the list and the rules on git, then package
    launchers (`pnpm`, `npx`, `mise`). Both are on `main` (#1860, #1863)
-2. Both guards read a command with the same reader, in two PRs: 2a, the kit reads a command that a shell gets as text (spec `guard-text-commands`, on `main`: #1867), then 2b, the one reader. Blocked by 1
-3. The rules for git and GitHub exist once. Blocked by 2 and 4: piece 4 lands first (agreed by the owner on 27 December 2026)
-4. The rules for secrets and for writing outside the worktree exist once. Blocked by 2
-5. Kit rules that protect nothing go. Blocked by 3, and by the owner's yes per rule
+2. Both guards read a command with the same reader, in two PRs: 2a, the kit reads a command that a shell gets as text (spec `guard-text-commands`, on `main`: #1867), then 2b, the one reader (spec `guard-one-reader`, on `main`: #1887)
+3. The rules for git and GitHub exist once. Lapsed
+4. The rules for secrets and for writing outside the worktree exist once. 4a became a repair of the settings (on `main`: #1894); 4b and 4c
+   (sharing the rest of these rules) lapsed
+5. Kit rules that protect nothing go. Lapsed
 
-After each piece both guards work, so the work can stop there.
+After each piece both guards work, so the work can stop there. The last PR gives the guard of an app three questions it missed (spec
+`guard-asks-like-edit`).
+
+**Why the rest lapses** (by decision of the owner, so not done; measured on 29 December 2026)
+
+- The hard core is judged with one list of commands and one reader. What is left to share is code, not protection: `main` is also held by the
+  ruleset on GitHub, without a bypass, and secrets by the permission rules and the sandbox.
+- Piece 5 has nothing to win: of 305 real single commands the role gate refused none and asked about none.
+- 2a and 2b cost about $30 each, and moving rules that work can lose a refusal. The known gaps of the role gate stay as
+  `docs/operations/gate-limits.md` describes them, and a fault that turns up later gets an issue of its own.
 
 **Source:** P9, D23, D54, §4 stage G and §9 candidate 13 of `../framework-refactor.md`; the known gaps in the role gate (`docs/operations/gate-limits.md`, "Known gaps in the role gate"); `../guard-test-strength.md`; idea 4 of `../external-sweep-2026-12-25.md`
 
 **Holds for every piece**
 
-- [ ] Every existing test of both guards stays green; a row goes only as `framework-refactor.md` §3 says
-- [ ] Landing a PR gives no prompt in an app (§4, stage G); the landing floor it needs is there (ticket 56)
-- [ ] A throwaway script gives the old and the new guard the same commands and prints every different verdict. A looser verdict is a stop. Being equal is not
+- [x] Every existing test of both guards stays green; a row goes only as `framework-refactor.md` §3 says
+- [ ] Landing a PR gives no prompt in an app (§4, stage G); the landing floor it needs is there (ticket 56). Stays with ticket 09
+- [x] A throwaway script gives the old and the new guard the same commands and prints every different verdict. A looser verdict is a stop. Being equal is not
       being right, so the reader is also compared with what bash really does, in the cage
 
 **Piece 1**
@@ -48,18 +57,9 @@ After each piece both guards work, so the work can stop there.
 - [x] The starter ships the shared files, and everything of an app that names the guard file knows them too: the kit classes, the update, and the questions about changed hook files
 - [x] The kit still runs its guard as it is on `main` of the remote (`test/rails/guard-imports.test.ts`)
 
-**Pieces 3 and 4**
+**Last PR**
 
-- [ ] Each known gap of the role gate (`docs/operations/gate-limits.md`, "Known gaps in the role gate") that a shared rule touches is weighed for both profiles: refuse, ask or leave, with a test
-- [ ] Piece 3: both guards find the command behind a launcher (`timeout`, `env`, `npx`) with the same code
-- [ ] Each shared rule stands in one place, and both guards call it. What differs per profile is a setting, not a copy
-- [ ] A test shows that the app profile refuses what the kit profile allows
+- [x] The guard of an app asks before a shell write to a file that Edit asks about, before a launcher can fetch a package, and before `find` writes in the
+      folder of each file (spec `guard-asks-like-edit`)
 
-**Piece 5**
-
-- [ ] Per kit rule: what it stopped in real work, what else protects against the same, and a proposal. The owner decides per rule
-- [ ] A test proves that the protection holds without the rule
-
-**Not known yet:** which kit rules can go (piece 5). The refusals per rule in the retros of merged PRs have to show it.
-
-**Left out:** one guard file for both; a wider role check in the app (its own row in "Planned, no ticket yet"); a change to the permission lists.
+**Left out:** one guard file for both; a wider role check in the app (lapsed, "Planned, no ticket yet" in `README.md`); a change to the permission lists.

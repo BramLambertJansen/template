@@ -50,7 +50,8 @@ What stays in the kit, and why, is in the refusal table (section 1b).
 Built: `starter/hooks/guard.mjs`, tests in `test/starter/guard.test.ts` (one refusal test and one allowed-case test per
 KEEP row, plus one table per review round). Choices beyond the table: `Read`, `Grep` and `Glob` are checked for secrets
 too (#1); Edit, Write, MultiEdit and NotebookEdit outside the worktree are refused like #18, and a write under
-`.claude/hooks/` or to `.claude/settings*.json` asks; the tester allow-list also admits `git add <test paths>` and
+`.claude/hooks/` or to `.claude/settings*.json` asks, and so does a shell write to a file Edit asks about (`.github`, `package.json`,
+`pnpm-lock.yaml`; spec `docs/template/specs/guard-asks-like-edit.md`); the tester allow-list also admits `git add <test paths>` and
 `git commit` without `-a` (the risk route needs the tester to commit first); `gh api graphql` mutations are refused as
 a whole; `gh` groups outside `pr issue run repo release search workflow api auth browse status` are refused (#11). A
 file that `gh` sends from outside the worktree and the temp directory (also `/tmp`) asks (#33, spec
@@ -89,7 +90,9 @@ positive there asks rather than refuses.
   `xargs` with a program passes only directly behind a list of files (`git ls-files`, `git diff --name-only`, `git grep`,
   `grep` or `rg` with `-l`, `rg --files`, `ls`, `find`), with `grep`, `rg`, `head` or `tail` as filter, or behind an `echo`
   of plain names; each has a table of options that pass, and anything else is refused. A launcher under `xargs` counts as
-  a wrapper: the program behind it is judged (spec `starter-guard-commands`).
+  a wrapper: the program behind it is judged (spec `starter-guard-commands`). A launcher that can fetch a package asks, next
+  to what the command behind it gives: `npx` with a name that is no dev tool, `pnpx`, and `mise exec` with a tool other
+  than `node` or `pnpm`. A write under `find -execdir` or `-okdir` asks too.
 - `git`, `gh` and redirect targets refuse a word with `$`, a glob, a brace (as `{a,b}` or `{1..3}`; `@{u}` and
   `HEAD@{1}` are plain) or a line continuation. A writer refuses `$` and asks for a glob in a path that matches nothing
   protected and stays in the worktree (`rm *.log`, `rm -rf dist/*`); the one variable a writer may name is a leading
