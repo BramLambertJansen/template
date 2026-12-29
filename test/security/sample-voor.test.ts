@@ -58,7 +58,7 @@ function route(label: string): AppRoute {
   return found;
 }
 
-const before = (candidate: AppRoute, samples?: Samples): RouteSample => {
+const sampleOf = (candidate: AppRoute, samples?: Samples): RouteSample => {
   expect(typeof sampleForRoute, 'test/security/resources.ts exports sampleForRoute(route, samples)').toBe('function');
   return sampleForRoute?.(candidate, ...(samples === undefined ? [] : [samples])) ?? { params: {}, input: {} };
 };
@@ -78,7 +78,7 @@ function underivable(): AppRoute {
       }),
       () => null,
     ),
-    'sampleVoor reads only route.contract; a test route does not have to be in the registry',
+    'sampleForRoute reads only route.contract; a test route does not have to be in the registry',
   );
 }
 
@@ -86,11 +86,11 @@ const LABEL_WITH_ID = 'POST /accounts/:id/block';
 const LABEL_WITHOUT_ID = 'GET /accounts';
 const DECLARED: RouteSample = { params: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }, input: { reden: 'test' } };
 
-describe('suitecontract/AC-12: sampleVoor with a samples map', () => {
+describe('suitecontract/AC-12: sampleForRoute with a samples map', () => {
   test('suitecontract/AC-12: with an entry for the route it gives that entry, not the derived sample', () => {
     const candidate = route(LABEL_WITH_ID);
 
-    const sample = before(candidate, { [LABEL_WITH_ID]: DECLARED });
+    const sample = sampleOf(candidate, { [LABEL_WITH_ID]: DECLARED });
 
     expect(sample).toStrictEqual(DECLARED);
     expect(sample).not.toStrictEqual(derived(candidate));
@@ -99,8 +99,8 @@ describe('suitecontract/AC-12: sampleVoor with a samples map', () => {
   test('suitecontract/AC-12: without an entry for the route it gives the derived sample (also when the map has an entry for another route)', () => {
     const candidate = route(LABEL_WITH_ID);
 
-    expect(before(candidate, { [LABEL_WITHOUT_ID]: DECLARED })).toStrictEqual(derived(candidate));
-    expect(before(candidate, {})).toStrictEqual(derived(candidate));
+    expect(sampleOf(candidate, { [LABEL_WITHOUT_ID]: DECLARED })).toStrictEqual(derived(candidate));
+    expect(sampleOf(candidate, {})).toStrictEqual(derived(candidate));
   });
 
   test('suitecontract/AC-12: an entry for a route without a derivable sample prevents the error of sampleFor', () => {
@@ -112,35 +112,35 @@ describe('suitecontract/AC-12: sampleVoor with a samples map', () => {
     let sample: RouteSample | undefined;
     let caught: unknown;
     try {
-      sample = before(candidate, { [label]: entry });
+      sample = sampleOf(candidate, { [label]: entry });
     } catch (error) {
       caught = error;
     }
 
-    expect(caught, 'sampleVoor ignores the entry in the samples map and derives the sample').toBeUndefined();
+    expect(caught, 'sampleForRoute ignores the entry in the samples map and derives the sample').toBeUndefined();
     expect(sample).toStrictEqual(entry);
   });
 
   test('suitecontract/AC-12: without an entry a non-derivable route still throws with the sample message', () => {
-    expect(() => before(underivable(), {})).toThrow('add a sample to test/security/app/resources.ts');
+    expect(() => sampleOf(underivable(), {})).toThrow('add a sample to test/security/app/resources.ts');
   });
 
   test('suitecontract/AC-12: without a samples map routeSamples applies (the default): same outcome as with routeSamples itself', () => {
     for (const candidate of routes) {
-      expect(before(candidate), routeLabel?.(candidate)).toStrictEqual(before(candidate, routeSamples));
+      expect(sampleOf(candidate), routeLabel?.(candidate)).toStrictEqual(sampleOf(candidate, routeSamples));
     }
     expect(routes.length).toBeGreaterThan(0);
   });
 
   test('suitecontract/AC-12: every route of the registry is derivable or declared (like security/AC-11)', () => {
     for (const candidate of routes) {
-      expect(() => before(candidate), routeLabel?.(candidate)).not.toThrow();
+      expect(() => sampleOf(candidate), routeLabel?.(candidate)).not.toThrow();
     }
   });
 });
 
 // The shape test: routes.int.test.ts runs only in the runner (pnpm test:db); here the source is readable without a DB.
-describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVoor', () => {
+describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleForRoute', () => {
   const file = path.join(import.meta.dirname, 'routes.int.test.ts');
   const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
@@ -165,7 +165,7 @@ describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVo
     expect(imported()).toContain('sampleForRoute');
   });
 
-  test('suitecontract/AC-12: sampleVoor comes from ./resources.ts', () => {
+  test('suitecontract/AC-12: sampleForRoute comes from ./resources.ts', () => {
     const fromResources = find(ts.isImportDeclaration).filter(
       (declaration) => declaration.moduleSpecifier.getText() === "'./resources.ts'",
     );
@@ -175,7 +175,7 @@ describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVo
     );
   });
 
-  test('suitecontract/AC-12: there is no call of sampleFor any more; every sample comes from sampleVoor', () => {
+  test('suitecontract/AC-12: there is no call of sampleFor any more; every sample comes from sampleForRoute', () => {
     expect(callsOf('sampleFor')).toHaveLength(0);
     // The seven current places: AC-2, AC-3, AC-4, AC-5 (without and with MFA), the invalid cases of AC-6 and the
     // too-large body.

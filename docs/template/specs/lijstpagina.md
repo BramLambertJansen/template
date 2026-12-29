@@ -43,7 +43,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   (`trim`, 1..`MAX_SEARCH_LENGTH`, empty = gone, NUL refused), the filters (each a `z.enum` from the contract) and `sort` (enum, with a default). The contracts
   use it `.strict()` as input (invalid → `VALIDATION`); the web route uses it with `.catch()` per field in `validateSearch` (invalid →
   default value, no error page) and does not write default values into the URL.
-- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { role: ROLLEN, status: STATUSSEN },
+- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { role: roles.names, status: STATUSES },
   cursorKeys })`, default `newest`. `q` searches case-insensitively in name and email address (`ilike`, `%`, `_` and `\` escaped). Sorting
   `name-asc`/`name-desc` on `(lower(name), id)`, `newest`/`oldest` on `(createdAt, id)`. The sort values are English (ADR 0116, glossary,
   row "sort values"); the old values `nieuwste`, `oudste`, `naam-az` and `naam-za` no longer exist, without an alias (OV-10).

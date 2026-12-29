@@ -121,7 +121,7 @@ describe('security/AC-4: rights per permission and role', { timeout: LANG }, () 
     expect(oracleKeysDifference()).toStrictEqual({ onlyInOracle: [], onlyInTable: [] });
   });
 
-  test("security/AC-4: every role from the registry is in PERMISSIE_ORACLE['app.use'] (core gives app.use to every role)", () => {
+  test("security/AC-4: every role from the registry is in PERMISSION_ORACLE['app.use'] (core gives app.use to every role)", () => {
     const missing = appUseDifference();
 
     expect(
@@ -135,7 +135,7 @@ describe('security/AC-4: rights per permission and role', { timeout: LANG }, () 
     ).toStrictEqual([]);
   });
 
-  test('security/AC-4: MFA_ROLLEN names exactly the admin roles of the registry', () => {
+  test('security/AC-4: MFA_ROLES names exactly the admin roles of the registry', () => {
     const difference = adminDifference();
 
     expect(
@@ -184,7 +184,7 @@ describe('security/AC-5: MFA for admin roles', { timeout: LANG }, () => {
     },
   );
 
-  // With MFA only on routes without side effects (GET, that is how ac5Gevallen supplies them); the positive flow of write
+  // With MFA only on routes without side effects (GET, that is how ac5Cases supplies them); the positive flow of write
   // routes is the acceptance test of the resource.
   const passage = testCases.filter(([kind, , route]) => isPassage(kind, route));
 
@@ -209,9 +209,9 @@ function invalidCases(route: AppRoute): { readonly description: string; readonly
       description: `missing field '${field}'`,
       request: { sample: withoutField(sample, field) },
     })),
-    ...wrongFields(route).map(({ field, value: waarde }) => ({
+    ...wrongFields(route).map(({ field, value }) => ({
       description: `wrong type for '${field}'`,
-      request: { sample: withField(sample, field, waarde) },
+      request: { sample: withField(sample, field, value) },
     })),
   ];
   if (!hasBody(route.contract.method)) return testCases;

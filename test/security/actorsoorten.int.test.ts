@@ -141,7 +141,7 @@ describe('suitecontract/AC-17: a real third role from the registry', { timeout: 
     await expect((async () => t.B('boss'))()).rejects.toThrow('boss');
   });
 
-  test('suitecontract/AC-17: a kind outside actorSoorten (bossMfa) throws in actor and stuurAls with the message from design 7', async () => {
+  test('suitecontract/AC-17: a kind outside actorKinds (bossMfa) throws in actor and sendAs with the message from design 7', async () => {
     const message = "unknown actor kind 'bossMfa' (not in actorKinds of the role registry)";
     const route = routes.at(0);
     expect(route, 'the route registry has a route').toBeDefined();
