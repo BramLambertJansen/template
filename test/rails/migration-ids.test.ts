@@ -192,3 +192,93 @@ select $$create table public.dollar_string (id uuid);$$;
   expect(stderr).toContain('db/migrations/20261011000000_added.sql:5:');
   expect(stderr).not.toContain('public.widgets.id');
 });
+
+const PROFILES = 'create table public.profiles (id uuid primary key);\n';
+const FOREIGN_KEY = 'foreign key (id) references public.parent (id)';
+const RELEASED = '-- unsafe-ok(drop-or-rename): This unreleased table has no callers.\n';
+
+/** Red on exactly these keys: the finding is there, and nothing else is. */
+function expectMissing(added: Record<string, string>, ...keys: string[]): void {
+  const { status, stderr } = check(repo(added));
+  expect([...stderr.matchAll(/missing brand entry for (\S+)\./g)].map(([, key]) => key)).toStrictEqual(keys);
+  expect(stderr.trimEnd().split('\n')).toHaveLength(keys.length + 1);
+  expect(status).toBe(1);
+}
+
+test('an id that gets its foreign key from a later alter table is not reported, in the same and in a later added migration', () => {
+  expectMissing({ [ADDED]: `${UP}${PROFILES}` }, 'public.profiles.id');
+  const named = `alter table public.profiles add constraint profiles_id_fkey ${FOREIGN_KEY};\n`;
+  expectGreen(repo({ [ADDED]: `${UP}${PROFILES}${named}` }));
+  expectGreen(repo({ [ADDED]: `${UP}${PROFILES}`, [LATER]: `${UP}${named.replace(';', ' not valid;')}` }));
+  const together = `alter table public.profiles add column note text, add ${FOREIGN_KEY};\n`;
+  expectGreen(repo({ [ADDED]: `${UP}${PROFILES}${together}` }));
+});
+
+test.each([
+  'drop column id',
+  'drop id',
+  'drop column if exists id',
+  'add column note text, drop column id',
+  'rename column id to profile_id',
+  'rename id to profile_id',
+])('an id column that a later alter table drops or renames is not reported: %s', (action) => {
+  expectGreen(repo({ [ADDED]: `${UP}${PROFILES}alter table public.profiles ${action};\n` }));
+});
+
+test('a table that moves to another schema is not reported under its old name', () => {
+  expectGreen(repo({ [ADDED]: `${UP}${PROFILES}alter table public.profiles set schema app;\n` }));
+});
+
+test('a table with a new name that cannot be read is not reported under its old name', () => {
+  expectGreen(repo({ [ADDED]: `${UP}${PROFILES}alter table public.profiles rename to U&"d\\0061ta";\n` }));
+});
+
+test('a table outside public and app is not reported', () => {
+  const sql = `${UP}create table better_auth.passkey (id uuid);\ncreate table app.jobs (id uuid);\n`;
+  expectMissing({ [ADDED]: sql }, 'app.jobs.id');
+});
+
+test.each([
+  'set local search_path = app',
+  'set "Search_Path" to app',
+  "set schema 'app'",
+  'reset search_path',
+  'reset all',
+])('a table without a schema is not reported after the migration changes search_path: %s', (change) => {
+  const sql = `${UP}create table first_one (id uuid);\n${change};\ncreate table unknown_place (id uuid);\ncreate table public.named (id uuid);\n`;
+  expectMissing({ [ADDED]: sql }, 'public.first_one.id', 'public.named.id');
+  // The next migration starts with the path of the database again.
+  const later = { [ADDED]: `${UP}${change};\n`, [LATER]: `${UP}create table next_one (id uuid);\n` };
+  expectMissing(later, 'public.next_one.id');
+});
+
+test.each([
+  `alter table profiles add ${FOREIGN_KEY} not valid`,
+  `${RELEASED}drop table profiles`,
+  `${RELEASED}alter table profiles rename to other_profiles`,
+])('after a change of search_path a name without a schema can be any tracked table: %s', (change) => {
+  const sql = `${UP}${PROFILES}set local search_path = public;\n${change};\n`;
+  expectGreen(repo({ [ADDED]: sql }));
+  expectGreen(repo({ [ADDED]: sql.replace('public.profiles', 'app.profiles') }));
+  expectMissing({ [ADDED]: sql.replace('public.profiles', 'public.accounts') }, 'public.accounts.id');
+});
+
+test.each([
+  'add column id_note text',
+  'add constraint named_id check (id is not null)',
+  'add column owner_id uuid, add foreign key (owner_id) references public.parent (id)',
+  'drop constraint if exists id',
+  'rename constraint id to other',
+  'rename column note to id_note',
+  'set (fillfactor = 70)',
+])('an alter table that does something else leaves the finding in place: %s', (action) => {
+  const sql = `${UP}${PROFILES}alter table public.profiles ${action};\n`;
+  const { status, stderr } = check(repo({ [ADDED]: sql }));
+  expect(status).toBe(1);
+  expect(stderr).toContain('missing brand entry for public.profiles.id.');
+});
+
+test('an alter table on another table leaves the finding in place', () => {
+  const sql = `${UP}${PROFILES}alter table app.profiles add ${FOREIGN_KEY} not valid;\n`;
+  expectMissing({ [ADDED]: sql }, 'public.profiles.id');
+});
