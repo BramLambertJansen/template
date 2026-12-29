@@ -34,7 +34,7 @@ In the sandbox or the cloud:
       files and `playwright --list` do not load
 - [ ] `pnpm lint` stops in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
 - [x] `git diff --stat` fails on `.env.example` ("unsupported file type"). Lapsed
-- [ ] `pnpm test:db` without Docker blames a slow or unreachable registry
+- [x] `pnpm test:db` without Docker blames a slow or unreachable registry
 - [x] `node scripts/kit/kooi.mjs`: bubblewrap does not start, so its tests are skipped. Lapsed
 - [x] `git -C <path> commit` cannot sign, and `gh api` inside a compound command gives 401. Lapsed
 - [x] The guard refuses saving a memory. Lapsed
