@@ -65,13 +65,19 @@ async function changed(root: string): Promise<string> {
   return applyIt(readFileSync(path.join(root, MENU_TEST), 'utf8'), change);
 }
 
-/** The lines the command prints about a change by hand in this file. */
-function byHand(root: string, filePath: string): string[] {
-  const output = execFileSync(process.execPath, [SCRIPT, 'kit-probe-invoices', '--rollen', 'user,admin', '--dry-run'], {
+/** What the command prints, without writing. */
+function printed(root: string): string {
+  return execFileSync(process.execPath, [SCRIPT, 'kit-probe-invoices', '--rollen', 'user,admin', '--dry-run'], {
     cwd: root,
     encoding: 'utf8',
   });
-  return output.split('\n').filter((line) => line.startsWith(`${filePath}:`) && line.includes('by hand'));
+}
+
+/** The lines it prints about a change by hand in this file. */
+function byHand(root: string, filePath: string): string[] {
+  return printed(root)
+    .split('\n')
+    .filter((line) => line.startsWith(`${filePath}:`) && line.includes('by hand'));
 }
 
 describe('the menu change and the tests to change by hand', () => {
@@ -119,17 +125,20 @@ describe('the menu change and the tests to change by hand', () => {
   });
 
   test('the output does not name `e2e/start-screens.spec.ts` when that file is not there', () => {
-    expect(byHand(copy(TEXTS), START_SCREENS)).toStrictEqual([]);
+    expect(printed(copy(TEXTS))).not.toContain(START_SCREENS);
   });
 
-  test('the output names `src/web/routes.test.tsx` as a test to change by hand when it has no menu list the generator recognises for a chosen role', () => {
+  test('the output names `src/web/routes.test.tsx` as a test to change by hand when it has no menu list the generator recognises for a chosen role', async () => {
     const userOnly = menuTestOf('user', '[copy.nav.home, copy.nav.files]');
     expect(byHand(copy(userOnly), MENU_TEST)).toStrictEqual([
       expect.stringMatching(/for admin.*copy\.kitProbeInvoices\.title/),
     ]);
     // A list that does not start with Home is not recognised: the file gets no change, only the line.
-    expect(byHand(copy(menuTestOf('user', '[copy.nav.files]')), MENU_TEST)).toStrictEqual([
+    const unknown = copy(menuTestOf('user', '[copy.nav.files]'));
+    expect(byHand(unknown, MENU_TEST)).toStrictEqual([
       expect.stringMatching(/for user, admin.*copy\.kitProbeInvoices\.title/),
     ]);
+    const { gates } = await plan(unknown, 'kit-probe-invoices', { roles: ['user', 'admin'] });
+    expect(gates.map(({ filePath }) => filePath)).not.toContain(MENU_TEST);
   });
 });

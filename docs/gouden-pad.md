@@ -38,8 +38,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
-     `src/web/routes.test.tsx` (menu per role). It names what is left to change by hand, such as the menu in
-     `e2e/start-screens.spec.ts`. Name each test change with its reason in the PR;
+     `src/web/routes.test.tsx` (menu per role); the output also names what to change by hand (`e2e/start-screens.spec.ts`). Reasons in the PR;
    - the declaration for the security suite, as a printed change (`--- test/security/app/resources.ts`): one line per route in
      `APP_ROUTES` (scope `owner`) and one line in `APP_RESOURCES`, with the samples as `INVULLEN`. `createSecond` is
      mandatory for the cursor check: A and B each get two different rows. `role` picks an allowed test role

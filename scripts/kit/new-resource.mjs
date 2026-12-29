@@ -22,7 +22,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const TEMPLATES = path.join(import.meta.dirname, 'templates');
 // Fixed copies of what this generator reads from the shared word table (rails/hooks/lib/bilingual.mjs): the generator
-// imports no factory code. test/scripts/new-resource-table.test.ts keeps both equal to the table.
+// imports no factory code. test/scripts/new-resource-table.test.ts keeps both equal to the table (both only in the template).
 /** @type {readonly (readonly [dutch: string, english: string])[]} */
 export const SPEC_STATUS_PAIRS = [
   ['voorstel', 'proposed'],
@@ -66,7 +66,7 @@ export function checkName(name) {
 }
 
 /**
- * Phase from the spec. The status is only read locally; that the owner set it is proven only by check-spec-approval.
+ * Phase from the spec. The status is only read locally; it does not prove that the owner set it.
  * @param {string | null} spec
  * @param {string} name
  * @returns {'skelet' | 'bouw'}
@@ -836,7 +836,7 @@ function report(p, trial) {
     '',
     'Existing tests: make these changes with Edit and name them with a reason in the PR:',
     ...gates,
-    ...(p.byHand.length === 0 ? [] : ['', ...p.byHand]),
+    ...(p.byHand.length === 0 ? [] : ['', 'Change by hand, also with a reason in the PR:', ...p.byHand]),
     ...declaration,
     '',
     'Then: pnpm db:generate (runner), pnpm typecheck and pnpm lint. The tester writes the tests; the handlers return 501 until then.',
