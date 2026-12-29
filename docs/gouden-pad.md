@@ -40,10 +40,10 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role). Name both test changes with their reason in the PR;
    - the declaration for the security suite, as a printed change (`--- test/security/app/resources.ts`): one line per route in
-     `APP_ROUTES` (scope `eigenaar`) and one line in `APP_RESOURCES`, with the samples as `INVULLEN`. `createTweede` is
-     mandatory for the cursor check: A and B each get two different rows. `rol` picks an allowed test role
+     `APP_ROUTES` (scope `owner`) and one line in `APP_RESOURCES`, with the samples as `INVULLEN`. `createSecond` is
+     mandatory for the cursor check: A and B each get two different rows. `role` picks an allowed test role
      (`user` if allowed, otherwise the given role); admin actors get real MFA sessions. `update` is only needed
-     for an update route or an update grant; if the API field name differs from the column name, `updateRij` gives the column. The
+     for an update route or an update grant; if the API field name differs from the column name, `updateRow` gives the column. The
      generator does not write this file (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
    - the lines `'<naam>:read'` and `'<naam>:write'` for `APP_ORACLE`, as a printed change
      (`--- test/security/app/oracle.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
@@ -232,8 +232,8 @@ Adding, in one PR:
 5. **Tests**: a test per disallowed role for every permission (`src/shared/permissions.test.ts`: own rows in `own`, a kit
    permission the role has, `app.use` included, in `ownRoles`, and a `beheer` role in `mfaRoles`); in
    `test/security/app/oracle.ts` the role on every own permission it gets in `APP_ORACLE`, on every kit permission it gets
-   (`app.use` included) in `APP_ROLE_GRANTS`, and for a role with the beheer flag also in `APP_MFA_ROLES` (the actor kinds of the security suite come from the registry automatically; `appUseVerschil` and
-   `beheerVerschil` in `test/security/routes.int.test.ts` are red with the role name until that matches); and `pnpm test:db`:
+   (`app.use` included) in `APP_ROLE_GRANTS`, and for a role with the beheer flag also in `APP_MFA_ROLES` (the actor kinds of the security suite come from the registry automatically; `appUseDifference` and
+   `adminDifference` in `test/security/routes.int.test.ts` are red with the role name until that matches); and `pnpm test:db`:
    `test/auth/roles-register.int.test.ts` fails as long as code and database differ.
 
 Removing goes the other way round: first give the holders another role (`app.assign_role`), then remove the role from the permissions, the
@@ -261,7 +261,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 2. **For a shell of your own, a contract test**: `shellContract(MijnSchil, { props })` from `#core/web/ui/testing.tsx` in a
    test file next to the shell (shape: `src/core/web/ui/shell-contract.test.tsx`). Without that suite `check:schillen` fails.
    A shell of your own passes `buildInfo` from `ShellProps` to `ShellFrame` (the footer with version and build, spec
-   release-versie); the suite requires it. The layout component fetches it with `useBuildInfo(toontBuildInfo(pad))` from
+   release-versie); the suite requires it. The layout component fetches it with `useBuildInfo(showsBuildInfo(path))` from
    `src/web/features/layout/queries.ts` (shape: `src/web/features/layout/app-layout.tsx`).
 3. **The layout route** in `src/web/routes/_<naam>.tsx`: an id of one segment that starts with `_`, `beforeLoad: guard(…)` and
    the layout component as `component` (shape: `src/web/routes/_app.tsx`). The lint rule `route-guard` guards the guard; that

@@ -47,7 +47,7 @@ const KIT_ORACLE = {
 } as const satisfies Readonly<Record<string, readonly BaseRole[]>>;
 
 // The admin roles that require MFA, by hand (owner decision OV-7): NOT derived from roles.isBeheer, otherwise the suite
-// tests the implementation against itself. beheerVerschil() keeps the joined list equal to the counts-as-admin flag of
+// tests the implementation against itself. adminDifference() keeps the joined list equal to the counts-as-admin flag of
 // the registry.
 const KIT_MFA_ROLES = ['admin'] as const satisfies readonly BaseRole[];
 
@@ -57,20 +57,20 @@ const joined = joinOracle(roles, {
 });
 
 export const PERMISSION_ORACLE: Readonly<Record<string, readonly string[]>> = joined.oracle;
-export const MFA_ROLES: readonly string[] = joined.mfaRollen;
+export const MFA_ROLES: readonly string[] = joined.mfaRoles;
 
-// A kind from actorSoorten(bron): 'geenSessie', 'zonderRol', a role name, or '<rol>Mfa'/'<rol>ZonderMfa' for a role from
-// MFA_ROLLEN. A string, because the registry is broadly typed (spec suite-volgt-contract, design 7).
+// A kind from actorKinds(source): 'geenSessie', 'zonderRol', a role name, or '<role>Mfa'/'<role>ZonderMfa' for a role from
+// MFA_ROLES. A string, because the registry is broadly typed (spec suite-volgt-contract, design 7).
 export type ActorKind = string;
 
 // Where the suite reads its expectation from: the role registry, the oracle and the MFA roles. Unit tests pass a fake source.
 export interface Source {
   readonly register: Roles;
   readonly oracle: Readonly<Record<string, readonly string[]>>;
-  readonly mfaRollen: readonly string[];
+  readonly mfaRoles: readonly string[];
 }
 
-const DEFAULT_SOURCE: Source = { register: roles, oracle: PERMISSION_ORACLE, mfaRollen: MFA_ROLES };
+const DEFAULT_SOURCE: Source = { register: roles, oracle: PERMISSION_ORACLE, mfaRoles: MFA_ROLES };
 
 export interface KindRow {
   readonly kind: ActorKind;
@@ -79,10 +79,10 @@ export interface KindRow {
 }
 
 // The actor kinds in fixed order: geenSessie, zonderRol, then per role from register.names one kind, or for a role from
-// mfaRollen '<rol>Mfa' and '<rol>ZonderMfa'. A role name has no capital letter, so no kind name clashes with a role.
+// mfaRoles '<role>Mfa' and '<role>ZonderMfa'. A role name has no capital letter, so no kind name clashes with a role.
 export function actorKinds(source: Source = DEFAULT_SOURCE): KindRow[] {
   const perRole = source.register.names.flatMap((role): KindRow[] =>
-    source.mfaRollen.includes(role)
+    source.mfaRoles.includes(role)
       ? [
           { kind: `${role}Mfa`, role, mfa: true },
           { kind: `${role}ZonderMfa`, role, mfa: false },
@@ -95,7 +95,7 @@ export function actorKinds(source: Source = DEFAULT_SOURCE): KindRow[] {
 function kindRow(kind: ActorKind, source: Source): KindRow {
   const entry = actorKinds(source).find((candidate) => candidate.kind === kind);
   if (entry === undefined) {
-    throw new Error(`unknown actor kind '${kind}' (not in actorSoorten of the role registry)`);
+    throw new Error(`unknown actor kind '${kind}' (not in actorKinds of the role registry)`);
   }
   return entry;
 }
@@ -122,14 +122,14 @@ export function expectedOutcome(kind: ActorKind, permission: string, source: Sou
   const { role, mfa } = kindRow(kind, source);
   if (kind === 'geenSessie') return { permitted: false, status: 401, code: 'UNAUTHENTICATED' };
   if (role === null || !roles.includes(role)) return { permitted: false, status: 403, code: 'FORBIDDEN' };
-  if (source.mfaRollen.includes(role) && !mfa) return { permitted: false, status: 403, code: 'MFA_REQUIRED' };
+  if (source.mfaRoles.includes(role) && !mfa) return { permitted: false, status: 403, code: 'MFA_REQUIRED' };
   return { permitted: true };
 }
 
-// The roles from mfaRollen that the oracle names for this permission, in the order of register.names.
+// The roles from mfaRoles that the oracle names for this permission, in the order of register.names.
 export function adminRolesWith(permission: string, source: Source = DEFAULT_SOURCE): string[] {
   const roles = oracleRoles(permission, source);
-  return source.register.names.filter((role) => roles.includes(role) && source.mfaRollen.includes(role));
+  return source.register.names.filter((role) => roles.includes(role) && source.mfaRoles.includes(role));
 }
 
 interface MinimalRoute {
@@ -152,8 +152,8 @@ export function ac4Cases<R extends MinimalRoute>(routes: readonly R[], source: S
   );
 }
 
-// security/AC-5: per route and per admin role of the permission '<rol>ZonderMfa' (403 MFA_REQUIRED) and, on a GET,
-// '<rol>Mfa' for the MFA pass-through (mfaDoorgangProbleem).
+// security/AC-5: per route and per admin role of the permission '<role>ZonderMfa' (403 MFA_REQUIRED) and, on a GET,
+// '<role>Mfa' for the MFA pass-through (mfaPassageProblem).
 export function ac5Cases<R extends MinimalRoute>(routes: readonly R[], source: Source = DEFAULT_SOURCE): TestCase<R>[] {
   return routes.flatMap((route) =>
     adminRolesWith(route.contract.permission, source).flatMap((role) => [
@@ -169,9 +169,9 @@ export function appUseDifference(source: Source = DEFAULT_SOURCE): string[] {
   return source.register.names.filter((role) => !roles.includes(role));
 }
 
-// The roles where the counts-as-admin flag of the registry and mfaRollen differ, in the order of register.names.
+// The roles where the counts-as-admin flag of the registry and mfaRoles differ, in the order of register.names.
 export function adminDifference(source: Source = DEFAULT_SOURCE): string[] {
-  return source.register.names.filter((role) => source.register.isBeheer(role) !== source.mfaRollen.includes(role));
+  return source.register.names.filter((role) => source.register.isBeheer(role) !== source.mfaRoles.includes(role));
 }
 
 // Red when a new permission is not in the oracle (or the other way round): no permission falls outside it.
@@ -428,7 +428,7 @@ export function createSecurityFixtures(
     return { email, userId, browser: await h.signIn(email) };
   }
 
-  // Role and session strength come from actorSoorten(bron); zonderRol has no role, '<rol>Mfa' enrols TOTP.
+  // Role and session strength come from actorKinds(source); zonderRol has no role, '<role>Mfa' enrols TOTP.
   async function make(kind: ActorKind): Promise<Actor> {
     const { role, mfa } = kindRow(kind, source);
     if (role === null) return newActor(kind, await withoutRoleAccount());
@@ -499,7 +499,7 @@ export function createSecurityFixtures(
   }
 
   const named = new Map<string, Promise<Actor>>();
-  // A and B stay the same two accounts per role; a role from mfaRollen gets MFA ('<rol>Mfa'), another role the kind with
+  // A and B stay the same two accounts per role; a role from mfaRoles gets MFA ('<role>Mfa'), another role the kind with
   // the role name. A role outside the registry of the source is an error, not a silent user account.
   function first(name: 'A' | 'B', role: string): Promise<Actor> {
     if (!source.register.names.includes(role)) {
@@ -510,7 +510,7 @@ export function createSecurityFixtures(
     const key = `${name}:${role}`;
     const existing = named.get(key);
     if (existing !== undefined) return existing;
-    const kind = source.mfaRollen.includes(role) ? `${role}Mfa` : role;
+    const kind = source.mfaRoles.includes(role) ? `${role}Mfa` : role;
     const fresh = name === 'A' ? actor(kind, 'lezen') : make(kind);
     named.set(key, fresh);
     return fresh;
@@ -542,12 +542,12 @@ export function createSecurityFixtures(
       await files.cleanup();
     },
     actor,
-    stuurAls: sendAs,
-    stuurMetBrowser: sendWithBrowser,
+    sendAs: sendAs,
+    sendWithBrowser: sendWithBrowser,
     expireSession,
-    verlopenBron: expiredSource,
-    verlopenBrowser: expiredBrowser,
-    bijwerkingen: sideEffects,
+    expiredSource: expiredSource,
+    expiredBrowser: expiredBrowser,
+    sideEffects: sideEffects,
     A: (role: string = 'user') => first('A', role),
     B: (role: string = 'user') => first('B', role),
   };

@@ -41,7 +41,10 @@ function isKooi(value: unknown): value is Kooi {
  * The result of the probe for a test: `ontbreekt` only when the cage cannot start here. If the setup provides nothing
  * (a project without this global setup), this throws: fail closed, never skip silently (AC-2).
  */
-export function vermogen(name: 'kooi', read: (key: 'kooi') => unknown = inject): { missing: boolean; melding: string } {
+export function vermogen(
+  name: 'kooi',
+  read: (key: 'kooi') => unknown = inject,
+): { ontbreekt: boolean; melding: string } {
   const kooi = read(name);
   if (!isKooi(kooi)) {
     const project = TestRunner.getCurrentTest()?.file.projectName ?? 'unknown';
@@ -49,5 +52,5 @@ export function vermogen(name: 'kooi', read: (key: 'kooi') => unknown = inject):
       `✗ vermogen ${name}: the global setup test/setup/vermogen.ts provided nothing in project ${project}; add it to that project in vitest.config.ts`,
     );
   }
-  return { missing: kooi.soort === 'start-niet', melding: kooi.melding };
+  return { ontbreekt: kooi.soort === 'start-niet', melding: kooi.melding };
 }

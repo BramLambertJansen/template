@@ -5,6 +5,17 @@ import type {} from 'vitest/config';
 import { componenten } from './catalogus.mjs';
 import { isUiFile, relativeFile } from './catalogus-source.ts';
 
+// The fields of ComponentMetadata (src/web/ui/component-metadata.ts); the generator keeps its own until it is renamed.
+function componentMetadata(root: string) {
+  return componenten(root).map(({ naam, bron, publiek, varianten, importnamen }) => ({
+    name: naam,
+    source: bron,
+    public: publiek,
+    importNames: importnamen,
+    variants: varianten,
+  }));
+}
+
 // Build time: the browser gets exclusively the compact index, never TypeScript or scripts/ bundled along.
 export function catalogusIndex(root: string): Plugin {
   const source = path.join(root, 'src/web/ui/component-metadata.ts');
@@ -12,7 +23,7 @@ export function catalogusIndex(root: string): Plugin {
   return {
     name: 'ui-catalogue',
     transform(_code, id) {
-      return isSource(id) ? `export const components = ${JSON.stringify(componenten(root))};` : null;
+      return isSource(id) ? `export const components = ${JSON.stringify(componentMetadata(root))};` : null;
     },
     // The component list comes from other files, while Vitest's module cache keys on this module's own text.
     configureVitest({ defineCacheKeyGenerator }) {

@@ -55,7 +55,7 @@ describe('logUnexpectedError', () => {
     class ConnectionFailure extends Error {}
     logUnexpectedError({ requestId: 'r' }, new ConnectionFailure('x'));
 
-    expect(spy.mock.calls[0]?.[1]).toMatchObject({ errorClass: 'VerbindingFout' });
+    expect(spy.mock.calls[0]?.[1]).toMatchObject({ errorClass: 'ConnectionFailure' });
   });
 
   test('no email address, SQL, stack, detail or cause in any argument', () => {

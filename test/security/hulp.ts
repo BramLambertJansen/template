@@ -28,10 +28,10 @@ const PG_CODE = /^[0-9A-Z]{5}$/;
 
 // The SQLSTATE of a database error, also when the test kit has wrapped it in an AppError or Drizzle error.
 export function pgCode(error: unknown): string | undefined {
-  let huidig: unknown = error;
-  for (let depth = 0; depth < 4 && typeof huidig === 'object' && huidig !== null; depth += 1) {
-    if ('code' in huidig && typeof huidig.code === 'string' && PG_CODE.test(huidig.code)) return huidig.code;
-    huidig = 'cause' in huidig ? huidig.cause : undefined;
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && typeof current === 'object' && current !== null; depth += 1) {
+    if ('code' in current && typeof current.code === 'string' && PG_CODE.test(current.code)) return current.code;
+    current = 'cause' in current ? current.cause : undefined;
   }
   return undefined;
 }

@@ -39,11 +39,11 @@ The suite sees only test users; it shows nothing to end users.
 
 | Fixture | Meaning | How it is made |
 |---|---|---|
-| `A` | user with role `user` (default), session strength `password`; `A(rol)` for another role from the registry, with MFA if the role is in `MFA_ROLLEN` | `account('user')` from `test/api/account-harness.ts` (real invitation, Better Auth, Mailpit) |
+| `A` | user with role `user` (default), session strength `password`; `A(role)` for another role from the registry, with MFA if the role is in `MFA_ROLES` | `account('user')` from `test/api/account-harness.ts` (real invitation, Better Auth, Mailpit) |
 | `B` | second user with the same role, different account | same |
-| `<rol>` | per role from `roles.names` outside `MFA_ROLLEN` (in the template `user`), password only | `account('<rol>')` |
-| `<rol>Mfa` | per role from `MFA_ROLLEN` (in the template `adminMfa`), after TOTP verification (`session_strength = mfa`) | `account('<rol>')` + `enableTotp()` |
-| `<rol>ZonderMfa` | per role from `MFA_ROLLEN` (in the template `adminZonderMfa`), password only | `account('<rol>')` |
+| `<role>` | per role from `roles.names` outside `MFA_ROLES` (in the template `user`), password only | `account('<role>')` |
+| `<role>Mfa` | per role from `MFA_ROLES` (in the template `adminMfa`), after TOTP verification (`session_strength = mfa`) | `account('<role>')` + `enableTotp()` |
+| `<role>ZonderMfa` | per role from `MFA_ROLES` (in the template `adminZonderMfa`), password only | `account('<role>')` |
 | `zonderRol` | signed in, no row in `user_roles` | `inviteUser` without `app.assign_role` |
 | `verlopen` | two variants: absolutely expired (`createdAt` > 7 days ago) and idle expired (`expiresAt` in the past) | absolute: `ageSession()` from the same harness; idle: new helper `expireSession(token)` in `test/security/fixtures.ts` that sets `expiresAt` in the past. `ageSession()` only shifts `createdAt`/`updatedAt` (`test/api/account-harness.ts:91-95`), while Better Auth enforces the idle period via `expiresAt` (`expiresIn`, `src/core/api/auth/options.ts:156-159`); the harness stays unchanged |
 | `geenSessie` | request without a cookie | no cookie |
@@ -124,25 +124,25 @@ paths, so protected and not widenable by the developer).
 
 ```ts
 // Alleen gegevens, geen asserties. Eén regel per route in het register; ontbreekt er een, dan is de suite rood.
-export const routeClassificatie = {
-  'GET /me':            { scope: 'eigen-account' },
+export const routeClassification = {
+  'GET /me':            { scope: 'own-account' },
   'GET /accounts':      { scope: 'admin' },                  // permissie alleen admin; geen rijen per eigenaar
-  'POST /invoices':     { scope: 'eigenaar', resource: 'invoices', actie: 'create' },
-  'GET /invoices/:id':  { scope: 'eigenaar', resource: 'invoices', actie: 'read' },
+  'POST /invoices':     { scope: 'owner', resource: 'invoices', action: 'create' },
+  'GET /invoices/:id':  { scope: 'owner', resource: 'invoices', action: 'read' },
   // ...
 } as const;
 
 export const resources = {
-  invoices: { tabel: 'public.invoices', sample: { create: { /* geldige velden */ } }, lijst: 'GET /invoices' },
+  invoices: { table: 'public.invoices', sample: { create: { /* geldige velden */ } }, list: 'GET /invoices' },
 } as const;
 ```
 
-- `scope` is `eigen-account` (always the account from the session), `admin` (only admin with MFA) or `eigenaar` (rows with `owner_id`).
-  A route with `scope: 'eigenaar'` automatically gets the A-against-B tests (AC-9). An admin or own-account route does not get them; the
+- `scope` is `own-account` (always the account from the session), `admin` (only admin with MFA) or `owner` (rows with `owner_id`).
+  A route with `scope: 'owner'` automatically gets the A-against-B tests (AC-9). An admin or own-account route does not get them; the
   classification with a reason is a review point.
-- The suite is red if: a route in the registry is not classified; an `eigenaar` route points to an undeclared resource; an
+- The suite is red if: a route in the registry is not classified; an `owner` route points to an undeclared resource; an
   owner table (C1) has no `resources` line.
-- If the list has `q`, put the searched field as the first non-empty text value in `sample.create` and `sample.createTweede`.
+- If the list has `q`, put the searched field as the first non-empty text value in `sample.create` and `sample.createSecond`.
   Use no `%` or `_` in that value of the first row and both characters in that of the second row. The two rows that the
   suite creates for pagination are also the check for literal search (`test/security/controles.ts:521`).
 - `pnpm new:resource` does not write this file (see "Beslissing"), but prints the lines for both structures next to the other
@@ -174,14 +174,14 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 - **security/AC-1** — Given the route registry, when the suite runs, then every route from `routes` is iterated and the suite fails if the number of iterations is not equal to `routes.length`; a new `defineRoute` in `src/api/app.ts` takes part without a change in the suite. Test: `test/security/routes.int.test.ts`
 - **security/AC-2** — Given no session (no cookie), when every route is called, then the response is `401 UNAUTHENTICATED` with exactly `{ code, requestId }`. Test: `test/security/routes.int.test.ts`
 - **security/AC-3** — Given a session that has expired absolutely (> 7 days, `ageSession`) or idle (`expiresAt` passed, `expireSession`), when every route is called, then the response is `401 UNAUTHENTICATED` and nothing has changed. Test: `test/security/routes.int.test.ts`
-- **security/AC-4** — Given every route, when an actor is used that is not allowed according to the permission table (every kind from the registry for a permission the role does not have, for example `user` for an admin permission, and `zonderRol` for every route; `ac4Gevallen`), then the response is `403 FORBIDDEN` and the handler has not run. Test: `test/security/routes.int.test.ts`
-- **security/AC-5** — Given every route whose permission is granted to an admin role (a role from `MFA_ROLLEN`, in the template `admin`), when `<rol>ZonderMfa` calls it, then the response is `403 MFA_REQUIRED`; with `<rol>Mfa` the response on such a route with `GET` is `200` or `404 NOT_FOUND`, and otherwise red with status and code (`ac5Gevallen`; spec `suite-volgt-contract`, AC-11 and design 7). Test: `test/security/routes.int.test.ts`
+- **security/AC-4** — Given every route, when an actor is used that is not allowed according to the permission table (every kind from the registry for a permission the role does not have, for example `user` for an admin permission, and `zonderRol` for every route; `ac4Cases`), then the response is `403 FORBIDDEN` and the handler has not run. Test: `test/security/routes.int.test.ts`
+- **security/AC-5** — Given every route whose permission is granted to an admin role (a role from `MFA_ROLES`, in the template `admin`), when `<role>ZonderMfa` calls it, then the response is `403 MFA_REQUIRED`; with `<role>Mfa` the response on such a route with `GET` is `200` or `404 NOT_FOUND`, and otherwise red with status and code (`ac5Cases`; spec `suite-volgt-contract`, AC-11 and design 7). Test: `test/security/routes.int.test.ts`
 - **security/AC-6** — Given every route with input, when an unknown field, a missing required field, a wrong type per field, broken JSON or an array body is sent, then the response is `400 VALIDATION` and the handler has not run; a body above `MAX_BODY_BYTES` gives `413 PAYLOAD_TOO_LARGE`. Test: `test/security/routes.int.test.ts`
 - **security/AC-7** — Given every error response from AC-2 to AC-6 and every database error path from the probe app (23505, 23503, 42501 and an unexpected exception), then the body is exactly `{ code, requestId }`, `requestId` is equal to the `X-Request-Id` header, `code` is a public code, and the response contains no stack trace, SQL, table or constraint name. Test: `test/security/routes.int.test.ts`
-- **security/AC-8** — Given every owner table in the catalog (C1), when `A` creates a row and `B` tries `select`, `update` and `delete` under the same app role, then `B` touches 0 rows, and the row of `A` is unchanged. The column for the update probe comes from `sample.updateRij`, otherwise from `sample.update`. If the app role has UPDATE privilege on no column at all, the update probe is dropped with a notice and an update by `A` and `B` gives `42501`; a privilege that cannot be determined is red (spec `suite-volgt-contract`, AC-7 to AC-9). Test: `test/security/ownership.int.test.ts`
-- **security/AC-9** — Given every route with `scope: 'eigenaar'`, when `B` uses the id of `A` for reading, changing and deleting, then the response is `404 NOT_FOUND` (same response as for an unknown id, no enumeration), the list of `B` contains nothing of `A` (also with cursor pagination, `limit: 1`, if the list contract has `limit`, and with `q` if the contract has `q`; without `limit` the suite is red with a notice, spec `suite-volgt-contract`), and the row of `A` is unchanged. Test: `test/security/ownership.int.test.ts`
+- **security/AC-8** — Given every owner table in the catalog (C1), when `A` creates a row and `B` tries `select`, `update` and `delete` under the same app role, then `B` touches 0 rows, and the row of `A` is unchanged. The column for the update probe comes from `sample.updateRow`, otherwise from `sample.update`. If the app role has UPDATE privilege on no column at all, the update probe is dropped with a notice and an update by `A` and `B` gives `42501`; a privilege that cannot be determined is red (spec `suite-volgt-contract`, AC-7 to AC-9). Test: `test/security/ownership.int.test.ts`
+- **security/AC-9** — Given every route with `scope: 'owner'`, when `B` uses the id of `A` for reading, changing and deleting, then the response is `404 NOT_FOUND` (same response as for an unknown id, no enumeration), the list of `B` contains nothing of `A` (also with cursor pagination, `limit: 1`, if the list contract has `limit`, and with `q` if the contract has `q`; without `limit` the suite is red with a notice, spec `suite-volgt-contract`), and the row of `A` is unchanged. Test: `test/security/ownership.int.test.ts`
 - **security/AC-10** — Given an insert or update with the `owner_id` of `B` by `A` (directly on the database and via the API input), when that is attempted, then it fails (`42501` directly; `400 VALIDATION` via the API because the input is `.strict()`) and nothing changes; `id` and `created_at` cannot be chosen by `A` either. Test: `test/security/ownership.int.test.ts`
-- **security/AC-11** — Given a route that is not in `routeClassificatie`, an `eigenaar` route without a `resources` line or an owner table without a `resources` line, when the suite runs, then it is red with the name of the missing item (fail-closed, never skip). Test: `test/security/ownership.int.test.ts`
+- **security/AC-11** — Given a route that is not in `routeClassification`, an `owner` route without a `resources` line or an owner table without a `resources` line, when the suite runs, then it is red with the name of the missing item (fail-closed, never skip). Test: `test/security/ownership.int.test.ts`
 - **security/AC-12** — Given `db/tests/security.sql`, when the catalog contains a violation of C1, C2 or C3, then the test fails with the name of the table or policy; for every invariant a probe proves that it catches a deliberate error and lets the correct variant through. Test: `db/tests/security.sql`
 - **security/AC-13** — Given the probe resource from the generator template, when it goes through the full suite, then it is green; with a deliberately broken variant (policy removed, column privilege on `owner_id`, `using (true)`, route without strict input) the suite is red on the matching AC. Test: `test/security/self.int.test.ts`
 - **security/AC-14** — The suite in `test/security/` runs against the real local stack (Postgres, Better Auth, Mailpit), without a mocked API or database, without `skip` or `todo`; the only deviation is the session of the probe app via the test gateway of `asUser` (see "Data changes"). Process part withdrawn by ADR 0103. Was: "Given `pnpm gate:slow`, when the suite runs, then …, and it fits within the existing runner (ADR 0044)." Test: `test/rails/security-suite-echt.test.ts`
@@ -200,10 +200,10 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 | `GET`/`DELETE` | input from the query string, not from a body; an invalid query is the same `VALIDATION` | `VALIDATION` |
 | Rate limit hits the suite | Fixture users are not reused for all routes; per route family a fresh user or a count budget under `RATE_LIMIT_MAX` | `RATE_LIMITED` (429) only if the suite itself counts wrong: then red |
 | `duur` routes (mail) | Only refusals are called; no mail goes out | n/a |
-| AC-5 with `<rol>Mfa` (in the template `adminMfa`) | Only on routes with `GET` (read-only transaction); only `200` or `404 NOT_FOUND` is correct, any other response (also `400` or `429`, which come before the MFA check) is red; the positive flow of write routes is the acceptance test of the resource | n/a |
+| AC-5 with `<role>Mfa` (in the template `adminMfa`) | Only on routes with `GET` (read-only transaction); only `200` or `404 NOT_FOUND` is correct, any other response (also `400` or `429`, which come before the MFA check) is red; the positive flow of write routes is the acceptance test of the resource | n/a |
 | Sample cannot be derived from the zod schema | Suite red with a hint; no silent skip | n/a |
 | Route that exists outside `routes` (Better Auth `/api/auth/*`, `/api/health`, `/api/ready`, `/api/dev/login-as`) | Outside this suite: Better Auth has its own tests (`test/auth/`); the public exceptions are a closed list (framework §3) | n/a |
-| New role (`roles` from `src/shared/roles.ts`) | The actor kinds come from `roles.names` (`actorSoorten` in `test/security/fixtures.ts`); by hand the role goes into `test/security/app/oracle.ts` (`APP_ORACLE`, `APP_ROLE_GRANTS` with `app.use`, and an admin role into `APP_MFA_ROLES`); `appUseVerschil` and `beheerVerschil` are red with the role name until that holds (spec `suite-volgt-contract`, design 7) | n/a |
+| New role (`roles` from `src/shared/roles.ts`) | The actor kinds come from `roles.names` (`actorKinds` in `test/security/fixtures.ts`); by hand the role goes into `test/security/app/oracle.ts` (`APP_ORACLE`, `APP_ROLE_GRANTS` with `app.use`, and an admin role into `APP_MFA_ROLES`); `appUseDifference` and `adminDifference` are red with the role name until that holds (spec `suite-volgt-contract`, design 7) | n/a |
 | A table without an owner column (`app.rate_limits`, `app.retention`) | Does not fall under C1; does fall under C2 and C3 and the existing invariants | n/a |
 | Deliberate exception (e.g. `app.audit_log` has its own policies) | On the exception list in `db/tests/security.sql` with a reason; a missing reason is red | n/a |
 

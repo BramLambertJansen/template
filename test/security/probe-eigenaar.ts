@@ -287,7 +287,7 @@ export interface OwnerProbe {
   readonly probe: Probe;
   readonly players: Players;
   // The setup for AC-9/AC-10 via the API: A and B call the same app (each with their own fixed session).
-  readonly opzet: (routes?: Routes) => OwnerSetup;
+  readonly setup: (routes?: Routes) => OwnerSetup;
   // The raw app of one user, for a probe-specific request.
   readonly appFor: (who: Who, routes?: Routes) => App;
   // Runs DDL as owner of the schema (app_migrator, like a migration); everything is rolled back.
@@ -300,7 +300,7 @@ interface Source {
   readonly users: Readonly<Record<Who, TestUser>>;
 }
 
-type Declaration = Pick<OwnerSetup, 'classificatie' | 'resources'>;
+type Declaration = Pick<OwnerSetup, 'classification' | 'resources'>;
 
 function appOf(source: Source, who: Who, routes: Routes): App {
   return createApp<AppServices>({
@@ -327,11 +327,11 @@ export async function openOwnerProbe(): Promise<OwnerProbe> {
   const probe = await openProbe();
   const users = { A: await probe.db.asUser('user'), B: await probe.db.asUser('user') };
   const source: Source = { db: probe.db, users };
-  const declaration = { classificatie: probeRouteClassification, resources };
+  const declaration = { classification: probeRouteClassification, resources };
   return {
     probe,
     players: { db: probe.db, A: users.A, B: users.B },
-    opzet: (routes = OWNER_ROUTES) => setupOf(source, routes, declaration),
+    setup: (routes = OWNER_ROUTES) => setupOf(source, routes, declaration),
     appFor: (who, routes = OWNER_ROUTES) => appOf(source, who, routes),
     asOwner: (statements) => asOwner(probe.db, statements),
     close: () => probe.close(),
@@ -340,7 +340,7 @@ export async function openOwnerProbe(): Promise<OwnerProbe> {
 
 export interface GeneratorProbe {
   readonly players: Players;
-  readonly opzet: () => OwnerSetup & { readonly routes: Routes };
+  readonly setup: () => OwnerSetup & { readonly routes: Routes };
   readonly close: () => Promise<void>;
 }
 
@@ -356,10 +356,10 @@ export async function openGeneratorProbe(): Promise<GeneratorProbe> {
     `grant insert (label) on public.${GEN_TABLE} to app_authenticated`,
   ]);
   const users = { A: await db.asUser('user'), B: await db.asUser('user') };
-  const declaration = { classificatie: generatorProbeRouteClassification, resources: generatorProbeResources };
+  const declaration = { classification: generatorProbeRouteClassification, resources: generatorProbeResources };
   return {
     players: { db, A: users.A, B: users.B },
-    opzet: () => setupOf({ db, users }, GENERATOR_ROUTES, declaration),
+    setup: () => setupOf({ db, users }, GENERATOR_ROUTES, declaration),
     close,
   };
 }
@@ -378,7 +378,7 @@ async function asOwner(db: TestDb, statements: readonly string[]): Promise<void>
 export function probeClassificationProblems(owner: readonly string[]): string[] {
   return classificationProblems({
     routes: labelsOf(OWNER_ROUTES),
-    classificatie: probeRouteClassification,
+    classification: probeRouteClassification,
     resources,
     ownerTables: owner,
   });

@@ -160,7 +160,7 @@ const namedItem: ContractCase<TrialPartnerPort> = {
   name: 'item with name, unknown field stripped',
   fake: { 'GET /items/i-2': { status: 200, json: { id: 'i-2', name: 'Two', onbekend: 'x' } } },
   run: async (port) => {
-    expect(await port.item('i-2')).toStrictEqual({ id: 'i-2', naam: 'Two' });
+    expect(await port.item('i-2')).toStrictEqual({ id: 'i-2', name: 'Two' });
   },
 };
 
@@ -292,7 +292,7 @@ describe('koppelingsvorm/AC-7: own cases', () => {
       run: async (port) => {
         const item = await port.item('i-1');
         try {
-          expect(item).toStrictEqual({ id: 'i-1', naam: 'Other' });
+          expect(item).toStrictEqual({ id: 'i-1', name: 'Other' });
         } catch (error) {
           thrown.push(error);
           throw error;
@@ -314,7 +314,7 @@ describe('koppelingsvorm/AC-7: own cases', () => {
       fake: { 'GET /items/i-3': { status: 200, json: { id: 'i-3', name: 'Three' } } },
       run: async (port, partner) => {
         given.push(partner);
-        expect(await port.item('i-3')).toStrictEqual({ id: 'i-3', naam: 'Three' });
+        expect(await port.item('i-3')).toStrictEqual({ id: 'i-3', name: 'Three' });
         expect(partner?.requests.map((r) => `${r.method} ${r.path}`)).toStrictEqual(['GET /items/i-3']);
       },
     };

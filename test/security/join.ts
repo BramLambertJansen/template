@@ -49,7 +49,7 @@ function refuseOracle(register: Roles, { kit, app }: OracleParts): void {
 }
 
 // Together with `register` the result is a `Bron`.
-export function joinOracle(register: Roles, parts: OracleParts): Pick<Source, 'oracle' | 'mfaRollen'> {
+export function joinOracle(register: Roles, parts: OracleParts): Pick<Source, 'oracle' | 'mfaRoles'> {
   refuseOracle(register, parts);
   const { kit, app } = parts;
   const grants = new Map(Object.entries(app.roleGrants));
@@ -58,7 +58,7 @@ export function joinOracle(register: Roles, parts: OracleParts): Pick<Source, 'o
   );
   return {
     oracle: { ...Object.fromEntries(kitRows), ...app.oracle },
-    mfaRollen: [...kit.mfaRoles, ...app.mfaRoles],
+    mfaRoles: [...kit.mfaRoles, ...app.mfaRoles],
   };
 }
 

@@ -9,10 +9,10 @@ import { BackupCodesList } from './backup-codes-list.tsx';
 import { useGenerateBackupCodes } from './queries.ts';
 import { useAccountSchemas } from '../use-account-schemas.ts';
 
-const empty = { huidig: '' };
+const empty = { current: '' };
 // Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret (as in
 // src/core/web/copy/errors.ts).
-const currentField = 'huidig';
+const currentField = 'current';
 
 // Spec accountbeheer-uitbreiding, accounts/AC-18 and AC-21 (ADR 0113): new recovery codes with the password; the server
 // requires an MFA session. The new codes live only in the state of this component and replace the form
@@ -23,8 +23,8 @@ export function BackupCodesSection() {
   const [codes, setCodes] = useState<readonly string[] | null>(null);
   const { generateBackupCodesInput } = useAccountSchemas();
   const form = useZodForm(generateBackupCodesInput, empty);
-  const submit = async ({ huidig }: { huidig: string }) => {
-    const created = await generate.mutateAsync(huidig);
+  const submit = async ({ current }: { current: string }) => {
+    const created = await generate.mutateAsync(current);
     form.reset(empty);
     setCodes(created);
     // The codes now live only in this state: gone from the React Query MutationCache.
@@ -44,7 +44,7 @@ export function BackupCodesSection() {
                 submitLabel={texts.submit}
                 fieldForCode={{ WRONG_PASSWORD: currentField }}
               >
-                <FormField form={form} name="huidig" label={texts.current}>
+                <FormField form={form} name="current" label={texts.current}>
                   {(field) => (
                     <PasswordInput {...field} autoComplete="current-password" visibilityLabel={login.visibilityLabel} />
                   )}

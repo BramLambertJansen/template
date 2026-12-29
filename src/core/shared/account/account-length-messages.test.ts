@@ -21,10 +21,10 @@ describe.each([
   {
     name: 'current password when changing',
     schema: changePasswordInput,
-    field: 'huidig',
+    field: 'current',
     maximum: MAX_PASSWORD_LENGTH,
     value: password,
-    input: (value: string) => ({ huidig: value, nieuw: password, herhaal: password }),
+    input: (value: string) => ({ current: value, newPassword: password, repeat: password }),
   },
   {
     name: 'change email address',

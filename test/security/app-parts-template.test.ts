@@ -15,27 +15,27 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-const ownAccount = { scope: 'eigen-account' };
+const ownAccount = { scope: 'own-account' };
 const admin = { scope: 'admin' };
-const files = (actie: string) => ({ scope: 'eigenaar', resource: 'files', actie });
+const files = (action: string) => ({ scope: 'owner', resource: 'files', action });
 const pdf = (filename: string) => ({ filename, contentType: 'application/pdf', sizeBytes: 1024 });
 
 const FILES = {
-  tabel: 'public.files',
+  table: 'public.files',
   sample: {
     create: pdf('securitytest-a.pdf'),
-    createTweede: pdf('securitytest-b%_.pdf'),
+    createSecond: pdf('securitytest-b%_.pdf'),
     spoof: pdf('securitytest-spoof.pdf'),
     update: {},
-    updateRij: { status: 'ready' },
-    rij: {
+    updateRow: { status: 'ready' },
+    row: {
       filename: 'securitytest-row.pdf',
       content_type: 'application/pdf',
       size_bytes: 1024,
       upload_expires_at: '2999-01-01T00:00:00.000Z',
     },
   },
-  lijst: 'GET /files',
+  list: 'GET /files',
 };
 
 describe('the joined security suite of the template', () => {
@@ -83,29 +83,29 @@ describe('the joined security suite of the template', () => {
 
   test('kit-app-parts/AC-31: the resources and the samples are those of before the split', () => {
     const anyFunction: unknown = expect.any(Function);
-    const withAfterStep = { ...FILES, afronden: anyFunction };
+    const withAfterStep = { ...FILES, finish: anyFunction };
     const probes = {
-      tabel: 'public.security_probes',
+      table: 'public.security_probes',
       sample: {
         create: { label: 'securitytest-a' },
-        createTweede: { label: 'securitytest-b%_' },
+        createSecond: { label: 'securitytest-b%_' },
         spoof: { label: 'securitytest-spoof' },
         update: { label: 'securitytest-changed' },
       },
-      lijst: 'GET /probes',
+      list: 'GET /probes',
     };
     const generated = {
-      tabel: 'public.security_probes_gen',
+      table: 'public.security_probes_gen',
       sample: {
         create: { label: 'securitytest-gen-a' },
-        createTweede: { label: 'securitytest-gen-b%_' },
+        createSecond: { label: 'securitytest-gen-b%_' },
         spoof: { label: 'securitytest-gen-spoof' },
       },
-      lijst: 'GET /probes-gen',
+      list: 'GET /probes-gen',
     };
 
     expect(suite.resources).toStrictEqual({ files: withAfterStep, security_probes: probes });
     expect(suite.generatorProbeResources).toStrictEqual({ files: withAfterStep, security_probes_gen: generated });
-    expect(suite.routeSamples).toStrictEqual({ 'POST /files': { params: {}, invoer: pdf('securitytest.pdf') } });
+    expect(suite.routeSamples).toStrictEqual({ 'POST /files': { params: {}, input: pdf('securitytest.pdf') } });
   });
 });

@@ -159,7 +159,7 @@ function runHook({ scanExit = 0, brokenDiff = false }: Stubs = {}): Run {
 }
 
 test('ci-bewijs/AC-13: betterleaks reads the staged diff, whatever the diff settings of git are', (ctx) => {
-  ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+  ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const { status, stdin } = runHook();
   const lines = stdin.split('\n');
 
@@ -177,7 +177,7 @@ test('ci-bewijs/AC-13: betterleaks reads the staged diff, whatever the diff sett
 });
 
 test('ci-bewijs/AC-13: betterleaks runs on stdin with the own config, redacted and without validation', (ctx) => {
-  ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+  ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const { args } = runHook();
 
   // The whole list: a flag too many, such as --exit-code=0 or --disable-rule, can switch the scan off.
@@ -196,7 +196,7 @@ test('ci-bewijs/AC-13: betterleaks runs on stdin with the own config, redacted a
 });
 
 test('ci-bewijs/AC-14: a finding of betterleaks fails the hook job, a clean scan does not', (ctx) => {
-  ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+  ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const finding = runHook({ scanExit: 1 });
   const clean = runHook({ scanExit: 0 });
 
@@ -207,7 +207,7 @@ test('ci-bewijs/AC-14: a finding of betterleaks fails the hook job, a clean scan
 });
 
 test('ci-bewijs/AC-15: a git diff that fails fails the hook job, although betterleaks finds nothing', (ctx) => {
-  ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+  ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   const run = runHook({ brokenDiff: true, scanExit: 0 });
 
   expect(run.status).not.toBe(0);

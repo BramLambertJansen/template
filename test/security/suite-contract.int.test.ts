@@ -33,7 +33,7 @@ import { resources, resourcesOutsideProbe, type ResourceRow } from './resources.
 // GET /:id) passes all checks. Real database and RLS; every variant runs in its own transaction that is rolled back.
 // `pnpm test:db`.
 //
-// New names (`tabelEigenaarVerslag`, `openGeneratorProbe`, `EigenaarOpzet.routes`, `sample.updateRij`) are read so that
+// New names (`tableOwnerReport`, `openGeneratorProbe`, `OwnerSetup.routes`, `sample.updateRow`) are read so that
 // this file compiles before they exist and then fails on an assertion (dynamic import with a schema, a spread without a
 // fresh object).
 const LANG = 120_000;
@@ -77,23 +77,23 @@ function withSample(sample: ResourceRow['sample']): Resources {
   return { ...resourcesOutsideProbe, security_probes: { ...baseEntry(), sample } };
 }
 
-// The sample without update and without updateRij.
+// The sample without update and without updateRow.
 function sampleWithoutUpdate(): ResourceRow['sample'] {
-  const { create, createTweede, spoof } = baseEntry().sample;
-  return { create, createTweede, ...(spoof === undefined ? {} : { spoof }) };
+  const { create, createSecond, spoof } = baseEntry().sample;
+  return { create, createSecond, ...(spoof === undefined ? {} : { spoof }) };
 }
 
-// An API field name that is not a column, with the column in updateRij (same pattern as sample.rij beside
+// An API field name that is not a column, with the column in updateRow (same pattern as sample.row beside
 // sample.create).
 function sampleWithUpdateRow(): ResourceRow['sample'] {
-  const extra = { updateRij: { label: 'securitytest-changed' } };
+  const extra = { updateRow: { label: 'securitytest-changed' } };
   return { ...sampleWithoutUpdate(), update: { titel: 'securitytest-api' }, ...extra };
 }
 
 const isFunction = (value: unknown): boolean => typeof value === 'function';
 
 // ---------------------------------------------------------------------------------------------------------------------
-// tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen } (spec design 4).
+// tableOwnerReport(spelers, resources) -> { problemen, meldingen } (spec design 4).
 // ---------------------------------------------------------------------------------------------------------------------
 interface Report {
   readonly problems: string[];
@@ -101,17 +101,17 @@ interface Report {
 }
 const reportSchema = z.object({ problems: z.array(z.string()), messages: z.array(z.string()) });
 const checksModule = z.object({
-  tabelEigenaarVerslag: z.custom<(players: Players, list: Resources) => Promise<unknown>>(isFunction),
+  tableOwnerReport: z.custom<(players: Players, list: Resources) => Promise<unknown>>(isFunction),
 });
 
 async function reportOf(players: Players, list: Resources): Promise<Report> {
   const parsed = checksModule.safeParse(await import('./controles.ts'));
-  expect(parsed.success, 'test/security/controles.ts exports tabelEigenaarVerslag(spelers, resources)').toBe(true);
-  if (!parsed.success) throw new Error('test/security/controles.ts does not export tabelEigenaarVerslag');
-  const raw = await parsed.data.tabelEigenaarVerslag(players, list);
+  expect(parsed.success, 'test/security/controles.ts exports tableOwnerReport(players, resources)').toBe(true);
+  if (!parsed.success) throw new Error('test/security/controles.ts does not export tableOwnerReport');
+  const raw = await parsed.data.tableOwnerReport(players, list);
   const report = reportSchema.safeParse(raw);
-  expect(report.success, `tabelEigenaarVerslag gave an unexpected shape: ${JSON.stringify(raw)}`).toBe(true);
-  if (!report.success) throw new Error('tabelEigenaarVerslag gave an unexpected shape');
+  expect(report.success, `tableOwnerReport gave an unexpected shape: ${JSON.stringify(raw)}`).toBe(true);
+  if (!report.success) throw new Error('tableOwnerReport gave an unexpected shape');
   return report.data;
 }
 
@@ -123,7 +123,7 @@ const isSkipped = (table: string) => (message: string) =>
 // ---------------------------------------------------------------------------------------------------------------------
 // List variants of the probe app: the same create, read, update and delete as the first probe, with its own list.
 // ---------------------------------------------------------------------------------------------------------------------
-type Routes = NonNullable<Parameters<OwnerProbe['opzet']>[0]>;
+type Routes = NonNullable<Parameters<OwnerProbe['setup']>[0]>;
 
 const [create, , read, update, remove] = OWNER_ROUTES;
 const rowSchema = z.object({ id: z.string(), label: z.string() }).strict();
@@ -204,18 +204,18 @@ const listIgnoresLimit = defineRoute(
 const withList = (list: Routes[number]): Routes => [create, list, read, update, remove];
 
 // The setup for these routes, with `routes` set explicitly (the spec's design choice: the routes the sender works on).
-const withRoutes = (opzet: OwnerSetup, routes: Routes) => ({ ...opzet, routes });
+const withRoutes = (setup: OwnerSetup, routes: Routes) => ({ ...setup, routes });
 
 // Records the input of every list request, so a test can see what the suite really sends (limit, q).
 function recording<O extends OwnerSetup>(
-  opzet: O,
-): { readonly opzet: O; readonly requests: Record<string, unknown>[] } {
+  setup: O,
+): { readonly setup: O; readonly requests: Record<string, unknown>[] } {
   const requests: Record<string, unknown>[] = [];
   const send: Sender = (who, call) => {
     if (call.method === 'GET' && call.path === LIST_PATH) requests.push({ ...call.input });
-    return opzet.send(who, call);
+    return setup.send(who, call);
   };
-  return { opzet: { ...opzet, send }, requests };
+  return { setup: { ...setup, send }, requests };
 }
 
 interface ListOutcome {
@@ -225,8 +225,8 @@ interface ListOutcome {
 
 async function listOutcome(routes: Routes): Promise<ListOutcome> {
   return withProbe([], async (ep) => {
-    const recorded = recording(withRoutes(ep.opzet(routes), routes));
-    return { problems: await ownerApiProblems(recorded.opzet), requests: recorded.requests };
+    const recorded = recording(withRoutes(ep.setup(routes), routes));
+    return { problems: await ownerApiProblems(recorded.setup), requests: recorded.requests };
   });
 }
 
@@ -286,7 +286,7 @@ describe('suitecontract/AC-5: the list check reads the contract of the list rout
 
   test('suitecontract/AC-5: a setup without a contract for the list route is a problem with the label of the route', async () => {
     const none: Routes = [];
-    const problems = await withProbe([], (ep) => ownerApiProblems(withRoutes(ep.opzet(), none)));
+    const problems = await withProbe([], (ep) => ownerApiProblems(withRoutes(ep.setup(), none)));
 
     expect(problems.some((problem) => problem.includes(LIST))).toBe(true);
   });
@@ -340,25 +340,25 @@ interface WhoOutcome {
 }
 
 // Like `opnemend`, but also records who made the list request (the existing helper stays unchanged).
-function recordingWithWho<O extends OwnerSetup>(opzet: O): { readonly opzet: O; readonly requests: WhoRequest[] } {
+function recordingWithWho<O extends OwnerSetup>(setup: O): { readonly setup: O; readonly requests: WhoRequest[] } {
   const requests: WhoRequest[] = [];
   const send: Sender = (who, call) => {
     if (call.method === 'GET' && call.path === LIST_PATH) requests.push({ who, input: { ...call.input } });
-    return opzet.send(who, call);
+    return setup.send(who, call);
   };
-  return { opzet: { ...opzet, send }, requests };
+  return { setup: { ...setup, send }, requests };
 }
 
 async function listOutcomeWithWho(routes: Routes, sample: ResourceRow['sample']): Promise<WhoOutcome> {
   return withProbe([], async (ep) => {
-    const recorded = recordingWithWho({ ...withRoutes(ep.opzet(routes), routes), resources: withSample(sample) });
-    return { problems: await ownerApiProblems(recorded.opzet), requests: recorded.requests };
+    const recorded = recordingWithWho({ ...withRoutes(ep.setup(routes), routes), resources: withSample(sample) });
+    return { problems: await ownerApiProblems(recorded.setup), requests: recorded.requests };
   });
 }
 
-// The base sample, with a different create and createTweede (update and spoof stay as they are).
+// The base sample, with a different create and createSecond (update and spoof stay as they are).
 function sampleWithCreate(first: Record<string, unknown>, second: Record<string, unknown>): ResourceRow['sample'] {
-  return { ...baseEntry().sample, create: first, createTweede: second };
+  return { ...baseEntry().sample, create: first, createSecond: second };
 }
 
 // A create route without a text field: only a number; the route itself makes the label of the row.
@@ -451,7 +451,7 @@ describe('suitecontract/AC-18: the search term finds the row of A (#813)', { tim
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-7: the table has UPDATE privilege (the first probe): column from sample.updateRij or sample.update.
+// AC-7: the table has UPDATE privilege (the first probe): column from sample.updateRow or sample.update.
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-7: an owner table with UPDATE privilege', { timeout: LANG }, () => {
   test('suitecontract/AC-7: with sample.update there is no problem and no notice about a skipped update trial', async () => {
@@ -461,14 +461,14 @@ describe('suitecontract/AC-7: an owner table with UPDATE privilege', { timeout: 
     expect(report.messages.some(isSkipped(TABLE))).toBe(false);
   });
 
-  test('suitecontract/AC-7: the column comes from sample.updateRij when it is there, also when sample.update is an API field name', async () => {
+  test('suitecontract/AC-7: the column comes from sample.updateRow when it is there, also when sample.update is an API field name', async () => {
     const report = await withProbe([], (ep) => reportOf(ep.players, withSample(sampleWithUpdateRow())));
 
     expect(report.problems).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-7: sample.updateRij alone (without sample.update) is enough', async () => {
-    const extra = { updateRij: { label: 'securitytest-changed' } };
+  test('suitecontract/AC-7: sample.updateRow alone (without sample.update) is enough', async () => {
+    const extra = { updateRow: { label: 'securitytest-changed' } };
     const report = await withProbe([], (ep) =>
       reportOf(ep.players, withSample({ ...sampleWithoutUpdate(), ...extra })),
     );
@@ -476,15 +476,15 @@ describe('suitecontract/AC-7: an owner table with UPDATE privilege', { timeout: 
     expect(report.problems).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-7: without updateRij sample.update stays the column: an API field name that is not a column gives a problem', async () => {
+  test('suitecontract/AC-7: without updateRow sample.update stays the column: an API field name that is not a column gives a problem', async () => {
     const withoutRow = { ...sampleWithoutUpdate(), update: { titel: 'securitytest-api' } };
     const report = await withProbe([], (ep) => reportOf(ep.players, withSample(withoutRow)));
 
     expect(report.problems.some((problem) => problem.includes('titel'))).toBe(true);
   });
 
-  test('suitecontract/AC-7: an updateRij with a column without update privilege gives a problem with the column name', async () => {
-    const extra = { updateRij: { created_at: '2020-01-01T00:00:00Z' } };
+  test('suitecontract/AC-7: an updateRow with a column without update privilege gives a problem with the column name', async () => {
+    const extra = { updateRow: { created_at: '2020-01-01T00:00:00Z' } };
     const report = await withProbe([], (ep) =>
       reportOf(ep.players, withSample({ ...sampleWithoutUpdate(), ...extra })),
     );
@@ -492,7 +492,7 @@ describe('suitecontract/AC-7: an owner table with UPDATE privilege', { timeout: 
     expect(report.problems.some((problem) => problem.includes('created_at'))).toBe(true);
   });
 
-  test('suitecontract/AC-7: if sample.update and sample.updateRij are missing, that is a problem and select, delete and the comparison of the row of A still run', async () => {
+  test('suitecontract/AC-7: if sample.update and sample.updateRow are missing, that is a problem and select, delete and the comparison of the row of A still run', async () => {
     const preparation = [...ALL_VISIBLE, ...ALL_DELETABLE];
     const report = await withProbe(preparation, (ep) => reportOf(ep.players, withSample(sampleWithoutUpdate())));
 
@@ -596,7 +596,7 @@ describe('suitecontract/AC-8: an owner table without UPDATE privilege', { timeou
 type GeneratorSetup = OwnerSetup & { readonly routes: Routes };
 interface GeneratorProbe {
   readonly players: Players;
-  readonly opzet: () => GeneratorSetup;
+  readonly setup: () => GeneratorSetup;
   readonly close: () => Promise<void>;
 }
 const probeModule = z.object({ openGeneratorProbe: z.custom<() => Promise<GeneratorProbe>>(isFunction) });
@@ -614,11 +614,11 @@ async function withGeneratorProbe<T>(work: (gp: GeneratorProbe) => Promise<T>): 
   }
 }
 
-function hasLimit(opzet: GeneratorSetup): boolean {
-  // The probe setup also holds the entries of the real resources (resourcesBuitenProbe); the list contract is that of the
+function hasLimit(setup: GeneratorSetup): boolean {
+  // The probe setup also holds the entries of the real resources (resourcesOutsideProbe); the list contract is that of the
   // own probe.
-  const list = opzet.resources['security_probes_gen']?.list;
-  const route = opzet.routes.find((candidate) => `${candidate.contract.method} ${candidate.contract.path}` === list);
+  const list = setup.resources['security_probes_gen']?.list;
+  const route = setup.routes.find((candidate) => `${candidate.contract.method} ${candidate.contract.path}` === list);
   const field: unknown = Object.entries(route?.contract.input.shape ?? {}).find(([name]) => name === 'limit')?.[1];
   return field instanceof z.ZodType && z.safeParse(field, 1).success;
 }
@@ -626,7 +626,7 @@ function hasLimit(opzet: GeneratorSetup): boolean {
 describe('suitecontract/AC-10: the probe in generator shape passes all checks', { timeout: LANG }, () => {
   test('suitecontract/AC-10: the probe has the template table with only insert on label (no update grant) and a list with limit, without PATCH and GET /:id', async () => {
     const outcome = await withGeneratorProbe(async (gp) => {
-      const opzet = gp.opzet();
+      const setup = gp.setup();
       const tables = await ownerTables(gp.players);
       const rights = await gp.players.db.withUser(gp.players.B.actor, (tx) =>
         rowsOf(
@@ -635,15 +635,15 @@ describe('suitecontract/AC-10: the probe in generator shape passes all checks', 
             has_column_privilege('public.security_probes_gen', 'label', 'INSERT') as insert_label`,
         ),
       );
-      const actions = Object.values(opzet.classificatie).flatMap((routeClass) =>
-        routeClass.scope === 'eigenaar' ? [routeClass.action] : [],
+      const actions = Object.values(setup.classification).flatMap((routeClass) =>
+        routeClass.scope === 'owner' ? [routeClass.action] : [],
       );
       return {
         tabellen: tables,
         rechten: rights,
         actions: actions.sort(),
-        labels: labelsOf(opzet.routes),
-        limit: hasLimit(opzet),
+        labels: labelsOf(setup.routes),
+        limit: hasLimit(setup),
       };
     });
 
@@ -655,39 +655,39 @@ describe('suitecontract/AC-10: the probe in generator shape passes all checks', 
     expect(outcome.limit).toBe(true);
   });
 
-  test('suitecontract/AC-10: tabelEigenaarVerslag gives no problems and reports the skipped update trial with the table name', async () => {
-    const report = await withGeneratorProbe((gp) => reportOf(gp.players, gp.opzet().resources));
+  test('suitecontract/AC-10: tableOwnerReport gives no problems and reports the skipped update trial with the table name', async () => {
+    const report = await withGeneratorProbe((gp) => reportOf(gp.players, gp.setup().resources));
 
     expect(report.problems).toStrictEqual([]);
     expect(report.messages.some(isSkipped(GEN_TABLE))).toBe(true);
   });
 
   test('suitecontract/AC-10: spoofDbProblemen gives no problems', async () => {
-    const problems = await withGeneratorProbe((gp) => spoofDbProblems(gp.players, gp.opzet().resources));
+    const problems = await withGeneratorProbe((gp) => spoofDbProblems(gp.players, gp.setup().resources));
 
     expect(problems).toStrictEqual([]);
   });
 
   test('suitecontract/AC-10: eigenaarApiProblemen gives no problems', async () => {
-    const problems = await withGeneratorProbe((gp) => ownerApiProblems(gp.opzet()));
+    const problems = await withGeneratorProbe((gp) => ownerApiProblems(gp.setup()));
 
     expect(problems).toStrictEqual([]);
   });
 
   test('suitecontract/AC-10: spoofApiProblemen gives no problems', async () => {
-    const problems = await withGeneratorProbe((gp) => spoofApiProblems(gp.opzet()));
+    const problems = await withGeneratorProbe((gp) => spoofApiProblems(gp.setup()));
 
     expect(problems).toStrictEqual([]);
   });
 
   test('suitecontract/AC-10: the classification check gives no problems (every route classified, every owner table an entry)', async () => {
     const problems = await withGeneratorProbe(async (gp) => {
-      const opzet = gp.opzet();
-      const classificatie: Classification = opzet.classificatie;
+      const setup = gp.setup();
+      const classification: Classification = setup.classification;
       return classificationProblems({
-        routes: labelsOf(opzet.routes),
-        classificatie,
-        resources: opzet.resources,
+        routes: labelsOf(setup.routes),
+        classification,
+        resources: setup.resources,
         ownerTables: await ownerTables(gp.players),
       });
     });

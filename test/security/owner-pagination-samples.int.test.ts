@@ -7,7 +7,7 @@ import type { ResourceRow } from './resources.ts';
 test('security/AC-13: a missing second sample turns the real ownership suite red', async () => {
   const probe = await openOwnerProbe();
   try {
-    const setup = probe.opzet();
+    const setup = probe.setup();
     const rule = setup.resources['security_probes'];
     if (rule === undefined) throw new Error('Probe resource is missing');
     const broken = unsafeCast<ResourceRow>(
@@ -15,7 +15,7 @@ test('security/AC-13: a missing second sample turns the real ownership suite red
       'Mutant fixture removes the mandatory second pagination sample',
     );
     const problems = await ownerApiProblems({ ...setup, resources: { security_probes: broken } });
-    expect(problems.some((problem) => problem.includes('createTweede'))).toBe(true);
+    expect(problems.some((problem) => problem.includes('createSecond'))).toBe(true);
   } finally {
     await probe.close();
   }

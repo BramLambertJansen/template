@@ -40,7 +40,7 @@ test('relatieve-tijd/AC-10: location in the tab gegevens with the target text fr
   expect(exampleTarget('RelativeTime')).toStrictEqual({
     names: ['RelativeTime'],
     id: 'example-relative-time',
-    vak: 'gegevens',
+    section: 'gegevens',
     text: 'Look at moments in the past and the future; the full date is in the tooltip.',
   });
 });

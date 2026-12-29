@@ -41,13 +41,13 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
     const problems = {
       tabel: await withProbe([], (ep) => tableOwnerProblems(ep.players, resources)),
       spoofDb: await withProbe([], (ep) => spoofDbProblems(ep.players, resources)),
-      api: await withProbe([], (ep) => ownerApiProblems(ep.opzet())),
-      spoofApi: await withProbe([], (ep) => spoofApiProblems(ep.opzet())),
-      classificatie: await withProbe([], async (ep) => probeClassificationProblems(await ownerTables(ep.players))),
+      api: await withProbe([], (ep) => ownerApiProblems(ep.setup())),
+      spoofApi: await withProbe([], (ep) => spoofApiProblems(ep.setup())),
+      classification: await withProbe([], async (ep) => probeClassificationProblems(await ownerTables(ep.players))),
       strict: strictProblems(OWNER_ROUTES),
     };
 
-    expect(problems).toStrictEqual({ tabel: [], spoofDb: [], api: [], spoofApi: [], classificatie: [], strict: [] });
+    expect(problems).toStrictEqual({ tabel: [], spoofDb: [], api: [], spoofApi: [], classification: [], strict: [] });
   });
 
   test('security/AC-13: a removed policy turns AC-8 red', async () => {
@@ -76,7 +76,7 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
       `create policy ${SELECT_POLICY} on public.security_probes for select to app_authenticated using (true)`,
     ];
 
-    const problems = await withProbe(preparation, (ep) => ownerApiProblems(ep.opzet()));
+    const problems = await withProbe(preparation, (ep) => ownerApiProblems(ep.setup()));
 
     expect(problems.some((problem) => problem.includes('the list of B') && problem.includes('holds a row of A'))).toBe(
       true,
@@ -100,7 +100,7 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
   );
 
   test('security/AC-13: a list with a cursor that never ends turns AC-9 red instead of stopping silently', async () => {
-    const problems = await withProbe([], (ep) => ownerApiProblems(ep.opzet(OWNER_ROUTES_ENDLESS)));
+    const problems = await withProbe([], (ep) => ownerApiProblems(ep.setup(OWNER_ROUTES_ENDLESS)));
 
     expect(problems.some((problem) => problem.includes('check aborted') && problem.includes('cursor'))).toBe(true);
   });
@@ -128,7 +128,7 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
 
   test('security/AC-13: a route without strict input turns AC-10 red: owner_id is silently ignored', async () => {
     const problems = await withProbe([], async (ep) => ({
-      api: await spoofApiProblems(ep.opzet(OWNER_ROUTES_LOOSE)),
+      api: await spoofApiProblems(ep.setup(OWNER_ROUTES_LOOSE)),
       strict: strictProblems(OWNER_ROUTES_LOOSE),
     }));
 
@@ -140,11 +140,11 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
 
   test('security/AC-13: an invalid sample.spoof turns AC-10 red, not green through a validation error on another field', async () => {
     const problems = await withProbe([], (ep) => {
-      const opzet = ep.opzet();
+      const setup = ep.setup();
       const entry = resources.security_probes;
       if (entry === undefined) throw new Error('resources.security_probes is missing');
       const invalid = { ...entry, sample: { ...entry.sample, spoof: { label: '' } } };
-      return spoofApiProblems({ ...opzet, resources: { security_probes: invalid } });
+      return spoofApiProblems({ ...setup, resources: { security_probes: invalid } });
     });
 
     expect(problems.some((problem) => problem.includes('create without a spoof field gave 400'))).toBe(true);
@@ -154,17 +154,17 @@ describe('security/AC-13: the suite tests itself', { timeout: LANG }, () => {
     const problems = await withProbe([], (ep) => {
       const entry = resources.security_probes;
       if (entry === undefined) throw new Error('resources.security_probes is missing');
-      const withoutSpoof = { create: entry.sample.create, createTweede: entry.sample.createTweede };
-      return spoofApiProblems({ ...ep.opzet(), resources: { security_probes: { ...entry, sample: withoutSpoof } } });
+      const withoutSpoof = { create: entry.sample.create, createSecond: entry.sample.createSecond };
+      return spoofApiProblems({ ...ep.setup(), resources: { security_probes: { ...entry, sample: withoutSpoof } } });
     });
 
     expect(problems.some((problem) => problem.includes('sample.spoof is missing'))).toBe(true);
   });
 
-  test('security/AC-13: a route outside routeClassificatie turns AC-11 red', () => {
+  test('security/AC-13: a route outside routeClassification turns AC-11 red', () => {
     const problems = classificationProblems({
       routes: ['GET /accounts', 'DELETE /new/:id'],
-      classificatie: { 'GET /accounts': { scope: 'admin' } },
+      classification: { 'GET /accounts': { scope: 'admin' } },
       resources: {},
       ownerTables: [],
     });

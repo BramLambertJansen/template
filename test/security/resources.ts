@@ -16,13 +16,13 @@ export type Action = 'create' | 'read' | 'list' | 'update' | 'delete';
 
 export type RouteClass =
   // Always the account from the session (ctx.actor); no rows per owner.
-  | { readonly scope: 'eigen-account' }
+  | { readonly scope: 'own-account' }
   // Only admin with MFA; no rows per owner. The reason for the classification is a review point.
   | { readonly scope: 'admin' }
   // Rows with owner_id: automatically gets the A-against-B tests (AC-9, AC-10).
-  | { readonly scope: 'eigenaar'; readonly resource: string; readonly action: Action };
+  | { readonly scope: 'owner'; readonly resource: string; readonly action: Action };
 
-// What a step after create sees (ResourceRegel.afronden): the response of create, the same sender as the same user and the
+// What a step after create sees (ResourceRow.finish): the response of create, the same sender as the same user and the
 // app for a URL that create returned. Structurally typed, so resources.ts needs no type from controles.ts.
 export interface FinishContext {
   readonly id: string;
@@ -39,31 +39,31 @@ export interface FinishContext {
 export interface ResourceRow {
   // Two actors with this allowed role; admin actors have real MFA sessions. Default user.
   readonly role?: Role;
-  // 'schema.tabel', as the catalogue gives it (public.invoices).
+  // 'schema.table', as the catalogue gives it (public.invoices).
   readonly table: string;
   readonly sample: {
-    // Valid fields for the create route (and, unless `rij` is there, the columns of a direct insert). If the list has `q`,
+    // Valid fields for the create route (and, unless `row` is there, the columns of a direct insert). If the list has `q`,
     // the first non-empty text value is the search term and A must find this row with it: put the searched field first
     // (#813).
     readonly create: Readonly<Record<string, unknown>>;
     // A second, different valid row for pagination with A and B. If the list has q, put the searched field first in both
-    // samples: the first text value of create holds no % or _, that of createTweede holds both characters (security/AC-16).
-    readonly createTweede: Readonly<Record<string, unknown>>;
-    // A valid (unique) create input, different from create and createTweede, for the spoof check (AC-10): it adds an
+    // samples: the first text value of create holds no % or _, that of createSecond holds both characters (security/AC-16).
+    readonly createSecond: Readonly<Record<string, unknown>>;
+    // A valid (unique) create input, different from create and createSecond, for the spoof check (AC-10): it adds an
     // unknown field and demands 400 VALIDATION. Mandatory as soon as there is a create route; if it is missing, the suite
     // is red.
     readonly spoof?: Readonly<Record<string, unknown>>;
     // Valid fields for the update route. Only needed with an update route (API check) or when the app role has UPDATE
-    // privilege on the table (database check, unless `updateRij` is there); without an update route and without an update
+    // privilege on the table (database check, unless `updateRow` is there); without an update route and without an update
     // grant it may be left out.
     readonly update?: Readonly<Record<string, unknown>>;
     // The column (with value) for the direct update trial on the database, when the field names of the API differ from
-    // the column names (same pattern as `rij` next to `create`). Takes precedence over `update`.
+    // the column names (same pattern as `row` next to `create`). Takes precedence over `update`.
     readonly updateRow?: Readonly<Record<string, unknown>>;
     // The columns for a direct insert, when the field names of the API differ from the column names.
     readonly row?: Readonly<Record<string, unknown>>;
   };
-  // 'GET /pad' of the list route (owner route with action list).
+  // 'GET /path' of the list route (owner route with action list).
   readonly list: string;
   // Only when a row is not yet visible after create (files: only after upload and complete is it in list and download):
   // the steps the suite runs after every create, as the same user. A failing step aborts the check with its notice.
@@ -72,13 +72,13 @@ export interface ResourceRow {
 
 // The routes of the kit: eigen-account and admin.
 const KIT_ROUTES: Readonly<Record<string, RouteClass>> = {
-  'GET /me': { scope: 'eigen-account' },
-  'PATCH /me': { scope: 'eigen-account' },
-  'GET /me/sessions': { scope: 'eigen-account' },
-  'DELETE /me/sessions/:id': { scope: 'eigen-account' },
-  'POST /me/sessions/revoke-others': { scope: 'eigen-account' },
-  'POST /me/email/confirm': { scope: 'eigen-account' },
-  'GET /me/export': { scope: 'eigen-account' },
+  'GET /me': { scope: 'own-account' },
+  'PATCH /me': { scope: 'own-account' },
+  'GET /me/sessions': { scope: 'own-account' },
+  'DELETE /me/sessions/:id': { scope: 'own-account' },
+  'POST /me/sessions/revoke-others': { scope: 'own-account' },
+  'POST /me/email/confirm': { scope: 'own-account' },
+  'GET /me/export': { scope: 'own-account' },
   'GET /accounts': { scope: 'admin' },
   'POST /accounts/invite': { scope: 'admin' },
   'POST /accounts/:id/reinvite': { scope: 'admin' },
@@ -98,7 +98,7 @@ const KIT_RESOURCES: Readonly<Record<string, ResourceRow>> = {
     table: 'public.security_probes',
     sample: {
       create: { label: 'securitytest-a' },
-      createTweede: { label: 'securitytest-b%_' },
+      createSecond: { label: 'securitytest-b%_' },
       spoof: { label: 'securitytest-spoof' },
       update: { label: 'securitytest-changed' },
     },
@@ -118,13 +118,13 @@ const suite = joinSuite(
 export const routeClassification: SuitePart['routes'] = suite.routes;
 export const resources: SuitePart['resources'] = suite.resources;
 
-// The routes of the probe app (test/security/probe-eigenaar.ts): same shape as routeClassificatie, for AC-9 and AC-10.
+// The routes of the probe app (test/security/probe-eigenaar.ts): same shape as routeClassification, for AC-9 and AC-10.
 export const probeRouteClassification: Readonly<Record<string, RouteClass>> = {
-  'POST /probes': { scope: 'eigenaar', resource: 'security_probes', action: 'create' },
-  'GET /probes': { scope: 'eigenaar', resource: 'security_probes', action: 'list' },
-  'GET /probes/:id': { scope: 'eigenaar', resource: 'security_probes', action: 'read' },
-  'PATCH /probes/:id': { scope: 'eigenaar', resource: 'security_probes', action: 'update' },
-  'DELETE /probes/:id': { scope: 'eigenaar', resource: 'security_probes', action: 'delete' },
+  'POST /probes': { scope: 'owner', resource: 'security_probes', action: 'create' },
+  'GET /probes': { scope: 'owner', resource: 'security_probes', action: 'list' },
+  'GET /probes/:id': { scope: 'owner', resource: 'security_probes', action: 'read' },
+  'PATCH /probes/:id': { scope: 'owner', resource: 'security_probes', action: 'update' },
+  'DELETE /probes/:id': { scope: 'owner', resource: 'security_probes', action: 'delete' },
 };
 
 // The real owner tables are also in the probe database (the migrations have run): the probe checks on the database see
@@ -143,7 +143,7 @@ const KIT_GENERATOR_RESOURCES: Readonly<Record<string, ResourceRow>> = {
     table: 'public.security_probes_gen',
     sample: {
       create: { label: 'securitytest-gen-a' },
-      createTweede: { label: 'securitytest-gen-b%_' },
+      createSecond: { label: 'securitytest-gen-b%_' },
       spoof: { label: 'securitytest-gen-spoof' },
     },
     list: 'GET /probes-gen',
@@ -156,13 +156,13 @@ export const generatorProbeResources: SuitePart['resources'] = joinSuite(
 ).resources;
 
 export const generatorProbeRouteClassification: Readonly<Record<string, RouteClass>> = {
-  'POST /probes-gen': { scope: 'eigenaar', resource: 'security_probes_gen', action: 'create' },
-  'GET /probes-gen': { scope: 'eigenaar', resource: 'security_probes_gen', action: 'list' },
-  'DELETE /probes-gen/:id': { scope: 'eigenaar', resource: 'security_probes_gen', action: 'delete' },
+  'POST /probes-gen': { scope: 'owner', resource: 'security_probes_gen', action: 'create' },
+  'GET /probes-gen': { scope: 'owner', resource: 'security_probes_gen', action: 'list' },
+  'DELETE /probes-gen/:id': { scope: 'owner', resource: 'security_probes_gen', action: 'delete' },
 };
 
-// The declared samples, per route ('METHODE /pad'). fixtures.sampleFor points to app/resources.ts for an own route. Every
-// test gets its sample via sampleVoor (also routes.int.test.ts, AC-2 to AC-7), so an entry holds for the whole suite.
+// The declared samples, per route ('METHOD /path'). fixtures.sampleFor points to app/resources.ts for an own route. Every
+// test gets its sample via sampleForRoute (also routes.int.test.ts, AC-2 to AC-7), so an entry holds for the whole suite.
 export const routeSamples: SuitePart['samples'] = suite.samples;
 
 // The declared sample for the route, otherwise the derived one (sampleFor). The samples map is only for tests of this

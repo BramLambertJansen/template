@@ -261,7 +261,7 @@ describe('startJobs: error in a job', () => {
     );
     await settle();
 
-    expect(log).toHaveBeenCalledWith(expect.objectContaining({ errorClass: 'VerbindingFout' }));
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ errorClass: 'ConnectionFailure' }));
     await jobs.stop();
   });
 

@@ -3,18 +3,18 @@ import { z } from 'zod';
 import type { Answer } from './fixtures.ts';
 
 // suitecontract/AC-11 (docs/template/specs/suite-volgt-contract.md, design 5): the verdict on the response of `adminMfa`
-// to an admin GET is one function, `mfaDoorgangProbleem(antwoord)` in test/security/fixtures.ts. An allowlist: good is
+// to an admin GET is one function, `mfaPassageProblem(answer)` in test/security/fixtures.ts. An allowlist: good is
 // only 200, or 404 with code NOT_FOUND; every other response gives a notice with status and code (400 and 429 come
 // before the MFA check and prove nothing). Unit test without a database: fixtures.ts reads APP_ORIGIN on load, so stub
 // first and then import dynamically. The function is read via a schema, so this file compiles before it exists and then
 // fails on an assertion.
 type Verdict = (answer: Answer) => string | undefined;
-const fixturesModule = z.object({ mfaDoorgangProbleem: z.custom<Verdict>((value) => typeof value === 'function') });
+const fixturesModule = z.object({ mfaPassageProblem: z.custom<Verdict>((value) => typeof value === 'function') });
 let fn: Verdict | undefined;
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
   const parsed = fixturesModule.safeParse(await import('./fixtures.ts'));
-  fn = parsed.success ? parsed.data.mfaDoorgangProbleem : undefined;
+  fn = parsed.success ? parsed.data.mfaPassageProblem : undefined;
 });
 afterAll(() => {
   vi.unstubAllEnvs();
@@ -22,7 +22,7 @@ afterAll(() => {
 
 // The verdict; a missing export is a failed assertion, not an import error.
 function verdict(received: Answer): string | undefined {
-  expect(typeof fn, 'test/security/fixtures.ts exports mfaDoorgangProbleem(antwoord)').toBe('function');
+  expect(typeof fn, 'test/security/fixtures.ts exports mfaPassageProblem(answer)').toBe('function');
   return fn?.(received);
 }
 
