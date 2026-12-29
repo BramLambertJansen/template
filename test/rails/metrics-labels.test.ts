@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Labels in the text output of scripts/kit/meting.mjs (#320, #364) and the help about deny rules (#365).
+// Labels in the text output of scripts/kit/metrics.mjs (#320, #364) and the help about deny rules (#365).
 const root = process.cwd();
 
 type Line = { m?: string; e: string; s?: string; b?: string; k?: string; id?: string; tool?: string };
@@ -18,7 +18,7 @@ function map(lines: Line[]): string {
 }
 
 function measurement(env: Record<string, string>, ...args: string[]) {
-  const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
     env: envWith(process.env, {

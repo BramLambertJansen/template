@@ -583,7 +583,7 @@ describe('AC-29: a merge-base with an unreadable tree is red, no silent green wi
 
   // Assumed contract: treeAtBase does not throw, but sets `onleesbaar: true` on the returned tree (otherwise false).
   test('gebouwd-zonder-nummer/AC-29: treeAtBase reports an unreadable tree with onleesbaar: true, a readable one with false', async () => {
-    const { treeAtBase } = await import('../../scripts/kit/ac-dekking.mjs');
+    const { treeAtBase } = await import('../../scripts/kit/ac-coverage.mjs');
     const readable = await repo({ base: BASE });
     const sha = gitOutput(readable.dir, 'rev-parse', 'refs/remotes/origin/main');
     expect(treeAtBase(readable.dir, sha)).toMatchObject({ unreadable: false });

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { COMMENT_INCOMPLETE, commentIncomplete, readTemplate, checkBody } from '../../scripts/kit/leerpunt.mjs';
-import { stepsFor } from '../../scripts/kit/leerpunt-check.mjs';
+import { COMMENT_INCOMPLETE, commentIncomplete, readTemplate, checkBody } from '../../scripts/kit/lesson.mjs';
+import { stepsFor } from '../../scripts/kit/lesson-check.mjs';
 
 // Lesson #759: on an unknown choice value the comment names which values are allowed.
 const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { countsAsMissing } from '../../scripts/kit/leerpunt-check.mjs';
+import { countsAsMissing } from '../../scripts/kit/lesson-check.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec leerlus-bewijs AC-13: a duplicate target that does not exist gives no error but "does not exist". GitHub gives a

@@ -49,7 +49,7 @@ describe('leerlus-bewijs/AC-7 permissions', () => {
 });
 
 describe('leerlus-bewijs/AC-7 nothing closes, reopens or edits', () => {
-  const script = readFileSync('scripts/kit/leerpunt-check.mjs', 'utf8');
+  const script = readFileSync('scripts/kit/lesson-check.mjs', 'utf8');
 
   test('leerlus-bewijs/AC-7: the issue-check sets only labels and one comment', () => {
     expectAbsent(script, /\bstate['"]?\s*:/, { recognizes: ['state: ', "'state':", 'state:'], allows: ['statement:'] });

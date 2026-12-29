@@ -5,7 +5,7 @@
 // jobs in ci.yml red. No dependencies: the job installs none.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 
 /** @typedef {{ path: string, oldMode: string, newMode: string }} Change */
 /** @typedef {{ lane: 'docs' | 'full', line: string }} Verdict */

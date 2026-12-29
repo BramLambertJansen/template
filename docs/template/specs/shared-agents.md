@@ -22,7 +22,7 @@ Ultra: agent files hold rules about rights and tests, and `tester` is a floor ag
 | owner | lands the PR | — |
 
 What each role may write or land, its tools, model, effort and `maxTurns` do not change (AC-7), except that the name `docs` loses its row in the second PR.
-In that PR the tester writes AC-13 and AC-14 first, the main session changes the existing tests and the specs, the main session changes `.claude/gates.json` with Edit (`altijdVragen`; the owner's yes above, and the landing), and the developer changes `rails/hooks/lib/rolhek.mjs`.
+In that PR the tester writes AC-13 and AC-14 first, the main session changes the existing tests and the specs, the main session changes `.claude/gates.json` with Edit (`altijdVragen`; the owner's yes above, and the landing), and the developer changes `rails/hooks/lib/role-gate.mjs`.
 
 ## Data changes (with grants)
 
@@ -51,7 +51,7 @@ Reused: the derived overlays, the reading line (spec app-extensions), the skills
 An agent file has three parts:
 
 1. the frontmatter, own per repository;
-2. the **shared part**: from the first line after the frontmatter up to the heading `## In this repository`. It names no rule id, no framework chapter, no `feiten.mjs`, and no path or
+2. the **shared part**: from the first line after the frontmatter up to the heading `## In this repository`. It names no rule id, no framework chapter, no `facts.mjs`, and no path or
    command that only one of the two repositories has;
 3. the section `## In this repository`, own per repository, always last: the facts, the paths and the rules that hold only there.
 
@@ -94,11 +94,11 @@ Deliver: the path of the spec or ADR, the route, and the open questions for the 
 ```markdown
 ## In this repository
 
-- Facts: `node scripts/kit/feiten.mjs adr specs`, with `routes permissies foutcodes` for API work or `componenten` for UI. A built spec or an older ADR: `--alle`. The rulebook per chapter you touch: `feiten.mjs hoofdstuk <n>`. Which route applies: framework §8.
+- Facts: `node scripts/kit/facts.mjs adr specs`, with `routes permissies foutcodes` for API work or `componenten` for UI. A built spec or an older ADR: `--alle`. The rulebook per chapter you touch: `facts.mjs hoofdstuk <n>`. Which route applies: framework §8.
 - Paths: specs in `docs/template/specs/`, ADRs in `docs/template/adr/`; in an app made with `pnpm app:init` in `docs/specs/` and `docs/adr/`. The role gate stops every other write.
 - ADR: the next free number from the facts, status `geaccepteerd`; `voorgesteld` only for a deliberately parked proposal; in an app also `vervallen` or `vervangen door NNNN`. In `docs/template/adr/` `check-docs` refuses those two: there a withdrawn ADR is rewritten or deleted (R-CI-06). A normative correction goes in place, with a `Herzien:` line, in an app only in a decision PR (only `docs/adr/` and `docs/specs/`); a new ADR only for a new decision (R-CI-05).
 - Status of a spec: `approved` (ADR 0046). You never write `gebouwd`: it follows from the AC coverage on `main`, and the role gate refuses it (ADR 0104).
-- Integration: which traits are built stands in `node scripts/kit/feiten.mjs koppelingen`.
+- Integration: which traits are built stands in `node scripts/kit/facts.mjs koppelingen`.
 ```
 
 **`architect`: section of the starter**
@@ -123,7 +123,7 @@ You are the developer. The main session picks the route and builds lite work its
 4. Never delete, skip or weaken an existing test or a test of the tester to get green. When an existing test may change: "In this repository".
 5. Never push, merge or rebase; the main session does that. Tests and code go together in one commit: tests first is an order of working, not of commits.
 6. Behaviour, API, configuration or conventions changed: update the doc in the same commit, short, with `file:line` instead of copied code. There is no docs step after the merge.
-7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when that would get through. Report the path and the reason. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).
+7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when that would get through. Report the path and the reason. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).
 8. Fix each finding at its cause, where the callers meet, and nothing beside it. Report one line per finding: `fixed`, `partly` (what is left) or `not` (why, also when the finding is wrong), with the cause.
 
 Stop and return `NEEDS_CONTEXT` with your question instead of guessing when a file outside `may change` must change, a decision that affects the outcome or scope is missing, or the handover contradicts the code; the main session answers and you go on. Ask before you edit where you can. New test files, the docs of step 6 and, in a fix round, what the findings need are allowed within your write rights: report them under `Paths`. Smaller choices you make yourself and list under `Concerns`.
@@ -153,8 +153,8 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 ```markdown
 ## In this repository
 
-- Facts: `node scripts/kit/feiten.mjs routes permissies foutcodes`; `migraties` for database work, `componenten` for UI, and the rulebook per chapter you touch (`feiten.mjs hoofdstuk <n>`).
-- Paths: the level of a path is in `node scripts/kit/feiten.mjs pad <path>`. `voorReview` and `altijdVragen` you do not write, the main session does with owner review; in maintenance mode (ADR 0045) you may write `voorReview`. `gate` you may write. Name each one you wrote for the PR (ADR 0046, 0079).
+- Facts: `node scripts/kit/facts.mjs routes permissies foutcodes`; `migraties` for database work, `componenten` for UI, and the rulebook per chapter you touch (`facts.mjs hoofdstuk <n>`).
+- Paths: the level of a path is in `node scripts/kit/facts.mjs pad <path>`. `voorReview` and `altijdVragen` you do not write, the main session does with owner review; in maintenance mode (ADR 0045) you may write `voorReview`. `gate` you may write. Name each one you wrote for the PR (ADR 0046, 0079).
 - Specs and existing tests you do not change, the role gate refuses it (ADR 0068). Stop and hand it back: a spec, or a test whose behaviour changes, to the main session; a test that seems wrong to the owner, through the main session (R-TEST-02).
 - Tests and code in one commit: spec rolhek-leerpunten/AC-11. Taking over from another commit: `git checkout <sha> -- <paths>`; the role gate refuses cherry-pick, apply and merge.
 - Round 3 of the fix loop (ADR 0105): you are a fresh developer with only the open findings, the brief or spec, the criteria and the branch. Resolve only those.
@@ -171,7 +171,7 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 
 - Facts: `src/shared/permissions.ts`, `src/shared/errors.ts`, `db/schema.snapshot.sql`; find code to copy with `node scripts/kit/code-map.mjs <word>`.
 - An existing test you may change only when the brief or spec changes that behaviour, with the reason in the PR. The reviewer flags every changed or deleted test.
-- The cage: `node scripts/kit/kooi.mjs`.
+- The cage: `node scripts/kit/cage.mjs`.
 ```
 
 **`tester`: shared part**
@@ -184,7 +184,7 @@ You are the tester, for ultra work only. You write only in test paths, before th
 3. Place: unit next to the code (`*.test.ts(x)`), integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`; real accounts for a race, a real session or committed rows: `docs/gouden-pad.md`, "Integration tests"), pgTAP in `db/tests/`, e2e in `e2e/` with `scanAxe` at 375 and 1280 px. Run them yourself (`pnpm exec vitest run <path>`, `pnpm test:db`, Playwright).
 4. For a module that does not exist yet the developer first writes its skeleton (exports and types, bodies that throw `not implemented`); you test against that. No skeleton: hand it back to the main session, do not create it yourself.
 5. Never delete, skip or weaken an existing test. When you may change one: "In this repository".
-6. A refusal because of the path or your role holds for every tool: never write that file another way. Report the path and the reason. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).
+6. A refusal because of the path or your role holds for every tool: never write that file another way. Report the path and the reason. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).
 
 Stop and return `NEEDS_CONTEXT` with your question instead of guessing when a file outside `may change` must change, a decision that affects the outcome or scope is missing, or the handover contradicts the spec or code; the main session answers and you go on. Ask before you write where you can. New test files are always allowed: report them under `Paths`. Smaller choices you make yourself and list under `Concerns`.
 
@@ -196,7 +196,7 @@ Deliver in your message, under these headings: `Status` (`DONE`, `DONE_WITH_CONC
 ```markdown
 ## In this repository
 
-- Facts: `node scripts/kit/feiten.mjs routes permissies foutcodes` for API work, `componenten` only for UI, and the rulebook per chapter you touch (`feiten.mjs hoofdstuk <n>`). When a tester is needed: framework §8.
+- Facts: `node scripts/kit/facts.mjs routes permissies foutcodes` for API work, `componenten` only for UI, and the rulebook per chapter you touch (`facts.mjs hoofdstuk <n>`). When a tester is needed: framework §8.
 - Test paths: `testpaden` in `.claude/gates.json`; the role gate stops the rest.
 - Existing tests: You do not change or delete existing tests without the owner's approval. Changed behaviour: hand it back, the main session changes the test. One that seems wrong you adjust (assertions) only after that approval; the role gate reports it, name it with a reason for the PR. Deleting, skipping or removing cases the role gate refuses you: the main session does that after the owner's approval, also when a merged spec names the approval (R-TEST-02, spec rolhek-herstel/AC-3).
 - Hook: SubagentStop runs typecheck and lint and blocks only on errors in files under `testpaden`; errors elsewhere it reports as "outside your role" (spec rolhek-weigerroute). On changed `*.test.ts(x)` it runs Vitest and refuses a test that fails on anything other than an assertion. It does not check that a test fails, and runs no integration (`*.int.test.ts`), pgTAP or e2e tests.
@@ -282,7 +282,7 @@ This adds 15 bytes to the files that an app loads: 10,891 of 10,900 (app-extensi
 
 A second PR, at the start of stage G (ticket 93). The agent went first; its row and its name in the role gate stayed behind.
 
-- `rails/hooks/lib/rolhek.mjs`: `docs` leaves `SUBAGENT_ROLES`, which is exported for AC-13. `roleOf()` then treats the name as any other it does not know: the rights of the reviewer, so only reading.
+- `rails/hooks/lib/role-gate.mjs`: `docs` leaves `SUBAGENT_ROLES`, which is exported for AC-13. `roleOf()` then treats the name as any other it does not know: the rights of the reviewer, so only reading.
 - `.claude/gates.json`: the row `docs` leaves `schrijfrecht`. `gateMarker` is the name of a folder and stays.
 - Rights only become fewer: a subagent from elsewhere with this name could write the paths of that row, and now writes nothing.
 - From then on the roles of the role gate and the agent files are the same list (AC-13), so neither a row nor a name without an agent can stay behind again.
@@ -302,7 +302,7 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T: which route applies: framework §8 | T-section "Facts" |
 | T, S: 15 tool calls, skeleton first, read only what the task touches | "Budget" |
 | S: the reading line | derived, second paragraph |
-| T1: `feiten.mjs adr specs`, more for API or UI, `--alle`, the chapter of the rulebook | T-section "Facts" |
+| T1: `facts.mjs adr specs`, more for API or UI, `--alle`, the chapter of the rulebook | T-section "Facts" |
 | T1, S1: do not trust prose that contradicts the facts | step 1 |
 | S1: the files with names; `code-map.mjs` | S-section "Facts" |
 | T2: copy the template or the mini spec | skill `spec`, `.claude/skills/spec/SKILL.md:69` to `:72` |
@@ -324,7 +324,7 @@ T is the old template text, S the old starter text; a number is the step there. 
 | T5: in an app only in a decision PR, which holds only the two folders | T-section "ADR", since an app made with `pnpm app:init` keeps the template's file |
 | T5: never `gebouwd` | T-section "Status of a spec" |
 | T6: the closing check is the only source | step 6 |
-| T6: `new-integration` with `feiten.mjs koppelingen` | step 2; T-section "Integration" |
+| T6: `new-integration` with `facts.mjs koppelingen` | step 2; T-section "Integration" |
 | T, S: deliver path, open questions; S: the route; building starts only after the spec review | "Deliver" |
 
 **`developer`**
@@ -459,7 +459,7 @@ One text means that a rule of one side now also holds on the other. No right get
 - **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 4000 (was 3900; the line on real accounts); starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-12** — `pnpm leespad` still counts the facts call of every shared agent in a scenario: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/metrics-steer-reading-path.test.ts`
+- **shared-agents/AC-12** — `pnpm reading-path` still counts the facts call of every shared agent in a scenario: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/metrics-steer-reading-path.test.ts`
 - **shared-agents/AC-13** — Three lists hold the same names: the files in `.claude/agents/`, the roles in `schrijfrecht` of `.claude/gates.json` and `SUBAGENT_ROLES` of the role gate. `roleOf()` gives each of those names itself, and `reviewer` for `docs`. Test: `test/hooks/roles-match-agents.test.ts`
 - **shared-agents/AC-14** — A subagent named `docs` has exactly the rights of an unknown one: Write and a Bash redirect to `docs/operations/x.md`, `docs/README.md`, `docs/gouden-pad.md`, `README.md` and `CHANGELOG.md` are refused, `gh api repos/o/r/issues` is refused by the reviewer's reader (the `architect` may run it), and `git show HEAD:<path>` passes. Test: `test/hooks/roles-match-agents.test.ts`
 - **shared-agents/AC-15** — The paragraph `Budget:` in the shared part of `architect` ties the 15 tool calls to the first version of the file, a skeleton, and puts the filling in after it; the old sentence, and the new one without "first version", do not match. Test: `test/rails/shared-agents.test.ts`

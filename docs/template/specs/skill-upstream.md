@@ -38,7 +38,7 @@ n/a — no integration of the app; factory work with the token of the workflow.
 
 ## Reuse and UX
 
-No screen. Reuse `veld` (`scripts/kit/veld.mjs`) and `inTemplate` (`scripts/kit/template-release.mjs`). Exports of the new script, for tester and developer:
+No screen. Reuse `veld` (`scripts/kit/field.mjs`) and `inTemplate` (`scripts/kit/template-release.mjs`). Exports of the new script, for tester and developer:
 
 ```ts
 type Source = { id: string; repository: string; commit: string; skills: { name: string; paths: string[] }[] };

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 const ctx = {
   root: '/repo',

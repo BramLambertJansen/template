@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { globClassRegex, globTextRegex } from '../../rails/hooks/lib/shell.mjs';
 
 // Differential: `globClassRegex` and the real path `globTextRegex` against real bash (lessons #618/#622,
@@ -283,7 +283,7 @@ function bashHits(pats: { group: number; pattern: string }[], nms: { group: numb
 }
 
 /**
- * The whole glob word as a regex via `globTextRegex`, with the same options as `pieceRegex` (zelfladend.mjs: `char` for `*`,
+ * The whole glob word as a regex via `globTextRegex`, with the same options as `pieceRegex` (self-loading.mjs: `char` for `*`,
  * `?` and literal; `each` `[^/]`; `all` `[\s\S]*`; `ruim: false`), but without the `(?!\.)` prefix. So the test checks the
  * real path and not `globClassRegex` alone.
  */

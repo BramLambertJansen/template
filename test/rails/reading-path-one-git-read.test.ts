@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
-// `pnpm leespad` reads the documents of a ref in one `git cat-file --batch`, with `git show` per document as fallback.
+// `pnpm reading-path` reads the documents of a ref in one `git cat-file --batch`, with `git show` per document as fallback.
 const root = process.cwd();
 const dirs: string[] = [];
 afterEach(() => {
@@ -66,7 +66,7 @@ function gitShim(failFirstBatch = false): { env: Record<string, string>; calls: 
 }
 
 function runReadingPath(cwd: string, args: string[] = [], env: Record<string, string> = {}): string {
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/reading-path.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 100_000,

@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { catalogueErrors, components } from '../../scripts/kit/catalogus.mjs';
+import { catalogueErrors, components } from '../../scripts/kit/catalog.mjs';
 
-// design-system/AC-9: pnpm check:catalogus (scripts/kit/catalogus.mjs).
+// design-system/AC-9: pnpm check:catalog (scripts/kit/catalog.mjs).
 // The task changes the rail: source inventory, render paths and no exceptions. The historical tests keep proving that
 // the real repo is green and that missing examples are refused; fixtures now contain real code.
 function repo(barrel: string, page: string): string {

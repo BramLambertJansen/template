@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
 // spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098): AC-9 and AC-10, the bare

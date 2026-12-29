@@ -60,7 +60,7 @@ function scriptSource(version: string): string {
     'for await (const chunk of process.stdin) chunks.push(chunk);',
     "if (process.env.RAN_FILE) writeFileSync(process.env.RAN_FILE, '1');",
     // Makes the own directory (the current version) old after the marking and before the cleanup by the loader.
-    'if (process.env.HOOK_VEROUDER) { const oud = new Date(Date.now() - 172800000); utimesSync(import.meta.dirname, oud, oud); }',
+    'if (process.env.HOOK_AGE) { const oud = new Date(Date.now() - 172800000); utimesSync(import.meta.dirname, oud, oud); }',
     "if (process.env.HOOK_CRASH) throw new Error('crash-from-main');",
     'process.stdout.write(JSON.stringify({',
     `  marker: ${JSON.stringify(version)},`,
@@ -460,7 +460,7 @@ describe('cleanup: werkstraat session-start removes old versions from the cache'
   test('the current version stays, even when its directory is older than a day', () => {
     const { repo, current } = withOldVersion();
 
-    const start = run(repo, 'werkstraat', { args: ['session-start'], env: { HOOK_VEROUDER: '1' } });
+    const start = run(repo, 'werkstraat', { args: ['session-start'], env: { HOOK_AGE: '1' } });
 
     expect(Date.now() - statSync(current).mtimeMs).toBeGreaterThan(24 * 60 * 60 * 1000);
     expect([start.status, existsSync(current)]).toStrictEqual([7, true]);

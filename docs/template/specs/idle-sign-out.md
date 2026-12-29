@@ -103,7 +103,7 @@ n/a — no external service.
 | `src/core/web/lib/idle-clock.ts` | The clock without React: phase, the stored key, when a report is due. Small, because `meQuery` pulls it into the entry |
 | `src/core/web/account/idle-leave.ts` | The one way out and its state per `QueryClient`, in a `WeakMap`: `meQuery` and `expireSession` both get the client, so no module singleton is needed and every test starts clean with its own client |
 | `src/core/web/account/sign-out.ts` | The sign-out request, taken out of `useLogout`. Its own file, because `queries.ts` imports `idle-leave.ts` and a cycle would follow |
-| `src/core/web/account/idle-sign-out.tsx` | `<IdleSignOut idleSeconds={IDLE_SIGN_OUT_SECONDS}>`: listeners, warning, the text while leaving. It wraps `AppLayout` in `src/web/routes/_app.tsx`, so everything of the signed-in screens is inside it. The route gets a named component in that file: `check:schillen` follows only a name in `component:`, not an inline function |
+| `src/core/web/account/idle-sign-out.tsx` | `<IdleSignOut idleSeconds={IDLE_SIGN_OUT_SECONDS}>`: listeners, warning, the text while leaving. It wraps `AppLayout` in `src/web/routes/_app.tsx`, so everything of the signed-in screens is inside it. The route gets a named component in that file: `check:shells` follows only a name in `component:`, not an inline function |
 | `src/core/web/account/queries.ts` | `meQuery` refuses after the end (below); the report. `useLogout` and `useWarningSignOut` remove the key after a successful answer, so the other windows notice the sign-out (#1657) |
 | `src/core/web/account/other-window.ts` | Whether the question of another window is still open ("The report") |
 | `src/core/web/account/session.ts` | `expireSession` returns false while the tab is leaving, so `leaveExpiredSession` of the app does nothing then |
@@ -357,7 +357,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
   remove the key `app-last-input`.
 - **Docs:** `docs/app-naslag.md`, a short part on picking the idle time and what a user sees. The plan `docs/plans/backlog/idle-sign-out.md`: piece 1 done.
 - **Bundle:** only `idle-clock.ts` and the texts join it; the warning goes into the chunk of the signed-in screens. The budget is not raised.
-- **Checks:** `pnpm typecheck`, `lint`, `ratchet`, `check:schillen`, `test:db`, `ui:check`, `test/ui/bundle-budget.test.ts`. No migration, `security definer`, policy or permission, so
+- **Checks:** `pnpm typecheck`, `lint`, `ratchet`, `check:shells`, `test:db`, `ui:check`, `test/ui/bundle-budget.test.ts`. No migration, `security definer`, policy or permission, so
   `check:migrations`, `check:secdef`, `test/security/app/resources.ts` and a test per forbidden role are not touched.
 
 ## Out of scope

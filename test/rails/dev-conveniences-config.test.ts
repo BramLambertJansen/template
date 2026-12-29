@@ -71,7 +71,7 @@ test('lefthook: commit-msg checks the message with the script', () => {
 test('lefthook: pre-push reports the lag behind main next to gate-push', () => {
   const prePush = lefthookSection('pre-push');
 
-  expect(prePush).toContain('node scripts/kit/main-achterstand.mjs');
+  expect(prePush).toContain('node scripts/kit/behind-main.mjs');
   // CHANGED (framework refactor, owner decision 16 December 2026): gate:push, gate:fast scoped to the branch's changes.
   expect(prePush).toContain('name: gate-push');
   // CHANGED (lesson #1087, owner decision): the pre-push starts the gate via mise exec.
@@ -94,7 +94,7 @@ function lefthookJobs(): { hook: string; name: string; run: string }[] {
   return jobs;
 }
 
-// Lesson #1087: a job that touches the toolchain pre-check (gate:fast starts feiten.mjs in the tests) runs on the Node
+// Lesson #1087: a job that touches the toolchain pre-check (gate:fast starts facts.mjs in the tests) runs on the Node
 // and pnpm from mise.toml and package.json of the branch, not on those of PATH; otherwise a pin bump in the cloud
 // cannot get through the pre-push. Exceptions do not touch the pre-check: a kit script that loads only node: modules,
 // or a tool via `pnpm exec` without a kit script.
@@ -102,7 +102,7 @@ const WITHOUT_MISE: Record<string, string> = {
   'pre-commit/format': 'pnpm exec prettier: no kit script, no pre-check',
   'pre-commit/lint': 'pnpm exec eslint: no kit script, no pre-check',
   'commit-msg/conventional-commit': 'scripts/kit/commit-msg.mjs loads only node: modules',
-  'pre-push/main-achterstand': 'scripts/kit/main-achterstand.mjs loads only node: modules',
+  'pre-push/main-achterstand': 'scripts/kit/behind-main.mjs loads only node: modules',
 };
 
 describe('lesson #1087: lefthook jobs with pnpm or node run via mise exec', () => {

@@ -22,7 +22,7 @@ import {
   type Fixture,
 } from './new-app-kit.ts';
 
-// Tests for `poorten` of scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script: AC-5 for poorten --env, AC-6, AC-7, AC-8
+// Tests for `poorten` of scripts/kit/new-app.mjs (spec nieuwe-app-script: AC-5 for poorten --env, AC-6, AC-7, AC-8
 // and AC-18), written before the build. The port choice is also tested as a function with an injected bind function,
 // so the IPv6 cases can fail on a machine without IPv6 too; besides that, real listeners in the test process.
 afterEach(cleanUp);
@@ -199,7 +199,7 @@ describe('nieuwe-app-script/AC-7: poorten --env writes .env.local from .env.exam
 
   test('nieuwe-app-script/AC-7 the CLI writes .env.local equal to the oracle for +10 and leaves .env.example in place', () => {
     const fx = makeFixture();
-    const r = runApp(fx, ['poorten', '--env'], { env: { NIEUWE_APP_BEZETTE_POORTEN: '54324' } });
+    const r = runApp(fx, ['poorten', '--env'], { env: { NEW_APP_BUSY_PORTS: '54324' } });
     expect(r.status, r.out).toBe(0);
     expect(readFileSync(path.join(fx.repo, '.env.local'), 'utf8')).toBe(envLocalFor(PLUS_TEN));
     expect(git(fx.repo, 'status', '--porcelain'), '.env.local is ignored, .env.example unchanged').toBe('');
@@ -208,12 +208,12 @@ describe('nieuwe-app-script/AC-7: poorten --env writes .env.local from .env.exam
     expect(JSON.stringify(result), 'no content of .env.local in the result').not.toContain('local-demo-secret');
   });
 
-  // Hermetic (#856): NIEUWE_APP_BEZETTE_POORTEN='' reports nothing as taken, even when something runs on the host. The
+  // Hermetic (#856): NEW_APP_BUSY_PORTS='' reports nothing as taken, even when something runs on the host. The
   // listener on 54322 mimics the own local stack; without the test variable the CLI would therefore pick +10.
   test('nieuwe-app-script/AC-7 without taken ports .env.local equals .env.example (default ports)', async () => {
     await listen(54322, '127.0.0.1');
     const fx = makeFixture();
-    const r = runApp(fx, ['poorten', '--env'], { env: { NIEUWE_APP_BEZETTE_POORTEN: '' } });
+    const r = runApp(fx, ['poorten', '--env'], { env: { NEW_APP_BUSY_PORTS: '' } });
     expect(r.status, r.out).toBe(0);
     const local = readFileSync(path.join(fx.repo, '.env.local'), 'utf8');
     const chose = readResult(fx.repo, 'poorten');
@@ -226,7 +226,7 @@ describe('nieuwe-app-script/AC-5: poorten --env --dry-run writes nothing', () =>
   test('nieuwe-app-script/AC-5 poorten --env --dry-run does not create .env.local and leaves HEAD, remotes and refs equal', () => {
     const fx = makeFixture();
     const beforehand = [git(fx.repo, 'rev-parse', 'HEAD'), git(fx.repo, 'remote', '-v'), git(fx.repo, 'for-each-ref')];
-    const r = runApp(fx, ['poorten', '--env', '--dry-run'], { env: { NIEUWE_APP_BEZETTE_POORTEN: '54324' } });
+    const r = runApp(fx, ['poorten', '--env', '--dry-run'], { env: { NEW_APP_BUSY_PORTS: '54324' } });
     expect(r.status, r.out).toBe(0);
     expect(readdirSync(fx.repo)).not.toContain('.env.local');
     expect([

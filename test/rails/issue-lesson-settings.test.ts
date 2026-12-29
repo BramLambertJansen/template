@@ -15,12 +15,12 @@ describe('.claude/settings.json', () => {
   const settings = read('.claude/settings.json');
   const { allow, ask } = settings.permissions;
 
-  test('issue-leerpunt/AC-1: excludedCommands holds pnpm issue:leerpunt *', () => {
-    expect(settings.sandbox.excludedCommands).toContain('pnpm issue:leerpunt *');
+  test('issue-leerpunt/AC-1: excludedCommands holds pnpm issue:lesson *', () => {
+    expect(settings.sandbox.excludedCommands).toContain('pnpm issue:lesson *');
   });
 
   test('issue-leerpunt/AC-1: issue:leerpunt is in neither allow nor ask', () => {
-    expect([...allow, ...ask].filter((rule) => rule.includes('issue:leerpunt'))).toStrictEqual([]);
+    expect([...allow, ...ask].filter((rule) => rule.includes('issue:lesson'))).toStrictEqual([]);
   });
 
   test('issue-leerpunt/AC-1: no gh issue allow rule', () => {
@@ -33,8 +33,8 @@ describe('.claude/settings.json', () => {
 test('app-lessons/AC-30: the starter settings name the script twice: allowed, and outside the sandbox', () => {
   const file = 'starter/.claude/settings.json';
   const { permissions, sandbox } = read(file);
-  expect(permissions.allow).toContain('Bash(pnpm issue:leerpunt *)');
-  expect(sandbox.excludedCommands).toContain('pnpm issue:leerpunt *');
+  expect(permissions.allow).toContain('Bash(pnpm issue:lesson *)');
+  expect(sandbox.excludedCommands).toContain('pnpm issue:lesson *');
   const named = readFileSync(file, 'utf8').match(/issue[:-]leerpunt|app-lesson/g) ?? [];
-  expect(named).toStrictEqual(['issue:leerpunt', 'issue:leerpunt']);
+  expect(named).toStrictEqual(['issue:lesson', 'issue:lesson']);
 });

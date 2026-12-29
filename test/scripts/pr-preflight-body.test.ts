@@ -533,7 +533,7 @@ describe('pr-body-preflight: a gates.json that leaves the template open', () => 
 describe('pr-body-preflight: the skill deliver', () => {
   const PUSHED =
     '- After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, ' +
-    '`pnpm meting --trend` and `pnpm leespad`.';
+    '`pnpm metrics --trend` and `pnpm reading-path`.';
   const BODY_FIRST =
     '- The title and body files, complete except what only exists after CI. Next response: ' +
     '`pnpm pr:preflight <route> <body-file>`, its output in the body. Then the PR:';

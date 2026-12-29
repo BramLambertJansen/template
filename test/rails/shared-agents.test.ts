@@ -199,7 +199,7 @@ function realRepos(): Has {
 
 describe('what holds in both repositories', () => {
   test('shared-agents/AC-4: no shared part or starter agent names the rulebook of the template', () => {
-    const bad = ['node scripts/kit/feiten.mjs specs', '(R-TEST-02)', 'see Framework §8', 'proven (ADR 0046)'];
+    const bad = ['node scripts/kit/facts.mjs specs', '(R-TEST-02)', 'see Framework §8', 'proven (ADR 0046)'];
     expect(bad.map(templateOnly)).toStrictEqual(TEMPLATE_ONLY.map((pattern) => [pattern.source]));
     expect(templateOnly('ADRs in `docs/adr/`, the framework of the app, an R-id.')).toStrictEqual([]);
 
@@ -233,7 +233,7 @@ describe('what holds in both repositories', () => {
     const shared = ROLES.map((role) => parts(read(templateFile(role))).shared).join('\n');
     const found = named(shared);
 
-    expect(found.path).toEqual(expect.arrayContaining(['scripts/kit/kooi.mjs', 'db/tests/', 'e2e/']));
+    expect(found.path).toEqual(expect.arrayContaining(['scripts/kit/cage.mjs', 'db/tests/', 'e2e/']));
     expect(found.script).toEqual(expect.arrayContaining(['typecheck', 'lint', 'test:db']));
     // The table of the developer, counted by hand.
     expect(found.skill).toStrictEqual([
@@ -302,8 +302,8 @@ const SAFETY: SafetyLine[] = [
     roles: ['developer'],
     pattern:
       /outside the worktree, and every destructive experiment, runs only in the cage \(`scripts\/kit\/kooi\.mjs`\)\./,
-    says: ['outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).'],
-    turned: ['outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).'],
+    says: ['outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).'],
+    turned: ['outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).'],
   },
   {
     rule: 'the developer keeps existing tests',
@@ -345,8 +345,8 @@ const SAFETY: SafetyLine[] = [
     pattern:
       /(?:^|\. )A command that can delete or overwrite outside the worktree(?:, and every destructive experiment,)? runs only in the cage(?: \(`scripts\/kit\/kooi\.mjs`\))?\./m,
     says: [
-      'Report it. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).',
-      'Report it. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).',
+      'Report it. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).',
+      'Report it. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).',
     ],
     turned: [
       'Report it. A command that can delete or overwrite outside the worktree runs with care.',

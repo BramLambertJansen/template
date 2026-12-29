@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { writeSnapshot } from '../../scripts/kit/snapshot-van-ci.mjs';
+import { writeSnapshot } from '../../scripts/kit/snapshot-from-ci.mjs';
 
 // pr:snapshot writes without a prompt, outside the sandbox: a symlink in place of a target or one of its parent
 // directories must never lead to a write outside the working tree.

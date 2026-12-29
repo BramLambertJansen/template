@@ -1,6 +1,6 @@
 // List prices of Claude models and the cost of one call (spec tokens-per-model, "Cost at list price").
 // A price change or a new model: read PRICES_SOURCE again, then change the table and PRICES_DATE together.
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 export const PRICES_SOURCE = 'https://platform.claude.com/docs/en/about-claude/pricing';
 /** The day the table was copied from PRICES_SOURCE. */

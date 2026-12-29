@@ -124,12 +124,12 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
     expect(gateSlow?.local).toContain('without a runner: evidence via pnpm pr:verify <nr>');
   });
 
-  test('vereiste-checks/AC-1 gate:fast names pnpm build and kooi.mjs --proef as CI only, check:new-resource the cage trial', () => {
+  test('vereiste-checks/AC-1 gate:fast names pnpm build and cage.mjs --proef as CI only, check:new-resource the cage trial', () => {
     const fast = required.find((row) => row.check === 'gate:fast')?.onlyCi ?? '';
     const resource = required.find((row) => row.check === 'check:new-resource')?.onlyCi ?? '';
     expect(fast).toContain('pnpm build');
-    expect(fast).toContain('kooi.mjs --proef');
-    expect(resource).toContain('kooi.mjs --proef');
+    expect(fast).toContain('cage.mjs --proef');
+    expect(resource).toContain('cage.mjs --proef');
   });
 
   test('vereiste-checks/AC-1 ci.yml runs pnpm build in the shard checks and the cage trial in both jobs', () => {
@@ -138,8 +138,8 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
     const fast = jobBlock(ci, 'gate-fast-part');
     const resource = jobBlock(ci, 'new-resource-part');
     expect(fast).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);
-    expect(fast).toContain('node scripts/kit/kooi.mjs --proef');
-    expect(resource).toContain('node scripts/kit/kooi.mjs --proef');
+    expect(fast).toContain('node scripts/kit/cage.mjs --proef');
+    expect(resource).toContain('node scripts/kit/cage.mjs --proef');
     expect(resource).not.toContain('pnpm build');
   });
 
@@ -149,9 +149,9 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
   });
 });
 
-describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
+describe('vereiste-checks/AC-2: facts.mjs gates', () => {
   function facts(...args: string[]): string {
-    const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'gates', ...args], {
+    const result = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'gates', ...args], {
       cwd: ROOT,
       encoding: 'utf8',
     });
@@ -257,7 +257,7 @@ describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
   function shortage(point: string): string[] {
     const demand: [string, boolean][] = [
       ['locally run required checks with a local command', /locally/.test(point) && /required checks?/.test(point)],
-      ['reference to feiten.mjs gates', point.includes('node scripts/kit/feiten.mjs gates')],
+      ['reference to facts.mjs gates', point.includes('node scripts/kit/facts.mjs gates')],
       ['evidence with pr:verify on the head SHA', /pnpm pr:verify <nr>[^.]*head[- ]SHA/.test(point)],
       ['the old sentence is gone', !point.includes('Run every required check that already exists')],
       ['passed result', point.includes('passed')],
@@ -284,11 +284,11 @@ describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
     expect(firstPoint(nl)).toBe('');
   });
 
-  test('vereiste-checks/AC-3 the test catches the old point and a point without a reference to feiten.mjs gates', () => {
+  test('vereiste-checks/AC-3 the test catches the old point and a point without a reference to facts.mjs gates', () => {
     const old =
       '- [ ] Required checks are exactly `requiredChecks`. Run every required check that already exists, record the passed result; approval of the owner; does not exist yet (`[ ]`); `docs/roadmap.md` is a protected path.';
     expect(shortage(old)).toContain('the old sentence is gone');
-    expect(shortage(old)).toContain('reference to feiten.mjs gates');
+    expect(shortage(old)).toContain('reference to facts.mjs gates');
     expect(shortage(old)).toContain('evidence with pr:verify on the head SHA');
   });
 
@@ -297,7 +297,7 @@ describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
     for (const word of [
       'locally',
       'required check',
-      'node scripts/kit/feiten.mjs gates',
+      'node scripts/kit/facts.mjs gates',
       'head SHA',
       'passed',
       'approval',

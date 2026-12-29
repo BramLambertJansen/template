@@ -49,7 +49,7 @@ One new migration (expand, touches no existing rows):
 - Retention catalog (R-DB-17): the same migration sets `app.retention` to `no force`, inserts only
   `('app.one_time_use', 'expires_at', interval '0 seconds', 'app', 'eenmalig gebruik: de geldigheid zit al in expires_at (ADR 0075)')`
   and sets `app.retention` back to `force`.
-- Function catalog (`db/tests/functies.sql`): new class `auth` = executable for `auth_service` and for no other API role;
+- Function catalog (`db/tests/functions.sql`): new class `auth` = executable for `auth_service` and for no other API role;
   `app.claim_one_time_use(text, integer)` is the only function in that class. This is a gate change (ADR 0075 point 1).
 - Keys (in `src/core/api/auth`), never the code or the token itself:
   - TOTP: `totp:` + sha256 hex of `<userId>:<code>`.
@@ -180,12 +180,12 @@ n/a — no new external service; the spec only changes the check of existing TOT
   Stripping `token` in `afterChangePassword` stays as a second layer.
 - Generated: `db/schema.snapshot.sql` and `src/api/db/schema.ts` regenerated (`pnpm check:snapshot`), not by hand.
 - Checks: `check:migrations`, `check:secdef`, `check:snapshot`, `test:db` with pgTAP `db/tests/one_time_use.sql` (new) and a
-  new invariant in `db/tests/functies.sql` (the classes live there): "`auth_service` has on `public` and `app` only `usage` on
+  new invariant in `db/tests/functions.sql` (the classes live there): "`auth_service` has on `public` and `app` only `usage` on
   `app` and execute on the functions of class `auth`, nothing else", with a deliberate error that proves the query catches it (that invariant does
   not exist yet). `test/security/resources.ts`: n/a (no resource per owner). No new permission.
 - Existing tests and test helpers that change (R-TEST-02, reason: this decision makes a TOTP code one-time):
   - `test/api/own-account-part2.int.test.ts` "link 1 nogmaals geopend binnen de geldigheid: mail 2 gaat opnieuw weg" becomes AC-6;
-  - `db/tests/functies.sql`: class `auth` added and the row for the new function;
+  - `db/tests/functions.sql`: class `auth` added and the row for the new function;
   - test helpers: `totp()` in `test/auth/harness.ts` and `totpFor()` in `e2e/support/accounts.ts` stay pure calculations
     (unchanged). Added per helper is a consuming variant (`freshTotp()`, `freshTotpFor()`) that per secret gives each time step
     at most once: first the current one, then the next one (falls within the window). If that one is used up too, it throws an error with

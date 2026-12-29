@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import * as check from '../../scripts/kit/leerpunt-check.mjs';
-import { LABEL_WITHOUT_EVIDENCE, stepsFor } from '../../scripts/kit/leerpunt-check.mjs';
+import * as check from '../../scripts/kit/lesson-check.mjs';
+import { LABEL_WITHOUT_EVIDENCE, stepsFor } from '../../scripts/kit/lesson-check.mjs';
 import { exported } from '../rails/template-repo-kit';
 
 // Spec leerlus-bewijs AC-20, ADR 0109 (Gevolgen, OV-5): a closing with reason `completed` and a valid `opgelost:`
-// comment counts as evidence. The tester fixes the following extension of scripts/kit/leerpunt-check.mjs (the
+// comment counts as evidence. The tester fixes the following extension of scripts/kit/lesson-check.mjs (the
 // developer builds it):
 //
 //   readResolved(body: string): { soort: 'pr' | 'commit' | 'adr', waarde: string }[] | null

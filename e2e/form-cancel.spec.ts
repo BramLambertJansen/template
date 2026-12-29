@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import { coreTexts } from './support/language.ts';
 
 // Cancel in a form (R-WEB-04, src/core/web/ui/form.tsx): a form validates on leaving a field, and the error text moves

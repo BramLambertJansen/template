@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { collect, main, render, report } from '../../scripts/kit/meting-tokens.mjs';
+import { collect, main, render, report } from '../../scripts/kit/metrics-tokens.mjs';
 
-// scripts/kit/meting-tokens.mjs (`pnpm meting:tokens`): tokens per role and model (spec tokens-per-model).
+// scripts/kit/metrics-tokens.mjs (`pnpm metrics:tokens`): tokens per role and model (spec tokens-per-model).
 
 type Row = { model: string; calls: number; inputAndCacheCreation: number; cacheRead: number; output: number };
 

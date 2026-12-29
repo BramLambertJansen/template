@@ -100,7 +100,7 @@
     ],
     "data-isolation": [
       {
-        "file": "db/tests/invarianten.sql"
+        "file": "db/tests/invariants.sql"
       },
       {
         "file": "db/tests/security.sql"
@@ -249,7 +249,7 @@
       },
       {
         "file": "test/scripts/pnpm-install.test.ts",
-        "titles": ["pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit"]
+        "titles": ["pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-install.mjs is the only hit"]
       },
       {
         "file": "test/rails/guard-imports.test.ts",

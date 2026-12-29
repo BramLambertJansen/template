@@ -70,7 +70,7 @@ Golden paths:
 | Where | Template | Starter |
 |---|---|---|
 | step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-doorloop.md` (PR 1) | `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.` (spec `kit-schema-from-ci`) |
-| second shell | unchanged | the sentence on `pnpm check:schillen` goes: an app has no such script (PR 2) |
+| second shell | unchanged | the sentence on `pnpm check:shells` goes: an app has no such script (PR 2) |
 | step 9 | — | no component fits: skill `new-component` (PR 2); a design to adopt: skill `adopt-design` (PR 4) |
 | "Integration with an external service" | names `new-integration`; adds that the template names no existing service (ADR 0077 point 8) (PR 3) | unchanged |
 | evidence line | — | on ultra also the outcome of the skill `security-review` (PR 4) |
@@ -105,7 +105,7 @@ writing to a partner, does not exist yet: stop and ask the owner.
 **A queue table** (skill `new-route` says when). Copy `db/migrations/20261127120000_files.sql`: `app.file_deletions`, filled by a trigger with `on conflict do nothing`. The key is
 one the database makes from the row id, as `storage_key` in `public.files`: never from input, and without a column grant. Only for work that happens once per key; otherwise stop
 and ask. And `db/migrations/20261202120000_file_deletion_jobs.sql`: claim with `for update skip locked` and an end time, remove the row after success. No grant to
-`app_authenticated`; the claim and the finish function have class `job` and also stand in the list of job functions in `db/tests/functies.sql`, the trigger function gets a line of
+`app_authenticated`; the claim and the finish function have class `job` and also stand in the list of job functions in `db/tests/functions.sql`, the trigger function gets a line of
 its own.
 ```
 
@@ -167,7 +167,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | Old rule | New place |
 |---|---|
-| T: `allowed-tools` for `feiten.mjs` and the facts line | dropped (form of a shared skill); "Facts" |
+| T: `allowed-tools` for `facts.mjs` and the facts line | dropped (form of a shared skill); "Facts" |
 | T, S: spec approved on ultra, brief reviewed on full, no open blocking finding | opening of `migration`, `new-route`, `new-integration`; `new-screen` and `new-component`: skill `spec` |
 | T: status `goedgekeurd`; specs in `docs/template/specs/` | `approved`, which both read; "Facts" prints or names the place |
 | T: "an app first a decision PR" (`migratie`) | dropped: an app from the starter has no decision PR; the template has it in R-WORK-05 |
@@ -185,7 +185,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: file name, timestamp later than all, no roles; T: renew your own when `main` got a later one | step 1 |
 | T: one new migration per PR, with exactly one owner table; fields and grants in the generated one until it is committed | step 1, as "at most one new owner table": an index, a column or a queue table has none |
 | T, S: RLS on and forced, grants in the same migration, `(select app.current_user_id())`; S: no `auth.uid()` | step 2 |
-| T, S: a line with a class in `db/tests/functies.sql`; `security definer` form, `pnpm check:secdef` | step 3 |
+| T, S: a line with a class in `db/tests/functions.sql`; `security definer` form, `pnpm check:secdef` | step 3 |
 | T, S: pgTAP per policy, the description starts with the policy name | step 4 |
 | T: the shape of a pgTAP file (R-TEST-05) | step 4: start as `db/tests/files.sql` |
 | T, S: row in `app.retention`, `no force` only for that row; foreign key to `better_auth."user"` | step 5 |
@@ -216,7 +216,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: queries file, key factory, invalidation, hooks only there; S: data only through `src/web/lib/api.ts` | step 1 |
 | T, S: kit components, only layout classes, `<AsyncView>`, `<Form>` | step 2 |
 | S: no raw controls, colours or arbitrary values | dropped: lint refuses it in both, and `starter/AGENTS.md` says it |
-| T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/woordenlijst.test.ts` |
+| T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/word-list.test.ts` |
 | S: read `src/shared/permissions.ts` and the components of `src/web/ui/index.ts` and `src/core/web/ui` | "Facts"; the index gives those of core too |
 | T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4: the router gives every route one (`src/web/lib/router.ts`) |
 | T: another shell: "Een tweede schil" | step 4: `docs/gouden-pad.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
@@ -291,11 +291,11 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | File | How | Class |
 |---|---|---|
-| `scripts/kit/ontwerp-meten.mjs` | derived overlay `starter/scripts/kit/ontwerp-meten.mjs` from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
-| `docs/ontwerp/_template.md` | in `files`; first without the spec link and `feiten.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
+| `scripts/kit/measure-design.mjs` | derived overlay `starter/scripts/kit/measure-design.mjs` from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
+| `docs/ontwerp/_template.md` | in `files`; first without the spec link and `facts.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
-The word table does not ship. `test/scripts/measure-design.test.ts` and `e2e/ontwerp-meten.spec.ts` stay here: they test the source of the overlay.
+The word table does not ship. `test/scripts/measure-design.test.ts` and `e2e/measure-design.spec.ts` stay here: they test the source of the overlay.
 
 ### Credit (binding)
 
@@ -338,14 +338,14 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 ## Acceptance criteria
 
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
-`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migratie-volgorde.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself),
+`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migration-order.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself),
 `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
 `docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 
 **PR 1**
 
 - **build-skills/AC-1** — No tracked file outside history holds the old name `migratie` or `nieuw-route`; hits today, among others: `.claude/agents/developer.md:23` and `:24`. A made-up line per form is
-  found, and `scripts/kit/migratie-volgorde.mjs` is not. Test: `test/rails/build-skills.test.ts`
+  found, and `scripts/kit/migration-order.mjs` is not. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-2** — `migration` and `new-route` are `trees` entries, have no folder under `starter/.claude/skills/`, and stand in the "Skills" part of `starter/CLAUDE.kit.md` and in the skill
   list of both `developer.md` files. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-3** — `new-route` holds the five bold titles of "New text"; "Errors first." stands before the step with the contract, the other four in or after the step with the handler. Each
@@ -365,7 +365,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
   `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-9** — `new-component` sends the reader to `"Core" in the repo file` in the step that names `src/core/web/ui/`. "Core" says "closed" in the starter and not in the template.
   Test: `test/rails/build-screen-skills.test.ts`
-- **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/gouden-pad.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:schillen`, line 169.
+- **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/gouden-pad.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:shells`, line 169.
   Test: `test/rails/build-screen-skills.test.ts`
 
 **PR 3**
@@ -378,9 +378,9 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 - **build-skills/AC-13** — AC-1, AC-2 and AC-6 hold for `ontwerp-overnemen` and `adopt-design`; for `security-review` AC-2 holds without the two `developer.md` files, and AC-6.
   Test: `test/rails/build-design-skill.test.ts`
-- **build-skills/AC-14** — In an assembled starter without `rails/hooks/`, `node scripts/kit/ontwerp-meten.mjs x.html --naam ../x` exits 2 with the message on `--naam`; so the overlay loads and reads its flags.
+- **build-skills/AC-14** — In an assembled starter without `rails/hooks/`, `node scripts/kit/measure-design.mjs x.html --naam ../x` exits 2 with the message on `--naam`; so the overlay loads and reads its flags.
   `docs/ontwerp/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts`
-- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `feiten.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts`
+- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `facts.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-16** — `security-review` keeps `context: fork` and `agent: reviewer`, and that agent exists in the assembled starter. "Ultra" in `starter/AGENTS.md` and
   `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-17** — Point 9 of `security-review` names the id in the body and point 5 the hidden fault; the twelve points keep their numbers. Test: `test/rails/security-review-skill.test.ts`
@@ -394,7 +394,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 | A session types an old name | the skill is not found; the list of skills shows the new one. No alias | n/a |
 | Between two PRs the old and new names stand side by side | allowed: each PR moves its own names whole, in both repositories | n/a |
 | `new-screen` names a skill that ships in the same PR (`new-component`) | allowed; `adopt-design` is named by no shared skill before PR 4 | n/a |
-| In an app the example of an own component or the row in a kit test is an edit in a kit file | as today for `db/tests/functies.sql`; ticket 51 gives the app its own files | n/a |
+| In an app the example of an own component or the row in a kit test is an edit in a kit file | as today for `db/tests/functions.sql`; ticket 51 gives the app its own files | n/a |
 | The fork of `security-review` in an untrusted folder | same as any shared skill: it reads the repo file through the link | n/a |
 
 ## Also affects
@@ -423,11 +423,11 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|
 | 1 | both repo files, both golden paths, `docs/operations/maintaining-skills.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
 | 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` (withdrawn) and `:215` to `:228` |
-| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
+| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-shells.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
 | 2, tests | `test/rails/check-shells.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-mode.test.ts:5` |
-| 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/feiten-tekst.mjs:313` |
+| 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/facts-text.mjs:313` |
 | 3, tests | `test/rails/integration-agent-layer.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/facts-integrations.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |
-| 4 | `scripts/kit/ontwerp-meten.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/ontwerp/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/gouden-pad.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md:438` (skills done, except `/ship`) |
+| 4 | `scripts/kit/measure-design.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/ontwerp/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/gouden-pad.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md:438` (skills done, except `/ship`) |
 | 4, tests | `test/rails/adopt-design-skill.test.ts` (path, name), `test/scripts/measure-design.test.ts` (the message), `test/scripts/starter-overlays.test.ts` (a case for the new cut), `test/rails/security-review-skill.test.ts` (AC-17) |
 
 Reason for every changed test (R-TEST-02): the skill has a new name and is shared, or the limit of the repo file changed, by this spec. No test is deleted.
@@ -439,10 +439,10 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 - `starter/.claude/agents/reviewer.md`, point 1: `On ultra the main session also runs the skill security-review; if the PR shows no outcome, name it as not verified.` (likewise)
 - `starter/.claude/agents/reviewer.md`, the UX line: `UX (diff touches src/web/ or docs/ontwerp/): walk .claude/review/ux.md; design: docs/ontwerp/<source>.md.` (paths in code spans)
 
-**Checks:** `pnpm ratchet`, `check:budget` (new names count as new skills: a `Factory-growth:` line that says they moved), `pnpm check:schillen` (PR 2), the starter tests in `test/scripts/`. Not touched:
-`check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`. The golden path of the template grows by two sentences; `pnpm leespad` only reports.
+**Checks:** `pnpm ratchet`, `check:budget` (new names count as new skills: a `Factory-growth:` line that says they moved), `pnpm check:shells` (PR 2), the starter tests in `test/scripts/`. Not touched:
+`check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`. The golden path of the template grows by two sentences; `pnpm reading-path` only reports.
 
-**Rights:** all seven skills lose `allowed-tools` for `feiten.mjs`; `.claude/settings.json:133` and `:134` allow it already. No skill gets a new right.
+**Rights:** all seven skills lose `allowed-tools` for `facts.mjs`; `.claude/settings.json:133` and `:134` allow it already. No skill gets a new right.
 
 ## Out of scope
 
@@ -455,7 +455,7 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 
 - Per PR: the `tester` writes the new test file first and the main session changes the existing tests; then the skills. AC-4 and AC-10 are red today without the skill or on the line named.
 - The reviewer walks the tables of that PR row by row against the old files; the tables go in the PR text.
-- Assemble the starter in a temporary folder and compare the shared skills with the source (output in the PR). PR 4 runs the measuring script there on `e2e/fixtures/ontwerp-voorbeeld.html`.
+- Assemble the starter in a temporary folder and compare the shared skills with the source (output in the PR). PR 4 runs the measuring script there on `e2e/fixtures/design-example.html`.
 - The trials of that PR, in a copy of the repository the task names, with results and price in the PR.
 - The licence text and the pinned commit are compared by the reviewer in PR 1. The skill `security-review` runs next to the reviewer; in PR 4 the version on `main` does that.
 

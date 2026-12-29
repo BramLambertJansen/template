@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 
 // The pre-commit job `secrets` pipes the staged diff into Betterleaks 2 (ci-bewijs/AC-13 to AC-16). The test runs the

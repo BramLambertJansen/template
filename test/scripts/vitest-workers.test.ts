@@ -5,7 +5,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
-import * as memory from '../../scripts/kit/geheugen.mjs';
+import * as memory from '../../scripts/kit/memory.mjs';
 import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
 const root = path.join(import.meta.dirname, '../..');

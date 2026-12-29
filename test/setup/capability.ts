@@ -1,5 +1,5 @@
 import { inject, TestRunner } from 'vitest';
-import { trialVerdict } from '../../scripts/kit/kooi.mjs';
+import { trialVerdict } from '../../scripts/kit/cage.mjs';
 
 // Spec tests-naar-vermogen (ADR 0088): one capability, `kooi`. The global setup runs the probe once per test run, for the
 // projects unit and web, and passes the result on with `provide`; a test reads it with `vermogen('kooi')` and skips only

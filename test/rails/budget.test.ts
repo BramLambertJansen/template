@@ -729,7 +729,7 @@ describe('budget-per-pr/AC-5: what cannot be read', () => {
     expect(result.status, result.out).toBe(1);
   });
 
-  test('budget-per-pr/AC-5: a base error of basis.mjs exits 1', () => {
+  test('budget-per-pr/AC-5: a base error of base.mjs exits 1', () => {
     const root = pr({ 'docs/new.md': 'a\n' });
     expectGreenWithoutGrowth(onPr(root));
     git(root, 'update-ref', '-d', 'refs/remotes/origin/main');

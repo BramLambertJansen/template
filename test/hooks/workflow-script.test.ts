@@ -35,7 +35,7 @@ test('stop with broken input: blocks with the error of the hook itself', () => {
   expect(JSON.parse(result.stdout)).toMatchObject({ decision: 'block' });
 });
 
-// sessionstart-slank AC-1: the spec list is no longer in the context (an agent asks `feiten.mjs specs` itself).
+// sessionstart-slank AC-1: the spec list is no longer in the context (an agent asks `facts.mjs specs` itself).
 test('session-start: the facts as text', () => {
   const result = run('session-start', '{}');
 

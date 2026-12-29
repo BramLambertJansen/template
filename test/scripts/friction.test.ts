@@ -3,15 +3,15 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { frictionOf, frictionText } from '../../scripts/kit/frictie.mjs';
+import { frictionOf, frictionText } from '../../scripts/kit/friction.mjs';
 import ts from 'typescript';
-import { branch, repoRoot } from '../../rails/hooks/lib/meting.mjs';
+import { branch, repoRoot } from '../../rails/hooks/lib/metrics.mjs';
 import { envWith } from '../support/env-pairs.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec frictie (docs/template/specs/frictie.md), AC-1 to AC-5: the friction record over the local metrics directory.
 const root = process.cwd();
-const script = path.join(root, 'scripts/kit/frictie.mjs');
+const script = path.join(root, 'scripts/kit/friction.mjs');
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -338,7 +338,7 @@ describe('frictie/AC-4 command', () => {
     expect(out.stdout).toMatch(/signal/i);
     expect(out.stdout).toMatch(/role-gate/);
     expect(out.stdout).toMatch(/upper bound/);
-    expect(out.stdout).toMatch(/pnpm meting/);
+    expect(out.stdout).toMatch(/pnpm metrics/);
   });
 
   test('frictie/AC-4 an unknown option or --branch without a value exits 1 with one stderr line', () => {
@@ -373,11 +373,11 @@ describe('frictie/AC-4 command', () => {
 });
 
 describe('frictie/AC-5 documentation', () => {
-  test('frictie/AC-5 "Metingen lezen" names the command, the Retro heading and the difference with pnpm meting --pr-tabel', () => {
+  test('frictie/AC-5 "Metingen lezen" names the command, the Retro heading and the difference with pnpm metrics --pr-tabel', () => {
     const doc = readFileSync(path.join(root, 'docs/operations/agent-doorloop.md'), 'utf8');
     const from = doc.slice(doc.indexOf('## Metingen lezen') + 1);
     const section = from.split('\n## ')[0] ?? '';
-    expect(section).toContain('node scripts/kit/frictie.mjs');
+    expect(section).toContain('node scripts/kit/friction.mjs');
     expect(section).toContain('## Retro');
     expect(section).toMatch(/upper bound/);
     expect(section).toContain('--pr-tabel');

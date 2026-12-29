@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { derived } from '../../rails/hooks/lib/padtabel.mjs';
+import { derived } from '../../rails/hooks/lib/path-table.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // ADR 0045 point 8 and 9 (contract B4): the Edit rules in `permissions.ask` of .claude/settings.json are exactly

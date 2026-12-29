@@ -38,7 +38,7 @@ No new route in the template. The contract that the generator creates does chang
 | PATCH | /api/<naam>/:id | <naam>:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 | DELETE | /api/<naam>/:id | <naam>:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 
-Path parameter `:id`: form UUID (the column is `id uuid`, `scripts/kit/templates/migratie.sql.tmpl`). Contract schema:
+Path parameter `:id`: form UUID (the column is `id uuid`, `scripts/kit/templates/migration.sql.tmpl`). Contract schema:
 `z.uuid().pipe(<Naam>Id)`. `z.uuid()` checks the form; the pipe to the branded id from `src/shared/ids.ts` keeps the type
 `<Naam>Id` in the handler. The schema is in the contract once, as `<naamCamel>IdParam`, and the input of PATCH and DELETE uses it.
 An invalid form gives `VALIDATION` before the handler, so before the database. Now `abc` reaches Postgres. Postgres then answers with
@@ -103,7 +103,7 @@ n/a — no external service.
 - **resource-generator/AC-6** — Given `AsyncView` with `refresh` and a `useInfiniteQuery` whose first page is loaded,
   when `fetchNextPage` fails with HTTP 500, then the rows of the first page are still there and a `role="alert"` shows the notice
   `stale` with "Opnieuw proberen". This is a protection test of existing behavior that the template now relies on.
-  Test: `src/core/web/ui/async-view-meer-laden.test.tsx`
+  Test: `src/core/web/ui/async-view-load-more.test.tsx`
 - **resource-generator/AC-7** — Given `pnpm new:resource notities` without a spec, then the spec skeleton names under "Kopieer de vorm
   van" `src/api/routes/files.ts` with `.returning()` and `NOT_FOUND`, and under "Hergebruik en UX" `DataTable`. Under "Routes en
   foutcodes" it says that the contract checks the UUID form, and no longer that only the length is checked. With an
@@ -145,7 +145,7 @@ n/a — no external service.
   - `test/rails/new-resource-id.test.ts` really loads the generated contract, as `test/rails/new-resource-list.test.ts` does (AC-1);
   - `test/rails/new-resource-anchor.test.ts` with its own fixtures for `nav.ts` and `ui.ts` (AC-2 to AC-4);
   - `test/rails/new-resource-list-form.test.ts` on the generated text (AC-5, AC-7).
-- Component test `src/core/web/ui/async-view-meer-laden.test.tsx` in the project `web` (AC-6).
+- Component test `src/core/web/ui/async-view-load-more.test.tsx` in the project `web` (AC-6).
 - `pnpm check:new-resource` in CI: the output compiles, lints and passes unit.
 
 ## Open questions

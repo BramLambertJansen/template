@@ -45,6 +45,6 @@ error stay in `AsyncView` around the grid. The grid is layout in the feature, fo
 | AC-1 to AC-5 Avatar, initials and Topbar | `src/core/web/ui/avatar.test.tsx`; existing `topbar-initials.test.ts`, `app-shell.test.tsx` and `e2e/shell.spec.ts` |
 | AC-6 to AC-10 Image and unchanged Gallery | `src/core/web/ui/image.test.tsx`; existing `gallery.test.tsx` and `e2e/ui-data-display.spec.ts` |
 | AC-11 to AC-15 StatTile | `src/core/web/ui/stat-tile.test.tsx` |
-| AC-16 barrel, index and facts | `pnpm check:catalogus`, `test/scripts/facts-display-basics.test.ts` and `e2e/ui-weergave-basis.spec.ts` |
-| AC-17 examples and Show buttons | `e2e/ui-weergave-basis.spec.ts`; existing `e2e/design-system-coverage.spec.ts` |
-| AC-18 375/1280 px, axe, fallbacks and grid | `e2e/ui-weergave-basis.spec.ts` |
+| AC-16 barrel, index and facts | `pnpm check:catalog`, `test/scripts/facts-display-basics.test.ts` and `e2e/ui-display-basics.spec.ts` |
+| AC-17 examples and Show buttons | `e2e/ui-display-basics.spec.ts`; existing `e2e/design-system-coverage.spec.ts` |
+| AC-18 375/1280 px, axe, fallbacks and grid | `e2e/ui-display-basics.spec.ts` |

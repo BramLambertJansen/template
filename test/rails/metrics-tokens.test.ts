@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { collect, defaultDirectory, main, render, report } from '../../scripts/kit/meting-tokens.mjs';
+import { collect, defaultDirectory, main, render, report } from '../../scripts/kit/metrics-tokens.mjs';
 
-// scripts/kit/meting-tokens.mjs (`pnpm meting:tokens`): tokens per role from synthetic transcripts in a temp dir.
+// scripts/kit/metrics-tokens.mjs (`pnpm metrics:tokens`): tokens per role from synthetic transcripts in a temp dir.
 
 type Usage = {
   input_tokens: number;
@@ -163,7 +163,7 @@ test('a file as directory argument gives a clear message and exit 1', () => {
 });
 
 test('runs as a process with --help', () => {
-  const run = spawnSync('node', ['scripts/kit/meting-tokens.mjs', '--help'], { cwd: process.cwd(), encoding: 'utf8' });
+  const run = spawnSync('node', ['scripts/kit/metrics-tokens.mjs', '--help'], { cwd: process.cwd(), encoding: 'utf8' });
   expect(run.status).toBe(0);
-  expect(run.stdout).toMatch(/Usage: pnpm meting:tokens/);
+  expect(run.stdout).toMatch(/Usage: pnpm metrics:tokens/);
 });

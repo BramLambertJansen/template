@@ -33,7 +33,7 @@ n/a — no external service.
 - `scripts/kit/check-docs.mjs` — `dekkingKrimp`: per spec in the worktree the text at the merge base (with renames) from
   `dekkingTegenBasis`, strict via `docsKrimp`; `sjabloonViolations` for the mini marker. Not `sectie`: it does not
   escape the heading and matches with `\b`; here a heading is escaped and compared anchored (`^## <kop>\s*$`).
-- `scripts/kit/ac-toets.mjs` — `acItems` and `normaliseer`: when an AC item is new or changed (AC-3).
+- `scripts/kit/ac-check.mjs` — `acItems` and `normaliseer`: when an AC item is new or changed (AC-3).
 
 ## Reuse and UX
 

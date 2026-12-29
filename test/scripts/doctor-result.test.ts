@@ -112,7 +112,7 @@ describe('nieuwe-app-script/AC-13: doctor checks the port consistency and writes
       expect(r.status, r.stdout).toBe(1);
       expect(r.stdout).toContain('✗ .env.local: port in DATABASE_URL does not match PG_PORT');
       expect(r.stdout).toContain(
-        "→ node scripts/kit/nieuwe-app.mjs poorten; change .env.local only with the owner's approval",
+        "→ node scripts/kit/new-app.mjs poorten; change .env.local only with the owner's approval",
       );
       expect(readResult(root, name).uitslag).toBe('fout');
       for (const secret of ['api_user:api_user', 'local-demo-secret'])

@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // The real hook script (rails/hooks/rolhek.mjs) with real stdin payloads: exit code and output as Claude Code reads
 // them.

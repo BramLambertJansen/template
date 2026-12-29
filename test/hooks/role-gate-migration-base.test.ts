@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import * as context from '../../rails/hooks/lib/rolhek-context.mjs';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide } from '../../rails/hooks/lib/rolhek.mjs';
+import * as context from '../../rails/hooks/lib/role-gate-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide } from '../../rails/hooks/lib/role-gate.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #927: a migration is committed when it is in the TIP of the anchor or of origin/main, never via HEAD.
@@ -15,7 +15,7 @@ const BRANCH_MIGRATION = 'db/migrations/20260102000000_y.sql';
 const dirs: string[] = [];
 
 beforeEach(() => {
-  Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+  Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
 });
 
 afterEach(() => {

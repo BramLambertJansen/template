@@ -99,7 +99,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   identity rules of the role gate stay until ADR 0089 point 9.
   Test: `test/rails/check-docs-write-right-template.test.ts`
 - **templateregime/AC-11** — Step 4: under `docs/adr/` there is only `_template.md`, under `docs/specs/` only `_template.md` and `_mini.md`; no
-  `archief/`; every moved document is under the same name in `docs/template/`; `check-docs` is green; `feiten.mjs adr` and
+  `archief/`; every moved document is under the same name in `docs/template/`; `check-docs` is green; `facts.mjs adr` and
   `specs` show two lists with a heading per directory, app first. Test: `test/scripts/facts-per-folder.test.ts`
 - **templateregime/AC-12** — Withdrawn by ADR 0103 (process evidence; App and code-owner review gone through ADR 0093 points 1 and 2). Was: Docs, review point per place: `docs/framework.md` (opening, §8 with the heading "Enforced by", §10,
   R-PROV-01, R-WORK-05 to R-WORK-09, R-WORK-12, R-WORK-23, R-WORK-24, R-CI-01, R-CI-04 to R-CI-08, R-REPO-01,
@@ -140,14 +140,14 @@ classic branch protection) are withdrawn by ADR 0093; the old rows are in git.
 ## Also affects
 
 - Step 2: `.claude/gates.json` (rows), `.github/CODEOWNERS`, `scripts/github-ruleset.sh`, `scripts/kit/check-docs.mjs`,
-  `rails/hooks/lib/padtabel.mjs`, `scripts/kit/check-core.mjs`.
+  `rails/hooks/lib/path-table.mjs`, `scripts/kit/check-core.mjs`.
 - Step 3 removes: `scripts/kit/check-document-status.mjs` (withdrawn), `lane.mjs`, `diff-guard.mjs`, `agent-merge.mjs`,
   `document-status-lokaal.mjs`, `functional-ui-status.mjs`, `adr-herzien.mjs`, the content check in `pr-merge.mjs`, three jobs in
   `.github/workflows/guard.yml`; adjusts: `.claude/decisions.json` (`document-status` gone) and `lefthook.yml`.
   `rails/hooks/lib/document-state.mjs` keeps what `check-docs` and the role gate (until point 9) use (`pnpm docs:status` is
   withdrawn by ADR 0095).
 - Stay: `scripts/kit/document-status.mjs` (withdrawn), through ADR 0095; `status-git.mjs`, `github-evidence.mjs`, `rails/hooks/lib/built-evidence.mjs`,
-  `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs` (withdrawn).
+  `scripts/kit/lesson.mjs`, `scripts/kit/leerpunt-bewijs.mjs` (withdrawn).
 - Tests that disappear, only disappearing code: `test/rails/` `agent-merge`, `agent-merge-bytegrens`, `agent-merge-omvang`,
   `diff-guard`, `diff-guard-bytegrens`, `diff-guard-risico`, `lane`, `lane-security`, `lane-status`, `lane-status-a4`,
   `functional-ui-status`, `document-status-lokaal-config`, `archief-guard`, `specarchief-guard`, `spec-en-bouw`,

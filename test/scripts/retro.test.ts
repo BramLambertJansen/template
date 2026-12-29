@@ -3,8 +3,8 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { frictionOf, frictionText } from '../../scripts/kit/frictie.mjs';
-import { type CiRun, ghCi, ghRuns, envErrors, overview, sessionWindows } from '../../scripts/kit/meting.mjs';
+import { frictionOf, frictionText } from '../../scripts/kit/friction.mjs';
+import { type CiRun, ghCi, ghRuns, envErrors, overview, sessionWindows } from '../../scripts/kit/metrics.mjs';
 import { retro, retroText } from '../../scripts/kit/retro.mjs';
 import { PRICES_DATE, PRICES_SOURCE } from '../../scripts/kit/token-prices.mjs';
 import ts from 'typescript';
@@ -139,7 +139,7 @@ describe('retro/AC-2 CI rounds', () => {
     expect(rounds(two, [...push, ciRun(ms(10, 7)), ciRun(ms(10, 8))])).toBe(3);
   });
 
-  test('retro/AC-2 gives the number of pnpm meting --branch for one session', () => {
+  test('retro/AC-2 gives the number of pnpm metrics --branch for one session', () => {
     const env = {
       METING_GH: fakeGh([at(10, 5), at(10, 6), at(10, 40), at(20, 0)], ['a', 'a', 'b', 'c']),
       METING_GH_TIMEOUT_MS: undefined,
@@ -258,7 +258,7 @@ describe('retro/AC-7 events without a session id', () => {
     expect(without.friction.refusals).toBe(1);
   });
 
-  test('retro/AC-7 pnpm meting shows no session for them', () => {
+  test('retro/AC-7 pnpm metrics shows no session for them', () => {
     expect([...overview(both(), { branch: B }, () => 0).keys()]).toEqual(['S9', 's1', 's4']);
   });
 });
@@ -533,7 +533,7 @@ describe('retro/AC-5 meting.mjs runs only as the entry point', () => {
       `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(log)}, 'yes');process.stdout.write('[]');\n`,
     );
     chmodSync(gh, 0o755);
-    const target = path.join(root, 'scripts/kit/meting.mjs');
+    const target = path.join(root, 'scripts/kit/metrics.mjs');
     const result = spawnSync('node', ['--input-type=module', '-e', `await import(${JSON.stringify(target)});`], {
       cwd: root,
       encoding: 'utf8',

@@ -151,8 +151,8 @@ const FIXED = [
   ...['mise.toml', 'mise.local.toml', '.miserc.toml', '.tool-versions', '.config/mise.toml'],
   ...['mise/config.toml', 'mise/conf.d/a.toml', '.mise/config.toml', '.mise/conf.d/a.toml'],
   ...['.config/mise/config.toml', '.config/mise/conf.d/a.toml'],
-  ...['scripts/kit/commit-msg.mjs', 'scripts/kit/main-achterstand.mjs', 'scripts/kit/betterleaks.toml'],
-  'rails/eslint/klassen-kit.mjs',
+  ...['scripts/kit/commit-msg.mjs', 'scripts/kit/behind-main.mjs', 'scripts/kit/betterleaks.toml'],
+  'rails/eslint/classes-kit.mjs',
   'rails/eslint/file-system-race.mjs',
 ];
 const BY_BYTES = [...FIXED, ...EVERY_FOLDER, ...EVERY_FOLDER.map((name) => `src/deep/${name}`)];
@@ -183,9 +183,9 @@ const ON_MAIN = [
   'lefthook.yml',
   'mise.toml',
   'scripts/kit/commit-msg.mjs',
-  'scripts/kit/main-achterstand.mjs',
+  'scripts/kit/behind-main.mjs',
   'scripts/kit/betterleaks.toml',
-  'rails/eslint/klassen-kit.mjs',
+  'rails/eslint/classes-kit.mjs',
   'eslint.config.js',
   'src/eslint.config.js',
   '.prettierrc',
@@ -223,10 +223,10 @@ describe('a file of the list that origin/main has', () => {
     for (const folder of ['scripts/kit', 'rails/eslint', 'mise']) behind(root, folder);
     expect(await commitNames(root)).toStrictEqual([
       'mise/config.toml',
-      'rails/eslint/klassen-kit.mjs',
+      'rails/eslint/classes-kit.mjs',
       'scripts/kit/betterleaks.toml',
       'scripts/kit/commit-msg.mjs',
-      'scripts/kit/main-achterstand.mjs',
+      'scripts/kit/behind-main.mjs',
     ]);
   });
 
@@ -605,10 +605,10 @@ describe('what the git hooks of the starter start', () => {
     expect(started).toStrictEqual({
       files: [
         'rails/eslint/file-system-race.mjs',
-        'rails/eslint/klassen-kit.mjs',
+        'rails/eslint/classes-kit.mjs',
         'scripts/kit/betterleaks.toml',
         'scripts/kit/commit-msg.mjs',
-        'scripts/kit/main-achterstand.mjs',
+        'scripts/kit/behind-main.mjs',
       ],
       scripts: ['lint', 'test:unit', 'typecheck'],
     });
@@ -699,12 +699,12 @@ describe('more than ten names', () => {
 
 const LESSON_APP: Files = {
   ...BARE,
-  'package.json': manifest({ name: 'app', scripts: { 'issue:leerpunt': 'node scripts/kit/app-lesson.mjs' } }),
+  'package.json': manifest({ name: 'app', scripts: { 'issue:lesson': 'node scripts/kit/app-lesson.mjs' } }),
   'scripts/kit/app-lesson.mjs': '// kit\n',
   'scripts/kit/lesson-lint.mjs': '// kit\n',
   'scripts/kit/kit-card.mjs': '// kit\n',
 };
-const LESSON = 'pnpm issue:leerpunt create .pr-text/title .pr-text/body --opens-app=no';
+const LESSON = 'pnpm issue:lesson create .pr-text/title .pr-text/body --opens-app=no';
 
 describe('the lesson command and a fixed place that cannot be read', () => {
   test('starter-guard-commands/AC-42: mise.toml links to itself, the lesson command asks', async () => {

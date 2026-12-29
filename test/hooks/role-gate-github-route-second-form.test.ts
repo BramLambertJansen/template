@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import {
   commit,
@@ -37,7 +37,7 @@ const EXCLUDED = settingsShape.parse(JSON.parse(readFileSync('.claude/settings.j
 function verdictOf(dir: string, command: string, { projectDir, agent = '' }: { projectDir: string; agent?: string }) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
   vi.stubEnv('CLAUDE_CODE_REMOTE', 'true');
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {

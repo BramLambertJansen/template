@@ -1,10 +1,10 @@
-// english-conversion-names/AC-10: `pnpm meting:tokens` counts a refusal of the role gate in a session log the same with the
+// english-conversion-names/AC-10: `pnpm metrics:tokens` counts a refusal of the role gate in a session log the same with the
 // prefix `rolhek:` and with `role gate:`.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { main } from '../../scripts/kit/meting-tokens.mjs';
+import { main } from '../../scripts/kit/metrics-tokens.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const dirs: string[] = [];

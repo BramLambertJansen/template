@@ -12,7 +12,7 @@ const root = process.cwd();
 
 /** Like `cli` from the kit, but with a generous timeout for large input. */
 function large(f: Fixture, args: string[]) {
-  return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  return spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: f.cwd,
     env: envWith(process.env, { METING_DIR: f.storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
     encoding: 'utf8',

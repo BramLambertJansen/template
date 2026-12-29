@@ -66,7 +66,7 @@ Two layers: an earlier, compound command that also read `.env` was already refus
   seventeen paths of `SANDBOX_EMPTY` existed. AC-11 also covers the form of an empty file, which was not seen in the measurement of AC-11 (f).
   `.env` and `.env.local` were added later (AC-12, lesson #642) and were not measured outside the sandbox
   in that measurement. `pnpm pr:verify` does not count them as a change of the worktree (ADR 0084, ADR 0091).
-- **No nested cage** (measured 2026-11-11, main session): inside the sandbox the cage (`scripts/kit/kooi.mjs`, ADR 0072)
+- **No nested cage** (measured 2026-11-11, main session): inside the sandbox the cage (`scripts/kit/cage.mjs`, ADR 0072)
   cannot start. The tests that need it skip there (ADR 0088, `docs/operations/testuitvoering.md`): `pnpm test:unit`
   exit 0 with 10.688 tests, 10.307 passed, 381 skipped, 0 failed, and one line `⚠ overgeslagen: …`. Before that
   382 tests in 10 files failed and the pre-push hook refused every push by an agent (lesson #607). Green in the sandbox

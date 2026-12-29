@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
 import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
-import { orderRenames } from '../../scripts/kit/migratie-volgorde.mjs';
+import { orderRenames } from '../../scripts/kit/migration-order.mjs';
 import { errorLine } from './migration-safety-kit';
 import { ROOT } from './template-repo-kit';
 

@@ -21,7 +21,7 @@ document in `docs/template/`, and git is the history. This spec records the deci
 
 ## Roles and who sees what
 
-n/a — no app role or permission changes. The role gate narrows: the reviewer's read form `pnpm meting --schaduw` goes.
+n/a — no app role or permission changes. The role gate narrows: the reviewer's read form `pnpm metrics --schaduw` goes.
 
 ## Data changes (with grants)
 
@@ -73,12 +73,12 @@ parts.
 - **schaduwmodus-weg/AC-5** — Given a template with no `.kit/schaduw.json`, when `brengUit` runs, then the release goes
   through. Given a template where that file holds a row, then the release also goes through and the file is not read.
   Test: `test/scripts/template-release.test.ts`
-- **schaduwmodus-weg/AC-6** — Given the role reviewer, when it runs `pnpm meting --schaduw`, then the role gate denies
-  it. `pnpm meting --json` is still allowed. Test: `test/hooks/role-gate-read.test.ts`
+- **schaduwmodus-weg/AC-6** — Given the role reviewer, when it runs `pnpm metrics --schaduw`, then the role gate denies
+  it. `pnpm metrics --json` is still allowed. Test: `test/hooks/role-gate-read.test.ts`
 - **schaduwmodus-weg/AC-7** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `docs/framework.md`, when you read it, then it defines no `R-PRIN-13`, and
   `docs/normen-vervallen.md` has the line `- R-PRIN-13 → geschrapt: shadow mode removed (framework-refactor stage D, ADR 0106 deleted)`
   under `## docs/framework.md`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
-- **schaduwmodus-weg/AC-8** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/meting.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
+- **schaduwmodus-weg/AC-8** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/metrics.mjs` and `rails/hooks/lib/bilingual.mjs`, when you import
   them, then `meting.mjs` has no export `schaduwRegel`, and the shared word table has no concept `shadowEvent` and no flag
   `--schaduw`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **schaduwmodus-weg/AC-9** — Withdrawn by ADR 0132 (the part tests went). Was: Given an English-conversion part fixture whose base still holds a file or an AC id that
@@ -93,8 +93,8 @@ parts.
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| A metrics store still holds a `Schaduw` or `Shadow` record | `parse` no longer special-cases it, so `pnpm meting` counts it like any other unknown event name. No hook ever wrote one, because `schaduwRegel` had no caller. `refusal-rule-id/AC-7` is rewritten to match (see Also affects) | n/a |
-| `pnpm meting --schaduw` run as owner or main session | The flag is unknown and ignored: the normal overview, exit 0, as for any other unknown flag of `pnpm meting` today | n/a |
+| A metrics store still holds a `Schaduw` or `Shadow` record | `parse` no longer special-cases it, so `pnpm metrics` counts it like any other unknown event name. No hook ever wrote one, because `schaduwRegel` had no caller. `refusal-rule-id/AC-7` is rewritten to match (see Also affects) | n/a |
+| `pnpm metrics --schaduw` run as owner or main session | The flag is unknown and ignored: the normal overview, exit 0, as for any other unknown flag of `pnpm metrics` today | n/a |
 | An app that still has `.kit/schaduw.json` from an older release | It was always `[]` in an app (the release refused a filled register). Nothing reads it any more, and the app may delete it | n/a |
 | A branch made before this PR that still changes `.kit/schaduw.json` | After main is brought in, the file is deleted on main, so git shows a conflict. Resolve it by deleting the file | n/a |
 
@@ -103,11 +103,11 @@ parts.
 - `scripts/kit/ratchet.mjs`: the executor map `schaduw`, the channels and the import of `schaduw.mjs` and
   `check-language.mjs` go. `pnpm check:language` (`scripts/kit/check-language-cli.mjs`) stays as a manual command until
   ticket 25.
-- `scripts/kit/meting.mjs`, `rails/hooks/lib/meting.mjs` (`schaduwRegel`), `scripts/kit/gate-fast.mjs`,
-  `scripts/kit/pr-verify.mjs`, `scripts/kit/template-release.mjs` and `rails/hooks/lib/padtabel.mjs`
+- `scripts/kit/metrics.mjs`, `rails/hooks/lib/metrics.mjs` (`schaduwRegel`), `scripts/kit/gate-fast.mjs`,
+  `scripts/kit/pr-verify.mjs`, `scripts/kit/template-release.mjs` and `rails/hooks/lib/path-table.mjs`
   (`nederlandseSchaduwRegel`) lose their shadow parts. `scripts/kit/github-evidence.mjs` keeps `jobLog` and `logLines`
-  because `pr-log.mjs` and `snapshot-van-ci.mjs` use them. Its doc comment stops naming `schaduwmodus/AC-22`.
-- Role gate: `rails/hooks/lib/rolhek.mjs` drops `--schaduw` from the `pnpm meting` read form.
+  because `pr-log.mjs` and `snapshot-from-ci.mjs` use them. Its doc comment stops naming `schaduwmodus/AC-22`.
+- Role gate: `rails/hooks/lib/role-gate.mjs` drops `--schaduw` from the `pnpm metrics` read form.
 - Shared word table (`rails/hooks/lib/bilingual.mjs`): the concept `shadowEvent` and the flag pair `--schaduw`/`--shadow`
   go. `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json`, `.kit/rename-map.json` and `docs/glossary.md` change
   only as far as their strict checks (parser-keywords, bilingual-table, rename-map, glossary) demand once a literal or
@@ -119,7 +119,7 @@ parts.
   `schaduw-termijn`, the `in shadow` part and the shadow notices. The fixture `test/rails/fixtures/path-table/gates-30cc352.json`
   is a frozen snapshot and stays.
 - Living ACs in other approved specs: each is rewritten in place, with its test kept. None is withdrawn, because a
-  withdrawal needs an accepted ADR (`rails/hooks/lib/ac-dekking.mjs:62`) and there is no new ADR:
+  withdrawal needs an accepted ADR (`rails/hooks/lib/ac-coverage.mjs:62`) and there is no new ADR:
   - `ci-log/AC-10`: only the red job reader.
   - `gate-basis/AC-7`: `schaduw.mjs` leaves the list.
   - `refusal-rule-id/AC-7`: `parse` skips a `Refusal` line, with no comparison to `Schaduw`.
@@ -155,7 +155,7 @@ parts.
   `docs/template/specs/english-conversion-tools.md` (part B: `check-language` becomes a manual command, not a ratchet
   runner) and the header comment of `scripts/kit/check-language.mjs`. Also `docs/operations/agent-doorloop.md`
   (lines 118–122 and 637–638), `docs/operations/testuitvoering.md` (lines 58–59), `docs/glossary.md` rows that name
-  removed keys or flags, and the `scripts/kit/basis.mjs` comment.
+  removed keys or flags, and the `scripts/kit/base.mjs` comment.
 - ADR 0106 and spec `schaduwmodus` are deleted (R-CI-06; git is the history). A deleted spec raises no AC loss
   (`scripts/kit/check-docs.mjs:331`). In ADRs 0091 and 0071, the existing `Revised:` line that links 0106 is rewritten to
   say that the change by 0106 was removed by this spec (link to `../specs/schaduwmodus-weg.md`). 0091's objection to
@@ -165,7 +165,7 @@ parts.
   removed. The Now item of the framework refactor is not ticked by this PR.
 - `docs/english-conversion.md` (lines 60, 110, 134 and 496) and the comments in `scripts/kit/pr-verify.mjs` stop
   describing shadow mode as live.
-- A changelog fragment in `docs/template-changelog.d/` for apps: `pnpm meting --schaduw` and `.kit/schaduw.json` are
+- A changelog fragment in `docs/template-changelog.d/` for apps: `pnpm metrics --schaduw` and `.kit/schaduw.json` are
   gone.
 - Floor: `.kit/floor.json` is unchanged. No floor test imports shadow code, and the only floor file that names shadow
   mode (`test/hooks/role-gate-read.test.ts`) does so outside its floor title `rolhek-lezen/AC-11`.

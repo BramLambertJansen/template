@@ -1,6 +1,6 @@
 // The caller reads the registry from main. A status in the worktree is no permission (ADR 0046). Since ADR 0063 point 5
 // records in `decisions` grant nothing any more; readRegistry still reads them, because older commits of main hold them.
-import { builtLine } from './ac-dekking.mjs';
+import { builtLine } from './ac-coverage.mjs';
 import { documentInfo, documentKind, validStatus } from './document-state.mjs';
 
 /** @typedef {{ file: string, digest: string, repository: string, branch: string, status: string, paths: string[] }} OwnerDecision */

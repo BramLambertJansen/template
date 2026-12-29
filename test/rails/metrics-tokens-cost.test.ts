@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { collect, main, render, report } from '../../scripts/kit/meting-tokens.mjs';
+import { collect, main, render, report } from '../../scripts/kit/metrics-tokens.mjs';
 import { PRICES_DATE, PRICES_SOURCE } from '../../scripts/kit/token-prices.mjs';
 
-// `pnpm meting:tokens`: the cost at list price per role and model (spec tokens-per-model, AC-6).
+// `pnpm metrics:tokens`: the cost at list price per role and model (spec tokens-per-model, AC-6).
 
 const OPUS = 'claude-opus-5-6';
 const SONNET = 'claude-sonnet-5-6';

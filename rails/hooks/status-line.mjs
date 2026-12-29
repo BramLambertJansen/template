@@ -1,4 +1,4 @@
-// Entry for the Claude Code status line (`statusLine`, framework §8): the layout is in lib/statusregel.mjs (tested in
+// Entry for the Claude Code status line (`statusLine`, framework §8): the layout is in lib/status-line.mjs (tested in
 // test/hooks/status-line.test.ts). Never network: how far behind comes from the last fetched origin/main, the stack from a
 // TCP check on 127.0.0.1. Writes one line and always ends with exit 0.
 import { execFileSync } from 'node:child_process';
@@ -57,7 +57,7 @@ function readEnvLocal(root) {
 
 async function main() {
   // Dynamic, inside the caller's try: a lib that does not load gives an empty line and exit 0.
-  const { ports, statusLine } = await import('./lib/statusregel.mjs');
+  const { ports, statusLine } = await import('./lib/status-line.mjs');
   const payload = readPayload();
   const cwdField = field(payload, 'cwd');
   const cwd = typeof cwdField === 'string' ? cwdField : process.cwd();

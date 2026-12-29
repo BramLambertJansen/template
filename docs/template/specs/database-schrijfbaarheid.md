@@ -16,7 +16,7 @@ new ADR. This decision PR holds only this spec; implementation follows only afte
 
 ## Roles and who sees what
 
-- Tester: new catalog checks, registrations and probes in one new pgTAP file `db/tests/schrijfbaarheid.sql`.
+- Tester: new catalog checks, registrations and probes in one new pgTAP file `db/tests/writability.sql`.
   Everything runs against the real migrated database inside a rolled-back test transaction.
 - `app_authenticated`, `api_user`, `auth_service`, `app_definer`: the insert check uses their **effective** privileges.
   Only `app_definer` falls under the new delete check. The checks change no roles or production privileges.
@@ -157,44 +157,44 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
 - **database-checks/AC-1** — A table on which an involved role has INSERT, with a NOT NULL column without an insert privilege,
   default, identity or generated source, makes I red with table, role and column; a nullable column and a table without
   an insert privilege do not give this error. An UPDATE privilege on that column does not repair the error.
-  Test: `db/tests/schrijfbaarheid.sql`
+  Test: `db/tests/writability.sql`
 - **database-checks/AC-2** — The same case with, respectively, an effective column privilege, table privilege, default, identity and
   generated source passes I. Probes prove `PUBLIC` and inherited privileges; a membership available only with SET
   gives no false positive privilege. Use the helpers for that with the existing memberships of app_migrator
-  and api_user; no new cluster roles or memberships. Test: `db/tests/schrijfbaarheid.sql`
+  and api_user; no new cluster roles or memberships. Test: `db/tests/writability.sql`
 - **database-checks/AC-3** — A BEFORE INSERT ROW trigger without a registration does not make the missing source green;
   a registered insert that creates exactly one row with the mandatory value does. Remove the assignment from the
   trigger, disable the trigger or let it skip the row: the matching check turns red. Only adding a reason or
-  reference cannot lift the error. Test: `db/tests/schrijfbaarheid.sql`
+  reference cannot lift the error. Test: `db/tests/writability.sql`
 - **database-checks/AC-4** — The file-shaped probe passes if the database creates the id and key, the status is pending by default
   and the authorized status update gives one ready row. Without a status default, I fails as well as the real insert; with
   a missing update grant the status update fails; a wrong key derivation fails on the stored key.
   A default that yields NULL is not presented as a valid execution: the real insert fails.
-  Test: `db/tests/schrijfbaarheid.sql`
+  Test: `db/tests/writability.sql`
 - **database-checks/AC-5** — A FORCE RLS table with an applicable permissive DELETE policy and an effective delete grant
   for app_definer but without an applicable permissive SELECT/ALL policy makes D red. A SELECT grant alone or
   only a restrictive SELECT policy does not change that outcome. Good SELECT and ALL variants pass the structure check.
-  Test: `db/tests/schrijfbaarheid.sql`
+  Test: `db/tests/writability.sql`
 - **database-checks/AC-6** — D recognizes policies for PUBLIC and actually inherited roles; a policy only for a
   non-applicable role does not count. All sample rows satisfy the same WHERE built by the helper; the real
   delete under app_definer with FORCE hits exactly the registered positive count. Observation as owner
   proves per row the expected absence or unchanged presence, also when a SELECT policy hides them from
   app_definer. FORCE is restored before the delete and after every observation. A SELECT grant on a read
-  filter column is missing: red on the privilege. Test: `db/tests/schrijfbaarheid.sql`
+  filter column is missing: red on the privilege. Test: `db/tests/writability.sql`
 - **database-checks/AC-7** — With a present SELECT policy that hides the positive row, or a restrictive policy that
   does so, the structural check stays green but the mandatory behavior probe turns red on zero deleted rows.
   The existing app.audit_log case and the specific regression probe always hold an expired and a protected
   row that both match the WHERE: rowcount one, expired row gone, protected row unchanged. A missing probe is red.
-  Test: `db/tests/schrijfbaarheid.sql`
+  Test: `db/tests/writability.sql`
 - **database-checks/AC-8** — Every new catalog query has, in the same file, a deliberately wrong and a good
   probe, plus proof that cleaning up restores the initial situation. All new tests run via the existing pnpm test:db;
   no mocked database/API, skip, todo, change of existing tests or new dependency.
-  Test: `db/tests/schrijfbaarheid.sql`
+  Test: `db/tests/writability.sql`
 - **database-checks/AC-9** — A valid permissive ALL policy with `using (true)` for app_definer passes D with a
   real probe: two sample rows match the WHERE and are both registered as to be deleted; rowcount two and
   observation confirms that both are gone. No protected row is demanded that the approved domain policy does not
   know. An additional restrictive SELECT policy with `using (false)` blocks this execution and makes the probe red.
-  Test: `db/tests/schrijfbaarheid.sql`
+  Test: `db/tests/writability.sql`
 
 ## Edge cases
 
@@ -211,7 +211,7 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
 
 ## Also affects
 
-- Build PR: new `db/tests/schrijfbaarheid.sql`, the relevant user doc and `CHANGELOG.md`; no change to existing
+- Build PR: new `db/tests/writability.sql`, the relevant user doc and `CHANGELOG.md`; no change to existing
   tests/helpers, migrations, hooks, env files, package scripts or generated files.
 - `pnpm test:db` and the full mandatory CI keep applying. `check:migrations` and `check:secdef` stay unchanged;
   no new migration, production function or permission, so no new permission test per forbidden role.

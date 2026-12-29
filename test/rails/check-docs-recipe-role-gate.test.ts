@@ -53,7 +53,7 @@ describe('agent-recepten: the template itself', () => {
     expect((await docsViolations(REPO)).filter((v) => v.key.startsWith('docs:recept-rolhek'))).toStrictEqual([]);
     // First an assertion on the card: at the base (lesson evidence) the test thus fails red, not on a read error.
     expect(existsSync(path.join(REPO, 'docs/operations/recepten.md'))).toBe(true);
-    const { recipeRows } = await import('../../scripts/kit/recepten.mjs');
+    const { recipeRows } = await import('../../scripts/kit/recipes.mjs');
     const taken = recipeRows(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8')).map(
       (row) => row.task,
     );

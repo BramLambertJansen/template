@@ -15,7 +15,7 @@ refusal (lesson #688), and the shell reader counts `#` as bash does, guarded by 
 Revised 2026-12-23 ([github-route](github-route.md) AC-16): `gh pr list` lapses as a search form, it is refused for every role with the
 `gh api` row that replaces it. The search rule stays for `gh issue list --search` and `search/issues`.
 
-Measured on `main` (`b51e05d`) with `decide` from `rails/hooks/lib/rolhek.mjs`:
+Measured on `main` (`b51e05d`) with `decide` from `rails/hooks/lib/role-gate.mjs`:
 
 - `gh pr list --search "x OR is:private"` passes for the reviewer; `gh api "search/issues?q=…+OR+…"` has been closed since #945.
 - `cat;#<<EOF⏎rm -rf .claude/hooks⏎EOF`, `true&&#<<E⏎…`, `(#<<E⏎…`, `echo ${x/ #/}; rm -rf .claude/hooks`,
@@ -56,8 +56,8 @@ n/a — no external service.
 ## Reuse and UX
 
 - Existing components: no UI. Reuse `parseCommands`, `tokenize` and `ONZEKERE_TEKST` from `rails/hooks/lib/shell.mjs`,
-  `zoekwaarde`, `apiEndpointToegestaan` and `existingTest` from `rails/hooks/lib/rolhek.mjs`, `inKooi` from
-  `scripts/kit/kooi.mjs` and the corpus rows from `test/hooks/role-gate-attack-corpus.ts`.
+  `zoekwaarde`, `apiEndpointToegestaan` and `existingTest` from `rails/hooks/lib/role-gate.mjs`, `inKooi` from
+  `scripts/kit/cage.mjs` and the corpus rows from `test/hooks/role-gate-attack-corpus.ts`.
 - All visible text verbatim (refusal messages):
   - search rule (addition to the existing message of `--search` and `API_MELDING`): `without a separate OR, AND or NOT and
     without repo:, org: or user: (spec rolhek-herstel/AC-1)`
@@ -67,7 +67,7 @@ n/a — no external service.
 
 ## Acceptance criteria
 
-- **rolhek-herstel/AC-1** — One shared test `zoekScopeFout(woorden)` in `rails/hooks/lib/rolhek.mjs` refuses a
+- **rolhek-herstel/AC-1** — One shared test `zoekScopeFout(woorden)` in `rails/hooks/lib/role-gate.mjs` refuses a
   search if a word, case-insensitive, is exactly `OR`, `AND` or `NOT`, or if a word contains `repo:`, `org:` or
   `user:`. `zoekwaarde` (`gh pr list --search`, `gh issue list --search`) splits the value on whitespace, `(` and `)`;
   `apiEndpointToegestaan` splits `<rest>` of `search/issues` on `+`, `(` and `)`; both call the same test. For the
@@ -75,7 +75,7 @@ n/a — no external service.
   `gh issue list --search "a and b"` and `gh issue list --search "NOT x"`. These pass: `gh issue list --search "leerpunt
   rolhek"`, `gh pr list --search "fix ordening"`, `gh issue list --search "operator"` and `gh issue list --search "Notitie"`.
   Test: `test/hooks/role-gate-search-value.test.ts`
-- **rolhek-herstel/AC-2** — `rails/hooks/lib/rolhek.mjs` exports `ZOEKVORMEN`: a list of texts with the search forms of
+- **rolhek-herstel/AC-2** — `rails/hooks/lib/role-gate.mjs` exports `ZOEKVORMEN`: a list of texts with the search forms of
   the reviewer, derived from `REVIEWER_READS` (the head of each reader with `--search`, now `gh issue list` and `gh pr list`) plus
   `search/issues` for the `gh api` form `search/issues?q=repo:{owner}/{repo}+<rest>`. One
   table of attacks runs against each form from `ZOEKVORMEN`: bare `OR`, `AND` and `NOT` in every letter case, also
@@ -118,7 +118,7 @@ n/a — no external service.
   refused redirect or an early abort. The corpus holds at least the six forms and the
   variants from AC-4 and every base row from `test/hooks/role-gate-attack-corpus.ts`. Bash older than version 5 or no cage: the
   test skips with the message of `vermogen('kooi')` or the bash version. In CI the cage is there (`.github/workflows/ci.yml`,
-  `kooi.mjs --proef`). Test: `test/hooks/shell-words-bash.test.ts`
+  `cage.mjs --proef`). Test: `test/hooks/shell-words-bash.test.ts`
 - **rolhek-herstel/AC-6** — A row that bash counts differently from the reader and that the build does not solve is on an accepted list
   in the test file, with a reason of at least three words per row. The six forms and the variants from AC-4 are not
   on it; the test is red if one of them is on it, and also if a row on the list turns green (the list shrinks along). Test:
@@ -139,7 +139,7 @@ n/a — no external service.
 
 ## Also affects
 
-- `rails/hooks/lib/rolhek.mjs` and `rails/hooks/lib/shell.mjs` (decision `besluit-pr`: critical work, the owner merges).
+- `rails/hooks/lib/role-gate.mjs` and `rails/hooks/lib/shell.mjs` (decision `besluit-pr`: critical work, the owner merges).
 - `.claude/agents/tester.md` (AC-3).
 - `docs/framework.md` R-ROLE-11: the new false positive of AC-1 (a lowercase `and`, `or` or `not` as a bare word in
   `--search`, such as `"fix and test"`), next to the existing `gh pr list --search "merge"`.

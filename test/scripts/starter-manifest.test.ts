@@ -14,7 +14,7 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 const REPO = path.join(import.meta.dirname, '../..');
 const MANIFEST = '.kit/starter.json';
 const FACTORY = [/^rails\//, /^scripts\/kit\//, /^\.claude\//, /^\.kit\//, /^test\/(hooks|docs|rails|scripts)\//];
-const S4 = ['scripts/kit/check-policies.mjs', 'scripts/kit/check-secdef.mjs', 'scripts/kit/kooi.mjs'];
+const S4 = ['scripts/kit/check-policies.mjs', 'scripts/kit/check-secdef.mjs', 'scripts/kit/cage.mjs'];
 
 type Exception = { file: string; import: string; reason: string };
 // `all` is every file of the manifest: `files`, `rootFiles` and the expanded `trees` (absent in the check's own fixtures).
@@ -138,7 +138,7 @@ describe('starter overlays reach no factory code', () => {
   const reader: Reader = (file) => read(code.get(file) ?? file);
 
   test('the overlay code files are found', () => {
-    expect([...code.keys()]).toStrictEqual(expect.arrayContaining(['eslint.config.js', 'scripts/kit/kooi.mjs']));
+    expect([...code.keys()]).toStrictEqual(expect.arrayContaining(['eslint.config.js', 'scripts/kit/cage.mjs']));
   });
 
   test.each([...code.keys()])('%s', (file) => {
@@ -174,7 +174,7 @@ describe('starter manifest: the check itself', () => {
       "const h = require('../.kit/h.json');",
       "import pg from 'pg';",
       "import path from 'node:path';",
-      "import { z } from './poorten.mjs';",
+      "import { z } from './ports.mjs';",
     ].join('\n');
     expect(factoryImports('scripts/a.mjs', empty, sources({ 'scripts/a.mjs': source }))).toStrictEqual([
       'scripts/a.mjs → scripts/kit/a.mjs',
@@ -191,26 +191,26 @@ describe('starter manifest: the check itself', () => {
   test('it follows a house helper outside src/ to a factory import behind it', () => {
     const reader = sources({
       'test/x/a.test.ts': "import { h } from '../support/helper.ts';",
-      'test/support/helper.ts': "import { k } from '../../scripts/kit/feiten.mjs';",
+      'test/support/helper.ts': "import { k } from '../../scripts/kit/facts.mjs';",
     });
     expect(factoryImports('test/x/a.test.ts', empty, reader)).toStrictEqual([
-      'test/support/helper.ts → scripts/kit/feiten.mjs',
+      'test/support/helper.ts → scripts/kit/facts.mjs',
     ]);
   });
 
   test('it does not follow src/, and a listed factory file or a named exception does not count', () => {
     const manifest: Manifest = {
-      files: ['scripts/a.mjs', 'scripts/kit/kooi.mjs'],
+      files: ['scripts/a.mjs', 'scripts/kit/cage.mjs'],
       exceptions: [{ file: 'scripts/a.mjs', import: 'rails/hooks/lib/bilingual.mjs', reason: 'example' }],
     };
     const reader = sources({
       'scripts/a.mjs': [
-        "import { a } from './kit/kooi.mjs';",
+        "import { a } from './kit/cage.mjs';",
         "const b = await import('../rails/hooks/lib/bilingual.mjs');",
         "import { c } from '../src/x.ts';",
       ].join('\n'),
-      'src/x.ts': "import { d } from '../scripts/kit/feiten.mjs';",
-      'scripts/kit/kooi.mjs': '',
+      'src/x.ts': "import { d } from '../scripts/kit/facts.mjs';",
+      'scripts/kit/cage.mjs': '',
     });
     expect(factoryImports('scripts/a.mjs', manifest, reader)).toStrictEqual([]);
   });

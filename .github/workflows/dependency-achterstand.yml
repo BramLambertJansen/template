@@ -30,4 +30,4 @@ jobs:
       - name: dependency-achterstand
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/kit/dependency-achterstand.mjs
+        run: node scripts/kit/dependency-backlog.mjs

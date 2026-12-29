@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 // Spec leerlus (docs/specs/leerlus.md) AC-8, ADR 0059 point 3, as revised by spec issue-leerpunt (ADR 0120 point 8): the
-// role gate refuses the `gh issue` forms and a lesson runs as `pnpm issue:leerpunt`, outside the sandbox and allowed by
+// role gate refuses the `gh issue` forms and a lesson runs as `pnpm issue:lesson`, outside the sandbox and allowed by
 // the role gate. So no allow rule of .claude/settings.json covers a `gh issue` command any more.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): was exactly one allow rule
 // `Bash(gh issue create --repo <template.repository> --label leerpunt *)`.

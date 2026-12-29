@@ -90,7 +90,7 @@ running for one more round.
   `scripts/kit/gates.mjs`, the payload of `scripts/github-ruleset.sh` and the list in `docs/operations/template-app.md`, when you read
   them, then each holds the same nine checks, without `leerpunt-bewijs`. Test: `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn),
   `test/rails/required-checks.test.ts`, `test/scripts/github-ruleset.test.ts`
-- **leerpunt-bewijs-weg/AC-3** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/leerpunt.mjs`, when you import it, then it has no export
+- **leerpunt-bewijs-weg/AC-3** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/lesson.mjs`, when you import it, then it has no export
   `bewijsPlan`, `regelFout`, `scenarioFout`, `soortBewijs`, `plekVan`, `leesVitest`, `metExit`, `runOordeel`, `typeUitslag`,
   `TYPE_LAADFOUT`, `TEKSTTREDEN` or `TEKSTPADEN`, and `leesLeerpuntSectie` returns per line only `{ nummer }`. Test:
   `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
@@ -119,9 +119,9 @@ running for one more round.
 
 ## Also affects
 
-- `scripts/kit/leerpunt.mjs`: besides the exports of AC-3 their private helpers and constants go (test, metrics, baseline and
+- `scripts/kit/lesson.mjs`: besides the exports of AC-3 their private helpers and constants go (test, metrics, baseline and
   scenario rules). `graphqlData`, `lijst`, `veld`, `LADDER`, `PLEKKEN` and everything for the issue check stay.
-  `scripts/kit/leerpunt-check.mjs` and `.github/workflows/leerpunt.yml` do not change.
+  `scripts/kit/lesson-check.mjs` and `.github/workflows/leerpunt.yml` do not change.
 - Rulebook and docs, in the build:
   - R-WORK-13: "(job `leerpunt-bewijs`)" becomes the convention: the test fails on the old code, seen by its author and read
     by the reviewer. No R-id goes, so `docs/normen-vervallen.md` does not change.
@@ -150,7 +150,7 @@ running for one more round.
   - Comments in `test/support/absence.ts`, `test/support/negative-table.ts` and their two test files that call the job live. Comments elsewhere
     that explain why a test has its shape stay.
 - English-conversion data: the rows in `.kit/parser-keywords.json` for the removed script and for literals that leave
-  `leerpunt.mjs` and `bilingual.mjs`, and the three entries in `.kit/rename-map.json`. Its tests and fixtures change only
+  `lesson.mjs` and `bilingual.mjs`, and the three entries in `.kit/rename-map.json`. Its tests and fixtures change only
   where a test turns red; a trial removal on a copy (2026-12-22) gave these:
   - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` (withdrawn) and `test/docs/rulebook-english.test.ts` (withdrawn) (one more
     `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn) (withdrawn ACs in its `built` lists);

@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { SCENARIOS } from '../../scripts/kit/leespad.mjs';
+import { SCENARIOS } from '../../scripts/kit/reading-path.mjs';
 
-// app-agentregels/AC-5 (docs/template/specs/app-agentregels.md): `CLAUDE.md` imports `docs/app.md`, `pnpm leespad`
+// app-agentregels/AC-5 (docs/template/specs/app-agentregels.md): `CLAUDE.md` imports `docs/app.md`, `pnpm reading-path`
 // counts the file in every scenario with `CLAUDE.md` ("nieuwe-feature" and "lichte-fix", not "review") and measures it
 // as kind `app` against 60 lines: a notice, never red.
 const root = path.join(import.meta.dirname, '../..');
@@ -42,7 +42,7 @@ function repo(base: Record<string, string>, now: Record<string, string> = {}): s
 }
 
 function readPath(cwd: string, args: string[] = []) {
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/reading-path.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 60_000,
@@ -58,7 +58,7 @@ function field(x: unknown, ...names: string[]): unknown {
   return x;
 }
 
-/** The bytes of files per scenario, from `pnpm leespad --json` in `dir`. */
+/** The bytes of files per scenario, from `pnpm reading-path --json` in `dir`. */
 function bytes(dir: string): Record<string, unknown> {
   const r = readPath(dir, ['--json']);
   expect(r.status, r.stderr).toBe(0);

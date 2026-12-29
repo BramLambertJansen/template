@@ -3,7 +3,7 @@
 // `combined`). GitHub lets the last matching pattern win, the path table the strictest row; so first
 // `* @<eigenaar>`, then every glob with decision `agent` without an owner, then every glob with another decision with the
 // owner. That way a path has no owner exactly when the path table gives the decision `agent`. The decision per row comes
-// from `rowLevel` (rails/hooks/lib/padtabel.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
+// from `rowLevel` (rails/hooks/lib/path-table.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
 // the strictest. check-docs requires the file to equal `codeownersText` for the first handle of `goedkeurders`.
 // Usage: node scripts/kit/codeowners.mjs [--schrijf]   (without option: the text on stdout; --schrijf: to .github/CODEOWNERS)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import {
   pathsOf,
   rowLevel,
   combined,
-} from '../../rails/hooks/lib/padtabel.mjs';
+} from '../../rails/hooks/lib/path-table.mjs';
 
 export const CODEOWNERS = '.github/CODEOWNERS';
 export const REPAIR = 'node scripts/kit/codeowners.mjs --schrijf';
@@ -166,7 +166,7 @@ export function ownerOf(text, path) {
 }
 
 async function main() {
-  // Loaded only here: whoever imports the derivation needs only padtabel.mjs; the word table is for the CLI.
+  // Loaded only here: whoever imports the derivation needs only path-table.mjs; the word table is for the CLI.
   const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
   const root = path.join(import.meta.dirname, '../..');
   /** @type {unknown} */

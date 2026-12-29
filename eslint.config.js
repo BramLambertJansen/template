@@ -4,7 +4,7 @@ import { builtinRules } from 'eslint/use-at-your-own-risk';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
-import classesKit from './rails/eslint/klassen-kit.mjs';
+import classesKit from './rails/eslint/classes-kit.mjs';
 import fileSystemRace from './rails/eslint/file-system-race.mjs';
 
 // Rails (framework §2, §4, §7): each rule is its own alias of no-restricted-syntax, so that each rule has its own
@@ -146,7 +146,7 @@ const LAYOUT_TOKEN = [
 const TOKEN = `((sm|md|lg|xl|2xl):)?(${LAYOUT_TOKEN})`;
 const LAYOUT_CLASSES = String.raw`/^\s*${TOKEN}(\s+${TOKEN})*\s*$/`;
 
-// Cage (ADR 0072, spec kooi AC-5): a shell with a command text only via inKooi from scripts/kit/kooi.mjs. child_process
+// Cage (ADR 0072, spec kooi AC-5): a shell with a command text only via inKooi from scripts/kit/cage.mjs. child_process
 // only with named imports, so that exec/execSync and a shell call are visible here.
 const CHILD = '/^(node:)?child_process$/';
 const STARTER = 'CallExpression[callee.name=/^(spawn|spawnSync|execFile|execFileSync)$/]';
@@ -340,17 +340,17 @@ const railConfigs = [
   restrict(
     'kooi',
     [...CODE, 'deploy/**/*.{ts,mjs,js}', '*.{mjs,js}'],
-    ['scripts/kit/kooi.mjs'],
-    'A shell with a command text only via inKooi from scripts/kit/kooi.mjs (ADR 0072, R-TOOL-03); child_process only with named imports, without exec/execSync.',
+    ['scripts/kit/cage.mjs'],
+    'A shell with a command text only via inKooi from scripts/kit/cage.mjs (ADR 0072, R-TOOL-03); child_process only with named imports, without exec/execSync.',
     KOOI_SELECTORS,
   ),
   // Short ref (lesson #934): `origin/main` as a git argument first resolves `refs/heads/origin/main`, so a local
   // branch with that name shadows the trusted ref (#927, #932). A text that starts with the ref counts; a message that
-  // names origin/main does not. verse-main.mjs recognizes the command text of the agent itself, no git argument.
+  // names origin/main does not. fresh-main.mjs recognizes the command text of the agent itself, no git argument.
   restrict(
     'korte-ref',
     ['rails/**/*.mjs', 'scripts/kit/**/*.mjs'],
-    ['rails/hooks/lib/verse-main.mjs'],
+    ['rails/hooks/lib/fresh-main.mjs'],
     'Read origin/main as a git argument with the full name refs/remotes/origin/main: the short name can be shadowed by a local branch ' +
       'refs/heads/origin/main (lesson #934).',
     [SHORT_REF, SHORT_REF_TEMPLATE],
@@ -488,7 +488,7 @@ const railConfigs = [
     ['**/*.test.{ts,tsx}'],
     'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
       'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
-      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If " +
+      "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs componenten`). If " +
       'none fits, propose a variant (framework §7).',
     [
       "JSXAttribute[name.name='className'][value.type!='Literal']",
@@ -544,7 +544,7 @@ const railConfigs = [
     'ac-sjabloon',
     TESTS,
     [],
-    'The AC coverage (rails/hooks/lib/ac-dekking.mjs) reads `<namespace>/AC-n` as a literal in the source (lesson #1285): ' +
+    'The AC coverage (rails/hooks/lib/ac-coverage.mjs) reads `<namespace>/AC-n` as a literal in the source (lesson #1285): ' +
       'write the full id in every test name instead of building it with a template literal, or the AC counts as not covered.',
     [
       `CallExpression:matches([callee.name=${TEST_FUNCTION}], [callee.object.name=${TEST_FUNCTION}], [callee.object.object.name=${TEST_FUNCTION}]) > TemplateLiteral.arguments > TemplateElement[tail=false][value.raw=/[/]AC-$/]`,

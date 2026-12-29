@@ -41,8 +41,8 @@ test('the start guide and the playbook make the app from the starter and use no 
   for (const text of [start, playbook]) expect(text.match(old) ?? []).toStrictEqual([]);
   for (const text of [start, playbook])
     expectAbsent(text, /nieuwe-app\.mjs (?:koppel|repo-instellingen)/, {
-      recognizes: ['nieuwe-app.mjs koppel --dry-run', 'nieuwe-app.mjs repo-instellingen --repo a/b'],
-      allows: ['nieuwe-app.mjs poorten --env', 'nieuwe-app.mjs preflight'],
+      recognizes: ['new-app.mjs koppel --dry-run', 'new-app.mjs repo-instellingen --repo a/b'],
+      allows: ['new-app.mjs poorten --env', 'new-app.mjs preflight'],
     });
 });
 

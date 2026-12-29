@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Spec rolhek-herstel/AC-3 (lesson #688): a subagent that deletes an existing test file, skips it or removes cases
 // from it gets a refusal that names the route (the main session gets the question to the owner). The main session

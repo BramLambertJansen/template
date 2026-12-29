@@ -54,7 +54,7 @@ So Stop fires again after the wake, and the finished helper is then no longer in
 
 ## Copy the shape of
 
-- `rails/hooks/lib/werkstraat.mjs` — the early `{}` of `feedback` on `stop_hook_active` and plan mode, and `get` for reading
+- `rails/hooks/lib/workflow.mjs` — the early `{}` of `feedback` on `stop_hook_active` and plan mode, and `get` for reading
   an unknown payload.
 - `test/hooks/workflow-drift-once.test.ts` — fake deps with a memory for the once-per-session reminder.
 - `test/hooks/workflow-script.test.ts` — the real entry script on a temporary repo.
@@ -65,7 +65,7 @@ Design:
 
 1. A **builder entry** is an entry of `background_tasks` with `type` exactly `subagent` and `agent_type` exactly `developer`
    or `tester`: the roles that write code. `status` is not read, because the list holds only in-flight tasks.
-2. With at least one builder entry, `stop` in `rails/hooks/lib/werkstraat.mjs` returns `{}` before it calls anything in
+2. With at least one builder entry, `stop` in `rails/hooks/lib/workflow.mjs` returns `{}` before it calls anything in
    `deps`: no command, no `changed`, no `onthoud`.
 3. In every other case `stop` does what it does today. Anything the hook cannot read as a builder entry counts as none, so
    doubt leads to checking.
@@ -115,7 +115,7 @@ Design:
 
 ## Also affects
 
-- Code: only `rails/hooks/lib/werkstraat.mjs` (`stop` and its comment). `rails/hooks/werkstraat.mjs` and
+- Code: only `rails/hooks/lib/workflow.mjs` (`stop` and its comment). `rails/hooks/werkstraat.mjs` and
   `.claude/settings.json` do not change.
 - Docs: `docs/operations/measurements.md`, the paragraph that starts with "The Stop feedback (also SubagentStop of the
   developer)", gets one sentence at the end: "While a developer or tester runs in the background, the Stop of the main session

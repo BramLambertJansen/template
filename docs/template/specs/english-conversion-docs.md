@@ -32,12 +32,12 @@ Owner decisions (2026-12-06):
   `docs/template-changelog.d/README.md`. The three remaining templates, `docs/adr/_template.md`,
   `docs/ontwerp/_template.md` and `.github/pull_request_template.md`, move to phase 6 with the spec templates, because
   tests pin their headings (`test/rails/adopt-design-skill.test.ts:94-104`) or scripts read them
-  (`scripts/kit/leerpunt.mjs`). This spec's PR updates the plan lines of phase 4 and phase 6 and adds a revision line to
+  (`scripts/kit/lesson.mjs`). This spec's PR updates the plan lines of phase 4 and phase 6 and adds a revision line to
   ADR 0116.
-- D3 `docs/normen-vervallen.md`: every row `old → target` stays byte-equal (`scripts/kit/normen.mjs:220-233` refuses
+- D3 `docs/normen-vervallen.md`: every row `old → target` stays byte-equal (`scripts/kit/norms.mjs:220-233` refuses
   any other change, and the file is the permanent alias table); only its intro is translated. The Dutch rows join the
   closed list of exceptions of plan criterion D2; this spec's PR adds them to that list in the plan and in ADR 0116.
-- D4 older specs: a translated AC counts as changed (`normaliseer`, `scripts/kit/ac-toets.mjs:99-101`, maps only
+- D4 older specs: a translated AC counts as changed (`normaliseer`, `scripts/kit/ac-check.mjs:99-101`, maps only
   parsed words back to Dutch), so `ac-toets` and then `spec-koppen` check the whole spec. Measured on `main` at
   `d6eeb06`: 87 specs lack one or more template headings and 718 ACs in 73 specs have no `Toets:` path, while every
   one of those 718 ACs is built (a test names it). The part that translates a spec brings it to the current form first
@@ -57,8 +57,8 @@ Design decisions:
   drops out of the test's list in that PR, which changes an existing test with the reason in the PR (R-TEST-02; the
   removal follows the existing route for withdrawn documents).
 - D8 who translates: the role gate lets only the architect and the main session rewrite an accepted ADR
-  (`rails/hooks/lib/rolhek.mjs:524-529`) or the content of an approved spec (`rails/hooks/lib/rolhek.mjs:602-605`), and
-  refuses the developer every spec change (`rails/hooks/lib/rolhek.mjs:572-575`). So the architect translates the ADR
+  (`rails/hooks/lib/role-gate.mjs:524-529`) or the content of an approved spec (`rails/hooks/lib/role-gate.mjs:602-605`), and
+  refuses the developer every spec change (`rails/hooks/lib/role-gate.mjs:572-575`). So the architect translates the ADR
   and spec parts in place (in the template on request of the main session); a developer translates every other part.
   The main session edits the existing tests (D15) and every protected file (`.claude/skills/**`, `.claude/agents/**`)
   with Edit, with owner approval per change; a tester per part writes the new part test and the verbatim files (D16).
@@ -75,21 +75,21 @@ Design decisions:
   - a spec heading changes language only for all headings of that spec at once: a spec with the same heading in both
     languages is refused (`rails/hooks/lib/document-words.mjs:110-134`, and `documentInfo` reads no status from it,
     `rails/hooks/lib/document-state.mjs:96-97`);
-  - in an error-code table with an `HTTP` column (the tables `scripts/kit/foutcode-status.mjs:43-45` reads, as `code`
+  - in an error-code table with an `HTTP` column (the tables `scripts/kit/error-code-status.mjs:43-45` reads, as `code`
     or `foutcode` next to `HTTP`), a column `Code` stays and a column `Foutcode` becomes `Code`, never `Error code`,
     which would silently drop the table out of the check; in any other table, such as an Edge cases table, `Foutcode`
     becomes `Error code`;
   - a bare roadmap `stuk <n>` becomes `phase 1, part <n>`, because a bare `part <n>` is not read as a phase
-    (`scripts/kit/roadmap-words.mjs:79`; `scripts/kit/feiten-tekst.mjs:178-179` reads a bare `stuk <n>` as phase 1), and
+    (`scripts/kit/roadmap-words.mjs:79`; `scripts/kit/facts-text.mjs:178-179` reads a bare `stuk <n>` as phase 1), and
     both words of one reference are in the same language (`roadmap-words.mjs:72-81`).
 - D10 the current form of a spec (D4), in its own commit before the translation (D12): every heading of its template
-  (`scripts/kit/spec-koppen.mjs:22-48`) is present, with content or `n.v.t. — <reason>`; a reason says why the heading
+  (`scripts/kit/spec-headings.mjs:22-48`) is present, with content or `n.v.t. — <reason>`; a reason says why the heading
   does not apply to that spec (for `Koppeling`: no external service; for `Datawijzigingen (met grants)`: no table or
   migration; for `Routes en foutcodes`: no API route), or points to the section of the spec that covers it. A heading
   that does apply but has no content (for example an external call without the six fields of the integration section)
   is a stop-and-ask: the translator invents no content. Every own AC without a valid `Toets:` path gets
   `` Toets: `<path>` ``, with `<path>` a tracked test file that names the AC id as a whole word (the index of
-  `rails/hooks/lib/ac-dekking.mjs:131-143`); `ac-toets` AC-7 proves that the path exists and names the id. If more
+  `rails/hooks/lib/ac-coverage.mjs:131-143`); `ac-toets` AC-7 proves that the path exists and names the id. If more
   than one file names it, the translator picks the file whose test names the id in a `describe` or `test` title. No AC
   text, no AC id and no AC coverage changes (AC-7 to AC-15: every AC built at the part's base is still built).
 - D11 accepted ADRs: each translated ADR gets exactly one new line
@@ -120,15 +120,15 @@ Design decisions:
   one. A heading whose name a non-`.md` file cites keeps its Dutch text until phase 6 translates that string, because
   the citing message would otherwise point at a section that does not exist. Found at `d6eeb06`
   (`git grep -n -e 'agent-doorloop' -e 'ENVIRONMENT.md' -e 'gouden-pad' -- rails scripts .claude/hooks ':!*.md'`):
-  - `docs/operations/agent-doorloop.md`: "Migratie in de cloud" (`rails/hooks/lib/werkstraat.mjs:34`,
-    `scripts/db-generate.sh:20`), "Metingen lezen" (`scripts/kit/meting.mjs:77`);
-  - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/rolhek.mjs:3008`,
-    `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-van-ci.mjs:6`), "Grens van de sandbox"
-    (`rails/hooks/lib/rolhek.mjs:3070`), "Problemen" (`rails/hooks/lib/toolchain-herstel.mjs:23`,
-    `rails/hooks/lib/toolchain-herstel.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
-    `scripts/kit/pnpm-installeer.mjs:180-181`), "Opzetten" (`scripts/cloud-omgeving.sh:2`), "Terugval"
+  - `docs/operations/agent-doorloop.md`: "Migratie in de cloud" (`rails/hooks/lib/workflow.mjs:34`,
+    `scripts/db-generate.sh:20`), "Metingen lezen" (`scripts/kit/metrics.mjs:77`);
+  - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/role-gate.mjs:3008`,
+    `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-from-ci.mjs:6`), "Grens van de sandbox"
+    (`rails/hooks/lib/role-gate.mjs:3070`), "Problemen" (`rails/hooks/lib/toolchain-repair.mjs:23`,
+    `rails/hooks/lib/toolchain-repair.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
+    `scripts/kit/pnpm-install.mjs:180-181`), "Opzetten" (`scripts/cloud-environment.sh:2`), "Terugval"
     (`scripts/cloud-setup.sh:136`, `:145`);
-  - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-schillen.mjs:12`), "Padparameters en foutvolgorde"
+  - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-shells.mjs:12`), "Padparameters en foutvolgorde"
     (`scripts/kit/templates/spec.md.tmpl:58`).
   Exception found by deel U: the code comment in `src/shared/roles.ts` cites "Een rol toevoegen of weghalen"; AC-22 needs
   that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
@@ -220,7 +220,7 @@ Route and classification (the main session names it in each PR, the reviewer che
 - Deel A: the tester writes the red tests first against `changelogBehoud` as it stood before deel A (#1207); the main session changes
   `scripts/kit/check-docs.mjs`.
 
-Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
+Path facts (`node scripts/kit/facts.mjs pad <pad>` at this spec):
 
 | Path | Write | Decision |
 |---|---|---|
@@ -235,7 +235,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
 | `docs/glossary.md`, `docs/english-conversion.md` | `vrij` | `agent` (the owner confirms glossary rows with the merge, P4) |
 
 Every part is owner-merged whatever its paths, because each changes tests (`test/**`). Whoever writes another path runs
-`feiten.mjs pad` for it first; a result outside this table goes to the owner.
+`facts.mjs pad` for it first; a result outside this table goes to the owner.
 
 ## Roles and who sees what
 
@@ -273,7 +273,7 @@ n/a — no external service.
 
 - Existing components: n/a — no UI. Reused modules: `scripts/kit/invariance-checks.mjs`, `scripts/kit/rename-map.mjs`
   (the `rid-prefix` entries for B1), `scripts/kit/template-release.mjs` (`releaseTeksten`), `scripts/kit/check-language.mjs`
-  and `scripts/kit/language-detector.mjs` (through the guard of D16), `rails/hooks/lib/ac-dekking.mjs` (coverage).
+  and `scripts/kit/language-detector.mjs` (through the guard of D16), `rails/hooks/lib/ac-coverage.mjs` (coverage).
 - States per screen: n/a — no screen. Exit codes of existing CLIs do not change.
 - All visible text verbatim (English), deel A, check `changelog-behoud`; the key stays `docs:changelog-behoud:<version>`:
   - a released section that vanished: `docs/template-changelog.md: the released section [<version>] is gone; restore it and put the change in a fragment in docs/template-changelog.d/`
@@ -433,7 +433,7 @@ Deel O to W — the other docs
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Legacy spec form (D4, D10) | Missing headings and `Toets:` paths are added in a Dutch `Invariance: none` commit before the translation; a heading that applies but has no content is a stop-and-ask. Covered by AC-7 to AC-15 | n/a |
-| Status words | English in every translated spec and ADR (D9); a legacy comment behind the word stays. `built` stays refused like `gebouwd` (`rails/hooks/lib/ac-dekking.mjs:36`); no spec writes either | n/a |
+| Status words | English in every translated spec and ADR (D9); a legacy comment behind the word stays. `built` stays refused like `gebouwd` (`rails/hooks/lib/ac-coverage.mjs:36`); no spec writes either | n/a |
 | Old revision lines | Text byte for byte, label `Revised:` (D11); the role gate compares the canonical label and sees them kept | n/a |
 | Heading cited by code or frozen text | Keep the heading until the code citation can change in phase 6 or the frozen citation can be updated (D14). List it in the part's verbatim file. | n/a |
 | Quoted names of Dutch docs | Stay verbatim while their target heading is Dutch; the part that translates the target fixes every quote (D14), `doc-refs` catches a miss | n/a |

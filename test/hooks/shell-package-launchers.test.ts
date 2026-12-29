@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { launchedCommands, parseCommands, splitCommand } from '../../rails/hooks/lib/shell.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 
 // Spec guard-package-launchers/AC-3 and AC-4: the reader of the commands that a package launcher starts. Every line

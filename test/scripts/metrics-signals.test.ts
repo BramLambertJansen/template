@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { envWith } from '../support/env-pairs.ts';
 
-// Spec signal-answers AC-14: `pnpm meting` skips a `Signals` line like a `Refusal` line (refusal-rule-id/AC-7).
+// Spec signal-answers AC-14: `pnpm metrics` skips a `Signals` line like a `Refusal` line (refusal-rule-id/AC-7).
 
 const root = process.cwd();
 
@@ -37,7 +37,7 @@ function storeWith(withSignals: boolean): string {
 }
 
 function measurement(dir: string, ...args: string[]): string {
-  const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: tmp('signals-overview-cwd-'),
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: dir, METING_GH: 'false' }),
@@ -46,7 +46,7 @@ function measurement(dir: string, ...args: string[]): string {
   return result.stdout;
 }
 
-describe('signal-answers/AC-14 pnpm meting skips a Signals line like a Refusal line', () => {
+describe('signal-answers/AC-14 pnpm metrics skips a Signals line like a Refusal line', () => {
   test('signal-answers/AC-14: the text overview with and without Signals lines is equal', () => {
     const without = measurement(storeWith(false));
     const withLines = measurement(storeWith(true));
@@ -73,7 +73,7 @@ describe('signal-answers/AC-14 pnpm meting skips a Signals line like a Refusal l
   });
 
   test('signal-answers/AC-14: the help text says Signals lines are skipped', () => {
-    const help = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), '--help'], { encoding: 'utf8' }).stdout;
+    const help = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), '--help'], { encoding: 'utf8' }).stdout;
     expect(help.replace(/\s+/g, ' ')).toContain(
       'Signals lines (one per reviewer stop, spec signal-answers) are skipped',
     );

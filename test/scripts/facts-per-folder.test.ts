@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { adrOverview, nextAdr } from '../../scripts/kit/feiten-tekst.mjs';
+import { adrOverview, nextAdr } from '../../scripts/kit/facts-text.mjs';
 import { expectAbsent } from '../support/absence';
 import { commit, git, tempDir, cleanUp, write } from '../hooks/follow-up-kit';
 
@@ -13,7 +13,7 @@ import { commit, git, tempDir, cleanUp, write } from '../hooks/follow-up-kit';
 // 0100+ no longer exists.
 afterEach(cleanUp);
 const REPO = path.resolve('.');
-const script = path.resolve('scripts/kit/feiten.mjs');
+const script = path.resolve('scripts/kit/facts.mjs');
 const APP = 'docs/adr/';
 const TEMPLATE = 'docs/template/adr/';
 const APP_SPECS = 'docs/specs/';

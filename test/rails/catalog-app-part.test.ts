@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, expect, test } from 'vitest';
-import { catalogueErrors } from '../../scripts/kit/catalogus.mjs';
-import { relativeFile, uiSource } from '../../scripts/kit/catalogus-source.ts';
+import { catalogueErrors } from '../../scripts/kit/catalog.mjs';
+import { relativeFile, uiSource } from '../../scripts/kit/catalog-source.ts';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 // Spec kit-and-app-parts, PR 4a: check:catalogus over a kit barrel (kit.ts), an app barrel (index.ts) and the examples

@@ -29,15 +29,15 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/leesbudget.mjs` — `basisVan`, `toen` and `zonderBasis`: compare with `git merge-base origin/main HEAD`,
+- `scripts/kit/reading-budget.mjs` — `basisVan`, `toen` and `zonderBasis`: compare with `git merge-base origin/main HEAD`,
   the worktree as the new state; without a base red locally and in CI (spec gate-basis).
 - `scripts/kit/ratchet.mjs` — registration in `strikt`: never in `.kit/baseline.json`, not even with `--update`.
-- `scripts/kit/onderdrukkingen.mjs` — recognise renames with `git diff -M` between the merge-base and the worktree.
+- `scripts/kit/suppressions.mjs` — recognise renames with `git diff -M` between the merge-base and the worktree.
 - `scripts/kit/check-docs.mjs` — `SPEC_BESTAND` (which files), the boundary of an item as in `NIEUWE_AC`, `TESTBESTAND`
   (what a test path is) and `VERVALLEN_AC` with `vervallenAcs` (when an AC is withdrawn); export and reuse,
   no third parser.
-- `scripts/kit/ac-dekking.mjs` — `dekkingTegenBasis`: the built ACs in the worktree and on the merge-base, the trees and the
-  renames (AC-7, AC-8); `dekt` from `rails/hooks/lib/ac-dekking.mjs` for "the file names the id". The parser of an AC item and its
+- `scripts/kit/ac-coverage.mjs` — `dekkingTegenBasis`: the built ACs in the worktree and on the merge-base, the trees and the
+  renames (AC-7, AC-8); `dekt` from `rails/hooks/lib/ac-coverage.mjs` for "the file names the id". The parser of an AC item and its
   `Toets:` fields is there too, because the coverage reads the same fields (gebouwd-zonder-nummer/AC-31, AC-32).
 
 ## Reuse and UX
@@ -116,13 +116,13 @@ normalizing: every run of whitespace (also line ends and indentation) becomes on
 
 ## Also affects
 
-With gebouwd-zonder-nummer/AC-31: the message of AC-7 in `scripts/kit/ac-toets.mjs` changes. No existing test asserts its old text
+With gebouwd-zonder-nummer/AC-31: the message of AC-7 in `scripts/kit/ac-check.mjs` changes. No existing test asserts its old text
 (`git grep -n -F 'is built, but'` finds only the script); `test/rails/ac-check.test.ts` gets the new text per key. The parameters `gebouwdNu`
 and `gebouwdToen` of `toetsPadViolations` keep their names, because `test/rails/expand-document-words.test.ts` passes them by name;
 their JSDoc says that they hold `genoemd`, which is the set they hold today.
 
-`scripts/kit/ac-toets.mjs`, `scripts/kit/ratchet.mjs` (strict, messages and header comment),
-`scripts/kit/check-docs.mjs` (exports for reuse), `scripts/kit/ac-dekking.mjs` (AC-7, AC-8),
+`scripts/kit/ac-check.mjs`, `scripts/kit/ratchet.mjs` (strict, messages and header comment),
+`scripts/kit/check-docs.mjs` (exports for reuse), `scripts/kit/ac-coverage.mjs` (AC-7, AC-8),
 `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
 `test/rails/ac-check.test.ts`, `test/scripts/ratchet-modules-loose.test.ts` (the new module, lesson #752),
 `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` (the sentence about what the checks

@@ -3,10 +3,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ROOT, run, newDir, write } from './app-path-table-fixture.ts';
 
-// agent-samenvoegen/AC-13: `node scripts/kit/feiten.mjs pad <pad>` puts after the existing line `, merge eigenaar` or
+// agent-samenvoegen/AC-13: `node scripts/kit/facts.mjs pad <pad>` puts after the existing line `, merge eigenaar` or
 // `, merge hoofdsessie`. The CLI runs in a fixture directory (cwd) with its own `.claude/gates.json`, derived from the
 // real one.
-const FACTS = path.join(ROOT, 'scripts/kit/feiten.mjs');
+const FACTS = path.join(ROOT, 'scripts/kit/facts.mjs');
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -49,7 +49,7 @@ function endsAt(path: string, setup: { app?: boolean; merge?: string | null }, s
   return out.stdout;
 }
 
-describe('agent-samenvoegen/AC-13 feiten.mjs pad: who merges, template', () => {
+describe('agent-samenvoegen/AC-13 facts.mjs pad: who merges, template', () => {
   test('agent-samenvoegen/AC-13: template, src/web/x.tsx ends with , merge hoofdsessie', () => {
     const out = endsAt('src/web/x.tsx', {}, ', merge hoofdsessie');
 
@@ -67,7 +67,7 @@ describe('agent-samenvoegen/AC-13 feiten.mjs pad: who merges, template', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-13 feiten.mjs pad: who merges, app', () => {
+describe('agent-samenvoegen/AC-13 facts.mjs pad: who merges, app', () => {
   test('agent-samenvoegen/AC-13: app, docs/specs/x.md: merge hoofdsessie with the status line note', () => {
     endsAt('docs/specs/x.md', { app: true }, ', merge hoofdsessie (status line of a spec: eigenaar)');
   });
@@ -97,7 +97,7 @@ describe('agent-samenvoegen/AC-13 feiten.mjs pad: who merges, app', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-13 feiten.mjs pad: mode', () => {
+describe('agent-samenvoegen/AC-13 facts.mjs pad: mode', () => {
   test.each([
     ['template, merge missing', 'src/web/x.tsx', { merge: null }],
     ['template, merge is eigenaar', 'src/web/x.tsx', { merge: 'eigenaar' }],

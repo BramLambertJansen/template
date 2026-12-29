@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { selfLoadingPattern } from '../../rails/hooks/lib/zelfladend.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { selfLoadingPattern } from '../../rails/hooks/lib/self-loading.mjs';
 
 // Spec rolhek-vooraf AC-3 (ADR 0071 point 2): what git, Claude Code or pnpm loads by itself, the role gate checks
 // beforehand on every word of the command. `.git/**` is deny for every role; the other self-loading paths deny for a

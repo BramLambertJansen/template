@@ -253,7 +253,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `docs/nieuwe-app.md` (choose `APP_LANGUAGE`).
 - Tests that pin Dutch texts move in deel D1 with the reason in the PR (R-TEST-02): about 915 text selectors in 40 e2e
   specs and about 954 in 110 unit test files (heaviest `src/core/web/ui/wizard.test.tsx`,
-  `src/web/account-deel2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/eigen-account.test.ts` and
+  `src/web/account-part2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/own-account.test.ts` and
   `src/web/copy/errors.test.ts` pin spec texts and get an English and a Dutch variant.
 - Specs that quote UI text (the heading "Tekst letterlijk" in `beheeroverzichten`, and prose quotes of UI sentences in other
   specs): their texts become the Dutch set; the English text is added in the same PR as the set
@@ -272,7 +272,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - `relatieve-tijd` and `docs/ui-relative-time.md` name one fixed `nl-NL`; deel A makes that "the locale of the provider".
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx`, renders without a provider and compares with
   `uiTexts`, the same default set; that stays right in every language.
-- `pnpm check:catalogus` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
+- `pnpm check:catalog` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
   is an indexed lookup, so both sets always ship. Deel A: 3,0 kB more, `entry` from 175 to 178; deel B1 measures its own growth.
 - `check:language` baseline: goes down in deel B to D.
 - Plan `docs/english-conversion.md`, section "UI language".

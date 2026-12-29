@@ -1,10 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
-import { output } from '../../rails/hooks/lib/rolhek-uitvoer.mjs';
+import { output } from '../../rails/hooks/lib/role-gate-output.mjs';
 
 // Spec rolhek-dicht AC-4: with `onFailure: "block"` invalid output is a failure too. So every output form of the role
 // gate has exit code 0 or 2, and stdout empty or one JSON object with only the field names from the Claude Code docs
-// for PreToolUse. First the pure form (rails/hooks/lib/rolhek-uitvoer.mjs), then the real script as a process.
+// for PreToolUse. First the pure form (rails/hooks/lib/role-gate-output.mjs), then the real script as a process.
 const OUTSIDE = ['hookSpecificOutput'];
 // `updatedInput`: rolhek-dicht AC-4 and cloud-netwerkvorm AC-28, only next to an allow.
 const INSIDE = ['hookEventName', 'permissionDecision', 'permissionDecisionReason', 'additionalContext', 'updatedInput'];

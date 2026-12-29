@@ -173,7 +173,7 @@ Build PR (functional UI in the template, R-WORK-18), exactly these files:
 - user doc: `docs/ui-data-display.md` (section "CSV export": API, Excel format, formula neutralization, only
   loaded rows, formatting via `src/core/web/lib/format.ts`).
 
-Checks this touches: `pnpm check:catalogus`, `src/web/copy/woordenlijst.test.ts` (new texts), the existing
+Checks this touches: `pnpm check:catalog`, `src/web/copy/word-list.test.ts` (new texts), the existing
 index-to-example test, `check-docs` (AC traceability to tests) and `pnpm ui:check`. n/a: `check:migrations`,
 `check:secdef`, `test:db`/policies, `test/security/resources.ts` and permission tests — no table, route or permission.
 
@@ -198,7 +198,7 @@ row limit, automatic number or date formatting in `toCsv`, and adding exports to
 - E2e (`e2e/csv-export.spec.ts`, real local stack): Playwright download on `/design-system`, name and bytes, export
   before and after "Meer laden", `scanAxe` at 375 and 1280 px.
 - Catalogue (`csv-export-example.test.tsx`): barrel exports and the example inside `#example-data-table` (AC-11).
-- Process evidence (no AC): format, lint, typecheck, ratchet, `check:catalogus` and the existing tests unchanged and green.
+- Process evidence (no AC): format, lint, typecheck, ratchet, `check:catalog` and the existing tests unchanged and green.
 
 ## Data changes (with grants)
 

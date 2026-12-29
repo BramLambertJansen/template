@@ -227,7 +227,7 @@ arrival_order_failed() {
   exit 1
 }
 
-# gen-volgorde (spec template-update, AC-7): the build in order of arrival. scripts/kit/migratie-volgorde.mjs names
+# gen-volgorde (spec template-update, AC-7): the build in order of arrival. scripts/kit/migration-order.mjs names
 # per added migration one line `<naam> <nieuwe naam>`, as soon as there is one that is not later than the newest existing one (all
 # added ones, because production applies them after the existing ones in version order); those files
 # get the later version only in the copy ($RUNNER_INPUT_DIR), never in the worktree. The helper script is host code under
@@ -240,11 +240,11 @@ rename_arrival_order() {
   local LC_ALL=C # otherwise the character ranges [a-z] depend on the locale
   command -v node >/dev/null 2>&1 || arrival_order_failed "node is missing on the host"
   lines="$(env -i PATH="$PATH" HOME="$HOME" GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 \
-    node scripts/kit/migratie-volgorde.mjs)" || arrival_order_failed "scripts/kit/migratie-volgorde.mjs failed"
+    node scripts/kit/migration-order.mjs)" || arrival_order_failed "scripts/kit/migration-order.mjs failed"
   [[ -n "$lines" ]] || arrival_order_failed "no added migration that is older than an existing one"
   [[ -d "$dir" && ! -L "$dir" ]] || arrival_order_failed "db/migrations is missing in the input directory"
   while IFS= read -r line; do
-    [[ "$line" =~ $form ]] || arrival_order_failed "unexpected line from scripts/kit/migratie-volgorde.mjs"
+    [[ "$line" =~ $form ]] || arrival_order_failed "unexpected line from scripts/kit/migration-order.mjs"
     from="${BASH_REMATCH[1]}"
     to="${BASH_REMATCH[2]}"
     [[ -f "$dir/$from" && ! -L "$dir/$from" ]] || arrival_order_failed "$from is not a regular file in the input directory"

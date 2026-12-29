@@ -91,7 +91,7 @@ const KIT_ROUTES: Readonly<Record<string, RouteClass>> = {
   'DELETE /accounts/:id': { scope: 'admin' },
 };
 
-// The probe resource of the suite itself (public.security_probes, built from scripts/kit/templates/migratie.sql.tmpl plus
+// The probe resource of the suite itself (public.security_probes, built from scripts/kit/templates/migration.sql.tmpl plus
 // the field label, see fixtures.ts).
 const KIT_RESOURCES: Readonly<Record<string, ResourceRow>> = {
   security_probes: {

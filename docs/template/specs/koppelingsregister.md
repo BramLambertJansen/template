@@ -189,7 +189,7 @@ AC-16 to AC-24: an integration with `direction: ['read']`; a valid reading that 
 
 ## Also affects
 
-- Checks: `check:migrations`, `check:secdef`, `test:db` (pgTAP, `check-policies`, `db/tests/functies.sql`), `check:snapshot`
+- Checks: `check:migrations`, `check:secdef`, `test:db` (pgTAP, `check-policies`, `db/tests/functions.sql`), `check:snapshot`
   (`pnpm db:generate`); not `test/security/resources.ts` or permission tests (no route).
 - Code: `src/core/api/db/index.ts` (an extra export), `src/core/api/outbound/` (`create.ts`, outcome `DISABLED`),
   `src/core/api/http/create-app.ts` (option), `src/core/shared/limits.ts` (two limits, test equal to the CHECK),

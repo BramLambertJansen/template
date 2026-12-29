@@ -2,7 +2,7 @@
 // tools. Black box: `decide` with a stub context, because only the form counts.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
@@ -44,11 +44,11 @@ const eitherRepo = (read: (repo: string) => string) => [read('<template.reposito
 
 const SEARCH = eitherRepo((repo) => searchRead(repo, '<term>'));
 const VIEW = eitherRepo((repo) => viewRead(repo, '<n>'));
-const CREATE = ['pnpm issue:leerpunt create <title-file> <body-file>'];
-const COMMENT = ['pnpm issue:leerpunt comment <nr> <body-file>'];
-const UPDATE = ['pnpm issue:leerpunt update <nr> <title-file> <body-file>'];
-const DUPLICATE = ['pnpm issue:leerpunt close-duplicate <nr> <nr>'];
-const RESOLVED = ['pnpm issue:leerpunt close-resolved <nr> <reference>'];
+const CREATE = ['pnpm issue:lesson create <title-file> <body-file>'];
+const COMMENT = ['pnpm issue:lesson comment <nr> <body-file>'];
+const UPDATE = ['pnpm issue:lesson update <nr> <title-file> <body-file>'];
+const DUPLICATE = ['pnpm issue:lesson close-duplicate <nr> <nr>'];
+const RESOLVED = ['pnpm issue:lesson close-resolved <nr> <reference>'];
 
 /** `needs`: each group must be named by one reason, in any of its spellings. */
 interface Form {

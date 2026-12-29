@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec cloud-netwerkvorm/AC-10: `sessionStart` shows one Cloud line when the hook's environment has `CLAUDE_CODE_REMOTE=true`.
 // Chosen field in `deps`: `deps.env: Record<string, string | undefined>`, the environment of the hook process (the caller

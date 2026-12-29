@@ -44,7 +44,7 @@ n/a — no external call.
 
 ## Reuse and UX
 
-Reused: `plan()` and the classes, the repo file (spec shared-skills), the merge script of the app with its floor, `scripts/kit/basis.mjs`, the trial recipe. New is one module,
+Reused: `plan()` and the classes, the repo file (spec shared-skills), the merge script of the app with its floor, `scripts/kit/base.mjs`, the trial recipe. New is one module,
 `scripts/kit/starter-extensions.mjs`: the check on the reading line. No dependency, no command, no screen.
 
 **Extension**: `docs/app-skills/<name>.md` in an app, with the name of a kit skill or a kit agent. **Addition**: one level 2 heading in it with the text below it.

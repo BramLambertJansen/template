@@ -99,7 +99,7 @@ It does two things:
 
 A version of the kit ends in **60 to 99**; one of an app ends in 00 to 59. `dbmate new` and `pnpm new:resource` write the clock in UTC, and the seconds of a clock stop at 59.
 
-- It stays 14 digits, so `NAAM`, the order rule, `migratie-volgorde.mjs` and dbmate work as they are. dbmate 2.39.0 sorts it as text and reads no time in it: it ran `…103059`, `…103075`, `…103100` in that order.
+- It stays 14 digits, so `NAAM`, the order rule, `migration-order.mjs` and dbmate work as they are. dbmate 2.39.0 sorts it as text and reads no time in it: it ran `…103059`, `…103075`, `…103100` in that order.
 - The kit takes the timestamp of `dbmate new` and makes the last two digits 60, or one more than the highest that `db/migrations` already has from 60 up in that minute. That is later than the clock it came from, so "later than the newest" holds as before.
   The message works that number out. Advice given earlier in the same run counts as taken, in version order; after 99 comes 60 in the next minute of the clock (after `…105999` comes `…110060`), and there the same rule holds again.
 - The 24 existing versions all end below 60. The check judges only added migrations, so it needs no list of them; the test that reads the repository of the kit has the exact 24 (AC-34).
@@ -226,9 +226,9 @@ What the reader does not see, and what still catches it:
 - Existing tests: `test/rails/new-resource.test.ts`, "phase 2 follows the file plan", expects the newest version plus one. That fails as soon as the newest migration ends in 60, so its expected version follows the rule of AC-35 (reason in the PR).
 - A fragment in `docs/template-changelog.d/`, kind `added`: what is refused in an app, and that a migration already on `main` is not judged.
 - Not changed: the five always-loaded files of the starter (4 bytes left; the message and the skill carry the rule), `AGENTS.md`, `starter-overlays.mjs` and its overlays (they touch neither names nor versions), `.kit/floor.json`, `scripts/runner.sh`,
-  `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/templates/migratie.sql.tmpl`, `docs/roadmap.md`, and `docs/plans/backlog/split-inventory.md`, which is a frozen record; the list that counts is `.kit/starter.json`.
+  `scripts/kit/migration-order.mjs`, `scripts/kit/templates/migration.sql.tmpl`, `docs/roadmap.md`, and `docs/plans/backlog/split-inventory.md`, which is a frozen record; the list that counts is `.kit/starter.json`.
 - Shipped text and code name the template repository nowhere and point to no file that stays behind.
-- Checks: `check:migrations`, `check:new-resource` (its base is an app: `scripts/kit/draai-proef.mjs:67` puts `origin/main` on the commit after `app:init`, before the generator runs, so it needs no change; were that to change, the job itself is red), `check:budget` (a `Factory-growth:` line in the PR body). Unchanged: `check:secdef`, `check:snapshot`, `check:kit`, `test:db`, `test/security/app/resources.ts`, permissions.
+- Checks: `check:migrations`, `check:new-resource` (its base is an app: `scripts/kit/run-trial.mjs:67` puts `origin/main` on the commit after `app:init`, before the generator runs, so it needs no change; were that to change, the job itself is red), `check:budget` (a `Factory-growth:` line in the PR body). Unchanged: `check:secdef`, `check:snapshot`, `check:kit`, `test:db`, `test/security/app/resources.ts`, permissions.
 
 ## Out of scope
 

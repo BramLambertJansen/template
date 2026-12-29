@@ -47,10 +47,10 @@ frozen `hosts`): a later change of the input object or of `defs` does not change
 
 ### Facts section `koppelingen`
 
-In `codeSecties` (`scripts/kit/feiten-secties.mjs`) and in `VOLGORDE` after `foutcodes` (OV-6); the usage line of `feiten.mjs`
+In `codeSecties` (`scripts/kit/facts-sections.mjs`) and in `VOLGORDE` after `foutcodes` (OV-6); the usage line of `facts.mjs`
 names it. It imports `src/api/integrations/index.ts` (free of side effects, spec koppelingsregister) and
 `integrationTraitCatalog`, and passes both to the pure function `koppelingenOverzicht(defs, catalogus)` in
-`scripts/kit/feiten-tekst.mjs`. No env, database, network, TypeScript compiler or catalogue.
+`scripts/kit/facts-text.mjs`. No env, database, network, TypeScript compiler or catalogue.
 
 JSON: `{ register: 'src/api/integrations/index.ts', registered: [{ name, hosts, traits }], traits: [{ trait, list, built,
 missing }] }`. Text, with `heading` like `componenten`:
@@ -112,7 +112,7 @@ The six specs are links in the chapter of the golden path. No URL.
 
   Without an external service: "n/a — reason". Otherwise following the skill `new-integration` and the app ADR that names
   the partner. Classification: authorization, direction, cadence, sensitivity, cost and quotas, source of truth; every
-  value built according to `node scripts/kit/feiten.mjs koppelingen`. Per call:
+  value built according to `node scripts/kit/facts.mjs koppelingen`. Per call:
 
   | Method | Path template | Timeout | Retryable | Schema | Error code |
   |---|---|---|---|---|---|
@@ -122,7 +122,7 @@ The six specs are links in the chapter of the golden path. No URL.
   `## Koppeling met een externe dienst` before "Stappen" with the skill, the facts and per building block one line with a link (six specs,
   `pnpm integration:switch`). Growth ≤ 1 KB.
 - Closing checks in .claude/agents/architect.md (step 6, via the closing check of the skill `spec`) and reviewer.md (Spec review mode, blocking): for an integration every
-  trait is built according to `feiten.mjs koppelingen`, every call has the six fields, and only the app ADR names the partner;
+  trait is built according to `facts.mjs koppelingen`, every call has the six fields, and only the app ADR names the partner;
   a reference to `new-integration`.
 
 ## Integration
@@ -132,7 +132,7 @@ n/a — this spec builds the agent layer itself, not an integration.
 ## Copy the shape of
 
 - `.claude/skills/new-route/SKILL.md` — front matter, numbered steps.
-- `scripts/kit/feiten-secties.mjs` — section in `codeSecties` with a lazy import from `src/` and its own `kop`.
+- `scripts/kit/facts-sections.mjs` — section in `codeSecties` with a lazy import from `src/` and its own `kop`.
 - `test/scripts/facts-lazy.test.ts` — import trial with `registerHooks` in a child process.
 - `test/rails/security-review-skill.test.ts` — text checks on a skill.
 - `src/core/api/integrations/register.test.ts` — registry with a `def` helper.
@@ -145,7 +145,7 @@ n/a — no screen.
 
 "Catalogue" is `integrationTraitCatalog()`; "fixture registry" is `registerIntegrations` with two integrations on `127.0.0.1`.
 
-- **koppeling-agentlaag/AC-1** — On the empty template registry `feiten.mjs koppelingen` gives exit 0, the heading from "Text",
+- **koppeling-agentlaag/AC-1** — On the empty template registry `facts.mjs koppelingen` gives exit 0, the heading from "Text",
   `(none)` under `registered:` and six trait lines (`auth`, `direction`, `cadence`, `sensitivity`, `cost`, `source`) with
   `gebouwd` and `ontbreekt` equal to the catalogue; `--json` gives the same data.
   Test: `test/scripts/facts-integrations.test.ts`
@@ -159,9 +159,9 @@ n/a — no screen.
   registration, via `defs` (also `traits.direction`) or via the input object (also its `traits` and lists), does not change `defs`,
   `names` or the behaviour of `client`. Test: `src/core/api/integrations/register.test.ts`
 - **koppeling-agentlaag/AC-5** — With an import hook that refuses `pg`, `src/api/env.ts`, `src/core/api/db/index.ts`,
-  `typescript` and `catalogus.mjs`, and without `DATABASE_URL`, `AUTH_SECRET` and `APP_ENV`, `feiten.mjs koppelingen --json` gives
+  `typescript` and `catalog.mjs`, and without `DATABASE_URL`, `AUTH_SECRET` and `APP_ENV`, `facts.mjs koppelingen --json` gives
   exit 0 with the section. `src/core/api/env.ts` may load: the registry needs it (koppelingsregister/AC-11), and loading it reads no variable. Test: `test/scripts/facts-integrations.test.ts`
-- **koppeling-agentlaag/AC-6** — `feiten.mjs` without a section shows `## koppelingen` directly after `## foutcodes`; an unknown
+- **koppeling-agentlaag/AC-6** — `facts.mjs` without a section shows `## koppelingen` directly after `## foutcodes`; an unknown
   section names `koppelingen` in the list of choices. Test: `test/scripts/facts-integrations.test.ts`
 - **koppeling-agentlaag/AC-7** — The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to
   "Facts" in the repo file, and that heading of the template names `koppelingen`. Test: `test/rails/integration-agent-layer.test.ts`
@@ -177,14 +177,14 @@ n/a — no screen.
   Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-12** — The golden path has `## Koppeling met een externe dienst` with the skill and links to the
   six specs, and no longer the sentence "Het volledige hoofdstuk volgt". Test: `test/rails/integration-agent-layer.test.ts`
-- **koppeling-agentlaag/AC-13** — `architect.md` and `reviewer.md` each name `new-integration` and `feiten.mjs koppelingen`.
+- **koppeling-agentlaag/AC-13** — `architect.md` and `reviewer.md` each name `new-integration` and `facts.mjs koppelingen`.
   Test: `test/rails/integration-agent-layer.test.ts`
 
 ## Edge cases
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| The app's registry throws | `feiten.mjs koppelingen` and a bare `feiten.mjs` (Promise.all, as with `routes`) fail with the message of `registerIntegrations`; acceptable | — |
+| The app's registry throws | `facts.mjs koppelingen` and a bare `facts.mjs` (Promise.all, as with `routes`) fail with the message of `registerIntegrations`; acceptable | — |
 | A later build PR puts a value in `built` | that PR removes the stop line, otherwise AC-8 fails | — |
 | New value in `known` without `built` | AC-8 fails until the skill has a stop line | — |
 | Call with upload, streaming, non-JSON or too large a response | general stop rule: stop and report, no own `fetch` | — |
@@ -197,7 +197,7 @@ n/a — no screen.
   `src/core/api/integrations/**` are gate paths outside `KRITIEK`. No migration or deleted test. `.claude/**` and
   `scripts/**` (`voorReview`) are written by the main session. Owner merge: `docs/gouden-pad.md` is in `agentMerge.kritiek`.
 - Code: new `.claude/skills/new-integration/SKILL.md`; changed `src/core/api/integrations/register.ts`, `types.ts`,
-  `index.ts`, `scripts/kit/feiten-secties.mjs`, `feiten-tekst.mjs`, `feiten.mjs`, `scripts/kit/templates/spec.md.tmpl`,
+  `index.ts`, `scripts/kit/facts-sections.mjs`, `facts-text.mjs`, `facts.mjs`, `scripts/kit/templates/spec.md.tmpl`,
   `docs/specs/_template.md`, `.claude/agents/architect.md`, `reviewer.md`.
 - Tests: new `test/scripts/facts-integrations.test.ts` (AC-1, 2, 5, 6) and `test/rails/integration-agent-layer.test.ts` (AC-7 to
   13); only additions (R-TEST-02, reason: this spec) in `src/core/api/integrations/register.test.ts` (AC-3, 4),
@@ -205,7 +205,7 @@ n/a — no screen.
 - Checks: `pnpm test:unit`, `lint`, `typecheck`, `ratchet` (check-docs: paths between backticks in `.claude/**/*.md`, links).
   Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `check:snapshot`, `test/security/resources.ts`,
   permission tests (no route or permission).
-- Reading budget: `AGENTS.md` and `CLAUDE.md` nothing (89 %). `pnpm leespad`: nieuwe-feature (78 of 88 KB; architect.md and golden path)
+- Reading budget: `AGENTS.md` and `CLAUDE.md` nothing (89 %). `pnpm reading-path`: nieuwe-feature (78 of 88 KB; architect.md and golden path)
   and review (28.7 of 34 KB; reviewer.md) stay below the threshold; the skill is in no scenario; `koppelingen` appears in the
   agents only in prose, so the facts metrics do not grow.
 - Docs (R-WORK-15): `docs/README.md` a row to the skill; `CHANGELOG.md` under "Toegevoegd" with "Wat verandert voor een app";

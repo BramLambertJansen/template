@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installation of the toolchain in a cloud environment of Claude Code (README, Cloud): what scripts/bootstrap.sh does locally,
 # without the machine check (no local stack runs in the VM). The field "Setup script" of the environment holds not this
-# script but scripts/cloud-omgeving.sh: that starts in the directory above the clone and runs this script of every repo below it, so
+# script but scripts/cloud-environment.sh: that starts in the directory above the clone and runs this script of every repo below it, so
 # one environment for all repos from the template. By hand in a session: bash scripts/cloud-setup.sh.
 # Idempotent, holds nothing confidential. Network only via the default allowlist of the environment ("Trusted"): mise from github.com,
 # then what mise install and pnpm install fetch. mise.run is not on that allowlist, hence the release binary. If
@@ -15,7 +15,7 @@ PATH_VOOR="$PATH"
 cd "$(dirname "$0")/.."
 
 # System packages for the cage, only when they are missing (idempotent). Without root via sudo. Not fatal: the session starts
-# without them, and the cage itself reports that bubblewrap is missing (scripts/kit/kooi.mjs).
+# without them, and the cage itself reports that bubblewrap is missing (scripts/kit/cage.mjs).
 pakketten=()
 command -v bwrap >/dev/null || pakketten+=(bubblewrap)
 command -v socat >/dev/null || pakketten+=(socat)
@@ -114,7 +114,7 @@ terugval() {
   printf '✓ %s %s via fallback\n' "$tool" "$versie"
 }
 
-# Pre-check from scripts/kit/toolchain.mjs, the same one feiten.mjs runs at the start of every session.
+# Pre-check from scripts/kit/toolchain.mjs, the same one facts.mjs runs at the start of every session.
 CONTROLE="const { toolchainProblemIn } = await import('./scripts/kit/toolchain.mjs'); "
 CONTROLE+="const probleem = toolchainProblemIn(process.cwd()); "
 CONTROLE+="if (probleem !== null) { console.error(probleem); process.exit(1); } "
@@ -199,7 +199,7 @@ schrijf_regel "$HOME/.bashrc" && bashrc=1
 
 # One installation path for pnpm (spec pnpm-sandbox-installatie): the module puts the store lock of pnpm 12 in its own
 # directory (ADR 0110) and classifies an error itself (network or not, with the line about Trusted), so without the network wrapper.
-mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud
+mise exec -- node scripts/kit/pnpm-install.mjs --modus setup --cloud
 # lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds); the hooks come only from here.
 mise exec -- pnpm exec lefthook install
 # Evidence: the same pre-check as every session (exact Node and pnpm version, node_modules), now right at setup.

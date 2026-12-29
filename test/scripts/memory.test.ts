@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { memoryTight, highLoad, tightAndLoaded, vitestWorkers, littleMemory } from '../../scripts/kit/geheugen.mjs';
+import { memoryTight, highLoad, tightAndLoaded, vitestWorkers, littleMemory } from '../../scripts/kit/memory.mjs';
 import { expectNegativeTable } from '../support/negative-table';
 
 const GIB = 1024 ** 3;

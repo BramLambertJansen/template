@@ -126,7 +126,7 @@ export function createApp(repo: string): void {
   for (const name of ['scripts/check-snapshot.sh', 'scripts/db-generate.sh', 'scripts/kit/schema-from-ci.mjs'])
     write(repo, name, readFileSync(path.join(ROOT, 'starter', name), 'utf8'));
   writeExec(repo, 'scripts/runner.sh', RUNNER);
-  write(repo, 'scripts/kit/migratie-volgorde.mjs', ARRIVAL);
+  write(repo, 'scripts/kit/migration-order.mjs', ARRIVAL);
   write(repo, 'db/migrations/20260101000000_init.sql', 'create table public.notes (kleur text);\n');
   write(repo, 'db/ids.json', '{ "notes": "NoteId" }\n');
   write(repo, 'db/init/roles.sql', 'create role app_user;\n');

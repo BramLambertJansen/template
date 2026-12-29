@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { GIT_ENV } from '../support/git-env.ts';
 
-// Spec minimum-route/AC-8 and AC-9: `feiten.mjs route` in this repo (writes nothing) and in a real temporary repository
+// Spec minimum-route/AC-8 and AC-9: `facts.mjs route` in this repo (writes nothing) and in a real temporary repository
 // with a copy of the kit, the path table and the floor list.
 const REPO = path.join(import.meta.dirname, '../..');
 // git's own exec directory holds `git` and no pnpm.
@@ -74,7 +74,7 @@ function ownRepo(): string {
 }
 
 function facts(cwd: string, ...args: string[]) {
-  const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', ...args], {
+  const result = spawnSync(process.execPath, ['scripts/kit/facts.mjs', ...args], {
     cwd,
     encoding: 'utf8',
     env: { ...process.env, ...GIT_ENV, PATH: GIT_ONLY, CLAUDECODE: undefined, CLAUDE_CODE_REMOTE: undefined },
@@ -84,7 +84,7 @@ function facts(cwd: string, ...args: string[]) {
 
 const lines = (...all: string[]) => `${all.join('\n')}\n`;
 
-describe('minimum-route/AC-8: feiten.mjs route', () => {
+describe('minimum-route/AC-8: facts.mjs route', () => {
   test('minimum-route/AC-8: the example output, verbatim, without pnpm on the PATH', () => {
     const run = facts(REPO, 'route', 'CLAUDE.md');
 
@@ -157,7 +157,7 @@ describe('minimum-route/AC-8: feiten.mjs route', () => {
 
     const path = facts(REPO, 'pad', 'route');
     expect(path.stdout).toContain('route: schrijven vrij (standaard), besluit eigenaar (standaard)');
-    const routes = spawnSync('node', ['scripts/kit/feiten.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
+    const routes = spawnSync('node', ['scripts/kit/facts.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
     expect(routes.status).toBe(0);
     expect(routes.stdout).not.toContain('minimum route');
   });

@@ -35,7 +35,7 @@ function fixture(): string {
   // An added migration that is older than the existing ones: only then does gen-volgorde run (check-snapshot.sh).
   write(
     dir,
-    'scripts/kit/migratie-volgorde.mjs',
+    'scripts/kit/migration-order.mjs',
     "process.stdout.write('20261008000000_vroeg.sql 20261009000001_vroeg.sql\\n');\n",
   );
   write(dir, 'package.json', '{}');

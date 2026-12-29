@@ -33,7 +33,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/early-tests.mjs`: `changedPaths()` and the way it starts as a CLI.
-- `scripts/kit/basis.mjs`: `vergelijkingsbasis()`, the comparison base.
+- `scripts/kit/base.mjs`: `vergelijkingsbasis()`, the comparison base.
 - `.github/workflows/ci.yml`: the pairs `gate-slow-part` and `gate-slow`, `new-resource-part` and `new-resource`.
 - `test/rails/ci-scan.test.ts`: running a `run` block of the workflow in the cage.
 
@@ -43,9 +43,9 @@ n/a — no external service.
 - The classifier prints one line and writes the same line to the job summary, verbatim:
   - `docs-lane: docs (<n> changed files, all documents)`
   - `docs-lane: full (<reason>)`, with as reason `not a pull request`, `no changed files`,
-    `no base: …` (the message of `basis.mjs`) or `<path> is not a docs-only change`, the first such path.
+    `no base: …` (the message of `base.mjs`) or `<path> is not a docs-only change`, the first such path.
   A path is printed with `JSON.stringify`, so a line break in a file name cannot start a workflow command. Without a message
-  from `basis.mjs` (a first commit) the reason is `no base: the first commit has nothing to compare with`.
+  from `base.mjs` (a first commit) the reason is `no base: the first commit has nothing to compare with`.
 - The summarising jobs `gate-slow` and `image` print in the docs lane `::notice title=<check>::not run: docs-only PR (docs-lane)`.
 - Focus order and keyboard: n/a, no UI.
 

@@ -33,7 +33,7 @@ n/a — no external service.
 
 - `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, and on main the first parent of HEAD (lesson
   #809); `baseOnleesbaar` for the text with `git fetch origin main`.
-- `scripts/kit/leesbudget.mjs` — `basisVan` (already shared with `scripts/kit/ac-dekking.mjs` and `scripts/kit/check-docs.mjs`) and `zonderBasis`.
+- `scripts/kit/reading-budget.mjs` — `basisVan` (already shared with `scripts/kit/ac-coverage.mjs` and `scripts/kit/check-docs.mjs`) and `zonderBasis`.
 - `scripts/kit/check-roadmap.mjs` (withdrawn) — `existsSync` filter on `git ls-files -z`.
 
 ## Reuse and UX
@@ -57,7 +57,7 @@ one line of explanation). Texts:
 
 ## Ontwerp
 
-New module `scripts/kit/basis.mjs` with `vergelijkingsbasis(root, base = 'refs/remotes/origin/main')`. Result:
+New module `scripts/kit/base.mjs` with `vergelijkingsbasis(root, base = 'refs/remotes/origin/main')`. Result:
 `{ basis: string | null, opMain: boolean, fout: string | null }`.
 
 | State | `basis` | `opMain` | `fout` |
@@ -74,9 +74,9 @@ New module `scripts/kit/basis.mjs` with `vergelijkingsbasis(root, base = 'refs/r
 dirty worktree keeps local work on a fresh branch (no commit yet) comparable with HEAD; without that row the previous
 merge on main would be counted and a fixture with one commit would compare with nothing.
 
-Users: `ac-toets.mjs`, `schaduw.mjs` (`schaduw-register`), `leesbudget.mjs` (`basisVan`, `zonderBasis`, so also the
-shrink check, `ac-dekking.mjs` and, in `check-docs.mjs`, fragment and changelog retention and the AC coverage), `onderdrukkingen.mjs`,
-`check-roadmap.mjs` and `check-migrations.mjs` (also via `migratie-volgorde.mjs`). None of those files still calls
+Users: `ac-check.mjs`, `schaduw.mjs` (`schaduw-register`), `reading-budget.mjs` (`basisVan`, `zonderBasis`, so also the
+shrink check, `ac-coverage.mjs` and, in `check-docs.mjs`, fragment and changelog retention and the AC coverage), `suppressions.mjs`,
+`check-roadmap.mjs` and `check-migrations.mjs` (also via `migration-order.mjs`). None of those files still calls
 `git merge-base` itself. Without a base the "let op" lines and the difference between local and CI disappear: `acToetsUitGit` and
 `registerViolations` no longer get `inCi`/`ci`, `acToetsMeldingen` is removed and `zonderBasis` gives only a
 violation. `onderdrukkingenUitGit` keeps `inCi` only for an invalid `eslint-suppressions.json` on the base
@@ -85,7 +85,7 @@ base. `GITHUB_ACTIONS` keeps determining the prefix `::error::` of `check:roadma
 
 `check-migrations` compares the rules for changed and deleted migrations and the order against `basis` (so on main
 HEAD^1, so that a commit on main is also checked afterwards for changed migrations); name shape and duplicate version
-also run with `basis: null` without `fout` (template-update/AC-5). `migratie-volgorde.mjs` follows `opMain` from the table: with an
+also run with `basis: null` without `fout` (template-update/AC-5). `migration-order.mjs` follows `opMain` from the table: with an
 uncommitted migration on a fresh branch it proposes a rename instead of "op main niet te hernoemen".
 
 `check-docs.mjs` reads the tracked files with `git ls-files -z` (split on `\0`). A path that is in the index but not on
@@ -117,10 +117,10 @@ disk drops out of the list for all rules and gives the strict violation from Reu
   AC without `Toets:`, then `ac-toets` is red for that AC; without such a change in the last commit, green (the case of
   the roadmap went with it, ADR 0134). So on main the diff
   gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-base.test.ts`
-- **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-toets.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
+- **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-check.mjs`, `reading-budget.mjs`, `suppressions.mjs`,
   `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
   `['merge-base'`), and each one that compares against the base
-  imports `vergelijkingsbasis` (directly or via `basisVan` from `leesbudget.mjs`). Test: `test/rails/gate-base.test.ts`
+  imports `vergelijkingsbasis` (directly or via `basisVan` from `reading-budget.mjs`). Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-8** — Given a tracked file `docs/café.md` and a tracked document that links to it
   (a Markdown link with that path), when `docsViolations` runs (default `core.quotePath`), then no dead link and no missing path
   for `docs/café.md`. Test: `test/rails/check-docs-index.test.ts`
@@ -165,9 +165,9 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 
 ## Also affects
 
-`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/leesbudget.mjs`,
-`scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs` (withdrawn),
-`scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
+`scripts/kit/base.mjs` (new), `scripts/kit/ac-check.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/reading-budget.mjs`,
+`scripts/kit/ac-coverage.mjs`, `scripts/kit/suppressions.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs` (withdrawn),
+`scripts/kit/check-migrations.mjs`, `scripts/kit/migration-order.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
 "let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
 `test/scripts/ratchet-modules-loose.test.ts` (the new module), the existing tests of the revised ACs (among others
 `test/rails/ac-check.test.ts` with `acToetsMeldingen`, `test/rails/reading-budget.test.ts`, `test/rails/shrink-on-norms.test.ts`,
@@ -179,7 +179,7 @@ revised ACs, `docs/operations/agent-doorloop.md` (without `origin/main` the ratc
 ## Out of scope
 
 `format:check` and `format` in `package.json` (owner path, decision PR): prettier already fails there with the path in the message.
-`leespad.mjs`, `reviewpakket.mjs` and `check-core.mjs`: measurement or their own base argument, not a
+`reading-path.mjs`, `review-package.mjs` and `check-core.mjs`: measurement or their own base argument, not a
 gate of this kind. `check-docs-drift.mjs`: only a warning (exit 0) with its own merge-base. An invalid
 `eslint-suppressions.json` on the base (onderdrukkingen-ratchet/AC-3) keeps its behaviour.
 

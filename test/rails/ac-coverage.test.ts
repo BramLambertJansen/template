@@ -7,18 +7,18 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { acIds, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations, wholeWord, SPEC_FILE, TEST_FILE } from '../../scripts/kit/check-docs.mjs';
-import { readerSections, specs } from '../../scripts/kit/feiten-secties.mjs';
-import { acItems } from '../../scripts/kit/ac-toets.mjs';
-import { acItem, acTextViolations } from '../../scripts/kit/ac-tekst.mjs';
+import { readerSections, specs } from '../../scripts/kit/facts-sections.mjs';
+import { acItems } from '../../scripts/kit/ac-check.mjs';
+import { acItem, acTextViolations } from '../../scripts/kit/ac-text.mjs';
 import { bucketCompare } from '../../scripts/kit/invariance-markdown.mjs';
 import { isEnglish } from '../../scripts/kit/language-detector.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the pure AC coverage of
-// `rails/hooks/lib/ac-dekking.mjs` and what check:docs (rule 6 id recognition, rule 7 `:vorm`, rule 14 dead path) and
+// `rails/hooks/lib/ac-coverage.mjs` and what check:docs (rule 6 id recognition, rule 7 `:vorm`, rule 14 dead path) and
 // `feiten specs` read from it. AC-5, AC-6 (rewritten), AC-16, AC-17, AC-22, AC-23, AC-25 and AC-30 to AC-32. The cases
 // against the merge base are in test/rails/ac-coverage-base.test.ts.
 //
-// The API the tests pin (rails/hooks/lib/ac-dekking.mjs, pure: no fs, no git):
+// The API the tests pin (rails/hooks/lib/ac-coverage.mjs, pure: no fs, no git):
 //   ownerStatus(text)                  `status: gebouwd…` (any comment) → 'goedgekeurd'; else status; none → undefined
 //   builtLine(text)                    the literal status line if it starts with `status: gebouwd`, else null
 //   coverageOfSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[] }
@@ -26,7 +26,7 @@ import { isEnglish } from '../../scripts/kit/language-detector.mjs';
 // The module takes over TESTBESTAND, SPEC_FILE and wholeWord from scripts/kit/check-docs.mjs (which re-exports
 // them).
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const MODULE = path.join(ROOT, 'rails/hooks/lib/ac-dekking.mjs');
+const MODULE = path.join(ROOT, 'rails/hooks/lib/ac-coverage.mjs');
 
 interface Boom {
   files: readonly string[];
@@ -46,9 +46,9 @@ interface AcCoverageModule {
   acCoverage: (boom: Boom) => Map<string, Coverage>;
 }
 
-/** Loads rails/hooks/lib/ac-dekking.mjs; a missing module or function is a failed assertion, not an import error. */
+/** Loads rails/hooks/lib/ac-coverage.mjs; a missing module or function is a failed assertion, not an import error. */
 async function load(): Promise<AcCoverageModule> {
-  expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs does not exist: the developer builds it (ADR 0104)').toBe(
+  expect(existsSync(MODULE), 'rails/hooks/lib/ac-coverage.mjs does not exist: the developer builds it (ADR 0104)').toBe(
     true,
   );
   const mod = unsafeCast<Record<string, unknown>>(
@@ -56,7 +56,7 @@ async function load(): Promise<AcCoverageModule> {
     'dynamic import; the shape is in AcCoverageModule',
   );
   for (const name of ['ownerStatus', 'builtLine', 'coverageOfSpec', 'acCoverage'])
-    expect(typeof mod[name], `ac-dekking.mjs does not export ${name}`).toBe('function');
+    expect(typeof mod[name], `ac-coverage.mjs does not export ${name}`).toBe('function');
   return unsafeCast<AcCoverageModule>(mod, 'shape checked above');
 }
 
@@ -97,9 +97,9 @@ const specPath = (name: string) => `docs/template/specs/${name}.md`;
 
 // --- shared parts ----------------------------------------------------------------------------------------------------
 
-describe('rails/hooks/lib/ac-dekking.mjs: pure and shared with check-docs', () => {
+describe('rails/hooks/lib/ac-coverage.mjs: pure and shared with check-docs', () => {
   test('gebouwd-zonder-nummer/AC-16: the module imports nothing from node:fs, node:child_process or scripts/kit', () => {
-    expect(existsSync(MODULE), 'rails/hooks/lib/ac-dekking.mjs does not exist').toBe(true);
+    expect(existsSync(MODULE), 'rails/hooks/lib/ac-coverage.mjs does not exist').toBe(true);
     const source = readFileSync(MODULE, 'utf8');
     const specs = [...source.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g)].map(
       (hit) => hit[1] ?? '',
@@ -687,7 +687,7 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
     const text = specText('goedgekeurd', 'app-thema', [ac('app-thema', 5), acRaw('app-thema', 'AC-5b')]);
     const e2e =
       "test('app-thema/AC-5b: with --density-control 2rem and --density-focus-ring 1px Button is 44 px high', async () => {});\n";
-    const coverage = coverageOfSpec({ file, text }, boom({ [file]: text, 'e2e/app-thema.spec.ts': e2e }));
+    const coverage = coverageOfSpec({ file, text }, boom({ [file]: text, 'e2e/app-theme.spec.ts': e2e }));
     expect(coverage.living).toStrictEqual(['AC-5', 'AC-5b']);
     expect(coverage.built).toStrictEqual(['AC-5b']);
   });

@@ -11,7 +11,7 @@ Route: ultra (`.github/**`). Source: `docs/roadmap.md`, ST-14 point 4; candidate
 
 The four blocks below, which `.github/workflows/ci.yml` now repeats word for word, stand there once, while the jobs, their names, the required checks and what each job runs stay exactly the same.
 
-- Four blocks: toolchain (`jdx/mise-action` with `install_args: node pnpm`, 5 times), store path (`id: pnpm-store`, 5), store cache (`actions/cache`, 5), cage script (bubblewrap, AppArmor, `kooi.mjs --proef`, 3).
+- Four blocks: toolchain (`jdx/mise-action` with `install_args: node pnpm`, 5 times), store path (`id: pnpm-store`, 5), store cache (`actions/cache`, 5), cage script (bubblewrap, AppArmor, `cage.mjs --proef`, 3).
 - The first use, in `gate-fast-part`, holds the anchor and the comment. The three steps are anchored whole: `- &node-pnpm`, `- &pnpm-store`, `- &pnpm-cache`, each alone on its line with the step below it, because on the same line as a key YAML gives the anchor to the key. Later uses are `- *<name>`.
 - Of the cage only the script is shared, `run: &cage |` and `run: *cage`, because `early-tests` has its own `if`. Never an anchor for `permissions`, `env`, `if` or secrets, and no merge key (`<<`): GitHub does not support it.
 

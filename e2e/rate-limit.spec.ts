@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import { createInvitedAccount, mailCount } from './support/rate-limit.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { RATE_LIMITS } from '../src/shared/limits.ts';

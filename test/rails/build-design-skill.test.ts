@@ -23,7 +23,7 @@ import {
 const ROOT = path.join(import.meta.dirname, '../..');
 const SELF = 'test/rails/build-design-skill.test.ts';
 const DESIGN_TEMPLATE = 'docs/ontwerp/_template.md';
-const MEASURE = 'scripts/kit/ontwerp-meten.mjs';
+const MEASURE = 'scripts/kit/measure-design.mjs';
 const REVIEW_SKILL = '.claude/skills/security-review/SKILL.md';
 const INVALID_NAME = "Invalid --naam: only lower case letters, digits and '-'.";
 // `ontwerp-overnemen` is an old name only as a skill: the spec of that name and its ids stay.
@@ -84,7 +84,7 @@ function templateProblems(text: string): string[] {
       .startsWith('docs/template/'),
   );
   return [
-    ...(text.includes('feiten.mjs') ? ['feiten.mjs'] : []),
+    ...(text.includes('facts.mjs') ? ['facts.mjs'] : []),
     ...intoTemplate.map((target) => `link into docs/template/: ${target}`),
     ...[...text.matchAll(/\bR-[A-Z]+-\d+/g)].map(([id]) => `rule id ${id}`),
   ];
@@ -201,9 +201,9 @@ describe('build-skills', () => {
   });
 
   test('build-skills/AC-15: the mapping template names nothing that an app does not have', () => {
-    const bad = 'Run `node scripts/kit/feiten.mjs tokens` (R-UI-04), [s](../template/specs/x.md).';
+    const bad = 'Run `node scripts/kit/facts.mjs tokens` (R-UI-04), [s](../template/specs/x.md).';
     expect(templateProblems(bad)).toStrictEqual([
-      'feiten.mjs',
+      'facts.mjs',
       'link into docs/template/: ../template/specs/x.md',
       'rule id R-UI-04',
     ]);

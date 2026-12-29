@@ -6,8 +6,8 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { isPinned } from '../../rails/hooks/lib/runner-authority.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import {
@@ -46,7 +46,7 @@ interface Call {
 function verdictOf(cwd: string, command: string, { agent = '', projectDir, remote = false }: Call) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir ?? undefined);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {

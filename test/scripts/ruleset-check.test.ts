@@ -24,13 +24,13 @@ import {
   type GhFunction,
 } from './helpers/gh-stub.ts';
 
-// Tests for scripts/kit/ruleset-controle.mjs (spec nieuwe-app-script, build step 2, AC-19), written before the build.
+// Tests for scripts/kit/ruleset-check.mjs (spec nieuwe-app-script, build step 2, AC-19), written before the build.
 // The module is a read-only check with an injected `gh`; the expected ruleset is the payload that
 // `scripts/github-ruleset.sh` really writes (via the helper), not a copy. The module is loaded dynamically: if it is
 // missing, the tests fail on an assertion with a clear message instead of on an import error.
-const MODULE = path.join(ROOT, 'scripts/kit/ruleset-controle.mjs');
+const MODULE = path.join(ROOT, 'scripts/kit/ruleset-check.mjs');
 const MIST =
-  'scripts/kit/ruleset-controle.mjs does not exist: the developer builds it (spec nieuwe-app-script, build step 2)';
+  'scripts/kit/ruleset-check.mjs does not exist: the developer builds it (spec nieuwe-app-script, build step 2)';
 const REPO = 'a/b';
 const ID = String(RULESET_ID);
 const LIST_PATH = `repos/${REPO}/rulesets`;

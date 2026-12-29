@@ -46,7 +46,7 @@ A script that writes in the repo: the next item.
 **2.** Directly after it, and directly before the item that starts with "The Bash sandbox cannot write", comes one new item:
 
 ```text
-- Change the content of a repo file with Edit or Write, or with the existing command that generates it (a kit command, `pnpm` for the lockfile). The role gate does not see what your own script writes, so its question, refusal or notice never comes. For one mechanical change over many files the main session may use its own script in `$TMPDIR` on files from `git ls-files` in the repo root, never on a file where Edit asks or is refused: a path with `altijdVragen`, outside the template also `voorReview` (`node scripts/kit/feiten.mjs pad <path>`, one path per call, spelled as there), a path in an `Edit` rule of `.claude/settings.json` (a name without a folder counts in every folder), and among others ADRs, specs, migrations, generated files, `test/rails/fixtures/**`, `test/setup/**`, `.env*`, `.git/**` and `.claude/**`. The script removes or skips no test. Then read `git diff HEAD` and name the script, the gate paths and the changed tests in the PR. In doubt: Edit.
+- Change the content of a repo file with Edit or Write, or with the existing command that generates it (a kit command, `pnpm` for the lockfile). The role gate does not see what your own script writes, so its question, refusal or notice never comes. For one mechanical change over many files the main session may use its own script in `$TMPDIR` on files from `git ls-files` in the repo root, never on a file where Edit asks or is refused: a path with `altijdVragen`, outside the template also `voorReview` (`node scripts/kit/facts.mjs pad <path>`, one path per call, spelled as there), a path in an `Edit` rule of `.claude/settings.json` (a name without a folder counts in every folder), and among others ADRs, specs, migrations, generated files, `test/rails/fixtures/**`, `test/setup/**`, `.env*`, `.git/**` and `.claude/**`. The script removes or skips no test. Then read `git diff HEAD` and name the script, the gate paths and the changed tests in the PR. In doubt: Edit.
 ```
 
 The item states the principle (never where Edit asks or is refused) and then examples: "among others" keeps it true when the role gate gets another refusal. ADRs and specs are out as a whole, because some status changes in them are refused. Deleting, moving and restoring are no change of content: `git mv`, `git rm` and `git checkout … -- <path>` stay as the docs prescribe them. `sed -i` keeps its own question (`ask` in `.claude/settings.json`).
@@ -54,18 +54,18 @@ The item states the principle (never where Edit asks or is refused) and then exa
 ## Copy the shape of
 
 - `test/rails/sharper-reviewer.test.ts` — reading one item from one section of an instruction file, and `decide` with `loadConfig`.
-- `test/scripts/facts-path-merge.test.ts` — `feiten.mjs pad` in a temporary folder, so that the command and `decide` read the same `.claude/gates.json`.
+- `test/scripts/facts-path-merge.test.ts` — `facts.mjs pad` in a temporary folder, so that the command and `decide` read the same `.claude/gates.json`.
 
 ## Reuse and UX
 
-n/a — no UI. Reused: `decide` and `loadConfig` from `rails/hooks/lib/rolhek.mjs`, `inTemplate` from `scripts/kit/template-release.mjs`.
+n/a — no UI. Reused: `decide` and `loadConfig` from `rails/hooks/lib/role-gate.mjs`, `inTemplate` from `scripts/kit/template-release.mjs`.
 
 ## Acceptance criteria
 
 "Edit" is `decide` with an Edit by the main session (no `agent_type`) and the `.claude/gates.json` of this repo. "Asks" is a reason in `ask` and none in `deny`; "refused" is a reason in `deny`.
 
 - **writing-repo-files/AC-1** — In "Sandbox and role gate" the item stands exactly once, between the item "Text for a commit or PR via" and the item "The Bash sandbox cannot write", with the literal text above; the item before it ends with "A script that writes in the repo: the next item." Test: `test/docs/writing-repo-files.test.ts`
-- **writing-repo-files/AC-2** — The levels that the item names are the ones where Edit asks. Given `.claude/gates.json`, `rails/hooks/lib/rolhek.mjs`, `CLAUDE.md`, `docs/nieuwe-app.md` and `src/web/main.tsx`, then Edit asks in maintenance mode exactly when `node scripts/kit/feiten.mjs pad <path>` prints a level that the item names without "outside the template", and outside maintenance mode exactly when it prints any level that the item names; where it does not ask, it is not refused either. Test: `test/docs/writing-repo-files.test.ts`
+- **writing-repo-files/AC-2** — The levels that the item names are the ones where Edit asks. Given `.claude/gates.json`, `rails/hooks/lib/role-gate.mjs`, `CLAUDE.md`, `docs/nieuwe-app.md` and `src/web/main.tsx`, then Edit asks in maintenance mode exactly when `node scripts/kit/facts.mjs pad <path>` prints a level that the item names without "outside the template", and outside maintenance mode exactly when it prints any level that the item names; where it does not ask, it is not refused either. Test: `test/docs/writing-repo-files.test.ts`
 - **writing-repo-files/AC-3** — The examples that the level does not show are true: with maintenance mode on, Edit asks on an existing file under `test/rails/fixtures/` and under `test/setup/`, and is refused on a generated file, on a committed migration, on an ADR that goes from accepted back to proposed, on a spec that goes from withdrawn back to approved, and on a file in `.git/**`; the item names each of these groups. Each group is its own test case. Test: `test/docs/writing-repo-files.test.ts`
 - **writing-repo-files/AC-4** — The settings are a second source that `pad` does not show: `permissions.ask` in `.claude/settings.json` holds `Edit(package.json)` and `permissions.deny` holds `Edit(.env)` and `Edit(.env.*)`, while `pad` prints `vrij` for `starter/package.json` and `.env`; the item names an `Edit` rule of that file, `.env*` and `.claude/**`. Test: `test/docs/writing-repo-files.test.ts`
 
@@ -78,15 +78,15 @@ n/a — no UI. Reused: `decide` and `loadConfig` from `rails/hooks/lib/rolhek.mj
 | A path under `.claude/` | out as a whole: Claude Code can ask there by itself, and the sandbox cannot write part of it | n/a |
 | A file that git ignores, or that a script would create | not touched: the script takes its files from `git ls-files`, because `git diff` does not show the others | n/a |
 | A kit command writes an `altijdVragen` path (`node scripts/kit/codeowners.mjs --schrijf`, `pnpm` for `pnpm-lock.yaml`) | allowed as now: the limit is on your own script | n/a |
-| `./` or an absolute path in `feiten.mjs pad` | it prints `vrij (standaard)` for every path, so the item says to spell the path as `git ls-files` in the repo root does | n/a |
-| Two paths in one call of `feiten.mjs pad` | it prints only the first and says nothing about the second, so the item says one path per call | n/a |
-| `feiten.mjs route` instead of `pad` | not usable here: with an ultra reason it leaves out the `voorReview` line | n/a |
+| `./` or an absolute path in `facts.mjs pad` | it prints `vrij (standaard)` for every path, so the item says to spell the path as `git ls-files` in the repo root does | n/a |
+| Two paths in one call of `facts.mjs pad` | it prints only the first and says nothing about the second, so the item says one path per call | n/a |
+| `facts.mjs route` instead of `pad` | not usable here: with an ultra reason it leaves out the `voorReview` line | n/a |
 | A clone of the template with another origin | maintenance mode is off, so Edit asks on `voorReview` too: it counts as outside the template | n/a |
 | The tests in an app | they stop at once with `inTemplate`: the text of `CLAUDE.md` is then the app's | n/a |
 
 ## Also affects
 
-- `CLAUDE.md` gets one line more: 35 of at most 50 (`check-docs`). It is on the path of every session, so `pnpm leespad` reports about 1 KB of growth for `nieuwe-feature` and `lichte-fix` (a measurement, never red).
+- `CLAUDE.md` gets one line more: 35 of at most 50 (`check-docs`). It is on the path of every session, so `pnpm reading-path` reports about 1 KB of growth for `nieuwe-feature` and `lichte-fix` (a measurement, never red).
 - Existing tests that read `CLAUDE.md`: found with `git grep -n -F -e 'CLAUDE.md' -- test`; none holds one of the two items, so none changes.
 - A fragment `docs/template-changelog.d/claude-project-thread-28d2t1.md`, kind `changed`.
 - Living specs: none. Searched `CLAUDE.md`, `TMPDIR` and `own script` in `docs/template/specs`. R-ROLE-10 already accepts that the role gate does not see an interpreter or an own script; it does not change.

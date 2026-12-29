@@ -38,7 +38,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/leerpunt.mjs` — `METING`/`metingFout`: a regex for the shape, one error per line, its own field in `Regel`;
+- `scripts/kit/lesson.mjs` — `METING`/`metingFout`: a regex for the shape, one error per line, its own field in `Regel`;
   the normalisation of `onderbouwingFouten` (`- `, `* `, `1. `, `**`) for the labels in the scenario block
 - `test/rails/learning-loop-revised.test.ts` — structure test on skill and PR template (line shape, headings), no whole sentences
 
@@ -130,8 +130,8 @@ n/a — no external service.
 
 ## Also affects
 
-- Protected (`feiten.mjs pad`):
-  - `scripts/kit/leerpunt.mjs` (voorReview);
+- Protected (`facts.mjs pad`):
+  - `scripts/kit/lesson.mjs` (voorReview);
   - `.github/pull_request_template.md` (altijdVragen; decision besluit-pr);
   - `.claude/skills/opleveren/SKILL.md` (withdrawn) (voorReview; written only with Edit by the main session with the owner's approval,
     because the sandbox cannot);

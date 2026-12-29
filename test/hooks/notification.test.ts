@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { messageCommand } from '../../rails/hooks/lib/melding.mjs';
+import { messageCommand } from '../../rails/hooks/lib/notification.mjs';
 import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Developer convenience 2: a desktop notification when Claude waits for you (Notification hook). Under WSL via
@@ -32,12 +32,12 @@ describe('messageCommand', () => {
     expect(command?.args.slice(0, 3)).toStrictEqual(['-NoProfile', '-NonInteractive', '-Command']);
     expect(command?.args).toHaveLength(4);
     const script = command?.args[3] ?? '';
-    expect(script).toContain('$env:KIT_MELDING_TITEL');
-    expect(script).toContain('$env:KIT_MELDING_TEKST');
+    expect(script).toContain('$env:KIT_NOTIFY_TITLE');
+    expect(script).toContain('$env:KIT_NOTIFY_TEXT');
     expect(command?.env).toStrictEqual({
-      KIT_MELDING_TITEL: 'Permission',
-      KIT_MELDING_TEKST: 'May I run pnpm?',
-      WSLENV: 'KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w',
+      KIT_NOTIFY_TITLE: 'Permission',
+      KIT_NOTIFY_TEXT: 'May I run pnpm?',
+      WSLENV: 'KIT_NOTIFY_TITLE/w:KIT_NOTIFY_TEXT/w',
     });
   });
 
@@ -50,15 +50,15 @@ describe('messageCommand', () => {
     expect(hostile?.args).toStrictEqual(plain?.args);
     expect(hostile?.args.join(' ')).not.toContain('Remove-Item');
     expect(hostile?.args.join(' ')).not.toContain('calc');
-    expect(hostile?.env['KIT_MELDING_TITEL']).toBe(title);
-    expect(hostile?.env['KIT_MELDING_TEKST']).toBe(text);
+    expect(hostile?.env['KIT_NOTIFY_TITLE']).toBe(title);
+    expect(hostile?.env['KIT_NOTIFY_TEXT']).toBe(text);
   });
 
   test('WSL: an existing WSLENV stays and gets the two variables appended', () => {
     const command = messageCommand({}, env({ WSL_INTEROP: '/run/WSL/1_interop', WSLENV: 'FOO/p' }));
 
     expect(command?.command).toBe('powershell.exe');
-    expect(command?.env['WSLENV']).toBe('FOO/p:KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w');
+    expect(command?.env['WSLENV']).toBe('FOO/p:KIT_NOTIFY_TITLE/w:KIT_NOTIFY_TEXT/w');
   });
 
   test('WSL goes before notify-send', () => {
@@ -103,8 +103,8 @@ describe('messageCommand', () => {
     const wsl = messageCommand(lang, env({ WSL_DISTRO_NAME: 'Ubuntu' }));
 
     expect(linux?.args.slice(2)).toStrictEqual(['t'.repeat(200), 'm'.repeat(200)]);
-    expect(wsl?.env['KIT_MELDING_TITEL']).toBe('t'.repeat(200));
-    expect(wsl?.env['KIT_MELDING_TEKST']).toBe('m'.repeat(200));
+    expect(wsl?.env['KIT_NOTIFY_TITLE']).toBe('t'.repeat(200));
+    expect(wsl?.env['KIT_NOTIFY_TEXT']).toBe('m'.repeat(200));
   });
 
   test('an empty WSL variable does not count as WSL; without notify-send no notification', () => {

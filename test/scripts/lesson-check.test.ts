@@ -8,7 +8,7 @@ import {
   readTemplate,
   closingVerdict,
   checkBody,
-} from '../../scripts/kit/leerpunt.mjs';
+} from '../../scripts/kit/lesson.mjs';
 import {
   LABEL_INCOMPLETE,
   LABEL_WITHOUT_EVIDENCE,
@@ -16,7 +16,7 @@ import {
   maintenanceRepo,
   stepsFor,
   toCheck,
-} from '../../scripts/kit/leerpunt-check.mjs';
+} from '../../scripts/kit/lesson-check.mjs';
 
 // Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5 and AC-6).
 const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));

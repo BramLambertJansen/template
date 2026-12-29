@@ -151,7 +151,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 - **Existing components:** `Table`, `AsyncView`, `PageHeader`, `Field`, `Input` (`type="search"`), `Select`, `Button`, `Notice`.
   **New in the kit (OV-2):** `ListToolbar` in `src/core/web/ui` — layout block with a search field, zero or more `Select` filters, sorting and "Filters wissen";
-  stacks vertically at 375 px; on `/design-system` and in `check:catalogus`. Plus `useListSearch(route)` in `src/core/web/lib` (reading and updating
+  stacks vertically at 375 px; on `/design-system` and in `check:catalog`. Plus `useListSearch(route)` in `src/core/web/lib` (reading and updating
   the search params; search field with 300 ms debounce and `replace: true`, filters and sorting as a new history step).
 - **States per screen:** loading (first time, via `AsyncView`); empty without search or filters ("Nog geen accounts."); empty with search or filters
   (own text plus button "Filters wissen"); error via `AsyncView`; stale: on a new search the previous rows stay
@@ -176,18 +176,18 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 - **lijstpagina/AC-1** — Given an admin on `/admin/accounts`, when they type "gebruiker", then after 300 ms `?q=gebruiker` is in the URL (without
   a new history step) and the table shows only accounts with "gebruiker" in name or email address.
-  Test: `e2e/lijstpagina.spec.ts`
+  Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-2** — Given filter Rol "Beheerder" and Status "Actief", when the page reloads or the URL opens in a new tab, then
-  the same filters are selected and the same rows are visible. Test: `e2e/lijstpagina.spec.ts`
+  the same filters are selected and the same rows are visible. Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-3** — Given sorting "Naam A–Z" and more than 25 accounts, when they choose "Meer laden", then the rows follow the sorting without
   duplicate or missing rows. Test: `test/api/accounts-sort.int.test.ts`
 - **lijstpagina/AC-4** — Given a filtered list, when they use the browser's Back button, then the previous filter or the previous sorting is restored.
-  Test: `e2e/lijstpagina.spec.ts`
+  Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-5** — Given a search without matches and sorting "Naam A–Z", then they see "Geen accounts gevonden. …" and "Filters
   wissen"; after a click the URL contains only `sort=name-asc` and the full list is shown in that sorting.
-  Test: `e2e/lijstpagina.spec.ts`
+  Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-6** — Given a URL with `?sort=onzin&role=koning`, when they open it, then they see the list with the default values and without an error message;
-  the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/lijstpagina.spec.ts`
+  the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-7** — Given a cursor that belongs to `newest`, when someone sends it to the API with `sort=name-asc`, then `VALIDATION`.
   Test: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-8** — Given `pnpm new:resource notities`, then the generated list has search and sorting in the search params, everything compiles and `check:new-resource` passes.
@@ -322,7 +322,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   gate path); `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`; generator `contract.ts.tmpl`, `route.ts.tmpl`, `spec.md.tmpl` (gate paths)
   with `check:new-resource`; `docs/gouden-pad.md`, `CHANGELOG.md`. No migration, route or permission.
 - `src/core/shared/cursor.ts`: the comment says "cursor in the URL"; that becomes "cursor only in the TanStack Query query" (OV-1).
-- List query helpers (#662), per path with the level from `feiten.mjs pad`:
+- List query helpers (#662), per path with the level from `facts.mjs pad`:
   - `src/core/api/route/list-query.ts` (new) and `src/core/api/route/list-query.test.ts`: write `gate` (`src/core/**`), owner decides. The
     developer writes the code with the message "name it in the PR", the tester writes the test (R-WORK-10).
   - `eslint.config.js` (rail `lijstquery` in `ruleNames` and a `restrict(...)` block): write `voorReview`, owner decides. Only the
@@ -344,7 +344,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   (the comparisons with `sort`), the keys of `copy.accounts.sorts` in `src/web/copy/ui.ts` (only the keys; the label text stays, UI text is
   a separate track), the values in `src/web/features/design-system/page-examples.tsx`, the existing tests that name a sort value
   (`src/shared/contracts/accounts*.test.ts`, `src/core/api/account/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
-  `test/api/accounts-sort.int.test.ts`, `e2e/lijstpagina.spec.ts`, `e2e/lijstpagina-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
+  `test/api/accounts-sort.int.test.ts`, `e2e/list-page.spec.ts`, `e2e/list-page-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
   A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change, and English
   since later PRs (items under "API contracts" in `docs/english-conversion.md`): the filters and the fields of
   `accountItem` and `inviteInput`; `FILE_SORTS` in `src/shared/contracts/files.ts`, the sortings of the generator

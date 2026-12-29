@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Decision of the owner (2026-11-12): the check AFTERWARDS on effect ("rolhek-effect") goes; the check BEFOREHAND
 // (`decide`, PreToolUse) and the write access per role stay. This file holds what stays, per role.

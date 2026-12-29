@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { acItem, acTextViolations, DUTCH_EXEMPTION } from '../../scripts/kit/ac-tekst.mjs';
+import { acItem, acTextViolations, DUTCH_EXEMPTION } from '../../scripts/kit/ac-text.mjs';
 import { isDutch, isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 

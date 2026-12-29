@@ -14,9 +14,9 @@ const KIT_ONLY: [string, RegExp, [string, ...string[]]][] = [
   ['the ratchet', /ratchet/i, ['pnpm ratchet', 'Ratchet']],
   ['a template ADR number', /\bADR \d{4}\b/, ['ADR 0046', '(ADR 0104)']],
   ['framework.md', /framework(\.md|\s§)/i, ['docs/framework.md', 'framework §8']],
-  ['feiten.mjs', /feiten/, ['node scripts/kit/feiten.mjs koppelingen']],
+  ['facts.mjs', /feiten/, ['node scripts/kit/facts.mjs koppelingen']],
   ['check-docs', /check-docs/, ['`check-docs` checks the path']],
-  ['scripts/kit', /scripts\/kit/, ['node scripts/kit/feiten.mjs']],
+  ['scripts/kit', /scripts\/kit/, ['node scripts/kit/facts.mjs']],
   ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)', '(spec ac-toets, AC-7)']],
 ];
 

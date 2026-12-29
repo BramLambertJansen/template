@@ -73,7 +73,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   other than "nee" names a number. The number of rows on rung 6 is in the ratchet baseline: an increase is a gate change
   (R-CI-02).
 - **An app finishes itself.** If something does not fit on rungs 1 to 3, the app builds rung 4 or higher in its own
-  `src/web/ui/` and does not wait for the template. A lesson to the template (`node scripts/kit/leerpunt.mjs`) only when the
+  `src/web/ui/` and does not wait for the template. A lesson to the template (`node scripts/kit/lesson.mjs`) only when the
   need is generic: a second app would need the same. The column "Generiek" records that weighing.
 - **Supplied design.** Designs come in as an export in `designs/` (no integration with a design tool). The agent
   works the design out as far as possible; everything that recurs in more than one place becomes a token, a variant, a component
@@ -97,14 +97,14 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   | First screen of a new kind | "Dit is het eerste scherm van de soort '{soort}'. Heb je een voorbeeld van hoe zo'n scherm eruit moet zien, of zal ik de stijl van de rest van de app volgen?" |
   | Proposal for rung 5 or 6 | "Voor '{onderdeel}' volstaat geen bestaand component. Voorstel: {voorstel}. Lagere treden die ik heb geprobeerd: {treden en waarom niet}. Akkoord?" |
 
-- **Existing parts**: the skill `adopt-design`, `docs/ontwerp/_template.md`, `scripts/kit/ontwerp-meten.mjs`,
-  `scripts/kit/leerpunt.mjs`, `node scripts/kit/feiten.mjs tokens componenten`. New: the register, `stijl.md` and the check.
+- **Existing parts**: the skill `adopt-design`, `docs/ontwerp/_template.md`, `scripts/kit/measure-design.mjs`,
+  `scripts/kit/lesson.mjs`, `node scripts/kit/facts.mjs tokens componenten`. New: the register, `stijl.md` and the check.
 - **States, focus and keyboard**: no screen; this spec supplies a way of working, documents and a check.
 
 ## Copy the shape of
 
-- `scripts/kit/check-koppelingsvorm.mjs` — a check that enforces a fixed form per part and names the file.
-- `scripts/kit/catalogus.mjs` — find the exports of `src/web/ui` via the source, not with a regex (R-CODE-01).
+- `scripts/kit/check-integration-form.mjs` — a check that enforces a fixed form per part and names the file.
+- `scripts/kit/catalog.mjs` — find the exports of `src/web/ui` via the source, not with a regex (R-CODE-01).
 - `scripts/kit/ratchet.mjs` — a count that may not rise without a gate change.
 - `docs/ontwerp/_template.md` — the mapping document that gets two extra sections.
 - `test/rails/catalog.test.ts` — table tests with failing fixtures for a check on the kit.
@@ -152,7 +152,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   who decides per rung. `docs/gouden-pad.md`, `docs/ui-ux-patterns.md`, `docs/nieuwe-app.md` (the opening assignment names
   the offer of the style PR).
 - The spec ontwerp-overnemen: the mapping document gets two sections via a spec change.
-- Reading load of the agent: `pnpm leespad` shows the growth in the PR (skill `opleveren`, step 8).
+- Reading load of the agent: `pnpm reading-path` shows the growth in the PR (skill `opleveren`, step 8).
 
 ## Out of scope
 
@@ -165,7 +165,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 
 - Table tests for `check:stijl` with failing fixtures per rule (R-PRIN-04), and the template itself as the passing case.
 - Structure tests on the skill and the template files.
-- The table of `pnpm meting --pr-tabel --branch <naam>` and `pnpm leespad` in the PR; the first app that uses the ladder
+- The table of `pnpm metrics --pr-tabel --branch <naam>` and `pnpm reading-path` in the PR; the first app that uses the ladder
   supplies the practical result as a lesson.
 - `pnpm gate:fast` and `pnpm ratchet` green; result in the PR.
 

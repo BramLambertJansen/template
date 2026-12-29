@@ -17,7 +17,7 @@ import {
   type MenuItem,
 } from '#web/ui/index.ts';
 import { useBuildInfo } from './queries.ts';
-import { shellChoice, showsBuildInfo, exampleNav } from './schil-voorbeeld.ts';
+import { shellChoice, showsBuildInfo, exampleNav } from './shell-example.ts';
 
 function useMenuItems(): MenuItem[] {
   const logout = useLogout();

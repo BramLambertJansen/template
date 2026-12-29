@@ -51,7 +51,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   A PR that changes that workflow file runs its own version under `pull_request`; only the diff guard (which then sets
   the verdict `agent-merge` to no) and the owner review catch that
 - `test/rails/lesson-template.test.ts` — reads the template rule-based without a YAML dependency; the new body parser reuses that reader
-- `scripts/kit/kooi.mjs` — if the script runs outside CI (an agent or pre-push), both evidence runs go through `inKooi`
+- `scripts/kit/cage.mjs` — if the script runs outside CI (an agent or pre-push), both evidence runs go through `inKooi`
   (R-TOOL-03: a worktree is no boundary). In CI the throwaway runner is the boundary, as for every test from a PR; the
   base copy lives in its own temporary folder
 
@@ -141,7 +141,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 - **leerlus-bewijs/AC-10** — Spec `leerlus.md` gets `status: gebouwd # #312`; the ST-09 protocol counts "opgepakt" as
   closed with closing evidence or obsolete (ADR 0078 point 6). Test: `test/rails/lesson-template.test.ts`
 Revised 2026-12-23 ([issue-leerpunt](issue-leerpunt.md), ADR 0120 point 8): the `gh issue` forms and the MCP issue tools of
-AC-11, AC-12 and AC-14 to AC-19 are refused for every role; the same actions run as `pnpm issue:leerpunt`, and the allow rules
+AC-11, AC-12 and AC-14 to AC-19 are refused for every role; the same actions run as `pnpm issue:lesson`, and the allow rules
 of AC-12 are gone.
 
 - **leerlus-bewijs/AC-11** — Changed by ADR 0109 (AC-16): `gh issue close <nr>` may also have exactly one `--reason
@@ -221,7 +221,7 @@ of AC-12 are gone.
   <template.repository> *)` from AC-12 covers the form `gh issue close --repo <repo> <nr> --reason completed`; `.claude/settings.json`
   does not change and keeps exactly four `gh issue` rules. The test gets a row that records this for this form, next to the
   row for `--duplicate-of`. Test: `test/rails/lesson-update-settings.test.ts`
-- **leerlus-bewijs/AC-20** — Issue check (ADR 0109 Consequences, OV-5). An own branch in `scripts/kit/leerpunt-check.mjs`, which
+- **leerlus-bewijs/AC-20** — Issue check (ADR 0109 Consequences, OV-5). An own branch in `scripts/kit/lesson-check.mjs`, which
   only runs with `issue.state_reason` `completed` and after `sluitOordeel`; AC-6 and AC-13 stay unchanged, except for the author filter (AC-22). The branch reads
   the current comments and looks for a comment matching `opgelost:` case-insensitively with leading whitespace allowed
   (like `DUPLICAAT`), from an owner account (AC-22; was: `author_association` OWNER, MEMBER or COLLABORATOR). After `opgelost:` follows a
@@ -285,26 +285,26 @@ of AC-12 are gone.
 
 ## Also affects
 
-- AC-22 (owner accounts): `.claude/gates.json` (key `leerpunt.accounts`), `scripts/kit/leerpunt-check.mjs`,
-  `scripts/kit/leerpunt.mjs` (`sluitOordeel`), `scripts/kit/check-docs.mjs` (form of the key). Existing tests that change
+- AC-22 (owner accounts): `.claude/gates.json` (key `leerpunt.accounts`), `scripts/kit/lesson-check.mjs`,
+  `scripts/kit/lesson.mjs` (`sluitOordeel`), `scripts/kit/check-docs.mjs` (form of the key). Existing tests that change
   along because the author now counts by id instead of by `author_association` (R-TEST-02, reason in the PR):
   `test/scripts/lesson-check.test.ts`, `test/scripts/lesson-duplicate.test.ts`, `test/scripts/lesson-resolved.test.ts`;
   a row in which a COLLABORATOR counted flips or gets an id from the list.
-- New: `scripts/kit/leerpunt-bewijs.mjs` (withdrawn), `scripts/kit/leerpunt-check.mjs` (shared template reader), job in
+- New: `scripts/kit/leerpunt-bewijs.mjs` (withdrawn), `scripts/kit/lesson-check.mjs` (shared template reader), job in
   own workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
 - Changed: `.claude/skills/opleveren/SKILL.md` (withdrawn), `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
   R-WORK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` and
   `scripts/kit/pr-merge.mjs` (AC-4), `docs/template/specs/leerlus.md`, `docs/nieuwe-app.md` (ruleset list) and
   `test/scripts/github-ruleset.test.ts`: `leerpunt-bewijs` added, and the job of `leerpunt.yml` (on `issues`, not a PR check) as
   an exception to "every workflow job is in requiredChecks"; that changes an existing test, with the reason in the build PR.
-- AC-11 to AC-15 (ADR 0101): `rails/hooks/lib/rolhek.mjs`, `.claude/settings.json`, `scripts/kit/leerpunt-check.mjs`,
+- AC-11 to AC-15 (ADR 0101): `rails/hooks/lib/role-gate.mjs`, `.claude/settings.json`, `scripts/kit/lesson-check.mjs`,
   `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, `AGENTS.md`, `docs/nieuwe-app.md`. AC-11 changes the behaviour
   that `docs/template/specs/leerlus.md` AC-7 and `test/hooks/role-gate-lesson.test.ts` (the row "voor de hoofdsessie verandert
   niets" for comment, edit, close and the other write actions) record: that existing test changes along, with the reason in the PR
   (R-TEST-02), and leerlus/AC-7 refers to AC-11. For the same reason `test/hooks/role-gate-label.test.ts` (an edit
   without a label now tests with `--repo`) and `test/rails/deliver-skill-text.test.ts` change (leerlus-bewijs/AC-8: the MCP tool does more than
   creating only).
-- AC-16 to AC-21 (ADR 0109): `rails/hooks/lib/rolhek.mjs`, `scripts/kit/leerpunt-check.mjs`,
+- AC-16 to AC-21 (ADR 0109): `rails/hooks/lib/role-gate.mjs`, `scripts/kit/lesson-check.mjs`,
   `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, `AGENTS.md`; not `.claude/settings.json` (AC-19). AC-21
   changes the AGENTS.md check of AC-15 in `test/rails/lesson-update-docs.test.ts` (the expectation `/duplicaat/i` on the
   AGENTS line): it changes along, with the reason in the PR (R-TEST-02). AC-16 changes the row `close: -r` (`-r completed`) in

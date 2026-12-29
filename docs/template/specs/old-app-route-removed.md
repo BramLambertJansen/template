@@ -18,14 +18,14 @@ An app starts only from a release of the starter. Everything that only served an
 
 | Part | What happens | PR |
 |---|---|---|
-| Trial copy of `check:new-resource` (`draai-proef.mjs`, `proef-kopie.mjs`, `check-new-resource.mjs`) | **Moves first**: from a renamed clone to the assembled starter. The name, the three parts and the job in CI stay | 1 |
-| `repo-instellingen --controleer`: the only code that compares the live ruleset and settings with what we want | **Moves first**: PR 2 copies its texts and helpers into `scripts/kit/ruleset-controle.mjs`, with a command line. The old half works until PR 3 removes it | 2, 3 |
+| Trial copy of `check:new-resource` (`run-trial.mjs`, `trial-copy-core.mjs`, `check-new-resource.mjs`) | **Moves first**: from a renamed clone to the assembled starter. The name, the three parts and the job in CI stay | 1 |
+| `repo-instellingen --controleer`: the only code that compares the live ruleset and settings with what we want | **Moves first**: PR 2 copies its texts and helpers into `scripts/kit/ruleset-check.mjs`, with a command line. The old half works until PR 3 removes it | 2, 3 |
 | `docs/operations/template-app.md` | Goes, after its parts have moved: see the next table | 2, 3 |
-| `koppel` and `repo-instellingen` in `nieuwe-app.mjs` | Goes. The settings of a new app are in `docs/nieuwe-app.md` already, with `gh` | 3 |
+| `koppel` and `repo-instellingen` in `new-app.mjs` | Goes. The settings of a new app are in `docs/nieuwe-app.md` already, with `gh` | 3 |
 | `template-status.mjs`, `pnpm template:status` | Goes. An app has `kit:update` and `.kit/release-notes.md`. The template half goes too: `docs/operations/kit-release.md` has the tag step, `starter:release` reads the tag from GitHub, and the waiting fragments are the files in `docs/template-changelog.d/` | 4 |
 | `app-init.mjs`, `pnpm app:init`; in `check-docs.mjs` the import of `APP_STUB` | Goes. The fixed text moves to `check-docs.mjs` and the comparison stays: every session loads `docs/app.md` and `docs/**` lands without the owner, `check-docs.mjs` does not (found by the security review, 28 December 2026). That the file exists when `CLAUDE.md` imports it stays checked too | 5 |
-| `preflight`, `poorten` and `db-bewijs` in `nieuwe-app.mjs`; `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` | Stay: the start from the starter uses them | – |
-| `scripts/github-ruleset.sh`, `ruleset-controle.mjs`, `doctor.sh`, `bootstrap.sh` | Stay: the template itself uses them (R-REPO-02) | – |
+| `preflight`, `poorten` and `db-bewijs` in `new-app.mjs`; `START-NIEUWE-APP.md`, `docs/nieuwe-app.md` | Stay: the start from the starter uses them | – |
+| `scripts/github-ruleset.sh`, `ruleset-check.mjs`, `doctor.sh`, `bootstrap.sh` | Stay: the template itself uses them (R-REPO-02) | – |
 | `docs/app-naslag.md` | Stays: `README.md` and `docs/nieuwe-app.md` link to it. Only its section on the app's own agent instructions goes | 5 |
 | `template-release.mjs`, `docs/template-changelog.md` and its fragments, check-docs rule 19 | Stay: `starter-release-notes.mjs` and `starter:release` read them | – |
 | `new-resource.mjs` and its templates, `trial-copy.mjs` | Stay: the first ships in the starter, the second serves the skill trials | – |
@@ -39,7 +39,7 @@ An app starts only from a release of the starter. Everything that only served an
 | 6.2, writing the settings | Dropped; the list of settings goes to `docs/app-naslag.md` (PR 2) |
 | 6.2, ruleset with the list of required checks, and the check after it | `docs/app-naslag.md` (PR 2) |
 | 6.2, who merges | Dropped: R-REPO-01 and `docs/operations/agent-doorloop.md` say it. Only the sentence on `leerpunt.accounts` stands nowhere else: a fork sets the id and the login of its owner. It goes with the fork sentence to `docs/app-naslag.md` (PR 2) |
-| 6.2, what the API refuses | In the texts per finding of `ruleset-controle.mjs` (PR 2) |
+| 6.2, what the API refuses | In the texts per finding of `ruleset-check.mjs` (PR 2) |
 | Update, steps 1 to 9 | Dropped: `kit:update` replaces them |
 | Update, step 10 (when the ruleset changes) | `docs/app-naslag.md` (PR 2) |
 | Red checks: an own migration in `check:migrations`, all `check:snapshot` rows, the paragraph on rows that the comparison does not see, and from "Fout → oorzaak" the row on `permission denied for database` | `docs/operations/testuitvoering.md`, new section "A red check on a migration" (PR 3), without the words on a template update; the row on names of the kit says what holds in the template and what in an app |
@@ -48,7 +48,7 @@ An app starts only from a release of the starter. Everything that only served an
 
 `scripts/check-snapshot.sh` sends the reader to two places in `docs/nieuwe-app.md`: "Een template-update binnenhalen" and the error table. Both stay and get a link to the new section, so the shell text, its cut in `starter-overlays.mjs` and the tests on both do not change.
 
-**What the trial no longer proves.** That generated code passes `ratchet`, `check:schillen` and the other checks that only the template has. The starter does not ship them, so no app meets them. In return the trial now runs the checks an app does have. The cage tests run as before: the job already installs the cage.
+**What the trial no longer proves.** That generated code passes `ratchet`, `check:shells` and the other checks that only the template has. The starter does not ship them, so no app meets them. In return the trial now runs the checks an app does have. The cage tests run as before: the job already installs the cage.
 
 Out of scope: `rails/hooks/**`, `starter/hooks/**`, existing files in `test/hooks/**`, `src/core/**` except the comment in `template-version.ts`, and the text of the starter except one comment in `starter/github/CODEOWNERS`.
 
@@ -64,7 +64,7 @@ n/a — no API route. Exit codes: 0 green, 1 a finding or failure, 2 wrong usage
 
 - `test/scripts/starter-generator.test.ts` — assembling with `assemble(root, { trial: true })` and running the generator there.
 - `test/scripts/trial-base-fixture.ts` — the small source repo; it gets a small `.kit/starter.json` and `starter/`. See `test/scripts/starter-assemble.test.ts` for the smallest manifest that assembles.
-- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` also keeps to `node:` modules (nieuwe-app-script/AC-19) and reads `requiredChecks` with its own helpers: `test/scripts/field-module.test.ts` forbids a second `veld`.
+- `scripts/kit/new-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-check.mjs` also keeps to `node:` modules (nieuwe-app-script/AC-19) and reads `requiredChecks` with its own helpers: `test/scripts/field-module.test.ts` forbids a second `veld`.
 
 ## Acceptance criteria
 
@@ -83,7 +83,7 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 
 **PR 2, the check of the ruleset**
 
-- **old-app-route-removed/AC-8** — Given a `gh` stub whose ruleset and settings are right, when `node scripts/kit/ruleset-controle.mjs` runs, then it prints the two green lines under "Texts" and ends with exit 0. Every `gh` call goes to github.com, whatever `GH_HOST` says. Test: `test/scripts/ruleset-check-cli.test.ts`
+- **old-app-route-removed/AC-8** — Given a `gh` stub whose ruleset and settings are right, when `node scripts/kit/ruleset-check.mjs` runs, then it prints the two green lines under "Texts" and ends with exit 0. Every `gh` call goes to github.com, whatever `GH_HOST` says. Test: `test/scripts/ruleset-check-cli.test.ts`
 - **old-app-route-removed/AC-9** — Given one deviation per finding code, also several at once, then each finding gives a line `✗ <code>: <what>` with a line `→ <repair>` below it, and the exit code is 1. The ruleset and the settings are both always checked. Test: `test/scripts/ruleset-check-cli.test.ts`
 - **old-app-route-removed/AC-10** — The repository comes from `remote.origin.url`. Given an origin that is no GitHub repository (another host, or an owner or name with other characters than GitHub allows), or a `.claude/decisions.json` without a filled `requiredChecks`, then exit 1 with the text under "Texts" and no `gh` call. Given any argument, then exit 2 with the usage line and no `gh` call. Test: `test/scripts/ruleset-check-cli.test.ts`
 - **old-app-route-removed/AC-11** — In every case of AC-8 and AC-9 each `gh` call is `api <endpoint>`, without a method, field or input flag. Test: `test/scripts/ruleset-check-cli.test.ts`
@@ -108,21 +108,21 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 4. Run `genereer` as it is, then the scripts of AC-5 with `script()`. The cleanup, the signals, `--bewaar`, the clean git environment and "never `pnpm`" stay as in een-proefkopie/AC-7 and AC-8.
 5. In `ci.yml` only comments change: "app:init" becomes "the assembled starter". `fetch-depth: 0` stays (ci-in-delen/AC-6), and so does the docs-only lane.
 
-Tried on 27 December 2026 in a scratch folder: the starter assembles, `new:resource` runs in it with a linked `node_modules`, and `check:layers`, `check:secdef`, `check:migrations`, `check:catalogus`, `format:check`, `typecheck`, `lint`, `build` and `test:unit` (423 files) are green after it.
+Tried on 27 December 2026 in a scratch folder: the starter assembles, `new:resource` runs in it with a linked `node_modules`, and `check:layers`, `check:secdef`, `check:migrations`, `check:catalog`, `format:check`, `typecheck`, `lint`, `build` and `test:unit` (423 files) are green after it.
 
 ### Texts
 
-**`ruleset-controle.mjs`** (PR 2). The texts per finding are those of `BEVINDING_TEKST`. Where a repair names `docs/nieuwe-app.md`, it names `docs/app-naslag.md`. The repair for a setting becomes `the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")`, and the one for an unreadable answer `check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner`.
+**`ruleset-check.mjs`** (PR 2). The texts per finding are those of `BEVINDING_TEKST`. Where a repair names `docs/nieuwe-app.md`, it names `docs/app-naslag.md`. The repair for a setting becomes `the owner sets it on GitHub (docs/app-naslag.md, "Ruleset and repo settings")`, and the one for an unreadable answer `check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner`.
 
 ```text
 ✓ ruleset: ruleset main of <owner>/<repo> equal to scripts/github-ruleset.sh
 ✓ settings: repo settings of <owner>/<repo> equal to docs/app-naslag.md
 ✗ ruleset-controle: origin is no GitHub repository
 ✗ ruleset-controle: .claude/decisions.json: requiredChecks is missing or empty
-Usage: node scripts/kit/ruleset-controle.mjs
+Usage: node scripts/kit/ruleset-check.mjs
 ```
 
-**`docs/app-naslag.md`, new section "Ruleset and repo settings"** (PR 2): the paragraph "Ruleset on `main` (owner step)" with its list; the owner's command `scripts/github-ruleset.sh BramLambertJansen/template`; the check above; the settings it compares; that an added check goes into the ruleset after the landing, and a removed one before it; and the sentences on a fork: `template.repository`, `leerpunt.accounts`, `pnpm issue:leerpunt`, ADR 0101.
+**`docs/app-naslag.md`, new section "Ruleset and repo settings"** (PR 2): the paragraph "Ruleset on `main` (owner step)" with its list; the owner's command `scripts/github-ruleset.sh BramLambertJansen/template`; the check above; the settings it compares; that an added check goes into the ruleset after the landing, and a removed one before it; and the sentences on a fork: `template.repository`, `leerpunt.accounts`, `pnpm issue:lesson`, ADR 0101.
 
 **`docs/framework.md`** (`kit:update` without `pnpm`, because the template has no such script and `check-docs` checks that):
 
@@ -157,7 +157,7 @@ A withdrawn criterion gets `Withdrawn by ADR 0133 (<reason>). Was: …` in the P
 | 2 | – | leerlus-bewijs/AC-15 (the page) | `github-ruleset.test.ts` and `lesson-update-docs.test.ts` read the new place. `ruleset-check.test.ts` keeps all its titles: two are in `.kit/floor.json` |
 | 3 | nieuwe-app-script/AC-3, AC-4, AC-9, AC-10 | nieuwe-app-script/AC-1, AC-2, AC-5, AC-15 (without the two subcommands) | Delete `nieuwe-app-koppel` and `nieuwe-app-repo-instellingen`. Change `nieuwe-app`, `new-app-kit.ts`, `nieuwe-app-script-docs`, `new-app-from-starter`, `workflow-push-docs` (step 8 goes; ADR 0093 and section 4.1 hold it), `leerpunt-sjabloon` and `expand-cli`: its comparison with the word table becomes "every word pair in the script is in the table", because the table does not change (OV-2) |
 | 4 | template-release/AC-4, AC-6 to AC-9; toolchain-bewaking/AC-11 | – | Delete `template-status` and `template-status-vooraf`. Change `template-release-kit.ts`, `expand-kit` and `expand-config` |
-| 5 | app-agentregels/AC-1, AC-2, AC-4; release-versie/AC-4, AC-5; template-repo/AC-9; english-part-tests-retired/AC-21 | app-agentregels/AC-3 (without the skeleton); github-front/AC-10 (only the README of the template) | In `new-app.test.ts` the case "the slug rule equals that of app-init" goes, with the comment above `SLUG` in `nieuwe-app.mjs`; the case before it guards the rule with fixed valid and invalid slugs. Delete `app-init`, `app-init-changelog`, `app-init-template`, `template-repo-app-init`, `app-agentregels-init`, `app-agentregels-merge` and their helper `app-agentregels-kit.ts`. Change `template-release` (two cases of an unreadable `gates.json` come over from `template-status`), `check-docs-app-agentregels`, `check-docs-changelog-fragment`, `github-front`, `nieuwe-app-script-docs` (the removed reference section may not come back), `language-detector` (two README headings that only `app-init.mjs` read), `expand-kit`, `expand-cli` and `expand-config` |
+| 5 | app-agentregels/AC-1, AC-2, AC-4; release-versie/AC-4, AC-5; template-repo/AC-9; english-part-tests-retired/AC-21 | app-agentregels/AC-3 (without the skeleton); github-front/AC-10 (only the README of the template) | In `new-app.test.ts` the case "the slug rule equals that of app-init" goes, with the comment above `SLUG` in `new-app.mjs`; the case before it guards the rule with fixed valid and invalid slugs. Delete `app-init`, `app-init-changelog`, `app-init-template`, `template-repo-app-init`, `app-agentregels-init`, `app-agentregels-merge` and their helper `app-agentregels-kit.ts`. Change `template-release` (two cases of an unreadable `gates.json` come over from `template-status`), `check-docs-app-agentregels`, `check-docs-changelog-fragment`, `github-front`, `nieuwe-app-script-docs` (the removed reference section may not come back), `language-detector` (two README headings that only `app-init.mjs` read), `expand-kit`, `expand-cli` and `expand-config` |
 
 **The keyword audit.** `parser-keywords-forms.test.ts` wants every word of `fixtures/english-conversion/parser-keywords-recall.json` in its file, and pins the number of files and words. So the row of a script, or the words that leave it, go in the same PR, with both numbers and, where needed, its list `ALSO_ENGLISH`: `draai-proef` (PR 1), the words of the two subcommands in `nieuwe-app` (PR 3), `template-status` (PR 4), `app-init` (PR 5).
 
@@ -170,7 +170,7 @@ A criterion of `english-conversion-expand` stays: only its cases for a removed s
   - history: `docs/template/**`, `docs/plans/**`, `docs/roadmap*.md`, `docs/template-changelog.md`, `docs/english-conversion.md`;
   - data: files under `fixtures/` (except the audit above), `.kit/rename-map.json`, and names used only as a sample in `test/hooks/hard-core-rows.ts` and `test/rails/check-docs-drift-fragment.test.ts`;
   - `docs/glossary.md` and `.kit/parser-dutch-words.json`, which follow the word table in `bilingual.mjs`;
-  - `rails/hooks/lib/` (`bilingual.mjs`, and comments in `padtabel.mjs` and `rolhek.mjs`) and `test/hooks/**`: see OV-2;
+  - `rails/hooks/lib/` (`bilingual.mjs`, and comments in `path-table.mjs` and `rolhek.mjs`) and `test/hooks/**`: see OV-2;
   - "template merge" in `check-core`, `check:migrations` and their tests: see OV-1.
 - A living spec that names a deleted file as a path: `pnpm ratchet` shows it; correct the text in that PR.
 - `node scripts/kit/parser-keywords.mjs --write` after each removed script; `.kit/baseline.json` only through its own command.

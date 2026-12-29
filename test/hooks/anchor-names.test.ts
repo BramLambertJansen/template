@@ -8,9 +8,9 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { checkEnv } from '../../rails/hooks/lib/check-env.mjs';
-import { anchor } from '../../rails/hooks/lib/objecten.mjs';
+import { anchor } from '../../rails/hooks/lib/objects.mjs';
 import { createRun } from '../../rails/hooks/lib/run.mjs';
-import { toolchainRepair } from '../../rails/hooks/lib/toolchain-herstel.mjs';
+import { toolchainRepair } from '../../rails/hooks/lib/toolchain-repair.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
 const ROOT = process.cwd();

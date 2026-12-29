@@ -122,7 +122,7 @@ describe('starter overlays do not drift from the template', () => {
   });
 
   test('the kooi overlay imports nothing outside node: and takes English flags only', () => {
-    const overlay = body(readFileSync(path.join(REPO, 'starter/scripts/kit/kooi.mjs'), 'utf8'));
+    const overlay = body(readFileSync(path.join(REPO, 'starter/scripts/kit/cage.mjs'), 'utf8'));
 
     expect(overlay).not.toContain('bilingual');
     expect(overlay).not.toContain('dutchFlags');
@@ -138,7 +138,7 @@ describe('starter overlays do not drift from the template', () => {
 
   describe('the derivation fails loudly when the template no longer matches', () => {
     const eslint = readFileSync(path.join(REPO, 'eslint.config.js'), 'utf8');
-    const cage = readFileSync(path.join(REPO, 'scripts/kit/kooi.mjs'), 'utf8');
+    const cage = readFileSync(path.join(REPO, 'scripts/kit/cage.mjs'), 'utf8');
     const START = '// KIT-ONLY (repo split, S2)';
     const END = '// END KIT-ONLY (ac-sjabloon)';
 
@@ -165,8 +165,8 @@ describe('starter overlays do not drift from the template', () => {
         'the lazy import',
         "const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');",
       ],
-      ['the refuseBothNames call', "refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);"],
-      ['the dutchFlags call', "const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);"],
+      ['the refuseBothNames call', "refuseBothNames('cage.mjs', raw, ['sandboxCageFlags']);"],
+      ['the dutchFlags call', "const argv = dutchFlags('cage.mjs', raw, ['sandboxCageFlags']);"],
       ['the CLI doc comment', 'dutchFlags reads the English names from the shared word'],
       ['the flag comment', 'so it also refuses'],
     ])('kooi: without %s', (_name, anchor) => {
@@ -195,7 +195,7 @@ describe('starter overlays do not drift from the template', () => {
         'the --van-pr case',
         {
           source: dbGenerate,
-          anchor: 'exec node scripts/kit/snapshot-van-ci.mjs "$@"',
+          anchor: 'exec node scripts/kit/snapshot-from-ci.mjs "$@"',
           derive: deriveDbGenerateOverlay,
         },
       ],
@@ -236,7 +236,7 @@ describe('starter overlays do not drift from the template', () => {
 
 // Spec build-skills, "What an app gets for `adopt-design`": the measuring script without the Dutch flag table.
 describe('the overlay of the measuring script', () => {
-  const SOURCE = 'scripts/kit/ontwerp-meten.mjs';
+  const SOURCE = 'scripts/kit/measure-design.mjs';
   const source = readFileSync(path.join(REPO, SOURCE), 'utf8');
   const temporary: string[] = [];
 

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import { createVitest, startVitest } from 'vitest/node';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 
 /** @typedef {'all' | string[]} Files */
 /** @typedef {{ unit: Files, int: Files, pgtap: boolean, unlinked: string[] }} Selection */

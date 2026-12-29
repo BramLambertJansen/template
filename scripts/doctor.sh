@@ -95,7 +95,7 @@ rm -f ".template/doctor-$result_name.json"
 trap 'write_result $?' EXIT
 
 # Consistency of the ports in .env.local (spec nieuwe-app-script, item 9): the port in every URL belongs to its port key,
-# the same keys as `nieuwe-app.mjs poorten`. Show only key names, never a value. A URL key that is missing
+# the same keys as `new-app.mjs poorten`. Show only key names, never a value. A URL key that is missing
 # cannot deviate.
 url_port() { sed -nE "s|^$1=[a-zA-Z][a-zA-Z0-9+.-]*://([^@/]*@)?[^:/?#]*:([0-9]+).*|\2|p" .env.local 2>/dev/null | tail -1 || true; }
 check_env_ports() {
@@ -110,7 +110,7 @@ check_env_ports() {
     IFS=: read -r key port_key default <<<"$pair"
     if ! grep -q "^$key=" .env.local; then continue; fi
     if [[ "$(url_port "$key")" != "$(port "$port_key" "$default")" ]]; then
-      fail ".env.local: port in $key does not match $port_key" "node scripts/kit/nieuwe-app.mjs poorten; change .env.local only with the owner's approval"
+      fail ".env.local: port in $key does not match $port_key" "node scripts/kit/new-app.mjs poorten; change .env.local only with the owner's approval"
       mismatches=$((mismatches + 1))
     fi
   done
@@ -171,14 +171,14 @@ else
   fail "bubblewrap does not start a sandbox" "docs/nieuwe-app.md, problem table"
 fi
 # The cage for destructive and adopted commands (ADR 0072): the same trial as before every cage command.
-if mise exec -- node scripts/kit/kooi.mjs --proef >/dev/null 2>&1; then
-  ok "the cage shields (node scripts/kit/kooi.mjs --proef)"
+if mise exec -- node scripts/kit/cage.mjs --proef >/dev/null 2>&1; then
+  ok "the cage shields (node scripts/kit/cage.mjs --proef)"
 else
-  fail "the cage does not shield" "node scripts/kit/kooi.mjs --proef shows the cause (docs/ENVIRONMENT.md)"
+  fail "the cage does not shield" "node scripts/kit/cage.mjs --proef shows the cause (docs/ENVIRONMENT.md)"
 fi
 
 # Minimum Claude Code version (ADR 0045 point 3, spec rolhek-dicht AC-3): `onFailure: "block"` exists from 2.1.295 on; the
-# minimum is higher. The same limit is MIN_CLAUDE_VERSION in rails/hooks/lib/claude-versie.mjs
+# minimum is higher. The same limit is MIN_CLAUDE_VERSION in rails/hooks/lib/claude-version.mjs
 # (test/scripts/doctor-claude-version.test.ts).
 min_claude=2.1.314
 if ! command -v claude >/dev/null; then

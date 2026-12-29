@@ -10,12 +10,12 @@ Risk work: the tester writes the tests of the ACs marked **risk** first; the own
 
 ## Goal
 
-Creating, commenting, updating and closing a lesson runs as `pnpm issue:leerpunt` on `gh api` REST, the same locally and in
+Creating, commenting, updating and closing a lesson runs as `pnpm issue:lesson` on `gh api` REST, the same locally and in
 the cloud, with the target check as a boundary instead of an agreement (ADR 0101 point 4).
 
 ## Roles and who sees what
 
-`issue:leerpunt`: main session only, under the anchor check and branch fallback of spec github-route (Reuse and UX).
+`issue:lesson`: main session only, under the anchor check and branch fallback of spec github-route (Reuse and UX).
 Lesson reads: the `gh api` forms below, every role. The `gh issue` forms and GitHub MCP issue tools are refused for every
 role (ADR 0120 point 8).
 
@@ -53,7 +53,7 @@ github-route).
 
 - Components: n/a — command line. Reuse the helper `scripts/kit/github-rest.mjs`, the role-gate rows and the anchor check of
   spec github-route; the script imports only `node:` modules and files under `scripts/` and `rails/`.
-- Forms (`<file>`, `<nr>` as in spec github-route): `pnpm issue:leerpunt create <title-file> <body-file>` ·
+- Forms (`<file>`, `<nr>` as in spec github-route): `pnpm issue:lesson create <title-file> <body-file>` ·
   `… comment <nr> <body-file>` · `… update <nr> <title-file> <body-file>` · `… close-duplicate <nr> <nr>` (posts
   `duplicaat van #<nr>`, closes as duplicate) · `… close-resolved <nr> <reference>` (`'#<nr>'`, in quotes because a bare `#` starts a shell comment, a 40-character SHA or
   `docs/template/adr/<NNNN>-<slug>.md`; posts `opgelost: <reference>`, an ADR path as `ADR <NNNN>`, the only ADR form `leerpunt-check` reads, closes as completed; the Dutch keywords stay,
@@ -66,10 +66,10 @@ github-route).
   - both show the author since spec [outside-text](outside-text.md)
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
   `gh issue list`, `ls` or `--search` → the search read; `gh issue view`, `status` → the view read; `gh issue create`,
-  `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:leerpunt` form.
+  `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:lesson` form.
 - No-root state (spec github-route, branch fallback: a checked file differs; no separate session root is tried since the 2026-12-18 revision of ADR 0120): the
   refusal reads, verbatim, `issue:leerpunt is refused here: <file> differs from the anchor and no unchanged copy can run.
-  Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:leerpunt create
+  Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:lesson create
   <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recepten.md.` No MCP and no owner step;
   the cleanup step of skill `opleveren` files every `## Lesson (to file)` section of a landed PR with that command.
 - Owner principles of spec github-route apply: the same form locally and in the cloud, no terminal work for the owner
@@ -82,8 +82,8 @@ github-route).
 ## Acceptance criteria
 
 - **issue-leerpunt/AC-1** (risk) — Given the main session under the anchor check of github-route/AC-2, then the exact
-  `issue:leerpunt` forms are allowed and other forms get the messages of github-route/AC-4; `.claude/settings.json` holds
-  `pnpm issue:leerpunt *` in `excludedCommands`, not in `allow` or `ask`, and no `gh issue` allow rule;
+  `issue:lesson` forms are allowed and other forms get the messages of github-route/AC-4; `.claude/settings.json` holds
+  `pnpm issue:lesson *` in `excludedCommands`, not in `allow` or `ask`, and no `gh issue` allow rule;
   `starter/.claude/settings.json` names the script of the app, with rules of its own (app-lessons/AC-30). Test: `test/hooks/role-gate-github-route-lesson.test.ts`,
   `test/rails/issue-lesson-settings.test.ts`
 - **issue-leerpunt/AC-2** (risk) — Given each replaced form of Reuse and UX, from the main session, a subagent or the
@@ -109,16 +109,16 @@ github-route).
   fallback of github-route/AC-17), `gh issue (create|comment|edit|close|view|list|status)` or a `gh` argument list starting
   with `'issue'`, except the allowlist of that AC. Test: `test/docs/github-route-docs.test.ts`
 - **issue-leerpunt/AC-9** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for the five
-  `issue:leerpunt` forms, the search read, the view read and the no-root lesson route, each with the exact form of Reuse and
+  `issue:lesson` forms, the search read, the view read and the no-root lesson route, each with the exact form of Reuse and
   UX, what it prints and the roles that may run it; every refusal of AC-1, AC-2 and AC-10 ends with
   `All GitHub forms: docs/operations/recepten.md.` Test: `test/docs/github-route-docs.test.ts`
-- **issue-leerpunt/AC-10** (risk) — Given `issue:leerpunt` in the no-root state of github-route/AC-5, then the role gate
+- **issue-leerpunt/AC-10** (risk) — Given `issue:lesson` in the no-root state of github-route/AC-5, then the role gate
   refuses it with the no-root message of Reuse and UX verbatim, which names no MCP tool and no owner step; and skill
   `opleveren` names, in its cleanup step, filing each `## Lesson (to file)` section of a landed PR with
-  `pnpm issue:leerpunt create <title-file> <body-file>`. Test: `test/hooks/role-gate-github-route-lesson.test.ts`,
+  `pnpm issue:lesson create <title-file> <body-file>`. Test: `test/hooks/role-gate-github-route-lesson.test.ts`,
   `test/docs/issue-lesson-deliver-docs.test.ts`
 - **issue-leerpunt/AC-11** (risk) — Given `create` or `update` with a title or body that does not follow the lesson form, then no GitHub call happens and one line
-  names everything that is wrong, exit 1 (Edge cases). The body is read by `leesSjabloon` and `toetsBody` of `scripts/kit/leerpunt.mjs`, as the workflow `leerpunt` does on
+  names everything that is wrong, exit 1 (Edge cases). The body is read by `leesSjabloon` and `toetsBody` of `scripts/kit/lesson.mjs`, as the workflow `leerpunt` does on
   `opened` and `edited`, against `.github/ISSUE_TEMPLATE/leerpunt.yml` of the trusted base; Dutch headings and values count as their English form, and the optional `Rationale` and `Earlier`
   may be left out. `create` refuses on every problem of `toetsBody` (a required heading missing or empty, an unknown kind or place, a wrong order, a missing rationale part with `Remove or simplify`): exactly what
   that workflow would label `leerpunt-onvolledig`. `update` refuses only on a missing required heading. The title is `Lesson: ` with text after it; `update` also accepts `Leerpunt: `.
@@ -148,14 +148,14 @@ the lesson before retrying a closing.
 ## Also affects
 
 - `docs/template/specs/rolhek-lezen.md` AC-21 (the two lesson reads); `docs/framework.md`: R-ROLE-07 (the `gh issue` releases go) and the final R-SEC-09 wording (ADR 0120 point 9).
-- `rails/hooks/lib/rolhek.mjs` (the `gh issue` releases, the refusal messages of row c, `KIT_SCRIPTS`,
+- `rails/hooks/lib/role-gate.mjs` (the `gh issue` releases, the refusal messages of row c, `KIT_SCRIPTS`,
   `NETWERK_EIGEN_REGEL`); `.claude/settings.json`; `mcpLezen` (issue tools); `package.json`.
 - Texts: skill `opleveren` `:121`–`:139` and its cleanup step (filing `## Lesson (to file)` after landing), `docs/operations/recepten.md:39`–`:41`, `docs/ENVIRONMENT.md`,
   `docs/operations/agent-doorloop.md:502`, `docs/operations/st-09-praktijkproef.md:137`–`:138`.
 - Specs with their tests: `leerlus` AC-7, `leerlus-bewijs` AC-11 to AC-15 (`test/rails/lesson-settings.test.ts`,
   `test/hooks/role-gate-lesson-update.test.ts`); `Revised:` lines on ADR 0078, 0101, 0109.
 
-Ticket 69 (AC-11): `scripts/kit/issue-leerpunt.mjs`; the title and body in the fixture of `test/scripts/issue-lesson.test.ts`; the rows create and update of the card. The skill `opleveren` no longer holds the list of
+Ticket 69 (AC-11): `scripts/kit/issue-lesson.mjs`; the title and body in the fixture of `test/scripts/issue-lesson.test.ts`; the rows create and update of the card. The skill `opleveren` no longer holds the list of
 headings (retro/AC-14).
 
 ## Out of scope
@@ -165,7 +165,7 @@ headings (retro/AC-14).
 ## Test plan
 
 1. Depends on the measurement PR of spec github-route (POST `issues`, comments, PATCH with `state_reason: duplicate`).
-2. Stub `scripts/kit/issue-leerpunt.mjs` with its final signature before the tests; the tester writes AC-1 and AC-2 first;
+2. Stub `scripts/kit/issue-lesson.mjs` with its final signature before the tests; the tester writes AC-1 and AC-2 first;
    script tests use a stubbed `gh` on `PATH`, no network.
 3. The PR is opened with `pr:create` through the branch fallback of spec github-route (it changes `scripts/kit/`).
 

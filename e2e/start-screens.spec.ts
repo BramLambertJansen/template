@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { axeAtBothWidths as axeAtBothAccountWidths, signIn as signInFresh } from './support/eigen-account.ts';
+import { axeAtBothWidths as axeAtBothAccountWidths, signIn as signInFresh } from './support/own-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';

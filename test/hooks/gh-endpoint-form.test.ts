@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 
@@ -278,7 +278,7 @@ describe('gh-endpoint-form/AC-12: the closed lists do not widen', () => {
   function anchored(command: string, agent: string) {
     vi.stubEnv('CLAUDE_PROJECT_DIR', root);
     vi.stubEnv('CLAUDE_CODE_REMOTE', undefined);
-    vi.stubEnv('RAILS_ANKER', undefined);
+    vi.stubEnv('RAILS_ANCHOR', undefined);
     vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
     vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
     try {
@@ -418,7 +418,7 @@ describe('gh-endpoint-form/AC-14: one way to make a NormalEndpoint', () => {
   });
 
   test('gh-endpoint-form/AC-14: rolhek.mjs holds one cast, inside normalEndpoint', () => {
-    const source = readFileSync('rails/hooks/lib/rolhek.mjs', 'utf8');
+    const source = readFileSync('rails/hooks/lib/role-gate.mjs', 'utf8');
 
     expect({ all: casts(source), inside: casts(source, 'normalEndpoint') }).toStrictEqual({ all: 1, inside: 1 });
   });

@@ -29,7 +29,7 @@
     "lint": "node scripts/kit/lesson-marker.mjs && node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . --max-warnings 0",
     "format:check": "prettier --check .",
     "typecheck": "node node_modules/typescript/bin/tsc -b",
-    "check:catalogus": "node scripts/kit/catalogus.mjs",
+    "check:catalog": "node scripts/kit/catalog.mjs",
     "check:layers": "node node_modules/dependency-cruiser/bin/dependency-cruiser.mjs src --config .dependency-cruiser.mjs",
     "check:secdef": "node scripts/kit/check-secdef.mjs",
     "check:migrations": "node scripts/kit/check-migrations.mjs",
@@ -46,7 +46,7 @@
     "new:resource": "node scripts/kit/new-resource.mjs",
     "github:ruleset": "node scripts/github-ruleset.mjs",
     "pr:merge": "node scripts/kit/pr-merge.mjs",
-    "issue:leerpunt": "node scripts/kit/app-lesson.mjs",
+    "issue:lesson": "node scripts/kit/app-lesson.mjs",
     "schema:from-ci": "node scripts/kit/schema-from-ci.mjs",
     "kit:update": "node scripts/kit/kit-update.mjs"
   },

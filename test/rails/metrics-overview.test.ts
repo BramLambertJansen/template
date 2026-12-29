@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// The overview scripts/kit/meting.mjs (`pnpm meting`) as a process, with METING_DIR on a temporary directory
+// The overview scripts/kit/metrics.mjs (`pnpm metrics`) as a process, with METING_DIR on a temporary directory
 // (ADR 0046).
 const root = process.cwd();
 
@@ -48,7 +48,7 @@ function overview(dir: string, ...args: string[]) {
 }
 
 function overviewWith(env: Record<string, string>, cwd: string, ...args: string[]) {
-  const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: undefined, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined, ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { A4_MESSAGE } from '../../rails/hooks/lib/document-state.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // compacte-kennisbasis-rails/AC-2 (ADR 0053 point 2, ADR 0063 point 1): the role gate also gives `a4` on an archived
 // ADR, because via `documentKind` it recognises the archive path as an ADR. Real payloads; main has the archived ADRs.

@@ -51,7 +51,7 @@ export const PATH_CORPUS: readonly Row[] = [
   },
   {
     source: 'role-gate-read.test.ts',
-    command: "pnpm meting --branch '$(touch x)'",
+    command: "pnpm metrics --branch '$(touch x)'",
     role: 'reviewer',
     files: { x: null },
     outcome: 'deny',

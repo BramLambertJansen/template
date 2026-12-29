@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { output } from '../../rails/hooks/lib/rolhek-uitvoer.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { output } from '../../rails/hooks/lib/role-gate-output.mjs';
 
 // Spec cloud-netwerkvorm (AC-18 to AC-27, ADR 0125): the main session follows a PR and handles its own check-in
 // without a prompt. The config is

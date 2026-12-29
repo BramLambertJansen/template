@@ -1,7 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vitest/config';
-import { catalogueIndex } from './scripts/kit/catalogus-index.ts';
-import { tightAndLoaded, vitestWorkers, littleMemory } from './scripts/kit/geheugen.mjs';
+import { catalogueIndex } from './scripts/kit/catalog-index.ts';
+import { tightAndLoaded, vitestWorkers, littleMemory } from './scripts/kit/memory.mjs';
 
 // unit and web run in the sandbox; int only via `pnpm test:db` in the runner (framework §4, Tests; ADR 0044).
 // In the runner the repo is read-only: the cache then goes to RUNNER_CACHE_DIR.

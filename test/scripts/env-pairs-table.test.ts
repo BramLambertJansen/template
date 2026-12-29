@@ -20,11 +20,11 @@ describe('env-pairs: fixed pairs equal the shared word table', () => {
     expectAbsent(source, /\b(?:from\s+|import\s+|import\(\s*|require\(\s*)['"`](?:[^'"`]*\/)?(?:rails|scripts)\//, {
       recognizes: [
         "import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';",
-        "const m = await import('../../scripts/kit/kooi.mjs');",
+        "const m = await import('../../scripts/kit/cage.mjs');",
         'import { x } from "../../rails/hooks/lib/bilingual.mjs";',
         "export { x } from '../../rails/hooks/lib/bilingual.mjs';",
         "import '../../rails/hooks/lib/bilingual.mjs';",
-        "const m = require('../../scripts/kit/kooi.mjs');",
+        "const m = require('../../scripts/kit/cage.mjs');",
         'const m = await import(`../../rails/hooks/lib/bilingual.mjs`);',
         "import { x } from 'rails/hooks/lib/bilingual.mjs';",
       ],

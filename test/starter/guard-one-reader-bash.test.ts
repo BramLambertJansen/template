@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { parseBash } from '../../starter/hooks/guard.mjs';
 import { vermogen } from '../setup/capability.ts';
 

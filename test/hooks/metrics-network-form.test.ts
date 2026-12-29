@@ -1,9 +1,9 @@
-// Lesson #899: `pnpm meting --trend` runs in the cloud inside the sandbox and does not reach the token proxy;
-// `pnpm meting *` belongs in excludedCommands.
+// Lesson #899: `pnpm metrics --trend` runs in the cloud inside the sandbox and does not reach the token proxy;
+// `pnpm metrics *` belongs in excludedCommands.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realNetworkForms } from './network-forms-kit.ts';
 
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
@@ -24,11 +24,11 @@ function verdictOf(command: string): { deny: string; ask: string } {
 }
 
 describe('meting-netwerkvorm lesson #899', () => {
-  test('meting-netwerkvorm: excludedCommands contains pnpm meting *', () => {
-    expect(realNetworkForms()).toContain('pnpm meting *');
+  test('meting-netwerkvorm: excludedCommands contains pnpm metrics *', () => {
+    expect(realNetworkForms()).toContain('pnpm metrics *');
   });
 
-  test.each(['pnpm meting --trend', 'pnpm meting --pr-tabel --branch feat/x', 'pnpm meting', 'pnpm meting --json'])(
+  test.each(['pnpm metrics --trend', 'pnpm metrics --pr-tabel --branch feat/x', 'pnpm metrics', 'pnpm metrics --json'])(
     'meting-netwerkvorm: a single command gives no network-form deny (%s)',
     (command) => {
       const result = verdictOf(command);
@@ -36,12 +36,12 @@ describe('meting-netwerkvorm lesson #899', () => {
     },
   );
 
-  test.each(['pnpm meting --trend | tail -3', 'pnpm meting --trend && echo x'])(
-    'meting-netwerkvorm: a compound command gives a network-form deny with pnpm meting … (%s)',
+  test.each(['pnpm metrics --trend | tail -3', 'pnpm metrics --trend && echo x'])(
+    'meting-netwerkvorm: a compound command gives a network-form deny with pnpm metrics … (%s)',
     (command) => {
       const { deny } = verdictOf(command);
       expect(deny).toContain('Network form');
-      expect(deny).toContain('pnpm meting …');
+      expect(deny).toContain('pnpm metrics …');
     },
   );
 });

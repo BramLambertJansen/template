@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { OLD_GATES_TEXT } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
@@ -349,8 +349,8 @@ function scriptRepo(setup: Setup) {
 function runRoleGate(dir: string, file: string, anchorSha?: string) {
   const payload = { tool_name: 'Write', tool_input: { file_path: `${dir}/${file}`, content: 'x\n' }, cwd: dir };
   const env: Record<string, string | undefined> = { ...process.env, ...GIT_ENV, CLAUDE_PROJECT_DIR: dir };
-  delete env['RAILS_ANKER'];
-  if (anchorSha !== undefined) env['RAILS_ANKER'] = anchorSha;
+  delete env['RAILS_ANCHOR'];
+  if (anchorSha !== undefined) env['RAILS_ANCHOR'] = anchorSha;
   const result = spawnSync('node', [ROLE_GATE_SCRIPT], { input: JSON.stringify(payload), encoding: 'utf8', env });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
@@ -421,7 +421,7 @@ describe('B2: the script turns onderhoud on with a trusted key and a matching or
   });
 });
 
-describe('B2: with RAILS_ANKER the key comes from the anchor, not from origin/main or the worktree', () => {
+describe('B2: with RAILS_ANCHOR the key comes from the anchor, not from origin/main or the worktree', () => {
   test('B2: key in the anchor, not in origin/main or worktree: on', () => {
     const { dir, anchor } = scriptRepo({
       origin: WITHOUT_MAINTENANCE,

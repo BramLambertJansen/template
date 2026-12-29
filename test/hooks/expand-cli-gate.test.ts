@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recipe-role-gate.mjs';
 import { realGates, templateRepositoryOf } from '../rails/template-repo-kit';
 import { onlyReplacedIssue, withoutReplacedIssue } from '../support/replaced-issue.ts';
 

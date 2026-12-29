@@ -7,9 +7,9 @@ import { describe, expect, test } from 'vitest';
 // .claude/gates.json.
 const REPO = path.join(import.meta.dirname, '../..');
 
-describe('app-agentregels/AC-6 feiten.mjs pad docs/app.md', () => {
+describe('app-agentregels/AC-6 facts.mjs pad docs/app.md', () => {
   test('app-agentregels/AC-6: gives schrijven vrij and besluit agent', () => {
-    const out = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'pad', 'docs/app.md'], {
+    const out = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'pad', 'docs/app.md'], {
       cwd: REPO,
       encoding: 'utf8',
     });

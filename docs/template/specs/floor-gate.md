@@ -39,7 +39,7 @@ lands it and reads every `Floor-drop:` line first.
   `.kit/floor.json`, fixture tests plus one test on the real file. The new `scripts/kit/floor-gate.mjs` reuses
   `floorShape` and `floorViolations` and does not parse titles itself.
 - `scripts/kit/check-roadmap.mjs` (withdrawn): a fast gate in `scripts/kit/gates.mjs` that compares with the base from
-  `scripts/kit/basis.mjs` (`git show <basis>:<file>`), with `::error::` output in GitHub Actions.
+  `scripts/kit/base.mjs` (`git show <basis>:<file>`), with `::error::` output in GitHub Actions.
 - `scripts/kit/budget.mjs` with `test/rails/budget.test.ts`: `countedPaths` holds the floor exemption (spec budget-per-pr).
 
 ## Reuse and UX
@@ -74,9 +74,9 @@ n/a: no UI. Gate output has one line per finding:
   nothing. A shape error in `base` is an error (the base list cannot be read), never a silent pass; which
   bases are refused is in AC-8.
   Test: `test/rails/floor-gate.test.ts`
-- **floor-gate/AC-4**: `pnpm check:floor` runs `floorGate` on the base from `scripts/kit/basis.mjs`, the
+- **floor-gate/AC-4**: `pnpm check:floor` runs `floorGate` on the base from `scripts/kit/base.mjs`, the
   working-tree list and the tree. It is strict exactly when `GITHUB_EVENT_NAME` is `pull_request`, and it reads the
-  body from `PR_BODY`. It exits 1 on any error, also on a base error from `basis.mjs`, a git error, or a missing or
+  body from `PR_BODY`. It exits 1 on any error, also on a base error from `base.mjs`, a git error, or a missing or
   unparseable `.kit/floor.json` in the working tree, and exits 0 with notices only. It is a fast gate in
   `scripts/kit/gates.mjs`, so `gate:fast` and the pre-push run it. The `gate-fast-part` job in `.github/workflows/ci.yml`
   passes `PR_BODY: ${{ github.event.pull_request.body }}` as an environment variable.
@@ -122,7 +122,7 @@ n/a: no UI. Gate output has one line per finding:
 | A floor test file is deleted but its entry stays | `floorViolations` error (`file missing`), with or without a `Floor-drop:` line | n/a |
 | A push to `main`, or a local or pre-push run | not strict: a drop is a notice; the shape and the tree are still checked | n/a |
 | `merge_group` or any event other than `pull_request` | not strict (the repo has no merge queue today) | n/a |
-| No base (`basis.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
+| No base (`base.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
 | `.kit/floor.json` is missing on the base | nothing to compare; head is still checked | n/a |
 | The base has only the first eight outcomes (code that expects ten on a branch whose merge-base is from before ticket 32, such as a cherry-pick) | red: the base errors name the two missing outcomes (AC-8). Merge `main` into the branch: its merge-base then has the ten | n/a |
 | A PR adds, removes or renames an outcome | red, also on the push to `main` that lands it: the base has other outcomes than the head code expects, and a `Floor-drop:` line does not lift that. It takes an owner decision and a temporary exception in AC-8, like the one of ticket 32 (#1621) | n/a |

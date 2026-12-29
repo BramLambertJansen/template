@@ -13,7 +13,7 @@ import {
   type Fixture,
 } from './new-app-kit.ts';
 
-// Tests for `db-bewijs` of scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, AC-11), written before the build. The
+// Tests for `db-bewijs` of scripts/kit/new-app.mjs (spec nieuwe-app-script, AC-11), written before the build. The
 // psql stub (new-app-kit.ts) gives per assertion the output of playbook 8, with the command tags and the error
 // message of the real psql, and logs per call port, user and sql.
 afterEach(cleanUp);

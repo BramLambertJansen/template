@@ -67,7 +67,7 @@ function reader(dir: string, sha: string): (path: string) => Optional {
 
 beforeEach(() => {
   // Outside a hook there is no anchor.
-  Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+  Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
 });
 
 afterEach(() => {

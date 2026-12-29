@@ -28,7 +28,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `test/scripts/github-ruleset.test.ts` — `checksUitWorkflows()` (jobs from the workflows against the ruleset)
-- `rails/hooks/lib/rolhek.mjs` — `existingTest()` and `decideByRole()` (decision per role and path)
+- `rails/hooks/lib/role-gate.mjs` — `existingTest()` and `decideByRole()` (decision per role and path)
 - `eslint.config.js` — the size rules of R-CODE-02 (`max-lines-per-function`, `max-params`, `max-depth`)
 
 ## Reuse and UX
@@ -57,7 +57,7 @@ n/a — no UI. A refusal by the role gate names the rule and who may do it inste
 
 ## Also affects
 
-`.claude/decisions.json`, `scripts/github-ruleset.sh`, `test/scripts/github-ruleset.test.ts` (existing test; changes with the reason in the PR), `eslint.config.js`, `eslint-suppressions.json`, `rails/hooks/lib/rolhek.mjs`, `test/hooks/role-gate.test.ts` and other role gate tests that let the developer write a spec or an existing test (change with the reason in the PR), `scripts/kit/new-resource.mjs` (lines 67 and 576) and its test, `docs/framework.md` (R-CI-01, R-CODE-02, R-WORK-23, R-ROLE-01, R-ROLE-05, R-ROLE-10, "Enforced by" of §8 and §9), `docs/dod.md`, `AGENTS.md`, `.claude/agents/developer.md`; the `gebouwd` proof of `pnpm docs:status` and `pr:verify` read `requiredChecks` and then also ask for `check-core`.
+`.claude/decisions.json`, `scripts/github-ruleset.sh`, `test/scripts/github-ruleset.test.ts` (existing test; changes with the reason in the PR), `eslint.config.js`, `eslint-suppressions.json`, `rails/hooks/lib/role-gate.mjs`, `test/hooks/role-gate.test.ts` and other role gate tests that let the developer write a spec or an existing test (change with the reason in the PR), `scripts/kit/new-resource.mjs` (lines 67 and 576) and its test, `docs/framework.md` (R-CI-01, R-CODE-02, R-WORK-23, R-ROLE-01, R-ROLE-05, R-ROLE-10, "Enforced by" of §8 and §9), `docs/dod.md`, `AGENTS.md`, `.claude/agents/developer.md`; the `gebouwd` proof of `pnpm docs:status` and `pr:verify` read `requiredChecks` and then also ask for `check-core`.
 
 ## Out of scope
 

@@ -1,5 +1,5 @@
 // gate:push (pre-push, R-CI-04): the fast gates of gate:fast, with the three slow ones scoped to what the branch
-// changed against its base (scripts/kit/basis.mjs): Prettier and ESLint only on the changed files, Vitest only on the
+// changed against its base (scripts/kit/base.mjs): Prettier and ESLint only on the changed files, Vitest only on the
 // tests that import a changed file (`vitest related`) and on the by-path tests (scripts/kit/push-by-path.mjs). The other
 // fast gates (typecheck, ratchet, the checks) run as in gate:fast. CI runs the whole gate:fast and stays the boundary;
 // this only makes the push fast.
@@ -14,8 +14,8 @@ import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { limitHeavyJobs, gateFast, fastGates } from './gate-fast.mjs';
-import { comparisonBase } from './basis.mjs';
-import { littleMemory } from './geheugen.mjs';
+import { comparisonBase } from './base.mjs';
+import { littleMemory } from './memory.mjs';
 import { byPathTests } from './push-by-path.mjs';
 import { guardPush } from './push-drift.mjs';
 

@@ -20,14 +20,14 @@ Reference point: `main` at `0b348e2`. Only read, not run (see "Test plan").
 | Threat | Status | What exists (file:line) | What is missing |
 |---|---|---|---|
 | **H1** A reads, lists, changes or deletes data of B, via the API | **not covered** for a resource | Only the own account: session of another account → 404 (`test/api/own-account-part2.int.test.ts:151`, `:163`); rate limit per user (`test/api/rate-limit.int.test.ts:118`). | The template has no owner resource, so there is nothing to test against; an app gets no A-against-B test via `new:resource` (ADR 0047 point 1). |
-| **H2** A reads, changes or deletes data of B, directly on the database under the app role | **partly** | Structure only: `db/tests/invarianten.sql:89-131` (`eigenaartabellen`: no column privilege on `id`/`owner_id`/`created_at`, four policies, index); behavior only for `user_roles` (`db/tests/user_roles.sql:25-32`). | Behavior of the policies of an owner table (B sees 0 rows). The structure check reads no predicate and looks only at `public.*` with a column named exactly `owner_id`; a table in `app` or with `user_id` falls outside it. |
-| **H3** A spoofs the owner on insert or update | **partly** | Column privileges exclude `owner_id` (same invariant, `invarianten.sql:94-103`); the `with check` of the template (`scripts/kit/templates/migratie.sql.tmpl`). | No behavior test: an insert/update with `owner_id = B` is tried nowhere. |
+| **H2** A reads, changes or deletes data of B, directly on the database under the app role | **partly** | Structure only: `db/tests/invariants.sql:89-131` (`eigenaartabellen`: no column privilege on `id`/`owner_id`/`created_at`, four policies, index); behavior only for `user_roles` (`db/tests/user_roles.sql:25-32`). | Behavior of the policies of an owner table (B sees 0 rows). The structure check reads no predicate and looks only at `public.*` with a column named exactly `owner_id`; a table in `app` or with `user_id` falls outside it. |
+| **H3** A spoofs the owner on insert or update | **partly** | Column privileges exclude `owner_id` (same invariant, `invariants.sql:94-103`); the `with check` of the template (`scripts/kit/templates/migration.sql.tmpl`). | No behavior test: an insert/update with `owner_id = B` is tried nowhere. |
 | **V** Role without permission calls a route | **partly** | `src/shared/permissions.test.ts:7-44`: every permission × role × strength via `check()`, automatically for new permissions (unit). HTTP: a handwritten route list in `test/api/accounts.int.test.ts:57-64`, `me.int.test.ts:52-56`, `own-account.int.test.ts`. | A new route is not in those lists; no test that every route in the registry enforces its permission. |
 | **S** No session / expired session on a route | **partly** | No session: only `/api/me` (`me.int.test.ts:46`) and `/api/me` PATCH (`own-account.int.test.ts:22`). Expired: at Better Auth level (`test/auth/session-policy.int.test.ts:59`, `:70`) and for the session list (`test/api/review-transactions.int.test.ts:83`). | No test per route in the registry, no expired session (absolute and idle) on a `defineRoute` route. |
 | **M** Admin without MFA on routes that require MFA | **partly** | `can()` generic (`permissions.test.ts:33-44`); HTTP for `accounts*` (`accounts.int.test.ts:57-64`), `/api/me` (`me.int.test.ts:59`), own account (`own-account.int.test.ts:28`); RLS helper for `user_roles` (`user_roles.sql:31-32`). | Per-route coverage is manual work; a new admin route is not in it automatically. |
 | **I** Unknown fields and invalid payloads; error shape `{ code, requestId }` | **partly** | `defineContract` refuses a non-strict schema at startup (`src/core/shared/contract.ts:40`); `createApp` error shape with a fake module (`src/core/api/http/hardening.test.ts:12`); `VALIDATION` for `accounts*` (`accounts.int.test.ts:104`, `:143`) and one own-account route (`own-account.int.test.ts:42`, `:116`). | No test across all routes for an unknown field, wrong type, broken JSON or array body; no check that every error response is exactly `{ code, requestId }`, with a `requestId` equal to `X-Request-Id`. |
-| **D1** RLS enabled and forced on every table in `public` and `app` | **covered** | `db/tests/invarianten.sql:245` (`zonder_rls`), with a probe that proves the invariant (`:298`). | `better_auth` deliberately has no RLS (only `auth_service`, `:247`). |
-| **D2** No broad grants | **partly** | PUBLIC, TRUNCATE/REFERENCES/TRIGGER, `better_auth` closed, column privileges of owner tables (`invarianten.sql:246-249`). | A table-wide `insert`/`update`/`delete` grant to `app_authenticated` or `api_user` on a non-owner table is not seen; no allowlist of grants per table. |
+| **D1** RLS enabled and forced on every table in `public` and `app` | **covered** | `db/tests/invariants.sql:245` (`zonder_rls`), with a probe that proves the invariant (`:298`). | `better_auth` deliberately has no RLS (only `auth_service`, `:247`). |
+| **D2** No broad grants | **partly** | PUBLIC, TRUNCATE/REFERENCES/TRIGGER, `better_auth` closed, column privileges of owner tables (`invariants.sql:246-249`). | A table-wide `insert`/`update`/`delete` grant to `app_authenticated` or `api_user` on a non-owner table is not seen; no allowlist of grants per table. |
 | **D3** Every policy has a pgTAP test | **partly** | `test/data-path/policies.int.test.ts:12-20` + `scripts/kit/check-policies.mjs:11-13`: the policy name occurs as `'<naam>: '` in a `db/tests/*.sql`. | The check proves the name, not that the assert tests behavior. Nothing checks the predicate: `(select app.current_user_id())` instead of bare or `auth.uid()` (AGENTS.md, now only prose), and no permissive `using (true)` for an API role. |
 
 In short: structure and `can()` are well covered; the missing part is **behavior across the whole registry and the whole catalog**,
@@ -58,9 +58,9 @@ The suite sees only test users; it shows nothing to end users.
 No migration and no new table in `public`, `app` or `better_auth`.
 
 Temporarily, though, inside a test transaction that rolls back: a **probe resource** that the suite builds itself from
-`scripts/kit/templates/migratie.sql.tmpl` (name `security_probes`), so that the suite has something to bite on and the generator pattern
+`scripts/kit/templates/migration.sql.tmpl` (name `security_probes`), so that the suite has something to bite on and the generator pattern
 itself falls under the suite. The template deliberately grants only `select, delete` and postpones the insert/update grants until the fields from the
-spec (`migratie.sql.tmpl:15-18`). The probe therefore adds, like a follow-up migration of an app, one field with column grants:
+spec (`migration.sql.tmpl:15-18`). The probe therefore adds, like a follow-up migration of an app, one field with column grants:
 `label text not null`, `grant insert (label), update (label) on public.security_probes to app_authenticated`. That way `A` can legitimately create a row,
 while `id`, `owner_id` and `created_at` stay without a column privilege.
 
@@ -72,8 +72,8 @@ and it is bounded: the session and auth path itself (none, expired, missing role
 with real Better Auth sessions. If an app has its own `eigenaar` routes in `routes`, AC-9 runs on them with real accounts and cookies
 from `test/api/account-harness.ts`. Database and RLS are mocked nowhere; the probe routes are test fixtures, not app code.
 
-New pgTAP file `db/tests/security.sql` (no change in `invarianten.sql`, so that no existing test changes) with extra
-catalog invariants, each with a probe that proves it catches (like `invarianten.sql:295-391`):
+New pgTAP file `db/tests/security.sql` (no change in `invariants.sql`, so that no existing test changes) with extra
+catalog invariants, each with a probe that proves it catches (like `invariants.sql:295-391`):
 
 - **C1 owner table detected more broadly.** A table in `public` or `app` is a candidate owner table if it has a column that refers to
   `better_auth."user"(id)`, or an owner-shaped column (`owner_id`, `user_id`, or a name ending in `_user_id`), also without a foreign key.
@@ -101,7 +101,7 @@ No new route, no new permission, no new error code. The suite uses `UNAUTHENTICA
 
 - **Routes:** `routes` from `src/api/app.ts` (the only way, because `createApp` refuses everything outside `defineRoute`, `create-app.ts`). Per route
   `method`, `path`, `input` (zod), `permission` and `rateLimit` come from `route.contract`. The suite counts along: `iteraties === routes.length`.
-- **Tables:** `pg_class`/`pg_attribute`/`pg_policy` of the migrated database, like `invarianten.sql`.
+- **Tables:** `pg_class`/`pg_attribute`/`pg_policy` of the migrated database, like `invariants.sql`.
 - **Expected outcome per route and actor:** from its own handwritten oracle in `test/security/fixtures.ts` and `test/security/app/oracle.ts` (per permission the
   allowed roles, literally from the specs) plus the MFA rule from framework §6 (`admin` ⇒ `mfa`), **not** by calling `check()`:
   otherwise the suite tests the implementation against itself. `Permissions` exposes only `names`, `check` and `can` (`src/core/shared/can.ts:25-29`),
@@ -165,7 +165,7 @@ n/a — no screen, no component and no text for users. Reuse elsewhere:
 - All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `add a sample to test/security/app/resources.ts`) are English like the rest of the test code.
 - Focus order and keyboard: n/a.
 - Technique we reuse: `test/api/account-harness.ts` (fixtures, `ageSession`, `enableTotp`), `test/auth/harness.ts` (`Browser`, CSRF headers),
-  `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalog functions from `db/tests/invarianten.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.
+  `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalog functions from `db/tests/invariants.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.
 
 ## Acceptance criteria
 
@@ -281,7 +281,7 @@ Answered by the owner on 2026-10-20 (recommendations adopted):
 
 1. Option (a) or (b) for the resource-specific tests? **(a)**, see "Beslissing".
 2. Own roadmap item, or under ST-09? **Under ST-09**; no new roadmap item (framework §1: the trigger is ST-09).
-3. May the suite read `scripts/kit/templates/migratie.sql.tmpl` directly to build the probe resource? **Yes.** A template change
+3. May the suite read `scripts/kit/templates/migration.sql.tmpl` directly to build the probe resource? **Yes.** A template change
    thereby shows up as red; that is desired.
 4. May C2/C3 bind all existing tables to allowlists right away, with as first run a list of exceptions that the owner assesses?
    **Yes.** The exceptions with reasons are in PR 3 for assessment.

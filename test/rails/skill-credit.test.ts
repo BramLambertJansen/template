@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import * as checkDocs from '../../scripts/kit/check-docs.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';

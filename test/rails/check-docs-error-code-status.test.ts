@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { errorCodeRows, errorCodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
+import { errorCodeRows, errorCodeStatusViolations } from '../../scripts/kit/error-code-status.mjs';
 
 // Lesson #1037: check-docs rule 22. The HTTP status of an error code in a spec table matches `statusFor`
 // (src/core/api/errors.ts), which gives every app code 409. Key `docs:<spec>:foutcode-status:<CODE>`.

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Spec reviewer-verdict AC-11: no role starts the stop hook of a subagent by hand. Black box: `decide` with a stub context,
 // as in role-gate-github-route-replaced.test.ts.

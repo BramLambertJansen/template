@@ -1,7 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
 import { APP_PAYMENTS, loadLoadConfig, loadCombined } from '../rails/app-path-table-kit.ts';
 import { object } from '../rails/path-table-kit.ts';

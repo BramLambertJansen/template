@@ -11,7 +11,7 @@
 //                                                        or `expects` that dropped, or `skips` that rose. Counts only real
 //                                                        code (comments, strings, template text, regexes and JSX text
 //                                                        give none). `tests` = cases and `skips` = skips as
-//                                                        `rails/hooks/lib/testteller.mjs` counts them (`it.skip`,
+//                                                        `rails/hooks/lib/test-counter.mjs` counts them (`it.skip`,
 //                                                        `xit`, `test.todo`, `ctx.skip()` are skips; an `it.skip` is
 //                                                        not a case); `describes` = every `describe`/`suite` call;
 //                                                        `expects` = every `expect(` call. Growth is no difference.

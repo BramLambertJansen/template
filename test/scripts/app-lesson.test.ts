@@ -1,4 +1,4 @@
-// Spec app-lessons: `pnpm issue:leerpunt` in an app, as a child process in a real repository with a recording `gh`.
+// Spec app-lessons: `pnpm issue:lesson` in an app, as a child process in a real repository with a recording `gh`.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, linkSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import path from 'node:path';

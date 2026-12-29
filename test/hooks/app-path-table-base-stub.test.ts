@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
 import { APP_PAYMENTS } from '../rails/app-path-table-kit.ts';
 import { fresh } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
@@ -55,7 +55,7 @@ function repoWithApp(): { dir: string; sha: string } {
 }
 
 beforeEach(() => {
-  Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+  Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
 });
 
 afterEach(() => {
@@ -66,7 +66,7 @@ afterEach(() => {
 describe('app-padtabel/AC-8 a base object without readOptional', () => {
   test('app-padtabel/AC-8: in a hook the role gate fails closed with the message about the anchor', () => {
     const { dir, sha } = repoWithApp();
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
 
     expect(() => roleGateContext(dir, dir)).toThrow(/no checked \.claude\/gates\.app\.json in the anchor \(ADR 0045\)/);
   });

@@ -73,7 +73,7 @@ describe('the kit specs in e2e/', () => {
     if (!inTemplate(REPO)) return;
     const { e2e, texts } = kitSources();
     expect(e2e.map(([file]) => file)).toEqual(
-      expect.arrayContaining(['e2e/design-system.spec.ts', 'e2e/support/eigen-account.ts']),
+      expect.arrayContaining(['e2e/design-system.spec.ts', 'e2e/support/own-account.ts']),
     );
 
     expect(e2e.flatMap(([file, text]) => appContent(file, text, texts))).toStrictEqual([]);

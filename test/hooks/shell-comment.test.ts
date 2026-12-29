@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
 
 // CHANGED (job leerpunt-bewijs, lesson #892): the rows are here themselves instead of in an import from

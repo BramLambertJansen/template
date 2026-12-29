@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { BASE, fileAtBase, comparisonBase } from '../../scripts/kit/basis.mjs';
+import { BASE, fileAtBase, comparisonBase } from '../../scripts/kit/base.mjs';
 
 // Spec app-extensions, "The adopted additions": the list of additions the kit took over only grows.
 const ROOT = path.join(import.meta.dirname, '../..');

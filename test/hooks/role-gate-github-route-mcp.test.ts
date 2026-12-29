@@ -2,9 +2,9 @@
 // Black box: `decide`, with real git repositories for the branch fallback and a stub context where only the name counts.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
 import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, removeFixtures, repository, REPOSITORY, worktree, write } from '../support/github-route-fixture.ts';
 
@@ -85,7 +85,7 @@ describe('GitHub MCP tools without a card row', () => {
     'mcp__plugin_engineering_github__list_issues',
   ];
   // CHANGED (issue-leerpunt/AC-2, R-TEST-02): the issue tools are refused too, for every role; a lesson is written with
-  // `pnpm issue:leerpunt`.
+  // `pnpm issue:lesson`.
   test.each(ISSUE_TOOLS)('github-route/AC-16: the issue tool %s is refused', (tool) => {
     const main = stubDecide(tool);
     expect({ allow: main.allow === true, deny: main.deny.length, ask: main.ask }).toStrictEqual({
@@ -158,7 +158,7 @@ function verdictOf(
 ) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {

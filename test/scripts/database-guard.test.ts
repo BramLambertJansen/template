@@ -399,7 +399,7 @@ function dev({ local = LOCAL_VALUES, example = LOCAL_VALUES, exported = {} }: De
   const root = temporary();
   mkdirSync(path.join(root, 'scripts/db'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
-  for (const file of ['scripts/dev.mjs', 'scripts/poorten.mjs', 'scripts/db/database-guard.mjs'])
+  for (const file of ['scripts/dev.mjs', 'scripts/ports.mjs', 'scripts/db/database-guard.mjs'])
     cpSync(path.join(ROOT, file), path.join(root, file));
   if (example !== null) writeFileSync(path.join(root, '.env.example'), envFile(example));
   if (local !== null) writeFileSync(path.join(root, '.env.local'), envFile(local));
@@ -420,7 +420,7 @@ function dev({ local = LOCAL_VALUES, example = LOCAL_VALUES, exported = {} }: De
       HOME: root,
       STUB_LOG: log,
       // Set and empty: the port check sees every port as free, whatever runs on the host.
-      NIEUWE_APP_BEZETTE_POORTEN: '',
+      NEW_APP_BUSY_PORTS: '',
       ...NO_REDIRECT,
       ...exported,
     },

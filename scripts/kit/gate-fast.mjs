@@ -15,7 +15,7 @@ import { performance } from 'node:perf_hooks';
 import { stripVTControlCharacters } from 'node:util';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { gates } from './gates.mjs';
-import { littleMemory } from './geheugen.mjs';
+import { littleMemory } from './memory.mjs';
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Result */
 /** @typedef {{ scripts: readonly string[], args: Readonly<Record<string, readonly string[]>> }} Part */
@@ -216,11 +216,11 @@ if (import.meta.main) {
   }
   // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.
   // Leave room for the third lane and other processes; also under high CPU load (lesson #1000). This limit
-  // (scripts/kit/geheugen.mjs) changes only the planning.
+  // (scripts/kit/memory.mjs) changes only the planning.
   const limited = littleMemory();
   if (limited)
     console.info(
-      'gate:fast: little memory or high CPU load (scripts/kit/geheugen.mjs); lint and tests run one after the other',
+      'gate:fast: little memory or high CPU load (scripts/kit/memory.mjs); lint and tests run one after the other',
     );
   const args = choice?.part?.args ?? {};
   const run = (/** @type {string} */ script) => runScript(script, args[script] ?? []);

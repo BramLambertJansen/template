@@ -169,16 +169,16 @@ describe('ci-in-delen/AC-5 to AC-7: ci.yml', () => {
   ])('ci-in-delen/AC-6 %s runs exactly the shards checks, test-1 and test-2 with the full history', (id, matrix) => {
     const block = job(id);
     expect(block).toMatch(matrix);
-    expect(block).toContain('--deel "$DEEL"');
+    expect(block).toContain('--deel "$SHARD"');
     expect(block).toMatch(/^ {10}fetch-depth: 0$/m);
-    expect(block).toContain('node scripts/kit/kooi.mjs --proef');
+    expect(block).toContain('node scripts/kit/cage.mjs --proef');
   });
 
   test('ci-in-delen/AC-6 build, docs-drift and leespad only in shard checks', () => {
     const block = job('gate-fast-part');
     expect(block).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);
     expect(block).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm check:docs-drift\n/);
-    expect(block).toMatch(/- if: always\(\) && matrix\.deel == 'checks'\n\s+run: pnpm leespad\n/);
+    expect(block).toMatch(/- if: always\(\) && matrix\.deel == 'checks'\n\s+run: pnpm reading-path\n/);
   });
 });
 
@@ -197,7 +197,7 @@ function e2eList(uiPart: string): string[] {
   const r = spawnSync(process.execPath, [cli, 'test', '--list'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, ...LIST_ENV, UI_DEEL: uiPart, RUNNER: '' },
+    env: { ...process.env, ...LIST_ENV, UI_SHARD: uiPart, RUNNER: '' },
   });
   expect(r.status, r.stderr + r.stdout).toBe(0);
   return r.stdout.split('\n').filter((line) => line.includes(' › '));
@@ -214,19 +214,19 @@ describe('ci-in-delen/AC-7: the two halves of ui:check', () => {
     expect([...one, ...two].toSorted()).toStrictEqual([...all].toSorted());
   }, 60_000);
 
-  test('ci-in-delen/AC-7 an invalid UI_DEEL fails instead of silently running everything or nothing', () => {
+  test('ci-in-delen/AC-7 an invalid UI_SHARD fails instead of silently running everything or nothing', () => {
     const cli = path.join(ROOT, 'node_modules/@playwright/test/cli.js');
     const r = spawnSync(process.execPath, [cli, 'test', '--list'], {
       cwd: ROOT,
       encoding: 'utf8',
-      env: { ...process.env, ...LIST_ENV, UI_DEEL: '3/2', RUNNER: '' },
+      env: { ...process.env, ...LIST_ENV, UI_SHARD: '3/2', RUNNER: '' },
     });
     expect(r.status).not.toBe(0);
-    expect(r.stdout + r.stderr).toContain('UI_DEEL must be 1/2 or 2/2');
+    expect(r.stdout + r.stderr).toContain('UI_SHARD must be 1/2 or 2/2');
   });
 
-  test('ci-in-delen/AC-7 compose passes UI_DEEL on to the runner', () => {
-    expect(readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8')).toContain('UI_DEEL: ${UI_DEEL:-}');
+  test('ci-in-delen/AC-7 compose passes UI_SHARD on to the runner', () => {
+    expect(readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8')).toContain('UI_SHARD: ${UI_SHARD:-}');
   });
 });
 

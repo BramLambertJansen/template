@@ -18,7 +18,7 @@ The secret scanner moves from Betterleaks 1.10.1 to 2.0.3 with the same coverage
 
 Measured on `d25dbf8`:
 
-- `reviewerStop` in `rails/hooks/lib/werkstraat.mjs` only tests the heading `## Bevindingen`. A report
+- `reviewerStop` in `rails/hooks/lib/workflow.mjs` only tests the heading `## Bevindingen`. A report
   "Geen blokkerende bevindingen" on a diff in `db/` passes, even without anyone having run `pnpm test:db`.
 - The job `secrets` in `.github/workflows/ci.yml` runs `betterleaks git` without `--log-opts` on every event except
   `pull_request`, so over all fetched refs (`fetch-depth: 0`). A leftover branch with a rejected commit
@@ -79,7 +79,7 @@ n/a — no external service of the app: `pnpm pr:verify` and `pnpm pr:log` read 
 
 No UI. Changes:
 
-1. **`rails/hooks/lib/werkstraat.mjs`:** `reviewerStop(payload, deps)`. `subagentStop` passes `deps` on.
+1. **`rails/hooks/lib/workflow.mjs`:** `reviewerStop(payload, deps)`. `subagentStop` passes `deps` on.
    - Runner paths: every file from `deps.changed()` that starts with `db/` or `test/security/` asks for `pnpm test:db`. Every
      file that starts with `e2e/` asks for `pnpm ui:check`. Order in messages: `pnpm test:db`, then `pnpm ui:check`.
    - Without `## Bevindingen` the existing block stays. With the heading and without a requested check: `{}`, as now.

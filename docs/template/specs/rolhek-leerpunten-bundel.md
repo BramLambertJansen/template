@@ -36,7 +36,7 @@ rolhek-herstel/AC-3: the main session makes the change to the test and gets the 
 Revised 2026-12-23 ([github-route](github-route.md) AC-16): every `gh pr create` form is refused for every role with the `pnpm pr:create`
 row, so the green `gh pr create` rows of #736 (AC-5) lapse. The WS-04 refusal and its hint stay.
 
-Measured on `8e7cab9b` with `decide` from `rails/hooks/lib/rolhek.mjs`. The main session has no `agent_type`. The fixed
+Measured on `8e7cab9b` with `decide` from `rails/hooks/lib/role-gate.mjs`. The main session has no `agent_type`. The fixed
 ctx is the one from `test/hooks/role-gate-pr-merge.test.ts`, plus `netwerkvormen: ['git commit *', 'git push origin HEAD']`:
 
 | Command | Role | Outcome |
@@ -117,12 +117,12 @@ n/a — no external service.
 
 - Existing components: no UI.
   - From `rails/hooks/lib/shell.mjs`: `parseCommands` and `heredocsBeide`.
-  - From `rails/hooks/lib/rolhek.mjs`: `decide`. `existingTest`, `decideNetwerkvorm`, `netwerkReden` and `substitutions`
+  - From `rails/hooks/lib/role-gate.mjs`: `decide`. `existingTest`, `decideNetwerkvorm`, `netwerkReden` and `substitutions`
     are internal; the tests go through `decide`.
   - Two new exports in `rails/hooks/lib/shell.mjs`: `vergelijkUitslagen` and `vergelijkWoorden` (AC-3).
   - The ctx builders `voorafCtx` (from `test/hooks/role-gate-path-corpus-upfront.test.ts`) and the one of the attack corpus test move
     to a shared helper file under `test/hooks/`, if needed.
-  - For #1347: `vergelijkingsbasis` from `scripts/kit/basis.mjs`, unchanged, and `vergelijkUitslagen` and
+  - For #1347: `vergelijkingsbasis` from `scripts/kit/base.mjs`, unchanged, and `vergelijkUitslagen` and
     `vergelijkWoorden` from AC-3. One new helper module, `test/hooks/dropped-rows.ts`, holds the comparers and the
     base read. No new gate, no `pnpm` script and no dependency (`typescript` is there).
 - #1347, with every row in full as a JSON string, so that it can be copied into the list. Only the message shows the
@@ -237,7 +237,7 @@ PR 1, tightening (#955, #736):
 
 PR 2, messages without widening (#962, #960, #958):
 
-- **rolhek-leerpunten/AC-6** — `rails/hooks/lib/rolhek-context.mjs` fills `ctx.lokaleNetwerkvormen` with the local list
+- **rolhek-leerpunten/AC-6** — `rails/hooks/lib/role-gate-context.mjs` fills `ctx.lokaleNetwerkvormen` with the local list
   from Goal. That list is the union of both files. A missing or unreadable file contributes nothing, and
   a pattern is missing only if it is in neither.
   - New behavior: on a refused network form the role gate compares the affected group of patterns from the anchor with the
@@ -252,7 +252,7 @@ PR 2, messages without widening (#962, #960, #958):
     - the outcome stays a refusal in all cases.
   Test: `test/hooks/role-gate-network-form-context.test.ts`
 - **rolhek-leerpunten/AC-7**
-  - New behavior: `sessionStart(deps)` in `rails/hooks/lib/werkstraat.mjs` gets a new dep
+  - New behavior: `sessionStart(deps)` in `rails/hooks/lib/workflow.mjs` gets a new dep
     `deps.netwerkvormen = { anker, lokaal }`. `anker` is the list from the anchor, `lokaal` the local list from AC-6 or
     `undefined` without `CLAUDE_PROJECT_DIR`. If a pattern is missing locally, the output holds the session start text
     with the missing patterns. On `main` the test fails on `toContain`.
@@ -377,8 +377,8 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
 
 ## Also affects
 
-- `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/rolhek-context.mjs` and
-  `rails/hooks/lib/werkstraat.mjs`: critical work (R-WORK-05). This spec PR is the decision PR. The main session builds
+- `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/role-gate-context.mjs` and
+  `rails/hooks/lib/workflow.mjs`: critical work (R-WORK-05). This spec PR is the decision PR. The main session builds
   after that with the owner's approval, and the owner merges each PR. A hook change only works after the merge and in the
   next session (R-ROLE-09).
 - `.claude/agents/developer.md` and `.claude/agents/tester.md` (AC-11, AC-12): `voorReview`. The main session writes with

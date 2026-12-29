@@ -47,7 +47,7 @@ Decisions:
 - D2 part A, tools, first: it extends A4 and the language check (Reuse and UX, "Check rules") so that every comment this
   phase translates is proven by machine. Every translation part merges after part A; a part may be built in parallel
   with part A, but pastes the invariance output of part A's checks, run after bringing in `origin/main` with a merge
-  commit. Parts H and I hold files part A edits (`check-language.mjs`, `ac-tekst.mjs`, `invariance*.mjs`) and start
+  commit. Parts H and I hold files part A edits (`check-language.mjs`, `ac-text.mjs`, `invariance*.mjs`) and start
   only after part A merged.
 - D3 language-check baseline: `check:language` keeps no stored count; its shadow runner (`checkLanguage`) counts each
   changed file at the base and at the head with the extractor of the head. Part A's new extractor therefore raises no
@@ -76,7 +76,7 @@ Decisions:
   lists every file of the directory after it at its own base.
 - D7 pilot and comparison: part B (`src/web`, 433 units in 116 files: `.ts` and `.tsx` with JSX comments, colocated
   tests with one change-marker line, no protected file, no directive the tools parse beyond `eslint-disable`). The
-  translator of part B runs on Sonnet. After its merge the main session reads `pnpm meting --pr-tabel --branch <branch>`
+  translator of part B runs on Sonnet. After its merge the main session reads `pnpm metrics --pr-tabel --branch <branch>`
   for part B and for the merged developer-translated parts of phase 4 (deel O, P, Q, U, V, W: the merged parts that a
   developer translated without a spec-form step; deel R is one file, deel S writes summaries and keeps the Dutch
   body, so neither is a whole-area translation, and deel T is not merged), and takes the two rows
@@ -89,7 +89,7 @@ Decisions:
   Opus, with the same report. Known bias: the comparators translated Markdown, where B1 and B2 catch more than A4
   catches in code, and part B is code; the main session names this bias next to the numbers, and a borderline result
   (equal to the median) counts as not worse.
-- D8 who translates, by what the role gate allows (`feiten.mjs pad`):
+- D8 who translates, by what the role gate allows (`facts.mjs pad`):
   - a code path the developer may write (`src/**` outside tests): a developer spawn, the translator;
   - an existing test file (`**/*.test.*`, `e2e/**`, `db/tests/**`, helpers under `test/`): a tester spawn, the
     translator, because the role gate refuses the developer every existing test (R-ROLE-01). The merge of this spec is
@@ -101,7 +101,7 @@ Decisions:
     per change.
   - Deviation from D1, decided here: parts H to L and V (about 2750 units, 27 % of the code units) are translated by
     the main session on Opus, not by a Sonnet translator, because the role gate refuses every subagent on paths with
-    write `voorReview` or `altijdVragen` (`rails/hooks/lib/rolhek.mjs:736-748`, the path table `paden` in
+    write `voorReview` or `altijdVragen` (`rails/hooks/lib/role-gate.mjs:736-748`, the path table `paden` in
     `.claude/gates.json`). Known friction: every Edit of the main session on `scripts/**` and `rails/**` (about 115
     files) asks the owner. Mitigation: one Edit per file where possible, all comments of a file in one batch.
   - The model is set per spawn by the main session; no agent file changes (D1 is about the role, not the file). At this
@@ -111,7 +111,7 @@ Decisions:
 - D9 the part test, per part, a new file `test/scripts/english-comments-<part>.test.ts`, written first by a tester on
   Opus and red on the base: for every file in the part's fixture, the head has no Dutch `comment` unit outside the
   part's kept list; every kept entry still exists in its file (no stale entry); and every AC id a listed file named at
-  the base, stored in the fixture, is still named in that file (AC coverage, `rails/hooks/lib/ac-dekking.mjs`, reads
+  the base, stored in the fixture, is still named in that file (AC coverage, `rails/hooks/lib/ac-coverage.mjs`, reads
   any word in a test file, comments included). The kept list is in the fixture: one entry per unit, with file, exact
   text and one class of a closed set: `ui-text` (a comment that quotes a Dutch UI string and is Dutch only through
   it), `quote` (a comment that quotes a Dutch heading, message or doc text by name, which a later phase translates; not
@@ -132,7 +132,7 @@ Decisions:
   `git grep -n -F -e '<file path>' -- test e2e` for its files, and runs the tests that read them.
 - D12 glossary: the translator uses the frozen rows of `docs/glossary.md`; a term without a row goes into "Proposed
   terms" in the part's PR and the owner confirms it with the merge; no part uses a term that is still proposed (B4).
-- D13 change markers (owner merge confirms, D0): `scripts/kit/ac-tekst.mjs` treats a marker line
+- D13 change markers (owner merge confirms, D0): `scripts/kit/ac-text.mjs` treats a marker line
   `GEWIJZIGD (<ns>/AC-n): …` as new when its text changes, which would turn check-docs rule 20 red on about 500 lines.
   Part A makes `ac-tekst` read a translated marker line as the same marker (Check rules, rule 5), as phase 4 deel A did
   for the changelog, and the lines are translated like any comment; leaving them Dutch would leave about 500 lines that
@@ -154,10 +154,10 @@ Decisions:
 | part E | `src/core/api/auth`, `src/core/api/db` | 46 | 345 | developer, tester | A, B |
 | part F | `src/core/api` root, `http`, `route`, `server` | 56 | 440 | developer, tester | A, B |
 | part G | the other `src/core/api` directories (`dev`, `integrations`, `jobs`, `mail`, `obs`, `outbound`, `privacy`, `storage`) | 60 | 412 | developer, tester | A, B |
-| part H | `scripts/kit` from `ac-dekking.mjs` to `conflictmarkers.mjs` | ≈ 23 | ≈ 557 | main session | A |
-| part I | `scripts/kit` from `depcruise.mjs` to `migratie-volgorde.mjs` | ≈ 32 | ≈ 537 | main session | A |
+| part H | `scripts/kit` from `ac-coverage.mjs` to `conflictmarkers.mjs` | ≈ 23 | ≈ 557 | main session | A |
+| part I | `scripts/kit` from `depcruise.mjs` to `migration-order.mjs` | ≈ 32 | ≈ 537 | main session | A |
 | part J | `scripts/kit` from `new-resource.mjs` to the end | ≈ 26 | ≈ 573 | main session | A |
-| part K | role gate: `rails/hooks/lib/rolhek*.mjs`, `shell.mjs`, `zelfladend.mjs`, `verse-main.mjs` | 7 | ≈ 511 | main session | A |
+| part K | role gate: `rails/hooks/lib/rolhek*.mjs`, `shell.mjs`, `self-loading.mjs`, `fresh-main.mjs` | 7 | ≈ 511 | main session | A |
 | part L | the other `rails/hooks/lib/*.mjs`, `rails/hooks/*.mjs`, `rails/eslint`, `.claude/hooks/*.mjs` | 34 | ≈ 419 | main session | A |
 | part M | `test/hooks`, first half (D6) | ≈ 57 | ≈ 531 | tester | A, B |
 | part N | `test/hooks`, second half | ≈ 57 | ≈ 531 | tester | A, B |
@@ -181,7 +181,7 @@ Route and classification (the main session names it in each PR, the reviewer che
 - This spec: its own PR with this file and the plan lines of phase 5 (Test plan); owner merge.
 - Every part: full route. A whole-area translation is no limited fix (R-WORK-03), and every part adds a test, so the
   owner merges every part (`test/**`: merge `eigenaar`).
-- Part A changes gates (`scripts/kit/invariance*.mjs`, `scripts/kit/check-language.mjs`, `scripts/kit/ac-tekst.mjs`;
+- Part A changes gates (`scripts/kit/invariance*.mjs`, `scripts/kit/check-language.mjs`, `scripts/kit/ac-text.mjs`;
   write `voorReview`, decision `eigenaar`): risk work. A tester on Opus writes the red tests first against the current
   checks; the main session writes the code; the owner approves the baseline handling of D3 with the merge.
 - Parts E, K, L and V touch paths with decision `besluit-pr` (`src/core/api/auth/**`, `src/core/api/db/**`,
@@ -191,10 +191,10 @@ Route and classification (the main session names it in each PR, the reviewer che
   `github-evidence.mjs`, `gates.mjs` (I), `pr-log.mjs`, `pr-merge.mjs`, `pr-resolve.mjs`, `pr-verify.mjs`,
   `status-git.mjs` (J). Every other part: full route, not risk work; the part test
   of D9 is still written first by a tester on Opus.
-- Whoever writes a path runs `node scripts/kit/feiten.mjs pad <pad>` for it first; a path with decision `besluit-pr`
+- Whoever writes a path runs `node scripts/kit/facts.mjs pad <pad>` for it first; a path with decision `besluit-pr`
   outside the parts above makes that part critical too, and the PR says so.
 
-Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
+Path facts (`node scripts/kit/facts.mjs pad <pad>` at this spec):
 
 | Path | Write | Decision | Merge |
 |---|---|---|---|
@@ -237,7 +237,7 @@ n/a — no external service.
   comments, quoted text and names, dollar quotes): part A reuses it to strip SQL comments.
 - `scripts/kit/check-language.mjs` — `extractUnits` and `readable`: the place where part A adds `comment` units for the
   new file types.
-- `scripts/kit/ac-tekst.mjs` — `markeringen` and `canonicalKop`: the change-marker rule of D13.
+- `scripts/kit/ac-text.mjs` — `markeringen` and `canonicalKop`: the change-marker rule of D13.
 - `test/scripts/invariance-tokens.test.ts` — red and green cases of A4 in both directions, the shape of part A's cases.
 
 ## Reuse and UX
@@ -245,7 +245,7 @@ n/a — no external service.
 - Existing components: n/a — no UI. Reused modules: `scripts/kit/invariance-checks.mjs` (`bucketCompare` for the
   comment references), `scripts/kit/rename-map.mjs` (`rid-prefix` entries), `scripts/kit/language-detector.mjs`
   (`isDutch`, `readParserKeywords`), `scripts/kit/check-language.mjs` (`extractUnits`, `EXCEPTIONS`) and
-  `rails/hooks/lib/ac-dekking.mjs` in the part tests.
+  `rails/hooks/lib/ac-coverage.mjs` in the part tests.
 - States per screen: n/a — no screen. Exit codes of the CLIs do not change.
 - Focus order and keyboard: n/a — no UI.
 - Visible text, part A, in English and verbatim; the line shape of `check:invariance` stays `<sha> <file> <check>: …`:
@@ -274,7 +274,7 @@ Check rules, part A:
 4. Comment references: per file, `bucketCompare` (B1) over the text of all comments at the base and at the head is
    empty, with the R-id prefixes in state `both` or `new-only`; and the JSDoc tags with their type and name are equal
    in order.
-5. Change markers (D13): in `scripts/kit/ac-tekst.mjs`, a head marker line counts as the same marker as a base marker
+5. Change markers (D13): in `scripts/kit/ac-text.mjs`, a head marker line counts as the same marker as a base marker
    line in the same file when the following conditions hold. Each base marker covers one translation.
    - Keep the text before the marker word identical after trimming the line, including prose on that line. Changing
      the prefix of a mid-line marker makes it a new marker. The marker word itself may be in either language.
@@ -303,9 +303,9 @@ Parsed comments found at this spec (each is verbatim unless named otherwise):
   `-- migrate:up` / `-- migrate:down` (read by `scripts/kit/check-migrations.mjs:113`, `scripts/kit/check-secdef.mjs:119`;
   in `db/migrations/`, out of scope, and in `test/rails/fixtures/`, phase 6).
 - The change marker `GEWIJZIGD (… <ns>/AC-n …)` / `CHANGED (…)` with `AC-tekst klopt` / `AC text holds`, read by
-  `scripts/kit/ac-tekst.mjs:17-56` (check-docs rule 20) and listed in `rails/hooks/lib/bilingual.mjs:88`: about 500
+  `scripts/kit/ac-text.mjs:17-56` (check-docs rule 20) and listed in `rails/hooks/lib/bilingual.mjs:88`: about 500
   lines in 156 files under `test`, `e2e`, `src` and `db`; translated under rule 5 (D13).
-- AC ids and test names in comments, read by the AC coverage (`rails/hooks/lib/ac-dekking.mjs`): verbatim (D9, D10).
+- AC ids and test names in comments, read by the AC coverage (`rails/hooks/lib/ac-coverage.mjs`): verbatim (D9, D10).
 - `.kit/parser-keywords.json` lists literals inside parser code, not comments; a comment that quotes such a literal
   keeps it verbatim (D10).
 - A comment text read by a test: `.claude/hooks/laden.mjs` (D11).
@@ -422,7 +422,7 @@ Part B to V — translations
 | Reason after ` -- ` in an `eslint-disable` or `eslint-enable` line | Translated; the directive and its rule list stay byte-equal (D14, AC-28) | n/a |
 | Change-marker line `GEWIJZIGD (<ns>/AC-n): …` | Translated; ids byte-equal, the marker word may become `CHANGED` (D13, AC-6) | n/a |
 | License or third-party header | Verbatim; none found at this spec | n/a |
-| Generated file (`db/schema.snapshot.sql`, `.github/CODEOWNERS`, `pnpm-lock.yaml`, anything `feiten.mjs pad` calls generated) | Not edited (R-REPO-03); its generator's strings change in phase 6 | n/a |
+| Generated file (`db/schema.snapshot.sql`, `.github/CODEOWNERS`, `pnpm-lock.yaml`, anything `facts.mjs pad` calls generated) | Not edited (R-REPO-03); its generator's strings change in phase 6 | n/a |
 | `eslint-suppressions.json` | JSON without comments; counts per file and rule do not change because no token changes | n/a |
 | Prettier or line length after a translation | Rewrap the comment by hand within 120 columns; a function that grows past its line limit (R-CODE-02) gets a shorter comment, never a suppression or a raised limit | n/a |
 | Runner host file (`scripts/runner.sh` and the other host files of R-RUNNER-03) | Comment change still counts as a host change: part V proves it with throwaway CI (`pnpm pr:verify`) | n/a |
@@ -436,7 +436,7 @@ Part B to V — translations
 
 - `pnpm ratchet`: `ac-tekst` (rule 20, D13), `check-language` in shadow, `parser-keywords`, `glossary`, `old-rids` run
   on every part and stay green; part A changes `scripts/kit/invariance.mjs`, `scripts/kit/invariance-tokens.mjs`,
-  `scripts/kit/check-language.mjs`, `scripts/kit/ac-tekst.mjs` and their tests.
+  `scripts/kit/check-language.mjs`, `scripts/kit/ac-text.mjs` and their tests.
 - `docs/english-conversion.md`: this spec's PR adds the spec line and one unticked line per part under phase 5; each
   part ticks its line with its test file; the last part ticks the phase box.
 - `docs/glossary.md`: proposed rows only for new terms (D12).

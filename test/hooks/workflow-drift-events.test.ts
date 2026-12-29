@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { postEdit, sessionStart, stop, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { postEdit, sessionStart, stop, subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // PR 6a, AC-13: the docs drift reminder comes only on the Stop event of the main session. On every other event, even when
 // the change does contain drift, werkstraat.mjs does not give the reminder.

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec reviewer-verdict AC-2 to AC-7: the verdict check of the reviewer stop, with fake deps as in
 // workflow-signal-answers.test.ts.
@@ -21,7 +21,7 @@ const needsEvidence = (checks: string) =>
 const notRecorded = (verdict: string, cause: string) =>
   `Reviewer: verdict "${verdict}" not recorded: ${cause}. An unrecorded verdict is never an approval.`;
 const NOTICE =
-  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).';
+  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/review-package.mjs --route "<route>: <reason>" before the review).';
 const HEADING_REASON =
   'Reviewer: end with the report under the heading "## Findings" (per finding file:line and the path from input to fault, or "No blocking findings").';
 const SIGNALS_REASON = `Reviewer: answer every non-zero line of ## Signals in .reviewpakket/${NAME} on its own line: \`<label>: Circumvention: none\` or \`<label>: signal <file>:<line>\`. Unanswered: tests changed.`;

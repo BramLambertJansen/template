@@ -1,6 +1,6 @@
 // Floor list (spec floor-list/AC-2): checks that every test named in `.kit/floor.json` still exists. Titles are read
 // through the TypeScript AST (R-CODE-01); a title switched off unconditionally counts as missing. The skip words follow
-// rails/hooks/lib/testteller.mjs, except that skipIf/runIf and only keep a test present (OV-3).
+// rails/hooks/lib/test-counter.mjs, except that skipIf/runIf and only keep a test present (OV-3).
 
 import ts from 'typescript';
 import { FLOOR_OUTCOMES } from './floor.mjs';

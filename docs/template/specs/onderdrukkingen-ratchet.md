@@ -29,7 +29,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/leesbudget.mjs` — comparing with `git merge-base origin/main HEAD` and the behavior without a base
+- `scripts/kit/reading-budget.mjs` — comparing with `git merge-base origin/main HEAD` and the behavior without a base
   (`zonderBasis`)
 - `scripts/kit/ratchet.mjs` — the channels `strikt` (never in the baseline) and `meldingen` (never a different exit code)
 
@@ -87,7 +87,7 @@ notice from AC-2 the reviewer checks whether the PR names the suppressions per f
 ## Out of scope
 
 A red check for a PR that touches a file with suppressions without cleaning them up (AC-4 only reports; a small fix in
-`rails/hooks/lib/rolhek.mjs` with 10 suppressions stays small). Turning off or renaming a lint rule, or excluding files in
+`rails/hooks/lib/role-gate.mjs` with 10 suppressions stays small). Turning off or renaming a lint rule, or excluding files in
 `eslint.config.js` (`off`, `files`, `ignores`): after that `pnpm lint:prune` removes the suppressions and the count falls;
 this check does not test that change. The limit there is that `eslint.config.*` is a gate path (`.claude/gates.json`) with
 owner review. Within one pair the check sees only the count: fixing one violation and adding another in the same file

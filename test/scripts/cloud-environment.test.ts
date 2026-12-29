@@ -5,10 +5,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec cloud-zelfinstallatie, AC-6: scripts/cloud-omgeving.sh is the text for the field "Setup script" of a cloud
+// Spec cloud-zelfinstallatie, AC-6: scripts/cloud-environment.sh is the text for the field "Setup script" of a cloud
 // environment. It runs in the directory above the clone(s) (F1) and looks there for scripts/cloud-setup.sh. The
 // scripts found are stubs here that log their name and exit with SETUP_EXIT_<naam>.
-const SCRIPT = path.join(import.meta.dirname, '../../scripts/cloud-omgeving.sh');
+const SCRIPT = path.join(import.meta.dirname, '../../scripts/cloud-environment.sh');
 const dirs: string[] = [];
 
 function map(): string {
@@ -35,7 +35,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
+describe('scripts/cloud-environment.sh (spec cloud-zelfinstallatie)', () => {
   test('cloud-zelfinstallatie/AC-6: runs every <naam>/scripts/cloud-setup.sh, sorted with LC_ALL=C, preceded by → <pad>', () => {
     const root = map();
     // LC_ALL=C: uppercase letters before lowercase letters.

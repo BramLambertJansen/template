@@ -31,7 +31,7 @@
     "2026-12-21T09:13:12.2826279Z ✗ gate:fast (checks) red: typecheck",
     "2026-12-21T09:13:12.2865259Z [ELIFECYCLE] Command failed with exit code 1.",
     "2026-12-21T09:13:12.2895373Z ##[error]Process completed with exit code 1.",
-    "2026-12-21T09:13:12.2985812Z ##[group]Run pnpm leespad",
+    "2026-12-21T09:13:12.2985812Z ##[group]Run pnpm reading-path",
     "2026-12-21T09:13:12.2986066Z \u001b[36;1mpnpm leespad\u001b[0m",
     "2026-12-21T09:13:12.3019797Z shell: /usr/bin/bash -e {0}",
     "2026-12-21T09:13:12.3020018Z env:",

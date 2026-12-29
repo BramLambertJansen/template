@@ -24,7 +24,7 @@ Need: two checks normalise, each in its own way; the rest match the text as type
 `ghForbidden` holds for every role, `apiReads` for a subagent, the fixed list for the reviewer (rolhek-lezen/AC-21), the free reads for the
 main session (github-route/AC-22). No role gains a right.
 
-**Inventory** (`rails/hooks/lib/rolhek.mjs`, measured with `decide`):
+**Inventory** (`rails/hooks/lib/role-gate.mjs`, measured with `decide`):
 
 | Place | Reads today | Kind of spelling it does not see |
 |---|---|---|

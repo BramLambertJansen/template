@@ -2,27 +2,27 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { DEFAULT_PORTS, isFree } from '../../scripts/poorten.mjs';
+import { DEFAULT_PORTS, isFree } from '../../scripts/ports.mjs';
 import { ENV_EXAMPLE, ROOT, SCRIPT, listen, cleanUp, temporary, freePort } from './new-app-kit.ts';
 
 // Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
 // `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the
 // port check stops at once. Real listeners in the test process; the IPv6 cases
-// also with an injected bind function (poorten.mjs).
-// We test the default ports of the stack with NIEUWE_APP_BEZETTE_POORTEN: real listeners on them race with other
+// also with an injected bind function (ports.mjs).
+// We test the default ports of the stack with NEW_APP_BUSY_PORTS: real listeners on them race with other
 // test files that briefly occupy the same ports (lesson #856).
 afterEach(cleanUp);
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
-const PORTS = path.join(ROOT, 'scripts/poorten.mjs');
+const PORTS = path.join(ROOT, 'scripts/ports.mjs');
 const GUARD = path.join(ROOT, 'scripts/db/database-guard.mjs');
 
 function fixture(envLocal: string | null): { root: string; log: string } {
-  expect(existsSync(PORTS), 'scripts/poorten.mjs exists: dev.mjs imports its isFree function').toBe(true);
+  expect(existsSync(PORTS), 'scripts/ports.mjs exists: dev.mjs imports its isFree function').toBe(true);
   const root = temporary('dev-');
   mkdirSync(path.join(root, 'scripts/db'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
   cpSync(DEV, path.join(root, 'scripts/dev.mjs'));
-  cpSync(PORTS, path.join(root, 'scripts/poorten.mjs'));
+  cpSync(PORTS, path.join(root, 'scripts/ports.mjs'));
   cpSync(GUARD, path.join(root, 'scripts/db/database-guard.mjs'));
   writeFileSync(path.join(root, '.env.example'), ENV_EXAMPLE);
   if (envLocal !== null) writeFileSync(path.join(root, '.env.local'), envLocal);
@@ -37,11 +37,11 @@ function fixture(envLocal: string | null): { root: string; log: string } {
 }
 
 /**
- * `occupied`: sets NIEUWE_APP_BEZETTE_POORTEN, so that dev.mjs sees only those ports as occupied and not what runs on the
+ * `occupied`: sets NEW_APP_BUSY_PORTS, so that dev.mjs sees only those ports as occupied and not what runs on the
  * host (another stack, the database of check:new-resource in CI, or a parallel test that briefly holds a default port).
  */
 function run(root: string, log: string, occupied?: number[]) {
-  const testBind = occupied === undefined ? {} : { NIEUWE_APP_BEZETTE_POORTEN: occupied.join(',') };
+  const testBind = occupied === undefined ? {} : { NEW_APP_BUSY_PORTS: occupied.join(',') };
   const r = spawnSync(process.execPath, ['scripts/dev.mjs'], {
     cwd: root,
     encoding: 'utf8',
@@ -71,9 +71,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
       const r = run(root, log);
       expect(r.status, r.out).toBe(1);
       expect(r.out).toContain(`✗ port ${String(occupiedPort)} (${key}) is in use`);
-      expect(r.out).toContain(
-        '→ stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten',
-      );
+      expect(r.out).toContain('→ stop the other pnpm dev, or choose ports with node scripts/kit/new-app.mjs poorten');
       expect(r.docker, 'no docker compose call').not.toContain('compose');
     },
   );
@@ -82,7 +80,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     const port = await freePort();
     const withIpv6 = await listen(port, '::1');
     if (!withIpv6) {
-      // No IPv6 on this machine: then the injected bind function proves the same rule of the free function in poorten.mjs.
+      // No IPv6 on this machine: then the injected bind function proves the same rule of the free function in ports.mjs.
       const bind = (p: number, host: string): Promise<boolean> => Promise.resolve(!(p === port && host === '::1'));
       expect(await isFree(port, { bind, ipv6: true })).toBe(false);
       return;
@@ -119,7 +117,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   // Choice on the non-blocking point of the spec review (AC-16, header line of .env.example): scripts/dev.mjs keeps
   // copying a missing .env.local from .env.example (default ports, today's behaviour); the header line says so. But it
   // checks the default ports first and only copies after that: with an occupied default port .env.local stays
-  // absent, so that `nieuwe-app.mjs
+  // absent, so that `new-app.mjs
   // poorten --env` (the repair line of the message) can choose another set instead of recording the occupied ports.
   test('nieuwe-app-script/AC-14 a missing .env.local is made from .env.example if the default ports are free', () => {
     const { root, log } = fixture(null);
@@ -158,15 +156,15 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     },
   );
 
-  test('nieuwe-app-script/AC-14 dev.mjs imports the isFree function from poorten.mjs and has no listener of its own', () => {
+  test('nieuwe-app-script/AC-14 dev.mjs imports the isFree function from ports.mjs and has no listener of its own', () => {
     const source = readFileSync(DEV, 'utf8');
     expect(source).toMatch(/import\s*\{[^}]*\bisFree\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
     expect(source).not.toContain('.listen(');
     expect(source).not.toContain('createServer');
   });
 
-  test('nieuwe-app-script/AC-14 importing nieuwe-app.mjs does not start the CLI and writes nothing', () => {
-    expect(existsSync(SCRIPT), 'scripts/kit/nieuwe-app.mjs exists').toBe(true);
+  test('nieuwe-app-script/AC-14 importing new-app.mjs does not start the CLI and writes nothing', () => {
+    expect(existsSync(SCRIPT), 'scripts/kit/new-app.mjs exists').toBe(true);
     const root = temporary('dev-import-');
     const r = spawnSync(
       process.execPath,

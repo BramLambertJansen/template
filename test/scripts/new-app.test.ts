@@ -20,7 +20,7 @@ import {
   type Fixture,
 } from './new-app-kit.ts';
 
-// Tests for scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, build step 1), written before
+// Tests for scripts/kit/new-app.mjs (spec docs/template/specs/nieuwe-app-script.md, build step 1), written before
 // the build. Here: AC-1 (no docker, pnpm, npm, sudo; only node: imports), AC-2 (result file and exit codes) and
 // AC-12 (preflight).
 // The tests of the subcommands poorten and db-bewijs are in new-app-ports.test.ts and
@@ -28,7 +28,7 @@ import {
 afterEach(cleanUp);
 
 // CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are gone from the usage line.
-const USAGE = 'Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
+const USAGE = 'Usage: node scripts/kit/new-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
 
 function source(): string {
   requireScript();
@@ -49,7 +49,7 @@ describe('nieuwe-app-script/AC-1: no docker, pnpm, npm or sudo, and only node: i
     },
   );
 
-  // CHANGED (old-app-route-removed, ADR 0133): the one dynamic import, ./ruleset-controle.mjs for
+  // CHANGED (old-app-route-removed, ADR 0133): the one dynamic import, ./ruleset-check.mjs for
   // `repo-instellingen --controleer`, left with that subcommand, so there is none again.
   test('nieuwe-app-script/AC-1 the static imports have only the prefix node: and there is no dynamic import()', () => {
     const text = source();
@@ -236,7 +236,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   ])('nieuwe-app-script/AC-12 os is fout with $name', ({ content, contains }) => {
     const fx = fixture();
     const env: Record<string, string> = {};
-    if (content === null) env['NIEUWE_APP_OS_RELEASE'] = path.join(fx.home, 'does-not-exist');
+    if (content === null) env['NEW_APP_OS_RELEASE'] = path.join(fx.home, 'does-not-exist');
     else writeFileSync(path.join(fx.home, 'bestanden', 'os-release'), content);
     const { r, result } = preflight(fx, env);
     expect(r.status).toBe(1);
@@ -253,13 +253,13 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   });
 
   test.each(['/mnt/c/Users/bmj/code/app', '/mnt/d'])('nieuwe-app-script/AC-12 pad is fout under %s', (worktree) => {
-    const { r, result } = preflight(fixture(), { NIEUWE_APP_WERKMAP: worktree });
+    const { r, result } = preflight(fixture(), { NEW_APP_WORKTREE: worktree });
     expect(r.status).toBe(1);
     expect(stepStatus(result, 'pad')).toBe('fout');
   });
 
   test('nieuwe-app-script/AC-12 pad is ok on ext4 (/home/…)', () => {
-    expect(stepStatus(preflight(fixture(), { NIEUWE_APP_WERKMAP: '/home/bmj/code/app' }).result, 'pad')).toBe('ok');
+    expect(stepStatus(preflight(fixture(), { NEW_APP_WORKTREE: '/home/bmj/code/app' }).result, 'pad')).toBe('ok');
   });
 
   test('nieuwe-app-script/AC-12 systemd is fout in WSL without systemd as PID 1', () => {

@@ -7,7 +7,7 @@ namespace: voorwaardelijke-tests
 
 ## Goal
 
-`testChangeRisk` (`rails/hooks/lib/functional-ui.mjs`, counter in `rails/hooks/lib/testteller.mjs`) now sees `describe.skip`,
+`testChangeRisk` (`rails/hooks/lib/functional-ui.mjs`, counter in `rails/hooks/lib/test-counter.mjs`) now sees `describe.skip`,
 `skipIf`, `runIf`, `only` and `fails`, but not that an existing test is registered conditionally: an `if` around it,
 an early `return` in the suite, `cond && test(…)` or `test` as a value (`const t = ok ? test : test.skip`). The test then
 stays in the text and counts, while it can drop out in CI. Trigger: lesson #410; the first part (the
@@ -35,7 +35,7 @@ n/a — no external service; the counter only reads test files in the repo.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/testteller.mjs` — the existing lexer and chain pass; the new count is an extra pass over the same tokens
+- `rails/hooks/lib/test-counter.mjs` — the existing lexer and chain pass; the new count is an extra pass over the same tokens
 - `test/hooks/test-counter.test.ts` — table tests with `testChangeRisk(before, after, FILE)` per form
 
 ## Reuse and UX
@@ -96,8 +96,8 @@ n/a — no UI. Existing messages stay: the role gate gives `skip a test only wit
 
 ## Also affects
 
-`rails/hooks/lib/testteller.mjs`, `rails/hooks/lib/functional-ui.mjs` (`testChangeRisk`), and through that the role gate
-(`existingTest` in `rails/hooks/lib/rolhek.mjs`), `scripts/kit/check-document-status.mjs` and
+`rails/hooks/lib/test-counter.mjs`, `rails/hooks/lib/functional-ui.mjs` (`testChangeRisk`), and through that the role gate
+(`existingTest` in `rails/hooks/lib/role-gate.mjs`), `scripts/kit/check-document-status.mjs` and
 `scripts/kit/functional-ui-status.mjs` (unchanged, they get the new result). Tests in `test/hooks/test-counter.test.ts`.
 Docs: `docs/operations/review-checklists.md`, `CHANGELOG.md`. Critical path (`rails/hooks/**`): owner merge, no agent merge.
 

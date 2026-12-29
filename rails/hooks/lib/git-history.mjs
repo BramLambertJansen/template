@@ -13,7 +13,7 @@ export const BUDGET_MS = 575_000;
 const MIN_MS = 1_000;
 const INCOMPLETE =
   '! git history incomplete: git fetch --unshallow failed; run: git fetch --unshallow origin main\n';
-// As in toolchain-herstel.mjs, plus the hooks: no fsmonitor, external diff or hook of the clone's configuration runs.
+// As in toolchain-repair.mjs, plus the hooks: no fsmonitor, external diff or hook of the clone's configuration runs.
 const FETCH = [
   ...['-c', 'core.fsmonitor=', '-c', 'diff.external=', '-c', 'core.hooksPath=/dev/null'],
   ...['fetch', '--quiet', '--unshallow', 'origin', '+refs/heads/main:refs/remotes/origin/main'],

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Evidence file for lesson #847 (spec rolhek-aanvalscorpus, OV-1): the one structural gap the corpus finds on `main`,
 // on its own and without the corpus file (the job `leerpunt-bewijs` copies only this file to the base). A group

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // claude-sandbox-werkstraat/AC-6: role gate decisions for the daily HEAD form and general branch names.
 // Force/hook bypass/merge/self-review: role-gate.test.ts; gh/API bypasses and local merges: role-gate-gh-allowlist.test.ts.

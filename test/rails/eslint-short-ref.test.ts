@@ -63,8 +63,8 @@ describe('rails/korte-ref', () => {
     });
   });
 
-  test('verse-main.mjs is excepted (recognizes command text, no git argument)', async () => {
-    expect(await railsIn('rails/hooks/lib/verse-main.mjs', "export const a = new Set(['origin/main']);")).toEqual([]);
+  test('fresh-main.mjs is excepted (recognizes command text, no git argument)', async () => {
+    expect(await railsIn('rails/hooks/lib/fresh-main.mjs', "export const a = new Set(['origin/main']);")).toEqual([]);
   });
 
   test('the message names the full ref name refs/remotes/origin/main', async () => {

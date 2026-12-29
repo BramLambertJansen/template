@@ -5,9 +5,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { heredocsBoth, parseCommands } from '../../rails/hooks/lib/shell.mjs';
-import { comparisonBase } from '../../scripts/kit/basis.mjs';
+import { comparisonBase } from '../../scripts/kit/base.mjs';
 import {
   baseFile,
   gitIn,

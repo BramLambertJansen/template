@@ -130,13 +130,13 @@ If a structural closure refuses a common command, the build stops and the main s
 accepted false positive goes into R-ROLE-11.
 
 **New refusal rule.** A new refusal rule gets a member in the union and a base row. That is in the header comment
-of `rails/hooks/lib/rolhek.mjs`, where a rule is created; `docs/operations/review-checklists.md` has no room left
+of `rails/hooks/lib/role-gate.mjs`, where a rule is created; `docs/operations/review-checklists.md` has no room left
 within its limit of 4600 bytes (`test/rails/review-checklists.test.ts`).
 
 **Merge queue (lesson #1754, route ultra).** The WS-04 refusals (segment rule and text rule) also refuse, for every role, the GraphQL mutation
 `enqueuePullRequest`: it puts a PR in the merge queue, so the PR can land without the owner. It gets the same treatment as
 `mergePullRequest`, `enablePullRequestAutoMerge` and `mergeBranch`: one more name in `MERGE_MUTATION`
-(`rails/hooks/lib/rolhek.mjs:3056`), no new rule and no new message. `main` has no merge queue today, so this is preventive.
+(`rails/hooks/lib/role-gate.mjs:3056`), no new rule and no new message. `main` has no merge queue today, so this is preventive.
 
 | Where the name stands | Fragment of the message |
 |---|---|
@@ -224,14 +224,14 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - `test/hooks/role-gate-attack-corpus.ts`;
   - `test/hooks/role-gate-attack-corpus.test.ts`;
   - the evidence file from OV-1.
-- `rails/hooks/lib/rolhek.mjs`, `shell.mjs` and `zelfladend.mjs`: only to close a structural gap. Every gap gets
+- `rails/hooks/lib/role-gate.mjs`, `shell.mjs` and `self-loading.mjs`: only to close a structural gap. Every gap gets
   a line with a reason in the PR.
 - `docs/roadmap.md`, item "Known gaps in the role gate": the forms on the accepted list.
 - `docs/framework.md` R-ROLE-11: only if a closure gives an accepted false positive.
-- The header comment of `rails/hooks/lib/rolhek.mjs`: a new refusal rule gets a member in the union and a base row in
+- The header comment of `rails/hooks/lib/role-gate.mjs`: a new refusal rule gets a member in the union and a base row in
   `test/hooks/role-gate-attack-corpus.ts`.
 - Merge queue (AC-6 to AC-9):
-  - `rails/hooks/lib/rolhek.mjs`: the name in `MERGE_MUTATION`.
+  - `rails/hooks/lib/role-gate.mjs`: the name in `MERGE_MUTATION`.
   - `test/hooks/refused-word-forms.test.ts`: the name in `MUTATIONS`, next to the tests per role; `test/hooks/role-gate.test.ts`: a new
     test. No existing expectation changes.
   - `docs/framework.md` R-ROLE-11: the name of a landing mutation in any command as an accepted false positive.
@@ -268,7 +268,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 ## Open questions
 
 - **OV-1 ✅ decided** (owner 2026-11-19: the recommendation) — The job `leerpunt-bewijs` copies only the evidence file
-  to the base. A new corpus file next to it therefore fails to load there (`scripts/kit/leerpunt.mjs`, `runOordeel`).
+  to the base. A new corpus file next to it therefore fails to load there (`scripts/kit/lesson.mjs`, `runOordeel`).
   - If the corpus finds a structural gap on `main`, the tester puts that gap inline in its own evidence file
     `test/hooks/role-gate-attack-corpus-evidence.test.ts` (new). That file imports only modules that are already on `main`.
     The PR closes #847 with `- #847: trede Check; bewijs test/hooks/role-gate-attack-corpus-evidence.test.ts`.

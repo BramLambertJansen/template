@@ -92,7 +92,7 @@ Edge cases:
 Catalog (`/design-system?vak=patronen`):
 
 - **stappenformulier/AC-14** — The example "Stappenformulier" shows three steps with the literal texts from
-  "Reuse and UX", is reachable via the search function and the source index (`check:catalogus` and
+  "Reuse and UX", is reachable via the search function and the source index (`check:catalog` and
   `component-index.test.tsx` stay green without exceptions) and imports its components exclusively from `src/web/ui/kit.ts`; besides,
   only the path of its link comes from `src/shared/account.ts` (account-module/AC-103). Test: `src/web/features/design-system/wizard-example.test.tsx`
 - **stappenformulier/AC-15** — Given changed input in the example, when the user activates "Terug naar accounts",
@@ -102,7 +102,7 @@ Catalog (`/design-system?vak=patronen`):
 - **stappenformulier/AC-16** — After a successful submit the example shows the success message with focus on it, and
   "Nieuwe aanmelding" resets all three steps empty back to step 1, without focus theft to the step heading. Test: `src/web/features/design-system/wizard-example.test.tsx`
 - **stappenformulier/AC-17** — The example works at 375 and 1280 px without page overflow (long step titles wrap),
-  in light and dark theme without axe violations, with only existing tokens and without a new dependency. Test: `e2e/stappenformulier-lange-titel.spec.ts`
+  in light and dark theme without axe violations, with only existing tokens and without a new dependency. Test: `e2e/step-form-long-title.spec.ts`
 
 ## Reuse and UX
 
@@ -161,19 +161,19 @@ Build in one PR with this spec (R-WORK-18):
 - `src/core/web/ui/wizard.tsx` — new component `Wizard` (+ types `WizardProps`, `WizardStep`).
 - `src/core/web/ui/wizard.test.tsx` — new; AC-1 to AC-13, AC-18 and AC-19 with `stappenformulier/AC-n` in the test name.
 - `src/core/web/copy/ui.ts` — four new keys for "Volgende", "Vorige", "Versturen" and the step heading;
-  existing keys stay unchanged (`src/web/copy/woordenlijst.test.ts` covers them automatically).
+  existing keys stay unchanged (`src/web/copy/word-list.test.ts` covers them automatically).
 - `src/web/ui/index.ts` — export of `Wizard`, `WizardProps`, `WizardStep`.
 - `src/web/features/design-system/wizard-example.tsx` — new catalog example.
 - `src/web/features/design-system/wizard-example.test.tsx` — new; AC-14 to AC-16 within a memory router.
-- `src/web/features/design-system/vak-panels.tsx` — add the example to the tab "Patronen".
+- `src/web/features/design-system/section-panels.tsx` — add the example to the tab "Patronen".
 - `src/web/features/design-system/example-targets.ts` — location `{ names: ['Wizard'], id: 'example-wizard',
   vak: 'patronen' }` with the usage sentence.
-- `e2e/stappenformulier.spec.ts` — new; AC-15 to AC-17 at 375/1280 px, light/dark, axe, against the real local stack.
-- `src/core/web/ui/wizard-busy.test.tsx`, `src/web/features/design-system/wizard-example-busy.test.tsx` and `e2e/stappenformulier-lange-titel.spec.ts` — new; double submit and long title (AC-6, AC-15, AC-17).
+- `e2e/step-form.spec.ts` — new; AC-15 to AC-17 at 375/1280 px, light/dark, axe, against the real local stack.
+- `src/core/web/ui/wizard-busy.test.tsx`, `src/web/features/design-system/wizard-example-busy.test.tsx` and `e2e/step-form-long-title.spec.ts` — new; double submit and long title (AC-6, AC-15, AC-17).
 - `docs/ui-stappenformulier.md` — new user documentation (contract, guard composition, AC → test).
 - `docs/design-system-catalogue.md` — one line for the example; `docs/README.md` — link to the user doc.
 
-Checks the build touches: `pnpm check:catalogus`, `component-index.test.tsx`, word list test, lint (R-UI-04/R-UI-05,
+Checks the build touches: `pnpm check:catalog`, `component-index.test.tsx`, word list test, lint (R-UI-04/R-UI-05,
 function length R-CODE-02), typecheck, `check-docs` (AC traceability once `gebouwd`). Not touched: `check:migrations`,
 `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permission tests (no table, route or permission).
 
@@ -193,7 +193,7 @@ step bar, animation. No roadmap item is ticked off by this.
   revalidation, busy with a deferred promise and double click, rejected `onSubmit`, asserts, one step, shortening,
   two instances.
 - Example (`wizard-example.test.tsx`): texts, guard when dirty/busy/after success, success focus and reset.
-- E2E (`e2e/stappenformulier.spec.ts`): full run-through with the keyboard, 375/1280 px without overflow, axe light/dark.
+- E2E (`e2e/step-form.spec.ts`): full run-through with the keyboard, 375/1280 px without overflow, axe light/dark.
 - Existing tests unchanged and green; no test changed, skipped or deleted.
 
 ## Open questions

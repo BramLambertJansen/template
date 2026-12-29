@@ -1,4 +1,4 @@
--- Own probes of the app for db/tests/schrijfbaarheid.sql. Only rows, with literal values:
+-- Own probes of the app for db/tests/writability.sql. Only rows, with literal values:
 --   insert into app_i_registratie (tabel, rol, kolom, invoer, reden) values (...);
 --   insert into app_d_probe (tabel, filterkolommen) values ('public.t', array['id']);
 --   insert into app_d_probe_rij (tabel, rij, waarden, verwacht, reden) values (...);

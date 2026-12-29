@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
-import { OLD_CRITICAL, derived, pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { OLD_CRITICAL, derived, pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { OLD, REPO, fresh, newPaths, repo } from './path-table-kit.ts';
 
@@ -62,12 +62,12 @@ describe('padtabel/AC-6 the old shape of 30cc352 yields exactly the lists of 30c
   });
 });
 
-describe('padtabel/AC-12 KRITIEK is only left frozen in padtabel.mjs', () => {
+describe('padtabel/AC-12 KRITIEK is only left frozen in path-table.mjs', () => {
   test('OLD_CRITICAL equals the fixture of 30cc352 (padtabel/AC-12)', () => {
     expect(OLD_CRITICAL).toEqual(OLD.kritiek);
   });
 
-  test('only padtabel.mjs defines OLD_CRITICAL, outside tests and docs (padtabel/AC-12)', () => {
+  test('only path-table.mjs defines OLD_CRITICAL, outside tests and docs (padtabel/AC-12)', () => {
     // Untracked files too, so the test already counts in the worktree of the build PR; no match is exit 1, no error.
     const definitions = spawnSync(
       'git',
@@ -76,6 +76,6 @@ describe('padtabel/AC-12 KRITIEK is only left frozen in padtabel.mjs', () => {
     )
       .stdout.split('\n')
       .filter((file) => file !== '' && !file.startsWith('test/') && !/\.(?:test|spec)\./.test(file));
-    expect(definitions).toEqual(['rails/hooks/lib/padtabel.mjs']);
+    expect(definitions).toEqual(['rails/hooks/lib/path-table.mjs']);
   });
 });

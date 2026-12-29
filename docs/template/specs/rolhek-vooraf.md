@@ -29,12 +29,12 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/zelfladend.mjs` — the fixed list and the refusal per role
+- `rails/hooks/lib/self-loading.mjs` — the fixed list and the refusal per role
 - `test/hooks/role-gate-path-corpus.ts` — the corpus of path decisions
 
 ## Reuse and UX
 
-No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they are now; only the spec reference becomes
+No UI. The messages of `rails/hooks/lib/self-loading.mjs` stay verbatim as they are now; only the spec reference becomes
 `(spec rolhek-vooraf AC-3)`.
 
 ## Acceptance criteria
@@ -44,7 +44,7 @@ No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they ar
   (PreToolUse) gives the recorded outcome for each row. The fields `achteraf`, `reden` and `alsVeranderd` do not count (the
   after-the-fact test is gone, ADR 0091). Evidence now: `test/hooks/role-gate-path-corpus-upfront.test.ts:44`. Test: `test/hooks/role-gate-path-corpus-upfront.test.ts`
 - **rolhek-vooraf/AC-2** — Safety nets per segment (ADR 0083 point 3; lessons #583, #587). `globForGh`, `SHELL_EXPANSION`,
-  `GH_SUBCOMMAND` next to an expanded argument and `hiddenCommandWord` in `rails/hooks/lib/rolhek.mjs` test per segment
+  `GH_SUBCOMMAND` next to an expanded argument and `hiddenCommandWord` in `rails/hooks/lib/role-gate.mjs` test per segment
   of `parseCommands`, only words the shell really expands: (a) the gh subcommand counts only in the same segment
   as the expanded argument; after `cd $TMPDIR` the worktree is unknown, the main session then gets at most an `ask` with the
   message of AC-3, no `deny`; a subagent keeps the refusal `subagent: gh, de GitHub-API of git credential alleen als één
@@ -88,7 +88,7 @@ No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they ar
   SessionStart and Notification only report. Without a `.git` directory, in a linked worktree or without `commondir` it renames
   nothing. Evidence now: `test/hooks/loader-commondir.test.ts:163`. Test: `test/hooks/loader-commondir.test.ts`
 - **rolhek-vooraf/AC-6** — Start form. `git fetch origin main && git switch --no-track -c <naam> origin/main` passes for every role;
-  `VERSE_MAIN_MELDING` in `rails/hooks/lib/verse-main.mjs` and `sessionStart` on `Branch: main` name only that form,
+  `VERSE_MAIN_MELDING` in `rails/hooks/lib/fresh-main.mjs` and `sessionStart` on `Branch: main` name only that form,
   without `checkout -b`, `git branch` or `worktree add`; the role gate does allow those variants. Evidence now:
   `test/hooks/role-gate-fresh-main.test.ts:210`; the test "session-start op main" in `test/hooks/workflow.test.ts`. Test: `test/hooks/role-gate-fresh-main.test.ts`
 
@@ -103,7 +103,7 @@ No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they ar
 ## Also affects
 
 No behavior. The build renames describes and test names to these AC ids and points the spec references in
-`rails/hooks/lib/zelfladend.mjs`, `rails/hooks/lib/shell.mjs` and `rails/hooks/lib/rolhek.mjs` here (spec
+`rails/hooks/lib/self-loading.mjs`, `rails/hooks/lib/shell.mjs` and `rails/hooks/lib/role-gate.mjs` here (spec
 vervallen-documenten-weg, PR 1). No migration, route, permission or resource: not `check:migrations`, `check:secdef`,
 `test:db`, `test/security/resources.ts`.
 

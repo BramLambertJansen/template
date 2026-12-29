@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // docs/specs/specarchief-en-bouwvorm.md (ADR 0080 point 1), AC-3 beforehand: the role gate refuses every role every
 // write action in docs/specs/archief/ with the message from Reuse and UX; only

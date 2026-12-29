@@ -169,7 +169,7 @@ makes readable, so that a next run can read it back. It never writes it to the r
   Test: `test/rails/metrics-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-10** — `node scripts/kit/worktree-install.mjs` ([ADR 0085](../adr/0085-worktree-installatie-in-de-sandbox.md))
   runs in a linked worktree without `node_modules`, inside the sandbox, `pnpm install --frozen-lockfile` with store,
-  cache and state under `os.tmpdir()`; after that `node scripts/kit/feiten.mjs` and `pnpm typecheck` succeed with
+  cache and state under `os.tmpdir()`; after that `node scripts/kit/facts.mjs` and `pnpm typecheck` succeed with
   `verifyDepsBeforeRun: error`. An existing `node_modules` directory, also an empty or half one, does not make it refuse: the frozen install completes it. It refuses with a
   message and without an install in the main checkout, from a subdirectory, if `node_modules` is a symlink, and if
   `pnpm-lock.yaml`, `package.json`, `pnpm-workspace.yaml`, `.npmrc`, `.pnpmfile.cjs` or `.pnpmfile.mjs` deviates from HEAD
@@ -268,7 +268,7 @@ Codex settings, model choice, provider/dependency changes, widening of the runne
 re-arranging the project store/cache/state (except the worktree installation of AC-10), global pnpm writes, Git upstream registration, new role gate logic and merging PRs.
 AC-13 and AC-14 widen nothing. Deliberately out of scope, each with its own decision: (a) the role gate refusing the compound
 form of a runner command beforehand with the same hint (`rails/hooks/**` is `besluit-pr`; now
-`rails/hooks/lib/rolhek.mjs` looks at `ctx.cwd === ctx.root && automaticRunner(command)`); (b) the bare form in `.claude/agents/`
+`rails/hooks/lib/role-gate.mjs` looks at `ctx.cwd === ctx.root && automaticRunner(command)`); (b) the bare form in `.claude/agents/`
 and skills (protected path). Also out of scope: lesson #607 and the pre-commit job `secrets`/mise trust.
 
 ## Test plan

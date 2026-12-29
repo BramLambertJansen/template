@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { prStatus, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { prStatus, sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 // SessionStart shows the branch's open PR with CI and review status (developer convenience 1). `prStatus` turns the output
 // of the reads into one line; sessionStart asks gh only outside main/HEAD and is silent when gh fails (fail-open).

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
 // template-update PR 2, AC-7, level 1 (docs/template/specs/template-update.md): the helper script
-// scripts/kit/migratie-volgorde.mjs says which added migrations are older than an existing one and under which new name
+// scripts/kit/migration-order.mjs says which added migrations are older than an existing one and under which new name
 // they go into the second build of `check:snapshot`. Fixture repos, no mocks; the shape follows
 // test/rails/check-migrations-order.test.ts.
 //
@@ -19,8 +19,8 @@ import { afterEach, expect, test } from 'vitest';
 // and validates the result with type guards instead of casts. If the module or the export is missing, every test fails
 // on an assertion.
 const REPO = path.resolve(import.meta.dirname, '../..');
-const MODULE = ['../../scripts/kit', 'migratie-volgorde.mjs'].join('/');
-const SCRIPT = path.join(REPO, 'scripts/kit/migratie-volgorde.mjs');
+const MODULE = ['../../scripts/kit', 'migration-order.mjs'].join('/');
+const SCRIPT = path.join(REPO, 'scripts/kit/migration-order.mjs');
 
 const BASE = '20261009000000_baseline.sql';
 const NOTES = '20261010120000_notes.sql';
@@ -58,9 +58,9 @@ function asRename(item: unknown): Rename {
 
 async function renames(root: string, base: string, templateRef: string = TEMPLATE_REF): Promise<Rename[]> {
   const loaded: unknown = await import(/* @vite-ignore */ MODULE).catch(() => undefined);
-  expect(loaded, 'scripts/kit/migratie-volgorde.mjs exists').toBeTypeOf('object');
+  expect(loaded, 'scripts/kit/migration-order.mjs exists').toBeTypeOf('object');
   const fn: unknown = typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'orderRenames') : undefined;
-  expect(fn, 'migratie-volgorde.mjs exports orderRenames').toBeTypeOf('function');
+  expect(fn, 'migration-order.mjs exports orderRenames').toBeTypeOf('function');
   if (typeof fn !== 'function') return [];
   const list: unknown = Reflect.apply(fn, undefined, [root, base, templateRef]);
   expect(Array.isArray(list), 'orderRenames returns a list').toBe(true);

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realGates, gatesWith, templateRepositoryOf } from '../rails/template-repo-kit';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
@@ -45,7 +45,7 @@ const bash = (command: string, agent?: string) => ({
 const SUBAGENTS = ['developer', 'tester', 'reviewer', 'architect', 'Explore'];
 
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): no `gh issue` read or lesson form passes any more; a lesson goes through
-// `pnpm issue:leerpunt`. "Refused" means: the replacement refuses it and the role gate asks nothing.
+// `pnpm issue:lesson`. "Refused" means: the replacement refuses it and the role gate asks nothing.
 function expectReplaced(command: string, cfg = config) {
   const decision = decide(bash(command), { ...ctx(), config: cfg });
   expect(decision.deny.filter((reason) => reason.includes('is replaced (ADR 0120)'))).toHaveLength(1);
@@ -331,7 +331,7 @@ describe('leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every ro
 
   test.each(WRITE)('leerlus-bewijs/AC-17: main session, %s → refused', (tool, input) => {
     expect(verdict(mcp(tool, input))).toBe('deny');
-    expect(decide(mcp(tool, input), ctx()).deny.join('\n')).toContain('pnpm issue:leerpunt');
+    expect(decide(mcp(tool, input), ctx()).deny.join('\n')).toContain('pnpm issue:lesson');
   });
 
   test.each(SUBAGENTS)('leerlus-bewijs/AC-17: %s → deny on the MCP issue tool', (agent) => {

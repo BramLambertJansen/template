@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { ACCEPTED, BASES, PERMITTED, STATE_SETTERS, FORMS, type Role } from '../hooks/role-gate-attack-corpus.ts';
 
 const baseOutcomes = BASES.flatMap((base) => base.roles.map(({ outcome }) => outcome));

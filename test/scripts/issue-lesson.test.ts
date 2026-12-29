@@ -1,4 +1,4 @@
-// Spec issue-leerpunt (ADR 0120): `pnpm issue:leerpunt` writes lesson issues through `gh api` REST, here against a stub `gh`.
+// Spec issue-leerpunt (ADR 0120): `pnpm issue:lesson` writes lesson issues through `gh api` REST, here against a stub `gh`.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { commit, git, removeFixtures, write } from '../support/github-route-fixt
 import { ghCalls, scriptEnv, scriptFixture, type Route, type ScriptFixture } from '../support/github-route-stub.ts';
 import { expectAbsent } from '../support/absence.ts';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { readResolved } from '../../scripts/kit/leerpunt-check.mjs';
+import { readResolved } from '../../scripts/kit/lesson-check.mjs';
 
 vi.setConfig({ testTimeout: 30_000 });
 afterEach(removeFixtures);
@@ -95,7 +95,7 @@ function lessonFixture({ form = true } = {}): ScriptFixture {
 }
 
 function runLesson(fixture: ScriptFixture, args: readonly string[]) {
-  const result = spawnSync(process.execPath, [path.resolve('scripts/kit/issue-leerpunt.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [path.resolve('scripts/kit/issue-lesson.mjs'), ...args], {
     cwd: fixture.root,
     env: scriptEnv(fixture),
     encoding: 'utf8',
@@ -329,7 +329,7 @@ describe('issue:leerpunt PATCH answer', () => {
 });
 
 const USAGE =
-  'issue:leerpunt: usage: pnpm issue:leerpunt create <title-file> <body-file> | comment <nr> <body-file> | ' +
+  'issue:leerpunt: usage: pnpm issue:lesson create <title-file> <body-file> | comment <nr> <body-file> | ' +
   'update <nr> <title-file> <body-file> | close-duplicate <nr> <nr> | close-resolved <nr> <reference>';
 
 describe('issue:leerpunt usage and file rules', () => {
@@ -405,16 +405,16 @@ function outsideImports(entry: string): string[] {
 }
 
 describe('issue:leerpunt imports and script line', () => {
-  test('issue-leerpunt/AC-7: issue-leerpunt.mjs reaches only node: modules, scripts/ and rails/', () => {
-    expect(existsSync('scripts/kit/issue-leerpunt.mjs')).toBe(true);
-    expect(outsideImports('scripts/kit/issue-leerpunt.mjs')).toStrictEqual([]);
+  test('issue-leerpunt/AC-7: issue-lesson.mjs reaches only node: modules, scripts/ and rails/', () => {
+    expect(existsSync('scripts/kit/issue-lesson.mjs')).toBe(true);
+    expect(outsideImports('scripts/kit/issue-lesson.mjs')).toStrictEqual([]);
   });
 
   test('issue-leerpunt/AC-3: package.json runs the script', () => {
     const { scripts } = z
       .object({ scripts: z.record(z.string(), z.string()) })
       .parse(JSON.parse(readFileSync('package.json', 'utf8')));
-    expect(scripts['issue:leerpunt']).toBe('node scripts/kit/issue-leerpunt.mjs');
+    expect(scripts['issue:lesson']).toBe('node scripts/kit/issue-lesson.mjs');
   });
 });
 

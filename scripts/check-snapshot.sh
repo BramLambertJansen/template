@@ -30,7 +30,7 @@ grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snaps
 
 # Lessons #1079 and #1047: only in CI and only on a difference every generated file in full in the job log, exactly as
 # `pnpm db:generate` writes it (without \restrict, with the version lines), between markers with sha256. A cloud session without
-# docker fetches them (as numbered base64 lines) with `pnpm pr:snapshot <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands makes sure a line
+# docker fetches them (as numbered base64 lines) with `pnpm pr:snapshot <nr>` (scripts/kit/snapshot-from-ci.mjs). stop-commands makes sure a line
 # from a file that starts with `::` does not become a workflow command.
 print_generated() {
   local token pad bron
@@ -72,7 +72,7 @@ fi
 # does the runner build the schema once more in order of arrival (gen-volgorde puts them in its temporary input directory, never in
 # the worktree, in their version order after the existing ones) and
 # that dump must equal the first. Both targets write to .runner-output/gen: the first dump is set aside first.
-hernoemingen="$(node scripts/kit/migratie-volgorde.mjs)"
+hernoemingen="$(node scripts/kit/migration-order.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
   while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"

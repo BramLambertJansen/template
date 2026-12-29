@@ -1,7 +1,7 @@
 ---
 name: opleveren
 description: Ship a reviewed branch (push, PR, CI loop until green) and clean up after the merge. Only the main session, only after the review.
-allowed-tools: Bash(node scripts/kit/feiten.mjs *), Bash(pnpm pr:verify *), Bash(pnpm meting --trend), Bash(pnpm meting --pr-tabel --branch *), Bash(pnpm leespad), Bash(pnpm leespad *)
+allowed-tools: Bash(node scripts/kit/facts.mjs *), Bash(pnpm pr:verify *), Bash(pnpm metrics --trend), Bash(pnpm metrics --pr-tabel --branch *), Bash(pnpm reading-path), Bash(pnpm reading-path *)
 ---
 
 # Ship
@@ -12,18 +12,18 @@ Before the push, check that the chosen route and its roles match framework §8; 
 
 Facts now:
 
-!`node scripts/kit/feiten.mjs gates`
+!`node scripts/kit/facts.mjs gates`
 
 ## Together in one response
 
 Every response re-reads the whole context. These groups go in one response each; no step, check or stop below goes.
 
 - After the reviewed commit: the push and `git fetch origin main`.
-- After a successful push and fetch: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm pr:preflight <route>`, `pnpm meting --trend` and `pnpm leespad`.
+- After a successful push and fetch: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm pr:preflight <route>`, `pnpm metrics --trend` and `pnpm reading-path`.
 - The title and body files, complete except what only exists after CI. The PR itself in the next response:
   `pnpm pr:create .pr-text/title.txt .pr-text/body.md` (that ignored directory), with `--draft` last when the task asks for a draft.
 - While CI runs: Cleanup step 8 (lesson). Its signal lines and any `## Lesson (to file)` go into the body file, not yet into the PR.
-- After green, as the last work of the session: `pnpm meting --pr-tabel --branch <branch>`, the retro and any measurement the
+- After green, as the last work of the session: `pnpm metrics --pr-tabel --branch <branch>`, the retro and any measurement the
   task asks for, each once. Then update the description once.
 
 ## CI loop until green
@@ -33,7 +33,7 @@ Every response re-reads the whole context. These groups go in one response each;
    migration on `main` before `pr:snapshot` is. Never to `main`, never force-push; conflicts with the skill `merge-conflicts`, via `git merge --no-commit origin/main`
    and then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
-   `node scripts/kit/bijhalen.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
+   `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
    and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recepten.md`).
    Before opening the PR (ADR 0101 point 6): search the open lessons the work touches (see step 8 of Cleanup); if
    the PR resolves one, the description gets `Closes #<nr>` and the section `## Lesson` with evidence, so that GitHub closes it at the
@@ -70,7 +70,7 @@ Every response re-reads the whole context. These groups go in one response each;
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
 3. On red: `pnpm pr:log <nr>` shows per red job the cause with its `file:line`, or the lines around each error when the causes are not complete (ADR 0102). If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card
    `docs/operations/recepten.md`, locally and in the cloud. Then fix the cause (skill `debug`), commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/review-package.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
@@ -78,10 +78,10 @@ Every response re-reads the whole context. These groups go in one response each;
    writes a status line (ADR 0104). If the PR builds the spec completely and the spec names a roadmap item, set the
    roadmap tick with a test path or check name in a normal commit; that can happen before opening the PR and does not wait for
    green. There is no separate status PR (`docs/operations/agent-doorloop.md`, "Finishing the PR and statuses").
-8. Run `pnpm meting --trend` and `pnpm leespad`. Put every "let op" line (the trend: a real step up in review rounds
-   or CI red; `pnpm leespad`: growth against the base) in the PR description and name it in the shipping message
+8. Run `pnpm metrics --trend` and `pnpm reading-path`. Put every "let op" line (the trend: a real step up in review rounds
+   or CI red; `pnpm reading-path`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
-   `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRIN-07). Fill the `## Retro` heading of the PR
+   `pnpm metrics --pr-tabel --branch <branch>` in the PR description (R-PRIN-07). Fill the `## Retro` heading of the PR
    description with the output of `node scripts/kit/retro.mjs --branch <branch>` (tokens per role and model, role-gate
    refusals, retries and CI rounds; spec `retro`), not from memory; replace its signal placeholder by the `- signal:` lines from the body file and every other `[fill in]` by an answer ("nothing" is a good answer); run it at the end of the session, because the
    metrics and transcripts are local.
@@ -92,7 +92,7 @@ If the task says the PR never lands (a draft that is closed afterwards, such as 
 `docs/operations/token-baseline.md`), stop after the CI loop: keep the draft, skip this section and "Cleanup" except its step 8 (lesson), which you did while CI ran; fill `## Retro` after green as always, and report the PR
 number, head SHA, CI and review rounds and the output the task asks for.
 
-A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
+A PR that touches an owner path (`node scripts/kit/facts.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
 spec, is on route ultra, or is full with added or changed behavior (also after a yes on the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
@@ -109,7 +109,7 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
    human, the owner merges.
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
-   without a review package of that head (`node scripts/kit/reviewpakket.mjs --route "<route>: <reason>"`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
+   without a review package of that head (`node scripts/kit/review-package.mjs --route "<route>: <reason>"`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
    an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
    loopt nog", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
@@ -159,7 +159,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    Repeat the answer that step 8 gave, also when it is "nothing", to the fixed closing line: "What must change in the spec template, the golden path or a check
    so that the next feature does not pay for this again?"
 8. Lesson (ADR 0059): Walk through the signal moments of this session while CI runs, before landing, also for a PR that never lands: closing question
-   (the one of step 7, answered here first), third CI round, owner correction (`pnpm meting`), blocking review finding (`Leerpunt: ja`), second failed correction
+   (the one of step 7, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Leerpunt: ja`), second failed correction
    attempt; and (ADR 0081, place `Remove or simplify`) a step, check, hook or instruction that cost much without catching anything, or code that could be
    much shorter or faster with equal behaviour. Keep each as a `- signal:` line in the body file `.pr-text/<name>.md`; it goes along in the one update after green.
    - **May it be public?** A weakness that opens a running app or its data, also in template code that apps run and also when it is "at once" below: tell the
@@ -169,13 +169,13 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
      cannot go on without a workaround, a missing extension point, `--take-kit`, a skill proposal. A failed search is "not searched", not "no hits".
    - **Does it exist?** Before filing, and also with nothing to file, search the open lessons of `template.repository` with keywords from the touched paths and
      rules: "Search lessons" in `docs/operations/recepten.md`, which has every form below. No match: "no open lesson touched".
-   - **Which outcome?** New: `pnpm issue:leerpunt create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
+   - **Which outcome?** New: `pnpm issue:lesson create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
      `.github/ISSUE_TEMPLATE/leerpunt.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Solved in this PR: `Closes #<nr>`
      and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
      the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
      `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
      Not planned, outdated, reopening and other labels are for the owner. Close with the outcome per lesson, or "no lesson".
    - `no test:` or `no baseline:` in `## Lesson`: say in the PR and in the shipping message that the lesson is "not proven yet".
-   - `issue:leerpunt` refused because the branch changes `scripts/`, `rails/` or a host file: put the text in the PR body under `## Lesson (to file)`. After
-     landing, file each such section with `pnpm issue:leerpunt create <title-file> <body-file>`.
+   - `issue:lesson` refused because the branch changes `scripts/`, `rails/` or a host file: put the text in the PR body under `## Lesson (to file)`. After
+     landing, file each such section with `pnpm issue:lesson create <title-file> <body-file>`.
    Close the session with the fixed sentence "Workflow clean; start a new session for new work." (owner decision 26-11-2026, lesson #560)

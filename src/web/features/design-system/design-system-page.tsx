@@ -6,8 +6,8 @@ import { PageHeader, Tabs, Text, ThemeScope } from '#web/ui/kit.ts';
 import { ComponentIndex } from './component-index.tsx';
 import { showExample, type ExampleTarget } from './example-targets.ts';
 import { ThemePicker } from './theme-picker.tsx';
-import { sectionPanels } from './vak-panels.tsx';
-import { tabs, sectionFrom } from './vakken.ts';
+import { sectionPanels } from './section-panels.tsx';
+import { tabs, sectionFrom } from './sections.ts';
 
 // Catalogue of the base kit as a toolbox for the admin (framework §7, specs design-system and designsystem-toolbox),
 // also in production behind guard('design-system:read'). Every component with every variant, divided over tabs; the

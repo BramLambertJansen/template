@@ -51,7 +51,7 @@ n/a — no external service and no new network call. An app with a card fetches 
 
 ## Reuse and UX
 
-- Existing components: no new module and no new export for others, so `.kit/starter.json` does not change: `kit-card.mjs` and `gates-lezen.mjs` ship already.
+- Existing components: no new module and no new export for others, so `.kit/starter.json` does not change: `kit-card.mjs` and `read-gates.mjs` ship already.
 - States, focus order and keyboard: n/a, no screen.
 
 ### Which source recognizes a migration
@@ -128,7 +128,7 @@ A safety rule keeps its own line and gets none of these: `check:kit` names an ed
 
 A clash with a kit migration is red in the build where it shows. In version order the one that fails can be a migration of the app that is already on `main`, because the older one of the kit now runs before it: message 1 names that case.
 
-`scripts/kit/migratie-volgorde.mjs` and `scripts/runner.sh` do not change: the second build already takes every older added migration, exempt or not.
+`scripts/kit/migration-order.mjs` and `scripts/runner.sh` do not change: the second build already takes every older added migration, exempt or not.
 
 ## Acceptance criteria
 
@@ -229,7 +229,7 @@ Commands: `pnpm exec vitest run test/rails test/scripts/check-snapshot-order.tes
 
 1. Check that `20261223120000_admin_recheck.sql` is still the newest migration on main of the starter. If not, the trial migration gets a version just before the newest one, and the names below follow.
 2. In a throwaway worktree of the kit branch, never committed there: a trial migration `db/migrations/20261222000000_kit_trial.sql` (example), older than that one, with one new
-   function `app.kit_trial()` (security invoker, `revoke all … from public`) and the line `-- migrate:down` that dbmate demands, and its line with class `intern` in `db/tests/functies.sql`.
+   function `app.kit_trial()` (security invoker, `revoke all … from public`) and the line `-- migrate:down` that dbmate demands, and its line with class `intern` in `db/tests/functions.sql`.
 3. `node scripts/kit/starter-assemble.mjs <folder> --trial --commit <SHA>` from that worktree. The assembler itself puts the migration on the card, so the card is not written by hand. The result goes on the branch of the draft PR.
 4. **First run:** `check:migrations` is green, and `check:snapshot` is red only because the function is missing in `db/schema.snapshot.sql`. The full difference is in the log. That shows that the real build ran the migration.
 5. Take that difference over in `db/schema.snapshot.sql` and push. **Second run, the evidence:** `check:migrations`, `check:snapshot` and `test:db` are green on one SHA, and the log of `check:snapshot` ends with

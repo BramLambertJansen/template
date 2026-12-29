@@ -14,7 +14,7 @@ Run only the step you need, in an Ubuntu terminal; these are not follow-up steps
    ```
 
    `pnpm dev` stops with `✗ port <poort> (API_PORT|WEB_PORT) is in use` if another `pnpm dev` holds that port
-   (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/nieuwe-app.mjs poorten`.
+   (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/new-app.mjs poorten`.
    With `--env` it picks a free set and writes a missing `.env.local` with the matching ports in the database URLs,
    `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs.
 
@@ -69,10 +69,10 @@ scripts/github-ruleset.sh BramLambertJansen/template
 ```
 
 **The check** only reads. It needs `gh` with admin access to the repo: GitHub hides the settings of Actions from others. It takes the repo from `origin` and compares the live ruleset with
-the payload of the script and the settings below (`scripts/kit/ruleset-controle.mjs`):
+the payload of the script and the settings below (`scripts/kit/ruleset-check.mjs`):
 
 ```bash
-node scripts/kit/ruleset-controle.mjs
+node scripts/kit/ruleset-check.mjs
 ```
 
 Green is exit 0 with one line for the ruleset and one for the settings. Every finding is a `✗` line with its repair below it, exit 1.
@@ -88,7 +88,7 @@ The settings it compares; the owner sets them on GitHub:
 before it lands, from a checkout of that branch (its job no longer reports, so the PR would wait forever). All other required checks
 are green first (ADR 0073).
 
-**A fork.** A fork of the template changes `template.repository` in `.claude/gates.json`; `pnpm issue:leerpunt` and the lesson reads of the card follow it.
+**A fork.** A fork of the template changes `template.repository` in `.claude/gates.json`; `pnpm issue:lesson` and the lesson reads of the card follow it.
 No allow rule names a repository (ADR 0101, 0120). It also sets the GitHub id and the login of its own owner in `leerpunt.accounts` of that file:
 only these accounts can ask an agent for something in an issue, PR or comment (the scripts read the id, the agent the login).
 The owner of a fork gives its own `<owner>/<repo>` to the script above.
@@ -137,12 +137,12 @@ file belongs to the template, and a row of your own in it causes a conflict at e
   in the template; a glob that is already in `.claude/gates.json` you do not repeat, tighten it with a more specific glob of your own.
   `check-docs` reports every deviation as `docs:gates-app:<…>` (`scripts/kit/check-docs.mjs`, `appViolations`).
 - The file itself is altijdVragen and besluit-pr (the floor): the main session writes it after the owner's approval, in a
-  PR of its own. The role gate only reads it once it is on `main` (`rails/hooks/lib/rolhek-context.mjs`, `configuratie`).
-- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/feiten.mjs pad <pad>` shows the level,
+  PR of its own. The role gate only reads it once it is on `main` (`rails/hooks/lib/role-gate-context.mjs`, `configuratie`).
+- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/facts.mjs pad <pad>` shows the level,
   with an app source as `<glob> (app)`.
 
 ```bash
 cd ~/code/<slug>
 node scripts/kit/codeowners.mjs --schrijf
-node scripts/kit/feiten.mjs pad payments/x.ts
+node scripts/kit/facts.mjs pad payments/x.ts
 ```

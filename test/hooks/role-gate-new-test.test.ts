@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import * as context from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import * as context from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #887: a test file is only "existing" when it is on origin/main (ctx.bestaand), not as soon as it is on disk.

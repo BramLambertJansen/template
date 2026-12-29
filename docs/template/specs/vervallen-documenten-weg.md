@@ -119,7 +119,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   `beslisOvergang` (`rails/hooks/lib/document-state.mjs`) the result `a4`; the role gate leaves that rewrite only to the
   main session and the architect (`a4Toegestaan`), a developer gets `A4_MELDING`. The build checks this beforehand with one ADR. If
   the Edit of the main session does not go through, the build stops and asks the owner. A `Herzien:` line does not help: `herzien`
-  and `a4` fall under the same condition (`a4Toegestaan`, `rails/hooks/lib/rolhek.mjs`). That also applies to ADR 0089, where
+  and `a4` fall under the same condition (`a4Toegestaan`, `rails/hooks/lib/role-gate.mjs`). That also applies to ADR 0089, where
   the link is in an existing `Herzien:` line.
 - *Existing tests and specs that go along* (R-TEST-02, approval via the merge of this spec):
   - In PR 1: `test/scripts/pr-merge-joining.test.ts:482-485` checks that `docs/template/specs/agent-token.md` is
@@ -177,16 +177,16 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   - Other docs: `docs/roadmap.md` (the successor `docs/template/specs/agent-samenvoegen.md`),
     `docs/operations/agent-doorloop.md` (`spec rolhek-vooraf AC-2`); `docs/template-changelog.md` only the link to plain
     text (history).
-  - Code, with the target id in the shape `spec <doelspec> AC-n`: `rails/hooks/lib/rolhek.mjs` l.200 (agent-samenvoegen/AC-9) and
+  - Code, with the target id in the shape `spec <doelspec> AC-n`: `rails/hooks/lib/role-gate.mjs` l.200 (agent-samenvoegen/AC-9) and
     l.621 (rolhek-vooraf/AC-2); `rails/hooks/lib/shell.mjs` l.11, l.77 (rolhek-vooraf/AC-2 (b) and (d)), l.118, l.189,
-    l.249, l.284 (rolhek-vooraf/AC-3 and rolhek-vooraf/AC-2 (c)); `rails/hooks/lib/zelfladend.mjs` l.1 and the six messages
+    l.249, l.284 (rolhek-vooraf/AC-3 and rolhek-vooraf/AC-2 (c)); `rails/hooks/lib/self-loading.mjs` l.1 and the six messages
     l.358, l.364, l.366, l.382, l.384, l.390 (`(spec rolhek-vooraf AC-3)`), l.45 (rolhek-vooraf/AC-2 (c));
     `scripts/kit/pr-merge.mjs` l.238 (agent-samenvoegen/AC-10). Bare references without a spec name to a moved AC also
-    get the target id: `rails/hooks/lib/rolhek.mjs` l.191, l.657, l.682, l.879, l.1309, l.1326, l.1333, l.1340-1341
+    get the target id: `rails/hooks/lib/role-gate.mjs` l.191, l.657, l.682, l.879, l.1309, l.1326, l.1333, l.1340-1341
     (was rolhek-vooraf-krimp/AC-10, becomes rolhek-vooraf/AC-2) and l.821 (was rolhek-vooraf-krimp/AC-11, becomes
     rolhek-vooraf/AC-4); `rails/hooks/lib/shell.mjs` l.28
     and l.78 (becomes rolhek-vooraf/AC-2 (b) and (a)) and l.77 (the reference to OV-6 of the old spec is dropped); and
-    `rails/hooks/lib/rolhek.mjs` l.599, l.778, `rails/hooks/lib/shell.mjs` l.13, l.142, l.170 (was rolhek-vooraf-krimp/AC-3,
+    `rails/hooks/lib/role-gate.mjs` l.599, l.778, `rails/hooks/lib/shell.mjs` l.13, l.142, l.170 (was rolhek-vooraf-krimp/AC-3,
     stays rolhek-vooraf/AC-3; only the spec name added).
   - Test comments with a path or old id: `test/hooks/sandbox-placeholders.test.ts:19` (`spec sandbox-plaatshouders`),
     `test/rails/spec-and-build.test.ts:17` (`spec gebouwd-zonder-nummer`, ADR 0062), and the other comments from the
@@ -223,7 +223,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
 
 ## Also affects
 
-- PR 1: `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/zelfladend.mjs`,
+- PR 1: `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/self-loading.mjs`,
   `scripts/kit/pr-merge.mjs` (only comments and message text); the test files from the move table and AC-4;
   `test/scripts/pr-merge-joining.test.ts`; new `test/docs/vervallen-documenten-weg.test.ts` (withdrawn); ADR 0062, 0069, 0071,
   0074, 0082, 0083, 0084, 0086, 0089, 0091, 0093, 0099 (references, `Herzien:`); the specs from AC-4, `rolhek-vooraf`,

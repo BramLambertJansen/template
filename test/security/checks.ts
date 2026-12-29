@@ -36,7 +36,7 @@ export interface Players {
   readonly B: TestUser;
 }
 
-// Every table in public with a column owner_id (the same criterion as the owner-tables invariant, db/tests/invarianten.sql).
+// Every table in public with a column owner_id (the same criterion as the owner-tables invariant, db/tests/invariants.sql).
 export async function ownerTables(players: Players): Promise<string[]> {
   return players.db.withUser(players.A.actor, async (tx) => {
     const rows = await rowsOf(

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The token listing of the design system: `node scripts/tokens.mjs [--json]`. Product code: imports only `node:`
-// modules, nothing from rails/, scripts/kit/, .claude/ or .kit/ (repo split, decoupling step). `feiten.mjs tokens` is
+// modules, nothing from rails/, scripts/kit/, .claude/ or .kit/ (repo split, decoupling step). `facts.mjs tokens` is
 // a view on the same functions, so there is one source (test/scripts/tokens-module.test.ts).
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -235,7 +235,7 @@ export function readTokens() {
 }
 
 /**
- * The items as `--json` prints them, here and in `feiten.mjs tokens`. The fields keep their Dutch names until the last phase of the English conversion:
+ * The items as `--json` prints them, here and in `facts.mjs tokens`. The fields keep their Dutch names until the last phase of the English conversion:
  * the script is in every app, so code there may read them.
  * @param {Record<string, readonly TokenItem[]>} groups
  */

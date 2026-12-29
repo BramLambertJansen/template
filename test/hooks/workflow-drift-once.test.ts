@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { stop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { stop } from '../../rails/hooks/lib/workflow.mjs';
 
 // The docs drift reminder comes once per session: `deps.changed()` also holds committed branch files, so without
 // memory every next turn of the main session would block again.

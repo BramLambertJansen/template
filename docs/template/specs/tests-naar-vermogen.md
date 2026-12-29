@@ -35,7 +35,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `test/setup/tmp-root.ts` — global setup that runs once per run and cleans up afterwards
-- `scripts/kit/kooi.mjs` — `proef()` and `beoordeelProef()`: the probe of the cage and the messages
+- `scripts/kit/cage.mjs` — `proef()` and `beoordeelProef()`: the probe of the cage and the messages
 - `scripts/kit/gate-fast.mjs` — buffered output per gate and the closing line
 - `test/scripts/cage.test.ts` — tests that call the cage
 
@@ -49,11 +49,11 @@ n/a — no UI. Literal texts (`<…>` is filled in):
 - in CI on a missing cage, in the setup: `✗ cage missing in CI (<reden>); in CI no test is skipped (ADR 0088)`
 - skip note per test: `kooi ontbreekt hier; draait in CI`
 
-`<reden>` is the message from the probe of `scripts/kit/kooi.mjs` (`✗ kooi: bubblewrap does not start …` or `MELDING_GEEN_BWRAP`).
+`<reden>` is the message from the probe of `scripts/kit/cage.mjs` (`✗ kooi: bubblewrap does not start …` or `MELDING_GEEN_BWRAP`).
 
 ## Acceptance criteria
 
-- **tests-naar-vermogen/AC-1** — `scripts/kit/kooi.mjs` gives, next to the message, a structured result of the probe with
+- **tests-naar-vermogen/AC-1** — `scripts/kit/cage.mjs` gives, next to the message, a structured result of the probe with
   an exported kind: `goed`, `start-niet` (bubblewrap is missing or does not start) or `schermt-niet-af` (`MELDING_PROEF`).
   One module `test/setup/capability.ts` knows one capability, `kooi`: absent only on `start-niet`; on `schermt-niet-af` it is
   present and the tests fail. No variable, environment name or option switches skipping directly; the probe measures the environment.
@@ -69,7 +69,7 @@ n/a — no UI. Literal texts (`<…>` is filled in):
   test context: `test.skipIf(vermogen('kooi').ontbreekt).each(…)`; (c) if the cage starts through an own helper function of the
   test file and the blocks mix cage tests and ordinary tests: one visible line
   `TestRunner.getCurrentTest()?.context.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);` in that local helper function.
-  The condition is always in the test file itself and the counter in `rails/hooks/lib/testteller.mjs` sees it as a skip
+  The condition is always in the test file itself and the counter in `rails/hooks/lib/test-counter.mjs` sees it as a skip
   (`.skip(` with a call on any receiver, and `skipIf`); a skip in a shared helper under `test/setup/` is forbidden
   (ADR 0088, Alternatives). The reporter (AC-6) counts the skipped tests of all three forms.
   Test: `test/rails/cage-condition.test.ts`
@@ -118,7 +118,7 @@ n/a — no UI. Literal texts (`<…>` is filled in):
 | Locally without bubblewrap, or `PATH` without `bwrap` | `kooi` is missing; the message names the installation; accepted residual risk (ADR 0088) | n/a |
 | The probe itself throws an exception | run fails, nothing skips (AC-2) | n/a |
 | Project without the global setup (`int`) calls `vermogen()` | error with the project name, no skipping (AC-2) | n/a |
-| CI without a working cage | setup fails (AC-7); the workflow step `kooi.mjs --proef` already fails earlier | n/a |
+| CI without a working cage | setup fails (AC-7); the workflow step `cage.mjs --proef` already fails earlier | n/a |
 | Existing condition switched off in substance (`ctx.skip(true, …)`) | counter sees no increase; CI red (AC-6) | n/a |
 | Local own `--reporter` | no `⚠` line; CI uses the fixed call | n/a |
 | Agent sets `CI` or `GITHUB_ACTIONS` locally | stricter: cage tests red | n/a |
@@ -130,7 +130,7 @@ n/a — no UI. Literal texts (`<…>` is filled in):
 
 ## Also affects
 
-`scripts/kit/kooi.mjs` (structured result, AC-1; voorReview), `vitest.config.ts` (global setup per project and reporter;
+`scripts/kit/cage.mjs` (structured result, AC-1; voorReview), `vitest.config.ts` (global setup per project and reporter;
 voorReview), `test/setup/capability.ts` and the reporter (gate: main session), `scripts/kit/gate-fast.mjs` and its test
 (voorReview), the ten test files with the condition (AC-4) and `test/scripts/cloud-setup.test.ts` (gate: main session, reason
 in the PR), a fixture under `test/rails/fixtures/`. Unchanged:

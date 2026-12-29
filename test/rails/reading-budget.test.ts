@@ -13,12 +13,12 @@ import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-convers
 //   lagere laag" from ceil(0,85 × grens). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
 //   now krimp-op-normen).
 // - scripts/kit/ratchet.mjs: prints the notices (exit unchanged); a shrink violation never goes into the baseline.
-// - scripts/kit/leespad.mjs: chapterText(framework, n): string | null; leespad() counts of docs/framework.md only
+// - scripts/kit/reading-path.mjs: chapterText(framework, n): string | null; leespad() counts of docs/framework.md only
 //   the text before the first `## ` heading plus chapter 8 with 8a, 8b…; metingen(paden, lees) per kind
 //   { streefwaarde, eenheid, aantal, boven, grootste: { naam, waarde }[] (max 5, descending) }; CLI --json also gives
 //   `measurements` and per scenario `threshold` (and `aimTarget` for nieuwe-feature).
-// - scripts/kit/feiten.mjs: section `hoofdstuk <n>`.
-// - scripts/kit/meting-trend.mjs: trend(prs); `pnpm meting --trend` (METING_GH).
+// - scripts/kit/facts.mjs: section `hoofdstuk <n>`.
+// - scripts/kit/metrics-trend.mjs: trend(prs); `pnpm metrics --trend` (METING_GH).
 const root = process.cwd();
 const KB = 1024;
 const dirs: string[] = [];
@@ -255,8 +255,8 @@ describe('leesbudget/AC-2: notice from 85 % of a hard limit', { timeout: 60_000 
     expect(r.out).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 
-  test('leesbudget/AC-2 pnpm leespad prints the notice and stays at exit 0', () => {
-    const r = node(repo({ 'AGENTS.md': text(8300, 10) }), ['scripts/kit/leespad.mjs']);
+  test('leesbudget/AC-2 pnpm reading-path prints the notice and stays at exit 0', () => {
+    const r = node(repo({ 'AGENTS.md': text(8300, 10) }), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
@@ -266,7 +266,7 @@ const EXPECTED_8 = BEFORE + H8 + H8A + H8B;
 
 describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout: 60_000 }, () => {
   test('leesbudget/AC-3 chapterText: preamble plus chapter with letter subchapters; unknown gives null', async () => {
-    const fn = await func('scripts/kit/leespad.mjs', 'chapterText');
+    const fn = await func('scripts/kit/reading-path.mjs', 'chapterText');
     expect(fn(FRAMEWORK, '8')).toBe(EXPECTED_8);
     expect(fn(FRAMEWORK, '13')).toBe(BEFORE + H('13', 'THIRTEEN'));
     expect(fn(FRAMEWORK, '11a')).toBe(BEFORE + H('11a', 'ELEVEN_A'));
@@ -274,7 +274,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
   });
 
   test('leesbudget/AC-3 leespad() counts only the preamble and §8 with 8a and 8b of docs/framework.md', async () => {
-    const fn = await func('scripts/kit/leespad.mjs', 'readPath');
+    const fn = await func('scripts/kit/reading-path.mjs', 'readPath');
     const content: Record<string, string> = { 'docs/framework.md': FRAMEWORK, 'AGENTS.md': FRAMEWORK };
     const out = fn((p: string) => content[p] ?? null, { fw: ['docs/framework.md'], other: ['AGENTS.md'] });
     expect(field(out, 'fw', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
@@ -282,7 +282,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
   });
 
   test('leesbudget/AC-3 CLI --json: target and warning threshold per scenario', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/leespad.mjs', '--json']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/reading-path.mjs', '--json']);
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
     // CHANGED (ADR 0070 point 4): the build of meting-stuurt recalibrates the values on the honest measurement.
@@ -296,7 +296,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
   // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1): "let op" comes only from the difference with the base; without a
   // base the threshold is shown without "let op". The case with a base is in test/rails/metrics-steer-reading-path.test.ts.
   test('leesbudget/AC-3 CLI text: target and thresholds; above the threshold without a base no "let op"', () => {
-    const r = node(repo({ 'docs/gouden-pad.md': text(89 * KB) }), ['scripts/kit/leespad.mjs']);
+    const r = node(repo({ 'docs/gouden-pad.md': text(89 * KB) }), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
     // CHANGED (ADR 0070 point 4): recalibrated values.
     for (const kb of ['50 KB', '88 KB', '34 KB', '22 KB']) expect(r.stdout).toContain(kb);
@@ -329,7 +329,7 @@ function measurementFixture(): Record<string, string> {
 }
 
 async function measurements(files: Record<string, string>): Promise<unknown> {
-  const fn = await func('scripts/kit/leespad.mjs', 'measurements');
+  const fn = await func('scripts/kit/reading-path.mjs', 'measurements');
   return fn(Object.keys(files), (p: string) => files[p] ?? null);
 }
 
@@ -372,7 +372,7 @@ describe('leesbudget/AC-3: measurements against target values', () => {
 
   // CHANGED (meting-stuurt/AC-1): without a base "N erboven" instead of "let op".
   test('leesbudget/AC-3 CLI: measurements with the count above it, bounded output, exit 0 and never a violation', () => {
-    const r = node(repo(measurementFixture()), ['scripts/kit/leespad.mjs']);
+    const r = node(repo(measurementFixture()), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('7 above it');
     expect(r.stdout).toContain('docs/specs/s7.md');
@@ -382,9 +382,9 @@ describe('leesbudget/AC-3: measurements against target values', () => {
   });
 });
 
-describe('leesbudget/AC-4: feiten.mjs hoofdstuk <n>', { timeout: 60_000 }, () => {
+describe('leesbudget/AC-4: facts.mjs hoofdstuk <n>', { timeout: 60_000 }, () => {
   test('leesbudget/AC-4 hoofdstuk 8: preamble, §8, §8a and §8b, nothing else', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/feiten.mjs', 'hoofdstuk', '8']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '8']);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain(BEFORE.trim());
     expect(r.stdout).toContain((H8 + H8A + H8B).trim());
@@ -393,14 +393,14 @@ describe('leesbudget/AC-4: feiten.mjs hoofdstuk <n>', { timeout: 60_000 }, () =>
   });
 
   test('leesbudget/AC-4 hoofdstuk 13 (above §12) works', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/feiten.mjs', 'hoofdstuk', '13']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '13']);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain('THIRTEEN');
     expect(r.stdout).not.toContain('EIGHT_MAIN');
   });
 
   test('leesbudget/AC-4 an unknown chapter: error message and exit 1', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/feiten.mjs', 'hoofdstuk', '99']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '99']);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('99');
   });
@@ -423,7 +423,7 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
   // CHANGED (meting-stuurt/AC-1): "let op" comes from the difference with the base, so the growth now stands against a
   // base (an empty commit as origin/main) instead of only in the worktree.
   test('leesbudget/AC-5 leespad: "let op" for chapter, rulebook, spec and ADR against the base; exit 0', () => {
-    const r = node(repo(GROWTH), ['scripts/kit/leespad.mjs', '--json']);
+    const r = node(repo(GROWTH), ['scripts/kit/reading-path.mjs', '--json']);
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout || '{}');
     for (const kind of ['chapters', 'rulebook', 'specs', 'adrs'])
@@ -436,7 +436,7 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
     write(dir, GROWTH);
     git(dir, 'add', '-A');
     git(dir, 'commit', '-qm', 'growth');
-    const textFrom = node(dir, ['scripts/kit/leespad.mjs']);
+    const textFrom = node(dir, ['scripts/kit/reading-path.mjs']);
     expect(textFrom.status).toBe(0);
     for (const kind of ['chapters', 'rulebook', 'specs', 'adrs'])
       expect(textFrom.stdout).toMatch(new RegExp(`^let op: ${kind}: .+ nieuw boven de streefwaarde`, 'm'));
@@ -633,7 +633,7 @@ function prs(count: number, fresh: Partial<Pr>, old: Partial<Pr> = {}): Pr[] {
 }
 
 async function trend(list: Pr[]): Promise<{ out: unknown; messages: string[] }> {
-  const fn = await func('scripts/kit/meting-trend.mjs', 'trend');
+  const fn = await func('scripts/kit/metrics-trend.mjs', 'trend');
   const out = fn(list);
   const messages = field(out, 'messages');
   return { out, messages: Array.isArray(messages) ? messages.map(String) : [] };
@@ -722,12 +722,12 @@ process.stdout.write(uit);`;
   return { gh, log };
 }
 
-describe('leesbudget/AC-7: pnpm meting --trend as a process', { timeout: 60_000 }, () => {
+describe('leesbudget/AC-7: pnpm metrics --trend as a process', { timeout: 60_000 }, () => {
   function trendCli(count: number) {
     const { gh, log } = fakeGh(count);
     const measurementDir = mkdtempSync(path.join(tmpdir(), 'leesbudget-metrics-'));
     dirs.push(measurementDir);
-    const r = node(root, ['scripts/kit/meting.mjs', '--trend'], { METING_GH: gh, METING_DIR: measurementDir });
+    const r = node(root, ['scripts/kit/metrics.mjs', '--trend'], { METING_GH: gh, METING_DIR: measurementDir });
     return { ...r, calls: existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [] };
   }
 

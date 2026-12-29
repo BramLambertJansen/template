@@ -1,4 +1,4 @@
-// Spec app-lessons: the guard of an app and `pnpm issue:leerpunt` (number 34 of the KEEP set). Most cases hand the guard
+// Spec app-lessons: the guard of an app and `pnpm issue:lesson` (number 34 of the KEEP set). Most cases hand the guard
 // a fake environment; the comparison with origin/main runs the entry point on one real git repository.
 import { spawnSync } from 'node:child_process';
 import {
@@ -38,7 +38,7 @@ const lesson = { unchanged: true, kits: [KIT], remotes: (dir: string) => [...(RE
 const app = { ...base, lesson: () => lesson };
 
 const TEXT_34 =
-  'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
+  'a lesson goes only from the main session, alone in one call, as exactly `pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no`, `… comment <nr> .pr-text/<body> --opens-app=no` or `… update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no`. The last word answers: does this open a running app or its data? Then it is yes, and only the owner hears it (#34)';
 
 interface Call {
   readonly tool: string;
@@ -58,9 +58,9 @@ function verdict(call: Call, env: Parameters<typeof decide>[1] = app, role?: str
 }
 
 const forms = (answer: string) => [
-  `pnpm issue:leerpunt create .pr-text/title .pr-text/body --opens-app=${answer}`,
-  `pnpm issue:leerpunt comment 12 .pr-text/body --opens-app=${answer}`,
-  `pnpm issue:leerpunt update 12 .pr-text/Lesson_1.title.md .pr-text/body-2.md --opens-app=${answer}`,
+  `pnpm issue:lesson create .pr-text/title .pr-text/body --opens-app=${answer}`,
+  `pnpm issue:lesson comment 12 .pr-text/body --opens-app=${answer}`,
+  `pnpm issue:lesson update 12 .pr-text/Lesson_1.title.md .pr-text/body-2.md --opens-app=${answer}`,
 ];
 const FORMS = [...forms('no'), ...forms('yes')];
 
@@ -78,21 +78,21 @@ describe('the three forms', () => {
 });
 
 const FILES = '.pr-text/title .pr-text/body';
-const CREATE = `pnpm issue:leerpunt create ${FILES} --opens-app=no`;
+const CREATE = `pnpm issue:lesson create ${FILES} --opens-app=no`;
 
 const OTHER: readonly string[] = [
-  `pnpm run issue:leerpunt create ${FILES} --opens-app=no`,
+  `pnpm run issue:lesson create ${FILES} --opens-app=no`,
   `npm run issue:leerpunt create ${FILES} --opens-app=no`,
   `yarn issue:leerpunt create ${FILES} --opens-app=no`,
   `pnpm exec issue:leerpunt create ${FILES} --opens-app=no`,
   `pnpm --silent issue:leerpunt create ${FILES} --opens-app=no`,
   `pnpm -s run issue:leerpunt create ${FILES} --opens-app=no`,
-  `pnpm issue:leerpunt create ${FILES} --opens-app=no --quiet`,
-  `pnpm issue:leerpunt create ${FILES} extra --opens-app=no`,
-  `pnpm issue:leerpunt create .pr-text/$TITLE .pr-text/body --opens-app=no`,
-  `pnpm issue:leerpunt comment $NR .pr-text/body --opens-app=no`,
-  `pnpm issue:leerpunt create .pr-text/* .pr-text/body --opens-app=no`,
-  `pnpm issue:leerpunt create ".pr-text/title" .pr-text/body --opens-app=no`,
+  `pnpm issue:lesson create ${FILES} --opens-app=no --quiet`,
+  `pnpm issue:lesson create ${FILES} extra --opens-app=no`,
+  `pnpm issue:lesson create .pr-text/$TITLE .pr-text/body --opens-app=no`,
+  `pnpm issue:lesson comment $NR .pr-text/body --opens-app=no`,
+  `pnpm issue:lesson create .pr-text/* .pr-text/body --opens-app=no`,
+  `pnpm issue:lesson create ".pr-text/title" .pr-text/body --opens-app=no`,
   `GH_REPO=other/repo ${CREATE}`,
   `env ${CREATE}`,
   `${CREATE} | cat`,
@@ -103,7 +103,7 @@ const OTHER: readonly string[] = [
   `echo start && ${CREATE}`,
   ` ${CREATE}`,
   `${CREATE} `,
-  `pnpm  issue:leerpunt create ${FILES} --opens-app=no`,
+  `pnpm  issue:lesson create ${FILES} --opens-app=no`,
   'node scripts/kit/app-lesson.mjs comment 12 .pr-text/body --opens-app=no',
   'node ./scripts/kit/app-lesson.mjs comment 12 .pr-text/body --opens-app=no',
   'bash scripts/kit/app-lesson.mjs',
@@ -134,21 +134,21 @@ const OTHER: readonly string[] = [
   `pnpm run ISSUE:LEERPUNT create ${FILES} --opens-app=no`,
   'node scripts/kit/App-Lesson.MJS',
   // Without the answer, or with another one.
-  `pnpm issue:leerpunt create ${FILES}`,
-  `pnpm issue:leerpunt create ${FILES} --opens-app=maybe`,
-  `pnpm issue:leerpunt --opens-app=no create ${FILES}`,
-  'pnpm issue:leerpunt',
+  `pnpm issue:lesson create ${FILES}`,
+  `pnpm issue:lesson create ${FILES} --opens-app=maybe`,
+  `pnpm issue:lesson --opens-app=no create ${FILES}`,
+  'pnpm issue:lesson',
   // Closing forms and another word.
-  'pnpm issue:leerpunt close 12 --opens-app=no',
-  'pnpm issue:leerpunt close-duplicate 12 3 --opens-app=no',
-  'pnpm issue:leerpunt close-resolved 12 #3 --opens-app=no',
+  'pnpm issue:lesson close 12 --opens-app=no',
+  'pnpm issue:lesson close-duplicate 12 3 --opens-app=no',
+  'pnpm issue:lesson close-resolved 12 #3 --opens-app=no',
   // A file outside .pr-text/.
-  'pnpm issue:leerpunt comment 12 notes/body --opens-app=no',
-  'pnpm issue:leerpunt comment 12 .pr-text/sub/body --opens-app=no',
-  'pnpm issue:leerpunt comment 12 .pr-text/../body --opens-app=no',
-  'pnpm issue:leerpunt comment 12 /tmp/t/body --opens-app=no',
-  'pnpm issue:leerpunt comment 12 .pr-text/.body --opens-app=no',
-  'pnpm issue:leerpunt create .pr-text/title body --opens-app=no',
+  'pnpm issue:lesson comment 12 notes/body --opens-app=no',
+  'pnpm issue:lesson comment 12 .pr-text/sub/body --opens-app=no',
+  'pnpm issue:lesson comment 12 .pr-text/../body --opens-app=no',
+  'pnpm issue:lesson comment 12 /tmp/t/body --opens-app=no',
+  'pnpm issue:lesson comment 12 .pr-text/.body --opens-app=no',
+  'pnpm issue:lesson create .pr-text/title body --opens-app=no',
 ];
 
 // What only reads or checks the files, and a text that mentions the command: as before this rule.
@@ -156,8 +156,8 @@ const AS_BEFORE: readonly string[] = [
   'git diff -- scripts/kit/app-lesson.mjs',
   'grep issue:leerpunt package.json',
   'pnpm exec eslint scripts/kit/app-lesson.mjs',
-  'git commit -m "docs: how pnpm issue:leerpunt works"',
-  'gh pr create --title "docs: pnpm issue:leerpunt" --body x',
+  'git commit -m "docs: how pnpm issue:lesson works"',
+  'gh pr create --title "docs: pnpm issue:lesson" --body x',
 ];
 
 // Reads and other scripts that the rule leaves as they were, whatever that verdict is.
@@ -517,7 +517,7 @@ const cardOf = (kit: string) => JSON.stringify({ kit, kitFiles: {}, seedFiles: {
 
 const TRACKED: Readonly<Record<string, string>> = {
   ...Object.fromEntries(SCRIPTS.map((file) => [file, '// kit\n'])),
-  'package.json': packageWith({ 'issue:leerpunt': SCRIPT_LINE, lint: 'eslint .' }),
+  'package.json': packageWith({ 'issue:lesson': SCRIPT_LINE, lint: 'eslint .' }),
   '.kit/owned.json': cardOf(KIT),
   'pnpm-workspace.yaml': 'packages: []\n',
   '.npmrc': 'engine-strict=true\n',
@@ -623,9 +623,9 @@ describe('the files behind the command, against origin/main', () => {
   });
 
   test.each([
-    ['another command behind issue:leerpunt', { 'issue:leerpunt': 'node evil.mjs', lint: 'eslint .' }],
-    ['a script preissue:leerpunt', { 'issue:leerpunt': SCRIPT_LINE, 'preissue:leerpunt': 'node evil.mjs' }],
-    ['a script postissue:leerpunt', { 'issue:leerpunt': SCRIPT_LINE, 'postissue:leerpunt': 'node evil.mjs' }],
+    ['another command behind issue:leerpunt', { 'issue:lesson': 'node evil.mjs', lint: 'eslint .' }],
+    ['a script preissue:leerpunt', { 'issue:lesson': SCRIPT_LINE, 'preissue:leerpunt': 'node evil.mjs' }],
+    ['a script postissue:leerpunt', { 'issue:lesson': SCRIPT_LINE, 'postissue:leerpunt': 'node evil.mjs' }],
   ])('app-lessons/AC-29: with %s the guard asks', (_case, scripts) => {
     expect([untouched, withFile('package.json', packageWith(scripts))]).toStrictEqual(['allow', 'ask']);
   });
@@ -682,7 +682,7 @@ describe('the files behind the command, against origin/main', () => {
   });
 
   // What MERGE_FILES holds beyond the list of the guard: these decide what a merge or a test run does, not what
-  // `pnpm issue:leerpunt` starts. A new entry there is judged here.
+  // `pnpm issue:lesson` starts. A new entry there is judged here.
   test('app-lessons/AC-29: MERGE_FILES holds nothing for pnpm or mise that the list of the guard misses', () => {
     // Read from the source of the guard, so that nothing is exported for this test alone.
     const block = /^const START_FILES = \[$([\s\S]*?)^\];$/m.exec(readFileSync(GUARD, 'utf8'))?.[1] ?? '';

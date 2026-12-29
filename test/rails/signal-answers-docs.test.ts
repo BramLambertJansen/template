@@ -77,7 +77,7 @@ describe('signal-answers/AC-11: agent-doorloop', () => {
     read('docs/operations/agent-doorloop.md')
       .split('\n\n')
       .find((block) =>
-        block.includes('Before every review the main session runs `node scripts/kit/reviewpakket.mjs`'),
+        block.includes('Before every review the main session runs `node scripts/kit/review-package.mjs`'),
       ) ?? '';
 
   test('signal-answers/AC-11: the review package paragraph is found and still names the Signals block', () => {

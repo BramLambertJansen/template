@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { recipeErrors, shellsErrors } from '../../scripts/kit/check-schillen.mjs';
+import { recipeErrors, shellsErrors } from '../../scripts/kit/check-shells.mjs';
 
 // Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (shellsErrors) and the
 // test of the recipe "Een tweede schil" in docs/gouden-pad.md (recipeErrors). The fixture repos are in a temporary
@@ -226,13 +226,13 @@ const REQUIRED = [
   'src/shared/permissions.ts',
   'src/web/lib/nav.ts',
   'e2e/shell.spec.ts',
-  'src/web/features/layout/twee-schillen.test.tsx',
+  'src/web/features/layout/two-shells.test.tsx',
 ] as const;
 const FILES = [
   'src/shared/permissions.ts',
   'src/web/lib/nav.ts',
   'e2e/shell.spec.ts',
-  'src/web/features/layout/twee-schillen.test.tsx',
+  'src/web/features/layout/two-shells.test.tsx',
 ];
 const goodSkill = 'A new layout route: follow `docs/gouden-pad.md`, section "Een tweede schil".\n';
 

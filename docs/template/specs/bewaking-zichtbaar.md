@@ -7,7 +7,7 @@ namespace: bewaking-zichtbaar
 
 ## Goal
 
-`node scripts/kit/feiten.mjs`, which every role starts with (R-WORK-01), reports in a Claude Code session when the project hooks from
+`node scripts/kit/facts.mjs`, which every role starts with (R-WORK-01), reports in a Claude Code session when the project hooks from
 `.claude/settings.json` are not running or the Bash sandbox does not isolate. Then the role gate, the effect test, metrics and
 workflow hooks stop nothing, while the rulebook and PR texts rely on them. Trigger: lesson #462 (in two cloud sessions
 of 3 November 2026 hooks and sandbox were missing, and nothing reported it; the replay incident could therefore write outside the
@@ -16,7 +16,7 @@ setting you cannot read).
 
 ## Roles and who sees what
 
-n/a — a message on stderr from `feiten.mjs` for every session in Claude Code; no app users.
+n/a — a message on stderr from `facts.mjs` for every session in Claude Code; no app users.
 
 ## Data changes (with grants)
 
@@ -41,7 +41,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 
 ## Acceptance criteria
 
-- **bewaking-zichtbaar/AC-1** — `scripts/kit/bewaking.mjs` exports a pure `bewakingMelding({ inClaudeCode, recenteMeting,
+- **bewaking-zichtbaar/AC-1** — `scripts/kit/safeguards.mjs` exports a pure `bewakingMelding({ inClaudeCode, recenteMeting,
   buitenWerkmapSchrijfbaar, map, ouder })`. Without `inClaudeCode` it returns `null` (CI, a terminal, a git hook). Otherwise
   it returns `null` if `recenteMeting` is true and `buitenWerkmapSchrijfbaar` false, and in every other case one line that
   starts with `⚠ safeguards inactive in this session:`, names one part per problem found (`project hooks from
@@ -49,8 +49,8 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   (<ouder> is writable)`) and ends with the consequences: the role gate, the effect test and the workflow hooks stop nothing, do not claim
   them (R-WORK-23), destructive or copied commands only in the cage (R-TOOL-03), see `docs/ENVIRONMENT.md`. Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` gathers the facts: `inClaudeCode` is `env.CLAUDECODE ===
-  '1'`; `map` is `opslagmap(root, env)` from `rails/hooks/lib/meting.mjs` (the same folder the metrics hook writes to on every
-  tool call, so with PreToolUse also before the Bash call that starts `feiten.mjs`). With
+  '1'`; `map` is `opslagmap(root, env)` from `rails/hooks/lib/metrics.mjs` (the same folder the metrics hook writes to on every
+  tool call, so with PreToolUse also before the Bash call that starts `facts.mjs`). With
   `env.CLAUDE_CODE_SESSION_ID`, `recenteMeting` is true if the file of that session (`bestand({ session_id, cwd: root },
   env)` from the same module) has a modification time of at most 120 s before `nu`; another session that fills the same (shared)
   folder then does not count. Without a session id every `*.jsonl` in the folder counts, except the file of events without a session id
@@ -60,15 +60,15 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   `null`), a folder that does not exist, an empty folder, a folder that cannot be read, a `*.jsonl` whose `stat` fails, or only
   older files: `recenteMeting` is false. An `access` that fails counts as not writable. Every branch has its own test
   (lesson #504). Test: `test/scripts/safeguards.test.ts`
-- **bewaking-zichtbaar/AC-4** — `scripts/kit/feiten.mjs` writes the message, if there is one, on stderr before the
+- **bewaking-zichtbaar/AC-4** — `scripts/kit/facts.mjs` writes the message, if there is one, on stderr before the
   toolchain check (a fresh cloud session without setup fails precisely there, #462) and before every section, also with `hoofdstuk` and
-  `--json`. `bewaking.mjs` and what it loads use only built-in Node modules. Stdout and exit code do not change: the message
-  blocks no work, `--json` stays valid JSON. An error in `bewaking.mjs` itself does not make `feiten.mjs` fail; it then reports
+  `--json`. `safeguards.mjs` and what it loads use only built-in Node modules. Stdout and exit code do not change: the message
+  blocks no work, `--json` stays valid JSON. An error in `safeguards.mjs` itself does not make `facts.mjs` fail; it then reports
   `⚠ monitoring cannot be checked: <fout>` on stderr. Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` states, at the cloud paragraph about #462 and in the table "Check first in a
-  session", that `feiten.mjs` gives this message and what the session then does; `CHANGELOG.md` names the check.
+  session", that `facts.mjs` gives this message and what the session then does; `CHANGELOG.md` names the check.
   Test: `test/scripts/safeguards.test.ts`
-- **bewaking-zichtbaar/AC-6** — The shared Git detection (`rails/hooks/lib/meting.mjs:31`) searches upward from the worktree.
+- **bewaking-zichtbaar/AC-6** — The shared Git detection (`rails/hooks/lib/metrics.mjs:31`) searches upward from the worktree.
   A `.git` counts as the Git folder itself, or as a valid `gitdir:` reference to a Git folder, when that folder has a readable
   `HEAD` with a symbolic ref or commit ID. An empty `.git` folder as in the Codex sandbox, an invalid reference file
   or a reference without a usable `HEAD` makes the detection skip it. It then picks the next valid parent repo,
@@ -82,7 +82,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 | Cloud session without project hooks and sandbox (#462, this session on 4 November 2026) | message with both parts | n/a |
 | Local session with hooks and sandbox | no message | n/a |
 | Local session with hooks, sandbox turned off | message with only the sandbox part | n/a |
-| `feiten.mjs` in a terminal or CI (`CLAUDECODE` not `1`) | no message | n/a |
+| `facts.mjs` in a terminal or CI (`CLAUDECODE` not `1`) | no message | n/a |
 | Git hook or test process started from a Claude Code session (inherits `CLAUDECODE=1`) | message by the same rules; stderr only | n/a |
 | Session id of the environment differs from the one in the hook payload | message about hooks (fails closed); then the assumption of AC-2 does not hold and an adjustment is needed | n/a |
 | Parallel session with hooks in the same repository, without a session id | within 10 s its metrics can mask the message (false negative, small window) | n/a |
@@ -94,25 +94,25 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 
 ## Also affects
 
-For AC-1 to AC-5: new `scripts/kit/bewaking.mjs`, `test/scripts/safeguards.test.ts`. Changed: `scripts/kit/feiten.mjs` (call),
-`docs/ENVIRONMENT.md`, `CHANGELOG.md`. Only read: `rails/hooks/lib/meting.mjs` (`opslagmap`, `bestand`). No
+For AC-1 to AC-5: new `scripts/kit/safeguards.mjs`, `test/scripts/safeguards.test.ts`. Changed: `scripts/kit/facts.mjs` (call),
+`docs/ENVIRONMENT.md`, `CHANGELOG.md`. Only read: `rails/hooks/lib/metrics.mjs` (`opslagmap`, `bestand`). No
 `altijdVragen` path and no hook changes; `scripts/**` and `test/**` are gate paths (owner merge, no agent merge).
 
-For AC-6 only the repo detection in the shared metrics helper `rails/hooks/lib/meting.mjs` changes. This touches a critical path
+For AC-6 only the repo detection in the shared metrics helper `rails/hooks/lib/metrics.mjs` changes. This touches a critical path
 (R-WORK-05). The existing overview test in `test/rails/metrics-overview.test.ts` uses a `.git` fixture without `HEAD`.
 That fixture gets a valid `HEAD`, so that the existing assertions still test reading from a repo.
 
 ## Out of scope
 
 Making the hooks run in a cloud session after all: that depends on how the cloud environment starts Claude Code, not on the repository.
-Making `feiten.mjs` fail on the message: then a cloud session could no longer do anything, not even read safely. The same check in
+Making `facts.mjs` fail on the message: then a cloud session could no longer do anything, not even read safely. The same check in
 `scripts/doctor.sh` or the SessionStart hook (which precisely does not run when the hooks are missing).
 
 ## Test plan
 
 Table tests in `test/scripts/safeguards.test.ts` for `bewakingMelding` (AC-1, every combination) and for `bewakingMeldingIn` with a
 real temporary folder and `METING_DIR` (AC-2, AC-3: every branch with missing input separately, also a `*.jsonl` that is a broken
-symlink), and a test that runs `feiten.mjs` as a child process with `CLAUDECODE=1` and an empty `METING_DIR`: message on
+symlink), and a test that runs `facts.mjs` as a child process with `CLAUDECODE=1` and an empty `METING_DIR`: message on
 stderr, `--json` valid, exit code 0 (AC-4); and without `CLAUDECODE` no message. Every test sets `CLAUDECODE`,
 `CLAUDE_CODE_SESSION_ID` and `METING_DIR` explicitly, so that the result does not depend on the session that runs the tests. A
 docs test on `docs/ENVIRONMENT.md` and `CHANGELOG.md` in the same test file (AC-5). Every negative test fails on the

@@ -3,8 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
@@ -572,7 +572,7 @@ describe('round-12', () => {
 });
 
 describe('positive regression', () => {
-  test.each(['pnpm check:docs', 'pnpm test', 'git diff', 'git status', 'node scripts/kit/feiten.mjs'])(
+  test.each(['pnpm check:docs', 'pnpm test', 'git diff', 'git status', 'node scripts/kit/facts.mjs'])(
     'reviewer still runs: %s',
     (command) => {
       expect(run(command, 'reviewer').deny).toEqual([]);

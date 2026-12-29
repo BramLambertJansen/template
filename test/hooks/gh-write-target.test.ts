@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Spec gh-endpoint-form, "Labels and branch names in a write" (AC-19 to AC-27). Black box through `decide`, with the stub
 // context of role-gate-verdict-hook.test.ts. Every refusal is compared by its exact reason and has a passing form beside it.

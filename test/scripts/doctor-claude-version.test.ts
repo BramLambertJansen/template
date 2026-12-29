@@ -141,7 +141,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
 
   // Loaded dynamically: that way the process tests above do not depend on the JS module.
   test('rolhek-dicht/AC-3: the minimum version in doctor.sh equals MIN_CLAUDE_VERSION', async () => {
-    const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-versie.mjs');
+    const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-version.mjs');
     const doctor = readFileSync(path.join(ROOT, 'scripts/doctor.sh'), 'utf8');
 
     expect(MIN_CLAUDE_VERSION).toBe('2.1.314');

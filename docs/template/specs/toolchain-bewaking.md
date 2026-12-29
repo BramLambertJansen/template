@@ -48,9 +48,9 @@ the token of the workflow, as rail work (see Roles and who sees what).
 
 No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 
-- `scripts/kit/dependency-achterstand.mjs`: a pure assessment with `nu` as input, an API layer with an injectable
+- `scripts/kit/dependency-backlog.mjs`: a pure assessment with `nu` as input, an API layer with an injectable
   `fetch`, exit codes 0/1/2 and only `node:` and relative imports.
-- `scripts/kit/leerpunt-check.mjs`: writing an issue with the token of the workflow.
+- `scripts/kit/lesson-check.mjs`: writing an issue with the token of the workflow.
 - `.github/workflows/dependency-achterstand.yml`: a weekly job with `concurrency`, checkout without credentials and mise
   for node.
 - `test/rails/dependency-backlog-workflow.test.ts`: workflow checks on text.

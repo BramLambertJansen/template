@@ -63,4 +63,4 @@ erasers from `createApp({ privacy })`, in the same tx.
 ## Decided, not yet built
 
 ST-22 beheeroverzichten (spec `beheeroverzichten`, approved); the requirements are in issue #1881 (R-DOC-10).
-Do not build ahead on it; if something is not in `node scripts/kit/feiten.mjs`, ask.
+Do not build ahead on it; if something is not in `node scripts/kit/facts.mjs`, ask.

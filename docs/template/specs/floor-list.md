@@ -14,7 +14,7 @@ file or test title is gone, so a guard test can no longer vanish with its folder
 ## Roles and who sees what
 
 n/a — a kit file and a unit test for agents and the owner; no app users. `.kit/**` and `scripts/**` are owner paths
-(`node scripts/kit/feiten.mjs pad .kit/floor.json`): the owner lands every change to the list.
+(`node scripts/kit/facts.mjs pad .kit/floor.json`): the owner lands every change to the list.
 
 ## Data changes (with grants)
 
@@ -35,7 +35,7 @@ n/a — no external service.
 - `scripts/kit/check-storage-adapters.mjs` — reads test files through the TypeScript AST (`ts.createSourceFile`,
   `ts.forEachChild`), as R-CODE-01 requires; `scripts/kit/floor-tests.mjs` is a kit script, not loaded by the guard or a hook, so
   it may use the parser (`scripts/kit/floor.mjs` stays on Node built-ins).
-- `rails/hooks/lib/testteller.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_SUITE`, `SKIP_FUNCTIES`) is the
+- `rails/hooks/lib/test-counter.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_SUITE`, `SKIP_FUNCTIES`) is the
   starting point; deviations: `skipIf`/`runIf` and `only` keep a title present (OV-3), and a runtime `ctx.skip()` or a
   bare `skip(` inside a test body is not read (edge row). `testteller` itself is not reused: it drops string literals,
   so it cannot read titles, and it lives on a hook path.
@@ -181,7 +181,7 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | `data-isolation` | A quoted `search_path` hides nothing | `test/rails/check-secdef-quotes.test.ts` | `migratiepoorten/AC-8: alter function … set "search_path" and reset "search_path" fail with quotes too` |
 | `secrets` | The test runner gets no secrets | `test/scripts/runner-inputs.test.ts` | `runner gets current source code and new tests, no worktree secrets or Git metadata` |
 | `secrets` | No secret or own network call in the API code | `test/rails/eslint-network.test.ts` | `netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim` |
-| `supply-chain` | One place installs packages | `test/scripts/pnpm-install.test.ts` | `pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit` |
+| `supply-chain` | One place installs packages | `test/scripts/pnpm-install.test.ts` | `pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-install.mjs is the only hit` |
 | `supply-chain` | Guard and hooks load no package | `test/rails/guard-imports.test.ts` | `everything guard and hooks load uses only Node builtins and own files` |
 | `supply-chain` | The base image is pinned | `test/scripts/dockerfile.test.ts` | `base image by digest, equal to the runner in compose.yaml` |
 | `supply-chain` | The job with rights on the repository runs no code of the PR | `test/scripts/guard-workflow.test.ts` | `runs its script from the checkout of the base SHA`; `does not check out the PR and keeps no credentials`; `installs nothing from the PR`; `the workflow runs only on pull_request_target` |

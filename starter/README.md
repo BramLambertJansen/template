@@ -37,7 +37,7 @@ The starter is made from [template](https://github.com/BramLambertJansen/templat
 You can also build your app in a cloud session of Claude Code (claude.ai/code), without Docker or mise on your own computer. Set up the environment once:
 
 1. Set its network access to **Trusted**.
-2. Put in its field **Setup script** the whole text of [cloud-omgeving.sh](https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh) from the template. It runs `scripts/cloud-setup.sh` of your clone.
+2. Put in its field **Setup script** the whole text of [cloud-environment.sh](https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-environment.sh) from the template. It runs `scripts/cloud-setup.sh` of your clone.
 
 Choose one repository per session, so that the hooks and permission rules of your app apply. `pnpm dev` does not run there: there is no database. CI runs the database and browser tests.
 

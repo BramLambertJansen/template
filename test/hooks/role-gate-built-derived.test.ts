@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decideTransition, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { canRecordStatus } from '../../rails/hooks/lib/task-authority.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), AC-20, tests before the build: nobody writes `status: gebouwd` any more. The

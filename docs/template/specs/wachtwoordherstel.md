@@ -39,7 +39,7 @@ No new table. One new migration for the limit per address (below) and two kinds 
 - **`app.consume_reset_request(p_email_hash text)`** → `boolean`, class `auth` (`execute` only to `auth_service`),
   `security definer`, owner `app_definer`, `set search_path = ''`: counts in the existing rate limit table a window per
   hashed address and returns `false` above `PASSWORD_RESET_MAX_PER_HOUR`. The address itself is not stored. Line in
-  `db/tests/functies.sql`.
+  `db/tests/functions.sql`.
 - The reset link is one-time via the existing `app.claim_one_time_use` (spec inloggat-dichten); if that function has a fixed
   list of kinds, `password-reset` is added in the same migration.
 
@@ -195,7 +195,7 @@ n/a — no new external service; the mails go via the existing mail path (spec [
 
 - `docs/framework.md`: R-AUTH-04 (path open with the switch), R-EXC-03 (two screens), R-AUTH-05 (token validity of the reset).
 - ADR 0043 point 3 (decision PR) and the test per path from `disabledPaths`.
-- `check:secdef`, `db/tests/functies.sql`, `db/tests/rate_limits.sql`; `e2e/rate-limit.spec.ts` stays green.
+- `check:secdef`, `db/tests/functions.sql`, `db/tests/rate_limits.sql`; `e2e/rate-limit.spec.ts` stays green.
 - The security suite: the path is anonymous and goes into the list of paths without login with its own negative cases.
 - `docs/operations/eerste-admin.md`: an administrator who has also lost their second factor still uses the runbook.
 - Audit: an audit line for self-service reset needs its own writer for Better Auth actions without admin (`app.audit_account_action`

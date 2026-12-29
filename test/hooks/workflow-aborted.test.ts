@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
-import { lastLines } from '../../rails/hooks/lib/werkstraat.mjs';
+import { lastLines } from '../../rails/hooks/lib/workflow.mjs';
 
 // Follow-up to lesson #720 (see workflow-start-error.test.ts): "could not start" belongs only to a process that did not
 // start (ENOENT, EACCES). A timeout (ETIMEDOUT) or an exceeded maxBuffer (ENOBUFS) means that the process did run:
@@ -102,7 +102,7 @@ describe('werkstraat run: a process that did start but was aborted', () => {
     expect(result.output).not.toContain('aborted after');
   });
 
-  // The hook cuts the output of a red check down to the last lines (lastLines in lib/werkstraat.mjs). So the error line
+  // The hook cuts the output of a red check down to the last lines (lastLines in lib/workflow.mjs). So the error line
   // is at the end: at the front it would drop out of the message with a lot of output (review point on #798).
   test.each([
     {

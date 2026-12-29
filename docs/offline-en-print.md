@@ -54,7 +54,7 @@ spec.
 | AC-10 place in the AppShell, Tab order | `src/core/web/ui/app-shell-print.test.tsx` |
 | AC-11 print classes on shell, topbar, sidebar, toaster | `src/core/web/ui/app-shell-print.test.tsx` |
 | AC-12, AC-13 light theme when printing | `src/core/web/ui/app-shell-print.test.tsx` |
-| AC-14 real stack: offline, recovery, print layout at 375/1280 px | `e2e/offline-en-print.spec.ts` |
+| AC-14 real stack: offline, recovery, print layout at 375/1280 px | `e2e/offline-and-print.spec.ts` |
 | AC-15 export from the barrel, example target `example-layout` | `src/web/ui/offline-notice-index.test.ts` |
 | Regression: network change between render and attaching the listeners | `src/core/web/ui/offline-notice-sync.test.tsx` |
 

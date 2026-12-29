@@ -64,7 +64,7 @@ afterAll(() => {
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 });
 
-// The tabs are fixed when vakken.ts loads, so every list gets fresh modules.
+// The tabs are fixed when sections.ts loads, so every list gets fresh modules.
 async function openPage(entry: string, examples: readonly AppExample[]) {
   state.examples = examples;
   vi.resetModules();

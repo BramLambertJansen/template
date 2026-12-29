@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import * as gate from '../../rails/hooks/lib/rolhek.mjs';
+import * as gate from '../../rails/hooks/lib/role-gate.mjs';
 
 // spec shared-agents, "The role `docs` goes from the role gate": the agent files, the write rows and the role names of
 // the gate are one list, and the name `docs` has the rights of any name the gate does not know.

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realNetworkForms } from './network-forms-kit.ts';
 
 // ADR 0046: the cleanup after the merge uses only these git forms. Characterization tests of existing role gate

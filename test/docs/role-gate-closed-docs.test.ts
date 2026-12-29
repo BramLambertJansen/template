@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { MIN_CLAUDE_VERSION } from '../../rails/hooks/lib/claude-versie.mjs';
+import { MIN_CLAUDE_VERSION } from '../../rails/hooks/lib/claude-version.mjs';
 import { expectAbsent } from '../support/absence';
 
 // Spec rolhek-dicht AC-2 and AC-5: the timeout of the role gate stays 10 s, the loader's comment names closed on failure

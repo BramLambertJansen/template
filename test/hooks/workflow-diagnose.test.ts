@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { postEdit, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { postEdit, subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // lesson #817 (a): a failing Prettier reports itself; (b): without a readable vitest report the process output is in the reason.
 const ROOT = '/repo';

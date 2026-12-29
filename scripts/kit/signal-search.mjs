@@ -3,8 +3,8 @@
 // with the line `- signal: <name>; <place>; <evidence>`. Titles and bodies are text from outside and are never printed.
 // Runs outside the sandbox and outside the anchor check: it only reads, with both repository names from origin/main.
 import { call, git, Refusal, repository, run } from './github-rest.mjs';
-import { lessons } from './issue-leerpunt.mjs';
-import { fieldOf } from './veld.mjs';
+import { lessons } from './issue-lesson.mjs';
+import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'signal-search';
 // 2 to 80 characters and single spaces; no leading `-` or space and no trailing space.

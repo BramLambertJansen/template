@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // WS-02: closing rail gaps. Helper files in test paths (fixtures, setup, harnesses), configs that determine checks
 // and docs that the architect may not write. Loads the real .claude/gates.json: fails until that is updated.

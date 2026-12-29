@@ -22,8 +22,8 @@ In the template `test/docs/roles-runbook.test.ts` keeps this table equal to `db/
 | `app_definer` | `nologin` | — | — | no | — |
 | `app_jobs` | `login`, `noinherit` | — | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` | yes | `JOBS_DATABASE_URL` |
 
-No role is a superuser or has `createrole`, `createdb` or `bypassrls`; `db/tests/rolattributen.sql` and
-`db/tests/invarianten.sql` test that locally and in CI. In another environment only this runbook guards it: the startup check
+No role is a superuser or has `createrole`, `createdb` or `bypassrls`; `db/tests/role_attributes.sql` and
+`db/tests/invariants.sql` test that locally and in CI. In another environment only this runbook guards it: the startup check
 of the server (ADR 0049 point 3) only checks whether the connection logs in as `app_jobs`, not the attributes of that role.
 
 ## Creating roles in a new environment

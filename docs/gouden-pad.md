@@ -35,7 +35,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
      `src/shared/permissions.ts` (`<naam>:read` and `<naam>:write`) and `src/api/app.ts` (the routes); those two are no longer a
      gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
-     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
+     `node scripts/kit/facts.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role); the output also names what to change by hand (`e2e/start-screens.spec.ts`). Reasons in the PR;
@@ -56,7 +56,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
    it and the route answers 403 `FORBIDDEN`. The steps below then apply per file.
 
 `pnpm check:new-resource` proves in a temporary copy of the assembled starter that the output passes the fast checks of the
-starter (its own job in CI, not in every `gate:fast`; ADR 0073, ADR 0133; `scripts/kit/draai-proef.mjs:1`). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
+starter (its own job in CI, not in every `gate:fast`; ADR 0073, ADR 0133; `scripts/kit/run-trial.mjs:1`). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
 (ADR 0047 point 8–9).
 
 ## Padparameters en foutvolgorde
@@ -123,7 +123,7 @@ a call inside the `withUser` of a route or through `guardWithUser`, and in `afte
 ## Integration with an external service
 
 An integration follows the skill `new-integration`: first classify it on six properties and check them against
-`node scripts/kit/feiten.mjs koppelingen` (a value without a building block: stop and report), then an app ADR that names the
+`node scripts/kit/facts.mjs koppelingen` (a value without a building block: stop and report), then an app ADR that names the
 partner and a spec with the section "Integration". The template itself names no existing service (ADR 0077 point 8): examples only with
 `<naam>`, `<host>` and `<partner>`. The route follows "Error order" in partnerstap; a switched-off integration and a 429 count as in
 uitgaande-client. The building blocks:
@@ -198,7 +198,7 @@ A periodic job of the app (for example sending reminders) runs in the core runne
 3. **Data**: `run({ withJob, signal, log })` gets a `tx` as `app_jobs` per batch. That role has no rights on
    tables, only `execute` on functions of class `job` (R-DB-01, R-DB-11). So read or write through a
    `security definer` function in a new migration (R-DB-09), with `grant execute … to app_jobs` and a line with class
-   `job` in `db/tests/functies.sql` (own function of an app: a row in `db/tests/app/functions.psql`), plus a pgTAP test. A `select` directly on an app table gives `42501`
+   `job` in `db/tests/functions.sql` (own function of an app: a row in `db/tests/app/functions.psql`), plus a pgTAP test. A `select` directly on an app table gives `42501`
    (runbook, `errorClass`).
 4. **Behavior**: one batch per `withJob` call, idempotent (an aborted batch rolls back and comes back the next
    round); stop starting new batches once `signal.aborted` is set (`drainBatches(batch, { signal, batchSize })` from
@@ -250,7 +250,7 @@ If the permission table gives account management to a role without `beheer`, the
 A part of the app with its own layout (for example a portal next to the admin area) gets its own layout route with
 its own shell (spec [schillen](template/specs/schillen.md), part B). Skip link, focus, offline notice and printing come
 from `ShellFrame`; notifications from `ToastProvider`. A complete example with two layout routes, guard, navigation per shell and
-`ThemeScope`: `src/web/features/layout/twee-schillen.test.tsx`. `pnpm check:schillen` (in `gate:fast`) guards steps 2 and 3 and that `ShellFrame` only appears in a shell. It reads
+`ThemeScope`: `src/web/features/layout/two-shells.test.tsx`. `pnpm check:shells` (in `gate:fast`) guards steps 2 and 3 and that `ShellFrame` only appears in a shell. It reads
 statically: a layout route with an inline component (`component: () => …`) or a shell more than one level below the
 layout component is invisible to it and it reports that as an error; give the route the layout component itself.
 
@@ -259,13 +259,13 @@ layout component is invisible to it and it reports that as an error; give the ro
    is rung five of the style ladder: get the owner's approval first. Render `ShellFrame` nowhere except in a shell in
    `src/core/web/ui/` or `src/web/ui/`.
 2. **For a shell of your own, a contract test**: `shellContract(MijnSchil, { props })` from `#core/web/ui/testing.tsx` in a
-   test file next to the shell (shape: `src/core/web/ui/shell-contract.test.tsx`). Without that suite `check:schillen` fails.
+   test file next to the shell (shape: `src/core/web/ui/shell-contract.test.tsx`). Without that suite `check:shells` fails.
    A shell of your own passes `buildInfo` from `ShellProps` to `ShellFrame` (the footer with version and build, spec
    release-versie); the suite requires it. The layout component fetches it with `useBuildInfo(showsBuildInfo(path))` from
    `src/web/features/layout/queries.ts` (shape: `src/web/features/layout/app-layout.tsx`).
 3. **The layout route** in `src/web/routes/_<naam>.tsx`: an id of one segment that starts with `_`, `beforeLoad: guard(…)` and
    the layout component as `component` (shape: `src/web/routes/_app.tsx`). The lint rule `route-guard` guards the guard; that
-   the component renders a registered shell is guarded by `check:schillen`. Screens of that part are child routes in
+   the component renders a registered shell is guarded by `check:shells`. Screens of that part are child routes in
    `src/web/routes/_<naam>/`.
 4. **The permission**: an existing one, or a new one in `src/shared/permissions.ts` with a test per disallowed role
    (`src/shared/permissions.test.ts`, R-TEST-03).
@@ -281,12 +281,12 @@ layout component is invisible to it and it reports that as an error; give the ro
 
 1. **Brief** (full, skill `spec`), or on ultra a **spec** with status `approved`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
 2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043). Names that start with `kit_` are the kit's (skill `migration`, step 1).
-   pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
+   pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functions.sql`.
    An app does not edit the kit files in `db/tests`: its own rows go in `db/tests/app/` (spec kit-and-app-parts), with
    literal values only: functions in `functions.psql`, security exceptions in `security.psql`, insert registrations and
    delete probes in `writability.psql` with their sample rows in `writability-rows.psql`, tables with a period in
    `purge.psql`.
-   `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by
+   `db/tests/writability.sql` also guards mandatory insert fields and read visibility for deletes by
    `app_definer`. A trigger as an insert source or a newly detected delete table needs an executed probe
    in that file; a registration or an existing policy alone proves no successful operation. For protected
    domain policy, record both a deletable and a protected row; the delete filter must select both.
@@ -313,7 +313,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    A timestamp in the cursor uses `listCursorTimestamp` from `#core/shared/cursor.ts`: `z.iso.datetime()` lets through
    values that Postgres refuses.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/files/queries.ts`.
-9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app and by its word list (`src/web/copy/word-list-en.test.ts` or `woordenlijst.test.ts`). An own component of an app is
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app and by its word list (`src/web/copy/word-list-en.test.ts` or `word-list.test.ts`). An own component of an app is
    exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`; a new kit component
    is exported in `src/web/ui/kit.ts`, with its example in `src/web/features/design-system/`. The list and dialog example is the
    files feature: `src/web/features/files/files-page.tsx`, `upload-dialog.tsx` there. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;

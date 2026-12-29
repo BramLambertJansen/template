@@ -44,7 +44,7 @@ Fictitious example input: "Anna de Vries", "anna@example.test", "Dorpsstraat 1",
 | AC | Test |
 |---|---|
 | AC-1 to AC-13, AC-18, AC-19 (component contract and edge cases) | `src/core/web/ui/wizard.test.tsx`; second submit during "Bezig…" (AC-6): `src/core/web/ui/wizard-busy.test.tsx` |
-| AC-14 (texts, source index, barrel imports only) | `src/web/features/design-system/wizard-example.test.tsx`, `pnpm check:catalogus` |
-| AC-15 (guard on change, not without or after success, blocks during "Bezig…") | `wizard-example.test.tsx`, `wizard-example-busy.test.tsx`, `e2e/stappenformulier.spec.ts` |
-| AC-16 (success focus and reset) | `wizard-example.test.tsx`, `e2e/stappenformulier.spec.ts` |
-| AC-17 (375/1280 px, light/dark, axe, long step titles wrap) | `e2e/stappenformulier.spec.ts`, `e2e/stappenformulier-lange-titel.spec.ts` |
+| AC-14 (texts, source index, barrel imports only) | `src/web/features/design-system/wizard-example.test.tsx`, `pnpm check:catalog` |
+| AC-15 (guard on change, not without or after success, blocks during "Bezig…") | `wizard-example.test.tsx`, `wizard-example-busy.test.tsx`, `e2e/step-form.spec.ts` |
+| AC-16 (success focus and reset) | `wizard-example.test.tsx`, `e2e/step-form.spec.ts` |
+| AC-17 (375/1280 px, light/dark, axe, long step titles wrap) | `e2e/step-form.spec.ts`, `e2e/step-form-long-title.spec.ts` |

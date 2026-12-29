@@ -28,36 +28,36 @@ What must not break, and the phase that handles it.
    complete for them, and a token found later is added there before its document is translated. The file names in the hand list below are from before that scan; the file is authoritative.
    The stale check matches whole words within literals. When regenerating, a misplaced single word moves only to an exact parser literal.
    - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
-     `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
-     `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
-     `(vervallen)` after a path (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-toets.mjs`); the AC withdrawal form
-     `Vervallen door ADR <n> … Was: …` (`rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/check-docs.mjs`);
-     `n.v.t. — reden` (`scripts/kit/spec-koppen.mjs`); roadmap headings, `terug als:`, `aanleiding:` and the word
+     `rails/hooks/lib/ac-coverage.mjs`, `scripts/kit/facts-sections.mjs`, `scripts/kit/new-resource.mjs`,
+     `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-check.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
+     `(vervallen)` after a path (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-check.mjs`); the AC withdrawal form
+     `Vervallen door ADR <n> … Was: …` (`rails/hooks/lib/ac-coverage.mjs`, `scripts/kit/check-docs.mjs`);
+     `n.v.t. — reden` (`scripts/kit/spec-headings.mjs`); roadmap headings, `terug als:`, `aanleiding:` and the word
      `meting` in a trigger (`scripts/kit/check-roadmap.mjs`); `fase <n>, stuk <n>` in a roadmap item
-     (`scripts/kit/feiten-tekst.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
+     (`scripts/kit/facts-text.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
      README lines `# App-template`, `Fundering…` and `## Nieuwe app starten` (`scripts/kit/app-init.mjs`); the heading
-     `## Een tweede schil` in `docs/gouden-pad.md` (`scripts/kit/check-schillen.mjs`).
+     `## Een tweede schil` in `docs/gouden-pad.md` (`scripts/kit/check-shells.mjs`).
    - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`; the place values, `Onderbouwing`
-     and the owner comment `achterhaald:` (`scripts/kit/leerpunt.mjs`); the issue-form
-     headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/leerpunt.mjs`,
-     `scripts/kit/leerpunt-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
+     and the owner comment `achterhaald:` (`scripts/kit/lesson.mjs`); the issue-form
+     headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/lesson.mjs`,
+     `scripts/kit/lesson-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
      not translated, and a `## Leerpunt` section in a PR body stays Dutch, until phase 2 makes these parsers bilingual.
    - _Agent reports:_ `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
-     runnerchecks` (`rails/hooks/lib/werkstraat.mjs`, mirror in `.claude/hooks/`), the only report forms that hook
+     runnerchecks` (`rails/hooks/lib/workflow.mjs`, mirror in `.claude/hooks/`), the only report forms that hook
      parses at stop.
    - _Read by the reviewer, not by a script, under the same rule:_ `Wijzigt`, `Herziet` and `Vervangt` in an ADR header
      (R-CI-05) and the reviewer line `Leerpunt: ja (<soort>)`.
-2. **Role gate** (`rails/hooks/lib/rolhek.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
+2. **Role gate** (`rails/hooks/lib/role-gate.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
 3. **Immutable:** committed migrations, merged changelog fragments, git history.
 4. **External names:** `requiredChecks` and the ruleset (`scripts/github-ruleset.sh`), `pnpm` scripts (`meting`,
-   `leespad`, `check:catalogus`, `check:schillen`), hook paths in `.claude/settings.json` (the role gate has
+   `leespad`, `check:catalog`, `check:shells`), hook paths in `.claude/settings.json` (the role gate has
    `onFailure: block`: rename it in one atomic PR with no other open branches), skill and agent names; the labels
    `leerpunt`, `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` and the code that matches them (`.github/workflows/leerpunt.yml`,
-   `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-check.mjs`, `rails/hooks/lib/rolhek.mjs`); issue titles a job matches
+   `scripts/kit/lesson.mjs`, `scripts/kit/lesson-check.mjs`, `rails/hooks/lib/role-gate.mjs`); issue titles a job matches
    (`TITEL` in `scripts/kit/check-toolchain.mjs`).
 5. **Config keys:** `.claude/gates.json` (`paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`,
    `goedkeurders`, `werkmapNegeer`, `leerpunt`, …), `.kit/baseline.json`, `eslint-suppressions.json`, CODEOWNERS.
-6. **CLI flags and subcommands:** `--zonder-codeql`, `--datum`, `--trend`, `--alle`, `feiten.mjs pad|hoofdstuk`,
+6. **CLI flags and subcommands:** `--zonder-codeql`, `--datum`, `--trend`, `--alle`, `facts.mjs pad|hoofdstuk`,
    `werkstraat.mjs toolchain-herstel`, `bijhalen main|volg|terug`.
 7. **API contracts:** `src/shared/contracts/me.ts` (`naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`,
    `huidig`) and the sort values `nieuwste|oudste|naam-az|naam-za` (`src/shared/contracts/accounts.ts`,
@@ -289,8 +289,8 @@ Each PR ticks its own line with its PR number; the last part also ticks the phas
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units.
 - [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units.
 - [x] Part G: the other `src/core/api` directories, 60 files, 412 units.
-- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units.
-- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part H: `scripts/kit` `ac-coverage.mjs` to `conflictmarkers.mjs`, 28 files, 619 units.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migration-order.mjs`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units.
 - [x] Part K: the role gate in `rails/hooks/lib`.
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`).
@@ -348,9 +348,9 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`.
 - [x] Part F: `src/core/api` root, `http`, `route`, `server`; with what was left elsewhere in `src/core/api`, 7 files.
 - [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base.
-- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
+- [x] Part H: `scripts/kit` `ac-coverage.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
       `string` units.
-- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`, 30 files, 464 units at `59913c18`.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migration-order.mjs`, 30 files, 464 units at `59913c18`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates; 33 files, 420 Dutch
       `string` units and 348 recall hits at base 59913c1.
 - [x] Part K: the role gate in `rails/hooks/lib` (A6).
@@ -381,7 +381,7 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
 
 "Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:
 `gate-pad`, `eigenaarpad`), never "protected path" (owner, 2026-12-08, #1350). The part that translates the file does it:
-the role gate (`rails/hooks/lib/rolhek.mjs`, "is een beschermd pad") in part K, the refusal reason of
+the role gate (`rails/hooks/lib/role-gate.mjs`, "is een beschermd pad") in part K, the refusal reason of
 `scripts/kit/pr-merge.mjs` ("raakt een beschermd pad") in part J, the `$comment` of `.claude/gates.json` in part V, each
 with the docs and tests that quote the message. The same part checks the prose that says "protected path" next to it
 (`git grep -n -i -e 'protected path'`) and names the axis where one is meant.

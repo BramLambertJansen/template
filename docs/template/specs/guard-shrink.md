@@ -34,7 +34,7 @@ n/a — no external service.
 - `scripts/kit/lost-titles.mjs` — an own module for one signal line with rows; the caller passes the function that reads
 - `scripts/kit/signals.mjs` — reading calls through the TypeScript AST, and the place of the line in the list
 - `scripts/kit/check-policies.mjs` — which pgTAP statements are no assertion (`plan`, `finish`, `skip`, `todo`, `diag`)
-- `test/scripts/signals.test.ts` — a real temporary git repo and the package that `scripts/kit/reviewpakket.mjs` writes, no mock of git
+- `test/scripts/signals.test.ts` — a real temporary git repo and the package that `scripts/kit/review-package.mjs` writes, no mock of git
 
 ## Reuse and UX
 
@@ -46,7 +46,7 @@ paths, `read(side, file)` gives the text at `base` or `head`, or `null` when the
 `floor.mjs` and `postgres-tokens.mjs`, never `signals.mjs` (no import cycle). `countsOf(text, file)` returns
 `{ assertions, rows }`, or `null` when unreadable, and is exported for AC-12.
 
-`SignalsRange` in `signals.mjs` gets an optional `base` (default `from`); `reviewpakket.mjs` passes the merge-base with
+`SignalsRange` in `signals.mjs` gets an optional `base` (default `from`); `review-package.mjs` passes the merge-base with
 `refs/remotes/origin/main` there, or `null` when git gives none (AC-19).
 The paths come from `git diff --name-only --no-renames -z <base>..<head>`. The reader for this line first asks
 `git ls-tree` whether the file exists, so a failing `git show` stops the script and never reads as an empty file.
@@ -161,7 +161,7 @@ Copy `guard files touched` with all its rows from the last review package.
 - `guard files touched`: equal numbers prove nothing, judge if an assertion got weaker. Check the PR's three opening lines.
 ```
 
-The file may hold 4600 bytes and has 4597. Room comes from three cuts: the bullet ``- Workings, gaps: `feiten.mjs hoofdstuk 13`.``
+The file may hold 4600 bytes and has 4597. Room comes from three cuts: the bullet ``- Workings, gaps: `facts.mjs hoofdstuk 13`.``
 (step 1 of `reviewer.md` names that command), `; on lite a changed test or spec without its reason` (the same step has it) and
 `Each line slipped through before; numbers are lessons.`, which becomes `Numbers are lessons.` `reviewer.md` stays as it is: its step 7
 already asks for an answer per non-zero line.
@@ -175,7 +175,7 @@ When `guard files touched` in the review package is not `0`, the PR description 
 In that file `The PR description opens with` becomes `Next, or first when those lines are not there, comes`, and step 4 gets, after "on full also the brief":
 `, and the three opening lines when the PR has them`.
 
-`docs/operations/agent-doorloop.md`, in the paragraph on the review package, after the sentence on `frictie.mjs`:
+`docs/operations/agent-doorloop.md`, in the paragraph on the review package, after the sentence on `friction.mjs`:
 
 ```text
 "guard files touched" (`scripts/kit/guard-shrink.mjs`, spec `guard-shrink`) also covers the whole branch, from the merge-base with `origin/main`: per touched floor file the assertions and table rows before and after, with DROP at a drop. A drop does not block. Equal numbers prove nothing: the reviewer still judges whether an assertion got weaker.
@@ -199,7 +199,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 
 ## Also affects
 
-- `scripts/kit/signals.mjs` (the line, `base`, the head comment, "eleven" becomes "twelve") and `scripts/kit/reviewpakket.mjs` (passes `base`, head comment).
+- `scripts/kit/signals.mjs` (the line, `base`, the head comment, "eleven" becomes "twelve") and `scripts/kit/review-package.mjs` (passes `base`, head comment).
 - Specs, changed with this one: `signals` (AC-1, AC-12, out of scope), `signal-answers` (AC-1, the intro line) and `floor-list` (two edge rows).
 - `docs/how-it-works.md` (the Floor row), the checkboxes of ticket 48, and a new changelog fragment `docs/template-changelog.d/claude-project-thread-d6nkez.md`.
 - `pnpm check:budget`: a new kit script is growth, so the PR body needs a `Factory-growth:` line.
@@ -227,7 +227,7 @@ developer has stubbed `guardFilesLine` and `countsOf` with their final signature
 
 Measured on 24 December 2026 at `7fb5e2f1` with these definitions: 133 floor files, 3442 assertions and 10708 rows. No test
 file counts 0 assertions (the lowest is 1). The ten files with 0 are the six floor scripts, `.kit/floor.json`, the two
-attack corpora (153 and 580 rows) and `test/security/resources.ts` (35 rows). `db/tests/invarianten.sql` counts 83 and
+attack corpora (153 and 580 rows) and `test/security/resources.ts` (35 rows). `db/tests/invariants.sql` counts 83 and
 `db/tests/security.sql` 15, equal to their plans. In the last 200 commits on `main` 38 touched a floor file, 6 with a drop, at
 most 14 files at once. A row for all 133 is about 15 kB, well under the 65,536 characters of a PR body, so no cap is needed.
 

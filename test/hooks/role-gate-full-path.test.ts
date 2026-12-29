@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // V-13 (spec agent-merge, "Known gaps"): a program with a path (`/usr/bin/gh`, `./gh`) escaped the refusals, which
 // looked only at the bare name. Refusals and write targets now look at the name without the path; a permission (the

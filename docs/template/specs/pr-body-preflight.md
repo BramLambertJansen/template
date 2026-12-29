@@ -72,7 +72,7 @@ n/a — no screen. The command, from the repository root:
 and line 28 stay. Lines 10 and 11 become:
 
 ```text
-- After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm meting --trend` and `pnpm leespad`.
+- After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, `pnpm metrics --trend` and `pnpm reading-path`.
 - The title and body files, complete except what only exists after CI. Next response: `pnpm pr:preflight <route> <body-file>`, its output in the body. Then the PR:
 ```
 

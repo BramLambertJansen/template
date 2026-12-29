@@ -47,13 +47,13 @@ describe('the assembled starter', () => {
     expect(others(linter, ['./kit-card.mjs'])).toStrictEqual([]);
   });
 
-  test('app-lessons/AC-31: pnpm issue:leerpunt without words prints the question line there', async () => {
+  test('app-lessons/AC-31: pnpm issue:lesson without words prints the question line there', async () => {
     if (!inTemplate(REPO)) return;
     const app = assembleApp();
     const manifest = z
       .object({ scripts: z.record(z.string(), z.string()) })
       .parse(JSON.parse(readFileSync(path.join(app, 'package.json'), 'utf8')));
-    expect(manifest.scripts['issue:leerpunt']).toBe('node scripts/kit/app-lesson.mjs');
+    expect(manifest.scripts['issue:lesson']).toBe('node scripts/kit/app-lesson.mjs');
     expect(existsSync(path.join(app, 'scripts/kit/app-lesson.mjs'))).toBe(true);
 
     const ran = await runInApp(app, ['scripts/kit/app-lesson.mjs']);

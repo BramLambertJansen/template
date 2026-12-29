@@ -438,14 +438,14 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
   texts in `src/web/copy/errors.ts`, and of the codes that moved to core (spec [account-module](account-module.md)) in `src/core/web/copy/errors.ts`. Limits in `src/shared/limits.ts`: password ≥ 12, page size 25, invitation 7 days.
 - **Emergency recovery (AC-29 to AC-43)**, risk work and critical (auth, `security definer`, audit log); the owner lands it:
   - `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, a new migration, `db/schema.snapshot.sql` (generated, from CI). `check:migrations`,
-    `check:secdef` and the function catalog `db/tests/functies.sql` (one row, class `intern`) apply; no policy, permission, route, error code, UI text
+    `check:secdef` and the function catalog `db/tests/functions.sql` (one row, class `intern`) apply; no policy, permission, route, error code, UI text
     or row in `test/security/resources.ts`.
   - `docs/operations/eerste-admin.md`: the table under "Steps" and the paragraph after it (what each flag ends, and when), the output under
     "Verification", what to do after a failure, and the mail server check with its host name advice.
   - `docs/framework.md` R-DB-16 and its copy in `.claude/rules/api.md`: the 2FA reset of the emergency command through
     `app.audit_second_factor_reset`; the writers in `.claude/rules/database.md`.
   - Existing tests that change, because the migration adds a definer function (R-TEST-02): `test/rails/check-secdef.test.ts`, whose exact list of
-    definer functions per migration gets one entry, and `db/tests/functies.sql`, one row in the catalog. No other assertion changes.
+    definer functions per migration gets one entry, and `db/tests/functions.sql`, one row in the catalog. No other assertion changes.
   - Ticket 33 (`docs/plans/backlog/framework-refactor-tickets/33-second-factor-and-recovery.md`): tick the three boxes of the second PR.
   - `.kit/starter.json`: `test/scripts/mail-target.test.ts`, next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
   - Changelog fragment with "Bij een update": the migration, the new refusal, and that `--reset-mfa` also ends open links.
@@ -473,7 +473,7 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
   - `docs/operations/incidents.md`: the row "One account is abused" gets the way back, with the conditions of "Undo" (mailbox theirs alone, unblock only after they confirm the new password). `docs/README.md`: the row of the administrator
     runbook also names recovering a user.
   - `docs/framework.md` R-DB-16, its copy in `.claude/rules/api.md`, the writers in `.claude/rules/database.md`, and the comment and reason in
-    `db/tests/functies.sql`: `app.audit_second_factor_reset` is called by both commands.
+    `db/tests/functions.sql`: `app.audit_second_factor_reset` is called by both commands.
   - `docs/framework.md` R-REL-01 and the same sentence in spec `production-database-guard`: `account:recover` joins the closed list of commands that accept
     another database. Spec `create-server` (TLS rule and shared sender) and ticket 44 name it too.
   - `docs/plans/backlog/second-factor-reencryption.md`: part B is decided (option 1) and points here; part A stays open. Changelog fragment with "Bij een

@@ -4,7 +4,7 @@ import { SESSION_IDLE_WARNING_SECONDS as WARNING } from '../src/core/shared/limi
 import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
-import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { axeAtBothWidths, signIn } from './support/own-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 
 // Spec idle-sign-out: the automatic sign-out against the real stack. The browser has a fake clock (also after a page

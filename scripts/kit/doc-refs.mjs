@@ -9,7 +9,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */

@@ -108,14 +108,14 @@ n/a — no external service.
   (`?schil=topbalk&items=9`, R-WEB-01); `src/web/routes/_app/design-system.tsx` validates them next to `q` and `vak`, with `.catch`
   to the default. On `/design-system` with `schil=topbalk`, `AppLayout` renders the `TopbarShell` instead of
   `SidebarShell`, only if the actor has `design-system:read`; elsewhere, or without that permission, it ignores the parameter.
-  The example navigation is in `src/web/features/layout/schil-voorbeeld.ts` (not in `features/design-system`, so the
+  The example navigation is in `src/web/features/layout/shell-example.ts` (not in `features/design-system`, so the
   catalog stays lazy), with texts in `src/core/web/copy/design-system.ts`. Every item points to a section and keeps the choice
   (`/design-system?schil=topbalk&items=9&vak=formulieren`); the section ids are written out literally, and a test compares
-  them with `src/web/features/design-system/vakken.ts`, so the layout does not import from the catalog. In `topbarActions`
+  them with `src/web/features/design-system/sections.ts`, so the layout does not import from the catalog. In `topbarActions`
   is the link "Gewone navigatie" (to `/design-system` without `schil`), not as a navigation item. This is example data
   (R-WEB-08) and not a second shell of the app: a consequence of the decision "real switching". `SidebarShell` and `ShellFrame`
   are thus also reachable via `AppLayout` (R-UI-07). `TopbarShell` and `SidebarShell` are rendered literally in
-  `src/web/features/layout/app-layout.tsx`, because the catalog coverage follows that file; `schil-voorbeeld.ts`
+  `src/web/features/layout/app-layout.tsx`, because the catalog coverage follows that file; `shell-example.ts`
   holds only data.
 - **`NavLink` with search parameters**: if `href` has a query, the link is active when the path is equal and every parameter
   from `href` has the same value in the URL; without a query the behavior stays as now (path or subpath). This way exactly
@@ -123,12 +123,12 @@ n/a — no external service.
 - **States**: a shell has no loading, empty or error state of its own; without `nav` items it shows no empty bar or sheet
   but leaves out the navigation.
 - **All visible text verbatim**: in `src/core/web/copy/ui.ts` the menu "Meer" and the accessible name of the
-  horizontal navigation "Hoofdnavigatie"; in `src/web/features/design-system/vakken.ts` the section "Schillen"; in
+  horizontal navigation "Hoofdnavigatie"; in `src/web/features/design-system/sections.ts` the section "Schillen"; in
   `src/core/web/copy/design-system.ts` the choices "Sidebar", "Topbalk", "3 items", "9 items", the link "Gewone navigatie" and the names of
   the example items. The existing texts of skip link and menu button stay.
 - **Contract test** (in part A, because AC-5 and AC-16 use it): core provides `shellContract(Schil, opties)` for Vitest
   (like `fileStorageContract` in the spec bestandsopslag) in `src/core/web/ui/testing.tsx`, following the existing convention
-  `<map>/testing.ts`. The first argument is the shell component as an identifier, so `check:schillen` sees statically which
+  `<map>/testing.ts`. The first argument is the shell component as an identifier, so `check:shells` sees statically which
   shell a suite tests; `opties` gives the props and whether a `ShellSessionProvider` with a previously rendered document
   surrounds it. The file imports Vitest and Testing Library and exports no components (fixtures are in
   `*.test.tsx`), so the catalog asks nothing for it. It is not in the barrel; the rule `testing-alleen-in-tests` in
@@ -153,7 +153,7 @@ n/a — no external service.
   the shell of their parent and render no frame of their own. A
   *registered shell* is `SidebarShell`, `TopbarShell`, the export `AppShell`, or a component in `src/web/ui/` that
   renders `ShellFrame` and on which a test runs `shellContract`.
-- **Check**: `pnpm check:schillen` (in `gate:fast`) fails if:
+- **Check**: `pnpm check:shells` (in `gate:fast`) fails if:
   1. a component in a non-test file in `src/core/web/ui/` or `src/web/ui/` renders `ShellFrame` without a test that
      runs `shellContract` on that component;
   2. the component of a layout route, or the layout component it renders, renders no registered shell;
@@ -170,11 +170,11 @@ n/a — no external service.
   `src/web/lib/nav.ts`; the template keeps one list there (`navItems`). The template itself delivers no second layout route,
   shell, navigation list or permission in the app: it makes it possible, proves it with a fixture in a test path, and
   describes how an app builds it.
-- **Fixture "two shells"**: `src/web/features/layout/twee-schillen.test.tsx` (new), in the app layer so that it uses the same
+- **Fixture "two shells"**: `src/web/features/layout/two-shells.test.tsx` (new), in the app layer so that it uses the same
   building blocks as the recipe (`guard`, `visibleNavItems`, `navItems` from `#web/lib/nav` for the first shell). The navigation
   list of the second shell is in the test itself. It builds two layout routes in code with `createRootRoute` and `createRoute` in a
   memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalog and
-  `check:schillen` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
+  `check:shells` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
   two fixture themes from the test itself, not the example themes of the app (an app may remove those, lesson #983).
 - **Recipe "Een tweede schil"** (new section in `docs/gouden-pad.md`): an app that starts from the template can connect
   without research. The section names in order:
@@ -183,7 +183,7 @@ n/a — no external service.
   2. for an own shell: a test with `shellContract(MijnSchil, …)`;
   3. the layout route in `src/web/routes/` with an id of one segment that starts with `_` and a `guard()` in `beforeLoad`
      (the guard is guarded by the lint rule `route-guard`, R-WEB-01; that the route renders a registered shell is guarded by
-     rule 2 of `check:schillen`; the fixture builds routes in code and does not prove this step);
+     rule 2 of `check:shells`; the fixture builds routes in code and does not prove this step);
   4. the permission in `src/shared/permissions.ts` with a test per forbidden role (R-TEST-03), or an existing permission;
   5. the layout component in `src/web/features/layout/` that fills the shell, optionally with a `ThemeScope`;
   6. an own navigation list as an export in `src/web/lib/nav.ts`, filtered with `visibleNavItems`;
@@ -191,9 +191,9 @@ n/a — no external service.
      does not discover a new layout route by itself.
   Each step names the template file whose shape the app copies, and the fixture as a complete example.
   Example names that the app chooses itself are written in the recipe with a placeholder (`src/web/routes/_<naam>.tsx`). The
-  recipe stays correct because the test of AC-13 checks every path in the section against the repo, and `check:schillen` and
+  recipe stays correct because the test of AC-13 checks every path in the section against the repo, and `check:shells` and
   `shellContract` enforce the same requirements the recipe names.
-- **Findable at the moment it is needed**: the error message of `check:schillen` points to the section in the golden path,
+- **Findable at the moment it is needed**: the error message of `check:shells` points to the section in the golden path,
   and the skill `new-screen` asks, for a new screen, which layout route it belongs in and points to the same section for a
   new layout route.
 
@@ -221,26 +221,26 @@ n/a — no external service.
   `TOPBAR_INLINE_ITEMS` are in the bar and the rest in "Meer", in the same order; if the active item is one from "Meer", then
   that item has `aria-current="page"`. Test: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-4** — Given `TopbarShell` at 375 px, then the bar shows the menu button and it opens a sheet with all items; a
-  click on an item closes the sheet. Test: `e2e/schillen.spec.ts`
+  click on an item closes the sheet. Test: `e2e/shells.spec.ts`
 - **schillen/AC-5** — Given both shells, then `shellContract` passes on each. Test: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-6** — Given `--shell-sidebar-width`, `--shell-topbar-height` and `--shell-content-max` in `theme.css`, then
   sidebar, bar and `main` have those computed sizes; with the default values the sidebar is 256 px wide, the bar at least
-  56 px high and `main` has no maximum width. Test: `e2e/schillen.spec.ts`
+  56 px high and `main` has no maximum width. Test: `e2e/shells.spec.ts`
 - **schillen/AC-7** — Given a shell without `nav` items, then there is no `nav`, no menu button and no empty sheet. Test: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-8** — Given both shells at 375 and 1280 px, light and dark, then there is no horizontal scroll, axe finds
   nothing, and every item in the bar is at least 44 px high; at 1280 px with `html { font-size: 200% }` (as a fixture stylesheet of the same origin, as in the spec app-thema)
-  `TopbarShell` with nine items shows the menu button and there is no horizontal scroll. Test: `e2e/schillen.spec.ts`
+  `TopbarShell` with nine items shows the menu button and there is no horizontal scroll. Test: `e2e/shells.spec.ts`
 - **schillen/AC-9** — Given `/design-system?schil=topbalk&items=9`, then the page is in `TopbarShell` with nine
   example items, exactly one `main` and one skip link, and axe finds nothing; given `?schil=sidebar&items=3`, then in
   `SidebarShell` with three; on another route `schil` changes nothing; after a
-  click on an example item `schil` and `items` stay and exactly that item has `aria-current="page"`. Test: `e2e/schillen.spec.ts`
+  click on an example item `schil` and `items` stay and exactly that item has `aria-current="page"`. Test: `e2e/shells.spec.ts`
 - **schillen/AC-17** — Given the production build, then the entry chunk does not contain the catalog of `/design-system` and
   the bundle fits within `src/web/bundle-budget.ts`. Test: `test/ui/bundle.test.ts`
 - **schillen/AC-18** — Given a `NavLink` with `href` `/design-system?vak=formulieren`, then it is active at
   `/design-system?vak=formulieren&schil=topbalk` and not at `/design-system?vak=basis`; without a query in `href` the behavior
   is the same as now. Test: `src/core/web/ui/nav-link.test.tsx`
-- **schillen/AC-19** — Given the section ids in `src/web/features/layout/schil-voorbeeld.ts`, then each exists as a section in
-  `src/web/features/design-system/vakken.ts`. Test: `src/web/features/layout/schil-voorbeeld.test.ts`
+- **schillen/AC-19** — Given the section ids in `src/web/features/layout/shell-example.ts`, then each exists as a section in
+  `src/web/features/design-system/sections.ts`. Test: `src/web/features/layout/shell-example.test.ts`
 - **schillen/AC-15** — Given `ToastProvider` with a child that switches from `SidebarShell` to `TopbarShell` after a toast,
   then the toast is still visible after the switch and there is exactly one `[data-toaster]`; `Toaster` is no longer an export of
   `src/core/web/ui/toast.tsx` or `src/web/ui/index.ts`. Test: `src/core/web/ui/toast.test.tsx`
@@ -254,20 +254,20 @@ n/a — no external service.
 - **schillen/AC-10** — Given an own shell on `ShellFrame` in a fixture, then `shellContract` passes; a fixture that
   leaves out the skip link, renders a second `main` or places `OfflineNotice` once more itself makes the suite fail. Test: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-11** — Given a component with `ShellFrame` without a test with `shellContract`, a suite on another shell,
-  or a layout route with a raw `main`, then `pnpm check:schillen` fails, names the file and points to the
+  or a layout route with a raw `main`, then `pnpm check:shells` fails, names the file and points to the
   section "Een tweede schil" in the golden path; given the existing child routes under `/_app`, then it passes. Test: `test/rails/check-shells.test.ts`
-- **schillen/AC-12** — Given the fixture `src/web/features/layout/twee-schillen.test.tsx` (new) with two layout routes in a
+- **schillen/AC-12** — Given the fixture `src/web/features/layout/two-shells.test.tsx` (new) with two layout routes in a
   memory router, each with its own shell, navigation list and `ThemeScope` with a fixture theme, when the test navigates from one
   route to the other, then the shell and `data-app-theme` on the wrapper change, the focus is on the `h1` and there is
   always exactly one `main`, one `OfflineNotice` and one `[data-toaster]`; and a role without `accounts:read` is refused by the guard of the second route and sees
-  no link to it in the first shell. The template app gets no second route or permission. Test: `src/web/features/layout/twee-schillen.test.tsx`
+  no link to it in the first shell. The template app gets no second route or permission. Test: `src/web/features/layout/two-shells.test.tsx`
 - **schillen/AC-13** — Given the section "Een tweede schil" in `docs/gouden-pad.md`, then it names `ShellFrame`,
   `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` and the
   fixture from AC-12, every path in backticks in that section exists (text that starts with `src/`, `e2e/`, `test/`, `docs/` or
   `.claude/` and contains no `<`), and the skill `new-screen` points to it; if a
   reference or path is missing, the test fails. Test: `test/rails/check-shells.test.ts`
 - **schillen/AC-14** — Given a file outside `src/core/web/ui/`, `src/web/ui/` and test files that renders `ShellFrame`,
-  then `pnpm check:schillen` fails. Test: `test/rails/check-shells.test.ts`
+  then `pnpm check:shells` fails. Test: `test/rails/check-shells.test.ts`
 
 ## Edge cases
 
@@ -288,11 +288,11 @@ n/a — no external service.
 
 - `docs/framework.md` §7 (shells and frame at R-UI-02), R-WEB-01 (every layout route a guard); `docs/gouden-pad.md`;
   `docs/ui-ux-patterns.md`; `docs/offline-en-print.md` (the notice sits in the frame, no longer in `AppShell`).
-- `scripts/kit/gates.mjs` (new check in `gate:fast`: gate path, owner approval), `pnpm check:catalogus`, `pnpm ui:check`.
+- `scripts/kit/gates.mjs` (new check in `gate:fast`: gate path, owner approval), `pnpm check:catalog`, `pnpm ui:check`.
 - `src/web/bundle-budget.ts`: `TopbarShell` is in the start bundle, because `AppLayout` can render it for the catalog
   example (owner's choice: real switching); the increase must fit within the existing budget.
 - `src/web/features/layout/app-layout.tsx` (choice of the shell on `/design-system`), `src/web/routes/_app/design-system.tsx`
-  (search parameters `schil` and `items`), `src/web/features/design-system/vakken.ts` (section "Schillen"),
+  (search parameters `schil` and `items`), `src/web/features/design-system/sections.ts` (section "Schillen"),
   `src/core/web/ui/nav-link.tsx` (active with search parameters), `src/web/main.tsx` (`ShellSessionProvider`),
   `test/ui/bundle.test.ts` (AC-17).
 - Notifications: `src/core/web/ui/toast.tsx` (provider renders the notifications, `Toaster` internal, comment at the top),
@@ -303,7 +303,7 @@ n/a — no external service.
   owner approval with this spec).
 - The spec [app-thema](app-thema.md), edge case about the `Toaster`: notifications follow the document theme; is
   adjusted in this PR (already done).
-- `package.json` (script `check:schillen`), `src/web/ui/index.ts` (export of `ShellFrame`, `SidebarShell`, `TopbarShell`,
+- `package.json` (script `check:shells`), `src/web/ui/index.ts` (export of `ShellFrame`, `SidebarShell`, `TopbarShell`,
   `ShellSessionProvider`), `src/core/web/ui/centered-card.tsx` (`useMarkScreenShown`),
   `src/web/features/design-system/example-targets.ts` (section layout names `ShellSessionProvider`),
   `src/core/web/copy/ui.ts` (texts "Meer", "Hoofdnavigatie"), `src/web/copy/ui.ts` (choices and example items).
@@ -326,7 +326,7 @@ n/a — no external service.
   contract test on both; the bundle test; e2e with the text enlargement.
 - Part B: failing and green fixtures for the check (R-PRIN-04); the "two shells" fixture as a component test in a
   memory router, so the template app carries no second route or permission; the rails test on the recipe.
-- `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalogus` and `pnpm ratchet` green; result in the PR.
+- `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
 

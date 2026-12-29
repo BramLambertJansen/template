@@ -11,7 +11,7 @@ The role gate of the kit judges the command that `pnpm`, `npx`, `mise exec` and 
 
 Route: ultra (safeguards, an owner path). Piece 1 of ticket 94 (`docs/plans/backlog/framework-refactor-tickets/94-shared-guard-core.md`, D23 and D54); it builds on spec `guard-hard-core`, which holds the list and the test that judges every row. The tester writes the tests first; the owner lands the PR. Both guards stay a safety net, no boundary (R-ROLE-10).
 
-"Kit" is the role gate (`rails/hooks/lib/rolhek.mjs`), "app" the guard of an app (`starter/hooks/guard.mjs`). Both are described as after landing.
+"Kit" is the role gate (`rails/hooks/lib/role-gate.mjs`), "app" the guard of an app (`starter/hooks/guard.mjs`). Both are described as after landing.
 
 ## Roles and who sees what
 
@@ -35,7 +35,7 @@ n/a — no external service. The guard only reads the text of a command; it star
 ## Copy the shape of
 
 - `rails/hooks/lib/shell.mjs`: `splitCommand` and its table `LAUNCHERS`, for options and the directory.
-- `rails/hooks/lib/rolhek.mjs`: `pnpmCommand`, which reads the options of `pnpm`.
+- `rails/hooks/lib/role-gate.mjs`: `pnpmCommand`, which reads the options of `pnpm`.
 - `test/hooks/gate-launchers.test.ts`: forms around bases. `test/hooks/shell-words-bash.test.ts`: the real bash in the cage.
 
 ## Reuse and UX
@@ -146,8 +146,8 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
 
 - **Code, kit:**
   - `rails/hooks/lib/shell.mjs`: `launchedCommands`; `PNPM_OPTIONS_WITH_VALUE` moves here from `rolhek.mjs`, unchanged, because `rolhek.mjs` imports `shell.mjs`; `splitCommand` and `writeTargets` can begin from the directory of a start. Without one they give what they gave.
-  - `rails/hooks/lib/rolhek.mjs`: `decideBash`, `indirectForbidden` and `xargsCall` (it also returns the words of the command). `formatterCall`, `pnpmCommand` and `pnpmScript` keep their result; the review checks it.
-  - `rails/hooks/lib/verse-main.mjs`: `staleBranchStart` reads the starts.
+  - `rails/hooks/lib/role-gate.mjs`: `decideBash`, `indirectForbidden` and `xargsCall` (it also returns the words of the command). `formatterCall`, `pnpmCommand` and `pnpmScript` keep their result; the review checks it.
+  - `rails/hooks/lib/fresh-main.mjs`: `staleBranchStart` reads the starts.
 - **Code, app:** none.
 - **Tests that are there:** none changes in what it expects; one that turns red is a stop. `test/hooks/hard-core-rows.ts` gets the rows, the key and the name in `SPECS`. The readers of the tables in `test/hooks/guard-hard-core.test.ts` move to `test/support/hard-core-tables.ts` (new), with the headings of the section as arguments; that test and AC-7 both import them.
 - **Docs in the same PR:**

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { configReadsOnly, decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { configReadsOnly, decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // `git config` with a key that starts a program (core.fsmonitor, diff.external, core.sshCommand, ...) writes
 // .git/config; the hooks then run git outside the sandbox (git status, git ls-files --others) and start that program.

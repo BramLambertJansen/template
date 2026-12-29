@@ -78,7 +78,7 @@ fi
 # does the runner build the schema once more in order of arrival (gen-volgorde puts them in its temporary input directory, never in
 # the worktree, in their version order after the existing ones) and
 # that dump must equal the first. Both targets write to .runner-output/gen: the first dump is set aside first.
-hernoemingen="$(node scripts/kit/migratie-volgorde.mjs)"
+hernoemingen="$(node scripts/kit/migration-order.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
   while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"

@@ -1,24 +1,24 @@
 // `node scripts/kit/retro.mjs [--branch <name>] [--transcripts <dir>] [--help]` (spec retro): the `## Retro` block of a PR
 // from script output: tokens per role and model of the whole branch sessions, CI rounds, the Signals answers of the
 // reviewer stops (spec signal-answers/AC-8) and the friction of the branch, then the form of the short retro.
-// Reads the metrics files (rails/hooks/lib/meting.mjs `storageDir`) and the Claude Code transcripts; writes nothing. The one
-// external call is the `gh api` read of the CI runs in scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
+// Reads the metrics files (rails/hooks/lib/metrics.mjs `storageDir`) and the Claude Code transcripts; writes nothing. The one
+// external call is the `gh api` read of the CI runs in scripts/kit/metrics.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { branch as currentBranch, storageDir, repoRoot } from '../../rails/hooks/lib/meting.mjs';
-import { frictionOf, frictionText } from './frictie.mjs';
-import { countCiRounds, ghRuns, envErrors, sessionWindows } from './meting.mjs';
-import { collect, defaultDirectory, mega, modelTable, report } from './meting-tokens.mjs';
+import { branch as currentBranch, storageDir, repoRoot } from '../../rails/hooks/lib/metrics.mjs';
+import { frictionOf, frictionText } from './friction.mjs';
+import { countCiRounds, ghRuns, envErrors, sessionWindows } from './metrics.mjs';
+import { collect, defaultDirectory, mega, modelTable, report } from './metrics-tokens.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 import { knownSkills, skillTally } from './retro-skills.mjs';
 import { costHeading, costTable, costText } from './token-cost.mjs';
 
-/** @typedef {import('./meting.mjs').Window} Window */
-/** @typedef {import('./meting.mjs').CiRun} CiRun */
+/** @typedef {import('./metrics.mjs').Window} Window */
+/** @typedef {import('./metrics.mjs').CiRun} CiRun */
 /** @typedef {(branch: string) => CiRun[] | null} Runs */
 
 /**
- * The CI rounds over all windows, one per head SHA (`ciRounds`, the count of `pnpm meting`). Null (unknown) without a
+ * The CI rounds over all windows, one per head SHA (`ciRounds`, the count of `pnpm metrics`). Null (unknown) without a
  * branch session, with a session without any time, or when the runs are unknown.
  * @param {Map<string, Window>} sessions @param {readonly CiRun[] | null} runs @returns {number | null}
  */
@@ -214,18 +214,18 @@ const HELP = `Usage: node scripts/kit/retro.mjs [--branch <name>] [--transcripts
 
 The block for the \`## Retro\` heading of a PR description, from local measurement data (default branch: the current one).
 - sessions: the sessions of the metrics directory (METING_DIR or <git common dir>/agent-meting) with at least one event
-  on the branch, as \`pnpm meting --branch\` shows them.
-- tokens per role and model: whole branch sessions with their subagents, counted as \`pnpm meting:tokens\` counts them. That
+  on the branch, as \`pnpm metrics --branch\` shows them.
+- tokens per role and model: whole branch sessions with their subagents, counted as \`pnpm metrics:tokens\` counts them. That
   also counts work a session did before the branch existed (a cloud session explores first) and, locally, work on
   other branches. A session started in another checkout has its transcripts under another project directory and then adds no
   tokens. --transcripts picks the transcript directory (default ~/.claude/projects/<repo root>).
-- cost per model: what those tokens cost at Anthropic's list price of the printed date, as \`pnpm meting:tokens\` computes it;
+- cost per model: what those tokens cost at Anthropic's list price of the printed date, as \`pnpm metrics:tokens\` computes it;
   an estimate, and not the bill of a subscription.
 - CI rounds: gh runs of the branch created within a session window (first event to last event + 60 minutes), one round
-  per head SHA, as \`pnpm meting --branch\` counts them; unknown when gh fails or there is no branch session.
+  per head SHA, as \`pnpm metrics --branch\` counts them; unknown when gh fails or there is no branch session.
 - signals: the answers of the reviewer's stops to the non-zero lines of \`## Signals\` in the review package, summed over the
   \`Signals\` metrics lines of the branch (a blocked stop and its retry both count); stops without a package are counted apart.
-- friction: the role-gate refusals of the branch (see \`node scripts/kit/frictie.mjs --help\`); candidates are only candidates.
+- friction: the role-gate refusals of the branch (see \`node scripts/kit/friction.mjs --help\`); candidates are only candidates.
 Events without a session id (tests, calls by hand) count nowhere.
 - not measured: without a branch session, or without a transcript of those sessions, a \`Not measured:\` line says so
   instead of zeros.

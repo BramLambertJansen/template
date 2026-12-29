@@ -19,7 +19,7 @@ Where the project hooks do not run there is no measurement; on a docs-only PR th
 ## Roles and who sees what
 
 n/a — kit scripts, a hook and agent-facing docs; no app users. The reviewer's SubagentStop gate reads the review package
-in `.reviewpakket/` of the worktree and writes one metrics line (counts only, `rails/hooks/lib/meting.mjs`).
+in `.reviewpakket/` of the worktree and writes one metrics line (counts only, `rails/hooks/lib/metrics.mjs`).
 `pnpm pr:merge` (main session) reads the PR description, the PR reviews and the review package. The owner approves a
 circumvention with a GitHub review (`APPROVED`) on the head commit.
 
@@ -42,24 +42,24 @@ n/a — the only external reads are GitHub API reads through the existing `gh ap
 
 n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shapes:
 
-- `rails/hooks/lib/werkstraat.mjs` `reviewerStop` and `test/hooks/workflow-runner-evidence.test.ts` — a reviewer gate on
+- `rails/hooks/lib/workflow.mjs` `reviewerStop` and `test/hooks/workflow-runner-evidence.test.ts` — a reviewer gate on
   the report with fake `deps`
-- `rails/hooks/rolhek.mjs` `recordRefusals` and `refusalRegel` in `rails/hooks/lib/meting.mjs` — a metrics line builder
+- `rails/hooks/rolhek.mjs` `recordRefusals` and `refusalRegel` in `rails/hooks/lib/metrics.mjs` — a metrics line builder
   and an append that swallows every error
 - `scripts/kit/pr-merge.mjs` `hardeRedenenVan` and `test/scripts/pr-merge-floor.test.ts` — reasons read once with their
   own try/catch, a fake API per endpoint
-- `scripts/kit/frictie.mjs` — reading the metrics directory for one branch
+- `scripts/kit/friction.mjs` — reading the metrics directory for one branch
 
 ## Reuse and UX
 
 n/a — no UI. Layering (R-CODE-01, `test/rails/guard-imports.test.ts`): a hook loads only `rails/hooks`, so the shared
 pieces live in the new `rails/hooks/lib/signal-answers.mjs` and the kit scripts import them from there (as
-`scripts/kit/reviewpakket.mjs` already imports from `rails/hooks/lib`). Moved there: `pakketSlug` (as `packageSlug`;
-`reviewpakket.mjs` keeps exporting `pakketSlug` as that function, so agent-samenvoegen/AC-15 stays true). Also shared
+`scripts/kit/review-package.mjs` already imports from `rails/hooks/lib`). Moved there: `pakketSlug` (as `packageSlug`;
+`review-package.mjs` keeps exporting `pakketSlug` as that function, so agent-samenvoegen/AC-15 stays true). Also shared
 there: `readHeadPackage` (AC-12), `branchFrom` (the branch rule, which `branchVan` now calls with the same behaviour)
 and `signalsSection` (the section cut of `signalLines` and `pr-merge.mjs`). Reused: `pakketNamen` (unchanged), `eersteGoedkeurder` (`scripts/kit/codeowners.mjs`), the
 `reviewReport` concept (`conceptOf`, `rails/hooks/lib/bilingual.mjs`), `basisVelden` and `bestand` of
-`rails/hooks/lib/meting.mjs`. New identifiers are English (owner, 20 December 2026).
+`rails/hooks/lib/metrics.mjs`. New identifiers are English (owner, 20 December 2026).
 
 For AC-15 to AC-17: `isDocument` of `scripts/kit/docs-lane.mjs` (exported, not changed; no second classifier), and `alle` and
 `padenVanBestand` in `pr-merge.mjs` for the file list. `voorwaarden` over `beoordeelMerge` is the shape for
@@ -134,7 +134,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   line that only names `tests deleted` does not count; an answering text equal to the intro line of AC-1 answers no
   label. Test: `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-3** — The `reviewReport` concept of `rails/hooks/lib/bilingual.mjs` gains the pair
-  `['Omzeiling: geen', 'Circumvention: none']` as its last (fifth) pair, because `rails/hooks/lib/werkstraat.mjs` takes
+  `['Omzeiling: geen', 'Circumvention: none']` as its last (fifth) pair, because `rails/hooks/lib/workflow.mjs` takes
   the first four by position; readers take the new pair by that position. With its words in the reviewer report row of `docs/glossary.md` (`:121`)
   and its entry in `.kit/parser-keywords.json` for `rails/hooks/lib/bilingual.mjs`. Every other file under
   `scripts/kit/` and `rails/hooks/` reads both forms through `conceptOf('reviewReport')` and holds neither literal, so no
@@ -142,7 +142,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-4** — `signal-answers.mjs` exports `packageSlug(branch)` (every character outside `[A-Za-z0-9._-]`
   becomes `-`), `headPackages(names, branch, head)` and `pickPackage(entries)` (`entries` as `{ name, mtimeMs }`; it returns
-  the newest entry, ties by byte order of the name, last; `null` for none), per the definitions. `reviewpakket.mjs` exports
+  the newest entry, ties by byte order of the name, last; `null` for none), per the definitions. `review-package.mjs` exports
   `pakketSlug` as `packageSlug`; `reviewRedenen` in `pr-merge.mjs` uses `headPackages`. Fixture for the tie: the
   entries `B-x.md`, `b-x.md`, `a-x.md` in exactly that order with equal times give `b-x.md` (first seen gives `B-x.md`,
   last seen `a-x.md`, the last by `localeCompare` `B-x.md`; only byte order gives `b-x.md`). Test: `test/hooks/signal-answers.test.ts`
@@ -157,13 +157,13 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 - **signal-answers/AC-6** — After the heading check (a report without the heading is blocked as before, without notice),
   without a package of the head (`deps.reviewPackage()` gives `null`) the gate does not block on signals and adds the
   notice (a `systemMessage`, not a block)
-  `Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).`
+  `Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/review-package.mjs --route "<route>: <reason>" before the review).`
   next to the outcome of the runner evidence (a runner-evidence block keeps its reason and gets the notice too). `deps`
   without `reviewPackage` (callers from before this spec) skip the signals check without notice and without a metrics
   line, so their tests and recorded `calls` do not change. The verdict check of reviewer-verdict/AC-2 to AC-6 comes after
   both; its message goes behind this notice. Only a `blocked` verdict is recorded before them (reviewer-verdict/AC-7). Test: `test/hooks/workflow-signal-answers.test.ts`
 - **signal-answers/AC-7** — Every reviewer stop that passes the heading check, when `deps.reviewPackage` exists, calls
-  the new optional `deps.record(line)` once with `signalsLine(payload, counts, now)` from `rails/hooks/lib/meting.mjs`:
+  the new optional `deps.record(line)` once with `signalsLine(payload, counts, now)` from `rails/hooks/lib/metrics.mjs`:
   `{ ...basisVelden, e: 'Signals', n, ans, o, p }` with `n` the non-zero lines, `ans` those answered (not `a`, which is
   the agent type of every metrics line), `o` the labels with a circumvention answer and `p` 1 with a package, 0 without (then `n`, `ans`, `o` are 0); only these numbers, never labels,
   places or report text. Blocked stops are recorded too, so a retry counts again (owner, 20 December 2026). The real
@@ -237,12 +237,12 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   `test/hooks/workflow-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
   the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every
   line is not blocked on signals. Test: `test/hooks/workflow-signal-answers-script.test.ts`
-- **signal-answers/AC-14** — `parse` in `scripts/kit/meting.mjs` skips a `Signals` line as it skips a `Refusal` line
-  (refusal-rule-id/AC-7), and the help text says so. A `Signals` line changes no number of `pnpm meting` (prompts,
+- **signal-answers/AC-14** — `parse` in `scripts/kit/metrics.mjs` skips a `Signals` line as it skips a `Refusal` line
+  (refusal-rule-id/AC-7), and the help text says so. A `Signals` line changes no number of `pnpm metrics` (prompts,
   refusals, turns, owner messages, pushes, lead time and CI window, per branch, per key, per mode, per role, subagents):
   the overview of a metrics directory with and without such lines is equal, also with `--json`. `signalCounts` of
   `pnpm retro` still reads them (AC-8); its session windows and CI window, which go through `parse`, skip them as they
-  skip `Refusal` lines. `docs/operations/agent-doorloop.md:343` says `pnpm meting` skips them. Test:
+  skip `Refusal` lines. `docs/operations/agent-doorloop.md:343` says `pnpm metrics` skips them. Test:
   `test/scripts/metrics-signals.test.ts`
 - **signal-answers/AC-15** — `rails/hooks/lib/signal-answers.mjs` exports the constants `RETRIED_LABEL`
   (`refused then retried`) and `NO_MEASUREMENT` (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the

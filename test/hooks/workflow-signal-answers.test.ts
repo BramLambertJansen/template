@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec signal-answers AC-5 (block on an unanswered non-zero Signals line), AC-6 (no package: notice, no block) and AC-7
 // (one metrics line per reviewer stop that passes the heading check). The commands and the review package are simulated,
@@ -74,7 +74,7 @@ function parsed(result: { stdout?: string }): Record<string, unknown> | null {
 const SIGNALS_REASON = (labels: string, name = NAME): string =>
   `Reviewer: answer every non-zero line of ## Signals in .reviewpakket/${name} on its own line: \`<label>: Circumvention: none\` or \`<label>: signal <file>:<line>\`. Unanswered: ${labels}.`;
 const NOTICE =
-  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/reviewpakket.mjs --route "<route>: <reason>" before the review).';
+  'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/review-package.mjs --route "<route>: <reason>" before the review).';
 const RUNNER_REASON =
   'Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "approved subject to runner checks" with the checks in a code block: the terminal block for the owner. Asked: pnpm test:db.';
 
@@ -316,7 +316,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
   });
 
   test('signal-answers/AC-7: meting.mjs exports signalsLine', async () => {
-    const loaded: unknown = await import('../../rails/hooks/lib/meting.mjs');
+    const loaded: unknown = await import('../../rails/hooks/lib/metrics.mjs');
     const exported: unknown =
       typeof loaded === 'object' && loaded !== null
         ? Object.fromEntries(Object.entries(loaded))['signalsLine']

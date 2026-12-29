@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { claudeVersionMessage, MIN_CLAUDE_VERSION } from '../../rails/hooks/lib/claude-versie.mjs';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { claudeVersionMessage, MIN_CLAUDE_VERSION } from '../../rails/hooks/lib/claude-version.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec rolhek-dicht AC-3: `onFailure` exists from Claude Code 2.1.295 on; the minimum is 2.1.314. session-start reports
 // an older or unreadable version in the context, with the same lines as the doctor. Without `claude` (CI) no notice.

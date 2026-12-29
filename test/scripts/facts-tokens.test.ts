@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, part 3c: `node scripts/kit/feiten.mjs tokens` (AC-18, AC-19). The shape of the text and the
+// Spec semantische-tokens, part 3c: `node scripts/kit/facts.mjs tokens` (AC-18, AC-19). The shape of the text and the
 // JSON is not fixed; this test demands only what the spec names: per group a line per token with class, default
 // (light/dark) and `bestand:regel`, and the same tokens in `--json`. A fixture root is a directory with the CSS files
 // as cwd, just as in feiten-adr-history.test.ts; the section reads only CSS (no tailwindcss, typescript or
-// catalogus.mjs).
+// catalog.mjs).
 // That the import hook works is proven by test/scripts/facts-lazy.test.ts (componenten does load the catalogue).
 const ROOT = path.join(import.meta.dirname, '../..');
-const SCRIPT = path.join(ROOT, 'scripts/kit/feiten.mjs');
+const SCRIPT = path.join(ROOT, 'scripts/kit/facts.mjs');
 const SEMANTIC = 'src/core/web/styles/semantic.css';
 const COMPONENTS = 'src/core/web/styles/components.css';
 const INDEX = 'src/core/web/styles/index.css';
@@ -30,7 +30,7 @@ writeFileSync(
   hook,
   `import { registerHooks } from 'node:module';
 registerHooks({ resolve(specifier, context, nextResolve) {
-  if (specifier.endsWith('/catalogus.mjs')) throw new Error('CATALOGUE_IMPORT');
+  if (specifier.endsWith('/catalog.mjs')) throw new Error('CATALOGUE_IMPORT');
   if (specifier === 'typescript' || specifier.startsWith('typescript/')) throw new Error('TYPESCRIPT_IMPORT');
   if (specifier === 'tailwindcss' || specifier.startsWith('tailwindcss/')) throw new Error('TAILWIND_IMPORT');
   return nextResolve(specifier, context);
@@ -302,7 +302,7 @@ describe('semantische-tokens/AC-19', () => {
     expect(entry.entry).toContain(APP_BUTTON_RADIUS);
   });
 
-  test('semantische-tokens/AC-19: tokens imports no tailwindcss, typescript or catalogus.mjs', () => {
+  test('semantische-tokens/AC-19: tokens imports no tailwindcss, typescript or catalog.mjs', () => {
     const result = facts(ROOT, 'tokens', '--json');
     expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
     expect(result.stderr).not.toContain('TYPESCRIPT_IMPORT');

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, endRateLimitWindow, setInvitationState } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import type { UiLanguage } from '../src/core/shared/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { APP_LANGUAGE } from '../src/shared/app.ts';

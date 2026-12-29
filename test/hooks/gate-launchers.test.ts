@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { parseCommands, writeTargets } from '../../rails/hooks/lib/shell.mjs';
 import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
 import { realNetworkForms } from './network-forms-kit.ts';

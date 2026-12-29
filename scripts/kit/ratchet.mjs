@@ -6,11 +6,11 @@
 // stdout and the summary of the CI job, never another exit code) and `strict` (always red, never goes into the baseline, not even with --update).
 // Strict are among others the shrink check, the suppressions ratchet and `ac-toets` (a new or changed AC names
 // its test file after `Toets:`). The green line also names the strict modules. Without a comparison base
-// (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/basis.mjs, spec gate-basis).
+// (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/base.mjs, spec gate-basis).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
-import { untrackedMessage } from './ac-dekking.mjs';
-import { acChecksFromGit } from './ac-toets.mjs';
+import { untrackedMessage } from './ac-coverage.mjs';
+import { acChecksFromGit } from './ac-check.mjs';
 import { blameIgnoreViolations } from './blame-ignore-revs.mjs';
 import { docsShrink, docsMessages, docsViolations } from './check-docs.mjs';
 import {
@@ -27,10 +27,10 @@ import { docRefsViolations } from './doc-refs.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
 import { oldRidsViolations, oldSkillsViolations } from './old-rids.mjs';
-import { suppressionMessagesFromGit, suppressionsFromGit } from './onderdrukkingen.mjs';
+import { suppressionMessagesFromGit, suppressionsFromGit } from './suppressions.mjs';
 import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
-import { toSummary } from './samenvatting.mjs';
+import { toSummary } from './summary.mjs';
 
 const BASELINE = '.kit/baseline.json';
 

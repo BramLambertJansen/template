@@ -60,7 +60,7 @@
     "2026-12-21T19:12:21.3868399Z ✗ gate:fast (checks) red: lint, check:budget",
     "2026-12-21T19:12:21.3905823Z [ELIFECYCLE] Command failed with exit code 1.",
     "2026-12-21T19:12:21.3935291Z ##[error]Process completed with exit code 1.",
-    "2026-12-21T19:12:21.4014765Z ##[group]Run pnpm leespad",
+    "2026-12-21T19:12:21.4014765Z ##[group]Run pnpm reading-path",
     "2026-12-21T19:12:21.4014958Z \u001b[36;1mpnpm leespad\u001b[0m",
     "2026-12-21T19:12:21.4045288Z shell: /usr/bin/bash -e {0}",
     "2026-12-21T19:12:21.4045437Z env:",

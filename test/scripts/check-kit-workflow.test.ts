@@ -2,7 +2,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { vermogen } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';

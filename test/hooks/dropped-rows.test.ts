@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { comparisonBase, type ComparisonBase } from '../../scripts/kit/basis.mjs';
+import { comparisonBase, type ComparisonBase } from '../../scripts/kit/base.mjs';
 import {
   baseFile,
   gitIn,

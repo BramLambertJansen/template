@@ -48,7 +48,7 @@ Names (ADR 0051 point 7): the name comes from `better_auth."user"` at read time.
 ## Data changes (with grants)
 
 One migration per part, never change a committed one (R-DB-07); then `pnpm db:generate`. Every new function gets a line in
-`db/tests/functies.sql` (class `client` or `job`); every new policy a pgTAP test by name.
+`db/tests/functions.sql` (class `client` or `job`); every new policy a pgTAP test by name.
 
 ### Part A — `…_audit_entries.sql`
 
@@ -258,7 +258,7 @@ n/a — no external service; the overviews read own tables and send nothing (the
 
 ## Reuse and UX
 
-- **Components** (existing, `node scripts/kit/feiten.mjs componenten`): `PageTitle`, `ListToolbar` (search and filters, spec
+- **Components** (existing, `node scripts/kit/facts.mjs componenten`): `PageTitle`, `ListToolbar` (search and filters, spec
   lijstpagina), `DataTable`, `StatusBadge` for the state, `EmptyState`, `AsyncView`, `Notice`, `ConfirmDialog` for restarting,
   `Button`, `useToast`, `RelativeTime` (spec relatieve-tijd) with the exact time as title. No new component.
 - **Location:** screens in `src/web/features/beheer/` (new: `audit-page.tsx`, `job-runs-page.tsx`, `mail-page.tsx`, `queries.ts`),
@@ -323,7 +323,7 @@ n/a — no external service; the overviews read own tables and send nothing (the
 - **beheer/AC-13** — The CHECKs refuse: `outcome` without `ended_at`, `error_class` with `succeeded`, an `error_class` with a space or
   more than 70 characters, `stuck_after_seconds` 59, `retry_taken_at` without `retry_requested_at`. Test: `db/tests/job_runs.sql` (new)
 - **beheer/AC-14** — `start_job_run`, `finish_job_run`, `pending_job_retries`, `take_job_retry` are class `job` (only `app_jobs`);
-  `request_job_retry` is class `client`. Test: `db/tests/functies.sql`
+  `request_job_retry` is class `client`. Test: `db/tests/functions.sql`
 - **beheer/AC-15** — `app.request_job_retry` as `user` or admin without MFA gives 42501 and changes nothing; as admin with MFA on a
   `failed` run it sets `retry_requested_at` and writes exactly one audit entry `core.job.retry` with target type `job_run`. Test: `db/tests/job_runs.sql` (new)
 - **beheer/AC-16** — `app.request_job_retry` gives `NOT_RETRYABLE` for a `succeeded` run, a `skipped` run, a running run
@@ -360,7 +360,7 @@ n/a — no external service; the overviews read own tables and send nothing (the
 - **beheer/AC-31** — `app.mail_entries` has owner `app_definer`, `security_barrier`, `select` only for `app_authenticated` and
   no column `recipient` or `locked_until`; there is no new policy on `app.mail_outbox`. Test: `db/tests/beheer.sql` (new)
 - **beheer/AC-32** — As `user` and as admin without MFA `app.mail_entries` gives 0 rows. Test: `db/tests/beheer.sql` (new)
-- **beheer/AC-33** — `app.retry_mail` is class `client`. Test: `db/tests/functies.sql`
+- **beheer/AC-33** — `app.retry_mail` is class `client`. Test: `db/tests/functions.sql`
 - **beheer/AC-34** — `app.retry_mail` as `user` or admin without MFA gives 42501 and changes nothing. Test: `db/tests/mail_outbox.sql`
 - **beheer/AC-35** — On a failed invitation of an invited account `app.retry_mail` creates exactly one new row (same kind
   and user, `attempts = 0`), leaves the old row unchanged and writes one audit entry `core.mail.retry` with target type `account`.
@@ -405,8 +405,8 @@ n/a — no external service; the overviews read own tables and send nothing (the
 
 ## Also affects
 
-- **Checks:** `check:migrations`, `check:secdef` (new definer functions and views), `pnpm test:db` with policies, `db/tests/functies.sql`,
-  `db/tests/invarianten.sql` (retention row), `db/tests/schrijfbaarheid.sql` (insert and delete path of `app.job_runs` by `app_definer`).
+- **Checks:** `check:migrations`, `check:secdef` (new definer functions and views), `pnpm test:db` with policies, `db/tests/functions.sql`,
+  `db/tests/invariants.sql` (retention row), `db/tests/writability.sql` (insert and delete path of `app.job_runs` by `app_definer`).
 - **Security:** `test/security/app/resources.ts` (five routes in `APP_ROUTES`; no resource with an owner per row) and
   `test/security/app/oracle.ts` (`APP_ORACLE`); test per forbidden role in `src/shared/permissions.test.ts` (R-TEST-03).
 - **Core (protected, approval of the owner in the PR of part B):** `src/core/api/jobs/{runner,lock,core-jobs}.ts`,

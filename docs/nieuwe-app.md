@@ -15,7 +15,7 @@ out the work within this file. Guide them following *Guidance* below: short and 
 step understandable; leave out the explanation for a technical user.
 
 The app starts from the starter, `BramLambertJansen/app-starter`: the product with a small agent setup, without the tools that only the
-template needs. This file and `nieuwe-app.mjs` stay in the template and work from `~/setup`; the app holds neither.
+template needs. This file and `new-app.mjs` stay in the template and work from `~/setup`; the app holds neither.
 The only start route before the app repo exists is [START-NIEUWE-APP.md](../START-NIEUWE-APP.md): it holds the curl block and the
 task with which the user puts this file in place and lets the agent begin. Always work with the version on `main` of the template.
 
@@ -110,7 +110,7 @@ Stop when all of this is true, not earlier:
 4. The repo has the ruleset of `.github/ruleset.json` on `main` and the settings from Phase 6 (or the owner knows why that was not possible).
 5. The owner ran `scripts/bootstrap.sh`: toolchain from `mise.toml`, dependencies and git hooks (pre-commit, commit-msg, pre-push) are in place.
 6. The local stack runs through `pnpm dev`: Postgres 17 + pgTAP and Mailpit, on ports that do not clash with another app.
-7. The migrations are applied, and `nieuwe-app.mjs db-bewijs` has proven what Fase 8 names.
+7. The migrations are applied, and `new-app.mjs db-bewijs` has proven what Fase 8 names.
 8. The setup opened the correct app window on `~/code/<slug>`; sandbox and deny rules are checked following Phase 9 and the test session is closed.
    The browser, login and MFA checks from Phase 9 stay mandatory.
 9. You reported the cut-off point from Phase 10, with the correct window, the absolute app path and one copyable block
@@ -122,11 +122,11 @@ Stop when all of this is true, not earlier:
 - **Never push to `main`.** The owner pushes the one setup commit themselves (Phase 6). After that everything goes through a PR. Never `--force`, never `--no-verify`, never merge.
 - **Change nothing in the app** except what Phase 5 names. No "improving" rules, no cleaning up files, no adding dependencies.
   If you see something that looks wrong in the starter: note it for the final report.
-- **`.env.local` only created with `node ~/setup/nieuwe-app.mjs poorten --env`** (Phase 7.1): a copy of `.env.example` in which only the ports and the ports in the matching URLs differ. Nobody overwrites an existing `.env.local`. No other values, no real secrets, never change `.env.example`.
+- **`.env.local` only created with `node ~/setup/new-app.mjs poorten --env`** (Phase 7.1): a copy of `.env.example` in which only the ports and the ports in the matching URLs differ. Nobody overwrites an existing `.env.local`. No other values, no real secrets, never change `.env.example`.
 - **No destructive commands.** Never `docker compose down -v`, `docker system prune`, `rm -rf` outside folders you created yourself in this run, `wsl --unregister`.
 - **`wsl --shutdown` only in Phase 3.3**, before a stack runs. If you run in WSL yourself, it ends your session — then it is an owner step.
 - **You install no toolchain and run no checks or tests.** The owner runs `scripts/bootstrap.sh` (Phase 7.2), which installs the toolchain,
-  the packages and the git hooks. Exception: `~/setup/nieuwe-app.mjs` (*The setup script*): only Node, only a pinned version, through `mise exec`.
+  the packages and the git hooks. Exception: `~/setup/new-app.mjs` (*The setup script*): only Node, only a pinned version, through `mise exec`.
 - **Ask only for missing intake.** Ask for the app name and a short description of purpose and audience; do not repeat answers already given.
   Other settings follow *Standaardwaarden*, unless the owner deviates. Product details come only with the first feature spec.
 - **One owner step at a time.** Give the terminal or place, numbered steps in the text (commands bare in the block), the expected result and "Typ klaar als dit gelukt is;
@@ -180,7 +180,7 @@ In non-interactive shells `~/.bashrc` is not loaded. So always call mise as `~/.
 
 ## The setup script
 
-`nieuwe-app.mjs` carries out the deterministic steps and reports per step `✓`, `·` (skipped) or `✗` with a repair line
+`new-app.mjs` carries out the deterministic steps and reports per step `✓`, `·` (skipped) or `✗` with a repair line
 (spec [nieuwe-app-script](template/specs/nieuwe-app-script.md)). For an app from the starter you use `preflight` (Phase 4.2), `poorten` (7.1)
 and `db-bewijs` (8).
 Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script starts no Docker, package manager or root command and does not push.
@@ -190,13 +190,13 @@ Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script s
 
   ```bash
   versie=$(curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/app-starter/main/mise.toml | sed -nE 's/^node = "([^"]+)"/\1/p')
-  cd ~/setup && ~/.local/bin/mise exec "node@$versie" -- node ~/setup/nieuwe-app.mjs preflight --slug <slug> --zichtbaarheid public
+  cd ~/setup && ~/.local/bin/mise exec "node@$versie" -- node ~/setup/new-app.mjs preflight --slug <slug> --zichtbaarheid public
   ```
 
   That is `mise exec node@<versie> --`, never `mise exec node --` without a version. In the app folder, after `mise trust`, its own `mise.toml` gives the version:
-  `cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs <deelcommando>`.
+  `cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs <deelcommando>`.
 - **Windows mode.** The same line through WSL, never from the Windows working directory (then the step `pad` fails):
-  `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<versie> -- node ~/setup/nieuwe-app.mjs preflight"`.
+  `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<versie> -- node ~/setup/new-app.mjs preflight"`.
   Read a result file with `wsl.exe -d <distro> -- bash -lc "cat <pad>"`, not through `\\wsl$`.
 - **Result file.** Every subcommand writes `.template/nieuwe-app-<deelcommando>.json` at the git root (outside a
   repo: `~/setup/.template/`), with `uitslag` (`ok` or `fout`), per step `id`, `status`, `melding` and `herstel`, and `gegevens`.
@@ -626,8 +626,8 @@ You create `.env.local` (7.1); the owner installs the toolchain (7.2) and starts
 ```bash
 cd ~/code/<slug>
 ~/.local/bin/mise trust
-~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs poorten --env --dry-run
-~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs poorten --env
+~/.local/bin/mise exec node -- node ~/setup/new-app.mjs poorten --env --dry-run
+~/.local/bin/mise exec node -- node ~/setup/new-app.mjs poorten --env
 ```
 
 `poorten` picks the first free set: the five default ports, or with a taken port (usually another app) +10 on
@@ -707,7 +707,7 @@ curl -fsS -o /dev/null http://localhost:<web> && echo web-ok
 Then prove it with the script (*The setup script*), from the app folder:
 
 ```bash
-cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs db-bewijs
+cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs db-bewijs
 ```
 
 The PG port comes from `.template/nieuwe-app-poorten.json` (7.1) or from `--pg <poort>`; on `✗ PG port unknown` you

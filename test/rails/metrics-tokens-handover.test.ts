@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { collect, render, report } from '../../scripts/kit/meting-tokens.mjs';
+import { collect, render, report } from '../../scripts/kit/metrics-tokens.mjs';
 
-// Hand-over of scripts/kit/meting-tokens.mjs (docs/template/specs/context-mix.md): synthetic transcripts in a temp dir.
+// Hand-over of scripts/kit/metrics-tokens.mjs (docs/template/specs/context-mix.md): synthetic transcripts in a temp dir.
 
 type Entry = Record<string, unknown>;
 

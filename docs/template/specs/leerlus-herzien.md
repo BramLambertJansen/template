@@ -44,7 +44,7 @@ n/a — no external service; the routine reads GitHub Actions with `gh api`, rea
 
 n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
-- `scripts/kit/leerpunt.mjs` — `toetsBody` and `regelFout` each get one branch; `leesLeerpuntSectie` and the type `Regel`
+- `scripts/kit/lesson.mjs` — `toetsBody` and `regelFout` each get one branch; `leesLeerpuntSectie` and the type `Regel`
   get a field `meting` (the same parser, one shape added)
 - `scripts/kit/diff-guard.mjs` — the reason `leerpunt zonder test` for agent merge `nee` is reused
 
@@ -117,7 +117,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 ## Also affects
 
-- Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/leerpunt.mjs`, `.claude/skills/opleveren/SKILL.md` (withdrawn),
+- Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/lesson.mjs`, `.claude/skills/opleveren/SKILL.md` (withdrawn),
   `.claude/agents/reviewer.md`, `.github/pull_request_template.md`, `docs/operations/leerpunten-voorsorteren.md`.
 - `scripts/kit/leerpunt-bewijs.mjs` (withdrawn) (the preparation fetches the issue body, AC-3).
 - Existing tests that read fields, ladder or line shape verbatim change: `VELDEN`, `LADDER` and the tests on "seven

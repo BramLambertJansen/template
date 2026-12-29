@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
-import { decide, ghForbidden, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, ghForbidden, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // compacte-kennisbasis-rails/AC-17 (PR 6b-1, gate label gone): no role sets or removes a label with `gh pr create` or
 // `gh pr edit`, whatever the label name. Read filters (`gh pr list --label x`) and the lesson form of `gh issue create`

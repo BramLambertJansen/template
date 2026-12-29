@@ -72,14 +72,14 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   root from the current directory (`rails/hooks/lib/root.mjs`), so inside a worktree that is the worktree itself; the
   worktree list is therefore read from the session root, never from the worktree that asks.
 - Trusted tree: the merge-base of the anchor with `HEAD`, reached from the anchor only through commits whose content matches
-  their hash; its trees are read with the same check (as `rails/hooks/lib/objecten.mjs`, batched: the hook has 10 s). A
+  their hash; its trees are read with the same check (as `rails/hooks/lib/objects.mjs`, batched: the hook has 10 s). A
   merge-base that is not reached that way: the anchor-check reason.
 - Anchor check (root and worktree alike): the root must be the session root or a registered worktree of its
   repository, proven through the common directory instead of `git worktree list`. In the main worktree `<root>/.git` is a real directory and is the gitdir. In a linked worktree the gitdir is
   the one directory under `<common dir>/worktrees/` whose `gitdir` file names `<worktree>/.git`, and that `.git` file must
   name it back. Every git call runs as `git --git-dir=<admin>
   --work-tree=<worktree> -c core.fsmonitor=false -c core.commitGraph=false -c core.hooksPath=/dev/null` with env
-  `GIT_NO_REPLACE_OBJECTS=1` and `GIT_GRAFT_FILE=/dev/null` (as `rails/hooks/lib/objecten.mjs:9`), plus `--no-textconv
+  `GIT_NO_REPLACE_OBJECTS=1` and `GIT_GRAFT_FILE=/dev/null` (as `rails/hooks/lib/objects.mjs:9`), plus `--no-textconv
   --no-ext-diff` where they apply. Every file under `scripts/`, `rails/` and every host file must exist in the merge-base tree
   with an equal blob hash, computed in the hook without filters; no extra file or link. To the host files
   (`runner-authority.mjs:7`, shared with `scripts/runner.sh`) the kit check adds what pnpm loads by itself (`.pnpmfile.mjs`,
@@ -106,7 +106,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       has `base main, draft true` instead of `base main`, and the command ` -F draft=true` before ` --jq`. The second form gets
       no rule of its own in the role gate: no allow, no question and no new refusal (R-ROLE-10). A prompt is no control here:
       `pnpm pr:create` opens a PR without one too, and the owner decides at the merge. A prompt the owner declines, for either form, is
-      a stop, never a reason to try the other. The role gate does not refuse the MCP tool, under any GitHub MCP server name (as `rails/hooks/lib/rolhek.mjs:3361`
+      a stop, never a reason to try the other. The role gate does not refuse the MCP tool, under any GitHub MCP server name (as `rails/hooks/lib/role-gate.mjs:3361`
       for `push_files`), for the main session in the cloud with `owner`/`repo` from `authority.repository`, `base` `main`,
       `head` the checked-out branch, `draft` true or left out; the permission prompt of that tool stays.
     - `pr:create`, locally (no GitHub MCP server is configured): `pr:create is refused here: <file> differs from the anchor and
@@ -117,7 +117,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
       tool names; no redirect), read around ##[error].`
     - `pr:merge`, `pr:reply`: `… The owner lands this PR on GitHub.`
     - `pr:snapshot`: `… Put the schema change in a PR of its own, without this change (one topic per PR).`
-    - `issue:leerpunt`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
+    - `issue:lesson`: spec issue-leerpunt (lesson text in the PR body, filed after landing).
 - Owner principles (ADR 0120): stable first (one named fallback where a measurement shows a form cannot work everywhere; that
   of `pr:create` in the cloud has a second form, for a session without the MCP tool); no
   terminal work for the owner, except the local fallback of `pr:create` (owner decision, 2026-12-18); one toolbox. Every other owner action of this route is a click:
@@ -261,7 +261,7 @@ Build PR a:
   `node:` module or a relative path under `scripts/` or `rails/`. Test: `test/scripts/github-rest.test.ts`
 - **github-route/AC-14** (risk) — Given `.claude/settings.json`, then `excludedCommands`
   holds `pnpm pr:create *` and `pnpm pr:reply *`, neither is in `allow` or `ask`, and no list names `pnpm pr:resolve`;
-  `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh` and `scripts/kit/ruleset-controle.mjs`
+  `package.json` has `pr:reply` and no `pr:resolve`; `scripts/github-ruleset.sh` and `scripts/kit/ruleset-check.mjs`
   set `required_review_thread_resolution` false; `starter/github/ruleset.json` keeps it true until the starter's own merge
   script checks the threads (owner decision, 2026-12-22); no file of the AC-20 set names
   `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script: the starter has no anchor check and
@@ -289,7 +289,7 @@ Build PR b:
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
   `test/hooks/role-gate-github-route-check-runs.test.ts`
-- **github-route/AC-19** — Given a session transcript, then `pnpm meting:tokens` reports per run the number of GitHub calls
+- **github-route/AC-19** — Given a session transcript, then `pnpm metrics:tokens` reports per run the number of GitHub calls
   (Bash commands starting with `gh` or `pnpm pr:`/`pnpm issue:`, and MCP tools of a GitHub server) and the bytes of their
   results, the number of role-gate refusals of a GitHub form and of repeated GitHub attempts (the same command again after a
   failure), apart from the totals, and prints `GitHub safety net: <k> refusals or retries (threshold 3)` when `k` > 3. For
@@ -304,7 +304,7 @@ Build PR b:
   `gh pr (create|ready|view|diff|checks|list|status)`, `gh run (view|list|watch)`, `gh repo view`, `api graphql` or a `gh`
   argument list starting with `'pr'` or `'run'`, except the test's allowlist of lines that name a form as refused or not a
   route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33` (withdrawn), `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
-  `:652`, `rails/hooks/lib/rolhek-lezers.mjs:13`, `scripts/kit/meting-trend.mjs:89`); the cloud start line names
+  `:652`, `rails/hooks/lib/role-gate-readers.mjs:13`, `scripts/kit/metrics-trend.mjs:89`); the cloud start line names
   `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-replaced-docs.test.ts`
 - **github-route/AC-21** — Given `docs/operations/recepten.md` parsed as a table, then every replaced-forms row marked b
   has its card rows with the exact form, what it prints and its roles; the card holds the unknown-task row verbatim; skill
@@ -379,11 +379,11 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 
 - `docs/framework.md`: a1: R-ROLE-10, R-TOOL-02 (`pr:create`); a2: R-ROLE-08 (`:206`), `:276`, R-WORK-12; b: R-ROLE-10, R-ROLE-11, R-ROLE-12, R-SEC-09,
   R-WORK-13, R-TOOL-02, `AGENTS.md`, `CLAUDE.md`; c: spec issue-leerpunt.
-- `rails/hooks/lib/rolhek.mjs` (`:185`, `:335`, `:2114`, `:1447`–`:1449`, `:1461`–`:1465`, `:1641`, `:3057`), `runner-authority.mjs`
-  (`:7`, `:11`, `:105`), `authority-context.mjs`, `rolhek-context.mjs`, `werkstraat.mjs:482` and `:533`.
+- `rails/hooks/lib/role-gate.mjs` (`:185`, `:335`, `:2114`, `:1447`–`:1449`, `:1461`–`:1465`, `:1641`, `:3057`), `runner-authority.mjs`
+  (`:7`, `:11`, `:105`), `authority-context.mjs`, `role-gate-context.mjs`, `werkstraat.mjs:482` and `:533`.
 - `scripts/kit/pr-resolve.mjs` (withdrawn) → `pr-reply.mjs` (cloud stop `:29`–`:35` goes), `pr-merge.mjs` (`:280`), `check-docs.mjs:1482`,
-  `meting-tokens.mjs:112`, `meting.mjs`, `meting-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
-  `ruleset-controle.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json`, `mcpLezen`, `package.json`.
+  `metrics-tokens.mjs:112`, `meting.mjs`, `metrics-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
+  `ruleset-check.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json`, `mcpLezen`, `package.json`.
 - Texts: skill `opleveren` `:4`, `:33`–`:40`, `:70`–`:77`, `:91`, fallback, cleanup step and the learning rule (a needed
   form onto the card, else a missing-recipe lesson); `recepten.md` (the card, unknown-task row),
   `agent-doorloop.md`, `ENVIRONMENT.md` (the `gh issue` form in the practice-run protocol: spec issue-leerpunt); a fragment in `docs/template-changelog.d/`
@@ -391,7 +391,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 - `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
 - Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-doorloop.md`, a changelog fragment.
-- Second form (AC-26 to AC-29): `createUitweg` in `rails/hooks/lib/rolhek.mjs` (text only); the expected cloud message in
+- Second form (AC-26 to AC-29): `createUitweg` in `rails/hooks/lib/role-gate.mjs` (text only); the expected cloud message in
   `test/hooks/role-gate-github-route.test.ts` (AC-5) and `test/hooks/role-gate-github-route-draft.test.ts` (AC-23), and the card test
   `test/docs/github-route-docs.test.ts` (AC-15, AC-29); `test/docs/english-docs-operations-o.test.ts` (withdrawn) compares the code spans of the
   card with `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json` (withdrawn), so the `cloud` list of the fallback row there gains
@@ -403,7 +403,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 
 ## Out of scope
 
-- `issue:leerpunt` (spec issue-leerpunt); CI jobs that use GraphQL with the workflow token; `pr:cleanup`, `pr:preflight`;
+- `issue:lesson` (spec issue-leerpunt); CI jobs that use GraphQL with the workflow token; `pr:cleanup`, `pr:preflight`;
   the output of the existing scripts (plan B6); the `ask` on `pnpm pr:merge` (P11); `pr:log` for the developer (plan B3).
 
 ## Test plan
@@ -434,7 +434,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
    | b | AC-16 to AC-22 (free reads in b: they replace the porcelain reads b removes, so read power never drops) | land it |
    | c | spec issue-leerpunt | land it; then baseline run 4 |
 
-3. After c: baseline run 4 with `pnpm meting:tokens` against run 3 (`docs/operations/token-baseline.md`), GitHub calls and
+3. After c: baseline run 4 with `pnpm metrics:tokens` against run 3 (`docs/operations/token-baseline.md`), GitHub calls and
    their result bytes apart (AC-19); run 3 is recounted if its transcripts still exist. Safety net from run 4 on: more than
    3 GitHub refusals or retries in a run → the main session asks the owner whether to bring back the GitHub MCP read tools
    as a second route.

@@ -1,10 +1,10 @@
-// Spec issue-leerpunt AC-1 and AC-10 (ADR 0120), build PR c: the role gate on `pnpm issue:leerpunt`, on real git
+// Spec issue-leerpunt AC-1 and AC-10 (ADR 0120), build PR c: the role gate on `pnpm issue:lesson`, on real git
 // repositories and worktrees. Black box: `decide` with the real `roleGateContext`; a stub context where only the form counts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, git, removeFixtures, repository, worktree, write } from '../support/github-route-fixture.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -17,25 +17,25 @@ afterEach(() => {
 
 const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 const SHA = '0123456789abcdef0123456789abcdef01234567';
-const COMMENT = 'pnpm issue:leerpunt comment 5 body.txt';
+const COMMENT = 'pnpm issue:lesson comment 5 body.txt';
 const BASE = 'equal to the anchor (';
 const NO_COPY = 'differs from the anchor and no unchanged copy can run.';
-const SCRIPT = 'scripts/kit/issue-leerpunt.mjs';
+const SCRIPT = 'scripts/kit/issue-lesson.mjs';
 const released = { allow: true, deny: [], ask: [] };
 
 const FORMS = [
-  'pnpm issue:leerpunt create title.txt body.txt',
+  'pnpm issue:lesson create title.txt body.txt',
   COMMENT,
-  'pnpm issue:leerpunt update 5 title.txt body.txt',
-  'pnpm issue:leerpunt close-duplicate 5 3',
-  `pnpm issue:leerpunt close-resolved 5 ${SHA}`,
+  'pnpm issue:lesson update 5 title.txt body.txt',
+  'pnpm issue:lesson close-duplicate 5 3',
+  `pnpm issue:lesson close-resolved 5 ${SHA}`,
 ];
 // A bare `#12` is a shell comment, so the reference form `#<nr>` is typed in quotes.
 const MORE_FORMS = [
-  "pnpm issue:leerpunt close-resolved 5 '#12'",
-  'pnpm issue:leerpunt close-resolved 5 "#12"',
-  'pnpm issue:leerpunt close-resolved 5 docs/template/adr/0120-one-github-route.md',
-  '  pnpm  issue:leerpunt comment 1234567890   .pr-text/body.md ',
+  "pnpm issue:lesson close-resolved 5 '#12'",
+  'pnpm issue:lesson close-resolved 5 "#12"',
+  'pnpm issue:lesson close-resolved 5 docs/template/adr/0120-one-github-route.md',
+  '  pnpm  issue:lesson comment 1234567890   .pr-text/body.md ',
 ];
 
 interface Call {
@@ -47,7 +47,7 @@ interface Call {
 function verdictOf(cwd: string, command: string, { projectDir, remote = false }: Call) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir ?? undefined);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
@@ -94,7 +94,7 @@ function anchorRefusal(cwd: string, projectDir: string | null) {
   const decision = verdictOf(cwd, COMMENT, { projectDir });
   const fallback = decision.deny.some((reason) => reason.includes(NO_COPY));
   const good = decision.deny.some(
-    (reason) => reason.includes('issue:leerpunt') && reason.includes(BASE) && reason.endsWith(CARD),
+    (reason) => reason.includes('issue:lesson') && reason.includes(BASE) && reason.endsWith(CARD),
   );
   return decision.allow !== true && good && !fallback ? 'refused' : verdict(decision);
 }
@@ -145,51 +145,51 @@ function stubDecide(command: string, agent = '') {
 }
 
 // The spec gives no verbatim text for the two messages of github-route/AC-4, so their fixed shape is matched.
-const FORM = /runs only as exactly `pnpm issue:leerpunt/;
-const SUBAGENT = /^Only the main session [^]*pnpm issue:leerpunt/;
+const FORM = /runs only as exactly `pnpm issue:lesson/;
+const SUBAGENT = /^Only the main session [^]*pnpm issue:lesson/;
 const refusals = (command: string, agent: string, shape: RegExp) =>
   stubDecide(command, agent).deny.filter((reason) => shape.test(reason) && reason.endsWith(CARD));
 
 const OTHER_FORMS = [
   // Number of arguments.
-  'pnpm issue:leerpunt',
-  'pnpm issue:leerpunt create',
-  'pnpm issue:leerpunt create title.txt',
-  'pnpm issue:leerpunt create title.txt body.txt extra',
-  'pnpm issue:leerpunt comment 5',
-  'pnpm issue:leerpunt comment 5 body.txt extra',
-  'pnpm issue:leerpunt update 5 title.txt',
-  'pnpm issue:leerpunt update 5 title.txt body.txt extra',
-  'pnpm issue:leerpunt close-duplicate 5',
-  'pnpm issue:leerpunt close-duplicate 5 3 4',
-  'pnpm issue:leerpunt close-resolved 5',
-  `pnpm issue:leerpunt close-resolved 5 ${SHA} extra`,
+  'pnpm issue:lesson',
+  'pnpm issue:lesson create',
+  'pnpm issue:lesson create title.txt',
+  'pnpm issue:lesson create title.txt body.txt extra',
+  'pnpm issue:lesson comment 5',
+  'pnpm issue:lesson comment 5 body.txt extra',
+  'pnpm issue:lesson update 5 title.txt',
+  'pnpm issue:lesson update 5 title.txt body.txt extra',
+  'pnpm issue:lesson close-duplicate 5',
+  'pnpm issue:lesson close-duplicate 5 3 4',
+  'pnpm issue:lesson close-resolved 5',
+  `pnpm issue:lesson close-resolved 5 ${SHA} extra`,
   // Another subcommand or an option.
-  'pnpm issue:leerpunt reopen 5',
-  'pnpm issue:leerpunt delete 5',
-  'pnpm issue:leerpunt --help',
-  'pnpm issue:leerpunt create title.txt body.txt --label bug',
-  'pnpm issue:leerpunt comment --repo o/r 5 body.txt',
+  'pnpm issue:lesson reopen 5',
+  'pnpm issue:lesson delete 5',
+  'pnpm issue:lesson --help',
+  'pnpm issue:lesson create title.txt body.txt --label bug',
+  'pnpm issue:lesson comment --repo o/r 5 body.txt',
   // Not a number.
-  'pnpm issue:leerpunt comment five body.txt',
-  'pnpm issue:leerpunt comment 0 body.txt',
-  'pnpm issue:leerpunt update 05 title.txt body.txt',
-  'pnpm issue:leerpunt comment 123456789012345678901 body.txt',
-  'pnpm issue:leerpunt close-duplicate 5 other',
-  "pnpm issue:leerpunt close-duplicate 5 '#3'",
+  'pnpm issue:lesson comment five body.txt',
+  'pnpm issue:lesson comment 0 body.txt',
+  'pnpm issue:lesson update 05 title.txt body.txt',
+  'pnpm issue:lesson comment 123456789012345678901 body.txt',
+  'pnpm issue:lesson close-duplicate 5 other',
+  "pnpm issue:lesson close-duplicate 5 '#3'",
   // A reference in a wrong form; a bare `#12` is a shell comment, so there the reference is missing.
-  'pnpm issue:leerpunt close-resolved 5 #12',
-  'pnpm issue:leerpunt close-resolved 5 12',
-  'pnpm issue:leerpunt close-resolved 5 0123456',
-  `pnpm issue:leerpunt close-resolved 5 ${SHA.slice(1)}`,
-  `pnpm issue:leerpunt close-resolved 5 ${SHA}a`,
-  'pnpm issue:leerpunt close-resolved 5 main',
-  'pnpm issue:leerpunt close-resolved 5 docs/adr/0120-one-github-route.md',
-  'pnpm issue:leerpunt close-resolved 5 docs/template/adr/12-short.md',
-  'pnpm issue:leerpunt close-resolved 5 https://github.com/o/r/pull/12',
+  'pnpm issue:lesson close-resolved 5 #12',
+  'pnpm issue:lesson close-resolved 5 12',
+  'pnpm issue:lesson close-resolved 5 0123456',
+  `pnpm issue:lesson close-resolved 5 ${SHA.slice(1)}`,
+  `pnpm issue:lesson close-resolved 5 ${SHA}a`,
+  'pnpm issue:lesson close-resolved 5 main',
+  'pnpm issue:lesson close-resolved 5 docs/adr/0120-one-github-route.md',
+  'pnpm issue:lesson close-resolved 5 docs/template/adr/12-short.md',
+  'pnpm issue:lesson close-resolved 5 https://github.com/o/r/pull/12',
   // Text instead of a file.
-  'pnpm issue:leerpunt create "A title" body.txt',
-  'pnpm issue:leerpunt create "$(cat title.txt)" body.txt',
+  'pnpm issue:lesson create "A title" body.txt',
+  'pnpm issue:lesson create "$(cat title.txt)" body.txt',
   // Env prefix, wrapper, chain.
   `X=1 ${COMMENT}`,
   `env ${COMMENT}`,
@@ -197,8 +197,8 @@ const OTHER_FORMS = [
   `${COMMENT} | tail -1`,
   `${COMMENT} && ls`,
   `${COMMENT}; ls`,
-  'pnpm run issue:leerpunt comment 5 body.txt',
-  'node scripts/kit/issue-leerpunt.mjs comment 5 body.txt',
+  'pnpm run issue:lesson comment 5 body.txt',
+  'node scripts/kit/issue-lesson.mjs comment 5 body.txt',
   `bash -c "${COMMENT}"`,
 ];
 const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer', 'unknown'];
@@ -215,7 +215,7 @@ describe('role gate on another form of issue:leerpunt', () => {
     },
   );
 
-  test.each(['cat scripts/kit/issue-leerpunt.mjs', 'grep -n close scripts/kit/issue-leerpunt.mjs'])(
+  test.each(['cat scripts/kit/issue-lesson.mjs', 'grep -n close scripts/kit/issue-lesson.mjs'])(
     'issue-leerpunt/AC-1: reading the script stays free (%s)',
     (command) => {
       expect(stubDecide(command, 'developer').deny).toStrictEqual([]);
@@ -226,7 +226,7 @@ describe('role gate on another form of issue:leerpunt', () => {
 /** The no-root message; `create` is the form of the filing command as the message names it. */
 const noRoot = (file: string, create: string) =>
   `issue:leerpunt is refused here: ${file} ${NO_COPY} Put the lesson text in the PR body under "## Lesson (to file)" ` +
-  `and file it with the same pnpm issue:leerpunt create ${create} once the PR has landed. ${CARD}`;
+  `and file it with the same pnpm issue:lesson create ${create} once the PR has landed. ${CARD}`;
 
 /** A repository whose branch in `kind` commits a change to a checked file; the disk equals HEAD. */
 function changedBranch(kind: Place, file: string) {

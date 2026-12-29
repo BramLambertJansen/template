@@ -26,7 +26,7 @@ Critical work (`.github/**`, safeguards; R-WORK-05): spec, code and tests in one
 |---|---|---|
 | workflow `dependency-achterstand` (weekly and manual, on `main`) | reads open PRs, issues and the check runs on the head of an update PR through the GitHub API, turns red with a list | write anything: no label, comment, issue or status |
 | owner | sees a red run in Actions; GitHub emails them on a failed run if their notification settings allow it; merges, repairs or closes the PR with a reason | — |
-| main session | runs the script locally on request (`node scripts/kit/dependency-achterstand.mjs` with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`) | — |
+| main session | runs the script locally on request (`node scripts/kit/dependency-backlog.mjs` with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`) | — |
 
 ## Data changes (with grants)
 
@@ -44,7 +44,7 @@ n/a — no external service of the app; a CI workflow reading the GitHub API is 
 
 No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 
-- `scripts/kit/leerpunt-check.mjs` — `api()` with `fetch` to `api.github.com`, only `node:` imports, `import.meta.main`
+- `scripts/kit/lesson-check.mjs` — `api()` with `fetch` to `api.github.com`, only `node:` imports, `import.meta.main`
 - `.github/workflows/osv.yml` — weekly job with `permissions: read-all`, runner, `timeout-minutes`, checkout without
   credentials, mise for node
 - `test/rails/lesson-workflow.test.ts` — workflow tests on text
@@ -91,7 +91,7 @@ Limit: 7 with label `security`, otherwise 60 with label `major`, otherwise 14. E
   exit code 0 and the green line with the number of update PRs. Test: `test/scripts/dependency-backlog.test.ts`
 - **dependency-achterstand/AC-7** — Given a response that is not 2xx, a `fetch` that throws, a response that is not a
   valid JSON list, a missing `GITHUB_TOKEN` or `GITHUB_REPOSITORY`, or a tenth page with exactly 100
-  elements (more than 10 pages, like `alleComments` in `scripts/kit/leerpunt-check.mjs`), when the check
+  elements (more than 10 pages, like `alleComments` in `scripts/kit/lesson-check.mjs`), when the check
   runs, then it ends with exit code 2 and the error line; it never turns green without data it has read. Test:
   `test/scripts/dependency-backlog.test.ts`
 - **dependency-achterstand/AC-8** — The workflow runs only on `schedule` (Tuesday 06:23 UTC, after the Renovate run of

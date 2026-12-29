@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Lesson #1118: the search recipes of docs/operations/recepten.md pass the role gate for the words that its raw guards
 // react to, and the guards themselves stay. The commands come from its code blocks, so text and gate cannot

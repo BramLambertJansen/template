@@ -9,12 +9,12 @@ import { expectAbsent } from '../support/absence.ts';
 import { makeGateRepo, RATCHET, cleanUpRepos } from './repo-kit.ts';
 
 // Spec gate-basis (docs/template/specs/gate-basis.md), tests before the build. One shared comparison base for gates:
-//   scripts/kit/basis.mjs  comparisonBase(root, base = 'refs/remotes/origin/main')
+//   scripts/kit/base.mjs  comparisonBase(root, base = 'refs/remotes/origin/main')
 //     → { basis: string | null, opMain: boolean, fout: string | null }
 // The module is loaded dynamically: if it is missing, every test fails on an assertion with a clear message, not on an
 // import error. Temporary git repos per state from the table in "Ontwerp" of the spec; no mocks.
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const BASE_MODULE = path.join(ROOT, 'scripts/kit/basis.mjs');
+const BASE_MODULE = path.join(ROOT, 'scripts/kit/base.mjs');
 
 interface Outcome {
   baseRef: string | null;
@@ -33,16 +33,16 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** Loads scripts/kit/basis.mjs; a missing module or function is a failed assertion. */
+/** Loads scripts/kit/base.mjs; a missing module or function is a failed assertion. */
 async function loadBase(): Promise<Compare> {
-  expect(existsSync(BASE_MODULE), 'scripts/kit/basis.mjs does not exist: the build follows (spec gate-basis)').toBe(
+  expect(existsSync(BASE_MODULE), 'scripts/kit/base.mjs does not exist: the build follows (spec gate-basis)').toBe(
     true,
   );
   const mod = unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(BASE_MODULE).href),
     'dynamic import; the shape is in Vergelijk',
   );
-  expect(typeof mod['comparisonBase'], 'basis.mjs does not export comparisonBase').toBe('function');
+  expect(typeof mod['comparisonBase'], 'base.mjs does not export comparisonBase').toBe('function');
   return unsafeCast<Compare>(mod['comparisonBase'], 'shape checked above (spec gate-basis, Ontwerp)');
 }
 
@@ -349,8 +349,8 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
     expect(r.stderr).not.toContain('no base:');
   });
 
-  test('gate-basis/AC-5: acToetsMeldingen no longer exists in ac-toets.mjs', async () => {
-    const mod = await loadKit('ac-toets.mjs');
+  test('gate-basis/AC-5: acToetsMeldingen no longer exists in ac-check.mjs', async () => {
+    const mod = await loadKit('ac-check.mjs');
     expect(typeof mod['acChecksFromGit']).toBe('function');
     expect(mod['acToetsMeldingen']).toBeUndefined();
   });
@@ -386,7 +386,7 @@ describe(
     }
 
     async function acCheckKeys(dir: string): Promise<string[]> {
-      const mod = await loadKit('ac-toets.mjs');
+      const mod = await loadKit('ac-check.mjs');
       const fn = unsafeCast<(root: string) => { key: string }[]>(
         mod['acChecksFromGit'],
         'acChecksFromGit(root): Violation[] (spec gate-basis: no inCi anymore)',
@@ -460,16 +460,16 @@ describe('gate-basis/AC-10: a git error is never read as a dirty worktree', { ti
 
 describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   const GATES = [
-    'ac-toets.mjs',
+    'ac-check.mjs',
     // CHANGED (spec schaduwmodus-weg, gate-basis/AC-7 rewritten): schaduw.mjs is gone.
-    'leesbudget.mjs',
-    'onderdrukkingen.mjs',
+    'reading-budget.mjs',
+    'suppressions.mjs',
     // REMOVED (roadmap-removed, ADR 0134): check-roadmap.mjs is gone.
     'check-migrations.mjs',
     'check-docs.mjs',
   ];
   const read = (name: string) => readFileSync(path.join(ROOT, 'scripts/kit', name), 'utf8');
-  // Directly from basis.mjs, or through `baseOf` from leesbudget.mjs (which itself imports comparisonBase).
+  // Directly from base.mjs, or through `baseOf` from reading-budget.mjs (which itself imports comparisonBase).
   const DIRECT = /import\s[^;]*\bcomparisonBase\b[^;]*from\s+'\.\/basis\.mjs'/;
   const VIA_BASE_OF = /import\s[^;]*\bbaseOf\b[^;]*from\s+'\.\/leesbudget\.mjs'/;
 
@@ -478,22 +478,22 @@ describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   });
 
   test.each(GATES)(
-    'gate-basis/AC-7: %s imports comparisonBase (directly or through baseOf from leesbudget.mjs)',
+    'gate-basis/AC-7: %s imports comparisonBase (directly or through baseOf from reading-budget.mjs)',
     (name) => {
       const text = read(name);
       const direct = DIRECT.test(text);
-      const via = name !== 'leesbudget.mjs' && VIA_BASE_OF.test(text);
+      const via = name !== 'reading-budget.mjs' && VIA_BASE_OF.test(text);
       expect(direct || via, `${name} does not import comparisonBase`).toBe(true);
     },
   );
 
-  test('gate-basis/AC-7: leesbudget.mjs imports comparisonBase itself and exports baseOf for ac-dekking and check-docs', () => {
-    expect(read('leesbudget.mjs')).toMatch(DIRECT);
-    expect(read('leesbudget.mjs')).toMatch(/export function baseOf\b/);
+  test('gate-basis/AC-7: reading-budget.mjs imports comparisonBase itself and exports baseOf for ac-dekking and check-docs', () => {
+    expect(read('reading-budget.mjs')).toMatch(DIRECT);
+    expect(read('reading-budget.mjs')).toMatch(/export function baseOf\b/);
   });
 
-  test('gate-basis/AC-7: basis.mjs is the only place with the git merge-base (and exists)', () => {
-    expect(existsSync(BASE_MODULE), 'scripts/kit/basis.mjs does not exist').toBe(true);
+  test('gate-basis/AC-7: base.mjs is the only place with the git merge-base (and exists)', () => {
+    expect(existsSync(BASE_MODULE), 'scripts/kit/base.mjs does not exist').toBe(true);
     expect(readFileSync(BASE_MODULE, 'utf8')).toContain('merge-base');
   });
 });

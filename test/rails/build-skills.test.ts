@@ -91,7 +91,7 @@ describe('build-skills', () => {
     expect(hit('see skill migratie')).toStrictEqual(['1: migratie']);
     expect(hit('| migration, policy or grants | `migratie` |')).toStrictEqual(['1: migratie']);
     expect(hit('a\nthe skill\n`migratie`')).toStrictEqual(['3: migratie']);
-    expect(hit('scripts/kit/migratie-volgorde.mjs and `scripts/kit/migratie-volgorde.mjs`')).toStrictEqual([]);
+    expect(hit('scripts/kit/migration-order.mjs and `scripts/kit/migration-order.mjs`')).toStrictEqual([]);
     expect(hit('spec `migratie`, the migratie ran, nieuw-routes, oud-nieuw-route')).toStrictEqual([]);
     expect(isHistory('docs/template/adr/0001-x.md')).toBe(true);
     expect(isHistory('docs/template/specs/english-conversion-docs.md')).toBe(true);
@@ -103,7 +103,7 @@ describe('build-skills', () => {
     const files = scanInput(SELF);
 
     expect(files).toContain('.claude/agents/developer.md');
-    expect(files).toContain('scripts/kit/migratie-volgorde.mjs');
+    expect(files).toContain('scripts/kit/migration-order.mjs');
     expect(scanOldNames(files, OLD_NAMES)).toStrictEqual([]);
   });
 

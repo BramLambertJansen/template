@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// nieuwe-app-script/AC-15 (docs/template/specs/nieuwe-app-script.md, How it works 10, OV-5): `pnpm leespad` measures
+// nieuwe-app-script/AC-15 (docs/template/specs/nieuwe-app-script.md, How it works 10, OV-5): `pnpm reading-path` measures
 // the playbook `docs/nieuwe-app.md` as kind `playbook` against 35 KB. A measurement, never red (ADR 0065 point 2): only
 // that the kind exists, has its target value and unit and reports an overrun, with exit code 0. No test demands the
 // limit itself: the measured size of the playbook is in the PR as evidence. Beside test/rails/reading-budget.test.ts, which
@@ -43,7 +43,7 @@ function repo(base: Record<string, string>, now: Record<string, string> = {}): s
 }
 
 function readPath(cwd: string, args: string[] = []) {
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/reading-path.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 60_000,
@@ -60,7 +60,7 @@ function field(x: unknown, ...names: string[]): unknown {
 const bytes = (n: number) => 'x'.repeat(n);
 
 describe(
-  'nieuwe-app-script/AC-15 the kind playbook in pnpm leespad: a measurement, never red',
+  'nieuwe-app-script/AC-15 the kind playbook in pnpm reading-path: a measurement, never red',
   { timeout: 60_000 },
   () => {
     test('nieuwe-app-script/AC-15: --json gives the kind playbook with target value 35 KB, unit bytes and the playbook as the largest', () => {

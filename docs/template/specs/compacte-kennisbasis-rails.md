@@ -87,7 +87,7 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
   Glob, a rule in `AGENTS.md` via PR 4.) Test: `test/hooks/role-gate-write-gaps.test.ts`
 
 - **compacte-kennisbasis-rails/AC-13** — `werkstraat.mjs` gives the docs drift reminder only at Stop. Process part withdrawn
-  by ADR 0103. Was: "`EVENTS` in `rails/hooks/lib/meting.mjs` does not change in PR 6a and 6b (owner decision 2026-11-01)".
+  by ADR 0103. Was: "`EVENTS` in `rails/hooks/lib/metrics.mjs` does not change in PR 6a and 6b (owner decision 2026-11-01)".
   Test: `test/hooks/workflow-drift-events.test.ts`
 
 **PR 6b — mandate and label gone**
@@ -129,7 +129,7 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
 
 ## Also affects
 
-- PR 2: `check-document-status.mjs`, `document-state.mjs`, `check-docs.mjs`, `feiten.mjs`, `check-roadmap.mjs`,
+- PR 2: `check-document-status.mjs`, `document-state.mjs`, `check-docs.mjs`, `facts.mjs`, `check-roadmap.mjs`,
   `mandate-follow-up-docs.test.ts`, framework §10.
 - PR 6a: `rails/hooks/lib/shell.mjs`, `rolhek.mjs`, `werkstraat.mjs`, `test/hooks/`, framework §8.
 - PR 6b: `document-decision.mjs`, `pr-gate-label.mjs`, `diff-guard.mjs`, `ratchet.mjs`, `document-status.mjs`, mandate branches in

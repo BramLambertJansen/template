@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));

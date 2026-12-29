@@ -1,13 +1,13 @@
 // Derives the starter overlays that are copies of a template file with a small cut, so that they cannot drift:
 //   starter/eslint.config.js.overlay  <- eslint.config.js (without the KIT-ONLY block and the constant only it used)
-//   starter/scripts/kit/kooi.mjs      <- scripts/kit/kooi.mjs (without the lazy import of the Dutch flag table)
+//   starter/scripts/kit/cage.mjs      <- scripts/kit/cage.mjs (without the lazy import of the Dutch flag table)
 //   starter/scripts/dev.mjs           <- scripts/dev.mjs (without the messages that point to scripts and docs of the kit)
 //   starter/scripts/cloud-setup.sh    <- scripts/cloud-setup.sh (own header, plain `pnpm install`, no docs or check of the kit)
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
 //   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (with the markers and hint of the starter's own
 //                                        `pnpm schema:from-ci`, and with the advice for a kit update)
-//   starter/scripts/kit/ontwerp-meten.mjs <- scripts/kit/ontwerp-meten.mjs (without the Dutch flag table)
+//   starter/scripts/kit/measure-design.mjs <- scripts/kit/measure-design.mjs (without the Dutch flag table)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
 //   starter/renovate.json             <- renovate.json (with a manager for the kit release and the rules of an app)
 //   starter/hooks/lib/shell-exact.mjs <- rails/hooks/lib/shell-exact.mjs (byte for byte: the guard of an app reads with it)
@@ -18,20 +18,20 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { templateUrl } from './gates-lezen.mjs';
+import { templateUrl } from './read-gates.mjs';
 import { ownLine } from './starter-extensions.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const OVERLAYS = /** @type {const} */ ([
   { source: 'eslint.config.js', overlay: 'starter/eslint.config.js.overlay' },
-  { source: 'scripts/kit/kooi.mjs', overlay: 'starter/scripts/kit/kooi.mjs' },
+  { source: 'scripts/kit/cage.mjs', overlay: 'starter/scripts/kit/cage.mjs' },
   { source: 'scripts/dev.mjs', overlay: 'starter/scripts/dev.mjs' },
   { source: 'scripts/cloud-setup.sh', overlay: 'starter/scripts/cloud-setup.sh' },
   { source: 'scripts/kit/templates/spec.md.tmpl', overlay: 'starter/scripts/kit/templates/spec.md.tmpl' },
   { source: 'scripts/db-generate.sh', overlay: 'starter/scripts/db-generate.sh' },
   { source: 'scripts/check-snapshot.sh', overlay: 'starter/scripts/check-snapshot.sh' },
-  { source: 'scripts/kit/ontwerp-meten.mjs', overlay: 'starter/scripts/kit/ontwerp-meten.mjs' },
+  { source: 'scripts/kit/measure-design.mjs', overlay: 'starter/scripts/kit/measure-design.mjs' },
   { source: '.dependency-cruiser.mjs', overlay: 'starter/.dependency-cruiser.mjs' },
   { source: 'renovate.json', overlay: 'starter/renovate.json' },
   { source: 'rails/hooks/lib/shell-exact.mjs', overlay: 'starter/hooks/lib/shell-exact.mjs' },
@@ -44,10 +44,10 @@ const ESLINT_HEADER =
   '// Starter overlay of eslint.config.js (scripts/kit/starter-assemble.mjs): the template config without its KIT-ONLY block\n' +
   '// (the ac-sjabloon rule, which names the AC coverage that stays in the kit). Derived by scripts/kit/starter-overlays.mjs.\n';
 const KOOI_HEADER =
-  '// Starter overlay of scripts/kit/kooi.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of\n' +
+  '// Starter overlay of scripts/kit/cage.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of\n' +
   '// rails/hooks/lib/bilingual.mjs (Dutch flag names). Derived by scripts/kit/starter-overlays.mjs.\n';
 const MEASURE_HEADER =
-  '// Starter overlay of scripts/kit/ontwerp-meten.mjs (scripts/kit/starter-assemble.mjs): the template file without the Dutch\n' +
+  '// Starter overlay of scripts/kit/measure-design.mjs (scripts/kit/starter-assemble.mjs): the template file without the Dutch\n' +
   '// flag names. Derived by scripts/kit/starter-overlays.mjs.\n';
 
 /** @param {string} text @param {string} part @returns {number} */
@@ -99,9 +99,9 @@ export function deriveEslintOverlay(source) {
   return ESLINT_HEADER + kept.join('\n');
 }
 
-/** @param {string} source the template scripts/kit/kooi.mjs @returns {string} */
+/** @param {string} source the template scripts/kit/cage.mjs @returns {string} */
 export function deriveKooiOverlay(source) {
-  const file = 'scripts/kit/kooi.mjs';
+  const file = 'scripts/kit/cage.mjs';
   /** @type {[string, string][]} */
   const cuts = [
     ["    const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');\n", ''],
@@ -110,8 +110,8 @@ export function deriveKooiOverlay(source) {
         '    // a boolean flag under both names (D23), before the proof can start.\n',
       '',
     ],
-    ["    refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);\n", ''],
-    ["const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);", 'const argv = raw;'],
+    ["    refuseBothNames('cage.mjs', raw, ['sandboxCageFlags']);\n", ''],
+    ["const argv = dutchFlags('cage.mjs', raw, ['sandboxCageFlags']);", 'const argv = raw;'],
     [
       ' * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>`; dutchFlags reads the English names from the shared word\n' +
         ' * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.\n',
@@ -150,11 +150,11 @@ export function deriveDevOverlay(source) {
         '(the stack of another app), stop before the copy, so that nothing connects to that stack.',
       ],
       [
-        'or choose ports with node scripts/kit/nieuwe-app.mjs poorten`',
+        'or choose ports with node scripts/kit/new-app.mjs poorten`',
         'or give this app its own ports: copy .env.example to .env.local if that is missing and change the port everywhere it occurs`',
       ],
       [
-        'choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env`',
+        'choose a free set with node scripts/kit/new-app.mjs poorten --env`',
         'copy .env.example to .env.local and change the port everywhere it occurs`',
       ],
       ['sudo systemctl start docker; then scripts/doctor.sh', 'sudo systemctl start docker; then run pnpm dev again'],
@@ -180,7 +180,7 @@ export function deriveSpecSkeletonOverlay(source) {
       ['Search and sort (spec lijstpagina): ', 'Search and sort: '],
       [' (spec lijstpagina, key budget)', ''],
       ['what you take over; `check-docs` checks the\npath.', 'what you take over.'],
-      ['\n  (`node scripts/kit/feiten.mjs componenten`)', ''],
+      ['\n  (`node scripts/kit/facts.mjs componenten`)', ''],
       [
         'A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When that test file names the id,\n' +
           'the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,\n' +
@@ -200,7 +200,7 @@ const cloudHeader = (
 # Docker and without mise installed beforehand. Starter overlay of the template's cloud setup script.
 #
 # Set up the environment once on claude.ai/code, with network access Trusted. Put in its field "Setup script" the text of
-# ${url}/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
+# ${url}/blob/main/scripts/cloud-environment.sh : it runs this script of your clone.
 # Start a session with one repository. Claude Code runs the field once and keeps the result: after an update with another
 # version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session.
 # Running the script again is safe.
@@ -289,7 +289,7 @@ export function deriveDbGenerateOverlay(source) {
           'case "${1:-}" in\n' +
           '  --van-pr|--from-pr)\n' +
           '    shift\n' +
-          '    exec node scripts/kit/snapshot-van-ci.mjs "$@"\n' +
+          '    exec node scripts/kit/snapshot-from-ci.mjs "$@"\n' +
           '    ;;\n' +
           'esac\n',
         '',
@@ -385,7 +385,7 @@ export function deriveCheckSnapshotOverlay(source) {
   return shellHeader(cut, 'check-snapshot.sh');
 }
 
-/** @param {string} source the template scripts/kit/ontwerp-meten.mjs @returns {string} */
+/** @param {string} source the template scripts/kit/measure-design.mjs @returns {string} */
 export function deriveMeasureOverlay(source) {
   const text = applyCuts(
     source,
@@ -400,7 +400,7 @@ export function deriveMeasureOverlay(source) {
           ' */\n' +
           'function toDutchFlags(argv) {\n' +
           '  try {\n' +
-          "    return { args: dutchFlags('ontwerp-meten.mjs', argv, ['designMeasureFlags']) };\n" +
+          "    return { args: dutchFlags('measure-design.mjs', argv, ['designMeasureFlags']) };\n" +
           '  } catch (error) {\n' +
           '    return refuse(error instanceof Error ? error.message : String(error));\n' +
           '  }\n' +
@@ -416,7 +416,7 @@ export function deriveMeasureOverlay(source) {
       ],
       [' do not belong in the repo (OV-1).', ' do not belong in the repo.'],
     ],
-    'scripts/kit/ontwerp-meten.mjs',
+    'scripts/kit/measure-design.mjs',
   );
   return MEASURE_HEADER + text;
 }
@@ -571,13 +571,13 @@ export function deriveAgentOverlay(source, overlay, name) {
 
 const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
-  'scripts/kit/kooi.mjs': deriveKooiOverlay,
+  'scripts/kit/cage.mjs': deriveKooiOverlay,
   'scripts/dev.mjs': deriveDevOverlay,
   'scripts/cloud-setup.sh': deriveCloudSetupOverlay,
   'scripts/kit/templates/spec.md.tmpl': deriveSpecSkeletonOverlay,
   'scripts/db-generate.sh': deriveDbGenerateOverlay,
   'scripts/check-snapshot.sh': deriveCheckSnapshotOverlay,
-  'scripts/kit/ontwerp-meten.mjs': deriveMeasureOverlay,
+  'scripts/kit/measure-design.mjs': deriveMeasureOverlay,
   '.dependency-cruiser.mjs': deriveDependencyCruiserOverlay,
   'renovate.json': deriveRenovateOverlay,
   // No header: the copy has the bytes of the reader, and nobody edits it.

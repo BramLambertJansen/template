@@ -71,7 +71,7 @@ is a main action, use `Button asChild`; `NavLink` belongs only in the navigation
 | AC-1 to AC-5: existing binding, textarea, boolean, radio, schema/server error, default and reset | `src/core/web/ui/form-controls.test.tsx`, existing `form.test.tsx` |
 | AC-6/7: supplied badge text, EmptyState with/without action and AsyncView fallback | `src/core/web/ui/empty-state.test.tsx`, existing `async-view.test.tsx` |
 | AC-8: focus, double activation, asChild capture/name, submit, menu and recovery | `src/core/web/ui/button-busy.test.tsx`, `src/core/web/ui/dropdown-menu-busy.test.tsx` |
-| AC-6/9/10: all tones and examples, native Space/arrow keys, mobile/desktop, light/dark, CSP and axe | `e2e/ui-kit-basics.spec.ts`, `check:catalogus`, existing `test/ui/contrast.test.ts` |
+| AC-6/9/10: all tones and examples, native Space/arrow keys, mobile/desktop, light/dark, CSP and axe | `e2e/ui-kit-basics.spec.ts`, `check:catalog`, existing `test/ui/contrast.test.ts` |
 
 The table describes the test coverage; the actual results and the validated commit are in the build PR.
 
@@ -99,7 +99,7 @@ Examples: `src/web/features/design-system/typography-examples.tsx`. Evidence per
 Spec: [semantische-tokens](template/specs/semantische-tokens.md). An app overrides only semantic tokens, in
 `src/web/styles/theme.css` (imported after the core index, `src/web/styles/app.css:2-3`); the default is in
 `src/core/web/styles/semantic.css`. Every token with class, default, app value and `bestand:regel`:
-`node scripts/tokens.mjs` (also `node scripts/kit/feiten.mjs tokens`, the same listing; a name in `theme.css` that is
+`node scripts/tokens.mjs` (also `node scripts/kit/facts.mjs tokens`, the same listing; a name in `theme.css` that is
 not in `semantic.css`: `onbekend`, often a typo; an override of a token without a group, such as `--radius`:
 `overig`). Visible in the section "Tokens" on
 `/design-system` (`src/web/features/design-system/tokens-examples.tsx`), with
@@ -157,13 +157,13 @@ a literal value (shadow, border width `1px`), so the look stays the same without
 
 Evidence: `test/ui/component-tokens.test.ts` (limit of six, source test per recipe, no `--p-*` as target, baseline of
 the tokens), `test/ui/contrast-component-tokens.test.ts`, `test/ui/component-tokens-catalog.test.ts` and
-`e2e/app-thema-template.spec.ts` (computed style against the baseline `e2e/fixtures/app-thema-baseline.json`;
+`e2e/app-theme-template.spec.ts` (computed style against the baseline `e2e/fixtures/app-theme-baseline.json`;
 template only).
 
 ### Rail on the kit
 
 Spec: [app-thema](template/specs/app-thema.md), part B. In `src/core/web/ui` and `src/web/ui` the lint rule
-`rails/klassen-kit` (`rails/eslint/klassen-kit.mjs`, enabled in `eslint.config.js`) reports, per class in `className`,
+`rails/klassen-kit` (`rails/eslint/classes-kit.mjs`, enabled in `eslint.config.js`) reports, per class in `className`,
 `cn(…)`, `cva(…)` and a constant read in them: an arbitrary value (`w-[13rem]`, `bg-[var(--x)]`), the form
 `border-(--x)`, a hex or oklch color, `!` and `dark:`; also a `style` with a fixed value. Arbitrary variants
 (`[&_svg]:size-4`, `data-[state=open]:`) and a `style` with only computed values are allowed. A size the kit needs
@@ -195,19 +195,19 @@ axis of its own: every theme works in both.
   `DropdownMenu`, because it is in `<body>` via a portal (`src/core/web/ui/dropdown-menu.tsx:28`). A `Dialog` stays
   in the scope (native `<dialog>`).
 - Included: `strak` (angular, no shadow) and `zacht` (rounder, softer shadow, tinted background). An app removes
-  or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-thema-template.spec.ts` (template
+  or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-theme-template.spec.ts` (template
   only) do count on these two. Every color pair reaches the contrast in every theme, light and dark
   (`test/ui/contrast-themes.test.ts`).
 - On `/design-system`, above the tabs, is a picker "Thema" that shows the examples in a `ThemeScope` (not
   stored; `<html>` does not change). Without themes in the registry there is no picker.
 
 Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/ui/contrast-themes.test.ts` and
-`e2e/app-thema-template.spec.ts` (AC-14, AC-16).
+`e2e/app-theme-template.spec.ts` (AC-14, AC-16).
 
 Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
 (`.claude/skills/adopt-design/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
 a reference the existing style stays the base; with a reference,
-`node scripts/kit/ontwerp-meten.mjs <bron> --naam <naam>` measures screenshots at 375 and 1280 px and the computed
+`node scripts/kit/measure-design.mjs <bron> --naam <naam>` measures screenshots at 375 and 1280 px and the computed
 styles (`oklch`, `rem`) into `.runner-output/ontwerp/<naam>/` (ignored by git; exit code 3 without Chromium).
 The translation into tokens and components is in `docs/ontwerp/<bron>.md`, following
 [the template](ontwerp/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
@@ -215,6 +215,6 @@ from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px,
 against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
 
 Evidence: `test/ui/semantic-tokens.test.ts`, `test/ui/semantic-tokens-3b.test.ts`,
-`test/ui/contrast-status.test.ts`, `e2e/semantische-tokens.spec.ts`, `e2e/semantische-tokens-beweging.spec.ts` and
-`e2e/app-thema-template.spec.ts` (AC-6, template only)
+`test/ui/contrast-status.test.ts`, `e2e/semantic-tokens.spec.ts`, `e2e/semantic-tokens-motion.spec.ts` and
+`e2e/app-theme-template.spec.ts` (AC-6, template only)
 (`semantische-tokens/AC-*`).

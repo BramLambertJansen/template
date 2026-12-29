@@ -1,4 +1,4 @@
-// The `gh api` REST read of the CI runs of a branch, shared by meting.mjs and meting-trend.mjs (spec github-route): REST
+// The `gh api` REST read of the CI runs of a branch, shared by meting.mjs and metrics-trend.mjs (spec github-route): REST
 // also works in cloud sessions, the GraphQL reads of gh do not.
 
 /**

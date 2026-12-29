@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { monitorMessage, monitorMessageIn } from '../../scripts/kit/bewaking.mjs';
+import { monitorMessage, monitorMessageIn } from '../../scripts/kit/safeguards.mjs';
 import { afterEach, describe, expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 import { ruleId } from '../support/rule-ids.ts';
@@ -224,9 +224,9 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
   });
 });
 
-describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
+describe('facts.mjs (bewaking-zichtbaar/AC-4)', () => {
   function facts(args: string[], env: Record<string, string | undefined>) {
-    return spawnSync('node', ['scripts/kit/feiten.mjs', ...args], {
+    return spawnSync('node', ['scripts/kit/facts.mjs', ...args], {
       cwd: REPO,
       encoding: 'utf8',
       env: envWith(process.env, { METING_DIR: undefined, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env }), // CHANGED (english-conversion-expand/AC-44)
@@ -257,28 +257,30 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
   });
 
   test('the message comes before the toolchain check', () => {
-    const source = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
+    const source = readFileSync(path.join(REPO, 'scripts/kit/facts.mjs'), 'utf8');
 
-    expect(source.indexOf("import('./bewaking.mjs')")).toBeGreaterThan(-1);
-    expect(source.indexOf("import('./bewaking.mjs')")).toBeLessThan(source.indexOf('toolchainProblemIn(fileURLToPath'));
+    expect(source.indexOf("import('./safeguards.mjs')")).toBeGreaterThan(-1);
+    expect(source.indexOf("import('./safeguards.mjs')")).toBeLessThan(
+      source.indexOf('toolchainProblemIn(fileURLToPath'),
+    );
   });
 });
 
-describe('feiten.mjs error branch (bewaking-zichtbaar/AC-4)', () => {
-  test('bewaking.mjs missing: warning on stderr, feiten keeps running', () => {
+describe('facts.mjs error branch (bewaking-zichtbaar/AC-4)', () => {
+  test('safeguards.mjs missing: warning on stderr, feiten keeps running', () => {
     const root = temporary();
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
-    for (const name of ['feiten.mjs', 'toolchain.mjs', 'woordtabel.mjs'])
+    for (const name of ['facts.mjs', 'toolchain.mjs', 'word-table.mjs'])
       writeFileSync(path.join(kit, name), readFileSync(path.join(REPO, 'scripts/kit', name)));
     writeFileSync(path.join(root, 'mise.toml'), readFileSync(path.join(REPO, 'mise.toml')));
 
-    const withCc = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], {
+    const withCc = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], {
       cwd: root,
       encoding: 'utf8',
       env: { ...process.env, CLAUDECODE: '1' },
     });
-    const withoutCc = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], {
+    const withoutCc = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], {
       cwd: root,
       encoding: 'utf8',
       env: { ...process.env, CLAUDECODE: undefined },
@@ -292,7 +294,7 @@ describe('feiten.mjs error branch (bewaking-zichtbaar/AC-4)', () => {
 
 describe('docs (bewaking-zichtbaar/AC-5)', () => {
   // Not CHANGELOG.md: in an app that file is the app's own.
-  test.each(['docs/ENVIRONMENT.md'])('%s names the message of feiten.mjs', (file) => {
+  test.each(['docs/ENVIRONMENT.md'])('%s names the message of facts.mjs', (file) => {
     expect(readFileSync(path.join(REPO, file), 'utf8').includes('⚠ safeguards inactive in this session')).toBe(true);
   });
 });

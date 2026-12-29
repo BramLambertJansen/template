@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { MESSAGE_NO_BWRAP, MESSAGE_TRIAL } from '../../scripts/kit/kooi.mjs';
+import { MESSAGE_NO_BWRAP, MESSAGE_TRIAL } from '../../scripts/kit/cage.mjs';
 
 // tests-naar-vermogen/AC-1: the trial of the cage gives, besides the message, a structured kind
 // (`goed`, `start-niet`, `schermt-niet-af`). `verdictTrial(r, writtenInside)` is the new export with the same
@@ -14,7 +14,7 @@ function isVerdictFn(value: unknown): value is VerdictFn {
 }
 
 async function loadVerdict(): Promise<VerdictFn | undefined> {
-  const mod: unknown = await import(/* @vite-ignore */ path.join(import.meta.dirname, '../../scripts/kit/kooi.mjs'));
+  const mod: unknown = await import(/* @vite-ignore */ path.join(import.meta.dirname, '../../scripts/kit/cage.mjs'));
   const fn: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'verdictTrial') : undefined;
   return isVerdictFn(fn) ? fn : undefined;
 }
@@ -24,8 +24,8 @@ function enoent(): Error {
 }
 
 describe('kooi: kind of the trial result (tests-naar-vermogen/AC-1)', () => {
-  test('AC-1: kooi.mjs exports verdictTrial', async () => {
-    expect(await loadVerdict(), 'export verdictTrial of scripts/kit/kooi.mjs').toBeTypeOf('function');
+  test('AC-1: cage.mjs exports verdictTrial', async () => {
+    expect(await loadVerdict(), 'export verdictTrial of scripts/kit/cage.mjs').toBeTypeOf('function');
   });
 
   test('AC-1: a trial that cannot write in the system directory is kind goed', async () => {

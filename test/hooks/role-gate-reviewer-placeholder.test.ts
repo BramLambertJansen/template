@@ -2,7 +2,7 @@
 // endpoint, so the reviewer's own `gh api` list refuses them in a query or a search too.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 

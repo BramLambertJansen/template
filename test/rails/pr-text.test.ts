@@ -4,7 +4,7 @@ import { answerCheck, signalsSection } from '../../rails/hooks/lib/signal-answer
 import { briefGate, briefItems } from '../../scripts/kit/brief-gate.mjs';
 import { declaresGrowth } from '../../scripts/kit/budget.mjs';
 import { declaredDrops } from '../../scripts/kit/floor-gate.mjs';
-import { readLessonSection } from '../../scripts/kit/leerpunt.mjs';
+import { readLessonSection } from '../../scripts/kit/lesson.mjs';
 import { trialsLine } from '../../scripts/kit/own-skills.mjs';
 import { routeLine } from '../../scripts/kit/route.mjs';
 import { expectAbsent } from '../support/absence';

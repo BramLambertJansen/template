@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { migrationErrors } from '../../scripts/kit/check-migrations.mjs';
-import { orderRenames } from '../../scripts/kit/migratie-volgorde.mjs';
+import { orderRenames } from '../../scripts/kit/migration-order.mjs';
 
 // Lesson #809: on a rerun of an older push on main, HEAD is on that older commit while the fetched base
 // (origin/main) is already further. The selection of added migrations must be stable for the same main push event.

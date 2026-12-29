@@ -9,7 +9,7 @@ namespace: semantische-tokens
 
 Extend the three token layers in `src/core/web/styles` with typography, density, status colors, z-index layers and
 motion, so that every app gets its own look only via `src/web/styles/theme.css` and component variants, and
-make the tokens discoverable via `node scripts/kit/feiten.mjs tokens` and `/design-system`.
+make the tokens discoverable via `node scripts/kit/facts.mjs tokens` and `/design-system`.
 
 Trigger: step 3 of the approved plan to strengthen UI work around a token-based component library
 (step 1: `docs/template/specs/typografie-en-layout.md`, step 2: `docs/template/specs/klassenrail.md`). The owner (Bram) decided on
@@ -55,7 +55,7 @@ following paths fall outside it:
 | `src/core/web/styles/*.css` | other core (gate `src/core/**`) | source mandate (`--path`) needed |
 | `src/core/web/ui/*.tsx` | core UI (gate) | allowed under the same mandate |
 | `src/web/styles/theme.css`, `src/web/dev/role-switcher.tsx` | app code, no gate, no UI source in the sense of ADR 0056 | free in a build PR, not in the functional UI lane |
-| `scripts/kit/feiten.mjs`, `docs/framework.md`, `.claude/rules/web.md` | safeguards and agent instruction (`voorReview`) | **not** under a mandate: `verifyScopedFile` in `scripts/kit/check-document-status.mjs` refuses every gate path that is not a `protectedSource` ("bewaking blijft beschermd") |
+| `scripts/kit/facts.mjs`, `docs/framework.md`, `.claude/rules/web.md` | safeguards and agent instruction (`voorReview`) | **not** under a mandate: `verifyScopedFile` in `scripts/kit/check-document-status.mjs` refuses every gate path that is not a `protectedSource` ("bewaking blijft beschermd") |
 | `test/ui/contrast.test.ts` (existing) | test path (gate) | changing it is allowed, because this spec changes the tested behavior. The tester does it and the PR names it; the diff guard asks for owner review |
 
 No ADR is needed. The three layers and the zone division (ADR 0040) stay, and nothing is weakened (framework §1).
@@ -80,7 +80,7 @@ No ADR is needed. The three layers and the zone division (ADR 0040) stay, and no
 2. **3a — typography and density** (`claude/tokens-typography-density`, mandate above): AC-1 to AC-8.
 3. **3b — status, layers and motion** (`claude/tokens-status-layers-motion`, mandate above): AC-9 to AC-17.
 4. **3c — discoverability** (`claude/tokens-discoverability`, **without** a mandate): AC-18 to AC-22. This PR contains
-   `scripts/kit/feiten.mjs` (and if needed `scripts/kit/feiten-tekst.mjs`), `docs/framework.md` §7 and
+   `scripts/kit/facts.mjs` (and if needed `scripts/kit/facts-text.mjs`), `docs/framework.md` §7 and
    `.claude/rules/web.md`. It is rail work in maintenance mode: the role gate reports "name it in the PR", and the diff guard
    asks for the label `gate-wijziging` with owner review. There is no `src/core/**` in this PR. In this PR, while it is
    still open, the main session sets the spec to `gebouwd` (`pnpm docs:status`, with build evidence).
@@ -181,7 +181,7 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 
 ### Discoverability (3c)
 
-- `node scripts/kit/feiten.mjs tokens`, next to `componenten`. The section shows per group (color, typography, density,
+- `node scripts/kit/facts.mjs tokens`, next to `componenten`. The section shows per group (color, typography, density,
   layers, motion) every token with:
   - the Tailwind class(es);
   - the default (light/dark);
@@ -194,13 +194,13 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
   `src/web/ui`, exported via `src/web/ui/index.ts`:
   - `TokenSwatch` (`color`: union of all `--color-*` names from `@theme` except `transparent` and `current`) renders a
     swatch with `aria-hidden="true"` and the token name as visible text. Every `color` has a literal example, which
-    `check:catalogus` requires;
+    `check:catalog` requires;
   - `TypeSample` (`size`: `sm` \| `base` \| `lg` \| `xl` \| `2xl`; `weight`: `normal` \| `medium` \| `semibold`;
     `family`: `sans` \| `mono`) shows a text sample.
 
   Density, layers and motion are in a `DescriptionList` (term = class, value = token and default).
-- Docs: `docs/framework.md` §7 names the new resets, the tokens per layer and `feiten.mjs tokens`, and
-  `.claude/rules/web.md` gets one line: "tokens: `node scripts/kit/feiten.mjs tokens`".
+- Docs: `docs/framework.md` §7 names the new resets, the tokens per layer and `facts.mjs tokens`, and
+  `.claude/rules/web.md` gets one line: "tokens: `node scripts/kit/facts.mjs tokens`".
 
 ## Copy the shape of
 
@@ -216,7 +216,7 @@ New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.52
 - `src/web/features/design-system/ui-basics-examples.tsx` — example per tone in the section `example-badges`.
 - `src/web/features/design-system/example-targets.ts` — location and explanation per kit part.
 - `src/web/features/design-system/typography-examples.tsx` — examples with `Section`, `Heading`, `Stack` and `Text`.
-- `scripts/kit/feiten.mjs` — section `componenten` (lazy import, own text form, `--json`).
+- `scripts/kit/facts.mjs` — section `componenten` (lazy import, own text form, `--json`).
 - `test/scripts/facts.test.ts` — shape of a test on a facts section.
 - `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen). Here only as a reference
   that features use no token classes: unchanged.
@@ -265,7 +265,7 @@ Every AC id is in the test name.
   `--density-space` (for example `calc(var(--density-space) * 4)`), and for `min-h-control` `var(--control-h)`.
   `components.css` defines `--control-h: max(var(--density-control), 2.75rem)`. Test: `test/ui/semantic-tokens.test.ts`
 - **semantische-tokens/AC-6** — On `/design-system`, with `theme.css` without an override, the computed `min-height` of a
-  `Button` is 44 px and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/app-thema-template.spec.ts`
+  `Button` is 44 px and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/app-theme-template.spec.ts`
 - **semantische-tokens/AC-7** — The font guard (in the test as a pure function, applied to `src/**/*.css` and
   `src/web/styles/fonts/`):
   - no CSS file contains `@import url(` or a `url(` with `http:`, `https:` or `//`;
@@ -276,7 +276,7 @@ Every AC id is in the test name.
   a `.woff2` without a licence file. `contentSecurityPolicy()` stays unchanged; the existing tests stay unchanged
   and green.
 - **semantische-tokens/AC-8** — `pnpm ui:check` (axe and screenshots, light and dark) is green without new or changed
-  screenshot baselines in 3a. Test: `e2e/semantische-tokens.spec.ts`
+  screenshot baselines in 3a. Test: `e2e/semantic-tokens.spec.ts`
 
 **3b — status, layers and motion**
 
@@ -312,21 +312,21 @@ Every AC id is in the test name.
   - `duration-normal` and `backdrop:duration-normal` in `dialog.tsx`;
   - `z-overlay`, `z-modal` and `duration-normal` in `role-switcher.tsx`. Test: `test/ui/semantic-tokens-3b.test.ts`
 - **semantische-tokens/AC-16** — On `/design-system` the transition of the open sheet dialog (computed
-  `transition-duration`) lasts 0,2 s. With `reducedMotion: 'reduce'` (Playwright `emulateMedia`) that duration is ≤ 0,01 ms. Test: `e2e/semantische-tokens-beweging.spec.ts`
+  `transition-duration`) lasts 0,2 s. With `reducedMotion: 'reduce'` (Playwright `emulateMedia`) that duration is ≤ 0,01 ms. Test: `e2e/semantic-tokens-motion.spec.ts`
 - **semantische-tokens/AC-17** — On `/design-system` there are StatusBadge "Voltooid" (`success`) and "Verloopt binnenkort"
   (`warning`), and Notice "Wijzigingen opgeslagen." (`success`) and "Je sessie verloopt over 5 minuten." (`warning`).
-  `pnpm check:catalogus` and `pnpm ui:check` (axe, light and dark) are green. Only the screenshots of the sections
-  `example-badges` and "PageHeader en Notice" change. Test: `e2e/semantische-tokens.spec.ts`
+  `pnpm check:catalog` and `pnpm ui:check` (axe, light and dark) are green. Only the screenshots of the sections
+  `example-badges` and "PageHeader en Notice" change. Test: `e2e/semantic-tokens.spec.ts`
 
 **3c — discoverability**
 
-- **semantische-tokens/AC-18** — `node scripts/kit/feiten.mjs tokens` gives the groups `kleur`, `typografie`,
+- **semantische-tokens/AC-18** — `node scripts/kit/facts.mjs tokens` gives the groups `kleur`, `typografie`,
   `dichtheid`, `lagen` and `beweging`. Every token from "Layer 2" and the `--layer-*` tokens are in it, with the class, the
   default (light/dark) and the source as `bestand:regel`, for example `--success` with `bg-success`/`text-success` and
   `--layer-dropdown` with `z-dropdown`. `--json` contains the same tokens. An unknown section names `tokens` in "Choose from". Test: `test/scripts/facts-tokens.test.ts`
 - **semantische-tokens/AC-19** — With a fixture root in which `theme.css` overrides `--primary` and `--density-control` and
   also contains `--primairy`, `tokens` shows the app value for `--primary` and `--density-control`, and `--primairy` is under
-  `onbekend`. The section imports no `tailwindcss`, `typescript` or `catalogus.mjs` (as in
+  `onbekend`. The section imports no `tailwindcss`, `typescript` or `catalog.mjs` (as in
   `test/scripts/facts-lazy.test.ts`). Test: `test/scripts/facts-tokens.test.ts`
 - **semantische-tokens/AC-20** — The section "Tokens" on `/design-system` has:
   - a `TokenSwatch` for every `--color-*` name from `@theme` (except `transparent` and `current`): a test compares
@@ -335,7 +335,7 @@ Every AC id is in the test name.
   - a `DescriptionList` with the classes `min-h-control`, `z-sticky` … `z-toast`, `duration-fast`, `duration-normal`,
     `ease-standard` and `ease-out`. Test: `test/ui/tokens-catalog.test.ts`
 
-  `pnpm check:catalogus` is green.
+  `pnpm check:catalog` is green.
 - **semantische-tokens/AC-21** — `TokenSwatch` and `TypeSample` are in `src/web/ui/kit.ts`. The swatch of `TokenSwatch`
   has `aria-hidden="true"` and the token name is visible text. `TypeSample` with `family="mono"` has `font-mono`, and
   with `size`/`weight` exactly the classes `text-{size}` and `font-{weight}`. `pnpm ui:check` (axe, light and dark) is
@@ -361,13 +361,13 @@ Every AC id is in the test name.
 
 ## Also affects
 
-- `test/ui/contrast.test.ts` (existing test changed in 3b, with the reason in the PR). Further `pnpm check:catalogus`,
+- `test/ui/contrast.test.ts` (existing test changed in 3b, with the reason in the PR). Further `pnpm check:catalog`,
   `pnpm ui:check` (axe and screenshots), `pnpm typecheck`, `pnpm lint` (`rails/klassen`), `pnpm test:unit`, `pnpm ratchet`
   and `pnpm check:docs-drift`. The docs go along in the same PR.
 - Docs: in 3a and 3b `docs/ui-kit-basics.md`, with a section "Theme and tokens": which tokens an app overrides, how to
   self-host fonts and the licence requirement, references as `bestand:regel`. In 3c `docs/framework.md` §7 and
   `.claude/rules/web.md`. Every PR gets a line under Unreleased in `CHANGELOG.md`.
-- Safeguards: `scripts/kit/feiten.mjs` (3c, without a mandate, diff guard and owner review).
+- Safeguards: `scripts/kit/facts.mjs` (3c, without a mandate, diff guard and owner review).
 - Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permission tests and
   the CSP tests. There is no table, route, permission or header change.
 
@@ -385,14 +385,14 @@ Every AC id is in the test name.
 
 - **Tester (before every build PR, test paths only):**
   - 3a: `test/ui/semantic-tokens.test.ts` for AC-1 to AC-5 and AC-7 (Tailwind compilation and source reading, with the
-    fixtures), and an e2e test in `e2e/semantische-tokens.spec.ts` for AC-6;
+    fixtures), and an e2e test in `e2e/semantic-tokens.spec.ts` for AC-6;
   - 3b: additions in `test/ui/contrast.test.ts` (AC-10, AC-11, AC-12; the changed badge assertion is named with its reason
     in the PR) and in `test/ui/semantic-tokens.test.ts` (AC-9, AC-13 to AC-15). Component tests next to `status-badge.tsx` and
     `notice.tsx` (AC-11, AC-12) and e2e for AC-16 and AC-17;
   - 3c: `test/scripts/facts-tokens.test.ts` (AC-18, AC-19), a component test next to `src/web/ui/token-swatch.tsx` and
     `src/web/ui/type-sample.tsx` (AC-21), and a test in `src/web/features/design-system/` (AC-20, AC-22).
 - Tests compile and fail on their assertions before the build. AC-8, AC-17 and AC-21 prove `pnpm ui:check` and
-  `pnpm check:catalogus` in the build PR.
+  `pnpm check:catalog` in the build PR.
 - Reviewer per PR on `git diff origin/main...HEAD`. The owner merges.
 
 ## Decisions

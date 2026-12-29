@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { withoutReplacedIssue } from '../support/replaced-issue.ts';
 
 // The reviewer commands (pnpm checks, git diff|log|show|status, gh pr view|diff|checks, facts) had only a
@@ -44,7 +44,7 @@ describe('reviewer-opties/AC-1 to AC-3: fixed options', () => {
     'gh issue view 1 -R other/repo',
     'gh issue view 1 --color always',
     'gh issue list --watch',
-    'node scripts/kit/feiten.mjs --eval x',
+    'node scripts/kit/facts.mjs --eval x',
     // reviewer-opties/AC-3: paths stay inside the repository (implicit git diff --no-index).
     'git diff /dev/null .env',
     'git diff ~/.config/gh/hosts.yml /dev/null',
@@ -82,9 +82,9 @@ describe('reviewer-opties/AC-4: the ordinary review stays allowed', () => {
     'git show --stat HEAD',
     'git status --short',
     'git status',
-    'node scripts/kit/feiten.mjs gates specs fase',
-    'node scripts/kit/feiten.mjs hoofdstuk 8',
-    'node scripts/kit/feiten.mjs adr --alle',
+    'node scripts/kit/facts.mjs gates specs fase',
+    'node scripts/kit/facts.mjs hoofdstuk 8',
+    'node scripts/kit/facts.mjs adr --alle',
   ])('allowed: %s', (command) => {
     expect(verdict(command)).toBe('allow');
   });

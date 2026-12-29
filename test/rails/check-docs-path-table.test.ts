@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { derived } from '../../rails/hooks/lib/padtabel.mjs';
+import { derived } from '../../rails/hooks/lib/path-table.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersText, firstApprover } from '../../scripts/kit/codeowners.mjs';
 import {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { A4_MESSAGE } from '../../rails/hooks/lib/document-state.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // ADR 0046 points 6 and 7: the owner's merge is the acceptance. In the role gate only main session and architect may
 // write an owner status (accepted, approved, withdrawn, superseded by NNNN), also without a record and also for a new

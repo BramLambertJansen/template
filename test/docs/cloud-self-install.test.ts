@@ -20,14 +20,14 @@ function section(text: string, heading: string): string {
 const FIELD_OLD = /bash scripts\/cloud-setup\.sh/;
 const FIELD_EXAMPLES: AbsenceExamples = {
   recognizes: ['bash scripts/cloud-setup.sh'],
-  allows: ['scripts/cloud-omgeving.sh'],
+  allows: ['scripts/cloud-environment.sh'],
 };
 
 describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
-  test('cloud-zelfinstallatie/AC-7: Opzetten names scripts/cloud-omgeving.sh and one environment for all repos', () => {
+  test('cloud-zelfinstallatie/AC-7: Opzetten names scripts/cloud-environment.sh and one environment for all repos', () => {
     const setUp = section(environment, 'Opzetten');
 
-    expect(setUp).toContain('scripts/cloud-omgeving.sh');
+    expect(setUp).toContain('scripts/cloud-environment.sh');
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the opening sentence reads in English
     expect(setUp).toMatch(/One environment for all repos from the template/);
     expectAbsent(setUp, FIELD_OLD, FIELD_EXAMPLES);
@@ -67,17 +67,17 @@ describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
     const cloud = section(readme, 'Cloud');
     const heading = setup.split(/^set -euo pipefail$/m)[0] ?? '';
 
-    expect(cloud).toContain('scripts/cloud-omgeving.sh');
+    expect(cloud).toContain('scripts/cloud-environment.sh');
     // CHANGED (english-conversion-docs/AC-24): README.md is English; the matcher was the Dutch form of this phrase.
     expect(cloud).toMatch(/[Oo]ne environment for all repos from the template/);
     expectAbsent(cloud, FIELD_OLD, FIELD_EXAMPLES);
-    expect(heading).toContain('scripts/cloud-omgeving.sh');
+    expect(heading).toContain('scripts/cloud-environment.sh');
     expect(heading).toContain('~/.local/bin');
   });
 
   // ADR 0110: without XDG_RUNTIME_DIR, pnpm 12 puts its store lock in /tmp, which the sandbox may not write.
   // pnpm-sandbox: one install path; the module sets XDG_RUNTIME_DIR (test/scripts/pnpm-install.test.ts), the script calls it.
-  test('ADR 0110: cloud-setup.sh installs via scripts/kit/pnpm-installeer.mjs and no longer sets XDG_RUNTIME_DIR itself', () => {
+  test('ADR 0110: cloud-setup.sh installs via scripts/kit/pnpm-install.mjs and no longer sets XDG_RUNTIME_DIR itself', () => {
     expect(setup).toMatch(/^\s*mise exec -- node scripts\/kit\/pnpm-installeer\.mjs --modus setup --cloud$/m);
     expectAbsent(setup, /^\s*(?:export\s+)?XDG_RUNTIME_DIR\b/m, {
       recognizes: ['XDG_RUNTIME_DIR="$(mktemp -d)"', 'export XDG_RUNTIME_DIR', 'export XDG_RUNTIME_DIR=/x'],

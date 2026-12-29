@@ -1,8 +1,8 @@
 // Spec github-route AC-23 (ADR 0120): the role gate on `pnpm pr:create … --draft`, on real git repositories and worktrees.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import {
   commit,
@@ -30,7 +30,7 @@ function verdictOf(
 ) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {

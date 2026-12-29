@@ -20,11 +20,11 @@ const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:is
 const LESSON_VIEW = '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
   "'{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`";
 const LESSON_MAIN = 'Main session only: ';
-const LESSON_CREATE = `${LESSON_MAIN}\`pnpm issue:leerpunt create <title-file> <body-file>\``;
-const LESSON_COMMENT = `${LESSON_MAIN}\`pnpm issue:leerpunt comment <nr> <body-file>\``;
-const LESSON_UPDATE = `${LESSON_MAIN}\`pnpm issue:leerpunt update <nr> <title-file> <body-file>\``;
-const LESSON_CLOSE = `${LESSON_MAIN}\`pnpm issue:leerpunt close-duplicate <nr> <nr>\` or ` +
-  '`pnpm issue:leerpunt close-resolved <nr> <reference>`';
+const LESSON_CREATE = `${LESSON_MAIN}\`pnpm issue:lesson create <title-file> <body-file>\``;
+const LESSON_COMMENT = `${LESSON_MAIN}\`pnpm issue:lesson comment <nr> <body-file>\``;
+const LESSON_UPDATE = `${LESSON_MAIN}\`pnpm issue:lesson update <nr> <title-file> <body-file>\``;
+const LESSON_CLOSE = `${LESSON_MAIN}\`pnpm issue:lesson close-duplicate <nr> <nr>\` or ` +
+  '`pnpm issue:lesson close-resolved <nr> <reference>`';
 
 /** @type {ReadonlyMap<string, string>} `<group> <action>` as gh finds it, built-in aliases included. */
 const FORMS = new Map([
@@ -84,7 +84,7 @@ const UNKNOWN_TASK = 'Task not on this card: find the REST endpoint and read wit
 
 /**
  * The tool name of a tool of a GitHub MCP server, else null. The server is everything between `mcp__` and the last `__`
- * and contains `github`; the role gate and `pnpm meting:tokens` share this.
+ * and contains `github`; the role gate and `pnpm metrics:tokens` share this.
  * @param {string} tool
  */
 export function githubToolName(tool) {
@@ -111,7 +111,7 @@ function issueToolRow(name, input) {
 /**
  * A tool of a GitHub MCP server; the file writing tools have their own refusal in the caller.
  * @param {{ tool: string, input: unknown, role: string }} call
- * @param {import('./rolhek.mjs').Ctx} ctx
+ * @param {import('./role-gate.mjs').Ctx} ctx
  * @returns {string | null}
  */
 export function githubMcpRefusal({ tool, input, role }, ctx) {
@@ -125,7 +125,7 @@ export function githubMcpRefusal({ tool, input, role }, ctx) {
 
 /**
  * The branch fallback of `pr:create` in the cloud, with exactly the call of its message (AC-17).
- * @param {unknown} input @param {import('./rolhek.mjs').Ctx} ctx
+ * @param {unknown} input @param {import('./role-gate.mjs').Ctx} ctx
  */
 function inFallback(input, ctx) {
   if (ctx.cloud !== true || ctx.cwd !== ctx.root || !ctx.authority || !isPinned(ctx.authority)) return false;

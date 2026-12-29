@@ -7,8 +7,8 @@ import { envWith } from '../support/env-pairs.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec signals (docs/template/specs/signals.md): the `## Signals` block of the review package. A real temporary git
-// repo with `origin/main`, no mock of git; the block is read from the package that `reviewpakket.mjs` writes.
-const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
+// repo with `origin/main`, no mock of git; the block is read from the package that `review-package.mjs` writes.
+const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/review-package.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 
@@ -780,17 +780,17 @@ describe('signals/AC-12 --sinds', () => {
 });
 
 describe('signals/AC-13 the docs name the block', () => {
-  test('signals/AC-13: the paragraph on the review package names ## Signals, counts not findings and frictie.mjs', () => {
+  test('signals/AC-13: the paragraph on the review package names ## Signals, counts not findings and friction.mjs', () => {
     const doc = readFileSync(path.join(REPO_ROOT, 'docs/operations/agent-doorloop.md'), 'utf8');
     const paragraph = doc
       .split('\n\n')
-      .find((block) => block.includes('node scripts/kit/reviewpakket.mjs') && block.includes('--sinds'));
+      .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--sinds'));
 
     expect(paragraph).toBeDefined();
     expect(paragraph).toContain('## Signals');
     expect(paragraph).toMatch(/counts[^.]*not findings/);
     expect(paragraph).toContain('refused then retried');
-    expect(paragraph).toContain('frictie.mjs');
+    expect(paragraph).toContain('friction.mjs');
   });
 });
 

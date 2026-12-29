@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec ci-bewijs (AC-1 to AC-3): a reviewer who closes a report on a diff in db/, test/security/ or e2e/ needs runner
 // evidence or a caveat (lesson #683). The commands are simulated and recorded, as in workflow.test.ts.

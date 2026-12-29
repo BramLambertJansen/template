@@ -7,7 +7,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec agents-leveren, point 1d (PR-5): the review package. A real temporary git repo with `origin/main`, no mock of
 // git.
-const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
+const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/review-package.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 

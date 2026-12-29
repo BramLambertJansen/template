@@ -18,7 +18,7 @@ Affects the role gate, lane and agent merge (critical), hence this decision PR f
 
 | Role | Does | May not |
 |---|---|---|
-| every role | reads the level with `feiten.mjs pad <pad>` | — |
+| every role | reads the level with `facts.mjs pad <pad>` | — |
 | main session / developer | writes according to the derived level | change `gates.json` without a decision PR |
 | architect, tester, reviewer | write within `schrijfrecht`, checked against the derived gates | write outside `schrijfrecht` |
 | owner | merges the build PR, decides on the fallback | — |
@@ -45,22 +45,22 @@ n/a — no external service.
 
 - `scripts/kit/agent-merge.mjs` (withdrawn): `leesMergeConfig` (missing or unreadable fails closed) and `padReden` (verdict
   per path). Withdrawn: the file was removed with ADR 0089 point 5.
-- `rails/hooks/lib/rolhek.mjs`: `loadConfig` (shape of the derived `Config`, which stays the same).
+- `rails/hooks/lib/role-gate.mjs`: `loadConfig` (shape of the derived `Config`, which stays the same).
 - `scripts/kit/check-docs.mjs`: `agentMergeViolations` (every tracked path plus `voorbeeldPad` per glob). Withdrawn: since
   ADR 0089 point 5 the function only checks the mode `merge` and is called `mergeModusViolations`.
-- `scripts/kit/feiten.mjs`: `hoofdstuk <n>` (CLI shape with one argument, error message and exit 1).
+- `scripts/kit/facts.mjs`: `hoofdstuk <n>` (CLI shape with one argument, error message and exit 1).
 
 ## Reuse and UX
 
-- Reused: `globMatch` (`rails/hooks/lib/rolhek.mjs`), `padReden` and `kritiekPad` (signature and messages unchanged,
+- Reused: `globMatch` (`rails/hooks/lib/role-gate.mjs`), `padReden` and `kritiekPad` (signature and messages unchanged,
   including "staat niet op agentMerge.toegestaan" and "staat op agentMerge.kritiek"), `voorbeeldPad` and `globsOverlap` (`check-docs.mjs`).
   Withdrawn with ADR 0089 point 5: `padReden` and `kritiekPad` were removed; `voorbeeldPad` only still exists as a test helper
   in `test/rails/path-table-kit.ts`.
 - Existing components, states per screen, focus order: n/a, no UI.
 - All visible text verbatim:
-  - `feiten.mjs pad <pad>`: `<pad>: schrijven <niveau> (<bronnen>), besluit <niveau> (<bronnen>)`. The sources are the globs
+  - `facts.mjs pad <pad>`: `<pad>: schrijven <niveau> (<bronnen>), besluit <niveau> (<bronnen>)`. The sources are the globs
     that supply the winning value, comma-separated; if the value comes from the default, `standaard`. Free is called `vrij`.
-  - without an argument: `Gebruik: node scripts/kit/feiten.mjs pad <pad>` and exit 1.
+  - without an argument: `Gebruik: node scripts/kit/facts.mjs pad <pad>` and exit 1.
   - check-docs, each time after `.claude/gates.json: paden.<glob>: `: `altijdVragen requires besluit besluit-pr`,
     `schrijven <niveau> with besluit agent`, `unknown <key or value> <x>`, `row without a column`, `duplicate key`,
     `a glob does not start with !`, `floor: needs altijdVragen and besluit-pr`; further `.claude/gates.json: paden next to
@@ -68,7 +68,7 @@ n/a — no external service.
 
 ### How it works (binding)
 
-1. **Reader.** `rails/hooks/lib/padtabel.mjs` exports `padNiveau(pad, ruw)` → `{ schrijven, besluit, bronnen }` and
+1. **Reader.** `rails/hooks/lib/path-table.mjs` exports `padNiveau(pad, ruw)` → `{ schrijven, besluit, bronnen }` and
    `afgeleid(ruw)` → `{ gates, voorReview, altijdVragen, kritiek, agentMerge: { toegestaan, kritiek } }`. Order:
    vrij < gate < voorReview < altijdVragen; agent < eigenaar < besluit-pr. Every matching row counts with its value or the
    default (vrij, eigenaar).
@@ -143,9 +143,9 @@ n/a — no external service.
 - **padtabel/AC-11** — A `gates.json` without `paden` (old shape) gives the migration message in check-docs; hooks and scripts
   read it without an error. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-12** — `scripts/kit/lane.mjs` (withdrawn) no longer contains a path list for critical; `OUDE_KRITIEK` is only in
-  `padtabel.mjs`, equal to the fixture. Test: `test/rails/path-table.test.ts`
-- **padtabel/AC-13** — `feiten.mjs pad docs/adr/0001-x.md` shows `schrijven gate (docs/adr/**)` and
-  `besluit besluit-pr (docs/adr/**)`; `feiten.mjs pad notities.md` shows `schrijven vrij (standaard), besluit eigenaar (standaard)`;
+  `path-table.mjs`, equal to the fixture. Test: `test/rails/path-table.test.ts`
+- **padtabel/AC-13** — `facts.mjs pad docs/adr/0001-x.md` shows `schrijven gate (docs/adr/**)` and
+  `besluit besluit-pr (docs/adr/**)`; `facts.mjs pad notities.md` shows `schrijven vrij (standaard), besluit eigenaar (standaard)`;
   without an argument exit 1 with the usage line. Test: `test/scripts/facts-path.test.ts`
 - **padtabel/AC-14** — `.claude/decisions.json` has exactly `version` and `requiredChecks` (unchanged values); `readRegistry`
   reads it, and also the registry of 30cc352 with its 26 records. Test: `test/hooks/registry-path-table.test.ts`
@@ -162,10 +162,10 @@ n/a — no external service.
 
 ## Also affects
 
-- Code: `rails/hooks/lib/padtabel.mjs` (new), `rails/hooks/lib/rolhek.mjs` (`loadConfig`; also via `check-document-status.mjs`,
+- Code: `rails/hooks/lib/path-table.mjs` (new), `rails/hooks/lib/role-gate.mjs` (`loadConfig`; also via `check-document-status.mjs`,
   `document-status.mjs`, `functional-ui-status.mjs`), `scripts/kit/lane.mjs` (withdrawn) (`KRITIEK` gone), `scripts/kit/agent-merge.mjs` (withdrawn)
   (`leesMergeConfig`, `leesAgentMerge`, `agentMergeFouten`), `scripts/kit/pr-merge.mjs`, `scripts/kit/diff-guard.mjs` (withdrawn)
-  (`leesConfig`), `scripts/kit/check-docs.mjs` (How it works 6), `scripts/kit/feiten.mjs` (`pad <pad>`),
+  (`leesConfig`), `scripts/kit/check-docs.mjs` (How it works 6), `scripts/kit/facts.mjs` (`pad <pad>`),
   `rails/hooks/lib/task-authority.mjs` (`readRegistry`). Removed since: `lane.mjs`, `agent-merge.mjs`,
   `diff-guard.mjs`, `check-document-status.mjs` and `functional-ui-status.mjs` (ADR 0089 point 5).
 - Config: `.claude/gates.json` (`paden`, `$comment`), `.claude/decisions.json`, comment in `.github/CODEOWNERS`.
@@ -183,17 +183,17 @@ n/a — no external service.
 
 ## Test plan
 
-- Unit: AC-1, AC-3, AC-4, AC-6 to AC-12 and AC-14 against `padtabel.mjs`, the readers, `check-docs` and `readRegistry`; AC-5 with the
+- Unit: AC-1, AC-3, AC-4, AC-6 to AC-12 and AC-14 against `path-table.mjs`, the readers, `check-docs` and `readRegistry`; AC-5 with the
   fake API of `test/scripts/pr-merge.test.ts` (`beoordeelMerge`) and `agentMerge` from `scripts/kit/diff-guard.mjs` (withdrawn) (that part
-  withdrawn with ADR 0089 point 5); AC-13 as a CLI test of `feiten.mjs`.
+  withdrawn with ADR 0089 point 5); AC-13 as a CLI test of `facts.mjs`.
 - Equivalence (AC-2): fixture `test/rails/fixtures/padtabel/` with the `gates.json` of 30cc352 and `OUDE_KRITIEK`; the test
   stays as a floor. The exact difference (only `docs/adr/**` stricter, for `kritiekPad`) is recorded once as evidence in
   the description of the build PR.
 - Negative evidence in the PR: a temporary commit that removes one `besluit-pr`, with the red AC-2 and AC-10 as a link.
 - **Safety net**: (1) consistency rules, floor, duplicate keys and the reader that fails closed take over the mirror rules;
   write access, agent merge behaviour per path and the old-shape message stay in check-docs (AC-8, AC-11); (2) evidence: AC-2, AC-6
-  and the existing tests with the same expected outcomes green (OV-1); (3) metrics before and after: `pnpm leespad` and
-  `pnpm meting --trend`, outcome in the PR; (4) fallback: one path looser than at 30cc352 ⇒ revert of the build PR, the owner
+  and the existing tests with the same expected outcomes green (OV-1); (3) metrics before and after: `pnpm reading-path` and
+  `pnpm metrics --trend`, outcome in the PR; (4) fallback: one path looser than at 30cc352 ⇒ revert of the build PR, the owner
   decides (ADR 0079 point 9).
 
 ## Open questions

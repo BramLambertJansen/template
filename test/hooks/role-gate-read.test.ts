@@ -12,10 +12,10 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide as gate, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide as gate, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { onlyReplacedIssue, withoutReplacedIssue } from '../support/replaced-issue.ts';
-import { recipeRows } from '../../scripts/kit/recepten.mjs';
+import { recipeRows } from '../../scripts/kit/recipes.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // docs/specs/rolhek-lezen.md: the reviewer reads with a small list of commands and options (AC-1, AC-3, AC-4); `git diff
@@ -79,34 +79,34 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     'gh issue view 5 --json -x',
     // github-route/AC-16 (R-TEST-02): `gh run` and `gh pr` reads are refused for every role (asserted in
     // role-gate-github-route-replaced.test.ts). Cases below that test option parsing use `gh issue` or `gh api`.
-    // pnpm leespad: flag --json, with value --ref
-    'pnpm leespad',
-    'pnpm leespad --json',
-    'pnpm leespad --ref origin/main',
-    'pnpm leespad --json --ref origin/main',
-    // pnpm meting: flags --json --pr-tabel --trend --help, with value --branch --sessie (--schaduw is gone: spec schaduwmodus-weg)
-    'pnpm meting',
-    'pnpm meting --json',
-    'pnpm meting --pr-tabel',
-    'pnpm meting --trend',
-    'pnpm meting --help',
-    'pnpm meting --branch feat/x',
-    'pnpm meting --sessie abc-123',
-    'pnpm meting --json --branch claude/rolhek-lezen --sessie s_01:x',
+    // pnpm reading-path: flag --json, with value --ref
+    'pnpm reading-path',
+    'pnpm reading-path --json',
+    'pnpm reading-path --ref origin/main',
+    'pnpm reading-path --json --ref origin/main',
+    // pnpm metrics: flags --json --pr-tabel --trend --help, with value --branch --sessie (--schaduw is gone: spec schaduwmodus-weg)
+    'pnpm metrics',
+    'pnpm metrics --json',
+    'pnpm metrics --pr-tabel',
+    'pnpm metrics --trend',
+    'pnpm metrics --help',
+    'pnpm metrics --branch feat/x',
+    'pnpm metrics --sessie abc-123',
+    'pnpm metrics --json --branch claude/rolhek-lezen --sessie s_01:x',
   ])('allowed: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 
   // CHANGED (spec schaduwmodus-weg, owner approval 2026-12-20): schaduwmodus/AC-20 allowed --schaduw; shadow mode is gone,
   // so the read form no longer holds the flag.
-  test('schaduwmodus-weg/AC-6: the reviewer may no longer run pnpm meting --schaduw; pnpm meting --json stays allowed', () => {
+  test('schaduwmodus-weg/AC-6: the reviewer may no longer run pnpm metrics --schaduw; pnpm metrics --json stays allowed', () => {
     for (const command of [
-      'pnpm meting --schaduw',
-      'pnpm meting --schaduw --json',
-      'pnpm meting --schaduw --branch feat/x',
+      'pnpm metrics --schaduw',
+      'pnpm metrics --schaduw --json',
+      'pnpm metrics --schaduw --branch feat/x',
     ])
       expect(verdict(command, REVIEWER), command).toBe('deny');
-    expect(verdict('pnpm meting --json', REVIEWER)).toBe('allow');
+    expect(verdict('pnpm metrics --json', REVIEWER)).toBe('allow');
   });
 
   test('english-conversion-tools/AC-8: the reviewer may run pnpm check:language as a read form', () => {
@@ -195,13 +195,13 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
       command: 'gh issue list --search "$X"',
       base: 'gh issue list --search x',
     },
-    { name: 'leespad --ref=…', command: 'pnpm leespad --ref=main', base: 'pnpm leespad --ref main' },
-    { name: 'leespad unknown flag', command: 'pnpm leespad --write', base: 'pnpm leespad' },
-    { name: 'meting --branch=…', command: 'pnpm meting --branch=x', base: 'pnpm meting --branch x' },
-    { name: 'meting unknown flag', command: 'pnpm meting --write', base: 'pnpm meting' },
-    { name: 'meting cluster', command: 'pnpm meting -jh', base: 'pnpm meting --json' },
-    { name: 'pnpm option before the script', command: 'pnpm -s meting --json', base: 'pnpm meting --json' },
-    { name: 'pnpm run meting', command: 'pnpm run meting --json', base: 'pnpm meting --json' },
+    { name: 'leespad --ref=…', command: 'pnpm reading-path --ref=main', base: 'pnpm reading-path --ref main' },
+    { name: 'leespad unknown flag', command: 'pnpm reading-path --write', base: 'pnpm reading-path' },
+    { name: 'meting --branch=…', command: 'pnpm metrics --branch=x', base: 'pnpm metrics --branch x' },
+    { name: 'meting unknown flag', command: 'pnpm metrics --write', base: 'pnpm metrics' },
+    { name: 'meting cluster', command: 'pnpm metrics -jh', base: 'pnpm metrics --json' },
+    { name: 'pnpm option before the script', command: 'pnpm -s meting --json', base: 'pnpm metrics --json' },
+    { name: 'pnpm run metrics', command: 'pnpm run metrics --json', base: 'pnpm metrics --json' },
     // git ls-files is flagless
     { name: 'ls-files -o', command: 'git ls-files -o', base: 'git ls-files' },
     { name: 'ls-files --others', command: 'git ls-files --others', base: 'git ls-files' },
@@ -212,16 +212,16 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { name: 'ls-files -nOvim', command: 'git ls-files -nOvim', base: 'git ls-files' },
     { name: 'git option before ls-files', command: 'git -C /tmp ls-files', base: 'git ls-files' },
     // values with characters with which the shell of pnpm can run something
-    { name: 'value with $', command: "pnpm meting --branch '$(touch x)'", base: 'pnpm meting --branch x' },
-    { name: 'value with backtick', command: "pnpm meting --sessie '`id`'", base: 'pnpm meting --sessie x' },
-    { name: 'value with ;', command: "pnpm meting --branch 'a;touch x'", base: 'pnpm meting --branch x' },
-    { name: 'value with space', command: "pnpm leespad --ref 'a b'", base: 'pnpm leespad --ref x' },
+    { name: 'value with $', command: "pnpm metrics --branch '$(touch x)'", base: 'pnpm metrics --branch x' },
+    { name: 'value with backtick', command: "pnpm metrics --sessie '`id`'", base: 'pnpm metrics --sessie x' },
+    { name: 'value with ;', command: "pnpm metrics --branch 'a;touch x'", base: 'pnpm metrics --branch x' },
+    { name: 'value with space', command: "pnpm reading-path --ref 'a b'", base: 'pnpm reading-path --ref x' },
     {
       name: 'value with single quote',
-      command: `pnpm meting --sessie "a'b"`,
-      base: 'pnpm meting --sessie x',
+      command: `pnpm metrics --sessie "a'b"`,
+      base: 'pnpm metrics --sessie x',
     },
-    { name: 'value with double quote', command: `pnpm leespad --ref 'a"b'`, base: 'pnpm leespad --ref x' },
+    { name: 'value with double quote', command: `pnpm reading-path --ref 'a"b'`, base: 'pnpm reading-path --ref x' },
     { name: 'gh value with space', command: "gh issue list --label 'a b'", base: 'gh issue list --label x' },
     { name: 'gh value with $', command: "gh issue view 1 --jq '$x'", base: 'gh issue view 1 --jq .x' },
     // a second command or a redirection
@@ -256,7 +256,7 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { command: '/usr/bin/env gh issue view 5', base: 'gh issue view 5' },
     { command: './env git ls-files', base: 'git ls-files' },
     { command: 'gh issue view $N', base: 'gh issue view 5' },
-    { command: 'pnpm meting --branch $B', base: 'pnpm meting --branch x' },
+    { command: 'pnpm metrics --branch $B', base: 'pnpm metrics --branch x' },
   ])('path wrapper or expanded argument: $command → deny', ({ command, base }) => {
     expect(verdict(base, REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
@@ -350,9 +350,9 @@ describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () =>
   test.each([
     { command: 'gh issue view 5 --web', options: ['--comments', '--json', '--jq'] },
     { command: 'gh issue list --web', options: ['--label', '--state', '--limit', '--json', '--jq'] },
-    { command: 'pnpm leespad --write', options: ['--json', '--ref'] },
+    { command: 'pnpm reading-path --write', options: ['--json', '--ref'] },
     {
-      command: 'pnpm meting --write',
+      command: 'pnpm metrics --write',
       options: ['--json', '--pr-tabel', '--trend', '--help', '--branch', '--sessie'], // CHANGED: no --schaduw (spec schaduwmodus-weg)
     },
   ])('$command: the refusal names the allowed options', ({ command, options }) => {
@@ -367,9 +367,9 @@ describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () =>
     'git log --oneline -5',
     'git show HEAD',
     'git status --short',
-    'node scripts/kit/feiten.mjs gates specs fase',
-    // leesbudget/AC-9: reviewer.md prescribes `feiten.mjs hoofdstuk`, ADR 0064 point 2.
-    'node scripts/kit/feiten.mjs hoofdstuk 9',
+    'node scripts/kit/facts.mjs gates specs fase',
+    // leesbudget/AC-9: reviewer.md prescribes `facts.mjs hoofdstuk`, ADR 0064 point 2.
+    'node scripts/kit/facts.mjs hoofdstuk 9',
   ])('stays allowed for the reviewer: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
@@ -385,9 +385,9 @@ describe('rolhek-lezen/AC-4: no variable before a command of the reviewer', () =
     'gh issue view 5',
     'gh issue list',
     'gh api "repos/{owner}/{repo}/pulls/1"',
-    'pnpm leespad',
-    'pnpm meting --json',
-    'node scripts/kit/feiten.mjs fase',
+    'pnpm reading-path',
+    'pnpm metrics --json',
+    'node scripts/kit/facts.mjs fase',
   ];
   const VARIABLES = ['METING_GH=/tmp/x', 'GIT_EXTERNAL_DIFF=/tmp/x', 'NODE_OPTIONS=--require=/tmp/x.js'];
   const CASES = BASE.flatMap((base) =>
@@ -895,7 +895,7 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
   }
 
   beforeEach(() => {
-    Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+    Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
   });
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -1406,7 +1406,7 @@ describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing st
 
 // rolhek-lezen/AC-21: the reviewer reads PR and CI data with `gh api` (GET, a fixed list of endpoints of its own
 // repository, only `--paginate` and `--jq <filter>`). The endpoint is quoted as a whole (without quotes `gh api` gave
-// HTTP 401 in the cloud). The read recipes come from docs/operations/recepten.md via scripts/kit/recepten.mjs, not
+// HTTP 401 in the cloud). The read recipes come from docs/operations/recepten.md via scripts/kit/recipes.mjs, not
 // retyped.
 describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for the reviewer', () => {
   const REPO = 'repos/{owner}/{repo}';

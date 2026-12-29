@@ -32,4 +32,4 @@ pre-push:
         GATE_PUSH_REFS: "1"
     # Only a warning; `|| true` so that even a missing script never blocks the push.
     - name: main-achterstand
-      run: node scripts/kit/main-achterstand.mjs || true
+      run: node scripts/kit/behind-main.mjs || true

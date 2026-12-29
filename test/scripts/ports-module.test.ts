@@ -5,13 +5,13 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
 
-// Repo split, decoupling step (split inventory §4 step 1): scripts/dev.mjs (starter) takes the definition of a free port from scripts/poorten.mjs, not from
-// scripts/kit/nieuwe-app.mjs (factory). nieuwe-app.mjs runs on its own in ~/setup before the clone and imports only
+// Repo split, decoupling step (split inventory §4 step 1): scripts/dev.mjs (starter) takes the definition of a free port from scripts/ports.mjs, not from
+// scripts/kit/new-app.mjs (factory). new-app.mjs runs on its own in ~/setup before the clone and imports only
 // `node:` modules (nieuwe-app-script/AC-1), so it keeps its own copy; this test keeps the two copies equal, so there is
 // still one definition of a free port.
 const REPO = path.join(import.meta.dirname, '../..');
-const PORTS = path.join(REPO, 'scripts/poorten.mjs');
-const NEW_APP = path.join(REPO, 'scripts/kit/nieuwe-app.mjs');
+const PORTS = path.join(REPO, 'scripts/ports.mjs');
+const NEW_APP = path.join(REPO, 'scripts/kit/new-app.mjs');
 
 type Module = {
   DEFAULT_PORTS: Record<string, number>;
@@ -31,16 +31,16 @@ function source(text: string, name: string): string {
 }
 
 describe('repo split step 1: the ports helpers for dev.mjs', () => {
-  test('scripts/poorten.mjs exists and imports only node: modules', () => {
+  test('scripts/ports.mjs exists and imports only node: modules', () => {
     expect(existsSync(PORTS)).toBe(true);
     const text = readFileSync(PORTS, 'utf8');
     for (const [, spec] of text.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)) expect(spec).toMatch(/^node:/);
   });
 
-  test('dev.mjs imports the ports helpers from ./poorten.mjs and nothing from nieuwe-app.mjs', () => {
+  test('dev.mjs imports the ports helpers from ./ports.mjs and nothing from new-app.mjs', () => {
     const dev = readFileSync(path.join(REPO, 'scripts/dev.mjs'), 'utf8');
     expect(dev).toMatch(/from '\.\/poorten\.mjs'/);
-    expectAbsent(dev, /nieuwe-app\.mjs'/, { recognizes: ["import { isFree } from './kit/nieuwe-app.mjs';"] });
+    expectAbsent(dev, /nieuwe-app\.mjs'/, { recognizes: ["import { isFree } from './kit/new-app.mjs';"] });
   });
 
   test('the default ports are the same in both copies', async () => {

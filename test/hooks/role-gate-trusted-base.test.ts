@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // The hooks read their authority (decisions, autoRunner, gateMarker) from the local ref origin/main (ADR 0046). That
 // ref and the remote it comes from may change only through `git fetch`, never through an agent with its own commit.

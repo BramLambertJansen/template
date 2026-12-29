@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { availableParallelism } from 'node:os';
-import { littleMemory } from './scripts/kit/geheugen.mjs';
+import { littleMemory } from './scripts/kit/memory.mjs';
 
 // E2E always runs against the real local stack, never with a mocked API. Locally the owner starts it with
 // `pnpm dev`; in the runner of `pnpm ui:check` (ADR 0044) Playwright starts the API and Vite itself.
@@ -9,10 +9,10 @@ const webPort = process.env['WEB_PORT'] ?? '5173';
 const baseURL = process.env['APP_ORIGIN'] ?? `http://localhost:${webPort}`;
 const inRunner = process.env['RUNNER'] === '1';
 const outputDir = process.env['RUNNER_OUTPUT_DIR'];
-// A shard of the e2e suite in CI (ADR 0076 point 4): `UI_DEEL=1/2` or `2/2`; empty or absent runs everything.
-const uiPart = process.env['UI_DEEL'] ?? '';
+// A shard of the e2e suite in CI (ADR 0076 point 4): `UI_SHARD=1/2` or `2/2`; empty or absent runs everything.
+const uiPart = process.env['UI_SHARD'] ?? '';
 const shard = /^([12])\/2$/.exec(uiPart)?.[1];
-if (uiPart !== '' && shard === undefined) throw new Error(`UI_DEEL must be 1/2 or 2/2, not ${uiPart}`);
+if (uiPart !== '' && shard === undefined) throw new Error(`UI_SHARD must be 1/2 or 2/2, not ${uiPart}`);
 
 export default defineConfig({
   testDir: 'e2e',

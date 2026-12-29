@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { integrationDirs, integrationFormErrors } from '../../scripts/kit/check-koppelingsvorm.mjs';
+import { integrationDirs, integrationFormErrors } from '../../scripts/kit/check-integration-form.mjs';
 import { integrations } from '../../src/api/integrations/index.ts';
 
 // Spec koppelingsvorm, AC-1 to AC-4: the check on the fixed shape per integration. The fixture directories are in a

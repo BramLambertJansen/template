@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 const CARD = 'docs/operations/recepten.md';
 const REPLACED =
@@ -24,10 +24,10 @@ const ALLOWED: readonly (readonly [file: string, part: string])[] = [
   [CARD, 'Open a PR when the branch changes `scripts/`'],
   [CARD, 'the GitHub MCP issue tools) and names the row to'],
   [CARD, 'gh pr create --repo <owner>/<repo> --head <branch> --base main'],
-  ['rails/hooks/lib/rolhek-lezers.mjs', '(`gh pr view <url>` reads another repo)'],
+  ['rails/hooks/lib/role-gate-readers.mjs', '(`gh pr view <url>` reads another repo)'],
   // A pattern table for issue references, not a `gh` argument list.
-  ['scripts/kit/leerpunt-check.mjs', "['pr', /^#("],
-  ['scripts/kit/meting-trend.mjs', 'Via REST (`gh api`), not `gh pr list`'],
+  ['scripts/kit/lesson-check.mjs', "['pr', /^#("],
+  ['scripts/kit/metrics-trend.mjs', 'Via REST (`gh api`), not `gh pr list`'],
 ];
 
 const files = execFileSync(
@@ -53,7 +53,7 @@ const files = execFileSync(
   { encoding: 'utf8' },
 )
   .split('\n')
-  .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
+  .filter((file) => file !== '' && file !== 'rails/hooks/lib/role-gate.mjs');
 
 const read = (file: string): string => readFileSync(file, 'utf8');
 const agentTexts = files.filter((file) => /^\.claude\/(?:agents\/|skills\/|repo\.md$)/.test(file));

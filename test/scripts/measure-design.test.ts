@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 
-// Spec ontwerp-overnemen, part 5a: the pure functions of `scripts/kit/ontwerp-meten.mjs` (AC-6 to AC-9). The module is
+// Spec ontwerp-overnemen, part 5a: the pure functions of `scripts/kit/measure-design.mjs` (AC-6 to AC-9). The module is
 // only loaded in the test, so a missing export fails on an assertion.
 //
 // Contract this test pins (a proposal to the developer, within what the spec names):
@@ -24,9 +24,9 @@ import { afterAll, describe, expect, test } from 'vitest';
 //     headers.location (relative to the current step), never calls fetch for a target that requestPermitted refuses,
 //     and stops after at most 20 calls of fetch (then permitted: false)
 //   toOklch: also oklab() and oklch() with alpha; an unknown modern format (color(), lab()) stays the raw value
-const MODULE = ['../../scripts/kit', 'ontwerp-meten.mjs'].join('/');
+const MODULE = ['../../scripts/kit', 'measure-design.mjs'].join('/');
 
-const USAGE = 'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
+const USAGE = 'Usage: node scripts/kit/measure-design.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
 const INVALID_NAME = "Invalid --naam: only lower case letters, digits and '-'.";
 const ONLY_HTML = 'Only a local .html file or an https URL.';
 // CHANGED (spec build-skills, PR 4): the message names the skill by its new name.
@@ -37,7 +37,7 @@ const notIgnored = (map: string) =>
 
 async function call(name: string, ...args: unknown[]): Promise<unknown> {
   const loaded: unknown = await import(/* @vite-ignore */ MODULE).catch(() => null);
-  expect(loaded, 'scripts/kit/ontwerp-meten.mjs loads').not.toBeNull();
+  expect(loaded, 'scripts/kit/measure-design.mjs loads').not.toBeNull();
   const fn: unknown = typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, name) : undefined;
   expect(typeof fn, `${name} is an exported function`).toBe('function');
   if (typeof fn !== 'function') throw new Error(`${name} is missing`);

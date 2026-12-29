@@ -8,7 +8,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // Spec minimum-route/AC-11: `## Route` of the review package, in real temporary repositories with the real path table
 // and floor list.
 const ROOT = path.join(import.meta.dirname, '../..');
-const SCRIPT = path.join(ROOT, 'scripts/kit/reviewpakket.mjs');
+const SCRIPT = path.join(ROOT, 'scripts/kit/review-package.mjs');
 const dirs: string[] = [];
 
 const NOT_IN_A_PATH =

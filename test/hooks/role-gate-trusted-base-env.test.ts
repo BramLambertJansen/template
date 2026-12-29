@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // PR 3 (plan alright-ga-hier-een-bright-dahl): the trusted base origin/main may not be moved via git environment
 // variables or a fetch with destination origin/main either. Addition to role-gate-trusted-base.test.ts.

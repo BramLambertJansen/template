@@ -28,21 +28,21 @@ import { GIT_ENV } from '../support/git-env.ts';
 // protected paths are writable, so the tests check that the script does not touch them. The module is loaded
 // dynamically, so a missing export is a failing assertion and not an import error.
 const REPO = path.join(import.meta.dirname, '../..');
-const SCRIPT = path.join(REPO, 'scripts/kit/bijhalen.mjs');
-const MODULE = '../../scripts/kit/bijhalen.mjs';
+const SCRIPT = path.join(REPO, 'scripts/kit/sync.mjs');
+const MODULE = '../../scripts/kit/sync.mjs';
 // A missing module becomes null, so every test fails on an assertion and not on loading.
 const mod: unknown = await import(MODULE).catch((): unknown => null);
 
-const USAGE = 'Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
+const USAGE = 'Usage: node scripts/kit/sync.mjs main | volg <ref> | terug';
 const SKILL = '.claude/skills/s/SKILL.md';
 const MESSAGE = {
   dirty: '✗ bijhalen refused: worktree or index has changes; commit or restore them first',
   runningMerge:
-    '✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug',
+    '✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs terug',
   losseHead: '✗ bijhalen refused: HEAD is not on a branch',
   geenCommit: (ref: string) => `✗ bijhalen refused: ${ref} is no commit`,
-  geenOpvolger: (ref: string) => `✗ bijhalen refused: ${ref} is no descendant of HEAD; use bijhalen.mjs main`,
-  achterloop: '✗ bijhalen refused: HEAD is only behind origin/main; use bijhalen.mjs volg origin/main',
+  geenOpvolger: (ref: string) => `✗ bijhalen refused: ${ref} is no descendant of HEAD; use sync.mjs main`,
+  achterloop: '✗ bijhalen refused: HEAD is only behind origin/main; use sync.mjs volg origin/main',
   untracked: '✗ bijhalen refused: untracked files would be overwritten:',
   geenMerge: '✗ bijhalen refused: no merge in progress; nothing to restore',
   changed: '✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:',
@@ -440,7 +440,7 @@ function refuses(fix: Fix, args: string[], message: string): string {
   return r.out;
 }
 
-// State after AC-4: `bijhalen.mjs main` has succeeded (the assertion on the exit code is here).
+// State after AC-4: `sync.mjs main` has succeeded (the assertion on the exit code is here).
 function afterMain() {
   const fix = fixScen(OWN, EDIT);
   const headFor = gitOutput(fix.dir, 'rev-parse', 'HEAD');

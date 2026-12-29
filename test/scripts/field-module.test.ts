@@ -1,8 +1,8 @@
-// Red tests for open point D (#1316), part 3: ONE shared `field(waarde, sleutel)` in scripts/kit/veld.mjs.
+// Red tests for open point D (#1316), part 3: ONE shared `field(waarde, sleutel)` in scripts/kit/field.mjs.
 // Own enumerable entry by key; a non-object or null gives undefined; an inherited key gives undefined (Object.entries).
-// The scripts import it; leerpunt.mjs may re-export it, and that re-export must keep working. check-toolchain.mjs and
-// dependency-achterstand.mjs import it directly, so they do not depend on the lesson loop (repo split, step 1).
-// The hooks loader unpacks only rails/hooks/, so nothing under rails/hooks may import scripts/kit/veld.mjs.
+// The scripts import it; lesson.mjs may re-export it, and that re-export must keep working. check-toolchain.mjs and
+// dependency-backlog.mjs import it directly, so they do not depend on the lesson loop (repo split, step 1).
+// The hooks loader unpacks only rails/hooks/, so nothing under rails/hooks may import scripts/kit/field.mjs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,7 +11,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 const REPO = path.join(import.meta.dirname, '../..');
-const MODULE = path.join(REPO, 'scripts/kit/veld.mjs');
+const MODULE = path.join(REPO, 'scripts/kit/field.mjs');
 const SCRIPTS = [
   'check-docs',
   'check-toolchain',
@@ -30,10 +30,10 @@ const SCRIPTS = [
 type Field = (value: unknown, key: string) => unknown;
 
 async function load(): Promise<Field> {
-  expect(existsSync(MODULE), 'scripts/kit/veld.mjs exists').toBe(true);
+  expect(existsSync(MODULE), 'scripts/kit/field.mjs exists').toBe(true);
   const mod: unknown = await import(pathToFileURL(MODULE).href);
-  const loaded = unsafeCast<{ fieldOf: Field }>(mod, 'veld.mjs exports fieldOf');
-  expect(typeof loaded.fieldOf, 'veld.mjs exports a function fieldOf').toBe('function');
+  const loaded = unsafeCast<{ fieldOf: Field }>(mod, 'field.mjs exports fieldOf');
+  expect(typeof loaded.fieldOf, 'field.mjs exports a function fieldOf').toBe('function');
   return loaded.fieldOf;
 }
 
@@ -87,10 +87,10 @@ describe('open point D #1316: shared fieldOf() behavior', () => {
     ]);
   });
 
-  test('leerpunt.mjs still exports fieldOf, and it behaves the same', async () => {
+  test('lesson.mjs still exports fieldOf, and it behaves the same', async () => {
     const shared = await load();
-    const mod: unknown = await import(pathToFileURL(path.join(REPO, 'scripts/kit/leerpunt.mjs')).href);
-    const exported = unsafeCast<{ fieldOf: Field }>(mod, 'leerpunt.mjs exports fieldOf');
+    const mod: unknown = await import(pathToFileURL(path.join(REPO, 'scripts/kit/lesson.mjs')).href);
+    const exported = unsafeCast<{ fieldOf: Field }>(mod, 'lesson.mjs exports fieldOf');
     expect(exported.fieldOf({ a: 1 }, 'a')).toBe(1);
     expect(exported.fieldOf({}, 'toString')).toBeUndefined();
     expect(exported.fieldOf, 'one shared definition, re-exported').toBe(shared);
@@ -103,25 +103,25 @@ describe('open point D #1316: no script defines its own fieldOf (structure)', ()
     expectAbsent(source, /function\s+fieldOf\s*\(/, {
       recognizes: ['function fieldOf(waarde, sleutel) {', 'export function fieldOf('],
     });
-    expect(source, `${file} refers to ./veld.mjs`).toMatch(/from\s+'\.\/veld\.mjs'/);
+    expect(source, `${file} refers to ./field.mjs`).toMatch(/from\s+'\.\/veld\.mjs'/);
   });
 
-  // nieuwe-app.mjs is the one exception: it runs alone in ~/setup before the clone and imports only `node:` modules
+  // new-app.mjs is the one exception: it runs alone in ~/setup before the clone and imports only `node:` modules
   // (nieuwe-app-script/AC-1), so it keeps its own copy and must not import the shared module.
-  test('nieuwe-app.mjs keeps its own fieldOf and does not import the shared module', () => {
-    const source = readFileSync(path.join(REPO, 'scripts/kit/nieuwe-app.mjs'), 'utf8');
+  test('new-app.mjs keeps its own fieldOf and does not import the shared module', () => {
+    const source = readFileSync(path.join(REPO, 'scripts/kit/new-app.mjs'), 'utf8');
     expect(source).toMatch(/function\s+fieldOf\s*\(/);
-    expectAbsent(source, /from\s+'\.\/veld\.mjs'/, { recognizes: ["import { fieldOf } from './veld.mjs';"] });
+    expectAbsent(source, /from\s+'\.\/veld\.mjs'/, { recognizes: ["import { fieldOf } from './field.mjs';"] });
   });
 
-  test('no script under scripts/kit defines its own fieldOf, except nieuwe-app.mjs', () => {
+  test('no script under scripts/kit defines its own fieldOf, except new-app.mjs', () => {
     const own = readdirSync(path.join(REPO, 'scripts/kit'))
-      .filter((name) => name.endsWith('.mjs') && name !== 'veld.mjs' && name !== 'nieuwe-app.mjs')
+      .filter((name) => name.endsWith('.mjs') && name !== 'field.mjs' && name !== 'new-app.mjs')
       .filter((name) => /function\s+fieldOf\s*\(/.test(readFileSync(path.join(REPO, 'scripts/kit', name), 'utf8')));
     expect(own).toStrictEqual([]);
   });
 
-  test('rails/hooks does not import scripts/kit/veld.mjs (the hooks loader unpacks only rails/hooks/)', () => {
+  test('rails/hooks does not import scripts/kit/field.mjs (the hooks loader unpacks only rails/hooks/)', () => {
     const files: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of readdirSync(path.join(REPO, dir), { withFileTypes: true })) {

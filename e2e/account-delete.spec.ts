@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
-import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { axeAtBothWidths, signIn } from './support/own-account.ts';
 import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';

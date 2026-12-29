@@ -47,11 +47,11 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 
 - `scripts/kit/check-app-init.mjs` (withdrawn): `draaiProef(bron, scripts, opties)` with `isTemplate()`, `initialiseer()` and cleanup in `finally`.
 - `scripts/kit/check-new-resource.mjs`: `genereer(root)` (phase 1 and 2 of the generator, setting gate changes).
-- `scripts/kit/proef-kopie.mjs`: `kopie()`, `script()`, `bijSignaal()`, `ruimOp()`; only `CHECKNAMEN` and the fallback name in `ruimOp()` follow the single prefix.
+- `scripts/kit/trial-copy-core.mjs`: `kopie()`, `script()`, `bijSignaal()`, `ruimOp()`; only `CHECKNAMEN` and the fallback name in `ruimOp()` follow the single prefix.
 
 ## Reuse and UX
 
-- Reused: `scripts/kit/app-init.mjs` (withdrawn) and `scripts/kit/new-resource.mjs` as CLI, `snelleGates()`, the module `proef-kopie.mjs`.
+- Reused: `scripts/kit/app-init.mjs` (withdrawn) and `scripts/kit/new-resource.mjs` as CLI, `snelleGates()`, the module `trial-copy-core.mjs`.
 - All visible text verbatim:
   - succeeded in the template: `check:new-resource: time-entries passes gate:fast after app:init`
   - succeeded in an app: `check:new-resource: time-entries passes gate:fast`
@@ -65,7 +65,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 
 ### Operation (binding)
 
-1. **Copy.** One copy through `kopie(bron, 'new-resource-')` from `scripts/kit/proef-kopie.mjs`: a folder through
+1. **Copy.** One copy through `kopie(bron, 'new-resource-')` from `scripts/kit/trial-copy-core.mjs`: a folder through
    `mkdtempSync(path.join(os.tmpdir(), 'new-resource-'))` (respects `TMPDIR`) with the files from
    `git ls-files -z --cached --others --exclude-standard` of the source, a symlink to `node_modules` of the source, and
    in it `git init -b main` with commit `basis` (the state of the source) and `refs/remotes/template/main` on that commit.
@@ -77,7 +77,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 3. **Generator.** Then `genereer()` runs (phase 1, spec set to approved, phase 2, gate changes) in the same copy.
 4. **Suite.** Then each script from `snelleGates()` once through `script()`. The first red gate stops the check.
 5. **Next generator.** A new generator gets a step between 3 and 4, no job of its own and no suite of its own (ADR 0073 point 4).
-6. **Shape.** `scripts/kit/draai-proef.mjs` (in build PR 1 still `check-app-init.mjs`) exports `draaiProef(bron, scripts, { bewaar, genereer })`, with `genereer`
+6. **Shape.** `scripts/kit/run-trial.mjs` (in build PR 1 still `check-app-init.mjs`) exports `draaiProef(bron, scripts, { bewaar, genereer })`, with `genereer`
    as the generator step (`(root) => Promise<void>`), so that a fixture runs without a real generator. `check-new-resource.mjs`
    calls it with the real `genereer()`.
 7. **Transition in two build PRs.** `pnpm pr:verify` and `pnpm pr:merge` read `requiredChecks` from `main`. That is why
@@ -108,7 +108,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 - **een-proefkopie/AC-10** (build PR 2): Given `.github/workflows/ci.yml`, then there is no job `check:app-init` any more. The job `check:new-resource` runs on `pull_request` and push to `main`, without `if:` and without a `paths` filter, and runs `pnpm check:new-resource`. `package.json` has no script `check:app-init`. Test: `test/scripts/one-trial-copy.test.ts`
 - **een-proefkopie/AC-11** — Withdrawn by ADR 0133 (old-app-route-removed/AC-2). Was: Given a fixture with a fast script that calls `planAppInit` without a guard, when the check runs, then it fails (exit code ≠ 0); the same script in the source without init succeeds. Test: `test/scripts/check-app-init.test.ts` (withdrawn)
 - **een-proefkopie/AC-12** — Withdrawn by ADR 0133 (no `app:init` in the trial). Was: Given the copy after step 2, then `package.json` is named `proef-app`, `.claude/gates.json` contains no `onderhoud`, `@proef-eigenaar` is in `.github/CODEOWNERS`, `origin/main` points to the rename commit and `template/main` to `basis`. Test: `test/scripts/check-app-init.test.ts` (withdrawn)
-- **een-proefkopie/AC-13**: Given `scripts/kit/proef-kopie.mjs`, then `scripts/kit/draai-proef.mjs` imports `script()` and `bijSignaal()` from it, `scripts/kit/check-new-resource.mjs` uses `draaiProef` from `draai-proef.mjs`, and neither of them defines `script()` itself; importing `proef-kopie.mjs` or `draai-proef.mjs` starts no process and creates no folder. Test: `test/scripts/trial-copy-core.test.ts`, `test/scripts/one-trial-copy.test.ts`
+- **een-proefkopie/AC-13**: Given `scripts/kit/trial-copy-core.mjs`, then `scripts/kit/run-trial.mjs` imports `script()` and `bijSignaal()` from it, `scripts/kit/check-new-resource.mjs` uses `draaiProef` from `run-trial.mjs`, and neither of them defines `script()` itself; importing `trial-copy-core.mjs` or `run-trial.mjs` starts no process and creates no folder. Test: `test/scripts/trial-copy-core.test.ts`, `test/scripts/one-trial-copy.test.ts`
 
 ## Edge cases
 
@@ -124,7 +124,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 
 ## Also affects
 
-- Build PR 1: `scripts/kit/check-new-resource.mjs` (init step in the template, messages), `scripts/kit/check-app-init.mjs` (`draaiProef` with `genereer`), `scripts/kit/proef-kopie.mjs` (`CHECKNAMEN`, fallback name), `.claude/decisions.json` and `scripts/github-ruleset.sh` (`check:app-init` removed), `docs/nieuwe-app.md` (two enumerations, plus the step "draai de ruleset opnieuw als een template-update een verplichte check schrapt"), `.github/workflows/ci.yml` (comment in line 1 and at the job `new-resource`).
+- Build PR 1: `scripts/kit/check-new-resource.mjs` (init step in the template, messages), `scripts/kit/check-app-init.mjs` (`draaiProef` with `genereer`), `scripts/kit/trial-copy-core.mjs` (`CHECKNAMEN`, fallback name), `.claude/decisions.json` and `scripts/github-ruleset.sh` (`check:app-init` removed), `docs/nieuwe-app.md` (two enumerations, plus the step "draai de ruleset opnieuw als een template-update een verplichte check schrapt"), `.github/workflows/ci.yml` (comment in line 1 and at the job `new-resource`).
 - Build PR 2: job `app-init` out of `ci.yml`, script `check:app-init` out of `package.json`, the CLI entry of `check-app-init.mjs`.
 - Tests (existing ones changed because this spec changes the behaviour, with the reason in the PR): `test/scripts/check-app-init.test.ts` (withdrawn) (messages; the criteria on job and required check become AC-9 and AC-10 here), `test/scripts/trial-base-fixture.ts` (`CHECK`), `test/scripts/github-ruleset.test.ts`, `test/scripts/trial-copy-core.test.ts` (one prefix). If `check-app-init.test.ts` is renamed, its key in `eslint-suppressions.json` moves along (same count).
 - Revision marking (R-CI-05): ADR 0047 point 9, and in spec app-init-proef step 0, 1, 3 and 7, OV-4 and OV-5, and the criteria `app-init-proef/AC-1`, `-2`, `-5`, `-8`, `-12`, `-13`, `-15`, `-16` and `-17`. Spec app-init-proef was deleted afterwards (R-CI-06); its criteria that still apply are here as AC-2, AC-8 and AC-11 to AC-13.
@@ -139,7 +139,7 @@ n/a — no external service of the app; the trial runs in a temporary copy and t
 ## Test plan
 
 - Unit (fixture repo, seconds): AC-7 and AC-8 in `test/scripts/one-trial-copy.test.ts`, with the generator step as a parameter, so that the fixture needs no real generator.
-- AC-13: `test/scripts/trial-copy-core.test.ts` reads the imports of both scripts and imports `proef-kopie.mjs` without side effects; `test/scripts/one-trial-copy.test.ts` does that for `draai-proef.mjs`.
+- AC-13: `test/scripts/trial-copy-core.test.ts` reads the imports of both scripts and imports `trial-copy-core.mjs` without side effects; `test/scripts/one-trial-copy.test.ts` does that for `run-trial.mjs`.
 - AC-9 and AC-10: tests that read `ci.yml`, `package.json`, `decisions.json`, `github-ruleset.sh` and `nieuwe-app.md`.
 - AC-1: result of `pnpm check:new-resource` locally and the CI job on the PR SHA (`pnpm pr:verify`), with the measured duration of the job compared with run #460.
 - Negative evidence in the PR: a temporary commit with a test that requires `onderhoud`, with the red `check:new-resource` run as a link. Then revert it.

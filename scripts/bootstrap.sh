@@ -53,7 +53,7 @@ done_steps=1
 mise install
 done_steps=2
 # One installation path for pnpm (spec pnpm-sandbox-installatie): the module sets the store lock (ADR 0110) and the message.
-mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup
+mise exec -- node scripts/kit/pnpm-install.mjs --modus setup
 done_steps=3
 # lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds); the hooks come only from here.
 mise exec -- pnpm exec lefthook install

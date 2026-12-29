@@ -8,7 +8,7 @@ import { rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { mergedLines } from '../../scripts/kit/kit-merged.mjs';
 import { planUpdate, type Plan } from '../../scripts/kit/kit-plan.mjs';
 import { assemble } from '../../scripts/kit/starter-assemble.mjs';

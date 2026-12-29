@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// Spec ui-weergave-basis AC-16: `feiten.mjs componenten` names Avatar, Image and StatTile as public with their source
+// Spec ui-weergave-basis AC-16: `facts.mjs componenten` names Avatar, Image and StatTile as public with their source
 // and finite variants. The e2e tests the Componentenindex; this one tests the facts output itself.
 const ROOT = path.join(import.meta.dirname, '../..');
 
@@ -13,7 +13,7 @@ function componentLine(stdout: string, name: string): string {
 }
 
 test('ui-weergave-basis/AC-16: feiten componenten shows Avatar, Image and StatTile with variants', () => {
-  const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'componenten'], {
+  const result = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'componenten'], {
     cwd: ROOT,
     encoding: 'utf8',
   });

@@ -13,7 +13,7 @@ refuses (lessons #893, #679 and #807).
 
 ## Roles and who sees what
 
-- **Main session:** `node scripts/kit/feiten.mjs recepten` shows the card for its own runtime; `pnpm ratchet` (and thus
+- **Main session:** `node scripts/kit/facts.mjs recepten` shows the card for its own runtime; `pnpm ratchet` (and thus
   `gate:fast` and CI) reports a prescribed command that is refused.
 - **Subagents:** read the same card; the card says which read forms a subagent has. Their permissions do not change.
 - **Reviewer:** no longer has to check a prescribed command in a skill or agent file against the role gate by hand.
@@ -33,12 +33,12 @@ n/a — no external service; `gh api` is an existing tool of the agent.
 
 ## Copy the shape of
 
-- `scripts/kit/zonder-prompt.mjs` — a sub-check of `check-docs` in its own file, with `dekt` for a
+- `scripts/kit/without-prompt.mjs` — a sub-check of `check-docs` in its own file, with `dekt` for a
   permission pattern, code blocks and code spans from `scripts/kit/markdown.mjs`, and the sentence boundary `ZINSGRENS`.
 - `test/rails/check-docs-without-prompt.test.ts` — a temporary git repo per fixture, filtered on the key.
 - `test/hooks/role-gate-network-form.test.ts` — a ctx for `decide` without disk, with `netwerkvormen` from `.claude/settings.json`.
-- `scripts/kit/feiten.mjs` — a section in the section list that reads `--alle` (like `specs` and `fase`), with a place in
-  `VOLGORDE` from `scripts/kit/feiten-secties.mjs`.
+- `scripts/kit/facts.mjs` — a section in the section list that reads `--alle` (like `specs` and `fase`), with a place in
+  `VOLGORDE` from `scripts/kit/facts-sections.mjs`.
 
 ## Reuse and UX
 
@@ -57,7 +57,7 @@ the writing ones were not), in the card's Dutch form of that date:
 
 | Taak | Lokaal | Cloud |
 |---|---|---|
-| Feiten over de repo | `node scripts/kit/feiten.mjs <sectie>` | idem |
+| Feiten over de repo | `node scripts/kit/facts.mjs <sectie>` | idem |
 | Commit | `git commit -F <bestand>` | idem |
 | Push | `git push origin HEAD` | idem |
 | PR openen | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head de werkbranch, base `main`) |
@@ -97,15 +97,15 @@ Below the table:
 - `gh issue …` does not work in the cloud (GraphQL). The card uses `gh api`, which runs outside the sandbox locally and in the
   cloud; the `gh pr`, `gh run` and `gh repo view` forms it replaces are refused for every role (github-route/AC-16, 2026-12-23).
 - A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET), the reviewer with its
-  own read list (`rails/hooks/lib/rolhek.mjs`). Since rolhek-lezen/AC-21 the reviewer reads there with the `gh api` read recipes.
+  own read list (`rails/hooks/lib/role-gate.mjs`). Since rolhek-lezen/AC-21 the reviewer reads there with the `gh api` read recipes.
 - Syncing `main` fails in the sandbox if `main` changes something under `.claude/skills` or `.claude/agents` (#789); then follow
   "Branch switches in a sandbox" in `docs/operations/agent-doorloop.md`.
 
-### 2. `node scripts/kit/feiten.mjs recepten`
+### 2. `node scripts/kit/facts.mjs recepten`
 
-New file `scripts/kit/recepten.mjs` with two exports: `receptRijen(tekst)` reads the table (a row is
+New file `scripts/kit/recipes.mjs` with two exports: `receptRijen(tekst)` reads the table (a row is
 `{ taak, lokaal, cloud }`, with `idem` already replaced by the value of Lokaal) and `receptenSectie(tekst, { cloud, alle })` gives
-the result of a facts section. The section `recepten` is in the section list of `scripts/kit/feiten.mjs` (it reads
+the result of a facts section. The section `recepten` is in the section list of `scripts/kit/facts.mjs` (it reads
 `--alle`) and last in `VOLGORDE`; it reads
 `docs/operations/recepten.md` from the worktree, and `cloud` is `process.env.CLAUDE_CODE_REMOTE === 'true'`.
 
@@ -117,7 +117,7 @@ the result of a facts section. The section `recepten` is in the section list of 
 
 ### 3. The check: `docs:recept-rolhek`
 
-New file `scripts/kit/recept-rolhek.mjs` with one export `receptRolhekViolations(files, read)`, called from
+New file `scripts/kit/recipe-role-gate.mjs` with one export `receptRolhekViolations(files, read)`, called from
 `docsViolations` in `scripts/kit/check-docs.mjs`.
 
 1. **Files:** tracked `docs/operations/recepten.md` (the card), `.claude/skills/**/*.md` (until deliver/AC-19 only `SKILL.md`), `.claude/agents/*.md`,
@@ -134,12 +134,12 @@ New file `scripts/kit/recept-rolhek.mjs` with one export `receptRolhekViolations
    ("als de branch nog geen upstream heeft"). Also no message for a bare `pnpm <script>` if `pnpm <script> 1` is not
    refused (a reference to a kit script). A line in a code block has no exception.
 4. **Fill in:** every placeholder `<…>` becomes `1`.
-5. **Test:** `decide` from `rails/hooks/lib/rolhek.mjs` with payload `{ tool_name: 'Bash', tool_input: { command } }` (the
+5. **Test:** `decide` from `rails/hooks/lib/role-gate.mjs` with payload `{ tool_name: 'Bash', tool_input: { command } }` (the
    main session) and a ctx without disk: `root` and `cwd` `/repo`, `config` from the tracked `.claude/gates.json`, `read`
    returns `null`, `committed` and `isDir` return `false`, `branch` `feat/x`, `netwerkvormen` from `sandbox.excludedCommands`,
    `mergeTrusted`, `kitTrusted` (since spec `ci-log`) and `runnerTrusted` `true`; in an app also `.claude/gates.app.json` if it is tracked (second argument of
    `loadConfig`). A `deny` is a message; an `ask` is not. Only without a deny from the role gate: a rule `Bash(<patroon>)` from
-   `permissions.deny` that covers the filled-in command (`dekt` from `zonder-prompt.mjs`) is a message. So each
+   `permissions.deny` that covers the filled-in command (`dekt` from `without-prompt.mjs`) is a message. So each
    candidate has at most one message.
 6. **Endpoint:** a `gh api` command whose endpoint contains `{owner}` or `{repo}` and is not in quotes
    is a message, in the card and in the agent instructions (the same exceptions as step 3).
@@ -169,7 +169,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   `app:init` and the fixed upstream is dropped.
 - `AGENTS.md` (Working agreements, the rule about task-relevant facts), `docs/operations/agent-doorloop.md` ("Ordinary commits,
   pushes and PR creation in Claude Code") and `docs/ENVIRONMENT.md` ("Cloud: commit, push, PR en bewijs") refer to
-  `node scripts/kit/feiten.mjs recepten`; `docs/ENVIRONMENT.md` puts the endpoint in quotes.
+  `node scripts/kit/facts.mjs recepten`; `docs/ENVIRONMENT.md` puts the endpoint in quotes.
 
 ## Acceptance criteria
 
@@ -207,7 +207,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   `issues/<nr>/events` in Cleanup, `template.repository` and no longer `onderhoud.repository` in the final step, and every `gh api` endpoint with
   `{owner}` is in quotes. Test: `test/rails/deliver-skill-text.test.ts`
 - **agent-recepten/AC-9** — Given `permissions.deny` from `.claude/settings.json`, when each command below is checked against the
-  `Bash(…)` rules with `dekt` from `scripts/kit/zonder-prompt.mjs`, then each of these falls under a rule:
+  `Bash(…)` rules with `dekt` from `scripts/kit/without-prompt.mjs`, then each of these falls under a rule:
   `gh api -X PUT "repos/{owner}/{repo}/pulls/1/merge"`, `gh api -X POST "repos/{owner}/{repo}/merges" -f base=main`,
   `gh api -X POST "repos/{owner}/{repo}/merge-upstream" -f branch=main`, `gh api -X PUT "repos/{owner}/{repo}/pulls/1/ccr/auto_merge"`,
   `gh api graphql -f query='mutation{mergePullRequest(input:{})}'` and the same with `graphql` as the last word,
@@ -264,7 +264,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
 
 Unit tests with temporary git repos in `test/rails/check-docs-recipe-role-gate.test.ts`, pure functions in
 `test/scripts/facts-recipes.test.ts`, the existing skill test adjusted; `pnpm ratchet` and `pnpm gate:fast` green on the
-template. In the PR: `node scripts/kit/feiten.mjs recepten` with and without `CLAUDE_CODE_REMOTE=true`. Evidence for #893 in the
+template. In the PR: `node scripts/kit/facts.mjs recepten` with and without `CLAUDE_CODE_REMOTE=true`. Evidence for #893 in the
 section `## Leerpunt`: `test/rails/check-docs-recipe-role-gate.test.ts` (red on the base, because the sub-check is missing there).
 
 ## Open questions
@@ -282,5 +282,5 @@ section `## Leerpunt`: `test/rails/check-docs-recipe-role-gate.test.ts` (red on 
 - **OV-4** — The reviewer cannot read PR data in the cloud: its `gh pr` forms go via GraphQL and `gh api` is not on
   its read list. Recommendation: outside this PR; new lesson with the measurement. Followed up: lesson #898, rolhek-lezen/AC-21.
 - **OV-5** — The role gate's refusal for `git push origin --delete` names `gh api -X DELETE repos/{owner}/{repo}/…` without
-  quotes (`GH_DELETE_VORM` in `rails/hooks/lib/rolhek.mjs`). Recommendation: outside this PR (rails); include it in the
+  quotes (`GH_DELETE_VORM` in `rails/hooks/lib/role-gate.mjs`). Recommendation: outside this PR (rails); include it in the
   lesson of OV-4. Followed up: cloud-netwerkvorm/AC-3 (#898).

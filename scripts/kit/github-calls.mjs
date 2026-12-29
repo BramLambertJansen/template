@@ -1,15 +1,15 @@
-// GitHub calls and git forms per run for `pnpm meting:tokens` (spec github-route/AC-19, OV-18), from transcript lines; no
+// GitHub calls and git forms per run for `pnpm metrics:tokens` (spec github-route/AC-19, OV-18), from transcript lines; no
 // network. A run is one session: the main transcript and its subagents together. A GitHub call is a Bash command starting
 // with `gh`, `pnpm pr:` or `pnpm issue:`, or a tool of a GitHub MCP server; a git form is a Bash command starting with
 // `git`. A call that the role gate refused counts as one refusal; a call that was not refused and repeats the same command
 // after a failure, in the same transcript, counts as one retry. Tested in test/rails/metrics-tokens-github.test.ts.
 import { Buffer } from 'node:buffer';
 import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const THRESHOLD = 3;
 const SHOWN_COMMAND = 120;
-// The stderr of the role gate (rails/hooks/lib/rolhek-uitvoer.mjs), bare or behind the hook error prefix of Claude Code.
+// The stderr of the role gate (rails/hooks/lib/role-gate-output.mjs), bare or behind the hook error prefix of Claude Code.
 // Session logs hold either prefix (spec english-conversion-names, rule 5 point 8).
 const REFUSAL = /^(?:[^\n]*hook error: (?:\[[^\n]*\]: )?)?(?:rolhek|role gate): /;
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { OLD_GATES_TEXT } from '../rails/path-table-kit.ts';
 
 // ADR 0046 point 28 (step 7): the role gate asks (main session ask, developer deny) only on paths in `voorReview` now

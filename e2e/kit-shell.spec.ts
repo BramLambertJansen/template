@@ -4,9 +4,9 @@ import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 
-// Spec kit-and-app-parts, AC-43: the accessible shell on a kit screen. e2e/shell.spec.ts and offline-en-print.spec.ts
+// Spec kit-and-app-parts, AC-43: the accessible shell on a kit screen. e2e/shell.spec.ts and offline-and-print.spec.ts
 // prove the same on the home page, which an app may replace; they are seed and this spec is kit.
 
 test.beforeEach(async ({ context }) => {

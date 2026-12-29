@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { integrationsOverview, toText } from '../../scripts/kit/feiten-tekst.mjs';
-import { ORDER } from '../../scripts/kit/feiten-secties.mjs';
+import { integrationsOverview, toText } from '../../scripts/kit/facts-text.mjs';
+import { ORDER } from '../../scripts/kit/facts-sections.mjs';
 import {
   integrationTraitCatalog,
   registerIntegrations,
@@ -12,7 +12,7 @@ import {
   type IntegrationTraitInfo,
 } from '../../src/core/api/integrations/index.ts';
 
-// Spec koppeling-agentlaag, section `koppelingen` of scripts/kit/feiten.mjs: AC-1 (CLI on the empty template registry),
+// Spec koppeling-agentlaag, section `koppelingen` of scripts/kit/facts.mjs: AC-1 (CLI on the empty template registry),
 // AC-2 (integrationsOverview with a fixture registry), AC-5 (no env, database or compiler) and AC-6 (order and choice
 // list).
 // The expected property lines come from the real catalogue in core, not from a copy.
@@ -24,7 +24,7 @@ const TRAITS = ['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source']
 
 function facts(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hook?: string } = {}) {
   const prefix = options.hook === undefined ? [] : ['--import', options.hook];
-  return spawnSync(process.execPath, [...prefix, 'scripts/kit/feiten.mjs', ...args], {
+  return spawnSync(process.execPath, [...prefix, 'scripts/kit/facts.mjs', ...args], {
     cwd: REPO,
     encoding: 'utf8',
     ...(options.env === undefined ? {} : { env: options.env }),
@@ -61,7 +61,7 @@ function integrationLine(def: IntegrationDef): string {
   return `- ${def.name} · hosts: ${def.hosts.join(', ')} · ${traitList}`;
 }
 
-// The lines under the heading: a section as feiten.mjs shows it, without the heading line.
+// The lines under the heading: a section as facts.mjs shows it, without the heading line.
 function linesUnderHeading(content: unknown): string[] {
   return toText([{ name: 'koppelingen', content }])
     .split('\n')
@@ -70,7 +70,7 @@ function linesUnderHeading(content: unknown): string[] {
 
 const catalogue = integrationTraitCatalog();
 
-describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen on the empty template registry', () => {
+describe('koppeling-agentlaag/AC-1: facts.mjs koppelingen on the empty template registry', () => {
   test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under registered: and six property lines from the catalog', () => {
     const r = facts(['koppelingen']);
 
@@ -222,7 +222,7 @@ describe('koppeling-agentlaag/AC-5: without env, database, TypeScript compiler o
   writeFileSync(
     hook,
     `import { registerHooks } from 'node:module';
-const BLOCKED = ['/src/api/env.ts', '/src/core/api/db/index.ts', '/catalogus.mjs'];
+const BLOCKED = ['/src/api/env.ts', '/src/core/api/db/index.ts', '/catalog.mjs'];
 registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier === 'pg' || specifier.startsWith('pg/')) throw new Error('BLOCKED_IMPORT pg');
   if (specifier === 'typescript' || specifier.startsWith('typescript/')) throw new Error('BLOCKED_IMPORT typescript');
@@ -240,7 +240,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   const WITHOUT = new Set(['DATABASE_URL', 'AUTH_SECRET', 'APP_ENV']);
   const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !WITHOUT.has(key)));
 
-  test('koppeling-agentlaag/AC-5: feiten.mjs koppelingen --json gives exit 0 with the section', () => {
+  test('koppeling-agentlaag/AC-5: facts.mjs koppelingen --json gives exit 0 with the section', () => {
     const r = facts(['koppelingen', '--json'], { env, hook });
 
     expect(r.stderr).not.toContain('BLOCKED_IMPORT');
@@ -265,7 +265,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 });
 
 describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', () => {
-  test('koppeling-agentlaag/AC-6: feiten.mjs without a section shows ## koppelingen right after ## foutcodes', () => {
+  test('koppeling-agentlaag/AC-6: facts.mjs without a section shows ## koppelingen right after ## foutcodes', () => {
     const r = facts([]);
     const headings = [...r.stdout.matchAll(/^## (\S+)/gm)].map((match) => match[1]);
 
@@ -286,9 +286,9 @@ describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', 
     expect(choiceList.split(', ')).toContain('koppelingen');
   });
 
-  test('koppeling-agentlaag/AC-6: the usage line of feiten.mjs names koppelingen', () => {
-    const source = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
-    // CHANGED (english-conversion-comments/AC-14): the usage comment of feiten.mjs is translated, so the matcher keys on
+  test('koppeling-agentlaag/AC-6: the usage line of facts.mjs names koppelingen', () => {
+    const source = readFileSync(path.join(REPO, 'scripts/kit/facts.mjs'), 'utf8');
+    // CHANGED (english-conversion-comments/AC-14): the usage comment of facts.mjs is translated, so the matcher keys on
     // the English word `Usage:` (D11).
     const usage = /^\/\/ Usage: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(source)?.[1] ?? '';
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 // Spec leerlus-herzien AC-6 (ADR 0081): the signal and the form in the skill and the PR template.
-// On structure (R-TEST-02): place, headings and their order and the line form that scripts/kit/leerpunt.mjs reads; no
+// On structure (R-TEST-02): place, headings and their order and the line form that scripts/kit/lesson.mjs reads; no
 // whole sentences.
 // CHANGED (leerlus-herzien/AC-6): the place is English in skill and PR template (spec english-conversion-strings, part Z);
 // was 'Schrappen of vereenvoudigen'.

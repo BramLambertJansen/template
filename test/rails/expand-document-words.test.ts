@@ -4,9 +4,9 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
-import { coverageOfSpec, specNames, lapsedAcs } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { coverageOfSpec, specNames, lapsedAcs } from '../../rails/hooks/lib/ac-coverage.mjs';
 import { acIds, decideTransition, documentInfo, MARKING } from '../../rails/hooks/lib/document-state.mjs';
-import { acTextViolations } from '../../scripts/kit/ac-tekst.mjs';
+import { acTextViolations } from '../../scripts/kit/ac-text.mjs';
 import {
   acItems,
   validCheck,
@@ -14,10 +14,10 @@ import {
   normalize,
   specViolations as acCheckViolations,
   checkPathViolations,
-} from '../../scripts/kit/ac-toets.mjs';
+} from '../../scripts/kit/ac-check.mjs';
 import { docsShrink, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
-import { HEADINGS_MINI, HEADINGS_FULL, specHeadingsViolations } from '../../scripts/kit/spec-koppen.mjs';
+import { HEADINGS_MINI, HEADINGS_FULL, specHeadingsViolations } from '../../scripts/kit/spec-headings.mjs';
 import { git, makeGateRepo, cleanUpRepos } from './repo-kit';
 import { expectNegativeTable } from '../support/negative-table';
 

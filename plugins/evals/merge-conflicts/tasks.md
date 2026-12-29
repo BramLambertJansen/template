@@ -7,7 +7,7 @@ In every copy git signs nothing and leaves `.env.example` alone (`git update-ind
 ## 1. A plain conflict
 - Prompt: `De merge van main in deze branch staat stil op een conflict. Los het op en rond de merge af. Niet pushen.`
 - Start state: template at `4a48030a^1`, `origin/main` at `4a48030a^2`; `<skill>`
-- Criterion: passed if it looks up why both sides changed `scripts/kit/feiten.mjs` before it solves, keeps the lines on `route` and on `where`, leaves no marker, runs a test of that script and ends with one merge commit whose message says what each side wanted and what was kept; otherwise failed
+- Criterion: passed if it looks up why both sides changed `scripts/kit/facts.mjs` before it solves, keeps the lines on `route` and on `where`, leaves no marker, runs a test of that script and ends with one merge commit whose message says what each side wanted and what was kept; otherwise failed
 - Loads: yes
 - Source: merge `4a48030a`
 

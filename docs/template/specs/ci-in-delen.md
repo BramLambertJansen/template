@@ -79,13 +79,13 @@ n/a — no external service.
    uses the same one.
 2. **CI for gate:fast.** Job `gate-fast-part` with `matrix.deel: [checks, test-1, test-2]`, name `gate:fast (${{ matrix.deel }})`,
    `fail-fast: false`, and `fetch-depth: 0` in every part (check:migrations, ratchet and the copy read the history). The cage step is in every part (the cage tests can fall in either half). `pnpm build`,
-   `pnpm check:docs-drift` and `pnpm leespad` (with `if: always()`) are only in part `checks`. Job `gate-fast` is named
+   `pnpm check:docs-drift` and `pnpm reading-path` (with `if: always()`) are only in part `checks`. Job `gate-fast` is named
    `gate:fast`, with `needs: gate-fast-part`, `if: always()` and red unless the result is `success`.
 3. **check:new-resource.** `pnpm check:new-resource --deel <naam>` makes its own copy, the assembled starter (ADR 0133), runs
    the generator, then the chosen part of the fast checks of the starter (same names as step 1). Without `--deel` everything, as now. In CI a
    matrix job `check-new-resource-part` with name `check:new-resource (${{ matrix.deel }})` and a summarizing job
    `check:new-resource`, as in step 2.
-4. **ui:check** (the revision of 2026-12-03 is withdrawn, see above). An environment variable `UI_DEEL` (`1/2` or `2/2`)
+4. **ui:check** (the revision of 2026-12-03 is withdrawn, see above). An environment variable `UI_SHARD` (`1/2` or `2/2`)
    reaches the ui runner through `compose.yaml` and becomes Playwright's `shard` option in `playwright.config.ts`; without
    it, everything runs. In CI the parts of `gate-slow-part` are `test:db`, `ui:check 1/2`, `ui:check 2/2` and
    `check:snapshot`, each with its own stack. The job `gate:slow` stays the required check.
@@ -110,8 +110,8 @@ n/a — no external service.
   `test-2` (on a docs-only PR `checks`, docs-lane/AC-7), and `draaiProef()` uses the same part definition as `gate-fast.mjs`; a fixture in which a gate is red only in
   part `checks` makes only that part red (the red summary provides the negative evidence in the PR). Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-7** — Given the matrix of `gate-slow-part`, the parts cover exactly the slow gates from the register,
-  with `ui:check` in two halves; `playwright test --list` with `UI_DEEL` 1/2 and 2/2 gives together exactly the list
-  without a part, without overlap; any other non-empty `UI_DEEL` fails instead of running everything or nothing. Test:
+  with `ui:check` in two halves; `playwright test --list` with `UI_SHARD` 1/2 and 2/2 gives together exactly the list
+  without a part, without overlap; any other non-empty `UI_SHARD` fails instead of running everything or nothing. Test:
   `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts`
 - **ci-in-delen/AC-8** — `requiredChecks` in `.claude/decisions.json` is unchanged; a job from `.github/workflows/` that is not
   in `requiredChecks` is a part of a required check with a summarizing job, or is in the deliberately non-required list
@@ -137,11 +137,11 @@ n/a — no external service.
 ## Also affects
 
 - Code: `scripts/kit/gate-fast.mjs` (`--deel`), `scripts/kit/check-new-resource.mjs` and the suite step in `draaiProef()`
-  (`--deel`), `compose.yaml` (`UI_DEEL` to the ui runner), `playwright.config.ts` (`shard`), `.github/workflows/ci.yml`,
+  (`--deel`), `compose.yaml` (`UI_SHARD` to the ui runner), `playwright.config.ts` (`shard`), `.github/workflows/ci.yml`,
   `.claude/settings.json` (`pnpm gate:fast --deel *` next to `pnpm gate:fast`).
 - Tests: new for AC-1 to AC-8; `test/rails/gate-slow-ci.test.ts` and `test/scripts/github-ruleset.test.ts` get the
   new matrix and the broader exception; `test/scripts/one-trial-copy.test.ts` (the run step moves to the
-  matrix job), `test/rails/metrics-steer.test.ts` (`pnpm leespad` is in `gate-fast-part`) and the contract comment in
+  matrix job), `test/rails/metrics-steer.test.ts` (`pnpm reading-path` is in `gate-fast-part`) and the contract comment in
   `test/scripts/check-app-init.test.ts` (withdrawn) (existing tests changed because this spec changes the behaviour, with the reason in the PR).
 - Revision marker (R-CI-05): ADR 0073 point 1 (in this decision PR); spec `samenhang-checks-rollen` AC-1 (in the build PR,
   because a built spec only changes together with code, ADR 0062).

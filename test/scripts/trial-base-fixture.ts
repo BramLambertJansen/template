@@ -9,8 +9,8 @@ import path from 'node:path';
 // CHANGED (old-app-route-removed, ADR 0133): the source with the app:init input (makeSource, writeDriver, the template
 // gates) went with the tests that used it.
 export const ROOT = path.join(import.meta.dirname, '../..');
-export const CHECK = path.join(ROOT, 'scripts/kit/draai-proef.mjs');
-export const MODULE = path.join(ROOT, 'scripts/kit/proef-kopie.mjs');
+export const CHECK = path.join(ROOT, 'scripts/kit/run-trial.mjs');
+export const MODULE = path.join(ROOT, 'scripts/kit/trial-copy-core.mjs');
 
 export interface Worktree {
   base: string;

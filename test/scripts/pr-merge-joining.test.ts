@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { combined } from '../../rails/hooks/lib/padtabel.mjs';
+import { combined } from '../../rails/hooks/lib/path-table.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 
 // spec agent-samenvoegen (docs/template/specs/agent-samenvoegen.md, ADR 0093), tests before the build: the merge

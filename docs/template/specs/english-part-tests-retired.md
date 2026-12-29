@@ -89,7 +89,7 @@ With a valid line the ask becomes `check:language: the PR body declares it with 
 | `english-docs-changelog` | release headings, no lost notes, one line under `[Unreleased]` | covered: `test/rails/changelog-retention.test.ts`, `test/scripts/template-release.test.ts`, `test/scripts/template-changelog-unreleased.test.ts`; that the line is English: AC-1. The headings and example of the fragment README: dropped |
 | `english-docs-roadmap` | structure and statuses | covered by `check:roadmap` and its tests until ADR 0134 removed the roadmap |
 | `english-docs-history` | the archive of the roadmap stays byte-equal | dropped: the archive itself went with ADR 0134 |
-| `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks, "Een tweede schil" in `docs/gouden-pad.md` | covered: `scripts/kit/normen.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts`, `pnpm check:schillen` (`test/rails/check-shells.test.ts`) |
+| `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks, "Een tweede schil" in `docs/gouden-pad.md` | covered: `scripts/kit/norms.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts`, `pnpm check:shells` (`test/rails/check-shells.test.ts`) |
 | the other `english-strings-*`, `english-docs-*`, all `english-comments-*`, `english-part` | the translation itself | one-off proof, given; new Dutch: AC-1 |
 
 A row under "moves" also loses its one-off part. Dropped with `english-strings-y`: the order of the headings in `docs/specs/_template.md` and `_mini.md` (the set stays guarded by `test/rails/spec-headings.test.ts`). The rest of `rulebook-english`: no Dutch in the rulebook is AC-1; the import of `docs/app.md` in `CLAUDE.md`, the heading of the working agreements and the start of the facts line in `AGENTS.md`, and the headings of the skill `deliver` are covered by `test/rails/app-agent-rules-reading-path.test.ts`, `test/rails/intake-docs.test.ts`, `test/scripts/code-map-repo.test.ts`, `test/rails/deliver-skill.test.ts`, `test/rails/deliver-skill-text.test.ts` and `test/rails/minimum-route-docs.test.ts`.
@@ -128,9 +128,9 @@ The moved protection:
 - **english-part-tests-retired/AC-22** — Given a changelog fragment without front matter, without a kind or with an unknown kind (one case each), then the error lists the five kinds. Test: `test/scripts/template-release.test.ts`
 - **english-part-tests-retired/AC-23** — Given the attack corpus, then its sizes are exactly those of today: 48 forms, 15 state setters, 50 pairs of a base row and a role that give `deny` and 2 that give `ask`, 13 pairs of an allowed row and a role, and no accepted gap (`AANVAARD`); so a dropped role, a softer outcome and a new accepted gap each make it red; and every state setter before an allowed row gives `deny`, not `ask`, for each of its roles. A deliberate change edits the number in the same PR. Test: `test/rails/attack-corpus-size.test.ts`
 
-AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.md` in `scripts/cloud-omgeving.sh`,
-`scripts/cloud-setup.sh` and `rails/hooks/lib/rolhek.mjs`; of `docs/operations/agent-doorloop.md` in `scripts/kit/meting.mjs` and
-`scripts/db-generate.sh`; of `docs/nieuwe-app.md` in `scripts/kit/nieuwe-app.mjs`, `scripts/doctor.sh` and
+AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.md` in `scripts/cloud-environment.sh`,
+`scripts/cloud-setup.sh` and `rails/hooks/lib/role-gate.mjs`; of `docs/operations/agent-doorloop.md` in `scripts/kit/metrics.mjs` and
+`scripts/db-generate.sh`; of `docs/nieuwe-app.md` in `scripts/kit/new-app.mjs`, `scripts/doctor.sh` and
 `scripts/check-snapshot.sh`; of `docs/gouden-pad.md` in the skills `new-route` and `spec`.
 
 ## Edge cases

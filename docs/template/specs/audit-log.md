@@ -162,7 +162,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
   `TableHead`, `TableCell`) and `Notice`, from the facts.
 - **Reuse in the API and database:** `withUser()`/`enterActor` (set_config, one place), `createRouteKit`/`defineRoute`, the
   registration pattern of `defineErrorCodes` for `defineAuditActions`, `translateDatabaseError`, the test kit `beginTestDb`, the
-  function catalog (`db/tests/functies.sql`), the invariants (`db/tests/invarianten.sql`), `check-policies` and `check:secdef`.
+  function catalog (`db/tests/functions.sql`), the invariants (`db/tests/invariants.sql`), `check-policies` and `check:secdef`.
   Policies and functions follow the pattern of `app.rate_limits`/`app.consume_rate_limit` and `app.set_account_blocked`.
 - **States per screen:** n/a — no screen; the visible behavior of the account routes does not change.
 - **All visible text verbatim:** n/a — no new UI text and no new error code. (For the later screen: "verwijderd account" for an
@@ -215,7 +215,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
   for an admin with MFA writes `target_type` `account` and `details` `{}`. Test: `db/tests/audit_log.sql`
 - **audit/AC-19** — Function catalog: `app.audit` and `app.audit_account_action` `client`; `app.audit_log_guard()` and `app.request_id()`
   `intern`; all security definer functions owned by `app_definer` with an empty `search_path` (existing invariant). Process part withdrawn
-  by ADR 0103. Was: "`pnpm check:secdef` green". Test: `db/tests/functies.sql`
+  by ADR 0103. Was: "`pnpm check:secdef` green". Test: `db/tests/functions.sql`
 - **audit/AC-20** — An action that fails after the row was written (in the test: `app.audit` followed by an error in the same transaction)
   leaves no row after the rollback. Test: `db/tests/audit_log.sql`
 - **audit/AC-21** — Withdrawn by ADR 0103 (process evidence is not an acceptance criterion). Was: `pnpm check:snapshot` green with the new `db/schema.snapshot.sql` and `src/api/db/schema.ts`; `check-policies` finds
@@ -264,7 +264,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
 - `src/api/kit.ts` (protected), new `src/shared/audit.ts`, `src/core/api/account/actions.ts` (protected).
 - `src/core/shared/limits.ts`: `MAX_AUDIT_DETAILS_BYTES = 2048` and `MAX_AUDIT_TARGET_ID_LENGTH = 128`, with a reference to the CHECK in
   the migration (one source in TypeScript; the pgTAP test AC-16 proves the limit in the database).
-- `db/tests/functies.sql` and `db/tests/invarianten.sql`: rows added in the same PR as the migration (catalog, allowlist); new
+- `db/tests/functions.sql` and `db/tests/invariants.sql`: rows added in the same PR as the migration (catalog, allowlist); new
   `db/tests/audit_log.sql`. Existing asserts in `db/tests/user_roles.sql` and `db/tests/account_blocking.sql` keep applying; if they count
   rows or plan a fixed number, the PR names the change with a reason.
 - `db/schema.snapshot.sql`, `src/api/db/schema.ts` — generated.
@@ -330,7 +330,7 @@ Evidence matrix (tester writes red before the developer; for the migrations one 
 | requestId from the server in the transaction, also with a forged header | integration | `src/core/api/db/with-user.int.test.ts` (withdrawn) or `src/core/api/http/*.int.test.ts` | AC-1, AC-2 |
 | is_local: no leak to the next transaction on the same connection | integration (leak test, direct and via the pooler) | extend the existing data-path leak test | AC-3 |
 | empty/missing requestId | unit + type test | `src/core/api/db/with-user.test.ts` | AC-4 |
-| invariant: RLS, grants, exactly four policies (since the retention period, ADR 0103), triggers enabled, with a deliberate error | pgTAP | `db/tests/invarianten.sql`, `db/tests/audit_log.sql` | AC-5 |
+| invariant: RLS, grants, exactly four policies (since the retention period, ADR 0103), triggers enabled, with a deliberate error | pgTAP | `db/tests/invariants.sql`, `db/tests/audit_log.sql` | AC-5 |
 | per policy an assert by name (`audit_log_definer_insert: …`, `audit_log_select_admin: …`, `audit_log_definer_select: …`) | pgTAP | `db/tests/audit_log.sql` | AC-6 to AC-8 |
 | negative test per forbidden role: `app_authenticated` (insert/update/delete/truncate), `api_user` and `auth_service` (privileges), `app_definer` and `app_migrator` (update/truncate; delete only after the retention period) | pgTAP | `db/tests/audit_log.sql`, `db/tests/retention.sql` | AC-9, AC-10 |
 | reader forbidden: `user`, admin without MFA | pgTAP | `db/tests/audit_log.sql` | AC-7 |
@@ -338,7 +338,7 @@ Evidence matrix (tester writes red before the developer; for the migrations one 
 | rollback with action: `LAST_ADMIN` on assign_role and blocking, other refusals, error after writing | pgTAP | `db/tests/audit_log.sql` | AC-13, AC-15, AC-20 |
 | only on a real change (blocking/unblocking) | pgTAP | `db/tests/audit_log.sql` | AC-14 |
 | allowlist failures: `app.audit` (`core.*`, `account`, pattern, size, actor null), `app.audit_account_action` (action outside the four, `user`, no MFA) | pgTAP | `db/tests/audit_log.sql` | AC-16 to AC-18 |
-| function catalog and security definer | pgTAP | `db/tests/functies.sql` | AC-19 |
+| function catalog and security definer | pgTAP | `db/tests/functions.sql` | AC-19 |
 | invite/reinvite/block/unblock write their row with the `request_id` of the response; failure leaves nothing | integration (real database, test kit) | `src/api/routes/accounts.int.test.ts` (withdrawn) | AC-22 to AC-25 |
 | forged `X-Request-Id` does not end up in the row | integration | same | AC-26 |
 | forbidden role per route, no row | integration | same | AC-27 |

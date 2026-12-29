@@ -248,7 +248,7 @@ On stdout, after the checks:
 
 - `docs/template/adr/0098-botgesprekken-sluiten.md` (new); `Herzien:` lines in ADR 0093, 0063 and 0069.
 - `scripts/kit/pr-merge.mjs`: exports and the second parameter of `nummerUit`; the behavior of the merge script does not change.
-- `rails/hooks/lib/rolhek.mjs`: a second exact form next to that of the merge script, with the same safety nets on the
+- `rails/hooks/lib/role-gate.mjs`: a second exact form next to that of the merge script, with the same safety nets on the
   shell text (`startMergescript`, `PR_MERGE_EXACT`, `PR_MERGE_BESTAND`, `globRaaktMerge` get a counterpart or become
   generic); in `ghForbidden` its own rule for the delete route (AC-10); the GraphQL pattern of `apiWritesSelfReview` gets
   `minimizeComment` (AC-9); `SELF_REVIEW_API` does not change.

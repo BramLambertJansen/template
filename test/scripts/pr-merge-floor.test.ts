@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { hardReasons, landReasons, reviewReasons } from '../../scripts/kit/pr-merge.mjs';
-import { branchOf, packageNames, branchSlug } from '../../scripts/kit/reviewpakket.mjs';
+import { branchOf, packageNames, branchSlug } from '../../scripts/kit/review-package.mjs';
 import { fresh } from '../rails/path-table-kit.ts';
 
 // Spec agent-samenvoegen AC-14 (hard refusals), AC-15 (head check, lesson #1517) and AC-16 (landReasons), with the edge
@@ -134,7 +134,7 @@ describe('agent-samenvoegen/AC-14: hardReasons, deleted tests', () => {
 
   // Spec kit-app-parts: pg_prove runs only `.sql`, so a rename out of `.sql`, or of any test to `.psql`, switches the test off.
   test.each([
-    ['db/tests/schrijfbaarheid.sql', 'db/tests/schrijfbaarheid.psql'],
+    ['db/tests/writability.sql', 'db/tests/schrijfbaarheid.psql'],
     ['db/tests/app/own.sql', 'db/tests/app/own.psql'],
     ['db/tests/policy_x.sql', 'db/other/policy_x.sql'],
     ['db/tests/policy_x.sql', 'src/web/x.test.ts'],

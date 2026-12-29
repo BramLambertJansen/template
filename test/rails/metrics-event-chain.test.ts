@@ -18,14 +18,14 @@ test.each(['PostToolUse', 'PostToolUseFailure'])(
       hook_event_name: 'PreToolUse',
       tool_name: 'Bash',
       tool_use_id: 'overview',
-      tool_input: { command: 'pnpm meting --json' },
+      tool_input: { command: 'pnpm metrics --json' },
     });
     const first = json(f);
     expect(first).toMatchObject({
       sessions: {
         sessie: {
           refusals: 2,
-          refusalsPerKey: { docker: 1, 'pnpm meting': 1 },
+          refusalsPerKey: { docker: 1, 'pnpm metrics': 1 },
           branches: { 'feat/een': { refusals: 2 } },
           ciRounds: 0,
         },
@@ -38,7 +38,7 @@ test.each(['PostToolUse', 'PostToolUseFailure'])(
       hook_event_name: rounding,
       tool_name: 'Bash',
       tool_use_id: 'overview',
-      tool_input: { command: 'pnpm meting --json' },
+      tool_input: { command: 'pnpm metrics --json' },
     });
     expect(json(f)).toMatchObject({
       sessions: {

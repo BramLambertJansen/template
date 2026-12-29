@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { A4_MESSAGE, decideTransition } from '../../rails/hooks/lib/document-state.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { ruleId } from '../support/rule-ids.ts';
 
 // docs/template/specs/templateregime.md AC-10 and AC-11 (ADR 0089 point 1): the role gate treats

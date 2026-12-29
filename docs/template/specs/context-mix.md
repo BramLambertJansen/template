@@ -9,16 +9,16 @@ Plan stage B3 (`docs/plans/backlog/framework-refactor.md`), owner decision 2026-
 consultant keeps fixing CI itself (plan B3). Baseline run 3 measured the main session's average context at 251K against a
 target of at most 130K (plan §5), but not what fills it, and cloud transcripts are gone after a run. A one-off measurement
 of 16 local main-session transcripts (2026-12-18) found test and log output small and the rest spread over many small
-reads; run 4 needs that view as a standard part of `pnpm meting:tokens`.
+reads; run 4 needs that view as a standard part of `pnpm metrics:tokens`.
 
 ## Goal
 
-`pnpm meting:tokens` reports which tool results fill the main session's context, weighted by how often each is re-read,
+`pnpm metrics:tokens` reports which tool results fill the main session's context, weighted by how often each is re-read,
 and what the hand-over to and from subagents costs as a share of the main session's cache reads.
 
 ## Roles and who sees what
 
-Whoever runs `pnpm meting:tokens` (read-only, local transcripts, no network). Built by the `developer` (template
+Whoever runs `pnpm metrics:tokens` (read-only, local transcripts, no network). Built by the `developer` (template
 maintenance mode, `scripts/**` is `voorReview`; named in the PR); the owner merges.
 
 ## Data changes (with grants)
@@ -35,7 +35,7 @@ n/a — no external service; the script reads local files only.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies; the change extends `scripts/kit/meting-tokens.mjs` in its
+n/a — no app code, so no path from `docs/gouden-pad.md` applies; the change extends `scripts/kit/metrics-tokens.mjs` in its
 own style (`countLines`, `collect`, `report`, `render`, `--json`).
 
 ## Reuse and UX
@@ -139,10 +139,10 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 
 ## Also affects
 
-- `scripts/kit/meting-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
+- `scripts/kit/metrics-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
   `test/rails/metrics-tokens-mix.test.ts` (new file: the developer does not edit an existing test file).
 - `docs/operations/token-baseline.md`, "How it is measured": a row for the context mix.
-- `docs/operations/measurements.md`: the list of what `pnpm meting:tokens` shows names the context mix.
+- `docs/operations/measurements.md`: the list of what `pnpm metrics:tokens` shows names the context mix.
 - `docs/plans/backlog/framework-refactor.md`: no change; the owner's B3 text, the developer comparison and the §5
   targets landed on `main` separately and are the plan context of this measurement.
 - The existing test "JSON output has the documented shape" (`test/rails/metrics-tokens.test.ts:111`) gains
@@ -164,7 +164,7 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 ## Test plan
 
 1. The `developer` writes the tests of AC-1 to AC-7 first with small transcripts, red before the build, then builds.
-2. Once by hand: `pnpm meting:tokens` on the local transcript directory, the mix (and the hand-over line) in the PR.
+2. Once by hand: `pnpm metrics:tokens` on the local transcript directory, the mix (and the hand-over line) in the PR.
 
 ## Open questions
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { branch, cli, fixture, noGh, field, type Fixture } from './metrics-semantics-kit.ts';
 
-// meting-kerncijfers/AC-2: `pnpm meting --pr-tabel [--branch X] [--json]`.
+// meting-kerncijfers/AC-2: `pnpm metrics --pr-tabel [--branch X] [--json]`.
 const BRANCH = 'feat/core';
 
 function write(f: Fixture, lines: Record<string, unknown>[]) {
@@ -59,10 +59,10 @@ test('meting-kerncijfers/AC-2: the table has a row per key metric', () => {
     expect(row(out, name), String(name)).not.toBe('');
 });
 
-test('meting-kerncijfers/AC-2: leespad points to pnpm leespad', () => {
+test('meting-kerncijfers/AC-2: leespad points to pnpm reading-path', () => {
   const f = ghStub(fixture(), []);
   write(f, events);
-  expect(row(table(f), /leespad/i)).toMatch(/pnpm leespad/);
+  expect(row(table(f), /leespad/i)).toMatch(/pnpm reading-path/);
 });
 
 test('meting-kerncijfers/AC-2: doorlooptijd is last minus first t, readable', () => {

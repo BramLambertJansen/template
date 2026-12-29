@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { dutchGates, maintenanceOf, templateFromGates } from '../../rails/hooks/lib/padtabel.mjs';
-import { isTemplateGates, templateUrl } from '../../scripts/kit/gates-lezen.mjs';
+import { dutchGates, maintenanceOf, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
+import { isTemplateGates, templateUrl } from '../../scripts/kit/read-gates.mjs';
 
-// scripts/kit/gates-lezen.mjs is the import-free copy that check-migrations uses on the starter; it must read gates.json
+// scripts/kit/read-gates.mjs is the import-free copy that check-migrations uses on the starter; it must read gates.json
 // the way the padtabel parsers do.
 function viaPathTable(text: string): boolean {
   try {

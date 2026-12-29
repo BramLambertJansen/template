@@ -4,13 +4,13 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { fetchSnapshot, writeSnapshot } from '../../scripts/kit/snapshot-van-ci.mjs';
+import { fetchSnapshot, writeSnapshot } from '../../scripts/kit/snapshot-from-ci.mjs';
 
 // Lessons #1079 and #1047: the shell side of the cloud route for generated schema files.
 // - scripts/check-snapshot.sh prints in CI (GITHUB_ACTIONS=true), on a difference, every generated file in full between
 //   markers with sha256, in exactly the form `pnpm db:generate` would write (the \restrict lines out, the
 //   version lines in). Not locally: there you simply run `pnpm db:generate`.
-// - scripts/db-generate.sh passes `--van-pr <nr>` on to scripts/kit/snapshot-van-ci.mjs and, without a working docker,
+// - scripts/db-generate.sh passes `--van-pr <nr>` on to scripts/kit/snapshot-from-ci.mjs and, without a working docker,
 //   reports that route instead of a bare compose error.
 // Runner, docker and the cut script are simulated, in the style of check-snapshot-order.test.ts.
 const root = path.join(import.meta.dirname, '../..');
@@ -78,8 +78,8 @@ function fixture(gen: { snapshot: string; ts: string; core?: string }): string {
   for (const name of ['scripts/check-snapshot.sh', 'scripts/db-generate.sh'])
     write(dir, name, readFileSync(path.join(root, name), 'utf8'));
   writeExec(dir, 'scripts/runner.sh', RUNNER);
-  write(dir, 'scripts/kit/migratie-volgorde.mjs', HELPER_SCRIPT);
-  write(dir, 'scripts/kit/snapshot-van-ci.mjs', CUT_SCRIPT);
+  write(dir, 'scripts/kit/migration-order.mjs', HELPER_SCRIPT);
+  write(dir, 'scripts/kit/snapshot-from-ci.mjs', CUT_SCRIPT);
   writeExec(dir, 'bin/docker', NO_DOCKER);
   write(dir, 'db/schema.snapshot.sql', WITHOUT_RESTRICT(dump('red')));
   write(dir, 'src/api/db/schema.ts', TS_REPO);
@@ -135,8 +135,8 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
   test('the job log (with timestamps and BOM) yields via snapshotBlocks exactly the files of db:generate', async () => {
     // First an assertion: on the base the cut script does not exist, and that must be an assertion, not a load error
     // (job leerpunt-bewijs, lesson #892).
-    expect(existsSync(path.join(root, 'scripts/kit/snapshot-van-ci.mjs'))).toBe(true);
-    const { snapshotBlocks } = await import('../../scripts/kit/snapshot-van-ci.mjs');
+    expect(existsSync(path.join(root, 'scripts/kit/snapshot-from-ci.mjs'))).toBe(true);
+    const { snapshotBlocks } = await import('../../scripts/kit/snapshot-from-ci.mjs');
     const snapshot = dump('blue');
     const dir = fixture({ snapshot, ts: TS_GEN });
 

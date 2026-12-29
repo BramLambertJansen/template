@@ -77,7 +77,7 @@ function fencedLines(lines) {
  * The status line with its document kind: the first `status:` line in the front matter of a spec, or the first `Status:`
  * line in the first six lines of an ADR that opens with `# NNNN — `. Wherever `documentInfo`
  * (rails/hooks/lib/document-state.mjs) reads a status, it is this line; the first line is also the one `SPEC_STATUS` and
- * `ADR_STATUS` in rails/hooks/lib/ac-dekking.mjs read. Undefined if none.
+ * `ADR_STATUS` in rails/hooks/lib/ac-coverage.mjs read. Undefined if none.
  * @param {readonly string[]} lines @returns {{ index: number, document: string } | undefined}
  */
 function statusLine(lines) {
@@ -171,7 +171,7 @@ function roadmapRefForm(line, map) {
     .replace(/\broadmap stuk( \d+[a-z]*)/g, (_all, n) => `roadmap ${to('stuk')}${String(n)}`);
 }
 
-/** A sentence boundary as zonder-prompt.mjs reads it: `;`, a full stop, `!` or `?` before whitespace, or a blank line. */
+/** A sentence boundary as without-prompt.mjs reads it: `;`, a full stop, `!` or `?` before whitespace, or a blank line. */
 const SENTENCE_END = /;|[.!?](?=\s)|\n[ \t]*\n/g;
 
 /** The regex source of a Dutch word or phrase, any run of whitespace between its words. @param {string} word */
@@ -198,7 +198,7 @@ function claimWord(map, found) {
  */
 function claimSentences(masked, map) {
   const phrase = [...map.keys()][0] ?? '';
-  // The boundaries of zonder-prompt.mjs: a hyphen also joins words (`zonder-prompt` is no claim).
+  // The boundaries of without-prompt.mjs: a hyphen also joins words (`zonder-prompt` is no claim).
   const claim = new RegExp(`(?<![\\p{L}\\p{N}_-])${spaced(phrase)}(?![\\p{L}\\p{N}_-])`, 'iu');
   const ends = [...masked.matchAll(SENTENCE_END)].map((match) => match.index + match[0].length);
   return [0, ...ends]

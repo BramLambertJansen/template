@@ -4,7 +4,7 @@
       "count": 1
     }
   },
-  "rails/hooks/lib/rolhek.mjs": {
+  "rails/hooks/lib/role-gate.mjs": {
     "complexity": {
       "count": 7
     }
@@ -14,7 +14,7 @@
       "count": 2
     }
   },
-  "rails/hooks/lib/testteller.mjs": {
+  "rails/hooks/lib/test-counter.mjs": {
     "complexity": {
       "count": 2
     }
@@ -27,7 +27,7 @@
       "count": 1
     }
   },
-  "scripts/kit/catalogus-graph.ts": {
+  "scripts/kit/catalog-graph.ts": {
     "complexity": {
       "count": 1
     }

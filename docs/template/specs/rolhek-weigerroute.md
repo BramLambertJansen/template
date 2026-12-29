@@ -16,13 +16,13 @@ stuck on errors in files it may not write. No rule is weakened (R-PRIN-09, R-ROL
 
 ## Roles and who sees what
 
-- Every role: the refusal of the bare glob (`rails/hooks/lib/rolhek.mjs:830`) and of a kit script name as a path
-  (`rails/hooks/lib/rolhek.mjs:318`) names the route.
-- Reviewer: `node <werkmaproot>/scripts/kit/feiten.mjs …` is allowed, next to the relative form (`rails/hooks/lib/rolhek.mjs:1394`).
-- Tester: the SubagentStop hook (`rails/hooks/lib/werkstraat.mjs:194`) blocks only on diagnostics in files it may
+- Every role: the refusal of the bare glob (`rails/hooks/lib/role-gate.mjs:830`) and of a kit script name as a path
+  (`rails/hooks/lib/role-gate.mjs:318`) names the route.
+- Reviewer: `node <werkmaproot>/scripts/kit/facts.mjs …` is allowed, next to the relative form (`rails/hooks/lib/role-gate.mjs:1394`).
+- Tester: the SubagentStop hook (`rails/hooks/lib/workflow.mjs:194`) blocks only on diagnostics in files it may
   write (under `testpaden`); the rest it reports as "outside your role".
 - Main session: sees that message (systemMessage). At its next Stop its own Stop feedback
-  (`rails/hooks/lib/werkstraat.mjs:134`) typechecks the whole project; that feedback does stay silent on `stop_hook_active`, in plan mode and
+  (`rails/hooks/lib/workflow.mjs:134`) typechecks the whole project; that feedback does stay silent on `stop_hook_active`, in plan mode and
   while a developer or tester runs in the background (spec `stop-waits-for-builder`).
 
 ## Data changes (with grants)
@@ -46,22 +46,22 @@ n/a — change to existing hooks; no new build pattern.
 1. **Bare glob.** The rule stays the same (spec rolhek-vooraf AC-2). Only the text grows with the route: put a
    pattern that is text between single quotes, narrow it with an extension (`dir/*.ts`), or use the Glob or
    Grep tool (without those tools: `git ls-files '<glob>'`).
-2. **Reviewer and facts.** `node P …` counts as `node scripts/kit/feiten.mjs …` if `P` is literal (no expansion,
-   glob or `~`) and exactly equal to `<root>/scripts/kit/feiten.mjs`, with `<root>` the repo root or a root from
-   `git worktree list` (the existing `werkmappen` facts, `rails/hooks/lib/rolhek.mjs:1198`). No normalisation: `..` or
-   `//` in the path does not count. Every other path that ends in `scripts/kit/feiten.mjs` gets its own refusal with the
+2. **Reviewer and facts.** `node P …` counts as `node scripts/kit/facts.mjs …` if `P` is literal (no expansion,
+   glob or `~`) and exactly equal to `<root>/scripts/kit/facts.mjs`, with `<root>` the repo root or a root from
+   `git worktree list` (the existing `werkmappen` facts, `rails/hooks/lib/role-gate.mjs:1198`). No normalisation: `..` or
+   `//` in the path does not count. Every other path that ends in `scripts/kit/facts.mjs` gets its own refusal with the
    route (relative path from the worktree root, or the absolute path to a worktree). The absolute path runs the same
    code as the relative form from that worktree; the relative form itself stays as it is (edge cases).
 3. **Kit script name as a path.** The rule from spec rolhek-lezen AC-17 stays unchanged (owner decision, OV-1): the name
    `pr-merge`, `pr-reply` or `pr-log` in a command counts as starting, except for readers and `git add`/`commit`/….
-   If the command names the file name (also via a glob, `globRaakt`, `rails/hooks/lib/rolhek.mjs:276`) and not the
+   If the command names the file name (also via a glob, `globRaakt`, `rails/hooks/lib/role-gate.mjs:276`) and not the
    script word (`pr:merge`), and a program in the command is `vitest`, `eslint`, `prettier` or `tsc` (bare or after
    `pnpm exec`), then the refusal gets the route added: test or lint the folder (`pnpm exec vitest run test/scripts`,
    `pnpm exec eslint scripts/kit`), or read with the Read, Grep or Glob tool. For every other program (`node
    scripts/kit/pr-log.mjs 12`) and for the script word (`pnpm pr:log 12 --x`) the existing text stays: there the exact
    form `pnpm pr:<naam> <nummer>` (main session) is the route.
 4. **Tester stop.** Own means: a file the tester may write, so under `testpaden` from
-   `.claude/gates.json` (`rails/hooks/lib/rolhek.mjs:698`). The hook reads `testpaden` from the anchor, like the role gate
+   `.claude/gates.json` (`rails/hooks/lib/role-gate.mjs:698`). The hook reads `testpaden` from the anchor, like the role gate
    (`rolhekContext`). If that fails, every red tsc or eslint blocks, as now (closed).
    - ESLint runs separately on the changed lintable files under `testpaden` and on the other changed ones. Red on the
      own files blocks; red on the others is a message.
@@ -73,19 +73,19 @@ n/a — change to existing hooks; no new build pattern.
    - Only errors outside the role: no block. The hook gives `systemMessage` with
      `Tester: outside your role (not blocking; report this to the main session): …` and the files.
 5. **Comments.** `rails/hooks/lib/root.mjs` no longer says that the gates.json of the branch applies: in a hook the
-   configuration comes from the anchor (`rails/hooks/lib/rolhek-context.mjs:42`, ADR 0045). `rails/hooks/werkstraat.mjs` says
+   configuration comes from the anchor (`rails/hooks/lib/role-gate-context.mjs:42`, ADR 0045). `rails/hooks/werkstraat.mjs` says
    that post-edit reports with exit 2 (visible to Claude, the edit stays).
 
 ## Reuse and UX
 
-- Existing helpers: `werkmappen` facts and `werkmapRoot` (role gate), `globMatch` (`rails/hooks/lib/padtabel.mjs:66`),
+- Existing helpers: `werkmappen` facts and `werkmapRoot` (role gate), `globMatch` (`rails/hooks/lib/path-table.mjs:66`),
   `block` and `lastLines` (workflow).
 - Texts verbatim:
   - glob: `` `<word>` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. Route: put a
     pattern that is text between single quotes ('dir/*'), narrow it with an extension (dir/*.ts), or use the Glob or
     Grep tool; without those tools: git ls-files '<glob>' `` (spec rolhek-weigerroute/AC-1);
-  - facts: `reviewer: feiten.mjs only as node scripts/kit/feiten.mjs … from the worktree root, or with the absolute path
-    to a worktree from git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)`;
+  - facts: `reviewer: facts.mjs only as node scripts/kit/facts.mjs … from the worktree root, or with the absolute path
+    to a worktree from git worktree list (<root>/scripts/kit/facts.mjs) (spec rolhek-weigerroute/AC-2)`;
   - kit script: `If the command names the file name as a path (a test, lint or formatting), that counts as starting it
     (spec rolhek-lezen/AC-17). Route: test or lint the directory (pnpm exec vitest run test/scripts, pnpm exec eslint
     scripts/kit), or read with the Read, Grep or Glob tool (spec rolhek-weigerroute/AC-3)`;
@@ -98,10 +98,10 @@ n/a — change to existing hooks; no new build pattern.
   docs/*`, `rm -r dist/*`, `cat g?`), then it stays a refusal and the reason names the quotes, the extension and the
   Glob or Grep tool; `ls docs/*.md` and `git ls-files 'docs/*'` still pass. Test:
   `test/hooks/role-gate-refusal-route.test.ts`
-- **rolhek-weigerroute/AC-2** — Given the reviewer, when it runs `node /repo/scripts/kit/feiten.mjs hoofdstuk 8`
+- **rolhek-weigerroute/AC-2** — Given the reviewer, when it runs `node /repo/scripts/kit/facts.mjs hoofdstuk 8`
   (root `/repo`) or the absolute path to a worktree from `git worktree list`, then it is allowed; `node /tmp/scripts/kit/
-  feiten.mjs`, `node /repo/../repo/scripts/kit/feiten.mjs`, `node $HOME/scripts/kit/feiten.mjs` and the absolute path with
-  an unknown option stay refused, and a refusal for a path that ends in `scripts/kit/feiten.mjs` names the
+  facts.mjs`, `node /repo/../repo/scripts/kit/facts.mjs`, `node $HOME/scripts/kit/facts.mjs` and the absolute path with
+  an unknown option stay refused, and a refusal for a path that ends in `scripts/kit/facts.mjs` names the
   relative form. Test: `test/hooks/role-gate-refusal-route.test.ts`
 - **rolhek-weigerroute/AC-3** — Given every role, when a test, lint or format tool names a kit script only as a
   file name or glob (`pnpm exec vitest run test/scripts/pr-merge.test.ts`, `pnpm exec eslint
@@ -131,7 +131,7 @@ n/a — change to existing hooks; no new build pattern.
 | tsc diagnostic with an absolute path | first made relative to the root, then checked against `testpaden` |
 | tsc error in an unchanged test file | own: blocks (the tester may repair it) |
 | no changed lintable files | no eslint run |
-| facts with `cd` before it (cwd unknown) | relative form as now: the cwd does not count there (existing, `rails/hooks/lib/rolhek.mjs:1511`); the absolute path does not depend on the cwd |
+| facts with `cd` before it (cwd unknown) | relative form as now: the cwd does not count there (existing, `rails/hooks/lib/role-gate.mjs:1511`); the absolute path does not depend on the cwd |
 
 ## Also affects
 

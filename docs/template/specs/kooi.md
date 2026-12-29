@@ -46,8 +46,8 @@ That way `gate:fast` tests an installation that wants to write outside the workt
 
 ## Acceptance criteria
 
-- **kooi/AC-1** — `scripts/kit/kooi.mjs` exports `inKooi(commando, { werkmap, env, timeout })` and can be started as a CLI:
-  `node scripts/kit/kooi.mjs --werkmap <map> -- <commando>`. The command runs as `bash -c` under bubblewrap, in this
+- **kooi/AC-1** — `scripts/kit/cage.mjs` exports `inKooi(commando, { werkmap, env, timeout })` and can be started as a CLI:
+  `node scripts/kit/cage.mjs --werkmap <map> -- <commando>`. The command runs as `bash -c` under bubblewrap, in this
   order: `--ro-bind / /`, `--dev /dev`, `--proc /proc`, then `/proc/sys`, `/proc/sysrq-trigger`, `/proc/irq` and `/proc/bus`
   again as `--ro-bind` (a fresh `/proc` is writable for root, even without capabilities: a sysctl such as
   `kernel.core_pattern` only checks the file permissions), `--tmpfs /tmp`, `--tmpfs /run`, `--tmpfs /var/run`, `--tmpfs` over
@@ -76,7 +76,7 @@ That way `gate:fast` tests an installation that wants to write outside the workt
   directory is not readable; `CapEff` and `CapBnd` in `/proc/self/status` are 0, for every uid; a `sleep 600` stops at the
   timeout, with its child processes. Test: `test/scripts/cage.test.ts`
 - **kooi/AC-5** — Lint rule, with the same scope as `CODE` in `eslint.config.js` plus `deploy/` and `*.mjs` in the root,
-  except `scripts/kit/kooi.mjs`. ESLint refuses: `spawn`, `spawnSync`, `execFile` or `execFileSync`, also as a member call
+  except `scripts/kit/cage.mjs`. ESLint refuses: `spawn`, `spawnSync`, `execFile` or `execFileSync`, also as a member call
   (`cp.spawnSync`), with as first argument a literal `bash`, `sh`, `zsh`, `dash` or `ksh` (also with a path, such as
   `/bin/sh`) and somewhere in the argument list an option with `c` (`-c`, `-ec`, `-eu -c`); a property `shell` with a value
   other than a literal `false` in any call of those four functions; and `exec` or `execSync` from `child_process` or
@@ -86,14 +86,14 @@ That way `gate:fast` tests an installation that wants to write outside the workt
   in `test/scripts/runner-trusted-base.test.ts` and the `bash -eu -c` fragment from `ci.yml` in `test/rails/ci-scan.test.ts`
   run via `inKooi`, with the same expectations. `test/hooks/status-line.test.ts` looks up `git` on `PATH` without a shell. The
   number of test cases does not change. Test: `test/rails/cage-condition.test.ts`
-- **kooi/AC-7** — Present everywhere. `scripts/doctor.sh` runs the trial of AC-3 (`node scripts/kit/kooi.mjs --proef`) instead
+- **kooi/AC-7** — Present everywhere. `scripts/doctor.sh` runs the trial of AC-3 (`node scripts/kit/cage.mjs --proef`) instead
   of only `bwrap … true`. The job `gate:fast` in `.github/workflows/ci.yml` always installs `bubblewrap` and loads
   an AppArmor profile that gives only `/usr/bin/bwrap` a user namespace, before `pnpm gate:fast`; the owner pushes that
   CI workflow change. `docs/ENVIRONMENT.md` names bubblewrap as a requirement for `gate:fast`.
   Test: `test/rails/cage-gate-fast.test.ts`
 - **kooi/AC-8** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Rules. The rulebook gets **R-TOOL-03** in §11: a command that can delete or
   overwrite outside its worktree and that was not written literally for this moment (a corpus row, a fragment from a file, generated),
-  or a destructive experiment, runs only via the cage (`inKooi` or `node scripts/kit/kooi.mjs`); a worktree as a
+  or a destructive experiment, runs only via the cage (`inKooi` or `node scripts/kit/cage.mjs`); a worktree as a
   shield does not count; that also applies outside the repository and in a cloud session (0072). `AGENTS.md` gets that rule as one
   sentence under Repo and boundaries. `Afgedwongen door:` of §11 names the lint rule and the cage test.
 - **kooi/AC-9** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Order. The build PR first measures whether the cage works inside the sandbox of Claude Code (nested). If that fails,
@@ -117,7 +117,7 @@ That way `gate:fast` tests an installation that wants to write outside the workt
 
 ## Also affects
 
-`scripts/kit/kooi.mjs` (new), `eslint.config.js`, `test/rails/eslint.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn),
+`scripts/kit/cage.mjs` (new), `eslint.config.js`, `test/rails/eslint.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn),
 `test/scripts/runner-trusted-base.test.ts`, `test/rails/ci-scan.test.ts`, `test/hooks/status-line.test.ts`, `scripts/doctor.sh`, `.github/workflows/ci.yml` (owner pushes),
 `docs/ENVIRONMENT.md`, `docs/framework.md` §11, `AGENTS.md`, spec rolhek-vooraf (rolhek-vooraf/AC-1: the path corpus runs in the cage).
 

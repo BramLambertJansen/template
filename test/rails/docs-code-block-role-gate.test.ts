@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
 
 // Spec cloud-netwerkvorm/AC-17 (follow-up to the review of #890, B-3): a corpus test on the code blocks in `docs/**`

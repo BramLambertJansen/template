@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { appGates, gatesWith } from '../rails/template-repo-kit';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
@@ -38,7 +38,7 @@ const read = (repo: string) => `gh api "repos/${repo}/issues/7"`;
 // AC-3 ---------------------------------------------------------------------------------------------------------------
 
 // CHANGED (issue-leerpunt/AC-1 and AC-2, R-TEST-02): the role gate no longer releases `gh issue create` to a target; the
-// script `issue:leerpunt` reads `template.repository`. In the gate the key now sets the repo of the reviewer's lesson
+// script `issue:lesson` reads `template.repository`. In the gate the key now sets the repo of the reviewer's lesson
 // read, so the cases about the target move to that read, and the `gh issue create` cases turn into the refusal.
 describe('template-repo/AC-3: the lesson target is template.repository', () => {
   const app = loadConfig(appGates(TEMPLATE));

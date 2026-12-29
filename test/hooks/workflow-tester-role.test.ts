@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec rolhek-weigerroute AC-5 to AC-7: the tester stop blocks only on errors in files that the tester may write.
 const ROOT = '/repo';

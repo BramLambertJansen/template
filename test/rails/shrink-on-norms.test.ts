@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { derived } from '../../rails/hooks/lib/padtabel.mjs';
+import { derived } from '../../rails/hooks/lib/path-table.mjs';
 import { docsShrink, docsMessages } from '../../scripts/kit/check-docs.mjs';
-import { definitions, readList, normMessages, normViolations } from '../../scripts/kit/normen.mjs';
+import { definitions, readList, normMessages, normViolations } from '../../scripts/kit/norms.mjs';
 
 // Spec krimp-op-normen (ADR 0067): every R-id that disappears from the rulebook is on docs/normen-vervallen.md.
 const root = process.cwd();

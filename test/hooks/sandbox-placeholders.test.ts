@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { isNullDevice, SANDBOX_EMPTY } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
+import { isNullDevice, SANDBOX_EMPTY } from '../../rails/hooks/lib/sandbox-placeholders.mjs';
 import { verifyWorktree } from '../../scripts/kit/pr-verify.mjs';
 import { expectNegativeTable } from '../support/negative-table';
 import { GIT_ENV as DEFAULT_GIT_ENV } from '../support/git-env.ts';
@@ -69,7 +69,7 @@ function newDir(name: string): string {
 }
 
 function procEnv(): NodeJS.ProcessEnv {
-  const base = Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_') && name !== 'RAILS_ANKER');
+  const base = Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_') && name !== 'RAILS_ANCHOR');
   return { ...Object.fromEntries(base), ...GIT_ENV };
 }
 
@@ -128,7 +128,7 @@ const check = (a: string): void => {
 // ---- the list and the character device ------------------------------------------------------------------------------------
 
 describe('sandbox-plaatshouders/AC-1: the fixed list SANDBOX_EMPTY', () => {
-  test('SANDBOX_EMPTY is literally in sandbox-plaatshouders.mjs and holds exactly the 19 paths from the spec', () => {
+  test('SANDBOX_EMPTY is literally in sandbox-placeholders.mjs and holds exactly the 19 paths from the spec', () => {
     expect([...SANDBOX_EMPTY].toSorted()).toStrictEqual(LIST.toSorted());
   });
 });

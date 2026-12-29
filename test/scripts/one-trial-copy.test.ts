@@ -30,7 +30,7 @@ import { LOG_PROBE, makeSource, writeDriver, steps, type SourceOptions } from '.
 // check:new-resource as one trial copy (docs/template/specs/een-proefkopie.md, ADR 0073; the trial is the assembled
 // starter since docs/template/specs/old-app-route-removed.md). The real generator takes minutes; here `generate` is a
 // step from the fixture that records itself and, per mode, writes a red file or fails.
-// Contract of scripts/kit/draai-proef.mjs for these tests:
+// Contract of scripts/kit/run-trial.mjs for these tests:
 //   draaiProef(bron, scripts, { bewaar?, genereer }): Promise<number>
 // CHANGED (old-app-route-removed, ADR 0133): the source is one that assembles (trial-fixture.ts), not one with the
 // app:init input. The cases of AC-7, AC-8 and AC-13 of the deleted check-app-init.test.ts live here now.
@@ -388,14 +388,14 @@ describe('een-proefkopie/AC-10: the job and the script check:app-init no longer 
     expect(ci).not.toContain('pnpm check:app-init');
     // CHANGED (ADR 0076, ci-in-delen/AC-6): the run step is in the matrix job; `check:new-resource` is the summary.
     const job = jobBlock('check:new-resource (${{ matrix.deel }})');
-    expect(job).toContain('- run: pnpm check:new-resource --deel "$DEEL"');
+    expect(job).toContain('- run: pnpm check:new-resource --deel "$SHARD"');
     const withoutComment = job
       .split('\n')
       .filter((line) => !line.trim().startsWith('#'))
       .join('\n');
     expectAbsent(withoutComment, /^\s+(if|paths|paths-ignore):/m, {
       recognizes: ['    if: github.event_name', '      paths:', '    paths-ignore:'],
-      allows: ['      - run: pnpm check:new-resource --deel "$DEEL"'],
+      allows: ['      - run: pnpm check:new-resource --deel "$SHARD"'],
     });
     expect(ci).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}pull_request:/m);
     expectAbsent(ci.split(/^jobs:/m)[0] ?? '', /paths/, { recognizes: ['paths:', 'paths-ignore:'] });
@@ -408,8 +408,8 @@ describe('een-proefkopie/AC-10: the job and the script check:app-init no longer 
     expect(scripts).not.toHaveProperty(['check:app-init']);
   });
 
-  test('draai-proef.mjs no longer has a CLI entry', () => {
-    const text = readFileSync(path.join(ROOT, 'scripts/kit/draai-proef.mjs'), 'utf8');
+  test('run-trial.mjs no longer has a CLI entry', () => {
+    const text = readFileSync(path.join(ROOT, 'scripts/kit/run-trial.mjs'), 'utf8');
     expectAbsent(text, /import\.meta\.main/, { recognizes: ['if (import.meta.main) {'] });
   });
 });

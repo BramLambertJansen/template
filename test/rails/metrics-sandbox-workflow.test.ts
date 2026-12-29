@@ -3,13 +3,13 @@ import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { metricsFile, storageDir, line } from '../../rails/hooks/lib/meting.mjs';
+import { metricsFile, storageDir, line } from '../../rails/hooks/lib/metrics.mjs';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // claude-sandbox-werkstraat/AC-9 (metrics protocol part): compare received hook events per session and checkout branch.
 // This tests the metrics engine with event fixtures; runtime versions, real commits/pushes/PRs and CI require native PR
 // evidence.
-const script = path.resolve('scripts/kit/meting.mjs');
+const script = path.resolve('scripts/kit/metrics.mjs');
 const dirs: string[] = [];
 type Context = { cwd: string; session: string; time: Date };
 type BashCall = { id: string; command: string; events: string[] };

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -115,7 +115,7 @@ describe('sharper reviewer: the shared folder .claude/review/', () => {
   test('sharper-reviewer/AC-2: no review file leans on one repository', () => {
     if (!inTemplate(ROOT)) return;
 
-    const bad = 'R-WORK-11, framework §8, `feiten.mjs`, `git diff`, `gh pr view`.\n```sh\npnpm lint\nnode x.mjs\n```';
+    const bad = 'R-WORK-11, framework §8, `facts.mjs`, `git diff`, `gh pr view`.\n```sh\npnpm lint\nnode x.mjs\n```';
     expect(ownRepoRefs(bad)).toHaveLength(7);
     expect(ownRepoRefs('See `file:line` and `.claude/review/ux.md`; a node in a tree.')).toStrictEqual([]);
     expect(pathsIn('`docs/x.md`, `AsyncView`, `file:line`, `.md`, `docs/<name>.md`')).toStrictEqual(['docs/x.md']);
@@ -309,7 +309,7 @@ describe('sharper reviewer: the agent files', () => {
     expect(verdict('Bash', { command: diff }, 'Explore')).toBe('allow');
     expect(verdict('Edit', file, '')).not.toBe('deny');
     expect(verdict('Edit', file, 'Explore')).toBe('deny');
-    for (const command of ['rm src/shared/limits.ts', 'node scripts/kit/reviewpakket.mjs']) {
+    for (const command of ['rm src/shared/limits.ts', 'node scripts/kit/review-package.mjs']) {
       expect(verdict('Bash', { command }, ''), `main session: ${command}`).not.toBe('deny');
       expect(verdict('Bash', { command }, 'Explore'), `Explore: ${command}`).toBe('deny');
     }

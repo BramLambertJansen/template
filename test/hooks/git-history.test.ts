@@ -366,7 +366,7 @@ describe('werkstraat toolchain-herstel and the history', () => {
     const w = world();
     // A deviating pin and an anchor that does not exist: the comparison with the anchor throws.
     toolchain(w, { node: '999.0.0' });
-    w.env['RAILS_ANKER'] = 'a'.repeat(40);
+    w.env['RAILS_ANCHOR'] = 'a'.repeat(40);
     unreachable(w);
 
     const result = entry(w);

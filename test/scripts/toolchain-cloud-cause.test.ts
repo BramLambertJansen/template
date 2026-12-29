@@ -7,7 +7,7 @@ import { toolchainProblem, toolchainProblemIn } from '../../scripts/kit/toolchai
 
 // Spec cloud-toolchain-zelfherstel, AC-11. Expected (still to be built): `toolchainProblem(feiten)` gets the optional
 // fact `cloud: boolean` (default false) and `toolchainProblemIn(root, { pnpmTimeoutMs?, cloud? })` the option `cloud`.
-// `scripts/kit/feiten.mjs` passes `cloud: true` only when `CLAUDE_CODE_REMOTE=true`.
+// `scripts/kit/facts.mjs` passes `cloud: true` only when `CLAUDE_CODE_REMOTE=true`.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
 // Lesson #1087: the tail also names the route for a pin bump on the branch itself (`mise exec --`).
@@ -133,8 +133,8 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProblemIn', () => {
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs passes cloud from CLAUDE_CODE_REMOTE', () => {
-  /** The ✗ line feiten.mjs gives in a dir with Node pin 99.0.0, `remote` as CLAUDE_CODE_REMOTE (undefined: unset). */
+describe('cloud-toolchain-zelfherstel/AC-11 facts.mjs passes cloud from CLAUDE_CODE_REMOTE', () => {
+  /** The ✗ line facts.mjs gives in a dir with Node pin 99.0.0, `remote` as CLAUDE_CODE_REMOTE (undefined: unset). */
   function factsLine(remote: string | undefined): string {
     const root = tmp('feiten-cloud-');
     const kit = path.join(root, 'scripts/kit');
@@ -156,7 +156,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs passes cloud from CLAUDE_
     };
     if (remote === undefined) delete env['CLAUDE_CODE_REMOTE'];
     else env['CLAUDE_CODE_REMOTE'] = remote;
-    const r = spawnSync('node', ['scripts/kit/feiten.mjs', 'specs'], { cwd: root, encoding: 'utf8', env });
+    const r = spawnSync('node', ['scripts/kit/facts.mjs', 'specs'], { cwd: root, encoding: 'utf8', env });
     return r.stderr.split('\n').find((l) => l.startsWith('✗ toolchain')) ?? '';
   }
 

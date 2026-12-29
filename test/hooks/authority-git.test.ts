@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { readAuthority, repositoryName } from '../../rails/hooks/lib/authority-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { unchangedHead } from '../../scripts/kit/status-git.mjs';
 
 const SPEC = 'docs/specs/example.md';

@@ -75,7 +75,7 @@ function expectFailingAssert(outcome: Outcome, name: string): void {
   expect(outcome.notOk.join('\n')).toContain(name);
 }
 
-describe('functies.sql with app rows', () => {
+describe('functions.sql with app rows', () => {
   const OWN_JOB = `create function app.al_job() returns integer language sql return 1;
 revoke all on function app.al_job() from public;
 grant execute on function app.al_job() to app_jobs;`;

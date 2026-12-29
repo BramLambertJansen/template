@@ -30,7 +30,7 @@ n/a — no routes.
 
 - `scripts/kit/meting-schaduw.mjs` (withdrawn) — a pure overview over the metrics directory for one record kind, filtered by branch, with
   a separate text function
-- `rails/hooks/lib/meting.mjs` — `opslagmap` for the directory and `branch` for the current branch
+- `rails/hooks/lib/metrics.mjs` — `opslagmap` for the directory and `branch` for the current branch
 - `test/hooks/metrics.test.ts` — a temporary metrics directory with fixture lines
 
 ## Acceptance criteria
@@ -86,14 +86,14 @@ before or after its `Refusal` lines.
   `… <n> more` lines; without refusals the output is the single header line.
 - **frictie/AC-4** — The command reads only the local metrics directory: `opslagmap(cwd, env)` (so `METING_DIR` works;
   null gives the zero header and exit 0); `--branch <name>` picks the branch, otherwise the current branch (`branch` of
-  `rails/hooks/lib/meting.mjs`); `--help` prints a short explanation: the numbers are for the `## Retro` heading,
+  `rails/hooks/lib/metrics.mjs`); `--help` prints a short explanation: the numbers are for the `## Retro` heading,
   candidates are only candidates, a stop row is a signal, and these are role-gate refusals, not the upper bound of
-  `pnpm meting`. An unknown option or `--branch` without a value exits 1 with one line on stderr. A static test on the
+  `pnpm metrics`. An unknown option or `--branch` without a value exits 1 with one line on stderr. A static test on the
   source finds no import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`.
   Test: `test/scripts/friction.test.ts`
 - **frictie/AC-5** — `docs/operations/agent-doorloop.md` ("Metingen lezen") names the command, what it counts, that the
   output goes into the `## Retro` heading, and how its gate refusals differ from the refusals (upper bound) of
-  `pnpm meting --pr-tabel`. Test: `test/scripts/friction.test.ts`
+  `pnpm metrics --pr-tabel`. Test: `test/scripts/friction.test.ts`
 
 Out of scope: filling the `## Retro` heading (ticket 06), the `Signals` block (ticket 22), a `pnpm` script (that would
 change `package.json`), splitting rule groups, and a `tool` or `tool_use_id` field on the `Refusal` line (that changes a
@@ -113,4 +113,4 @@ n/a — no database; reads the local metrics log only.
   Recommendation: keep `frictie.mjs`, so the plan, the tickets and the script agree; the English conversion renames it
   with the rest.
 - **OV-2** — Branch scope: one branch at a time, because the numbers go into one PR. Recommendation: as written; a whole
-  directory overview stays with `pnpm meting`.
+  directory overview stays with `pnpm metrics`.

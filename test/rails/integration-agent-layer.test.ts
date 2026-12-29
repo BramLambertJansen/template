@@ -206,12 +206,12 @@ describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
 
 describe('koppeling-agentlaag/AC-13: closing checks of architect and reviewer', () => {
   test.each(['.claude/agents/architect.md', '.claude/agents/reviewer.md'])(
-    'koppeling-agentlaag/AC-13: %s names new-integration and feiten.mjs koppelingen',
+    'koppeling-agentlaag/AC-13: %s names new-integration and facts.mjs koppelingen',
     (path) => {
       const text = read(path);
 
       expect(text).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
-      expect(text).toContain('feiten.mjs koppelingen');
+      expect(text).toContain('facts.mjs koppelingen');
     },
   );
 });

@@ -106,7 +106,7 @@ When one does not hold, nothing drops out and one reason follows after those two
 
 A changed or second file in the fragment folder with a fragment name gives reason 4, any other path there reason 2.
 
-**6. What predicts who lands** does not change: `feiten.mjs pad`, `pnpm pr:preflight` and CODEOWNERS keep naming the owner, because a path cannot show the content. `landing.md` and
+**6. What predicts who lands** does not change: `facts.mjs pad`, `pnpm pr:preflight` and CODEOWNERS keep naming the owner, because a path cannot show the content. `landing.md` and
 `gedragsbaseline.md` point to this way.
 
 **7. The rules, verbatim** (in the files, names and paths get backticks).
@@ -204,7 +204,7 @@ that name all protected paths of the PR.
 ## Also affects
 
 - `scripts/kit/pr-merge.mjs` (`landRedenen` asks the module and passes the excused paths; header comment), `scripts/kit/template-release.mjs` (exports), `scripts/kit/floor.mjs`, `scripts/kit/route.mjs` (one export),
-  `.claude/gates.json` (the key, and one sentence in `$comment`). The main session edits `.claude/` with the owner's approval. `rails/hooks/lib/rolhek.mjs` does not change.
+  `.claude/gates.json` (the key, and one sentence in `$comment`). The main session edits `.claude/` with the owner's approval. `rails/hooks/lib/role-gate.mjs` does not change.
 - Living specs: agent-samenvoegen AC-14 (file list, excused paths) and AC-16 (order of reasons). Existing tests that change (R-TEST-02): the own-file lists in `test/scripts/floor-files.test.ts`
   and `test/scripts/pr-merge-floor.test.ts`.
 - `.kit/floor.json`: the main tests of this exception under `review-of-risk-work`, so weakening them is the owner's.

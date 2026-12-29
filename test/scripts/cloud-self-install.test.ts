@@ -116,9 +116,9 @@ function run(o: Arrangement, { localBinFirst = true, env = {} }: Run = {}) {
 }
 
 const integration = (o: Arrangement, tool: string) => path.join(o.home, '.local/bin', tool);
-// pnpm-sandbox/AC-5: the installation runs through scripts/kit/pnpm-installeer.mjs (mode setup, cloud).
+// pnpm-sandbox/AC-5: the installation runs through scripts/kit/pnpm-install.mjs (mode setup, cloud).
 const AFTER_INSTALLING = [
-  'mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud',
+  'mise exec -- node scripts/kit/pnpm-install.mjs --modus setup --cloud',
   'mise exec -- pnpm exec lefthook install',
 ];
 

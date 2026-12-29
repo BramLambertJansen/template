@@ -2,14 +2,14 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, onTestFinished, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 
 const document = readFileSync(new URL('../../START-NIEUWE-APP.md', import.meta.url), 'utf8');
 const firstDocument = 'START-NIEUWE-APP.md';
 const secondDocument = 'nieuwe-app.md';
 // Since spec nieuwe-app-script (OV-3), step 6 also fetches the setup script, after the two instructions.
-const setupScript = 'nieuwe-app.mjs';
+const setupScript = 'new-app.mjs';
 
 function runBootstrap(failure = '') {
   // CHANGED (english-conversion-docs/AC-24): the step title was '6. **Instructies klaarzetten en agent starten.**'.

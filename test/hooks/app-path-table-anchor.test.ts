@@ -5,7 +5,7 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
 import { APP_PAYMENTS, loadTrustedTextOptional, optional, type Optional } from '../rails/app-path-table-kit.ts';
 import { fresh } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
@@ -55,7 +55,7 @@ function newRepo(): string {
 
 beforeEach(() => {
   // Outside a hook there is no anchor; a test that wants one sets it itself.
-  Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+  Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
 });
 
 afterEach(() => {
@@ -254,16 +254,16 @@ describe('app-padtabel/AC-7 the base object gets readOptional', () => {
     const { dir, sha } = withApp();
     const without = withoutApp();
 
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
     expect(baseReader(trustedBase(dir, undefined))(APP)).toBe(APP_TEXT);
-    vi.stubEnv('RAILS_ANKER', without.sha);
+    vi.stubEnv('RAILS_ANCHOR', without.sha);
     expect(baseReader(trustedBase(without.dir, undefined))(APP)).toStrictEqual({ absent: true });
   });
 
   test('app-padtabel/AC-7: in a hook a forged blob object throws, and a forged tree gives no absent', () => {
     const one = withApp();
     forgeLoose(one.dir, git(one.dir, 'rev-parse', `${one.sha}:${APP}`), { type: 'blob', body: Buffer.from('{}\n') });
-    vi.stubEnv('RAILS_ANKER', one.sha);
+    vi.stubEnv('RAILS_ANCHOR', one.sha);
     const readerOne = baseReader(trustedBase(one.dir, undefined));
     expect(() => readerOne(APP)).toThrow();
 
@@ -273,14 +273,14 @@ describe('app-padtabel/AC-7 the base object gets readOptional', () => {
       type: 'tree',
       body: treeBody([['100644', 'gates.json', gates]]),
     });
-    vi.stubEnv('RAILS_ANKER', two.sha);
+    vi.stubEnv('RAILS_ANCHOR', two.sha);
     const readerTwo = baseReader(trustedBase(two.dir, undefined));
     expect(() => readerTwo(APP)).toThrow();
   });
 
   test('app-padtabel/AC-7: the existing read of the base object stays as it is (null for a missing file)', () => {
     const { dir, sha } = withoutApp();
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
 
     expect(trustedBase(dir, undefined)?.read(APP)).toBeNull();
     expect(trustedBase(dir, undefined)?.read('.claude/gates.json')).toBe(GATES_TEXT);
@@ -318,11 +318,11 @@ function runRoleGate({ dir, anchor }: { dir: string; anchor: string }, file: str
     ...(agent === undefined ? {} : { agent_type: agent }),
   };
   const base: Record<string, string | undefined> = { ...process.env, ...GIT_ENV, CLAUDE_PROJECT_DIR: dir };
-  delete base['RAILS_ANKER'];
+  delete base['RAILS_ANCHOR'];
   const result = spawnSync('node', [ROLE_GATE_SCRIPT], {
     input: JSON.stringify(payload),
     encoding: 'utf8',
-    env: { ...base, RAILS_ANKER: anchor },
+    env: { ...base, RAILS_ANCHOR: anchor },
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }

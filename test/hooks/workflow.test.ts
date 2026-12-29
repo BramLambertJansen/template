@@ -7,7 +7,7 @@ import {
   sessionStart,
   stop,
   subagentStop,
-} from '../../rails/hooks/lib/werkstraat.mjs';
+} from '../../rails/hooks/lib/workflow.mjs';
 
 // The workflow hooks (framework §8): per hook the decision with real payloads; the commands are simulated and
 // recorded, so the test also proves what runs (network only for the session-start fetch, never a database).
@@ -239,7 +239,7 @@ test('session-start: branch, changes and the pointer to the facts as context (le
   expect(text).toContain('Branch: feat/x');
   expect(text).toContain('Changed files: src/a.ts');
   expect(text).not.toContain('no e2e result');
-  expect(text).toContain('node scripts/kit/feiten.mjs');
+  expect(text).toContain('node scripts/kit/facts.mjs');
 });
 
 test('rolhek-vooraf/AC-6: session-start on main: names the start form for a new branch from a fresh origin/main', () => {

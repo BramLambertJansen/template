@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { anchorStale } from '../../rails/hooks/lib/runner-authority.mjs';
-import { changedFiles, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { changedFiles, sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #932: the hooks read the trusted ref by the short name `origin/main`. Git looks for it first as
@@ -15,7 +15,7 @@ const FULL = 'refs/remotes/origin/main';
 const dirs: string[] = [];
 
 beforeEach(() => {
-  Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+  Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
 });
 
 afterEach(() => {

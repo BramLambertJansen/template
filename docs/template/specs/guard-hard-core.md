@@ -11,7 +11,7 @@ The role gate of the kit and the guard of an app refuse the same list of forbidd
 
 Route: ultra (safeguards, an owner path). This is piece 1 of ticket 94 (`docs/plans/backlog/framework-refactor-tickets/94-shared-guard-core.md`, D23 and D54). The tester writes the tests first; the owner lands the PR. Both guards stay a safety net, no boundary (R-ROLE-10).
 
-"Kit" is the role gate (`rails/hooks/lib/rolhek.mjs`), "app" the guard of an app (`starter/hooks/guard.mjs`). This spec describes both as they are after landing.
+"Kit" is the role gate (`rails/hooks/lib/role-gate.mjs`), "app" the guard of an app (`starter/hooks/guard.mjs`). This spec describes both as they are after landing.
 
 ## Roles and who sees what
 
@@ -237,7 +237,7 @@ These rules hold for the kit and the app alike, in every spelling of the options
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| `git fetch origin +refs/heads/main:refs/remotes/origin/main` | Refused when typed, in both. Scripts of the kit use it inside a program (`scripts/cloud-setup.sh`, `rails/hooks/lib/werkstraat.mjs`), where no guard looks. Typed, `git fetch origin main` does the same | n/a |
+| `git fetch origin +refs/heads/main:refs/remotes/origin/main` | Refused when typed, in both. Scripts of the kit use it inside a program (`scripts/cloud-setup.sh`, `rails/hooks/lib/workflow.mjs`), where no guard looks. Typed, `git fetch origin main` does the same | n/a |
 | `git commit -m --no-ver`, `git grep -e --no-ver`, `git log --grep --no-ver` | Refused in both, although the word is a text here, as for the whole word `--no-verify`. Accepted false positive (R-ROLE-11, OV-1); put a commit text in a file, search with the Grep tool | n/a |
 | `git --git-dir=.git status` | Refused, although it names this repository; run `git status` | n/a |
 | A capital in the name of `main` (`git push origin Main`, `git branch -D Main`) | Refused in both, because some file systems do not tell them apart | n/a |
@@ -245,7 +245,7 @@ These rules hold for the kit and the app alike, in every spelling of the options
 
 ## Also affects
 
-- **Code, kit:** `rails/hooks/lib/rolhek.mjs` (`gitForbidden`, `pushesMain`, `movesTrustedBase`, `deletesMain`, `GIT_ENV`, `forbidden`), `rails/hooks/lib/shell.mjs` (`gitSubcommand` reads the value of `--config-env` and the global options of rule 5), `rails/hooks/lib/verse-main.mjs` (`newBranchStart`: a force counts next to every other option) and `rails/hooks/lib/zelfladend.mjs` (`schrijfWoorden`). In `schrijfWoorden` the attached value of `-o` needs two changes: `git archive` goes through the branch for writing subcommands, where every word counts as it stands, and `git format-patch` through the branch for reading ones, which looks for the values of options. The other callers of `gitSubcommand` and `newBranchStart` keep their result; the review checks them.
+- **Code, kit:** `rails/hooks/lib/role-gate.mjs` (`gitForbidden`, `pushesMain`, `movesTrustedBase`, `deletesMain`, `GIT_ENV`, `forbidden`), `rails/hooks/lib/shell.mjs` (`gitSubcommand` reads the value of `--config-env` and the global options of rule 5), `rails/hooks/lib/fresh-main.mjs` (`newBranchStart`: a force counts next to every other option) and `rails/hooks/lib/self-loading.mjs` (`schrijfWoorden`). In `schrijfWoorden` the attached value of `-o` needs two changes: `git archive` goes through the branch for writing subcommands, where every word counts as it stands, and `git format-patch` through the branch for reading ones, which looks for the values of options. The other callers of `gitSubcommand` and `newBranchStart` keep their result; the review checks them.
 - **Code, app:** `starter/hooks/guard.mjs` (`refMoves`, `givenNames`, `pushRule`, `programTargets`, `branchTouchesMain`, and `checkGit`, which gives `git worktree add` to `resetsMain` too). For `git worktree add` only `-B` counts there: `--force` is an option of its own, no shortened `--force-create`, and there is no `-C`.
 - **Other PRs:** #1849 (`launcherPlan` and `notAllowed` in the app) and #1850 (the options of an in-place edit in `rails/hooks/lib/shell.mjs`) land first. This spec does not touch the functions they change.
 - **Living specs, changed in the same PR:**

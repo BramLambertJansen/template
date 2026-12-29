@@ -99,9 +99,9 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
 
   // CHANGED (retro/AC-14): the forms are rows of the recipe card.
   test.each([
-    ['Comment on a lesson', 'pnpm issue:leerpunt comment <nr> <body-file>'],
-    ['Update the title and body of a lesson', 'pnpm issue:leerpunt update <nr> <title-file> <body-file>'],
-    ['Close a lesson as a duplicate', 'pnpm issue:leerpunt close-duplicate <nr> <nr>'],
+    ['Comment on a lesson', 'pnpm issue:lesson comment <nr> <body-file>'],
+    ['Update the title and body of a lesson', 'pnpm issue:lesson update <nr> <title-file> <body-file>'],
+    ['Close a lesson as a duplicate', 'pnpm issue:lesson close-duplicate <nr> <nr>'],
   ])('leerlus-bewijs/AC-14: the form for updating or closing (%s)', (task, form) => {
     expect(row(task)).toContain(form);
   });
@@ -116,11 +116,11 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
     for (const task of ['Create a lesson', 'Comment on a lesson', 'Update the title', 'Close a lesson as a duplicate'])
       expect(row(task).endsWith('| same |'), task).toBe(true);
     expect(lineWith(framework, '**R-ROLE-12**')).toContain('no issue tool');
-    expect(lineWith(framework, '**R-SEC-09**')).toContain('only through `pnpm issue:leerpunt`');
+    expect(lineWith(framework, '**R-SEC-09**')).toContain('only through `pnpm issue:lesson`');
     for (const text of [step, row('Comment on a lesson')])
       expectAbsent(text, /gh issue (create|comment|edit|close|view|list)|mcp__github__/, {
         recognizes: ['gh issue comment -R o/r 5', 'mcp__github__issue_write'],
-        allows: ['pnpm issue:leerpunt comment 5 body.txt'],
+        allows: ['pnpm issue:lesson comment 5 body.txt'],
       });
   });
 
@@ -165,10 +165,10 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-naslag.md refer to A
   // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the four allow rules are gone; was that nieuwe-app.md names them at the fork.
   test('leerlus-bewijs/AC-15: app-naslag.md says a fork changes template.repository and names no gh issue rule', () => {
     const line = lineWith(reference, 'A fork of the template changes `template.repository`');
-    expect(line).toContain('pnpm issue:leerpunt');
+    expect(line).toContain('pnpm issue:lesson');
     expectAbsent(reference, /Bash\(gh issue/, {
       recognizes: ['Bash(gh issue create --repo <repo> *)'],
-      allows: ['pnpm issue:leerpunt'],
+      allows: ['pnpm issue:lesson'],
     });
   });
 });
@@ -195,7 +195,7 @@ describe('leerlus-bewijs/AC-18 deliver lesson step: resolved on main, with a ref
   // CHANGED (retro/AC-14): read from the card row.
   test('leerlus-bewijs/AC-18: names close-resolved, which posts `opgelost: ` and closes as completed', () => {
     const form = row('Close a lesson as resolved');
-    expect(form).toContain("pnpm issue:leerpunt close-resolved <nr> '#<nr>'");
+    expect(form).toContain("pnpm issue:lesson close-resolved <nr> '#<nr>'");
     expect(form).toContain('`opgelost: <reference>`');
   });
 

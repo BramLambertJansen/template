@@ -30,7 +30,7 @@ No PR template: the plan card is a section of the PR body file; the PR states th
 
 ## Issues
 
-For issues of this app; a lesson for the kit goes only through `pnpm issue:leerpunt`.
+For issues of this app; a lesson for the kit goes only through `pnpm issue:lesson`.
 
 `gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title (one line) and body in temp files. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`.
 

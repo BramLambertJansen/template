@@ -54,8 +54,8 @@ function fixture(options: Options): string {
     root,
     'bin/mise',
     `printf 'mise %s\\n' "$*" >> "$STUB_LOG"
-if [[ -n "\${MISE_FAALT:-}" && "$1" == "$MISE_FAALT" ]]; then exit 1; fi
-if [[ "$1" == exec && -n "\${MISE_FAALT:-}" && " $* " == *" $MISE_FAALT "* ]]; then exit 1; fi
+if [[ -n "\${MISE_FAILS:-}" && "$1" == "$MISE_FAILS" ]]; then exit 1; fi
+if [[ "$1" == exec && -n "\${MISE_FAILS:-}" && " $* " == *" $MISE_FAILS "* ]]; then exit 1; fi
 exit 0`,
   );
   script(root, 'bin/pnpm', 'printf "pnpm %s\\n" "$*" >> "$STUB_LOG"');
@@ -85,7 +85,7 @@ function run(root: string, options: Options) {
       HOME: root,
       PATH: `${root}/bin:/usr/bin:/bin`,
       STUB_LOG: path.join(root, 'log'),
-      MISE_FAALT: options.miseFails ?? '',
+      MISE_FAILS: options.miseFails ?? '',
       GIT_CEILING_DIRECTORIES: path.dirname(root),
     },
   });

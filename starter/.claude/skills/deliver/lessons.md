@@ -25,9 +25,9 @@
    One of these, alone in one call:
 
    ```text
-   pnpm issue:leerpunt create .pr-text/<title> .pr-text/<body> --opens-app=no
-   pnpm issue:leerpunt comment <nr> .pr-text/<body> --opens-app=no
-   pnpm issue:leerpunt update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no
+   pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no
+   pnpm issue:lesson comment <nr> .pr-text/<body> --opens-app=no
+   pnpm issue:lesson update <nr> .pr-text/<title> .pr-text/<body> --opens-app=no
    ```
 
    `--opens-app` asks: does this open a running app or its data, here or in another app? In doubt `yes`: tell the owner. Filed: `kit-lesson: to-file` in code becomes `kit-lesson: #<nr>`.

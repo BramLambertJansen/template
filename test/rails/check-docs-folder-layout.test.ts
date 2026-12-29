@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { listFromRulebook, dirLayoutViolations, namesOnDisk } from '../../scripts/kit/mapindeling.mjs';
+import { listFromRulebook, dirLayoutViolations, namesOnDisk } from '../../scripts/kit/folder-layout.mjs';
 
 // Finding arch10-map-outdated (review 2026-12-01): check-docs rule 24. R-ARCH-10 names per layer under `src/` the
 // directories and modules at the first level; the check holds that list against the tracked files in two directions.

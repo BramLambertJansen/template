@@ -31,7 +31,7 @@ body:
     id: kosten
     attributes:
       label: Cost
-      description: "Only counts from pnpm meting or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown."
+      description: "Only counts from pnpm metrics or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown."
     validations:
       required: true
   - type: textarea

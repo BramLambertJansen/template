@@ -3,7 +3,7 @@
 # Docker and without mise installed beforehand. Starter overlay of the template's cloud setup script.
 #
 # Set up the environment once on claude.ai/code, with network access Trusted. Put in its field "Setup script" the text of
-# https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh : it runs this script of your clone.
+# https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-environment.sh : it runs this script of your clone.
 # Start a session with one repository. Claude Code runs the field once and keeps the result: after an update with another
 # version of Node or pnpm, change the text in the field (a comment line is enough) and start a new session.
 # Running the script again is safe.
@@ -21,7 +21,7 @@ PATH_VOOR="$PATH"
 cd "$(dirname "$0")/.."
 
 # System packages for the cage, only when they are missing (idempotent). Without root via sudo. Not fatal: the session starts
-# without them, and the cage itself reports that bubblewrap is missing (scripts/kit/kooi.mjs).
+# without them, and the cage itself reports that bubblewrap is missing (scripts/kit/cage.mjs).
 pakketten=()
 command -v bwrap >/dev/null || pakketten+=(bubblewrap)
 command -v socat >/dev/null || pakketten+=(socat)

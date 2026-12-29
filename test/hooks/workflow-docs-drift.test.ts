@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { driftWarning } from '../../scripts/kit/check-docs-drift.mjs';
-import { docsDrift, postEdit, stop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { docsDrift, postEdit, stop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Developer conveniences 3 and 4: the Stop hook reminds of docs drift once (same rule as check:docs-drift), and an
 // edited migration gets the hint for `pnpm db:generate` as context, without running anything itself.

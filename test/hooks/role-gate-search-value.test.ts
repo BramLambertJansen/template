@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { withoutReplacedIssue } from '../support/replaced-issue.ts';
-import * as roleGate from '../../rails/hooks/lib/rolhek.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import * as roleGate from '../../rails/hooks/lib/role-gate.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Spec rolhek-herstel/AC-1 and AC-2 (lesson #947): the reviewer's search stays inside its own repository, without
 // a separate OR, AND or NOT and without repo:, org: or user:. One shared check `searchScopeError`; `SEARCH_FORMS` lists

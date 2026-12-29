@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import * as functionalUi from '../../rails/hooks/lib/functional-ui.mjs';
-import * as roleGate from '../../rails/hooks/lib/rolhek.mjs';
+import * as roleGate from '../../rails/hooks/lib/role-gate.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence';
 import {

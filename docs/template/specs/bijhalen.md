@@ -57,7 +57,7 @@ n/a — no external service of the app; the script works with git on its own che
 
 ## Reuse and UX
 
-There is no UI. The script `scripts/kit/bijhalen.mjs` has three modes. The agent runs `git fetch` itself first; the script
+There is no UI. The script `scripts/kit/sync.mjs` has three modes. The agent runs `git fetch` itself first; the script
 fetches nothing.
 
 - **`main`** brings in `origin/main`. Then the agent updates the named protected files with Edit, checks
@@ -104,13 +104,13 @@ refused by the script up front; that is rare and stays manual work.
 
 **Texts** (verbatim):
 
-- Usage: `Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug`
+- Usage: `Usage: node scripts/kit/sync.mjs main | volg <ref> | terug`
 - `✗ bijhalen refused: worktree or index has changes; commit or restore them first`
-- `✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug`
+- `✗ bijhalen refused: a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with sync.mjs terug`
 - `✗ bijhalen refused: HEAD is not on a branch`
 - `✗ bijhalen refused: <ref> is no commit`
-- `✗ bijhalen refused: <ref> is no descendant of HEAD; use bijhalen.mjs main`
-- `✗ bijhalen refused: HEAD is only behind origin/main; use bijhalen.mjs volg origin/main`
+- `✗ bijhalen refused: <ref> is no descendant of HEAD; use sync.mjs main`
+- `✗ bijhalen refused: HEAD is only behind origin/main; use sync.mjs volg origin/main`
 - `✗ bijhalen refused: untracked files would be overwritten:`, then one path per line (only the files that
   differ from the target, AC-15).
 - `✗ bijhalen refused: no merge in progress; nothing to restore`
@@ -150,7 +150,7 @@ refused by the script up front; that is rare and stays manual work.
   paths are back at their old content or absence, and the error comes through. Without an error all steps are applied.
   Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-4**: Given a git fixture with a clean branch. `origin/main` changes `docs/a.md` without a conflict,
-  deletes `docs/b.md`, adds `docs/nieuw/c.md` and changes `.claude/skills/s/SKILL.md` (example). When `bijhalen.mjs main`
+  deletes `docs/b.md`, adds `docs/nieuw/c.md` and changes `.claude/skills/s/SKILL.md` (example). When `sync.mjs main`
   runs, then:
   - the exit code is 0 and HEAD is on the same commit;
   - `MERGE_HEAD` equals `origin/main`;
@@ -162,7 +162,7 @@ refused by the script up front; that is rare and stays manual work.
   tmp file (in the fixture without signing). When `git commit -F <bestand>` runs, then the new commit has
   two parents, the old HEAD and `origin/main`, and as its tree the index from AC-4. Afterwards `git status --porcelain` has no
   tracked changes. Test: `test/scripts/sync.test.ts`
-- **bijhalen/AC-6**: Given an `origin/main` that gives a conflict with the branch. When `bijhalen.mjs main` runs,
+- **bijhalen/AC-6**: Given an `origin/main` that gives a conflict with the branch. When `sync.mjs main` runs,
   then:
   - the exit code is 1 and the conflict message names the path;
   - HEAD, the index and the worktree are byte for byte equal to before;
@@ -178,7 +178,7 @@ refused by the script up front; that is rare and stays manual work.
   the exit code is 1 with the message about untracked files. Afterwards that file, the index and HEAD are byte for byte
   equal to before. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-9**: Given a `<ref>` that is a descendant of HEAD. The ref changes a protected and a regular file,
-  deletes a regular file and adds a file in a new directory. When `bijhalen.mjs volg <ref>` runs, then:
+  deletes a regular file and adds a file in a new directory. When `sync.mjs volg <ref>` runs, then:
   - the branch is on `<ref>` and the index equals the tree of `<ref>`;
   - the regular paths have the new state;
   - the protected file has the old content and is in the block;
@@ -188,7 +188,7 @@ refused by the script up front; that is rare and stays manual work.
   `volg origin/main` and changes nothing. If `origin/main` is an ancestor of HEAD, then `main` gives `✓ nothing to sync`
   with exit code 0 and without `MERGE_HEAD`. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-11**: Given the state after AC-4, in which the protected file has already been set to the new content by
-  hand. When `bijhalen.mjs terug` runs, then:
+  hand. When `sync.mjs terug` runs, then:
   - the exit code is 0;
   - the index equals HEAD and the regular paths have the state of HEAD;
   - `MERGE_HEAD` and `MERGE_MSG` no longer exist and HEAD is on the same commit;
@@ -234,13 +234,13 @@ refused by the script up front; that is rare and stays manual work.
 | Commit-msg hook | the message starts with `Merge ` (existing row from the recipe card) |
 | Pre-commit hook with an outdated protected file | fails (measured). Hence first Edit and `git diff --quiet -- <paden>`, and only then `git commit -F` |
 | `git commit -a`, `git add -u`, `-A` or `.` before the Edit | would commit an outdated protected file. The recipes and the skill forbid this until `git diff --quiet -- <paden>` succeeds; a next `bijhalen` also refuses (AC-7) |
-| `git merge --abort` | do not use, because it writes protected paths; use `bijhalen.mjs terug` |
+| `git merge --abort` | do not use, because it writes protected paths; use `sync.mjs terug` |
 | git older than 2.38 (no `merge-tree --write-tree`) | error message of AC-6; the toolchain has 2.43 |
 
 ## Also affects
 
 - `.claude/skills/opleveren/SKILL.md` (withdrawn) step 1. If the diff shows something under the protected paths, the agent uses
-  `bijhalen.mjs main`, updates the protected paths with Edit and completes with `git commit -F`, instead of telling the
+  `sync.mjs main`, updates the protected paths with Edit and completes with `git commit -F`, instead of telling the
   owner. No `-a`/`-u`/`-A`/`.` until `git diff --quiet -- <paden>` succeeds and no deleted protected path
   exists any more. This is a protected path: Edit in the
   main session with the owner's approval.
@@ -271,7 +271,7 @@ refused by the script up front; that is rare and stays manual work.
 ## Open questions
 
 - **OV-1 ✅ decided**: the merge script gets its own PR (owner, 24 November 2026; spec cloud-werkmap-herstel OV-2).
-- **OV-2**: name and shape, `node scripts/kit/bijhalen.mjs` without a pnpm script. Recommendation: leave it so. A pnpm
+- **OV-2**: name and shape, `node scripts/kit/sync.mjs` without a pnpm script. Recommendation: leave it so. A pnpm
   script needs `package.json`, a managed file. The word `merge` in a command triggers the role gate.
 - **OV-3 ✅ decided**: protected is what turns out up front not to be writable, with the fixed list as a safety net and a
   reset on a write error (owner, 24 November 2026).

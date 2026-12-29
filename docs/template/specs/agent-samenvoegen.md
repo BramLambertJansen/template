@@ -44,7 +44,7 @@ n/a — no external service; `gh api` is an existing tool of the agent.
 
 No UI. Output in Dutch, as now: on success the existing closing lines (`slotRegels`: the message and the
 sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per reason. Reuse: `padNiveau`,
-`samengevoegd`, `afgeleid` and `globMatch` from `rails/hooks/lib/padtabel.mjs`; `prRedenen`, `checkRedenen`, `mainRedenen`,
+`samengevoegd`, `afgeleid` and `globMatch` from `rails/hooks/lib/path-table.mjs`; `prRedenen`, `checkRedenen`, `mainRedenen`,
 `alle` and `bestandOp` in the merge script stay.
 
 ## What refuses and what lands (binding for AC-18 and AC-19)
@@ -142,7 +142,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   head)` gives exactly two lines: the closing line and `Report this merge as a sample (ADR 0069 point 5).` (`STEEKPROEF`). Evidence
   now: `test/scripts/pr-merge-size-sample.test.ts:93`. Test: `test/scripts/pr-merge-size-sample.test.ts`
 - **agent-samenvoegen/AC-11** — Changed by ADR 0100 (point 4: that no file names the external review service any more was shown when it
-  was removed): `pnpm meting` counts no findings of an external review service, not in `--pr-tabel` and not in `--trend`, and the other
+  was removed): `pnpm metrics` counts no findings of an external review service, not in `--pr-tabel` and not in `--trend`, and the other
   measures stay. Test: `test/rails/metrics-without-external-review.test.ts`
 - **agent-samenvoegen/AC-12** — Spec status stays an owner decision (decision B1, 2026-12-01): a path is a spec path if
   it falls under `docs/specs/` or `docs/template/specs/` and ends in `.md`. A file from `pulls/<nr>/files` touches the
@@ -161,10 +161,10 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   and in an app, next to the path check of AC-3 and from the same file list (read once); in the template a spec is
   already an owner path, so there only a second reason is added. An unreadable list gives only the reason of AC-3.
   `specStatusGeraakt` is in `scripts/kit/merge-door.mjs`, which imports only built-in Node modules and
-  `rails/hooks/lib/padtabel.mjs` (so that `feiten.mjs pad` also works without the toolchain). Test:
+  `rails/hooks/lib/path-table.mjs` (so that `facts.mjs pad` also works without the toolchain). Test:
   `test/scripts/merge-spec-status.test.ts`. (History: a temporary exception, owner decision 2026-12-17, lifted this reason and
   the owner path; ticket 36 removed it, AC-18.)
-- **agent-samenvoegen/AC-13** — Who merges, per path: `node scripts/kit/feiten.mjs pad <pad>` appends to the existing line
+- **agent-samenvoegen/AC-13** — Who merges, per path: `node scripts/kit/facts.mjs pad <pad>` appends to the existing line
   `, merge eigenaar` or `, merge hoofdsessie`, using the same function as the merge script (`beschermdPad`, moved to
   `scripts/kit/merge-door.mjs`; the merge script still exports it). Everything comes from the path table in the worktree
   (merged with the app file): with `onderhoud` the template (the repository from `onderhoud`), without it an app. If
@@ -199,7 +199,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 - **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
   `namen` (the file names in `.reviewpakket/` in the worktree) holds `<slug>-<head7>.md` or `<slug>-<head7>-fix-<sha7>.md`,
   with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`packageSlug` in
-  `rails/hooks/lib/signal-answers.mjs`, exported as `pakketSlug` from `scripts/kit/reviewpakket.mjs`, which also names
+  `rails/hooks/lib/signal-answers.mjs`, exported as `pakketSlug` from `scripts/kit/review-package.mjs`, which also names
   its files with it; the matcher is `headPackages` there, signal-answers/AC-4) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
   another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-floor.test.ts`
@@ -211,9 +211,9 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   own reads. The reasons of AC-14 and AC-15 are added also when
   `beoordeelMerge` stops early (invalid HEAD, unreadable tip, wrong mode). In AC-14 a list item without `filename` makes
   the list unreadable, as in AC-3. `main()` passes as `branch` the output of `branchVan` (exported from
-  `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
+  `scripts/kit/review-package.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
-  error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). Nothing lifts a reason; only the skill texts of spec land-own-skills
+  error (`pakketNamen`, exported from `scripts/kit/review-package.mjs`). Nothing lifts a reason; only the skill texts of spec land-own-skills
   drop out of the two reasons named there. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
   description), and `mergeVerdict` after those the route reason of minimum-route/AC-2, the verdict reason of reviewer-verdict/AC-13 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-floor.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
@@ -242,8 +242,8 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   exit 1 on growth that the body does not declare (in the template), a brief that `check:brief` refuses, a body file it cannot read or a `gates.json` it cannot judge (spec pr-body-preflight). It writes nothing and calls no network. Without a readable `origin/main`, merge
   base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
   output never means "nothing for the owner". It reads the path table through the same loader in
-  `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy; the output and errors of
-  `feiten.mjs pad` do not change. The merge script on `main` stays leading. Test:
+  `scripts/kit/merge-door.mjs` as `facts.mjs pad`, so there is no second copy; the output and errors of
+  `facts.mjs pad` do not change. The merge script on `main` stays leading. Test:
   `test/scripts/pr-preflight.test.ts`
 - **agent-samenvoegen/AC-18** — Every owner path is refused (ticket 36): on a fake API where every other condition passes, `landRedenen` gives
   for each example in the table above exactly the reasons of its row, in that order, and no `notities`, with the real `.claude/gates.json` as path table (the fixture
@@ -278,12 +278,12 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 | Spec with a very large diff (no `patch`) | touched (AC-12) | n/a |
 | `docs/specs/_template.md` or `_mini.md` with a changed status line | counts as a spec: the owner merges (AC-12) | n/a |
 | Line `status:` in the body of a spec, outside the front matter | counts as a status line: the owner merges (refuse when in doubt) | n/a |
-| Worktree with `onderhoud` that is not the template | `feiten.mjs pad` counts it as the template; that is stricter as long as `db/migrations/**` and the core zones have no decision `agent` (check-docs requires non-`agent` for write ≥ `gate`); `pnpm pr:merge` checks the repository itself (AC-13) | n/a |
+| Worktree with `onderhoud` that is not the template | `facts.mjs pad` counts it as the template; that is stricter as long as `db/migrations/**` and the core zones have no decision `agent` (check-docs requires non-`agent` for write ≥ `gate`); `pnpm pr:merge` checks the repository itself (AC-13) | n/a |
 | Free file with `status: goedgekeurd` in one PR, `git mv` to `docs/specs/` in the next | touched via (c): the owner merges (AC-12) | n/a |
 | Spec moved from `docs/specs/` to another folder | touched via (c) (AC-12) | n/a |
 | Spec renamed within `docs/specs/`, no change | not touched (AC-12) | n/a |
 | App PR that only sets `status: gebouwd` to `goedgekeurd`, sets a spec back to `voorstel` or only changes `# #<PR>` | touched: the owner merges (AC-12) | n/a |
-| Mode `eigenaar` or no `merge` in the worktree | `feiten.mjs pad`: always `merge eigenaar (modus)` (AC-13) | n/a |
+| Mode `eigenaar` or no `merge` in the worktree | `facts.mjs pad`: always `merge eigenaar (modus)` (AC-13) | n/a |
 | A floor test renamed to another test name | touches a floor file via `previous_filename` (AC-14 a) | n/a |
 | A test file renamed to another test file | not a deleted test (AC-14 b); the path check decides | n/a |
 | A test deleted, on any date | two reasons: the owner path and the deleted test (AC-18) | n/a |
@@ -307,7 +307,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 
 - AC-14 (ticket 40): `VLOER_EIGEN` in `scripts/kit/floor.mjs` (moved from the merge script, spec minimum-route/AC-4); the listed titles are in spec floor-list AC-5.
 - AC-17 (ticket 12): `scripts/kit/pr-preflight.mjs` (new), `scripts/kit/merge-door.mjs` (the loader),
-  `scripts/kit/feiten.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
+  `scripts/kit/facts.mjs`, `package.json`, `docs/operations/recepten.md`, `docs/plans/backlog/framework-refactor.md`,
   the ticket, a changelog fragment and `.claude/skills/opleveren/SKILL.md` (withdrawn) (step 1, owner approval 2026-12-22).
 
 - `docs/template/adr/0093-agent-onder-eigenaaraccount.md` (new); `Herzien:` lines in ADR 0089, 0069, 0045, 0039 and 0091.
@@ -334,9 +334,9 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 - `docs/template/specs/padtabel.md`: How it works 7 and AC-5 (then: "het mergescript leest alleen nog de modus") get a reference
   to this spec.
 - `.claude/gates.json`: only the `$comment` (what `merge` and `CODEOWNERS` mean). The path table itself does not change.
-- Not: `rails/hooks/lib/rolhek.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
+- Not: `rails/hooks/lib/role-gate.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
 - AC-14 to AC-16 (ticket 09 of the framework refactor, guard part; owner decisions 2026-12-19): `scripts/kit/pr-merge.mjs`
-  (imports `scripts/kit/floor.mjs` and `scripts/kit/reviewpakket.mjs`), `scripts/kit/reviewpakket.mjs` (exports
+  (imports `scripts/kit/floor.mjs` and `scripts/kit/review-package.mjs`), `scripts/kit/review-package.mjs` (exports
   `branchVan`, `pakketSlug` and `pakketNamen`; its output does not change), `.claude/skills/opleveren/SKILL.md` (withdrawn) (step 4,
   owner approval 2026-12-19), `docs/operations/agent-doorloop.md`, `AGENTS.md` and `docs/framework.md` R-REPO-01 (then:
   the temporary exception does not cover these refusals; its text is gone since ticket 36), ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of
@@ -344,7 +344,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   Not in this PR: removing the `ask` rule on `pnpm pr:merge` in `.claude/settings.json`; that is a lever and waits for
   the starting measurements (ticket 07).
 - AC-12 and AC-13 (WP2 of the review of 2026-12-01): `scripts/kit/merge-door.mjs` (new), `scripts/kit/pr-merge.mjs`,
-  `scripts/kit/feiten.mjs`. Existing tests that change because AC-13 lengthens the output of `feiten.mjs pad` (R-TEST-02):
+  `scripts/kit/facts.mjs`. Existing tests that change because AC-13 lengthens the output of `facts.mjs pad` (R-TEST-02):
   the expectations with `toBe` in `test/scripts/app-path-table-facts.test.ts` get `, merge …` at the end; nothing else.
   The expectations assume the fixture `nieuw()` from `test/rails/padtabel-kit` (with `onderhoud` and mode
   `niet-kritiek` or without, as the fixture is): the tester records the actual outcome per case in the new tests,
@@ -394,7 +394,7 @@ merge, not a test.
 
 AC-12 and AC-13, tests first by the tester (a `besluit-pr` path with code is risk work) in new test files: AC-12 as
 unit tests on `specStatusGeraakt` and via `beoordeelMerge` with a fake API (one `files` call, both reasons side by side,
-the reason of AC-3 for an unreadable list); AC-13 by running `feiten.mjs pad` in a fixture folder with and without
+the reason of AC-3 for an unreadable list); AC-13 by running `facts.mjs pad` in a fixture folder with and without
 `onderhoud`.
 
 AC-17, tests first by the tester: run `node scripts/kit/pr-preflight.mjs` in a fixture repository with an

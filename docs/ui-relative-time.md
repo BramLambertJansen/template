@@ -44,5 +44,5 @@ The example is on `/design-system?vak=gegevens`, section "RelativeTime", with a 
 |---|---|
 | AC-1 to AC-6 | `src/core/web/lib/format-relative.test.ts` |
 | AC-7, AC-8, AC-9 (no `tabIndex`/role) | `src/core/web/ui/relative-time.test.tsx` |
-| AC-9 (barrel), AC-10 | `src/web/features/design-system/relative-time-examples.test.tsx`; `pnpm check:catalogus` |
+| AC-9 (barrel), AC-10 | `src/web/features/design-system/relative-time-examples.test.tsx`; `pnpm check:catalog` |
 | AC-11 | `e2e/relative-time.spec.ts` |

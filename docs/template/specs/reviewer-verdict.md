@@ -47,8 +47,8 @@ n/a — no external service; the verdict is read from the local disk, the reads 
 ## Copy the shape of
 
 n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shapes: `rails/hooks/lib/signal-answers.mjs` (a module that hook
-and landing script share), `signalsCheck` with its optional `deps` in `rails/hooks/lib/werkstraat.mjs`, `reviewedReasons` in
-`scripts/kit/pr-merge.mjs`, and `REPLACED_RESOLVE` with `startKitScript` in `rails/hooks/lib/rolhek.mjs`.
+and landing script share), `signalsCheck` with its optional `deps` in `rails/hooks/lib/workflow.mjs`, `reviewedReasons` in
+`scripts/kit/pr-merge.mjs`, and `REPLACED_RESOLVE` with `startKitScript` in `rails/hooks/lib/role-gate.mjs`.
 
 ## Reuse and UX
 
@@ -158,7 +158,7 @@ conditions through a spec too.
 
 **9. Texts.** `.claude/agents/reviewer.md` (3,894 of 3,900 bytes; with the texts below 3,896). In "Report", the part from ``or `goedgekeurd`` to the end becomes:
 ``or the checks in a code block. Last line: `Verdict: <v> <sha>`, `<v>` is `approved`, `approved subject to runner checks` or `blocked`; spec or brief: `Verdict: spec only`.``
-Cuts that pay for it, without losing a rule (`Start with the facts` stays: `agents.test.ts` and `leespad-feiten.mjs` read it):
+Cuts that pay for it, without losing a rule (`Start with the facts` stays: `agents.test.ts` and `reading-path-facts.mjs` read it):
 
 | Now | Becomes |
 |---|---|

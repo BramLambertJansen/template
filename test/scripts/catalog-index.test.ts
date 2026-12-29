@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import type { CacheKeyIdGenerator } from 'vitest/node';
 import { afterEach, describe, expect, test } from 'vitest';
-import { catalogueIndex } from '../../scripts/kit/catalogus-index.ts';
+import { catalogueIndex } from '../../scripts/kit/catalog-index.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec push-gate-by-path, rule 5: Vitest's module cache may not keep a stale component list.
@@ -48,7 +48,7 @@ function project(): string {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'catalogus-cache-')));
   dirs.push(dir);
   symlinkSync(path.join(REPO, 'node_modules'), path.join(dir, 'node_modules'));
-  const plugin = JSON.stringify(path.join(REPO, 'scripts/kit/catalogus-index.ts'));
+  const plugin = JSON.stringify(path.join(REPO, 'scripts/kit/catalog-index.ts'));
   const files: Record<string, string> = {
     'package.json': '{ "private": true, "type": "module" }\n',
     'vitest.config.ts': [

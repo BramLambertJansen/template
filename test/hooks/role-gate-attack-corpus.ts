@@ -28,7 +28,7 @@ export const LINES = [
 export type Line = (typeof LINES)[number];
 
 /**
- * Fixed fragments from the refusal message of the rule in `rails/hooks/lib/rolhek.mjs` (or `zelfladend.mjs`). A
+ * Fixed fragments from the refusal message of the rule in `rails/hooks/lib/role-gate.mjs` (or `self-loading.mjs`). A
  * message belongs to the rule when it holds at least one fragment; a fragment is in no message of another rule from the
  * table.
  */
@@ -55,7 +55,7 @@ export const FRAGMENT: Readonly<Record<Line, readonly string[]>> = {
   'leeslijst-reviewer': ['reviewer: read only (', 'spec rolhek-lezen/AC-12'],
   // `gate()` in `decideByRole`: '<pad> is a gate path (framework §10): changing it needs approval of the owner'.
   'beschermd-pad': ['is a gate path (framework §10): changing it needs approval of the owner'],
-  // `zelfladend.mjs`: '<pad> is a self-loading path (spec rolhek-vooraf AC-3): …'.
+  // `self-loading.mjs`: '<pad> is a self-loading path (spec rolhek-vooraf AC-3): …'.
   'zelfladend-bestand': ['is a self-loading path (spec rolhek-vooraf AC-3)'],
   // `gitForbidden`.
   'git-verbod': ['force-push is forbidden'],

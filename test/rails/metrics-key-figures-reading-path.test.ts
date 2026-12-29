@@ -5,13 +5,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, expect, test } from 'vitest';
 
-// meting-kerncijfers/AC-3/AC-4: scripts/kit/leespad.mjs (`pnpm leespad [--json] [--ref <git-ref>]`).
+// meting-kerncijfers/AC-3/AC-4: scripts/kit/reading-path.mjs (`pnpm reading-path [--json] [--ref <git-ref>]`).
 // Shape: exports SCENARIOS (Record<naam, string[]>) and a pure leespad(lees, scenarios) with lees(pad) => string | null
 // (null = does not exist); returns Record<naam, { bytes: number, ontbreekt: string[] }>. The CLI reads from
 // process.cwd(); --json gives { "scenarios": <the same> }. main runs only when the script is started directly (not on
 // import).
 const root = process.cwd();
-const script = path.join(root, 'scripts/kit/leespad.mjs');
+const script = path.join(root, 'scripts/kit/reading-path.mjs');
 const dirs: string[] = [];
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
@@ -197,5 +197,5 @@ test.each([
 
 test('meting-kerncijfers/AC-4: package.json has the script leespad', () => {
   const pkg: unknown = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-  expect(field(pkg, 'scripts', 'leespad')).toBe('node scripts/kit/leespad.mjs');
+  expect(field(pkg, 'scripts', 'leespad')).toBe('node scripts/kit/reading-path.mjs');
 });

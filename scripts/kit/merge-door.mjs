@@ -1,7 +1,7 @@
 // Who merges (spec agent-samenvoegen AC-1, AC-2, AC-12 and AC-13, ADR 0093 point 4): the path check per path (owner path,
 // framework R-REPO-03) and the check on the status line of a spec (decision B1). Shared by `pnpm pr:merge` and
-// `feiten.mjs pad`; so only built-in modules, the path table and `./veld.mjs`, so `feiten.mjs pad` also works without a toolchain.
-// The loader of the path table is shared by `feiten.mjs pad` and the preflight (AC-17).
+// `facts.mjs pad`; so only built-in modules, the path table and `./field.mjs`, so `facts.mjs pad` also works without a toolchain.
+// The loader of the path table is shared by `facts.mjs pad` and the preflight (AC-17).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -12,8 +12,8 @@ import {
   maintenanceOf,
   pathLevel,
   combined,
-} from '../../rails/hooks/lib/padtabel.mjs';
-import { fieldOf } from './veld.mjs';
+} from '../../rails/hooks/lib/path-table.mjs';
+import { fieldOf } from './field.mjs';
 
 /** The parsed app file; invalid JSON throws with the name of the file. @param {string} file @returns {unknown} */
 function readApp(file) {

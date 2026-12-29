@@ -2,8 +2,8 @@
 // repositories.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, git, removeFixtures, repository, worktree, write } from '../support/github-route-fixture.ts';
 
@@ -25,7 +25,7 @@ const TRIAL = `pnpm starter:release --trial ${'0123456789'.repeat(4)}`;
 function decision(cwd: string, command: string, { root, agent = '' }: { root: string; agent?: string }) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', root);
   vi.stubEnv('CLAUDE_CODE_REMOTE', undefined);
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {

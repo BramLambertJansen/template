@@ -8,7 +8,7 @@ const root = process.cwd();
 type KeyFn = (tool: string, input: Record<string, unknown>, cwd: string) => string;
 
 async function load(): Promise<KeyFn> {
-  const mod: unknown = await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href);
+  const mod: unknown = await import(pathToFileURL(path.join(root, 'rails/hooks/lib/metrics.mjs')).href);
   const fn: unknown =
     typeof mod === 'object' && mod !== null ? Object.entries(mod).find(([n]) => n === 'key')?.[1] : undefined;
   if (typeof fn !== 'function') throw new Error('sleutel is missing');

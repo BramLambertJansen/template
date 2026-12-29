@@ -43,7 +43,7 @@ n/a — GitHub is no partner of the app here, but the place where its code stand
 ## Copy the shape of
 
 - `starter/scripts/kit/pr-merge.mjs` — a script that ships by itself: only `node:` imports, `gh api` to read, exported functions with a `main()` behind `import.meta.main`
-- `scripts/kit/snapshot-van-ci.mjs` — the reader of the numbered lines (`kandidaten`, `blokVanaf`) and the write without following a link (`eisGeenSymlink`, `schrijfSnapshot`)
+- `scripts/kit/snapshot-from-ci.mjs` — the reader of the numbered lines (`kandidaten`, `blokVanaf`) and the write without following a link (`eisGeenSymlink`, `schrijfSnapshot`)
 - `rails/hooks/lib/authority-context.mjs` — `repositoryName`, copied whole: which `origin` is a repository on github.com
 - `scripts/kit/github-evidence.mjs` — `logLines`, the `PATH` of `ZONDER_BIN`, and the second try of `jobLog` when `gh` refuses a log with escape sequences
 - `scripts/kit/starter-overlays.mjs` — `deriveCheckSnapshotOverlay` and `deriveDbGenerateOverlay`: a cut that must match exactly once
@@ -56,8 +56,8 @@ n/a — GitHub is no partner of the app here, but the place where its code stand
 
 ### Why a new, small script
 
-None of `pr-snapshot.mjs`, `snapshot-van-ci.mjs`, `pr-log.mjs`, `github-evidence.mjs`, `veld.mjs` and `rails/hooks/lib/authority-context.mjs` ships (`.kit/starter.json`), and the last one imports the role gate of the template (`objecten.mjs`, `task-authority.mjs`).
-So the starter gets its own script with only `node:` imports. Not chosen: shipping those modules, which brings gate code into every app; or a derived copy of `snapshot-van-ci.mjs`, where nearly every line would be a cut (three written paths, a PR number, a Dutch form, a fallback for old logs).
+None of `pr-snapshot.mjs`, `snapshot-from-ci.mjs`, `pr-log.mjs`, `github-evidence.mjs`, `field.mjs` and `rails/hooks/lib/authority-context.mjs` ships (`.kit/starter.json`), and the last one imports the role gate of the template (`objects.mjs`, `task-authority.mjs`).
+So the starter gets its own script with only `node:` imports. Not chosen: shipping those modules, which brings gate code into every app; or a derived copy of `snapshot-from-ci.mjs`, where nearly every line would be a cut (three written paths, a PR number, a Dutch form, a fallback for old logs).
 
 The name is `pnpm schema:from-ci`, without arguments. Not chosen: `pr:snapshot`, because that asks for a number; a name that starts with `check:`, because the guard lets those through as checks and this one writes.
 

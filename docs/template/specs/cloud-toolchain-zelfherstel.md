@@ -26,7 +26,7 @@ Facts F1–F14, D1–D9, R1–R8 and M1–M6 are in that spec and apply here too
 | G2 | The pins went up after that: pnpm 12.21.0 in commit `8b049e47` (24 November 20:46 UTC), Node 26.13.0 in `5a7969d0` (25 November). | `git log` |
 | G3 | `scripts/cloud-setup.sh` worked correctly; the environment did not run it again. The cache expires only on a change of the field or of the allowed hosts (D2, `docs/ENVIRONMENT.md`, Opzetten), not on a pin bump in the repo. | G1, G2 |
 | G4 | Even a new session after adding `api.github.com` to the hosts still got the old container. | report of that session |
-| G5 | Agents pointed to the script or the network as the cause; the message of `feiten.mjs` does not name the cache. | reports of those sessions |
+| G5 | Agents pointed to the script or the network as the cause; the message of `facts.mjs` does not name the cache. | reports of those sessions |
 
 Consequence: every Renovate bump of Node or pnpm leaves cloud sessions stuck until the owner changes the field.
 
@@ -61,7 +61,7 @@ the repo.
 
 ## Data changes (with grants)
 
-n/a — no table or migration; the change is in a SessionStart hook, the loader and the message text of `feiten.mjs`.
+n/a — no table or migration; the change is in a SessionStart hook, the loader and the message text of `facts.mjs`.
 
 ## Routes and error codes
 
@@ -73,7 +73,7 @@ n/a — no external service of the app; the installation of Node and pnpm runs t
 
 ## Copy the shape of
 
-- `rails/hooks/lib/werkstraat.mjs` — `sessionStart(deps)`: a hook with injected `deps` (`run`, `env`) so that the test
+- `rails/hooks/lib/workflow.mjs` — `sessionStart(deps)`: a hook with injected `deps` (`run`, `env`) so that the test
   runs without a network and without a real installation
 - `test/hooks/workflow-cloud-line.test.ts` — a test of the line that only appears with `CLAUDE_CODE_REMOTE=true`
 - `test/hooks/loader-commondir.test.ts` — running the loader against a temporary repo with its own anchor and cache
@@ -98,14 +98,14 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Unexpected error in the hook itself: `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`.
 - History not completed: `! git history incomplete: git fetch --unshallow failed; run: git fetch --unshallow origin main`. A completed history gives no line.
 - Everything right, or no cloud, or no `startup`: no output.
-- `feiten.mjs` in the cloud on a deviating Node or pnpm version (one repair route; replaces the repair texts per
+- `facts.mjs` in the cloud on a deviating Node or pnpm version (one repair route; replaces the repair texts per
   segment and the addition ", in the cloud `bash scripts/cloud-setup.sh`"):
   `✗ toolchain missing: <reden>; <reden> → in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md` (lesson #1087).
 
 ## Design
 
 1. **Where.** A new subcommand `toolchain-herstel` of `rails/hooks/werkstraat.mjs`, code in
-   `rails/hooks/lib/toolchain-herstel.mjs`. It runs through the existing stub and the loader, so the code of the anchor (`main`,
+   `rails/hooks/lib/toolchain-repair.mjs`. It runs through the existing stub and the loader, so the code of the anchor (`main`,
    R1), not that of the branch. A SessionStart entry of its own in `.claude/settings.json` with matcher `startup` and
    `timeout: 600` (D5), next to the existing `session-start` (30 s, unchanged). The two run in parallel (D5).
 2. **The loader.** Four changes in `.claude/hooks/laden.mjs`:
@@ -135,7 +135,7 @@ Visible text, verbatim (one line, `<…>` filled in):
    The logic exists twice (the loader unpacks only `rails/hooks/`); AC-3 keeps both equal. If everything is right, the
    hook stops without a network and without output (cf. F8: even a second run of the script costs 2.8 s).
 5. **Install only if the input is equal to `main`.** After a deviation the hook compares the input of the
-   installation in the worktree with the tree of the anchor (`RAILS_ANKER`, which the loader passes on):
+   installation in the worktree with the tree of the anchor (`RAILS_ANCHOR`, which the loader passes on):
    by content, not via git's worktree diff (which follows filters from `.git/config` and `.gitattributes`, and trusts the
    index, also `--assume-unchanged` and `--skip-worktree`). The expected blob oids come from `git ls-tree -r -z <anker> --
    <INVOER>`; the files in the worktree from `git ls-files -z --cached --others -- <INVOER>` (also ignored files,
@@ -147,7 +147,7 @@ Visible text, verbatim (one line, `<…>` filled in):
    `-c core.fsmonitor= -c diff.external=`: no program from the worktree's git configuration runs along during the
    comparison. `INVOER` is what `scripts/cloud-setup.sh` actually reads or
    executes, as pathspecs with `:(glob)` from the root:
-   - `scripts/cloud-setup.sh` and `scripts/kit/` (the script runs `scripts/kit/pnpm-installeer.mjs` and imports
+   - `scripts/cloud-setup.sh` and `scripts/kit/` (the script runs `scripts/kit/pnpm-install.mjs` and imports
      `scripts/kit/toolchain.mjs`);
    - mise (v2026.9.18, `MISE_VERSION` in the script) and the idiomatic version files: `mise.toml`, `mise.*.toml`,
      `.mise.toml`, `.mise.*.toml`, `mise/`, `.mise/`, `.config/mise*`, `.tool-versions`, `.nvmrc`, `.node-version`, and the
@@ -173,16 +173,16 @@ Visible text, verbatim (one line, `<…>` filled in):
    `$HOME/.cache/werkstraat/toolchain-herstel.log` (overwritten per run, outside the repo, not in the context). After a deadline of
    its own of 540 s, well within the 600 s of the entry, it sends `SIGTERM` to the whole group and after 5 s `SIGKILL`
    (`rails/hooks/lib/run.mjs` stops only the top process).
-7. **Synchronous.** The hook waits for the script: in the background the first `feiten.mjs` ran in the middle of the installation. The
+7. **Synchronous.** The hook waits for the script: in the background the first `facts.mjs` ran in the middle of the installation. The
    waiting time falls only in a session that could not work otherwise, plus a few seconds for the history of a shallow clone (point 10).
 8. **Node 22.** Every module in the import tree of `rails/hooks/werkstraat.mjs` uses only `node:` modules and modules
    under `rails/hooks/`: on a cold VM without a configured environment the hook runs on `/opt/node22` (F2, D7) and then
    installs everything (zero manual work). CI does not run Node 22; step 3c measures it once.
 9. **Failing.** The session always starts (D5). The hook ends with exit 0 and the `✗` or `!` line, also on an unexpected
    error: then `rails/hooks/werkstraat.mjs` writes the `✗` line for `toolchain-herstel` on stdout, so that it ends up in the
-   context (AC-13). `feiten.mjs` then gives
+   context (AC-13). `facts.mjs` then gives
    in the cloud the message with the cause "omgevingscache van vóór een pin-bump". `toolchainProbleem` stays pure: a
-   new parameter `cloud` (default `false`) chooses that text; only the entry point fills it, `feiten.mjs` from
+   new parameter `cloud` (default `false`) chooses that text; only the entry point fills it, `facts.mjs` from
    `CLAUDE_CODE_REMOTE`, passed on via `toolchainProbleemIn`.
 10. **Complete git history.** The clone of a cloud session is made after the cached setup (M10), so the hook completes it, in a
     module of its own, `rails/hooks/lib/git-history.mjs`: `completeHistory(payload, { root, env, limitMs?, elapsedMs? })` returns `''` or the
@@ -214,7 +214,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   dynamic imports, recursively) imports only `node:` modules and modules under `rails/hooks/`, nothing under `scripts/`,
   `src/` or `node_modules`. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-5** — The list `INVOER` covers: every path under the repo that `scripts/cloud-setup.sh` names,
-  the full import tree of `scripts/kit/pnpm-installeer.mjs` and `scripts/kit/toolchain.mjs`, and every configuration name
+  the full import tree of `scripts/kit/pnpm-install.mjs` and `scripts/kit/toolchain.mjs`, and every configuration name
   that the documentation of the pinned versions names. The test puts those names verbatim in a table, each with its source, and
   requires for each name that a pathspec from `INVOER` matches it:
   - lefthook, the version from `package.json` (source: lefthook.dev, Configuration, "Config file", and the README of the
@@ -265,7 +265,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   text as before this spec. With `cloud: true` and a deviating Node or pnpm version the message ends with
   `→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md`
   (lesson #1087), it contains no other repair route (no `scripts/bootstrap.sh`, no `bash scripts/cloud-setup.sh`), and if only
-  `node_modules` is missing, the text is equal to that without `cloud`. `feiten.mjs` passes `cloud` only if
+  `node_modules` is missing, the text is equal to that without `cloud`. `facts.mjs` passes `cloud` only if
   `CLAUDE_CODE_REMOTE=true`. Test: `test/scripts/toolchain-cloud-cause.test.ts`
 - **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` says under "Opzetten" that the cache does not expire on a
   pin bump and that the startup hook then repairs if the input is equal to `main`, and "Problemen" has a heading for
@@ -292,7 +292,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 | Situation | Behaviour |
 |---|---|
 | Local (WSL), any source | nothing (AC-1) |
-| Cloud, `resume`, `clear`, `compact`, `fork` | nothing (AC-1); `feiten.mjs` reports a deviation with the cloud cause (AC-11) |
+| Cloud, `resume`, `clear`, `compact`, `fork` | nothing (AC-1); `facts.mjs` reports a deviation with the cloud cause (AC-11) |
 | Cloud, cache is right | only `pnpm --version`, no output (AC-2); a shallow clone is completed after that (AC-14) |
 | Cloud, cache from before a pin bump, input equal to `main` | script runs, `✓` line (AC-7); every new session repeats that until the field changes |
 | Branch with a pin bump that is not yet on `main` (Renovate branch) | input deviates: `!` line, no installation (AC-6) |
@@ -300,9 +300,9 @@ Visible text, verbatim (one line, `<…>` filled in):
 | No Node pin in `mise.toml` | no Node problem, like `toolchainProbleemIn` (AC-3) |
 | `packageManager` missing or invalid | `!` line, no installation (AC-3) |
 | `pnpm --version` does not answer within 20 s | version unknown: `!` line, no installation (AC-3) |
-| Real pnpm would switch to the pin in the project root, not in `$HOME` | hook sees a deviation that `feiten.mjs` might not see; the script is idempotent, so at most one unnecessary run |
+| Real pnpm would switch to the pin in the project root, not in `$HOME` | hook sees a deviation that `facts.mjs` might not see; the script is idempotent, so at most one unnecessary run |
 | Cold VM without a configured environment (Node 22) | hook runs on Node 22 and installs everything; cold duration not measured (M5) |
-| No anchor and `main` not reachable | the loader does not start the hook: `!` line of the loader, exit 0 (AC-10); then the message of `feiten.mjs` |
+| No anchor and `main` not reachable | the loader does not start the hook: `!` line of the loader, exit 0 (AC-10); then the message of `facts.mjs` |
 | `session-start` and `toolchain-herstel` refresh and unpack in parallel | both write the same anchor; `uitpakken` deletes no intact directory (AC-10) |
 | `CLAUDE_ENV_FILE` missing (M4) | the script skips route 2; route 1 reaches the Bash tool and hooks (M3) |
 | Script hangs | process group stopped after 540 s (AC-8) |
@@ -311,13 +311,13 @@ Visible text, verbatim (one line, `<…>` filled in):
 
 ## Also affects
 
-- Protected (level per path: `node scripts/kit/feiten.mjs pad <pad>`):
+- Protected (level per path: `node scripts/kit/facts.mjs pad <pad>`):
   - `.claude/settings.json` (new SessionStart entry) and `.claude/hooks/laden.mjs` (Design, point 2): the Bash sandbox cannot
     write them, so Edit in the main session with the owner's approval;
-  - `rails/hooks/**` (`werkstraat.mjs`, new `lib/toolchain-herstel.mjs`; for AC-14 `lib/git-history.mjs`);
-  - `scripts/kit/toolchain.mjs` (parameter `cloud`) and `scripts/kit/feiten.mjs` (passes it on);
+  - `rails/hooks/**` (`werkstraat.mjs`, new `lib/toolchain-repair.mjs`; for AC-14 `lib/git-history.mjs`);
+  - `scripts/kit/toolchain.mjs` (parameter `cloud`) and `scripts/kit/facts.mjs` (passes it on);
   - `docs/framework.md` (R-TOOL-01), ADR 0061 and 0085 (`Herzien:` lines in this PR, R-CI-05), ADR 0112.
-  No change to `scripts/cloud-setup.sh` or `scripts/cloud-omgeving.sh`.
+  No change to `scripts/cloud-setup.sh` or `scripts/cloud-environment.sh`.
 - A changed hook and loader work only after the merge (R1): the repair helps from the first new session after it.
 - Spec `cloud-werkmap-herstel`, "Also affects" (the rule that `scripts/kit/toolchain.mjs` does not change): revised by this
   spec; the test there that the repair message in the main checkout does not name the worktree script still holds.
@@ -334,9 +334,9 @@ Visible text, verbatim (one line, `<…>` filled in):
 - Repair on a branch whose installation input deviates from `main`.
 - A session that runs `bash scripts/cloud-setup.sh` itself without asking (OV-2 of cloud-zelfinstallatie stays lapsed).
 - Letting the environment cache expire from the repo: there is no route for that (D1, D2).
-- Changes to `scripts/cloud-setup.sh` or `scripts/cloud-omgeving.sh`.
+- Changes to `scripts/cloud-setup.sh` or `scripts/cloud-environment.sh`.
 - A CI job on Node 22 (OV-4).
-- Other tools from `mise.toml` as a trigger for repair (dbmate, betterleaks, osv-scanner): `feiten.mjs` does not check them;
+- Other tools from `mise.toml` as a trigger for repair (dbmate, betterleaks, osv-scanner): `facts.mjs` does not check them;
   the script does install them along as soon as Node, pnpm or `node_modules` deviates.
 
 ## Test plan
@@ -346,7 +346,7 @@ time, `source` and `CLAUDE_ENV_FILE` (M4) to a file and sleeps 60 s, in a new cl
 first turn waits. **Stop condition:** if the turn does not wait, the build does not go on and the owner decides again on
 OV-2 (synchronous) and the timeout.
 
-**Step 2 — build**: first stubs with the final signatures of `rails/hooks/lib/toolchain-herstel.mjs` (detection,
+**Step 2 — build**: first stubs with the final signatures of `rails/hooks/lib/toolchain-repair.mjs` (detection,
 comparison with the anchor, repair with `deps` and deadline) and of the parameter `cloud`, so that every test fails on an assertion
 and not on an import. Then AC-1 up to and including AC-13 with stubs, without a network; every negative test fails on the current
 code (R-PRIN-04).
@@ -355,7 +355,7 @@ code (R-PRIN-04).
 `git rev-parse --is-shallow-repository` prints `false`.
 
 **Step 3 — after the merge, in the cloud**: (a) an environment with a cache from before a pin bump: a new session on
-a branch equal to `main` gives the `✓` line and `feiten.mjs` no `✗ toolchain missing`; (b) a second new session
+a branch equal to `main` gives the `✓` line and `facts.mjs` no `✗ toolchain missing`; (b) a second new session
 on a renewed cache: no line; (c) an environment without a setup script (Node 22): the duration (M5) and whether the hook runs on Node 22.
 
 Result on 26 November 2026, after the merge of #1008, on the environment "template":
@@ -363,7 +363,7 @@ Result on 26 November 2026, after the merge of #1008, on the environment "templa
 | Step | Outcome |
 |---|---|
 | 3a | Measured. The environment had a cache from before the bumps. The start context gave `✓ toolchain hersteld in 44 s: Node v26.11.1 → 26.13.0, pnpm 11.28.2 → 12.21.0 (…)`; `node --version` gave v26.13.0. In the log: `mise install` got a 403 from the GitHub API for pnpm, and the fallback fetched pnpm 12.21.0 via npm. `pnpm install` reported "Lockfile is up to date", then `✓ toolchain compleet`. |
-| 3b | Measured. After a change of the "Setup script" field there was no line of the hook in the context in a new session. `~/.cache/werkstraat/` did not exist, `feiten.mjs` gave no `✗ toolchain ontbreekt` and `~/.local/bin/node` pointed to 26.13.0. |
+| 3b | Measured. After a change of the "Setup script" field there was no line of the hook in the context in a new session. `~/.cache/werkstraat/` did not exist, `facts.mjs` gave no `✗ toolchain ontbreekt` and `~/.local/bin/node` pointed to 26.13.0. |
 | 3c | Not measured (decision of the owner, 26 November 2026). That the hook loads on Node 22 is tested by AC-4 only statically: the import tree contains only `node:` modules and modules under `rails/hooks/`. The cold duration (M5) stays unknown. |
 
 ## Open questions

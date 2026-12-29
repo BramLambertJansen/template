@@ -33,7 +33,7 @@ export function fixture() {
 export type Fixture = ReturnType<typeof fixture>;
 
 export function cli(f: Fixture, args: string[], storage = f.storage) {
-  return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  return spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: f.cwd,
     env: envWith(process.env, { METING_DIR: storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
     encoding: 'utf8',

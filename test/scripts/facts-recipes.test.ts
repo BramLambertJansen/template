@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { recipesSection, recipeRows } from '../../scripts/kit/recepten.mjs';
+import { recipesSection, recipeRows } from '../../scripts/kit/recipes.mjs';
 
 // Spec agent-recepten, AC-7: the card docs/operations/recepten.md as facts section `recepten`
-// (scripts/kit/recepten.mjs).
+// (scripts/kit/recipes.mjs).
 const CARD = [
   '# Recipes',
   '',

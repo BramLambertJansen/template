@@ -5,7 +5,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { snapshotBlocks } from '../../scripts/kit/snapshot-van-ci.mjs';
+import { snapshotBlocks } from '../../scripts/kit/snapshot-from-ci.mjs';
 
 // Root cause of "The sha256 of db/schema.snapshot.sql does not match the job log" (PR #1482, job 154943660630): the
 // Actions log interleaves stdout and stderr of a step per line, so a foreign line (there `[ELIFECYCLE] Command failed
@@ -52,7 +52,7 @@ function printed(): string {
     '#!/bin/bash\nmkdir -p .runner-output/gen\ncp fixture/schema.snapshot.sql .runner-output/gen/\ncp fixture/schema.ts .runner-output/gen/\ncp fixture/core-schema.ts .runner-output/gen/\n',
   );
   chmodSync(path.join(dir, 'scripts/runner.sh'), 0o755);
-  writeFileSync(path.join(dir, 'scripts/kit/migratie-volgorde.mjs'), '');
+  writeFileSync(path.join(dir, 'scripts/kit/migration-order.mjs'), '');
   writeFileSync(path.join(dir, 'fixture/schema.snapshot.sql'), SNAPSHOT);
   writeFileSync(path.join(dir, 'fixture/schema.ts'), TS);
   writeFileSync(path.join(dir, 'db/schema.snapshot.sql'), 'old\n');

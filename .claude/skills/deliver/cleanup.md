@@ -3,7 +3,7 @@
 ## Cleanup
 
 Only after the PR has been merged, also when the owner merged it themselves. The lesson step ran while CI ran; now only file
-each `## Lesson (to file)` that the PR still carries, with `pnpm issue:leerpunt create <title-file> <body-file>`, after "May it be public?" in `lessons.md`.
+each `## Lesson (to file)` that the PR still carries, with `pnpm issue:lesson create <title-file> <body-file>`, after "May it be public?" in `lessons.md`.
 
 In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch --detach` and no `branch -D`. A
 cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the

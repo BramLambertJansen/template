@@ -19,7 +19,7 @@ describe('rails/klassen', () => {
     const messages = await classesMessages('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
 
     expect(messages).toHaveLength(1);
-    expect(messages[0]).toContain('node scripts/kit/feiten.mjs componenten');
+    expect(messages[0]).toContain('node scripts/kit/facts.mjs componenten');
     expect(messages[0]).toContain('framework §7');
   });
 
@@ -29,7 +29,7 @@ describe('rails/klassen', () => {
     expect(messages).toStrictEqual([
       'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
         'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
-        "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If " +
+        "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs componenten`). If " +
         'none fits, propose a variant (framework §7).',
     ]);
   });

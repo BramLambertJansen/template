@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { pathLevel, combined } from '../../rails/hooks/lib/padtabel.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { pathLevel, combined } from '../../rails/hooks/lib/path-table.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import * as runner from '../../rails/hooks/lib/runner-authority.mjs';
 import { gitFixtureEnv } from '../support/git-env.ts';
 

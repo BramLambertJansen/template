@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // CHANGED (ADR 0091): the three cases "via de toets op effect" (decideChange) are gone with the effect check; the
 // up-front cases (decide) stay.

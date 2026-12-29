@@ -3,7 +3,7 @@ import { accessSync, chmodSync, constants, mkdirSync, mkdtempSync, readFileSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { ports, statusLine } from '../../rails/hooks/lib/statusregel.mjs';
+import { ports, statusLine } from '../../rails/hooks/lib/status-line.mjs';
 
 /** The first executable `name` on PATH, without a shell (ADR 0072). */
 function onPath(name: string): string {

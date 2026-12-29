@@ -7,7 +7,7 @@ import { messages } from '../../scripts/kit/ratchet.mjs';
 
 // Lesson #966: ratchet and `feiten specs` read only tracked files. An untracked spec, ADR or test file is
 // reported (never red, not counted); other untracked files are not named.
-const FACTS = path.join(import.meta.dirname, '../../scripts/kit/feiten.mjs');
+const FACTS = path.join(import.meta.dirname, '../../scripts/kit/facts.mjs');
 const COUNTED = ['docs/template/specs/x.md', 'docs/template/adr/9999-nieuw.md', 'test/scripts/nieuw.test.ts'];
 const DOES_NOT_COUNT = ['notities.txt', 'src/helpers.ts'];
 

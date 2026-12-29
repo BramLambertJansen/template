@@ -3,8 +3,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { key } from '../../rails/hooks/lib/meting.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { key } from '../../rails/hooks/lib/metrics.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { envWith } from '../support/env-pairs.ts';
 import { BASES, FORMS, type BaseCtx, type Role } from './role-gate-attack-corpus.ts';
@@ -480,7 +480,7 @@ describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
 
   const MODULES = ((): string[] => {
     const dir = path.join(root, 'rails/hooks/lib');
-    const fixed = ['rolhek.mjs', 'zelfladend.mjs'];
+    const fixed = ['rolhek.mjs', 'self-loading.mjs'];
     const more = readdirSync(dir)
       .filter((f) => f.endsWith('.mjs') && f !== 'refusal-rules.mjs' && !fixed.includes(f))
       .filter((f) => /\bdeny\s*:\s*\[\s*\]|\.deny\s*\.\s*push\b/.test(readFileSync(path.join(dir, f), 'utf8')));
@@ -492,14 +492,14 @@ describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
     expect(findForbidden(source)).toStrictEqual([]);
   });
 
-  test('refusal-rule-id/AC-3 the modules checked include rolhek.mjs and zelfladend.mjs, never refusal-rules.mjs', () => {
-    expect(MODULES).toContain('rails/hooks/lib/rolhek.mjs');
-    expect(MODULES).toContain('rails/hooks/lib/zelfladend.mjs');
+  test('refusal-rule-id/AC-3 the modules checked include rolhek.mjs and self-loading.mjs, never refusal-rules.mjs', () => {
+    expect(MODULES).toContain('rails/hooks/lib/role-gate.mjs');
+    expect(MODULES).toContain('rails/hooks/lib/self-loading.mjs');
     expect(MODULES.some((m) => m.endsWith('refusal-rules.mjs'))).toBe(false);
   });
 
-  test('refusal-rule-id/AC-3 rolhek.mjs and zelfladend.mjs use the helpers', () => {
-    const source = ['rolhek.mjs', 'zelfladend.mjs']
+  test('refusal-rule-id/AC-3 rolhek.mjs and self-loading.mjs use the helpers', () => {
+    const source = ['rolhek.mjs', 'self-loading.mjs']
       .map((f) => readFileSync(path.join(root, 'rails/hooks/lib', f), 'utf8'))
       .join('\n');
     expect(source).toMatch(/\brefuse\(/);
@@ -779,7 +779,7 @@ function shopWith(withRefusal: boolean): string {
 
 function measurement(dir: string, ...args: string[]): string {
   const cwd = tmp('refusal-overview-cwd-');
-  const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: dir, METING_GH: 'false' }),
@@ -789,7 +789,7 @@ function measurement(dir: string, ...args: string[]): string {
 }
 
 // CHANGED (spec schaduwmodus-weg): the title no longer compares with the removed Schaduw line.
-describe('refusal-rule-id/AC-7 pnpm meting skips a Refusal line', () => {
+describe('refusal-rule-id/AC-7 pnpm metrics skips a Refusal line', () => {
   test('refusal-rule-id/AC-7 the text overview with and without Refusal lines is equal', () => {
     const without = measurement(shopWith(false));
     const withIt = measurement(shopWith(true));
@@ -816,7 +816,7 @@ describe('refusal-rule-id/AC-7 pnpm meting skips a Refusal line', () => {
   });
 
   test('refusal-rule-id/AC-7 the help text says Refusal lines count nowhere', () => {
-    const help = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), '--help'], { encoding: 'utf8' }).stdout;
+    const help = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), '--help'], { encoding: 'utf8' }).stdout;
     expect(help).toContain('Refusal');
   });
 });
@@ -841,8 +841,8 @@ describe('refusal-rule-id/AC-8 the docs name the Refusal record', () => {
     expect(section).toContain('Refusal');
   });
 
-  test('refusal-rule-id/AC-8 the help text of scripts/kit/meting.mjs names Refusal', () => {
-    const source = readFileSync(path.join(root, 'scripts/kit/meting.mjs'), 'utf8');
+  test('refusal-rule-id/AC-8 the help text of scripts/kit/metrics.mjs names Refusal', () => {
+    const source = readFileSync(path.join(root, 'scripts/kit/metrics.mjs'), 'utf8');
     const start = source.indexOf('const HELP = `');
     const end = source.indexOf('`;', start);
     expect(start).toBeGreaterThanOrEqual(0);

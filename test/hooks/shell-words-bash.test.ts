@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 import { BASES } from './role-gate-attack-corpus.ts';
 import { COMMENT_ROWS } from './shell-comment-rows.ts';

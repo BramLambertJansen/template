@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { ROLES, type Role } from './role-gate-attack-corpus.ts';
 
 // Independent addition to role-gate-network-form.test.ts for spec cloud-netwerkvorm AC-14 to AC-16 (follow-up to #890).

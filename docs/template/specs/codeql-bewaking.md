@@ -9,8 +9,8 @@ template: mini
 ## Goal
 
 The two open CodeQL alerts in the safeguards disappear through a real fix, not through suppression: #10
-(`js/incomplete-url-substring-sanitization`, `subagentTokens` in `rails/hooks/lib/rolhek.mjs`) and #4
-(`js/file-system-race`, `gitDir` in `rails/hooks/lib/meting.mjs`). Assignment by the owner 2026-11-06; the merge of this
+(`js/incomplete-url-substring-sanitization`, `subagentTokens` in `rails/hooks/lib/role-gate.mjs`) and #4
+(`js/file-system-race`, `gitDir` in `rails/hooks/lib/metrics.mjs`). Assignment by the owner 2026-11-06; the merge of this
 decision PR is the decision.
 
 ## Roles and who sees what
@@ -71,12 +71,12 @@ n/a — no UI. The refusal message of AC-1 is the existing text, literally.
 
 ## Out of scope
 
-- No other change in `rails/hooks/lib/rolhek.mjs` than the condition in `subagentTokens`. The open PR #596 changes
+- No other change in `rails/hooks/lib/role-gate.mjs` than the condition in `subagentTokens`. The open PR #596 changes
   the same file elsewhere (`decideBash`, `rawForbidden`, safety nets), not `subagentTokens`; whoever merges later resolves
   any conflict without changing either of them.
 - api.github.com via raw access and `$` expansion in curl/wget are already covered elsewhere in the role gate; those rules stay.
 - Alert #1 (`test/ui/contrast.test.ts`) is a separate light PR, outside this spec.
-- Known gap, separate small PR: curl `-n` (netrc) is not in `CURL_CONFIG` (`rails/hooks/lib/rolhek.mjs`, outside
+- Known gap, separate small PR: curl `-n` (netrc) is not in `CURL_CONFIG` (`rails/hooks/lib/role-gate.mjs`, outside
   `subagentTokens`); curl then reads a credential from a file the agent does not see.
 
 ## Route
@@ -90,7 +90,7 @@ geen hostcontrole") go along; the build PR searches `docs/` and `test/hooks/` fo
 
 ## Data changes (with grants)
 
-n/a — no table or migration; the fix is in `rails/hooks/lib/rolhek.mjs` and `rails/hooks/lib/meting.mjs`.
+n/a — no table or migration; the fix is in `rails/hooks/lib/role-gate.mjs` and `rails/hooks/lib/metrics.mjs`.
 
 ## Open questions
 

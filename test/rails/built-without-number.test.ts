@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { coverageOfSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { coverageOfSpec } from '../../rails/hooks/lib/ac-coverage.mjs';
 import * as documentState from '../../rails/hooks/lib/document-state.mjs';
 import { decideTransition } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';

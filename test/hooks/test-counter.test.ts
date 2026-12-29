@@ -1,9 +1,9 @@
 // Lesson #424: count test cases and skips via a lexer without a dependency, not via regexes over the source (R-CODE-01).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { testChangeRisk } from '../../rails/hooks/lib/functional-ui.mjs';
-import { telTests } from '../../rails/hooks/lib/testteller.mjs';
+import { telTests } from '../../rails/hooks/lib/test-counter.mjs';
 
 const FILE = 'src/core/web/ui/knop.test.ts';
 const lines = (...textLines: string[]) => `${textLines.join('\n')}\n`;

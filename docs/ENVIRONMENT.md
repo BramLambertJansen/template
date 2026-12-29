@@ -1,7 +1,7 @@
 # Setting up the environment (cloud sessions)
 
 This document records what a Claude Code cloud environment needs to work with this repo, and how you set it up.
-The setup itself lives as code in `scripts/cloud-omgeving.sh` (the field of the environment) and `scripts/cloud-setup.sh` (the
+The setup itself lives as code in `scripts/cloud-environment.sh` (the field of the environment) and `scripts/cloud-setup.sh` (the
 installation per repo); this document is the explanation alongside it. If either one changes, update this document in the same PR.
 
 Select the repository before starting a Claude Code session. Attaching it later can leave setup, project hooks and
@@ -13,7 +13,7 @@ agent roles unavailable. Claude Code stores transcripts under the original start
 One environment for all repos from the template, once per account:
 
 1. On claude.ai/code, create an environment with network access **Trusted** (the default; the app probably shows the same as **Limited**).
-2. Put the contents of the file `scripts/cloud-omgeving.sh` in the field "Setup script": paste the text, or choose the
+2. Put the contents of the file `scripts/cloud-environment.sh` in the field "Setup script": paste the text, or choose the
    file with "Choose file". It contains no repo name.
 3. From now on, choose that environment for every session, for this repo and for every app from the template.
 4. Start every session with one repo, so that the hooks and permission rules from `.claude/settings.json` apply.
@@ -27,7 +27,7 @@ To shrink the fixed load of every session ([measurement](operations/token-baseli
 - `permissions.deny` refuses seven tools of `claude-code-remote`. In this project you create, change or switch an environment, save a
   credential, connect your own computer and create a repository yourself, in the settings of Claude Code or on GitHub.
 
-The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-omgeving.sh`
+The field runs in the directory **above** the clone, as root, before Claude Code starts. That is why `scripts/cloud-environment.sh`
 looks for `scripts/cloud-setup.sh` under that directory (`<repo>/scripts/`, not in `node_modules`), runs every script it finds with a
 line `→ <pad>` before it and ends with the exit code of the first script that fails. If it finds nothing, it ends with
 `✗ scripts/cloud-setup.sh not found under <map>` and exit 1. Done within about five minutes means that the environment
@@ -35,7 +35,7 @@ is cached; the script then does not run again until the field or the allowed hos
 The cache does not expire on a pin-bump of Node or pnpm in `mise.toml` or `package.json`: then the startup hook
 (`werkstraat toolchain-herstel`, only at `startup` in the cloud) restores the toolchain at the start of every new session,
 if the input of the installation is equal to `main`, and completes a shallow clone
-([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md); `rails/hooks/lib/toolchain-herstel.mjs`).
+([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md); `rails/hooks/lib/toolchain-repair.mjs`).
 Lasting repair: change the field (see Problemen). In the first session after the setup the
 toolchain and `node_modules` are present (measured on 19 November 2026). Not measured: whether a
 session from the cache contains the `node_modules` of the repo, and whether one environment shares its cache across several repos (spec
@@ -65,7 +65,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 | `claude-code-setup` | off | Fixed load of every session |
 | `agentic-council` | off | Replaced by our skill `council` |
 | `skill-creator` | off | Not used: we try a skill as in `docs/operations/gedragsbaseline.md` |
-| `typescript-lsp` | off | Needs the package `typescript-language-server`, which we do not add; `node scripts/kit/feiten.mjs where <word>` helps with finding. Look again at the move to TypeScript 7 |
+| `typescript-lsp` | off | Needs the package `typescript-language-server`, which we do not add; `node scripts/kit/facts.mjs where <word>` helps with finding. Look again at the move to TypeScript 7 |
 | `hookify` | not taken | Runs on every tool call, prompt and stop; we record mistakes through lessons and checks |
 | `security-guidance` | not taken | An extra model review after every turn and commit, and it installs a large Python package |
 | Trail of Bits | not taken | Its licence (CC-BY-SA) carries over to skills derived from it; a candidate for the one-off audits after the refactor |
@@ -94,7 +94,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 
 | Step | Why |
 |---|---|
-| Install `bubblewrap` and `socat` via `apt-get`, only if they are missing; if that fails, a `!` line and continue | The cage (`scripts/kit/kooi.mjs`, ADR 0072) needs bubblewrap: it runs adopted commands in tests and fails closed without bubblewrap. If the cage cannot start, `gate:fast` skips those tests locally with a `⚠` line; in CI that is red (ADR 0088, `docs/operations/testuitvoering.md`). A cloud session also starts without it; see the startup message under Problemen. |
+| Install `bubblewrap` and `socat` via `apt-get`, only if they are missing; if that fails, a `!` line and continue | The cage (`scripts/kit/cage.mjs`, ADR 0072) needs bubblewrap: it runs adopted commands in tests and fails closed without bubblewrap. If the cage cannot start, `gate:fast` skips those tests locally with a `⚠` line; in CI that is red (ADR 0088, `docs/operations/testuitvoering.md`). A cloud session also starts without it; see the startup message under Problemen. |
 | `git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main`, only if the clone is shallow; if that fails, a `!` line and continue | A cloud clone is shallow, which makes `pnpm ratchet` (`blame-ignore-revs`) red with unrelated messages (lesson #1558). This reaches only the clone the setup ran on: a session from the cache gets a new shallow clone, which the startup hook completes (`rails/hooks/lib/git-history.mjs`). |
 | Fetch `mise` as a release binary from github.com (pinned version) | `mise.run` is not on the allowlist of network access Trusted. |
 | `mise install` | Toolchain from `mise.toml`. |
@@ -103,7 +103,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 | Route 1 to `PATH`: `~/.local/bin/node` and `~/.local/bin/pnpm` as a link to the path that `mise which` gives | The binary itself, not a mise shim (a shim refuses with an untrusted `mise.toml`). `~/.local/bin` came before the preinstalled Node 22 in two measured cloud sessions, among them a session of the owner (spec `cloud-zelfinstallatie`, F11 and M3; not yet measured for hooks); this is the only route that can also reach hooks and git hooks, which start `node` via `PATH`. A regular file in that place stays; an empty or failed `mise which` creates no link. Both give a `!` line. |
 | Route 2: one own `export PATH=` line in `CLAUDE_ENV_FILE`, if that variable is set | Claude Code puts that line before every Bash command. Idempotent on its own line; other lines, also an `export PATH=` from something else, stay. Not writable is a `!` line. |
 | Route 3: the same line in `~/.bashrc` | For the Bash tool. Not writable (for example read-only in the session) is a `!` line, not an error. |
-| `node scripts/kit/pnpm-installeer.mjs --modus setup --cloud` | Dependencies exactly according to the lockfile (`pnpm install --frozen-lockfile`), via the one installation path that `bootstrap.sh` and `worktree-install.mjs` also use (spec `pnpm-sandbox-installatie`). The module sets `XDG_RUNTIME_DIR` to its own `mkdtemp` directory, because pnpm 12 otherwise puts its store lock in `/tmp`, which is not writable inside the sandbox of a session (`ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, ADR 0110). The store stays the usual one. The module classifies an error itself (`scripts/kit/pnpm-installeer.mjs:178`); see Problemen. |
+| `node scripts/kit/pnpm-install.mjs --modus setup --cloud` | Dependencies exactly according to the lockfile (`pnpm install --frozen-lockfile`), via the one installation path that `bootstrap.sh` and `worktree-install.mjs` also use (spec `pnpm-sandbox-installatie`). The module sets `XDG_RUNTIME_DIR` to its own `mkdtemp` directory, because pnpm 12 otherwise puts its store lock in `/tmp`, which is not writable inside the sandbox of a session (`ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, ADR 0110). The store stays the usual one. The module classifies an error itself (`scripts/kit/pnpm-install.mjs:178`); see Problemen. |
 | `pnpm exec lefthook install` | Git hooks (lefthook has no postinstall). |
 | Precheck from `scripts/kit/toolchain.mjs` | Proves at the end of the setup the same exact Node and pnpm version and `node_modules` that every session checks first. |
 | Final check on `PATH` | Route 1 counts if the `PATH` from before the script gives the version of `mise current node` and both links (node and pnpm) are in place. If route 1 does not count and neither route 2 nor 3 was written, exit 1. If only route 2 or 3 works, exit 0 with a warning that hooks and git hooks stay on the system node. |
@@ -137,7 +137,7 @@ Why this way:
   version, so that `mise exec`, the shims, the pre-commit hook (`mise exec -- bash`, which runs betterleaks) and the pre-push (`mise exec -- pnpm gate:push`)
   work as if mise installed it.
   `MISE_EXEC_AUTO_INSTALL=false` applies only during the script.
-  The cage binds that directory back read-only, just like `~/.local/share/mise` (`scripts/kit/kooi.mjs:60`): otherwise
+  The cage binds that directory back read-only, just like `~/.local/share/mise` (`scripts/kit/cage.mjs:60`): otherwise
   the links in the strict cage point to an empty home directory and the cage tests fail at the pre-push in the cloud.
 - **Only where needed.** Locally and in CI, mise installs everything itself, with its own attestation checks; the fallback runs
   only for a tool that is missing after `mise install`, and the script runs only in the cloud.
@@ -161,12 +161,12 @@ stops a call if it crashes itself, does not start or hits its timeout (ADR 0045 
 the call through or rejects the key; which one exactly is not measured. The minimum is set higher than that (spec `rolhek-dicht` AC-3).
 `scripts/doctor.sh` (full and `--machine`) gives
 a ✗ and exit 1 for an older or unreadable version, also if `claude --version` fails; `werkstraat session-start` puts the same
-message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent if `claude --version` fails or is missing. Without
+message in the context (`rails/hooks/lib/claude-version.mjs`), but stays silent if `claude --version` fails or is missing. Without
 `claude` on the path, as in CI, the doctor skips the check. In an app from the starter, `scripts/bootstrap.sh` checks the
 same number once per clone; such an app has no check at session start. All these checks look at the `claude` on the path; with several
 installations that can be a different one than the one the session runs. In a cloud session without project hooks the role gate does
-not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ safeguards inactive in this session:`
-(`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or
+not run (#462); `node scripts/kit/facts.mjs` then reports that on stderr with `⚠ safeguards inactive in this session:`
+(`scripts/kit/safeguards.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or
 `METING_DIR` or `METRICS_DIR`; both set reports that error; the file of events without a session id does not count), or the directory above the repository is writable, so the Bash sandbox does not shield. The message blocks nothing;
 the session then claims no role gate or sandbox (R-WORK-23), runs destructive or adopted commands only
 in the cage (R-TOOL-03) and names it in the PR text.
@@ -180,12 +180,12 @@ A session checks this first and stops on an error, before it explores anything:
 
 | Requirement | Check | On an error |
 |---|---|---|
-| Node, exact pnpm pin and installation files present | `node scripts/kit/feiten.mjs` gives no `✗ toolchain missing` (`scripts/kit/toolchain.mjs`) | setup script not run or failed; see Problemen |
+| Node, exact pnpm pin and installation files present | `node scripts/kit/facts.mjs` gives no `✗ toolchain missing` (`scripts/kit/toolchain.mjs`) | setup script not run or failed; see Problemen |
 | Network from the Bash tool | `pnpm install --frozen-lockfile` succeeds | see Problemen, proxy |
 | Branch | `git branch --show-current` | see Branch name |
-| Project hooks and Bash sandbox active | `node scripts/kit/feiten.mjs` gives no `⚠ safeguards inactive in this session` | no stop: keep working without leaning on the role gate or sandbox, see the paragraph about #462 above |
+| Project hooks and Bash sandbox active | `node scripts/kit/facts.mjs` gives no `⚠ safeguards inactive in this session` | no stop: keep working without leaning on the role gate or sandbox, see the paragraph about #462 above |
 
-Without the Node from `mise.toml` and dependencies, no check that provides evidence runs (`pnpm gate:fast`, `pnpm pr:verify`, `pnpm meting`).
+Without the Node from `mise.toml` and dependencies, no check that provides evidence runs (`pnpm gate:fast`, `pnpm pr:verify`, `pnpm metrics`).
 A handover to a cloud session therefore begins with a block **Requirements** with these three points.
 
 The precheck also validates the exact `packageManager` pin and compares it with the actual output of
@@ -197,7 +197,7 @@ pnpm itself checks whether the installation fits the current workspace (`verifyD
 `pnpm-workspace.yaml`). If an outdated installation does not fit the workspace, pnpm stops with
 `ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` before the work command, without updating dependencies automatically. Repair the installation explicitly with `pnpm install --frozen-lockfile`
 according to the setup; inside a sandbox without a writable `/tmp` with `node scripts/kit/worktree-install.mjs` or
-`bash scripts/cloud-setup.sh`, which set `XDG_RUNTIME_DIR` themselves via `scripts/kit/pnpm-installeer.mjs` (ADR 0110). The regression proof in `test/scripts/dependency-readiness.test.ts` runs the pinned pnpm with local
+`bash scripts/cloud-setup.sh`, which set `XDG_RUNTIME_DIR` themselves via `scripts/kit/pnpm-install.mjs` (ADR 0110). The regression proof in `test/scripts/dependency-readiness.test.ts` runs the pinned pnpm with local
 fixtures and also checks that a refusal leaves installation files untouched. Since pnpm 12, pnpm no longer refuses a
 copied project directory with a fitting installation: it validates it again on contents and runs without
 installing.
@@ -220,13 +220,13 @@ The [agent workflow](operations/agent-doorloop.md#development-and-runner-checks)
 PR write rights; main push, force, skipping hooks, PR merge and self-review stay refused. The existing local
 merge of main and safe task branch cleanup stay available. No Git allowWrite or writable global
 pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git push origin HEAD`, `gh api *`,
-`pnpm pr:verify *` and `pnpm meting *` run outside the sandbox, locally and in the cloud, as do
+`pnpm pr:verify *` and `pnpm metrics *` run outside the sandbox, locally and in the cloud, as do
 `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` (only these two `node` commands, spec `retro`
 OV-4; both start `gh` and only read; what runs is the code in the current directory, accepted residual risk; the role gate guards their form only once the patterns are on `main`), and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
 [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
-boundary (accepted residual risk). That also applies to `pnpm meting`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which
-program (`scripts/kit/meting.mjs:328`).
+boundary (accepted residual risk). That also applies to `pnpm metrics`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which
+program (`scripts/kit/metrics.mjs:328`).
 
 Regressions are in `test/scripts/mise-pnpm-selection.test.ts`, `test/scripts/toolchain-pnpm-runtime.test.ts`,
 `test/rails/claude-sandbox-workflow.test.ts` and `test/hooks/role-gate-sandbox-workflow.test.ts`.
@@ -248,7 +248,7 @@ the session started (`CLAUDE_PROJECT_DIR`), not from the worktree in which you w
 `main` (the anchor). If that project directory lags behind `main` (a main checkout with old settings while you work in a worktree),
 then the demanded form also runs in the sandbox. Session-start reports that drift ("differs from main in
 sandbox.excludedCommands"), and a network form refusal names the missing patterns (spec rolhek-leerpunten/AC-6, AC-7;
-`localNetworkForms` in `rails/hooks/lib/rolhek-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
+`localNetworkForms` in `rails/hooks/lib/role-gate-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
 managed settings; if the pattern is only there, the message is false. Without `CLAUDE_PROJECT_DIR`
 (no Claude Code session) no message appears. The solution is an owner step: update the main checkout to `main`.
 
@@ -266,7 +266,7 @@ The source code of the hooks is therefore in `rails/hooks/`, outside that bounda
 stubs that run the version of `main` on the remote, unpacked in `.claude/hooks/.cache/`: inside the boundary, so that Bash cannot replace that code.
 Whoever changes `rails/hooks/` on a branch does not change the running session. The same applies to
 `.claude/gates.json` and `.claude/gates.app.json`: a hook reads them from the anchor, never from the branch (`configuratie` in
-`rails/hooks/lib/rolhek-context.mjs:42`, ADR 0045); the worktree root only determines the relative paths and where
+`rails/hooks/lib/role-gate-context.mjs:42`, ADR 0045); the worktree root only determines the relative paths and where
 lint and `gate:fast` run. The anchor (the SHA of `main` on the
 remote) records the start of a session and needs network; if the role gate refuses everything with "no valid anchor", try the action again (the metrics hook then usually records the anchor) or start one session
 with network.
@@ -310,9 +310,9 @@ branch name; the PR comes from the imposed branch. If a fixed name is needed, th
 
 Measured on 20 November 2026 (spec `cloud-pr-route`): inside the Bash sandbox a cloud session does not reach the token proxy and the
 signing service of the platform. `gh` then gives 401 on every call and signing a commit fails. That is why
-four commands run outside the sandbox (`sandbox.excludedCommands` in `.claude/settings.json`), plus `pnpm meting *`: the
-trend of `pnpm meting --trend` fetches PRs and CI runs with `gh` and was always "onbekend" in the sandbox (lesson #899). The
-network form also applies to `pnpm meting`: only as a standalone command, not in a pipe or chain. The same holds for
+four commands run outside the sandbox (`sandbox.excludedCommands` in `.claude/settings.json`), plus `pnpm metrics *`: the
+trend of `pnpm metrics --trend` fetches PRs and CI runs with `gh` and was always "onbekend" in the sandbox (lesson #899). The
+network form also applies to `pnpm metrics`: only as a standalone command, not in a pipe or chain. The same holds for
 `node scripts/kit/signal-search.mjs <name>` and `node scripts/kit/retro.mjs --branch <branch>`, which also run outside the
 sandbox for their `gh` reads: standalone only, and a variable before them is refused too (spec `retro`, AC-13). The route:
 
@@ -324,28 +324,28 @@ sandbox for their `gh` reads: standalone only, and a variable before them is ref
 | Follow the PR | `mcp__claude-code-remote__subscribe_pr_activity` and `…__unsubscribe_pr_activity` | without a question, main session only (ADR 0125); either this and `pnpm pr:verify <nummer>` at each wake, or `pnpm pr:verify <nummer> --watch`, not both |
 | Own check-in | `mcp__claude-code-remote__send_later`; `…__delete_trigger` with `own_check_in: true` | without a question, main session only, cancels only its own; the role gate turns the string `"true"` into the boolean (ADR 0125) |
 | Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only, also locally: the main session reads this repository and the template without a prompt; the role gate refuses the `gh pr`, `gh run` and `gh repo view` reads and names the row of the card (ADR 0120) |
-| Lessons | `pnpm issue:leerpunt create\|comment\|update\|close-duplicate\|close-resolved …` | REST, under the anchor check, main session only; the role gate refuses `gh issue` and the GitHub MCP issue tools (ADR 0120, spec `issue-leerpunt`) |
+| Lessons | `pnpm issue:lesson create\|comment\|update\|close-duplicate\|close-resolved …` | REST, under the anchor check, main session only; the role gate refuses `gh issue` and the GitHub MCP issue tools (ADR 0120, spec `issue-leerpunt`) |
 
 Locally `pnpm pr:create` is the same route. Every action with git,
-gh and CI per runtime is in the [recipe card](operations/recepten.md) (`node scripts/kit/feiten.mjs recepten`).
+gh and CI per runtime is in the [recipe card](operations/recepten.md) (`node scripts/kit/facts.mjs recepten`).
 
 The role gate refuses, locally and in the cloud, for every role a command that hits a pattern from `excludedCommands` but does
 not match it in its entirety: `git commit -F m 2>&1 | tail`, `git push -u origin <branch>`, `pnpm run test:db`. The reason names
-the form that does run outside the sandbox (`rails/hooks/lib/rolhek.mjs:2943`, spec `cloud-netwerkvorm`). The list comes from
-`.claude/settings.json` in the anchor (`rails/hooks/lib/rolhek-context.mjs:71`); a change takes effect in the role gate only after the
+the form that does run outside the sandbox (`rails/hooks/lib/role-gate.mjs:2943`, spec `cloud-netwerkvorm`). The list comes from
+`.claude/settings.json` in the anchor (`rails/hooks/lib/role-gate-context.mjs:71`); a change takes effect in the role gate only after the
 merge. Locally you delete a remote branch with `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` (endpoint
 between quotes, see the recipe card). Not in the cloud: the GitHub proxy answers `Write access to this GitHub API
 path is not permitted through this proxy. (HTTP 403)` and in auto mode Claude Code already refuses the command earlier (measured on
 26 November 2026, spec `cloud-netwerkvorm` F13, F14 and OV-13). There the repo setting `delete_branch_on_merge` cleans up the branch
 at the merge (on in the template); `git ls-remote --heads origin <branch>` shows whether it is still there, and a leftover
 branch you report to the owner (`.claude/skills/deliver/cleanup.md`, step 6). Deleting
-or moving `main` via `gh api` is forbidden for every role, also with percent escapes or via `…/branches/main/rename` (`rails/hooks/lib/rolhek.mjs:2823`).
+or moving `main` via `gh api` is forbidden for every role, also with percent escapes or via `…/branches/main/rename` (`rails/hooks/lib/role-gate.mjs:2823`).
 `push_files`, `create_or_update_file` and `delete_file`, under any MCP server name (`mcp__github__push_files`), skip lefthook: the main session gets a question, a subagent a refusal
-(`rails/hooks/lib/rolhek.mjs:124`). A cloud session (`CLAUDE_CODE_REMOTE=true`) shows the route at the start in one line
-(`rails/hooks/lib/werkstraat.mjs:420`).
+(`rails/hooks/lib/role-gate.mjs:124`). A cloud session (`CLAUDE_CODE_REMOTE=true`) shows the route at the start in one line
+(`rails/hooks/lib/workflow.mjs:420`).
 
 When starting the session, choose the environment from Opzetten. The environment Default has no toolchain:
-`node scripts/kit/feiten.mjs` then reports `✗ toolchain missing` and lefthook does not run. Network access is called **Trusted** in the
+`node scripts/kit/facts.mjs` then reports `✗ toolchain missing` and lefthook does not run. Network access is called **Trusted** in the
 documentation of Claude Code; the app probably shows the same level as **Limited** (not measured).
 
 Measured on 20 November 2026 in a cloud session on this route, with toolchain (spec `cloud-pr-route`, step 0): a
@@ -375,9 +375,9 @@ established. Whether `gh api` gives a prompt locally is not measured.
   add no pnpm flag. In a cloud session (`CLAUDE_CODE_REMOTE=true`) the script also runs in the main checkout and
   itself passes `--config.confirm-modules-purge=false`: there the agent repairs a lagging `node_modules` with
   `node scripts/kit/worktree-install.mjs`, because the owner has no terminal there (spec cloud-werkmap-herstel). Node and pnpm stay with `scripts/bootstrap.sh`; a missing or invalid
-  `packageManager` pin also points there. `feiten.mjs hoofdstuk <n>` and `feiten.mjs pad <pad>` skip the precheck
-  (`scripts/kit/feiten.mjs:83`), so the rulebook and path table stay readable.
-- **`✗ toolchain missing: pnpm does not respond within 20 s`**, or intermittently failing tests that start `feiten.mjs`: the
+  `packageManager` pin also points there. `facts.mjs hoofdstuk <n>` and `facts.mjs pad <pad>` skip the precheck
+  (`scripts/kit/facts.mjs:83`), so the rulebook and path table stay readable.
+- **`✗ toolchain missing: pnpm does not respond within 20 s`**, or intermittently failing tests that start `facts.mjs`: the
   precheck waits at most `PNPM_TIMEOUT_MS` for `pnpm --version` (`scripts/kit/toolchain.mjs`). That becomes slow
   mainly if the pnpm on `PATH` is not the pin: then pnpm first switches version on every call, and parallel switches
   wait for each other. Check with `pnpm --version` in the repo; a message `Cannot use the pnpm version this project
@@ -395,23 +395,23 @@ established. Whether `gh api` gives a prompt locally is not measured.
 - **`✗ fetching mise from github.com failed`** (or a download of the fallback): no network. Check that network access
   is set to Trusted. If curl reports `Failed to connect to localhost port 3128`, the proxy from `HTTPS_PROXY` does not answer.
 - **`✗ pnpm install failed (exit <n>): probably no network`**: the output of pnpm names `ERR_PNPM_FETCH_`,
-  `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN` (`scripts/kit/pnpm-installeer.mjs:12`). In the cloud a
+  `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN` (`scripts/kit/pnpm-install.mjs:12`). In the cloud a
   line about Trusted and the proxy follows; check it as above. Locally: check the connection and run again.
 - **`✗ pnpm install failed (exit <n>): see the pnpm error above`**: no network error; read the `ERR_PNPM_…` line above it.
   `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` means that pnpm wants to lock outside the worktree (ADR 0110); the cage test
   in `test/scripts/pnpm-install.test.ts` is meant to catch that already in `gate:fast`. Report it as a lesson. In a
   terminal pnpm inherits stdout and stderr (progress bar and color); the module then does not see the output and always reports this line
-  (`scripts/kit/pnpm-installeer.mjs:180`).
+  (`scripts/kit/pnpm-install.mjs:180`).
 - **`✗ pnpm install stopped by <SIGNAAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the
   module passed it on to pnpm, waited until pnpm stopped, cleaned up the setup base directory and stops with exit 128 plus the
-  signal number (130 for SIGINT, 143 for SIGTERM; `scripts/kit/pnpm-installeer.mjs:331`). Run the installation again.
+  signal number (130 for SIGINT, 143 for SIGTERM; `scripts/kit/pnpm-install.mjs:331`). Run the installation again.
 - **`✗ pnpm-installeer: <map> cannot be created (<reden>); check TMPDIR`**: the base directory under `os.tmpdir()` cannot be
   created, or it exists but is not an own directory with mode 0700; pnpm has not started. Set `TMPDIR` to a writable directory.
 - **Proxy in the Bash tool**: the setup script runs in a different process than the sandboxed Bash tool of the session. That the
   script succeeds does not prove that the Bash tool reaches the network; check both (see Check first).
 - **`bash: scripts/cloud-setup.sh: No such file or directory`, exit 127** at "Setup script": the field contains
   `bash scripts/cloud-setup.sh`, but the script of the environment starts in the directory above the clone, where that path does not exist.
-  Put the contents of `scripts/cloud-omgeving.sh` in the field (see Opzetten). On 19 November 2026 the session then started
+  Put the contents of `scripts/cloud-environment.sh` in the field (see Opzetten). On 19 November 2026 the session then started
   anyway, without toolchain (Node 22, no pnpm).
 - **`✗ scripts/cloud-setup.sh not found under <map>`**: the chosen repo has no `scripts/cloud-setup.sh`, or the clone
   is deeper than one directory below the start directory.
@@ -427,7 +427,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   tests that need the cage skip locally (`⚠`). Run the script again when the package source is reachable again.
 - **Startup message about the sandbox**: expected in a cloud session. The message says that the session starts without a Bash sandbox,
   but in a session on the environment from Opzetten the sandbox was active: `~/.local` and the directory above the repo
-  were read-only for the Bash tool (spec `cloud-zelfinstallatie`, M2). Go by `node scripts/kit/feiten.mjs`, not
+  were read-only for the Bash tool (spec `cloud-zelfinstallatie`, M2). Go by `node scripts/kit/facts.mjs`, not
   by the message. The message reads:
   `sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox […] Commands run without a sandbox`. When a session claims no sandbox is covered under Minimum Claude Code version (`⚠ bewaking niet
   actief`).
@@ -436,7 +436,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)).
 - **`HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API`**: porcelain such as
   `gh pr …` uses GraphQL, which the GitHub proxy refuses. Read via `gh api` (REST) or `pnpm pr:verify`, open a PR
-  with `pnpm pr:create`, write a lesson with `pnpm issue:leerpunt`.
+  with `pnpm pr:create`, write a lesson with `pnpm issue:lesson`.
 - **`environment-runner code-sign` … `connection refused`, then `fatal: failed to write commit object`**: the commit ran
   inside the sandbox and does not reach the signing service. Check that `git commit *` is in `sandbox.excludedCommands`
   and that the session started on a branch with that rule.
@@ -453,7 +453,7 @@ yours. Run `git fetch --unshallow origin main`. In a Project thread no repo hook
 ### `✗ toolchain missing` in the cloud
 
 Cause, probably: an environment cache from before a pin-bump. The field "Setup script" ran once, on the state
-of that time; a higher pin of Node or pnpm does not make the cache expire (Opzetten). In the cloud `feiten.mjs` names that
+of that time; a higher pin of Node or pnpm does not make the cache expire (Opzetten). In the cloud `facts.mjs` names that
 cause and one repair route (`scripts/kit/toolchain.mjs`, option `cloud`). At `startup` the hook
 `werkstraat toolchain-herstel` runs ([ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md)); it gives one
 toolchain line in the context of the start, or nothing if everything is right (the history line above can follow):
@@ -461,7 +461,7 @@ toolchain line in the context of the start, or nothing if everything is right (t
 - **`✓ toolchain repaired in <s> s: …`**: `scripts/cloud-setup.sh` ran; the session works. Every new session repeats
   this until the field changes.
 - **`! toolchain not repaired: <paden> differ from main (…)`**: the branch deviates in the input of the installation
-  (`INVOER` in `rails/hooks/lib/toolchain-herstel.mjs`), for example a Renovate branch with a pin that is not yet on
+  (`INVOER` in `rails/hooks/lib/toolchain-repair.mjs`), for example a Renovate branch with a pin that is not yet on
   `main`. The hook does not run that configuration as root. Also with a missing or invalid
   `packageManager` and with a `pnpm --version` that does not answer, it does not install.
 - **`✗ toolchain not repaired (scripts/cloud-setup.sh exit <code>, …)`** or **`✗ toolchain not repaired: aborted

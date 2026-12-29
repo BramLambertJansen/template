@@ -14,7 +14,7 @@ function run(memoryGiB: number, red = '') {
   const dir = mkdtempSync(path.join(tmpdir(), 'gate-memory-'));
   try {
     const hook = path.join(dir, 'fixed-memory.mjs');
-    // Total and available memory and CPU load fixed (scripts/kit/geheugen.mjs); GATE_WEINIG_GEHEUGEN is filtered out of
+    // Total and available memory and CPU load fixed (scripts/kit/memory.mjs); GATE_WEINIG_GEHEUGEN is filtered out of
     // env.
     writeFileSync(
       hook,

@@ -535,7 +535,7 @@ const fixtures: Fixture[] = [
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
     rule: null,
   })),
-  // AC names (lesson #1285): the AC coverage (rails/hooks/lib/ac-dekking.mjs) reads `<ns>/AC-n` as a literal in the
+  // AC names (lesson #1285): the AC coverage (rails/hooks/lib/ac-coverage.mjs) reads `<ns>/AC-n` as a literal in the
   // source of a test file; a test or describe name built with a template literal stays green at run time but no longer counts.
   ...[
     'test(`ns/AC-${n}: works`, () => {});',
@@ -661,7 +661,7 @@ const fixtures: Fixture[] = [
   ].map((code) => ({ name: `kooi: allowed: ${code}`, file: 'test/x.test.ts', code, rule: null })),
   {
     name: 'kooi: the cage itself is allowed',
-    file: 'scripts/kit/kooi.mjs',
+    file: 'scripts/kit/cage.mjs',
     code: "import { spawnSync } from 'node:child_process'; spawnSync('bwrap', ['--', 'bash', '-c', 'x']);",
     rule: null,
   },

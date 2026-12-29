@@ -22,14 +22,14 @@ import { GIT_ENV } from '../support/git-env.ts';
 // Spec cloud-toolchain-zelfherstel (ADR 0112): the SessionStart hook `werkstraat toolchain-herstel`.
 //
 // Expected signatures (the module does not exist yet; the developer builds them exactly like this):
-//   rails/hooks/lib/toolchain-herstel.mjs
+//   rails/hooks/lib/toolchain-repair.mjs
 //     export const INPUT: readonly string[]       pathspecs, each with `:(glob)` from the root (design point 5)
 //     export const DEADLINE_MS: number             540_000 (< 600 s of the settings entry)
 //     export const KILL_GRACE_MS: number           5_000 (between SIGTERM and SIGKILL)
 //     export async function toolchainRepair(payload: unknown, deps: RepairDeps): Promise<{ stdout?: string; exit?: number }>
 //   RepairDeps = {
 //     root: string;                                project root (git root); cwd of `bash scripts/cloud-setup.sh`
-//     env: Record<string, string | undefined>;     environment of the hook: CLAUDE_CODE_REMOTE, HOME, PATH, RAILS_ANKER (anchor SHA)
+//     env: Record<string, string | undefined>;     environment of the hook: CLAUDE_CODE_REMOTE, HOME, PATH, RAILS_ANCHOR (anchor SHA)
 //     deadlineMs?: number;                         default DEADLINE_MS
 //     killGraceMs?: number;                        default KILL_GRACE_MS
 //     pnpmTimeoutMs?: number;                      default 20_000 (PNPM_TIMEOUT_MS)
@@ -79,12 +79,12 @@ function isModule(mod: unknown): mod is RepairModule {
 }
 
 // Dynamic and via a variable: the module does not exist yet, and a static import would break the typecheck.
-const MODULE_PATH = pathToFileURL(path.join(REPO, 'rails/hooks/lib/toolchain-herstel.mjs')).href;
+const MODULE_PATH = pathToFileURL(path.join(REPO, 'rails/hooks/lib/toolchain-repair.mjs')).href;
 async function load(): Promise<RepairModule> {
   const mod: unknown = await import(/* @vite-ignore */ MODULE_PATH);
   if (!isModule(mod))
     throw new Error(
-      'rails/hooks/lib/toolchain-herstel.mjs does not export INPUT, DEADLINE_MS, KILL_GRACE_MS and toolchainRepair',
+      'rails/hooks/lib/toolchain-repair.mjs does not export INPUT, DEADLINE_MS, KILL_GRACE_MS and toolchainRepair',
     );
   return mod;
 }
@@ -182,7 +182,7 @@ function makeWorktree(o: Options = {}): Worktree {
     mkdirSync(path.join(root, 'node_modules/typescript'), { recursive: true });
     writeFileSync(path.join(root, 'node_modules/typescript/package.json'), '{}');
   }
-  logStub(stubs, 'pnpm', 'if [ -n "$PNPM_HANG" ]; then exec sleep 30; fi\nprintf "%s\\n" "$PNPM_VERSIE"');
+  logStub(stubs, 'pnpm', 'if [ -n "$PNPM_HANG" ]; then exec sleep 30; fi\nprintf "%s\\n" "$PNPM_VERSION"');
   logStub(stubs, 'mise', 'exit 0');
   logStub(stubs, 'git', `exec ${REAL.git} "$@"`);
   logStub(stubs, 'bash', `exec ${REAL.bash} "$@"`);
@@ -190,8 +190,8 @@ function makeWorktree(o: Options = {}): Worktree {
     PATH: `${stubs}${path.delimiter}${process.env['PATH'] ?? ''}`,
     HOME: home,
     STUB_LOG: log,
-    PNPM_VERSIE: o.pnpmVersion ?? '11.28.2',
-    RAILS_ANKER: anchor,
+    PNPM_VERSION: o.pnpmVersion ?? '11.28.2',
+    RAILS_ANCHOR: anchor,
     CLAUDE_CODE_REMOTE: 'true',
     ...GIT_ENV,
   };
@@ -301,7 +301,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detection equal to toolchainProblemIn
     const original = Object.getOwnPropertyDescriptor(process, 'version');
     Object.defineProperty(process, 'version', { value: node, configurable: true });
     vi.stubEnv('PATH', w.env['PATH'] ?? '');
-    vi.stubEnv('PNPM_VERSIE', PIN.pnpm);
+    vi.stubEnv('PNPM_VERSION', PIN.pnpm);
     vi.stubEnv('STUB_LOG', w.log);
     try {
       return toolchainProblemIn(w.root) === null;
@@ -385,7 +385,7 @@ describe('cloud-toolchain-zelfherstel/AC-4 import tree of rails/hooks/werkstraat
     }
 
     expect(violations).toStrictEqual([]);
-    expect([...visited].map((b) => path.relative(REPO, b))).toContain('rails/hooks/lib/toolchain-herstel.mjs');
+    expect([...visited].map((b) => path.relative(REPO, b))).toContain('rails/hooks/lib/toolchain-repair.mjs');
     expect(visited.size).toBeGreaterThan(3);
   });
 });
@@ -436,7 +436,7 @@ const TABLE: { name: string; filePath: string; source: string }[] = [
   ),
   { name: 'patches/', filePath: 'patches/pakket@1.0.0.patch', source: PNPM },
   { name: 'scripts/cloud-setup.sh', filePath: 'scripts/cloud-setup.sh', source: 'the script itself' },
-  { name: 'scripts/kit/', filePath: 'scripts/kit/pnpm-installeer.mjs', source: 'cloud-setup.sh runs this' },
+  { name: 'scripts/kit/', filePath: 'scripts/kit/pnpm-install.mjs', source: 'cloud-setup.sh runs this' },
 ];
 
 /** Which of `paden` matches a pathspec from `input`? Real git, in a temporary repo with those paths as untracked files. */
@@ -484,7 +484,7 @@ describe('cloud-toolchain-zelfherstel/AC-5 INPUT covers what the script reads or
     expect(mist).toStrictEqual([]);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-5 the import tree of pnpm-installeer.mjs and toolchain.mjs, and every script or kit path in cloud-setup.sh, falls under INPUT', async () => {
+  test('cloud-toolchain-zelfherstel/AC-5 the import tree of pnpm-install.mjs and toolchain.mjs, and every script or kit path in cloud-setup.sh, falls under INPUT', async () => {
     const { INPUT } = await load();
     const script = readFileSync(path.join(REPO, 'scripts/cloud-setup.sh'), 'utf8');
     const code = script
@@ -497,7 +497,7 @@ describe('cloud-toolchain-zelfherstel/AC-5 INPUT covers what the script reads or
     const needed = [
       ...new Set([
         ...named,
-        ...importTreePaths('scripts/kit/pnpm-installeer.mjs'),
+        ...importTreePaths('scripts/kit/pnpm-install.mjs'),
         ...importTreePaths('scripts/kit/toolchain.mjs'),
         'scripts/cloud-setup.sh',
         'mise.toml',
@@ -507,7 +507,7 @@ describe('cloud-toolchain-zelfherstel/AC-5 INPUT covers what the script reads or
 
     const found = matched(INPUT, needed);
 
-    expect(named).toContain('scripts/kit/pnpm-installeer.mjs');
+    expect(named).toContain('scripts/kit/pnpm-install.mjs');
     expect(needed.filter((rel) => !found.has(rel))).toStrictEqual([]);
   });
 
@@ -846,7 +846,7 @@ function alive(pid: number): boolean {
 describe('cloud-toolchain-zelfherstel/AC-8 deadline stops the whole process group', () => {
   const PENDING = [
     '#!/bin/bash',
-    '[ -z "$NEGEER_TERM" ] || trap "" TERM',
+    '[ -z "$IGNORE_TERM" ] || trap "" TERM',
     'echo $$ > "$PIDS/script"',
     'bash -c \'sleep 300 & echo $! > "$PIDS/kleinkind"; wait\' &',
     'echo $! > "$PIDS/kind"',
@@ -863,7 +863,7 @@ describe('cloud-toolchain-zelfherstel/AC-8 deadline stops the whole process grou
       const w = makeWorktree({ script: PENDING });
       const pids = tmp('th-pids-');
       w.env['PIDS'] = pids;
-      w.env['NEGEER_TERM'] = negeerTerm;
+      w.env['IGNORE_TERM'] = negeerTerm;
 
       const result = await run(w, { extra: { deadlineMs: 1500, killGraceMs: 500 } });
 

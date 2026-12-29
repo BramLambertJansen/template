@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig, roleOf } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig, roleOf } from '../../rails/hooks/lib/role-gate.mjs';
 
 // R-ROLE-02: an unknown subagent (ad hoc, Explore, general-purpose) gets the strictest role. That was the developer,
 // with write access on `**`; now the reviewer: read only, and write work goes through a named role from .claude/agents.

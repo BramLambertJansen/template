@@ -10,7 +10,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
-import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENT_MAP = 'docs/template-changelog.d';

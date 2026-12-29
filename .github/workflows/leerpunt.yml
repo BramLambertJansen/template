@@ -35,4 +35,4 @@ jobs:
       - name: leerpunt-check
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/kit/leerpunt-check.mjs
+        run: node scripts/kit/lesson-check.mjs

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 // Spec leerlus-bewijs AC-12, ADR 0101 point 5, as revised by spec issue-leerpunt (ADR 0120 point 8): the role gate refuses
-// the `gh issue` forms and a lesson runs as `pnpm issue:leerpunt`. So the three allow rules (and the one for create,
+// the `gh issue` forms and a lesson runs as `pnpm issue:lesson`. So the three allow rules (and the one for create,
 // test/rails/lesson-settings.test.ts) are gone and no allow rule covers a `gh issue` command.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): was exactly one allow rule per `comment`, `edit` and `close`.
 
@@ -79,7 +79,7 @@ describe('settings: no allow rules for updating and closing lessons', () => {
 });
 
 // Spec leerlus-bewijs AC-19, ADR 0109 point 3, revised by spec issue-leerpunt: closing as resolved is
-// `pnpm issue:leerpunt close-resolved`, so no allow rule covers a `gh issue close`.
+// `pnpm issue:lesson close-resolved`, so no allow rule covers a `gh issue close`.
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): was one close rule covering `--reason completed` and `--duplicate-of`.
 describe('settings: closing as resolved (AC-19)', () => {
   test.each([

@@ -230,23 +230,23 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 - **eigen-account/AC-1** — Given a signed-in `user`, when they choose "Mijn account" in the profile menu, then they see `/account` with the four sections. Test: `e2e/start-screens.spec.ts`
 - **eigen-account/AC-2** — Given `/account`, when they change their name to "New Name", then the message shows "Je naam is opgeslagen." and
-  the profile menu (initials) and `/api/me` show the new name. Test: `e2e/eigen-account.spec.ts`, `e2e/start-screens.spec.ts`
+  the profile menu (initials) and `/api/me` show the new name. Test: `e2e/own-account.spec.ts`, `e2e/start-screens.spec.ts`
 - **eigen-account/AC-3** — Given two sessions of the same user, when they set a new password with the correct current password,
-  then the other session is gone (next request 401), they stay signed in themselves, the response contains no `token` and only the new password works. Test: `e2e/eigen-account.spec.ts`
+  then the other session is gone (next request 401), they stay signed in themselves, the response contains no `token` and only the new password works. Test: `e2e/own-account.spec.ts`
 - **eigen-account/AC-4** — Given an admin with an MFA session, when they change their password, then their new session has strength `mfa` and
-  the same `createdAt` as the old one, and `/admin/accounts` works without a new TOTP code. Test: `e2e/eigen-account.spec.ts`
-- **eigen-account/AC-5** — Given a wrong current password, when they submit, then they see "Je huidige wachtwoord klopt niet." and nothing has changed. Test: `e2e/eigen-account.spec.ts`
+  the same `createdAt` as the old one, and `/admin/accounts` works without a new TOTP code. Test: `e2e/own-account.spec.ts`
+- **eigen-account/AC-5** — Given a wrong current password, when they submit, then they see "Je huidige wachtwoord klopt niet." and nothing has changed. Test: `e2e/own-account.spec.ts`
 - **eigen-account/AC-6** — Given two sessions, when they end the other session via the dialog, then it disappears from the list and a
-  request with that session gives 401; the own session has no button "Beëindigen" but the label "Dit apparaat". Test: `e2e/eigen-account-deel2.spec.ts`
-- **eigen-account/AC-7** — Given three sessions, when they confirm "Alle andere sessies beëindigen", then only "Dit apparaat" remains in the list. Test: `e2e/eigen-account-deel2.spec.ts`
+  request with that session gives 401; the own session has no button "Beëindigen" but the label "Dit apparaat". Test: `e2e/own-account-part2.spec.ts`
+- **eigen-account/AC-7** — Given three sessions, when they confirm "Alle andere sessies beëindigen", then only "Dit apparaat" remains in the list. Test: `e2e/own-account-part2.spec.ts`
 - **eigen-account/AC-8** — Given `gebruiker@template.test` with two sessions, when they request `nieuw@template.test`, open both links (Mailpit)
   and click "Bevestigen" each time, then their address is `nieuw@template.test`, they sign in with it and no longer with the old one, the other
-  session is gone and the mail "Je e-mailadres is gewijzigd" is at the old address. Test: `e2e/eigen-account-deel2.spec.ts`
+  session is gone and the mail "Je e-mailadres is gewijzigd" is at the old address. Test: `e2e/own-account-part2.spec.ts`
 - **eigen-account/AC-9** — Given an email address of another account, when they request it, then they see the same message as for a free
-  address, the new address receives nothing and the old address receives "Je e-mailadres is niet gewijzigd". Test: `e2e/eigen-account-deel2.spec.ts`
-- **eigen-account/AC-10** — Given a session older than 10 minutes, when they request an email change, then they see "Log opnieuw in om dit te wijzigen." Test: `e2e/eigen-account-deel2.spec.ts`
+  address, the new address receives nothing and the old address receives "Je e-mailadres is niet gewijzigd". Test: `e2e/own-account-part2.spec.ts`
+- **eigen-account/AC-10** — Given a session older than 10 minutes, when they request an email change, then they see "Log opnieuw in om dit te wijzigen." Test: `e2e/own-account-part2.spec.ts`
 - **eigen-account/AC-11** — Given an anonymous visitor or another signed-in user, when they open a confirmation link and click "Bevestigen",
-  then nothing changes (anonymous: first `/login`; other user: `EMAIL_LINK_INVALID`). Test: `e2e/eigen-account-deel2.spec.ts`
+  then nothing changes (anonymous: first `/login`; other user: `EMAIL_LINK_INVALID`). Test: `e2e/own-account-part2.spec.ts`
 - **eigen-account/AC-12** — Given a signed-in user, when they call `/api/auth/change-password` without `revokeOtherSessions` or with
   `false`, then `VALIDATION` and the password and other sessions stay unchanged. Test: `test/api/own-account.int.test.ts`
 - **eigen-account/AC-13** — Given an anonymous visitor, when they call `/api/auth/send-verification-email` with the address of an
@@ -421,7 +421,7 @@ A reset token that the database cannot read:
 - `src/core/api/auth` (options, hooks, `SessionInfo.sessionId`, services `profile` and `sessions`), `src/core/web/lib/auth.ts` (new steps in
   `authErrorCode`), mail layout (four new mails), `AuthConfig` gets a general `sendMail` next to `sendInvitation`.
 - Mutations invalidate `me` and `me/sessions`; after an email change also `accounts`.
-- **Protected paths:** new ADR (number via `feiten.mjs`) as an addition to ADR 0013 for `changeEmail`, `disabledPaths` and hooks; framework §6:
+- **Protected paths:** new ADR (number via `facts.mjs`) as an addition to ADR 0013 for `changeEmail`, `disabledPaths` and hooks; framework §6:
   `session_strength` is no longer set "only in the after-hook on 2FA verification", but is also carried over on `/change-password`.
 - **English field names (ADR 0116, OV-10):** `src/core/api/account/own-account.ts`, the web (`src/core/web/account/own-account/`, `src/web/lib/session.ts`,
   `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests with hand-made `/api/me` responses, e2e and
@@ -465,7 +465,7 @@ A reset token that the database cannot read:
   - Existing tests that change, because the value changes (R-TEST-02): `user-agent.test.ts` (names with a comma, `null`, and the hostile case
     compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/own-account-part2.int.test.ts`
     (its own schema takes `null`, the case on the device, and the text of the mail for a taken address, now whole from `mailTexts`). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
-    web it is any text, and `src/web/account-deel2.test.tsx` passing unchanged shows that a known device needs no change in the web.
+    web it is any text, and `src/web/account-part2.test.tsx` passing unchanged shows that a known device needs no change in the web.
 - **English names of the confirmation (AC-50 to AC-56):** `confirmEmailContract` in `src/core/shared/account/contracts.ts`, `createConfirmEmailRoute` in
   `src/core/api/account/own-account.ts`, the values `old` and `new` in `src/core/api/account/services.ts` and `src/core/api/auth/profile.ts`, and
   `queries.ts` and `email-confirm-page.tsx` in `src/core/web/account/own-account/`. Ultra: a path of `src/core/api/auth`. The rename changes no check, claim,
@@ -474,11 +474,11 @@ A reset token that the database cannot read:
   - `docs/english-conversion.md`, "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
     accountbeheer AC-61 to AC-63); the export names stay open.
   - Existing tests that change, names only and no assertion weaker (R-TEST-02). Path and answer: `me-sessions.test.ts` and `contracts.test.ts` in
-    `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-deel2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,
+    `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-part2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,
     `test/api/own-account-part2.int.test.ts`, `test/auth/one-time.int.test.ts`, `test/auth/stay-signed-in-role.int.test.ts`. Only the path:
     `src/core/api/account/registry.test.ts`, `src/web/email-change-mail-failure.test.tsx`, `test/api/end-open-access-harness.ts`,
     `test/auth/session-read-failure.int.test.ts`, `test/security/resources.ts`, `test/security/app-parts-template.test.ts`, `test/scripts/facts-route-source.test.ts`. Only the value `new`:
-    `src/core/api/auth/runtime-warning-log.test.ts`. `e2e/eigen-account-deel2.spec.ts` stays as it is and proves the whole flow.
+    `src/core/api/auth/runtime-warning-log.test.ts`. `e2e/own-account-part2.spec.ts` stays as it is and proves the whole flow.
   - Update of an app: the page and the caller are in core, so nothing for an app without its own caller. Changelog fragment with "Bij een update": the
     old and new path and answer, and that a tab with the page open needs a reload.
 - **A reset token with a NUL character (AC-57):** `reset-password.ts`; ultra (auth). No migration, permission, error code or text, and no existing test
@@ -531,10 +531,10 @@ The English names of the export: spec [privacy](privacy.md), part D.
   taken for `null`. AC-46 to AC-48 run per language with `accountTextSets.en` and `.nl` through `createAccountWeb`, as
   `account-page.test.tsx` does; they read the set, and `src/core/web/copy/account.test.ts` pins
   "Onbekend apparaat" and "Unknown device". AC-48 is a guard: the dialog already does this. No new e2e: the tests of
-  AC-6 in `e2e/eigen-account-deel2.spec.ts` already compare the name in the row, the button and the dialog with each other, for any device.
+  AC-6 in `e2e/own-account-part2.spec.ts` already compare the name in the row, the button and the dialog with each other, for any device.
 - **English names of the confirmation (AC-50 to AC-56):** a separate tester writes them first. AC-50 and AC-51 on the real stack with the links from Mailpit; AC-51
   reads that no mail reached the new address before it uses the new path. AC-55 and AC-56 pass on the code of before. No new e2e: AC-8 and AC-11 in
-  `e2e/eigen-account-deel2.spec.ts` walk both links through the page, unchanged.
+  `e2e/own-account-part2.spec.ts` walk both links through the page, unchanged.
 - **A reset token with a NUL character (AC-57):** a separate tester writes it first, on the real stack. On the code of before every case fails on a 500.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`

@@ -48,7 +48,7 @@ const CAGE_SCRIPT = [
   '          sudo apt-get install -y -q bubblewrap',
   String.raw`          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null`,
   '          sudo apparmor_parser -r /etc/apparmor.d/bwrap',
-  '          node scripts/kit/kooi.mjs --proef',
+  '          node scripts/kit/cage.mjs --proef',
 ].join('\n');
 
 const CAGE = `      - run: |\n${CAGE_SCRIPT}`;

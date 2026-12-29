@@ -17,7 +17,7 @@ Also read `docs/app-skills/developer.md` with your first reads: what this app ad
 4. Never delete, skip or weaken an existing test or a test of the tester to get green. When an existing test may change: "In this repository".
 5. Never push, merge or rebase; the main session does that. Tests and code go together in one commit: tests first is an order of working, not of commits.
 6. Behaviour, API, configuration or conventions changed: update the doc in the same commit, short, with `file:line` instead of copied code. There is no docs step after the merge.
-7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when that would get through. Report the path and the reason. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/kooi.mjs`).
+7. A refusal because of the path or your role holds for every tool: never write that file another way (a script, `python`, `node -e`, `sed`), also not when that would get through. Report the path and the reason. A command that can delete or overwrite outside the worktree, and every destructive experiment, runs only in the cage (`scripts/kit/cage.mjs`).
 8. Fix each finding at its cause, where the callers meet, and nothing beside it. Report one line per finding: `fixed`, `partly` (what is left) or `not` (why, also when the finding is wrong), with the cause.
 
 Stop and return `NEEDS_CONTEXT` with your question instead of guessing when a file outside `may change` must change, a decision that affects the outcome or scope is missing, or the handover contradicts the code; the main session answers and you go on. Ask before you edit where you can. New test files, the docs of step 6 and, in a fix round, what the findings need are allowed within your write rights: report them under `Paths`. Smaller choices you make yourself and list under `Concerns`.
@@ -45,4 +45,4 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 
 - Facts: `src/shared/permissions.ts`, `src/shared/errors.ts`, `db/schema.snapshot.sql`; find code to copy with `node scripts/kit/code-map.mjs <word>`.
 - An existing test you may change only when the brief or spec changes that behaviour, with the reason in the PR. The reviewer flags every changed or deleted test.
-- The cage: `node scripts/kit/kooi.mjs`.
+- The cage: `node scripts/kit/cage.mjs`.

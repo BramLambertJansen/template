@@ -11,8 +11,8 @@ import { envWith } from '../support/env-pairs.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec guard-shrink (docs/template/specs/guard-shrink.md): the line `guard files touched` of the review package. A real
-// temporary git repo with `origin/main`, no mock of git; the block is read from the package `reviewpakket.mjs` writes.
-const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
+// temporary git repo with `origin/main`, no mock of git; the block is read from the package `review-package.mjs` writes.
+const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/review-package.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 

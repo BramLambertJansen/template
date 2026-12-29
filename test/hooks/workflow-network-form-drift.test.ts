@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 // Evidence test of lesson #962 (spec rolhek-leerpunten/AC-7): `sessionStart` reports that the local `.claude/settings.json`
 // (CLAUDE_PROJECT_DIR) differs from the anchor in `sandbox.excludedCommands`. This file imports only modules that exist on

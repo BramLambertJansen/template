@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { globMatch, pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { globMatch, pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { readRenameMap } from '../../scripts/kit/rename-map.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 

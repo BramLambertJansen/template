@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Refusals and subagents per role in `pnpm meting` (spec agents-leveren, PR-1), with METING_DIR on a temporary
+// Refusals and subagents per role in `pnpm metrics` (spec agents-leveren, PR-1), with METING_DIR on a temporary
 // directory.
 const root = process.cwd();
 const BRANCH = 'feat/x';
@@ -35,7 +35,7 @@ const ghEmpty = (() => {
 })();
 
 function measurement(dir: string, ...args: string[]) {
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: dir, METING_GH: ghEmpty, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)

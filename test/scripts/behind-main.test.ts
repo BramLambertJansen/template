@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { backlog, behindMessage } from '../../scripts/kit/main-achterstand.mjs';
+import { backlog, behindMessage } from '../../scripts/kit/behind-main.mjs';
 
 // Developer convenience 5: pre-push warns (never blocks) when the branch is behind origin/main.
 
@@ -101,7 +101,7 @@ function commit(cwd: string, name: string) {
 }
 
 function script(cwd: string) {
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/main-achterstand.mjs')], {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/behind-main.mjs')], {
     cwd,
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
@@ -110,7 +110,7 @@ function script(cwd: string) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-describe('script scripts/kit/main-achterstand.mjs', () => {
+describe('script scripts/kit/behind-main.mjs', () => {
   test('behind origin/main: warning on stderr, exit 0', () => {
     const base = mkdtempSync(path.join(tmpdir(), 'achterstand-'));
     dirs.push(base);

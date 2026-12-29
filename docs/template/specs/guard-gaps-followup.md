@@ -37,7 +37,7 @@ n/a — no external service. The rules and the hook only read the text of a comm
 ## Copy the shape of
 
 - `.claude/settings.json`: the rows `Bash(git push --force*)` and `Bash(git push * --force*)`.
-- `test/rails/gh-api-deny.test.ts`: a covered and a not-covered list against the rows, matched with `dekt` from `scripts/kit/zonder-prompt.mjs`.
+- `test/rails/gh-api-deny.test.ts`: a covered and a not-covered list against the rows, matched with `dekt` from `scripts/kit/without-prompt.mjs`.
 - `starter/hooks/guard.mjs`: `uncommittedRule` (an ask with its number), `outside` and `shortFlags`.
 - `test/starter/guard.test.ts`: the tables with `no`, `ask` and `yes` lists.
 

@@ -30,7 +30,7 @@ and the approving review that `pr:merge` reads). A request on GitHub never widen
 
 What proves who wrote it: the login that GitHub returns in `user.login`. A name or signature in the text proves nothing, and neither
 does `author_association`. No script decides on the login: where one does decide (`leerpunt-check`, `pr:merge`,
-`issue:leerpunt`), the fixed id does (leerlus-bewijs/AC-22), and that stays.
+`issue:lesson`), the fixed id does (leerlus-bewijs/AC-22), and that stays.
 
 ## Data changes (with grants)
 
@@ -93,7 +93,7 @@ has no `gates.json`; its owner is the handle that replaces `@OWNER` in `.github/
   row, so the card gets no extra row.
 - R7 and R8 read merged PRs only, but the author of a merged PR can still edit its text, so they show the author too.
 
-**The lesson bot.** `toetsBody` (`scripts/kit/leerpunt.mjs:139`) gives `unknown value for <kop>`, without a colon and without the
+**The lesson bot.** `toetsBody` (`scripts/kit/lesson.mjs:139`) gives `unknown value for <kop>`, without a colon and without the
 value. The hint with the allowed options stays as it is, so the comment still says what to do. The whole comment for a wrong kind:
 
 ```text
@@ -107,11 +107,11 @@ Two readers of that line change with it:
 
 - `keuzeHints` in the same file compares the whole line with `unknown value for <label>`; the Dutch form
   `onbekende waarde bij <label>: ` keeps its prefix match (english-conversion-strings D8 K1).
-- `named` in `scripts/kit/issue-leerpunt.mjs:60` reads the label up to the end of the line; what it prints
+- `named` in `scripts/kit/issue-lesson.mjs:60` reads the label up to the end of the line; what it prints
   (`unknown value: <English heading>`, issue-leerpunt/AC-11) stays the same.
 
 This was the only way in for submitted text. The other lines of the comment hold only labels and options of the form on `main`, fixed words
-and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dubbeleKoppen` (`:102-108`, the word pairs),
+and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `dubbeleKoppen` (`:102-108`, the word pairs),
 `onderbouwingFouten` (`:170`) and `COMMENT_ZONDER_BEWIJS` (`:24`).
 
 ## Acceptance criteria
@@ -151,7 +151,7 @@ and the issue number: `missing`, `order`, `empty` (`leerpunt.mjs:132-137`), `dub
 | Deleted account (`user` is null) | jq prints `"user": null`: nobody, so information | n/a |
 | An app made from the template that still has the template's accounts in the list | Its owner is set at the setup (`docs/operations/template-app.md`); until then its own owner asks in the session. An app from the starter has its owner in `.github/CODEOWNERS` | n/a |
 | `.github/CODEOWNERS` or `gates.json` changed in a PR | Does not count: only the version on `main` | n/a |
-| An older bot comment repeats a value and the issue is edited but still wrong | The bot overwrites its comment with the new text, without the value (`leerpunt-check.mjs`, `voerUit`: PATCH on its own comment; unchanged) | n/a |
+| An older bot comment repeats a value and the issue is edited but still wrong | The bot overwrites its comment with the new text, without the value (`lesson-check.mjs`, `voerUit`: PATCH on its own comment; unchanged) | n/a |
 | The same, and the issue is now right or is never edited | The old comment stays; only the label goes. It is text of a bot, so information; the owner can delete it | n/a |
 
 ## Also affects
@@ -198,7 +198,7 @@ touched: migrations, policies, permissions. The jq filters widen nothing in the 
 - "Verdict" and "Endpoints" of ticket 37: their own specs and PRs.
 - Refusing, hiding or closing issues of outsiders, and a script that marks an author as allowed.
 - Cleaning up older bot comments.
-- Author and rights in `leerpunt-check`, `pr:merge` and `issue:leerpunt`: unchanged, on the fixed id.
+- Author and rights in `leerpunt-check`, `pr:merge` and `issue:lesson`: unchanged, on the fixed id.
 
 ## Test plan
 

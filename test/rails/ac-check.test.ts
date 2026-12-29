@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { acItems, acChecksFromGit, validCheck } from '../../scripts/kit/ac-toets.mjs';
+import { acItems, acChecksFromGit, validCheck } from '../../scripts/kit/ac-check.mjs';
 
 // Spec ac-toets (docs/template/specs/ac-toets.md), tests before the build. Expected exports of
-// scripts/kit/ac-toets.mjs:
+// scripts/kit/ac-check.mjs:
 // - acItems(tekst, eigen): { id, regel, tekst }[] — the AC items of the own namespace, text normalized.
 // - validCheck(tekst): boolean — at least one `Toets:` with a test path in backticks.
 // - acChecksFromGit(root): Violation[] — strict channel; key `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
@@ -206,7 +206,7 @@ describe('ac-toets: in the ratchet', { timeout: 60_000 }, () => {
   });
 
   test('ac-toets/AC-6: run on its own the module gives no silent green', () => {
-    const r = spawnSync(process.execPath, ['scripts/kit/ac-toets.mjs'], { cwd: root, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['scripts/kit/ac-check.mjs'], { cwd: root, encoding: 'utf8' });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('pnpm ratchet');
   });

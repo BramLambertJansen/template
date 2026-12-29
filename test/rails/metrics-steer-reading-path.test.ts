@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { factsCalls, factsBytes, scenarioFacts } from '../../scripts/kit/leespad-feiten.mjs';
-import { unitMessages, PATH_RULES, SCENARIOS } from '../../scripts/kit/leespad.mjs';
+import { factsCalls, factsBytes, scenarioFacts } from '../../scripts/kit/reading-path-facts.mjs';
+import { unitMessages, PATH_RULES, SCENARIOS } from '../../scripts/kit/reading-path.mjs';
 import { expectAbsent } from '../support/absence';
-import { worktree } from '../../scripts/kit/feiten-secties.mjs';
+import { worktree } from '../../scripts/kit/facts-sections.mjs';
 
 // Spec meting-stuurt (ADR 0070): the reading-path against the base (AC-1), in the summary of the CI job (AC-3), with
 // the facts calls from the scenario files (AC-4) and a ceiling that does not grow with the repo (AC-6).
@@ -46,7 +46,7 @@ function repo(base: Record<string, string>, now: Record<string, string> = {}): s
 
 // One run over the real repo takes 96 s where git runs through a wrapper (a cloud session), hence the limit.
 function readPath(cwd: string, args: string[] = [], env: Record<string, string> = {}) {
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/reading-path.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 240_000,
@@ -202,7 +202,7 @@ describe('meting-stuurt/AC-3: notices in the summary of the CI job', { timeout: 
     });
     expect(r.status).toBe(0);
     const text = readFileSync(file, 'utf8');
-    expect(text).toContain('### pnpm leespad (against the base)');
+    expect(text).toContain('### pnpm reading-path (against the base)');
     expect(text).toMatch(/nieuwe-feature: .*let op: 2000 bytes grown/);
   });
 
@@ -253,11 +253,11 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
 
   test('meting-stuurt/AC-4 injection, "Begin met" lines, hoofdstuk, bare call and --alle', () => {
     const text = [
-      '!`node scripts/kit/feiten.mjs specs routes`',
-      '1. Begin met de feiten: `node scripts/kit/feiten.mjs adr --alle`, daarna `node scripts/kit/feiten.mjs tokens`.',
-      '- Begin met taakrelevante feiten (`node scripts/kit/feiten.mjs gates`); regelboek: `feiten.mjs hoofdstuk 8`.',
-      'Elsewhere: `node scripts/kit/feiten.mjs componenten` does not count.',
-      '!`node scripts/kit/feiten.mjs hoofdstuk 8`',
+      '!`node scripts/kit/facts.mjs specs routes`',
+      '1. Begin met de feiten: `node scripts/kit/facts.mjs adr --alle`, daarna `node scripts/kit/facts.mjs tokens`.',
+      '- Begin met taakrelevante feiten (`node scripts/kit/facts.mjs gates`); regelboek: `facts.mjs hoofdstuk 8`.',
+      'Elsewhere: `node scripts/kit/facts.mjs componenten` does not count.',
+      '!`node scripts/kit/facts.mjs hoofdstuk 8`',
     ].join('\n');
     expect(factsCalls(text)).toStrictEqual({
       calls: [
@@ -270,13 +270,13 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
   });
 
   test('meting-stuurt/AC-4 fixture: a call outside backticks fails (line without a recognized call)', () => {
-    const out = factsCalls('# Agent\n\n1. Begin met de feiten: node scripts/kit/feiten.mjs gates specs.\n');
+    const out = factsCalls('# Agent\n\n1. Begin met de feiten: node scripts/kit/facts.mjs gates specs.\n');
     expect(out).toStrictEqual({ calls: [], without: [3] });
   });
 
   test('shared-agents/AC-12: a facts step without a call counts the line "- Facts:" of the last section', () => {
     const step = '1. Start with the facts for this task: what exists.';
-    const script = 'scripts/kit/feiten.mjs';
+    const script = 'scripts/kit/facts.mjs';
     const call = `node ${script} adr specs`;
     const facts = `- Facts: \`${call}\`, with \`routes\` for API work.`;
 
@@ -318,11 +318,11 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     // Two full runs over the repo: 20 s alone, above the 60 s of this block in a full gate:fast run on a slow machine.
   }, 500_000);
 
-  test('meting-stuurt/AC-4 factsBytes equals the output of feiten.mjs', async () => {
-    const { worktreeCode } = await import('../../scripts/kit/leespad-feiten.mjs');
+  test('meting-stuurt/AC-4 factsBytes equals the output of facts.mjs', async () => {
+    const { worktreeCode } = await import('../../scripts/kit/reading-path-facts.mjs');
     const sections = ['gates', 'specs', 'fase', 'adr', 'routes', 'permissies', 'foutcodes'];
     const out = await factsBytes({ sections, all: false }, worktree, worktreeCode());
-    const cli = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', ...sections], { cwd: root, encoding: 'utf8' });
+    const cli = spawnSync(process.execPath, ['scripts/kit/facts.mjs', ...sections], { cwd: root, encoding: 'utf8' });
     expect(cli.status).toBe(0);
     expect(out).toStrictEqual({ bytes: Buffer.byteLength(cli.stdout) });
   });

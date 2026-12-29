@@ -39,7 +39,7 @@ n/a — no external call.
 
 ## Reuse and UX
 
-Reused: `feiten.mjs route` for the minimum, `routeLine()` as the parser. No script, screen or dependency.
+Reused: `facts.mjs route` for the minimum, `routeLine()` as the parser. No script, screen or dependency.
 
 ### The skill (binding content per heading)
 
@@ -53,7 +53,7 @@ the repo file, of which the template and the starter each have their own. The id
 | `## Facts and questions` | Look up what repo, ticket or docs can answer. More than one PR, or a goal that stays unclear: first the offer of the skill `council` in one line with its price, and wait; its questions join the one round (ticket 82); never on an unattended run. Ask only decisions that change what is built, each with a recommendation and the smallest option among the choices, independent ones in one round; a second round only when an answer opens a new decision. Unknown why it matters: ask, never invent |
 | `### Challenge questions` | Only ultra: what can go wrong, who could abuse it, how do we undo it, is there a smaller way. The agent answers from the facts and asks the user only what is a decision |
 | `## Clear instruction` | The instruction block; it feeds the brief or spec. lite writes no block, only the card. An assumption the user could disagree with is a question first; when it may not be asked it goes in `Watch` (lite: in `What`). Asked for only the instruction: return the block and stop, no card |
-| `## Plan card` | More than one PR: the skill `plan`, whose list takes the place of the card. Otherwise the final route, then the card. How the minimum is found is under `## Routes` of the repo file: `node scripts/kit/feiten.mjs route <file>…` on the expected files plus the risk list of R-WORK-04 in the template, "Routes" of `AGENTS.md` in the starter. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, or another case that "Routes" in the repo file names, and the owner still lands it. Say so in the `Route` line; in doubt the minimum. Full and ultra wait for a yes; a worked-out request on full is itself that yes, ultra always waits |
+| `## Plan card` | More than one PR: the skill `plan`, whose list takes the place of the card. Otherwise the final route, then the card. How the minimum is found is under `## Routes` of the repo file: `node scripts/kit/facts.mjs route <file>…` on the expected files plus the risk list of R-WORK-04 in the template, "Routes" of `AGENTS.md` in the starter. The user may raise it, never go below the minimum, except the way down (R-WORK-03, D48): a small text change that alters no rule, decision, right or instruction may be lite, or another case that "Routes" in the repo file names, and the owner still lands it. Say so in the `Route` line; in doubt the minimum. Full and ultra wait for a yes; a worked-out request on full is itself that yes, ultra always waits |
 | `## After the yes` | Only then the brief or spec, and the build. Return only when the plan changes or a stop rule applies (R-WORK-20). The route goes up to full or ultra: new card, new yes. A yes never gives the right to land (R-REPO-01) |
 | `## Unattended run` | The rules below |
 | `## Sources` | `supermatt` and `mattpocock-skills` (their `grilling`), only as a pattern: rounds of independent questions, a recommendation per question, facts are the agent's job. No text copied. Form, version, commit, licence and holders: [skill-size-credit](skill-size-credit.md) |
@@ -123,7 +123,7 @@ Then ask one yes and wait. The whole advice and the question stand together, ins
   `only the instruction` and `no card`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-3** — In the skill `### Challenge questions` names `ultra` and has exactly four list items, each with a question mark.
   Test: `test/rails/intake-skill.test.ts`
-- **intake/AC-4** — In the repo file of the template `## Routes` names `feiten.mjs route`, R-WORK-03 and R-WORK-04, `## Stop rules` names R-WORK-20 and `## Landing` names R-REPO-01.
+- **intake/AC-4** — In the repo file of the template `## Routes` names `facts.mjs route`, R-WORK-03 and R-WORK-04, `## Stop rules` names R-WORK-20 and `## Landing` names R-REPO-01.
   Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-5** — In the skill one line of `## Plan card` says that a small text change may be `lite` and that the owner still lands it. In the repo file of the starter `## Routes` and
   `## Stop rules` name `AGENTS.md`, and `## Landing` names `CLAUDE.kit.md`. Test: `test/rails/intake-skill.test.ts`
@@ -183,7 +183,7 @@ What a model does here is judged in the trial runs, not by a test.
 
 ## Out of scope
 
-- How the council works (skill `council`), the eval against the original skills and the move to the `core` plugin (F3); the scenarios of `pnpm leespad`.
+- How the council works (skill `council`), the eval against the original skills and the move to the `core` plugin (F3); the scenarios of `pnpm reading-path`.
 - A check that a card was shown or got a yes: no script sees the conversation. `pnpm pr:merge` does not change.
 - For the advice on a package: what is checked, the nine lines, when a yes is needed, the unattended way.
 
@@ -201,7 +201,7 @@ What a model does here is judged in the trial runs, not by a test.
 - With the skill only: "give me only the instruction", a plain question and a subagent handover give no card and no waiting.
 - The advice on a package: one headless run per task on tasks 1 to 3, judged on the last message alone. A headless run has no question prompt: that path stays untried, and the PR says so.
 - On the diff the skill `security-review` runs next to the reviewer (R-WORK-04).
-- `Min ctx` of `pnpm meting:tokens` before and after, in the PR.
+- `Min ctx` of `pnpm metrics:tokens` before and after, in the PR.
 
 ## Open questions
 

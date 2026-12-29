@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 // Shape of test/setup/capability.ts:
 //   export default function setup(project: { provide(key: 'kooi', value: Kooi): void }, trial?: () => Trial)
 //   export function vermogen(name: 'kooi', read?: (key: string) => unknown): { missing: boolean; message: string }
-// `Trial` is `{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }` (kooi.mjs `verdictTrial`).
+// `Trial` is `{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }` (cage.mjs `verdictTrial`).
 // The setup passes the result on through provide('kooi', trial); `vermogen` reads it with `inject` (or `read`).
 type Trial = { kind: 'goed' | 'start-niet' | 'schermt-niet-af'; message: string };
 type Project = { provide: (key: string, value: unknown) => void };

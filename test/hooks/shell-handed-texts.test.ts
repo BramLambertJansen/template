@@ -9,7 +9,7 @@ import {
   readExactly,
   splitCommand,
 } from '../../rails/hooks/lib/shell.mjs';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 
 // Spec guard-text-commands/AC-3 and AC-4: the reader of the texts that a command hands to a shell. Every line in AC-3

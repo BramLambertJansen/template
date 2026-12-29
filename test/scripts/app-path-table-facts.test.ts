@@ -5,10 +5,10 @@ import { APP_PAYMENTS } from '../rails/app-path-table-kit.ts';
 import { fresh } from '../rails/path-table-kit.ts';
 import { ROOT, run, newDir, write } from './app-path-table-fixture.ts';
 
-// app-padtabel/AC-10: `node scripts/kit/feiten.mjs pad <pad>` reads `.claude/gates.json` and the app file from the
+// app-padtabel/AC-10: `node scripts/kit/facts.mjs pad <pad>` reads `.claude/gates.json` and the app file from the
 // worktree and names a source from the app file as `<glob> (app)`. The CLI runs in a fixture directory (cwd), the script is
 // the repo's.
-const FACTS = path.join(ROOT, 'scripts/kit/feiten.mjs');
+const FACTS = path.join(ROOT, 'scripts/kit/facts.mjs');
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -23,7 +23,7 @@ function factsPath(path: string, setup: { app?: string | object }) {
   return run(dir, [process.execPath, FACTS, 'pad', path]);
 }
 
-describe('app-padtabel/AC-10 feiten.mjs pad with the app file', () => {
+describe('app-padtabel/AC-10 facts.mjs pad with the app file', () => {
   test('app-padtabel/AC-10: payments/x.ts shows schrijven voorReview and besluit besluit-pr, both from payments/** (app)', () => {
     const out = factsPath('payments/x.ts', { app: APP_PAYMENTS });
 

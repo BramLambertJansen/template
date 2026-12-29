@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TEST_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { TEST_FILE } from '../../rails/hooks/lib/ac-coverage.mjs';
 import { liveTitles } from './floor-tests.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 import { routeLine } from './route.mjs';

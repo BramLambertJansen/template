@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { z } from 'zod';
-import type { ComparisonBase } from '../../scripts/kit/basis.mjs';
+import type { ComparisonBase } from '../../scripts/kit/base.mjs';
 
 /**
  * The Dutch names on a base from before the conversion to English (spec english-conversion-identifiers), of the corpora

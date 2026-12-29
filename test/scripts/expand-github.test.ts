@@ -13,8 +13,8 @@ import {
   readResolved,
   stepsFor,
   toCheck,
-} from '../../scripts/kit/leerpunt-check.mjs';
-import { readLessonSection, readTemplate, closingVerdict, checkBody } from '../../scripts/kit/leerpunt.mjs';
+} from '../../scripts/kit/lesson-check.mjs';
+import { readLessonSection, readTemplate, closingVerdict, checkBody } from '../../scripts/kit/lesson.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec english-conversion-expand, deel H (GitHub text): AC-21 PR body section, AC-22 issue form, owner comments, labels and

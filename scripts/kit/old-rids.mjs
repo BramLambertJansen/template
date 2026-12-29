@@ -8,7 +8,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { addedLinesSince } from './glossary.mjs';
 import { activeRidPrefixes, otherRid, readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';

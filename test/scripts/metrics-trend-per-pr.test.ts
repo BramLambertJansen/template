@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { prsFromGh } from '../../scripts/kit/meting-trend.mjs';
+import { prsFromGh } from '../../scripts/kit/metrics-trend.mjs';
 
 // The red CI runs of a PR in the trend are those between its opening and its merge, not all runs of its branch name.
 

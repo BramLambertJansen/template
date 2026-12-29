@@ -67,7 +67,7 @@ every app reuses instead of inventing it again.
   update, delete` only to `app_definer`, with policy `file_deletions_definer_all` `to app_definer`.
 - **Trigger** `files_enqueue_deletion` (after delete, per row) on `public.files` calls `app.enqueue_file_deletion()`: `security definer`,
   owner `app_definer`, `set search_path = ''`, adds `old.storage_key` to `app.file_deletions` (`on conflict do nothing`). Also applies
-  to rows that disappear through the cascade of an account deletion. Row in `db/tests/functies.sql`.
+  to rows that disappear through the cascade of an account deletion. Row in `db/tests/functions.sql`.
 - **`app.retention`**: `public.files` with time column `upload_expires_at`, period `0`, cleaner `app`, reason "onvoltooide upload; een
   `ready`-rij (tijdkolom null) blijft zolang het account bestaat". `app.file_deletions` with time column `queued_at`, period null, cleaner
   `app`, reason "taak `files.delete-blobs` verwijdert de rij na een geslaagde delete".
@@ -76,7 +76,7 @@ every app reuses instead of inventing it again.
 `execute` only to `app_jobs`: `app.claim_file_deletions(p_limit integer, p_min_age_seconds integer)` returns keys whose
 `claimed_until` is empty or has passed and whose `queued_at` lies at least `p_min_age_seconds` in the past, sets `claimed_until` and increments `attempts`
 (`for update skip locked`; `p_limit` capped by a fixed upper bound in the function, `p_min_age_seconds` between 0 and
-`MAX_FILE_URL_TTL_SECONDS`), and `app.finish_file_deletion(p_key text)` deletes the row. Rows in `db/tests/functies.sql`.
+`MAX_FILE_URL_TTL_SECONDS`), and `app.finish_file_deletion(p_key text)` deletes the row. Rows in `db/tests/functions.sql`.
 The job passes `FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` as `p_min_age_seconds`: an upload URL that was still valid
 when the row disappeared (a `pending` row deleted or expired) has then expired before the job deletes the object, so that a late
 upload leaves no object without a row (owner decision 2026-11-29, after the review of part B). The margin (`src/shared/limits.ts`, 300 s)
@@ -235,7 +235,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - `src/api/services.ts` — connect `ctx.services.files`; the error translation already sits in `createFileService`.
 - `db/migrations/20261009194039_user_roles.sql` — RLS enabled and forced, grants and policies in the same migration.
 - `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
-- `db/tests/user_roles.sql` — pgTAP per policy by name; `db/tests/functies.sql` for the new functions.
+- `db/tests/user_roles.sql` — pgTAP per policy by name; `db/tests/functions.sql` for the new functions.
 - `test/api/accounts.int.test.ts` — integration with `beginTestDb` and `asUser`, per forbidden role and admin without MFA.
 - `src/core/web/account/accounts/queries.ts` — key factory, mutations that invalidate the list.
 - `src/core/web/account/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
@@ -245,7 +245,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 
 ## Reuse and UX
 
-- **Existing components** (from `node scripts/kit/feiten.mjs componenten`): `PageHeader`, `AsyncView`, `DataTable` (columns name,
+- **Existing components** (from `node scripts/kit/facts.mjs componenten`): `PageHeader`, `AsyncView`, `DataTable` (columns name,
   size, uploaded on), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
   for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
@@ -406,7 +406,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Database**: `check:migrations` (two migrations: part B and part C), `check:secdef` (`app.enqueue_file_deletion`,
   `app.claim_file_deletions`, `app.finish_file_deletion`), `pnpm test:db` with pgTAP on every policy (`files_select_own`, `files_insert_own`,
   `files_update_own`, `files_delete_own`, `files_definer_select`, `files_definer_delete_expired`, `file_deletions_definer_all`),
-  `db/tests/functies.sql` (all three functions), the invariant on `app.retention` and the table pattern (`db/tests/invarianten.sql`).
+  `db/tests/functions.sql` (all three functions), the invariant on `app.retention` and the table pattern (`db/tests/invariants.sql`).
 - **Security suite** (tester): `test/security/app/resources.ts` with `APP_ROUTES` `POST /files` → `create`, `GET /files` → `list`,
   `GET /files/:id/download` → `read`, `POST /files/:id/complete` → `update`, `DELETE /files/:id` → `delete` (scope `owner`); samples in `APP_SAMPLES` with
   `status = 'ready'` (otherwise list and download hide them), `createSecond` with two `ready` files per user. The suite runs with

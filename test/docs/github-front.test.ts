@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { readTemplate } from '../../scripts/kit/leerpunt.mjs';
+import { readTemplate } from '../../scripts/kit/lesson.mjs';
 import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -165,7 +165,7 @@ test('github-front/AC-11: README.md holds no authenticator URI, demo password or
     recognizes: [
       'otpauth://totp/localhost:someone',
       `The password is \`${SEED_DEMO_WACHTWOORD}\`.`,
-      'node scripts/kit/nieuwe-app.mjs poorten --env',
+      'node scripts/kit/new-app.mjs poorten --env',
     ],
   });
 });

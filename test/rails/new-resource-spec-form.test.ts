@@ -3,11 +3,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { specViolations } from '../../scripts/kit/ac-toets.mjs';
+import { specViolations } from '../../scripts/kit/ac-check.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence';
 import { plan } from '../../scripts/kit/new-resource.mjs';
-import { specHeadingsViolations } from '../../scripts/kit/spec-koppen.mjs';
+import { specHeadingsViolations } from '../../scripts/kit/spec-headings.mjs';
 
 // The spec skeleton of `pnpm new:resource` (phase 1) follows the current template docs/specs/_template.md: the same ##
 // headings in the same order, a section "Copy the shape of" with an existing golden example, and under "Open questions"

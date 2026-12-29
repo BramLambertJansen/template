@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { ROOT, loadModule } from '../scripts/new-app-kit.ts';
 
 // Docs tests of spec nieuwe-app-script (AC-15 and AC-16, build step 1), written before the build: playbook, docs/app-naslag.md,
-// .env.example and dev.mjs. No size limit: the size of the playbook is a measurement in `pnpm leespad` (ADR 0065 point 2,
+// .env.example and dev.mjs. No size limit: the size of the playbook is a measurement in `pnpm reading-path` (ADR 0065 point 2,
 // test/rails/reading-budget-playbook.test.ts). "Een template-update binnenhalen" stays unchanged in build step 1 (How it works, item 10).
 const mod = await loadModule();
 
@@ -34,7 +34,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     // CHANGED (english-conversion-docs/AC-24): was '### 7.1 Poorten en `.env.local`'
     const text = section(playbook, '### 7.1 Ports and `.env.local`');
     expect(text, '7.1 exists').not.toBe('');
-    expect(text).toContain('nieuwe-app.mjs poorten');
+    expect(text).toContain('new-app.mjs poorten');
     expect(text).toContain('--env');
     expect(text).toContain('.template/nieuwe-app-poorten.json');
     expect(text).not.toContain('cp -n .env.example');
@@ -44,7 +44,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
   test('nieuwe-app-script/AC-15 phase 8 names db-bewijs and the result file, no longer the psql table', () => {
     const text = section(playbook, '## Fase 8 — Migraties en databasebewijs');
     expect(text, 'phase 8 exists').not.toBe('');
-    expect(text).toContain('nieuwe-app.mjs db-bewijs');
+    expect(text).toContain('new-app.mjs db-bewijs');
     expect(text).toContain('.template/nieuwe-app-db-bewijs.json');
     expect(text).not.toContain('psql "$M"');
   });
@@ -64,18 +64,18 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     const line = /^- \*\*You install no toolchain[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
     expect(line, 'the hard rule exists').not.toBe('');
     // CHANGED (plan §9 candidate 14): the playbook follows the starter; the app does not hold the scripts.
-    expect(line).toContain('~/setup/nieuwe-app.mjs');
+    expect(line).toContain('~/setup/new-app.mjs');
     expect(line).not.toContain('app-init.mjs');
   });
 
-  test('nieuwe-app-script/AC-15 the Windows call via wsl.exe -d <distro> -- bash -lc "cd ~/… && …nieuwe-app.mjs…" is in it', () => {
+  test('nieuwe-app-script/AC-15 the Windows call via wsl.exe -d <distro> -- bash -lc "cd ~/… && …new-app.mjs…" is in it', () => {
     expect(playbook).toMatch(/wsl\.exe -d <distro> -- bash -lc "cd ~\/[^"\n]*nieuwe-app\.mjs[^"\n]*"/);
   });
 
   test('nieuwe-app-script/AC-15 the hard rule about .env.local names poorten --env and no longer cp or "does not name them"', () => {
     const line = /^- \*\*`\.env\.local`[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
     expect(line, 'the hard rule about .env.local exists').not.toBe('');
-    expect(line).toContain('node ~/setup/nieuwe-app.mjs poorten --env'); // CHANGED (plan §9 candidate 14): the app does not hold the script
+    expect(line).toContain('node ~/setup/new-app.mjs poorten --env'); // CHANGED (plan §9 candidate 14): the app does not hold the script
     expect(line).not.toContain('`cp`');
     expect(playbook).not.toContain('noemt ze niet');
     expect(playbook).not.toContain('does not name them'); // CHANGED (english-conversion-docs/AC-24): English equivalent
@@ -116,11 +116,11 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
     }
   });
 
-  // CHANGED (old-app-route-removed, ADR 0133): the check is `ruleset-controle.mjs`, documented in docs/app-naslag.md;
+  // CHANGED (old-app-route-removed, ADR 0133): the check is `ruleset-check.mjs`, documented in docs/app-naslag.md;
   // was `repo-instellingen --controleer` in 6.2 of the removed page.
-  test('nieuwe-app-script/AC-15 the reference names ruleset-controle.mjs as the check of ruleset and settings', () => {
+  test('nieuwe-app-script/AC-15 the reference names ruleset-check.mjs as the check of ruleset and settings', () => {
     const text = section(reference(), '## Ruleset and repo settings');
-    expect(text).toContain('node scripts/kit/ruleset-controle.mjs');
+    expect(text).toContain('node scripts/kit/ruleset-check.mjs');
     expect(text).toContain('scripts/github-ruleset.sh');
   });
 
@@ -145,7 +145,7 @@ describe('nieuwe-app-script/AC-16: .env.example and the ports of the script', ()
       .slice(0, 6)
       .filter((line) => line.startsWith('#'))
       .join('\n');
-    expect(heading).toContain('node scripts/kit/nieuwe-app.mjs poorten --env');
+    expect(heading).toContain('node scripts/kit/new-app.mjs poorten --env');
     expect(heading).not.toContain('pnpm dev schrijft');
   });
 
@@ -161,7 +161,7 @@ describe('nieuwe-app-script/AC-16: .env.example and the ports of the script', ()
   });
 
   test('nieuwe-app-script/AC-16 the five default ports and the keys of How it works item 6 in the script equal .env.example', () => {
-    expect(mod.exists, 'scripts/kit/nieuwe-app.mjs exists').toBe(true);
+    expect(mod.exists, 'scripts/kit/new-app.mjs exists').toBe(true);
     const p = mod.DEFAULT_PORTS;
     expect([p.pg, p.mailUi, p.smtp, p.api, p.web]).toStrictEqual([54322, 54324, 54325, 8787, 5173]);
     expect([value('PG_PORT'), value('MAIL_UI_PORT'), value('SMTP_PORT'), value('API_PORT'), value('WEB_PORT')]).toStrictEqual(

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // Spec rolhek-weigerroute AC-1 to AC-4: every refusal points the route.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
@@ -54,32 +54,32 @@ describe('rolhek-weigerroute/AC-1 bare glob', () => {
 
 describe('rolhek-weigerroute/AC-2 reviewer and facts', () => {
   test.each([
-    'node /repo/scripts/kit/feiten.mjs hoofdstuk 8',
-    'node /repo/.claude/worktrees/x/scripts/kit/feiten.mjs hoofdstuk 8',
+    'node /repo/scripts/kit/facts.mjs hoofdstuk 8',
+    'node /repo/.claude/worktrees/x/scripts/kit/facts.mjs hoofdstuk 8',
   ])('rolhek-weigerroute/AC-2: reviewer may run `%s`', (command) => {
     expect(verdict(command, 'reviewer').result).not.toBe('deny');
   });
 
   test.each([
-    'node /tmp/scripts/kit/feiten.mjs',
-    'node /repo/../repo/scripts/kit/feiten.mjs',
-    'node $HOME/scripts/kit/feiten.mjs',
-    'node /repo/scripts/kit/feiten.mjs --unknown',
-    'node /repo/.claude/worktrees/x/scripts/kit/feiten.mjs --unknown',
+    'node /tmp/scripts/kit/facts.mjs',
+    'node /repo/../repo/scripts/kit/facts.mjs',
+    'node $HOME/scripts/kit/facts.mjs',
+    'node /repo/scripts/kit/facts.mjs --unknown',
+    'node /repo/.claude/worktrees/x/scripts/kit/facts.mjs --unknown',
   ])('rolhek-weigerroute/AC-2: reviewer gets `%s` refused', (command) => {
     expect(verdict(command, 'reviewer').result).toBe('deny');
   });
 
-  test('rolhek-weigerroute/AC-2: the refusal for a path that ends in feiten.mjs names the relative form', () => {
-    const { result, reason } = verdict('node /tmp/scripts/kit/feiten.mjs', 'reviewer');
+  test('rolhek-weigerroute/AC-2: the refusal for a path that ends in facts.mjs names the relative form', () => {
+    const { result, reason } = verdict('node /tmp/scripts/kit/facts.mjs', 'reviewer');
 
     expect(result).toBe('deny');
-    expect(reason).toContain('node scripts/kit/feiten.mjs');
+    expect(reason).toContain('node scripts/kit/facts.mjs');
     expect(reason).toContain('git worktree list');
   });
 
   test('rolhek-weigerroute/AC-2: the relative form keeps working', () => {
-    expect(verdict('node scripts/kit/feiten.mjs hoofdstuk 8', 'reviewer').result).not.toBe('deny');
+    expect(verdict('node scripts/kit/facts.mjs hoofdstuk 8', 'reviewer').result).not.toBe('deny');
   });
 });
 
@@ -123,8 +123,8 @@ const ROUTES: { command: string; role: Role; fragment: string }[] = [
   ]),
   { command: 'cat g?', role: 'tester', fragment: 'extension' },
   { command: 'rm -r dist/*', role: 'developer', fragment: "git ls-files '<glob>'" },
-  { command: 'node /tmp/scripts/kit/feiten.mjs', role: 'reviewer', fragment: 'node scripts/kit/feiten.mjs' },
-  { command: 'node /repo/../repo/scripts/kit/feiten.mjs', role: 'reviewer', fragment: 'node scripts/kit/feiten.mjs' },
+  { command: 'node /tmp/scripts/kit/facts.mjs', role: 'reviewer', fragment: 'node scripts/kit/facts.mjs' },
+  { command: 'node /repo/../repo/scripts/kit/facts.mjs', role: 'reviewer', fragment: 'node scripts/kit/facts.mjs' },
   {
     command: 'pnpm exec vitest run test/scripts/pr-merge.test.ts',
     role: 'developer',

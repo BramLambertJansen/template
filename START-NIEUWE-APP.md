@@ -128,7 +128,7 @@ skip the matching installation step.
    mkdir -p ~/setup &&
    curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/START-NIEUWE-APP.md -o ~/setup/START-NIEUWE-APP.md &&
    curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/nieuwe-app.md -o ~/setup/nieuwe-app.md &&
-   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/scripts/kit/nieuwe-app.mjs -o ~/setup/nieuwe-app.mjs &&
+   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/scripts/kit/new-app.mjs -o ~/setup/new-app.mjs &&
    cd ~/setup && claude
    ```
 

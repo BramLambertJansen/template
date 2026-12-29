@@ -19,9 +19,9 @@ owner merge. All checks are hard right away.
 ## Roles and who sees what
 
 - Tester: failing fixtures and tests in `test/rails/` (new fixture files; existing fixtures stay unchanged,
-  R-ROLE-03) and a new pgTAP file `db/tests/migratiepoorten.sql` with probes.
+  R-ROLE-03) and a new pgTAP file `db/tests/migration_gates.sql` with probes.
 - Developer: the scripts `scripts/kit/check-secdef.mjs`, `scripts/kit/check-migrations.mjs`,
-  `scripts/kit/check-policies.mjs`; docs and rule texts. The template `scripts/kit/templates/migratie.sql.tmpl` stays
+  `scripts/kit/check-policies.mjs`; docs and rule texts. The template `scripts/kit/templates/migration.sql.tmpl` stays
   unchanged.
 - No role, grant or production right changes. Existing migrations and existing tests stay unchanged (R-DB-07, R-TEST-02).
 
@@ -31,14 +31,14 @@ No migration, table, grant or policy. Only checks: static in `gate:fast` (check-
 `pnpm test:db` (check-policies and pgTAP, all in a rolled-back transaction). Every existing migration in `db/migrations/`
 stays green under every new rule; that is itself a criterion (AC-13).
 
-### A — Runtime (pgTAP, `db/tests/migratiepoorten.sql`)
+### A — Runtime (pgTAP, `db/tests/migration_gates.sql`)
 
 1. **Schema allowlist.** Every schema in `pg_namespace` except `pg_catalog`, `information_schema`, `pg_toast` and temporary
    schemas (`pg_temp_*`, `pg_toast_temp_*`) is `public`, `app`, `better_auth` or `tap`. A migration with
    `create schema billing` makes the invariant fail: otherwise every table and function in that schema escapes the invariants,
    which filter on `public` and `app`. The list is fixed in the template; an app that needs its own schema (e.g. for
    an extension) asks for an app ADR and a template change, not an app list (R-ARCH-01, R-ARCH-07). Probes in other
-   pgTAP files (`security.sql`, `schrijfbaarheid.sql`) create schemas in their own rolled-back transaction and are
+   pgTAP files (`security.sql`, `writability.sql`) create schemas in their own rolled-back transaction and are
    therefore not visible.
 2. **FK action to the account.** Every foreign key from `public` or `app` to `better_auth."user"` has `confdeltype` `c`
    (cascade) or `n` (set null), as R-DB-14 requires. `references better_auth."user" (id)` without `on delete` fails.
@@ -129,12 +129,12 @@ n/a — no external service.
 
 - **migratiepoorten/AC-1** — Given the migrated database, then the schema invariant returns an empty list; after
   `create schema invariant_probe_schema` within the test transaction it names exactly that schema. Test:
-  `db/tests/migratiepoorten.sql`
+  `db/tests/migration_gates.sql`
 - **migratiepoorten/AC-2** — Given the migrated database, then every FK from `public`/`app` to `better_auth."user"` has
   `on delete cascade` or `set null`; a probe table with `references better_auth."user" (id)` without `on delete` is
-  caught, with `on delete set null` it is not. Test: `db/tests/migratiepoorten.sql`
+  caught, with `on delete set null` it is not. Test: `db/tests/migration_gates.sql`
 - **migratiepoorten/AC-3** — Given the migrated database, then every policy name in `public` and `app` is unique; a second
-  probe table with a policy with the same name as an existing one is caught. Test: `db/tests/migratiepoorten.sql`
+  probe table with a policy with the same name as an existing one is caught. Test: `db/tests/migration_gates.sql`
 - **migratiepoorten/AC-4** — A migration with `drop function`, `create table` or another statement after `-- migrate:down` fails
   in check-migrations with file, line and R-DB-07, also with the marker `--migrate:down` without a space; a down section with
   only comments and whitespace is green; `-- migrate:up transaction:false` together with `no force row level security` fails.
@@ -225,7 +225,7 @@ The static checks read text, not an SQL tree. They become stricter than on `main
 ## Out of scope
 
 - Restricting `scripts/db-migrate.sh` to `up`/`status`/`wait` (low risk; `pnpm db:migrate` already passes `up` explicitly).
-- A column list in the retention line of `migratie.sql.tmpl`: it would break or silently weaken the existing tests `test/rails/new-resource.test.ts:165`
+- A column list in the retention line of `migration.sql.tmpl`: it would break or silently weaken the existing tests `test/rails/new-resource.test.ts:165`
   and `test/rails/privacyregister.test.ts:11` (parser on `insert into app.retention values`). That
   needs its own proposal with the owner's approval of those test changes.
 - Converting existing migrations to a column list in the retention line (R-DB-07).
@@ -249,7 +249,7 @@ The static checks read text, not an SQL tree. They become stricter than on `main
 
 ## Open questions
 
-- **OV-1 ✅ decided** — One new pgTAP file instead of extending `invarianten.sql`/`security.sql`: those stay
+- **OV-1 ✅ decided** — One new pgTAP file instead of extending `invariants.sql`/`security.sql`: those stay
   unchanged and the new rules can be found as a group.
 - **OV-2 ✅ decided** — The static FORCE and down rules belong to `check:migrations` (shape of a migration), not to
   `check:secdef` (security definer and views).

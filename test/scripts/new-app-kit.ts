@@ -1,12 +1,12 @@
-// Shared fixtures for the tests of scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, namespace
+// Shared fixtures for the tests of scripts/kit/new-app.mjs (spec docs/template/specs/nieuwe-app-script.md, namespace
 // nieuwe-app-script, build step 1), written before the build. No network and no docker: temporary git repos and fake
 // commands (`gh`, `psql`, `docker`, `pnpm`, `npm`, `sudo`, `mise`) in their own `bin` directory, which is the only one
 // on `PATH`.
 //
-// The interface the developer builds in scripts/kit/nieuwe-app.mjs (only `node:` imports, entry behind
+// The interface the developer builds in scripts/kit/new-app.mjs (only `node:` imports, entry behind
 // `import.meta.main`):
 //
-//   CLI: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2;
+//   CLI: node scripts/kit/new-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2;
 //        output, closing line and result file literally as in the spec ("How it works" 2 and 3, "Reuse and UX").
 //   Step ids: preflight `os pad systemd tools inotify gh-login template plan slug poorten`; poorten `env-bestaand`
 //        (and free to choose for the rest); db-bewijs
@@ -23,15 +23,15 @@
 //         Promise<{ pg; mailUi; smtp; api; web; origin } | null>
 //         // first k in 0..9 with all five base + 10k free; else null
 //     export function makeEnvLocal(voorbeeld: string, poorten: { pg; mailUi; smtp; api; web; origin }): string
-//   Supported test variables (only for tests, like DOCTOR_OS_RELEASE in scripts/doctor.sh): NIEUWE_APP_OS_RELEASE
-//   (path of an os-release file), NIEUWE_APP_PID1_COMM (path of a file with the name of PID 1),
-//   NIEUWE_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NIEUWE_APP_WERKMAP (the worktree for
-//   the step `filePath`, default process.cwd()), NIEUWE_APP_BEZETTE_POORTEN (comma list; when set, even empty, it replaces
+//   Supported test variables (only for tests, like DOCTOR_OS_RELEASE in scripts/doctor.sh): NEW_APP_OS_RELEASE
+//   (path of an os-release file), NEW_APP_PID1_COMM (path of a file with the name of PID 1),
+//   NEW_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NEW_APP_WORKTREE (the worktree for
+//   the step `filePath`, default process.cwd()), NEW_APP_BUSY_PORTS (comma list; when set, even empty, it replaces
 //   the real bind of `ports`, #856). WSL is: WSL_DISTRO_NAME is set.
 //   `gh` is used only as a command (`gh auth status`, `gh api <pad> [--jq <pad>]`, `gh repo view`), `psql` with a
 //   `postgres://` URL or -h/-p/-U, and psql output can contain command tags (BEGIN, SET, ROLLBACK) like the real psql.
 //
-// That the tester may not write scripts/kit/nieuwe-app.mjs (role gate) is the reason the module is loaded dynamically:
+// That the tester may not write scripts/kit/new-app.mjs (role gate) is the reason the module is loaded dynamically:
 // if the file is missing, the tests fail on an assertion with a clear message instead of on an import error.
 import { spawnSync } from 'node:child_process';
 import {
@@ -53,8 +53,8 @@ import { z } from 'zod';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 export const ROOT = path.join(import.meta.dirname, '../..');
-export const SCRIPT = path.join(ROOT, 'scripts/kit/nieuwe-app.mjs');
-export const MIST = 'scripts/kit/nieuwe-app.mjs does not exist: the developer builds it (spec nieuwe-app-script)';
+export const SCRIPT = path.join(ROOT, 'scripts/kit/new-app.mjs');
+export const MIST = 'scripts/kit/new-app.mjs does not exist: the developer builds it (spec nieuwe-app-script)';
 
 export interface PortSet {
   pg: number;
@@ -360,7 +360,7 @@ process.exit(0);
 
 // psql: logs { poort, gebruiker, sql } per call in $STUB_DIR/psql.log and gives per assertion the output of playbook 8,
 // with the command tags of the real psql (without -q): BEGIN, SET, ROLLBACK, COMMIT. An error goes to stderr with exit
-// code 1. Environment: STUB_MIGRATIES (count), STUB_SUPERUSER (f or t), STUB_SCHEMAS.
+// code 1. Environment: STUB_MIGRATIONS (count), STUB_SUPERUSER (f or t), STUB_SCHEMAS.
 const PSQL_STUB = `
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -380,7 +380,7 @@ for (const sql of sqls) {
   else if (s === 'commit') { if (!stil) uit.push('COMMIT'); }
   else if (s === 'rollback') { if (!stil) uit.push('ROLLBACK'); }
   else if (s.startsWith('set local role')) { if (!stil) uit.push('SET'); }
-  else if (s.includes('count(*) from schema_migrations')) uit.push(process.env.STUB_MIGRATIES ?? '0');
+  else if (s.includes('count(*) from schema_migrations')) uit.push(process.env.STUB_MIGRATIONS ?? '0');
   else if (s.includes('string_agg(nspname')) uit.push(process.env.STUB_SCHEMAS ?? 'app,better_auth,tap');
   else if (s.includes('rolsuper')) uit.push(process.env.STUB_SUPERUSER ?? 'f');
   else if (s.includes('coalesce(app.current_user_id()')) uit.push('<null>');
@@ -447,11 +447,11 @@ export function makeFixture(options: FixtureOptions = {}): Fixture {
       PATH: bin,
       HOME: home,
       STUB_DIR: stub,
-      STUB_MIGRATIES: String(options.migraties ?? MIGRATIONS),
+      STUB_MIGRATIONS: String(options.migraties ?? MIGRATIONS),
       WSL_DISTRO_NAME: 'Ubuntu',
-      NIEUWE_APP_OS_RELEASE: path.join(files, 'os-release'),
-      NIEUWE_APP_PID1_COMM: path.join(files, 'pid1'),
-      NIEUWE_APP_INOTIFY_WATCHES: path.join(files, 'inotify'),
+      NEW_APP_OS_RELEASE: path.join(files, 'os-release'),
+      NEW_APP_PID1_COMM: path.join(files, 'pid1'),
+      NEW_APP_INOTIFY_WATCHES: path.join(files, 'inotify'),
       GIT_CONFIG_GLOBAL: '/dev/null',
       GIT_CONFIG_NOSYSTEM: '1',
       GIT_AUTHOR_NAME: 'Test',

@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { acCoverage } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { worktreeTree } from '../../scripts/kit/ac-dekking.mjs';
+import { acCoverage } from '../../rails/hooks/lib/ac-coverage.mjs';
+import { worktreeTree } from '../../scripts/kit/ac-coverage.mjs';
 import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 
 // check-docs rule 6 (ADR 0104, spec gebouwd-zonder-nummer): AC coverage. An AC is built if a test file (`*.test.*`,

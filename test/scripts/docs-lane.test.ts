@@ -4,7 +4,7 @@ import { renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { noBaseText } from '../../scripts/kit/basis.mjs';
+import { noBaseText } from '../../scripts/kit/base.mjs';
 import { classify } from '../../scripts/kit/docs-lane.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
@@ -286,7 +286,7 @@ describe('docs-lane/AC-5: events and bases that give full', () => {
     },
   );
 
-  test('docs-lane/AC-5 a repository without origin/main: full with the message of basis.mjs', () => {
+  test('docs-lane/AC-5 a repository without origin/main: full with the message of base.mjs', () => {
     const dir = branch();
     write(dir, 'docs/a.md', 'other\n');
     commit(dir);

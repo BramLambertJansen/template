@@ -39,7 +39,7 @@ n/a — no external service; GitHub reads the files itself.
 ## Copy the shape of
 
 n/a — no app code, so no path from `docs/gouden-pad.md` applies. The forms take the layout of
-`.github/ISSUE_TEMPLATE/leerpunt.yml` (same indentation, so that `leesSjabloon` in `scripts/kit/leerpunt.mjs` can read them); the
+`.github/ISSUE_TEMPLATE/leerpunt.yml` (same indentation, so that `leesSjabloon` in `scripts/kit/lesson.mjs` can read them); the
 tests take the shape of `test/docs/public-files.test.ts`, with its `IS_TEMPLATE` guard.
 
 ## Reuse and UX
@@ -219,7 +219,7 @@ If something does not start, run `scripts/doctor.sh`: it gives a repair step per
 **`## Cloud`**, the whole section:
 
 ```markdown
-You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-omgeving.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md]( docs/ENVIRONMENT.md#opzetten ).
+You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-environment.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md]( docs/ENVIRONMENT.md#opzetten ).
 ```
 
 **`## Starting a new app`**, the whole section:
@@ -239,7 +239,7 @@ The link to `LICENSE` stands only here, because `app:init` removed this section 
 
 It already holds the port and `doctor.sh` steps. In `## Reference: daily work`:
 
-- After step 1's sentence that ends in `nieuwe-app.mjs poorten`: "With `--env` it picks a free set and writes a missing `.env.local`
+- After step 1's sentence that ends in `new-app.mjs poorten`: "With `--env` it picks a free set and writes a missing `.env.local`
   with the matching ports in the database URLs, `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs."
 - After the first sentence of step 2: "The script checks the toolchain, sandbox packages, Docker, git hooks, the ports in
   `.env.local` and whether the local stack can be reached, with a repair step per problem."
@@ -307,7 +307,7 @@ new app gets.
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Someone without write access wants a blank issue | GitHub offers only the forms | n/a |
-| A lesson through `pnpm issue:leerpunt`, or an issue through the API | Unchanged: `config.yml` steers only the web page | n/a |
+| A lesson through `pnpm issue:lesson`, or an issue through the API | Unchanged: `config.yml` steers only the web page | n/a |
 | A visitor opens the lesson form | Unchanged: it stays in the list, and its description says what it is for | n/a |
 | An app deleted the label `bug` or `enhancement` | GitHub opens the issue without that label | n/a |
 | A private app, or one without private vulnerability reporting | The Security tab may not show **Report a vulnerability**; the same limit as `SECURITY.md` has now | n/a |
@@ -315,7 +315,7 @@ new app gets.
 ## Also affects
 
 - **Lesson form**: `leerpunt.yml` stays byte-equal. Its workflow runs only on the label `leerpunt` (`.github/workflows/leerpunt.yml`,
-  the `if` of the job), which the new forms do not set. `scripts/kit/leerpunt-check.mjs:339` and `scripts/kit/issue-leerpunt.mjs:14`
+  the `if` of the job), which the new forms do not set. `scripts/kit/lesson-check.mjs:339` and `scripts/kit/issue-lesson.mjs:14`
   read `leerpunt.yml` by name; nothing reads every file in the folder.
 - **Language checks**: `scripts/kit/invariance-literals.mjs:75` matches the whole folder, but only to compare a translation commit.
   `test/docs/rulebook-english.test.ts` (withdrawn) holds `README.md`, `docs/README.md` and `docs/app-naslag.md` to their list of Dutch units, not

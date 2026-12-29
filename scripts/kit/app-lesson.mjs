@@ -1,4 +1,4 @@
-// `pnpm issue:leerpunt` in an app (spec app-lessons): creates, comments on or updates a lesson in the kit repository of the
+// `pnpm issue:lesson` in an app (spec app-lessons): creates, comments on or updates a lesson in the kit repository of the
 // birth card, after lesson-lint.mjs has read the text. The template has its own script under the same name.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
@@ -8,7 +8,7 @@ import { TextDecoder } from 'node:util';
 import { CARD, CLASSES_FILE, entriesOf, gitBytes, objectIn } from './kit-card.mjs';
 import { formProblems, isName, leakLine, leaks, readsAsClosing, signalName, signalNames } from './lesson-lint.mjs';
 
-const SCRIPT = 'issue:leerpunt';
+const SCRIPT = 'issue:lesson';
 // Both names of the lesson label (spec english-conversion-names, rule 5 point 7): read both, write the first.
 const LABELS = ['leerpunt', 'lesson'];
 const [LABEL] = LABELS;
@@ -29,7 +29,7 @@ const OWNER_LINE =
 const QUESTION_LINE =
   'answer first, as the last word --opens-app=no or --opens-app=yes: does this open a running app or its data, this app or another one made from the kit? In doubt yes.';
 const USAGE =
-  'usage: pnpm issue:leerpunt create <title-file> <body-file> | comment <nr> <body-file> | ' +
+  'usage: pnpm issue:lesson create <title-file> <body-file> | comment <nr> <body-file> | ' +
   'update <nr> <title-file> <body-file>, each with --opens-app=no or --opens-app=yes as the last word';
 const CARD_LINE = 'no readable birth card of the kit on origin/main; run git fetch origin main';
 const CLOSING_LINE = 'not sent; an app never closes a lesson, and this comment starts with a closing word';

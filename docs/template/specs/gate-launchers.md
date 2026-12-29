@@ -183,8 +183,8 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ### Decisions
 
-- **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/zelfladend.mjs`) and `withoutTimeout`
-  (`rails/hooks/lib/verse-main.mjs`) go: each repaired leftover options for one rule only.
+- **One reader, not a rule per caller.** `zonderOmhulsel` (`rails/hooks/lib/self-loading.mjs`) and `withoutTimeout`
+  (`rails/hooks/lib/fresh-main.mjs`) go: each repaired leftover options for one rule only.
 - **The table is not shared with the starter guard.** An app gets the exact reader (spec `guard-one-reader`), and the
   tables of launchers of the two guards differ on purpose. Sharing them lapsed with ticket 94; AC-15 keeps the two alike.
 - **An unknown option is refused for every role**, as in the starter guard. A question would let an unattended session stop on a
@@ -200,12 +200,12 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   `git mv` exception never covers a lock file.
 - **`env -S` keeps its own refusal** (`envSplitsString`), which also finds abbreviations and clusters. It then gives no second
   reason.
-- **`COMMAND_WRAPPERS`** in `rails/hooks/lib/rolhek.mjs` takes its names from the table, plus the ones it has now that are not in
+- **`COMMAND_WRAPPERS`** in `rails/hooks/lib/role-gate.mjs` takes its names from the table, plus the ones it has now that are not in
   it (`coproc`, `watch`, `chroot`, `unbuffer`, `parallel`, `script`). One list, so a new launcher cannot be in one and not in the other.
   Every word behind such a name still has to be literal; the comment there no longer gives unreadable options as the reason.
 - **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `verborgenGhIssue`, also tests
   `COMMAND_WRAPPERS`, which has all its other names.
-- **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/verse-main.mjs`. Removed there first, it would never reach the table with its options.
+- **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/fresh-main.mjs`. Removed there first, it would never reach the table with its options.
 - **The exact reader is a third reading, not a replacement.** The readings that exist stay, so no verdict gets weaker
   (rolhek-leerpunten/AC-1 and AC-2 guard that), and an error in the new reader cannot hide what another one shows. The price is more false
   positives, which R-ROLE-11 accepts. It is a reader and no rule per program, so R-ROLE-10 holds.
@@ -430,7 +430,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 - **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
   `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
-  `zelfladend.mjs` (`zonderOmhulsel` goes), `verse-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
+  `self-loading.mjs` (`zonderOmhulsel` goes), `fresh-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
 - **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`; `inPlaceFiles` for
   AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
   so one more reading only makes them stricter; the review checks `veiligeLussen`, which reads each loop by itself. `.kit/starter.json`
@@ -481,7 +481,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ## Test plan
 
-- The build starts after PR #1751 has landed, on a fresh `main`: that PR changes `rails/hooks/lib/rolhek.mjs`. This spec names functions,
+- The build starts after PR #1751 has landed, on a fresh `main`: that PR changes `rails/hooks/lib/role-gate.mjs`. This spec names functions,
   not lines.
 - Order: spec review; the developer puts the new fields on `splitCommand` with empty values; the tester writes the tests; the
   developer builds.
@@ -497,7 +497,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   code, not run: a row that is not as written here goes back to the main session, not into the test as it is.
 - In that PR also run `test/hooks/shell-reader-differential.test.ts` and `test/scripts/english-strings-k.test.ts` (withdrawn). A verdict that differs there may only
   be stricter; any other difference is a fault in the build.
-- While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and
+- While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `self-loading.mjs` or `fresh-main.mjs`, and
   `test/starter/guard.test.ts`.
 
 ## Open questions

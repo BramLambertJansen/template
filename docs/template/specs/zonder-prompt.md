@@ -37,7 +37,7 @@ n/a — no external service.
 
 ## Reuse and UX
 
-No UI. New file `scripts/kit/zonder-prompt.mjs` (`check-docs.mjs` is already long) with one export
+No UI. New file `scripts/kit/without-prompt.mjs` (`check-docs.mjs` is already long) with one export
 `zonderPromptViolations(files, read)`, called from `docsViolations`.
 
 How it works:

@@ -5,7 +5,7 @@ import { expectAbsent } from '../support/absence.ts';
 // Spec dependency-achterstand AC-8: the weekly check only reads, does not run on PR or push, and the token is only in
 // the step that runs the script.
 const WORKFLOW = readFileSync('.github/workflows/dependency-achterstand.yml', 'utf8');
-const SCRIPT = readFileSync('scripts/kit/dependency-achterstand.mjs', 'utf8');
+const SCRIPT = readFileSync('scripts/kit/dependency-backlog.mjs', 'utf8');
 
 /** The steps of the only job, each as a text block. */
 const steps = (text: string) => text.split(/\n(?= {6}- )/).slice(1);
@@ -29,7 +29,7 @@ describe('dependency-achterstand/AC-8 workflow', () => {
     expect(checkout).toContain('persist-credentials: false');
     const withToken = steps(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
     expect(withToken).toHaveLength(1);
-    expect(withToken[0]).toContain('run: node scripts/kit/dependency-achterstand.mjs');
+    expect(withToken[0]).toContain('run: node scripts/kit/dependency-backlog.mjs');
     expectAbsent(WORKFLOW, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 

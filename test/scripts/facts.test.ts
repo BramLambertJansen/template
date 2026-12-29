@@ -1,15 +1,15 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { adrOverview, componentsText, phaseOverview, toText } from '../../scripts/kit/feiten-tekst.mjs';
+import { adrOverview, componentsText, phaseOverview, toText } from '../../scripts/kit/facts-text.mjs';
 import { describe, expect, test } from 'vitest';
 
-// scripts/kit/feiten.mjs and feiten-tekst.mjs: readable components, ADR filter with --alle, next number and the fase
+// scripts/kit/facts.mjs and facts-text.mjs: readable components, ADR filter with --alle, next number and the fase
 // section.
 const REPO = path.join(import.meta.dirname, '../..');
 
 function facts(...args: string[]) {
-  return spawnSync('node', ['scripts/kit/feiten.mjs', ...args], { cwd: REPO, encoding: 'utf8' });
+  return spawnSync('node', ['scripts/kit/facts.mjs', ...args], { cwd: REPO, encoding: 'utf8' });
 }
 
 const ADRS = [

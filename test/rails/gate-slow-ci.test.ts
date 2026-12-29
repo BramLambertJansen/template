@@ -27,7 +27,7 @@ test('ci-in-delen/AC-7 the parts of gate-slow-part cover exactly the slow gates,
   expect([...new Set(parts.map((d) => d.script))].toSorted()).toStrictEqual(slow.toSorted());
   expect(parts.filter((d) => d.script === 'ui:check').map((d) => d.ui)).toStrictEqual(['1/2', '2/2']);
   expect(parts.filter((d) => d.script !== 'ui:check').every((d) => d.ui === '' && d.part === d.script)).toBe(true);
-  expect(job('gate-slow-part')).toContain('UI_DEEL: ${{ matrix.ui }}');
+  expect(job('gate-slow-part')).toContain('UI_SHARD: ${{ matrix.ui }}');
 });
 
 test('gate-slow-part is named gate:slow (matrix.deel) and lets the other parts run on with a red part', () => {

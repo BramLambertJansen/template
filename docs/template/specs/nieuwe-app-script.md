@@ -7,11 +7,11 @@ namespace: nieuwe-app-script
 
 > Since plan D46 a new app starts from the starter. `docs/nieuwe-app.md` uses `preflight`, `poorten` and `db-bewijs`, always from the copy in
 > `~/setup`. ADR 0133 removed `koppel` and `repo-instellingen` with the page of the old route: what this spec says about them and that page (How it works, items 5, 7 and 10, their texts, and
-> "playbook 5.1, 5.2, 6.1 and 6.2") is history. The check of the ruleset is `scripts/kit/ruleset-controle.mjs` (spec `old-app-route-removed`).
+> "playbook 5.1, 5.2, 6.1 and 6.2") is history. The check of the ruleset is `scripts/kit/ruleset-check.mjs` (spec `old-app-route-removed`).
 
 ## Goal
 
-`scripts/kit/nieuwe-app.mjs` carries out the deterministic steps of `docs/nieuwe-app.md` (preflight, connection to the
+`scripts/kit/new-app.mjs` carries out the deterministic steps of `docs/nieuwe-app.md` (preflight, connection to the
 template, ports and `.env.local`, database proof; in build step 2 the repo settings), reports per step ok or an error with
 a fix, and writes a result file that the agent reads; the playbook keeps the guidance, the hand-offs and the error table.
 
@@ -24,7 +24,7 @@ build step 2 writes security settings with the owner's `gh` login (a boundary of
 developer. Two build steps (OV-1):
 
 - **Build step 1** — not critical work: no path in "Also affects, build step 1" has `besluit-pr` or `altijdVragen`
-  (`scripts/**` and `.env.example` `voorReview`, `docs/nieuwe-app.md` `gate`, `test/**` `gate`; `feiten.mjs pad`).
+  (`scripts/**` and `.env.example` `voorReview`, `docs/nieuwe-app.md` `gate`, `test/**` `gate`; `facts.mjs pad`).
   `scripts/kit/pr-merge.mjs` (`besluit-pr`, `.claude/gates.json`) is not touched by build step 1.
 - **Build step 2** (`repo-instellingen`) — critical work (R-WORK-05, critical when in doubt: security settings of the
   repo). Its own PR after build step 1, with a spec review of the changes in this spec, a separate tester, and the owner's
@@ -49,15 +49,15 @@ agent's own check from the playbook, not instead of it.
 
 ## How it works (binding)
 
-1. **Invocation.** `node scripts/kit/nieuwe-app.mjs <deelcommando> [opties] [--dry-run]`. Static imports only `node:`,
+1. **Invocation.** `node scripts/kit/new-app.mjs <deelcommando> [opties] [--dry-run]`. Static imports only `node:`,
    so that the file also works on its own (OV-3); only `repo-instellingen --controleer` loads a repo module (How it works
    item 7, build step 2).
    Node version (R-WORK-25, OV-3): before the clone the agent runs the script only with the pinned version from `mise.toml`
-   of the starter: `~/.local/bin/mise exec node@<versie uit mise.toml> -- node ~/setup/nieuwe-app.mjs …`,
+   of the starter: `~/.local/bin/mise exec node@<versie uit mise.toml> -- node ~/setup/new-app.mjs …`,
    never `mise exec node --` without a version. In an app from the starter, which does not hold the script, the copy in `~/setup` stays in use, from
-   the app folder: `~/.local/bin/mise exec node -- node ~/setup/nieuwe-app.mjs …`. In an app made
+   the app folder: `~/.local/bin/mise exec node -- node ~/setup/new-app.mjs …`. In an app made
    from the template (old route) only the copy in the repo is used after the clone. The exception in the hard rule "You install no
-   toolchain" of `docs/nieuwe-app.md` names `~/setup/nieuwe-app.mjs`: only Node, only the pinned version.
+   toolchain" of `docs/nieuwe-app.md` names `~/setup/new-app.mjs`: only Node, only the pinned version.
    **Windows mode** (playbook "Recognizing the environment"): the agent invokes the same line through
    `wsl.exe -d <distro> -- bash -lc "cd ~/setup && <regel>"` (after the clone `cd ~/code/<slug>`), never from the
    Windows worktree (then the worktree is `/mnt/c/…` and `pad` fails), and reads a result file with
@@ -130,13 +130,13 @@ agent's own check from the playbook, not instead of it.
    `gh`, exit code 1, and no further writing call; if `sha_pinning_required` is in the output of a failing step,
    then the text `✗ sha_pinning_required unknown`. The owner sets the ruleset itself.
    **`--controleer`** (OV-8, OV-9) writes nothing on GitHub and, with a dynamic `import()`, only in this path, loads
-   `scripts/kit/ruleset-controle.mjs` (new). That module:
+   `scripts/kit/ruleset-check.mjs` (new). That module:
    - exports `controleerRuleset(gh, { repo, requiredChecks })` and `controleerInstellingen(gh, { repo })`; both return
      a list `{ code, details }` (empty = equal), with `code` from the fixed list below and `details` a list of
      names per code (below), never a value. They do not throw on a `gh` error. Small functions (R-CODE-02).
-   - `gh` is injected with the shape of the existing `voer()` (`scripts/kit/nieuwe-app.mjs:91-99`):
+   - `gh` is injected with the shape of the existing `voer()` (`scripts/kit/new-app.mjs:91-99`):
      `(args) => { ok, stdout, stderr }`. The module calls it only with `api <endpoint>`, never with `-X`, `--method`,
-     `--input`, `-f`, `-F` or `--field`. Static imports only `node:`; no texts of its own (`nieuwe-app.mjs` and later
+     `--input`, `-f`, `-F` or `--field`. Static imports only `node:`; no texts of its own (`new-app.mjs` and later
      `check-github` make those).
    - Ruleset codes, against the payload of `scripts/github-ruleset.sh:67` (ADR 0093 point 2; the Pro message on line 97), from
      `repos/<repo>/rulesets` (only items with `source_type` `Repository`; org rulesets do not count here; an item without `source_type` gives `RULESET_ONLEESBAAR`) and
@@ -174,7 +174,7 @@ agent's own check from the playbook, not instead of it.
      settings field is missing, then `INSTELLINGEN_ONLEESBAAR`. An endpoint that fails or gives no JSON yields only its
      `…_ONLEESBAAR` (or `RULESETS_NIET_BESCHIKBAAR`, `GEEN_RULESET`) and no other code from that response. Fields from
      GitHub that are not named here (such as `required_reviewers`, `do_not_enforce_on_create`) are ignored by the module.
-   `nieuwe-app.mjs` reads `requiredChecks` from `.claude/decisions.json` and gives the module, as `gh`, the existing `voer()`
+   `new-app.mjs` reads `requiredChecks` from `.claude/decisions.json` and gives the module, as `gh`, the existing `voer()`
    with `gh` as the command (one adapter). Both functions always run. Per finding a step `fout` with as `id` the code
    in lowercase with `-` for `_`, and the text from Reuse and UX with `<details>` comma-separated; a function
    without findings gives its own step ok (`ruleset` or `instellingen`). Exit code 0 only without findings;
@@ -193,7 +193,7 @@ agent's own check from the playbook, not instead of it.
      `doctor-machine`) the status, also on an error (trap on `EXIT`): the failing step `fout`, the steps after it
      `overgeslagen`. It writes with `printf` in shell, without Node or `jq` (with a failing `mise install` there is no Node).
    - `scripts/dev.mjs` checks before `docker compose` that `API_PORT` and `WEB_PORT` are free (free rule of How it works
-     item 6, imported from `scripts/poorten.mjs`, which holds the same definition as `nieuwe-app.mjs`; a test keeps the two
+     item 6, imported from `scripts/ports.mjs`, which holds the same definition as `new-app.mjs`; a test keeps the two
      equal). It reads only those two keys from `.env.local` (if that file is missing: from
      `.env.example`), with 8787 and 5173 as the fallback. If `.env.local` is missing, it copies `.env.example` only if
      `PG_PORT`, `MAIL_UI_PORT` and `SMTP_PORT` from the default ports are free as well; otherwise exit 1 with a reference to
@@ -202,7 +202,7 @@ agent's own check from the playbook, not instead of it.
     result file instead of the command blocks. The reference sections "Reference: daily work", "The app's own agent
     instructions" and "A protected path of your own" are in `docs/app-naslag.md`, to which the page of the old route
     points. "Een template-update binnenhalen" is on that page too; the playbook keeps the heading with a pointer, because
-    `scripts/check-snapshot.sh` names it. `pnpm leespad` gets a kind `playbook` (path `docs/nieuwe-app.md`, bytes, target value 35 KB): a
+    `scripts/check-snapshot.sh` names it. `pnpm reading-path` gets a kind `playbook` (path `docs/nieuwe-app.md`, bytes, target value 35 KB): a
     metric, never red (ADR 0065 point 2).
 
 ## Data changes (with grants)
@@ -229,11 +229,11 @@ No account management path from `docs/gouden-pad.md` fits (this is a setup scrip
 
 ## Reuse and UX
 
-- Existing components: n/a — no UI. The slug rule stands in `scripts/kit/nieuwe-app.mjs`, with fixed
+- Existing components: n/a — no UI. The slug rule stands in `scripts/kit/new-app.mjs`, with fixed
   valid and invalid slugs in its test. Reused: `requiredChecks` from `.claude/decisions.json`, and in build step 2
   the payload of `scripts/github-ruleset.sh` as the expected ruleset (through the test of AC-19, no second list in prose).
 - All visible text verbatim (`<…>` filled in):
-  - usage: `Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]`
+  - usage: `Usage: node scripts/kit/new-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]`
   - closing line: `nieuwe-app <deelcommando>: ok (<n> steps) → .template/nieuwe-app-<deelcommando>.json` or
     `✗ nieuwe-app <deelcommando>: <n> error(s) → .template/nieuwe-app-<deelcommando>.json`
   - `✗ operating system not supported: <naam versie>` / `→ this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)`
@@ -272,20 +272,20 @@ No account management path from `docs/gouden-pad.md` fits (this is a setup scrip
     - `REGELS`: `✗ rules of ruleset main differ: <details>` / `→ the owner runs scripts/github-ruleset.sh <repo> again (docs/nieuwe-app.md, 6.2)`
     - `CHECKS`: `✗ required checks on main differ from requiredChecks: <details>` / `→ the owner runs scripts/github-ruleset.sh <repo> again (docs/nieuwe-app.md, 6.2)`
     - `RULESET_ONLEESBAAR`: `✗ ruleset main cannot be read: <details>` / `→ check gh auth status and run again; if it persists, ask the owner`
-    - `MERGE_METHODEN`: `✗ merge settings differ: <details>` / `→ node scripts/kit/nieuwe-app.mjs repo-instellingen --repo <repo>`
-    - `WORKFLOW_RECHTEN`: `✗ workflow permissions differ: <details>` / `→ node scripts/kit/nieuwe-app.mjs repo-instellingen --repo <repo>`
-    - `ACTIONS`: `✗ Actions settings differ: <details>` / `→ node scripts/kit/nieuwe-app.mjs repo-instellingen --repo <repo>`
+    - `MERGE_METHODEN`: `✗ merge settings differ: <details>` / `→ node scripts/kit/new-app.mjs repo-instellingen --repo <repo>`
+    - `WORKFLOW_RECHTEN`: `✗ workflow permissions differ: <details>` / `→ node scripts/kit/new-app.mjs repo-instellingen --repo <repo>`
+    - `ACTIONS`: `✗ Actions settings differ: <details>` / `→ node scripts/kit/new-app.mjs repo-instellingen --repo <repo>`
     - `SHA_PINNING_ONBEKEND`: the line `✗ sha_pinning_required unknown` above, with the same fix
     - `INSTELLINGEN_ONLEESBAAR`: `✗ repo settings cannot be read: <details>` / `→ check gh auth status and run again; if it persists, ask the owner`
-  - doctor: `✗ .env.local: port in <sleutel> does not match <poortsleutel>` / `→ node scripts/kit/nieuwe-app.mjs poorten; change .env.local only with the owner's approval`
-  - dev: `✗ port <poort> (<API_PORT|WEB_PORT>) is in use` / `→ stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten`
+  - doctor: `✗ .env.local: port in <sleutel> does not match <poortsleutel>` / `→ node scripts/kit/new-app.mjs poorten; change .env.local only with the owner's approval`
+  - dev: `✗ port <poort> (<API_PORT|WEB_PORT>) is in use` / `→ stop the other pnpm dev, or choose ports with node scripts/kit/new-app.mjs poorten`
 
 ## Acceptance criteria
 
 Build step 1: AC-1 to AC-8 and AC-11 to AC-18. Build step 2: AC-9, AC-10, AC-19, the `repo-instellingen` parts of AC-1
 and AC-5 and the 6.2 sentence of AC-15.
 
-- **nieuwe-app-script/AC-1** — Given a `PATH` with fake `docker`, `pnpm`, `npm`, `sudo` that write a marker file, when every subcommand (also with `--dry-run`) runs on a fixture, then the marker file does not exist afterwards; and the static imports of `nieuwe-app.mjs` have only the prefix `node:`, with no dynamic `import()`. Test: `test/scripts/new-app.test.ts`
+- **nieuwe-app-script/AC-1** — Given a `PATH` with fake `docker`, `pnpm`, `npm`, `sudo` that write a marker file, when every subcommand (also with `--dry-run`) runs on a fixture, then the marker file does not exist afterwards; and the static imports of `new-app.mjs` have only the prefix `node:`, with no dynamic `import()`. Test: `test/scripts/new-app.test.ts`
 - **nieuwe-app-script/AC-2** — Given every subcommand in a fixture repo (also from a subfolder), then afterwards `<git-root>/.template/nieuwe-app-<deelcommando>.json` exists with `schema` 1, `head` equal to `git rev-parse HEAD` after the run, `uitslag` matching the exit code (0 ↔ `ok`), per step `id`, `status`, `melding`, `herstel`; on an error `herstel` is not null; `git check-ignore .template/x` succeeds in the template. Given `preflight` in a folder outside a git repo (with `HOME` pointing to a temporary folder), then the file is in `$HOME/setup/.template/` with `head` null and not in the worktree. Given an old result file of `poorten` and `poorten --onbekend`, then the exit code is 2 and the file no longer exists; given an unknown subcommand, then exit code 2, the usage line and no new file under `.template/`; given an option with an invalid value, then exit code 2 with the reason and the usage line. Test: `test/scripts/new-app.test.ts`
 - **nieuwe-app-script/AC-3** — Withdrawn by ADR 0133 (`koppel` is gone; the starter needs no link). Was: Given a fresh fixture (one parentless commit, tree equal to a fake `template/main`), when `koppel` runs, then `HEAD` has two parents, `git diff HEAD~1 --stat` is empty, the push URL of `template` is `DISABLED` and the commit is `chore: link to template (<korte sha>)`; a second run ends with 0 and `· already linked to template/main (skipped)`, also after an extra rename commit above the merge. Given a fixture that already has a remote `template` with the right URL and push URL `DISABLED` but no merge, then `koppel` connects with exit code 0; with another URL exit code 1 and `HEAD` unchanged. Test: `test/scripts/nieuwe-app-koppel.test.ts`
 - **nieuwe-app-script/AC-4** — Withdrawn by ADR 0133 (`koppel` is gone). Was: Given a fixture whose tree deviates from `template/main`, or with a dirty worktree, or with two commits of its own, when `koppel` runs, then the exit code is 1, the matching `✗` text is in the output and `git rev-parse HEAD` is unchanged. Test: `test/scripts/nieuwe-app-koppel.test.ts`
@@ -299,8 +299,8 @@ and AC-5 and the 6.2 sentence of AC-15.
 - **nieuwe-app-script/AC-12** — Given fixtures for `/etc/os-release`, `/proc/1/comm`, the inotify limit, worktree, `PATH` and `gh` (through environment variables for tests only, such as `DOCTOR_OS_RELEASE`), when `preflight` runs, then `os` is an error on Ubuntu 22.04 and on macOS (`✗ operating system not supported: …`), `pad` an error under `/mnt/c`, `systemd` an error in WSL without `systemd` as PID 1, `tools` an error without `psql` on `PATH` (with `psql` in the message), `inotify` an error at 8192, `gh-login` an error without scope `workflow`, `template` an error with `is_template` false, and outside a repo it checks the starter named in `START-NIEUWE-APP.md`, not the repo of the download links, and is the error `starter unknown: …` when that file or that sentence is missing, `plan` an error on `null` with `--zichtbaarheid private`, and `poorten` skipped (exit code stays 0) with a taken 5173; `slug` is an error if `~/code/<slug>` exists with another `origin` and skipped with `· resuming: check SETUP-PROGRESS.md (skipped)` if that `origin` is `<login>/<slug>`; with a valid fixture exit code 0. Test: `test/scripts/new-app.test.ts`
 - **nieuwe-app-script/AC-13** — Given `scripts/doctor.sh` with a `.env.local` in which the port in `DATABASE_URL` does not equal `PG_PORT`, then the doctor ends with exit 1 and `✗ .env.local: port in DATABASE_URL does not match PG_PORT`, and `.template/doctor-full.json` (or `-machine`) has `uitslag` `fout`; `--quick` writes no file and leaves an existing file in place. Given an old `.template/doctor-full.json` with `uitslag` `ok` and a doctor that aborts before the count (in the test a stub on `PATH` that makes a command outside an `ok`/`fail` check fail), then the exit code is ≠ 0 and the file then says `fout` with a new `tijd`. Test: `test/scripts/doctor-result.test.ts`
 - **nieuwe-app-script/AC-14** — Given a taken `WEB_PORT` (also a listener only on `[::1]` if the machine has IPv6), when `scripts/dev.mjs` starts, then it stops with exit 1 and `✗ port <poort> (WEB_PORT) is in use` before a `docker compose` call (fake `docker` on `PATH` only logs `info`). Given `WEB_PORT=5183` in `.env.local` and a taken 5173, then it does not stop at the port check. Test: `test/scripts/dev.test.ts`
-- **nieuwe-app-script/AC-15** — Given `docs/nieuwe-app.md`, then 7.1 and 8 name the subcommand and the result file instead of the command blocks; `docs/nieuwe-app.md` contains the freshness rule from How it works item 3, the Node rule from How it works item 1 (also in the exception of "You install no toolchain"), the Windows invocation with `wsl.exe -d <distro> -- bash -lc "cd ~/… && …nieuwe-app.mjs…"`, guidance, hand-offs and the error table; the hard rule about `.env.local` names `node ~/setup/nieuwe-app.mjs poorten --env` and no longer `cp` or "`.env.example` noemt ze niet"; "Een template-update binnenhalen" is still there as a heading; and the three headings from How it works item 10 are in `docs/app-naslag.md`, which names `scripts/kit/ruleset-controle.mjs` as the check of ruleset and settings. `pnpm leespad` shows the kind `playbook` with target value 35 KB; the measured size is in the PR as evidence and no test demands that limit (ADR 0065 point 2). Test: `test/docs/new-app-script-docs.test.ts`, `test/rails/reading-budget-playbook.test.ts`
-- **nieuwe-app-script/AC-16** — Given `.env.example`, then `API_PORT=8787` and `WEB_PORT=5173` are in it (OV-6), the header line names `node scripts/kit/nieuwe-app.mjs poorten --env` as the source of `.env.local` and of another port set (no longer "pnpm dev schrijft .env.local"), and `test/scripts/app-start-docs.test.ts` keeps the five ports and the keys of How it works step 6 equal to the script. Test: `test/docs/new-app-script-docs.test.ts`
+- **nieuwe-app-script/AC-15** — Given `docs/nieuwe-app.md`, then 7.1 and 8 name the subcommand and the result file instead of the command blocks; `docs/nieuwe-app.md` contains the freshness rule from How it works item 3, the Node rule from How it works item 1 (also in the exception of "You install no toolchain"), the Windows invocation with `wsl.exe -d <distro> -- bash -lc "cd ~/… && …new-app.mjs…"`, guidance, hand-offs and the error table; the hard rule about `.env.local` names `node ~/setup/new-app.mjs poorten --env` and no longer `cp` or "`.env.example` noemt ze niet"; "Een template-update binnenhalen" is still there as a heading; and the three headings from How it works item 10 are in `docs/app-naslag.md`, which names `scripts/kit/ruleset-check.mjs` as the check of ruleset and settings. `pnpm reading-path` shows the kind `playbook` with target value 35 KB; the measured size is in the PR as evidence and no test demands that limit (ADR 0065 point 2). Test: `test/docs/new-app-script-docs.test.ts`, `test/rails/reading-budget-playbook.test.ts`
+- **nieuwe-app-script/AC-16** — Given `.env.example`, then `API_PORT=8787` and `WEB_PORT=5173` are in it (OV-6), the header line names `node scripts/kit/new-app.mjs poorten --env` as the source of `.env.local` and of another port set (no longer "pnpm dev schrijft .env.local"), and `test/scripts/app-start-docs.test.ts` keeps the five ports and the keys of How it works step 6 equal to the script. Test: `test/docs/new-app-script-docs.test.ts`
 - **nieuwe-app-script/AC-17** — Given an old `.template/doctor-machine.json` with `uitslag` `ok` and a fake `mise` on `PATH` that ends with 1 on `install`, when `scripts/bootstrap.sh` runs, then the exit code is ≠ 0, `.template/doctor-machine.json` no longer exists afterwards and `.template/bootstrap.json` says `uitslag` `fout`, `mise-trust` `ok`, `mise-install` `fout` with a fix that is not null, and `pnpm-install`, `lefthook`, `doctor-machine` `overgeslagen`. Test: `test/scripts/bootstrap.test.ts`
 - **nieuwe-app-script/AC-18** — Given a `.env.local` that is empty, that lacks `SMTP_PORT`, or that is not readable (mode 000), when `poorten` or `poorten --env` runs, then exit code 1 with `✗ .env.local not readable or without …`, the result file has no `gegevens.pg`, `.env.local` is byte-identical (or untouched), and a `db-bewijs` run afterwards without `--pg` says `✗ PG port unknown`. Test: `test/scripts/new-app-ports.test.ts`
 - **nieuwe-app-script/AC-19** — (build step 2) Given the payload that `scripts/github-ruleset.sh` writes with a `gh` stub (like `test/scripts/github-ruleset.test.ts`), supplemented with `id` and `current_user_can_bypass` `never` as the stub's response to `repos/<repo>/rulesets/<id>`, when `controleerRuleset` runs with `requiredChecks` from `.claude/decisions.json`, then the list is empty; and for every ruleset code from How it works item 7 one deviation gives exactly that code, once, with the `details` from How it works item 7 (empty for `RULESETS_NIET_BESCHIKBAAR` and `GEEN_RULESET`, the endpoint or the field name for `RULESET_ONLEESBAAR`, otherwise the deviating name), and a missing field follows the precedence rule; a check in `required_status_checks` without `integration_id` gives exactly `RULESET_ONLEESBAAR` with `required_status_checks.integration_id` and no `CHECKS`. An extra ruleset named `main` with `source_type` `Organization` and an extra field `required_reviewers` or `do_not_enforce_on_create` do not change the outcome. Given settings equal to playbook 6.2, then `controleerInstellingen` gives an empty list, per settings code one deviation gives exactly that code, and a missing `sha_pinning_required` gives only `SHA_PINNING_ONBEKEND`. No `details` contains a value from a response. Every `gh` call of both functions starts with `api` and contains no `-X`, `--method`, `--input`, `-f`, `-F` or `--field`; a `gh` that fails or gives no JSON yields the `…_ONLEESBAAR` code without an exception; the module has only static imports with the prefix `node:`. Test: `test/scripts/ruleset-check.test.ts`
@@ -328,26 +328,26 @@ and AC-5 and the 6.2 sentence of AC-15.
 
 ## Also affects
 
-- **Build step 1, new:** `scripts/kit/nieuwe-app.mjs`, `docs/app-naslag.md`, `test/scripts/new-app.test.ts`,
+- **Build step 1, new:** `scripts/kit/new-app.mjs`, `docs/app-naslag.md`, `test/scripts/new-app.test.ts`,
   `test/scripts/bootstrap.test.ts`, `test/scripts/dev.test.ts`.
 - **Build step 1, changed:** `scripts/doctor.sh` (+ `test/scripts/doctor.test.ts`), `scripts/bootstrap.sh`, `scripts/dev.mjs`,
   `.env.example` (OV-6, also the header line), `.gitignore`, `docs/nieuwe-app.md` (How it works item 10; also the hard rules "You install
   no toolchain" and "`.env.local` only created with `cp` from `.env.example`"), `START-NIEUWE-APP.md` (step 6 fetches the
-  script, OV-3), `scripts/kit/leespad.mjs` (kind `playbook`) with `test/rails/reading-budget.test.ts`,
+  script, OV-3), `scripts/kit/reading-path.mjs` (kind `playbook`) with `test/rails/reading-budget.test.ts`,
   `docs/template-changelog.md` (`[Unreleased]`: moved reference, `API_PORT`/`WEB_PORT` in `.env.example`),
   and the existing tests `test/docs/start-new-app.test.ts`, `test/scripts/app-start-docs.test.ts` and
   `test/scripts/github-ruleset.test.ts` if the check list in the playbook moves (change with a reason in the PR, R-TEST-02).
 - **Not in build step 1:** the section "Een template-update binnenhalen" and the references to it (`scripts/check-snapshot.sh`,
   `docs/template/specs/template-update.md`, `docs/template-changelog.md`) stay unchanged (How it works item 10);
   `scripts/kit/pr-merge.mjs` (`besluit-pr`).
-- **Build step 2** (`repo-instellingen`, critical work): `scripts/kit/nieuwe-app.mjs`, `scripts/kit/ruleset-controle.mjs`
+- **Build step 2** (`repo-instellingen`, critical work): `scripts/kit/new-app.mjs`, `scripts/kit/ruleset-check.mjs`
   (new), `test/scripts/new-app.test.ts` (AC-1, changed with a reason), `test/scripts/nieuwe-app-repo-instellingen.test.ts`
   (new), `test/scripts/ruleset-check.test.ts` (new), `test/scripts/helpers/gh-stub.ts` (new) with
   `test/scripts/github-ruleset.test.ts` (changed with a reason: shared helper), `docs/nieuwe-app.md` 6.2 (also the sentence "Of de ruleset blijft
   staan, controleert niets …") with `test/docs/new-app-script-docs.test.ts`, and a fragment in
   `docs/template-changelog.d/` (kind `toegevoegd`). Not: `scripts/kit/pr-merge.mjs`, `scripts/github-ruleset.sh`.
   `scripts/check-github.mjs` (new) from roadmap ST-01 does not exist yet; if it is built, it imports
-  `scripts/kit/ruleset-controle.mjs` (new) with texts of its own and shares the check with `--controleer`, which stays.
+  `scripts/kit/ruleset-check.mjs` (new) with texts of its own and shares the check with `--controleer`, which stays.
   It can later pass the expectation (for example org rulesets) as a parameter; not in this build step.
 - R-WORK-25 stays unchanged (OV-2, OV-3): the exception for Node with a pinned version already exists for the
   rename script and gets a second script.
@@ -375,15 +375,15 @@ and AC-5 and the 6.2 sentence of AC-15.
   change to the module turns red. The `gh` stub and the capture of that payload (now not exported in
   `test/scripts/github-ruleset.test.ts:50-79`) move to one shared helper `test/scripts/helpers/gh-stub.ts`
   (new), which `github-ruleset.test.ts`, `ruleset-check.test.ts` and `nieuwe-app-repo-instellingen.test.ts` import;
-  no second copy (change of `github-ruleset.test.ts` with a reason in the PR, R-TEST-02). Before the tests the developer puts down `scripts/kit/ruleset-controle.mjs` (new) as a
+  no second copy (change of `github-ruleset.test.ts` with a reason in the PR, R-TEST-02). Before the tests the developer puts down `scripts/kit/ruleset-check.mjs` (new) as a
   stub with the final exports and an empty list as the outcome, so that a test fails on an assertion.
 - `test/scripts/doctor-result.test.ts`: AC-13. `test/scripts/dev.test.ts` with fake `docker`: AC-14.
   `test/scripts/bootstrap.test.ts` with fake `mise`, `pnpm` and doctor on `PATH` in a fixture copy: AC-17.
 - The IPv6 cases of AC-6 and AC-14 with an injected bind function that reports `[::1]:5173` as taken, so that they can also fail on
-  a machine without IPv6; `dev.mjs` imports the free function from `scripts/poorten.mjs`, and
-  `test/scripts/ports-module.test.ts` keeps it equal to the copy in `nieuwe-app.mjs`, so that there is one free rule.
+  a machine without IPv6; `dev.mjs` imports the free function from `scripts/ports.mjs`, and
+  `test/scripts/ports-module.test.ts` keeps it equal to the copy in `new-app.mjs`, so that there is one free rule.
 - AC-15 and AC-16: a docs test that reads the playbook, `docs/app-naslag.md`, `.env.example` and the script, without a size limit;
-  `test/rails/reading-budget.test.ts` tests that the kind `playbook` exists. The size itself: output of `pnpm leespad` in the PR.
+  `test/rails/reading-budget.test.ts` tests that the kind `playbook` exists. The size itself: output of `pnpm reading-path` in the PR.
 - Negative evidence in the PR: AC-4, AC-18 and (build step 2) AC-9 with the red output.
 
 ## Open questions
@@ -402,12 +402,12 @@ All decided by the owner (question prompt): OV-1 to OV-7 on 2026-11-18, as recom
   the repo. A broader exception first needs an ADR.
 - **OV-4** ✅ decided 2026-11-18 — `.template/` at the git root, in `.gitignore`; outside a repo `~/setup/.template/`
   (How it works item 3).
-- **OV-5** ✅ decided 2026-11-18 — Size target ≤ 35 KB for the playbook, as a metric in `pnpm leespad` (kind `playbook`),
+- **OV-5** ✅ decided 2026-11-18 — Size target ≤ 35 KB for the playbook, as a metric in `pnpm reading-path` (kind `playbook`),
   no red check; the reference to a document of its own (How it works item 10; "Een template-update binnenhalen" stays in build step 1).
 - **OV-6** ✅ decided 2026-11-18 — `API_PORT=8787` and `WEB_PORT=5173` in `.env.example`, with an adjusted header line.
 - **OV-7** ✅ decided 2026-11-18 — macOS out of scope; `preflight` reports it as not supported.
 - **OV-8** ✅ decided 2026-11-26 — `--controleer` uses a new, reusable read-only module
-  `scripts/kit/ruleset-controle.mjs` (new), the start of `scripts/check-github.mjs` (new) from ST-01; `repo-instellingen` loads it with
+  `scripts/kit/ruleset-check.mjs` (new), the start of `scripts/check-github.mjs` (new) from ST-01; `repo-instellingen` loads it with
   a dynamic `import()` only in that path (OV-3). The module gives codes, the scripts make the texts (How it works item 7).
 - **OV-9** ✅ decided 2026-11-26 — No ruleset `main` (for example a private repo without Pro/Team) is an error,
   exit code 1; fix: the owner chooses Pro, an organisation with Team, or public (playbook 6.2).

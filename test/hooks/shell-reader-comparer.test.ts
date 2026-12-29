@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
 
 // Spec rolhek-leerpunten/AC-3 (lesson #955), evidence file: `shell.mjs` exports two comparers for the differential test

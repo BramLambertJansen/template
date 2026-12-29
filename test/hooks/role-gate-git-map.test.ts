@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // ADR 0045 (anchor and maintenance mode): remote URL, refs and objects are in `.git`; the trust base may never be
 // changed by an Edit/Write of any role, in or outside maintenance mode.

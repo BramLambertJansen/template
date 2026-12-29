@@ -41,7 +41,7 @@ n/a — no external service; reading GitHub as now.
 ## Copy the shape of
 
 - `scripts/kit/check-document-status.mjs`: `verhuisBron` and `verifyVerhuizingen` (the ADR archive).
-- `rails/hooks/lib/rolhek.mjs`: `archiefViaBash`; `rails/hooks/lib/effect.mjs`: `verhuizingen`.
+- `rails/hooks/lib/role-gate.mjs`: `archiefViaBash`; `rails/hooks/lib/effect.mjs`: `verhuizingen`.
 - `scripts/kit/check-docs.mjs`: `linkDoelen`.
 - `rails/hooks/lib/built-evidence.mjs`: `mergedRefusal`.
 
@@ -89,7 +89,7 @@ n/a — no external service; reading GitHub as now.
 - **specarchief-en-bouwvorm/AC-4** — A link `../adr/<adr>.md` in an archived spec and a link `a.md` in a built
   spec to an archived `a.md`: check-docs green. A link to that `a.md` from `docs/operations/` or `README.md`: red. Test: `test/rails/spec-archive-check-docs.test.ts`
 - **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` and `docs/specs/archief/a.md` together: check-docs red. Test: `test/rails/spec-archive-check-docs.test.ts`
-- **specarchief-en-bouwvorm/AC-6** — `feiten.mjs specs` and `pnpm leespad` count no file in the archive, not even in
+- **specarchief-en-bouwvorm/AC-6** — `facts.mjs specs` and `pnpm reading-path` count no file in the archive, not even in
   a nested folder below it (guards against regression; already green now). Test: `test/rails/spec-archive-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-7** — Living spec (ADR 0104): a new AC without a test, without a marking: check-docs
   green; only an AC that had a test on main and loses it is red (rule 6, `AC-n was gebouwd op main`). The digest counts
@@ -144,7 +144,7 @@ n/a — no external service; reading GitHub as now.
 - Negative evidence: temporarily no check control in the merged route, with the red AC-10 as the link.
 - **Safety net**: (1) spec before code, AC coverage and build evidence stay; AC id retention, marking, archive guard and
   checking a changed reference are added; (2) evidence: AC-10, AC-11 and the tests from OV-1 (i) with the same outcome; (3) metrics before and
-  after with `pnpm leespad` and `pnpm meting --trend`; before (781fcd6): specs 67, 42 above 10 KB; after the move PR expected 65 and
+  after with `pnpm reading-path` and `pnpm metrics --trend`; before (781fcd6): specs 67, 42 above 10 KB; after the move PR expected 65 and
   40; (4) fallback: ADR 0080 point 8, revert of the build PR, the owner decides.
 
 ## Open questions

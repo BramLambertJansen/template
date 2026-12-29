@@ -3,7 +3,7 @@ import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { stop, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { stop, subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec stop-waits-for-builder: the Stop of the main session checks nothing while a developer or tester still works in
 // the background. SubagentStop does not change.

@@ -40,7 +40,7 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
   an empty PATH also searches the working directory;
   `parsePullRequest` for the head of the PR (also the refusal of a fork).
 - `scripts/kit/pr-resolve.mjs` (withdrawn) — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
-  `rails/hooks/lib/rolhek.mjs`.
+  `rails/hooks/lib/role-gate.mjs`.
 - `test/hooks/role-gate-conversations-close.test.ts` — the table test of the role gate for a kit script.
 
 ## Reuse and UX
@@ -261,7 +261,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 ## Also affects
 
-- The role gate (`rails/hooks/lib/rolhek.mjs`, `runner-authority.mjs`, `rolhek-context.mjs`), the attack corpus, the AC-17 table
+- The role gate (`rails/hooks/lib/role-gate.mjs`, `runner-authority.mjs`, `role-gate-context.mjs`), the attack corpus, the AC-17 table
   and the new table test (R-DOC-09).
 - `test/rails/claude-sandbox-workflow.test.ts` and its fixture, `test/hooks/role-gate-attack-corpus.ts` and
   `test/hooks/role-gate-pr-merge.test.ts`: one more kit script (R-TEST-02, reason: ADR 0102).

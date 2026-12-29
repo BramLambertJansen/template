@@ -7,7 +7,7 @@
 // node scripts/kit/pr-preflight.mjs [lite|full|ultra [<body-file>]]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { pathsOf } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathsOf } from '../../rails/hooks/lib/path-table.mjs';
 import { briefLines } from './brief-gate.mjs';
 import { declaresGrowth, factoryGrowth, growthLines, growthRefused } from './budget.mjs';
 import { isSpecPath, readPathTable, mergedBy, specStatusTouched } from './merge-door.mjs';
@@ -206,7 +206,7 @@ function report(route, body) {
     return reportError(error);
   }
   for (const line of out) console.info(line);
-  // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
+  // Without committed changes the base of base.mjs can be the parent of main: not the growth of this branch.
   if (out[0]?.startsWith(NOTHING)) return;
   try {
     growth(body);

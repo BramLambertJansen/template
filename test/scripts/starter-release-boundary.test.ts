@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { ASSEMBLER_FILES } from '../../scripts/kit/starter-release.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';

@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, git, removeFixtures, repository, worktree, write } from '../support/github-route-fixture.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -30,7 +30,7 @@ interface Call {
 function verdictOf(cwd: string, command: string, { agent = '', projectDir, remote = false }: Call) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
-  vi.stubEnv('RAILS_ANKER', undefined);
+  vi.stubEnv('RAILS_ANCHOR', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
@@ -171,7 +171,7 @@ describe('role gate on another form of pr:reply', () => {
     },
   );
 
-  test.each(['cat scripts/kit/pr-reply.mjs', 'grep -n resolveReviewThread rails/hooks/lib/rolhek.mjs'])(
+  test.each(['cat scripts/kit/pr-reply.mjs', 'grep -n resolveReviewThread rails/hooks/lib/role-gate.mjs'])(
     'github-route/AC-4: reading stays free (%s)',
     (command) => {
       expect(stubDecide(command, 'developer').deny).toStrictEqual([]);

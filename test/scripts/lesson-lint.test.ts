@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { readTemplate, checkBody } from '../../scripts/kit/leerpunt.mjs';
+import { readTemplate, checkBody } from '../../scripts/kit/lesson.mjs';
 import { formProblems, LESSON_FORM, leakLine, leaks, signalName } from '../../scripts/kit/lesson-lint.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';

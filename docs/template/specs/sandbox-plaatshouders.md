@@ -29,7 +29,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/sandbox-plaatshouders.mjs` — `SANDBOX_LEEG` and `isNulApparaat`
+- `rails/hooks/lib/sandbox-placeholders.mjs` — `SANDBOX_LEEG` and `isNulApparaat`
 - `scripts/kit/pr-verify.mjs` — `verifyWorktree`
 
 ## Reuse and UX
@@ -38,7 +38,7 @@ No UI. The error message of `verifyWorktree` stays as it is now and does not nam
 
 ## Acceptance criteria
 
-- **sandbox-plaatshouders/AC-1** — `SANDBOX_LEEG` in `rails/hooks/lib/sandbox-plaatshouders.mjs` is exactly these 19 paths,
+- **sandbox-plaatshouders/AC-1** — `SANDBOX_LEEG` in `rails/hooks/lib/sandbox-placeholders.mjs` is exactly these 19 paths,
   in full from the root: `.bash_profile`, `.bashrc`, `.profile`, `.zshrc`, `.zprofile`, `.gitconfig`, `.gitmodules`,
   `.ripgreprc`, `.mcp.json`, `.idea`, `.claude/commands`, `.claude/launch.json` (example), `.claude/loop.md` (example), `.claude/output-styles`,
   `.claude/routines`, `.claude/scheduled_tasks.json` (example), `.claude/workflows`, `.env`, `.env.local`. Adding a path requires

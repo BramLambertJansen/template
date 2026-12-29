@@ -3,7 +3,7 @@
 // whole repository including protected paths. The new `--write` mode must not become a bypass of that rule.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 const ctx = {
   root: '/repo',

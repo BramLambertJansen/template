@@ -54,7 +54,7 @@ function fixture(lines?: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'runner-gen-volgorde-'));
   dirs.push(dir);
   write(dir, 'scripts/runner.sh', script);
-  write(dir, 'scripts/kit/migratie-volgorde.mjs', HELPER_SCRIPT);
+  write(dir, 'scripts/kit/migration-order.mjs', HELPER_SCRIPT);
   write(dir, 'package.json', '{}');
   write(dir, '.gitignore', 'node_modules/\n.runner-output/\nstubs/\nfixture/\n');
   write(dir, `db/migrations/${BASE}`, '-- baseline\n');
@@ -158,6 +158,6 @@ test('template-update/AC-7: gen-volgorde stops when the helper script fails, bef
   const result = run(dir, 'gen-volgorde');
 
   expect(result.status).toBe(1);
-  expect(result.stderr).toContain('scripts/kit/migratie-volgorde.mjs failed');
+  expect(result.stderr).toContain('scripts/kit/migration-order.mjs failed');
   expect(inContainer(dir)).toBeUndefined();
 });

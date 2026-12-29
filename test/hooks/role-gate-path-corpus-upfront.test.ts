@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { PATH_CORPUS, type Row, type Outcome } from './role-gate-path-corpus.ts';
 
 // Spec rolhek-vooraf AC-1 (ADR 0071): every path decision of the role gate on a Bash command is in one corpus

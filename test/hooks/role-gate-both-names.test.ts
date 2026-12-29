@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realNetworkForms } from './network-forms-kit.ts';
 import { FORMS, ROLES, STATE_SETTERS, type Role } from './role-gate-attack-corpus.ts';
 import { PATH_CORPUS, type Row } from './role-gate-path-corpus.ts';

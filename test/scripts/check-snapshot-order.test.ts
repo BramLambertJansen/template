@@ -10,7 +10,7 @@ import { expectAbsent } from '../support/absence.ts';
 // then compares the two schema dumps. The real dbmate build runs only in the runner; here runner and helper script are
 // simulated.
 //
-// Choice of simulated helper script: `scripts/kit/migratie-volgorde.mjs` in the fixture prints fixed lines
+// Choice of simulated helper script: `scripts/kit/migration-order.mjs` in the fixture prints fixed lines
 // `<naam> <nieuwe naam>` (from fixture/hernoemingen.txt). The real helper script would demand a git history with
 // origin/main and a second copy of check-migrations.mjs and check-core.mjs, and is already tested in
 // test/rails/migration-order.test.ts (selection, new names, output form). This file tests what only the shell script
@@ -21,7 +21,7 @@ import { expectAbsent } from '../support/absence.ts';
 // for `gen`) and writes the target to logs/runner-aanroepen. The script must therefore secure the first dump before it
 // starts the second build; a script that forgets that compares the second dump with itself and turns red in 'both dumps
 // differ'.
-// With STUB_FAALT=<doel> the runner ends for that target with exit code 1 and writes nothing.
+// With STUB_FAILS=<doel> the runner ends for that target with exit code 1 and writes nothing.
 const root = path.join(import.meta.dirname, '../..');
 const script = readFileSync(path.join(root, 'scripts/check-snapshot.sh'), 'utf8');
 const starterScript = readFileSync(path.join(root, 'starter/scripts/check-snapshot.sh'), 'utf8');
@@ -41,7 +41,7 @@ set -euo pipefail
 doel="$1"
 mkdir -p logs
 echo "$doel" >> logs/runner-aanroepen
-if [[ "\${STUB_FAALT:-}" == "$doel" ]]; then
+if [[ "\${STUB_FAILS:-}" == "$doel" ]]; then
   echo "runner: $doel fails (simulated)" >&2
   exit 1
 fi
@@ -118,7 +118,7 @@ function fixture(setup: Setup = {}): string {
   write(dir, 'scripts/check-snapshot.sh', source);
   write(dir, 'scripts/runner.sh', RUNNER);
   chmodSync(path.join(dir, 'scripts/runner.sh'), 0o755);
-  write(dir, 'scripts/kit/migratie-volgorde.mjs', HELPER_SCRIPT);
+  write(dir, 'scripts/kit/migration-order.mjs', HELPER_SCRIPT);
   write(dir, 'db/schema.snapshot.sql', repo);
   write(dir, 'src/api/db/schema.ts', TS_FILE);
   write(dir, 'src/core/api/db/schema.ts', CORE_FILE);
@@ -144,7 +144,7 @@ function run(dir: string, fails?: string) {
       HOME: dir,
       TMPDIR: tmpdir(),
       PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`,
-      STUB_FAALT: fails ?? '',
+      STUB_FAILS: fails ?? '',
     },
   });
 }

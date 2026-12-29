@@ -52,7 +52,7 @@ n/a — no external service of the app; the CI evidence via `pnpm pr:verify` is 
 
 - `scripts/kit/worktree-install.mjs`: the pure core `worktreeInstallBesluit` and `worktreeInstallCommando`, with the facts apart.
 - `scripts/kit/pr-verify.mjs`: `checkProgress` and the pure helpers, with a test of its own.
-- `scripts/kit/recepten.mjs`: recognising the cloud by `CLAUDE_CODE_REMOTE === 'true'`.
+- `scripts/kit/recipes.mjs`: recognising the cloud by `CLAUDE_CODE_REMOTE === 'true'`.
 
 ## Reuse and UX
 

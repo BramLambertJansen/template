@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realNetworkForms } from './network-forms-kit.ts';
 import { ROLES } from './role-gate-attack-corpus.ts';
 

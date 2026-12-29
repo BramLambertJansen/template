@@ -11,7 +11,7 @@ writeFileSync(
   hook,
   `import { registerHooks } from 'node:module';
 registerHooks({ resolve(specifier, context, nextResolve) {
-  if (specifier.endsWith('/catalogus.mjs')) throw new Error('CATALOGUE_IMPORT');
+  if (specifier.endsWith('/catalog.mjs')) throw new Error('CATALOGUE_IMPORT');
   if (specifier === 'typescript' || specifier.startsWith('typescript/')) throw new Error('TYPESCRIPT_IMPORT');
   return nextResolve(specifier, context);
 } });
@@ -22,7 +22,7 @@ afterAll(() => {
 });
 
 function run(section: string) {
-  return spawnSync(process.execPath, ['--import', hook, 'scripts/kit/feiten.mjs', section, '--json'], {
+  return spawnSync(process.execPath, ['--import', hook, 'scripts/kit/facts.mjs', section, '--json'], {
     cwd: root,
     encoding: 'utf8',
   });

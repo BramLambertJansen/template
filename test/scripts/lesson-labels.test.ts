@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { isLessonTarget, judgeClosing, maintenanceRepo, toCheck } from '../../scripts/kit/leerpunt-check.mjs';
+import { isLessonTarget, judgeClosing, maintenanceRepo, toCheck } from '../../scripts/kit/lesson-check.mjs';
 import { LIST, prepareApp, routesFor, issue as kitIssue, run, text, type App } from '../support/app-lesson-app.ts';
 import { BODY as APP_BODY, bodyOf, SECTIONS, TITLE as APP_TITLE, withValue } from '../support/app-lesson-form.ts';
 import { commit, git, removeFixtures, REPOSITORY, write } from '../support/github-route-fixture.ts';
@@ -163,7 +163,7 @@ function check({ labels, comments = [], body = VALID_BODY, closed = false, actio
   writeFileSync(event, JSON.stringify({ action: action ?? (closed ? 'closed' : 'opened'), issue }));
   const result = spawnSync(
     process.execPath,
-    ['--import', pathToFileURL(path.join(dir, 'stub.mjs')).href, path.join(ROOT, 'scripts/kit/leerpunt-check.mjs')],
+    ['--import', pathToFileURL(path.join(dir, 'stub.mjs')).href, path.join(ROOT, 'scripts/kit/lesson-check.mjs')],
     {
       encoding: 'utf8',
       timeout: 60_000,
@@ -370,7 +370,7 @@ describe('english-conversion-names/AC-9: the lesson command of the template', ()
     };
     const result = spawnSync(
       process.execPath,
-      [path.join(ROOT, 'scripts/kit/issue-leerpunt.mjs'), 'comment', '5', 'body.txt'],
+      [path.join(ROOT, 'scripts/kit/issue-lesson.mjs'), 'comment', '5', 'body.txt'],
       { cwd: fixture.root, env: scriptEnv(fixture), encoding: 'utf8', timeout: 60_000 },
     );
     return { status: result.status, stderr: result.stderr, calls: ghCalls(fixture).map((call) => call.method) };

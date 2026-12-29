@@ -31,7 +31,7 @@ x-runner: &runner
     RUNNER_CACHE_DIR: /tmp/cache
     RUNNER_OUTPUT_DIR: /output
     # Shard of the e2e suite in CI (ADR 0076 point 4); empty runs everything.
-    UI_DEEL: ${UI_DEEL:-}
+    UI_SHARD: ${UI_SHARD:-}
     RUNNER_PRIVATE_CANARY: /repo/${RUNNER_PRIVATE_CANARY_NAME:-missing-canary}
     APP_ENV: ${APP_ENV}
     APP_ORIGIN: ${APP_ORIGIN}

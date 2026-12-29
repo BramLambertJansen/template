@@ -59,13 +59,13 @@ afterEach(() => {
 test('without an anchor only the local origin/main counts: the migration is not committed, Edit is allowed', () => {
   const { dir } = makeRepo();
 
-  expect(editMigration(dir, { RAILS_ANKER: '' }).status).toBe(0);
+  expect(editMigration(dir, { RAILS_ANCHOR: '' }).status).toBe(0);
 });
 
 test('with an anchor that holds the migration it is committed, even when origin/main was reset: deny', () => {
   const { dir, anchor } = makeRepo();
 
-  const result = editMigration(dir, { RAILS_ANKER: anchor });
+  const result = editMigration(dir, { RAILS_ANCHOR: anchor });
 
   expect(result.status).toBe(2);
   expect(result.output).toContain('committed migration');

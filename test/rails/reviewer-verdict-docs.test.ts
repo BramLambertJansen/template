@@ -51,7 +51,7 @@ describe('reviewer-verdict/AC-16: the texts', () => {
   test('reviewer-verdict/AC-16: the review package section of agent-doorloop.md names the spec', () => {
     const doc = read('docs/operations/agent-doorloop.md');
     // That section has no heading of its own: it runs from the package command up to the next heading.
-    const from = doc.indexOf('Before every review the main session runs `node scripts/kit/reviewpakket.mjs`');
+    const from = doc.indexOf('Before every review the main session runs `node scripts/kit/review-package.mjs`');
     expect(from).toBeGreaterThan(-1);
     const end = doc.indexOf('\n#', from);
 

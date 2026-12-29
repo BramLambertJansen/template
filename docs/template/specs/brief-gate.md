@@ -72,7 +72,7 @@ colon; the name may be bold (colon inside or outside). After `### ` or deeper th
   hold a dash itself. Every other entry, and always one that starts with `? `, is a "write it as" error, which prints the entry without `? `.
   Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-4**: The path must be relative, normalized (no `./`, `//` or `..` segment), and a test path (`TESTBESTAND` in
-  `rails/hooks/lib/ac-dekking.mjs`) that ends in `.ts`, `.tsx` or `.sql`; otherwise the error is "is not a test file" and `read` is not
+  `rails/hooks/lib/ac-coverage.mjs`) that ends in `.ts`, `.tsx` or `.sql`; otherwise the error is "is not a test file" and `read` is not
   called. When `read(file)` gives `null`, the error is "does not exist".
   Test: `test/rails/brief-gate.test.ts`
 - **brief-gate/AC-5**: In a `.ts` or `.tsx` file a criterion is proven by a live test title that equals it, or that ends in `: ` plus it. Both

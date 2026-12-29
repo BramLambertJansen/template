@@ -129,7 +129,7 @@ describe('leerlus: final step in deliver', () => {
   // `gh issue create` with `--label leerpunt`.
   test('leerlus/AC-3: the final step names issue:leerpunt create, template.repository and the app exception', () => {
     const step = flat(lessonStep());
-    expect(step).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
+    expect(step).toContain('pnpm issue:lesson create <title-file> <body-file>');
     expect(step).toContain('template.repository');
     expect(step).toMatch(
       /Only for this app: a path rule, spec or ADR \(docs\/specs\/, docs\/adr\/\) in the app, no issue\./,
@@ -152,7 +152,7 @@ describe('leerlus: final step in deliver', () => {
     const moments = [
       'closing question',
       'third CI round',
-      'owner correction (pnpm meting)',
+      'owner correction (pnpm metrics)',
       'blocking review finding (Leerpunt: ja)',
       'second failed correction attempt',
     ];
@@ -177,7 +177,7 @@ describe('leerlus: framework and ST-09 protocol', () => {
       .map(flat)
       .join('\n');
     // CHANGED (issue-leerpunt, Also affects: R-ROLE-07): was `gh issue create`.
-    expect(rows).toContain('pnpm issue:leerpunt');
+    expect(rows).toContain('pnpm issue:lesson');
     expect(rows).toContain('leerpunt');
     expect(rows).toContain('onderhoud.repository');
     expect(rows).toContain('writing gh issue');
@@ -226,7 +226,7 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
   test('leerlus-bewijs/AC-8: the final step names the write route and the section ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
     const step = flat(lessonStep());
-    expect(step).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
+    expect(step).toContain('pnpm issue:lesson create <title-file> <body-file>');
     expect(step).toContain('## Lesson');
     const card = readFileSync('docs/operations/recepten.md', 'utf8').split('\n');
     const rows = card.filter((line) =>
@@ -235,7 +235,7 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
     expect(rows).toHaveLength(4 + 1);
     expect(rows.filter((line) => !line.endsWith('| same |'))).toStrictEqual([]);
     const rule = framework.split('\n').find((line) => line.startsWith('- **R-SEC-09**')) ?? '';
-    expect(rule).toContain('only through `pnpm issue:leerpunt`; no `gh` porcelain');
+    expect(rule).toContain('only through `pnpm issue:lesson`; no `gh` porcelain');
     // CHANGED (leerlus-bewijs/AC-8): the section and line forms are English (spec english-conversion-strings, part Z); was '## Leerpunt',
     // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>' and 'bewijs geen test: <reden>'.
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): the line with a test path names only the steps with a test.

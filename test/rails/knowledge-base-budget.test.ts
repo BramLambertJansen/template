@@ -4,16 +4,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { measurements } from '../../scripts/kit/leespad.mjs';
+import { measurements } from '../../scripts/kit/reading-path.mjs';
 
 // compacte-kennisbasis-rails/AC-9 (ADR 0063 point 3): budget as a ratchet in `check-docs`, in bytes (1 KB = 1024):
 // AGENTS.md <= 100 lines and 9 KB. Framework.md 40 KB, a spec 10 KB and an ADR 6 KB are target values since ADR 0065
-// (metrics in `pnpm leespad`), no budget. Existing
+// (metrics in `pnpm reading-path`), no budget. Existing
 // overruns are in a baseline that may only go down: growth, shrinkage (the baseline stays too loose) and a baseline
 // value made too loose by hand are red. Two kinds of tests: `docsViolations` on a fixture (what is added) and the real
 // `scripts/kit/ratchet.mjs` on a fixture with its own baseline (so the baseline format is not pinned).
 // ADR 0065 (spec leesbudget): only AGENTS.md and CLAUDE.md keep a hard limit. The cases for framework, spec and ADR
-// have become report cases: no violation and no baseline entry, but a measurement in `pnpm leespad` (`measurements`).
+// have become report cases: no violation and no baseline entry, but a measurement in `pnpm reading-path` (`measurements`).
 // The strictness of the ratchet in two directions still applies to AGENTS.md.
 const RATCHET = path.resolve('scripts/kit/ratchet.mjs');
 const directories: string[] = [];

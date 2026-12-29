@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // PR 6a, AC-11 and AC-12 (compacte-kennisbasis-rails): a write or delete action via find, awk, sort, a redirect or a
 // directory gives the same verdict as the same action on the existing test file itself. Deleting is deny (`rm f`); a

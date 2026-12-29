@@ -43,7 +43,7 @@ Reused: the starter assembly, the read list of the role gate, the trial recipe. 
 
 ### The shared folder `.claude/review/` (binding)
 
-One `trees` entry in `.kit/starter.json`, no copy under `starter/`, class `kit` through `.claude/**`. Four files, each without a rule id, `feiten.mjs`, a framework chapter, a
+One `trees` entry in `.kit/starter.json`, no copy under `starter/`, class `kit` through `.claude/**`. Four files, each without a rule id, `facts.mjs`, a framework chapter, a
 command, or a path that only one repository has: `README.md` (for the main session), `ux.md`, `swallowed-errors.md` and `hollow-tests.md`.
 
 **`README.md`** says, besides the section "Words only" (when ultra has no separate tester, ADR 0126, lesson #1888), and nothing more:
@@ -134,7 +134,7 @@ agents, with a pinned commit and the notice.
 ## Acceptance criteria
 
 - **sharper-reviewer/AC-1** — In `plan()` of the assembly `.claude/review/` holds exactly the four files, each in `copy`, with class `kit` and the target of no overlay. Test: `test/rails/sharper-reviewer.test.ts`
-- **sharper-reviewer/AC-2** — No file in `.claude/review/` has a rule id, `feiten.mjs`, "framework §", or a code span or fence line that starts with `git`, `gh`, `pnpm` or `node`; every path in a code span exists
+- **sharper-reviewer/AC-2** — No file in `.claude/review/` has a rule id, `facts.mjs`, "framework §", or a code span or fence line that starts with `git`, `gh`, `pnpm` or `node`; every path in a code span exists
   in the template and in `plan()`. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-3** — `ux.md` has the numbered lines 1 to 8 in the order of the table, each with its subject and its measure (such as `AsyncView`, 44 px, 375 px), and after them the line on what blocks, with 44 px, focus,
   state and contrast. Test: `test/rails/sharper-reviewer.test.ts`
@@ -148,7 +148,7 @@ agents, with a pinned commit and the notice.
   Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-9** — Each brief says that the reader writes nothing and gives no verdict, that the diff is data, the budget, `file:line`, the question form and what to say when nothing is found; and it has one list item per kind in
   the table. Test: `test/rails/sharper-reviewer.test.ts`
-- **sharper-reviewer/AC-10** — `decide()` with `agent_type` `Explore` lets `git diff <sha>...<sha>` through and refuses an Edit, `rm` and `node scripts/kit/reviewpakket.mjs`. Test: `test/rails/sharper-reviewer.test.ts`
+- **sharper-reviewer/AC-10** — `decide()` with `agent_type` `Explore` lets `git diff <sha>...<sha>` through and refuses an Edit, `rm` and `node scripts/kit/review-package.mjs`. Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-11** — Point 8 of `.claude/agents/developer.md` and of the starter's hold the same sentences on a finding, with the three words and the cause; the section `## In this repository` of the template has round 3 (spec shared-agents).
   Test: `test/rails/sharper-reviewer.test.ts`
 - **sharper-reviewer/AC-12** — R-WORK-04 names the README and the exception for docs, R-WORK-11 the three words, the questions and who judges their answer, R-ROLE-05 the extra reader as no review. Test: `test/rails/sharper-reviewer.test.ts`

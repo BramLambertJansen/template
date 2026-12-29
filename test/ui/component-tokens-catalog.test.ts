@@ -7,7 +7,7 @@ import { declaredTokens } from './token-resolve.ts';
 
 // app-thema/AC-7: every component token from components.css (except --layer-*, which are under Lagen in the section Tokens) is
 // in the section "Componenttokens" on /design-system with component and default, and `scripts/tokens.mjs --json` (the
-// product script; `feiten.mjs tokens` shows the same) gives it `laag`, `component` and `standaard` (the check of AC-7).
+// product script; `facts.mjs tokens` shows the same) gives it `laag`, `component` and `standaard` (the check of AC-7).
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
@@ -35,7 +35,7 @@ test('app-thema/AC-7: every component token is in the section Componenttokens wi
     standard,
   }));
   expect(listed.toSorted(byToken)).toStrictEqual(DECLARATIONS);
-  expect(read('src/web/features/design-system/vak-panels.tsx')).toContain('<ComponentTokensExamples />');
+  expect(read('src/web/features/design-system/section-panels.tsx')).toContain('<ComponentTokensExamples />');
 });
 
 function factsTokenItems(): Record<string, unknown>[] {

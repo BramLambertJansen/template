@@ -300,7 +300,7 @@ describe('files.delete-blobs: account deletion (files/AC-28)', () => {
       `insert into better_auth."user" (id, name, email, "emailVerified") values ($1, 'User FDB', $2, true)`,
       [userId, `${userId}@test.local`],
     );
-    // As owner, with FORCE temporarily off (like db/tests/schrijfbaarheid.sql): the authorised way is the route, here the
+    // As owner, with FORCE temporarily off (like db/tests/writability.sql): the authorised way is the route, here the
     // point is the cascade.
     const client = await migrator.connect();
     let ownKeys: string[];

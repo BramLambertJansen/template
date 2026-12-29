@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 // SessionStart lean: no spec list, the doctor as one line, e2e only on a
 // result that did not pass. The deps are simulated; the spec list and the doctor output are the current, full forms.
@@ -15,7 +15,7 @@ const STACK_OFF = [
       `✗ ${String(name)} not reachable on 127.0.0.1:${String(port)}\n  → the owner starts the stack with \`pnpm dev\``,
   )
   .join('\n');
-const FACTS = 'node scripts/kit/feiten.mjs gates specs fase';
+const FACTS = 'node scripts/kit/facts.mjs gates specs fase';
 
 interface Options {
   readonly branch?: string;
@@ -42,7 +42,7 @@ function make(options: Options = {}) {
           const checks = line.includes('/check-runs?') ? options.gh.checkRuns : [];
           return { code: 0, output: JSON.stringify(line.includes('/pulls?') ? [options.gh.pr] : checks) };
         }
-        if (line.includes('feiten.mjs specs')) return { code: 0, output: SPECS };
+        if (line.includes('facts.mjs specs')) return { code: 0, output: SPECS };
         if (command === 'scripts/doctor.sh') return { code: 0, output: options.doctor ?? STACK_OFF };
         return { code: 0, output: '' };
       },
@@ -59,14 +59,14 @@ describe('sessionstart-slank AC-1: no spec list', () => {
     expect(content()).not.toContain('spec-number-');
   });
 
-  test('sessionstart-slank AC-1: feiten.mjs specs is no longer called', () => {
+  test('sessionstart-slank AC-1: facts.mjs specs is no longer called', () => {
     const { deps, calls } = make();
     sessionStart(deps);
 
-    expect(calls.filter((call) => call.includes('feiten.mjs'))).toStrictEqual([]);
+    expect(calls.filter((call) => call.includes('facts.mjs'))).toStrictEqual([]);
   });
 
-  test('sessionstart-slank AC-1: the closing line points to feiten.mjs gates specs fase', () => {
+  test('sessionstart-slank AC-1: the closing line points to facts.mjs gates specs fase', () => {
     expect(content().split('\n').at(-1)).toContain(FACTS);
   });
 });

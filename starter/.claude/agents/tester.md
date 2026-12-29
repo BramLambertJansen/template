@@ -16,7 +16,7 @@ Also read `docs/app-skills/tester.md` with your first reads: what this app adds 
 3. Place: unit next to the code (`*.test.ts(x)`), integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`; real accounts for a race, a real session or committed rows: `docs/gouden-pad.md`, "Integration tests"), pgTAP in `db/tests/`, e2e in `e2e/` with `scanAxe` at 375 and 1280 px. Run them yourself (`pnpm exec vitest run <path>`, `pnpm test:db`, Playwright).
 4. For a module that does not exist yet the developer first writes its skeleton (exports and types, bodies that throw `not implemented`); you test against that. No skeleton: hand it back to the main session, do not create it yourself.
 5. Never delete, skip or weaken an existing test. When you may change one: "In this repository".
-6. A refusal because of the path or your role holds for every tool: never write that file another way. Report the path and the reason. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).
+6. A refusal because of the path or your role holds for every tool: never write that file another way. Report the path and the reason. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/cage.mjs`).
 
 Stop and return `NEEDS_CONTEXT` with your question instead of guessing when a file outside `may change` must change, a decision that affects the outcome or scope is missing, or the handover contradicts the spec or code; the main session answers and you go on. Ask before you write where you can. New test files are always allowed: report them under `Paths`. Smaller choices you make yourself and list under `Concerns`.
 

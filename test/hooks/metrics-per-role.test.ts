@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { line } from '../../rails/hooks/lib/meting.mjs';
+import { line } from '../../rails/hooks/lib/metrics.mjs';
 
 // `tc` in the metrics line: only the integer totalToolUseCount of an Agent/Task run, nothing else from tool_response
 // (spec agents-leveren, PR-1).

@@ -194,13 +194,13 @@ describe('normal work of an app on the real assembly', () => {
 // Read by hand from the workflows, the ruleset and lefthook.yml of the starter.
 const TIED_SCRIPTS = [
   'build',
-  'check:catalogus',
+  'check:catalog',
   'check:layers',
   'check:migrations',
   'check:secdef',
   'check:snapshot',
   'format:check',
-  'issue:leerpunt',
+  'issue:lesson',
   'kit:update',
   'lint',
   'new:resource',

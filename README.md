@@ -58,7 +58,7 @@ If something does not start, run `scripts/doctor.sh`: it gives a repair step per
 
 ## Cloud
 
-You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-omgeving.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#opzetten).
+You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-environment.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#opzetten).
 
 ## Checks
 
@@ -67,12 +67,12 @@ You can also give tasks from a phone or browser, through a cloud session of Clau
 | `pnpm gate:fast` | Formatting, lint, types, architecture rules and unit tests |
 | `pnpm gate:slow` | Database and integration tests, screen tests and schema snapshot |
 | `pnpm ratchet` | Architecture and documentation checks against the existing baseline |
-| `pnpm check:catalogus` | Reachable UI examples and finite string variants |
-| `pnpm check:schillen` | Contract test per shell and a shell under every layout route |
+| `pnpm check:catalog` | Reachable UI examples and finite string variants |
+| `pnpm check:shells` | Contract test per shell and a shell under every layout route |
 | `pnpm check:storage-adapters` | Contract test suite on every storage adapter (`defineFileStorage`) |
 | `pnpm build` | TypeScript and the production build of the web app |
 | `scripts/doctor.sh` | The local development environment |
-| `node scripts/kit/feiten.mjs` | Available checks, registrations and document statuses |
+| `node scripts/kit/facts.mjs` | Available checks, registrations and document statuses |
 
 Database and screen tests run in the runner container. See [ADR 0044](docs/template/adr/0044-tests-buiten-de-sandbox.md) for the setup and [the DoD](docs/dod.md) for checks per change. GitHub Actions runs the checks; branch protection is set up separately.
 

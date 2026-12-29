@@ -90,7 +90,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   is dropped and becomes `audit_log_delete_expired_only` (`before delete … for each row`, function `app.audit_log_guard_delete()`, owner
   `app_definer`, no security definer, class `intern`, reason "triggerfunctie van app.audit_log"): refuses with 42501 every row with
   `at >= app.retention_cutoff('app.audit_log')`. `update` and `truncate` stay refused at all times. The audit invariant in
-  `db/tests/invarianten.sql` changes in three places: the policy allowlist (`:139`, `:142`) becomes the four of ADR 0051 point 5, the grant allowlist
+  `db/tests/invariants.sql` changes in three places: the policy allowlist (`:139`, `:142`) becomes the four of ADR 0051 point 5, the grant allowlist
   (`:151`–`:152`) gets `('app_definer', 'DELETE')`, the trigger allowlist (`:163`) the new name.
   **Note:** `app_migrator` is owner and member of `app_definer`; under FORCE RLS it falls under `audit_log_definer_delete`, so a
   `delete` of a row within the retention period returns 0 rows (the policy filters before the trigger). The trigger is the boundary for whoever bypasses RLS
@@ -98,14 +98,14 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 - **`app.rate_limits`**: policy `rate_limits_definer_delete_expired` — `as restrictive for delete to app_definer using (window_start <
   (select app.retention_cutoff('app.rate_limits')))`, next to the existing permissive `rate_limits_definer_all` (`db/schema.snapshot.sql:782`),
   which stays unchanged for `app.consume_rate_limit`.
-- **Invariant "retention catalogue"** (`db/tests/invarianten.sql`), with a deliberate error per rule:
+- **Invariant "retention catalogue"** (`db/tests/invariants.sql`), with a deliberate error per rule:
   1. every table (`relkind in ('r', 'p')`) in `public` and `app` has a row, except `public.schema_migrations`;
   2. no row refers to a table that does not exist;
   3. `purger = 'app'`: table in `public` or `app`; `purger = 'auth'`: table in `better_auth`;
   4. `purger = 'app'` and `keep` not null: `time_column` is a column of type `timestamptz`, `app_definer` has `select` and `delete`,
      and every permissive delete policy `to app_definer` calls `app.retention_cutoff`, or there is a restrictive delete policy that does;
   5. `app.audit_log` has `keep >= interval '1 year'` (spec audit-log, "Out of scope").
-- **Generator** (`scripts/kit/templates/migratie.sql.tmpl`): `insert into app.retention values ('public.__tabel__', null, null, 'app',
+- **Generator** (`scripts/kit/templates/migration.sql.tmpl`): `insert into app.retention values ('public.__tabel__', null, null, 'app',
   'verdwijnt met het account (owner_id, on delete cascade)')` (OV-A5).
 
 ### Part B — role `app_jobs`
@@ -122,10 +122,10 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   `DEMO_DB_PASSWORDS` and in the loop of `checkSecrets`; `Env.jobsDatabaseUrl`. Demo value in `.env.example` and
   `db/test.env` (`postgres://app_jobs:app_jobs@…`), passed on in `compose.yaml` (runner env) and in `scripts/check-image.sh` (see AC-17).
   The workflows in `.github/` set no database URLs (the runner reads `db/test.env`); nothing changes there.
-- **Function catalog** (`db/tests/functies.sql`): class `job` added (CHECK on the class); `verkeerde_grants` also looks at
+- **Function catalog** (`db/tests/functions.sql`): class `job` added (CHECK on the class); `verkeerde_grants` also looks at
   `app_jobs`: `job` → executable for `app_jobs` and for no API role; `client`, `intern` and `auth` → not for `app_jobs`.
-- **Role attributes** (`db/tests/rolattributen.sql`): the role lists and the message about who may log in get `app_jobs`.
-- **Invariants** (`db/tests/invarianten.sql`): `app_jobs` in `verboden_rechten` (`:22`); new: `app_jobs` has no table or
+- **Role attributes** (`db/tests/role_attributes.sql`): the role lists and the message about who may log in get `app_jobs`.
+- **Invariants** (`db/tests/invariants.sql`): `app_jobs` in `verboden_rechten` (`:22`); new: `app_jobs` has no table or
   column right in `public`, `app` and `better_auth`, no `usage` on `better_auth`, and the role attributes `noinherit`, no superuser,
   `createrole`, `createdb`, `bypassrls`, member of no role.
 
@@ -243,11 +243,11 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 
 ## Reuse and UX
 
-- **Existing components:** n/a — no screen; the facts (`node scripts/kit/feiten.mjs`) name no component for background jobs.
+- **Existing components:** n/a — no screen; the facts (`node scripts/kit/facts.mjs`) name no component for background jobs.
 - **Reuse in API and database:** `createPool`/`ignoreIdleErrors` (`src/core/api/db/pool.ts`), `closeWithin` and `onStopped`
   (`src/core/api/http/serve.ts`), `writeJsonLine` (`src/core/api/obs/request-log.ts`) for the job log, the pattern of `withUser()`
   (`current_user = session_user`, error translation), the policy `to app_definer` approach of `app.rate_limits`, the invariants
-  (`db/tests/invarianten.sql`), the function catalog (`db/tests/functies.sql`), `check-policies` and `check:secdef`.
+  (`db/tests/invariants.sql`), the function catalog (`db/tests/functions.sql`), `check-policies` and `check:secdef`.
 - **States per screen:** n/a — no screen.
 - **All visible text verbatim:** n/a — no UI text; log lines are not UI.
 - **Focus order and keyboard:** n/a — no screen.
@@ -263,14 +263,14 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-4** — Invariant rule 1: a new table in `app` without a row is caught; rule 2: a row for a deleted table;
   rule 3: `purger = 'auth'` on a table in `app`; rule 4: `purger = 'app'` with a `time_column` of type `date`, and a table with a
   permissive delete policy `to app_definer` without `app.retention_cutoff` and without a restrictive policy; rule 5: `app.audit_log` with
-  `keep = '11 months'` (each in a rolled-back transaction). Test: `db/tests/invarianten.sql`
+  `keep = '11 months'` (each in a rolled-back transaction). Test: `db/tests/invariants.sql`
 - **jobs/AC-5** — `app.retention_cutoff('app.audit_log')` = `now() - 1 year`; for `public.user_roles` `-infinity`; for a table without a row 22023. Test: `db/tests/retention.sql`
 - **jobs/AC-6** — `audit_log_definer_delete: …` — as `app_definer` `delete` deletes a row with `at` older than 1 year; a row from
   today stays: `delete` as `app_definer` and as `app_migrator` (member of `app_definer`, under FORCE RLS) affects 0 rows. Test: `db/tests/audit_log.sql`
 - **jobs/AC-7** — `audit_log_delete_expired_only`: in a rolled-back transaction, after `alter table app.audit_log no force row level security`
   as owner (`app_migrator`), a `delete` of a row from today fails with 42501 (trigger) and it succeeds for a row of 366 days.
   `update` and `truncate` still fail for every role (audit/AC-10 stays green); the audit invariant requires exactly four policies and catches
-  a fifth, and catches a `delete` grant to a role other than `app_definer`. Test: `db/tests/audit_log.sql`, `db/tests/invarianten.sql`
+  a fifth, and catches a `delete` grant to a role other than `app_definer`. Test: `db/tests/audit_log.sql`, `db/tests/invariants.sql`
 - **jobs/AC-8** — `rate_limits_definer_delete_expired: …` — as `app_definer` `delete` deletes a row with `window_start` of 61 s ago
   and leaves a row of 30 s ago; `app.consume_rate_limit` works unchanged (rate-limit tests green). Test: `db/tests/rate_limits.sql`
 - **jobs/AC-9** — Integration: in `app.retention` `keep` of `app.rate_limits` equals `RATE_LIMIT_WINDOW_SECONDS`, that of
@@ -286,7 +286,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-12** — `app_jobs` has `connect` and `usage` on `app`, no table or column right at all in `public`, `app` and `better_auth`, and
   no `usage` on `better_auth`; the invariant catches a deliberate `grant select on app.audit_log to app_jobs`. Test: `db/tests/app_jobs.sql`
 - **jobs/AC-13** — Function catalog: a function of class `job` that `app_jobs` may not execute, a `job` function that
-  `app_authenticated` may execute, and a `client` or `auth` function that `app_jobs` may execute are each caught. Test: `db/tests/functies.sql`
+  `app_authenticated` may execute, and a `client` or `auth` function that `app_jobs` may execute are each caught. Test: `db/tests/functions.sql`
 - **jobs/AC-14** — As `app_jobs`, `select app.current_user_id()`, `select app.assign_role(…)` and `select * from app.audit_log` fail with
   42501. Test: `db/tests/app_jobs.sql`
 - **jobs/AC-15** — Env: without `JOBS_DATABASE_URL` (or empty) `env()` refuses with a message for that variable; a non-postgres URL
@@ -379,7 +379,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-41** — `keep` of `better_auth."rateLimit"` in `app.retention` equals `AUTH_RATE_LIMIT_KEEP_SECONDS` (integration), and the
   rows from AC-9 stay green. Test: `test/data-path/retention-limits.int.test.ts`
 - **jobs/AC-42** — `pnpm check:secdef` and `pnpm check:snapshot` green; the two new functions are in the function catalog as `job`; part D
-  adds no policy. Test: `db/tests/functies.sql`
+  adds no policy. Test: `db/tests/functions.sql`
 - **jobs/AC-43** — If another transaction holds the lock of `core.purge`, `core.purge` gets `{ ran: false }` for that table, skips
   it without error or error log and continues with the next table; the next round still purges the skipped table.
   Test: `test/jobs/purge.int.test.ts`
@@ -415,14 +415,14 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 
 Protected paths (framework §10; owner approval needed, label `gate-wijziging` with approval from an approver):
 
-- **Part A:** `db/tests/invarianten.sql` (new invariant; audit allowlists for policies `:139`/`:142`, grants `:151`–`:152` with
+- **Part A:** `db/tests/invariants.sql` (new invariant; audit allowlists for policies `:139`/`:142`, grants `:151`–`:152` with
   `('app_definer', 'DELETE')` and triggers `:163`; `plan()` changes), `db/tests/audit_log.sql` (the assert on `audit_log_no_delete`, `:180`,
-  changes along: existing test, with the reason in the PR), `db/tests/functies.sql` (`app.retention_cutoff(regclass)` and
+  changes along: existing test, with the reason in the PR), `db/tests/functions.sql` (`app.retention_cutoff(regclass)` and
   `app.audit_log_guard_delete()`, both `intern`), new `db/tests/retention.sql`, `db/tests/rate_limits.sql` (new policy assert);
-  `scripts/kit/templates/migratie.sql.tmpl` and `test/rails/new-resource.test.ts`; `docs/framework.md` §6 (bullet retention catalog; "append-only"
+  `scripts/kit/templates/migration.sql.tmpl` and `test/rails/new-resource.test.ts`; `docs/framework.md` §6 (bullet retention catalog; "append-only"
   in the bullet audit log, `:215`, becomes "append-only, behalve verwijderen na de termijn") and `.claude/rules/database.md:43` (same).
 - **Part B:** `db/init/01-roles.sql`; `.env.example`; `db/test.env`; `compose.yaml`; `scripts/check-image.sh`; `src/core/api/env.ts`
-  (+ tests); `db/tests/functies.sql`, `db/tests/invarianten.sql`, `db/tests/rolattributen.sql`; `docs/framework.md` §6 (role list `:180`, timeouts `:184`,
+  (+ tests); `db/tests/functions.sql`, `db/tests/invariants.sql`, `db/tests/role_attributes.sql`; `docs/framework.md` §6 (role list `:180`, timeouts `:184`,
   "Systeemjobs krijgen een aparte rol" `:176`, runbook `:182`, function catalog `:210`). Not protected: `docs/operations/rollen.md` (new),
   a changelog fragment in `docs/template-changelog.d/` with a note for an update: add `JOBS_DATABASE_URL` to your own `.env.local` (an existing
   checkout does not start otherwise), and create role `app_jobs` locally or recreate the database volume.
@@ -433,7 +433,7 @@ Protected paths (framework §10; owner approval needed, label `gate-wijziging` w
   (`.dependency-cruiser.mjs`) for the new exports; the export list of `src/core/api/db` in `AGENTS.md` (section
   Layers), `docs/framework.md` (R-LAYER-06) and `.claude/rules/database.md`. Readiness does not change (OV-C4).
 - **Part D:** `src/core/api/auth/` (new `purge.ts`, `auth.ts`, `options.ts`), `src/core/shared/limits.ts` (`MAX_PURGE_BATCH`,
-  `MAX_PURGE_BATCHES_PER_ROUND`, `AUTH_RATE_LIMIT_WINDOW_SECONDS`, `AUTH_RATE_LIMIT_KEEP_SECONDS`), `db/tests/functies.sql` (`app.purge_expired(regclass, integer)` and
+  `MAX_PURGE_BATCHES_PER_ROUND`, `AUTH_RATE_LIMIT_WINDOW_SECONDS`, `AUTH_RATE_LIMIT_KEEP_SECONDS`), `db/tests/functions.sql` (`app.purge_expired(regclass, integer)` and
   `app.retention_targets()`, both `job`), new `db/tests/purge_expired.sql`.
 - **One stop deadline (AC-46 to AC-48, review 2026-12-01):** `src/core/api/http/serve.ts` (`onStopping` in `ServeOptions`, one
   deadline, comment on `shutdownTimeoutMs` and `onStopped`), `src/core/api/server/compose.ts` (`onStopping`, comment at the
@@ -523,7 +523,7 @@ of the choice. This decision gives no approval for the protected paths from "Als
   startup or after one interval? Recommendation: `JOBS_INTERVAL_SECONDS = 60` as the default per job (the mail job chooses its own
   value in the spec mail-outbox), first round directly after startup.
 - **OV-C2 — Lock namespace and job numbers.** Which fixed `int4` for `<namespace>`, and which range for core and app? Recommendation: one
-  constant in `src/core/api/jobs/`, numbers 1–99 for core and from 100 for the app (like ADR numbers, `feiten.mjs`).
+  constant in `src/core/api/jobs/`, numbers 1–99 for core and from 100 for the app (like ADR numbers, `facts.mjs`).
 - **OV-C3 — Shape of `withJob`.** ADR 0020 names `withJob(name, work)`. Proposal: `withJob({ name, key }, work)` with result
   `{ ran: false } | { ran: true, value }`, so that skipping is visible without an exception. Agreed?
 - **OV-D1 — Batch size.** ADR 0020 says "bijv. 1000". Recommendation: `MAX_PURGE_BATCH = 1000` and at most 100 batches per table per round, so that
@@ -539,13 +539,13 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | Evidence | Kind | Place | AC |
 |---|---|---|---|
 | table, grants, policy by name (`retention_definer_select: …`), rows, cutoff | pgTAP + `check-policies` | `db/tests/retention.sql` | AC-1 to AC-3, AC-5 |
-| invariant retention catalog, every rule with a deliberate error | pgTAP | `db/tests/invarianten.sql` | AC-4 |
-| `audit_log_definer_delete: …` (0 rows within the retention period, also as `app_migrator`), row trigger without FORCE in a rolled-back transaction, update/truncate closed, allowlists | pgTAP | `db/tests/audit_log.sql`, `db/tests/invarianten.sql` | AC-6, AC-7 |
+| invariant retention catalog, every rule with a deliberate error | pgTAP | `db/tests/invariants.sql` | AC-4 |
+| `audit_log_definer_delete: …` (0 rows within the retention period, also as `app_migrator`), row trigger without FORCE in a rolled-back transaction, update/truncate closed, allowlists | pgTAP | `db/tests/audit_log.sql`, `db/tests/invariants.sql` | AC-6, AC-7 |
 | `rate_limits_definer_delete_expired: …` | pgTAP | `db/tests/rate_limits.sql` | AC-8 |
 | `app.retention` equal to `limits.ts` | integration | `test/data-path/retention-limits.int.test.ts` | AC-9, AC-35, AC-41 |
 | generator creates row | unit | `test/rails/new-resource.test.ts` | AC-10 |
-| role attributes, rights, `better_auth` closed, forbidden rights, deliberate grant | pgTAP | `db/tests/app_jobs.sql`, `db/tests/invarianten.sql` | AC-11, AC-12 |
-| class `job` in the catalog, with deliberate errors | pgTAP | `db/tests/functies.sql` | AC-13, AC-42 |
+| role attributes, rights, `better_auth` closed, forbidden rights, deliberate grant | pgTAP | `db/tests/app_jobs.sql`, `db/tests/invariants.sql` | AC-11, AC-12 |
+| class `job` in the catalog, with deliberate errors | pgTAP | `db/tests/functions.sql` | AC-13, AC-42 |
 | `app_jobs` refused on client functions and tables | pgTAP | `db/tests/app_jobs.sql` | AC-14 |
 | env schema `JOBS_DATABASE_URL` and demo password | unit | `src/core/api/env-jobs.test.ts` | AC-15, AC-16 |
 | image stops without jobs connection, starts with its own Postgres | unit (docker stub) + CI job `image` | `test/scripts/check-image-inputs.test.ts`, `scripts/check-image.sh` | AC-17 |

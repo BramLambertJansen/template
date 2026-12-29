@@ -83,7 +83,7 @@ AppShell and print styles (component tests on classes, e2e on computed style):
   appears. With `page.emulateMedia({ media: 'print' })` and offline, the skip link, `aside`, the Topbar `header`, the notice
   and the toast container have computed `display: none`, and the width of `main` equals the width of `body` (margin 1 px).
   Back to `media: 'screen'` the Topbar is visible again. At 375 px the same print check applies.
-  Test: `e2e/offline-en-print.spec.ts`
+  Test: `e2e/offline-and-print.spec.ts`
 - **offline-en-print/AC-15** — `OfflineNotice` can be imported from `src/web/ui/index.ts` and is in `example-targets.ts` in
   the example target `example-layout`. Test: `src/web/ui/offline-notice-index.test.ts`
 
@@ -137,15 +137,15 @@ Tests (new; do not change or skip existing tests):
 - `src/core/web/ui/offline-notice-sync.test.tsx` (regression for AC-3/AC-4: read `navigator.onLine` again after attaching
   the listeners)
 - `src/core/web/ui/app-shell-print.test.tsx` (AC-10 to AC-13)
-- `e2e/offline-en-print.spec.ts` (AC-14)
+- `e2e/offline-and-print.spec.ts` (AC-14)
 - `src/web/ui/offline-notice-index.test.ts` (AC-15)
 
-Outside the ACs, as evidence in the PR: `pnpm check:catalogus` green, existing tests (including `app-shell.test.tsx`,
+Outside the ACs, as evidence in the PR: `pnpm check:catalog` green, existing tests (including `app-shell.test.tsx`,
 `toast.test.tsx`) unchanged and green, no new dependency, token or stylesheet change.
 
 User doc: `docs/offline-en-print.md` (what the notice does, where you place it yourself, how printing works, ACs to tests).
 
-Checks: `pnpm check:catalogus`, `check-docs` (AC traceability after `gebouwd`), `pnpm ui:check` (375/1280, axe light and
+Checks: `pnpm check:catalog`, `check-docs` (AC traceability after `gebouwd`), `pnpm ui:check` (375/1280, axe light and
 dark), lint/typecheck/format. Not affected: `check:migrations`, `check:secdef`, `test:db`/policies,
 `test/security/resources.ts`, permission tests (no resource, route or permission).
 

@@ -2,7 +2,7 @@
 // with a stub context, because only the form counts.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
 
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));

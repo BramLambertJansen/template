@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { catalogueErrors, components } from '../../scripts/kit/catalogus.mjs';
+import { catalogueErrors, components } from '../../scripts/kit/catalog.mjs';
 
 function fixture(component: string, page: string, barrel = '') {
   const root = mkdtempSync(path.join(tmpdir(), 'catalogus-coverage-'));

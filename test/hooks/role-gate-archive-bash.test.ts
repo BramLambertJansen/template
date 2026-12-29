@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // PR 6a: the role gate refuses every Bash write or delete action on an archive path (docs/adr/archief/), for every
 // role, also the main session (framework §10, R-CI-06, AC-2). Only exception: `git mv` of an ADR to archief/ with the

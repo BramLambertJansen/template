@@ -6,12 +6,12 @@
 // a worktree, and `--config.confirm-modules-purge=false` goes along so that pnpm replaces an existing node_modules without a
 // TTY question. An existing node_modules directory (also empty or half) is simply completed:
 // a frozen install is idempotent. The installation itself (base directory, environment, starting pnpm, notice) runs via
-// pnpm-installeer.mjs in mode `werkmap` (spec pnpm-sandbox-installatie). Without dependencies, so that it runs on a bare Node
+// pnpm-install.mjs in mode `werkmap` (spec pnpm-sandbox-installatie). Without dependencies, so that it runs on a bare Node
 // (like toolchain.mjs).
 import { lstatSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { install, envWithout, pnpmInstallCommand } from './pnpm-installeer.mjs';
+import { install, envWithout, pnpmInstallCommand } from './pnpm-install.mjs';
 
 // Files that decide what pnpm installs and runs (lockfile, manifest, workspace, registry and hook configuration).
 const MANAGED = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
@@ -48,7 +48,7 @@ export function worktreeInstallDecision({ worktree, nodeModules, changed, cloud 
 
 /**
  * The pnpm command of mode `werkmap` with all writable directories under `tmp`; a pass-through to the pure core in
- * pnpm-installeer.mjs (spec pnpm-sandbox-installatie), which names the measurements behind each directory.
+ * pnpm-install.mjs (spec pnpm-sandbox-installatie), which names the measurements behind each directory.
  * @param {string} tmp
  * @param {boolean} [cloud] cloud session
  */

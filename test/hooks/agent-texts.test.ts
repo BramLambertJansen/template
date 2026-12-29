@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec agents-leveren (point 1a, built in #850): the agent texts say what the hooks and skills actually do, and refer
 // to one source instead of a copy.

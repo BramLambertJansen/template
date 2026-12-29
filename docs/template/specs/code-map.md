@@ -13,8 +13,8 @@ files at every call, so there is nothing to keep up to date (ticket
 
 ## Roles and who sees what
 
-- Template: `node scripts/kit/feiten.mjs where <word...>`. The role gate already lets the reviewer run it with free words and
-  `--alle`, `--all` or `--json` (`rails/hooks/lib/rolhek.mjs:1537`); gate and settings do not change.
+- Template: `node scripts/kit/facts.mjs where <word...>`. The role gate already lets the reviewer run it with free words and
+  `--alle`, `--all` or `--json` (`rails/hooks/lib/role-gate.mjs:1537`); gate and settings do not change.
 - App: `node scripts/kit/code-map.mjs <word...>`. The starter's guard keeps the reviewer on a read list without `node`; that
   stays, the reviewer there uses Grep.
 
@@ -32,14 +32,14 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/tokens.mjs` — a shipping script with exported functions and a small CLI at the bottom, on which `scripts/kit/feiten.mjs` is a view
+- `scripts/tokens.mjs` — a shipping script with exported functions and a small CLI at the bottom, on which `scripts/kit/facts.mjs` is a view
 - `test/scripts/tokens-module.test.ts` — the test that both entries give the same answer
-- `scripts/kit/feiten.mjs` — the subcommands for a path and a chapter: a subcommand whose next words stay literal, output written before the exit
+- `scripts/kit/facts.mjs` — the subcommands for a path and a chapter: a subcommand whose next words stay literal, output written before the exit
 
 ## Reuse and UX
 
 **Module.** `scripts/kit/code-map.mjs` imports `node:` modules, `./postgres-tokens.mjs` (already ships) and, only for
-a search, `typescript` through a dynamic import. The limits are exported constants. `feiten.mjs` calls its functions.
+a search, `typescript` through a dynamic import. The limits are exported constants. `facts.mjs` calls its functions.
 
 **Files.** `git ls-files -co --exclude-standard -z` from the root of the repo around the working directory, without duplicates.
 A listed file that is gone is skipped. Every file counts by path; text is read only of `.ts`, `.tsx`, `.mjs`, `.js`, `.md` and
@@ -99,7 +99,7 @@ shared (2)
 Limits: 6 files per group, 4 names (each cut at 80 characters) and 2 users per file, 6144 bytes for the whole answer. Above the bytes the last line of the
 group with the most lines goes (on a tie the later group) until it fits; the count line counts it. A group without lines left keeps its
 header and count line. `--all` lifts every limit.
-The count line names `--alle` when the call came through `feiten.mjs`. Words repeated in a message are cut at 80 characters.
+The count line names `--alle` when the call came through `facts.mjs`. Words repeated in a message are cut at 80 characters.
 
 **Without a word:** the areas. An app area is the name of a folder in `src/web/features` or of a file or folder in
 `src/shared/contracts`, `src/api/{routes,domain,jobs,integrations}`; a core area is a folder in `src/core/{api,web}`. Tests,
@@ -111,7 +111,7 @@ smallest areas go, from both lines together, on a tie the last by name, with `�
 **`--json`:** `{ "where": { words, step, read, parsed, groups } }`, or `{ "where": { read, parsed, areas } }` without a word. `read` and `parsed`
 are numbers of files. The limits per group and file apply unless `--all`; the byte limit is for text only.
 
-**In `feiten.mjs`:** `where` is an English-only first word, without a pair in `rails/hooks/lib/bilingual.mjs`. It comes after the
+**In `facts.mjs`:** `where` is an English-only first word, without a pair in `rails/hooks/lib/bilingual.mjs`. It comes after the
 toolchain check, refuses an unknown option like the standalone script (usage line, exit 2), is not in `VOLGORDE` and is no section, so the output without a section stays as it is.
 
 **Instructions, verbatim.** (Of the two starter agents the pointer now stands in their section `## In this repository`, in other words: spec shared-agents.) Each is one clause; the edits stay this small because PR #1669 changes the same files.
@@ -138,8 +138,8 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 - **code-map/AC-11** — Given a copy of the script and `postgres-tokens.mjs` in a directory without `node_modules`, when a word is asked, then stderr is `✗ typescript is missing: run scripts/bootstrap.sh`, without a stack trace, and the exit code is 1; without a word the areas appear. Test: `test/scripts/code-map.test.ts`
 - **code-map/AC-12** — Given a tracked file that cannot be read as text (a directory in its place, so that it also holds for root), a tracked symlink to a file outside the repo and a snapshot that `lexPostgres` cannot read, then the other files are answered as usual, the symlink is not followed, the first two count at most by path, and stderr names the snapshot with the line where reading stopped. Test: `test/scripts/code-map.test.ts`
 - **code-map/AC-13** — Given this repo, then every export that the TypeScript program sees in a file under `src/` (except `*.gen.ts`, and names that arrive through `export *`, which count in their own file) is a name of that file, and every contract in `src/shared/contracts/index.ts` is found by method, path and permission. Test: `test/scripts/code-map-repo.test.ts`
-- **code-map/AC-14** — Given this repo, then `feiten.mjs where files --json` equals the output of the standalone script; `where phase` and `where path` search for that word; `where` alone gives the areas; `--alle` and `--all` give the same; `feiten.mjs` without a section has no part `where`, and `feiten.mjs specs where` ends with exit 2 as an unknown section. Test: `test/scripts/code-map-repo.test.ts`
-- **code-map/AC-15** — Given the four instruction files, then each names the command once, `AGENTS.md` is at most 9216 bytes and 100 lines (`scripts/kit/leesbudget.mjs:25`), and `feitenAanroepen` (`scripts/kit/leespad-feiten.mjs:51`) gives the same sections for `AGENTS.md` as before: `gates specs fase`. Test: `test/scripts/code-map-repo.test.ts`
+- **code-map/AC-14** — Given this repo, then `facts.mjs where files --json` equals the output of the standalone script; `where phase` and `where path` search for that word; `where` alone gives the areas; `--alle` and `--all` give the same; `facts.mjs` without a section has no part `where`, and `facts.mjs specs where` ends with exit 2 as an unknown section. Test: `test/scripts/code-map-repo.test.ts`
+- **code-map/AC-15** — Given the four instruction files, then each names the command once, `AGENTS.md` is at most 9216 bytes and 100 lines (`scripts/kit/reading-budget.mjs:25`), and `feitenAanroepen` (`scripts/kit/reading-path-facts.mjs:51`) gives the same sections for `AGENTS.md` as before: `gates specs fase`. Test: `test/scripts/code-map-repo.test.ts`
 - **code-map/AC-16** — Given `.kit/starter.json`, then `files` holds `scripts/kit/code-map.mjs` and `test/scripts/code-map.test.ts`, and not `test/scripts/code-map-repo.test.ts`; the existing manifest test proves that the first two reach no factory code. Test: `test/scripts/code-map-repo.test.ts`
 
 ## Edge cases
@@ -147,8 +147,8 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Not in a git repo | `✗ not a git repository` on stderr | exit 1 |
-| Unknown option, also through `feiten.mjs where` | usage line on stderr | exit 2 |
-| Broken toolchain in the template | the existing message of `feiten.mjs` | exit 1 |
+| Unknown option, also through `facts.mjs where` | usage line on stderr | exit 2 |
+| Broken toolchain in the template | the existing message of `facts.mjs` | exit 1 |
 | A word without a letter or digit (`"--"`, `"/"`) | as nothing found (AC-5) | exit 1 |
 | `"file upload"` as one argument | two words | exit 0 |
 | A word in nearly every file (`id`) | nearly every file is parsed, about 1.3 s on 1677 files; the answer stays within its limits | exit 0 |
@@ -159,7 +159,7 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 ## Also affects
 
 - `.kit/starter.json`: two entries in `files`; `classes` already covers them (`scripts/**`, `test/scripts/**`).
-- The header comment of `scripts/kit/feiten.mjs` and the paragraph at `docs/operations/measurements.md`: one line on `where`.
+- The header comment of `scripts/kit/facts.mjs` and the paragraph at `docs/operations/measurements.md`: one line on `where`.
 - A fragment in `docs/template-changelog.d/` (`soort: toegevoegd`).
 - Checks: `pnpm lint`, `pnpm typecheck`, `pnpm ratchet` (budget, docs), `test/scripts/starter-manifest.test.ts`. No migration, permission,
   policy or `test/security/resources.ts`. No skill gets other `allowed-tools`, and the role gate refuses nothing new.

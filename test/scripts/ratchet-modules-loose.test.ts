@@ -54,7 +54,7 @@ describe('importing by the ratchet', () => {
     ['depcruise', ['dependencyViolations']],
     ['onderdrukkingen', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
     // CHANGED (gate-basis/AC-5): `acToetsMeldingen` is withdrawn (no "let op" lines without a base); new: the module
-    // basis.mjs.
+    // base.mjs.
     ['ac-toets', ['acItems', 'validCheck', 'acChecksFromGit']],
     ['basis', ['comparisonBase']],
     // CHANGED (english-conversion-tools/AC-1, AC-2): the spec adds this module to the list.

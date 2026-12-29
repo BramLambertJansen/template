@@ -168,7 +168,7 @@ describe('plan', () => {
   });
 
   // Spec achtergrondtaken, jobs/AC-10 (OV-A5): every new table gets a row in the retention catalogue, otherwise the
-  // invariant "bewaarcatalogus" (db/tests/invarianten.sql) fails. This test proves the shape of the row; that it passes
+  // invariant "bewaarcatalogus" (db/tests/invariants.sql) fails. This test proves the shape of the row; that it passes
   // the invariant is proven only by a migration of a real resource in pnpm test:db, and by the lane test (lane.test.ts)
   // that the lane lets it through.
   test('the generated migration registers the table in app.retention (jobs/AC-10)', async () => {

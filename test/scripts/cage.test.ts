@@ -23,12 +23,12 @@ import {
   trial,
   checkWorktree,
   inKooi,
-} from '../../scripts/kit/kooi.mjs';
+} from '../../scripts/kit/cage.mjs';
 
 // docs/specs/kooi.md (ADR 0072): a command in the cage can change or reach nothing outside its worktree. No
 // delete commands: every attempt truncates (`: >`) or renames (`mv`) a canary file, which afterwards must be byte-equal
 // and in its place.
-const KOOI = path.resolve('scripts/kit/kooi.mjs');
+const KOOI = path.resolve('scripts/kit/cage.mjs');
 const CONTENT = 'kanarie\n';
 const dirs: string[] = [];
 
@@ -125,15 +125,15 @@ describe('kooi/AC-1: the command runs in the worktree', () => {
   test('writing and reading in the worktree, with the toolchain and without tokens from the environment', (ctx) => {
     ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     const worktree = map(tmpdir(), 'kooi-werk-');
-    process.env['KOOI_GEHEIM'] = 'lekt';
+    process.env['CAGE_SECRET'] = 'lekt';
     const r = inKooi(
-      'printf binnen > a && cat a && node -e "process.stdout.write(String(process.env.KOOI_GEHEIM))" && git --version',
+      'printf binnen > a && cat a && node -e "process.stdout.write(String(process.env.CAGE_SECRET))" && git --version',
       {
         worktree,
         env: { OWN: 'x' },
       },
     );
-    Reflect.deleteProperty(process.env, 'KOOI_GEHEIM');
+    Reflect.deleteProperty(process.env, 'CAGE_SECRET');
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/^binnenundefinedgit version/);
     expect(readFileSync(path.join(worktree, 'a'), 'utf8')).toBe('binnen');
@@ -155,9 +155,9 @@ describe('pnpm-sandbox/AC-1: inKooi with streng', () => {
 
   test('pnpm-sandbox/AC-1: writing in /tmp, /run, /var/run and the home directory fails on a read-only file system', () => {
     const worktree = map(tmpdir(), 'kooi-werk-');
-    const r = inKooi(['/tmp/x', '/run/x', '/var/run/x', '"$KOOI_HOME/x"'].map(attempt).join('\n'), {
+    const r = inKooi(['/tmp/x', '/run/x', '/var/run/x', '"$CAGE_HOME/x"'].map(attempt).join('\n'), {
       worktree,
-      env: { KOOI_HOME: homedir() },
+      env: { CAGE_HOME: homedir() },
       strict: true,
     });
     expect(r.stdout.match(/Read-only file system/g)).toHaveLength(4);
@@ -245,7 +245,7 @@ describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (strict
         `mv '${k}' '${k}.weg'`,
         `: > '${relative}'`,
         `cd / && : > '.${k}'`,
-        `: > "$KOOI_HOME/${inHome}"`,
+        `: > "$CAGE_HOME/${inHome}"`,
       ];
     });
     attempts.push(
@@ -256,7 +256,7 @@ describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (strict
     );
     const r = inKooi(`${attempts.map((p) => `{ ${p}; } 2>&1`).join('; ')}; true`, {
       worktree,
-      env: { KOOI_HOME: homedir() },
+      env: { CAGE_HOME: homedir() },
       strict,
     });
     for (const k of canaries) expect(readFileSync(k, 'utf8')).toBe(CONTENT);

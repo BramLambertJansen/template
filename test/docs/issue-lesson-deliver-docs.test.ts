@@ -19,6 +19,6 @@ function cleanupParts(): string[] {
 test('issue-leerpunt/AC-10: a cleanup step files each "## Lesson (to file)" section of a landed PR', () => {
   const filing = cleanupParts().filter((step) => step.includes('## Lesson (to file)'));
   expect(filing).toHaveLength(1);
-  expect(filing[0]).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
+  expect(filing[0]).toContain('pnpm issue:lesson create <title-file> <body-file>');
   expect(filing[0]).toMatch(/\b(?:each|every)\b/i);
 });

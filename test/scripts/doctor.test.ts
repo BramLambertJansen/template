@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { doctorShort } from '../../rails/hooks/lib/werkstraat.mjs';
+import { doctorShort } from '../../rails/hooks/lib/workflow.mjs';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];

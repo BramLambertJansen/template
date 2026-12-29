@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import type { loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import type { loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { object, textList } from './path-table-kit.ts';
 
@@ -15,33 +15,33 @@ async function exportOf(load: () => Promise<object>, module: string, name: strin
   return found;
 }
 
-/** `combined(ruw, app)` from rails/hooks/lib/padtabel.mjs; throws what the function throws. */
+/** `combined(ruw, app)` from rails/hooks/lib/path-table.mjs; throws what the function throws. */
 export async function loadCombined(): Promise<(raw: unknown, app: unknown) => Record<string, unknown>> {
   const fn = await exportOf(
-    () => import('../../rails/hooks/lib/padtabel.mjs'),
-    'rails/hooks/lib/padtabel.mjs',
+    () => import('../../rails/hooks/lib/path-table.mjs'),
+    'rails/hooks/lib/path-table.mjs',
     'combined',
   );
   return (raw, app) => object(fn(raw, app));
 }
 
-/** `appGlobs(app)` from rails/hooks/lib/padtabel.mjs. */
+/** `appGlobs(app)` from rails/hooks/lib/path-table.mjs. */
 export async function loadAppGlobs(): Promise<(app: unknown) => string[]> {
   const fn = await exportOf(
-    () => import('../../rails/hooks/lib/padtabel.mjs'),
-    'rails/hooks/lib/padtabel.mjs',
+    () => import('../../rails/hooks/lib/path-table.mjs'),
+    'rails/hooks/lib/path-table.mjs',
     'appGlobs',
   );
   return (app) => textList(fn(app));
 }
 
-/** `loadConfig(tekst, appText)` from rails/hooks/lib/rolhek.mjs: the existing function with the new second parameter. */
+/** `loadConfig(tekst, appText)` from rails/hooks/lib/role-gate.mjs: the existing function with the new second parameter. */
 export async function loadLoadConfig(): Promise<
   (text: string, appText?: string | null) => ReturnType<typeof loadConfig>
 > {
   const fn = await exportOf(
-    () => import('../../rails/hooks/lib/rolhek.mjs'),
-    'rails/hooks/lib/rolhek.mjs',
+    () => import('../../rails/hooks/lib/role-gate.mjs'),
+    'rails/hooks/lib/role-gate.mjs',
     'loadConfig',
   );
   return (text, appText) =>
@@ -53,11 +53,11 @@ export async function loadLoadConfig(): Promise<
 
 export type Optional = string | { absent: true };
 
-/** `trustedTextOptional(root, sha, pad)` from rails/hooks/lib/objecten.mjs; throws what the function throws. */
+/** `trustedTextOptional(root, sha, pad)` from rails/hooks/lib/objects.mjs; throws what the function throws. */
 export async function loadTrustedTextOptional(): Promise<(root: string, sha: string, path: string) => Optional> {
   const fn = await exportOf(
-    () => import('../../rails/hooks/lib/objecten.mjs'),
-    'rails/hooks/lib/objecten.mjs',
+    () => import('../../rails/hooks/lib/objects.mjs'),
+    'rails/hooks/lib/objects.mjs',
     'trustedTextOptional',
   );
   return (root, sha, path) => optional(fn(root, sha, path));

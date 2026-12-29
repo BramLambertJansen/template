@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { postEdit } from '../../rails/hooks/lib/werkstraat.mjs';
+import { postEdit } from '../../rails/hooks/lib/workflow.mjs';
 
 // Lessons #1079/#1047: an edited migration names, next to `pnpm db:generate`, the route without docker as well
 // (`pnpm db:generate --van-pr <nr>`, docs/operations/agent-doorloop.md "Migratie in de cloud"), so a cloud session

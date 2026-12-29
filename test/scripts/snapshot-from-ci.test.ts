@@ -10,7 +10,7 @@ import {
   fetchSnapshot,
   writeSnapshot,
   snapshotBlocks,
-} from '../../scripts/kit/snapshot-van-ci.mjs';
+} from '../../scripts/kit/snapshot-from-ci.mjs';
 
 // Lessons #1079 and #1047: a cloud session has no docker and cannot generate db/schema.snapshot.sql and
 // src/api/db/schema.ts. `pnpm db:generate --van-pr <nr>` fetches them from the job log of the red check:snapshot, where

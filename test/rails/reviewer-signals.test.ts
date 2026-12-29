@@ -85,7 +85,7 @@ describe('reviewer-signals/AC-5 the manual evasion list is gone', () => {
       recognizes: [
         'Spot as a skip yourself: x',
         '- `testChangeRisk` (#424)',
-        'rails/hooks/lib/testvoorwaarde.mjs',
+        'rails/hooks/lib/test-condition.mjs',
         '`test.extend` alias',
         'loop, net equal count',
         'lesson #424',
@@ -99,7 +99,7 @@ describe('reviewer-signals/AC-6 agent-doorloop says the reviewer answers every n
   test('reviewer-signals/AC-6: the review package paragraph names the two answers and drops the old sentence', () => {
     const paragraph = walkthrough
       .split('\n\n')
-      .find((block) => block.includes('node scripts/kit/reviewpakket.mjs') && block.includes('--sinds'))
+      .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--sinds'))
       ?.replace(/\s+/g, ' ');
     expect(paragraph).toBeDefined();
     expect(paragraph).toContain('answers every non-zero line');
@@ -113,7 +113,7 @@ describe('reviewer-signals/AC-7 reviewer.md dropped the enforced and duplicated 
   test('reviewer-signals/AC-7: no REVIEWER_COMMANDS, normen-vervallen.md or style: lint', () => {
     expectAbsent(reviewer, /REVIEWER_COMMANDS|normen-vervallen\.md|style: lint/, {
       recognizes: [
-        '(`REVIEWER_COMMANDS`, `REVIEWER_READS` in `rails/hooks/lib/rolhek.mjs`)',
+        '(`REVIEWER_COMMANDS`, `REVIEWER_READS` in `rails/hooks/lib/role-gate.mjs`)',
         'for `normen-vervallen.md` or English headings also Docs',
         'the tests; style: lint.',
       ],

@@ -94,7 +94,7 @@ function pnpmPin(root) {
 }
 
 /**
- * Limit for `pnpm --version`. At rest ~2 s; under a full test suite with many parallel feiten.mjs processes the
+ * Limit for `pnpm --version`. At rest ~2 s; under a full test suite with many parallel facts.mjs processes the
  * old limit of 5 s ran out and the preflight wrongly reported a missing pnpm. A missing or failing pnpm
  * still fails at once; only a hanging pnpm waits out the limit.
  */
@@ -147,7 +147,7 @@ function isWorktree(root) {
 /**
  * @param {string} root
  * @param {{ pnpmTimeoutMs?: number, cloud?: boolean }} [options] `pnpmTimeoutMs`: only for tests; default PNPM_TIMEOUT_MS.
- *   `cloud`: the entry point passes it (feiten.mjs from `CLAUDE_CODE_REMOTE`); picks the cloud cause.
+ *   `cloud`: the entry point passes it (facts.mjs from `CLAUDE_CODE_REMOTE`); picks the cloud cause.
  */
 export function toolchainProblemIn(root, { pnpmTimeoutMs = PNPM_TIMEOUT_MS, cloud = false } = {}) {
   const worktree = isWorktree(root);

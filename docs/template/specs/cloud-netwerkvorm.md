@@ -30,7 +30,7 @@ reproduction, the same day.
 | F3 | The platform instruction of a cloud session prescribes `git push -u origin <branch>`. That does not fit the pattern `git push origin HEAD`. |
 | F4 | `.claude/settings.json` is unchanged since `1327bcf`/`4e87ba1`: the list has not been overwritten. |
 | F5 | `sandbox.excludedCommands` (`.claude/settings.json:137-148`) contains `pnpm pr:merge *`, `pnpm pr:resolve *`, `pnpm test:db *`, `pnpm ui:check *`, `pnpm gate:slow *`, `pnpm db:generate *`, `pnpm check:snapshot *`, `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *`. |
-| F6 | `decideMcp` (`rails/hooks/lib/rolhek.mjs:341`) already asks the main session for approval for every `mcp__` tool outside `mcpLezen`, and refuses it for a subagent. `mcpLezen` is `[]`. |
+| F6 | `decideMcp` (`rails/hooks/lib/role-gate.mjs:341`) already asks the main session for approval for every `mcp__` tool outside `mcpLezen`, and refuses it for a subagent. `mcpLezen` is `[]`. |
 | F7 | A Bash command in this cloud session sees `CLAUDE_CODE_REMOTE=true` and `CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE=cloud_default`. |
 | F8 | (d) The start message of a new cloud session after the merge shows ``Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, elk als los commando.`` So the hook process sees `CLAUDE_CODE_REMOTE=true`. |
 | F9 | (a) `git commit -F <bestand> 2>&1 \| tail -2` is refused before it runs: `rolhek: Netwerkvorm: draai dit als los commando in de vorm git commit -F <bestand>; buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")`. `git log --oneline -1` shows no new commit afterwards. |
@@ -69,7 +69,7 @@ string `"false"`, which a session with the old schema probably sends for another
 ## Design
 
 1. **One source.** The rule reads the patterns from `sandbox.excludedCommands` in `.claude/settings.json`, from the same
-   trusted base as `.claude/gates.json` (`rails/hooks/lib/rolhek-context.mjs`, `configuratie`). Within a hook the
+   trusted base as `.claude/gates.json` (`rails/hooks/lib/role-gate-context.mjs`, `configuratie`). Within a hook the
    file comes from the anchor. If it is missing there, the list is empty and the rule touches nothing (OV-8): the rule helps, the
    sandbox stays the boundary. If it is there but not valid JSON, the role gate fails closed, as with `gates.json`.
    Outside a hook the trusted base applies, with fallback to the worktree. `decide` stays pure: the patterns come as a list in
@@ -85,7 +85,7 @@ string `"false"`, which a session with the old schema probably sends for another
    - assignments, path wrappers and the program path do not count (`programName`: `/usr/bin/git` counts as `git`);
    - for `git` the subcommand from `gitSubcommand` counts (after `-C`, `-c` and other git options);
    - for `pnpm` the first word that is not an option or option value counts, after an optional `run`. Options with a value are
-     `-C`/`--dir`, `-F`/`--filter`, `--workspace` and the existing set `PNPM_OPTIONS_WITH_VALUE` in `rails/hooks/lib/rolhek.mjs`
+     `-C`/`--dir`, `-F`/`--filter`, `--workspace` and the existing set `PNPM_OPTIONS_WITH_VALUE` in `rails/hooks/lib/role-gate.mjs`
      (among others `--reporter` and `--loglevel`), also in the form `--dir=x`. An unknown option counts without a value.
      So `pnpm run test:db`, `pnpm -C x test:db` and `pnpm --filter x test:db` hit the prefix `pnpm test:db`.
 
@@ -135,7 +135,7 @@ string `"false"`, which a session with the old schema probably sends for another
    says so. In the cloud (`CLAUDE_CODE_REMOTE=true`) the skill skips the DELETE (F13, F14; OV-13): the repo setting
    `delete_branch_on_merge` cleans up the branch at the merge (F15). The skill checks with `git ls-remote --heads origin <headRefName>`
    whether it is still there; if so, the final message names it and the owner deletes it on GitHub.
-6. **Start message.** `sessionStart` (`rails/hooks/lib/werkstraat.mjs`) shows one line if the environment of the hook
+6. **Start message.** `sessionStart` (`rails/hooks/lib/workflow.mjs`) shows one line if the environment of the hook
    has `CLAUDE_CODE_REMOTE=true`:
    `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`pnpm pr:create <title-file> <body-file>\`, each as a separate command. All GitHub forms: docs/operations/recepten.md.` (revised: spec github-route)
    Without that variable, or with another value, the line is not there (OV-3). The function gets the environment via `deps`,
@@ -165,12 +165,12 @@ string `"false"`, which a session with the old schema probably sends for another
 9. **Following a PR** (ADR 0125, OV-14). For the main session `decideMcp` answers exactly
    `mcp__claude-code-remote__subscribe_pr_activity` and `mcp__claude-code-remote__unsubscribe_pr_activity` with
    `decision.allow`, so that the hook gives `permissionDecision: allow` and no permission rule asks after it. The two names are a
-   constant in `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`, which applies to every role. A subagent and every other
+   constant in `rails/hooks/lib/role-gate.mjs`, not in `mcpLezen`, which applies to every role. A subagent and every other
    name keep the outcome they had, except the two names of point 10.
 
 10. **Own check-in** (ADR 0125, OV-15, F17). For the main session `decideMcp` also decides on exactly
     `mcp__claude-code-remote__send_later` and `mcp__claude-code-remote__delete_trigger`. The names are constants in
-    `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`; `decideMcp` gets the tool input for this.
+    `rails/hooks/lib/role-gate.mjs`, not in `mcpLezen`; `decideMcp` gets the tool input for this.
 
     | Call by the main session | Outcome |
     |---|---|
@@ -212,8 +212,8 @@ n/a — no external service of the app; the `gh api` call to clean up a remote b
 
 ## Copy the shape of
 
-- `rails/hooks/lib/rolhek.mjs` — `decideKitScript`: exactly this form, otherwise a refusal with the form in the reason
-- `rails/hooks/lib/rolhek-context.mjs` — `configuratie`: trusted base, failing closed in a hook
+- `rails/hooks/lib/role-gate.mjs` — `decideKitScript`: exactly this form, otherwise a refusal with the form in the reason
+- `rails/hooks/lib/role-gate-context.mjs` — `configuratie`: trusted base, failing closed in a hook
 - `test/hooks/role-gate-pr-merge.test.ts` — payloads per role against `decide`, the reason tested literally
 
 ## Reuse and UX
@@ -341,7 +341,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 
 ## Also affects
 
-- `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-context.mjs`, `rails/hooks/lib/werkstraat.mjs` and
+- `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/role-gate-context.mjs`, `rails/hooks/lib/workflow.mjs` and
   `rails/hooks/werkstraat.mjs`: protected paths; they only apply after the merge on `main` (the stub loads main).
 - **Critical work:** `rails/hooks/**` is on `besluit-pr` (`.claude/gates.json`). Therefore a separate tester writes the
   AC tests, the developer builds, a separate review follows, and the owner approves and merges the PR (R-WORK-05, R-WORK-07).
@@ -375,7 +375,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38. The
   fixtures `strings/v.json`, `docs/deel-d/base.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
   `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
-- Point 10, string form (F19, F20): `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-uitvoer.mjs`, `test/hooks/role-gate-output.test.ts`,
+- Point 10, string form (F19, F20): `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/role-gate-output.mjs`, `test/hooks/role-gate-output.test.ts`,
   the changelog fragment and ticket 38. **Changed test expectation** (R-TEST-02, reason in the PR: F19, F20): in
   `test/hooks/role-gate-follow-pr.test.ts` the string `"true"` moves from the `ask` rows of AC-24 to AC-27, and
   `test/hooks/role-gate-output.test.ts` accepts `updatedInput` next to an `allow`. Spec `rolhek-dicht-bij-storing` AC-4 names that field.

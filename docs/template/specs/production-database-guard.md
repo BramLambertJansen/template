@@ -63,7 +63,7 @@ the compose service `postgres` are not on the list: no script connects to them.
 | `scripts/auth-schema.mjs` | none | not guarded: its `pg.Pool` never connects |
 | `scripts/doctor.sh` | reads ports from `.env.local` | not guarded: compares numbers, never connects |
 | `scripts/check-image.sh` | sets its own | not guarded: `db.invalid` or its own container |
-| `scripts/kit/nieuwe-app.mjs` | `.env.example` | not guarded: `psql` connects, but only to the host in the committed `.env.example`, never `.env.local` |
+| `scripts/kit/new-app.mjs` | `.env.example` | not guarded: `psql` connects, but only to the host in the committed `.env.example`, never `.env.local` |
 
 `scripts/runner.sh`, `scripts/db-generate.sh`, `scripts/check-snapshot.sh` and the copies in `starter/scripts/` name no
 URL and connect only inside `test-net`, which has no route out (`compose.yaml`). `scripts/kit/new-resource.mjs` uses no

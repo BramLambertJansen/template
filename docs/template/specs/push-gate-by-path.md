@@ -69,7 +69,7 @@ A path that starts with `-` gets `./` in front, so Vitest never reads a file nam
 4. `src/web/features/design-system/toolbox.test.tsx`, when a changed path is under `src/core/web/ui/` or `src/web/ui/` and is no
    test. A new component that nothing imports yet is invisible to the import graph.
 
-5. **No stale component list.** `catalogusIndex` (`scripts/kit/catalogus-index.ts`) fills `src/web/ui/component-metadata.ts`
+5. **No stale component list.** `catalogusIndex` (`scripts/kit/catalog-index.ts`) fills `src/web/ui/component-metadata.ts`
    from other files, while Vitest's module cache keys on that module's own text. The plugin gets a `configureVitest` hook
    that calls `defineCacheKeyGenerator` and returns `false` for that one module. Vite itself ignores the hook, so the app
    build stays as it is.
@@ -142,7 +142,7 @@ Searched: `gate-push`, `gate:push`, `vitest --changed`, `catalogusIndex`.
 - `docs/operations/agent-doorloop.md` ("Pre-push starts `pnpm gate:push`"), `docs/operations/testuitvoering.md` ("In CI: the suite in
   shards") and the header comment of `gate-push.mjs`: name the by-path tests; the header no longer names `--changed`.
 - `docs/template-changelog.d/claude-project-thread-nwse42.md` (new), or the next free suffix; `claude-gate-push.md` stays as it is.
-- `.kit/starter.json`: no change expected. `catalogus-index.ts` is already in it; `gate-push.mjs` is not, so `push-by-path.mjs`
+- `.kit/starter.json`: no change expected. `catalog-index.ts` is already in it; `gate-push.mjs` is not, so `push-by-path.mjs`
   is not either. Tickets 74 and 85 may land first: take `main` as it is, the rules read the lists at push time.
 - `.kit/parser-keywords.json` holds a pattern of the steering list by its text: add the new module as its own pattern.
 - Ticket 76 (checkboxes and status) and its row in the README of the tickets; ticket 25 gets a line: rules 2 and 3 go when the

@@ -13,17 +13,17 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { pnpmInstallCommand, stdioFor } from '../../scripts/kit/pnpm-installeer.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
+import { pnpmInstallCommand, stdioFor } from '../../scripts/kit/pnpm-install.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { vermogen } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec pnpm-sandbox-installatie: one install path for pnpm (scripts/kit/pnpm-installeer.mjs), tested in the strict
+// Spec pnpm-sandbox-installatie: one install path for pnpm (scripts/kit/pnpm-install.mjs), tested in the strict
 // cage. AC-1 is in test/scripts/cage.test.ts. The cage tests (AC-2, AC-3) are skipped without a working bubblewrap; in
 // CI skipping is red (ADR 0088).
 const REPO = path.resolve(import.meta.dirname, '../..');
-const CLI = path.join(REPO, 'scripts/kit/pnpm-installeer.mjs');
+const CLI = path.join(REPO, 'scripts/kit/pnpm-install.mjs');
 const LOCK_TIMEOUT = 120_000;
 const dirs: string[] = [];
 
@@ -117,7 +117,7 @@ function scriptFiles(): string[] {
     .sort();
 }
 
-describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-installeer.mjs starts a pnpm install', () => {
+describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-install.mjs starts a pnpm install', () => {
   test('pnpm-sandbox/AC-5: the rule recognizes the calls from the spec', () => {
     const recognized: [string, string][] = [
       ['a.sh', 'mise exec -- pnpm install --frozen-lockfile'],
@@ -148,10 +148,10 @@ describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-installeer.mjs starts a pnpm 
     expect(permitted.filter(([file, text]) => startPnpmInstall(file, text))).toStrictEqual([]);
   });
 
-  test('pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit', () => {
+  test('pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-install.mjs is the only hit', () => {
     const hits = scriptFiles().filter((p) => startPnpmInstall(p, readFileSync(path.join(REPO, 'scripts', p), 'utf8')));
 
-    expect(hits).toStrictEqual(['kit/pnpm-installeer.mjs']);
+    expect(hits).toStrictEqual(['kit/pnpm-install.mjs']);
   });
 
   test('pnpm-sandbox/AC-5: worktree-install.mjs imports installeer from the module', () => {
@@ -326,20 +326,20 @@ function kooiFixture(): { worktree: string; filePath: string } {
   );
   writeFileSync(path.join(worktree, 'pnpm-lock.yaml'), fixtureLock());
   // In CI the repo is under the home directory and invisible in the cage: the module travels along in the working directory.
-  copyFileSync(CLI, path.join(worktree, 'pnpm-installeer.mjs'));
-  // pnpm-installeer.mjs imports the shared word-table loader; without rails/ next to it the loader gives null.
-  copyFileSync(path.join(REPO, 'scripts/kit/woordtabel.mjs'), path.join(worktree, 'woordtabel.mjs'));
+  copyFileSync(CLI, path.join(worktree, 'pnpm-install.mjs'));
+  // pnpm-install.mjs imports the shared word-table loader; without rails/ next to it the loader gives null.
+  copyFileSync(path.join(REPO, 'scripts/kit/word-table.mjs'), path.join(worktree, 'word-table.mjs'));
   return { worktree, filePath: `${bin}:${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}` };
 }
 
 describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   test(
-    'pnpm-sandbox/AC-2: pnpm-installeer.mjs --modus werkmap installs the fixture project: status 0 and node_modules/.modules.yaml',
+    'pnpm-sandbox/AC-2: pnpm-install.mjs --modus werkmap installs the fixture project: status 0 and node_modules/.modules.yaml',
     (ctx) => {
       ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
       const { worktree, filePath } = kooiFixture();
 
-      const r = inKooi('node pnpm-installeer.mjs --modus werkmap', {
+      const r = inKooi('node pnpm-install.mjs --modus werkmap', {
         worktree,
         env: { PATH: filePath },
         timeout: LOCK_TIMEOUT,

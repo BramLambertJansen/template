@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 case "${1:-}" in
   --van-pr|--from-pr)
     shift
-    exec node scripts/kit/snapshot-van-ci.mjs "$@"
+    exec node scripts/kit/snapshot-from-ci.mjs "$@"
     ;;
 esac
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then

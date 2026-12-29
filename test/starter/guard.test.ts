@@ -972,7 +972,7 @@ const ROUND3: Record<string, Case2> = {
       'bash -x scripts/a.sh',
       'rsync-ish x',
     ],
-    yes: ['node scripts/kit/feiten.mjs routes', 'bash scripts/x.sh', 'vitest run', 'ls src && cat a.ts | head -5'],
+    yes: ['node scripts/kit/facts.mjs routes', 'bash scripts/x.sh', 'vitest run', 'ls src && cat a.ts | head -5'],
   },
 };
 
@@ -1350,8 +1350,8 @@ describe('fix round 4 (allow-list: ask, refuse only what is clearly dangerous)',
       const out = decide({ tool_name: 'Bash', tool_input: { command } }, { ...env, cwd });
       return out.deny.length > 0 ? 'deny' : out.ask.length > 0 ? 'ask' : 'allow';
     };
-    expect(run('/repo', 'node scripts/kit/feiten.mjs routes')).toBe('allow');
-    expect(run('/repo/src', 'node scripts/kit/feiten.mjs routes')).toBe('ask');
+    expect(run('/repo', 'node scripts/kit/facts.mjs routes')).toBe('allow');
+    expect(run('/repo/src', 'node scripts/kit/facts.mjs routes')).toBe('ask');
     expect(run('/repo/src', 'node ../scripts/x.mjs')).toBe('ask');
     expect(run('/repo', 'cd src && node scripts/x.mjs')).toBe('ask');
   });

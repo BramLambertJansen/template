@@ -27,7 +27,7 @@ import { expectAbsent } from '../support/absence.ts';
 // must be quoted. Empty lines and lines that start with `#` do not count. No other keys (also no
 // `render:`, `placeholder:` or `value:`), no `type: markdown`.
 //
-// CLI text in the skill: none since spec retro (AC-14, ticket 69); step 8 points to the form and `issue:leerpunt` checks
+// CLI text in the skill: none since spec retro (AC-14, ticket 69); step 8 points to the form and `issue:lesson` checks
 // the body against it (issue-leerpunt/AC-11).
 // Reviewer: .claude/agents/reviewer.md lists the nine kinds as backtick spans (`Doorgeglipte fout`, …), contiguous and
 // in the order of the template.
@@ -87,7 +87,7 @@ const FIELDS = [
     id: 'kosten',
     type: 'textarea',
     label: 'Cost',
-    description: 'Only counts from pnpm meting or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.',
+    description: 'Only counts from pnpm metrics or the PR: CI rounds, turns, prompts, minutes. Unknown is unknown.',
     required: true,
   },
   {
@@ -266,7 +266,7 @@ describe('leerpunt-sjabloon: no app data', () => {
 
 describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
   // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the skill holds no CLI block to compare; the labels still follow
-  // the form, and `issue:leerpunt` checks a body against it (issue-leerpunt/AC-11). Title kept.
+  // the form, and `issue:lesson` checks a body against it (issue-leerpunt/AC-11). Title kept.
   test('leerlus/AC-3: the headings of the CLI text in deliver are the labels of the template, in order', () => {
     const labels = form.fields.map((field) => field.label);
     expect(labels).toStrictEqual(FIELDS.map((field) => field.label));

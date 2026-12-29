@@ -12,7 +12,7 @@ import {
   suppressionMessagesFromGit,
   suppressionViolations,
   sumPerRule,
-} from '../../scripts/kit/onderdrukkingen.mjs';
+} from '../../scripts/kit/suppressions.mjs';
 import { checks, messages, strict } from '../../scripts/kit/ratchet.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 

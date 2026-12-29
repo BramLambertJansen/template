@@ -1,9 +1,9 @@
 // A2 of the invariance CLI (spec english-conversion-tools, deel C): the inventory of a test file. Cases and skips come
-// from the testteller of the role gate (rails/hooks/lib/testteller.mjs), so A2 and the role gate never disagree on what
+// from the testteller of the role gate (rails/hooks/lib/test-counter.mjs), so A2 and the role gate never disagree on what
 // a test is; describes and expects come from the TypeScript parser, so a call inside a comment, string, template or
 // regex never counts.
 import ts from 'typescript';
-import { telTests } from '../../rails/hooks/lib/testteller.mjs';
+import { telTests } from '../../rails/hooks/lib/test-counter.mjs';
 
 /** @typedef {{ tests: number, skips: number, describes: number, expects: number }} Counts */
 

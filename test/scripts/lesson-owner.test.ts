@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import * as check from '../../scripts/kit/leerpunt-check.mjs';
-import * as kit from '../../scripts/kit/leerpunt.mjs';
+import * as check from '../../scripts/kit/lesson-check.mjs';
+import * as kit from '../../scripts/kit/lesson.mjs';
 import { exported } from '../rails/template-repo-kit';
 import { type NegativeCase, expectNegativeTable } from '../support/negative-table';
 

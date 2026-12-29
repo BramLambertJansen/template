@@ -5,7 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { guardDatabase } from './db/database-guard.mjs';
-import { DEFAULT_PORTS, isFree, testBind } from './poorten.mjs';
+import { DEFAULT_PORTS, isFree, testBind } from './ports.mjs';
 
 const ENV_FILE = '.env.local';
 

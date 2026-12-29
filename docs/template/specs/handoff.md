@@ -113,7 +113,7 @@ In `starter/CLAUDE.kit.md`, in the list under "Skills": `` `handoff` (a piece is
 
 ### The status line (binding)
 
-`rails/hooks/statusregel.mjs` reads `context_window.used_percentage` from the payload and `rails/hooks/lib/statusregel.mjs` shows it as `42% context`, rounded to a whole number, between the
+`rails/hooks/statusregel.mjs` reads `context_window.used_percentage` from the payload and `rails/hooks/lib/status-line.mjs` shows it as `42% context`, rounded to a whole number, between the
 stack and the model: `feat/x · 2 changed · stack ✓ · 42% context · Opus`. Null, missing, not a number or not finite: the part drops out. Everything else stays byte for byte equal.
 In a local session the share is relative to the point where Claude Code compacts by itself (https://code.claude.com/docs/en/statusline, read on 24 December 2026; since 2.1.336), so 100 % is that point and not the size of the model's window.
 
@@ -173,12 +173,12 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
   skill `handoff`, where a file outside the worktree is allowed."
 - **R-WORK-11** puts the review before the push. It gets half a sentence: unfinished work that would be lost with the container may be pushed to the own branch first (skill `handoff`).
 - **Docs:** `docs/how-it-works.md`, one sentence after "How one piece of work runs" and the row "handover", which gets the second meaning; `docs/operations/agent-doorloop.md:279` (the status line also shows the
-  share of context in use, and what 100 % means). `rails/hooks/lib/statusregel.mjs:1` and the type of `statusregel()`. A changelog fragment.
+  share of context in use, and what 100 % means). `rails/hooks/lib/status-line.mjs:1` and the type of `statusregel()`. A changelog fragment.
 - **Plan:** ticket 75: the boxes and the status line "built, the owner lands it (spec handoff)", the same in its row of the ticket README; ticket 78 gets a line that `## Fresh session` moves along to `deliver`.
-- **Rights:** no `allowed-tools`, no change in `.claude/settings.json` or a gate. Both gates leave a write to the temporary folder alone (`rails/hooks/lib/rolhek.mjs:586`,
+- **Rights:** no `allowed-tools`, no change in `.claude/settings.json` or a gate. Both gates leave a write to the temporary folder alone (`rails/hooks/lib/role-gate.mjs:586`,
   `starter/hooks/guard.mjs:534`). The main session writes both skill files with Edit or Write, after the owner's approval: the Bash sandbox cannot.
 - **When it works:** the status line runs the version on `main` (`.claude/hooks/laden.mjs:132`), so the share shows after the landing and a new session, not on the branch.
-- **Budget:** a `Factory-growth:` line: the skill is new and the descriptions, `opleveren`, the status line and the tasks grow. `pnpm leespad` shows the growth of `opleveren`.
+- **Budget:** a `Factory-growth:` line: the skill is new and the descriptions, `opleveren`, the status line and the tasks grow. `pnpm reading-path` shows the growth of `opleveren`.
 - **At the same time:** tickets 79, 80 and 81 touch the same lists (`.kit/starter.json`, `plugins/sources.json`, `starter/CLAUDE.md`, the two hook tests): one line each, no reordering.
 
 No migration, route, permission or resource: `check:migrations`, `check:secdef`, `test:db` and `test/security/resources.ts` are not touched.

@@ -1,5 +1,5 @@
 // Growth of the factory per PR: `pnpm check:budget [--help]` (spec budget-per-pr). Compares the counted files (see
-// countedPaths), the agent models and the words of each skill (spec skill-size-credit) with the base of basis.mjs; there
+// countedPaths), the agent models and the words of each skill (spec skill-size-credit) with the base of base.mjs; there
 // are no shared totals. In the template net growth, a raised agent or a growing skill is an error on a pull request
 // unless the PR body has a `Factory-growth:` line, a notice elsewhere; an unknown agent model or effort and an
 // unreadable side are errors everywhere. An app only reports. The line makes growth visible, it is no consent of the
@@ -9,9 +9,9 @@ import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { manifestRules, matchesManifest } from './starter-assemble.mjs';
-import { toSummary } from './samenvatting.mjs';
+import { toSummary } from './summary.mjs';
 import { inTemplate } from './template-release.mjs';
 
 const PREFIX = 'check:budget: ';

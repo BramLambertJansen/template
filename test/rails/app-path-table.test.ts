@@ -2,14 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { derived, pathLevel, rowErrors, FLOOR } from '../../rails/hooks/lib/padtabel.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { derived, pathLevel, rowErrors, FLOOR } from '../../rails/hooks/lib/path-table.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { codeownersText, firstApprover, ownerOf } from '../../scripts/kit/codeowners.mjs';
 import { APP_PAYMENTS, loadAppGlobs, loadLoadConfig, loadCombined, pathsOf } from './app-path-table-kit.ts';
 import { OLD, REPO, fresh, newPaths, object } from './path-table-kit.ts';
 
 // Spec app-padtabel (docs/template/specs/app-padtabel.md): `.claude/gates.app.json` extends the path table of the
-// template, only adding or tightening. These tests cover the pure merge (rails/hooks/lib/padtabel.mjs), `loadConfig`
+// template, only adding or tightening. These tests cover the pure merge (rails/hooks/lib/path-table.mjs), `loadConfig`
 // and the role gate on the merged object (AC-1 to AC-3, AC-5, AC-6, AC-9) and the CODEOWNERS text (AC-11).
 const RAW = fresh();
 const real = (): Record<string, unknown> =>
@@ -398,7 +398,7 @@ describe('app-padtabel/AC-11 CODEOWNERS from the merged object', () => {
   });
 });
 
-describe('app-padtabel appGlobs (origin in feiten.mjs pad)', () => {
+describe('app-padtabel appGlobs (origin in facts.mjs pad)', () => {
   // `appGlobs(app)` gets only the app file; in a green repo it does not overlap the template (check-docs), so they are
   // exactly the keys of `paden`.
   test('app-padtabel/AC-10: appGlobs gives the globs from the app file', async () => {

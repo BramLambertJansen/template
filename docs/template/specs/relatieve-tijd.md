@@ -162,7 +162,7 @@ exact date gets it from the screen via `format.dateTime` (a choice of the featur
 - **relatieve-tijd/AC-9** — The `time` element has no `tabIndex` and no `role`; `RelativeTime` and `RelativeTimeProps` are exported from `src/web/ui/kit.ts`. Test: `src/core/web/ui/relative-time.test.tsx`
 - **relatieve-tijd/AC-10** — On `/design-system?vak=gegevens` there is the section `RelativeTime` with the usage sentence from this spec and
   the nine example terms with their texts (`nu`, `3 minuten geleden`, `3 uur geleden`, `gisteren`, `vorige week`, `3 maanden geleden`,
-  `3 jaar geleden`, `morgen`, `over 2 weken`); `pnpm check:catalogus` passes without an exception. Test: `src/web/features/design-system/relative-time-examples.test.tsx`
+  `3 jaar geleden`, `morgen`, `over 2 weken`); `pnpm check:catalog` passes without an exception. Test: `src/web/features/design-system/relative-time-examples.test.tsx`
 - **relatieve-tijd/AC-11** — The catalog section has no axe violations (one `scanAxe(page)` per width and theme) and no page overflow at 375 and 1280 px, light and dark. Test: `e2e/relative-time.spec.ts`
 
 ## Edge cases
@@ -194,13 +194,13 @@ Other files of the build PR:
 - new `src/core/web/ui/relative-time.test.tsx` — AC-7 to AC-9 (Vitest project `web`, jsdom).
 - `src/web/ui/index.ts` — export `RelativeTime`, `type RelativeTimeProps`.
 - new `src/web/features/design-system/relative-time-examples.tsx` — `RelativeTimeSection`.
-- `src/web/features/design-system/vak-panels.tsx` — section in the panel `gegevens`.
+- `src/web/features/design-system/section-panels.tsx` — section in the panel `gegevens`.
 - `src/web/features/design-system/example-targets.ts` — location `example-relative-time` in tab `gegevens`.
 - new `src/web/features/design-system/relative-time-examples.test.tsx` — AC-10 (section, usage sentence, texts).
 - new `e2e/relative-time.spec.ts` — AC-11 (375/1280 px, light/dark, `scanAxe`, no overflow).
 - new `docs/ui-relative-time.md` — usage doc: signature, bounds table, static behavior, when to use `format.dateTime` instead.
 
-Checks the build touches: `pnpm check:catalogus` (new public component + example), `pnpm ui:check` (375/1280, axe),
+Checks the build touches: `pnpm check:catalog` (new public component + example), `pnpm ui:check` (375/1280, axe),
 `pnpm ratchet` (among others the docs check), lint/typecheck/format. Not touched: `check:migrations`, `check:secdef`,
 `test:db`/policies, `test/security/resources.ts` and permission tests (no table, route or permission).
 
@@ -218,7 +218,7 @@ Checks the build touches: `pnpm check:catalogus` (new public component + example
   directions; truncating (AC-3); `nu` and no `-0` (AC-4); both error messages (AC-5); clock independence with `vi.setSystemTime` (AC-6).
 - Component (`relative-time.test.tsx`): attributes, visible and full text (AC-7); default `now`, no timers with
   fake timers (AC-8); no `tabIndex`/`role` and barrel export (AC-9).
-- Catalog (`relative-time-examples.test.tsx`): section on `?vak=gegevens`, usage sentence and nine texts (AC-10); `pnpm check:catalogus`.
+- Catalog (`relative-time-examples.test.tsx`): section on `?vak=gegevens`, usage sentence and nine texts (AC-10); `pnpm check:catalog`.
 - E2e (`e2e/relative-time.spec.ts`) against the real local stack: 375/1280 px, light/dark, `scanAxe`, no overflow (AC-11).
 - Process evidence (no AC): `git diff --stat origin/main -- package.json pnpm-lock.yaml` empty and the full existing test suite green.
 - Risk: the texts come from the ICU data of the runtime. If they differ in a browser from Node, AC-10 or AC-11 fails visibly; report that and change nothing in the bounds without the owner.

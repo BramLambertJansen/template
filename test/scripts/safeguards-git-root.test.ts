@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { branch, storageDir, repoRoot } from '../../rails/hooks/lib/meting.mjs';
+import { branch, storageDir, repoRoot } from '../../rails/hooks/lib/metrics.mjs';
 
 const fixtures: string[] = [];
 const symbolicHead = 'ref: refs/heads/main\n';

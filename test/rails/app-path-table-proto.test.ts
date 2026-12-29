@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import { loadCombined, pathsOf } from './app-path-table-kit.ts';
 import { fresh } from './path-table-kit.ts';
 

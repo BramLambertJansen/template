@@ -21,7 +21,7 @@ the permission oracle and the list of management roles (`MFA_ROLES`) stay by han
 | Ticket | What happens now | File:line |
 |---|---|---|
 | #656 | The suite always sends `limit: 1` and, with two rows per user, demands a second page. A generated list comes from `defineListSearch`, strict without `limit`: 400 `VALIDATION`, "check aborted", and with that AC-9 and AC-10 drop out for the whole resource. Without `limit` it does not fit either: the fixed page size is 25, two rows give one page. The self-test notices nothing, because the probe list has its own `limit`. | `test/security/checks.ts:400`, `:438`; `src/core/shared/list-search.ts:113-127`; `scripts/kit/new-resource.mjs:26`; `test/security/probe-owner.ts:88` |
-| #657 | AC-8 on the database demands for every owner table a non-empty `sample.update` with a column on which B has UPDATE privilege, even if the resource is not editable. The migration template gives no update grant on purpose. If `sample.update` is missing, the check stops before the select and delete trial. The API side already skips update without an update route. | `checks.ts:153-160`, `:116-134`, `:465`, `:544`; `scripts/kit/templates/migratie.sql.tmpl:15-18` |
+| #657 | AC-8 on the database demands for every owner table a non-empty `sample.update` with a column on which B has UPDATE privilege, even if the resource is not editable. The migration template gives no update grant on purpose. If `sample.update` is missing, the check stops before the select and delete trial. The API side already skips update without an update route. | `checks.ts:153-160`, `:116-134`, `:465`, `:544`; `scripts/kit/templates/migration.sql.tmpl:15-18` |
 | #681 | AC-5 calls the handler of every admin GET with `adminMfa` and demands 200, while the spec only promises refusals and for `adminMfa` only "not `MFA_REQUIRED`". An unknown id (404) or a route not yet built (501) makes AC-5 red. A generated resource with `--rollen user,admin` hits this right away. `routeSamples` does not help: `routes.int.test.ts` calls `sampleFor`, not `sampleForRoute`. | `test/security/routes.int.test.ts:160-171`, `:30`; `docs/template/specs/security-suite.md:110-111`, `:162`, `:182`; `test/security/resources.ts:83-87` |
 | (no ticket) | `new:resource` adds `<naam>:read`/`<naam>:write` to `permissions.ts`, but prints no line for `PERMISSION_ORACLE`: security/AC-4 ("the oracle has exactly the keys of `permissions.names`") turns red. | `scripts/kit/new-resource.mjs:269-295`; `test/security/fixtures.ts:33-41`; `test/security/routes.int.test.ts:114-116` |
 
@@ -154,7 +154,7 @@ Shape:
 ### 6. Probe in generator form (evidence)
 
 A separate opener (`openGeneratorProbe` in `test/security/probe-owner.ts`) builds, in its own rolled-back transaction, a
-second probe resource from `scripts/kit/templates/migratie.sql.tmpl` (name `security_probes_gen`), with only
+second probe resource from `scripts/kit/templates/migration.sql.tmpl` (name `security_probes_gen`), with only
 `grant insert (label)` (no update grant). The probe app has the routes the generator makes minus editing: a list with
 a contract from `defineListSearch({ …, pageSize })` and a handler with `decodeListCursor` and `containsPattern`, create and
 delete; no `PATCH` and no `GET /:id`. Classification and resources line are separate constants next to those of the first probe.

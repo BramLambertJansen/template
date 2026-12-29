@@ -1,7 +1,7 @@
 // Shared helper for the `gh` stubs of the ruleset tests (spec nieuwe-app-script, build step 2, Test plan): one place
 // for
 //  1. running `scripts/github-ruleset.sh` with a `gh` stub that keeps the payload (moved from github-ruleset.test.ts),
-//  2. the payload that script really writes, as the expectation for `ruleset-controle.mjs`,
+//  2. the payload that script really writes, as the expectation for `ruleset-check.mjs`,
 //  3. a `gh` stub per endpoint (answer and exit code), as a command on PATH and as an injected function,
 //  4. the answers of a healthy repo (ruleset equal to the payload, settings equal to "Ruleset and repo settings" of
 //     docs/app-naslag.md).

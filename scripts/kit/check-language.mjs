@@ -11,7 +11,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';
-import { noBaseText, comparisonBase } from './basis.mjs';
+import { noBaseText, comparisonBase } from './base.mjs';
 import { dutchNames } from './check-language-names.mjs';
 import { dutchPaths } from './check-language-paths.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';

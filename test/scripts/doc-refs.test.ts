@@ -9,7 +9,7 @@
 //       slug gets -1, -2, ...) and every `<a id="...">` / `<a name="...">`.
 //     docRefsViolations(root: string): Violation[]
 //       the strict channel. Violation = { key, message }, key non-empty and unique per violation. Compares the merge-base
-//       (scripts/kit/basis.mjs, vergelijkingsbasis) with the working tree. Messages (the spec's literal texts):
+//       (scripts/kit/base.mjs, vergelijkingsbasis) with the working tree. Messages (the spec's literal texts):
 //         `<file>:<line>: link <target>#<slug> resolved at the base and no longer resolves`   (<target>#<slug> as written)
 //         `<file>:<line>: section "<name>" of <target> resolved at the base and no longer resolves`
 //         `doc-refs: no merge-base, cannot compare`

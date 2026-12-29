@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
 const CARD = 'docs/operations/recepten.md';
 const card = readFileSync(CARD, 'utf8');
@@ -149,7 +149,7 @@ const agentFiles = execFileSync(
   { encoding: 'utf8' },
 )
   .split('\n')
-  .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
+  .filter((file) => file !== '' && file !== 'rails/hooks/lib/role-gate.mjs');
 
 const lessonHits = (file: string, text: string): string[] =>
   text
@@ -170,26 +170,26 @@ describe('lesson forms in agent texts and scripts', () => {
 
 /** The start of the task cell, what the local cell holds (form and output) and the roles in the task cell. */
 const LESSON_ROWS = [
-  ['Create a lesson', '`pnpm issue:leerpunt create <title-file> <body-file>`', 'prints `lesson #<n> <url>`'],
-  ['Comment on a lesson', '`pnpm issue:leerpunt comment <nr> <body-file>`', 'prints `comment on #<n> <url>`'],
+  ['Create a lesson', '`pnpm issue:lesson create <title-file> <body-file>`', 'prints `lesson #<n> <url>`'],
+  ['Comment on a lesson', '`pnpm issue:lesson comment <nr> <body-file>`', 'prints `comment on #<n> <url>`'],
   [
     'Update the title and body of a lesson',
-    '`pnpm issue:leerpunt update <nr> <title-file> <body-file>`',
+    '`pnpm issue:lesson update <nr> <title-file> <body-file>`',
     'prints `lesson #<n> updated`',
   ],
   [
     'Close a lesson as a duplicate',
-    '`pnpm issue:leerpunt close-duplicate <nr> <nr>`',
+    '`pnpm issue:lesson close-duplicate <nr> <nr>`',
     'prints `lesson #<n> closed as duplicate of #<m>`',
   ],
   [
     'Close a lesson as resolved',
-    "`pnpm issue:leerpunt close-resolved <nr> '#<nr>'`",
+    "`pnpm issue:lesson close-resolved <nr> '#<nr>'`",
     'prints `lesson #<n> closed as completed: <reference>`',
   ],
   [
-    'File a lesson when `issue:leerpunt` is refused',
-    '`pnpm issue:leerpunt create <title-file> <body-file>`',
+    'File a lesson when `issue:lesson` is refused',
+    '`pnpm issue:lesson create <title-file> <body-file>`',
     'under `## Lesson (to file)`',
   ],
 ] as const;

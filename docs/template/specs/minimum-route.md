@@ -36,7 +36,7 @@ n/a — no new external call.
 ## Copy the shape of
 
 - `scripts/kit/budget.mjs`: `declaresGrowth()`, one line outside HTML comments.
-- `scripts/kit/feiten.mjs`: `padRegel()`, which runs without the toolchain.
+- `scripts/kit/facts.mjs`: `padRegel()`, which runs without the toolchain.
 
 ## Reuse and UX
 
@@ -47,7 +47,7 @@ Reused: `padNiveau`, `leesPadtabel`; no second list of paths. No screen.
 - `scripts/kit/floor.mjs` (PR 1) gets `VLOER_EIGEN`, `KERN_BESTANDEN` (the lefthook files) and `vloerBestanden(lijst)` from `pr-merge.mjs`,
   exported, still without imports. `VLOER_EIGEN` gains `scripts/kit/route.mjs`: it decides who lands.
 - `scripts/kit/route.mjs`: PR 1 makes it with the parsers, PR 2 adds the pure `minimumRoute(changes, { table, floor })`, `changes`
-  being `{ path, inBase }[]`. Path table and floor list come from the worktree. It never imports `pr-merge.mjs`: that loads TypeScript and `reviewpakket.mjs` (a cycle).
+  being `{ path, inBase }[]`. Path table and floor list come from the worktree. It never imports `pr-merge.mjs`: that loads TypeScript and `review-package.mjs` (a cycle).
 - `leesPadtabel(root = '.')` in `merge-door.mjs` (PR 2): the review package also runs from a subfolder.
 
 ### Rules per path (binding, PR 2)
@@ -59,7 +59,7 @@ The highest level that holds counts, per path and for the whole; its reasons are
 | ultra | in `vloerBestanden` | `floor file` |
 | ultra | in `KERN_BESTANDEN` | `git hooks` |
 | ultra | write `altijdVragen` | `write altijdVragen (<globs>)` |
-| ultra | matches `VLOER` of `padtabel.mjs` and write is lower, so the branch loosened its row | `floor of the path table (<globs>)` |
+| ultra | matches `VLOER` of `path-table.mjs` and write is lower, so the branch loosened its row | `floor of the path table (<globs>)` |
 | ultra | decision `besluit-pr` | `decision besluit-pr (<globs>)` |
 | ultra | matches `migraties` and is in the base | `existing migration (<glob>)` |
 | ultra | matches a glob of `schrijfrecht.architect` with the segment `adr`, and the list also holds a file that is no `.md` | `ADR with code (<glob>)` |
@@ -83,7 +83,7 @@ names the path as given. So `starter/AGENTS.md` weighs as much as `AGENTS.md`, f
 
 ### Output (verbatim)
 
-`node scripts/kit/feiten.mjs route <path> [<path>…]`, exit 0:
+`node scripts/kit/facts.mjs route <path> [<path>…]`, exit 0:
 
 ```text
 minimum route: full
@@ -101,7 +101,7 @@ Paths in input order, each once; every path above lite has a line with its own l
   and code fences (three or more backticks or `~`), also unclosed, do not count; comments go first, then fences. `routeLine(body)` reads it with `parseRoute(value)`, also the parser of `--route`.
   A reason without a letter or digit, `<reason>`, or a control or invisible
   character is malformed. A visible line that only looks like one (another case, indented, quoted, bold or another list mark) counts as malformed.
-- **Package:** `reviewpakket.mjs --route "<route>: <reason>"` gives `## Route` between `## Spec` and `## Signals`: first
+- **Package:** `review-package.mjs --route "<route>: <reason>"` gives `## Route` between `## Spec` and `## Signals`: first
   `Chosen: <route>: <reason>` or `Chosen: none (no --route given): blocking`, then the lines of the script over the whole branch, always from the merge base with `refs/remotes/origin/main`, then, when
   chosen is lower, `The chosen route is below the minimum: blocking, unless the reviewer agrees with the way down`.
 - **Up, never down:** the script stops when an earlier package of this branch (every file in `.reviewpakket/`
@@ -165,7 +165,7 @@ PR 2:
 - **minimum-route/AC-7** — The judge lines appear per row of their table, only at the levels of its last column; `src/shared/permissions.ts` and
   `src/core/shared/can.ts` get theirs alone and next to a spec, a test file gets none. Test: `test/scripts/route.test.ts`
 - **minimum-route/AC-8** — The CLI prints the output above, verbatim, for its example, and works without pnpm on the PATH. A migration path is `inBase` when it exists
-  in the merge base with `refs/remotes/origin/main`; when git cannot tell, it counts as existing. `feiten.mjs routes` and `pad` do not change, and
+  in the merge base with `refs/remotes/origin/main`; when git cannot tell, it counts as existing. `facts.mjs routes` and `pad` do not change, and
   a path named like a section (`routes`) is read as a path. Test: `test/scripts/facts-route.test.ts`
 - **minimum-route/AC-9** — Never lite on failure: no path; an unreadable or old-form path table or app file; a missing or invalid floor list; a path that is empty,
   absolute, starts with `-`, holds a backslash, a control character, on the command line a glob character (`*?[]{}`; in a real diff
@@ -256,7 +256,7 @@ PR 3:
 - PR 3, existing tests (R-TEST-02): the constant `WAY_DOWN` in `test/scripts/facts-route.test.ts` and `test/scripts/review-package-route.test.ts`, because the sentence changes.
 - PR 3, budget: of the files with pins only `.github/workflows/` and `package.json` count; `compose.yaml`, `Dockerfile` and `mise.toml` are in `.kit/starter.json`,
   so the groups dbmate and node need no note. Spec budget-per-pr: Renovate may write the line too. `renovate.json` goes to the starter: the line also appears in an app, where the check only reports.
-- The role gate (`rails/hooks/lib/rolhek.mjs`) allows the new argument forms: no settings or `allowed-tools` change.
+- The role gate (`rails/hooks/lib/role-gate.mjs`) allows the new argument forms: no settings or `allowed-tools` change.
 
 ## Out of scope
 

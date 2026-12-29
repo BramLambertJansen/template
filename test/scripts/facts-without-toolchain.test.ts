@@ -12,16 +12,16 @@ afterAll(() => {
   rmSync(empty, { recursive: true, force: true });
 });
 
-/** feiten.mjs with a PATH without pnpm; Node itself via its absolute path. */
+/** facts.mjs with a PATH without pnpm; Node itself via its absolute path. */
 function facts(...args: string[]) {
-  return spawnSync(process.execPath, ['scripts/kit/feiten.mjs', ...args], {
+  return spawnSync(process.execPath, ['scripts/kit/facts.mjs', ...args], {
     cwd: REPO,
     encoding: 'utf8',
     env: { ...process.env, PATH: empty, CLAUDECODE: undefined },
   });
 }
 
-describe('feiten.mjs without a working toolchain', () => {
+describe('facts.mjs without a working toolchain', () => {
   test('an ordinary section stops with the toolchain message', () => {
     const out = facts('specs');
     expect(out.status).toBe(1);

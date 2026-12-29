@@ -11,7 +11,7 @@ The role gate of the kit judges a command that is handed to a shell as text (`ev
 
 Route: ultra (safeguards, an owner path). Piece 2a of ticket 94 (`docs/plans/backlog/framework-refactor-tickets/94-shared-guard-core.md`, D54). Decision of the owner on 27 December 2026; it reverses OV-3 of spec `rolhek-aanvalscorpus` (19 November 2026), which accepted these gaps. The tester writes the tests first; the owner lands the PR. The gate stays a safety net, no boundary (R-ROLE-10).
 
-"Kit" is the role gate (`rails/hooks/lib/rolhek.mjs`), "app" the guard of an app (`starter/hooks/guard.mjs`). Below, `x` is the text.
+"Kit" is the role gate (`rails/hooks/lib/role-gate.mjs`), "app" the guard of an app (`starter/hooks/guard.mjs`). Below, `x` is the text.
 
 ## Roles and who sees what
 
@@ -37,7 +37,7 @@ n/a — no external service. The gate only reads text; it runs none.
 ## Copy the shape of
 
 - `rails/hooks/lib/shell.mjs`: `launchedCommands`, one walk over the words with a table per program.
-- `rails/hooks/lib/rolhek.mjs`: `innerCommands` and `decideCommand`, where a text inside a command goes through `decideBash`; `MAX_LAUNCHED` for the bound.
+- `rails/hooks/lib/role-gate.mjs`: `innerCommands` and `decideCommand`, where a text inside a command goes through `decideBash`; `MAX_LAUNCHED` for the bound.
 - `test/hooks/guard-package-launchers.test.ts`: forms × bases × roles. `test/hooks/shell-package-launchers.test.ts`: literal results of the reader, and the real bash in the cage.
 
 ## Reuse and UX
@@ -147,7 +147,7 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
 
 ## Also affects
 
-- **Code, kit:** `rails/hooks/lib/shell.mjs` (`handedTexts`, the walk of `launchedCommands` with `builtin`, `Command.here`; `SHELLS` moves here from `rolhek.mjs` and gets `rbash`, `ash` and `mksh`; the header, which says that `bash -c` is not caught), `rails/hooks/lib/shell-exact.mjs` (the body on the token), `rails/hooks/lib/rolhek.mjs` (`decideCommand`, `decideBash`, `mapStand` with more than one start, `indirectForbidden`, `INDIRECT_LAUNCHERS` with its shells from `SHELLS`, `decideNetwerkvorm`, `overnameRoute`; `netwerkSegmenten` goes). **Code, app:** none.
+- **Code, kit:** `rails/hooks/lib/shell.mjs` (`handedTexts`, the walk of `launchedCommands` with `builtin`, `Command.here`; `SHELLS` moves here from `rolhek.mjs` and gets `rbash`, `ash` and `mksh`; the header, which says that `bash -c` is not caught), `rails/hooks/lib/shell-exact.mjs` (the body on the token), `rails/hooks/lib/role-gate.mjs` (`decideCommand`, `decideBash`, `mapStand` with more than one start, `indirectForbidden`, `INDIRECT_LAUNCHERS` with its shells from `SHELLS`, `decideNetwerkvorm`, `overnameRoute`; `netwerkSegmenten` goes). **Code, app:** none.
 - **Tests that change**, with this spec as the reason (R-TEST-02); any other red test is a stop:
   - `test/hooks/role-gate-attack-corpus.ts`: all 77 rows of `AANVAARD` go (every row is `eval 'b'`, `bash -c 'b'` or `bash <<<'b'`), with `PER_PROGRAMMA`, `gaten` and their constants. The list stays, empty, with its check (rolhek-aanvalscorpus/AC-5);
   - `test/hooks/role-gate-lesson.test.ts`, leerlus/AC-5, the case `bash -c`: from ask to deny, because the bare command is refused;

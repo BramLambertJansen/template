@@ -221,7 +221,7 @@ describe('the real repo', () => {
 
     const kitOnly: [string, RegExp, [string, ...string[]]][] = [
       ['--van-pr', /--van-pr|--from-pr/, ['--van-pr', '--from-pr']],
-      ['snapshot-van-ci', /snapshot-van-ci/, ['snapshot-van-ci.mjs']],
+      ['snapshot-van-ci', /snapshot-van-ci/, ['snapshot-from-ci.mjs']],
       ['agent-doorloop', /agent-doorloop/, ['docs/operations/agent-doorloop.md']],
       ['a template ADR number', /\bADR \d{4}\b/, ['ADR 0042', '(ADR 0104)']],
       ['the ratchet', /ratchet/i, ['pnpm ratchet']],
@@ -230,7 +230,7 @@ describe('the real repo', () => {
       ['framework §', /framework\s§/, ['framework §6']],
       ['docs/nieuwe-app.md', /nieuwe-app/, ['(docs/nieuwe-app.md, error table)']],
       ['check-docs', /check-docs/, ['`check-docs` checks the']],
-      ['feiten.mjs', /feiten/, ['node scripts/kit/feiten.mjs componenten']],
+      ['facts.mjs', /feiten/, ['node scripts/kit/facts.mjs componenten']],
       ['the table-pattern review', /table-pattern review/, ['(table-pattern review, B2)']],
       ['Wat standhoudt', /Wat standhoudt/, ['rows under `Wat standhoudt` and']],
       ['a lesson number', /lesson #\d+/, ['(lesson #810)']],

@@ -66,7 +66,7 @@ New rail in `eslint.config.js`, with the existing `restrict()` pattern; `'klasse
   3. **No inline style** — `JSXAttribute[name.name='style']`.
 - **Message** (verbatim): "In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding,
   width); colour, typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use
-  `Text`, `Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If
+  `Text`, `Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/facts.mjs componenten`). If
   none fits, propose a variant (framework §7)."
 
 Known limit (deliberately not covered): classes that reach a component through an own prop with another name (e.g.
@@ -75,7 +75,7 @@ Known limit (deliberately not covered): classes that reach a component through a
 ## Copy the shape of
 
 - `eslint.config.js` — rail `elementen`: `restrict(rule, files, ignores, message, selectors)`, name in `ruleNames`,
-  message with a reference to `node scripts/kit/feiten.mjs componenten`.
+  message with a reference to `node scripts/kit/facts.mjs componenten`.
 - `test/rails/eslint.test.ts` — fixtures as `{ name, file, code, rule }`; per fixture exactly one message or none.
 
 ## Acceptance criteria
@@ -114,13 +114,13 @@ exactly `['rails/klassen']` or `[]`, via the existing `test.each`. File `src/web
   `justify-center`, `items-center`, `flex-wrap`) and no `style` or `cn()`; a violation the builder still finds,
   he fixes with a kit component (`Text`, `Heading`, `Stack`, `Inline`) and names in the PR.
   Test: `test/rails/eslint-classes.test.ts`
-- **klassenrail/AC-10** — The message contains verbatim `node scripts/kit/feiten.mjs componenten` and `framework §7`;
+- **klassenrail/AC-10** — The message contains verbatim `node scripts/kit/facts.mjs componenten` and `framework §7`;
   `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is green. Test: `test/rails/eslint-classes.test.ts`
 
 ## Reuse and UX
 
 n/a — rail without UI. The message points to the existing kit components: `Text`, `Heading`, `Stack` and `Inline`
-(`src/core/web/ui/`, exported via `src/web/ui/index.ts`), and to the current list via `node scripts/kit/feiten.mjs componenten`.
+(`src/core/web/ui/`, exported via `src/web/ui/index.ts`), and to the current list via `node scripts/kit/facts.mjs componenten`.
 No states, no visible text in the app, no focus order.
 
 ## Docs in the same PR
@@ -137,7 +137,7 @@ No states, no visible text in the app, no focus order.
 - Protected paths: `eslint.config.js` (voorReview gate path, maintenance mode, named in the PR), `.claude/rules/web.md`
   (agent instruction) and `docs/framework.md`: owner approval through the merge.
 - Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permission tests,
-  `check:catalogus` — no table, route, permission or component.
+  `check:catalog` — no table, route, permission or component.
 
 ## Data changes (with grants)
 

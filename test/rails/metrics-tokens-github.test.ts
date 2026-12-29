@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { main } from '../../scripts/kit/meting-tokens.mjs';
+import { main } from '../../scripts/kit/metrics-tokens.mjs';
 
-// spec github-route/AC-19: `pnpm meting:tokens` counts GitHub calls, their result bytes, role-gate refusals and repeated
+// spec github-route/AC-19: `pnpm metrics:tokens` counts GitHub calls, their result bytes, role-gate refusals and repeated
 // attempts per run (main session and subagents together), and the refusals and repeats of git forms.
 
 const REFUSAL =

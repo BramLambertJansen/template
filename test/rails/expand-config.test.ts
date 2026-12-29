@@ -14,16 +14,16 @@ import {
   pathsOf,
   rowErrors,
   combined,
-} from '../../rails/hooks/lib/padtabel.mjs';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+} from '../../rails/hooks/lib/path-table.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { trustedMerge } from '../../rails/hooks/lib/runner-authority.mjs';
 import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
 import { isTemplateRepo } from '../../scripts/kit/check-core.mjs';
 import { driftOfRepo } from '../../scripts/kit/check-docs-drift.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersText, firstApprover } from '../../scripts/kit/codeowners.mjs';
-import { maintenanceRepo } from '../../scripts/kit/leerpunt-check.mjs';
+import { maintenanceRepo } from '../../scripts/kit/lesson-check.mjs';
 import { protectedPath, mergedBy } from '../../scripts/kit/merge-door.mjs';
 import { readMode, pathReasons } from '../../scripts/kit/pr-merge.mjs';
 import { werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';

@@ -1,7 +1,7 @@
 // The `test titles lost` line of the review package (spec signals, AC-14 and AC-15): live test titles that a branch
 // renames, removes or switches off, in script test files and in the pgTAP files of db/tests/. Pure: the caller reads the
 // texts. Tested in test/scripts/signals.test.ts.
-import { TEST_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { TEST_FILE } from '../../rails/hooks/lib/ac-coverage.mjs';
 import { liveTitles } from './floor-tests.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 

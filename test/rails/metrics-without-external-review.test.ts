@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import * as trendModule from '../../scripts/kit/meting-trend.mjs';
+import * as trendModule from '../../scripts/kit/metrics-trend.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { branch, cli, fixture, field, type Fixture } from './metrics-semantics-kit.ts';
@@ -73,7 +73,7 @@ describe('meting without external review: --pr-tabel', () => {
       [
         '| Kerncijfer | Waarde |',
         '|---|---|',
-        '| Leespad (bytes) | see pnpm leespad |',
+        '| Leespad (bytes) | see pnpm reading-path |',
         '| Doorlooptijd | 25:30 |',
         '| Reviewrondes | 2 |',
         '| CI-rood | 1 |',
@@ -88,7 +88,7 @@ describe('meting without external review: --pr-tabel', () => {
   test('--json has exactly the seven other fields under prTable', () => {
     const data: unknown = JSON.parse(prTable(['--json']));
     expect(field(data, 'prTable')).toStrictEqual({
-      readPath: 'see pnpm leespad',
+      readPath: 'see pnpm reading-path',
       leadTime: 1530,
       reviewRounds: 2,
       ciRed: 1,
@@ -115,7 +115,7 @@ const prs = Array.from({ length: 20 }, (_x, i) => ({
 }));
 
 describe('meting without external review: the trend as a function', () => {
-  test('meting-trend.mjs no longer exports anything for the external review service', () => {
+  test('metrics-trend.mjs no longer exports anything for the external review service', () => {
     expect(Object.keys(trendModule).filter((name) => WORD.test(name))).toStrictEqual([]);
     expect(Object.keys(trendModule).sort()).toStrictEqual(['prsFromGh', 'realStep', 'trend', 'trendText']);
   });
@@ -142,7 +142,7 @@ describe('meting without external review: the trend as a function', () => {
   });
 });
 
-describe('meting without external review: pnpm meting --trend as a process', { timeout: 60_000 }, () => {
+describe('meting without external review: pnpm metrics --trend as a process', { timeout: 60_000 }, () => {
   function trendCli(extra: string[]) {
     const list = Array.from({ length: 20 }, (_x, i) => ({
       number: 500 - i,
@@ -159,7 +159,7 @@ describe('meting without external review: pnpm meting --trend as a process', { t
         failed: [{ conclusion: 'failure' }, { conclusion: 'failure' }],
       },
     );
-    const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), '--trend', ...extra], {
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), '--trend', ...extra], {
       cwd: root,
       env: envWith(process.env, {
         METING_GH: gh,

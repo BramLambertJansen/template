@@ -385,7 +385,7 @@ function copyUi(root, n) {
 
 /**
  * The privacy register: a line for the new table, equal to its row in app.retention from
- * migratie.sql.tmpl, before the placeholder `<app-tabel>`. Without a register (a test copy with only the source files) nothing.
+ * migration.sql.tmpl, before the placeholder `<app-tabel>`. Without a register (a test copy with only the source files) nothing.
  * @param {string} root @param {Names} n
  * @returns {Record<string, { content: string, fresh: boolean }>}
  */
@@ -694,7 +694,7 @@ function buildFiles(root, n, now) {
     'src/shared/ids.ts': { content: ids(root, n), fresh: !existsSync(path.join(root, 'src/shared/ids.ts')) },
     'src/shared/limits.ts': changed(limits(root, n)),
     'db/ids.json': changed(idsJson(root, n)),
-    [`db/migrations/${version}_${n.table}.sql`]: fresh(fill('migratie.sql.tmpl', n)),
+    [`db/migrations/${version}_${n.table}.sql`]: fresh(fill('migration.sql.tmpl', n)),
     [`src/api/routes/${n.name}.ts`]: fresh(fill('route.ts.tmpl', n)),
     [`src/web/features/${n.name}/queries.ts`]: fresh(fill('queries.ts.tmpl', n)),
     [`src/web/features/${n.name}/${n.name}-page.tsx`]: fresh(fill('page.tsx.tmpl', n)),

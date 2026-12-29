@@ -1,7 +1,7 @@
 // The answers to the `## Signals` block of the review package (spec signal-answers): which lines of the block are non-zero,
 // which of them an answering text (the reviewer's report, or the `## Signals` section of a PR description) answers, and
 // which package belongs to the head. Pure and builtins only, plus the word table: the SubagentStop hook loads only
-// rails/hooks, and the kit scripts (reviewpakket.mjs, pr-merge.mjs) import these pieces from here (R-CODE-01).
+// rails/hooks, and the kit scripts (review-package.mjs, pr-merge.mjs) import these pieces from here (R-CODE-01).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { conceptOf, escape } from './bilingual.mjs';
@@ -11,7 +11,7 @@ import { conceptOf, escape } from './bilingual.mjs';
 /** @typedef {{ nonZero: string[], unanswered: string[], circumventions: Circumvention[] }} AnswerCheck */
 /** @typedef {{ name: string, mtimeMs: number }} PackageEntry */
 
-/** The folder of the review packages in a worktree (written by scripts/kit/reviewpakket.mjs). */
+/** The folder of the review packages in a worktree (written by scripts/kit/review-package.mjs). */
 export const PACKAGE_DIR = '.reviewpakket';
 const FENCE = '```';
 const SIGNALS_HEADING = '## Signals';

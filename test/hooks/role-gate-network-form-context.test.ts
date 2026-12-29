@@ -3,15 +3,15 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/role-gate-context.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { fresh } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec cloud-netwerkvorm/AC-7: `roleGateContext` reads `sandbox.excludedCommands` from the trusted base, like
 // `gates.json`. Chosen field name in the ctx: `networkForms: string[]` (the patterns, e.g. `git push origin HEAD`,
 // `git commit *`); `decide` reads it from `ctx.networkForms` (role-gate-network-form.test.ts). A test sets the anchor like
-// app-path-table-anchor.test.ts: `vi.stubEnv('RAILS_ANKER', <sha>)` on a real temporary repo; outside a hook there is no
+// app-path-table-anchor.test.ts: `vi.stubEnv('RAILS_ANCHOR', <sha>)` on a real temporary repo; outside a hook there is no
 // anchor.
 const SETTINGS = '.claude/settings.json';
 const GATES_TEXT = `${JSON.stringify(fresh())}\n`;
@@ -53,7 +53,7 @@ function networkForms(dir: string): unknown {
 
 beforeEach(() => {
   // Outside a hook there is no anchor; a test that wants one sets it itself.
-  Reflect.deleteProperty(process.env, 'RAILS_ANKER');
+  Reflect.deleteProperty(process.env, 'RAILS_ANCHOR');
 });
 
 afterEach(() => {
@@ -67,7 +67,7 @@ describe('cloud-netwerkvorm/AC-7 roleGateContext reads sandbox.excludedCommands 
       '.claude/gates.json': GATES_TEXT,
       [SETTINGS]: settings({ excludedCommands: LIST, filesystem: { denyRead: ['~/.ssh'] } }),
     });
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
 
     expect(networkForms(dir)).toStrictEqual(LIST);
   });
@@ -78,7 +78,7 @@ describe('cloud-netwerkvorm/AC-7 roleGateContext reads sandbox.excludedCommands 
       [SETTINGS]: settings({ excludedCommands: LIST }),
     });
     write(dir, { [SETTINGS]: settings({ excludedCommands: ['curl *'] }) });
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
 
     expect(networkForms(dir)).toStrictEqual(LIST);
   });
@@ -89,28 +89,28 @@ describe('cloud-netwerkvorm/AC-7 roleGateContext reads sandbox.excludedCommands 
     const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' });
     // The worktree does have one, but the hook reads only the anchor: that has none, so empty.
     write(dir, { [SETTINGS]: settings({ excludedCommands: LIST }) });
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
 
     expect(networkForms(dir)).toStrictEqual([]);
   });
 
   test('cloud-netwerkvorm/AC-7 in a hook with a settings file that is not valid JSON roleGateContext throws', () => {
     const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: '{ this is not json\n' });
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
 
     expect(() => roleGateContext(dir, dir)).toThrow(SyntaxError);
   });
 
   test('cloud-netwerkvorm/AC-7 a valid settings file without excludedCommands gives an empty list, without an error', () => {
     const withoutSandbox = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: settings() });
-    vi.stubEnv('RAILS_ANKER', withoutSandbox.sha);
+    vi.stubEnv('RAILS_ANCHOR', withoutSandbox.sha);
     expect(networkForms(withoutSandbox.dir)).toStrictEqual([]);
 
     const withoutList = repoWith({
       '.claude/gates.json': GATES_TEXT,
       [SETTINGS]: settings({ filesystem: { denyRead: ['~/.ssh'] } }),
     });
-    vi.stubEnv('RAILS_ANKER', withoutList.sha);
+    vi.stubEnv('RAILS_ANCHOR', withoutList.sha);
     expect(networkForms(withoutList.dir)).toStrictEqual([]);
   });
 
@@ -217,7 +217,7 @@ describe('rolhek-leerpunten/AC-6 roleGateContext reads the local list from CLAUD
       '.claude/gates.json': GATES_TEXT,
       [SETTINGS]: settings({ excludedCommands: LIST }),
     });
-    vi.stubEnv('RAILS_ANKER', sha);
+    vi.stubEnv('RAILS_ANCHOR', sha);
     vi.stubEnv('CLAUDE_PROJECT_DIR', projectWith({ [SETTINGS]: settings({ excludedCommands: ['local only *'] }) }));
 
     expect(local(dir)).toStrictEqual(['local only *']);

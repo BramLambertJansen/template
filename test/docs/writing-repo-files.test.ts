@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { WRITING } from '../../rails/hooks/lib/padtabel.mjs';
-import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { WRITING } from '../../rails/hooks/lib/path-table.mjs';
+import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { run } from '../scripts/app-path-table-fixture.ts';
 
@@ -14,7 +14,7 @@ const config = loadConfig(read('.claude/gates.json') ?? '');
 const BEFORE = '- Text for a commit or PR via';
 const NEW = '- Change the content of a repo file with Edit or Write';
 const AFTER = '- The Bash sandbox cannot write';
-const ITEM = `${NEW}, or with the existing command that generates it (a kit command, \`pnpm\` for the lockfile). The role gate does not see what your own script writes, so its question, refusal or notice never comes. For one mechanical change over many files the main session may use its own script in \`$TMPDIR\` on files from \`git ls-files\` in the repo root, never on a file where Edit asks or is refused: a path with \`altijdVragen\`, outside the template also \`voorReview\` (\`node scripts/kit/feiten.mjs pad <path>\`, one path per call, spelled as there), a path in an \`Edit\` rule of \`.claude/settings.json\` (a name without a folder counts in every folder), and among others ADRs, specs, migrations, generated files, \`test/rails/fixtures/**\`, \`test/setup/**\`, \`.env*\`, \`.git/**\` and \`.claude/**\`. The script removes or skips no test. Then read \`git diff HEAD\` and name the script, the gate paths and the changed tests in the PR. In doubt: Edit.`;
+const ITEM = `${NEW}, or with the existing command that generates it (a kit command, \`pnpm\` for the lockfile). The role gate does not see what your own script writes, so its question, refusal or notice never comes. For one mechanical change over many files the main session may use its own script in \`$TMPDIR\` on files from \`git ls-files\` in the repo root, never on a file where Edit asks or is refused: a path with \`altijdVragen\`, outside the template also \`voorReview\` (\`node scripts/kit/facts.mjs pad <path>\`, one path per call, spelled as there), a path in an \`Edit\` rule of \`.claude/settings.json\` (a name without a folder counts in every folder), and among others ADRs, specs, migrations, generated files, \`test/rails/fixtures/**\`, \`test/setup/**\`, \`.env*\`, \`.git/**\` and \`.claude/**\`. The script removes or skips no test. Then read \`git diff HEAD\` and name the script, the gate paths and the changed tests in the PR. In doubt: Edit.`;
 
 /** The list items of "Sandbox and role gate" in CLAUDE.md. */
 function items(): string[] {
@@ -47,9 +47,9 @@ function edit(file: string, maintenance: boolean, change: { from: string; to: st
   return { asks: ask.length > 0, refused: deny.length > 0 };
 }
 
-/** The write level that `feiten.mjs pad` prints for a path. */
+/** The write level that `facts.mjs pad` prints for a path. */
 function level(file: string): string {
-  const { stdout, stderr } = run(ROOT, [process.execPath, 'scripts/kit/feiten.mjs', 'pad', file]);
+  const { stdout, stderr } = run(ROOT, [process.execPath, 'scripts/kit/facts.mjs', 'pad', file]);
   return WRITING.find((word) => stdout.startsWith(`${file}: schrijven ${word} `)) ?? `no level: ${stdout}${stderr}`;
 }
 
@@ -71,7 +71,7 @@ describe('writing-repo-files: the item in CLAUDE.md', () => {
 
   test.each([
     '.claude/gates.json',
-    'rails/hooks/lib/rolhek.mjs',
+    'rails/hooks/lib/role-gate.mjs',
     'CLAUDE.md',
     // CHANGED (roadmap-removed, ADR 0134): another file of level gate, was docs/roadmap.md.
     'docs/nieuwe-app.md',

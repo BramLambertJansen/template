@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { ruleId } from '../support/rule-ids.ts';
 
 // Spec rolhek-leerpunten/AC-5 (lesson #736), evidence file: `gh pr create --head <branch met merge>` stays refused for

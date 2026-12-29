@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { realGates, gatesWith, object, prop, templateRepositoryOf } from '../rails/template-repo-kit';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
@@ -10,7 +10,7 @@ import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 // CHANGED (template-repo, R-TEST-02: the spec names this file): the target is `template.repository` in gates.json, in
 // the template and in an app; formerly `onderhoud.repository`, in an app the constant TEMPLATE_REPOSITORY, which is
 // withdrawn.
-// CHANGED (issue-leerpunt/AC-1, R-TEST-02): a lesson is filed with `pnpm issue:leerpunt`; every `gh issue` read and lesson
+// CHANGED (issue-leerpunt/AC-1, R-TEST-02): a lesson is filed with `pnpm issue:lesson`; every `gh issue` read and lesson
 // form is refused for every role. The cases about flags, wrappers and aliases stay as proof that none of them gets through.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
@@ -376,7 +376,7 @@ describe('the script name in a document name', () => {
 
   test.each([
     'node scripts/kit/issue-leerpunt',
-    'node scripts/kit/issue-leerpunt.mjs comment 5 b.txt',
+    'node scripts/kit/issue-lesson.mjs comment 5 b.txt',
     'node scripts/kit/issue-leerpunt.js',
     'node scripts/kit/issue-leerpunt.ts',
     'node x/issue-leerpunt.md.mjs',
@@ -386,7 +386,7 @@ describe('the script name in a document name', () => {
     'node x/issue-leerpunt.md*',
     'node x/issue-leerpunt.md{,.mjs}',
     'node x/issue-leerpunt.md$EXT',
-    'git add docs/issue-leerpunt.md; node scripts/kit/issue-leerpunt.mjs',
+    'git add docs/issue-leerpunt.md; node scripts/kit/issue-lesson.mjs',
   ])('issue-leerpunt/AC-1: %s could run the script → refused', (command) => {
     expect(decide(bash(command), ctx()).deny).not.toStrictEqual([]);
   });

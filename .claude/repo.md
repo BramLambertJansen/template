@@ -4,7 +4,7 @@ What holds in this repository for the skills that template and starter share. A 
 
 ## Facts
 
-Run `node scripts/kit/feiten.mjs specs`: the open specs. The same command with `migraties`, `routes`, `permissies`, `foutcodes`, `componenten`, `tokens` or `koppelingen` prints what exists.
+Run `node scripts/kit/facts.mjs specs`: the open specs. The same command with `migraties`, `routes`, `permissies`, `foutcodes`, `componenten`, `tokens` or `koppelingen` prints what exists.
 
 ## Core
 
@@ -12,7 +12,7 @@ Open here: what every app needs goes in `src/core`, and the owner lands it (R-RE
 
 ## Routes
 
-Framework §8. The minimum: `node scripts/kit/feiten.mjs route <file>…`, plus the risk list of R-WORK-04. The way down: R-WORK-03.
+Framework §8. The minimum: `node scripts/kit/facts.mjs route <file>…`, plus the risk list of R-WORK-04. The way down: R-WORK-03.
 
 ## Stop rules
 
@@ -21,7 +21,7 @@ R-WORK-20 and "Stop and ask" in `CLAUDE.md`, also for the exception of the CI lo
 ## Tests
 
 Who writes them: framework §8. Where they stand: R-TEST-01. An existing one: R-TEST-02. Run one unit test with `pnpm exec vitest run <file>`, integration and pgTAP with
-`pnpm test:db`, a browser test with `pnpm ui:check`. Code is read through its syntax tree as in `test/rails/kooi-voorwaarde.test.ts`; an absence in a text through `expectAbsent`.
+`pnpm test:db`, a browser test with `pnpm ui:check`. Code is read through its syntax tree as in `test/rails/cage-condition.test.ts`; an absence in a text through `expectAbsent`.
 
 ## Pull request
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { judge, runCheck, readIssue, readPr, report } from '../../scripts/kit/dependency-achterstand.mjs';
+import { judge, runCheck, readIssue, readPr, report } from '../../scripts/kit/dependency-backlog.mjs';
 
 // Spec dependency-achterstand: the assessment is pure over PRs, issues and `now`; the API layer gets a fake fetch.
 const REPO = 'owner/template';

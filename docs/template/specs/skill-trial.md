@@ -139,7 +139,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 | Old text: good, then failed | two runs in a row pass on the new text: `without 1/2, with 2/2` | n/a |
 | Old text: good, good, failed | three pass on the new text; there is no room for a second attempt within six | n/a |
 | A fix needs two rounds | `with 1/1`; the failed run stands in the block with its own line | n/a |
-| Old PRs and lessons with `<a>/3, with 3/3` | stay valid: `scripts/kit/leerpunt.mjs` reads only the number of the lesson | n/a |
+| Old PRs and lessons with `<a>/3, with 3/3` | stay valid: `scripts/kit/lesson.mjs` reads only the number of the lesson | n/a |
 | A text change without a lesson that is no skill, such as a path rule | no proof asked, as today (ADR 0107 point 1) | n/a |
 | A task of several sessions, such as `council` | its own ticket sets the number of runs and the price limit | n/a |
 
@@ -174,7 +174,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 **Paths**
 
-- `plugins/evals/**` needs no rule in `.claude/gates.json`. A path without a rule is already the owner's: `node scripts/kit/feiten.mjs pad plugins/evals/x/tasks.md` says so, and `pr:merge`
+- `plugins/evals/**` needs no rule in `.claude/gates.json`. A path without a rule is already the owner's: `node scripts/kit/facts.mjs pad plugins/evals/x/tasks.md` says so, and `pr:merge`
   refuses it. A rule becomes needed as soon as a wider one, such as `plugins/**`, goes to the agent (D34, tickets 88 and 91). AC-2 turns red then, and the rule comes in that PR.
 - `pnpm check:budget` counts `plugins/` as factory: the PR needs a `Factory-growth:` line. The starter gets no tasks: `.kit/starter.json` does not name `plugins/evals/`.
 

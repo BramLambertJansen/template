@@ -52,7 +52,7 @@ n/a — no external service. No script reads the issues.
 
 No new script, check or dependency. No screen.
 
-**`Closes #<n>` without `## Lesson` clashes with nothing.** The lesson workflow runs only on an issue with the label `leerpunt` (`.github/workflows/leerpunt.yml`, `teToetsen` in `scripts/kit/leerpunt-check.mjs`), and `pr-preflight.mjs`, `pr-create.mjs` and `pr-merge.mjs` do not read a closing word.
+**`Closes #<n>` without `## Lesson` clashes with nothing.** The lesson workflow runs only on an issue with the label `leerpunt` (`.github/workflows/leerpunt.yml`, `teToetsen` in `scripts/kit/lesson-check.mjs`), and `pr-preflight.mjs`, `pr-create.mjs` and `pr-merge.mjs` do not read a closing word.
 
 ### Where the protection goes
 
@@ -60,10 +60,10 @@ No new script, check or dependency. No screen.
 |---|---|
 | A tick needs evidence | `Closes #<n>` with the evidence in the PR; the reviewer checks it (DoD). No script |
 | Ticking or reopening a point needs the owner's approval (R-WORK-16, DoD), and the file is an owner path | Goes. The owner still lands ultra work and full work with changed behaviour, and a wrongly closed issue can be reopened. Nobody reviews a change to the conditions in #1886 |
-| A spec that is fully built and names a roadmap id changes the roadmap too; `feiten.mjs specs` warns early | Goes. That it is built follows from the coverage (ADR 0104); the issue is closed by the PR |
+| A spec that is fully built and names a roadmap id changes the roadmap too; `facts.mjs specs` warns early | Goes. That it is built follows from the coverage (ADR 0104); the issue is closed by the PR |
 | At most three points under Now; a trigger per new point; a condition per parked point | R-PRIN-08 keeps the trigger as a rule; the conditions stand in #1886. The maximum goes |
-| Closing a phase asks for a recalibration line | Goes (OV-2). `pnpm leespad` and `pnpm meting --trend` keep their notices |
-| The phase of the work, read by the reviewer | The first paragraph of the DoD says how to choose; `feiten.mjs fase` names the phases |
+| Closing a phase asks for a recalibration line | Goes (OV-2). `pnpm reading-path` and `pnpm metrics --trend` keep their notices |
+| The phase of the work, read by the reviewer | The first paragraph of the DoD says how to choose; `facts.mjs fase` names the phases |
 | A rule that can be a check is a roadmap task (R-DOC-02) | An issue; #1883 holds the two that are open |
 | Requirements of a decided but not built part (R-DOC-10) | The issue or spec that builds it; the issues link to the old text at a fixed commit |
 | Two requirements that `docs/normen-vervallen.md` sent to points without an issue | R-DOC-09, how long measured data is kept: ticket 28 gets a line for it. R-CI-06, template documents only in `docs/template/`: lapses beyond what R-CI-06 says now, on ADRs and specs. The two rows stay as history |
@@ -94,7 +94,7 @@ No new script, check or dependency. No screen.
 
 **`docs/dod.md`**
 
-- Opening: "The reviewer first determines the phase from the work itself (R-PHASE-01): evidence for a decision is phase 0, the template itself phase 1, a feature phase 2 ("Features"), a release or the choice of a provider phase 3. `node scripts/kit/feiten.mjs fase` names the phases." The sentences on several phases, a lower phase and doubt stay.
+- Opening: "The reviewer first determines the phase from the work itself (R-PHASE-01): evidence for a decision is phase 0, the template itself phase 1, a feature phase 2 ("Features"), a release or the choice of a provider phase 3. `node scripts/kit/facts.mjs fase` names the phases." The sentences on several phases, a lower phase and doubt stay.
 - Always, first point: the exception holds for a check whose issue is open; the last sentence becomes "Opening or reopening an issue to bypass a check does not count."
 - Always, fourth point: "If this PR completes an issue, its description says `Closes #<n>` and gives the evidence (test path, check name or result). An issue that this PR completes but does not name is a finding of the reviewer, just like a `Closes` without evidence." The sentences on the AC coverage and on the old form with `; gevalideerd: <sha>` stay; the one on `check:roadmap` goes.
 - Phase 0 and 1: "the roadmap" becomes "the issue or spec"; "roadmap items stay open" becomes "the issue stays open".
@@ -105,7 +105,7 @@ No new script, check or dependency. No screen.
 
 **`.github/pull_request_template.md`**: `- Phase(s) from `docs/dod.md` and why:`.
 
-**`feiten.mjs fase`** prints exactly two lines under `## fase`; the second lists the `## ` headings of the DoD, joined with ` · `. `faseOverzicht` gets one argument, the text of `docs/dod.md` or `null`; the roadmap, the specs and `--alle` no longer play a part:
+**`facts.mjs fase`** prints exactly two lines under `## fase`; the second lists the `## ` headings of the DoD, joined with ` · `. `faseOverzicht` gets one argument, the text of `docs/dod.md` or `null`; the roadmap, the specs and `--alle` no longer play a part:
 
 ```text
 regel: choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)
@@ -119,8 +119,8 @@ dod: <headings, or "unknown → read docs/dod.md">
 | Place | What | Step |
 |---|---|---|
 | `scripts/kit/check-roadmap.mjs` (withdrawn), `roadmap-herijking.mjs`, `roadmap-words.mjs`; `check:roadmap` in `package.json`, `scripts/kit/gates.mjs` and `.claude/settings.json`; its row in `.claude/gates.json` and CODEOWNERS | delete | 1 |
-| `scripts/kit/feiten-tekst.mjs`, `feiten-secties.mjs` | delete the reader of the items, the column `roadmap` and its hint; `fase` as above | 1 |
-| `scripts/kit/onderdrukkingen.mjs`, comment in `basis.mjs` | reword | 1 |
+| `scripts/kit/facts-text.mjs`, `facts-sections.mjs` | delete the reader of the items, the column `roadmap` and its hint; `fase` as above | 1 |
+| `scripts/kit/suppressions.mjs`, comment in `base.mjs` | reword | 1 |
 | `.claude/rules/api.md`, `core.md`, `database.md` | "the requirements are in issue #1881"; the line "Build a core part only in the section of the roadmap …" goes | 1 |
 | `.claude/rules/web.md`, `.claude/agents/reviewer.md`, skill `deliver` (`landing.md`, `pull-request.md`, `lessons.md`) | #1886; "(unknown: ask the owner)"; without the roadmap tick, and as under "Texts" | 1 |
 | `README.md`, `docs/README.md` | as under "Texts"; "Planned work belongs in an issue" | 1 |
@@ -130,9 +130,9 @@ dod: <headings, or "unknown → read docs/dod.md">
 | `docs/operations/incidents.md` | "(roadmap ST-08)" and "(roadmap ST-10a, …)" go. An app gets this page, so it names no issue number of the template | 1 |
 | `docs/roadmap*.md` in `.claude/gates.json` and CODEOWNERS | delete the two rows | 2 |
 | `docs/roadmap*.md` in the exception lists of `check-language.mjs`, `doc-refs.mjs` and `old-rids.mjs` (two lists) | delete | 2 |
-| Comments such as "(roadmap 3f)" in `src/core/**`, `src/web/index.html`, `src/web/public/robots.txt`, `eslint.config.js` with its overlay in `starter/`, `e2e/shell.spec.ts`, `test/ui/`, `check-secdef.mjs`, `ruleset-controle.mjs`, `codeql.yml`, and in tests | drop only the reference | 2 |
+| Comments such as "(roadmap 3f)" in `src/core/**`, `src/web/index.html`, `src/web/public/robots.txt`, `eslint.config.js` with its overlay in `starter/`, `e2e/shell.spec.ts`, `test/ui/`, `check-secdef.mjs`, `ruleset-check.mjs`, `codeql.yml`, and in tests | drop only the reference | 2 |
 | The roadmap words in `rails/hooks/lib/bilingual.mjs`, `scripts/kit/g2-copy.mjs` and `docs/glossary.md` | keep: `bilingual-form.test.ts` tests a rule of the table on one of them, and the whole table goes with the tools of the conversion | – |
-| ADRs, specs, `docs/template-changelog.md`, `docs/normen-vervallen.md`, the rest of `docs/english-conversion.md`, `.kit/rename-map.json`, the lists that are frozen on purpose (`OUDE_KRITIEK` in `padtabel.mjs`, `test/rails/fixtures/padtabel/`, `deliver/`, `ci-cause/`) | keep: history | – |
+| ADRs, specs, `docs/template-changelog.md`, `docs/normen-vervallen.md`, the rest of `docs/english-conversion.md`, `.kit/rename-map.json`, the lists that are frozen on purpose (`OUDE_KRITIEK` in `path-table.mjs`, `test/rails/fixtures/padtabel/`, `deliver/`, `ci-cause/`) | keep: history | – |
 
 **What an app receives.** Not the roadmap, its check or a rule about it. Only comments, `docs/operations/incidents.md` and old release notes name it (assembled on 28 December 2026). `.claude/rules/**`, the rulebook, the DoD and the three files of `deliver` that change do not ship, so an issue number of the template in them reaches no app. An app has nothing to do.
 
@@ -156,7 +156,7 @@ The owner's yes is needed per row (R-TEST-02); landing the PR is not enough on i
 | 1, change | `test/rails/required-checks.test.ts` (AC-3, and english-conversion-rulebook/AC-12) | the first point of the DoD | same test with the new words of that point |
 | 1, change | `test/rails/deliver-skill-text.test.ts` (leerlus/AC-9) | the chain of evidence of a lesson | same test without the roadmap step |
 | 1, change | `test/rails/suppressions-ratchet.test.ts` | the line on the suppressions | same test, new text |
-| 1, change | `test/rails/gates-key-readers.test.ts`, `parser-keywords-recall.json` (read by `parser-keywords-forms.test.ts`), one title in `test/rails/check-docs-scripts.test.ts` | lists of files that read a word or key | without the rows of the removed files and the words that left `feiten-tekst.mjs` |
+| 1, change | `test/rails/gates-key-readers.test.ts`, `parser-keywords-recall.json` (read by `parser-keywords-forms.test.ts`), one title in `test/rails/check-docs-scripts.test.ts` | lists of files that read a word or key | without the rows of the removed files and the words that left `facts-text.mjs` |
 | 2, change | `test/scripts/doc-refs.test.ts`, `old-skills.test.ts`, `test/support/build-skill-checks.ts`, `language/exceptions.json` (read by `check-language.test.ts`), `deel-k/cases.json` (read by `expand-rids.test.ts`) | the exception lists | same lists without the two files |
 | 2, change | `test/docs/writing-repo-files.test.ts` (AC-2), `test/hooks/role-gate-before-review.test.ts` (3 cases) | a path at level `gate` gives a notice and no question | same cases with `docs/nieuwe-app.md`, also level `gate`; in the list of the second file, which has that path already, with `starter/renovate.json` |
 | 2, change | `test/scripts/pr-merge-joining.test.ts` (7 cases, and 4 samples of a path that is free in an app) | an owner path stops a landing by the main session | same cases with `docs/nieuwe-app.md`: without its row `docs/roadmap.md` falls under `docs/**`, which an agent may land |
@@ -176,7 +176,7 @@ That something is gone gets no lasting test (ADR 0100); the Test plan shows it o
 - **roadmap-removed/AC-2** — Given no DoD, or one without a `## ` heading, then `dod` is `unknown → read docs/dod.md`. Test: `test/scripts/facts.test.ts`
 - **roadmap-removed/AC-3** — `docs/operations/gate-limits.md` has one section `Known gaps in the role gate`, R-ROLE-10 names that page and that section, and the section names each gap of this list, frozen in the test: `--arg-file F`, `gh pr -b x review 1 --comment`, `sed -n`, `\u000a`, `git restore <map>`, awk with `-f`, `node -e`, `curl -K`, `curl -d @file`, `node_modules/.bin`, `-execdir`, `cp -l`, `git checkout <ref> <pad>` without `--`, `core.pager`, `git -C <map>`, `--dump-variables`, `coreutils --coreutils-prog`, `CLAUDE_CODE_REMOTE=`. Test: `test/docs/known-gate-gaps.test.ts`
 - **roadmap-removed/AC-4** — `doelPad`, `looksLikePath`, `pathExists`, `packageScripts` and `SPEC_STATUS` of `scripts/kit/check-docs.mjs` give the results that the last describe of `check-roadmap.test.ts` fixes today, with the same inputs. Test: `test/rails/check-docs-helpers.test.ts`
-- **roadmap-removed/AC-5** — In the real repository `node scripts/kit/feiten.mjs fase` ends with exit 0 and prints under `## fase` exactly the two lines, with the headings of `docs/dod.md`. Test: `test/scripts/facts.test.ts`
+- **roadmap-removed/AC-5** — In the real repository `node scripts/kit/facts.mjs fase` ends with exit 0 and prints under `## fase` exactly the two lines, with the headings of `docs/dod.md`. Test: `test/scripts/facts.test.ts`
 
 ## Edge cases
 
@@ -202,7 +202,7 @@ That something is gone gets no lasting test (ADR 0100); the Test plan shows it o
 ## Out of scope
 
 - A script that reads, opens or checks issues; labels, milestones or a project board.
-- Removing the phases from the DoD or the section `fase` from `feiten.mjs`: hooks, agents and tests call it.
+- Removing the phases from the DoD or the section `fase` from `facts.mjs`: hooks, agents and tests call it.
 - The content of the issues, and the other pieces of the clean-up at the start of stage H.
 
 ## Test plan

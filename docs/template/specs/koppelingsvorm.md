@@ -160,7 +160,7 @@ Expected outcome: all tests with `live: ` green; the command (without values) an
 
 ### Check
 
-`scripts/kit/check-koppelingsvorm.mjs` (shape of `check-policies.mjs`: pure functions, called by a test; no new
+`scripts/kit/check-integration-form.mjs` (shape of `check-policies.mjs`: pure functions, called by a test; no new
 `package.json` script and no change in `scripts/kit/gates.mjs`, because `test:unit` already covers `test/rails`):
 
 ```js
@@ -285,7 +285,7 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
   `package.json`, `.github/**`, `.claude/hooks/**`, `src/core/api/db/**`, `src/core/api/auth/**` or `scripts/kit/gates.mjs`; no
   migration, no changed pgTAP test, no deleted test. Spec and build in one PR (ADR 0062). Paths with `voorReview`
   (`scripts/**`, `.dependency-cruiser.*`, `docs/framework.md`) are written by the main session.
-- Code, new: `src/core/api/integrations/testing.ts`, `scripts/kit/check-koppelingsvorm.mjs`. Changed:
+- Code, new: `src/core/api/integrations/testing.ts`, `scripts/kit/check-integration-form.mjs`. Changed:
   `src/core/api/integrations/types.ts` and `index.ts` (`AdapterCall`, `Adapter`), `.dependency-cruiser.mjs`. Not changed:
   `reading.ts`, `client.ts`, `register.ts`.
 - Tests, new: `src/core/api/integrations/testing.test.ts` (AC-5 to AC-11), `test/rails/integration-form.test.ts` (AC-1 to

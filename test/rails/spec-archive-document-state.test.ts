@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decideTransition, documentInfo, documentKind, isArchive } from '../../rails/hooks/lib/document-state.mjs';
-import { specs } from '../../scripts/kit/feiten-secties.mjs';
-import { measurements } from '../../scripts/kit/leespad.mjs';
+import { specs } from '../../scripts/kit/facts-sections.mjs';
+import { measurements } from '../../scripts/kit/reading-path.mjs';
 
 // docs/specs/specarchief-en-bouwvorm.md (ADR 0080), the pure parts: the spec archive in `documentKind`/`isArchive`
 // (AC-1), facts and reading-path without archive (AC-6), the digest without marker and the transitions of a built spec
@@ -71,12 +71,12 @@ describe('specarchief-en-bouwvorm/AC-6: facts and reading-path do not count the 
   };
   const reader = { read: (path: string) => FILES[path] ?? null, list: (map: string) => DIRS[map] ?? [] };
 
-  test('specarchief-en-bouwvorm/AC-6 feiten.mjs specs names only docs/specs/a.md', () => {
+  test('specarchief-en-bouwvorm/AC-6 facts.mjs specs names only docs/specs/a.md', () => {
     // CHANGED (gebouwd-zonder-nummer/AC-16, ADR 0104): `feiten specs` also shows the derived state and the AC counts.
     expect(specs(reader)).toStrictEqual([{ spec: 'a.md', status: 'goedgekeurd', stand: 'niet', built: 0, living: 1 }]);
   });
 
-  test('specarchief-en-bouwvorm/AC-6 pnpm leespad counts one spec, also with a nested directory in the archive', () => {
+  test('specarchief-en-bouwvorm/AC-6 pnpm reading-path counts one spec, also with a nested directory in the archive', () => {
     const measurement = measurements(Object.keys(FILES), (path: string) => FILES[path] ?? null).specs;
     expect([measurement?.count, measurement?.largest.map(({ name }) => name)]).toStrictEqual([1, ['docs/specs/a.md']]);
   });

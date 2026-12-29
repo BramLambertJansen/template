@@ -11,20 +11,20 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 // installs and nothing goes over the network. The starter and rails/ exist only in the template.
 const REPO = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(REPO, 'starter/scripts/cloud-setup.sh');
-const SETUP_URL = 'https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-omgeving.sh';
+const SETUP_URL = 'https://github.com/BramLambertJansen/template/blob/main/scripts/cloud-environment.sh';
 const TOOLS = ['node', 'pnpm', 'dbmate', 'betterleaks', 'osv-scanner'];
 const INSTALL = 'mise exec -- pnpm install --frozen-lockfile --config.confirm-modules-purge=false';
 const HOOKS = 'mise exec -- pnpm exec lefthook install';
 const dirs: string[] = [];
 
 // Without single quotes: the curl stub writes it out between single quotes. MISE_FAIL fails a call that holds that
-// argument, MISE_INSTALL_FAIL the bare `mise install`, MISE_ONTBREEKT `mise where` of those tools.
+// argument, MISE_INSTALL_FAIL the bare `mise install`, MISE_MISSING `mise where` of those tools.
 const MISE = [
   'echo "mise $*" >> "$STUB_LOG"; [[ " $* " != *" ${MISE_FAIL:-__never__} "* ]] || exit 3',
   '[[ -z "${MISE_INSTALL_FAIL:-}" || "$*" != install ]] || exit 3',
   'case "$1" in',
   '  current) echo 9.9.9 ;;',
-  '  where) [[ " ${MISE_ONTBREEKT:-} " != *" $2 "* ]] || exit 1 ;;',
+  '  where) [[ " ${MISE_MISSING:-} " != *" $2 "* ]] || exit 1 ;;',
   '  ls) echo -n "${MISE_STILL_MISSING:-}" ;;',
   'esac',
 ].join('\n');
@@ -125,7 +125,7 @@ describe('the cloud setup script of the starter', () => {
     ]);
     const named = repoPaths(source);
     expect(named).toEqual(
-      expect.arrayContaining(['scripts/cloud-setup.sh', 'scripts/bootstrap.sh', 'mise.toml', 'scripts/kit/kooi.mjs']),
+      expect.arrayContaining(['scripts/cloud-setup.sh', 'scripts/bootstrap.sh', 'mise.toml', 'scripts/kit/cage.mjs']),
     );
     const files = [...classes.keys()];
     const ships = (target: string) =>
@@ -170,7 +170,7 @@ describe('the cloud setup script of the starter', () => {
 
   test('in an app a tool that mise install could not fetch is filled in by the fallback, and the script goes on to pnpm install', () => {
     if (!inTemplate(REPO)) return;
-    const { status, calls, home } = run({ MISE_INSTALL_FAIL: '1', MISE_ONTBREEKT: 'dbmate' });
+    const { status, calls, home } = run({ MISE_INSTALL_FAIL: '1', MISE_MISSING: 'dbmate' });
     const link = `mise link --force dbmate@9.9.9 ${home}/.local/share/mise-terugval/dbmate-9.9.9`;
 
     expect(status).toBe(0);
@@ -200,7 +200,7 @@ describe('the cloud setup script of the starter', () => {
     expect(calls.at(-1)).toBe(INSTALL);
   });
 
-  test('the script itself and the README of the starter say how to set up a cloud session: network Trusted, a full URL to scripts/cloud-omgeving.sh of the template for the field Setup script; the README adds one repository per session and that pnpm dev does not run there', () => {
+  test('the script itself and the README of the starter say how to set up a cloud session: network Trusted, a full URL to scripts/cloud-environment.sh of the template for the field Setup script; the README adds one repository per session and that pnpm dev does not run there', () => {
     if (!inTemplate(REPO)) return;
     const source = readFileSync(SCRIPT, 'utf8');
     const header = source.slice(0, source.indexOf('set -euo pipefail'));
