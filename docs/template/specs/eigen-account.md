@@ -47,8 +47,8 @@ address ends everything that was open on the account before it: other sessions, 
     is taken, the hook sends a neutral mail to the old address and itself responds `{ status: true }` (OV-9).
   - before `/verify-email`: session mandatory (safety net; otherwise Better Auth creates a session itself at step 2).
   - before `/reset-password`: the token counts only in the body. Better Auth takes `body.token || query.token`, and a token in a URL ends up in
-    logs. A body token that is missing, is empty or holds a NUL character anywhere (Postgres refuses such a text) → 400 `INVALID_TOKEN`, whatever
-    the query holds; nothing is read or consumed. With any other body token the query is ignored; only a repeated `token` in the query is
+    logs. A body token that is missing, is no text, is empty or holds a NUL character anywhere (Postgres refuses such a text) → 400
+    `INVALID_TOKEN`, whatever the query holds; nothing is read or consumed. With any other body token the query is ignored; only a repeated `token` in the query is
     refused by Better Auth with a 400, and that consumes nothing.
   - after `/two-factor/verify-totp`, `/two-factor/verify-backup-code` and `/two-factor/disable`: the strength (`mfa`, `mfa`, `password`) and the
     login registration of ADR 0052 apply only when the endpoint succeeded **and** itself created the session, so
@@ -370,7 +370,7 @@ A reset token that the database cannot read:
 
 - **eigen-account/AC-57** — Given an open reset link, when `/api/auth/reset-password` gets in the body its token with a NUL character at the start, in the
   middle or at the end, or a token of only that character, then 400 `INVALID_TOKEN`, also with the good token in the query; the link, the password, the
-  sessions and `session_version` are unchanged. The token without that character then gives 200. Test: `test/api/end-open-access.int.test.ts`
+  sessions and `session_version` are unchanged. The link's own token then gives 200. Test: `test/api/end-open-access.int.test.ts`
 
 ## Edge cases
 
@@ -481,6 +481,8 @@ A reset token that the database cannot read:
     `src/core/api/auth/runtime-warning-log.test.ts`. `e2e/eigen-account-deel2.spec.ts` stays as it is and proves the whole flow.
   - Update of an app: the page and the caller are in core, so nothing for an app without its own caller. Changelog fragment with "Bij een update": the
     old and new path and answer, and that a tab with the page open needs a reload.
+- **A reset token with a NUL character (AC-57):** `reset-password.ts`; ultra (auth). No migration, permission, error code or text, and no existing test
+  changes. An app changes nothing; changelog fragment without "Bij een update".
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Out of scope
@@ -533,6 +535,7 @@ The English names of the export: spec [privacy](privacy.md), part D.
 - **English names of the confirmation (AC-50 to AC-56):** a separate tester writes them first. AC-50 and AC-51 on the real stack with the links from Mailpit; AC-51
   reads that no mail reached the new address before it uses the new path. AC-55 and AC-56 pass on the code of before. No new e2e: AC-8 and AC-11 in
   `e2e/eigen-account-deel2.spec.ts` walk both links through the page, unchanged.
+- **A reset token with a NUL character (AC-57):** a separate tester writes it first, on the real stack. On the code of before every case fails on a 500.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
   have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
