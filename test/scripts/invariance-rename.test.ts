@@ -374,6 +374,36 @@ describe('english-conversion-identifiers/AC-37: no property is swapped or split'
       /^rename: line 3: properties "van" and "begin" both become "from"$/m,
     );
   });
+
+  test('english-conversion-identifiers/AC-37: two imported names that trade places everywhere are red', async () => {
+    const imported = (first: string, second: string): Lines => [
+      `import { ${first}, ${second} } from './bereik.ts';`,
+      `export const lengte = ${second}() - ${first}();`,
+    ];
+    await expectRed(
+      [imported('van', 'tot'), imported('tot', 'van')],
+      /^rename: line 1: "(van" takes the name "tot|tot" takes the name "van)", which this file renames away$/m,
+    );
+  });
+
+  test('english-conversion-identifiers/AC-37: two properties of a type from another file that trade places are red', async () => {
+    await expectRed(
+      [pair('van', 'tot'), pair('tot', 'van')],
+      /^rename: line 3: "(van" takes the name "tot|tot" takes the name "van)", which this file renames away$/m,
+    );
+  });
+
+  test('english-conversion-identifiers/AC-37: a local variable may take the name another scope gave up', async () => {
+    const scopes = (first: string, second: string): Lines => [
+      `export function a(${first}: number): number {`,
+      `  return ${first};`,
+      '}',
+      `export function b(${second}: number): number {`,
+      `  return ${second};`,
+      '}',
+    ];
+    await expectGreen(scopes('aantal', 'getal'), scopes('count', 'aantal'));
+  });
 });
 
 describe('english-conversion-identifiers/AC-3: a comment pair comes from the whole run', () => {

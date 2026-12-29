@@ -3,6 +3,7 @@
 //   - the old text with only those names replaced, formatted as the repository formats it, is the new text;
 //   - a variable, type or import points to the same declaration as before, a global stays;
 //   - within one file an old property name gets one new name, and two never get the same;
+//   - a property or imported name never takes a name that the file renames away;
 //   - a comment word changes only as a pair that the code of the same run renames.
 import path from 'node:path';
 import ts from 'typescript';
@@ -10,7 +11,7 @@ import { isPropertyName, isShorthand, namesIn, parse } from './identifiers.mjs';
 import { lex } from './invariance-tokens.mjs';
 
 /** @typedef {import('./identifiers.mjs').Name} Name */
-/** @typedef {{ old: string, new: string, property: boolean, line: number }} Rename */
+/** @typedef {{ old: string, new: string, property: boolean, shared: boolean, line: number }} Rename `shared`: a property, or a name in an import or export list, that another file knows */
 /** @typedef {{ old: Name, key: Name, value: Name }} Step one old name with the new property and variable name */
 /** @typedef {(name: Name) => Name | null} Resolve */
 /** @typedef {{ steps: Step[], docs: Step[], oldDeclaration: Resolve, newDeclaration: Resolve }} Sides */
@@ -100,11 +101,12 @@ const lineOf = (node) => node.getSourceFile().getLineAndCharacterOfPosition(node
 function renamesOf({ old, key, value }) {
   const shorthand = isShorthand(old);
   const property = shorthand || isPropertyName(old);
+  const listed = ts.isImportSpecifier(old.parent) || ts.isExportSpecifier(old.parent);
   const found = [];
   if (property && key.text !== old.text)
-    found.push({ old: old.text, new: key.text, property: true, line: lineOf(key) });
+    found.push({ old: old.text, new: key.text, property: true, shared: true, line: lineOf(key) });
   if ((shorthand || !property) && value.text !== old.text)
-    found.push({ old: old.text, new: value.text, property: false, line: lineOf(value) });
+    found.push({ old: old.text, new: value.text, property: false, shared: listed, line: lineOf(value) });
   return found;
 }
 
@@ -151,6 +153,21 @@ function propertyDifferences(renames) {
     });
 }
 
+/**
+ * A name that another file knows never takes a name that this file renames away: two that trade places would pass the
+ * typecheck.
+ * @param {readonly Rename[]} renames
+ */
+function exchangeDifferences(renames) {
+  const away = new Set(renames.map((rename) => rename.old));
+  return renames
+    .filter((rename) => rename.shared && away.has(rename.new))
+    .map(
+      ({ old, new: next, line }) =>
+        `rename: line ${String(line)}: "${old}" takes the name "${next}", which this file renames away`,
+    );
+}
+
 /** The edits that put the new names in the old text. @param {readonly Step[]} steps */
 function editsOf(steps) {
   return steps.flatMap(({ old, key, value }) => {
@@ -181,7 +198,9 @@ export function analyzeRename(before, after, file) {
     newDeclaration,
   };
   const renames = code.aligned ? [...sides.steps, ...sides.docs].flatMap(renamesOf) : [];
-  const differences = code.aligned ? [...declarationDifferences(sides), ...propertyDifferences(renames)] : [];
+  const differences = code.aligned
+    ? [...declarationDifferences(sides), ...propertyDifferences(renames), ...exchangeDifferences(renames)]
+    : [];
   const properties = oldNames.code.filter((name) => isShorthand(name) || isPropertyName(name));
   return {
     file,
