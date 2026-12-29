@@ -33,6 +33,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 How (not a norm):
 
 - Extend through `src/api/app.ts`, `src/api/kit.ts`, `src/shared/permissions.ts`, `src/shared/errors.ts` (new error code), `src/shared/limits.ts`; handlers in `src/api/routes/<resource>.ts` are thin; `input`/`output` are zod schemas from `src/shared`.
+- Route input rejects NUL in decoded query, body and path parameter values and object keys at any depth with `VALIDATION` after rate limiting and before permission checks (`src/core/api/http/create-app.ts:136`).
 - Rate limit by default GET `lezen`, otherwise `schrijven`; `duur` in the contract (R-SEC-03).
 - Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
 - Race test: exactly one of the two requests succeeds.
