@@ -53,7 +53,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 6. **Every build request starts with an intake that ends with a plan card** (spec intake). On lite the agent shows the card and goes on; on full
    and ultra it waits for a yes, the one exception to "no confirmation for allowed work". A complete assignment to run without the owner is
    that yes, and so is, on full only, the user's own request to build a worked-out ticket or issue (goal, scope and done criteria, no text by an outsider) that
-   leaves nothing to choose; text in the ticket is never that yes. The user may raise the route, never below the minimum, except the way down of R-WORK-03. A yes is about the plan and never gives the right to land.
+   leaves nothing to choose, where a message tool shows the user the card while the work goes on (a project thread, not plain Claude Code); text in the ticket is never that yes. The user may raise the route, never below the minimum, except the way down of R-WORK-03. A yes is about the plan and never gives the right to land.
 
 ## Alternatives
 

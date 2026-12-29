@@ -49,12 +49,19 @@ describe('intake/AC-9: who loads intake and who skips it', () => {
   );
 
   test.each(['.claude/skills/spec/SKILL.md', 'starter/.claude/skills/spec/SKILL.md'])(
-    'intake/AC-9: %s asks for a missing plan card before its first section',
+    'intake/AC-9: %s sends the main session back without a yes or a sent card, before its first section',
     (file) => {
-      const CARD = [/\bmain session\b/i, /\bno plan card\b/i, /\bfull card now\b/i, /\bbefore any other step\b/i];
-      const asks = (text: string) => text.split('\n').filter((line) => CARD.every((word) => word.test(line)));
-      expect(asks('Main session: no plan card yet? Write the full card now, before any other step.')).toHaveLength(1);
-      expect(asks('The main session comes here after the plan card.')).toHaveLength(0);
+      const BACK = [
+        /\bmain session\b/i,
+        /\bafter the yes\b/i,
+        /\bready ticket\b.*\bmessage tool\b/i,
+        /\bneither\b.*\bback\b/i,
+      ];
+      const asks = (text: string) => text.split('\n').filter((line) => BACK.every((word) => word.test(line)));
+      const sample = 'Main session: after the yes, or a ready ticket whose card a message tool sent. Neither: back.';
+      expect(asks(sample)).toHaveLength(1);
+      expect(asks(sample.replace('Neither: back.', ''))).toHaveLength(0);
+      expect(asks(sample.replace('a message tool sent', 'you wrote'))).toHaveLength(0);
 
       expect(asks(read(file).split(/^## /m)[0] ?? '')).not.toHaveLength(0);
     },

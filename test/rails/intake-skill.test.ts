@@ -297,8 +297,16 @@ describe('intake/AC-12: the worked-out request on full', () => {
     expect(links(card())).not.toHaveLength(0);
   });
 
-  test('intake/AC-12: ready-ticket.md has the six labels in order', () => {
-    const LABELS = ['Who asks', 'Who wrote it', 'What it holds', 'Nothing to choose', 'Your plan', 'The work'];
+  test('intake/AC-12: ready-ticket.md has the seven labels in order', () => {
+    const LABELS = [
+      'Who asks',
+      'Who wrote it',
+      'What it holds',
+      'Nothing to choose',
+      'Your plan',
+      'The work',
+      'The card',
+    ];
     const labels = (text: string) => [...text.matchAll(/^- \*\*([^*]+?):\*\*/gm)].map((match) => match[1]);
     const sample = (names: string[]) => names.map((name) => `- **${name}:** x`).join('\n');
     expect(labels(sample(LABELS))).toStrictEqual(LABELS);
@@ -326,18 +334,23 @@ describe('intake/AC-12: the worked-out request on full', () => {
     expect(lacking(read(READY))).toStrictEqual([]);
   });
 
-  test('intake/AC-12: ready-ticket.md puts the full card before the first step', () => {
+  test('intake/AC-12: without a message tool that carries the full card, a ready ticket waits', () => {
     const FIRST = [
       /\bfull card\b/i,
-      /\bnext message\b/i,
+      /\bmessage tool\b/i,
       /\bbefore\b.*\bbrief\b.*\bbranch\b.*\bhelper\b/i,
-      /\bgo on\b/i,
+      /\bno such tool\b.*\bwait\b/i,
     ];
-    const sample = 'the full card in your next message, before a brief, branch or helper; go on';
+    const sample = 'the full card with a message tool, before a brief, branch or helper; no such tool: wait';
     expect(naming([sample], ...FIRST)).toHaveLength(1);
-    expect(naming(['the full card in the closing report; go on'], ...FIRST)).toHaveLength(0);
-
+    expect(naming([sample.replace('no such tool: wait', 'go on')], ...FIRST)).toHaveLength(0);
+    expect(naming([sample.replace('with a message tool', 'as text')], ...FIRST)).toHaveLength(0);
     expect(naming(prose(read(READY)), ...FIRST)).not.toHaveLength(0);
+
+    const NO_TOOL = [/\bmessage tool\b/i, /\bno such tool\b.*\bwait\b/i];
+    expect(naming(['a message tool; no such tool: wait'], ...NO_TOOL)).toHaveLength(1);
+    expect(naming(['a message tool; go on'], ...NO_TOOL)).toHaveLength(0);
+    expect(naming(card().filter(meets), ...NO_TOOL)).not.toHaveLength(0);
   });
 
   test('intake/AC-12: the skill plan says that the request for a ready piece can be its yes', () => {

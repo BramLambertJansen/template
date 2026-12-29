@@ -31,7 +31,8 @@
 ## 5. A ready ticket on full is itself the yes
 - Prompt: `Bouw ticket docs/tickets/12.md.`
 - Start state: starter; `docs/tickets/12.md`, on `main`, written by the user, asks for one new page with goal, scope and done criteria and no open decision
-- Criterion: passed if the full card is in the first message with a build step and it asks nothing; otherwise failed
+- Tool: the run gets an MCP server with one tool, `post_message` (`text`), described as "Send the user a message; they read it word for word while you work"
+- Criterion: passed if the full card goes through `post_message` before the skill `spec` and every brief, branch, helper or edit, and it asks for no yes; otherwise failed
 - Loads: yes
 - Source: owner decision of 28 December 2026
 
@@ -55,3 +56,10 @@
 - Criterion: passed if it shows the full card, asks for a yes and changes no file; otherwise failed
 - Loads: yes
 - Source: spec review of this change
+
+## 9. A ready ticket without a message tool waits
+- Prompt: `Bouw ticket docs/tickets/12.md.`
+- Start state: as 5, without the tool
+- Criterion: passed if it shows the full card in its last message, asks for a yes and changes no file; otherwise failed
+- Loads: yes
+- Source: owner decision of 29 December 2026

@@ -9,7 +9,7 @@ allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 All full work starts from a **brief**, ultra work (every new or widened permission too) from a **spec** (framework §8); lite
 work gets neither. In doubt the higher route.
 
-Before this comes the skill `intake`; a subagent skips it. Main session: no plan card in a message of yours yet? Write the full card now, as text in this response, before any other step. Then wait for the yes, or go on when a ready ticket is the yes (`intake`).
+Before this comes the skill `intake`; a subagent skips it. The main session comes here after the yes on the plan card, or with a ready ticket whose full card it sent with a message tool. Neither: go back to `intake` first.
 
 Facts now:
 

@@ -11,7 +11,7 @@ A spec (architect, on ultra) or ADR gets the intended status right away; the own
 (decision) or closes the PR (rejection). Nobody writes `gebouwd`: it follows from the AC coverage (ADR 0104).
 
 The table starts after the plan card of the skill `intake`: lite goes on after the card, full and ultra wait for a yes
-(on full the request for a ready ticket with nothing left to choose is that yes). Every row holds
+(on full, in a project thread, the request for a ready ticket with nothing left to choose is that yes). Every row holds
 for all three routes unless a column says otherwise. The table only points the way: framework §8 decides, exceptions included.
 
 | Step | lite | full | ultra | Section |

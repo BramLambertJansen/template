@@ -8,7 +8,8 @@ Check every line before you go on without a yes. One fails, or you did not check
 - **Nothing to choose:** nothing in it is open or undecided, you have no question, and you assume nothing the user could disagree with.
 - **Your plan:** adds nothing to the ticket and drops nothing it asks for.
 - **The work:** one PR, on full from the first edit. Ultra always waits. Also wait when it changes a skill that the main session may land itself: no owner looks at it afterwards.
+- **The card:** send the full card with a message tool, before the skill `spec` and before any brief, branch, helper or edit; no such tool: show the card, ask and wait. A message tool is one whose input the user reads word for word while you work, such as `post_message` in a project thread. Text you write between tool calls is none: the user gets only a summary of it.
 
-Every line holds: write the full card as text in your next message, before you load `spec` and before any brief, branch, helper or edit. Say that you go on, and go on in that same response. The card in the closing report alone is too late: the user must be able to stop you.
+Every line holds: say in that message that you go on, and go on.
 
 The route goes up during the build: stop, new card, new yes; this ticket is no yes for the heavier route.
