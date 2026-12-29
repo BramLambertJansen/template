@@ -37,11 +37,11 @@ async function guardsAllow(href: string): Promise<boolean> {
   const router = createAppRouter(queryClient);
   const matches = router.matchRoutes(href);
   const leaf = matches.at(-1);
-  expect(leaf?.pathname.replace(/\/$/, '') || '/', `geen route voor menu-item ${href}`).toBe(href);
+  expect(leaf?.pathname.replace(/\/$/, '') || '/', `no route for menu item ${href}`).toBe(href);
   for (const match of matches) {
     const beforeLoad = unsafeCast<GuardFn | undefined>(
       router.routesById[match.routeId].options.beforeLoad,
-      'de test geeft alleen context en location mee; een beforeLoad die meer leest, faalt hier luid',
+      'the test passes only context and location; a beforeLoad that reads more fails loudly here',
     );
     if (beforeLoad === undefined) continue;
     try {
@@ -54,8 +54,8 @@ async function guardsAllow(href: string): Promise<boolean> {
   return true;
 }
 
-describe('menu-item en route-guard', () => {
-  test.each(roles.names)('rol %s: zichtbaar menu-item = route die de guard doorlaat', async (rol) => {
+describe('menu item and route guard', () => {
+  test.each(roles.names)('role %s: visible menu item = route that the guard lets through', async (rol) => {
     const visible = visibleNavItems(navItems, actorFromMe({ role: rol }), can).map((item) => item.href);
     const allowed: string[] = [];
     for (const item of navItems) {

@@ -18,15 +18,15 @@ function Example({ load, retain }: { load: () => Promise<string[]>; retain: bool
   });
   return (
     <>
-      <Button onClick={() => void query.refetch()}>Verversen</Button>
+      <Button onClick={() => void query.refetch()}>Refresh</Button>
       <AsyncView
         query={query}
-        {...(retain ? { refresh: { refreshingLabel: 'Verversen…', staleLabel: 'Mogelijk verouderd.' } } : {})}
+        {...(retain ? { refresh: { refreshingLabel: 'Refreshing…', staleLabel: 'May be out of date.' } } : {})}
       >
         {(data) => (
           <div>
             <p>{data.join(', ')}</p>
-            <Input aria-label="Notitie" defaultValue="" />
+            <Input aria-label="Note" defaultValue="" />
           </div>
         )}
       </AsyncView>
@@ -41,7 +41,7 @@ function show(load: () => Promise<string[]>, retain = true) {
   );
 }
 
-test('verversen en fout behouden dezelfde inhoud en invoer; retry vervangt de gegevens zonder remount', async () => {
+test('refreshing and an error keep the same content and input; retry replaces the data without a remount', async () => {
   let fail: (error: Error) => void = () => undefined;
   let calls = 0;
   show(() => {
@@ -52,38 +52,38 @@ test('verversen en fout behouden dezelfde inhoud en invoer; retry vervangt de ge
         })
       : Promise.resolve(['Bert']);
   });
-  const input = screen.getByLabelText('Notitie');
-  fireEvent.change(input, { target: { value: 'Bewaren' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
-  await screen.findByText('Verversen…');
+  const input = screen.getByLabelText('Note');
+  fireEvent.change(input, { target: { value: 'Keep' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  await screen.findByText('Refreshing…');
   expect(screen.getByText('Anna')).toBeDefined();
   act(() => {
     fail(new Error('SELECT secret'));
   });
   const alert = await screen.findByRole('alert');
-  expect(alert.textContent).toContain('Mogelijk verouderd.');
+  expect(alert.textContent).toContain('May be out of date.');
   expect(alert.textContent).not.toContain('SELECT');
-  expect(screen.getByLabelText('Notitie')).toBe(input);
-  expect(screen.getByDisplayValue('Bewaren')).toBe(input);
+  expect(screen.getByLabelText('Note')).toBe(input);
+  expect(screen.getByDisplayValue('Keep')).toBe(input);
   fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
   await screen.findByText('Bert');
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.getByDisplayValue('Bewaren')).toBe(input);
+  expect(screen.getByDisplayValue('Keep')).toBe(input);
 });
 
 for (const status of [401, 403, 404, 422]) {
-  test(`bestaande data verdwijnt bij HTTP ${String(status)}, ook met behoudoptie`, async () => {
+  test(`existing data disappears on HTTP ${String(status)}, also with the keep option`, async () => {
     show(() => Promise.reject(new ApiError('FORBIDDEN', status)));
-    fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await screen.findByRole('alert');
     expect(screen.queryByText('Anna')).toBeNull();
-    expect(screen.queryByLabelText('Notitie')).toBeNull();
+    expect(screen.queryByLabelText('Note')).toBeNull();
   });
 }
 
-test('zonder opt-in blijven de gegevens bij een serverfout staan, met een melding erboven', async () => {
+test('without opt-in the data stays on a server error, with a notice above it', async () => {
   show(() => Promise.reject(new ApiError('INTERNAL_ERROR', 500)), false);
-  fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
   await screen.findByRole('alert');
   expect(screen.getByText('Anna')).toBeDefined();
 });

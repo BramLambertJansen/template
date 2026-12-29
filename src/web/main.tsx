@@ -31,7 +31,7 @@ const router = createAppRouter(queryClient);
 applyStoredTheme(themes);
 
 const root = document.getElementById('root');
-if (root === null) throw new Error('Element #root ontbreekt in index.html');
+if (root === null) throw new Error('Element #root is missing in index.html');
 
 createRoot(root).render(
   <StrictMode>

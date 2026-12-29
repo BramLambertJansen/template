@@ -21,7 +21,7 @@ const RELATIVE_UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[
 
 function parse(iso: string): Date {
   const value = new Date(iso);
-  if (Number.isNaN(value.getTime())) throw new Error(`format: geen geldige ISO-tijd: '${iso}'`);
+  if (Number.isNaN(value.getTime())) throw new Error(`format: not a valid ISO time: '${iso}'`);
   return value;
 }
 
@@ -29,7 +29,7 @@ function parse(iso: string): Date {
 function relativeIn(formatter: Intl.RelativeTimeFormat) {
   return (iso: string, now: Date): string => {
     const seconds = (parse(iso).getTime() - now.getTime()) / 1000;
-    if (Number.isNaN(seconds)) throw new Error('format: geen geldig referentietijdstip');
+    if (Number.isNaN(seconds)) throw new Error('format: not a valid reference time');
     const unit = RELATIVE_UNITS.find(([, size]) => Math.abs(seconds) >= size);
     // Truncate toward zero, never round up; a literal 0 prevents "-0".
     return unit === undefined

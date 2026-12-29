@@ -58,11 +58,11 @@ async function show(path: string, first: typeof ANNA) {
 
 async function typeName() {
   const naam = await screen.findByRole<HTMLInputElement>('textbox', { name: copy.account.name.label });
-  fireEvent.change(naam, { target: { value: 'Half getypt' } });
+  fireEvent.change(naam, { target: { value: 'Half typed' } });
   return naam;
 }
 
-test('een ander id wist de gecachete gegevens en het getypte formulier', async () => {
+test('another id clears the cached data and the typed form', async () => {
   const tab = await show(accountPaths.account, ANNA);
   await typeName();
   tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
@@ -82,7 +82,7 @@ test('een ander id wist de gecachete gegevens en het getypte formulier', async (
   expect(tab.queryClient.getMutationCache().getAll()).toHaveLength(0);
 });
 
-test('hetzelfde id (naam gewijzigd) wist niets', async () => {
+test('the same id (name changed) clears nothing', async () => {
   const tab = await show(accountPaths.account, ANNA);
   const naam = await typeName();
   tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
@@ -91,11 +91,11 @@ test('hetzelfde id (naam gewijzigd) wist niets', async () => {
 
   await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') });
   expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(naam);
-  expect(naam.value).toBe('Half getypt');
+  expect(naam.value).toBe('Half typed');
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toStrictEqual({ private: 'Anna' });
 });
 
-test('een beheerder die door een gewone gebruiker wordt vervangen, krijgt op /admin/accounts geen toegang', async () => {
+test('an administrator who is replaced by an ordinary user gets no access on /admin/accounts', async () => {
   const tab = await show(accountPaths.accounts, { ...ANNA, role: 'admin', twoFactor: true });
   await screen.findByRole('button', { name: copy.accounts.invite });
 
@@ -109,7 +109,7 @@ test('een beheerder die door een gewone gebruiker wordt vervangen, krijgt op /ad
   expect(screen.queryByRole('button', { name: uiTexts.retry })).toBeNull();
 });
 
-test('terugkeren naar het tabblad haalt me meteen opnieuw op, ook binnen de staleTime', async () => {
+test('returning to the tab fetches me again at once, also within the staleTime', async () => {
   const tab = await show(accountPaths.account, ANNA);
   const before = tab.meCalls();
   act(() => {

@@ -85,7 +85,7 @@ test('someone who moved the focus before unblocking finished keeps it there, als
   }
 });
 
-test('"Meer laden" keeps the focus while it loads and after it, as long as there is a next page', async () => {
+test('"Load more" keeps the focus while it loads and after it, as long as there is a next page', async () => {
   search.current = {};
   const release = show(() => ({ items: [account('a-1', 'Anna', false)], nextCursor: 'c2' }));
   const more = await screen.findByRole('button', { name: accountTexts.accounts.more });

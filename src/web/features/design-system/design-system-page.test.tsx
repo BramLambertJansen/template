@@ -26,14 +26,14 @@ function setup() {
   );
 }
 
-test('de sectie Toast heeft de knoppen "Show success toast" en "Show error toast"', async () => {
+test('the section Toast has the buttons "Show success toast" and "Show error toast"', async () => {
   setup();
   expect(await screen.findByRole('heading', { name: 'Toast' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Show success toast' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Show error toast' })).toBeTruthy();
 });
 
-test('"Show success toast" voegt een toast met sluitknop toe aan de status-meldingen', async () => {
+test('"Show success toast" adds a toast with a close button to the status messages', async () => {
   setup();
   await screen.findByRole('heading', { name: 'Toast' });
   // The Notice example section already has a role=status itself; the toast comes on top.
@@ -45,7 +45,7 @@ test('"Show success toast" voegt een toast met sluitknop toe aan de status-meldi
   expect(screen.getByRole('button', { name: uiTexts.close })).toBeTruthy();
 });
 
-test('"Show error toast" voegt een toast in role=alert toe', async () => {
+test('"Show error toast" adds a toast in role=alert', async () => {
   setup();
   await screen.findByRole('heading', { name: 'Toast' });
   // The Notice example section already has a role=alert itself; the toast comes on top.

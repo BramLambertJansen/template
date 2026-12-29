@@ -32,9 +32,9 @@ function show() {
   const props = {
     open: true,
     onOpenChange: vi.fn(),
-    title: 'Bevestigen?',
-    description: 'Deze actie wordt uitgevoerd.',
-    confirmLabel: 'Uitvoeren',
+    title: 'Confirm?',
+    description: 'This action will be carried out.',
+    confirmLabel: 'Run it',
     onConfirm: vi.fn(),
   };
   return { ...render(<ConfirmDialog {...props} />), props };
@@ -46,10 +46,10 @@ function advance(ms: number) {
   });
 }
 function confirm() {
-  fireEvent.click(screen.getByRole('button', { name: 'Uitvoeren' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Run it' }));
 }
 
-test('de timer van een vorige opening heft de nieuwe dubbelklikbeveiliging niet op', () => {
+test('the timer of a previous opening does not lift the new double-click protection', () => {
   const { rerender, props } = show();
   confirm();
   advance(100);
@@ -65,7 +65,7 @@ test('de timer van een vorige opening heft de nieuwe dubbelklikbeveiliging niet 
   expect(props.onConfirm).toHaveBeenCalledTimes(3);
 });
 
-test('opnieuw proberen na een snelle fout krijgt een eigen volledige wachttijd', () => {
+test('trying again after a quick error gets its own full waiting time', () => {
   const { rerender, props } = show();
   confirm();
   advance(100);
@@ -81,7 +81,7 @@ test('opnieuw proberen na een snelle fout krijgt een eigen volledige wachttijd',
   expect(props.onConfirm).toHaveBeenCalledTimes(3);
 });
 
-test('verwijderen van de dialoog ruimt de retrytimer op', () => {
+test('removing the dialog cleans up the retry timer', () => {
   const { unmount } = show();
   const baseline = vi.getTimerCount();
   confirm();

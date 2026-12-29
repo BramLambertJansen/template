@@ -31,7 +31,7 @@ function visibleText(element: HTMLElement): string {
   return element.firstChild?.textContent ?? '';
 }
 
-test('relatieve-tijd/AC-7: één time-element met dateTime, title, korte tekst en de volledige datum voor schermlezers', () => {
+test('relatieve-tijd/AC-7: one time element with dateTime, title, short text and the full date for screen readers', () => {
   const { container } = render(<RelativeTime iso="2026-11-13T09:57:00Z" now={new Date('2026-11-13T10:00:00Z')} />, {
     wrapper: Dutch,
   });
@@ -44,7 +44,7 @@ test('relatieve-tijd/AC-7: één time-element met dateTime, title, korte tekst e
   expect(hidden?.textContent).toBe(' (13 november 2026 om 10:57)');
 });
 
-test('relatieve-tijd/AC-8: zonder now rekent hij met de klok bij render en zet geen timer', () => {
+test('relatieve-tijd/AC-8: without now it computes with the clock at render and sets no timer', () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-11-13T10:00:00Z'));
   const { container } = render(<RelativeTime iso="2026-11-12T09:00:00Z" />, { wrapper: Dutch });
@@ -57,7 +57,7 @@ test('relatieve-tijd/AC-8: zonder now rekent hij met de klok bij render en zet g
   expect(vi.getTimerCount()).toBe(0);
 });
 
-test('relatieve-tijd/AC-9: geen interactief element: geen tabIndex en geen rol', () => {
+test('relatieve-tijd/AC-9: no interactive element: no tabIndex and no role', () => {
   const { container } = render(<RelativeTime iso="2026-11-13T09:57:00Z" now={new Date('2026-11-13T10:00:00Z')} />, {
     wrapper: Dutch,
   });

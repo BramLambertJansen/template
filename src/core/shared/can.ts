@@ -67,11 +67,11 @@ function assertGrants(roles: Roles, kit: Table, grants: GrantTable): void {
 function assertTables(roles: Roles, tables: { kit: Table; own: Table }, grants: GrantTable): void {
   const { kit, own } = tables;
   const twice = Object.keys(own).find((name) => Object.hasOwn(kit, name));
-  if (twice !== undefined) throw new Error(`Permissie '${twice}' bestaat al in core`);
+  if (twice !== undefined) throw new Error(`Permission '${twice}' already exists in core`);
   for (const [name, rule] of Object.entries(own)) {
     const unknown = outsideRegistry(roles, rule.roles);
     if (unknown.length > 0) {
-      throw new Error(`Permissie '${name}' noemt een rol buiten het register: ${unknown.join(', ')}`);
+      throw new Error(`Permission '${name}' names a role outside the registry: ${unknown.join(', ')}`);
     }
   }
   const strangers = outsideRegistry(roles, Object.keys(grants));

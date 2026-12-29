@@ -89,7 +89,7 @@ function accountWith(staySignedIn: boolean) {
     contracts: createAccountContracts(roles),
     paths: defineAccountPaths({}),
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
     ...(staySignedIn ? { staySignedIn: true } : {}),
   });
 }
@@ -111,11 +111,11 @@ function show(server: Server = stubServer(), staySignedIn = true) {
   const router = createRouter({
     routeTree: root.addChildren([
       login,
-      createRoute({ getParentRoute: () => root, path: '/', component: () => <p>startscherm</p> }),
+      createRoute({ getParentRoute: () => root, path: '/', component: () => <p>start screen</p> }),
     ]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [paths.login] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={coreErrorTexts}>

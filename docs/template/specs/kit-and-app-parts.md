@@ -124,7 +124,7 @@ export const permissions = definePermissions(roles, ownPermissions, kitGrants);
 ```
 
 - **Order of the checks** in `definePermissions`: an own key that the kit has, a role outside the registry (table, then grants), a grant for `user` or `admin`,
-  an unknown permission in a grant, the `beheer` limit. The existing message for a duplicate (`bestaat al in core`) stays; new messages are English and
+  an unknown permission in a grant, the `beheer` limit. The existing message for a duplicate (`already exists in core`) stays; new messages are English and
   name role and permission. A grant of `app.use` is accepted and changes nothing: every role has it.
 - **`overrideTexts`** merges at every depth. It throws with the path of the key (`designSystem.titel`) for an unknown key, and when the kind differs (text,
   function, group). It does not change its arguments.

@@ -23,7 +23,7 @@ describe('changePasswordInput', () => {
     expect(messages({ ...valid, nieuw: long, herhaal: long })).toStrictEqual([validationTexts.maxLength(128)]);
   });
 
-  test('a different repetition: "De wachtwoorden zijn niet gelijk."', () => {
+  test('a different repetition: "The passwords do not match."', () => {
     expect(messages({ ...valid, herhaal: 'something other than new' })).toStrictEqual([
       validationTexts.passwordsDiffer,
     ]);

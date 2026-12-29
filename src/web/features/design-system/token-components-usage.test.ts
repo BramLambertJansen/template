@@ -17,28 +17,28 @@ const isTest = (file: string) => /\.(test|spec)\.tsx?$/.test(file);
 const inCatalogue = (file: string) => file.startsWith('/src/web/features/design-system/');
 const files = Object.entries(sources).filter(([file]) => !isTest(file));
 
-test('semantische-tokens/AC-22: TokenSwatch en TypeSample alleen in src/web/features/design-system, en daar wel', () => {
+test('semantische-tokens/AC-22: TokenSwatch and TypeSample only in src/web/features/design-system, and they are there', () => {
   expect(
     files.some(([file]) => file.startsWith('/src/web/routes/')),
-    'de brontest leest routes',
+    'the source test reads routes',
   ).toBe(true);
   expect(
     files.some(([file]) => file.startsWith('/src/web/features/layout/')),
-    'de brontest leest features',
+    'the source test reads features',
   ).toBe(true);
   expect(
     files.some(([file]) => file.startsWith('/src/core/web/account/')),
-    'de brontest leest de accountmodule',
+    'the source test reads the account module',
   ).toBe(true);
   const outside = files.filter(([file, text]) => !inCatalogue(file) && NAMES.test(text)).map(([file]) => file);
-  expect(outside, 'gebruik buiten de catalogus').toStrictEqual([]);
+  expect(outside, 'use outside the catalog').toStrictEqual([]);
   const catalogue = files.filter(([file]) => inCatalogue(file)).map(([, text]) => text);
   expect(
     catalogue.some((text) => /<TokenSwatch\b/.test(text)),
-    'TokenSwatch in de catalogus',
+    'TokenSwatch in the catalog',
   ).toBe(true);
   expect(
     catalogue.some((text) => /<TypeSample\b/.test(text)),
-    'TypeSample in de catalogus',
+    'TypeSample in the catalog',
   ).toBe(true);
 });

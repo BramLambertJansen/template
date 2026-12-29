@@ -10,7 +10,7 @@ afterEach(cleanup);
 test.each([
   ['Ada Admin', 'AA'],
   ['Grace', 'G'],
-])('profielknop van %s heet "Profielmenu %s" en toont die initialen', (name, letters) => {
+])('the profile button of %s is called "Profile menu %s" and shows those initials', (name, letters) => {
   render(<Topbar userName={name} menuItems={[]} />);
 
   const button = screen.getByRole('button', { name: uiTexts.profileMenuLabel(letters) });

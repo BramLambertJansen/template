@@ -13,19 +13,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test('offline tussen render en koppelen van de listeners toont de offline-tekst zonder event', () => {
+test('offline between render and attaching the listeners shows the offline text without an event', () => {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValueOnce(true).mockReturnValue(false);
   render(<OfflineNotice />);
   expect(screen.getByRole('status').textContent).toBe(OFFLINE);
 });
 
-test('online tussen render en koppelen van de listeners geldt als herstel', () => {
+test('online between render and attaching the listeners counts as recovery', () => {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValueOnce(false).mockReturnValue(true);
   render(<OfflineNotice />);
   expect(screen.getByRole('status').textContent).toBe(BACK_ONLINE);
 });
 
-test('zonder wisseling blijft het online-geval leeg', () => {
+test('without a change the online case stays empty', () => {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
   render(<OfflineNotice />);
   expect(screen.queryByRole('status')).toBeNull();

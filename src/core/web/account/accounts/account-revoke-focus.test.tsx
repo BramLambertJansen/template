@@ -94,8 +94,8 @@ async function revokeAnna() {
   return client;
 }
 
-describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
-  test('accounts/AC-15: de rij is weg en er blijven rijen: de focus gaat naar de region "Accounts"', async () => {
+describe('accounts/AC-15: focus after revoking on AccountsPage', () => {
+  test('accounts/AC-15: the row is gone and rows remain: the focus goes to the region "Accounts"', async () => {
     stubApi([ANNA, BERT], [BERT]);
     await revokeAnna();
 
@@ -107,7 +107,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     });
   });
 
-  test('accounts/AC-15: de lijst is leeg na het intrekken: de focus gaat naar de knop "Account uitnodigen"', async () => {
+  test('accounts/AC-15: the list is empty after revoking: the focus goes to the button "Invite account"', async () => {
     stubApi([ANNA], []);
     await revokeAnna();
 
@@ -117,7 +117,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     expect(screen.queryByRole('region', { name: accountTexts.accounts.title })).toBeNull();
   });
 
-  test('accounts/AC-15: de refetch faalt en de rij blijft: de focus verschuift niet naar de region', async () => {
+  test('accounts/AC-15: the refetch fails and the row stays: the focus does not move to the region', async () => {
     stubApi([ANNA, BERT], null);
     const client = await revokeAnna();
 
@@ -135,7 +135,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
   }, 15_000);
 
-  test('accounts/AC-15: de refetch slaagt maar de rij staat er nog: de focus gaat niet naar de region', async () => {
+  test('accounts/AC-15: the refetch succeeds but the row is still there: the focus does not go to the region', async () => {
     stubApi([ANNA, BERT], [ANNA, BERT]);
     const client = await revokeAnna();
     const key = accountKeys.list(accountsSearch.web.parse({}));

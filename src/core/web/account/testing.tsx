@@ -31,7 +31,7 @@ const account = createAccountWeb({
   contracts: accountContracts,
   paths: defineAccountPaths({}),
   texts: accountTexts,
-  roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+  roleLabels: { user: 'User', admin: 'Administrator' },
 });
 
 export function TestAccountProvider({ children }: { readonly children: ReactNode }): ReactNode {
@@ -99,14 +99,14 @@ function Screens() {
   const logout = useLogout();
   return (
     <main>
-      <h1>Bestanden</h1>
-      <Input aria-label="Veld" />
+      <h1>File overview</h1>
+      <Input aria-label="Field" />
       <Button
         onClick={() => {
           logout.mutate();
         }}
       >
-        menu-uitloggen
+        menu-sign-out
       </Button>
     </main>
   );

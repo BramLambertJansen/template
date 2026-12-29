@@ -27,7 +27,7 @@ async function startWithInput() {
   const server = createServer();
   const rendered = await renderIdle();
   await advance(600);
-  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Veld' }), { key: 'a' });
+  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Field' }), { key: 'a' });
   server.clear();
   return { server, ...rendered };
 }
@@ -47,7 +47,7 @@ describe('the activity report', () => {
     expect(reports).toBe(1);
   });
 
-  test('idle-sign-out/AC-43: "Ingelogd blijven" sends its own GET /api/me although /me was fetched 1 s earlier', async () => {
+  test('idle-sign-out/AC-43: "Stay signed in" sends its own GET /api/me although /me was fetched 1 s earlier', async () => {
     const server = createServer();
     const { client } = await renderIdle();
     await advance(IDLE - 115);
@@ -100,7 +100,7 @@ describe('the activity report', () => {
     expect(server.calls()).toStrictEqual([GET_ME]);
   });
 
-  test('idle-sign-out/AC-68: after a 500 on the report of "Ingelogd blijven" the next goes out within 10 s, then none until R', async () => {
+  test('idle-sign-out/AC-68: after a 500 on the report of "Stay signed in" the next goes out within 10 s, then none until R', async () => {
     const server = createServer();
     await renderIdle();
     await advance(IDLE - 115);
@@ -134,14 +134,14 @@ describe('the activity report', () => {
     await advanceUntil(() => server.count(GET_ME) > 0, WITHIN);
     expect(server.count(GET_ME)).toBe(1);
     server.on(GET_ME, () => json(401, { code: 'UNAUTHENTICATED', requestId: 'r1' }));
-    await press('menu-uitloggen');
+    await press('menu-sign-out');
     expect(server.count(SIGN_OUT)).toBe(1);
     return { report, ...rendered };
   }
 
   test('idle-sign-out/AC-57: a late answer to a report does not put me back while the screens are still there', async () => {
     const { report, client } = await signOutWithReportWaiting();
-    expect(screen.getByRole('heading', { level: 1, name: 'Bestanden' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'File overview' })).toBeDefined();
     expect(client.getQueryData(['me'])).toBeUndefined();
 
     report.answer(200, ME);

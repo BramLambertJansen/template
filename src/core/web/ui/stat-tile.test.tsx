@@ -16,25 +16,25 @@ function renderInRouter(props: StatTileProps, path: string) {
   return router;
 }
 
-test('ui-weergave-basis/AC-11: benoemde groep via aria-labelledby, label vóór waarde, geen lege elementen', () => {
-  render(<StatTile label="Actieve accounts" value="1.234" />);
-  const group = screen.getByRole('group', { name: 'Actieve accounts' });
+test('ui-weergave-basis/AC-11: named group through aria-labelledby, label before value, no empty elements', () => {
+  render(<StatTile label="Active accounts" value="1.234" />);
+  const group = screen.getByRole('group', { name: 'Active accounts' });
   const labelId = group.getAttribute('aria-labelledby') ?? '';
   expect(labelId).not.toBe('');
-  const label = within(group).getByText('Actieve accounts');
+  const label = within(group).getByText('Active accounts');
   expect(label.id).toBe(labelId);
   const value = within(group).getByText('1.234');
   expect(follows(label, value)).toBe(true);
   expect(group.children).toHaveLength(2);
 });
 
-test('ui-weergave-basis/AC-12: trend met tekst en verborgen icoon, drie iconen, één kleur', () => {
+test('ui-weergave-basis/AC-12: trend with text and hidden icon, three icons, one color', () => {
   const icons = new Set<string>();
   for (const direction of ['up', 'down', 'flat'] as const) {
     const { unmount } = render(
-      <StatTile label="Actieve accounts" value="1.234" trend={{ direction, label: '12% meer dan vorige maand' }} />,
+      <StatTile label="Active accounts" value="1.234" trend={{ direction, label: '12% more than last month' }} />,
     );
-    const text = screen.getByText('12% meer dan vorige maand');
+    const text = screen.getByText('12% more than last month');
     const trend = text.closest('.flex') ?? text;
     const icon = trend.querySelector('svg');
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
@@ -48,24 +48,24 @@ test('ui-weergave-basis/AC-12: trend met tekst en verborgen icoon, drie iconen, 
   expect(icons.size).toBe(3);
 });
 
-test('ui-weergave-basis/AC-13: toelichting staat zichtbaar na de waarde', () => {
-  render(<StatTile label="Openstaande taken" value="8" description="Taken zonder eigenaar tellen niet mee." />);
+test('ui-weergave-basis/AC-13: the explanation is visible after the value', () => {
+  render(<StatTile label="Open tasks" value="8" description="Tasks without an owner do not count." />);
   const value = screen.getByText('8');
-  const description = screen.getByText('Taken zonder eigenaar tellen niet mee.');
+  const description = screen.getByText('Tasks without an owner do not count.');
   expect(follows(value, description)).toBe(true);
 });
 
-test('ui-weergave-basis/AC-14: één routerlink zonder aria-current of sidebarklassen; de tegel zelf is geen link', async () => {
+test('ui-weergave-basis/AC-14: one router link without aria-current or sidebar classes; the tile itself is not a link', async () => {
   const props = {
-    label: 'Actieve accounts',
+    label: 'Active accounts',
     value: '1.234',
-    link: { href: '/admin/accounts', label: 'Bekijk accounts' },
+    link: { href: '/admin/accounts', label: 'View accounts' },
   };
   renderInRouter(props, '/admin/accounts');
-  const group = await screen.findByRole('group', { name: 'Actieve accounts' });
+  const group = await screen.findByRole('group', { name: 'Active accounts' });
   const links = screen.getAllByRole('link');
   expect(links).toHaveLength(1);
-  const link = screen.getByRole('link', { name: 'Bekijk accounts' });
+  const link = screen.getByRole('link', { name: 'View accounts' });
   expect(link.getAttribute('href')).toBe('/admin/accounts');
   expect(link.hasAttribute('aria-current')).toBe(false);
   expect(group.tagName).toBe('DIV');
@@ -84,14 +84,14 @@ test('ui-weergave-basis/AC-14: één routerlink zonder aria-current of sidebarkl
   expect([...link.classList].filter((name) => name.includes('sidebar'))).toStrictEqual([]);
   cleanup();
   const router = renderInRouter(props, '/');
-  fireEvent.click(await screen.findByRole('link', { name: 'Bekijk accounts' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'View accounts' }));
   await waitFor(() => {
     expect(router.state.location.pathname).toBe('/admin/accounts');
   });
 });
 
-test('ui-weergave-basis/AC-15: lege teksten falen; een lange waarde breekt af binnen de tegel', () => {
-  const valid: StatTileProps = { label: 'Actieve accounts', value: '1.234' };
+test('ui-weergave-basis/AC-15: empty texts fail; a long value wraps inside the tile', () => {
+  const valid: StatTileProps = { label: 'Active accounts', value: '1.234' };
   const invalid: readonly StatTileProps[] = [
     { ...valid, label: '' },
     { ...valid, label: '   ' },
@@ -99,15 +99,15 @@ test('ui-weergave-basis/AC-15: lege teksten falen; een lange waarde breekt af bi
     { ...valid, value: '  ' },
     { ...valid, trend: { direction: 'up', label: ' ' } },
     { ...valid, link: { href: '/admin/accounts', label: '' } },
-    { ...valid, link: { href: '', label: 'Bekijk accounts' } },
-    { ...valid, link: { href: '   ', label: 'Bekijk accounts' } },
+    { ...valid, link: { href: '', label: 'View accounts' } },
+    { ...valid, link: { href: '   ', label: 'View accounts' } },
   ];
   for (const props of invalid) {
     expect(() => render(<StatTile {...props} />)).toThrow();
     cleanup();
   }
   const long = 'x'.repeat(40);
-  render(<StatTile label="Langste wachtrij" value={long} />);
+  render(<StatTile label="Longest queue" value={long} />);
   const value = screen.getByText(long);
   expect(value.classList.contains('break-words')).toBe(true);
   expect(value.classList.contains('min-w-0')).toBe(true);

@@ -24,10 +24,10 @@ vi.mock('#web/ui/component-metadata.ts', () => ({
 const METER: AppExample = {
   names: ['Meter'],
   id: 'own-meter',
-  text: 'Een eigen meter.',
+  text: 'A custom meter.',
   content: (
-    <Section id="own-meter" title="Eigen meter">
-      <p>Meterstand</p>
+    <Section id="own-meter" title="Custom meter">
+      <p>Meter reading</p>
     </Section>
   ),
 };
@@ -35,10 +35,10 @@ const METER: AppExample = {
 const GAUGE: AppExample = {
   names: ['Gauge'],
   id: 'own-gauge',
-  text: 'Een eigen wijzer.',
+  text: 'A custom gauge.',
   content: (
-    <Section id="own-gauge" title="Eigen wijzer">
-      <p>Wijzerstand</p>
+    <Section id="own-gauge" title="Custom gauge">
+      <p>Dial reading</p>
     </Section>
   ),
 };
@@ -103,7 +103,7 @@ test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an em
   expect(tabNames()).toStrictEqual([...KIT_TABS, 'Own components']);
   expect(selectedTab()).toBe('Own components');
   const headings = within(screen.getByRole('tabpanel')).getAllByRole('heading', { level: 2 });
-  expect(headings.map((heading) => heading.textContent)).toStrictEqual(['Eigen meter', 'Eigen wijzer']);
+  expect(headings.map((heading) => heading.textContent)).toStrictEqual(['Custom meter', 'Custom gauge']);
 
   cleanup();
   await openPage('/?vak=layout', []);

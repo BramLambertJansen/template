@@ -41,7 +41,7 @@ function advance(ms: number) {
   });
 }
 
-test('offline-en-print/AC-1: online bij het mounten rendert niets', () => {
+test('offline-en-print/AC-1: online on mount renders nothing', () => {
   const { container } = render(<OfflineNotice />);
   expect(screen.queryByRole('status')).toBeNull();
   expect(container.textContent).toBe('');
@@ -49,14 +49,14 @@ test('offline-en-print/AC-1: online bij het mounten rendert niets', () => {
   expect(screen.queryByText(BACK_ONLINE)).toBeNull();
 });
 
-test('offline-en-print/AC-2: een offline-event toont één status met de offline-tekst en laat de focus staan', () => {
+test('offline-en-print/AC-2: an offline event shows one status with the offline text and leaves the focus where it is', () => {
   render(
     <>
-      <input aria-label="veld" />
+      <input aria-label="field" />
       <OfflineNotice />
     </>,
   );
-  const field = screen.getByLabelText('veld');
+  const field = screen.getByLabelText('field');
   field.focus();
   goOffline();
   const statuses = screen.getAllByRole('status');
@@ -65,14 +65,14 @@ test('offline-en-print/AC-2: een offline-event toont één status met de offline
   expect(document.activeElement).toBe(field);
 });
 
-test('offline-en-print/AC-3: offline bij het mounten toont de offline-tekst direct, zonder "Weer online."', () => {
+test('offline-en-print/AC-3: offline on mount shows the offline text directly, without "Back online."', () => {
   online = false;
   render(<OfflineNotice />);
   expect(screen.getByRole('status').textContent).toBe(OFFLINE);
   expect(screen.queryByText(BACK_ONLINE)).toBeNull();
 });
 
-test('offline-en-print/AC-4: na herstel staat "Weer online." precies 5000 ms in hetzelfde soort element', () => {
+test('offline-en-print/AC-4: after recovery "Back online." is there for exactly 5000 ms in the same kind of element', () => {
   online = false;
   render(<OfflineNotice />);
   const offlineElement = screen.getByRole('status');
@@ -87,7 +87,7 @@ test('offline-en-print/AC-4: na herstel staat "Weer online." precies 5000 ms in 
   expect(screen.queryByRole('status')).toBeNull();
 });
 
-test('offline-en-print/AC-5: een online-event zonder voorafgaande offline-staat toont niets, ook twee keer', () => {
+test('offline-en-print/AC-5: an online event without a preceding offline state shows nothing, also twice', () => {
   render(<OfflineNotice />);
   goOnline();
   goOnline();
@@ -95,7 +95,7 @@ test('offline-en-print/AC-5: een online-event zonder voorafgaande offline-staat 
   expect(screen.queryByText(BACK_ONLINE)).toBeNull();
 });
 
-test('offline-en-print/AC-6: offline tijdens "Weer online." blijft staan; een nieuw herstel start opnieuw 5000 ms', () => {
+test('offline-en-print/AC-6: offline during "Back online." stays; a new recovery starts 5000 ms again', () => {
   online = false;
   render(<OfflineNotice />);
   goOnline();
@@ -112,7 +112,7 @@ test('offline-en-print/AC-6: offline tijdens "Weer online." blijft staan; een ni
   expect(screen.queryByRole('status')).toBeNull();
 });
 
-test('offline-en-print/AC-7: twee offline-events geven één element met de tekst één keer', () => {
+test('offline-en-print/AC-7: two offline events give one element with the text once', () => {
   const { container } = render(<OfflineNotice />);
   goOffline();
   goOffline();
@@ -120,7 +120,7 @@ test('offline-en-print/AC-7: twee offline-events geven één element met de teks
   expect(container.textContent).toBe(OFFLINE);
 });
 
-test('offline-en-print/AC-8: na unmount zijn de listeners weg, loopt er geen timer en geven events geen waarschuwing', () => {
+test('offline-en-print/AC-8: after unmount the listeners are gone, no timer runs and events give no warning', () => {
   const add = vi.spyOn(window, 'addEventListener');
   const remove = vi.spyOn(window, 'removeEventListener');
   const consoleError = vi.spyOn(console, 'error');
@@ -145,7 +145,7 @@ test('offline-en-print/AC-8: na unmount zijn de listeners weg, loopt er geen tim
   expect(consoleError).not.toHaveBeenCalled();
 });
 
-test('offline-en-print/AC-9: geen knop, link of tabindex; klassen per staat gelijk aan Notice, beide print:hidden', () => {
+test('offline-en-print/AC-9: no button, link or tabindex; classes per state equal to Notice, both print:hidden', () => {
   online = false;
   const { container } = render(<OfflineNotice />);
   expect(container.querySelector('button, a, [tabindex]')).toBeNull();

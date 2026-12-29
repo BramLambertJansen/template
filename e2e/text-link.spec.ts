@@ -5,7 +5,7 @@ import { signIn } from './support/eigen-account.ts';
 // Spec text-link/AC-6: in the real browser TextLink is a touch target of at least 44 px (R-UI-06) and does not stretch
 // in a flex column. jsdom computes no layout; so this test measures with boundingBox.
 for (const width of [375, 1280]) {
-  test(`text-link/AC-6: TextLink is minstens 44 px hoog en rekt niet uit op ${String(width)} px`, async ({
+  test(`text-link/AC-6: TextLink is at least 44 px high and does not stretch at ${String(width)} px`, async ({
     page,
     context,
   }) => {
@@ -21,7 +21,7 @@ for (const width of [375, 1280]) {
     const kolom = link.locator('..');
     await expect(kolom).toHaveClass(/flex-col/);
     const [box, column] = await Promise.all([link.boundingBox(), kolom.boundingBox()]);
-    if (box === null || column === null) throw new Error('Link en vak moeten zichtbaar zijn.');
+    if (box === null || column === null) throw new Error('Link and box must be visible.');
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeLessThan(column.width);
   });

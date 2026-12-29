@@ -32,11 +32,11 @@ function setup() {
   );
 }
 
-test('relatieve-tijd/AC-9: RelativeTime komt uit de barrel src/web/ui/kit.ts', () => {
+test('relatieve-tijd/AC-9: RelativeTime comes from the barrel src/web/ui/kit.ts', () => {
   expect(typeof ui.RelativeTime).toBe('function');
 });
 
-test('relatieve-tijd/AC-10: vindplaats in het tabblad gegevens met de zoekdoeltekst uit de spec', () => {
+test('relatieve-tijd/AC-10: location in the tab gegevens with the target text from the spec', () => {
   expect(exampleTarget('RelativeTime')).toStrictEqual({
     names: ['RelativeTime'],
     id: 'example-relative-time',
@@ -45,7 +45,7 @@ test('relatieve-tijd/AC-10: vindplaats in het tabblad gegevens met de zoekdoelte
   });
 });
 
-test('relatieve-tijd/AC-10: de sectie toont de gebruikszin en de negen voorbeeldtermen met hun tekst', async () => {
+test('relatieve-tijd/AC-10: the section shows the usage sentence and the nine example terms with their text', async () => {
   setup();
   const region = await screen.findByRole('region', { name: 'RelativeTime' }, { timeout: 2000 });
   const view = within(region);

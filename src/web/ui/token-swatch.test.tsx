@@ -14,13 +14,13 @@ function swatch(color: TokenColor) {
   return render(<TokenSwatch color={color} />);
 }
 
-test('semantische-tokens/AC-21: TokenSwatch staat in src/web/ui/token-swatch.tsx en in src/web/ui/kit.ts', () => {
+test('semantische-tokens/AC-21: TokenSwatch is in src/web/ui/token-swatch.tsx and in src/web/ui/kit.ts', () => {
   expect(Object.keys(source)).toStrictEqual(['./token-swatch.tsx']);
-  expect(TokenSwatch, 'export uit kit.ts').toBeTypeOf('function');
+  expect(TokenSwatch, 'export from kit.ts').toBeTypeOf('function');
   expect(TokenSwatch).toBe(sourceModule.TokenSwatch);
 });
 
-test('semantische-tokens/AC-21: het vlak heeft aria-hidden="true" en de tokennaam is zichtbare tekst', () => {
+test('semantische-tokens/AC-21: the swatch has aria-hidden="true" and the token name is visible text', () => {
   const { container } = swatch('primary');
   const surfaces = [...container.querySelectorAll('[aria-hidden="true"]')];
   expect(surfaces).toHaveLength(1);
@@ -31,7 +31,7 @@ test('semantische-tokens/AC-21: het vlak heeft aria-hidden="true" en de tokennaa
   expect(label.classList.contains('sr-only')).toBe(false);
 });
 
-test('semantische-tokens/AC-21: elke tokennaam als eigen label, ook een samengestelde', () => {
+test('semantische-tokens/AC-21: every token name as its own label, also a compound one', () => {
   swatch('success-foreground');
   expect(screen.getByText('success-foreground', { exact: true })).toBeTruthy();
   expect(screen.queryByText('success', { exact: true })).toBeNull();

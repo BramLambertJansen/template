@@ -7,7 +7,7 @@ import { coreTexts } from './support/language.ts';
 
 // Spec stappenformulier: AC-15 through AC-17 against the real local stack, on mobile and desktop, light and dark.
 for (const width of [375, 1280]) {
-  test(`stappenformulier/AC-15 AC-16 AC-17 doorloop met toetsenbord op ${String(width)} px`, async ({
+  test(`stappenformulier/AC-15 AC-16 AC-17 walkthrough with the keyboard at ${String(width)} px`, async ({
     page,
     context,
   }) => {
@@ -34,10 +34,10 @@ for (const width of [375, 1280]) {
     await email.press('Enter');
     await expect(wizard.getByRole('textbox', { name: 'Postcode' })).toHaveValue('1234 AB');
     const city = wizard.getByRole('textbox', { name: 'City' });
-    await city.fill('Voorbeeldstad');
+    await city.fill('Exampletown');
     await city.press('Enter');
     await expect(wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(3, 3, 'Review') })).toBeFocused();
-    await expect(wizard.getByText('Voorbeeldstad')).toBeVisible();
+    await expect(wizard.getByText('Exampletown')).toBeVisible();
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(
       0,

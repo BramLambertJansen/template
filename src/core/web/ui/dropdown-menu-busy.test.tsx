@@ -7,13 +7,13 @@ import { DropdownMenu } from './dropdown-menu.tsx';
 afterEach(cleanup);
 
 // ui-kit-basics/AC-8
-test('AC-8: busy/disabled selecteren en sluiten niet; herstel maakt de actie bruikbaar', async () => {
+test('AC-8: busy/disabled do not select or close; recovery makes the action usable', async () => {
   const action = vi.fn();
   const show = (busy: boolean) => (
     <DropdownMenu
-      trigger={<Button>Meldingen</Button>}
+      trigger={<Button>Notifications</Button>}
       items={[
-        { label: 'Versturen', busy, busyLabel: uiTexts.busy, onSelect: action },
+        { label: 'Send', busy, busyLabel: uiTexts.busy, onSelect: action },
         { label: 'Geblokkeerd', disabled: true, onSelect: action },
       ]}
     />
@@ -35,7 +35,7 @@ test('AC-8: busy/disabled selecteren en sluiten niet; herstel maakt de actie bru
   expect(action).not.toHaveBeenCalled();
   expect(screen.getByRole('menu')).toBeDefined();
   view.rerender(show(false));
-  expect(screen.getByRole('menuitem', { name: 'Versturen' })).toBe(item);
+  expect(screen.getByRole('menuitem', { name: 'Send' })).toBe(item);
   expect(document.activeElement).toBe(item);
   fireEvent.click(item);
   await waitFor(() => {

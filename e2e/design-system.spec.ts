@@ -37,11 +37,11 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const width of [375, 1280]) {
-  test.describe(`design-system op ${String(width)} px`, () => {
+  test.describe(`design-system at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
     // Spec designsystem-toolbox/AC-6: axe per tab, in light and dark; also design-system/AC-5.
-    test('axe in licht en donker, zonder CSP-schendingen of horizontaal scrollen', async ({ page }) => {
+    test('axe in light and dark, without CSP violations or horizontal scrolling', async ({ page }) => {
       // axe on every tab in light and dark runs close to the 30 s default on a slow CI runner (lesson #1119).
       test.setTimeout(90_000);
       const csp = collectCspViolations(page);
@@ -58,7 +58,7 @@ for (const width of [375, 1280]) {
         await openVak(page, vak);
         await scanAxe(page);
         const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
-        expect(overflow, `horizontaal scrollen in ${vak}`).toBeLessThanOrEqual(0);
+        expect(overflow, `horizontal scrolling in ${vak}`).toBeLessThanOrEqual(0);
       }
 
       await expect(page.getByRole('main')).toHaveCount(1);
@@ -74,7 +74,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-test('dialoog: focus erin, Esc sluit, focus terug op de knop', async ({ page }) => {
+test('dialog: focus inside, Esc closes, focus back on the button', async ({ page }) => {
   const csp = collectCspViolations(page);
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=acties');
@@ -90,7 +90,7 @@ test('dialoog: focus erin, Esc sluit, focus terug op de knop', async ({ page }) 
   expect(csp).toStrictEqual([]);
 });
 
-test('UI-index toont tabblad zonder bronpad of importnaam; beide toastvoorbeelden zijn bereikbaar en axe wordt op de meldingen uitgevoerd', async ({
+test('UI index shows the tab without source path or import name; both toast examples are reachable and axe runs on the notices', async ({
   page,
 }) => {
   await signInAsAdmin(page);
@@ -119,7 +119,7 @@ test('UI-index toont tabblad zonder bronpad of importnaam; beide toastvoorbeelde
   await scanAxe(page);
 });
 
-test('bevestigen: focus op Annuleren, Enter annuleert; tijdens Bezig… houdt ook een dubbele Esc hem open', async ({
+test('confirming: focus on Cancel, Enter cancels; during Working… even a double Esc keeps it open', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -149,7 +149,7 @@ test('bevestigen: focus op Annuleren, Enter annuleert; tijdens Bezig… houdt oo
   expect(csp).toStrictEqual([]);
 });
 
-test('menu: met het toetsenbord open, Esc sluit, focus terug op de knop', async ({ page }) => {
+test('menu: opens with the keyboard, Esc closes, focus back on the button', async ({ page }) => {
   const csp = collectCspViolations(page);
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=acties');
@@ -164,7 +164,7 @@ test('menu: met het toetsenbord open, Esc sluit, focus terug op de knop', async 
   expect(csp).toStrictEqual([]);
 });
 
-test('design-system/AC-3: de kop "Design system" staat in de echte AppShell, met het profielmenu van de admin', async ({
+test('design-system/AC-3: the heading "Design system" is in the real AppShell, with the profile menu of the admin', async ({
   page,
 }) => {
   await signInAsAdmin(page);
@@ -174,7 +174,7 @@ test('design-system/AC-3: de kop "Design system" staat in de echte AppShell, met
   await expect(page.getByRole('button', { name: profileMenu })).not.toHaveText('AV');
 });
 
-test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me', async ({ page }) => {
+test('design-system/AC-10: the page makes no call to /api/ other than /api/me', async ({ page }) => {
   await signInAsAdmin(page);
   // signIn ends as soon as the login path is left; the start screen behind it still calls the API for its footer. So
   // first leave that screen, then listen and load this page again: only its own calls count.
@@ -195,9 +195,7 @@ test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me
   expect(calls.filter((pathname) => pathname !== '/api/me')).toStrictEqual([]);
 });
 
-test('design-system/AC-2: een user ziet "Je hebt geen toegang tot deze pagina." op /design-system', async ({
-  page,
-}) => {
+test('design-system/AC-2: a user sees "You do not have access to this page." on /design-system', async ({ page }) => {
   const user = await createAccount('user');
   await signIn(page, user);
 
@@ -208,14 +206,14 @@ test('design-system/AC-2: een user ziet "Je hebt geen toegang tot deze pagina." 
   await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toHaveCount(0);
 });
 
-test('design-system/AC-1: anoniem op /design-system gaat naar /login met redirect', async ({ page }) => {
+test('design-system/AC-1: anonymous on /design-system goes to /login with redirect', async ({ page }) => {
   await page.goto('/design-system');
 
   await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?redirect=`));
   await expect(page.getByRole('heading', { level: 1, name: copy.login.title })).toBeVisible();
 });
 
-test('lijsttoolbar: zoeken met debounce, filter en sortering, wissen houdt sortering en zet focus op zoeken', async ({
+test('list toolbar: search with debounce, filter and sorting, clearing keeps the sorting and puts the focus on search', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);

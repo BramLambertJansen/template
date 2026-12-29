@@ -6,7 +6,7 @@ import { applyStoredTheme, currentTheme, defineThemes, setAppTheme, setTheme, th
 
 // Spec app-thema, part C: the app theme on <html> (data-app-theme), stored under `app-thema`, separate from light/dark
 // (`thema`). A registry from the test, not the app's (core never imports app code, R-LAYER-02).
-const themes = defineThemes({ a: { label: 'A' }, 'b-twee': { label: 'B' } });
+const themes = defineThemes({ a: { label: 'A' }, 'b-two': { label: 'B' } });
 const html = document.documentElement;
 
 afterEach(() => {
@@ -29,7 +29,7 @@ describe('setAppTheme and applyStoredTheme', () => {
   });
 
   test('app-thema/AC-13: setAppTheme(null) removes the attribute and clears the choice', () => {
-    setAppTheme('b-twee', themes);
+    setAppTheme('b-two', themes);
     setAppTheme(null, themes);
     expect(html.hasAttribute('data-app-theme')).toBe(false);
     expect(localStorage.getItem('app-thema')).toBeNull();
@@ -81,9 +81,9 @@ describe('light/dark next to the app theme', () => {
 
   test('app-thema/AC-15: applyStoredTheme restores both axes from their own key', () => {
     localStorage.setItem('thema', 'dark');
-    localStorage.setItem('app-thema', 'b-twee');
+    localStorage.setItem('app-thema', 'b-two');
     applyStoredTheme(themes);
-    expect([html.getAttribute('data-theme'), html.getAttribute('data-app-theme')]).toStrictEqual(['dark', 'b-twee']);
+    expect([html.getAttribute('data-theme'), html.getAttribute('data-app-theme')]).toStrictEqual(['dark', 'b-two']);
   });
 });
 
@@ -101,7 +101,7 @@ describe('empty registry', () => {
     expect(themeOptions(themes)).toStrictEqual([
       { value: '', label: uiTexts.defaultAppTheme },
       { value: 'a', label: 'A' },
-      { value: 'b-twee', label: 'B' },
+      { value: 'b-two', label: 'B' },
     ]);
   });
 });

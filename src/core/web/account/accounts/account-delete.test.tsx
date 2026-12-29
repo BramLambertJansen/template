@@ -106,8 +106,8 @@ const handlers = (askDelete?: () => void) => ({
   askDelete,
 });
 
-describe('privacy/AC-18: "Verwijderen" in het menu', () => {
-  test('privacy/AC-18: laatste item bij een actief, geblokkeerd en uitgenodigd ander account; niet bij het eigen account', () => {
+describe('privacy/AC-18: "Delete" in the menu', () => {
+  test('privacy/AC-18: last item for an active, blocked and invited other account; not for the own account', () => {
     const labels = (account: Account, isOwn: boolean) =>
       itemsFor(account, isOwn, handlers(vi.fn())).map((item) => item.label);
 
@@ -123,7 +123,7 @@ describe('privacy/AC-18: "Verwijderen" in het menu', () => {
     expect(labels(ACTIVE, true)).toStrictEqual([]);
   });
 
-  test('privacy/AC-18: in de rij met een DeleteAccountHost staat "Verwijderen" als laatste menu-item', async () => {
+  test('privacy/AC-18: in the row with a DeleteAccountHost "Delete" is the last menu item', async () => {
     show();
     await openMenu();
 
@@ -136,8 +136,8 @@ describe('privacy/AC-18: "Verwijderen" in het menu', () => {
   });
 });
 
-describe('privacy/AC-18: de bevestigingsdialoog', () => {
-  test('privacy/AC-18: letterlijke teksten, focus op "Annuleren", niets verstuurd tot bevestigen', async () => {
+describe('privacy/AC-18: the confirmation dialog', () => {
+  test('privacy/AC-18: literal texts, focus on "Cancel", nothing sent until confirming', async () => {
     const calls = stubApi(200, null);
     show();
     const dialog = await openDeleteDialog();
@@ -148,7 +148,7 @@ describe('privacy/AC-18: de bevestigingsdialoog', () => {
     expect(calls).toStrictEqual([]);
   });
 
-  test('privacy/AC-18: bevestigen stuurt DELETE /api/accounts/:id, sluit de dialoog en geeft de tekst voor de statusregel', async () => {
+  test('privacy/AC-18: confirming sends DELETE /api/accounts/:id, closes the dialog and gives the text for the status line', async () => {
     const calls = stubApi(200, null);
     const { onDeleted } = show();
     const dialog = await openDeleteDialog();
@@ -161,7 +161,7 @@ describe('privacy/AC-18: de bevestigingsdialoog', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  test('privacy/AC-18: een fout (LAST_ADMIN) staat als Notice in de dialoog, die open blijft', async () => {
+  test('privacy/AC-18: an error (LAST_ADMIN) shows as a Notice in the dialog, which stays open', async () => {
     stubApi(409, { code: 'LAST_ADMIN', requestId: 'r1' });
     const { onDeleted } = show();
     const dialog = await openDeleteDialog();

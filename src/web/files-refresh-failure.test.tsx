@@ -29,7 +29,7 @@ async function show(path: string) {
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (failure !== null) return json(failure.status, { code: failure.code });
     if (url.startsWith('/api/files')) {
-      const file = { id: 'f1', filename: 'offerte.pdf', contentType: 'application/pdf', sizeBytes: 1 };
+      const file = { id: 'f1', filename: 'quote.pdf', contentType: 'application/pdf', sizeBytes: 1 };
       return json(200, { items: [{ ...file, createdAt: '2026-11-30T10:00:00Z' }], nextCursor: null });
     }
     return json(200, { id: 'u1', name: 'Anna', email: 'a@x.test', role: 'admin', twoFactor: true });
@@ -55,11 +55,11 @@ async function show(path: string) {
 }
 
 for (const [status, code] of failures) {
-  test(`de bestandenlijst houdt haar rijen bij een mislukte verversing (${String(status)})`, async () => {
+  test(`the file list keeps its rows when a refresh fails (${String(status)})`, async () => {
     const fail = await show('/bestanden');
-    await screen.findByText('offerte.pdf');
+    await screen.findByText('quote.pdf');
     await fail(status, code, ['files']);
     expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
-    expect(screen.getByText('offerte.pdf')).toBeDefined();
+    expect(screen.getByText('quote.pdf')).toBeDefined();
   });
 }

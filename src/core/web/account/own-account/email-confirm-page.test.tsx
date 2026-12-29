@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 // A text in force that differs from the kit, so a screen that ignores the provider fails.
-const INVALID = 'Deze bevestiglink doet het hier niet meer.';
+const INVALID = 'This confirmation link no longer works here.';
 const ERRORS: Readonly<Record<string, string>> = { ...coreErrorTexts, EMAIL_LINK_INVALID: INVALID };
 const ME = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'user', twoFactor: false };
 
@@ -56,7 +56,7 @@ function show(address: string, { paths: own = {}, reply = () => answer(404, {}),
     contracts: createAccountContracts(roles),
     paths,
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const queryClient = createQueryClient();
   const root = createRootRouteWithContext<AccountRouterContext>()();
@@ -68,12 +68,12 @@ function show(address: string, { paths: own = {}, reply = () => answer(404, {}),
     ...(guarded ? { beforeLoad } : {}),
     component: EmailConfirmPage,
   });
-  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>aanmeldscherm</p> });
+  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>login screen</p> });
   const router = createRouter({
     routeTree: root.addChildren([confirm, login]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [`${paths.emailConfirm}${address}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={ERRORS}>

@@ -11,14 +11,14 @@ async function openCatalogue(page: Page) {
 }
 
 for (const width of [375, 1280]) {
-  test.describe(`Gegevensweergave op ${String(width)} px`, () => {
+  test.describe(`Data display at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 }, hasTouch: true });
     test.beforeEach(async ({ context }) => {
       await context.setExtraHTTPHeaders(clientIpHeaders());
     });
 
     // ui-data-display/AC-2, ui-data-display/AC-3, ui-data-display/AC-6, ui-data-display/AC-10
-    test('AC-2/3/6: sortering, selectie, meer laden en zoekbare filterchips', async ({ page }) => {
+    test('AC-2/3/6: sorting, selection, load more and searchable filter chips', async ({ page }) => {
       await openCatalogue(page);
       const section = page.getByRole('region', { name: 'DataTable', exact: true });
       const table = section.getByRole('region', { name: 'Example data', exact: true });
@@ -41,7 +41,7 @@ for (const width of [375, 1280]) {
       await expect(role).toBeFocused();
       await role.press('Escape');
       const search = section.getByRole('searchbox', { name: 'Search', exact: true });
-      await search.fill('onbekend');
+      await search.fill('unknown');
       await expect(table.getByRole('cell', { name: coreTexts.noResults, exact: true })).toBeVisible();
       await section.getByRole('button', { name: coreTexts.clearFilters, exact: true }).click();
       await expect(search).toBeFocused();
@@ -54,7 +54,7 @@ for (const width of [375, 1280]) {
     });
 
     // ui-data-display/AC-4, ui-data-display/AC-5, ui-data-display/AC-9, ui-data-display/AC-10
-    test('AC-4/5/9/10: tabs, preview, focus, axe en CSP', async ({ page }) => {
+    test('AC-4/5/9/10: tabs, preview, focus, axe and CSP', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalogue(page);
       const tabs = page.getByRole('tablist', { name: 'Example tabs', exact: true });
@@ -68,11 +68,11 @@ for (const width of [375, 1280]) {
       const input = page
         .getByRole('tabpanel', { name: 'Details', exact: true })
         .getByRole('textbox', { name: 'Kept input' });
-      await input.fill('Bewaard');
+      await input.fill('Kept');
       await overview.click();
       await expect(input).toBeHidden();
       await details.click();
-      await expect(input).toHaveValue('Bewaard');
+      await expect(input).toHaveValue('Kept');
       const gallery = page.getByRole('region', { name: 'Gallery', exact: true });
       const opener = gallery.getByRole('button', { name: 'View image: Landscape', exact: true });
       await opener.click();
@@ -93,7 +93,7 @@ for (const width of [375, 1280]) {
     });
 
     // ui-data-display/AC-10
-    test('reduced motion: tabelregio scrolt intern, is met het toetsenbord bereikbaar en de pagina loopt niet over', async ({
+    test('reduced motion: table region scrolls internally, is reachable with the keyboard and the page does not overflow', async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });

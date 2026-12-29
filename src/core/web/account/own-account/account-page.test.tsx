@@ -34,12 +34,12 @@ afterEach(() => {
 const ME = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'user', twoFactor: true };
 const SESSION = {
   id: 's1',
-  device: 'Chrome op Windows',
+  device: 'Chrome on Windows',
   createdAt: '2026-10-11T08:00:00Z',
   lastActiveAt: '2026-10-11T09:00:00Z',
   current: true,
 };
-const ITEMS = [SESSION, { ...SESSION, id: 's2', device: 'Safari op iOS', current: false }];
+const ITEMS = [SESSION, { ...SESSION, id: 's2', device: 'Safari on iOS', current: false }];
 
 function server(input: unknown): Promise<Response> {
   const body = String(input).includes('/api/me/sessions') ? { items: ITEMS } : ME;
@@ -55,14 +55,14 @@ function show(texts: TextOverrides<typeof accountTexts> = {}) {
     contracts: createAccountContracts(roles),
     paths,
     texts: overrideTexts(accountTexts, texts),
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const root = createRootRoute();
   const page = createRoute({ getParentRoute: () => root, path: paths.account, component: AccountPage });
   const router = createRouter({
     routeTree: root.addChildren([page]),
     history: createMemoryHistory({ initialEntries: [paths.account] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={coreErrorTexts}>
@@ -81,7 +81,7 @@ async function read(title: string) {
   await waitFor(() => {
     expect(screen.queryByRole('heading', { level: 1 })?.textContent).toBe(title);
   });
-  await screen.findByText('Safari op iOS');
+  await screen.findByText('Safari on iOS');
   const buttons = screen.getAllByRole('button');
   return {
     text: document.body.textContent,
@@ -95,8 +95,8 @@ describe('own account page', () => {
     show();
     const kit = await read(accountTexts.account.title);
     cleanup();
-    const label = 'Toon wat je typt';
-    const title = 'Jouw profiel';
+    const label = 'Show what you type';
+    const title = 'Your profile';
 
     show({ account: { title }, login: { visibilityLabel: label } });
     const own = await read(title);

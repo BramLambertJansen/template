@@ -36,52 +36,52 @@ async function load(): Promise<{
   }
 }
 
-const pdf = (size: number, type = 'application/pdf', name = 'rapport.pdf') =>
+const pdf = (size: number, type = 'application/pdf', name = 'report.pdf') =>
   new File([new Uint8Array(size)], name, { type });
 
 async function messages(file: File): Promise<string[]> {
   const { schema } = await load();
-  expect(schema, 'upload-schema.ts moet uploadSchema exporteren (zod-schema voor { file: File })').toBeDefined();
+  expect(schema, 'upload-schema.ts must export uploadSchema (zod schema for { file: File })').toBeDefined();
   const result = schema?.safeParse({ file });
   if (result === undefined || result.success) return [];
   return result.error.issues.filter((issue) => issue.path[0] === 'file').map((issue) => issue.message);
 }
 
 describe('uploadSchema (files/AC-8, files/AC-9)', () => {
-  test('files/AC-7: een toegestaan bestand binnen de grootte is geldig', async () => {
+  test('files/AC-7: an allowed file within the size is valid', async () => {
     const { schema } = await load();
-    expect(schema, 'upload-schema.ts moet uploadSchema exporteren').toBeDefined();
+    expect(schema, 'upload-schema.ts must export uploadSchema').toBeDefined();
     expect(schema?.safeParse({ file: pdf(1024) }).success).toBe(true);
     expect(schema?.safeParse({ file: pdf(FILE_LIMITS.maxBytes) }).success).toBe(true);
   });
 
-  test('files/AC-8: een leeg bestandstype geeft de tekst van FILE_TYPE_NOT_ALLOWED', async () => {
+  test('files/AC-8: an empty file type gives the text of FILE_TYPE_NOT_ALLOWED', async () => {
     expect(await messages(pdf(1024, ''))).toStrictEqual([NOT_ALLOWED]);
   });
 
-  test('files/AC-8: een type buiten allowedTypes geeft de tekst van FILE_TYPE_NOT_ALLOWED', async () => {
+  test('files/AC-8: a type outside allowedTypes gives the text of FILE_TYPE_NOT_ALLOWED', async () => {
     expect(await messages(pdf(1024, 'text/plain', 'notities.txt'))).toStrictEqual([NOT_ALLOWED]);
-    expect(await messages(pdf(1024, 'image/png', 'plaatje.png'))).toStrictEqual([NOT_ALLOWED]);
+    expect(await messages(pdf(1024, 'image/png', 'image.png'))).toStrictEqual([NOT_ALLOWED]);
   });
 
-  test('files/AC-9: een bestand boven FILE_LIMITS.maxBytes geeft de tekst van FILE_TOO_LARGE', async () => {
+  test('files/AC-9: a file above FILE_LIMITS.maxBytes gives the text of FILE_TOO_LARGE', async () => {
     expect(await messages(pdf(FILE_LIMITS.maxBytes + 1))).toStrictEqual([TOO_LARGE]);
   });
 
-  test('files/AC-7: zonder bestand is het formulier ongeldig (geen File)', async () => {
+  test('files/AC-7: without a file the form is invalid (no File)', async () => {
     const { schema } = await load();
-    expect(schema, 'upload-schema.ts moet uploadSchema exporteren').toBeDefined();
+    expect(schema, 'upload-schema.ts must export uploadSchema').toBeDefined();
     expect(schema?.safeParse({}).success).toBe(false);
     expect(schema?.safeParse({ file: null }).success).toBe(false);
   });
 });
 
 describe('toStartRequest (files/AC-7)', () => {
-  test('files/AC-7: filename, contentType en sizeBytes komen uit name, type en size van het bestand', async () => {
+  test('files/AC-7: filename, contentType and sizeBytes come from name, type and size of the file', async () => {
     const { toStartRequest } = await load();
-    expect(toStartRequest, 'upload-schema.ts moet toStartRequest exporteren').toBeDefined();
-    expect(toStartRequest?.(pdf(1536, 'application/pdf', 'Jaarverslag één.pdf'))).toStrictEqual({
-      filename: 'Jaarverslag één.pdf',
+    expect(toStartRequest, 'upload-schema.ts must export toStartRequest').toBeDefined();
+    expect(toStartRequest?.(pdf(1536, 'application/pdf', 'Café annual report.pdf'))).toStrictEqual({
+      filename: 'Café annual report.pdf',
       contentType: 'application/pdf',
       sizeBytes: 1536,
     });

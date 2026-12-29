@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 const ANNA = { id: 'u1', name: 'Anna', email: 'anna@x.test', role: 'user', twoFactor: false };
-const FILE = { id: 'f1', filename: 'offerte.pdf', sizeBytes: 1, createdAt: '2026-10-21T08:00:00Z' };
+const FILE = { id: 'f1', filename: 'quote.pdf', sizeBytes: 1, createdAt: '2026-10-21T08:00:00Z' };
 
 // /bestanden with an error message on screen: the download of the only file fails.
 async function showWithMessage() {

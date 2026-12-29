@@ -59,7 +59,7 @@ const RevokeHostContext = createContext<AskRevoke | null>(null);
 // The row asks the host for the dialog; the host is mandatory (one path: the dialog lives in RevokeInvitationHost).
 export function useRevokeHost(): AskRevoke {
   const ask = useContext(RevokeHostContext);
-  assert(ask !== null, 'useRevokeHost vraagt een RevokeInvitationHost boven de rij');
+  assert(ask !== null, 'useRevokeHost needs a RevokeInvitationHost above the row');
   return ask;
 }
 

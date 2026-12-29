@@ -46,23 +46,23 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de link is dood en het adres kan opnieuw', async ({
+test('accounts/AC-15: revoking with confirmation; row gone, focus on the table, the link is dead and the address can be used again', async ({
   browser,
   page,
 }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin', { totp: true });
-  const email = `intrekken-${String(Date.now())}@template.test`;
+  const email = `revoke-${String(Date.now())}@template.test`;
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(accountPaths.accounts);
-  await inviteViaUi(page, 'Ivo Intrekken', email);
+  await inviteViaUi(page, 'Ivo Revoke', email);
   await endRateLimitWindow(admin.email);
   const link = await invitationLink(email);
   const row = page.getByRole('row').filter({ hasText: email });
   await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
 
-  await actionsOf(row, 'Ivo Intrekken').click();
+  await actionsOf(row, 'Ivo Revoke').click();
   // Spec privacy, part C: `Verwijderen` is the last action on every account except one's own, also when invited.
   await expect(page.getByRole('menuitem')).toHaveText([
     copy.accounts.reinvite,
@@ -90,19 +90,19 @@ test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de 
   await acceptInvitation(invitee, link);
   await expect(invitee.getByRole('alert')).toHaveText(errorTexts.INVITATION_INVALID);
 
-  await inviteViaUi(page, 'Ivo Opnieuw', email);
+  await inviteViaUi(page, 'Ivo Again', email);
   await expect(page.getByRole('row').filter({ hasText: email })).toContainText(copy.accounts.statuses.uitgenodigd);
   expect(csp).toStrictEqual([]);
 });
 
-test('accounts/AC-15: filter Status Uitgenodigd met één rij: na intrekken is de lijst leeg en staat de focus op "Account uitnodigen"', async ({
+test('accounts/AC-15: filter Status Invited with one row: after revoking the list is empty and the focus is on "Invite account"', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const email = `leeg-${String(Date.now())}@template.test`;
+  const email = `empty-${String(Date.now())}@template.test`;
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
-  await inviteViaUi(page, 'Lea Leeg', email);
+  await inviteViaUi(page, 'Lea Empty', email);
   await endRateLimitWindow(admin.email);
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(email);
   await page
@@ -115,7 +115,7 @@ test('accounts/AC-15: filter Status Uitgenodigd met één rij: na intrekken is d
   const row = page.getByRole('row').filter({ hasText: email });
   await expect(row).toHaveCount(1);
 
-  await actionsOf(row, 'Lea Leeg').click();
+  await actionsOf(row, 'Lea Empty').click();
   await menuItem(page, copy.accounts.revoke).click();
   await dialogOf(page).getByRole('button', { name: revokeDialog.confirm, exact: true }).click();
 
@@ -125,16 +125,16 @@ test('accounts/AC-15: filter Status Uitgenodigd met één rij: na intrekken is d
   await expect(page.getByRole('button', { name: copy.accounts.invite, exact: true })).toBeFocused();
 });
 
-test('accounts/AC-15: annuleren in de dialoog trekt niets in; de focus keert terug op de menuknop van de rij', async ({
+test('accounts/AC-15: canceling in the dialog revokes nothing; the focus returns to the menu button of the row', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const email = `annuleren-${String(Date.now())}@template.test`;
+  const email = `cancel-${String(Date.now())}@template.test`;
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
-  await inviteViaUi(page, 'Anke Annuleer', email);
+  await inviteViaUi(page, 'Anke Cancel', email);
   const row = page.getByRole('row').filter({ hasText: email });
-  const menuButton = actionsOf(row, 'Anke Annuleer');
+  const menuButton = actionsOf(row, 'Anke Cancel');
   await menuButton.click();
   await menuItem(page, copy.accounts.revoke).click();
   await dialogOf(page).getByRole('button', { name: coreTexts.cancel, exact: true }).click();
@@ -144,20 +144,20 @@ test('accounts/AC-15: annuleren in de dialoog trekt niets in; de focus keert ter
   await expect(menuButton).toBeFocused();
 });
 
-test('accounts/AC-15: intrekken terwijl de genodigde al accepteerde: ALREADY_ACTIVE met de eigen tekst in de dialoog', async ({
+test('accounts/AC-15: revoking while the invitee already accepted: ALREADY_ACTIVE with its own text in the dialog', async ({
   browser,
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const email = `al-actief-${String(Date.now())}@template.test`;
+  const email = `already-active-${String(Date.now())}@template.test`;
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(accountPaths.accounts);
-  await inviteViaUi(page, 'Aad Actief', email);
+  await inviteViaUi(page, 'Aad Accepted', email);
   await endRateLimitWindow(admin.email);
   const link = await invitationLink(email);
   const row = page.getByRole('row').filter({ hasText: email });
-  await actionsOf(row, 'Aad Actief').click();
+  await actionsOf(row, 'Aad Accepted').click();
   await menuItem(page, copy.accounts.revoke).click();
   const dialog = dialogOf(page);
 

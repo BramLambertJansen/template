@@ -10,8 +10,8 @@ import { Button } from './button.tsx';
 afterEach(cleanup);
 const schema = z
   .object({
-    contact: z.object({ name: z.string().min(1, 'Geef een naam op.') }),
-    accepted: z.boolean().refine((value) => value, 'Bevestig de keuze.'),
+    contact: z.object({ name: z.string().min(1, 'Fill in a name.') }),
+    accepted: z.boolean().refine((value) => value, 'Confirm the choice.'),
   })
   .strict();
 const saved = { contact: { name: 'Anna' }, accepted: true };
@@ -21,43 +21,43 @@ function Example({ save }: { save: (values: z.output<typeof schema>) => Promise<
   return (
     <Form
       form={form}
-      submitLabel="Opslaan"
+      submitLabel="Save"
       onSubmit={save}
       errorSummary={{
-        title: 'Controleer invoer',
+        title: 'Check input',
         fields: [
-          { name: 'contact.name', label: 'Naam' },
-          { name: 'accepted', label: 'Keuze' },
+          { name: 'contact.name', label: 'Name' },
+          { name: 'accepted', label: 'Choice' },
         ],
       }}
     >
-      <FormField form={form} name="contact.name" label="Naam">
+      <FormField form={form} name="contact.name" label="Name">
         {(field) => <Input {...field} />}
       </FormField>
-      <FormCheckboxField form={form} name="accepted" label="Keuze" />
-      <FormChanges form={form} message="Onopgeslagen wijzigingen" discardLabel="Wissen" focusOnDiscard="contact.name" />
+      <FormCheckboxField form={form} name="accepted" label="Choice" />
+      <FormChanges form={form} message="Unsaved changes" discardLabel="Clear" focusOnDiscard="contact.name" />
       <Button
         onClick={() => {
           form.reset(form.getValues());
         }}
       >
-        Als opgeslagen markeren
+        Mark as saved
       </Button>
     </Form>
   );
 }
 
-test('samenvatting verschijnt pas na verzenden, focust overzicht en navigeert naar geneste velden en checkbox', async () => {
+test('the summary appears only after submitting, focuses the overview and navigates to nested fields and the checkbox', async () => {
   const save = vi.fn(() => Promise.resolve());
   render(<Example save={save} />);
-  const name = screen.getByLabelText('Naam');
+  const name = screen.getByLabelText('Name');
   fireEvent.change(name, { target: { value: '' } });
   fireEvent.blur(name);
-  await screen.findByText('Geef een naam op.');
-  expect(screen.queryByText('Controleer invoer')).toBeNull();
-  fireEvent.click(screen.getByLabelText('Keuze'));
-  fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
-  const heading = await screen.findByRole('heading', { name: 'Controleer invoer' });
+  await screen.findByText('Fill in a name.');
+  expect(screen.queryByText('Check input')).toBeNull();
+  fireEvent.click(screen.getByLabelText('Choice'));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  const heading = await screen.findByRole('heading', { name: 'Check input' });
   await waitFor(() => {
     expect(document.activeElement).toBe(heading.parentElement);
   });
@@ -69,27 +69,27 @@ test('samenvatting verschijnt pas na verzenden, focust overzicht en navigeert na
       }),
   );
   expect(document.activeElement).toBe(heading.parentElement);
-  fireEvent.click(screen.getByRole('button', { name: 'Keuze: Bevestig de keuze.' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Choice: Confirm the choice.' }));
   await waitFor(() => {
-    expect(document.activeElement).toBe(screen.getByLabelText('Keuze'));
+    expect(document.activeElement).toBe(screen.getByLabelText('Choice'));
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Naam: Geef een naam op.' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Name: Fill in a name.' }));
   await waitFor(() => {
     expect(document.activeElement).toBe(name);
   });
   fireEvent.change(name, { target: { value: 'Bert' } });
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Naam: Geef een naam op.' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Name: Fill in a name.' })).toBeNull();
   });
   expect(document.activeElement).toBe(name);
   expect(save).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Wissen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   await waitFor(() => {
-    expect(screen.queryByText('Controleer invoer')).toBeNull();
+    expect(screen.queryByText('Check input')).toBeNull();
   });
 });
 
-test('dirty en reset volgen opgeslagen waarden; tijdens opslaan kan wissen geen invoer verwijderen', async () => {
+test('dirty and reset follow saved values; while saving, clearing cannot remove input', async () => {
   let finish: () => void = () => undefined;
   render(
     <Example
@@ -100,17 +100,17 @@ test('dirty en reset volgen opgeslagen waarden; tijdens opslaan kan wissen geen 
       }
     />,
   );
-  expect(screen.queryByRole('button', { name: 'Wissen' })).toBeNull();
-  const name = screen.getByLabelText('Naam');
+  expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+  const name = screen.getByLabelText('Name');
   fireEvent.change(name, { target: { value: 'Bert' } });
-  await screen.findByText('Onopgeslagen wijzigingen');
-  fireEvent.click(screen.getByRole('button', { name: 'Als opgeslagen markeren' }));
+  await screen.findByText('Unsaved changes');
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as saved' }));
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Wissen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
   });
   fireEvent.change(name, { target: { value: 'Carla' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
-  const discard = screen.getByRole('button', { name: 'Wissen' });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  const discard = screen.getByRole('button', { name: 'Clear' });
   await waitFor(() => {
     expect(discard.hasAttribute('disabled')).toBe(true);
   });
@@ -124,7 +124,7 @@ test('dirty en reset volgen opgeslagen waarden; tijdens opslaan kan wissen geen 
   });
   fireEvent.click(discard);
   expect(screen.getByDisplayValue('Bert')).toBe(name);
-  expect(screen.queryByText('Onopgeslagen wijzigingen')).toBeNull();
+  expect(screen.queryByText('Unsaved changes')).toBeNull();
   await waitFor(() => {
     expect(document.activeElement).toBe(name);
   });

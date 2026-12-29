@@ -27,7 +27,7 @@ async function nextFrame() {
   });
 }
 
-test('de skip-link is het eerste focusbare element en wijst naar main', () => {
+test('the skip link is the first focusable element and points to main', () => {
   const { container } = render(shell('/', 'Home'));
   const first = container.querySelector('a, button, input, [tabindex]:not([tabindex="-1"])');
   expect(first?.textContent).toBe(uiTexts.skipToContent);
@@ -35,12 +35,12 @@ test('de skip-link is het eerste focusbare element en wijst naar main', () => {
   expect(screen.getByRole('main').id).toBe('inhoud');
 });
 
-test('de h1 zet de paginatitel', () => {
+test('the h1 sets the page title', () => {
   render(shell('/', 'Accounts'));
   expect(document.title).toBe('Accounts');
 });
 
-test('na een routewissel staat de focus op de nieuwe h1; bij het eerste scherm niet', async () => {
+test('after a route change the focus is on the new h1; not on the first screen', async () => {
   const { rerender } = render(shell('/', 'Home'));
   await nextFrame();
   expect(document.activeElement).toBe(document.body);
@@ -50,11 +50,11 @@ test('na een routewissel staat de focus op de nieuwe h1; bij het eerste scherm n
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Accounts' }));
 });
 
-test('een h1 die later verschijnt (lazy onderdeel) krijgt alsnog de focus', async () => {
+test('an h1 that appears later (lazy component) still gets the focus', async () => {
   const { rerender } = render(shell('/', 'Home'));
   rerender(
     <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
-      <p>laden</p>
+      <p>loading</p>
     </AppShell>,
   );
   await nextFrame();
@@ -66,7 +66,7 @@ test('een h1 die later verschijnt (lazy onderdeel) krijgt alsnog de focus', asyn
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
 });
 
-test('een verborgen h1 van het oude scherm (Suspense, display: none) krijgt de focus niet', async () => {
+test('a hidden h1 of the old screen (Suspense, display: none) does not get the focus', async () => {
   const { rerender } = render(shell('/', 'Home'));
   rerender(
     <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
@@ -84,7 +84,7 @@ test('een verborgen h1 van het oude scherm (Suspense, display: none) krijgt de f
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
 });
 
-test('wordt de gefocuste h1 vervangen (opnieuw renderen), dan krijgt de nieuwe h1 de focus', async () => {
+test('when the focused h1 is replaced (rendered again), the new h1 gets the focus', async () => {
   const { rerender } = render(shell('/', 'Home'));
   rerender(shell('/b', 'Later'));
   await nextFrame();
@@ -102,17 +102,17 @@ test('wordt de gefocuste h1 vervangen (opnieuw renderen), dan krijgt de nieuwe h
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
 });
 
-test('zonder h1 gaat de focus na het wachten naar main', async () => {
+test('without an h1 the focus goes to main after the wait', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {
     const { rerender } = render(
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-        <p>laden</p>
+        <p>loading</p>
       </AppShell>,
     );
     rerender(
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
-        <p>laden</p>
+        <p>loading</p>
       </AppShell>,
     );
     await nextFrame();
@@ -125,7 +125,7 @@ test('zonder h1 gaat de focus na het wachten naar main', async () => {
   }
 });
 
-test('de skip-link zet de focus op main, zonder fragment in de URL', () => {
+test('the skip link moves the focus to main, without a fragment in the URL', () => {
   render(shell('/', 'Home'));
   const before = window.location.href;
   fireEvent.click(screen.getByRole('link', { name: uiTexts.skipToContent }));
@@ -133,14 +133,14 @@ test('de skip-link zet de focus op main, zonder fragment in de URL', () => {
   expect(window.location.href).toBe(before);
 });
 
-test('een voorbeeld-PageHeader met documentTitle={false} laat de paginatitel staan', () => {
+test('an example PageHeader with documentTitle={false} leaves the page title as it is', () => {
   render(
     <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-      <PageHeader title="Overzichtspagina" />
+      <PageHeader title="Overview page" />
       <PageHeader title="Accounts" documentTitle={false} />
     </AppShell>,
   );
-  expect(document.title).toBe('Overzichtspagina');
+  expect(document.title).toBe('Overview page');
 });
 
 // Toasts: ToastProvider renders the notices (spec schillen); a toast called via useToast inside the shell is visible.
@@ -150,15 +150,15 @@ function ToastButton() {
     <button
       type="button"
       onClick={() => {
-        toast.success('Wijziging opgeslagen');
+        toast.success('Change saved');
       }}
     >
-      Opslaan
+      Save
     </button>
   );
 }
 
-test('een toast die binnen de schil via useToast wordt aangeroepen is zichtbaar', () => {
+test('a toast called through useToast inside the shell is visible', () => {
   render(
     <ToastProvider>
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
@@ -167,12 +167,12 @@ test('een toast die binnen de schil via useToast wordt aangeroepen is zichtbaar'
     </ToastProvider>,
   );
   expect(screen.queryByRole('status')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
-  expect(screen.getByRole('status').textContent).toContain('Wijziging opgeslagen');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByRole('status').textContent).toContain('Change saved');
 });
 
 // Spec schillen (OV-3): AppShell remains as an export and is the same component as SidebarShell; so the tests above
 // test the SidebarShell.
-test('schillen/AC-1: de export AppShell is hetzelfde component als SidebarShell', () => {
+test('schillen/AC-1: the export AppShell is the same component as SidebarShell', () => {
   expect(AppShell).toBe(SidebarShell);
 });

@@ -15,29 +15,29 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('lijstpagina/AC-1 en lijstpagina/AC-2: zoeken en filteren staan in de URL en overleven herladen', async ({
+test('lijstpagina/AC-1 and lijstpagina/AC-2: searching and filtering are in the URL and survive a reload', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const gezocht = await createAccount('user', { name: 'Zoekbaar Lijstje' });
-  await createAccount('user', { name: 'Andere Persoon' });
+  const gezocht = await createAccount('user', { name: 'Findable Person' });
+  await createAccount('user', { name: 'Other Person' });
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
 
-  await search(page).fill('Zoekbaar');
-  await expect(page).toHaveURL(/[?&]q=Zoekbaar/);
+  await search(page).fill('Findable');
+  await expect(page).toHaveURL(/[?&]q=Findable/);
   const table = page.getByRole('region', { name: copy.accounts.title, exact: true });
   await expect(table.getByText(gezocht.email)).toBeVisible();
-  await expect(table.getByText('Andere Persoon')).toHaveCount(0);
+  await expect(table.getByText('Other Person')).toHaveCount(0);
 
   await role(page).selectOption('user');
   await page.reload();
-  await expect(search(page)).toHaveValue('Zoekbaar');
+  await expect(search(page)).toHaveValue('Findable');
   await expect(role(page)).toHaveValue('user');
   await expect(table.getByText(gezocht.email)).toBeVisible();
 });
 
-test('lijstpagina/AC-4 en lijstpagina/AC-5: Terug herstelt het filter; zonder treffers wist "Filters wissen" alles behalve de sortering', async ({
+test('lijstpagina/AC-4 and lijstpagina/AC-5: Back restores the filter; without matches "Clear filters" clears everything except the sorting', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
@@ -50,14 +50,14 @@ test('lijstpagina/AC-4 en lijstpagina/AC-5: Terug herstelt het filter; zonder tr
   await expect(role(page)).toHaveValue('');
   await expect(sort(page)).toHaveValue('name-asc');
 
-  await search(page).fill('bestaat-echt-niet-xyz');
+  await search(page).fill('really-does-not-exist-xyz');
   await expect(page.getByText(copy.accounts.emptyFiltered, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: coreTexts.clearFilters, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${accountPaths.accounts}\\?sort=name-asc$`));
   await expect(search(page)).toBeFocused();
 });
 
-test('lijstpagina/AC-6: een ongeldige URL toont de lijst met standaardwaarden, zonder foutmelding', async ({
+test('lijstpagina/AC-6: an invalid URL shows the list with default values, without an error message', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });

@@ -26,7 +26,7 @@ function List({ load }: { load: () => Promise<string[]> }) {
 
 function show(load: () => Promise<string[]>) {
   render(
-    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'Er ging iets mis.', FORBIDDEN: 'Geen toegang.' }}>
+    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'That failed here.', FORBIDDEN: 'No access.' }}>
       <QueryClientProvider client={new QueryClient()}>
         <List load={load} />
       </QueryClientProvider>
@@ -35,21 +35,21 @@ function show(load: () => Promise<string[]>) {
 }
 
 describe('AsyncView', () => {
-  test('laden, daarna de data', async () => {
+  test('loading, then the data', async () => {
     show(() => Promise.resolve(['Anna', 'Bert']));
 
     expect(screen.getByRole('status').textContent).toBe(uiTexts.loading);
     expect((await screen.findAllByRole('listitem')).map((item) => item.textContent)).toStrictEqual(['Anna', 'Bert']);
   });
 
-  test('leeg: de lege tekst in plaats van de lijst', async () => {
+  test('empty: the empty text instead of the list', async () => {
     show(() => Promise.resolve([]));
 
     expect(await screen.findByText(accountTexts.accounts.empty)).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  test('fout: de tekst bij de code, nooit de code zelf; opnieuw proberen haalt opnieuw op', async () => {
+  test('error: the text for the code, never the code itself; trying again fetches again', async () => {
     let calls = 0;
     show(() => {
       calls += 1;
@@ -57,15 +57,15 @@ describe('AsyncView', () => {
     });
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Geen toegang.');
+    expect(alert.textContent).toContain('No access.');
     expect(alert.textContent).not.toContain('FORBIDDEN');
     fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
     expect((await screen.findByRole('listitem')).textContent).toBe('Anna');
   });
 
-  test('een onbekende fout krijgt de algemene tekst', async () => {
-    show(() => Promise.reject(new Error('SELECT * FROM geheim')));
+  test('an unknown error gets the general text', async () => {
+    show(() => Promise.reject(new Error('SELECT * FROM secret')));
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Er ging iets mis.');
+    expect((await screen.findByRole('alert')).textContent).toContain('That failed here.');
   });
 });

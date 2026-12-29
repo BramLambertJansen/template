@@ -27,7 +27,7 @@ function shell() {
   return (
     <ToastProvider>
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]}>
-        <p>inhoud</p>
+        <p>content</p>
       </AppShell>
     </ToastProvider>
   );
@@ -44,7 +44,7 @@ function goOffline() {
   fire('offline');
 }
 
-test('offline-en-print/AC-10: de melding staat één keer tussen header en main, is geen Tab-stop; online geen status', () => {
+test('offline-en-print/AC-10: the notice is there once between header and main, is no Tab stop; online no status', () => {
   const { container } = render(shell());
   expect(screen.queryByRole('status')).toBeNull();
 
@@ -55,7 +55,7 @@ test('offline-en-print/AC-10: de melding staat één keer tussen header en main,
   expect(notice?.textContent).toBe(OFFLINE);
   const header = container.querySelector('header');
   const main = screen.getByRole('main');
-  if (notice === undefined || header === null) throw new Error('melding of header ontbreekt');
+  if (notice === undefined || header === null) throw new Error('notice or header is missing');
   expect(header.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(notice.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(notice.hasAttribute('tabindex')).toBe(false);
@@ -65,7 +65,7 @@ test('offline-en-print/AC-10: de melding staat één keer tussen header en main,
   expect(first?.textContent).toBe(uiTexts.skipToContent);
 });
 
-test('offline-en-print/AC-11: print-klassen op schil, sidebar, topbar en toaster', () => {
+test('offline-en-print/AC-11: print classes on shell, sidebar, topbar and toaster', () => {
   const { container } = render(shell());
   goOffline();
   const outer = container.firstElementChild;
@@ -88,7 +88,7 @@ test('offline-en-print/AC-11: print-klassen op schil, sidebar, topbar en toaster
   expect(toaster.container.firstElementChild?.classList.contains('print:hidden')).toBe(true);
 });
 
-test('offline-en-print/AC-12: donker thema wordt licht tijdens afdrukken en daarna weer donker; de bewaarde keuze blijft', () => {
+test('offline-en-print/AC-12: the dark theme turns light during printing and then dark again; the stored choice stays', () => {
   document.documentElement.dataset['theme'] = 'dark';
   localStorage.setItem('thema', 'dark');
   const setItem = vi.spyOn(Storage.prototype, 'setItem');
@@ -104,7 +104,7 @@ test('offline-en-print/AC-12: donker thema wordt licht tijdens afdrukken en daar
   expect(setItem).not.toHaveBeenCalled();
 });
 
-test('offline-en-print/AC-13: licht blijft licht, afterprint alleen verandert niets, unmount zet terug en ruimt op', () => {
+test('offline-en-print/AC-13: light stays light, afterprint alone changes nothing, unmount sets it back and cleans up', () => {
   document.documentElement.dataset['theme'] = 'light';
   const first = render(shell());
   fire('beforeprint');

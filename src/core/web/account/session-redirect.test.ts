@@ -31,19 +31,19 @@ describe('safeRedirect', () => {
     '/\\[invalid',
     '/\\redirect.invalid/account',
     '/\t/redirect.invalid/account',
-  ])('weigert een externe of ongeldige terugweg: %j', (target) => {
+  ])('refuses an external or invalid return path: %j', (target) => {
     expect(safeRedirect(target)).toBeNull();
   });
 
   test.each(['/login', '/login?redirect=%2Faccount', '/login#formulier', '/account/../login', '/%2e/login'])(
-    'weigert een terugweg naar de inlogpagina: %s',
+    'refuses a return path to the login page: %s',
     (target) => {
       expect(safeRedirect(target)).toBeNull();
     },
   );
 
   test.each(['/', '/account', '/admin/accounts?q=Anna#lijst', '/account?next=https%3A%2F%2Fexample.test'])(
-    'behoudt een interne terugweg inclusief zoekparameters en fragment: %s',
+    'keeps an internal return path including search parameters and fragment: %s',
     (target) => {
       expect(safeRedirect(target)).toBe(target);
     },

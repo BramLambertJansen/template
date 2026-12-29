@@ -33,7 +33,7 @@ afterEach(() => {
 const NOT_LOADED = accountTexts.signOut.notLoaded;
 const ME = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'user' as const, twoFactor: false };
 // What an app that overrides the text registers.
-const OWN_TEXTS = { ...accountTexts, signOut: { notLoaded: 'Afmelden lukte niet. Laad de pagina opnieuw.' } };
+const OWN_TEXTS = { ...accountTexts, signOut: { notLoaded: 'Signing out failed. Load the page again.' } };
 
 // The sign-out button on /account. The server refuses every sign-out with a 500.
 async function logOut(texts: AccountTexts) {
@@ -47,7 +47,7 @@ async function logOut(texts: AccountTexts) {
     contracts: createAccountContracts(roles),
     paths: defineAccountPaths({}),
     texts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   function Leave() {
     const logout = useLogout();
@@ -63,7 +63,7 @@ async function logOut(texts: AccountTexts) {
   }
   const root = createRootRoute();
   const own = createRoute({ getParentRoute: () => root, path: '/account', component: Leave });
-  const login = createRoute({ getParentRoute: () => root, path: '/login', component: () => <p>aanmeldscherm</p> });
+  const login = createRoute({ getParentRoute: () => root, path: '/login', component: () => <p>login screen</p> });
   const router = createRouter({
     routeTree: root.addChildren([own, login]),
     history: createMemoryHistory({ initialEntries: ['/account'] }),

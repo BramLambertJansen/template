@@ -21,8 +21,8 @@ test('kit-app-parts/AC-13: /design-system shows the own texts, and the kit text 
   Object.assign(
     copy,
     overrideTexts(designSystemTexts, {
-      designSystem: { title: 'Onze gereedschapskist' },
-      schillen: { schilLabel: 'Onze indeling' },
+      designSystem: { title: 'Our toolbox' },
+      schillen: { schilLabel: 'Our layout' },
     }),
   );
   const route = createRootRoute({ component: DesignSystemPage });
@@ -38,7 +38,7 @@ test('kit-app-parts/AC-13: /design-system shows the own texts, and the kit text 
     </ToastProvider>,
   );
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'Onze gereedschapskist' })).toBeTruthy();
-  expect(screen.getByRole('group', { name: 'Onze indeling' })).toBeTruthy();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Our toolbox' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Our layout' })).toBeTruthy();
   expect(screen.getByRole('group', { name: copy.schillen.itemsLabel })).toBeTruthy();
 });

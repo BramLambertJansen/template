@@ -27,7 +27,7 @@ test.beforeEach(async ({ context }) => {
 test.describe('UX-screenshots', () => {
   test.use({ viewport: VIEWPORT });
 
-  test('ontwerp-overnemen/AC-13: uxScreenshot schrijft ux-design-system-375.png en -1280.png en herstelt de viewport', async ({
+  test('ontwerp-overnemen/AC-13: uxScreenshot writes ux-design-system-375.png and -1280.png and restores the viewport', async ({
     page,
   }, testInfo) => {
     await openCatalog(page);
@@ -36,8 +36,8 @@ test.describe('UX-screenshots', () => {
 
     for (const width of [375, 1280]) {
       const file = readFileSync(testInfo.outputPath(`ux-design-system-${String(width)}.png`));
-      expect(file.length, `ux-design-system-${String(width)}.png is niet leeg`).toBeGreaterThan(0);
-      expect(pngWidth(file), `breedte van ux-design-system-${String(width)}.png`).toBe(width);
+      expect(file.length, `ux-design-system-${String(width)}.png is not empty`).toBeGreaterThan(0);
+      expect(pngWidth(file), `width of ux-design-system-${String(width)}.png`).toBe(width);
     }
     expect(page.viewportSize()).toStrictEqual(VIEWPORT);
   });

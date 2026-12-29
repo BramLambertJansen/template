@@ -28,7 +28,7 @@ async function section() {
 }
 
 // typografie-en-layout/AC-10
-test('typografie-en-layout/AC-10: één vindplaats met de uitleg uit de spec voor alle vier componenten', () => {
+test('typografie-en-layout/AC-10: one location with the explanation from the spec for all four components', () => {
   const text =
     'Typography and spacing from components: text size, tone and weight, headings per level and vertical or horizontal stacks.';
   const targets = ['Text', 'Heading', 'Stack', 'Inline'].map((name) => exampleTarget(name));
@@ -37,7 +37,7 @@ test('typografie-en-layout/AC-10: één vindplaats met de uitleg uit de spec voo
 });
 
 // typografie-en-layout/AC-10
-test('typografie-en-layout/AC-10: de sectie toont elke Text-variant met de letterlijke voorbeeldteksten', async () => {
+test('typografie-en-layout/AC-10: the section shows every Text variant with the literal example texts', async () => {
   setup();
   const view = await section();
   const cases: readonly [string, string, readonly string[]][] = [
@@ -57,7 +57,7 @@ test('typografie-en-layout/AC-10: de sectie toont elke Text-variant met de lette
 });
 
 // typografie-en-layout/AC-10: the numeric variant of Heading is not enforced by the catalogue, but is here.
-test('typografie-en-layout/AC-10: Heading toont niveau 2, 3 en 4 binnen de sectie', async () => {
+test('typografie-en-layout/AC-10: Heading shows levels 2, 3 and 4 inside the section', async () => {
   setup();
   const view = await section();
   for (const level of [2, 3, 4]) {
@@ -67,7 +67,7 @@ test('typografie-en-layout/AC-10: Heading toont niveau 2, 3 en 4 binnen de secti
 });
 
 // typografie-en-layout/AC-10
-test('typografie-en-layout/AC-10: Stack per gap, als ul, ol en section; Inline per gap, align en justify', async () => {
+test('typografie-en-layout/AC-10: Stack per gap, as ul, ol and section; Inline per gap, align and justify', async () => {
   setup();
   const view = await section();
   for (const gap of ['xs', 'sm', 'md', 'lg', 'xl']) expect(view.getAllByText(`Gap ${gap}`).length).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ test('typografie-en-layout/AC-10: Stack per gap, als ul, ol en section; Inline p
 });
 
 // typografie-en-layout/AC-10
-test('typografie-en-layout/AC-10: de componentindex vindt Text, Heading, Stack en Inline met hun tabblad', async () => {
+test('typografie-en-layout/AC-10: the component index finds Text, Heading, Stack and Inline with their tab', async () => {
   setup();
   const search = await screen.findByLabelText('Search components');
   // Search on cell text within the index: computing a row by accessible name over all rows takes too long in CI.

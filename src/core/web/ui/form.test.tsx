@@ -9,7 +9,7 @@ import { Input } from './input.tsx';
 
 afterEach(cleanup);
 
-const schema = z.object({ email: z.email('Geef een geldig e-mailadres op.') }).strict();
+const schema = z.object({ email: z.email('This address is not valid.') }).strict();
 
 function Invite({ onSubmit }: { onSubmit: (values: z.output<typeof schema>) => Promise<unknown> }) {
   const form = useZodForm(schema, { email: '' });
@@ -20,7 +20,7 @@ function Invite({ onSubmit }: { onSubmit: (values: z.output<typeof schema>) => P
       submitLabel={accountTexts.inviteDialog.submit}
       fieldForCode={{ ALREADY_EXISTS: 'email' }}
     >
-      <FormField form={form} name="email" label="E-mailadres" description="Het adres krijgt een uitnodiging.">
+      <FormField form={form} name="email" label="Address" description="The address gets an invitation.">
         {(field) => <Input {...field} />}
       </FormField>
     </Form>
@@ -30,28 +30,28 @@ function Invite({ onSubmit }: { onSubmit: (values: z.output<typeof schema>) => P
 function show(onSubmit: (values: { email: string }) => Promise<unknown>) {
   render(
     <ErrorTextsProvider
-      texts={{ ALREADY_EXISTS: accountTexts.inviteDialog.exists, INTERNAL_ERROR: 'Er ging iets mis.' }}
+      texts={{ ALREADY_EXISTS: accountTexts.inviteDialog.exists, INTERNAL_ERROR: 'Something went wrong.' }}
     >
       <Invite onSubmit={onSubmit} />
     </ErrorTextsProvider>,
   );
-  return { input: screen.getByLabelText('E-mailadres'), button: screen.getByRole('button') };
+  return { input: screen.getByLabelText('Address'), button: screen.getByRole('button') };
 }
 
-describe('Form en FormField', () => {
-  test('label boven het veld; fout pas na verlaten, gekoppeld via aria-describedby', async () => {
+describe('Form and FormField', () => {
+  test('label above the field; error only after leaving, linked through aria-describedby', async () => {
     const { input } = show(() => Promise.resolve());
 
-    fireEvent.change(input, { target: { value: 'geen-adres' } });
-    expect(screen.queryByText('Geef een geldig e-mailadres op.')).toBeNull();
+    fireEvent.change(input, { target: { value: 'not-an-address' } });
+    expect(screen.queryByText('This address is not valid.')).toBeNull();
     fireEvent.blur(input);
 
-    const error = await screen.findByText('Geef een geldig e-mailadres op.');
+    const error = await screen.findByText('This address is not valid.');
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error.id);
   });
 
-  test('verzendknop uit tijdens het versturen; het schema levert de waarden', async () => {
+  test('submit button off while sending; the schema supplies the values', async () => {
     let finish: () => void = () => undefined;
     const sent: unknown[] = [];
     const { input, button } = show(async (values) => {
@@ -75,7 +75,7 @@ describe('Form en FormField', () => {
     expect(sent).toStrictEqual([{ email: 'anna@example.test' }]);
   });
 
-  test('een serverfout die bij een veld hoort, staat onder dat veld', async () => {
+  test('a server error that belongs to a field is shown under that field', async () => {
     const { input, button } = show(() => Promise.reject(new ApiError('ALREADY_EXISTS', 409)));
 
     fireEvent.change(input, { target: { value: 'anna@example.test' } });
@@ -85,14 +85,14 @@ describe('Form en FormField', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  test('een andere serverfout komt boven het formulier en krijgt de focus', async () => {
+  test('another server error goes above the form and gets the focus', async () => {
     const { input, button } = show(() => Promise.reject(new ApiError('INTERNAL_ERROR', 500)));
 
     fireEvent.change(input, { target: { value: 'anna@example.test' } });
     fireEvent.click(button);
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toBe('Er ging iets mis.');
+    expect(alert.textContent).toBe('Something went wrong.');
     await waitFor(() => {
       expect(document.activeElement).toBe(alert);
     });

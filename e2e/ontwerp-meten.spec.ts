@@ -33,10 +33,10 @@ const SCRIPTKLEUR = [220, 38, 38] as const;
 
 async function functie(naam: string): Promise<(...args: unknown[]) => Promise<unknown>> {
   const geladen: unknown = await import(/* @vite-ignore */ MODULE).catch(() => null);
-  expect(geladen, 'scripts/kit/ontwerp-meten.mjs laadt').not.toBeNull();
+  expect(geladen, 'scripts/kit/ontwerp-meten.mjs loads').not.toBeNull();
   const gevonden: unknown = typeof geladen === 'object' && geladen !== null ? Reflect.get(geladen, naam) : undefined;
-  expect(typeof gevonden, `${naam} is een geëxporteerde functie`).toBe('function');
-  if (typeof gevonden !== 'function') throw new Error(`${naam} ontbreekt`);
+  expect(typeof gevonden, `${naam} is an exported function`).toBe('function');
+  if (typeof gevonden !== 'function') throw new Error(`${naam} is missing`);
   return async (...args) => {
     const resultaat: unknown = await Reflect.apply(gevonden, undefined, args);
     return resultaat;
@@ -115,8 +115,8 @@ function pngGrootte(waarde: unknown): number {
   return waarde.subarray(0, 4).toString('latin1') === '\u0089PNG' ? waarde.length : 0;
 }
 
-test.describe('ontwerp-meten op een lokale fixture', () => {
-  test('ontwerp-overnemen/AC-10: screenshots op 375 en 1280 px en stijlen met kleur, familie en radius', async ({
+test.describe('ontwerp-meten on a local fixture', () => {
+  test('ontwerp-overnemen/AC-10: screenshots at 375 and 1280 px and styles with color, family and radius', async ({
     browser,
   }) => {
     const { gemeten } = await meet(browser, false);
@@ -129,34 +129,34 @@ test.describe('ontwerp-meten op een lokale fixture', () => {
     expect(waarden(veld(gemeten, 'stijlen', 'radii'))).toContain('0.75rem');
   });
 
-  test('ontwerp-overnemen/AC-10: de externe afbeelding staat onder geblokkeerd', async ({ browser }) => {
+  test('ontwerp-overnemen/AC-10: the external image is listed under geblokkeerd', async ({ browser }) => {
     const { geblokkeerd } = await meet(browser, false);
 
     expect(geblokkeerd).toContain(EXTERN);
   });
 
-  test('ontwerp-overnemen/AC-10: een bestand buiten de map van de bron is geblokkeerd en niet geladen', async ({
+  test('ontwerp-overnemen/AC-10: a file outside the folder of the source is blocked and not loaded', async ({
     browser,
   }) => {
     const { geblokkeerd, afbeeldingen: geladen } = await meet(browser, false);
 
     expect(geblokkeerd).toContain(BUITEN);
-    expect(geladen['Buiten de map']).toBe(0);
+    expect(geladen['Outside the folder']).toBe(0);
     // Counter-check: inside the folder it does load, so the 0 above comes from the block.
-    expect(geladen['Binnen de map']).toBeGreaterThan(0);
+    expect(geladen['Inside the folder']).toBeGreaterThan(0);
     expect(geblokkeerd).not.toContain(
       pathToFileURL(path.join(import.meta.dirname, 'fixtures/ontwerp-binnen.png')).href,
     );
   });
 
-  test('ontwerp-overnemen/AC-10: een file:-URL met een host wordt geweigerd zonder fout', async ({ browser }) => {
+  test('ontwerp-overnemen/AC-10: a file: URL with a host is refused without an error', async ({ browser }) => {
     const { geblokkeerd, afbeeldingen: geladen } = await meet(browser, false);
 
     expect(geblokkeerd).toContain(ANDERE_HOST);
-    expect(geladen['Andere host']).toBe(0);
+    expect(geladen['Other host']).toBe(0);
   });
 
-  test('ontwerp-overnemen/AC-10: een element met alleen een onderrand telt die kleur onder rand', async ({
+  test('ontwerp-overnemen/AC-10: an element with only a bottom border counts that color under rand', async ({
     browser,
   }) => {
     const { gemeten } = await meet(browser, false);
@@ -164,7 +164,7 @@ test.describe('ontwerp-meten op een lokale fixture', () => {
     expect(bevatKleur(veld(gemeten, 'stijlen', 'kleuren', 'rand'), ONDERRAND)).toBe(true);
   });
 
-  test('ontwerp-overnemen/AC-10: voerUit met Chromium schrijft 375.png, 1280.png en stijlen.json', async ({
+  test('ontwerp-overnemen/AC-10: voerUit with Chromium writes 375.png, 1280.png and stijlen.json', async ({
     playwright,
   }, testInfo) => {
     const uit = testInfo.outputPath('x');
@@ -189,7 +189,7 @@ test.describe('ontwerp-meten op een lokale fixture', () => {
     expect(bevatKleur(veld(json, 'kleuren', 'vlak'), KAART)).toBe(true);
   });
 
-  test('ontwerp-overnemen/AC-10: onzichtbare elementen tellen niet mee in de kleuren', async ({ browser }) => {
+  test('ontwerp-overnemen/AC-10: invisible elements do not count in the colors', async ({ browser }) => {
     const { gemeten } = await meet(browser, false);
     const kleuren = veld(gemeten, 'stijlen', 'kleuren');
 
@@ -199,7 +199,7 @@ test.describe('ontwerp-meten op een lokale fixture', () => {
         expect(bevatKleur(veld(kleuren, soort), rgb), `${soort} ${rgb.join(',')}`).toBe(false);
   });
 
-  test('ontwerp-overnemen/AC-10: een verzoek dat alleen op 1280 px ontstaat, staat in stijlen.json onder geblokkeerd', async ({
+  test('ontwerp-overnemen/AC-10: a request that only arises at 1280 px is in stijlen.json under geblokkeerd', async ({
     playwright,
   }, testInfo) => {
     const uit = testInfo.outputPath('breed');
@@ -219,7 +219,7 @@ test.describe('ontwerp-meten op een lokale fixture', () => {
     expect(veld(json, 'geblokkeerd')).toContain(BREED);
   });
 
-  test('ontwerp-overnemen/AC-10: de achtergrond uit het script komt alleen met --js voor', async ({ browser }) => {
+  test('ontwerp-overnemen/AC-10: the background from the script only appears with --js', async ({ browser }) => {
     const zonder = await meet(browser, false);
     const met = await meet(browser, true);
 

@@ -12,32 +12,32 @@ const adminWithoutMfa: CanActor = { role: 'admin', sessionStrength: 'password' }
 const admin: CanActor = { role: 'admin', sessionStrength: 'mfa' };
 
 describe('can() (framework §6, ADR 0040)', () => {
-  test('zonder actor: UNAUTHENTICATED', () => {
+  test('without an actor: UNAUTHENTICATED', () => {
     expect(permissions.check(null, 'notes:read')).toStrictEqual({ ok: false, code: 'UNAUTHENTICATED' });
   });
 
-  test('een rol zonder de permissie: FORBIDDEN', () => {
+  test('a role without the permission: FORBIDDEN', () => {
     expect(permissions.check(user, 'users:manage')).toStrictEqual({ ok: false, code: 'FORBIDDEN' });
   });
 
-  test('een admin zonder MFA: MFA_REQUIRED, ook voor een permissie die users ook hebben', () => {
+  test('an admin without MFA: MFA_REQUIRED, also for a permission that users have too', () => {
     expect(permissions.check(adminWithoutMfa, 'users:manage')).toStrictEqual({ ok: false, code: 'MFA_REQUIRED' });
     expect(permissions.check(adminWithoutMfa, 'notes:read')).toStrictEqual({ ok: false, code: 'MFA_REQUIRED' });
     expect(permissions.check(adminWithoutMfa, 'app.use')).toStrictEqual({ ok: false, code: 'MFA_REQUIRED' });
   });
 
-  test('een user heeft geen MFA nodig; een admin met MFA mag alles van zijn rol', () => {
+  test('a user needs no MFA; an admin with MFA may do everything of its role', () => {
     expect(permissions.can(user, 'notes:read')).toBe(true);
     expect(permissions.can(admin, 'users:manage')).toBe(true);
   });
 
-  test("core levert 'app.use' voor elke ingelogde rol", () => {
+  test("core supplies 'app.use' for every signed-in role", () => {
     expect(permissions.names).toContain('app.use');
     expect(permissions.can(user, 'app.use')).toBe(true);
   });
 
-  test("een app kan 'app.use' niet herdefiniëren", () => {
-    expect(() => definePermissions(baseRoles, { 'app.use': { roles: ['admin'] } })).toThrow('bestaat al in core');
+  test("an app cannot redefine 'app.use'", () => {
+    expect(() => definePermissions(baseRoles, { 'app.use': { roles: ['admin'] } })).toThrow('already exists in core');
   });
 });
 

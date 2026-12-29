@@ -56,13 +56,13 @@ interface Session {
 
 const HERE: Session = {
   id: 's1',
-  device: 'Chrome op Windows',
+  device: 'Chrome on Windows',
   createdAt: '2026-10-11T08:00:00Z',
   lastActiveAt: '2026-10-11T09:00:00Z',
   current: true,
 };
-const PHONE: Session = { ...HERE, id: 's2', device: 'Safari op iOS', current: false };
-const LAPTOP: Session = { ...HERE, id: 's3', device: 'Firefox op Linux', current: false };
+const PHONE: Session = { ...HERE, id: 's2', device: 'Safari on iOS', current: false };
+const LAPTOP: Session = { ...HERE, id: 's3', device: 'Firefox on Linux', current: false };
 
 interface Options {
   readonly path?: string;
@@ -126,9 +126,9 @@ async function sessionsTable() {
   return screen.findByRole('region', { name: sessionTexts.title });
 }
 
-describe('/account: sectie Sessies', () => {
+describe('/account: section Sessions', () => {
   // CHANGED (spec privacy, part B): the Mijn gegevens card comes at the bottom of /account.
-  test('de vijf secties staan in de volgorde van de spec', async () => {
+  test('the five sections are in the order of the spec', async () => {
     show();
 
     await screen.findByRole('heading', { level: 1, name: copy.account.title });
@@ -143,7 +143,7 @@ describe('/account: sectie Sessies', () => {
     ]);
   });
 
-  test('kolommen, verborgen kolom "Acties", apparaten en het label "Dit apparaat"', async () => {
+  test('columns, hidden column "Actions", devices and the label "This device"', async () => {
     show();
 
     const table = within(await sessionsTable());
@@ -154,12 +154,12 @@ describe('/account: sectie Sessies', () => {
       sessionTexts.actions,
     ]);
     const [, hereRow, phoneRow] = table.getAllByRole('row');
-    expect(within(hereRow ?? document.body).getByText('Chrome op Windows')).toBeTruthy();
+    expect(within(hereRow ?? document.body).getByText('Chrome on Windows')).toBeTruthy();
     expect(within(hereRow ?? document.body).getByText(sessionTexts.current)).toBeTruthy();
-    expect(within(phoneRow ?? document.body).getByText('Safari op iOS')).toBeTruthy();
+    expect(within(phoneRow ?? document.body).getByText('Safari on iOS')).toBeTruthy();
   });
 
-  test('AC-6: de eigen sessie heeft geen knop "Beëindigen"; een andere wel', async () => {
+  test('AC-6: the own session has no button "End"; another one does', async () => {
     show();
 
     const table = within(await sessionsTable());
@@ -169,7 +169,7 @@ describe('/account: sectie Sessies', () => {
     expect(within(phoneRow ?? document.body).getByRole('button', { name: revokeName(PHONE) })).toBeTruthy();
   });
 
-  test('AC-6: Beëindigen opent de dialoog met het apparaat; de focus staat op Annuleren; Annuleren stuurt niets', async () => {
+  test('AC-6: End opens the dialog with the device; the focus is on Cancel; Cancel sends nothing', async () => {
     const { calls } = show();
     const table = within(await sessionsTable());
     fireEvent.click(table.getByRole('button', { name: revokeName(PHONE) }));
@@ -185,7 +185,7 @@ describe('/account: sectie Sessies', () => {
     expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
   });
 
-  test('AC-6: bevestigen stuurt DELETE /api/me/sessions/s2, toont de melding en haalt de rij uit de lijst', async () => {
+  test('AC-6: confirming sends DELETE /api/me/sessions/s2, shows the message and removes the row from the list', async () => {
     const { calls } = show();
     fireEvent.click(within(await sessionsTable()).getByRole('button', { name: revokeName(PHONE) }));
     const dialog = await screen.findByRole('alertdialog', { name: sessionTexts.revokeDialog.title });
@@ -195,19 +195,19 @@ describe('/account: sectie Sessies', () => {
     expect(await screen.findByText(sessionTexts.revokeDialog.done)).toBeTruthy();
     expect(calls).toContainEqual({ method: 'DELETE', url: '/api/me/sessions/s2', body: undefined });
     await waitFor(() => {
-      expect(screen.queryByText('Safari op iOS')).toBeNull();
+      expect(screen.queryByText('Safari on iOS')).toBeNull();
     });
     expect(screen.getByText(sessionTexts.current)).toBeTruthy();
   });
 
-  test('web-kit-correctheid/AC-7: een mislukte beëindiging staat in de dialoog, die open blijft', async () => {
-    show({ revoke: { status: 500, body: { code: 'INTERNAL_ERROR', requestId: 'req-sessie' } } });
+  test('web-kit-correctheid/AC-7: a failure to end a session is shown in the dialog, which stays open', async () => {
+    show({ revoke: { status: 500, body: { code: 'INTERNAL_ERROR', requestId: 'req-session' } } });
     fireEvent.click(within(await sessionsTable()).getByRole('button', { name: revokeName(PHONE) }));
     const dialog = await screen.findByRole('alertdialog', { name: sessionTexts.revokeDialog.title });
 
     fireEvent.click(within(dialog).getByRole('button', { name: sessionTexts.revokeDialog.confirm }));
 
-    expect(await within(dialog).findByText('req-sessie')).toBeTruthy();
+    expect(await within(dialog).findByText('req-session')).toBeTruthy();
     expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
     // Not also (or only) on the page behind the modal, which is inert under showModal().
     expect(screen.getAllByText(errorTexts.INTERNAL_ERROR)).toHaveLength(1);
@@ -218,7 +218,7 @@ describe('/account: sectie Sessies', () => {
     expect(within(again).queryByText(errorTexts.INTERNAL_ERROR)).toBeNull();
   });
 
-  test('AC-7: "Alle andere sessies beëindigen": dialoog, POST revoke-others, alleen "Dit apparaat" blijft', async () => {
+  test('AC-7: "End all other sessions": dialog, POST revoke-others, only "This device" remains', async () => {
     const { calls } = show({ sessions: [HERE, PHONE, LAPTOP] });
     await sessionsTable();
     fireEvent.click(screen.getByRole('button', { name: sessionTexts.revokeOthers }));
@@ -233,13 +233,13 @@ describe('/account: sectie Sessies', () => {
     await waitFor(() => {
       expect(within(screen.getByRole('region', { name: sessionTexts.title })).getAllByRole('row')).toHaveLength(2);
     });
-    expect(screen.queryByText('Safari op iOS')).toBeNull();
-    expect(screen.queryByText('Firefox op Linux')).toBeNull();
+    expect(screen.queryByText('Safari on iOS')).toBeNull();
+    expect(screen.queryByText('Firefox on Linux')).toBeNull();
   });
 });
 
-describe('/account: sectie E-mailadres', () => {
-  test('toont het huidige adres, het veld en de knop', async () => {
+describe('/account: section Email address', () => {
+  test('shows the current address, the field and the button', async () => {
     show();
 
     expect(await screen.findByText(emailTexts.current('anna@example.test'))).toBeTruthy();
@@ -247,7 +247,7 @@ describe('/account: sectie E-mailadres', () => {
     expect(screen.getByRole('button', { name: emailTexts.submit })).toBeTruthy();
   });
 
-  test('zelfde adres, ook met andere hoofdletters: "Dit is al je e-mailadres." en geen request', async () => {
+  test('same address, also with different capitals: "This is already your email address." and no request', async () => {
     const { calls } = show();
 
     fireEvent.change(await screen.findByRole('textbox', { name: emailTexts.label }), {
@@ -259,11 +259,11 @@ describe('/account: sectie E-mailadres', () => {
     expect(calls.some((call) => call.url.includes('change-email'))).toBe(false);
   });
 
-  test('geen geldig adres: veldfout en geen request', async () => {
+  test('not a valid address: field error and no request', async () => {
     const { calls } = show();
 
     fireEvent.change(await screen.findByRole('textbox', { name: emailTexts.label }), {
-      target: { value: 'geen-adres' },
+      target: { value: 'no-address' },
     });
     fireEvent.click(screen.getByRole('button', { name: emailTexts.submit }));
 
@@ -273,7 +273,7 @@ describe('/account: sectie E-mailadres', () => {
     expect(calls.some((call) => call.url.includes('change-email'))).toBe(false);
   });
 
-  test('AC-8: aanvragen: POST /api/auth/change-email met newEmail en de spectekst met het huidige adres', async () => {
+  test('AC-8: requesting: POST /api/auth/change-email with newEmail and the spec text with the current address', async () => {
     const { calls } = show();
 
     fireEvent.change(await screen.findByRole('textbox', { name: emailTexts.label }), {
@@ -287,7 +287,7 @@ describe('/account: sectie E-mailadres', () => {
     expect(request?.body).toMatchObject({ newEmail: 'nieuw@example.test' });
   });
 
-  test('AC-10: SESSION_NOT_FRESH toont "Log opnieuw in om dit te wijzigen." als melding', async () => {
+  test('AC-10: SESSION_NOT_FRESH shows "Sign in again to change this." as a message', async () => {
     show({ changeEmail: { status: 403, body: { code: 'SESSION_NOT_FRESH', message: 'Session is not fresh' } } });
 
     fireEvent.change(await screen.findByRole('textbox', { name: emailTexts.label }), {
@@ -301,7 +301,7 @@ describe('/account: sectie E-mailadres', () => {
 });
 
 describe('/email-bevestigen', () => {
-  test('anoniem: naar /login met de terugweg (inclusief het token)', async () => {
+  test('anonymous: to /login with the return path (including the token)', async () => {
     const { router } = show({ path: `${accountPaths.emailConfirm}?token=abc`, me: null });
 
     await waitFor(() => {
@@ -310,7 +310,7 @@ describe('/email-bevestigen', () => {
     expect(router.state.location.search).toEqual({ redirect: `${accountPaths.emailConfirm}?token=abc` });
   });
 
-  test('toont de titel en de knop "Bevestigen"; er gaat niets weg zolang je niet klikt (geen GET-bevestiging)', async () => {
+  test('shows the title and the button "Confirm"; nothing is sent until you click (no GET confirmation)', async () => {
     const { calls } = show({ path: `${accountPaths.emailConfirm}?token=abc` });
 
     expect(await screen.findByRole('heading', { level: 1, name: confirmEmail.title })).toBeTruthy();
@@ -318,7 +318,7 @@ describe('/email-bevestigen', () => {
     expect(calls.some((call) => call.url.includes('bevestigen'))).toBe(false);
   });
 
-  test('stap 1: POST /api/me/email/bevestigen met het token en de tekst over de nieuwe link', async () => {
+  test('step 1: POST /api/me/email/bevestigen with the token and the text about the new link', async () => {
     const { calls } = show({
       path: `${accountPaths.emailConfirm}?token=abc`,
       confirm: { status: 200, body: { stap: 'oud' } },
@@ -331,7 +331,7 @@ describe('/email-bevestigen', () => {
     expect(screen.queryByRole('link', { name: confirmEmail.toAccount })).toBeNull();
   });
 
-  test('AC-8: stap 2: "Je e-mailadres is gewijzigd." met de link "Naar Mijn account"', async () => {
+  test('AC-8: step 2: "Your email address has been changed." with the link "Go to My account"', async () => {
     show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { stap: 'nieuw' } } });
 
     fireEvent.click(await screen.findByRole('button', { name: confirmEmail.submit }));
@@ -340,7 +340,7 @@ describe('/email-bevestigen', () => {
     expect(screen.getByRole('link', { name: confirmEmail.toAccount }).getAttribute('href')).toBe(accountPaths.account);
   });
 
-  test('text-link/AC-7: "Naar Mijn account" is een TextLink: onderstreept, href /account', async () => {
+  test('text-link/AC-7: "Go to My account" is a TextLink: underlined, href /account', async () => {
     show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { stap: 'nieuw' } } });
 
     fireEvent.click(await screen.findByRole('button', { name: confirmEmail.submit }));
@@ -350,7 +350,7 @@ describe('/email-bevestigen', () => {
     expect(link.className.split(' ')).toEqual(expect.arrayContaining(textLinkClasses.split(' ')));
   });
 
-  test('AC-11: EMAIL_LINK_INVALID: de spectekst als melding en de knop blijft bruikbaar', async () => {
+  test('AC-11: EMAIL_LINK_INVALID: the spec text as a message and the button stays usable', async () => {
     show({
       path: `${accountPaths.emailConfirm}?token=abc`,
       confirm: { status: 409, body: { code: 'EMAIL_LINK_INVALID' } },
@@ -361,7 +361,7 @@ describe('/email-bevestigen', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.EMAIL_LINK_INVALID);
   });
 
-  test('zonder token in de link: dezelfde foutmelding en geen request', async () => {
+  test('without a token in the link: the same error message and no request', async () => {
     const { calls } = show({ path: accountPaths.emailConfirm });
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.EMAIL_LINK_INVALID);

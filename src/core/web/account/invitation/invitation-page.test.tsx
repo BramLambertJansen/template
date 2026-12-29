@@ -34,8 +34,8 @@ afterEach(() => {
 // Texts in force that differ from the kit, so a screen that ignores the provider fails.
 const ERRORS: Readonly<Record<string, string>> = {
   ...coreErrorTexts,
-  INVITATION_INVALID: 'Deze uitnodiging doet het hier niet meer.',
-  RESET_LINK_INVALID: 'Deze resetlink doet het hier niet meer.',
+  INVITATION_INVALID: 'This invitation no longer works here.',
+  RESET_LINK_INVALID: 'This reset link no longer works here.',
 };
 const PASSWORD = 'ab-'.repeat(5);
 
@@ -60,7 +60,7 @@ function show(search: string, { paths: own = {}, texts = {}, reply = answer(200,
     contracts: createAccountContracts(roles),
     paths,
     texts: overrideTexts(accountTexts, texts),
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const root = createRootRoute();
   const invitation = createRoute({
@@ -69,11 +69,11 @@ function show(search: string, { paths: own = {}, texts = {}, reply = answer(200,
     validateSearch: account.routes.invitation.validateSearch,
     component: InvitationPage,
   });
-  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>aanmeldscherm</p> });
+  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>login screen</p> });
   const router = createRouter({
     routeTree: root.addChildren([invitation, login]),
     history: createMemoryHistory({ initialEntries: [`${paths.invitation}${search}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   const view = render(
     <ErrorTextsProvider texts={ERRORS}>
@@ -141,13 +141,13 @@ async function acceptAndLand(soort: string, expected: string): Promise<void> {
     expect(router.state.location.pathname).toBe('/aanmelden');
   });
   expect(router.state.location.searchStr).toBe(expected);
-  expect(await screen.findByText('aanmeldscherm')).toBeDefined();
+  expect(await screen.findByText('login screen')).toBeDefined();
   // Inside the same router: a step added to its history, no document navigation.
   expect(router.history).toBe(history);
   expect(history.length).toBe(before + 1);
   expect(navigations.seen).toStrictEqual([]);
   // The observer does see a document navigation.
-  window.location.assign('/elders');
+  window.location.assign('/elsewhere');
   await waitFor(() => {
     expect(navigations.seen).toHaveLength(1);
   });
@@ -174,7 +174,7 @@ describe('invitation screen', () => {
     show('?token=1');
 
     await waitFor(() => {
-      expect(screen.queryByRole('alert')?.textContent).toBe('Deze uitnodiging doet het hier niet meer.');
+      expect(screen.queryByRole('alert')?.textContent).toBe('This invitation no longer works here.');
     });
     expect(heading()).toBe(accountTexts.invitation.title);
     expect(document.querySelector('form')).toBeNull();
@@ -185,7 +185,7 @@ describe('invitation screen', () => {
     show('?soort=reset');
 
     await titled(accountTexts.invitation.resetTitle);
-    expect(screen.getByRole('alert').textContent).toBe('Deze resetlink doet het hier niet meer.');
+    expect(screen.getByRole('alert').textContent).toBe('This reset link no longer works here.');
     expect(document.querySelector('form')).toBeNull();
     expect(document.querySelector('input')).toBeNull();
   });
@@ -209,12 +209,12 @@ describe('invitation screen', () => {
     const kit = read();
     cleanup();
 
-    const label = 'Toon wat je typt';
+    const label = 'Show what you type';
     show('?token=abc', {
-      texts: { invitation: { title: 'Welkom bij het team' }, login: { visibilityLabel: label } },
+      texts: { invitation: { title: 'Welcome to the team' }, login: { visibilityLabel: label } },
     });
 
-    await titled('Welkom bij het team');
+    await titled('Welcome to the team');
     const own = read();
     expect(screen.getByLabelText(accountTexts.invitation.passwordLabel)).toBeDefined();
     expect(screen.getByLabelText(accountTexts.invitation.repeat)).toBeDefined();
@@ -229,7 +229,7 @@ describe('invitation screen', () => {
     // Nothing else differs from the screen with the kit texts: the first match of the title is the heading.
     expect(own.text).toBe(
       kit.text
-        .replace(accountTexts.invitation.title, 'Welkom bij het team')
+        .replace(accountTexts.invitation.title, 'Welcome to the team')
         .replaceAll(accountTexts.login.visibilityLabel, label),
     );
   });
@@ -241,9 +241,9 @@ describe('invitation screen', () => {
     await setPassword();
 
     await waitFor(() => {
-      expect(screen.queryByRole('alert')?.textContent).toBe('Deze resetlink doet het hier niet meer.');
+      expect(screen.queryByRole('alert')?.textContent).toBe('This reset link no longer works here.');
     });
-    expect(screen.queryByText('Deze uitnodiging doet het hier niet meer.')).toBeNull();
+    expect(screen.queryByText('This invitation no longer works here.')).toBeNull();
     expect(server).toHaveBeenCalledTimes(1);
   });
 });

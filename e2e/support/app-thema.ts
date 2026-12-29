@@ -39,11 +39,11 @@ export const vakTabs = (page: Page) => page.getByRole('tablist', { name: 'Compon
 // setText in stappenformulier-lange-titel.spec.ts).
 export function readStyles(element: unknown, props: readonly string[]): Record<string, string> {
   const read: unknown = Reflect.get(globalThis, 'getComputedStyle');
-  if (typeof read !== 'function') throw new Error('getComputedStyle ontbreekt');
+  if (typeof read !== 'function') throw new Error('getComputedStyle is missing');
   const computed: unknown = Reflect.apply(read, globalThis, [element]);
-  if (typeof computed !== 'object' || computed === null) throw new Error('geen berekende stijl');
+  if (typeof computed !== 'object' || computed === null) throw new Error('no computed style');
   const value: unknown = Reflect.get(computed, 'getPropertyValue');
-  if (typeof value !== 'function') throw new Error('getPropertyValue ontbreekt');
+  if (typeof value !== 'function') throw new Error('getPropertyValue is missing');
   return Object.fromEntries(props.map((prop) => [prop, String(Reflect.apply(value, computed, [prop]))]));
 }
 

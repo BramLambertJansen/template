@@ -198,7 +198,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
 
 export function useToast(): ToastApi {
   const api = useContext(ToastApiContext);
-  if (api === null) throw new Error('useToast moet binnen een ToastProvider worden gebruikt');
+  if (api === null) throw new Error('useToast must be used within a ToastProvider');
   return api;
 }
 

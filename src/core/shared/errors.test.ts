@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { coreErrorCodes, defineErrorCodes } from './errors.ts';
 
-describe('defineErrorCodes (uitbreidingsplek, ADR 0040)', () => {
-  test('een app voegt codes toe zonder core te wijzigen', () => {
+describe('defineErrorCodes (extension point, ADR 0040)', () => {
+  test('an app adds codes without changing core', () => {
     const registry = defineErrorCodes(['NOTE_LOCKED']);
 
     expect(registry.codes).toStrictEqual([...coreErrorCodes, 'NOTE_LOCKED']);
@@ -12,10 +12,10 @@ describe('defineErrorCodes (uitbreidingsplek, ADR 0040)', () => {
   });
 
   test.each([
-    [['FORBIDDEN'], 'bestaat al in core'],
+    [['FORBIDDEN'], 'already exists in core'],
     [['note_locked'], 'SCREAMING_SNAKE_CASE'],
-    [['A', 'A'], 'Dubbele foutcode'],
-  ])('weigert %j', (codes, message) => {
+    [['A', 'A'], 'Duplicate error code'],
+  ])('refuses %j', (codes, message) => {
     expect(() => defineErrorCodes(codes)).toThrow(message);
   });
 });

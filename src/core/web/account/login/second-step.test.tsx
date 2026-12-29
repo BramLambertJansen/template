@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 // A text in force that differs from the kit, so a screen that ignores the provider fails.
-const INTERNAL = 'Er ging hier iets mis.';
+const INTERNAL = 'Something went wrong here.';
 const ERRORS: Readonly<Record<string, string>> = { ...coreErrorTexts, INTERNAL_ERROR: INTERNAL };
 const EMAIL = 'bea@example.test';
 const PASSWORD = 'ab-'.repeat(5);
@@ -107,7 +107,7 @@ function show(search = '', server: Server = stubServer()) {
     contracts: createAccountContracts(roles),
     paths,
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const queryClient = createQueryClient();
   // The retries stay, without their waiting time.
@@ -124,13 +124,13 @@ function show(search = '', server: Server = stubServer()) {
   const router = createRouter({
     routeTree: root.addChildren([
       login,
-      page('/', 'startscherm'),
+      page('/', 'start screen'),
       page('/admin', 'beheerscherm'),
       page('/bestanden', 'bestandenscherm'),
     ]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [`${paths.login}${search}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={ERRORS}>

@@ -12,20 +12,20 @@ function clipboard(writeText: (value: string) => Promise<void>) {
   vi.stubGlobal('navigator', { clipboard: { writeText } });
 }
 
-test('kopieert uitsluitend na activering, blokkeert dubbele acties en meldt pas succes na afronding', async () => {
+test('copies only after activation, blocks double actions and reports success only after completion', async () => {
   let finish: () => void = () => undefined;
   const pending = new Promise<void>((resolve) => {
     finish = resolve;
   });
   const write = vi.fn(() => pending);
   clipboard(write);
-  render(<CopyButton value={'precies\ndeze tekst'} />);
+  render(<CopyButton value={'exactly\nthis text'} />);
   expect(write).not.toHaveBeenCalled();
   const button = screen.getByRole('button', { name: uiTexts.copy });
   button.focus();
   fireEvent.click(button);
   fireEvent.click(button);
-  expect(write).toHaveBeenCalledExactlyOnceWith('precies\ndeze tekst');
+  expect(write).toHaveBeenCalledExactlyOnceWith('exactly\nthis text');
   expect(button.getAttribute('aria-busy')).toBe('true');
   expect(screen.getByRole('status').textContent).toBe('');
   await act(async () => {
@@ -37,10 +37,10 @@ test('kopieert uitsluitend na activering, blokkeert dubbele acties en meldt pas 
   expect(button.getAttribute('type')).toBe('button');
 });
 
-test('geweigerd klembord geeft fout en kan opnieuw proberen', async () => {
+test('a refused clipboard gives an error and can try again', async () => {
   const write = vi.fn().mockRejectedValueOnce(new Error('denied')).mockResolvedValue(undefined);
   clipboard(write);
-  render(<CopyButton value="tekst" />);
+  render(<CopyButton value="text" />);
   fireEvent.click(screen.getByRole('button'));
   await screen.findByText(uiTexts.copyFailed);
   expect(screen.getByRole('status').textContent).toBe('');
@@ -49,25 +49,25 @@ test('geweigerd klembord geeft fout en kan opnieuw proberen', async () => {
   expect(screen.getByRole('alert').textContent).toBe('');
 });
 
-test('ontbrekende Clipboard API meldt een fout; disabled voert niets uit', async () => {
+test('a missing Clipboard API reports an error; disabled does nothing', async () => {
   vi.stubGlobal('navigator', {});
-  const view = render(<CopyButton value="tekst" disabled />);
+  const view = render(<CopyButton value="text" disabled />);
   fireEvent.click(screen.getByRole('button'));
   expect(screen.getByRole('alert').textContent).toBe('');
-  view.rerender(<CopyButton value="tekst" />);
+  view.rerender(<CopyButton value="text" />);
   fireEvent.click(screen.getByRole('button'));
   await screen.findByText(uiTexts.copyFailed);
 });
 
-test('een oude afgeronde kopie toont geen succes bij een inmiddels gewijzigde waarde', async () => {
+test('an old completed copy shows no success for a value that has changed since', async () => {
   let finish: () => void = () => undefined;
   const pending = new Promise<void>((resolve) => {
     finish = resolve;
   });
   clipboard(() => pending);
-  const view = render(<CopyButton value="oud" />);
+  const view = render(<CopyButton value="old" />);
   fireEvent.click(screen.getByRole('button'));
-  view.rerender(<CopyButton value="nieuw" />);
+  view.rerender(<CopyButton value="new" />);
   await act(async () => {
     finish();
     await pending;

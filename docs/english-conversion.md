@@ -339,12 +339,14 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
       templates, `check:language --units` (`test/scripts/invariance-strings.test.ts`,
       `test/scripts/invariance-runs.test.ts`, `test/scripts/invariance-merge.test.ts`,
       `test/scripts/check-language-units.test.ts`).
-- [ ] Part B: `src/web` outside the UI text.
-- [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
+- [x] Part B: `src/web` outside the UI text; 185 `string` and 172 `testName` units at base 7df2d25. B, C, F and U went
+      in one PR, because a test and the text it looks for cross these areas.
+- [x] Part C: `src/core/web`, `src/core/shared` outside the UI text; 768 `string` and 508 `testName` units at base
+      7df2d25. Kept: the Dutch sets and their tests, API names and values, the Dutch dates of `format`.
 - [x] Part D: `src/shared`, `src/api` outside the UI text; 33 files at base d862151, 64 `string` and 79 `testName`
       units.
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`.
-- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`; with what was left elsewhere in `src/core/api`, 7 files.
 - [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base.
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
       `string` units.
@@ -369,7 +371,7 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a.
 - [x] Part T: the other `test/` directories; 117 files at base e60eb57, 255 `string` and 534 `testName` units and 408
       recall hits.
-- [ ] Part U: `e2e`.
+- [x] Part U: `e2e`; 79 `string` and 146 `testName` units at base 7df2d25.
 - [x] Part V: config, CI and shell scripts (35 files at base eb57d97).
 - [x] Part W: `db/tests`.
 - [x] Part X: `test/rails/fixtures/`; 76 files at base 380d035, 99 `string` and 64 `comment` units with a Dutch unit or
@@ -436,7 +438,8 @@ are English; Dutch ships as the second set (`*.nl.ts`), picked with `APP_LANGUAG
 
 - [x] Spec for the UI language sets (English default, language per app at build, no switcher, no i18n library, equal keys
       by type check), reviewed before building (#1191).
-- [ ] Built: number of keys Dutch = English; e2e in English plus a smoke test in Dutch; the text selectors in tests move.
+- [x] Built (#1903, #1907, #1911 to #1915): number of keys Dutch = English; e2e in English plus a smoke test in Dutch;
+      the text selectors in tests move.
 
 ### API contracts
 

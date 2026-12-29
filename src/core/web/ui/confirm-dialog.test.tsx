@@ -27,8 +27,8 @@ function renderConfirm(props: { busy?: boolean; destructive?: boolean } = {}) {
       open
       onOpenChange={onOpenChange}
       title={accountTexts.accounts.blockDialog.title('Account')}
-      description="Ada kan niet meer inloggen; alle sessies worden beëindigd."
-      confirmLabel="Blokkeren"
+      description="Ada can no longer sign in; all sessions are ended."
+      confirmLabel="Block"
       onConfirm={onConfirm}
       {...props}
     />,
@@ -36,30 +36,30 @@ function renderConfirm(props: { busy?: boolean; destructive?: boolean } = {}) {
   return { onConfirm, onOpenChange };
 }
 
-test('opent met de focus op Annuleren, niet op de actie', () => {
+test('opens with the focus on Cancel, not on the action', () => {
   renderConfirm();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: uiTexts.cancel }));
   expect(screen.getByRole('alertdialog', { name: accountTexts.accounts.blockDialog.title('Account') })).toBeTruthy();
 });
 
-test('Annuleren sluit zonder de actie; de actieknop roept onConfirm aan', () => {
+test('Cancel closes without the action; the action button calls onConfirm', () => {
   const { onConfirm, onOpenChange } = renderConfirm();
   fireEvent.click(screen.getByRole('button', { name: uiTexts.cancel }));
   expect(onOpenChange).toHaveBeenCalledWith(false);
   expect(onConfirm).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Block' }));
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 
-test('destructief is standaard rood; destructive={false} is primair', () => {
+test('destructive is red by default; destructive={false} is primary', () => {
   renderConfirm();
-  expect(screen.getByRole('button', { name: 'Blokkeren' }).className).toContain('bg-destructive');
+  expect(screen.getByRole('button', { name: 'Block' }).className).toContain('bg-destructive');
   cleanup();
   renderConfirm({ destructive: false });
-  expect(screen.getByRole('button', { name: 'Blokkeren' }).className).toContain('bg-primary');
+  expect(screen.getByRole('button', { name: 'Block' }).className).toContain('bg-primary');
 });
 
-test('tijdens busy: knoppen uit, "Bezig…", en Esc sluit niet', () => {
+test('during busy: buttons off, "Working…", and Esc does not close', () => {
   const { onConfirm, onOpenChange } = renderConfirm({ busy: true });
   const confirm = screen.getByRole('button', { name: uiTexts.busy });
   // aria-disabled instead of disabled: the focus stays on the button.
@@ -77,27 +77,27 @@ test('tijdens busy: knoppen uit, "Bezig…", en Esc sluit niet', () => {
   expect(onOpenChange).not.toHaveBeenCalled();
 });
 
-test('een dubbele klik bevestigt één keer; na busy → klaar met fout kan het opnieuw', () => {
+test('a double click confirms once; after busy → done with an error it is possible again', () => {
   const onConfirm = vi.fn();
   const props = {
     open: true,
     onOpenChange: () => undefined,
     title: accountTexts.accounts.blockDialog.title('Account'),
-    description: 'Uitleg.',
-    confirmLabel: 'Blokkeren',
+    description: 'Explanation.',
+    confirmLabel: 'Block',
     onConfirm,
   };
   const { rerender } = render(<ConfirmDialog {...props} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Block' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Block' }));
   expect(onConfirm).toHaveBeenCalledTimes(1);
   rerender(<ConfirmDialog {...props} busy />);
   rerender(<ConfirmDialog {...props} busy={false} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Block' }));
   expect(onConfirm).toHaveBeenCalledTimes(2);
 });
 
-test('sluit de browser hem tijdens busy toch, dan gaat hij meteen weer open', () => {
+test('if the browser closes it during busy anyway, it opens again right away', () => {
   const { onOpenChange } = renderConfirm({ busy: true });
   const dialog = screen.getByRole('alertdialog');
   dialog.removeAttribute('open');
@@ -106,15 +106,15 @@ test('sluit de browser hem tijdens busy toch, dan gaat hij meteen weer open', ()
   expect(onOpenChange).not.toHaveBeenCalled();
 });
 
-test('zonder busy (of een fout vóór busy): na een halve seconde kan bevestigen weer', () => {
+test('without busy (or an error before busy): after half a second confirming is possible again', () => {
   vi.useFakeTimers({ toFake: ['setTimeout'] });
   try {
     const { onConfirm } = renderConfirm();
-    fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(500);
-    fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }));
     expect(onConfirm).toHaveBeenCalledTimes(2);
   } finally {
     vi.useRealTimers();

@@ -5,9 +5,9 @@ import { Accordion } from './accordion.tsx';
 afterEach(cleanup);
 
 const items = [
-  { id: 'general', title: 'Algemeen', content: <input aria-label="Naam" /> },
-  { id: 'alerts', title: 'Meldingen', content: 'Meldinginhoud' },
-  { id: 'off', title: 'Uitgeschakeld', content: 'Niet beschikbaar', disabled: true },
+  { id: 'general', title: 'General', content: <input aria-label="Name" /> },
+  { id: 'alerts', title: 'Notifications', content: 'Alert content' },
+  { id: 'off', title: 'Disabled', content: 'Not available', disabled: true },
 ];
 
 function expanded(name: string) {
@@ -15,51 +15,51 @@ function expanded(name: string) {
 }
 
 // ui-collections/AC-6
-test('AC-6: single sluit vorige sectie en laat alle secties sluiten', () => {
+test('AC-6: single closes the previous section and lets all sections close', () => {
   render(<Accordion items={items} mode="single" defaultValue={['general']} />);
-  expect(expanded('Algemeen')).toBe('true');
-  fireEvent.click(screen.getByRole('button', { name: 'Meldingen' }));
-  expect(expanded('Algemeen')).toBe('false');
-  expect(expanded('Meldingen')).toBe('true');
-  fireEvent.click(screen.getByRole('button', { name: 'Meldingen' }));
-  expect(expanded('Meldingen')).toBe('false');
-  expect(screen.queryByRole('textbox', { name: 'Naam' })).toBeNull();
-  expect(screen.getByLabelText('Naam')).toBeDefined();
+  expect(expanded('General')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  expect(expanded('General')).toBe('false');
+  expect(expanded('Notifications')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  expect(expanded('Notifications')).toBe('false');
+  expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
+  expect(screen.getByLabelText('Name')).toBeDefined();
 });
 
 // ui-collections/AC-6
-test('AC-6: multiple houdt andere secties open; disabled toggle doet niets', () => {
+test('AC-6: multiple keeps other sections open; a disabled toggle does nothing', () => {
   render(<Accordion items={items} mode="multiple" defaultValue={['general']} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Meldingen' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Uitgeschakeld' }));
-  expect(expanded('Algemeen')).toBe('true');
-  expect(expanded('Meldingen')).toBe('true');
-  expect(expanded('Uitgeschakeld')).toBe('false');
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Disabled' }));
+  expect(expanded('General')).toBe('true');
+  expect(expanded('Notifications')).toBe('true');
+  expect(expanded('Disabled')).toBe('false');
 });
 
 // ui-collections/AC-6
-test('AC-6: controlled wacht op ouder en herstelt focus wanneer ouder paneel sluit', () => {
+test('AC-6: controlled waits for the parent and restores focus when the parent closes the panel', () => {
   const change = vi.fn();
   const { rerender } = render(<Accordion items={items} mode="single" value={['general']} onValueChange={change} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Meldingen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
   expect(change).toHaveBeenCalledWith(['alerts']);
-  expect(expanded('Algemeen')).toBe('true');
-  screen.getByRole('textbox', { name: 'Naam' }).focus();
+  expect(expanded('General')).toBe('true');
+  screen.getByRole('textbox', { name: 'Name' }).focus();
   rerender(<Accordion items={items} mode="single" value={[]} onValueChange={change} />);
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Algemeen' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'General' }));
 });
 
 // ui-collections/AC-6
-test('AC-6: headings en panelen zijn gekoppeld, ids uniek en onbekende ids openen niets', () => {
+test('AC-6: headings and panels are linked, ids are unique and unknown ids open nothing', () => {
   render(
     <>
       <Accordion items={items} mode="single" defaultValue={['missing']} headingLevel={2} />
       <Accordion items={items} mode="single" />
     </>,
   );
-  expect(screen.getByRole('heading', { level: 2, name: 'Algemeen' })).toBeDefined();
-  expect(screen.getByRole('heading', { level: 3, name: 'Algemeen' })).toBeDefined();
-  const triggers = screen.getAllByRole('button', { name: 'Algemeen' });
+  expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeDefined();
+  expect(screen.getByRole('heading', { level: 3, name: 'General' })).toBeDefined();
+  const triggers = screen.getAllByRole('button', { name: 'General' });
   const ids = triggers.map((trigger) => {
     const id = trigger.getAttribute('aria-controls');
     expect(id).toBeTruthy();
@@ -74,27 +74,27 @@ test('AC-6: headings en panelen zijn gekoppeld, ids uniek en onbekende ids opene
 
 // ui-collections/AC-6
 test.each([true, false])(
-  'AC-6: een gesloten disabled trigger kan focus uit het verborgen paneel terugnemen (eerder disabled: %s)',
+  'AC-6: a closed disabled trigger can take focus back from the hidden panel (disabled before: %s)',
   (disabled) => {
-    const content = <input aria-label="Naam" />;
+    const content = <input aria-label="Name" />;
     const { rerender } = render(
       <Accordion
         mode="single"
-        items={[{ id: 'general', title: 'Algemeen', content, disabled }]}
+        items={[{ id: 'general', title: 'General', content, disabled }]}
         value={['general']}
         onValueChange={() => undefined}
       />,
     );
-    screen.getByRole('textbox', { name: 'Naam' }).focus();
+    screen.getByRole('textbox', { name: 'Name' }).focus();
     rerender(
       <Accordion
         mode="single"
-        items={[{ id: 'general', title: 'Algemeen', content, disabled: true }]}
+        items={[{ id: 'general', title: 'General', content, disabled: true }]}
         value={[]}
         onValueChange={() => undefined}
       />,
     );
-    const trigger = screen.getByRole('button', { name: 'Algemeen' });
+    const trigger = screen.getByRole('button', { name: 'General' });
     expect(document.activeElement).toBe(trigger);
     expect(trigger.getAttribute('aria-disabled')).toBe('true');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');

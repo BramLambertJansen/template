@@ -19,7 +19,7 @@ import { FormStateExamples } from './form-state-examples.tsx';
 
 afterEach(cleanup);
 
-test('AsyncView laat laden staan en herstelt een lokale fout met retry; leeg gebruikt de standaardtekst', async () => {
+test('AsyncView keeps loading in place and recovers from a local error with retry; empty uses the default text', async () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <AsyncStatesExample />
@@ -39,7 +39,7 @@ test('AsyncView laat laden staan en herstelt een lokale fout met retry; leeg geb
   await screen.findByRole('alert');
 });
 
-test('Form toont adapterfouten, schakelt alle velden uit en demonstreert server-, veldfout en pending-submit', async () => {
+test('Form shows adapter errors, disables all fields and demonstrates a server error, a field error and a pending submit', async () => {
   render(<FormStateExamples />);
   const section = within(screen.getByRole('region', { name: 'Form: states' }));
   const submit = section.getByRole('button', { name: 'Send example' });
@@ -70,7 +70,7 @@ test('Form toont adapterfouten, schakelt alle velden uit en demonstreert server-
   await section.findByText('Example sent.');
 });
 
-test('Forbidden-preview toont de verbodstekst zonder retry, extra main of wijziging van de documenttitel', async () => {
+test('Forbidden-preview shows the forbidden text without retry, extra main or change of the document title', async () => {
   const previousTitle = document.title;
   document.title = 'Catalogus';
   const route = createRootRoute({ component: AdditionalExamples });
@@ -85,7 +85,7 @@ test('Forbidden-preview toont de verbodstekst zonder retry, extra main of wijzig
     expect(message.closest('main')).toBeNull();
     const preview = message.parentElement;
     expect(preview?.tagName).toBe('DIV');
-    if (preview === null) throw new Error('Forbidden-preview ontbreekt');
+    if (preview === null) throw new Error('Forbidden-preview is missing');
     expect(within(preview).queryByRole('button', { name: uiTexts.retry })).toBeNull();
     expect(document.title).toBe('Catalogus');
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();

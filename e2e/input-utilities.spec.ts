@@ -13,7 +13,7 @@ async function openVak(page: Page, label: string): Promise<void> {
 }
 
 for (const width of [375, 1280]) {
-  test(`invoer, klembord en kruimelpad op ${String(width)} px`, async ({ page, context }) => {
+  test(`input, clipboard and breadcrumbs at ${String(width)} px`, async ({ page, context }) => {
     await context.setExtraHTTPHeaders(clientIpHeaders());
     await page.setViewportSize({ width, height: 900 });
     const csp = collectCspViolations(page);
@@ -26,7 +26,7 @@ for (const width of [375, 1280]) {
     await expect(password).toBeFocused();
     await expect(date).toHaveAttribute('aria-invalid', 'true');
     await expect(date).toHaveAttribute('type', 'date');
-    await password.fill('voorbeeld');
+    await password.fill('example-value');
     await date.fill('2026-10-20');
     const toggle = inputs.getByRole('button', { name: coreTexts.visibilityToggle, exact: true }).first();
     await toggle.press('Space');

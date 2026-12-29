@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { Form, FormField, useZodForm } from './form.tsx';
 import { Input } from './input.tsx';
 
-const schema = z.object({ name: z.string().min(1, 'Geef een naam op.') }).strict();
+const schema = z.object({ name: z.string().min(1, 'Fill in a name.') }).strict();
 type Values = z.output<typeof schema>;
 type State = UseFormReturn<Values, unknown, Values>;
 afterEach(() => {
@@ -23,10 +23,10 @@ function Example({ ready }: { readonly ready: (form: State) => void }) {
     <Form
       form={form}
       onSubmit={() => Promise.resolve()}
-      submitLabel="Opslaan"
-      errorSummary={{ title: 'Controleer de invoer', fields: [{ name: 'name', label: 'Naam' }] }}
+      submitLabel="Save"
+      errorSummary={{ title: 'Check the input', fields: [{ name: 'name', label: 'Name' }] }}
     >
-      <FormField form={form} name="name" label="Naam">
+      <FormField form={form} name="name" label="Name">
         {(field) => <Input {...field} />}
       </FormField>
     </Form>
@@ -36,7 +36,7 @@ function Example({ ready }: { readonly ready: (form: State) => void }) {
 test.each([
   { criterion: 'latere-serverveldfouten/AC-1', type: 'server', shouldFocusSummary: true },
   { criterion: 'latere-serverveldfouten/AC-2', type: 'manual', shouldFocusSummary: false },
-])('$criterion: latere veldfout na geldige clientvalidatie: $type', async ({ type, shouldFocusSummary }) => {
+])('$criterion: later field error after valid client validation: $type', async ({ type, shouldFocusSummary }) => {
   vi.useFakeTimers();
   let form: State | undefined;
   render(
@@ -47,19 +47,19 @@ test.each([
     />,
   );
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await Promise.resolve();
   });
-  expect(screen.queryByRole('heading', { name: 'Controleer de invoer' })).toBeNull();
-  const input = screen.getByLabelText('Naam');
+  expect(screen.queryByRole('heading', { name: 'Check the input' })).toBeNull();
+  const input = screen.getByLabelText('Name');
   input.focus();
   act(() => {
-    if (form === undefined) throw new Error('Formulier ontbreekt');
-    form.setError('name', { type, message: 'Naam is niet beschikbaar' });
+    if (form === undefined) throw new Error('Form is missing');
+    form.setError('name', { type, message: 'Name is not available' });
   });
   await act(async () => {
     await vi.runOnlyPendingTimersAsync();
   });
-  const summary = screen.getByRole('heading', { name: 'Controleer de invoer' }).parentElement;
+  const summary = screen.getByRole('heading', { name: 'Check the input' }).parentElement;
   expect(document.activeElement).toBe(shouldFocusSummary ? summary : input);
 });

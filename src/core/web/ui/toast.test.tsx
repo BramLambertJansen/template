@@ -29,18 +29,18 @@ function Trigger() {
       <button
         type="button"
         onClick={() => {
-          toast.success('Opgeslagen');
+          toast.success('Saved');
         }}
       >
-        succes
+        success
       </button>
       <button
         type="button"
         onClick={() => {
-          toast.error('Opslaan mislukt');
+          toast.error('Saving failed');
         }}
       >
-        fout
+        error
       </button>
     </>
   );
@@ -58,86 +58,86 @@ function fire(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
 
-test('useToast buiten een ToastProvider gooit een duidelijke fout', () => {
+test('useToast outside a ToastProvider throws a clear error', () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   expect(() => render(<Trigger />)).toThrow(/ToastProvider/);
 });
 
-test('een succes-toast toont de tekst in role=status (impliciet polite)', () => {
+test('a success toast shows the text in role=status (implicitly polite)', () => {
   setup();
-  fire('succes');
+  fire('success');
   const toast = screen.getByRole('status');
-  expect(toast.textContent).toContain('Opgeslagen');
+  expect(toast.textContent).toContain('Saved');
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-test('een fout-toast toont de tekst in role=alert (impliciet assertive)', () => {
+test('an error toast shows the text in role=alert (implicitly assertive)', () => {
   setup();
-  fire('fout');
+  fire('error');
   const toast = screen.getByRole('alert');
-  expect(toast.textContent).toContain('Opslaan mislukt');
+  expect(toast.textContent).toContain('Saving failed');
   expect(screen.queryByRole('status')).toBeNull();
 });
 
 // NVDA announces a notice twice when a role=status/alert sits inside an aria-live container (the role is itself already
 // a live region). The role is therefore only on the card; no container, ancestor or child above or below has aria-live.
-test('geen aria-live rond of in een toast: de rol van de kaart is de enige live-regio (geen dubbele aankondiging)', () => {
+test('no aria-live around or in a toast: the role of the card is the only live region (no double announcement)', () => {
   const { container } = setup();
-  fire('succes');
-  fire('fout');
+  fire('success');
+  fire('error');
   expect(container.querySelectorAll('[aria-live]')).toHaveLength(0);
   expect(screen.getByRole('status').closest('[aria-live]')).toBeNull();
   expect(screen.getByRole('alert').closest('[aria-live]')).toBeNull();
 });
 
-test('zonder toast is er geen melding in de regio', () => {
+test('without a toast there is no notice in the region', () => {
   setup();
   expect(screen.queryByRole('status')).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-test('elke toast heeft een sluitknop "Sluiten" die alleen die toast verwijdert', () => {
+test('every toast has a close button "Close" that removes only that toast', () => {
   setup();
-  fire('succes');
-  fire('fout');
+  fire('success');
+  fire('error');
   const status = screen.getByRole('status');
   const close = status.querySelector('button');
   expect(close?.getAttribute('aria-label') ?? close?.textContent).toBe(uiTexts.close);
   expect(screen.getAllByRole('button', { name: uiTexts.close })).toHaveLength(2);
 
   fireEvent.click(screen.getAllByRole('button', { name: uiTexts.close })[0] ?? status);
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
-  expect(screen.getByText('Opslaan mislukt')).toBeTruthy();
+  expect(screen.queryByText('Saved')).toBeNull();
+  expect(screen.getByText('Saving failed')).toBeTruthy();
 });
 
-test('een succes-toast verdwijnt na 5 s, niet eerder', () => {
+test('a success toast disappears after 5 s, not earlier', () => {
   setup();
-  fire('succes');
+  fire('success');
   act(() => {
     vi.advanceTimersByTime(4999);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
   act(() => {
     vi.advanceTimersByTime(1);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('een fout-toast verdwijnt niet vanzelf: hij blijft tot de gebruiker hem sluit', () => {
+test('an error toast does not disappear by itself: it stays until the user closes it', () => {
   setup();
-  fire('fout');
+  fire('error');
   act(() => {
     vi.advanceTimersByTime(10 * 60 * 1000);
   });
-  expect(screen.getByText('Opslaan mislukt')).toBeTruthy();
+  expect(screen.getByText('Saving failed')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: uiTexts.close }));
-  expect(screen.queryByText('Opslaan mislukt')).toBeNull();
+  expect(screen.queryByText('Saving failed')).toBeNull();
 });
 
-test('een succes-toast pauzeert zolang de muis erboven staat en loopt daarna verder met de rest van de tijd', () => {
+test('a success toast pauses while the mouse is over it and then continues with the rest of the time', () => {
   setup();
-  fire('succes');
+  fire('success');
   act(() => {
     vi.advanceTimersByTime(3000);
   });
@@ -146,22 +146,22 @@ test('een succes-toast pauzeert zolang de muis erboven staat en loopt daarna ver
   act(() => {
     vi.advanceTimersByTime(60_000);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
 
   fireEvent.mouseLeave(toast);
   act(() => {
     vi.advanceTimersByTime(1999);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
   act(() => {
     vi.advanceTimersByTime(1);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('een succes-toast pauzeert zolang er focus in staat en loopt daarna verder', () => {
+test('a success toast pauses while there is focus in it and then continues', () => {
   setup();
-  fire('succes');
+  fire('success');
   act(() => {
     vi.advanceTimersByTime(4000);
   });
@@ -170,22 +170,22 @@ test('een succes-toast pauzeert zolang er focus in staat en loopt daarna verder'
   act(() => {
     vi.advanceTimersByTime(60_000);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
 
   fireEvent.blur(close);
   act(() => {
     vi.advanceTimersByTime(999);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
   act(() => {
     vi.advanceTimersByTime(1);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('pauze door hover én focus: pas als beide weg zijn loopt de tijd verder', () => {
+test('pause by hover and focus: only when both are gone does the time continue', () => {
   setup();
-  fire('succes');
+  fire('success');
   const toast = screen.getByRole('status');
   const close = screen.getByRole('button', { name: uiTexts.close });
   fireEvent.mouseEnter(toast);
@@ -194,51 +194,51 @@ test('pauze door hover én focus: pas als beide weg zijn loopt de tijd verder', 
   act(() => {
     vi.advanceTimersByTime(60_000);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
 
   fireEvent.blur(close);
   act(() => {
     vi.advanceTimersByTime(5000);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('een toast die tijdens de pauze sluit, houdt de andere toasts niet vast', () => {
+test('a toast that closes during the pause does not hold up the other toasts', () => {
   setup();
-  fire('succes');
-  fire('fout');
+  fire('success');
+  fire('error');
   const [closeSuccess] = screen.getAllByRole('button', { name: uiTexts.close });
-  if (closeSuccess === undefined) throw new Error('sluitknop ontbreekt');
+  if (closeSuccess === undefined) throw new Error('close button is missing');
   fireEvent.focus(closeSuccess);
   fireEvent.click(closeSuccess);
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 
-  fire('succes');
+  fire('success');
   act(() => {
     vi.advanceTimersByTime(5000);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('een toast die door het maximum wegvalt terwijl de muis erop staat, houdt de timers niet vast', () => {
+test('a toast dropped by the maximum while the mouse is on it does not hold up the timers', () => {
   setup();
-  fire('succes');
+  fire('success');
   fireEvent.mouseEnter(screen.getByRole('status'));
-  fire('fout');
-  fire('fout');
-  fire('fout');
+  fire('error');
+  fire('error');
+  fire('error');
   expect(screen.queryByRole('status')).toBeNull();
 
-  fire('succes');
+  fire('success');
   act(() => {
     vi.advanceTimersByTime(5000);
   });
   expect(screen.queryByRole('status')).toBeNull();
 });
 
-test('focus die binnen dezelfde toast blijft, geeft de pauze niet vrij', () => {
+test('focus that stays inside the same toast does not release the pause', () => {
   setup();
-  fire('succes');
+  fire('success');
   const toast = screen.getByRole('status');
   const close = screen.getByRole('button', { name: uiTexts.close });
   fireEvent.focus(close);
@@ -246,39 +246,39 @@ test('focus die binnen dezelfde toast blijft, geeft de pauze niet vrij', () => {
   act(() => {
     vi.advanceTimersByTime(60_000);
   });
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
 
   fireEvent.blur(close, { relatedTarget: null });
   act(() => {
     vi.advanceTimersByTime(5000);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('een nieuwe succes-toast tijdens een pauze start pas als de pauze eindigt', () => {
+test('a new success toast during a pause starts only when the pause ends', () => {
   setup();
-  fire('succes');
+  fire('success');
   const toast = screen.getByRole('status');
   fireEvent.mouseEnter(toast);
-  fire('succes');
+  fire('success');
   act(() => {
     vi.advanceTimersByTime(60_000);
   });
-  expect(screen.getAllByText('Opgeslagen')).toHaveLength(2);
+  expect(screen.getAllByText('Saved')).toHaveLength(2);
 
   fireEvent.mouseLeave(toast);
   act(() => {
     vi.advanceTimersByTime(5000);
   });
-  expect(screen.queryByText('Opgeslagen')).toBeNull();
+  expect(screen.queryByText('Saved')).toBeNull();
 });
 
-test('meerdere toasts stapelen', () => {
+test('several toasts stack', () => {
   setup();
-  fire('succes');
-  fire('fout');
-  expect(screen.getByText('Opgeslagen')).toBeTruthy();
-  expect(screen.getByText('Opslaan mislukt')).toBeTruthy();
+  fire('success');
+  fire('error');
+  expect(screen.getByText('Saved')).toBeTruthy();
+  expect(screen.getByText('Saving failed')).toBeTruthy();
 });
 
 function Burst() {
@@ -287,10 +287,10 @@ function Burst() {
     <button
       type="button"
       onClick={() => {
-        toast.success('een');
-        toast.success('twee');
-        toast.error('drie');
-        toast.success('vier');
+        toast.success('one');
+        toast.success('two');
+        toast.error('three');
+        toast.success('four');
       }}
     >
       burst
@@ -298,17 +298,17 @@ function Burst() {
   );
 }
 
-test('maximaal 3 toasts tegelijk: de oudste valt weg', () => {
+test('at most 3 toasts at a time: the oldest is dropped', () => {
   render(
     <ToastProvider>
       <Burst />
     </ToastProvider>,
   );
   fire('burst');
-  expect(screen.queryByText('een')).toBeNull();
-  expect(screen.getByText('twee')).toBeTruthy();
-  expect(screen.getByText('drie')).toBeTruthy();
-  expect(screen.getByText('vier')).toBeTruthy();
+  expect(screen.queryByText('one')).toBeNull();
+  expect(screen.getByText('two')).toBeTruthy();
+  expect(screen.getByText('three')).toBeTruthy();
+  expect(screen.getByText('four')).toBeTruthy();
   expect(screen.getAllByRole('button', { name: uiTexts.close })).toHaveLength(3);
 });
 
@@ -321,20 +321,20 @@ function ShellSwitcher() {
   const toast = useToast();
   const content = (
     <>
-      <h1>Scherm</h1>
+      <h1>Screen</h1>
       <Button
         onClick={() => {
-          toast.success('Opgeslagen');
+          toast.success('Saved');
         }}
       >
-        Opslaan
+        Save
       </Button>
       <Button
         onClick={() => {
           setTopbar(true);
         }}
       >
-        Wissel
+        Switch
       </Button>
     </>
   );
@@ -349,7 +349,7 @@ function ShellSwitcher() {
   );
 }
 
-test('schillen/AC-15: een toast overleeft de wissel van SidebarShell naar TopbarShell; precies één [data-toaster]', () => {
+test('schillen/AC-15: a toast survives the change from SidebarShell to TopbarShell; exactly one [data-toaster]', () => {
   const router = createRouter({
     routeTree: createRootRoute(),
     history: createMemoryHistory({ initialEntries: ['/'] }),
@@ -361,17 +361,17 @@ test('schillen/AC-15: een toast overleeft de wissel van SidebarShell naar Topbar
       </RouterContextProvider>
     </ToastProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
-  expect(screen.getByRole('status').textContent).toContain('Opgeslagen');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByRole('status').textContent).toContain('Saved');
   expect(container.querySelectorAll('[data-toaster]')).toHaveLength(1);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Wissel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Switch' }));
   expect(screen.getByRole('navigation', { name: uiTexts.mainNavigation })).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toContain('Opgeslagen');
+  expect(screen.getByRole('status').textContent).toContain('Saved');
   expect(container.querySelectorAll('[data-toaster]')).toHaveLength(1);
 });
 
-test('schillen/AC-15: Toaster is geen export van src/core/web/ui/toast.tsx', () => {
+test('schillen/AC-15: Toaster is not an export of src/core/web/ui/toast.tsx', () => {
   expect(Object.keys(toastModule)).not.toContain('Toaster');
   expect(Object.keys(toastModule)).toContain('ToastProvider');
 });

@@ -87,7 +87,7 @@ describe('moved error codes', () => {
 
     expect(core).toContain(code);
     expect(statusFor(code)).toBe(409);
-    expect(() => defineErrorCodes([code])).toThrow(/bestaat al in core/);
+    expect(() => defineErrorCodes([code])).toThrow(/already exists in core/);
     expect(defineErrorCodes([`APP_${code}`]).is(`APP_${code}`)).toBe(true);
   });
 });

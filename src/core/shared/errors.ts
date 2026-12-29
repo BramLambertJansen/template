@@ -61,10 +61,10 @@ export function defineErrorCodes<const AppCode extends string>(
 ): ErrorRegistry<CoreErrorCode | AppCode> {
   const core: readonly string[] = coreErrorCodes;
   for (const code of appCodes) {
-    if (!CODE_FORMAT.test(code)) throw new Error(`Foutcode '${code}' moet SCREAMING_SNAKE_CASE zijn`);
-    if (core.includes(code)) throw new Error(`Foutcode '${code}' bestaat al in core`);
+    if (!CODE_FORMAT.test(code)) throw new Error(`Error code '${code}' must be SCREAMING_SNAKE_CASE`);
+    if (core.includes(code)) throw new Error(`Error code '${code}' already exists in core`);
   }
-  if (new Set(appCodes).size !== appCodes.length) throw new Error('Dubbele foutcode in de app');
+  if (new Set(appCodes).size !== appCodes.length) throw new Error('Duplicate error code in the app');
   const codes: readonly (CoreErrorCode | AppCode)[] = [...coreErrorCodes, ...appCodes];
   const known: ReadonlySet<unknown> = new Set(codes);
   return { codes, is: (value): value is CoreErrorCode | AppCode => known.has(value) };

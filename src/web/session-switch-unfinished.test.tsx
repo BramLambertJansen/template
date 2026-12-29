@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 const ANNA = { id: 'u1', name: 'Anna', email: 'anna@x.test', role: 'admin', twoFactor: true };
-const ROW = { id: 'b-1', naam: 'Geheim Persoon', email: 'geheim@x.test', rol: 'user', status: 'actief' };
+const ROW = { id: 'b-1', naam: 'Secret Person', email: 'secret@x.test', rol: 'user', status: 'actief' };
 const ROW_REST = { aangemaakt: '2026-10-21T08:00:00Z', laatstIngelogd: null, uitnodiging: null };
 
 async function show(path: string) {
@@ -82,7 +82,7 @@ async function expectSignIn(tab: Awaited<ReturnType<typeof show>>) {
   await waitFor(() => {
     expect(tab.router.state.location.href).toBe(`${accountPaths.login}?sessie=verlopen`);
   });
-  expect(document.body.textContent).not.toContain('Geheim');
+  expect(document.body.textContent).not.toContain('Secret');
   expect(document.body.textContent).not.toContain('Anna');
   // build-info is the version in the footer, the same for everyone.
   const kept = tab.queryClient
@@ -95,7 +95,7 @@ async function expectSignIn(tab: Awaited<ReturnType<typeof show>>) {
 
 test('After a switch to an admin without two-step verification, the tab shows the sign-in screen without data or path of the previous user', async () => {
   const tab = await show(accountPaths.accounts);
-  await screen.findByText('Geheim Persoon');
+  await screen.findByText('Secret Person');
 
   tab.become();
   await act(() => tab.queryClient.refetchQueries({ queryKey: ['me'], exact: true }));

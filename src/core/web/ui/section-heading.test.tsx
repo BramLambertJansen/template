@@ -6,10 +6,10 @@ afterEach(cleanup);
 
 // typografie-en-layout/AC-7: Section renders its title via Heading level 2; the visible behaviour stays the same.
 // The source requirement (Section uses Heading) is in test/ui/typografie-en-layout.test.ts.
-test('typografie-en-layout/AC-7: h2 met text-xl font-semibold, region op naam en aria-labelledby naar de h2', () => {
+test('typografie-en-layout/AC-7: h2 with text-xl font-semibold, region by name and aria-labelledby to the h2', () => {
   render(
     <Section title="Dialog">
-      <p>Inhoud</p>
+      <p>Content</p>
     </Section>,
   );
   const heading = screen.getByRole('heading', { level: 2, name: 'Dialog' });
@@ -21,10 +21,10 @@ test('typografie-en-layout/AC-7: h2 met text-xl font-semibold, region op naam en
 });
 
 // typografie-en-layout/AC-7
-test('typografie-en-layout/AC-7: met landmark={false} ontbreekt aria-labelledby en blijft de h2', () => {
+test('typografie-en-layout/AC-7: with landmark={false} aria-labelledby is absent and the h2 stays', () => {
   const view = render(
     <Section title="Dialog" landmark={false}>
-      <p>Inhoud</p>
+      <p>Content</p>
     </Section>,
   );
   expect(screen.queryByRole('region')).toBeNull();

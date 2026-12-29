@@ -28,7 +28,7 @@ function Example({ load }: { load: (page: number) => Promise<Page> }) {
   return (
     <AsyncView
       query={query}
-      refresh={{ refreshingLabel: 'Lijst bijwerken…', staleLabel: 'De lijst is mogelijk niet bijgewerkt.' }}
+      refresh={{ refreshingLabel: 'Updating list…', staleLabel: 'The list may not be up to date.' }}
     >
       {(data) => (
         <div>
@@ -46,7 +46,7 @@ function Example({ load }: { load: (page: number) => Promise<Page> }) {
   );
 }
 
-test('resource-generator/AC-6: een 500 bij Meer laden laat de rijen van pagina 1 staan, met melding en Opnieuw proberen', async () => {
+test('resource-generator/AC-6: a 500 on Load more leaves the rows of page 1 in place, with a notice and Try again', async () => {
   const load = (page: number): Promise<Page> =>
     page === 0
       ? Promise.resolve({ items: ['Anna', 'Bert'], next: 1 })
@@ -61,7 +61,7 @@ test('resource-generator/AC-6: een 500 bij Meer laden laat de rijen van pagina 1
   fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
 
   const alert = await screen.findByRole('alert');
-  expect(alert.textContent).toContain('De lijst is mogelijk niet bijgewerkt.');
+  expect(alert.textContent).toContain('The list may not be up to date.');
   expect(screen.getByRole('button', { name: uiTexts.retry })).toBeDefined();
   expect(screen.getByText('Anna')).toBeDefined();
   expect(screen.getByText('Bert')).toBeDefined();

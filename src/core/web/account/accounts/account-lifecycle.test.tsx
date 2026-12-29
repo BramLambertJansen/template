@@ -37,8 +37,8 @@ function handlers() {
   };
 }
 
-describe('afzonderlijke accountmaatregelen', () => {
-  test('biedt beide maatregelen voor een actief ander account', () => {
+describe('separate account measures', () => {
+  test('offers both measures for an active other account', () => {
     const actions = handlers();
     const items = itemsFor(ACTIVE, false, actions);
     // Spec accountbeheer-uitbreiding (accounts/AC-16): "Resetlink sturen" comes first for an active other account.
@@ -55,7 +55,7 @@ describe('afzonderlijke accountmaatregelen', () => {
     expect(actions.activate).not.toHaveBeenCalled();
   });
 
-  test('biedt bij twee maatregelen beide herstelacties afzonderlijk', () => {
+  test('with two measures offers both recovery actions separately', () => {
     const account: Account = { ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true, gedeactiveerd: true };
     const actions = handlers();
     const items = itemsFor(account, false, actions);
@@ -73,7 +73,7 @@ describe('afzonderlijke accountmaatregelen', () => {
     );
   });
 
-  test('deactiveren en blokkeren blijven afzonderlijk beschikbaar', () => {
+  test('deactivating and blocking stay separately available', () => {
     const blocked: Account = { ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true };
     const deactivated: Account = { ...ACTIVE, status: 'gedeactiveerd', gedeactiveerd: true };
     expect(itemsFor(blocked, false, handlers()).map((item) => item.label)).toStrictEqual([
@@ -88,7 +88,7 @@ describe('afzonderlijke accountmaatregelen', () => {
     expect(accountStatusText(deactivated)).toBe(accountTexts.accounts.statuses.gedeactiveerd);
   });
 
-  test('biedt geen uitschakelacties voor jezelf; een uitnodiging biedt opnieuw uitnodigen en intrekken', () => {
+  test('offers no disabling actions for yourself; an invitation offers inviting again and revoking', () => {
     expect(itemsFor(ACTIVE, true, handlers())).toStrictEqual([]);
     expect(itemsFor({ ...ACTIVE, status: 'uitgenodigd' }, false, handlers()).map((item) => item.label)).toStrictEqual([
       accountTexts.accounts.reinvite,
@@ -113,14 +113,14 @@ function show(account: Account) {
   );
 }
 
-describe('laatste login in de accountlijst', () => {
-  test('toont Onbekend zolang geen geslaagde login geregistreerd is', () => {
+describe('last login in the account list', () => {
+  test('shows Unknown as long as no successful login is recorded', () => {
     show(ACTIVE);
     expect(screen.getByRole('cell', { name: accountTexts.accounts.unknownLogin })).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  test('toont het tijdstip met de Amsterdamse tijdzone', () => {
+  test('shows the time in the Amsterdam time zone', () => {
     show({ ...ACTIVE, laatstIngelogd: '2026-10-21T08:30:00Z' });
     expect(screen.getByRole('cell', { name: '21 oktober 2026 om 10:30' })).toBeTruthy();
     expect(screen.queryByText(accountTexts.accounts.unknownLogin)).toBeNull();

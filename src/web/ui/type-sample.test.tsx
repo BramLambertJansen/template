@@ -22,13 +22,13 @@ const sizeClasses = (classes: readonly string[]) => classes.filter((cls) => /^te
 const weightClasses = (classes: readonly string[]) =>
   classes.filter((cls) => /^font-(normal|medium|semibold|bold|light)$/.test(cls));
 
-test('semantische-tokens/AC-21: TypeSample staat in src/web/ui/type-sample.tsx en in src/web/ui/kit.ts', () => {
+test('semantische-tokens/AC-21: TypeSample is in src/web/ui/type-sample.tsx and in src/web/ui/kit.ts', () => {
   expect(Object.keys(source)).toStrictEqual(['./type-sample.tsx']);
-  expect(TypeSample, 'export uit kit.ts').toBeTypeOf('function');
+  expect(TypeSample, 'export from kit.ts').toBeTypeOf('function');
   expect(TypeSample).toBe(sourceModule.TypeSample);
 });
 
-describe('semantische-tokens/AC-21: size en weight geven precies text-{size} en font-{weight}', () => {
+describe('semantische-tokens/AC-21: size and weight give exactly text-{size} and font-{weight}', () => {
   for (const size of SIZES)
     for (const weight of WEIGHTS)
       test(`${size} · ${weight}`, () => {
@@ -39,7 +39,7 @@ describe('semantische-tokens/AC-21: size en weight geven precies text-{size} en 
       });
 });
 
-test('semantische-tokens/AC-21: family="mono" heeft font-mono en de tekst "Code {size}"', () => {
+test('semantische-tokens/AC-21: family="mono" has font-mono and the text "Code {size}"', () => {
   const classes = sample({ size: 'sm', family: 'mono' }, 'Code sm');
   expect(classes).toContain('font-mono');
   expect(sizeClasses(classes)).toStrictEqual(['text-sm']);

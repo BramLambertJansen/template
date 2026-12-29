@@ -26,7 +26,7 @@ function show(error: Error) {
     getParentRoute: () => root,
     path: '/lijst',
     loader: () => Promise.reject(error),
-    component: () => 'lijst geladen',
+    component: () => 'list loaded',
   });
   const router = createRouter({
     routeTree: root.addChildren([route]),
@@ -37,8 +37,8 @@ function show(error: Error) {
     <ErrorTextsProvider
       texts={{
         FORBIDDEN: coreErrorTexts.FORBIDDEN,
-        INTERNAL_ERROR: 'Er ging iets mis.',
-        NOT_FOUND: 'Niet gevonden.',
+        INTERNAL_ERROR: 'Something went wrong.',
+        NOT_FOUND: 'Not found.',
       }}
     >
       <RouterProvider router={router} />
@@ -55,11 +55,11 @@ async function settled(container: HTMLElement): Promise<number> {
   return container.querySelectorAll('*').length;
 }
 
-describe('RouteError: foutreferentie', () => {
-  test('foutreferentie/AC-7: na de foutzin "Referentie: <id>" en de kopieerknop, vóór "Opnieuw proberen"', async () => {
+describe('RouteError: error reference', () => {
+  test('foutreferentie/AC-7: after the error sentence "Reference: <id>" and the copy button, before "Try again"', async () => {
     show(new ApiError('INTERNAL_ERROR', 500, id));
 
-    const sentence = await screen.findByText('Er ging iets mis.');
+    const sentence = await screen.findByText('Something went wrong.');
     const reference = screen.getByText(
       (_, element) => element?.tagName === 'P' && element.textContent === `${uiTexts.errorReference} ${id}`,
     );
@@ -72,7 +72,7 @@ describe('RouteError: foutreferentie', () => {
     expect(follows(copy, retry)).toBe(true);
   });
 
-  test('foutreferentie/AC-8: geen rechten toont geen referentie', async () => {
+  test('foutreferentie/AC-8: no permission shows no reference', async () => {
     show(new ForbiddenError());
 
     expect((await screen.findByRole('alert')).textContent).toBe(coreErrorTexts.FORBIDDEN);
@@ -80,7 +80,7 @@ describe('RouteError: foutreferentie', () => {
     expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 
-  test('foutreferentie/AC-8: een 404 met geldige id toont geen referentie en geen extra element', async () => {
+  test('foutreferentie/AC-8: a 404 with a valid id shows no reference and no extra element', async () => {
     const withId = await settled(show(new ApiError('NOT_FOUND', 404, id)).container);
     expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
     expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
@@ -90,7 +90,7 @@ describe('RouteError: foutreferentie', () => {
     expect(withId).toBe(withoutId);
   });
 
-  test('foutreferentie/AC-8: een 500 zonder id toont geen referentie en geen extra element', async () => {
+  test('foutreferentie/AC-8: a 500 without id shows no reference and no extra element', async () => {
     const withoutId = await settled(show(new ApiError('INTERNAL_ERROR', 500)).container);
     expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
     expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();

@@ -22,7 +22,7 @@ function clipboard(writeText: (value: string) => Promise<void>) {
   vi.stubGlobal('navigator', { clipboard: { writeText } });
 }
 
-test('foutreferentie/AC-9: kopiëren zet precies de id op het klembord en meldt succes; de knop is een native knop', async () => {
+test('foutreferentie/AC-9: copying puts exactly the id on the clipboard and reports success; the button is a native button', async () => {
   const write = vi.fn(() => Promise.resolve());
   clipboard(write);
   render(<ErrorReference error={new ApiError('INTERNAL_ERROR', 500, id)} />);
@@ -38,7 +38,7 @@ test('foutreferentie/AC-9: kopiëren zet precies de id op het klembord en meldt 
   expect(document.activeElement).toBe(button);
 });
 
-test('foutreferentie/AC-9: een geweigerd klembord meldt de fout en de referentie blijft zichtbaar', async () => {
+test('foutreferentie/AC-9: a refused clipboard reports the error and the reference stays visible', async () => {
   clipboard(() => Promise.reject(new Error('denied')));
   render(<ErrorReference error={new ApiError('INTERNAL_ERROR', 500, id)} />);
   fireEvent.click(screen.getByRole('button', { name: uiTexts.copyErrorReference }));
@@ -47,16 +47,16 @@ test('foutreferentie/AC-9: een geweigerd klembord meldt de fout en de referentie
 });
 
 test.each([
-  ['een ApiError onder 500', new ApiError('NOT_FOUND', 404, id)],
-  ['een ApiError 500 zonder id', new ApiError('INTERNAL_ERROR', 500)],
-  ['een gewone fout', Object.assign(new Error('x'), { status: 500, requestId: id })],
-  ['geen fout', undefined],
-])('zonder referentie-voorwaarde rendert ErrorReference niets: %s', (_, error) => {
+  ['an ApiError below 500', new ApiError('NOT_FOUND', 404, id)],
+  ['an ApiError 500 without id', new ApiError('INTERNAL_ERROR', 500)],
+  ['a plain error', Object.assign(new Error('x'), { status: 500, requestId: id })],
+  ['no error', undefined],
+])('without the condition for a reference ErrorReference renders nothing: %s', (_, error) => {
   const { container } = render(<ErrorReference error={error} />);
   expect(container.childElementCount).toBe(0);
 });
 
-test('foutreferentie/AC-15: van een foutbody met message, stack en detail komt alleen de requestId in de DOM', async () => {
+test('foutreferentie/AC-15: of an error body with message, stack and detail only the requestId reaches the DOM', async () => {
   const contract = { method: 'GET', path: '/items', input: z.object({}).strict(), output: z.null() } as const;
   const client = createApiClient<readonly [typeof contract]>();
   vi.stubGlobal(
@@ -64,7 +64,7 @@ test('foutreferentie/AC-15: van een foutbody met message, stack en detail komt a
     vi.fn(() =>
       Promise.resolve(
         Response.json(
-          { code: 'INTERNAL_ERROR', requestId: id, message: 'geheim', stack: 'geheim', detail: 'geheim' },
+          { code: 'INTERNAL_ERROR', requestId: id, message: 'secret', stack: 'secret', detail: 'secret' },
           { status: 500 },
         ),
       ),
@@ -72,7 +72,7 @@ test('foutreferentie/AC-15: van een foutbody met message, stack en detail komt a
   );
   function Example() {
     const query = useQuery({
-      queryKey: ['geheim'],
+      queryKey: ['secret'],
       queryFn: () => client.call(`${contract.method} ${contract.path}`, {}),
       retry: false,
     });
@@ -91,7 +91,7 @@ test('foutreferentie/AC-15: van een foutbody met message, stack en detail komt a
   await screen.findAllByText(
     (_, element) => element?.tagName === 'P' && element.textContent === `${uiTexts.errorReference} ${id}`,
   );
-  expect(document.body.textContent).not.toContain('geheim');
+  expect(document.body.textContent).not.toContain('secret');
   expect(document.body.textContent).not.toContain('INTERNAL_ERROR');
   expect(document.body.textContent).not.toContain('500');
 });

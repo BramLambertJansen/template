@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`uitnodiging: onderwerp, tekst en HTML met de link 1`] = `
+exports[`invitation: subject, text and HTML with the link 1`] = `
 "Hallo Ada,
 
 Je bent uitgenodigd voor App-template. Stel via deze link je wachtwoord in:

@@ -46,27 +46,27 @@ async function sectionTitles(): Promise<string[]> {
 
 const { title, submit } = copy.account.backupCodes;
 
-describe('/account: sectie Herstelcodes (accounts/AC-27)', () => {
-  test('accounts/AC-27: een user met tweestap true ziet de sectie Herstelcodes', async () => {
+describe('/account: section Recovery codes (accounts/AC-27)', () => {
+  test('accounts/AC-27: a user with twoFactor true sees the section Recovery codes', async () => {
     show('user', true);
 
     expect(await sectionTitles()).toContain(title);
     expect(screen.getByRole('button', { name: submit })).toBeTruthy();
   });
 
-  test('accounts/AC-27: een user met tweestap false ziet de sectie niet', async () => {
+  test('accounts/AC-27: a user with twoFactor false does not see the section', async () => {
     show('user', false);
 
     expect(await sectionTitles()).not.toContain(title);
   });
 
-  test('accounts/AC-27: een admin met tweestap false ziet de sectie niet (niet de rol beslist)', async () => {
+  test('accounts/AC-27: an admin with twoFactor false does not see the section (the role does not decide)', async () => {
     show('admin', false);
 
     expect(await sectionTitles()).not.toContain(title);
   });
 
-  test('accounts/AC-27: een admin met tweestap true ziet de sectie', async () => {
+  test('accounts/AC-27: an admin with twoFactor true sees the section', async () => {
     show('admin', true);
 
     expect(await sectionTitles()).toContain(title);

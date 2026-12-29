@@ -52,8 +52,8 @@ Reuses `Intl.RelativeTimeFormat` within `src/core/web/lib/format.ts` and `format
 - Signature: `relative: (iso: string, now: Date): string`, as the fifth key next to `date`, `dateTime`, `cents` and `number`.
 - One `new Intl.RelativeTimeFormat(<locale>, { numeric: 'auto' })` per locale; `RelativeTime` takes the locale of
   `UiLanguageProvider` (spec `ui-language`). The examples here are those of `nl-NL`.
-- `iso` goes through the existing `parse()`: an invalid ISO time throws `format: geen geldige ISO-tijd: '<iso>'`.
-  A `now` with an invalid time (`Number.isNaN(now.getTime())`) throws `format: geen geldig referentietijdstip`.
+- `iso` goes through the existing `parse()`: an invalid ISO time throws `format: not a valid ISO time: '<iso>'`.
+  A `now` with an invalid time (`Number.isNaN(now.getTime())`) throws `format: not a valid reference time`.
 - Difference `d = (tijd(iso) − now) / 1000` in seconds, negative = past. `a = |d|`. Fixed bounds (no calendar arithmetic,
   no time zone: a month is 30 days, a year 365 days). Value = `Math.trunc(d / eenheid)` (truncate towards zero,
   never round up):
@@ -149,8 +149,8 @@ exact date gets it from the screen via `format.dateTime` (a choice of the featur
 - **relatieve-tijd/AC-3** — Given `d = −89 min`, then the output is `1 uur geleden` (truncate, not `2 uur geleden`);
   given `d = −47 u`, then `gisteren`; given `d = −13 dagen`, then `vorige week`. Test: `src/core/web/lib/format-relative.test.ts`
 - **relatieve-tijd/AC-4** — When `iso` equals `now`, or `now` is a few seconds before `iso`, then the output is `nu` (never `over 0 seconden` or `-0`). Test: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-5** — When `iso` is `'gisteren'`, then `format.relative` throws `format: geen geldige ISO-tijd: 'gisteren'`;
-  when `now` is `new Date('x')`, then it throws `format: geen geldig referentietijdstip`. Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-5** — When `iso` is `'yesterday'`, then `format.relative` throws `format: not a valid ISO time: 'yesterday'`;
+  when `now` is `new Date('x')`, then it throws `format: not a valid reference time`. Test: `src/core/web/lib/format-relative.test.ts`
 - **relatieve-tijd/AC-6** — When `format.relative` is called twice with the same arguments under a different
   system clock (`vi.setSystemTime`), then the output is equal: the function does not read the clock. Test: `src/core/web/lib/format-relative.test.ts`
 - **relatieve-tijd/AC-7** — Given `<RelativeTime iso="2026-11-13T09:57:00Z" now={new Date('2026-11-13T10:00:00Z')} />`,
@@ -178,7 +178,7 @@ exact date gets it from the screen via `format.dateTime` (a choice of the featur
 | 30–59 days | `vorige maand` / `volgende maand` | n/a |
 | ISO with another offset (`+02:00`) or milliseconds | Same difference in seconds; the `dateTime` attribute is the input verbatim | n/a |
 | Invalid `iso` | Throws; the route's ErrorBoundary catches it | n/a |
-| Invalid `now` | Throws `format: geen geldig referentietijdstip` | n/a |
+| Invalid `now` | Throws `format: not a valid reference time` | n/a |
 | Page open for a long time without a new render | Text stale; no live refresh (deliberate) | n/a |
 
 ## Also affects

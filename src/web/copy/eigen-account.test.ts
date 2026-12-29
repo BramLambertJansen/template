@@ -16,7 +16,7 @@ vi.mock('#shared/app.ts', async (importOriginal) => ({
 // Standalone constant: Betterleaks (generic-password) reads the text next to its code as a secret.
 const wrongCurrentPasswordTextEn = 'Your current password is incorrect.';
 
-test('foutcode WRONG_PASSWORD met de spectekst', () => {
+test('error code WRONG_PASSWORD with the spec text', () => {
   expect(errors.is('WRONG_PASSWORD')).toBe(true);
   expect(errorTexts.WRONG_PASSWORD).toBe('Je huidige wachtwoord klopt niet.');
 });

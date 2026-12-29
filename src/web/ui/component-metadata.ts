@@ -7,7 +7,7 @@ export interface ComponentMetadata {
 }
 
 function requireCatalogueBuild(): readonly ComponentMetadata[] {
-  throw new Error('De UI-index moet door de catalogusIndex-buildplugin worden opgebouwd.');
+  throw new Error('The UI index must be built by the catalogusIndex build plugin.');
 }
 
 // The Vite plugin fills this existing module in memory from the source AST. No manual or committed copy.

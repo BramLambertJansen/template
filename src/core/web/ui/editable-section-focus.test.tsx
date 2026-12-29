@@ -7,19 +7,13 @@ import { Input } from './input.tsx';
 function ControlledSection({ editing }: { readonly editing: boolean }) {
   return (
     <>
-      <EditableSection
-        title="Gegevens"
-        editing={editing}
-        editLabel="Bewerken"
-        onEdit={vi.fn()}
-        summary={<p>Samenvatting</p>}
-      >
-        <Input aria-label="Editorveld" />
-        <Button>Opslaan</Button>
-        <Button>Annuleren</Button>
+      <EditableSection title="Details" editing={editing} editLabel="Edit" onEdit={vi.fn()} summary={<p>Summary</p>}>
+        <Input aria-label="Editor field" />
+        <Button>Save</Button>
+        <Button>Cancel</Button>
       </EditableSection>
-      <Input aria-label="Ander veld" />
-      <Button>Andere actie</Button>
+      <Input aria-label="Other field" />
+      <Button>Other action</Button>
     </>
   );
 }
@@ -27,7 +21,7 @@ function ControlledSection({ editing }: { readonly editing: boolean }) {
 function openSection() {
   const view = render(<ControlledSection editing={false} />);
   view.rerender(<ControlledSection editing />);
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Gegevens' }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Details' }));
   return view;
 }
 
@@ -46,31 +40,31 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test.each(['kop', 'Opslaan', 'Annuleren', 'verloren editorfocus'])(
-  'normaal sluiten herstelt Bewerken-focus vanaf %s',
+test.each(['heading', 'Save', 'Cancel', 'lost editor focus'])(
+  'closing normally restores the Edit focus from %s',
   (origin) => {
     const view = openSection();
-    if (origin === 'Opslaan' || origin === 'Annuleren') {
+    if (origin === 'Save' || origin === 'Cancel') {
       screen.getByRole('button', { name: origin }).focus();
     }
-    if (origin === 'verloren editorfocus') {
-      const editor = screen.getByRole('textbox', { name: 'Editorveld' });
+    if (origin === 'lost editor focus') {
+      const editor = screen.getByRole('textbox', { name: 'Editor field' });
       editor.focus();
       editor.blur();
       expect(document.activeElement).toBe(document.body);
     }
     view.rerender(<ControlledSection editing={false} />);
     flushFocusTimer();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bewerken' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit' }));
   },
 );
 
 const otherControls = [
-  { role: 'textbox', name: 'Ander veld' },
-  { role: 'button', name: 'Andere actie' },
+  { role: 'textbox', name: 'Other field' },
+  { role: 'button', name: 'Other action' },
 ];
 
-test.each(otherControls)('een late controlled sluitovergang behoudt focus op $name', ({ role, name }) => {
+test.each(otherControls)('a late controlled close transition keeps focus on $name', ({ role, name }) => {
   const view = openSection();
   const chosenControl = screen.getByRole(role, { name });
   chosenControl.focus();
@@ -80,7 +74,7 @@ test.each(otherControls)('een late controlled sluitovergang behoudt focus op $na
   expect(document.activeElement).toBe(chosenControl);
 });
 
-test.each(otherControls)('focus naar $name vóór de sluittimer blijft behouden', ({ role, name }) => {
+test.each(otherControls)('focus moved to $name before the close timer is kept', ({ role, name }) => {
   const view = openSection();
   view.rerender(<ControlledSection editing={false} />);
   const chosenControl = screen.getByRole(role, { name });
@@ -90,7 +84,7 @@ test.each(otherControls)('focus naar $name vóór de sluittimer blijft behouden'
   expect(document.activeElement).toBe(chosenControl);
 });
 
-test('heropenen ruimt een nog wachtende sluittimer op en behoudt de kopfocus', () => {
+test('reopening cleans up a close timer that is still waiting and keeps the heading focus', () => {
   const view = openSection();
   const baseline = vi.getTimerCount();
   view.rerender(<ControlledSection editing={false} />);
@@ -98,10 +92,10 @@ test('heropenen ruimt een nog wachtende sluittimer op en behoudt de kopfocus', (
   view.rerender(<ControlledSection editing />);
   expect(vi.getTimerCount()).toBe(baseline);
   flushFocusTimer();
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Gegevens' }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Details' }));
 });
 
-test('unmount ruimt een nog wachtende sluittimer op', () => {
+test('unmount cleans up a close timer that is still waiting', () => {
   const view = openSection();
   const baseline = vi.getTimerCount();
   view.rerender(<ControlledSection editing={false} />);

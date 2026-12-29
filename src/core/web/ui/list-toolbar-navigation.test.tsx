@@ -10,30 +10,30 @@ afterEach(() => {
 function toolbar(query: string, onQueryChange: (query: string) => void) {
   return (
     <ListToolbar
-      searchLabel="Zoeken"
+      searchLabel="Search"
       query={query}
       onQueryChange={onQueryChange}
-      sortLabel="Sortering"
+      sortLabel="Sorting"
       sort="naam"
-      sortOptions={[{ value: 'naam', label: 'Naam' }]}
+      sortOptions={[{ value: 'naam', label: 'Name' }]}
       onSortChange={vi.fn()}
       onClear={vi.fn()}
     />
   );
 }
 
-test('Terug tijdens de debounce herstelt de query en annuleert achterhaalde invoer', async () => {
+test('Back during the debounce restores the query and cancels outdated input', async () => {
   vi.useFakeTimers();
   const change = vi.fn();
-  const view = render(toolbar('eerste', change));
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'tweede' } });
-  view.rerender(toolbar('terug', change));
+  const view = render(toolbar('first', change));
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'second' } });
+  view.rerender(toolbar('back', change));
   await act(() => vi.advanceTimersByTimeAsync(300));
   expect(change).not.toHaveBeenCalled();
-  expect(screen.getByDisplayValue('terug')).toBeTruthy();
+  expect(screen.getByDisplayValue('back')).toBeTruthy();
 });
 
-test('bevestiging van de vorige invoer annuleert verder typen niet', async () => {
+test('confirmation of the previous input does not cancel typing on', async () => {
   vi.useFakeTimers();
   const change = vi.fn();
   const view = render(toolbar('', change));

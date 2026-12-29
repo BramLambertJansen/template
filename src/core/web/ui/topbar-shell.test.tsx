@@ -8,10 +8,10 @@ import { TOPBAR_INLINE_ITEMS, TopbarShell } from './topbar-shell.tsx';
 
 afterEach(cleanup);
 
-const LONG = 'Rapportages en analyses over alle afdelingen van de organisatie';
+const LONG = 'Reports and analyses across all departments of the organization';
 
 const item = (label: string, href: string): NavItem<string> => ({ label, href, permission: 'app.use' });
-const NINE = ['Een', 'Twee', 'Drie', 'Vier', 'Vijf', 'Zes', 'Zeven', 'Acht', 'Negen'].map((label) =>
+const NINE = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'].map((label) =>
   item(label, `/${label.toLowerCase()}`),
 );
 
@@ -20,7 +20,7 @@ function show(nav: readonly NavItem<string>[], at = '/') {
   return render(
     <RouterContextProvider router={router}>
       <TopbarShell nav={nav} userName="Ada Admin" menuItems={[]} routeKey={at}>
-        <h1>Inhoud</h1>
+        <h1>Content</h1>
       </TopbarShell>
     </RouterContextProvider>,
   );
@@ -28,9 +28,9 @@ function show(nav: readonly NavItem<string>[], at = '/') {
 
 const bar = () => screen.getByRole('navigation', { name: uiTexts.mainNavigation });
 
-describe('schillen/AC-2: TopbarShell met drie items', () => {
-  test('schillen/AC-2: alle drie in de nav "Hoofdnavigatie" in de balk, geen sidebar en geen "Meer"', () => {
-    const { container } = show([item('Home', '/'), item('Accounts', '/accounts'), item(LONG, '/rapportages')]);
+describe('schillen/AC-2: TopbarShell with three items', () => {
+  test('schillen/AC-2: all three in the nav "Main navigation" in the bar, no sidebar and no "More"', () => {
+    const { container } = show([item('Home', '/'), item('Accounts', '/accounts'), item(LONG, '/reports')]);
     const header = container.querySelector('header');
     expect(header?.contains(bar())).toBe(true);
     expect(
@@ -42,39 +42,39 @@ describe('schillen/AC-2: TopbarShell met drie items', () => {
     expect(screen.queryByRole('button', { name: uiTexts.more })).toBeNull();
   });
 
-  test('schillen/AC-2: een lange naam kort af met een ellips en blijft volledig de toegankelijke naam', () => {
-    show([item(LONG, '/rapportages')]);
+  test('schillen/AC-2: a long name is shortened with an ellipsis and stays the full accessible name', () => {
+    show([item(LONG, '/reports')]);
     const link = within(bar()).getByRole('link', { name: LONG });
     expect(link.querySelector('.truncate')?.textContent).toBe(LONG);
   });
 });
 
-describe('schillen/AC-3: TopbarShell met meer dan TOPBAR_INLINE_ITEMS items', () => {
-  test('schillen/AC-3: de eerste vijf in de balk, de rest in "Meer" in dezelfde volgorde', async () => {
+describe('schillen/AC-3: TopbarShell with more than TOPBAR_INLINE_ITEMS items', () => {
+  test('schillen/AC-3: the first five in the bar, the rest in "More" in the same order', async () => {
     show(NINE);
     expect(TOPBAR_INLINE_ITEMS).toBe(5);
     expect(
       within(bar())
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toStrictEqual(['Een', 'Twee', 'Drie', 'Vier', 'Vijf']);
+    ).toStrictEqual(['One', 'Two', 'Three', 'Four', 'Five']);
     fireEvent.keyDown(within(bar()).getByRole('button', { name: uiTexts.more }), { key: 'Enter' });
     const menu = await screen.findByRole('menu');
     expect(
       within(menu)
         .getAllByRole('menuitem')
         .map((entry) => entry.textContent),
-    ).toStrictEqual(['Zes', 'Zeven', 'Acht', 'Negen']);
+    ).toStrictEqual(['Six', 'Seven', 'Eight', 'Nine']);
   });
 
-  test('schillen/AC-3: is het actieve item er een uit "Meer", dan heeft dat item aria-current="page"', async () => {
-    show(NINE, '/zeven');
+  test('schillen/AC-3: if the active item is one from "More", that item has aria-current="page"', async () => {
+    show(NINE, '/seven');
     const more = within(bar()).getByRole('button', { name: uiTexts.more });
     expect(more.getAttribute('data-active')).toBe('true');
     expect(within(bar()).queryAllByRole('link', { current: 'page' })).toHaveLength(0);
     fireEvent.keyDown(more, { key: 'Enter' });
     const menu = await screen.findByRole('menu');
-    expect(within(menu).getByRole('menuitem', { name: 'Zeven' }).getAttribute('aria-current')).toBe('page');
+    expect(within(menu).getByRole('menuitem', { name: 'Seven' }).getAttribute('aria-current')).toBe('page');
     expect(
       within(menu)
         .getAllByRole('menuitem')
@@ -82,15 +82,15 @@ describe('schillen/AC-3: TopbarShell met meer dan TOPBAR_INLINE_ITEMS items', ()
     ).toHaveLength(1);
   });
 
-  test('schillen/AC-3: een actief item in de balk geeft "Meer" geen actieve stijl', () => {
-    show(NINE, '/twee');
-    expect(within(bar()).getByRole('link', { name: 'Twee' }).getAttribute('aria-current')).toBe('page');
+  test('schillen/AC-3: an active item in the bar gives "More" no active style', () => {
+    show(NINE, '/two');
+    expect(within(bar()).getByRole('link', { name: 'Two' }).getAttribute('aria-current')).toBe('page');
     expect(within(bar()).getByRole('button', { name: uiTexts.more }).hasAttribute('data-active')).toBe(false);
   });
 });
 
-describe('schillen/AC-7: schil zonder nav-items', () => {
-  test('schillen/AC-7: SidebarShell zonder items: geen nav, geen menuknop en geen sheet', () => {
+describe('schillen/AC-7: shell without nav items', () => {
+  test('schillen/AC-7: SidebarShell without items: no nav, no menu button and no sheet', () => {
     const router = createRouter({
       routeTree: createRootRoute(),
       history: createMemoryHistory({ initialEntries: ['/'] }),
@@ -98,7 +98,7 @@ describe('schillen/AC-7: schil zonder nav-items', () => {
     const { container } = render(
       <RouterContextProvider router={router}>
         <SidebarShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-          <h1>Inhoud</h1>
+          <h1>Content</h1>
         </SidebarShell>
       </RouterContextProvider>,
     );
@@ -108,7 +108,7 @@ describe('schillen/AC-7: schil zonder nav-items', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
-  test('schillen/AC-7: geen nav, geen menuknop en geen sheet', () => {
+  test('schillen/AC-7: no nav, no menu button and no sheet', () => {
     const { container } = show([]);
     expect(container.querySelector('nav')).toBeNull();
     expect(screen.queryByRole('button', { name: uiTexts.openMenu })).toBeNull();
@@ -116,7 +116,7 @@ describe('schillen/AC-7: schil zonder nav-items', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
-  test('schillen/AC-7: met items staan menuknop en sheet er wel (de knop verbergt CSS vanaf 48rem balkbreedte)', () => {
+  test('schillen/AC-7: with items the menu button and sheet are there (CSS hides the button from 48rem bar width)', () => {
     const { container } = show(NINE);
     expect(screen.getByRole('button', { name: uiTexts.openMenu }).className).toContain('@3xl:hidden');
     expect(container.querySelector('dialog')).not.toBeNull();

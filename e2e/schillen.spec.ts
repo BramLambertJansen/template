@@ -63,7 +63,7 @@ async function open(page: Page, url: string, fixture?: Fixture): Promise<void> {
 async function noHorizontalScroll(page: Page, context: string): Promise<void> {
   // As text: the e2e tsconfig has no DOM types.
   const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
-  expect(overflow, `horizontaal scrollen: ${context}`).toBeLessThanOrEqual(0);
+  expect(overflow, `horizontal scrolling: ${context}`).toBeLessThanOrEqual(0);
 }
 
 async function height(locator: Locator): Promise<number> {
@@ -74,7 +74,7 @@ async function height(locator: Locator): Promise<number> {
 async function barItemsAtLeast44(page: Page, context: string): Promise<void> {
   const items = page.locator('header').locator('a:visible, button:visible');
   const count = await items.count();
-  expect(count, `items in de balk: ${context}`).toBeGreaterThan(0);
+  expect(count, `items in the bar: ${context}`).toBeGreaterThan(0);
   for (let index = 0; index < count; index += 1) {
     expect(await height(items.nth(index)), `${context}: item ${String(index)}`).toBeGreaterThanOrEqual(44);
   }
@@ -84,11 +84,11 @@ async function barItemsAtLeast44(page: Page, context: string): Promise<void> {
 // readStyles in e2e/support/app-thema.ts).
 function readCss(element: unknown, property: string): string {
   const read: unknown = Reflect.get(globalThis, 'getComputedStyle');
-  if (typeof read !== 'function') throw new Error('getComputedStyle ontbreekt');
+  if (typeof read !== 'function') throw new Error('getComputedStyle is missing');
   const computed: unknown = Reflect.apply(read, globalThis, [element]);
-  if (typeof computed !== 'object' || computed === null) throw new Error('geen berekende stijl');
+  if (typeof computed !== 'object' || computed === null) throw new Error('no computed style');
   const value: unknown = Reflect.get(computed, 'getPropertyValue');
-  if (typeof value !== 'function') throw new Error('getPropertyValue ontbreekt');
+  if (typeof value !== 'function') throw new Error('getPropertyValue is missing');
   return String(Reflect.apply(value, computed, [property]));
 }
 
@@ -96,10 +96,10 @@ async function cssValue(locator: Locator, property: string): Promise<string> {
   return locator.evaluate(readCss, property);
 }
 
-test.describe('schillen op 375 px', () => {
+test.describe('shells at 375 px', () => {
   test.use({ viewport: { width: 375, height: 900 } });
 
-  test('schillen/AC-4: TopbarShell toont de menuknop; de sheet heeft alle items en sluit na een klik', async ({
+  test('schillen/AC-4: TopbarShell shows the menu button; the sheet has all items and closes after a click', async ({
     page,
   }) => {
     await signInAsAdmin(page);
@@ -117,10 +117,10 @@ test.describe('schillen op 375 px', () => {
 });
 
 for (const width of [375, 1280]) {
-  test.describe(`schillen op ${String(width)} px`, () => {
+  test.describe(`shells at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('schillen/AC-8: beide schillen, licht en donker: geen horizontale scroll, axe vindt niets, items 44 px', async ({
+    test('schillen/AC-8: both shells, light and dark: no horizontal scroll, axe finds nothing, items 44 px', async ({
       page,
     }) => {
       test.setTimeout(120_000);
@@ -143,20 +143,20 @@ for (const width of [375, 1280]) {
   });
 }
 
-test.describe('schillen op 1280 px', () => {
+test.describe('shells at 1280 px', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('schillen/AC-8: met tekst op 200 % toont TopbarShell met negen items de menuknop, zonder horizontale scroll', async ({
+  test('schillen/AC-8: with text at 200 % TopbarShell with nine items shows the menu button, without horizontal scroll', async ({
     page,
   }) => {
     await signInAsAdmin(page);
     await open(page, '/design-system?schil=topbalk&items=9', 'tekst-200');
     await expect(menuButton(page)).toBeVisible();
     await expect(topNav(page)).toBeHidden();
-    await noHorizontalScroll(page, 'tekst op 200 %');
+    await noHorizontalScroll(page, 'text at 200 %');
   });
 
-  test('schillen/AC-6: standaardmaten: sidebar 256 px, balk minstens 56 px, main zonder maximale breedte', async ({
+  test('schillen/AC-6: default sizes: sidebar 256 px, bar at least 56 px, main without a maximum width', async ({
     page,
   }) => {
     await signInAsAdmin(page);
@@ -169,7 +169,7 @@ test.describe('schillen op 1280 px', () => {
     expect(await cssValue(page.getByRole('main'), 'max-width')).toBe('none');
   });
 
-  test('schillen/AC-6: met de schiltokens volgen sidebar, balk en main de berekende maten', async ({ page }) => {
+  test('schillen/AC-6: with the shell tokens sidebar, bar and main follow the computed sizes', async ({ page }) => {
     await signInAsAdmin(page);
     await open(page, '/design-system?schil=sidebar&items=3', 'schiltokens');
     expect((await shellAside(page).boundingBox())?.width).toBeCloseTo(320, 0);
@@ -181,7 +181,7 @@ test.describe('schillen op 1280 px', () => {
     expect(await cssValue(page.getByRole('main'), 'max-width')).toBe('640px');
   });
 
-  test('schillen/AC-9: ?schil=topbalk&items=9 en ?schil=sidebar&items=3; elders verandert schil niets', async ({
+  test('schillen/AC-9: ?schil=topbalk&items=9 and ?schil=sidebar&items=3; elsewhere schil changes nothing', async ({
     page,
   }) => {
     await signInAsAdmin(page);
@@ -207,7 +207,7 @@ test.describe('schillen op 1280 px', () => {
     await expect(sideNav(page).locator('a[href*="schil="]')).toHaveCount(0);
   });
 
-  test('schillen/AC-9: na een klik op een voorbeelditem blijven schil en items staan en is precies dat item actief', async ({
+  test('schillen/AC-9: after a click on an example item schil and items stay and exactly that item is active', async ({
     page,
   }) => {
     await signInAsAdmin(page);

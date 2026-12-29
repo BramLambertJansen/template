@@ -16,7 +16,7 @@ function web(contractRoles: Roles) {
     contracts: createAccountContracts(contractRoles),
     paths: defineAccountPaths({}),
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
 }
 

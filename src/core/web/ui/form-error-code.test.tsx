@@ -18,22 +18,22 @@ function Example({ code, fieldError }: { readonly code: string; readonly fieldEr
     <Form
       form={observedForm}
       onSubmit={() => Promise.reject(new ApiError(code, 400))}
-      submitLabel="Opslaan"
+      submitLabel="Save"
       fieldForCode={{ VALIDATION: 'name' }}
     >
-      <FormField form={form} name="name" label="Naam">
+      <FormField form={form} name="name" label="Name">
         {(field) => <Input {...field} />}
       </FormField>
     </Form>
   );
 }
 
-test.each(['constructor', 'toString', '__proto__', 'onbekend'])(
-  'niet-geregistreerde foutcode %s wordt een formuliermelding',
+test.each(['constructor', 'toString', '__proto__', 'unknown'])(
+  'unregistered error code %s becomes a form notice',
   async (code) => {
     const fieldError = vi.fn();
     render(<Example code={code} fieldError={fieldError} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(coreErrorTexts.INTERNAL_ERROR);
@@ -44,10 +44,10 @@ test.each(['constructor', 'toString', '__proto__', 'onbekend'])(
   },
 );
 
-test('een geregistreerde foutcode blijft naar het juiste veld gaan', async () => {
+test('a registered error code still goes to the right field', async () => {
   const fieldError = vi.fn();
   render(<Example code="VALIDATION" fieldError={fieldError} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
   await waitFor(() => {
     expect(fieldError).toHaveBeenCalledWith(

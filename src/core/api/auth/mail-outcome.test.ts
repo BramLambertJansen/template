@@ -16,7 +16,8 @@ function nonError(): Promise<void> {
 // The expected kind (OV-13 extended, review part B): 'invitation' or 'reset'; these tests do not touch it.
 const inContext = <T>(work: () => T | Promise<T>) => runWithMailOutcome(work, 'invitation');
 
-const SMTP_TEXT = '550 rita@example.test: rejected, relay denied for https://app.example.test/uitnodiging?token=geheim';
+const SMTP_TEXT =
+  '550 rita@example.test: rejected, relay denied for https://app.example.test/uitnodiging?token=mail-token-value';
 
 function smtpFailure(): Promise<void> {
   return Promise.reject(Object.assign(new Error(SMTP_TEXT), { response: SMTP_TEXT, command: 'RCPT TO' }));
@@ -55,7 +56,7 @@ describe('captureMailError inside a context', () => {
     const outcome = await inContext(() => captureMailError(smtpFailure));
 
     const shown = JSON.stringify(outcome);
-    for (const secret of ['rita@example.test', 'rejected', 'geheim', 'relay denied', 'RCPT TO']) {
+    for (const secret of ['rita@example.test', 'rejected', 'mail-token-value', 'relay denied', 'RCPT TO']) {
       expect(shown).not.toContain(secret);
     }
     expect(Object.values(outcome).some((value) => value instanceof Error)).toBe(false);
@@ -149,7 +150,7 @@ describe('captureMailError outside a context', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error instanceof Error ? error.cause : 'no error').toBeUndefined();
     const shown = visibleText(error);
-    for (const secret of ['rita@example.test', 'rejected', 'geheim', 'relay denied', 'RCPT TO', 'token']) {
+    for (const secret of ['rita@example.test', 'rejected', 'mail-token-value', 'relay denied', 'RCPT TO', 'token']) {
       expect(shown).not.toContain(secret);
     }
   });

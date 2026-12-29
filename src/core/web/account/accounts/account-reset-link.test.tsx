@@ -100,8 +100,8 @@ async function openResetDialog() {
   return dialog;
 }
 
-describe('accounts/AC-16: het menu voor een actief account', () => {
-  test('accounts/AC-16: items in de volgorde Resetlink sturen, Blokkeren, Deactiveren', async () => {
+describe('accounts/AC-16: the menu for an active account', () => {
+  test('accounts/AC-16: items in the order Send reset link, Block, Deactivate', async () => {
     show();
     await openMenu();
 
@@ -112,7 +112,7 @@ describe('accounts/AC-16: het menu voor een actief account', () => {
     ]);
   });
 
-  test('accounts/AC-16: de eigen rij heeft geen "Resetlink sturen" (en geen "Blokkeren"); eigen wachtwoord via /account', () => {
+  test('accounts/AC-16: the own row has no "Send reset link" (and no "Block"); own password via /account', () => {
     show(ACTIVE, ACTIVE.id);
     const trigger = screen.queryByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
     if (trigger !== null) fireEvent.keyDown(trigger, { key: 'Enter' });
@@ -122,8 +122,8 @@ describe('accounts/AC-16: het menu voor een actief account', () => {
   });
 });
 
-describe('accounts/AC-16: de bevestigingsdialoog', () => {
-  test('accounts/AC-16: letterlijke teksten, focus op "Annuleren", niets verstuurd tot bevestigen', async () => {
+describe('accounts/AC-16: the confirmation dialog', () => {
+  test('accounts/AC-16: literal texts, focus on "Cancel", nothing sent until confirming', async () => {
     const calls = stubApi(200, null);
     show();
     const dialog = await openResetDialog();
@@ -136,7 +136,7 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     expect(calls).toStrictEqual([]);
   });
 
-  test('accounts/AC-16 en outbox/AC-44: bevestigen stuurt POST /api/accounts/:id/reset-link, sluit de dialoog en meldt "Resetlink voor {email} staat klaar om te versturen."', async () => {
+  test('accounts/AC-16 and outbox/AC-44: confirming sends POST /api/accounts/:id/reset-link, closes the dialog and reports "The reset link for {email} is ready to be sent."', async () => {
     const calls = stubApi(200, null);
     const { onMessage } = show();
     const dialog = await openResetDialog();
@@ -158,7 +158,7 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  test('accounts/AC-16: ACCOUNT_DEACTIVATED toont de eigen tekst in de dialoog (niet de inlogfout), de dialoog blijft open', async () => {
+  test('accounts/AC-16: ACCOUNT_DEACTIVATED shows its own text in the dialog (not the login error), the dialog stays open', async () => {
     stubApi(409, { code: 'ACCOUNT_DEACTIVATED', requestId: 'r1' });
     const { onMessage } = show();
     const dialog = await openResetDialog();
@@ -177,7 +177,7 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     expect(onMessage).not.toHaveBeenCalledWith(expect.objectContaining({ tone: 'info' }));
   });
 
-  test('accounts/AC-16: ook na een fout is de accountlijst ongeldig verklaard (onSettled)', async () => {
+  test('accounts/AC-16: also after an error the account list is invalidated (onSettled)', async () => {
     const calls = stubApi(409, { code: 'ACCOUNT_BLOCKED', requestId: 'r2' });
     const { client, key } = show();
     const dialog = await openResetDialog();
@@ -197,7 +197,7 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
 // Focus order (accounts/AC-16): if the list refreshes while the menu button has focus (search term in the URL after the
 // debounce, a refetch), that focus stays. A `disabled` button lost it in the browser, so after cancelling the dialog the
 // focus sometimes landed on body (e2e/account-reset-link.spec.ts). The menu does not open during the refresh.
-describe('accounts/AC-16: de menuknop tijdens het verversen van de lijst', () => {
+describe('accounts/AC-16: the menu button while the list refreshes', () => {
   function row(busy: boolean) {
     return (
       <ErrorTextsProvider texts={errorTexts}>
@@ -214,7 +214,7 @@ describe('accounts/AC-16: de menuknop tijdens het verversen van de lijst', () =>
     );
   }
 
-  test('accounts/AC-16: de knop blijft focusbaar en houdt de focus; het menu opent niet zolang de lijst ververst', () => {
+  test('accounts/AC-16: the button stays focusable and keeps the focus; the menu does not open while the list refreshes', () => {
     const { rerender } = render(row(false), { wrapper: TestAccountProvider });
     const trigger = screen.getByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
     trigger.focus();

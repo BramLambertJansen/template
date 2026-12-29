@@ -49,7 +49,7 @@ async function logOut(signOutStatus: number) {
   return { router, queryClient };
 }
 
-test('een mislukte uitlog toont de fout en laat de pagina en de cache staan', async () => {
+test('a failed sign-out shows the error and leaves the page and the cache in place', async () => {
   const { router, queryClient } = await logOut(500);
 
   expect((await screen.findByRole('alert')).textContent).toContain(errorTexts.INTERNAL_ERROR);
@@ -58,7 +58,7 @@ test('een mislukte uitlog toont de fout en laat de pagina en de cache staan', as
   expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBeDefined();
 });
 
-test('een geslaagde uitlog gaat naar /login en wist de cache', async () => {
+test('a successful sign-out goes to /login and clears the cache', async () => {
   const { router, queryClient } = await logOut(200);
 
   await waitFor(() => {

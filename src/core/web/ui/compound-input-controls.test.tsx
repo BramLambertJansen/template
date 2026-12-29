@@ -17,9 +17,9 @@ afterEach(() => {
   else Object.defineProperty(HTMLInputElement.prototype, 'showPicker', originalPicker);
 });
 
-test('het wachtwoordlabel blijft het invoerveld vinden naast de toegankelijke oogknop', () => {
-  render(<PasswordInput aria-label="Wachtwoord" />);
-  const input = screen.getByLabelText('Wachtwoord', { exact: false });
+test('the password label still finds the input field next to the accessible eye button', () => {
+  render(<PasswordInput aria-label="Password" />);
+  const input = screen.getByLabelText('Password', { exact: false });
   const toggle = screen.getByRole('button', { name: uiTexts.visibilityToggle });
   expect(input.getAttribute('type')).toBe('password');
   fireEvent.click(toggle);
@@ -27,7 +27,7 @@ test('het wachtwoordlabel blijft het invoerveld vinden naast de toegankelijke oo
   expect(toggle.getAttribute('aria-pressed')).toBe('true');
 });
 
-test('de losse kalenderknop opent alleen zijn eigen datumveld en verstuurt het formulier niet', () => {
+test('the separate calendar button opens only its own date field and does not submit the form', () => {
   const first = createRef<HTMLInputElement>();
   const second = createRef<HTMLInputElement>();
   const submit = vi.fn();
@@ -35,13 +35,13 @@ test('de losse kalenderknop opent alleen zijn eigen datumveld en verstuurt het f
   const secondPicker = vi.fn();
   render(
     <form onSubmit={submit}>
-      <DateInput ref={first} aria-label="Begindatum" pickerLabel="Beginkalender openen" />
-      <DateInput ref={second} aria-label="Einddatum" pickerLabel="Eindkalender openen" />
+      <DateInput ref={first} aria-label="Start date" pickerLabel="Open start calendar" />
+      <DateInput ref={second} aria-label="End date" pickerLabel="Open end calendar" />
     </form>,
   );
   Object.defineProperty(first.current, 'showPicker', { value: firstPicker });
   Object.defineProperty(second.current, 'showPicker', { value: secondPicker });
-  const button = screen.getByRole('button', { name: 'Eindkalender openen' });
+  const button = screen.getByRole('button', { name: 'Open end calendar' });
   expect(button.getAttribute('aria-controls')).toBe(second.current?.id);
   expect(first.current?.id).not.toBe(second.current?.id);
   fireEvent.click(button);
@@ -51,33 +51,30 @@ test('de losse kalenderknop opent alleen zijn eigen datumveld en verstuurt het f
   expect(submit).not.toHaveBeenCalled();
 });
 
-test.each([{ disabled: true }, { readOnly: true }])(
-  'een vergrendeld datumveld blokkeert de kalenderknop: %o',
-  (state) => {
-    const ref = createRef<HTMLInputElement>();
-    const picker = vi.fn();
-    render(<DateInput ref={ref} aria-label="Datum" {...state} />);
-    Object.defineProperty(ref.current, 'showPicker', { value: picker });
-    const button = screen.getByRole('button', { name: uiTexts.openCalendar });
-    expect(button.hasAttribute('disabled')).toBe(true);
-    fireEvent.click(button);
-    expect(picker).not.toHaveBeenCalled();
-  },
-);
+test.each([{ disabled: true }, { readOnly: true }])('a locked date field blocks the calendar button: %o', (state) => {
+  const ref = createRef<HTMLInputElement>();
+  const picker = vi.fn();
+  render(<DateInput ref={ref} aria-label="Date" {...state} />);
+  Object.defineProperty(ref.current, 'showPicker', { value: picker });
+  const button = screen.getByRole('button', { name: uiTexts.openCalendar });
+  expect(button.hasAttribute('disabled')).toBe(true);
+  fireEvent.click(button);
+  expect(picker).not.toHaveBeenCalled();
+});
 
 test.each([
   undefined,
   () => {
     throw new DOMException('Picker unavailable', 'NotAllowedError');
   },
-])('een ontbrekende of geweigerde browserpicker laat handmatige invoer bruikbaar', (showPicker) => {
+])('a missing or refused browser picker leaves manual input usable', (showPicker) => {
   const ref = createRef<HTMLInputElement>();
   const change = vi.fn();
-  render(<DateInput ref={ref} aria-label="Datum" onChange={change} />);
+  render(<DateInput ref={ref} aria-label="Date" onChange={change} />);
   Object.defineProperty(ref.current, 'showPicker', { value: showPicker });
   fireEvent.click(screen.getByRole('button', { name: uiTexts.openCalendar }));
   expect(document.activeElement).toBe(ref.current);
-  fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2026-10-20' } });
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-10-20' } });
   expect(ref.current?.value).toBe('2026-10-20');
   expect(change).toHaveBeenCalledOnce();
 });

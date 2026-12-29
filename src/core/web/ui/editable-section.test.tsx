@@ -9,44 +9,44 @@ function Example() {
   const [editing, setEditing] = useState(false);
   return (
     <EditableSection
-      title="Gegevens"
+      title="Details"
       editing={editing}
-      editLabel="Bewerken"
+      editLabel="Edit"
       onEdit={() => {
         setEditing(true);
       }}
-      summary={<p>Samenvatting</p>}
+      summary={<p>Summary</p>}
     >
       <Button
         onClick={() => {
           setEditing(false);
         }}
       >
-        Annuleren
+        Cancel
       </Button>
     </EditableSection>
   );
 }
-test('wisselt tussen bekijken en bewerken met focus op kop en daarna de bewerkknop', async () => {
+test('switches between viewing and editing with focus on the heading and then the edit button', async () => {
   render(<Example />);
-  expect(screen.queryByRole('button', { name: 'Annuleren' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Bewerken' }));
-  expect(screen.queryByText('Samenvatting')).toBeNull();
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Gegevens' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Annuleren' }));
-  expect(screen.getByText('Samenvatting')).toBeDefined();
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+  expect(screen.queryByText('Summary')).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByText('Summary')).toBeDefined();
   await waitFor(() => {
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bewerken' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit' }));
   });
 });
-test('controlled: zonder ouderwijziging blijft de samenvatting staan', () => {
+test('controlled: without a parent change the summary stays', () => {
   const onEdit = vi.fn();
   render(
-    <EditableSection title="Gegevens" editing={false} editLabel="Bewerken" onEdit={onEdit} summary="Samenvatting">
+    <EditableSection title="Details" editing={false} editLabel="Edit" onEdit={onEdit} summary="Summary">
       Editor
     </EditableSection>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Bewerken' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
   expect(onEdit).toHaveBeenCalledOnce();
   expect(screen.queryByText('Editor')).toBeNull();
 });

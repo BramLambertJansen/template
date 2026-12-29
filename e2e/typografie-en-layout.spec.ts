@@ -17,9 +17,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('typografie-en-layout/AC-11: typografie- en layoutvoorbeelden zijn axe-schoon in licht en donker', async ({
-  page,
-}) => {
+test('typografie-en-layout/AC-11: typography and layout examples are axe clean in light and dark', async ({ page }) => {
   await openCatalog(page);
   await scanAxe(page);
 

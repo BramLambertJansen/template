@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals());
 // By href, so that it compiles in an app with other paths.
 const EXPIRED = `${accountPaths.login}?sessie=verlopen&redirect=${encodeURIComponent(accountPaths.account)}`;
 
-test('een 401 wist de oude actor en accountdata vóór navigatie naar inloggen', async () => {
+test('a 401 clears the old actor and account data before navigation to sign-in', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve(new Response(JSON.stringify({ code: 'UNAUTHENTICATED' }), { status: 401 }))),
@@ -47,7 +47,7 @@ test('een 401 wist de oude actor en accountdata vóór navigatie naar inloggen',
   client.clear();
 });
 
-test('een 401 bij het herladen van me behoudt de verlopen-sessiemelding in de guard', async () => {
+test('a 401 on reloading me keeps the expired-session message in the guard', async () => {
   vi.stubGlobal('fetch', () =>
     Promise.resolve(new Response(JSON.stringify({ code: 'UNAUTHENTICATED' }), { status: 401 })),
   );

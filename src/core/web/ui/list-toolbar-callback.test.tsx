@@ -14,10 +14,10 @@ afterEach(() => {
 
 function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
   return {
-    searchLabel: 'Zoeken',
+    searchLabel: 'Search',
     query: '',
     onQueryChange: vi.fn(),
-    sortLabel: 'Sorteren',
+    sortLabel: 'Sort',
     sort: 'nieuwste',
     sortOptions: [
       { value: 'nieuwste', label: accountTexts.accounts.sorts.newest },
@@ -48,25 +48,25 @@ function ControlledList() {
           setSearch({ ...search, sort });
         }}
       />
-      <output aria-label="Lijststatus">{`${search.query} | ${search.sort}`}</output>
+      <output aria-label="List status">{`${search.query} | ${search.sort}`}</output>
     </>
   );
 }
 
-test('zoeken behoudt de sortering die de ouder tijdens de debounce heeft gewijzigd', async () => {
+test('searching keeps the sorting that the parent changed during the debounce', async () => {
   render(<ControlledList />);
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Ada' } });
   await advance(250);
-  fireEvent.change(screen.getByLabelText('Sorteren'), { target: { value: 'naam-az' } });
-  expect(screen.getByLabelText('Lijststatus').textContent).toBe(' | naam-az');
+  fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'naam-az' } });
+  expect(screen.getByLabelText('List status').textContent).toBe(' | naam-az');
 
   await advance(50);
 
-  expect(screen.getByLabelText('Lijststatus').textContent).toBe('Ada | naam-az');
-  expect(screen.getByDisplayValue(accountTexts.accounts.sorts['name-asc'])).toBe(screen.getByLabelText('Sorteren'));
+  expect(screen.getByLabelText('List status').textContent).toBe('Ada | naam-az');
+  expect(screen.getByDisplayValue(accountTexts.accounts.sorts['name-asc'])).toBe(screen.getByLabelText('Sort'));
 });
 
-test('de laatste callback krijgt de invoer op de oorspronkelijke deadline van 300 ms', async () => {
+test('the last callback gets the input at the original deadline of 300 ms', async () => {
   const previous = vi.fn();
   const latest = vi.fn();
   const view = render(<ListToolbar {...props({ onQueryChange: previous })} />);
@@ -84,7 +84,7 @@ test('de laatste callback krijgt de invoer op de oorspronkelijke deadline van 30
   expect(latest).toHaveBeenCalledTimes(1);
 });
 
-test('verder typen verstuurt alleen de laatste invoer naar de laatste callback', async () => {
+test('typing on sends only the last input to the last callback', async () => {
   const previous = vi.fn();
   const latest = vi.fn();
   const view = render(<ListToolbar {...props({ onQueryChange: previous })} />);
@@ -102,21 +102,21 @@ test('verder typen verstuurt alleen de laatste invoer naar de laatste callback',
   expect(previous).not.toHaveBeenCalled();
 });
 
-test('een externe querywijziging annuleert de invoer ook met een nieuwe callback', async () => {
+test('an external query change cancels the input also with a new callback', async () => {
   const previous = vi.fn();
   const latest = vi.fn();
   const view = render(<ListToolbar {...props({ onQueryChange: previous })} />);
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Ada' } });
   await advance(250);
-  view.rerender(<ListToolbar {...props({ query: 'Terug', onQueryChange: latest })} />);
+  view.rerender(<ListToolbar {...props({ query: 'Back', onQueryChange: latest })} />);
   await advance(1000);
 
-  expect(screen.getByDisplayValue('Terug')).toBe(screen.getByRole('searchbox'));
+  expect(screen.getByDisplayValue('Back')).toBe(screen.getByRole('searchbox'));
   expect(previous).not.toHaveBeenCalled();
   expect(latest).not.toHaveBeenCalled();
 });
 
-test('unmount annuleert de invoer na een callbackwijziging', async () => {
+test('unmount cancels the input after a callback change', async () => {
   const previous = vi.fn();
   const latest = vi.fn();
   const view = render(<ListToolbar {...props({ onQueryChange: previous })} />);
@@ -130,7 +130,7 @@ test('unmount annuleert de invoer na een callbackwijziging', async () => {
   expect(latest).not.toHaveBeenCalled();
 });
 
-test('alleen een callbackwijziging verstuurt geen zoekopdracht', async () => {
+test('a callback change alone sends no search', async () => {
   const previous = vi.fn();
   const latest = vi.fn();
   const view = render(<ListToolbar {...props({ query: 'Ada', onQueryChange: previous })} />);

@@ -6,14 +6,14 @@ import { coreTexts } from './support/language.ts';
 // Spec stappenformulier AC-17: a long step title wraps in the progress list and step heading, without page overflow.
 // The example has short titles; so the test puts a long title into the rendered list and heading in the real browser.
 // One word wider than the screen (break-words) plus ordinary words (wrapping on spaces).
-const longTitle = `${'Aanmeldingsgegevenscontroleoverzicht'.repeat(2)} met een lange toelichting`;
+const longTitle = `${'Registrationdetailsverificationoverview'.repeat(2)} with a long explanation`;
 
 // Runs in the browser; e2e has no DOM types, so the element comes in as unknown.
 function setText(element: unknown, text: string) {
   if (typeof element === 'object' && element !== null && 'textContent' in element) element.textContent = text;
 }
 
-test('stappenformulier/AC-17 lange staptitel wrapt zonder overflow op 375 px', async ({ page, context }) => {
+test('stappenformulier/AC-17 long step title wraps without overflow at 375 px', async ({ page, context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
   await page.setViewportSize({ width: 375, height: 900 });
   await signIn(page, await createAccount('admin', { totp: true }));

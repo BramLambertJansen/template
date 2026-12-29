@@ -5,9 +5,9 @@ import { Tabs } from './tabs.tsx';
 afterEach(cleanup);
 
 const items = [
-  { id: 'disabled', label: 'Uit', content: 'Uitgeschakeld', disabled: true },
-  { id: 'first', label: 'Eerste', content: 'Eerste inhoud' },
-  { id: 'second', label: 'Tweede', content: 'Tweede inhoud' },
+  { id: 'disabled', label: 'Off', content: 'Disabled', disabled: true },
+  { id: 'first', label: 'First', content: 'First content' },
+  { id: 'second', label: 'Second', content: 'Second content' },
 ];
 
 function expectSelected(label: string, content: string) {
@@ -16,78 +16,78 @@ function expectSelected(label: string, content: string) {
 }
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('later geladen tabs kiezen de eerste enabled tab en behouden die bij herschikken', () => {
-  const { rerender } = render(<Tabs label="Dossier" items={[]} />);
+test('tabs loaded later choose the first enabled tab and keep it when reordered', () => {
+  const { rerender } = render(<Tabs label="Case file" items={[]} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  rerender(<Tabs label="Dossier" items={items} />);
-  expectSelected('Eerste', 'Eerste inhoud');
-  rerender(<Tabs label="Dossier" items={items.toReversed()} />);
-  expectSelected('Eerste', 'Eerste inhoud');
+  rerender(<Tabs label="Case file" items={items} />);
+  expectSelected('First', 'First content');
+  rerender(<Tabs label="Case file" items={items.toReversed()} />);
+  expectSelected('First', 'First content');
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('een aanvankelijk volledig disabled verzameling activeert de eerste tab die beschikbaar komt', () => {
-  const { rerender } = render(<Tabs label="Dossier" items={items.map((item) => ({ ...item, disabled: true }))} />);
+test('a collection that is fully disabled at first activates the first tab that becomes available', () => {
+  const { rerender } = render(<Tabs label="Case file" items={items.map((item) => ({ ...item, disabled: true }))} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  rerender(<Tabs label="Dossier" items={items} />);
-  expectSelected('Eerste', 'Eerste inhoud');
+  rerender(<Tabs label="Case file" items={items} />);
+  expectSelected('First', 'First content');
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('een lege tussenstand verhindert selectieherstel niet wanneer nieuwe tabs verschijnen', () => {
-  const { rerender } = render(<Tabs label="Dossier" items={items} />);
-  fireEvent.click(screen.getByRole('tab', { name: 'Tweede' }));
-  expectSelected('Tweede', 'Tweede inhoud');
-  rerender(<Tabs label="Dossier" items={[]} />);
+test('an empty intermediate state does not prevent selection recovery when new tabs appear', () => {
+  const { rerender } = render(<Tabs label="Case file" items={items} />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Second' }));
+  expectSelected('Second', 'Second content');
+  rerender(<Tabs label="Case file" items={[]} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  rerender(<Tabs label="Dossier" items={items} />);
-  expectSelected('Eerste', 'Eerste inhoud');
+  rerender(<Tabs label="Case file" items={items} />);
+  expectSelected('First', 'First content');
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('na tijdelijk alle tabs uitschakelen herstelt selectie zonder focus buiten de tabs te stelen', () => {
+test('after temporarily disabling all tabs the selection recovers without stealing focus outside the tabs', () => {
   const view = (disabled: boolean) => (
     <>
-      <button type="button">Buiten</button>
-      <Tabs label="Dossier" items={disabled ? items.map((item) => ({ ...item, disabled: true })) : items} />
+      <button type="button">Outside</button>
+      <Tabs label="Case file" items={disabled ? items.map((item) => ({ ...item, disabled: true })) : items} />
     </>
   );
   const { rerender } = render(view(false));
-  fireEvent.click(screen.getByRole('tab', { name: 'Tweede' }));
-  const outside = screen.getByRole('button', { name: 'Buiten' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Second' }));
+  const outside = screen.getByRole('button', { name: 'Outside' });
   outside.focus();
   rerender(view(true));
   expect(screen.queryByRole('tabpanel')).toBeNull();
   rerender(view(false));
-  expectSelected('Eerste', 'Eerste inhoud');
+  expectSelected('First', 'First content');
   expect(document.activeElement).toBe(outside);
 });
 
 // ui-data-display/AC-8
-test('een expliciete onbekende defaultValue blijft onbekend na laden en leegmaken', () => {
-  const view = (loaded: boolean) => <Tabs label="Dossier" items={loaded ? items : []} defaultValue="missing" />;
+test('an explicit unknown defaultValue stays unknown after loading and emptying', () => {
+  const view = (loaded: boolean) => <Tabs label="Case file" items={loaded ? items : []} defaultValue="missing" />;
   const { rerender } = render(view(false));
   rerender(view(true));
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  expect(screen.getByRole('tab', { name: 'Eerste' }).tabIndex).toBe(0);
+  expect(screen.getByRole('tab', { name: 'First' }).tabIndex).toBe(0);
   rerender(view(false));
   rerender(view(true));
   expect(screen.queryByRole('tabpanel')).toBeNull();
 });
 
 // ui-data-display/AC-8
-test('een controlled waarde blijft leidend en laden triggert geen keuzecallback', () => {
+test('a controlled value stays leading and loading triggers no choice callback', () => {
   const onValueChange = vi.fn();
   const view = (value: string, loaded: boolean) => (
-    <Tabs label="Dossier" items={loaded ? items : []} value={value} onValueChange={onValueChange} />
+    <Tabs label="Case file" items={loaded ? items : []} value={value} onValueChange={onValueChange} />
   );
   const { rerender } = render(view('missing', false));
   rerender(view('missing', true));
   expect(screen.queryByRole('tabpanel')).toBeNull();
   rerender(view('second', true));
-  expectSelected('Tweede', 'Tweede inhoud');
+  expectSelected('Second', 'Second content');
   rerender(view('second', false));
   rerender(view('second', true));
-  expectSelected('Tweede', 'Tweede inhoud');
+  expectSelected('Second', 'Second content');
   expect(onValueChange).not.toHaveBeenCalled();
 });

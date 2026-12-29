@@ -18,14 +18,14 @@ async function show(props: Omit<ComponentProps<typeof NavLink>, 'href' | 'childr
     component: () => (
       <>
         <NavLink href="/next" {...props}>
-          Volgende
+          Next
         </NavLink>
         <Outlet />
       </>
     ),
   });
   const index = createRoute({ getParentRoute: () => root, path: '/', component: () => <p>Start</p> });
-  const next = createRoute({ getParentRoute: () => root, path: '/next', component: () => <p>Bestemming</p> });
+  const next = createRoute({ getParentRoute: () => root, path: '/next', component: () => <p>Destination</p> });
   const router = createRouter({
     routeTree: root.addChildren([index, next]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
@@ -34,7 +34,7 @@ async function show(props: Omit<ComponentProps<typeof NavLink>, 'href' | 'childr
     await router.load();
   });
   render(<RouterProvider router={router} />);
-  return { router, link: await screen.findByRole('link', { name: 'Volgende' }) };
+  return { router, link: await screen.findByRole('link', { name: 'Next' }) };
 }
 
 function intercepted(link: HTMLElement, options: MouseEventInit = {}): boolean | undefined {
@@ -55,17 +55,17 @@ function intercepted(link: HTMLElement, options: MouseEventInit = {}): boolean |
 
 test.each([
   { target: '_blank' },
-  { target: 'rapport' },
+  { target: 'report' },
   { target: '_parent' },
   { download: true },
-  { download: 'rapport.csv' },
-])('laat de native linkactie intact: %j', async (props) => {
+  { download: 'report.csv' },
+])('leaves the native link action intact: %j', async (props) => {
   const { router, link } = await show(props);
   expect(intercepted(link)).toBe(false);
   expect(router.state.location.pathname).toBe('/');
 });
 
-test.each([{}, { target: '_self' }])('een gewone link blijft via de router navigeren: %j', async (props) => {
+test.each([{}, { target: '_self' }])('a normal link keeps navigating through the router: %j', async (props) => {
   const { router, link } = await show(props);
   expect(intercepted(link)).toBe(true);
   await waitFor(() => {
@@ -74,7 +74,7 @@ test.each([{}, { target: '_self' }])('een gewone link blijft via de router navig
 });
 
 test.each([{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }])(
-  'een aangepaste klik blijft native: %j',
+  'a modified click stays native: %j',
   async (options) => {
     const { router, link } = await show();
     expect(intercepted(link, options)).toBe(false);
@@ -82,7 +82,7 @@ test.each([{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: t
   },
 );
 
-test('een eigen onClick kan navigatie nog steeds annuleren', async () => {
+test('an own onClick can still cancel navigation', async () => {
   const { router, link } = await show({
     onClick: (event) => {
       event.preventDefault();

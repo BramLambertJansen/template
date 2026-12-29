@@ -21,26 +21,26 @@ function inFrame(children: ReactNode) {
   );
 }
 
-describe('één main binnen een schil', () => {
-  test('web-kit-correctheid/AC-2: NotFound en CenteredCard binnen een frame: precies één main, zonder schermvullende achtergrond', () => {
+describe('one main inside a shell', () => {
+  test('web-kit-correctheid/AC-2: NotFound and CenteredCard inside a frame: exactly one main, without a full-screen background', () => {
     inFrame(
       <>
         <NotFound />
-        <CenteredCard title={accountTexts.account.confirmEmail.title}>inhoud</CenteredCard>
+        <CenteredCard title={accountTexts.account.confirmEmail.title}>content</CenteredCard>
       </>,
     );
 
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    const card = screen.getByText('inhoud').closest('main > div');
+    const card = screen.getByText('content').closest('main > div');
     expect(card?.className).not.toContain('min-h-dvh');
     expect(card?.className).not.toContain('bg-muted');
   });
 
-  test('web-kit-correctheid/AC-2: zonder frame blijven NotFound en CenteredCard een eigen main', () => {
+  test('web-kit-correctheid/AC-2: without a frame NotFound and CenteredCard keep their own main', () => {
     render(<NotFound />);
     expect(screen.getAllByRole('main')).toHaveLength(1);
     cleanup();
-    render(<CenteredCard title="Inloggen">inhoud</CenteredCard>);
+    render(<CenteredCard title="Sign in here">content</CenteredCard>);
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 });

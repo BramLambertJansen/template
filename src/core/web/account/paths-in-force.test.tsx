@@ -103,7 +103,7 @@ function show(address: string) {
     contracts: createAccountContracts(roles),
     paths,
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const queryClient = createQueryClient();
   const root = createRootRouteWithContext<AccountRouterContext>()();
@@ -125,7 +125,7 @@ function show(address: string) {
     routeTree: root.addChildren([login, invitation, page(paths.home, 'start'), page(paths.adminHome, 'beheerstart')]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [address] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={coreErrorTexts}>

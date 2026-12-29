@@ -9,7 +9,7 @@ import { ThemePicker } from './theme-picker.tsx';
 const themes = defineThemes({ strak: { label: 'Strak' }, zacht: { label: 'Zacht' } });
 afterEach(cleanup);
 
-test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht en geeft de keuze door zonder <html> te wijzigen', () => {
+test('app-thema/AC-16: the picker shows Default, Strak and Zacht and passes on the choice without changing <html>', () => {
   const onChange = vi.fn();
   render(<ThemePicker themes={themes} value={null} onChange={onChange} />);
   const select = screen.getByRole('combobox', { name: uiTexts.appTheme });
@@ -24,7 +24,7 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht en geeft de keu
   expect(document.documentElement.hasAttribute('data-app-theme')).toBe(false);
 });
 
-test('app-thema/AC-17: met defineThemes({}) rendert de catalogus geen kiezer', () => {
+test('app-thema/AC-17: with defineThemes({}) the catalog renders no picker', () => {
   const { container } = render(<ThemePicker themes={defineThemes({})} value={null} onChange={vi.fn()} />);
   expect(container.innerHTML).toBe('');
 });

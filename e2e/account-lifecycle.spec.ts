@@ -33,13 +33,13 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen, filters en toegankelijkheid', async ({
+test('account-lifecycle: last sign-in, disabling and restoring separately, filters and accessibility', async ({
   browser,
   page,
 }) => {
   test.slow();
   const admin = await createAccount('admin', { totp: true });
-  const user = await createAccount('user', { name: 'Lifecycle Gebruiker' });
+  const user = await createAccount('user', { name: 'Lifecycle User' });
   const userContext = await browser.newContext({ extraHTTPHeaders: clientIpHeaders() });
   const userPage = await userContext.newPage();
   const csp = collectCspViolations(page);
@@ -54,7 +54,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   const invitedEmail = user.email.replace('user-', 'lifecycle-invited-');
   await page.getByRole('button', { name: copy.accounts.invite, exact: true }).click();
   const invitation = page.getByRole('dialog', { name: copy.inviteDialog.title, exact: true });
-  await invitation.getByLabel(copy.inviteDialog.name, { exact: true }).fill('Lifecycle Uitgenodigd');
+  await invitation.getByLabel(copy.inviteDialog.name, { exact: true }).fill('Lifecycle Invitee');
   await invitation.getByLabel(copy.inviteDialog.email, { exact: true }).fill(invitedEmail);
   await invitation.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await invitation.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
@@ -69,7 +69,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await page.goto(accountPath);
   const row = page.getByRole('row').filter({ hasText: user.email });
   const actions = row.getByRole('button', {
-    name: copy.accounts.rowActions('Lifecycle Gebruiker'),
+    name: copy.accounts.rowActions('Lifecycle User'),
     exact: true,
   });
   const menuItem = (name: string) => page.getByRole('menuitem', { name, exact: true });
@@ -83,7 +83,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await actions.click();
   await menuItem(copy.accounts.deactivate).click();
   const deactivation = page.getByRole('alertdialog', {
-    name: copy.accounts.deactivateDialog.title('Lifecycle Gebruiker'),
+    name: copy.accounts.deactivateDialog.title('Lifecycle User'),
     exact: true,
   });
   await expect(deactivation.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
@@ -91,7 +91,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await axeAtBothWidths(page);
   await deactivation.getByRole('button', { name: copy.accounts.deactivate, exact: true }).click();
   await expect(deactivation).toBeHidden();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.deactivated('Lifecycle Gebruiker'));
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.deactivated('Lifecycle User'));
   await expect(row).toContainText(statuses.gedeactiveerd);
   await expect(row.getByRole('cell').nth(4)).toHaveText(lastLogin);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
@@ -101,7 +101,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await actions.click();
   await menuItem(copy.accounts.block).click();
   const blocking = page.getByRole('alertdialog', {
-    name: copy.accounts.blockDialog.title('Lifecycle Gebruiker'),
+    name: copy.accounts.blockDialog.title('Lifecycle User'),
     exact: true,
   });
   await blocking.getByRole('button', { name: copy.accounts.block, exact: true }).click();
@@ -115,7 +115,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   await page.goto(accountPath);
   await actions.click();
   await menuItem(copy.accounts.activate).click();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.activated('Lifecycle Gebruiker'));
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.activated('Lifecycle User'));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(row).toContainText(statuses.geblokkeerd);
   await expect(row).not.toContainText(statuses.gedeactiveerd);
@@ -124,7 +124,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
 
   await actions.click();
   await menuItem(copy.accounts.unblock).click();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Lifecycle Gebruiker'));
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Lifecycle User'));
   await expect(row).toContainText(statuses.actief);
   await userContext.addCookies(oldCookies);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);

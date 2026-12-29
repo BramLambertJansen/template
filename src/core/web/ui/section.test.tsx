@@ -5,14 +5,14 @@ import { Section } from './section.tsx';
 afterEach(cleanup);
 
 // Every section of the catalogue is named after its title, also with spaces and commas in the title.
-test('een sectie krijgt haar titel als toegankelijke naam', () => {
+test('a section gets its title as accessible name', () => {
   render(
     <>
-      <Section title="Form, Field en Input">
-        <p>Inhoud</p>
+      <Section title="Form, Field and Input">
+        <p>Content</p>
       </Section>
       <Section title="Dialog">
-        <p>Inhoud</p>
+        <p>Content</p>
       </Section>
     </>,
   );
@@ -21,33 +21,33 @@ test('een sectie krijgt haar titel als toegankelijke naam', () => {
     true,
     true,
   ]);
-  expect(screen.getByRole('region', { name: 'Form, Field en Input' })).toBeDefined();
+  expect(screen.getByRole('region', { name: 'Form, Field and Input' })).toBeDefined();
   expect(screen.getByRole('region', { name: 'Dialog' })).toBeDefined();
 });
 
 // Spec designsystem-toolbox: description and framed are optional; without both the section stays as it was.
-test('zonder description en framed staat de kop direct in de sectie en de inhoud zonder vlak', () => {
+test('without description and framed the heading is directly in the section and the content has no surface', () => {
   render(
-    <Section title="Gewoon" id="gewoon">
-      <p>Inhoud</p>
+    <Section title="Regular" id="regular">
+      <p>Content</p>
     </Section>,
   );
-  const region = screen.getByRole('region', { name: 'Gewoon' });
+  const region = screen.getByRole('region', { name: 'Regular' });
   expect(region.firstElementChild?.tagName).toBe('H2');
-  expect(screen.getByText('Inhoud').parentElement).toBe(region);
+  expect(screen.getByText('Content').parentElement).toBe(region);
 });
 
-test('description staat onder de titel en framed zet de inhoud in een eigen vlak', () => {
+test('description is under the title and framed puts the content on its own surface', () => {
   render(
-    <Section title="Voorbeeld" description="Waarvoor je dit gebruikt." framed>
-      <p>Inhoud</p>
+    <Section title="Example" description="What you use this for." framed>
+      <p>Content</p>
     </Section>,
   );
-  const region = screen.getByRole('region', { name: 'Voorbeeld' });
-  const heading = screen.getByRole('heading', { level: 2, name: 'Voorbeeld' });
-  const description = screen.getByText('Waarvoor je dit gebruikt.');
+  const region = screen.getByRole('region', { name: 'Example' });
+  const heading = screen.getByRole('heading', { level: 2, name: 'Example' });
+  const description = screen.getByText('What you use this for.');
   expect(heading.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  const frame = screen.getByText('Inhoud').parentElement;
+  const frame = screen.getByText('Content').parentElement;
   expect(frame).not.toBe(region);
   expect(frame?.parentElement).toBe(region);
 });

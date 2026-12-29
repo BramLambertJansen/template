@@ -106,8 +106,8 @@ async function openRevokeDialog() {
   return dialog;
 }
 
-describe('accounts/AC-15: het menu voor een uitgenodigd account', () => {
-  test('accounts/AC-15: menuknop "Acties voor {naam}" met precies "Opnieuw uitnodigen" en "Uitnodiging intrekken"', async () => {
+describe('accounts/AC-15: the menu for an invited account', () => {
+  test('accounts/AC-15: menu button "Actions for {naam}" with exactly "Invite again" and "Revoke invitation"', async () => {
     show();
     await openMenu();
 
@@ -119,7 +119,7 @@ describe('accounts/AC-15: het menu voor een uitgenodigd account', () => {
     expect(screen.queryByRole('button', { name: accountTexts.accounts.reinvite })).toBeNull();
   });
 
-  test('accounts/AC-15: "Opnieuw uitnodigen" in het menu roept nog steeds reinvite aan', async () => {
+  test('accounts/AC-15: "Invite again" in the menu still calls reinvite', async () => {
     const calls = stubApi(200, null);
     show();
     await openMenu();
@@ -133,8 +133,8 @@ describe('accounts/AC-15: het menu voor een uitgenodigd account', () => {
   });
 });
 
-describe('accounts/AC-15: de bevestigingsdialoog', () => {
-  test('accounts/AC-15: letterlijke teksten, focus op "Annuleren", niets verstuurd tot bevestigen', async () => {
+describe('accounts/AC-15: the confirmation dialog', () => {
+  test('accounts/AC-15: literal texts, focus on "Cancel", nothing sent until confirming', async () => {
     const calls = stubApi(200, null);
     show();
     const dialog = await openRevokeDialog();
@@ -147,7 +147,7 @@ describe('accounts/AC-15: de bevestigingsdialoog', () => {
     expect(calls).toStrictEqual([]);
   });
 
-  test('accounts/AC-15: bevestigen stuurt DELETE /api/accounts/:id/invitation, sluit de dialoog en meldt de intrekking', async () => {
+  test('accounts/AC-15: confirming sends DELETE /api/accounts/:id/invitation, closes the dialog and reports the revocation', async () => {
     const calls = stubApi(200, null);
     const { onRevoked } = show();
     const dialog = await openRevokeDialog();
@@ -166,7 +166,7 @@ describe('accounts/AC-15: de bevestigingsdialoog', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  test('accounts/AC-15: ALREADY_ACTIVE toont de eigen tekst in de dialoog (niet de algemene), de dialoog blijft open', async () => {
+  test('accounts/AC-15: ALREADY_ACTIVE shows its own text in the dialog (not the general one), the dialog stays open', async () => {
     stubApi(409, { code: 'ALREADY_ACTIVE', requestId: 'r1' });
     const { onMessage, onRevoked } = show();
     const dialog = await openRevokeDialog();
@@ -206,16 +206,16 @@ async function revokeAndExpectInvalidated(status: number, body: unknown): Promis
   });
 }
 
-describe('accounts/AC-15 en accounts/AC-19: de lijst wordt ververst (onSettled)', () => {
-  test('accounts/AC-15: na gelukt intrekken is de accountlijst ongeldig verklaard', async () => {
+describe('accounts/AC-15 and accounts/AC-19: the list is refreshed (onSettled)', () => {
+  test('accounts/AC-15: after a successful revoke the account list is invalidated', async () => {
     await revokeAndExpectInvalidated(200, null);
   });
 
-  test('accounts/AC-15: ook na een fout (mogelijk na commit) is de accountlijst ongeldig verklaard', async () => {
+  test('accounts/AC-15: also after an error (possibly after commit) the account list is invalidated', async () => {
     await revokeAndExpectInvalidated(500, { code: 'INTERNAL_ERROR' });
   });
 
-  test('accounts/AC-15: ook na ALREADY_ACTIVE is de accountlijst ongeldig verklaard', async () => {
+  test('accounts/AC-15: also after ALREADY_ACTIVE the account list is invalidated', async () => {
     await revokeAndExpectInvalidated(409, { code: 'ALREADY_ACTIVE' });
   });
 });
@@ -252,8 +252,8 @@ function renderObserved(
   );
 }
 
-describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
-  test('accounts/AC-15: de lijst meldt na de mutatie "actief" (409 ALREADY_ACTIVE): de dialoog blijft open met de eigen tekst', async () => {
+describe('accounts/AC-15: refetch race with a real list observer', () => {
+  test('accounts/AC-15: after the mutation the list reports "actief" (409 ALREADY_ACTIVE): the dialog stays open with its own text', async () => {
     const active: Account = { ...INVITED, status: 'actief' };
     vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
       if (init?.method === 'DELETE') {
@@ -284,7 +284,7 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     expect(screen.queryByRole('alertdialog')?.textContent).not.toContain(errorTexts.ALREADY_ACTIVE);
   });
 
-  test('accounts/AC-15: observer met statusfilter uitgenodigd: de rij verdwijnt na de refetch, de dialoog blijft open met de fout', async () => {
+  test('accounts/AC-15: observer with status filter uitgenodigd: the row disappears after the refetch, the dialog stays open with the error', async () => {
     const search = accountsSearch.web.parse({ status: 'uitgenodigd' });
     vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
       if (init?.method === 'DELETE') {
@@ -313,7 +313,7 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     expect(screen.queryByRole('alertdialog')?.textContent).toContain(accountTexts.accounts.revokeDialog.alreadyActive);
   });
 
-  test('accounts/AC-15: intrekken lukt maar de refetch faalt (rij blijft staan): "Uitnodiging intrekken" opent opnieuw een dialoog', async () => {
+  test('accounts/AC-15: revoking succeeds but the refetch fails (the row stays): "Revoke invitation" opens a dialog again', async () => {
     const search = accountsSearch.web.parse({});
     vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
       if (init?.method === 'DELETE') return Promise.resolve(new Response(JSON.stringify(null), { status: 200 }));

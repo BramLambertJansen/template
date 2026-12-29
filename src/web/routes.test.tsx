@@ -54,8 +54,8 @@ function show(path: string, me: MeResult) {
 const user = { id: 'u1', name: 'Anna de Vries', email: 'anna@example.test', role: 'user' } as const;
 const admin = { ...user, id: 'a1', name: 'Bea Beheer', role: 'admin' } as const;
 
-describe('routes van de app', () => {
-  test('anoniem op /: naar /login, zonder sidebar of topbar (AC-1)', async () => {
+describe('routes of the app', () => {
+  test('anonymous on /: to /login, without sidebar or topbar (AC-1)', async () => {
     const router = show('/', null);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.login.title);
@@ -72,7 +72,7 @@ describe('routes van de app', () => {
     expect(await screen.findByText(copy.login.sessionExpired)).toBeDefined();
   });
 
-  test('user op /: Home, sidebar met alleen Home, profielmenu rechts (AC-2)', async () => {
+  test('user on /: Home, sidebar with only Home, profile menu on the right (AC-2)', async () => {
     show('/', user);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.home.title);
@@ -87,13 +87,13 @@ describe('routes van de app', () => {
     expect(screen.getByRole('button', { name: uiTexts.profileMenuLabel('AV') }).textContent).toBe('AV');
   });
 
-  test('user op /admin: "Je hebt geen toegang tot deze pagina." (AC-7)', async () => {
+  test('user on /admin: "You do not have access to this page." (AC-7)', async () => {
     show('/admin', user);
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.FORBIDDEN);
   });
 
-  test('admin op /admin: Dashboard met de link Accounts, sidebar met Home en Dashboard (AC-3)', async () => {
+  test('admin on /admin: Dashboard with the link Accounts, sidebar with Home and Dashboard (AC-3)', async () => {
     show('/admin', admin);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
@@ -108,7 +108,7 @@ describe('routes van de app', () => {
     ).toStrictEqual([copy.nav.home, copy.nav.dashboard, copy.nav.files]);
   });
 
-  test('files/AC-7: het menu-item "Bestanden" wijst naar /bestanden, voor user en admin, en de pagina heeft de titel "Bestanden"', async () => {
+  test('files/AC-7: the menu item "Files" points to /bestanden, for user and admin, and the page has the title "Files"', async () => {
     for (const me of [user, admin]) {
       show('/bestanden', me);
 
@@ -120,14 +120,14 @@ describe('routes van de app', () => {
     }
   });
 
-  test('files/AC-7: zonder bestanden toont /bestanden de lege staat "Je hebt nog geen bestanden." en de knop "Bestand uploaden"', async () => {
+  test('files/AC-7: without files /bestanden shows the empty state "You have no files yet." and the button "Upload file"', async () => {
     show('/bestanden', user);
 
     expect(await screen.findByText(copy.files.empty)).toBeDefined();
     expect(screen.getByRole('button', { name: copy.files.upload })).toBeDefined();
   });
 
-  test('files/AC-18: anoniem op /bestanden: naar /login met redirect, zonder menu', async () => {
+  test('files/AC-18: anonymous on /bestanden: to /login with redirect, without a menu', async () => {
     const router = show('/bestanden', null);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.login.title);
@@ -136,7 +136,7 @@ describe('routes van de app', () => {
     expect(screen.queryByRole('link', { name: copy.nav.files })).toBeNull();
   });
 
-  test('files/AC-18: een admin zonder MFA-sessie (MFA_REQUIRED) op /bestanden gaat naar inloggen, zoals bij /admin', async () => {
+  test('files/AC-18: an admin without an MFA session (MFA_REQUIRED) on /bestanden goes to sign-in, as with /admin', async () => {
     const router = show('/bestanden', 'mfa-required');
 
     await waitFor(() => {
@@ -145,29 +145,29 @@ describe('routes van de app', () => {
     expect(screen.queryByRole('link', { name: copy.nav.files })).toBeNull();
   });
 
-  test('al ingelogd op /login: door naar de start van de rol', async () => {
+  test('already signed in on /login: on to the start of the role', async () => {
     const router = show(accountPaths.login, admin);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
     expect(router.state.location.pathname).toBe('/admin');
   });
 
-  test('/uitnodiging zonder token: één melding, geen formulier', async () => {
+  test('/uitnodiging without a token: one message, no form', async () => {
     show(accountPaths.invitation, null);
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.INVITATION_INVALID);
     expect(screen.queryByLabelText(copy.invitation.passwordLabel)).toBeNull();
   });
 
-  test('een onbekend pad toont "Pagina niet gevonden"', async () => {
-    show('/bestaat-niet', null);
+  test('an unknown path shows "Page not found"', async () => {
+    show('/does-not-exist', null);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(uiTexts.notFoundTitle);
   });
 });
 
 describe('/design-system (spec design-system)', () => {
-  test('AC-1: anoniem op /design-system: naar /login met redirect naar /design-system', async () => {
+  test('AC-1: anonymous on /design-system: to /login with redirect to /design-system', async () => {
     const router = show('/design-system', null);
 
     await waitFor(() => {
@@ -177,14 +177,14 @@ describe('/design-system (spec design-system)', () => {
     expect(router.state.location.search).toEqual({ redirect: '/design-system' });
   });
 
-  test('AC-2: user op /design-system: "Je hebt geen toegang tot deze pagina."', async () => {
+  test('AC-2: user on /design-system: "You do not have access to this page."', async () => {
     show('/design-system', user);
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.FORBIDDEN);
     expect(screen.queryByRole('heading', { level: 1, name: copy.designSystem.title })).toBeNull();
   });
 
-  test('design-system/AC-4: admin zonder MFA-sessie op /design-system: naar inloggen, zoals bij /admin', async () => {
+  test('design-system/AC-4: admin without an MFA session on /design-system: to sign-in, as with /admin', async () => {
     const router = show('/design-system', 'mfa-required');
 
     await waitFor(() => {
@@ -193,7 +193,7 @@ describe('/design-system (spec design-system)', () => {
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.login.title);
   });
 
-  test('AC-3: admin met MFA op /design-system: kop "Design system" binnen de AppShell, precies één main', async () => {
+  test('AC-3: admin with MFA on /design-system: heading "Design system" inside the AppShell, exactly one main', async () => {
     show('/design-system', admin);
 
     expect(
@@ -205,7 +205,7 @@ describe('/design-system (spec design-system)', () => {
     );
   });
 
-  test('web-kit-correctheid/AC-1: user op /design-system: de foutmelding binnen de schil, precies één main', async () => {
+  test('web-kit-correctheid/AC-1: user on /design-system: the error message inside the shell, exactly one main', async () => {
     show('/design-system', user);
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.FORBIDDEN);
@@ -215,7 +215,7 @@ describe('/design-system (spec design-system)', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
-  test('web-kit-correctheid/AC-1: user op /email-bevestigen: de kaart binnen de schil, precies één main', async () => {
+  test('web-kit-correctheid/AC-1: user on /email-bevestigen: the card inside the shell, exactly one main', async () => {
     show(`${accountPaths.emailConfirm}?token=abc`, user);
 
     await screen.findByRole('heading', { level: 1 });
@@ -225,7 +225,7 @@ describe('/design-system (spec design-system)', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
-  test('design-system/AC-8: admin op het dashboard: link "Design system" naar /design-system, geen sidebar-item', async () => {
+  test('design-system/AC-8: admin on the dashboard: link "Design system" to /design-system, no sidebar item', async () => {
     show('/admin', admin);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.dashboard.title);
@@ -234,7 +234,7 @@ describe('/design-system (spec design-system)', () => {
     expect(within(nav ?? document.body).queryByRole('link', { name: copy.dashboard.designSystem })).toBeNull();
   });
 
-  test('design-system/AC-8: een user ziet nergens een link of sidebar-item "Design system"', async () => {
+  test('design-system/AC-8: a user sees no link or sidebar item "Design system" anywhere', async () => {
     show('/', user);
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(copy.home.title);

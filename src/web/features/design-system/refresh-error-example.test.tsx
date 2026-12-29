@@ -6,7 +6,7 @@ import { RefreshErrorExample } from './refresh-example.tsx';
 
 afterEach(cleanup);
 
-test('de mislukte verversing houdt de inhoud staan met een melding; opnieuw proberen en afronden haalt die weg', async () => {
+test('the failed refresh keeps the content in place with a message; trying again and finishing removes it', async () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RefreshErrorExample />

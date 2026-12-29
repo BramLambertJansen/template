@@ -72,7 +72,7 @@ test('idle-sign-out/AC-31: a form with unsaved text ends on the sign-in screen w
   // The example forms of /design-system are of the kit and have fixed texts.
   const detail = page.getByRole('region', { name: 'View and edit details' });
   await detail.getByRole('button', { name: 'Edit contact details' }).click();
-  await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Half getypt');
+  await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Half typed');
 
   const signedOut = page.waitForResponse((response) => response.url().endsWith('/api/auth/sign-out'));
   await passTheEnd(context);
@@ -157,12 +157,12 @@ test('idle-sign-out/AC-41: an answer to the warning in one tab closes it in the 
   await expect(warningOn(second)).toBeHidden();
 });
 
-test('idle-sign-out/AC-35: after "Ingelogd blijven" the focus and the typed text are back in the field', async ({
+test('idle-sign-out/AC-35: after "Stay signed in" the focus and the typed text are back in the field', async ({
   context,
   page,
 }) => {
   await onAccount(page);
-  await nameOn(page).fill('Half getypt');
+  await nameOn(page).fill('Half typed');
   await toWarning(context);
   const stay = stayOn(page);
   await expect(stay).toBeFocused();
@@ -171,7 +171,7 @@ test('idle-sign-out/AC-35: after "Ingelogd blijven" the focus and the typed text
 
   await expect(warningOn(page)).toBeHidden();
   await expect(nameOn(page)).toBeFocused();
-  await expect(nameOn(page)).toHaveValue('Half getypt');
+  await expect(nameOn(page)).toHaveValue('Half typed');
 });
 
 test('idle-sign-out/AC-36: Tab stays inside the open warning and axe finds no violation at 375 and 1280 px', async ({

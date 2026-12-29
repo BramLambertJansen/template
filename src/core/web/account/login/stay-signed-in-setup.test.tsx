@@ -64,7 +64,7 @@ function showLogin(): void {
     contracts: createAccountContracts(roles),
     paths,
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
     staySignedIn: true,
   });
   const root = createRootRouteWithContext<AccountRouterContext>()();

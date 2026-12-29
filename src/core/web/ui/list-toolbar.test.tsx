@@ -15,18 +15,18 @@ afterEach(() => {
 // Spec lijstpagina, "Reuse and UX": labels, help text, "Filters wissen", focus, 300 ms debounce.
 function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
   return {
-    searchLabel: 'Zoeken',
+    searchLabel: 'Search',
     searchHint: accountTexts.accounts.searchHint,
     query: '',
     onQueryChange: vi.fn(),
     filters: [
       {
         id: 'rol',
-        label: 'Rol',
+        label: 'Role',
         value: '',
         options: [
           { value: '', label: accountTexts.accounts.allRoles },
-          { value: 'admin', label: 'Beheerder' },
+          { value: 'admin', label: 'Administrator' },
         ],
         onChange: vi.fn(),
       },
@@ -41,7 +41,7 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
         onChange: vi.fn(),
       },
     ],
-    sortLabel: 'Sorteren',
+    sortLabel: 'Sort',
     sort: 'nieuwste',
     sortOptions: [
       { value: 'nieuwste', label: accountTexts.accounts.sorts.newest },
@@ -55,13 +55,13 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
 
 function field(label: string): HTMLInputElement {
   const element = screen.getByLabelText(label);
-  if (!(element instanceof HTMLInputElement)) throw new Error(`${label} is geen invoerveld`);
+  if (!(element instanceof HTMLInputElement)) throw new Error(`${label} is not an input field`);
   return element;
 }
 
 function select(label: string): HTMLSelectElement {
   const element = screen.getByLabelText(label);
-  if (!(element instanceof HTMLSelectElement)) throw new Error(`${label} is geen keuzelijst`);
+  if (!(element instanceof HTMLSelectElement)) throw new Error(`${label} is not a select`);
   return element;
 }
 
@@ -76,55 +76,55 @@ function activeFilter(): readonly ListToolbarFilter[] {
   return base.map((filter) => (filter.id === 'rol' ? { ...filter, value: 'admin' } : filter));
 }
 
-describe('ListToolbar: labels en hulptekst', () => {
-  test('zoekveld, filters en sorteren hebben een label; het zoekveld is type=search met de hulptekst', () => {
+describe('ListToolbar: labels and help text', () => {
+  test('search field, filters and sorting have a label; the search field is type=search with the help text', () => {
     render(<ListToolbar {...props()} />);
 
-    const search = screen.getByLabelText('Zoeken');
+    const search = screen.getByLabelText('Search');
     expect(search.getAttribute('type')).toBe('search');
     expect(search.getAttribute('maxlength')).toBe('100');
     expect(screen.getByText(accountTexts.accounts.searchHint)).toBeTruthy();
     expect(search.getAttribute('aria-describedby')).toBe(screen.getByText(accountTexts.accounts.searchHint).id);
-    expect(screen.getByLabelText('Rol')).toBeTruthy();
+    expect(screen.getByLabelText('Role')).toBeTruthy();
     expect(screen.getByLabelText('Status')).toBeTruthy();
-    expect(screen.getByLabelText('Sorteren')).toBeTruthy();
+    expect(screen.getByLabelText('Sort')).toBeTruthy();
   });
 
-  test('zonder hulptekst of filters rendert alleen wat er is', () => {
+  test('without help text or filters it renders only what is there', () => {
     render(<ListToolbar {...props({ searchHint: undefined, filters: [] })} />);
 
     expect(screen.queryByText(accountTexts.accounts.searchHint)).toBeNull();
-    expect(screen.queryByLabelText('Rol')).toBeNull();
-    expect(screen.getByLabelText('Sorteren')).toBeTruthy();
+    expect(screen.queryByLabelText('Role')).toBeNull();
+    expect(screen.getByLabelText('Sort')).toBeTruthy();
   });
 });
 
-describe('ListToolbar: Filters wissen', () => {
-  test('niet zichtbaar zonder q of filter', () => {
+describe('ListToolbar: Clear filters', () => {
+  test('not visible without q or a filter', () => {
     render(<ListToolbar {...props()} />);
 
     expect(screen.queryByRole('button', { name: uiTexts.clearFilters })).toBeNull();
   });
 
-  test('zichtbaar bij een actieve q', () => {
+  test('visible with an active q', () => {
     render(<ListToolbar {...props({ query: 'ada' })} />);
 
     expect(screen.getByRole('button', { name: uiTexts.clearFilters })).toBeTruthy();
   });
 
-  test('zichtbaar bij een actief filter', () => {
+  test('visible with an active filter', () => {
     render(<ListToolbar {...props({ filters: activeFilter() })} />);
 
     expect(screen.getByRole('button', { name: uiTexts.clearFilters })).toBeTruthy();
   });
 
-  test('een andere sortering alleen telt niet als actief filter', () => {
+  test('a different sorting alone does not count as an active filter', () => {
     render(<ListToolbar {...props({ sort: 'naam-az' })} />);
 
     expect(screen.queryByRole('button', { name: uiTexts.clearFilters })).toBeNull();
   });
 
-  test('klikken roept onClear aan, laat de sortering staan en zet de focus op het zoekveld', () => {
+  test('clicking calls onClear, leaves the sorting as it is and moves the focus to the search field', () => {
     const onClear = vi.fn();
     const onSortChange = vi.fn();
     render(<ListToolbar {...props({ query: 'ada', sort: 'naam-az', onClear, onSortChange })} />);
@@ -133,16 +133,16 @@ describe('ListToolbar: Filters wissen', () => {
 
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onSortChange).not.toHaveBeenCalled();
-    expect(select('Sorteren').value).toBe('naam-az');
-    expect(document.activeElement).toBe(screen.getByLabelText('Zoeken'));
+    expect(select('Sort').value).toBe('naam-az');
+    expect(document.activeElement).toBe(screen.getByLabelText('Search'));
   });
 });
 
-describe('ListToolbar: zoeken met debounce', () => {
-  test('onQueryChange komt pas na 300 ms stilte, één keer, met de laatste waarde', async () => {
+describe('ListToolbar: searching with debounce', () => {
+  test('onQueryChange comes only after 300 ms of silence, once, with the last value', async () => {
     const onQueryChange = vi.fn();
     render(<ListToolbar {...props({ onQueryChange })} />);
-    const search = screen.getByLabelText('Zoeken');
+    const search = screen.getByLabelText('Search');
 
     fireEvent.change(search, { target: { value: 'a' } });
     await wait(299);
@@ -157,9 +157,9 @@ describe('ListToolbar: zoeken met debounce', () => {
     expect(onQueryChange).toHaveBeenCalledWith('ad');
   });
 
-  test('typen verplaatst de focus niet', async () => {
+  test('typing does not move the focus', async () => {
     render(<ListToolbar {...props()} />);
-    const search = screen.getByLabelText('Zoeken');
+    const search = screen.getByLabelText('Search');
     search.focus();
 
     fireEvent.change(search, { target: { value: 'ada' } });
@@ -168,61 +168,61 @@ describe('ListToolbar: zoeken met debounce', () => {
     expect(document.activeElement).toBe(search);
   });
 
-  test('het veld toont wat de gebruiker typt, ook voor de debounce afloopt', () => {
+  test('the field shows what the user types, also before the debounce ends', () => {
     render(<ListToolbar {...props()} />);
-    const search = screen.getByLabelText('Zoeken');
+    const search = screen.getByLabelText('Search');
 
     fireEvent.change(search, { target: { value: 'ada' } });
 
-    expect(field('Zoeken').value).toBe('ada');
+    expect(field('Search').value).toBe('ada');
   });
 
-  test('de startwaarde komt uit query', () => {
+  test('the start value comes from query', () => {
     render(<ListToolbar {...props({ query: 'ada' })} />);
 
-    expect(field('Zoeken').value).toBe('ada');
+    expect(field('Search').value).toBe('ada');
   });
 
-  test('na "Filters wissen" met een nieuwe query-prop is het veld leeg', () => {
+  test('after "Clear filters" with a new query prop the field is empty', () => {
     const { rerender } = render(<ListToolbar {...props({ query: 'ada' })} />);
 
     rerender(<ListToolbar {...props({ query: '' })} />);
 
-    expect(field('Zoeken').value).toBe('');
+    expect(field('Search').value).toBe('');
   });
 });
 
-describe('ListToolbar: filters en sorteren', () => {
-  test('een filter meldt zijn nieuwe waarde direct, zonder debounce', () => {
+describe('ListToolbar: filters and sorting', () => {
+  test('a filter reports its new value directly, without debounce', () => {
     const onChange = vi.fn();
     const filters = (props().filters ?? []).map((filter) => (filter.id === 'rol' ? { ...filter, onChange } : filter));
     render(<ListToolbar {...props({ filters })} />);
 
-    fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'admin' } });
+    fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'admin' } });
 
     expect(onChange).toHaveBeenCalledWith('admin');
   });
 
-  test('sorteren meldt de nieuwe sortering direct', () => {
+  test('sorting reports the new sorting directly', () => {
     const onSortChange = vi.fn();
     render(<ListToolbar {...props({ onSortChange })} />);
 
-    fireEvent.change(screen.getByLabelText('Sorteren'), { target: { value: 'naam-az' } });
+    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'naam-az' } });
 
     expect(onSortChange).toHaveBeenCalledWith('naam-az');
   });
 });
 
-describe('ListToolbar: toetsenvolgorde', () => {
-  test('DOM-volgorde van de focusbare elementen: zoekveld, filters, sorteren, wissen', () => {
+describe('ListToolbar: keyboard order', () => {
+  test('DOM order of the focusable elements: search field, filters, sorting, clear', () => {
     render(<ListToolbar {...props({ query: 'ada' })} />);
 
     const focusable = Array.from(document.querySelectorAll('input, select, button'));
     const positions = [
-      screen.getByLabelText('Zoeken'),
-      screen.getByLabelText('Rol'),
+      screen.getByLabelText('Search'),
+      screen.getByLabelText('Role'),
       screen.getByLabelText('Status'),
-      screen.getByLabelText('Sorteren'),
+      screen.getByLabelText('Sort'),
       screen.getByRole('button', { name: uiTexts.clearFilters }),
     ].map((element) => focusable.indexOf(element));
 
@@ -232,33 +232,33 @@ describe('ListToolbar: toetsenvolgorde', () => {
 });
 
 describe('ListToolbar: review PR 1', () => {
-  test('B2: de getrimde terugkoppeling van de parent laat "ada " staan; verder typen klopt', async () => {
+  test('B2: the trimmed feedback from the parent leaves "ada " as it is; typing on is correct', async () => {
     const onQueryChange = vi.fn();
     const { rerender } = render(<ListToolbar {...props({ onQueryChange })} />);
-    fireEvent.change(screen.getByLabelText('Zoeken'), { target: { value: 'ada ' } });
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'ada ' } });
     await wait(300);
     expect(onQueryChange).toHaveBeenCalledWith('ada ');
 
     rerender(<ListToolbar {...props({ onQueryChange, query: 'ada' })} />);
 
-    expect(field('Zoeken').value).toBe('ada ');
-    fireEvent.change(field('Zoeken'), { target: { value: 'ada l' } });
-    expect(field('Zoeken').value).toBe('ada l');
+    expect(field('Search').value).toBe('ada ');
+    fireEvent.change(field('Search'), { target: { value: 'ada l' } });
+    expect(field('Search').value).toBe('ada l');
   });
 
-  test('"Filters wissen" binnen 300 ms annuleert de debounce en leegt het veld', async () => {
+  test('"Clear filters" within 300 ms cancels the debounce and empties the field', async () => {
     const onQueryChange = vi.fn();
     render(<ListToolbar {...props({ onQueryChange })} />);
-    fireEvent.change(screen.getByLabelText('Zoeken'), { target: { value: 'ada' } });
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'ada' } });
 
     fireEvent.click(screen.getByRole('button', { name: uiTexts.clearFilters }));
     await wait(1000);
 
     expect(onQueryChange).not.toHaveBeenCalled();
-    expect(field('Zoeken').value).toBe('');
+    expect(field('Search').value).toBe('');
   });
 
-  test('twee toolbars hebben unieke ids en elk label hoort bij zijn eigen veld', () => {
+  test('two toolbars have unique ids and every label belongs to its own field', () => {
     render(
       <div>
         <ListToolbar {...props()} />
@@ -266,10 +266,10 @@ describe('ListToolbar: review PR 1', () => {
       </div>,
     );
 
-    const fields = screen.getAllByLabelText('Zoeken');
+    const fields = screen.getAllByLabelText('Search');
     expect(fields).toHaveLength(2);
     expect(fields[0]?.id).not.toBe(fields[1]?.id);
-    const labels = Array.from(document.querySelectorAll('label')).filter((label) => label.textContent === 'Zoeken');
+    const labels = Array.from(document.querySelectorAll('label')).filter((label) => label.textContent === 'Search');
     expect(labels.map((label) => label.htmlFor)).toStrictEqual(fields.map((element) => element.id));
     const ids = Array.from(document.querySelectorAll('[id]')).map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);

@@ -46,7 +46,7 @@ describe('format.relative (nl-NL, numeric auto)', () => {
     [-3 * 365 * DAY, '3 jaar geleden'],
   ];
 
-  test.each(table)('relatieve-tijd/AC-1: d = %i s geeft %s', (seconds, text) => {
+  test.each(table)('relatieve-tijd/AC-1: d = %i s gives %s', (seconds, text) => {
     expect(format.relative(at(seconds), NOW)).toBe(text);
   });
 
@@ -65,18 +65,18 @@ describe('format.relative (nl-NL, numeric auto)', () => {
     [31_536_000, 'vorig jaar', 'volgend jaar'],
   ];
 
-  test.each(boundaries)('relatieve-tijd/AC-2: grens %i s in verleden en toekomst', (seconds, past, future) => {
+  test.each(boundaries)('relatieve-tijd/AC-2: boundary %i s in past and future', (seconds, past, future) => {
     expect(format.relative(at(-seconds), NOW)).toBe(past);
     expect(format.relative(at(seconds), NOW)).toBe(future);
   });
 
-  test('relatieve-tijd/AC-3: kapt af richting nul, nooit naar boven afronden', () => {
+  test('relatieve-tijd/AC-3: truncates toward zero, never rounds up', () => {
     expect(format.relative(at(-89 * MINUTE), NOW)).toBe('1 uur geleden');
     expect(format.relative(at(-47 * HOUR), NOW)).toBe('gisteren');
     expect(format.relative(at(-13 * DAY), NOW)).toBe('vorige week');
   });
 
-  test('relatieve-tijd/AC-4: gelijk aan now of een paar seconden ervoor of erna is altijd "nu"', () => {
+  test('relatieve-tijd/AC-4: equal to now or a few seconds before or after it is always "nu"', () => {
     expect(format.relative(NOW.toISOString(), NOW)).toBe('nu');
     expect(format.relative(at(3), NOW)).toBe('nu');
     expect(format.relative(at(-3), NOW)).toBe('nu');
@@ -84,12 +84,12 @@ describe('format.relative (nl-NL, numeric auto)', () => {
     expect(format.relative(at(-0.4), NOW)).toBe('nu');
   });
 
-  test('relatieve-tijd/AC-5: ongeldige iso of now gooit een duidelijke fout', () => {
-    expect(() => format.relative('gisteren', NOW)).toThrow("format: geen geldige ISO-tijd: 'gisteren'");
-    expect(() => format.relative(NOW.toISOString(), new Date('x'))).toThrow('format: geen geldig referentietijdstip');
+  test('relatieve-tijd/AC-5: an invalid iso or now throws a clear error', () => {
+    expect(() => format.relative('yesterday', NOW)).toThrow("format: not a valid ISO time: 'yesterday'");
+    expect(() => format.relative(NOW.toISOString(), new Date('x'))).toThrow('format: not a valid reference time');
   });
 
-  test('relatieve-tijd/AC-6: de uitvoer hangt niet af van de systeemklok', () => {
+  test('relatieve-tijd/AC-6: the output does not depend on the system clock', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2020-01-01T00:00:00Z'));
     const first = format.relative(at(-180), NOW);

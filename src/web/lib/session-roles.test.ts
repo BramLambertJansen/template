@@ -46,8 +46,8 @@ async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown
   }
 }
 
-describe('actorFromMe met een rollenregister', () => {
-  test('rollenregister/AC-6: een beheerrol (admin, eigenaar, toezicht) krijgt mfa, een andere rol password', () => {
+describe('actorFromMe with a role registry', () => {
+  test('rollenregister/AC-6: an admin role (admin, eigenaar, toezicht) gets mfa, another role password', () => {
     expect(['admin', 'eigenaar', 'toezicht', 'planner', 'user'].map((rol) => actorFromMe({ role: rol }))).toStrictEqual(
       [
         { role: 'admin', sessionStrength: 'mfa' },
@@ -60,12 +60,12 @@ describe('actorFromMe met een rollenregister', () => {
   });
 });
 
-describe('homeFor met een rollenregister', () => {
-  test('rollenregister/AC-6: eigenaar (accounts:read) gaat naar /admin', () => {
+describe('homeFor with a role registry', () => {
+  test('rollenregister/AC-6: eigenaar (accounts:read) goes to /admin', () => {
     expect(homeFor(actorFromMe({ role: 'eigenaar' }))).toBe('/admin');
   });
 
-  test('rollenregister/AC-6: toezicht (beheer, zonder accounts:read) en planner gaan naar /', () => {
+  test('rollenregister/AC-6: toezicht (admin role, without accounts:read) and planner go to /', () => {
     expect(['toezicht', 'planner', 'user'].map((rol) => homeFor(actorFromMe({ role: rol })))).toStrictEqual([
       '/',
       '/',
@@ -74,14 +74,14 @@ describe('homeFor met een rollenregister', () => {
   });
 });
 
-describe('guard met een rollenregister', () => {
-  test('rollenregister/AC-6: de guard van /admin (accounts:read) laat eigenaar door', async () => {
+describe('guard with a role registry', () => {
+  test('rollenregister/AC-6: the guard of /admin (accounts:read) lets eigenaar through', async () => {
     serverSays(200, me('eigenaar'));
 
     expect(await outcome('accounts:read')).toBe('ok');
   });
 
-  test('rollenregister/AC-6: toezicht en planner krijgen een ForbiddenError op accounts:read', async () => {
+  test('rollenregister/AC-6: toezicht and planner get a ForbiddenError on accounts:read', async () => {
     serverSays(200, me('toezicht'));
     expect(await outcome('accounts:read')).toBeInstanceOf(ForbiddenError);
 
@@ -89,7 +89,7 @@ describe('guard met een rollenregister', () => {
     expect(await outcome('accounts:read')).toBeInstanceOf(ForbiddenError);
   });
 
-  test('rollenregister/AC-6: toezicht en planner mogen me:read', async () => {
+  test('rollenregister/AC-6: toezicht and planner may use me:read', async () => {
     serverSays(200, me('toezicht'));
     expect(await outcome('me:read')).toBe('ok');
 
@@ -97,7 +97,7 @@ describe('guard met een rollenregister', () => {
     expect(await outcome('me:read')).toBe('ok');
   });
 
-  test('rollenregister/AC-12: een rol die niet in het register staat, kan nergens door (ForbiddenError)', async () => {
+  test('rollenregister/AC-12: a role that is not in the registry gets through nowhere (ForbiddenError)', async () => {
     serverSays(200, me('spook'));
 
     expect(await outcome('me:read')).toBeInstanceOf(ForbiddenError);

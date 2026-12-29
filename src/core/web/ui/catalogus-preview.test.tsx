@@ -8,33 +8,33 @@ import { NotFound, RouteError } from './route-error.tsx';
 
 afterEach(cleanup);
 
-test('schermvoorbeelden houden één main en h1 en behouden de echte documenttitel', () => {
-  document.title = 'Overzichtspagina';
+test('screen examples keep one main and h1 and keep the real document title', () => {
+  document.title = 'Overview page';
   render(
     <main>
-      <h1>Overzichtspagina</h1>
-      <CenteredCard preview title="Inloggen">
-        <p>Voorbeeld</p>
+      <h1>Overview page</h1>
+      <CenteredCard preview title="Preview title">
+        <p>Example</p>
       </CenteredCard>
       <NotFound preview />
-      <PageTitle preview title="Voorbeeldtitel" />
+      <PageTitle preview title="Example title" />
     </main>,
   );
   expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  expect(screen.getByRole('heading', { name: 'Inloggen', level: 3 })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Preview title', level: 3 })).toBeTruthy();
   expect(screen.getByRole('heading', { name: uiTexts.notFoundTitle, level: 3 })).toBeTruthy();
-  expect(document.title).toBe('Overzichtspagina');
+  expect(document.title).toBe('Overview page');
 });
 
-test('de foutpreview gebruikt reset en wijzigt de echte documenttitel niet', async () => {
-  document.title = 'Overzichtspagina';
+test('the error preview uses reset and does not change the real document title', async () => {
+  document.title = 'Overview page';
   let resets = 0;
   function Preview() {
     return (
       <RouteError
         preview
-        error={new Error('Voorbeeld')}
+        error={new Error('Example')}
         reset={() => {
           resets += 1;
         }}
@@ -47,5 +47,5 @@ test('de foutpreview gebruikt reset en wijzigt de echte documenttitel niet', asy
   fireEvent.click(await screen.findByRole('button', { name: uiTexts.retry }));
   expect(resets).toBe(1);
   expect(screen.queryByRole('main')).toBeNull();
-  expect(document.title).toBe('Overzichtspagina');
+  expect(document.title).toBe('Overview page');
 });

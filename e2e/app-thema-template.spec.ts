@@ -162,8 +162,8 @@ function expectBaseline(width: number, variant: Variant, measurement: Measuremen
     const fragment = JSON.stringify({ [String(width)]: { [variant]: measurement } });
     console.log(`APP_THEMA_BASELINE_BEGIN${fragment}APP_THEMA_BASELINE_END`);
     throw new Error(
-      `Opnamemodus: ${path.relative(process.cwd(), BASELINE_FILE)} ontbreekt. De meting (${String(width)} px, ${variant}) ` +
-        'staat in de log tussen APP_THEMA_BASELINE_BEGIN en APP_THEMA_BASELINE_END; voeg de vier delen samen tot dat bestand.',
+      `Recording mode: ${path.relative(process.cwd(), BASELINE_FILE)} is missing. The measurement (${String(width)} px, ${variant}) ` +
+        'is in the log between APP_THEMA_BASELINE_BEGIN and APP_THEMA_BASELINE_END; merge the four parts into that file.',
     );
   }
   expect(measurement).toStrictEqual(pick(pick(baseline, String(width)), variant));
@@ -190,24 +190,24 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const width of [375, 1280]) {
-  test.describe(`app-thema op ${String(width)} px`, () => {
+  test.describe(`app-thema at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('app-thema/AC-1: zonder stijlvariant is de berekende stijl gelijk aan de nulmeting, licht en donker', async ({
+    test('app-thema/AC-1: without a style variant the computed style equals the baseline, light and dark', async ({
       page,
     }) => {
       test.setTimeout(120_000);
       expectBaseline(width, 'standaard', await measure(page, 'standaard'));
     });
 
-    test('app-thema/AC-18: met alleen semantische tokens op :root is de stijl gelijk aan de nulmeting met die variant', async ({
+    test('app-thema/AC-18: with only semantic tokens on :root the style equals the baseline with that variant', async ({
       page,
     }) => {
       test.setTimeout(120_000);
       expectBaseline(width, 'semantisch', await measure(page, 'semantisch'));
     });
 
-    test('app-thema/AC-2: --button-radius geeft elke Button-variant die radius en verandert geen ander component', async ({
+    test('app-thema/AC-2: --button-radius gives every Button variant that radius and changes no other component', async ({
       page,
     }) => {
       test.setTimeout(120_000);
@@ -237,7 +237,7 @@ async function showToast(page: Page): Promise<Locator> {
   return toast;
 }
 
-test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden wisselen mee, meldingen en <html> niet', async ({
+test('app-thema/AC-16: the picker shows Default, Crisp and Soft; the examples switch along, notices and <html> do not', async ({
   page,
 }) => {
   await openCatalogue(page, 'acties');
@@ -268,7 +268,7 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 });
 
-test('app-thema/AC-14: ThemeScope met zacht in een document met strak rekent binnen met zacht en erbuiten met strak', async ({
+test('app-thema/AC-14: ThemeScope with zacht in a document with strak uses zacht inside and strak outside', async ({
   page,
 }) => {
   // The document theme as setAppTheme stores it; applyStoredTheme sets it on load.
@@ -317,10 +317,10 @@ async function expectDefaults(page: Page) {
 }
 
 for (const width of [375, 1280]) {
-  test.describe(`semantische tokens op ${String(width)} px`, () => {
+  test.describe(`semantic tokens at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('semantische-tokens/AC-6: Button 44 px hoog en body 16 px, in licht en donker', async ({ page }) => {
+    test('semantische-tokens/AC-6: Button 44 px high and body 16 px, in light and dark', async ({ page }) => {
       await signIn(page, await createAccount('admin', { totp: true }));
       await openDesignSystem(page, '?vak=acties');
       await expectDefaults(page);

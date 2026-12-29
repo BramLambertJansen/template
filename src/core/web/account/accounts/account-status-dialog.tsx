@@ -74,7 +74,7 @@ export function useStatusHost(): StatusHost {
   const host = useContext(StatusHostContext);
   return {
     ask: (account, action, opener) => {
-      assert(host !== null, 'blokkeren en deactiveren vragen een AccountStatusHost boven de rij');
+      assert(host !== null, 'blocking and deactivating need an AccountStatusHost above the row');
       host.ask(account, action, opener);
     },
     changed: (id, since) => host?.changed(id, since),

@@ -19,10 +19,10 @@ test('The first tab leaves for the sign-in screen when an unfinished admin signs
   await page.goto('/bestanden');
   await page.getByRole('button', { name: copy.files.upload, exact: true }).click();
   const dialog = page.getByRole('dialog', { name: copy.files.uploadDialog.title });
-  const file = { name: 'Geheim.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(2048, 7) };
+  const file = { name: 'Secret.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(2048, 7) };
   await dialog.getByLabel(copy.files.uploadDialog.field).setInputFiles(file);
   await dialog.getByRole('button', { name: copy.files.uploadDialog.submit, exact: true }).click();
-  await expect(page.getByRole('row').filter({ hasText: 'Geheim.pdf' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'Secret.pdf' })).toBeVisible();
 
   // Signing in over the user's session: the login screen redirects a signed-in visitor, so sign out its cookie first.
   const admin = await createAccount('admin');
@@ -40,7 +40,7 @@ test('The first tab leaves for the sign-in screen when an unfinished admin signs
 
   await expect(page.getByRole('button', { name: copy.login.submit })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${accountPaths.login}\\?sessie=verlopen$`));
-  await expect(page.getByText('Geheim.pdf')).toHaveCount(0);
+  await expect(page.getByText('Secret.pdf')).toHaveCount(0);
 });
 
 test('two visible windows, sign-out in the second: the first goes to the sign-in screen by itself, also with unsaved text', async ({
@@ -56,7 +56,7 @@ test('two visible windows, sign-out in the second: the first goes to the sign-in
   await page.goto('/design-system?vak=patronen');
   const detail = page.getByRole('region', { name: 'View and edit details' });
   await detail.getByRole('button', { name: 'Edit contact details' }).click();
-  await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Half getypt');
+  await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Half typed');
   const second = await context.newPage();
   await second.goto('/');
 
@@ -73,17 +73,17 @@ test('two visible windows, another user signs in through the second: the first s
   context,
   page,
 }) => {
-  await signIn(page, await createAccount('user', { name: 'Gert Gebruiker' }));
+  await signIn(page, await createAccount('user', { name: 'Gert Guest' }));
   await page.goto(accountPaths.account);
   const name = page.getByRole('textbox', { name: copy.account.name.label });
-  await expect(name).toHaveValue('Gert Gebruiker');
-  await name.fill('Half getypt');
+  await expect(name).toHaveValue('Gert Guest');
+  await name.fill('Half typed');
 
-  const next = await createAccount('user', { name: 'Noor Nieuw' });
+  const next = await createAccount('user', { name: 'Noor New' });
   const second = await context.newPage();
   await context.clearCookies();
   await signIn(second, next);
 
-  await expect(name).toHaveValue('Noor Nieuw');
+  await expect(name).toHaveValue('Noor New');
   await expect(page.getByRole('button', { name: profileMenu })).toHaveText('NN');
 });

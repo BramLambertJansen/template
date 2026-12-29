@@ -25,10 +25,10 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test.describe('semantische tokens: beweging op 375 px', () => {
+test.describe('semantic tokens: motion at 375 px', () => {
   test.use({ viewport: { width: 375, height: 900 } });
 
-  test('semantische-tokens/AC-16: de open sheet-dialoog duurt 0,2 s', async ({ page }) => {
+  test('semantische-tokens/AC-16: the open sheet dialog takes 0,2 s', async ({ page }) => {
     // playwright.config.ts sets reducedMotion to reduce by default; this test measures without that preference.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const sheet = await openSheet(page);
@@ -36,7 +36,7 @@ test.describe('semantische tokens: beweging op 375 px', () => {
     await scanAxe(page);
   });
 
-  test('semantische-tokens/AC-16: met reducedMotion reduce is de duur ≤ 0,01 ms', async ({ page }) => {
+  test('semantische-tokens/AC-16: with reducedMotion reduce the duration is ≤ 0,01 ms', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const sheet = await openSheet(page);
     await expect(sheet).toHaveCSS('transition-duration', AT_MOST_HUNDREDTH_MS);

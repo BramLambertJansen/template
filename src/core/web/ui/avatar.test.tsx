@@ -5,7 +5,7 @@ import { initials as topbarInitials } from './topbar.tsx';
 
 afterEach(cleanup);
 
-test('ui-weergave-basis/AC-1: zonder src één benoemd img-element met verborgen initialen en geen <img>', () => {
+test('ui-weergave-basis/AC-1: without src one named img element with hidden initials and no <img>', () => {
   for (const src of [undefined, '']) {
     const { container, unmount } = render(<Avatar name="Anna de Vries" src={src} />);
     const avatar = screen.getByRole('img', { name: 'Anna de Vries' });
@@ -18,7 +18,7 @@ test('ui-weergave-basis/AC-1: zonder src één benoemd img-element met verborgen
   }
 });
 
-test('ui-weergave-basis/AC-2: afbeelding, fout naar initialen, nieuwe src opnieuw, zelfde src geen retry', () => {
+test('ui-weergave-basis/AC-2: image, error to initials, a new src again, the same src no retry', () => {
   const { container, rerender } = render(<Avatar name="Anna de Vries" src="/a.svg" />);
   const image = container.querySelector('img');
   expect(image?.getAttribute('src')).toBe('/a.svg');
@@ -35,7 +35,7 @@ test('ui-weergave-basis/AC-2: afbeelding, fout naar initialen, nieuwe src opnieu
   expect(screen.queryByText('AV')).toBeNull();
 });
 
-test('ui-weergave-basis/AC-3: decoratief heeft geen toegankelijke naam, met en zonder afbeelding', () => {
+test('ui-weergave-basis/AC-3: decorative has no accessible name, with and without an image', () => {
   const { container, rerender } = render(<Avatar name="Anna de Vries" src="/a.svg" decorative />);
   expect(container.querySelector('img')?.getAttribute('alt')).toBe('');
   fireEvent.error(container.querySelector('img') ?? document.body);
@@ -50,7 +50,7 @@ test('ui-weergave-basis/AC-3: decoratief heeft geen toegankelijke naam, met en z
   expect(screen.queryByRole('img')).toBeNull();
 });
 
-test('ui-weergave-basis/AC-4: maten, rond, initialen en lege namen', () => {
+test('ui-weergave-basis/AC-4: sizes, round, initials and empty names', () => {
   const sizes = [
     ['sm', 'size-6'],
     ['md', 'size-9'],
@@ -82,6 +82,6 @@ test('ui-weergave-basis/AC-4: maten, rond, initialen en lege namen', () => {
   }
 });
 
-test('ui-weergave-basis/AC-5: topbar her-exporteert dezelfde initials()', () => {
+test('ui-weergave-basis/AC-5: topbar re-exports the same initials()', () => {
   expect(topbarInitials).toBe(initials);
 });

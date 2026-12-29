@@ -8,7 +8,7 @@ import { DownloadJsonButton } from './download-json-button.tsx';
 // Spec privacy, part B (OV-3, privacy/AC-10 in the browser via e2e/me-export.spec.ts): the button fetches only on a
 // click, downloads one JSON blob under the given name, shows busy, done (status) and an error (alert) with the text of
 // the code.
-const LABELS = { label: accountTexts.account.export.download, busyLabel: uiTexts.busy, doneLabel: 'Klaar.' };
+const LABELS = { label: accountTexts.account.export.download, busyLabel: uiTexts.busy, doneLabel: 'Done.' };
 
 let blobs: Blob[] = [];
 let names: string[] = [];
@@ -35,7 +35,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test('laadt pas bij een klik en downloadt de data als JSON onder de naam, met een klaarstatus', async () => {
+test('loads only on a click and downloads the data as JSON under the name, with a done status', async () => {
   const load = vi.fn(() => Promise.resolve({ naam: 'Anna' }));
   render(<DownloadJsonButton load={load} filename="mijn-gegevens-2026-12-01.json" {...LABELS} />);
   expect(load).not.toHaveBeenCalled();
@@ -55,7 +55,7 @@ test('laadt pas bij een klik en downloadt de data als JSON onder de naam, met ee
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-test('zonder .json krijgt de naam de extensie erbij', async () => {
+test('without .json the name gets the extension added', async () => {
   render(<DownloadJsonButton load={() => Promise.resolve([])} filename="export" {...LABELS} />);
 
   await act(async () => {
@@ -66,7 +66,7 @@ test('zonder .json krijgt de naam de extensie erbij', async () => {
   expect(names).toStrictEqual(['export.json']);
 });
 
-test('tijdens het laden is de knop bezig met de bezigtekst', async () => {
+test('while loading the button is busy with the busy text', async () => {
   let resolve: (value: unknown) => void = () => undefined;
   const load = () =>
     new Promise<unknown>((done) => {
@@ -87,8 +87,8 @@ test('tijdens het laden is de knop bezig met de bezigtekst', async () => {
   expect(screen.getByRole('button', { name: LABELS.label }).getAttribute('aria-busy')).not.toBe('true');
 });
 
-test('een fout geeft de tekst van de foutcode als alert, geen download en geen klaarstatus', async () => {
-  const load = () => Promise.reject(Object.assign(new Error('geheim'), { code: 'RATE_LIMITED' }));
+test('an error gives the text of the error code as an alert, no download and no done status', async () => {
+  const load = () => Promise.reject(Object.assign(new Error('secret'), { code: 'RATE_LIMITED' }));
   render(<DownloadJsonButton load={load} filename="x.json" {...LABELS} />);
 
   await act(async () => {

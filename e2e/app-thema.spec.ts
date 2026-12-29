@@ -46,10 +46,10 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const width of [375, 1280]) {
-  test.describe(`app-thema op ${String(width)} px`, () => {
+  test.describe(`app-thema at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('app-thema/AC-2: --control-radius geeft Input, Select, Textarea, Combobox, DateInput en PasswordInput dezelfde radius', async ({
+    test('app-thema/AC-2: --control-radius gives Input, Select, Textarea, Combobox, DateInput and PasswordInput the same radius', async ({
       page,
     }) => {
       await serveVariants(page);
@@ -62,7 +62,7 @@ for (const width of [375, 1280]) {
       expect(Object.values(radii).flat()).toStrictEqual(Object.values(radii).map(() => '14px'));
     });
 
-    test('app-thema/AC-5b: met --density-control 2rem en --density-focus-ring 1px is Button 44 px hoog en de focusring 2 px', async ({
+    test('app-thema/AC-5b: with --density-control 2rem and --density-focus-ring 1px Button is 44 px high and the focus ring 2 px', async ({
       page,
     }) => {
       await serveVariants(page);

@@ -13,107 +13,110 @@ function activate(link: HTMLElement, activation: string) {
 }
 
 describe('Button disabled asChild', () => {
-  test.each(['click', 'auxclick', 'Enter', ' '])('disabled weigert %s vóór parent- en kindhandlers', (activation) => {
-    const parentCapture = vi.fn();
-    const parentAction = vi.fn();
-    const childCapture = vi.fn();
-    const childAction = vi.fn();
-    render(
-      <Button
-        asChild
-        disabled
-        onClick={parentAction}
-        onClickCapture={parentCapture}
-        onKeyDown={parentAction}
-        onKeyDownCapture={parentCapture}
-        onAuxClick={parentAction}
-        onAuxClickCapture={parentCapture}
-      >
-        <a
-          href="#accounts"
-          onClick={childAction}
-          onClickCapture={childCapture}
-          onKeyDown={childAction}
-          onKeyDownCapture={childCapture}
-          onAuxClick={childAction}
-          onAuxClickCapture={childCapture}
+  test.each(['click', 'auxclick', 'Enter', ' '])(
+    'disabled refuses %s before parent and child handlers',
+    (activation) => {
+      const parentCapture = vi.fn();
+      const parentAction = vi.fn();
+      const childCapture = vi.fn();
+      const childAction = vi.fn();
+      render(
+        <Button
+          asChild
+          disabled
+          onClick={parentAction}
+          onClickCapture={parentCapture}
+          onKeyDown={parentAction}
+          onKeyDownCapture={parentCapture}
+          onAuxClick={parentAction}
+          onAuxClickCapture={parentCapture}
         >
-          Accounts
-        </a>
-      </Button>,
-    );
-    const link = screen.getByRole('link', { name: 'Accounts' });
-    const allowed = activate(link, activation);
+          <a
+            href="#accounts"
+            onClick={childAction}
+            onClickCapture={childCapture}
+            onKeyDown={childAction}
+            onKeyDownCapture={childCapture}
+            onAuxClick={childAction}
+            onAuxClickCapture={childCapture}
+          >
+            Accounts
+          </a>
+        </Button>,
+      );
+      const link = screen.getByRole('link', { name: 'Accounts' });
+      const allowed = activate(link, activation);
 
-    expect.soft(allowed).toBe(false);
-    expect.soft(parentCapture).not.toHaveBeenCalled();
-    expect.soft(parentAction).not.toHaveBeenCalled();
-    expect.soft(childCapture).not.toHaveBeenCalled();
-    expect.soft(childAction).not.toHaveBeenCalled();
-  });
+      expect.soft(allowed).toBe(false);
+      expect.soft(parentCapture).not.toHaveBeenCalled();
+      expect.soft(parentAction).not.toHaveBeenCalled();
+      expect.soft(childCapture).not.toHaveBeenCalled();
+      expect.soft(childAction).not.toHaveBeenCalled();
+    },
+  );
 
-  test('disabled is toegankelijk herkenbaar, ook als het kind aria-disabled=false meegeeft', () => {
+  test('disabled is accessibly recognizable, also when the child passes aria-disabled=false', () => {
     render(
       <Button asChild disabled>
-        <a href="#accounts" aria-disabled={false} aria-label="Accounts beheren">
+        <a href="#accounts" aria-disabled={false} aria-label="Manage accounts">
           Accounts
         </a>
       </Button>,
     );
-    const link = screen.getByRole('link', { name: 'Accounts beheren' });
+    const link = screen.getByRole('link', { name: 'Manage accounts' });
 
     expect(link.getAttribute('aria-disabled')).toBe('true');
     expect(link.getAttribute('href')).toBe('#accounts');
     expect(link.textContent).toBe('Accounts');
   });
 
-  test.each(['disabled', 'busy'])('%s bewaart de naam op Button bij een pictogramlink', (state) => {
+  test.each(['disabled', 'busy'])('%s keeps the name on Button for an icon link', (state) => {
     render(
-      <Button asChild disabled={state === 'disabled'} busy={state === 'busy'} aria-label="Accounts beheren">
+      <Button asChild disabled={state === 'disabled'} busy={state === 'busy'} aria-label="Manage accounts">
         <a href="#accounts">
-          <span aria-hidden>icoon</span>
+          <span aria-hidden>icon</span>
         </a>
       </Button>,
     );
 
-    const link = screen.getByRole('link', { name: 'Accounts beheren' });
+    const link = screen.getByRole('link', { name: 'Manage accounts' });
     expect(link.getAttribute('href')).toBe('#accounts');
     expect(link.getAttribute('aria-disabled')).toBe('true');
     expect(fireEvent.click(link)).toBe(false);
   });
 
-  test.each(['disabled', 'busy'])('%s bewaart de gewone voorrang van de kindnaam op de Button-naam', (state) => {
+  test.each(['disabled', 'busy'])('%s keeps the normal precedence of the child name over the Button name', (state) => {
     render(
-      <Button asChild disabled={state === 'disabled'} busy={state === 'busy'} aria-label="Accounts beheren">
-        <a href="#accounts" aria-label="Account openen">
-          <span aria-hidden>icoon</span>
+      <Button asChild disabled={state === 'disabled'} busy={state === 'busy'} aria-label="Manage accounts">
+        <a href="#accounts" aria-label="Open account">
+          <span aria-hidden>icon</span>
         </a>
       </Button>,
     );
 
-    const link = screen.getByRole('link', { name: 'Account openen' });
+    const link = screen.getByRole('link', { name: 'Open account' });
     expect(link.getAttribute('href')).toBe('#accounts');
     expect(link.getAttribute('aria-disabled')).toBe('true');
     expect(fireEvent.click(link)).toBe(false);
   });
 
-  test('expliciet busyLabel gaat vóór de naam op Button en kind', () => {
+  test('an explicit busyLabel goes before the name on Button and child', () => {
     render(
-      <Button asChild disabled busy busyLabel="Bezig…" aria-label="Accounts beheren">
-        <a href="#accounts" aria-label="Account openen">
-          <span aria-hidden>icoon</span>
+      <Button asChild disabled busy busyLabel="Busy…" aria-label="Manage accounts">
+        <a href="#accounts" aria-label="Open account">
+          <span aria-hidden>icon</span>
         </a>
       </Button>,
     );
 
-    const link = screen.getByRole('link', { name: 'Bezig…' });
-    expect(link.textContent).toBe('Bezig…');
+    const link = screen.getByRole('link', { name: 'Busy…' });
+    expect(link.textContent).toBe('Busy…');
     expect(link.getAttribute('href')).toBe('#accounts');
     expect(link.getAttribute('aria-busy')).toBe('true');
     expect(fireEvent.click(link)).toBe(false);
   });
 
-  test('disabled bewaart een op Button aangeleverde aria-busy-toestand', () => {
+  test('disabled keeps an aria-busy state supplied on Button', () => {
     render(
       <Button asChild disabled aria-busy>
         <a href="#accounts">Accounts</a>
@@ -126,7 +129,7 @@ describe('Button disabled asChild', () => {
     expect(link.textContent).toBe('Accounts');
   });
 
-  test('disabled bewaart de gewone voorrang van aria-busy op het kind', () => {
+  test('disabled keeps the normal precedence of aria-busy on the child', () => {
     render(
       <Button asChild disabled aria-busy>
         <a href="#accounts" aria-busy={false}>
@@ -141,7 +144,7 @@ describe('Button disabled asChild', () => {
     expect(link.textContent).toBe('Accounts');
   });
 
-  test('na disabled werken parent- en kindhandlers weer met behoud van link en label', () => {
+  test('after disabled, parent and child handlers work again, keeping link and label', () => {
     const parentCapture = vi.fn();
     const parentAction = vi.fn();
     const childCapture = vi.fn();
@@ -149,7 +152,7 @@ describe('Button disabled asChild', () => {
     const content = (
       <a
         href="#accounts"
-        aria-label="Accounts beheren"
+        aria-label="Manage accounts"
         onClick={childAction}
         onClickCapture={childCapture}
         onKeyDown={childAction}
@@ -165,7 +168,7 @@ describe('Button disabled asChild', () => {
         {content}
       </Button>,
     );
-    const link = screen.getByRole('link', { name: 'Accounts beheren' });
+    const link = screen.getByRole('link', { name: 'Manage accounts' });
     view.rerender(
       <Button
         asChild
@@ -181,7 +184,7 @@ describe('Button disabled asChild', () => {
       </Button>,
     );
 
-    expect(screen.getByRole('link', { name: 'Accounts beheren' })).toBe(link);
+    expect(screen.getByRole('link', { name: 'Manage accounts' })).toBe(link);
     expect(link.getAttribute('href')).toBe('#accounts');
     expect(link.textContent).toBe('Accounts');
     expect(link.getAttribute('type')).toBeNull();
@@ -196,7 +199,7 @@ describe('Button disabled asChild', () => {
     expect(childAction).toHaveBeenCalledTimes(4);
   });
 
-  test('busy asChild weigert de middelste muisknop vóór parent- en kindhandlers', () => {
+  test('busy asChild refuses the middle mouse button before parent and child handlers', () => {
     const parentCapture = vi.fn();
     const parentAction = vi.fn();
     const childCapture = vi.fn();
@@ -217,26 +220,26 @@ describe('Button disabled asChild', () => {
     expect.soft(childAction).not.toHaveBeenCalled();
   });
 
-  test('busy blijft blokkeren nadat disabled is opgeheven en herstelt daarna de oorspronkelijke naam', () => {
+  test('busy keeps blocking after disabled is lifted and then restores the original name', () => {
     const action = vi.fn();
     const content = (
-      <a href="#accounts" onClick={action} aria-label="Accounts beheren">
+      <a href="#accounts" onClick={action} aria-label="Manage accounts">
         Accounts
       </a>
     );
     const view = render(
-      <Button asChild disabled busy busyLabel="Bezig…">
+      <Button asChild disabled busy busyLabel="Busy…">
         {content}
       </Button>,
     );
-    const link = screen.getByRole('link', { name: 'Bezig…' });
+    const link = screen.getByRole('link', { name: 'Busy…' });
     view.rerender(
-      <Button asChild disabled={false} busy busyLabel="Bezig…">
+      <Button asChild disabled={false} busy busyLabel="Busy…">
         {content}
       </Button>,
     );
 
-    expect(screen.getByRole('link', { name: 'Bezig…' })).toBe(link);
+    expect(screen.getByRole('link', { name: 'Busy…' })).toBe(link);
     expect(link.getAttribute('aria-disabled')).toBe('true');
     expect(link.getAttribute('aria-busy')).toBe('true');
     expect(fireEvent.click(link)).toBe(false);
@@ -244,7 +247,7 @@ describe('Button disabled asChild', () => {
     expect(fireEvent.keyDown(link, { key: ' ' })).toBe(false);
     expect(action).not.toHaveBeenCalled();
     view.rerender(<Button asChild>{content}</Button>);
-    expect(screen.getByRole('link', { name: 'Accounts beheren' })).toBe(link);
+    expect(screen.getByRole('link', { name: 'Manage accounts' })).toBe(link);
     expect(link.textContent).toBe('Accounts');
     expect(link.getAttribute('href')).toBe('#accounts');
     expect(link.getAttribute('aria-disabled')).not.toBe('true');

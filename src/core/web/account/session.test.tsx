@@ -39,7 +39,7 @@ function changed(login = '/aanmelden') {
     contracts: createAccountContracts(roles),
     paths: defineAccountPaths({ login, home: '/start', adminHome: '/beheer' }),
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
 }
 
@@ -153,7 +153,7 @@ describe('paths in force in the session', () => {
     const login = createRoute({
       getParentRoute: () => root,
       path: '/aanmelden',
-      component: () => <p>aanmeldscherm</p>,
+      component: () => <p>login screen</p>,
     });
     const router = createRouter({
       routeTree: root.addChildren([start, login]),

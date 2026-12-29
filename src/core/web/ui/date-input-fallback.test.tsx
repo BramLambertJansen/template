@@ -10,23 +10,23 @@ afterEach(() => {
   else Object.defineProperty(HTMLInputElement.prototype, 'showPicker', original);
 });
 
-test('datumkiezer-fallback/AC-1: zonder showPicker blijft de native kalender beschikbaar zonder loze knop', () => {
+test('datumkiezer-fallback/AC-1: without showPicker the native calendar stays available without a dead button', () => {
   Object.defineProperty(HTMLInputElement.prototype, 'showPicker', { configurable: true, value: undefined });
-  render(<DateInput aria-label="Datum" />);
+  render(<DateInput aria-label="Date" />);
   expect(screen.queryByRole('button', { name: uiTexts.openCalendar })).toBeNull();
-  expect(screen.getByLabelText('Datum').className).not.toContain('calendar-picker-indicator');
+  expect(screen.getByLabelText('Date').className).not.toContain('calendar-picker-indicator');
 });
 
-test('datumkiezer-fallback/AC-2: geweigerde showPicker herstelt native bediening en behoudt waarde en focus', () => {
+test('datumkiezer-fallback/AC-2: a refused showPicker restores native controls and keeps value and focus', () => {
   const showPicker = vi.fn(() => {
     throw new DOMException('unsupported', 'NotSupportedError');
   });
   Object.defineProperty(HTMLInputElement.prototype, 'showPicker', { configurable: true, value: showPicker });
-  render(<DateInput aria-label="Datum" defaultValue="2026-10-20" />);
+  render(<DateInput aria-label="Date" defaultValue="2026-10-20" />);
   fireEvent.click(screen.getByRole('button', { name: uiTexts.openCalendar }));
   expect(showPicker).toHaveBeenCalledOnce();
   expect(screen.queryByRole('button', { name: uiTexts.openCalendar })).toBeNull();
-  const input = screen.getByLabelText('Datum');
+  const input = screen.getByLabelText('Date');
   expect(input.className).not.toContain('calendar-picker-indicator');
   expect(input.getAttribute('value')).toBe('2026-10-20');
   expect(document.activeElement).toBe(input);

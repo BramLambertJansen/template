@@ -83,40 +83,43 @@ function intercepted(link: HTMLElement, options: MouseEventInit = {}): boolean |
 }
 
 describe('TextLink', () => {
-  test('text-link/AC-1: precies één link met de toegankelijke naam en href', async () => {
+  test('text-link/AC-1: exactly one link with the accessible name and href', async () => {
     const { link } = await show();
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(link.getAttribute('href')).toBe('/account');
   });
 
-  test.each([{}, { target: '_self' }])('text-link/AC-2: een gewone klik navigeert via de router: %j', async (props) => {
-    const { router, link } = await show(props);
-    expect(intercepted(link)).toBe(true);
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/account');
-    });
-  });
+  test.each([{}, { target: '_self' }])(
+    'text-link/AC-2: a normal click navigates through the router: %j',
+    async (props) => {
+      const { router, link } = await show(props);
+      expect(intercepted(link)).toBe(true);
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe('/account');
+      });
+    },
+  );
 
   // Negative table in the shape of expectNegativeTable (lesson #401): first prove that the base holds, then change
   // exactly one condition per row. test/support/negative-table.ts uses node:util and does not fit in the web tsconfig.
-  test('text-link/AC-2: een gewijzigde klik, eigen target of download blijft native', () => {
+  test('text-link/AC-2: a modified click, own target or download stays native', () => {
     const base: NativeCase = { target: '', download: false, click: {} };
     expect(routerTakesClick(base)).toBe(true);
     const cases: readonly (readonly [string, NativeCase])[] = [
       ['target _blank', { ...base, target: '_blank' }],
-      ['benoemd target', { ...base, target: 'rapport' }],
+      ['named target', { ...base, target: 'report' }],
       ['download', { ...base, download: true }],
       ['Ctrl', { ...base, click: { ctrlKey: true } }],
       ['Cmd', { ...base, click: { metaKey: true } }],
       ['Shift', { ...base, click: { shiftKey: true } }],
       ['Alt', { ...base, click: { altKey: true } }],
-      ['middelste muisknop', { ...base, click: { button: 1 } }],
+      ['middle mouse button', { ...base, click: { button: 1 } }],
     ];
     const takenByRouter = cases.filter(([, input]) => routerTakesClick(input)).map(([name]) => name);
     expect(takenByRouter).toStrictEqual([]);
   });
 
-  test('text-link/AC-2: de eigen onClick draait eerst en kan navigatie annuleren', async () => {
+  test('text-link/AC-2: the own onClick runs first and can cancel navigation', async () => {
     const calls: string[] = [];
     const { router, link } = await show({
       onClick: (event) => {
@@ -129,7 +132,7 @@ describe('TextLink', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
-  test('text-link/AC-3: onderstreept, focusring, 44 px aanraakdoel en geen uitrekken', async () => {
+  test('text-link/AC-3: underlined, focus ring, 44 px touch target and no stretching', async () => {
     const { link } = await show({ className: 'mt-2' });
     const classes = textLinkClasses.split(' ');
     for (const name of [

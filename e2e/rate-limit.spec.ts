@@ -16,7 +16,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('AC-6: na 10 keer "Opnieuw uitnodigen" geeft de 11e de melding, en er staan hooguit 10 mails in Mailpit (outbox)', async ({
+test('AC-6: after 10 times "Invite again" the 11th gives the notice, and there are at most 10 mails in Mailpit (outbox)', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -29,7 +29,7 @@ test('AC-6: na 10 keer "Opnieuw uitnodigen" geeft de 11e de melding, en er staan
   const actions = page
     .getByRole('row')
     .filter({ hasText: invited.email })
-    .getByRole('button', { name: copy.accounts.rowActions('Nog Niet Actief'), exact: true });
+    .getByRole('button', { name: copy.accounts.rowActions('Not Yet Active'), exact: true });
 
   const statuses: number[] = [];
   for (let i = 0; i <= DUUR; i += 1) {

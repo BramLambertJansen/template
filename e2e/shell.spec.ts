@@ -23,7 +23,7 @@ async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
   await page.getByRole('button', { name: copy.totp.submit }).click();
 }
 
-test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
+test('title per screen, skip link and focus after navigating', async ({ page }) => {
   await page.goto(accountPaths.login);
   await expect(page).toHaveTitle(titleOf(copy.login.title));
 
@@ -66,7 +66,7 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
 
 // Spec release-versie, addendum: version (and build if the server gives one) in the shell footer, equal to
 // GET /api/health.
-test('release-versie/AC-13: de voet toont de versie uit /api/health en axe vindt niets', async ({ page }) => {
+test('release-versie/AC-13: the footer shows the version from /api/health and axe finds nothing', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   await page.goto(accountPaths.login);
   await signInAsAdmin(page, admin);

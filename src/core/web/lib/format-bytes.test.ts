@@ -11,7 +11,7 @@ describe('format.bytes (nl-NL)', () => {
     [10_485_760, '10 MB'],
     [1_572_864, '1,5 MB'],
     [900, '900 B'],
-  ])('de voorbeelden uit de spec: %i is "%s"', (value, expected) => {
+  ])('the examples from the spec: %i is "%s"', (value, expected) => {
     expect(format.bytes(value)).toBe(expected);
   });
 
@@ -26,22 +26,22 @@ describe('format.bytes (nl-NL)', () => {
     [1_073_741_824, '1 GB'],
     [5_368_709_120, '5 GB'],
     [2_684_354_560, '2,5 GB'],
-  ])('veelvouden van 1024 en de eenheden B, KB, MB en GB: %i is "%s"', (value, expected) => {
+  ])('multiples of 1024 and the units B, KB, MB and GB: %i is "%s"', (value, expected) => {
     expect(format.bytes(value)).toBe(expected);
   });
 
-  test('een kilo is 1024, niet 1000: 1000 bytes blijft in B en 1024 is 1 KB', () => {
+  test('a kilo is 1024, not 1000: 1000 bytes stays in B and 1024 is 1 KB', () => {
     expect(format.bytes(1000)).toMatch(/ B$/);
     expect(format.bytes(1024)).toBe('1 KB');
   });
 
-  test('hooguit één decimaal, afgerond: 1,074 MB is "1,1 MB", 1,04 MB is "1 MB"', () => {
+  test('at most one decimal, rounded: 1,074 MB is "1,1 MB", 1,04 MB is "1 MB"', () => {
     expect(format.bytes(1_126_400)).toBe('1,1 MB');
     expect(format.bytes(1_090_519)).toBe('1 MB');
   });
 
   test.each([1, 700, 1500, 3000, 123_456, 1_090_519, 5_000_000, 77_777_777, 3_000_000_000])(
-    'het patroon voor %i: een getal met hooguit één decimaal achter een komma, een spatie, een eenheid, nooit ",0"',
+    'the pattern for %i: a number with at most one decimal after a comma, a space, a unit, never ",0"',
     (value) => {
       const text = format.bytes(value);
 
