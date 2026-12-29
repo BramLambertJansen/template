@@ -5,7 +5,7 @@
 // then lists the places that read an old name or value as text. Exit 0 done, 1 refused, 2 usage error.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { analyzeRename, applyEdits, formatted, judgeRename, pairsOf } from './invariance-rename.mjs';
+import { analyzeRename, applyEdits, formatted, judgeRename, runOf } from './invariance-rename.mjs';
 import { places } from './rename-places.mjs';
 import { declarationsOf, loadProjects, locationsOf, readable, replacement } from './rename-project.mjs';
 
@@ -61,10 +61,10 @@ async function editedFiles(root, locations) {
 /** What A5 says about the edits of all files together. @param {readonly Edited[]} edited */
 async function refusals(edited) {
   const analyses = edited.map(({ file, before, after }) => analyzeRename(before, after, file));
-  const pairs = pairsOf(analyses);
+  const run = runOf(analyses);
   const lines = [];
   for (const analysis of analyses)
-    lines.push(...(await judgeRename(analysis, pairs)).map((difference) => `${analysis.file}: ${difference}`));
+    lines.push(...(await judgeRename(analysis, run)).map((difference) => `${analysis.file}: ${difference}`));
   return lines;
 }
 

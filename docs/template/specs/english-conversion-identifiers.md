@@ -130,8 +130,9 @@ Rules of part A:
    - **Properties** (key, access, destructuring key, JSX attribute), which are often declared in another file: within one
      file an old name gets one new name, and two old names never get the same new name. An old name may also stay in
      places, because another type can have it. So a swap (`{ van, tot }` to `{ from, to }` with `x.van` to `x.to`) is red.
-   - A property or an imported name never takes a name that the same file renames away (`a` to `b` while `b` changes too):
-     two names of another file that trade places would pass typecheck. A real chain goes in two commits.
+   - A property, import or export never takes a name that the same run renames away as one of those (`a` to `b` while `b`
+     changes too), in this file or another: two names that trade places would pass typecheck, also in a file that did not
+     change. A real chain goes in two runs.
    - **Across files**, in `check:invariance` for each run of `rename` commits: TypeScript reads the code before and after
      the run. Each changed import, export and property that it can resolve must lead to the same declaration before and
      after; a key of an object, a JSX attribute and a destructuring key count for the property of the type they fill or
@@ -182,7 +183,7 @@ Visible text:
 - `rename: line <n>: "<new>" does not point to the declaration of "<old>"`
 - `rename: line <n>: property "<old>" becomes both "<new>" and "<other>"`
 - `rename: line <n>: properties "<old>" and "<other>" both become "<new>"`
-- `rename: line <n>: "<old>" takes the name "<new>", which this file renames away`
+- `rename: line <n>: "<old>" takes the name "<new>", which this run renames away`
 - `rename: line <n>: comment changed beyond a renamed name: "<old>" -> "<new>"`
 - `rename: line <n>: "<new>" means <file>:<line>, "<old>" meant <file>:<line>`
 - `rename: line <n>: "<old>" -> "<new>" has no declaration that TypeScript knows`
@@ -226,7 +227,8 @@ Part A
   red; the same new name in two separate functions is green. Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-37** — Given a `rename` commit, when `{ van, tot }` becomes `{ from, to }` and one
   access `x.van` becomes `x.to`, or when two old property names become one new name in a file, or when two imported names or two properties of a type from
-  another file trade places everywhere in a file, then A5 is red. Test:
+  another file trade places everywhere in a file, or when two exports trade places while their importer does not change,
+  then A5 is red. Test: `test/scripts/invariance-rename-program.test.ts` (the exports) and
   `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-40** — Given a repository with typed modules and a run of `rename` commits, when an
   import or a property (access, object key, destructuring key) goes to another existing name of the same type, when an

@@ -21,7 +21,7 @@ import {
   tokenCompare,
 } from './invariance-checks.mjs';
 import { proveAcross } from './invariance-program.mjs';
-import { analyzeRename, judgeRename, nameList, pairsOf } from './invariance-rename.mjs';
+import { analyzeRename, judgeRename, nameList, runOf } from './invariance-rename.mjs';
 import { scriptNames, stringsCompare } from './invariance-strings.mjs';
 import { readRenameMap } from './rename-map.mjs';
 
@@ -217,13 +217,13 @@ async function runReport(shas, { kind, entries, scripts }, report) {
       return analyzeRename(before, after, change.to);
     });
   // A comment may follow a name that any file of the run renames.
-  const pairs = pairsOf(renamed);
+  const names = runOf(renamed);
   const root = git(['rev-parse', '--show-toplevel']).out.trim();
   const across = renamed.length === 0 ? null : proveAcross({ root, from: run.from, to }, renamed);
   for (const change of changed) {
     report.lines.push(...fileLines(run, change, report.notes));
     const analysis = renamed.find((item) => item.file === change.to);
-    const differences = analysis === undefined ? [] : await judgeRename(analysis, pairs);
+    const differences = analysis === undefined ? [] : await judgeRename(analysis, names);
     differences.push(...(across?.differences.get(change.to) ?? []));
     if (moved.has(change)) differences.push('rename: a code file moves; that is kind paths');
     report.lines.push(...differences.map((d) => `${run.short} ${change.to} A5: ${d}`));

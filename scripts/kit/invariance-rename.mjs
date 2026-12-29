@@ -3,7 +3,7 @@
 //   - the old text with only those names replaced, formatted as the repository formats it, is the new text;
 //   - a variable, type or import points to the same declaration as before, a global stays;
 //   - within one file an old property name gets one new name, and two never get the same;
-//   - a property or imported name never takes a name that the file renames away;
+//   - a property, import or export never takes a name that the same run renames away as one of those;
 //   - a comment word changes only as a pair that the code of the same run renames.
 import path from 'node:path';
 import ts from 'typescript';
@@ -11,7 +11,7 @@ import { isPropertyName, isShorthand, namesIn, parse } from './identifiers.mjs';
 import { lex } from './invariance-tokens.mjs';
 
 /** @typedef {import('./identifiers.mjs').Name} Name */
-/** @typedef {{ old: string, new: string, property: boolean, shared: boolean, line: number }} Rename `shared`: a property, or a name in an import or export list, that another file knows */
+/** @typedef {{ old: string, new: string, property: boolean, shared: boolean, line: number }} Rename `shared`: a property, import or export, a name that another file knows */
 /** @typedef {{ old: Name, key: Name, value: Name, to: [number, number] }} Step one old name with the new property and variable name; `to`: their places in the new list */
 /** @typedef {{ list: 'code' | 'docs', index: number, side: 0 | 1, old: string, new: string, line: number }} Shared a changed import, export or property: its place in the old list, and whether its new name is the key (0) or the variable (1) */
 /** @typedef {(name: Name) => Name | null} Resolve */
@@ -101,11 +101,22 @@ function pairNames(before, after) {
 /** @param {ts.Node} node */
 const lineOf = (node) => node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).line + 1;
 
+/** Whether this name declares something that its module exports by name. @param {Name} node */
+function isExported(node) {
+  const parent = node.parent;
+  // A typedef of a JSDoc comment is exported without a word for it.
+  if (ts.isJSDocTypedefTag(parent) || ts.isJSDocCallbackTag(parent)) return parent.name === node;
+  if (!ts.isDeclarationStatement(parent) && !ts.isVariableDeclaration(parent) && !ts.isBindingElement(parent))
+    return false;
+  const flags = ts.getCombinedModifierFlags(parent);
+  return parent.name === node && (flags & ts.ModifierFlags.Export) !== 0 && (flags & ts.ModifierFlags.Default) === 0;
+}
+
 /** The changed names of one step: as a property, as a variable, or both for a shorthand. @param {Step} step @returns {Rename[]} */
 function renamesOf({ old, key, value }) {
   const shorthand = isShorthand(old);
   const property = shorthand || isPropertyName(old);
-  const listed = ts.isImportSpecifier(old.parent) || ts.isExportSpecifier(old.parent);
+  const listed = ts.isImportSpecifier(old.parent) || ts.isExportSpecifier(old.parent) || isExported(old);
   const found = [];
   if (property && key.text !== old.text)
     found.push({ old: old.text, new: key.text, property: true, shared: true, line: lineOf(key) });
@@ -158,17 +169,16 @@ function propertyDifferences(renames) {
 }
 
 /**
- * A name that another file knows never takes a name that this file renames away: two that trade places would pass the
- * typecheck.
- * @param {readonly Rename[]} renames
+ * A name that another file knows never takes such a name that the run renames away: two that trade places would pass the
+ * typecheck, also in a file that did not change.
+ * @param {readonly Rename[]} renames @param {Set<string>} away
  */
-function exchangeDifferences(renames) {
-  const away = new Set(renames.map((rename) => rename.old));
+function exchangeDifferences(renames, away) {
   return renames
     .filter((rename) => rename.shared && away.has(rename.new))
     .map(
       ({ old, new: next, line }) =>
-        `rename: line ${String(line)}: "${old}" takes the name "${next}", which this file renames away`,
+        `rename: line ${String(line)}: "${old}" takes the name "${next}", which this run renames away`,
     );
 }
 
@@ -215,9 +225,7 @@ export function analyzeRename(before, after, file) {
     newDeclaration,
   };
   const renames = code.aligned ? [...sides.steps, ...sides.docs].flatMap(renamesOf) : [];
-  const differences = code.aligned
-    ? [...declarationDifferences(sides), ...propertyDifferences(renames), ...exchangeDifferences(renames)]
-    : [];
+  const differences = code.aligned ? [...declarationDifferences(sides), ...propertyDifferences(renames)] : [];
   const properties = oldNames.code.filter((name) => isShorthand(name) || isPropertyName(name));
   const judged = new Set(code.aligned ? [...sides.steps, ...sides.docs] : []);
   return {
@@ -234,9 +242,18 @@ export function analyzeRename(before, after, file) {
   };
 }
 
-/** `old\0new` of every changed name of the files: the pairs a comment may follow. @param {readonly Analysis[]} analyses */
-export const pairsOf = (analyses) =>
-  new Set(analyses.flatMap(({ renames }) => renames.map((rename) => `${rename.old}\u0000${rename.new}`)));
+/**
+ * What one file is judged against, from all files of the run: the pairs a comment may follow (`old\0new`) and the shared
+ * names that are renamed away.
+ * @param {readonly Analysis[]} analyses
+ */
+export function runOf(analyses) {
+  const renames = analyses.flatMap((analysis) => analysis.renames);
+  return {
+    pairs: new Set(renames.map((rename) => `${rename.old}\u0000${rename.new}`)),
+    away: new Set(renames.filter((rename) => rename.shared).map((rename) => rename.old)),
+  };
+}
 
 /** @param {Map<string, Set<string>>} map @param {string} key @param {string} value */
 const collect = (map, key, value) => map.set(key, (map.get(key) ?? new Set()).add(value));
@@ -379,13 +396,14 @@ function textDifference(file, expected, after) {
 }
 
 /**
- * The differences of one file, given the renamed pairs of the whole run.
- * @param {Analysis} analysis @param {Set<string>} pairs
+ * The differences of one file, given the names of the whole run.
+ * @param {Analysis} analysis @param {ReturnType<typeof runOf>} run
  * @returns {Promise<string[]>}
  */
-export async function judgeRename(analysis, pairs) {
-  const { file, before, after, differences, edits } = analysis;
-  const comments = compareComments(analysis, pairs);
+export async function judgeRename(analysis, run) {
+  const { file, before, after, edits } = analysis;
+  const differences = [...analysis.differences, ...exchangeDifferences(analysis.renames, run.away)];
+  const comments = compareComments(analysis, run.pairs);
   if (comments.differences.length > 0) return [...differences, ...comments.differences];
   // A name inside a comment that is replaced as a whole is part of that comment.
   const outside = edits.filter((edit) => !comments.edits.some((c) => edit.start >= c.start && edit.end <= c.end));
@@ -400,5 +418,5 @@ export async function judgeRename(analysis, pairs) {
  */
 export function renameCompare(oldText, newText, { file }) {
   const analysis = analyzeRename(oldText, newText, file);
-  return judgeRename(analysis, pairsOf([analysis]));
+  return judgeRename(analysis, runOf([analysis]));
 }

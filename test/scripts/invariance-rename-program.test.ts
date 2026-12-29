@@ -107,6 +107,62 @@ describe('english-conversion-identifiers/AC-40: a changed name still means the s
   });
 });
 
+describe('english-conversion-identifiers/AC-37: no export takes a name that the same run renames away', () => {
+  const PAIR = 'src/shared/pair.ts';
+  const LOW = 'src/shared/low.ts';
+  const MIDDLE = 'src/shared/middle.ts';
+  const LOCAL = 'src/api/local.ts';
+  const one = (name: string): string => lines(`export const ${name} = 1;`);
+  const local = (name: string): string => lines(`const ${name} = 3;`, `export const total = ${name} + 1;`);
+  let run: CliResult = { status: null, output: '' };
+
+  beforeAll(() => {
+    const dir = makeProject({
+      [PAIR]: range('first', 'second'),
+      'src/api/reader.ts': lines("import { first } from '../shared/pair.ts';", 'export const value = first;'),
+      [LOW]: one('low'),
+      [MIDDLE]: one('middle'),
+      [LOCAL]: local('seed'),
+    });
+    const write = {
+      [PAIR]: range('second', 'first'),
+      [LOW]: one('middle'),
+      [MIDDLE]: one('high'),
+      [LOCAL]: local('middle'),
+    };
+    commit(dir, { write }, TRAILER);
+    run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+  }, SETUP_TIMEOUT);
+
+  const taken = (file: string, message: RegExp): string[] =>
+    outputLines(run).filter((line) => line.includes(` ${file} A5: `) && message.test(line));
+  const takes = (old: string, next: string): string =>
+    `"${old}" takes the name "${next}", which this run renames away$`;
+
+  test.each([
+    {
+      what: 'two exports that trade places while their importer stays',
+      file: PAIR,
+      message: new RegExp(`rename: line \\d+: (${takes('first', 'second')}|${takes('second', 'first')})`),
+    },
+    {
+      what: 'a chain of two exports across files',
+      file: LOW,
+      message: new RegExp(`rename: line 1: ${takes('low', 'middle')}`),
+    },
+  ])('english-conversion-identifiers/AC-37: $what is red', ({ file, message }) => {
+    expect(taken(file, message), run.output).not.toEqual([]);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('english-conversion-identifiers/AC-37: a local variable may take a name that an export gives up', () => {
+    expect(
+      outputLines(run).filter((line) => line.includes(` ${LOCAL} `)),
+      run.output,
+    ).toEqual([]);
+  });
+});
+
 describe('english-conversion-identifiers/AC-40: what the tool writes stays green', () => {
   const ROWS = 'src/shared/rows.ts';
   const BARREL = 'src/shared/barrel.ts';

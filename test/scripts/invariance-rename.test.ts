@@ -404,14 +404,14 @@ describe('english-conversion-identifiers/AC-37: no property is swapped or split'
     ];
     await expectRed(
       [imported('van', 'tot'), imported('tot', 'van')],
-      /^rename: line 1: "(van" takes the name "tot|tot" takes the name "van)", which this file renames away$/m,
+      /^rename: line 1: "(van" takes the name "tot|tot" takes the name "van)", which this run renames away$/m,
     );
   });
 
   test('english-conversion-identifiers/AC-37: two properties of a type from another file that trade places are red', async () => {
     await expectRed(
       [pair('van', 'tot'), pair('tot', 'van')],
-      /^rename: line 3: "(van" takes the name "tot|tot" takes the name "van)", which this file renames away$/m,
+      /^rename: line 3: "(van" takes the name "tot|tot" takes the name "van)", which this run renames away$/m,
     );
   });
 
