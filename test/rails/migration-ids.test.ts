@@ -263,10 +263,13 @@ test.each([
   },
 );
 
-test('a reset of another setting does not bring the path back', () => {
-  const sql = `${UP}set local search_path = better_auth;\nreset lock_timeout;\ncreate table widgets (id uuid);\n`;
-  expectGreen(repo({ [ADDED]: sql }));
-});
+test.each(['reset lock_timeout', 'grant all on public.parent to app_user'])(
+  'a statement that does not reset the path does not bring it back: %s',
+  (statement) => {
+    const sql = `${UP}set local search_path = better_auth;\n${statement};\ncreate table widgets (id uuid);\n`;
+    expectGreen(repo({ [ADDED]: sql }));
+  },
+);
 
 test.each([
   `alter table profiles add ${FOREIGN_KEY} not valid`,
