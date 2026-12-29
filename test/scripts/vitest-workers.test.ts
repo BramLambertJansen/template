@@ -38,7 +38,7 @@ test.each([{ limited: true }, { limited: false }])(
 function maxWorkers(memoryGiB: number, last = 0) {
   const dir = mkdtempSync(path.join(tmpdir(), 'vitest-workers-'));
   try {
-    const hook = path.join(dir, 'memory.mjs');
+    const hook = path.join(dir, 'fixed-memory.mjs');
     writeFileSync(
       hook,
       `import os from 'node:os';

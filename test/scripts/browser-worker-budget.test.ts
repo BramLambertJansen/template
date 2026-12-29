@@ -14,7 +14,7 @@ const resultSchema = z.object({ workers: z.number().nullable(), forbidOnly: z.bo
 function workers(memoryGiB: number) {
   const dir = mkdtempSync(path.join(tmpdir(), 'browser-workers-'));
   try {
-    const hook = path.join(dir, 'memory.mjs');
+    const hook = path.join(dir, 'fixed-memory.mjs');
     writeFileSync(
       hook,
       `import os from 'node:os';
