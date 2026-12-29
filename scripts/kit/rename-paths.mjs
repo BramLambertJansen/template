@@ -13,7 +13,7 @@ import { formatted } from './invariance-rename.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
 /** @typedef {{ start: number, end: number, text: string, old: string[] }} Edit `old`: the old names of the entries it can be of */
-/** @typedef {{ tracked: Set<string>, plain: Set<string>, moves: Map<string, string>, bases: Map<string, Entry[]>, entries: Entry[] }} Plan `plain`: the regular files */
+/** @typedef {{ tracked: Set<string>, plain: Set<string>, moves: Map<string, string>, kept: Map<string, string[]>, bases: Map<string, Entry[]>, entries: Entry[] }} Plan `plain`: the regular files */
 /** @typedef {{ file: string, to: string, text: string, records: boolean }} Source */
 /** @typedef {{ file: string, to: string, before: string, replaced: string, after: string, both: string[], left: string[] }} Result */
 
@@ -74,7 +74,12 @@ function planOf(entries) {
   const files = entries.filter((entry) => entry.kind === 'file');
   const moves = new Map(files.filter((entry) => tracked.has(entry.old)).map((entry) => [entry.old, entry.new]));
   const bases = Map.groupBy(files, (entry) => path.posix.basename(entry.old));
-  return { tracked, plain, moves, bases, entries: [...entries] };
+  const renamed = new Set(files.map((entry) => entry.old));
+  const kept = Map.groupBy(
+    [...tracked].filter((file) => !renamed.has(file)),
+    (file) => path.posix.basename(file),
+  );
+  return { tracked, plain, moves, bases, kept, entries: [...entries] };
 }
 
 /** The targets that stop the run before anything is computed. @param {Plan} plan */
@@ -134,8 +139,15 @@ function relativeEdit(plan, source, { start, ref }) {
   return text === ref ? null : { start, end: start + ref.length, text, old: [resolved] };
 }
 
-/** Whether a path of two or more parts is the end of a file of the repository. @param {Plan} plan @param {string} name */
-const partOfOther = (plan, name) => name.includes('/') && [...plan.tracked].some((file) => file.endsWith(`/${name}`));
+/**
+ * Whether the end of a path can mean a file that keeps its name, or, when no entry ends in it, another file.
+ * @param {Plan} plan @param {string} name @param {readonly Entry[]} under
+ */
+function namesOther(plan, name, under) {
+  const ends = (/** @type {string} */ file) => file.endsWith(`/${name}`);
+  if (plan.kept.get(path.posix.basename(name))?.some(ends)) return true;
+  return under.length === 0 && name.includes('/') && [...plan.tracked].some(ends);
+}
 
 /** A whole path or a tail of one inside a reference. @param {Plan} plan @param {{ start: number, ref: string }} at */
 function namedEdit(plan, { start, ref }) {
@@ -150,8 +162,7 @@ function namedEdit(plan, { start, ref }) {
     if (whole !== undefined) return { start: at, end: at + name.length, text: whole.new, old: [whole.old] };
     if (from === 0 && plan.tracked.has(name)) return null;
     const under = entries.filter((entry) => entry.old.endsWith(`/${name}`));
-    // A partial path of another file is that file.
-    if (under.length === 0 && from === 0 && partOfOther(plan, name)) return null;
+    if ((from === 0 || under.length > 0) && namesOther(plan, name, under)) return null;
     if (under.length === 0) continue;
     const count = parts.length - from;
     const tails = new Set(

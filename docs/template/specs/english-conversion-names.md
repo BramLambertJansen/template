@@ -319,8 +319,10 @@ The closed list; each is a reader outside the commit (D2).
   repository formats the file, it equals the new text. A name may stay. The places:
   - a `file` entry: the whole path, a tail of it that starts after a `/`, and a relative import or link, which must
     resolve to the old file before and to the new file after. A bare file name counts only when every entry with that
-    name gives the same new name and the files of all of them have moved. A path or tail keeps its name while the old file stays where it is, and when it is
-    also the end of another file's path. In an ADR or plan only the target of a link;
+    name gives the same new name and the files of all of them have moved. A path or tail keeps its name while its old file
+    is there and the new one is not. A tail, also a bare name, keeps its name when it is also the end of the path of a
+    file without an entry; a text that does mean the renamed file changes by hand, in a `none` commit. In an ADR or plan
+    only the target of a link;
   - a `pnpm-script` entry: after `pnpm` or `pnpm run`, as a key of `scripts` in a `package.json`, and a name with a `:`
     also as a whole string or code span;
   - a `token` entry (environment variable): the whole word;

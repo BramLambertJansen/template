@@ -250,6 +250,16 @@ describe('english-conversion-names/AC-3: nothing is written', () => {
     expect(read(dir, 'docs/a.md')).toBe(lines('See scripts/kit/cage.mjs.'));
   });
 
+  test('english-conversion-names/AC-3: a name that a file without an entry has too stays', () => {
+    const text = lines('The spec `kooi.mjs`, kit/kooi.mjs and scripts/kit/kooi.mjs.');
+    const dir = repository({ ...files, 'starter/kit/kooi.mjs': lines('export const x = 1;'), 'docs/b.md': text }, [
+      moveKennel,
+    ]);
+    const run = runTool(dir, [moveKennel]);
+    expect(run.status, run.output).toBe(0);
+    expect(read(dir, 'docs/b.md')).toBe(lines('The spec `kooi.mjs`, kit/kooi.mjs and scripts/kit/cage.mjs.'));
+  });
+
   test('english-conversion-names/AC-3: from a subdirectory', () => {
     const dir = repository(files, [moveKennel]);
     const run = runTool(dir, [moveKennel], { cwd: 'docs' });

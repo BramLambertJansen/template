@@ -499,6 +499,19 @@ const RED: [string, string, Scenario][] = [
     among({ 'src/b/kooi.mjs': TARGET }, edit('docs/a.md', ['See b/kooi.mjs.'], ['See b/cage.mjs.'])),
   ],
   [
+    'a bare name that a file without an entry has too',
+    'docs/a.md',
+    among(
+      { 'docs/specs/gouden-pad.md': lines('# Spec') },
+      edit('docs/a.md', ['See the spec `gouden-pad.md`.'], ['See the spec `golden-path.md`.']),
+    ),
+  ],
+  [
+    'a tail that a file without an entry has too',
+    'docs/a.md',
+    among({ 'starter/lib/rolhek.mjs': TARGET }, edit('docs/a.md', ['See lib/rolhek.mjs.'], ['See lib/role-gate.mjs.'])),
+  ],
+  [
     'an environment name that is only part of a word',
     'src/x.mjs',
     edit('src/x.mjs', ['export const MY_RAILS_ANKER = 1;'], ['export const MY_RAILS_ANCHOR = 1;']),

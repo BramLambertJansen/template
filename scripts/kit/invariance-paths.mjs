@@ -9,7 +9,7 @@ import { applyEdits, formatted } from './invariance-rename.mjs';
 /** @typedef {{ to: Set<string>, entries: Set<Entry> }} Target */
 /** @typedef {{ full: Map<string, Target>, tail: Map<string, Target>, script: Map<string, Target>, token: Map<string, Target>, identifier: Map<string, Entry[]> }} Index */
 /** @typedef {{ kind: string, start: number, end: number, found: string, text: string, entries: readonly Entry[] }} Site */
-/** @typedef {{ from: string, to: string, oldFiles: ReadonlySet<string>, oldTails: ReadonlySet<string>, newFiles: ReadonlySet<string>, forward: Index, backward: Index }} Place `oldTails`: every partial path of an old file */
+/** @typedef {{ from: string, to: string, oldFiles: ReadonlySet<string>, oldTails: ReadonlySet<string>, keptTails: ReadonlySet<string>, newFiles: ReadonlySet<string>, forward: Index, backward: Index }} Place `oldTails`: every partial path of an old file; `keptTails`: those and the bare names of the files without an entry */
 
 const RECORDS = /^(?:docs\/(?:template\/)?adr|docs\/plans)\//;
 const DATA = /\.(?:json|ya?ml)$/;
@@ -62,7 +62,17 @@ function tailsOf(file) {
  */
 export function pathsContext(entries, oldFiles, newFiles) {
   const oldTails = new Set([...oldFiles].flatMap(tailsOf));
-  return { oldFiles, oldTails, newFiles, forward: indexOf(entries, false), backward: indexOf(entries, true) };
+  const renamed = new Set(entries.filter((entry) => entry.kind === 'file').map((entry) => entry.old));
+  const kept = [...oldFiles].filter((file) => file.includes('/') && !renamed.has(file));
+  const keptTails = new Set(kept.flatMap((file) => [...tailsOf(file), path.posix.basename(file)]));
+  return {
+    oldFiles,
+    oldTails,
+    keptTails,
+    newFiles,
+    forward: indexOf(entries, false),
+    backward: indexOf(entries, true),
+  };
 }
 
 /** @param {string} kind @param {{ start: number, found: string }} at @param {Target} target @returns {Site} */
@@ -118,6 +128,8 @@ function pathSite(place, index, { start, found }) {
     if (whole !== undefined) return namedSite(place, index, { start: start + at, found: name, target: whole });
     // A run that names another file of the repository is that file, also by a part of its path.
     if (at === lead && place.oldFiles.has(name)) return null;
+    // Nor does a part of a path tell its new name when a file that keeps its name ends in it too.
+    if (index === place.forward && place.keptTails.has(name)) return null;
     const tail = index.tail.get(name);
     if (tail !== undefined) return namedSite(place, index, { start: start + at, found: name, target: tail });
     if (at === lead && place.oldTails.has(name)) return null;
