@@ -168,7 +168,7 @@ select results_eq(
   'app.kit_export_me: security definer, owner app_definer, search_path empty (privacy/AC-24)'
 );
 select results_eq(
-  $$select p.prorettype::regtype::text, l.lanname::text, p.provolatile::text
+  $$select p.prorettype::regtype::text, l.lanname::text collate "default", p.provolatile::text
     from pg_catalog.pg_proc p join pg_catalog.pg_language l on l.oid = p.prolang
     where p.oid = to_regprocedure('app.kit_export_me()')$$,
   $$values ('jsonb', 'plpgsql', 's')$$,
