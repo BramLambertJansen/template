@@ -18,6 +18,9 @@ same or a better quality.
 - [ ] Weigh shortening logs and test output before the agent reads them (owner, 27 December 2026), preferably with a script of our own. The idea comes from
       [Caveman](https://github.com/JuliusBrussee/caveman), which we do not add: no proxy of someone else between the agent and its commands, and its short way of
       talking is left out. What is cut may never hide a failure or its cause, and the full output stays within reach
+- [ ] Try [Fast Anything](https://github.com/EL4CTEO/fast-anything) once on the slow checks before a push (owner, 29 December 2026): it looks for the cause of a slow
+      command and compares a faster version in a copy. In a throwaway copy without real data, after the skill `dependency-vetting`; a speed-up it finds is
+      built and reviewed as our own change. The tool itself does not come into the framework
 - [ ] No change trades away a test, a review or a protection. No fixed task is run to prove a gain; the retros of the next real PRs show it, and what does not
       help is reverted
 - [ ] What lapsed with D52 comes back only when the retros give a reason, and then as an owner decision: Sonnet for the main session (D10), a smaller helper
