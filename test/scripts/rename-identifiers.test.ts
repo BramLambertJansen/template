@@ -15,8 +15,8 @@ const SETUP_TIMEOUT = 120_000;
 afterAll(cleanUp);
 
 describe('english-conversion-identifiers/AC-6: the tool renames declarations, references, imports and JSDoc names', () => {
-  const REGELS = 'src/shared/regels.ts';
-  const regels = (type: string, key: string, count: string): string =>
+  const RULES_FILE = 'src/shared/regels.ts';
+  const rulesSource = (type: string, key: string, count: string): string =>
     lines(
       `export interface ${type} {`,
       `  ${key}: string;`,
@@ -71,7 +71,7 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
       `export const room = ${max} - ${count}([]);`,
     );
   const expected = {
-    [REGELS]: regels('Row', 'name', 'countRows'),
+    [RULES_FILE]: rulesSource('Row', 'name', 'countRows'),
     'src/shared/barrel.ts': barrel('countRows'),
     'src/shared/limit.ts': limit('maximum'),
     'scripts/room.mjs': room('countRows', 'maximum'),
@@ -81,8 +81,8 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
     'src/api/keep.ts': KEEP,
   };
   const list: Entry[] = [
-    { in: REGELS, old: 'Regel', new: 'Row' },
-    { in: REGELS, old: 'telRegels', new: 'countRows' },
+    { in: RULES_FILE, old: 'Regel', new: 'Row' },
+    { in: RULES_FILE, old: 'telRegels', new: 'countRows' },
     { in: 'src/shared/limit.ts', old: 'maximaal', new: 'maximum' },
     { in: 'src/shared/groet.mjs', old: 'groet', new: 'greet' },
     { in: 'src/', old: 'naam', new: 'name' },
@@ -94,7 +94,7 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
 
   beforeAll(() => {
     dir = makeProject({
-      [REGELS]: regels('Regel', 'naam', 'telRegels'),
+      [RULES_FILE]: rulesSource('Regel', 'naam', 'telRegels'),
       'src/shared/groet.mjs': groet('groet', 'naam'),
       'scripts/use.mjs': script(OLD),
       'src/web/page.ts': page(OLD),

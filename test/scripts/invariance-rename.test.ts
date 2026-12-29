@@ -134,9 +134,9 @@ async function expectRed([old, next]: [Lines, Lines], line: RegExp | string, fil
   expect(differences.join('\n'), 'differences').toMatch(line);
 }
 
-const RIJ_TYPE = "import type { Rij } from './rij.ts';";
+const ROW_TYPE = "import type { Rij } from './rij.ts';";
 const reader = (name: string): Lines => [
-  RIJ_TYPE,
+  ROW_TYPE,
   'export function lees(rij: Rij): number {',
   `  const { ${name}: n } = rij;`,
   `  return n + rij.${name};`,
