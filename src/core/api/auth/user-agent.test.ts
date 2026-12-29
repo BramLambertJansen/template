@@ -58,10 +58,13 @@ describe('describeDevice', () => {
     const tail = 'Firefox/1 Windows';
     // Exactly 512 characters in total: the names are still read.
     const within = `${'a'.repeat(512 - tail.length - 1)} ${tail}`;
+    // One character more: the last letter of the system falls away.
+    const oneBeyond = `a${within}`;
     const beyond = `${'a'.repeat(512)} ${tail}`;
 
     expect(within).toHaveLength(512);
     expect(describeDevice(within)).toBe('Firefox, Windows');
+    expect(describeDevice(oneBeyond)).toBeNull();
     expect(describeDevice(beyond)).toBeNull();
   });
 
