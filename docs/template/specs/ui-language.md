@@ -164,7 +164,7 @@ No new component and no visual change. Design of the sets:
    (`src/core/shared/cursor.ts:51`): they are script or log output and follow phase 6.
 11. **The API sends no words of a language.** What a screen shows from an API answer is data (a name, a time, a code) or `null`, and the web adds the
    words from its set. The one place that broke this is `device` of `GET /api/me/sessions` ("Firefox op Windows", "Onbekend apparaat"): it becomes
-   `Firefox, Windows` or `null`, and the web shows `unknownDevice`. The criteria are eigen-account/AC-41 to AC-48 in spec
+   `Firefox, Windows` or `null`, and the web shows `unknownDevice`. The criteria are eigen-account/AC-41 to AC-49 in spec
    [eigen-account](eigen-account.md).
 
 English words (word list for the English set, deel D): labels are imperative verbs (`Cancel`, `Save`, `Delete`, `Send`,
@@ -293,7 +293,8 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   the shared steps in `test/api/end-open-access-harness.ts` take the two subjects from `mailTexts`, the default that the test app sends with;
   `src/core/api/mail/texts.test.ts` pins their wording. The harness is no test file, so the scan of AC-10 does not see it. In the list of
   AC-10 `options-reset.test.ts` gets its lasting reason, and `eenmalig.int.test.ts`, `user-agent.test.ts` and
-  `test/api/eigen-account-deel2.int.test.ts` leave it: the scan then proves that they hold no text of a set. No assertion gets weaker.
+  `test/api/eigen-account-deel2.int.test.ts` leave it: the scan then proves that they hold no whole text of a set. The last one also compares the mail
+  for a taken address with `mailTexts.addressTaken.intro` instead of a Dutch fragment, which the scan cannot see. No assertion gets weaker.
 - Deel D2: switch to `'en'` and add AC-7 to AC-9 and AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).
 - `pnpm typecheck` proves point 3; `pnpm gate:fast` and `pnpm gate:slow` per part; evidence `pnpm pr:verify <nr>`.

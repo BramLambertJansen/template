@@ -330,17 +330,19 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-42** — Given no user agent, an empty one, one without a known browser and system, one with only a known browser or one with
   only a known system, when `describeDevice` reads it, then it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
 - **eigen-account/AC-43** — Given a user agent with markup or other text around a known browser and system, when `describeDevice` reads it, then it
-  gives only the two fixed names; when they stand after the first 512 characters, it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
+  gives only the two fixed names. Test: `src/core/api/auth/user-agent.test.ts`
 - **eigen-account/AC-44** — Given a session from Firefox on Windows and one without a user agent, when the user calls `GET /api/me/sessions`, then the
   first has `device` `Firefox, Windows` and the second has the key `device` with the value `null`. Test: `test/api/eigen-account-deel2.int.test.ts`
 - **eigen-account/AC-45** — The contract `sessionItem` accepts a text and `null` for `device`, and refuses an item without `device` or with a value that is
   neither. Test: `src/core/shared/account/me-sessions.test.ts`
-- **eigen-account/AC-46** — Given a session with `device` `null`, when the list of sessions shows, then the cell of its row holds "Unknown device" with the
-  English set and "Onbekend apparaat" with the Dutch set. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+- **eigen-account/AC-46** — Given a session with `device` `null`, when the list of sessions shows, then the cell of its row holds `unknownDevice` of the set, in
+  both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
 - **eigen-account/AC-47** — Given that session next to the current one, then the accessible name of its button is `revoke` and `unknownDevice` of the set
   with a space between them, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
 - **eigen-account/AC-48** — Given that session, when the user presses its button, then the text of the dialog is `revokeDialog.description(unknownDevice)` of
   the set, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+- **eigen-account/AC-49** — Given a user agent with a known browser and system only after the first 512 characters, when `describeDevice` reads it,
+  then it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
 
 ## Edge cases
 
@@ -419,7 +421,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   decision of spec [mail-outbox](mail-outbox.md) (OV-13) to these mails, and that spec now refers here.
   - `test/auth/harness.ts`: `TestAppOptions` gets `smtpUrl`, without it `SMTP_URL`. No existing test changes.
   - Changelog fragment with "Bij een update": an app that calls `/api/auth/change-email` itself handles a 500 `INTERNAL_ERROR`.
-- **Device without words (AC-41 to AC-48):** `src/core/api/auth/user-agent.ts`, the type `device: string | null` in `src/core/api/auth/profile.ts`,
+- **Device without words (AC-41 to AC-49):** `src/core/api/auth/user-agent.ts`, the type `device: string | null` in `src/core/api/auth/profile.ts`,
   `src/core/shared/account/contracts.ts`, and the cell and the button name in `src/core/web/account/own-account/sessions-section.tsx` (the
   dialog already falls back to `unknownDevice`). Ultra: a path of `src/core/api/auth`. No migration, permission, route, error code, new text
   or dependency. No ADR: no login method, session rule or provider changes.
@@ -431,7 +433,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     overrides now also shows in the list. Changelog fragment with "Bij een update".
   - Existing tests that change, because the value changes (R-TEST-02): `user-agent.test.ts` (names with a comma, `null`, and the hostile case
     compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/eigen-account-deel2.int.test.ts`
-    (its own schema takes `null`, and the case on the device). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
+    (its own schema takes `null`, the case on the device, and the text of the mail for a taken address, now whole from `mailTexts`). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
     web it is any text, and `src/web/account-deel2.test.tsx` passing unchanged shows that a known device needs no change in the web.
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
@@ -477,9 +479,10 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   In `src/core/api/auth/mail-outcome.test.ts` a case without `expected`: both kinds of mail match and `skipped` is false.
 - **Mail that cannot be sent, screens (AC-39, AC-40):** guards; the screens already do this. No e2e: the stack of `pnpm ui:check` has a working mail server and e2e
   does not mock; AC-33 to AC-36 cover the API on the real stack.
-- **Device without words (AC-41 to AC-48):** AC-41 to AC-43 are tables with exact values. AC-44 reads the parsed JSON, so that a missing key is not
+- **Device without words (AC-41 to AC-49):** AC-41 to AC-43 and AC-49 compare exact values. AC-44 reads the parsed JSON, so that a missing key is not
   taken for `null`. AC-46 to AC-48 run per language with `accountTextSets.en` and `.nl` through `createAccountWeb`, as
-  `account-page.test.tsx` does; AC-46 writes the two texts out, the other two read the set. No new e2e: the tests of
+  `account-page.test.tsx` does; they read the set, and `src/core/web/copy/account.test.ts` pins
+  "Onbekend apparaat" and "Unknown device". AC-48 is a guard: the dialog already does this. No new e2e: the tests of
   AC-6 in `e2e/eigen-account-deel2.spec.ts` already compare the name in the row, the button and the dialog with each other, for any device.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
