@@ -5,7 +5,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { pasToe, plan } from '../../scripts/kit/new-resource.mjs';
+import { applyIt, plan } from '../../scripts/kit/new-resource.mjs';
 
 // kit-app-parts/AC-20 and AC-45: pnpm new:resource on a repo with a kit part and an app part. The permission files, their
 // test and the screen texts are written here in the fixed new form of the spec, not copied from this repo.
@@ -207,14 +207,14 @@ const LAYOUTS = [
 /** The plan, with a refusal as a value, so that it fails on the assertion on `error`. */
 async function planned(root: string) {
   try {
-    return { error: null, plan: await plan(root, 'kit-probe-notes', { rollen: ['user'] }) };
+    return { error: null, plan: await plan(root, 'kit-probe-notes', { roles: ['user'] }) };
   } catch (error) {
     return { error: String(error), plan: null };
   }
 }
 
 const written = (result: Awaited<ReturnType<typeof planned>>, file: string) =>
-  result.plan?.bestanden.find((entry) => entry.pad === file)?.inhoud ?? '';
+  result.plan?.files.find((entry) => entry.filePath === file)?.content ?? '';
 
 describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
   test.each(LAYOUTS)('kit-app-parts/AC-20: the rows land in ownPermissions and own with $layout', async (fixture) => {
@@ -226,10 +226,10 @@ describe('the generator writes to the app part (kit-app-parts/AC-20)', () => {
     const source = written(result, PERMISSIONS);
     expect(constant(source, 'ownPermissions')).toStrictEqual({ ...fixture.permissions, ...NEW_PERMISSIONS });
     expect(constant(source, 'kitGrants')).toStrictEqual(fixture.kitGrants);
-    const gate = result.plan?.gates.find((change) => change.pad === PERMISSIONS_TEST);
+    const gate = result.plan?.gates.find((change) => change.filePath === PERMISSIONS_TEST);
     expect(gate).toBeDefined();
     if (gate === undefined) return;
-    const testSource = pasToe(permissionsTest(fixture.constants), gate);
+    const testSource = applyIt(permissionsTest(fixture.constants), gate);
     expect(constant(testSource, 'own')).toStrictEqual({ ...fixture.own, ...NEW_ROWS });
     expect(constant(testSource, 'ownRoles')).toStrictEqual(fixture.ownRoles);
     expect(constant(testSource, 'mfaRoles')).toStrictEqual(['admin']);
@@ -386,8 +386,12 @@ async function securityPlan(constants: SecurityConstants) {
   write(root, SECURITY_RESOURCES, resourcesFile(constants));
   const result = await planned(root);
   expect(result.error).toBeNull();
-  const changes = result.plan?.declaratie ?? [];
-  expect(changes.map(({ pad }) => pad)).toStrictEqual([SECURITY_RESOURCES, SECURITY_RESOURCES, SECURITY_ORACLE]);
+  const changes = result.plan?.declaration ?? [];
+  expect(changes.map(({ filePath }) => filePath)).toStrictEqual([
+    SECURITY_RESOURCES,
+    SECURITY_RESOURCES,
+    SECURITY_ORACLE,
+  ]);
   return changes;
 }
 
@@ -396,7 +400,7 @@ describe('the generator adds the security rows to the app part (kit-app-parts/AC
     const changes = await securityPlan(constants);
     const before = oracleFile(constants);
 
-    const after = changes.filter(({ pad }) => pad === SECURITY_ORACLE).reduce(pasToe, before);
+    const after = changes.filter(({ filePath }) => filePath === SECURITY_ORACLE).reduce(applyIt, before);
 
     expect(constant(after, 'APP_ORACLE')).toStrictEqual({ ...rowsOf(before, 'APP_ORACLE'), ...NEW_ROWS });
     expect(otherStatements(after, ['APP_ORACLE'])).toStrictEqual(otherStatements(before, ['APP_ORACLE']));
@@ -405,11 +409,11 @@ describe('the generator adds the security rows to the app part (kit-app-parts/AC
   test.each(SECURITY_LAYOUTS)(
     'kit-app-parts/AC-76: APP_ROUTES and APP_RESOURCES get their rows, in either order, with $layout',
     async ({ constants }) => {
-      const changes = (await securityPlan(constants)).filter(({ pad }) => pad === SECURITY_RESOURCES);
+      const changes = (await securityPlan(constants)).filter(({ filePath }) => filePath === SECURITY_RESOURCES);
       const before = resourcesFile(constants);
 
-      const after = changes.reduce(pasToe, before);
-      const reversed = [...changes].reverse().reduce(pasToe, before);
+      const after = changes.reduce(applyIt, before);
+      const reversed = [...changes].reverse().reduce(applyIt, before);
 
       expect(reversed).toBe(after);
       expect(constant(after, 'APP_ROUTES')).toStrictEqual({ ...rowsOf(before, 'APP_ROUTES'), ...NOTES_ROUTES });

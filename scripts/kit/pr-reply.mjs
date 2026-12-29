@@ -2,7 +2,7 @@
 // through REST, the same locally and in the cloud. It resolves nothing: `pnpm pr:merge` checks the threads. Runs outside the
 // sandbox under the anchor check of the role gate.
 import { call, git, GitHubError, readInput, Refusal, repository, run } from './github-rest.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'pr:reply';
 const NUMBER = /^[1-9]\d{0,19}$/;
@@ -23,7 +23,7 @@ function readOrMissing(read) {
 /** @param {{ repo: string, n: string }} params */
 function checkPull(params) {
   const pull = readOrMissing({ template: 'repos/{repo}/pulls/{n}', params, jq: '{state, base: {ref: .base.ref}}' });
-  if (veld(pull, 'state') !== 'open' || veld(veld(pull, 'base'), 'ref') !== 'main')
+  if (fieldOf(pull, 'state') !== 'open' || fieldOf(fieldOf(pull, 'base'), 'ref') !== 'main')
     throw new Refusal(`${SCRIPT}: #${params.n} is not an open PR on main`);
 }
 
@@ -34,9 +34,10 @@ function checkRoot(params) {
     params,
     jq: '{in_reply_to_id, pull_request_url, user: {type: .user.type}}',
   });
-  const url = veld(comment, 'pull_request_url');
+  const url = fieldOf(comment, 'pull_request_url');
   const ofThisPull = `/repos/${params.repo}/pulls/${params.n}`.toLowerCase();
-  const botRoot = veld(veld(comment, 'user'), 'type') === 'Bot' && (veld(comment, 'in_reply_to_id') ?? null) === null;
+  const botRoot =
+    fieldOf(fieldOf(comment, 'user'), 'type') === 'Bot' && (fieldOf(comment, 'in_reply_to_id') ?? null) === null;
   if (!botRoot || typeof url !== 'string' || !url.toLowerCase().endsWith(ofThisPull))
     throw new Refusal(`${SCRIPT}: ${params.id} is not a bot thread of #${params.n}`);
 }
@@ -58,7 +59,7 @@ export function reply(args) {
     body: { body },
     jq: '{html_url}',
   });
-  const url = veld(created, 'html_url');
+  const url = fieldOf(created, 'html_url');
   if (typeof url !== 'string') throw new TypeError('no reply in the answer');
   return `reply on #${n} ${url}`;
 }

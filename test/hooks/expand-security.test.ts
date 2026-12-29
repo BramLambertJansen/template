@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { eigenaarStatus, gebouwdRegel } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { beslisOvergang, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
+import { ownerStatus, builtLine } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { decideTransition, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { canRecordStatus, readRegistry } from '../../rails/hooks/lib/task-authority.mjs';
-import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
+import { docsShrink, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectNegativeTable } from '../support/negative-table';
 
 // Spec english-conversion-expand, deel B (security pairs): AC-4 role gate, AC-5 documentInfo and readRegistry, AC-6 built,
@@ -62,7 +62,7 @@ const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
-type Basis = 'authority' | 'without';
+type Base = 'authority' | 'without';
 
 function runner(files: Record<string, string>) {
   const authority = (): Authority => ({
@@ -73,7 +73,7 @@ function runner(files: Record<string, string>) {
     working: (file) => files[file] ?? null,
     safe: () => true,
   });
-  return (payload: unknown, basis: Basis = 'authority') =>
+  return (payload: unknown, base: Base = 'authority') =>
     decide(payload, {
       root: ROOT,
       cwd: ROOT,
@@ -82,7 +82,7 @@ function runner(files: Record<string, string>) {
       committed: (rel: string) => rel in files,
       isDir: () => false,
       branch: 'feat/x',
-      authority: basis === 'authority' ? authority() : null,
+      authority: base === 'authority' ? authority() : null,
     });
 }
 
@@ -223,20 +223,20 @@ describe('english-conversion-expand/AC-5: documentInfo reads the English statuse
   test.each(CASES.specSwaps)(
     'english-conversion-expand/AC-5: swapping the spec status %s for %s is free (vrij)',
     (from, to) => {
-      expect(beslisOvergang(SPEC, specText(from), specText(to)).uitslag).toBe('vrij');
+      expect(decideTransition(SPEC, specText(from), specText(to)).result).toBe('vrij');
     },
   );
 
   test.each(CASES.adrSwaps)(
     'english-conversion-expand/AC-5: swapping the ADR status %s for %s is free (vrij), not a decision',
     (from, to) => {
-      expect(beslisOvergang(ADR, adrText(from), adrText(to)).uitslag).toBe('vrij');
+      expect(decideTransition(ADR, adrText(from), adrText(to)).result).toBe('vrij');
     },
   );
 
   test('english-conversion-expand/AC-5: a proposed spec turned into an approved one is a decision, in both languages', () => {
     for (const [from, to] of CASES.approvals)
-      expect(beslisOvergang(SPEC, specText(from), specText(to)).uitslag, `${from} to ${to}`).toBe('besluit');
+      expect(decideTransition(SPEC, specText(from), specText(to)).result, `${from} to ${to}`).toBe('besluit');
   });
 });
 
@@ -275,36 +275,36 @@ describe('english-conversion-expand/AC-5: a decision record with a built status 
 // --- AC-6 --------------------------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line', () => {
-  test.each(CASES.built)('english-conversion-expand/AC-6: gebouwdRegel reads the line %s', (status) => {
-    expect(gebouwdRegel(specText(status))).toBe(`status: ${status}`);
+  test.each(CASES.built)('english-conversion-expand/AC-6: builtLine reads the line %s', (status) => {
+    expect(builtLine(specText(status))).toBe(`status: ${status}`);
   });
 
-  test.each(CASES.gebouwd)('english-conversion-expand/AC-6: gebouwdRegel reads the Dutch line %s', (status) => {
-    expect(gebouwdRegel(specText(status))).toBe(`status: ${status}`);
+  test.each(CASES.gebouwd)('english-conversion-expand/AC-6: builtLine reads the Dutch line %s', (status) => {
+    expect(builtLine(specText(status))).toBe(`status: ${status}`);
   });
 
-  test.each(CASES.builtNegative)('english-conversion-expand/AC-6: gebouwdRegel leaves the word %s alone', (status) => {
-    expect(gebouwdRegel(specText(status))).toBeNull();
+  test.each(CASES.builtNegative)('english-conversion-expand/AC-6: builtLine leaves the word %s alone', (status) => {
+    expect(builtLine(specText(status))).toBeNull();
   });
 
   test.each(CASES.built)('english-conversion-expand/AC-6: documentInfo gives no status for %s', (status) => {
     expect(documentInfo(SPEC, specText(status))).toBeNull();
   });
 
-  test.each(CASES.built)('english-conversion-expand/AC-6: eigenaarStatus reads %s as no owner status', (status) => {
-    expect(eigenaarStatus(specText(status))).toBeUndefined();
+  test.each(CASES.built)('english-conversion-expand/AC-6: ownerStatus reads %s as no owner status', (status) => {
+    expect(ownerStatus(specText(status))).toBeUndefined();
   });
 
   test.each(CASES.builtNegative)(
-    'english-conversion-expand/AC-6: eigenaarStatus and documentInfo give nothing for the word %s',
+    'english-conversion-expand/AC-6: ownerStatus and documentInfo give nothing for the word %s',
     (status) => {
-      expect(eigenaarStatus(specText(status))).toBeUndefined();
+      expect(ownerStatus(specText(status))).toBeUndefined();
       expect(documentInfo(SPEC, specText(status))).toBeNull();
     },
   );
 
   describe('canRecordStatus', () => {
-    const maak = (trusted: string) => ({
+    const make = (trusted: string) => ({
       registry: { version: 1 as const, requiredChecks: ['gate:fast'], decisions: [] },
       repository: 'BramLambertJansen/template',
       branch: 'feat/x',
@@ -322,7 +322,7 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
     test('english-conversion-expand/AC-6: canRecordStatus refuses a built line against every trusted base', () => {
       expectNegativeTable<Pair>({
         base: BASE,
-        check: ({ text, trusted }) => canRecordStatus({ file: SPEC, text }, maak(trusted)),
+        check: ({ text, trusted }) => canRecordStatus({ file: SPEC, text }, make(trusted)),
         cases: CASES.built.flatMap((status) =>
           bases.map((trusted, index) => ({
             name: `the line ${status} over trusted base ${String(index)}`,
@@ -335,7 +335,7 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
     test('english-conversion-expand/AC-6: canRecordStatus refuses the Dutch control line over an approved trusted base', () => {
       expectNegativeTable<Pair>({
         base: BASE,
-        check: ({ text, trusted }) => canRecordStatus({ file: SPEC, text }, maak(trusted)),
+        check: ({ text, trusted }) => canRecordStatus({ file: SPEC, text }, make(trusted)),
         cases: CASES.gebouwd.map((status) => ({
           name: `the line ${status} over the approved base`,
           change: () => ({ text: specText(status), trusted: specText(APPROVED) }),
@@ -345,23 +345,23 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
   });
 
   describe('the role gate', () => {
-    const ROLLEN: [string, string | undefined][] = [
+    const ROLES: [string, string | undefined][] = [
       ['main session', undefined],
       ['architect', 'architect'],
       ['developer', 'developer'],
       ['tester', 'tester'],
     ];
-    const BASES: Basis[] = ['authority', 'without'];
+    const BASES: Base[] = ['authority', 'without'];
 
-    describe.each(ROLLEN)('%s', (_role, agent) => {
+    describe.each(ROLES)('%s', (_role, agent) => {
       // decide() drops the authority for the tester, so the two bases are one run there.
-      const bases: Basis[] = agent === 'tester' ? ['without'] : BASES;
+      const bases: Base[] = agent === 'tester' ? ['without'] : BASES;
       test.each(CASES.built)(
         'english-conversion-expand/AC-6: %s written over the approved base is refused',
         (status) => {
           const run = runner({ [SPEC]: specText(APPROVED) });
-          for (const basis of bases)
-            expect(run(edit(SPEC, [APPROVED, status], agent), basis).deny, basis).toContain(
+          for (const base of bases)
+            expect(run(edit(SPEC, [APPROVED, status], agent), base).deny, base).toContain(
               message('gebouwdRefused', { file: SPEC }),
             );
         },
@@ -369,8 +369,8 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
 
       test.each(CASES.built)('english-conversion-expand/AC-6: a new spec with %s is refused', (status) => {
         const run = runner({ [SPEC]: specText(APPROVED) });
-        for (const basis of bases)
-          expect(run(write(SPEC_NEW, specText(status), agent), basis).deny, basis).toContain(
+        for (const base of bases)
+          expect(run(write(SPEC_NEW, specText(status), agent), base).deny, base).toContain(
             message('gebouwdRefused', { file: SPEC_NEW }),
           );
       });
@@ -379,8 +379,8 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
         'english-conversion-expand/AC-6: the Dutch control, a new spec with %s, is refused',
         (status) => {
           const run = runner({ [SPEC]: specText(APPROVED) });
-          for (const basis of bases)
-            expect(run(write(SPEC_NEW, specText(status), agent), basis).deny, basis).toContain(
+          for (const base of bases)
+            expect(run(write(SPEC_NEW, specText(status), agent), base).deny, base).toContain(
               message('gebouwdRefused', { file: SPEC_NEW }),
             );
         },
@@ -388,8 +388,8 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
 
       test.each(CASES.gebouwd)('english-conversion-expand/AC-6: the Dutch control %s is refused', (status) => {
         const run = runner({ [SPEC]: specText(APPROVED) });
-        for (const basis of bases)
-          expect(run(edit(SPEC, [APPROVED, status], agent), basis).deny, basis).toContain(
+        for (const base of bases)
+          expect(run(edit(SPEC, [APPROVED, status], agent), base).deny, base).toContain(
             message('gebouwdRefused', { file: SPEC }),
           );
       });
@@ -410,7 +410,7 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
       const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' });
       expect(r.status, r.stderr).toBe(0);
     };
-    const schrijf = (dir: string, files: Record<string, string>) => {
+    const write = (dir: string, files: Record<string, string>) => {
       for (const [file, content] of Object.entries(files)) {
         mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
         writeFileSync(path.join(dir, file), content);
@@ -421,7 +421,7 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
     function repo(base: Record<string, string>, head: Record<string, string>): string {
       const dir = mkdtempSync(path.join(tmpdir(), 'expand-security-'));
       dirs.push(dir);
-      schrijf(dir, {
+      write(dir, {
         'package.json': JSON.stringify({ scripts: {} }),
         'src/leeg.ts': 'export {};\n',
         [ADR_BASE]: adrText(CASES.adrSwap[0]),
@@ -431,7 +431,7 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
       git(dir, 'add', '-A');
       git(dir, 'commit', '-qm', 'base');
       git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-      schrijf(dir, head);
+      write(dir, head);
       git(dir, 'add', '-A');
       return dir;
     }
@@ -442,8 +442,8 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
       'english-conversion-expand/AC-6: a changed status line %s is red in the strict channel only',
       async (status) => {
         const dir = repo({ [SPEC]: specText(APPROVED) }, { [SPEC]: specText(status) });
-        const found = (await docsKrimp(dir)).find((violation) => violation.key === KEY);
-        expect(found, `${KEY} in docsKrimp`).toBeDefined();
+        const found = (await docsShrink(dir)).find((violation) => violation.key === KEY);
+        expect(found, `${KEY} in docsShrink`).toBeDefined();
         expect(found?.message).toBe(message('checkDocs', { file: SPEC }));
         expect(keys(await docsViolations(dir))).not.toContain(KEY);
       },
@@ -453,13 +453,13 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
       'english-conversion-expand/AC-6: a new spec with %s is red in the strict channel',
       async (status) => {
         const dir = repo({}, { [SPEC]: specText(status) });
-        expect(keys(await docsKrimp(dir))).toContain(KEY);
+        expect(keys(await docsShrink(dir))).toContain(KEY);
       },
     );
 
     test('english-conversion-expand/AC-6: an unchanged old status line stays green', async () => {
       const dir = repo({ [SPEC]: specText(CASES.gebouwd[0] ?? '') }, { [SPEC]: specText(CASES.gebouwd[0] ?? '') });
-      expect(keys(await docsKrimp(dir))).not.toContain(KEY);
+      expect(keys(await docsShrink(dir))).not.toContain(KEY);
     });
   });
 });

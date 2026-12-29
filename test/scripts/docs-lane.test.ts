@@ -4,7 +4,7 @@ import { renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { geenBasisTekst } from '../../scripts/kit/basis.mjs';
+import { noBaseText } from '../../scripts/kit/basis.mjs';
 import { classify } from '../../scripts/kit/docs-lane.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
@@ -292,7 +292,7 @@ describe('docs-lane/AC-5: events and bases that give full', () => {
     commit(dir);
     git(dir, 'update-ref', '-d', 'refs/remotes/origin/main');
 
-    expectDecision(run(dir), 'full', `docs-lane: full (${geenBasisTekst()})`);
+    expectDecision(run(dir), 'full', `docs-lane: full (${noBaseText()})`);
   });
 
   test('docs-lane/AC-5 a first commit has nothing to compare with: full', () => {

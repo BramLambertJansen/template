@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { GITHUB_ACTIONS_APP_ID } from '../../rails/hooks/lib/built-evidence.mjs';
-import { resultLine, roodMelding, volgChecks, watchRound } from '../../scripts/kit/pr-verify.mjs';
+import { resultLine, redMessage, followChecks, watchRound } from '../../scripts/kit/pr-verify.mjs';
 
 // Spec ci-bewijs AC-9 and AC-10: `pnpm pr:verify --watch` prints only changes and one result line.
 
-type CheckRun = ReturnType<NonNullable<Parameters<typeof volgChecks>[1]>['read']>[number];
+type CheckRun = ReturnType<NonNullable<Parameters<typeof followChecks>[1]>['read']>[number];
 
 const progress = (state: string, ...lines: string[]) => ({ state, lines });
 
@@ -126,20 +126,20 @@ function checks(states: Readonly<Record<string, 'queued' | 'in_progress' | 'succ
   });
 }
 
-/** Runs `volgChecks` over the given rounds (the last one repeats); every wait takes `step` ms. */
+/** Runs `followChecks` over the given rounds (the last one repeats); every wait takes `step` ms. */
 function follow(all: readonly CheckRun[][], { watch = true, step = 10000, failingGuard = 0 } = {}) {
   const printed: string[] = [];
   let round = 0;
   let now = 0;
   let guards = 0;
-  const done = volgChecks(
+  const done = followChecks(
     {
       repository: 'owner/repo',
-      nummer: 12,
+      number: 12,
       required: { names: ['gate:fast', 'gate:slow'], sha: SHA },
-      kop: HEADING,
+      heading: HEADING,
       watch,
-      bewaak: () => {
+      guard: () => {
         guards += 1;
         if (guards === failingGuard) throw new Error('PR differs from the checked commit');
       },
@@ -165,7 +165,7 @@ const HALF = checks({ 'gate:fast': 'success', 'gate:slow': 'in_progress' });
 const GREEN = checks({ 'gate:fast': 'success', 'gate:slow': 'success' });
 const RED = checks({ 'gate:fast': 'failure', 'gate:slow': 'in_progress' });
 
-describe('ci-bewijs/AC-10: volgChecks with --watch', () => {
+describe('ci-bewijs/AC-10: followChecks with --watch', () => {
   test('ci-bewijs/AC-10: pending to green gives the heading once, one line per check and one result line', async () => {
     const run = follow([QUEUED, HALF, GREEN]);
     await run.done;
@@ -180,7 +180,7 @@ describe('ci-bewijs/AC-10: volgChecks with --watch', () => {
 
   test('ci-bewijs/AC-10: a red check gives its line, Result: failure and the red notice as an error', async () => {
     const run = follow([QUEUED, RED]);
-    await expect(run.done).rejects.toThrow(roodMelding(12));
+    await expect(run.done).rejects.toThrow(redMessage(12));
     expect(run.output()).toStrictEqual([HEADING, 'gate:fast: failure', 'Result: failure']);
   });
 
@@ -198,7 +198,7 @@ describe('ci-bewijs/AC-10: volgChecks with --watch', () => {
   });
 });
 
-describe('ci-bewijs/AC-10: volgChecks without --watch', () => {
+describe('ci-bewijs/AC-10: followChecks without --watch', () => {
   test('ci-bewijs/AC-10: the heading with the whole block and no result line', async () => {
     const run = follow([HALF], { watch: false });
     await expect(run.done).rejects.toThrow('CI is missing or still running; no successful delivery');

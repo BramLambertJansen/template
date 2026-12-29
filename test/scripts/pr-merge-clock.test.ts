@@ -74,7 +74,7 @@ function world(file: string, head: string, pr: { body: string; gates: unknown })
 
 const HEAD = 'a'.repeat(40);
 
-/** `mergeVerdict` with the key `nu` left over from the old caller, or without it. */
+/** `mergeVerdict` with the key `now` left over from the old caller, or without it. */
 function verdictAt(file: string, packageText: string, moment: string | undefined) {
   const answer = packageText === UNMEASURED ? `\n\n## Signals\n\n${RETRIED}: not measured\n` : '';
   const w = world(file, HEAD, { body: `Route: lite: a typo${answer}`, gates: GATES });
@@ -85,13 +85,13 @@ function verdictAt(file: string, packageText: string, moment: string | undefined
     if (!(key in w)) throw new Error(`unknown endpoint ${key}`);
     return w[key];
   };
-  const leftover = moment === undefined ? {} : { nu: new Date(moment) };
+  const leftover = moment === undefined ? {} : { now: new Date(moment) };
   return landing.mergeVerdict(api, {
     repo: REPO,
-    nummer: 7,
+    number: 7,
     head: HEAD,
     branch: 'feat/x',
-    pakketten: [`feat-x-${HEAD.slice(0, 7)}.md`],
+    packages: [`feat-x-${HEAD.slice(0, 7)}.md`],
     packageText,
     verdicts: [{ verdict: 'approved', package: packageHash(packageText) }],
     ...leftover,
@@ -111,11 +111,11 @@ describe('agent-samenvoegen/AC-19: a leftover nu changes nothing', () => {
   });
 
   test.each(MOMENTS)('package.json is refused with the path reason, %s', (_name, moment) => {
-    expect(verdictAt('package.json', MEASURED, moment)).toStrictEqual({ redenen: [PATH_REASON], notities: [] });
+    expect(verdictAt('package.json', MEASURED, moment)).toStrictEqual({ reasons: [PATH_REASON], notes: [] });
   });
 
   test.each(MOMENTS)('the docs-only PR with "not measured" lands with its notice, %s', (_name, moment) => {
-    expect(verdictAt('docs/plans/a.md', UNMEASURED, moment)).toStrictEqual({ redenen: [], notities: [NOTICE] });
+    expect(verdictAt('docs/plans/a.md', UNMEASURED, moment)).toStrictEqual({ reasons: [], notes: [NOTICE] });
   });
 });
 

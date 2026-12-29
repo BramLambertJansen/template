@@ -1,10 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { cli, fixture, geenGh, log, stuur } from './meting-semantiek-kit';
+import { cli, fixture, noGh, log, send } from './meting-semantiek-kit';
 
-function verwachtHelp(stdout: string) {
-  for (const optie of ['--json', '--sessie', '--branch', '--help']) expect(stdout).toContain(optie);
+function expectHelp(stdout: string) {
+  for (const option of ['--json', '--sessie', '--branch', '--help']) expect(stdout).toContain(option);
   expect(stdout).toMatch(/(?:gebruik|usage)[^\n]*meting/i);
   expect(stdout).toMatch(/prompts[^\n]*PermissionRequest/i);
   expect(stdout).toMatch(/(?:not|no)[^\n]*UserPromptSubmit/i);
@@ -19,9 +19,9 @@ test('direct CLI --help explains the counting meaning and all existing options',
   const result = cli(f, ['--help']);
 
   expect(result.status).toBe(0);
-  verwachtHelp(result.stdout);
+  expectHelp(result.stdout);
   expect(result.stderr).toBe('');
-  geenGh(f);
+  noGh(f);
 });
 
 test.each([
@@ -30,39 +30,39 @@ test.each([
   ['--sessie', 'sessie', '--branch', 'feat/een', '--help', '--json'],
 ])('help takes precedence over filters and JSON: %j', (...args) => {
   const f = fixture();
-  stuur(f, { hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'pnpm lint' } });
-  const voor = log(f);
+  send(f, { hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'pnpm lint' } });
+  const before = log(f);
 
   const result = cli(f, args);
 
   expect(result.status).toBe(0);
-  verwachtHelp(result.stdout);
+  expectHelp(result.stdout);
   expect(result.stdout).not.toContain('"sessies"');
-  expect(log(f)).toBe(voor);
-  geenGh(f);
+  expect(log(f)).toBe(before);
+  noGh(f);
 });
 
 test('help reads no jsonl: a jsonl directory would cause EISDIR when read', () => {
   const f = fixture();
-  mkdirSync(path.join(f.opslag, 'onleesbaar.jsonl'));
+  mkdirSync(path.join(f.storage, 'onleesbaar.jsonl'));
 
   const result = cli(f, ['--json', '--help']);
 
   expect(result.status).toBe(0);
-  verwachtHelp(result.stdout);
+  expectHelp(result.stdout);
   expect(result.stderr).toBe('');
-  geenGh(f);
+  noGh(f);
 });
 
 test('help also works when the storage directory is blocked by a plain file', () => {
   const f = fixture();
-  const blok = path.join(f.dir, 'no-dir');
-  writeFileSync(blok, 'invalid storage directory');
+  const block = path.join(f.dir, 'no-dir');
+  writeFileSync(block, 'invalid storage directory');
 
-  const result = cli(f, ['--help', '--branch', 'feat/een'], path.join(blok, 'sub'));
+  const result = cli(f, ['--help', '--branch', 'feat/een'], path.join(block, 'sub'));
 
   expect(result.status).toBe(0);
-  verwachtHelp(result.stdout);
+  expectHelp(result.stdout);
   expect(result.stderr).toBe('');
-  geenGh(f);
+  noGh(f);
 });

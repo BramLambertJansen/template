@@ -18,37 +18,37 @@ function job(id: string): string {
 
 // CHANGED (ADR 0076, ci-in-delen/AC-7): the matrix names the script per part; ui:check is in it in two halves.
 test('ci-in-delen/AC-7 the parts of gate-slow-part cover exactly the slow gates, ui:check in two halves', () => {
-  const delen = [
+  const parts = [
     ...job('gate-slow-part').matchAll(/^ {10}- \{ deel: ([^,]+), script: ([^,]+), ui: ("[^"]*"|'[^']*'|\S+) \}$/gm),
-  ].map(([, deel = '', script = '', ui = '']) => ({ deel, script, ui: ui.replaceAll(/["']/g, '') }));
-  const trage = gates.filter((gate) => !gate.snel).map((gate) => gate.script);
+  ].map(([, part = '', script = '', ui = '']) => ({ part, script, ui: ui.replaceAll(/["']/g, '') }));
+  const slow = gates.filter((gate) => !gate.fast).map((gate) => gate.script);
 
-  expect(delen).toHaveLength(4);
-  expect([...new Set(delen.map((d) => d.script))].toSorted()).toStrictEqual(trage.toSorted());
-  expect(delen.filter((d) => d.script === 'ui:check').map((d) => d.ui)).toStrictEqual(['1/2', '2/2']);
-  expect(delen.filter((d) => d.script !== 'ui:check').every((d) => d.ui === '' && d.deel === d.script)).toBe(true);
+  expect(parts).toHaveLength(4);
+  expect([...new Set(parts.map((d) => d.script))].toSorted()).toStrictEqual(slow.toSorted());
+  expect(parts.filter((d) => d.script === 'ui:check').map((d) => d.ui)).toStrictEqual(['1/2', '2/2']);
+  expect(parts.filter((d) => d.script !== 'ui:check').every((d) => d.ui === '' && d.part === d.script)).toBe(true);
   expect(job('gate-slow-part')).toContain('UI_DEEL: ${{ matrix.ui }}');
 });
 
 test('gate-slow-part is named gate:slow (matrix.deel) and lets the other parts run on with a red part', () => {
-  const blok = job('gate-slow-part');
+  const block = job('gate-slow-part');
 
-  expect(blok).toMatch(/^ {4}name: gate:slow \(\$\{\{ matrix\.deel \}\}\)$/m);
-  expect(blok).toMatch(/^ {6}fail-fast: false$/m);
+  expect(block).toMatch(/^ {4}name: gate:slow \(\$\{\{ matrix\.deel \}\}\)$/m);
+  expect(block).toMatch(/^ {6}fail-fast: false$/m);
 });
 
 test('job gate-slow is the mandatory check: name gate:slow, needs gate-slow-part, if always()', () => {
-  const blok = job('gate-slow');
+  const block = job('gate-slow');
 
-  expect(blok).toMatch(/^ {4}name: gate:slow$/m);
+  expect(block).toMatch(/^ {4}name: gate:slow$/m);
   // CHANGED (docs-lane/AC-7): the summary job also needs the classifier.
-  expect(blok).toMatch(/^ {4}needs: \[docs-lane, gate-slow-part\]$/m);
-  expect(blok).toMatch(/^ {4}if: always\(\)$/m);
+  expect(block).toMatch(/^ {4}needs: \[docs-lane, gate-slow-part\]$/m);
+  expect(block).toMatch(/^ {4}if: always\(\)$/m);
 });
 
 test('job gate-slow fails on every result of the parts that is not success', () => {
-  const blok = job('gate-slow');
+  const block = job('gate-slow');
 
-  expect(blok).toContain('RESULT: ${{ needs.gate-slow-part.result }}');
-  expect(blok).toMatch(/if \[ "\$RESULT" != "success" \]; then[\s\S]*exit 1/);
+  expect(block).toContain('RESULT: ${{ needs.gate-slow-part.result }}');
+  expect(block).toMatch(/if \[ "\$RESULT" != "success" \]; then[\s\S]*exit 1/);
 });

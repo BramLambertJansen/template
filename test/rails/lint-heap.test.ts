@@ -9,10 +9,10 @@ import { z } from 'zod';
 const ESLINT = 'node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js .';
 
 async function scripts() {
-  const pakket = z
+  const packageName = z
     .object({ scripts: z.record(z.string(), z.string()) })
     .parse(JSON.parse(await readFile('package.json', 'utf8')));
-  return pakket.scripts;
+  return packageName.scripts;
 }
 
 describe('heap of ESLint in package.json', () => {

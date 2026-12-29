@@ -1,110 +1,110 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
-import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
-import { APP_PAYMENTS, laadLoadConfig, laadSamengevoegd } from '../rails/app-padtabel-kit';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { codeownersText } from '../../scripts/kit/codeowners.mjs';
+import { APP_PAYMENTS, loadLoadConfig, loadCombined } from '../rails/app-padtabel-kit';
 import { object } from '../rails/padtabel-kit';
-import { ONDERHOUD_REGEL, draai, gatesTekst, git, kopieerKit, nieuweMap, schrijf } from './app-padtabel-fixture';
+import { MAINTENANCE_LINE, run, gatesText, git, copyKit, newDir, write } from './app-padtabel-fixture';
 
 // app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `onderhoud` gone) and has its own
 // `.claude/gates.app.json`. The template adds a row to `.claude/gates.json` and the app runs `git merge template/main`:
 // no conflict in gates.json, both rows apply.
 // CODEOWNERS can conflict; the repair is generating it again (docs/nieuwe-app.md).
 const dirs: string[] = [];
-const APP_EIGENAAR = 'appowner';
-const TEMPLATE_RIJ = '"deploy/**": { "schrijven": "gate" }';
+const APP_OWNER = 'appowner';
+const TEMPLATE_ROW = '"deploy/**": { "schrijven": "gate" }';
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-const lees = (dir: string, rel: string) => readFileSync(path.join(dir, rel), 'utf8');
-const json = (tekst: string): Record<string, unknown> => object(JSON.parse(tekst));
+const read = (dir: string, rel: string) => readFileSync(path.join(dir, rel), 'utf8');
+const json = (text: string): Record<string, unknown> => object(JSON.parse(text));
 
 /** The edits of an app on gates.json: the onderhoud line gone and the owner's handle in one place. */
-function alsApp(tekst: string): string {
-  expect(tekst).toContain(ONDERHOUD_REGEL);
-  return tekst
-    .replace(ONDERHOUD_REGEL, '')
-    .replace(/"goedkeurders"\s*:\s*\[[^\]]*\]/, `"goedkeurders": ["${APP_EIGENAAR}"]`);
+function asApp(text: string): string {
+  expect(text).toContain(MAINTENANCE_LINE);
+  return text
+    .replace(MAINTENANCE_LINE, '')
+    .replace(/"goedkeurders"\s*:\s*\[[^\]]*\]/, `"goedkeurders": ["${APP_OWNER}"]`);
 }
 
-/** CODEOWNERS for a gates text, with the rows from an app text added (independent of `samengevoegd`). */
-function codeowners(gates: string, app: string | null, eigenaar: string): string {
-  const ruw = json(gates);
-  const rijen = app === null ? {} : object(json(app)['paden']);
-  return codeownersTekst({ ...ruw, paden: { ...object(ruw['paden']), ...rijen } }, eigenaar);
+/** CODEOWNERS for a gates text, with the rows from an app text added (independent of `combined`). */
+function codeowners(gates: string, app: string | null, owner: string): string {
+  const raw = json(gates);
+  const rows = app === null ? {} : object(json(app)['paden']);
+  return codeownersText({ ...raw, paden: { ...object(raw['paden']), ...rows } }, owner);
 }
 
-interface Samenvoeging {
+interface Combination {
   app: string;
   merge: { status: number | null; stderr: string; stdout: string };
-  ongemerged: string[];
+  unmerged: string[];
 }
 
 /** Template (commit 1 and 2) and app (init, app row), then `git merge template/main` in the app. */
-function bouw(): Samenvoeging {
-  const template = nieuweMap('app-padtabel-template-', dirs);
-  const base = gatesTekst();
+function build(): Combination {
+  const template = newDir('app-padtabel-template-', dirs);
+  const base = gatesText();
   git(template, 'init', '-q', '-b', 'main');
-  kopieerKit(template);
-  schrijf(template, { '.claude/gates.json': base, '.github/CODEOWNERS': codeowners(base, null, 'bramlambertjansen') });
+  copyKit(template);
+  write(template, { '.claude/gates.json': base, '.github/CODEOWNERS': codeowners(base, null, 'bramlambertjansen') });
   git(template, 'add', '-A');
   git(template, 'commit', '-q', '-m', 'template: base');
 
-  const app = path.join(nieuweMap('app-padtabel-app-', dirs), 'app');
+  const app = path.join(newDir('app-padtabel-app-', dirs), 'app');
   git(template, 'clone', '-q', '-o', 'template', template, app);
-  const init = alsApp(base);
-  schrijf(app, { '.claude/gates.json': init, '.github/CODEOWNERS': codeowners(init, null, APP_EIGENAAR) });
+  const init = asApp(base);
+  write(app, { '.claude/gates.json': init, '.github/CODEOWNERS': codeowners(init, null, APP_OWNER) });
   git(app, 'commit', '-q', '-am', 'chore: start the app');
-  const appTekst = `${JSON.stringify(APP_PAYMENTS, null, 2)}\n`;
-  schrijf(app, { '.claude/gates.app.json': appTekst, '.github/CODEOWNERS': codeowners(init, appTekst, APP_EIGENAAR) });
+  const appText = `${JSON.stringify(APP_PAYMENTS, null, 2)}\n`;
+  write(app, { '.claude/gates.app.json': appText, '.github/CODEOWNERS': codeowners(init, appText, APP_OWNER) });
   git(app, 'add', '-A');
   git(app, 'commit', '-q', '-m', 'feat: payments protected path');
 
-  const nieuweBasis = gatesTekst(TEMPLATE_RIJ);
-  schrijf(template, {
-    '.claude/gates.json': nieuweBasis,
-    '.github/CODEOWNERS': codeowners(nieuweBasis, null, 'bramlambertjansen'),
+  const newBase = gatesText(TEMPLATE_ROW);
+  write(template, {
+    '.claude/gates.json': newBase,
+    '.github/CODEOWNERS': codeowners(newBase, null, 'bramlambertjansen'),
   });
   git(template, 'commit', '-q', '-am', 'template: row for deploy/**');
   git(app, 'fetch', '-q', 'template');
-  const merge = draai(app, ['git', 'merge', '--no-edit', 'template/main']);
-  const ongemerged = git(app, 'diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
-  return { app, merge, ongemerged };
+  const merge = run(app, ['git', 'merge', '--no-edit', 'template/main']);
+  const unmerged = git(app, 'diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
+  return { app, merge, unmerged };
 }
 
 describe('app-padtabel/AC-12 a template update in an app with an app file', () => {
   test('app-padtabel/AC-12: .claude/gates.json gives no conflict; only CODEOWNERS may conflict', () => {
-    const { app, ongemerged } = bouw();
-    const gates = lees(app, '.claude/gates.json');
+    const { app, unmerged } = build();
+    const gates = read(app, '.claude/gates.json');
 
-    expect(ongemerged.filter((bestand) => bestand !== '.github/CODEOWNERS')).toEqual([]);
-    expect(gates.split('\n').filter((regel) => /^(?:<<<<<<<|>>>>>>>)/.test(regel))).toEqual([]);
+    expect(unmerged.filter((file) => file !== '.github/CODEOWNERS')).toEqual([]);
+    expect(gates.split('\n').filter((line) => /^(?:<<<<<<<|>>>>>>>)/.test(line))).toEqual([]);
     // The template row has come in and the changes of the app have stayed.
-    expect(gates).toContain(TEMPLATE_RIJ);
-    expect(gates).toContain(`"goedkeurders": ["${APP_EIGENAAR}"]`);
+    expect(gates).toContain(TEMPLATE_ROW);
+    expect(gates).toContain(`"goedkeurders": ["${APP_OWNER}"]`);
     expect(gates).not.toContain('"onderhoud"');
-    expect(lees(app, '.claude/gates.app.json')).toContain('payments/**');
+    expect(read(app, '.claude/gates.app.json')).toContain('payments/**');
   });
 
-  test('app-padtabel/AC-12: the new template row and the app row both apply (padNiveau on the merged object)', async () => {
-    const { app } = bouw();
-    const samen = (await laadSamengevoegd())(
-      json(lees(app, '.claude/gates.json')),
-      json(lees(app, '.claude/gates.app.json')),
+  test('app-padtabel/AC-12: the new template row and the app row both apply (pathLevel on the merged object)', async () => {
+    const { app } = build();
+    const together = (await loadCombined())(
+      json(read(app, '.claude/gates.json')),
+      json(read(app, '.claude/gates.app.json')),
     );
 
-    expect(padNiveau('deploy/x.ts', samen)).toMatchObject({ schrijven: 'gate' });
-    expect(padNiveau('payments/x.ts', samen)).toMatchObject({ schrijven: 'voorReview', besluit: 'besluit-pr' });
+    expect(pathLevel('deploy/x.ts', together)).toMatchObject({ schrijven: 'gate' });
+    expect(pathLevel('payments/x.ts', together)).toMatchObject({ schrijven: 'voorReview', besluit: 'besluit-pr' });
     // A template update without the app row does not solve payments: without merging, payments/x.ts is free.
-    expect(padNiveau('payments/x.ts', json(lees(app, '.claude/gates.json'))).schrijven).toBe('vrij');
+    expect(pathLevel('payments/x.ts', json(read(app, '.claude/gates.json'))).schrijven).toBe('vrij');
   });
 
   test('app-padtabel/AC-12: the role gate reads both: loadConfig(gates, app) has deploy/** and payments/** as gate', async () => {
-    const { app } = bouw();
-    const config = (await laadLoadConfig())(lees(app, '.claude/gates.json'), lees(app, '.claude/gates.app.json'));
+    const { app } = build();
+    const config = (await loadLoadConfig())(read(app, '.claude/gates.json'), read(app, '.claude/gates.app.json'));
 
     expect(config.gates).toEqual(expect.arrayContaining(['deploy/**', 'payments/**']));
     expect(config.voorReview).toContain('payments/**');
@@ -112,14 +112,14 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
   });
 
   test('app-padtabel/AC-12: the repair is generating CODEOWNERS again: the CLI gives the derivation from both files', () => {
-    const { app } = bouw();
+    const { app } = build();
 
-    const uit = draai(app, [process.execPath, 'scripts/kit/codeowners.mjs', '--schrijf']);
+    const out = run(app, [process.execPath, 'scripts/kit/codeowners.mjs', '--schrijf']);
 
-    expect(uit.status).toBe(0);
-    const verwacht = codeowners(lees(app, '.claude/gates.json'), lees(app, '.claude/gates.app.json'), APP_EIGENAAR);
-    expect(lees(app, '.github/CODEOWNERS')).toBe(verwacht);
-    expect(verwacht.split('\n').some((regel) => /^\/payments\/\s+@appowner$/.test(regel))).toBe(true);
-    expect(verwacht.split('\n').some((regel) => /^\/deploy\/\s+@appowner$/.test(regel))).toBe(true);
+    expect(out.status).toBe(0);
+    const expected = codeowners(read(app, '.claude/gates.json'), read(app, '.claude/gates.app.json'), APP_OWNER);
+    expect(read(app, '.github/CODEOWNERS')).toBe(expected);
+    expect(expected.split('\n').some((line) => /^\/payments\/\s+@appowner$/.test(line))).toBe(true);
+    expect(expected.split('\n').some((line) => /^\/deploy\/\s+@appowner$/.test(line))).toBe(true);
   });
 });

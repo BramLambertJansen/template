@@ -1,8 +1,8 @@
-// Spec starter-release (ADR 0130), "Role gate": black box, `decide` with the real `rolhekContext` on real git
+// Spec starter-release (ADR 0130), "Role gate": black box, `decide` with the real `roleGateContext` on real git
 // repositories.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, git, removeFixtures, repository, worktree, write } from '../support/github-route-fixture.ts';
@@ -30,7 +30,7 @@ function decision(cwd: string, command: string, { root, agent = '' }: { root: st
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-    const verdict = decide(payload, rolhekContext(projectRoot(cwd), cwd));
+    const verdict = decide(payload, roleGateContext(projectRoot(cwd), cwd));
     return { allow: verdict.allow === true, deny: verdict.deny, ask: verdict.ask };
   } finally {
     vi.unstubAllEnvs();

@@ -1,9 +1,9 @@
 // Spec github-route AC-26 to AC-28 (ADR 0120, #1785): the second form of the cloud fallback of `pr:create`, a `gh api` call
-// for a session without the MCP tool. Black box: `decide` with the real `rolhekContext` on real git repositories.
+// for a session without the MCP tool. Black box: `decide` with the real `roleGateContext` on real git repositories.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import {
@@ -34,16 +34,16 @@ const EXCLUDED = settingsShape.parse(JSON.parse(readFileSync('.claude/settings.j
   .excludedCommands;
 
 /** The role gate in the cloud, with the `excludedCommands` of the real `.claude/settings.json`. */
-function beslis(dir: string, command: string, { projectDir, agent = '' }: { projectDir: string; agent?: string }) {
+function verdictOf(dir: string, command: string, { projectDir, agent = '' }: { projectDir: string; agent?: string }) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
   vi.stubEnv('CLAUDE_CODE_REMOTE', 'true');
   vi.stubEnv('RAILS_ANKER', undefined);
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
-    const context = rolhekContext(projectRoot(dir), dir);
+    const context = roleGateContext(projectRoot(dir), dir);
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-    return decide(payload, { ...context, netwerkvormen: EXCLUDED, lokaleNetwerkvormen: EXCLUDED });
+    return decide(payload, { ...context, networkForms: EXCLUDED, localNetworkForms: EXCLUDED });
   } finally {
     vi.unstubAllEnvs();
   }
@@ -65,7 +65,7 @@ const secondForm = (head: string, draft = '') =>
   `-F body=@.pr-text/body.md${draft} --jq .html_url`;
 
 const free = { allow: false, deny: [], ask: [] };
-function verdict({ allow, deny, ask }: ReturnType<typeof beslis>) {
+function verdict({ allow, deny, ask }: ReturnType<typeof verdictOf>) {
   return { allow: allow === true, deny, ask };
 }
 
@@ -82,13 +82,13 @@ describe('the second form as the refusal prints it', () => {
     ({ given, head, draft }) => {
       const { dir, root } = changedBranch();
       git(root, ['branch', 'feat/other', 'feat/w']);
-      const message = beslis(dir, `${CREATE}${given}`, { projectDir: root }).deny.join(' ').replace(/\s+/g, ' ');
+      const message = verdictOf(dir, `${CREATE}${given}`, { projectDir: root }).deny.join(' ').replace(/\s+/g, ' ');
       const printed = /run as a command of its own: (gh api .+?); it prints the PR URL\./.exec(message)?.[1];
       expect(printed, message).toBe(secondForm(head, draft));
       const command = printed ?? '';
-      expect(verdict(beslis(dir, command, { projectDir: root }))).toStrictEqual(free);
+      expect(verdict(verdictOf(dir, command, { projectDir: root }))).toStrictEqual(free);
       for (const agent of SUBAGENTS) {
-        const decision = beslis(dir, command, { projectDir: root, agent });
+        const decision = verdictOf(dir, command, { projectDir: root, agent });
         const outcome = { allow: decision.allow === true, refused: decision.deny.length > 0 };
         expect(outcome, agent).toStrictEqual({ allow: false, refused: true });
       }
@@ -107,7 +107,7 @@ const only = (reason: string) => ({ allow: false, deny: [reason], ask: [] });
 describe('no form without a repository or a plain head', () => {
   test('github-route/AC-27: the same branch with a repository and a plain head is offered a form', () => {
     const { dir, root } = changedBranch();
-    expect(beslis(dir, CREATE, { projectDir: root }).deny.join(' ')).toMatch(EITHER_FORM);
+    expect(verdictOf(dir, CREATE, { projectDir: root }).deny.join(' ')).toMatch(EITHER_FORM);
   });
 
   const without = [
@@ -117,7 +117,7 @@ describe('no form without a repository or a plain head', () => {
   test.each(without)('github-route/AC-27: $what', ({ url }) => {
     const { dir, root } = changedBranch();
     git(root, ['config', 'remote.origin.url', url]);
-    expect(verdict(beslis(dir, CREATE, { projectDir: root }))).toStrictEqual(only(ANCHOR_REASON));
+    expect(verdict(verdictOf(dir, CREATE, { projectDir: root }))).toStrictEqual(only(ANCHOR_REASON));
   });
 
   test.each([
@@ -126,12 +126,12 @@ describe('no form without a repository or a plain head', () => {
   ])('github-route/AC-27: $what is checked out', ({ args }) => {
     const { dir, root } = changedBranch();
     git(dir, args);
-    expect(verdict(beslis(dir, CREATE, { projectDir: root }))).toStrictEqual(only(ANCHOR_REASON));
+    expect(verdict(verdictOf(dir, CREATE, { projectDir: root }))).toStrictEqual(only(ANCHOR_REASON));
   });
 
   test('github-route/AC-27: a shell character in the <branch> argument gets the form message', () => {
     const { dir, root } = changedBranch();
-    expect(verdict(beslis(dir, `${CREATE} 'feat/$(id)'`, { projectDir: root }))).toStrictEqual(only(FORM));
+    expect(verdict(verdictOf(dir, `${CREATE} 'feat/$(id)'`, { projectDir: root }))).toStrictEqual(only(FORM));
   });
 });
 
@@ -144,7 +144,7 @@ describe('a reserved word in the branch name', () => {
     { branch: 'fix/pr-log', reason: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)' },
   ])('github-route/AC-28: $branch keeps the refusal that word already has', ({ branch, reason }) => {
     const { dir, root } = changedBranch(branch);
-    expect(verdict(beslis(dir, secondForm('claude/plain'), { projectDir: root }))).toStrictEqual(free);
-    expect(verdict(beslis(dir, secondForm(branch), { projectDir: root }))).toStrictEqual(only(reason));
+    expect(verdict(verdictOf(dir, secondForm('claude/plain'), { projectDir: root }))).toStrictEqual(free);
+    expect(verdict(verdictOf(dir, secondForm(branch), { projectDir: root }))).toStrictEqual(only(reason));
   });
 });

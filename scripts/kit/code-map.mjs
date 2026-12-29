@@ -267,11 +267,11 @@ function codeNames(file, text, ts) {
 }
 
 /** @param {import('./postgres-tokens.mjs').Token | undefined} token */
-const word = (token) => (token?.soort === 'word' ? token.tekst.toLowerCase() : undefined);
+const word = (token) => (token?.kind === 'word' ? token.text.toLowerCase() : undefined);
 
 /** @param {import('./postgres-tokens.mjs').Token} token */
 const identifier = (token) =>
-  token.soort === 'qname' ? token.tekst.slice(1, -1).replaceAll('""', '"') : token.tekst.toLowerCase();
+  token.kind === 'qname' ? token.text.slice(1, -1).replaceAll('""', '"') : token.text.toLowerCase();
 
 const CREATE_WORDS = new Set(['or', 'replace', 'unlogged', 'global', 'local', 'temp', 'temporary', 'materialized']);
 
@@ -288,10 +288,10 @@ function created(tokens, start) {
   if (word(tokens[i]) === 'if') i += 3;
   const first = tokens[i];
   if (first === undefined) return null;
-  const second = tokens[i + 1]?.tekst === '.' ? tokens[i + 2] : undefined;
-  if (second === undefined) return { name: identifier(first), line: first.regel };
+  const second = tokens[i + 1]?.text === '.' ? tokens[i + 2] : undefined;
+  if (second === undefined) return { name: identifier(first), line: first.line };
   const unqualified = identifier(second);
-  return { name: `${identifier(first)}.${unqualified}`, line: first.regel, unqualified };
+  return { name: `${identifier(first)}.${unqualified}`, line: first.line, unqualified };
 }
 
 /** @typedef {{ names: Name[], stopped: number | null, unread?: boolean }} Names `unread`: not one token */
@@ -300,13 +300,13 @@ function created(tokens, start) {
 function sqlNames(text) {
   // pg_dump writes this default and lexPostgres refuses every mention; blanking it keeps the line numbers.
   const lexed = lexPostgres(text.replace(/^SET standard_conforming_strings = on;(?=\r?$)/m, ''));
-  const tokens = lexed.tokens.filter((token) => token.soort !== 'comment');
+  const tokens = lexed.tokens.filter((token) => token.kind !== 'comment');
   const names = tokens.flatMap((token, i) => {
-    const starts = word(token) === 'create' && (i === 0 || tokens[i - 1]?.tekst === ';');
+    const starts = word(token) === 'create' && (i === 0 || tokens[i - 1]?.text === ';');
     const name = starts ? created(tokens, i) : null;
     return name === null ? [] : [name];
   });
-  return { names, stopped: lexed.fout, unread: lexed.tokens.length === 0 };
+  return { names, stopped: lexed.error, unread: lexed.tokens.length === 0 };
 }
 
 /** @param {string} text @returns {Name[]} the first `# ` heading outside a code fence */

@@ -5,7 +5,7 @@
 // after a failure, in the same transcript, counts as one retry. Tested in test/rails/meting-tokens-github.test.ts.
 import { Buffer } from 'node:buffer';
 import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const THRESHOLD = 3;
 const SHOWN_COMMAND = 120;
@@ -26,7 +26,7 @@ export function resultBytes(content) {
   if (typeof content === 'string') return Buffer.byteLength(content);
   if (!Array.isArray(content)) return 0;
   return content.reduce((sum, part) => {
-    const text = veld(part, 'text');
+    const text = fieldOf(part, 'text');
     return sum + (typeof text === 'string' ? Buffer.byteLength(text) : 0);
   }, 0);
 }
@@ -34,17 +34,17 @@ export function resultBytes(content) {
 /** The first text of a tool_result. @param {unknown} content */
 function resultText(content) {
   if (typeof content === 'string') return content;
-  return Array.isArray(content) ? String(veld(content[0], 'text') ?? '') : '';
+  return Array.isArray(content) ? String(fieldOf(content[0], 'text') ?? '') : '';
 }
 
 /** The kind and the command of a tool_use block that counts, else null. @param {unknown} block */
 function classify(block) {
-  const name = String(veld(block, 'name') ?? '');
-  const input = veld(block, 'input');
+  const name = String(fieldOf(block, 'name') ?? '');
+  const input = fieldOf(block, 'input');
   if (githubToolName(name) !== null)
     return { kind: /** @type {const} */ ('github'), command: `${name} ${JSON.stringify(input ?? {})}` };
   if (name !== 'Bash') return null;
-  const command = String(veld(input, 'command') ?? '').trim();
+  const command = String(fieldOf(input, 'command') ?? '').trim();
   const words = command.split(/\s+/);
   while (/^[A-Za-z_]\w*=/.test(words[0] ?? '')) words.shift();
   const [first, second = ''] = words;
@@ -85,11 +85,11 @@ function walk(state, lines, counted) {
   /** @type {Transcript} */
   const transcript = { uses: new Map(), failed: new Set(), counted };
   const blocks = lines.flatMap((line) => {
-    const content = veld(veld(line, 'message'), 'content');
+    const content = fieldOf(fieldOf(line, 'message'), 'content');
     return Array.isArray(content) ? content : [];
   });
   for (const block of blocks) {
-    const type = veld(block, 'type');
+    const type = fieldOf(block, 'type');
     if (type === 'tool_use') start(state, block, transcript);
     else if (type === 'tool_result') finish(state, block, transcript);
   }
@@ -99,7 +99,7 @@ function walk(state, lines, counted) {
 
 /** Records one call, once per tool_use id. @param {State} state @param {unknown} block @param {Transcript} transcript */
 function start(state, block, { uses, failed, counted }) {
-  const id = String(veld(block, 'id') ?? '');
+  const id = String(fieldOf(block, 'id') ?? '');
   const found = uses.has(id) ? null : classify(block);
   if (found === null) return;
   const fresh = !counted.has(id);
@@ -110,10 +110,10 @@ function start(state, block, { uses, failed, counted }) {
 
 /** The result of one call. @param {State} state @param {unknown} block @param {Transcript} transcript */
 function finish(state, block, { uses, failed }) {
-  const use = uses.get(String(veld(block, 'tool_use_id') ?? ''));
+  const use = uses.get(String(fieldOf(block, 'tool_use_id') ?? ''));
   if (use === undefined) return;
-  const content = veld(block, 'content');
-  const error = veld(block, 'is_error') === true;
+  const content = fieldOf(block, 'content');
+  const error = fieldOf(block, 'is_error') === true;
   if (error) failed.add(use.command);
   else failed.delete(use.command);
   use.refused = error && REFUSAL.test(resultText(content));
@@ -132,7 +132,7 @@ export function githubTracker() {
       const state = states.get(run) ?? newState(run);
       states.set(run, state);
       for (const line of lines) {
-        const at = veld(line, 'timestamp');
+        const at = fieldOf(line, 'timestamp');
         if (typeof at === 'string' && (state.first === undefined || at < state.first)) state.first = at;
       }
       walk(state, lines, counted);

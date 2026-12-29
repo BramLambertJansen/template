@@ -44,7 +44,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      mandatory for the cursor check: A and B each get two different rows. `role` picks an allowed test role
      (`user` if allowed, otherwise the given role); admin actors get real MFA sessions. `update` is only needed
      for an update route or an update grant; if the API field name differs from the column name, `updateRow` gives the column. The
-     generator does not write this file (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
+     generator does not write this file (`scripts/kit/new-resource.mjs`, `declarationContent`);
    - the lines `'<naam>:read'` and `'<naam>:write'` for `APP_ORACLE`, as a printed change
      (`--- test/security/app/oracle.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
 3. A new resource is always ultra (framework §8): the separate tester writes the tests first

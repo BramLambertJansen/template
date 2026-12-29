@@ -9,7 +9,8 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 // The starter and rails/ exist only in the template.
 const REPO = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
-const TOO_OLD = (versie: string) => `✗ Claude Code ${versie} is too old: the minimum is 2.1.314 → update Claude Code\n`;
+const TOO_OLD = (version: string) =>
+  `✗ Claude Code ${version} is too old: the minimum is 2.1.314 → update Claude Code\n`;
 const UNREADABLE = '✗ Claude Code version unreadable: the minimum is 2.1.314 → run claude --version to see why\n';
 /** What the script itself needs: a folder of the system on PATH could hold a real `claude`. */
 const TOOLS = ['bash', 'dirname', 'sed', 'sort', 'head'];
@@ -89,11 +90,11 @@ describe('the setup script of the starter checks the Claude Code version', () =>
   });
 
   // Loaded dynamically: an app has no rails/ folder.
-  test('the minimum in the starter bootstrap equals MIN_CLAUDE_VERSIE', async () => {
+  test('the minimum in the starter bootstrap equals MIN_CLAUDE_VERSION', async () => {
     if (!inTemplate(REPO)) return;
-    const { MIN_CLAUDE_VERSIE } = await import('../../rails/hooks/lib/claude-versie.mjs');
+    const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-versie.mjs');
     const script = readFileSync(path.join(REPO, 'starter/scripts/bootstrap.sh'), 'utf8');
     // A whole line: a mention in a comment or a message is not the limit the script compares with.
-    expect(script.split('\n')).toContain(`min_claude=${MIN_CLAUDE_VERSIE}`);
+    expect(script.split('\n')).toContain(`min_claude=${MIN_CLAUDE_VERSION}`);
   });
 });

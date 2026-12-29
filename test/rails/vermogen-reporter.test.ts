@@ -10,12 +10,12 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const VITEST = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 const REPORTER = path.join(ROOT, 'test', 'setup', 'skip-reporter.ts');
-const REDEN = '✗ kooi: fixture does not start';
-const CI_NAMEN = ['CI', 'GITHUB_ACTIONS'];
+const REASON = '✗ kooi: fixture does not start';
+const CI_NAMES = ['CI', 'GITHUB_ACTIONS'];
 
 let map = '';
 
-function config(projectnaam: string): string {
+function config(projectName: string): string {
   return `export default {
   test: {
     reporters: ['default', ${JSON.stringify(REPORTER)}],
@@ -23,9 +23,9 @@ function config(projectnaam: string): string {
     projects: [
       {
         test: {
-          name: ${JSON.stringify(projectnaam)},
+          name: ${JSON.stringify(projectName)},
           include: ['*.test.ts'],
-          provide: { kooi: { soort: 'start-niet', melding: ${JSON.stringify(REDEN)} } },
+          provide: { kooi: { kind: 'start-niet', message: ${JSON.stringify(REASON)} } },
         },
       },
     ],
@@ -49,38 +49,38 @@ afterAll(() => {
   rmSync(map, { recursive: true, force: true });
 });
 
-function draai(bestand: string, env: Record<string, string>, config = 'unit.config.mjs') {
-  const schoon = Object.fromEntries(Object.entries(process.env).filter(([naam]) => !CI_NAMEN.includes(naam)));
+function run(file: string, env: Record<string, string>, config = 'unit.config.mjs') {
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !CI_NAMES.includes(name)));
   const r = spawnSync(
     process.execPath,
-    [VITEST, 'run', '--root', map, '--config', path.join(map, config), '--no-color', bestand],
-    { cwd: map, encoding: 'utf8', env: { ...schoon, ...env }, timeout: 60_000 },
+    [VITEST, 'run', '--root', map, '--config', path.join(map, config), '--no-color', file],
+    { cwd: map, encoding: 'utf8', env: { ...clean, ...env }, timeout: 60_000 },
   );
-  return { code: r.status, uit: `${r.stdout}\n${r.stderr}` };
+  return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
 }
 
-const regels = (uit: string, begin: string) =>
-  uit
+const lines = (out: string, begin: string) =>
+  out
     .split('\n')
     .map((r) => r.trim())
     .filter((r) => r.startsWith(begin));
 
 describe('reporter locally (AC-5, AC-6)', () => {
   test('AC-6: without a CI marker: exit code 0 and exactly one ⚠ line with the count and the reason', () => {
-    const { code, uit } = draai('skip.test.ts', {});
+    const { code, out } = run('skip.test.ts', {});
 
-    expect(code, uit).toBe(0);
-    expect(regels(uit, '⚠ ')).toStrictEqual([
-      `⚠ skipped: 2 tests, because the cage cannot start here (${REDEN}); they run in CI, where skipping is red (ADR 0088)`,
+    expect(code, out).toBe(0);
+    expect(lines(out, '⚠ ')).toStrictEqual([
+      `⚠ skipped: 2 tests, because the cage cannot start here (${REASON}); they run in CI, where skipping is red (ADR 0088)`,
     ]);
-    expect(uit).not.toContain('✗ skipped in CI');
+    expect(out).not.toContain('✗ skipped in CI');
   });
 
   test('AC-6: without a skipped test no ⚠ line and exit code 0', () => {
-    const { code, uit } = draai('schoon.test.ts', {});
+    const { code, out } = run('schoon.test.ts', {});
 
-    expect(code, uit).toBe(0);
-    expect(regels(uit, '⚠ ')).toStrictEqual([]);
+    expect(code, out).toBe(0);
+    expect(lines(out, '⚠ ')).toStrictEqual([]);
   });
 
   test.each([
@@ -90,12 +90,12 @@ describe('reporter locally (AC-5, AC-6)', () => {
     ['GITHUB_ACTIONS', ''],
     ['GITHUB_ACTIONS', 'false'],
     ['GITHUB_ACTIONS', '0'],
-  ])('AC-6: %s=%j does not count as CI: exit code 0 with a ⚠ line', (naam, waarde) => {
-    const { code, uit } = draai('skip.test.ts', { [naam]: waarde });
+  ])('AC-6: %s=%j does not count as CI: exit code 0 with a ⚠ line', (name, value) => {
+    const { code, out } = run('skip.test.ts', { [name]: value });
 
-    expect(code, uit).toBe(0);
-    expect(regels(uit, '⚠ skipped: 2 tests')).toHaveLength(1);
-    expect(regels(uit, '✗ skipped in CI')).toStrictEqual([]);
+    expect(code, out).toBe(0);
+    expect(lines(out, '⚠ skipped: 2 tests')).toHaveLength(1);
+    expect(lines(out, '✗ skipped in CI')).toStrictEqual([]);
   });
 });
 
@@ -104,31 +104,31 @@ describe('reporter in CI (AC-6)', () => {
     ['CI', 'true'],
     ['CI', '1'],
     ['GITHUB_ACTIONS', 'true'],
-  ])('AC-6: %s=%s: exit code not 0 and every skipped and todo test with the CI message', (naam, waarde) => {
-    const { code, uit } = draai('skip.test.ts', { [naam]: waarde });
+  ])('AC-6: %s=%s: exit code not 0 and every skipped and todo test with the CI message', (name, value) => {
+    const { code, out } = run('skip.test.ts', { [name]: value });
 
-    expect(code, uit).not.toBe(0);
-    const meldingen = regels(uit, '✗ skipped in CI: ');
-    expect(meldingen).toHaveLength(2);
-    expect(meldingen[0]).toMatch(/^✗ skipped in CI: .*skip\.test\.ts > skips; in CI no test is skipped \(ADR 0088\)$/);
-    expect(meldingen[1]).toMatch(
+    expect(code, out).not.toBe(0);
+    const messages = lines(out, '✗ skipped in CI: ');
+    expect(messages).toHaveLength(2);
+    expect(messages[0]).toMatch(/^✗ skipped in CI: .*skip\.test\.ts > skips; in CI no test is skipped \(ADR 0088\)$/);
+    expect(messages[1]).toMatch(
       /^✗ skipped in CI: .*skip\.test\.ts > still to do; in CI no test is skipped \(ADR 0088\)$/,
     );
-    expect(regels(uit, '⚠ ')).toStrictEqual([]);
+    expect(lines(out, '⚠ ')).toStrictEqual([]);
   });
 
   test('AC-6: in CI without a skipped test the run is green', () => {
-    const { code, uit } = draai('schoon.test.ts', { CI: 'true' });
+    const { code, out } = run('schoon.test.ts', { CI: 'true' });
 
-    expect(code, uit).toBe(0);
-    expect(regels(uit, '✗ skipped in CI')).toStrictEqual([]);
+    expect(code, out).toBe(0);
+    expect(lines(out, '✗ skipped in CI')).toStrictEqual([]);
   });
 
   test('AC-6: the project int does not count, not even in CI', () => {
-    const { code, uit } = draai('skip.test.ts', { CI: 'true' }, 'int.config.mjs');
+    const { code, out } = run('skip.test.ts', { CI: 'true' }, 'int.config.mjs');
 
-    expect(code, uit).toBe(0);
-    expect(regels(uit, '✗ skipped in CI')).toStrictEqual([]);
-    expect(regels(uit, '⚠ ')).toStrictEqual([]);
+    expect(code, out).toBe(0);
+    expect(lines(out, '✗ skipped in CI')).toStrictEqual([]);
+    expect(lines(out, '⚠ ')).toStrictEqual([]);
   });
 });

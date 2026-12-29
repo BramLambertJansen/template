@@ -9,66 +9,66 @@ import { ruleId } from '../support/rule-ids.ts';
 // CHANGED (refactor plan step 3b, R-TEST-02): the tests that only pinned words in R rules, the skill opleveren or the
 // agent instructions are gone.
 const root = process.cwd();
-const lees = (pad: string): string => readFileSync(path.join(root, pad), 'utf8');
+const read = (filePath: string): string => readFileSync(path.join(root, filePath), 'utf8');
 
 /** Chapter `n` of the rulebook: from the heading `## <n>.` up to the next `## ` heading, without preamble. */
-function hoofdstuk(n: string): string {
-  const regels = lees('docs/framework.md').split('\n');
-  const start = regels.findIndex((r) => r.startsWith(`## ${n}. `));
+function chapter(n: string): string {
+  const lines = read('docs/framework.md').split('\n');
+  const start = lines.findIndex((r) => r.startsWith(`## ${n}. `));
   if (start === -1) return '';
-  const eind = regels.findIndex((r, i) => i > start && r.startsWith('## '));
-  return regels.slice(start, eind === -1 ? undefined : eind).join('\n');
+  const end = lines.findIndex((r, i) => i > start && r.startsWith('## '));
+  return lines.slice(start, end === -1 ? undefined : end).join('\n');
 }
 
 /** The definition line of an R-id in the whole rulebook (`- **R-…** …`), or '' if it is missing. */
-function rRegel(id: string): string {
+function ruleLine(id: string): string {
   return (
-    lees('docs/framework.md')
+    read('docs/framework.md')
       .split('\n')
       .find((r) => r.startsWith(`- **${id}** `)) ?? ''
   );
 }
 
 /** All R-DOC definition lines in §9. */
-const docRegels = (): string[] =>
-  hoofdstuk('9')
+const docLines = (): string[] =>
+  chapter('9')
     .split('\n')
     .filter((r) => /^- \*\*R-DOC-\d+\*\* /.test(r));
 
 /** The origin in parentheses at the end of a line, or undefined. */
-const herkomst = (regel: string): string | undefined => /\(([^()]+)\)\s*$/.exec(regel)?.[1];
+const origin = (line: string): string | undefined => /\(([^()]+)\)\s*$/.exec(line)?.[1];
 
 describe('leesbudget/AC-8: framework §9 and the instructions follow ADR 0064 and 0065', () => {
   test('leesbudget/AC-8 §9 has the heading "Documentation and token budget" and R-DOC rules (english-conversion-rulebook/AC-8)', () => {
     // CHANGED (english-conversion-rulebook/AC-8): the heading of §9 is translated; was '## 9. Documentatie en tokenbudget'
-    expect(hoofdstuk('9').split('\n')[0]).toBe('## 9. Documentation and token budget');
-    expect(docRegels().length).toBeGreaterThan(0);
+    expect(chapter('9').split('\n')[0]).toBe('## 9. Documentation and token budget');
+    expect(docLines().length).toBeGreaterThan(0);
   });
 
   test('leesbudget/AC-8 every R-DOC rule in §9 ends with an origin in parentheses', () => {
-    const zonder = docRegels().filter((r) => herkomst(r) === undefined);
-    expect(zonder).toStrictEqual([]);
+    const without = docLines().filter((r) => origin(r) === undefined);
+    expect(without).toStrictEqual([]);
   });
 
   test('leesbudget/AC-8 R-WORK-07 is in §8 and no longer names a limit of 10 KB', () => {
     // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const id = ruleId('R-WERK-07');
-    const r = rRegel(id);
-    expect(hoofdstuk('8')).toContain(`- **${id}** `);
+    const r = ruleLine(id);
+    expect(chapter('8')).toContain(`- **${id}** `);
     expect(r).not.toMatch(/≤\s*10\s*KB/);
   });
 
   // R-DOC-03: `.claude/rules/*` holds rules literally. check-docs rule 10 only tests that the R-id exists.
   test('leesbudget/AC-8 every R rule in .claude/rules/* stands literally as a line in the rulebook', () => {
-    const boek = new Set(lees('docs/framework.md').split('\n'));
-    const afwijkend = readdirSync(path.join(root, '.claude/rules'))
+    const book = new Set(read('docs/framework.md').split('\n'));
+    const deviating = readdirSync(path.join(root, '.claude/rules'))
       .filter((f) => f.endsWith('.md'))
       .flatMap((f) =>
-        lees(`.claude/rules/${f}`)
+        read(`.claude/rules/${f}`)
           .split('\n')
-          .filter((r) => /^- \*\*R-[A-Z]+-\d+\*\* /.test(r) && !boek.has(r))
+          .filter((r) => /^- \*\*R-[A-Z]+-\d+\*\* /.test(r) && !book.has(r))
           .map((r) => `${f}: ${r.slice(0, 40)}`),
       );
-    expect(afwijkend).toStrictEqual([]);
+    expect(deviating).toStrictEqual([]);
   });
 });

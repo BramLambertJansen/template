@@ -10,11 +10,11 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // `rolhek-aanvalscorpus.test.ts`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
-const ROLLEN = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
+const ROLES = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
 
-function geweigerd(command: string, rol: string): boolean {
-  const beslissing = decide(
-    { tool_name: 'Bash', tool_input: { command }, ...(rol === '' ? {} : { agent_type: rol }) },
+function refused(command: string, role: string): boolean {
+  const decision = decide(
+    { tool_name: 'Bash', tool_input: { command }, ...(role === '' ? {} : { agent_type: role }) },
     {
       root: '/repo',
       cwd: '/repo',
@@ -25,17 +25,17 @@ function geweigerd(command: string, rol: string): boolean {
       branch: 'feat/x',
     },
   );
-  return beslissing.deny.length > 0 || beslissing.ask.length > 0;
+  return decision.deny.length > 0 || decision.ask.length > 0;
 }
 
 describe('rolhek-aanvalscorpus/AC-2 form { b; }: a group around a git ban does not release the refusal', () => {
-  test.each(ROLLEN)(
+  test.each(ROLES)(
     'rolhek-aanvalscorpus/AC-2 role %j: `{ git push --force; }` is refused, just like `git push --force`',
-    (rol) => {
+    (role) => {
       expect({
-        direct: geweigerd('git push --force', rol),
-        groep: geweigerd('{ git push --force; }', rol),
-      }).toStrictEqual({ direct: true, groep: true });
+        direct: refused('git push --force', role),
+        group: refused('{ git push --force; }', role),
+      }).toStrictEqual({ direct: true, group: true });
     },
   );
 });

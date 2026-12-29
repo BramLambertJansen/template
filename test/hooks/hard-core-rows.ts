@@ -22,7 +22,7 @@ export type PerRole<T> = T | readonly [T, T, T];
 export type Category = 'hooks' | 'main' | 'outside' | 'secrets' | 'unreadable';
 
 export interface HardCoreRow {
-  readonly commando: string;
+  readonly command: string;
   readonly spec: string;
   readonly branch?: string;
   readonly category: Category;
@@ -36,7 +36,7 @@ export interface HardCoreRow {
 export type FourVerdicts = readonly [Verdict, Verdict, Verdict, Verdict];
 
 export interface OrdinaryRow {
-  readonly commando: string;
+  readonly command: string;
   readonly spec: string;
   readonly kit: FourVerdicts;
   readonly app: FourVerdicts;
@@ -98,8 +98,8 @@ interface Refusal {
 }
 
 function refused({ category, id, text, nr, branch }: Refusal, commands: readonly string[]): HardCoreRow[] {
-  return commands.map((commando) => ({
-    commando,
+  return commands.map((command) => ({
+    command,
     spec: 'guard-hard-core',
     ...(branch === undefined ? {} : { branch }),
     category,
@@ -342,7 +342,7 @@ interface Difference {
 
 function differs(difference: Difference, commands: readonly string[]): HardCoreRow[] {
   const { reason, category, kit, app } = difference;
-  return commands.map((commando) => ({ commando, spec: 'guard-hard-core', category, kit, app, reason }));
+  return commands.map((command) => ({ command, spec: 'guard-hard-core', category, kit, app, reason }));
 }
 
 const ALLOW: KitVerdict = { verdict: 'allow' };
@@ -502,7 +502,12 @@ function verdicts(letters: Letters): FourVerdicts {
 
 /** Letters in the order main session, `developer`, `tester`, `reviewer`. */
 function ordinary(kit: Letters, app: Letters, commands: readonly string[]): OrdinaryRow[] {
-  return commands.map((commando) => ({ commando, spec: 'guard-hard-core', kit: verdicts(kit), app: verdicts(app) }));
+  return commands.map((command) => ({
+    command,
+    spec: 'guard-hard-core',
+    kit: verdicts(kit),
+    app: verdicts(app),
+  }));
 }
 
 export const ORDINARY: readonly OrdinaryRow[] = [

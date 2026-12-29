@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { catalogusFouten, componenten } from '../../scripts/kit/catalogus.mjs';
+import { catalogueErrors, components } from '../../scripts/kit/catalogus.mjs';
 
 // design-system/AC-9: pnpm check:catalogus (scripts/kit/catalogus.mjs).
 // The task changes the rail: source inventory, render paths and no exceptions. The historical tests keep proving that
@@ -19,7 +19,7 @@ function repo(barrel: string, page: string): string {
 
 // Reads the whole repo: 6 s alone, above the default 15 s in a full gate:fast run on a slow machine.
 test('the real repo: every discovered UI component and every variant has a reachable example', () => {
-  expect(catalogusFouten()).toStrictEqual([]);
+  expect(catalogueErrors()).toStrictEqual([]);
 }, 60_000);
 
 test('a component without an example fails, also when it is exported', () => {
@@ -27,8 +27,8 @@ test('a component without an example fails, also when it is exported', () => {
     'export function Button() { return <button />; } export function Badge() { return <span />; }',
     "import { Button } from '../../ui/index.ts'; export function DesignSystemPage() { return <Button />; }",
   );
-  expect(componenten(root).map(({ naam }) => naam)).toStrictEqual(['Button', 'Badge']);
-  expect(catalogusFouten(root)).toStrictEqual([
+  expect(components(root).map(({ name }) => name)).toStrictEqual(['Button', 'Badge']);
+  expect(catalogueErrors(root)).toStrictEqual([
     'Badge: no reachable example on /design-system (src/web/ui/components.tsx)',
   ]);
 });
@@ -38,7 +38,7 @@ test('historical exceptions are withdrawn: AsyncView also requires a reachable e
     'export function AsyncView() { return <p>Loading</p>; }',
     'export function DesignSystemPage() { return <div />; }',
   );
-  expect(catalogusFouten(root)).toStrictEqual([
+  expect(catalogueErrors(root)).toStrictEqual([
     'AsyncView: no reachable example on /design-system (src/web/ui/components.tsx)',
   ]);
 });

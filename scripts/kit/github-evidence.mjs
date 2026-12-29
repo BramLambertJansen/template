@@ -7,10 +7,10 @@ import path from 'node:path';
 // An empty PATH would also search the working directory, so PATH is left out then: the spawn uses the system default path (absolute only).
 const SAFE_PATH = (process.env['PATH'] ?? '')
   .split(':')
-  .filter((deel) => path.isAbsolute(deel) && !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
+  .filter((part) => path.isAbsolute(part) && !/(?:^|\/)node_modules\/\.bin\/?$/.test(part))
   .join(':');
 const ENV_WITHOUT_PATH = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'PATH'));
-export const ZONDER_BIN = SAFE_PATH === '' ? ENV_WITHOUT_PATH : { ...ENV_WITHOUT_PATH, PATH: SAFE_PATH };
+export const WITHOUT_BIN = SAFE_PATH === '' ? ENV_WITHOUT_PATH : { ...ENV_WITHOUT_PATH, PATH: SAFE_PATH };
 
 // GitHub puts a timestamp before every line of a job log (`2026-11-30T09:12:00.1234567Z `), also before an empty line.
 const TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?/;
@@ -52,7 +52,11 @@ function numberField(value, key) {
 function github(endpoint) {
   try {
     return JSON.parse(
-      execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: ZONDER_BIN }),
+      execFileSync('gh', ['api', endpoint], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        env: WITHOUT_BIN,
+      }),
     );
   } catch {
     throw new Error(`GitHub evidence is not readable: ${endpoint}`);
@@ -113,7 +117,7 @@ function readLog(args) {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 64 * 1024 * 1024,
-    env: ZONDER_BIN,
+    env: WITHOUT_BIN,
   });
 }
 

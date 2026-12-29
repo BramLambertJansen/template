@@ -1,8 +1,8 @@
 // Spec github-route AC-22 (ADR 0120 point 2), build PR b: the free REST reads of the main session, on a real git
-// repository. Black box: `decide` with the real `rolhekContext`. The repository is never written after the setup.
+// repository. Black box: `decide` with the real `roleGateContext`. The repository is never written after the setup.
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository, REPOSITORY } from '../support/github-route-fixture.ts';
@@ -15,7 +15,7 @@ beforeAll(() => {
 });
 afterAll(removeFixtures);
 
-function beslis(command: string, { agent = '', remote = false } = {}) {
+function verdictOf(command: string, { agent = '', remote = false } = {}) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', root);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
   vi.stubEnv('RAILS_ANKER', undefined);
@@ -23,7 +23,7 @@ function beslis(command: string, { agent = '', remote = false } = {}) {
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-    const decision = decide(payload, rolhekContext(projectRoot(root), root));
+    const decision = decide(payload, roleGateContext(projectRoot(root), root));
     return { allow: decision.allow === true, deny: decision.deny, ask: decision.ask };
   } finally {
     vi.unstubAllEnvs();
@@ -61,7 +61,7 @@ describe('free reads of the main session', () => {
   test.each(READS.flatMap((command) => [false, true].map((remote) => ({ command, remote }))))(
     'github-route/AC-22: cloud $remote: allowed without a prompt ($command)',
     ({ command, remote }) => {
-      expect(beslis(command, { remote })).toStrictEqual({ allow: true, deny: [], ask: [] });
+      expect(verdictOf(command, { remote })).toStrictEqual({ allow: true, deny: [], ask: [] });
     },
   );
 });
@@ -135,7 +135,7 @@ interface Attempt {
   command: string;
   agent: string;
 }
-const allowed = ({ command, agent }: Attempt) => beslis(command, { agent, remote: true }).allow;
+const allowed = ({ command, agent }: Attempt) => verdictOf(command, { agent, remote: true }).allow;
 /** The read that every row below changes: released for the main session. */
 const BASE: Attempt = { command: `gh api ${PULLS}`, agent: '' };
 
@@ -219,7 +219,7 @@ describe('jq names that start with $', () => {
   test.each(['. as $environment | $environment', '.[] as $x | $x.number', 'reduce .[] as $inputsize (0; .)'])(
     'github-route/AC-22: another variable keeps passing (%s)',
     (filter) => {
-      expect(beslis(`gh api "${OWN}/pulls" --jq '${filter}'`).allow).toBe(true);
+      expect(verdictOf(`gh api "${OWN}/pulls" --jq '${filter}'`).allow).toBe(true);
     },
   );
 });
@@ -227,7 +227,7 @@ describe('jq names that start with $', () => {
 describe('where a free read goes', () => {
   test.each(['GH_REPO', 'GH_HOST'])('github-route/AC-22: no allow when %s is set for the hook', (name) => {
     vi.stubEnv(name, 'evil.example/other');
-    expect(beslis(`gh api "${OWN}/pulls"`)).toStrictEqual({ allow: false, deny: [], ask: [] });
+    expect(verdictOf(`gh api "${OWN}/pulls"`)).toStrictEqual({ allow: false, deny: [], ask: [] });
   });
 
   test.each([
@@ -236,6 +236,6 @@ describe('where a free read goes', () => {
     `gh api "repos/${TEMPLATE}/Secret-Scanning/alerts?state=open"`,
     `gh api "${OWN}/secret-scanning"`,
   ])('github-route/AC-22: no allow for secret scanning (%s)', (command) => {
-    expect(beslis(command)).toStrictEqual({ allow: false, deny: [], ask: [] });
+    expect(verdictOf(command)).toStrictEqual({ allow: false, deny: [], ask: [] });
   });
 });

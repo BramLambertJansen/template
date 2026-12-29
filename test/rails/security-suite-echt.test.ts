@@ -9,27 +9,27 @@ import { expectAbsent } from '../support/absence.ts';
 // database.
 const MAP = 'test/security';
 
-function bestanden(map: string): string[] {
+function files(map: string): string[] {
   return readdirSync(map, { withFileTypes: true }).flatMap((entry) => {
-    const pad = path.join(map, entry.name);
-    if (entry.isDirectory()) return bestanden(pad);
-    return /\.tsx?$/.test(entry.name) ? [pad] : [];
+    const filePath = path.join(map, entry.name);
+    if (entry.isDirectory()) return files(filePath);
+    return /\.tsx?$/.test(entry.name) ? [filePath] : [];
   });
 }
 
-const OVERSLAAN =
+const SKIP =
   /\b\w*(?:test|it|describe|Test)(?:\.(?:concurrent|sequential|each\([^)]*\)))*\.(?:skip|todo|skipIf|runIf)\b|\bx(?:it|test|describe)\(|\{\s*skip:\s*true|\b(?:ctx|context|t)\.skip\(/;
 const MOCK = /\bvi\.(?:mock|doMock|stubGlobal)\(|\bvi\.spyOn\((?!console\b)|\bmsw\b|\bnock\(/;
 
 describe('security/AC-14: the security suite is real', () => {
-  const lijst = bestanden(MAP);
+  const list = files(MAP);
 
   test('the suite consists of test files', () => {
-    expect(lijst.some((pad) => pad.endsWith('.int.test.ts'))).toBe(true);
+    expect(list.some((filePath) => filePath.endsWith('.int.test.ts'))).toBe(true);
   });
 
-  test.each(lijst)('%s: no skip or todo', (pad) => {
-    expectAbsent(readFileSync(pad, 'utf8'), OVERSLAAN, {
+  test.each(list)('%s: no skip or todo', (filePath) => {
+    expectAbsent(readFileSync(filePath, 'utf8'), SKIP, {
       recognizes: [
         "test.skip('x', () => {})",
         "it.todo('x')",
@@ -46,8 +46,8 @@ describe('security/AC-14: the security suite is real', () => {
     });
   });
 
-  test.each(lijst)('%s: no mocked API or database', (pad) => {
-    expectAbsent(readFileSync(pad, 'utf8'), MOCK, {
+  test.each(list)('%s: no mocked API or database', (filePath) => {
+    expectAbsent(readFileSync(filePath, 'utf8'), MOCK, {
       recognizes: [
         "vi.mock('../../src/core/api/db/index.ts')",
         "vi.doMock('pg')",

@@ -3,14 +3,14 @@
 
 import { adrStatus } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { canonical, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
-import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
-import { veld } from './veld.mjs';
+import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
+import { fieldOf } from './veld.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {{ allow: string[], ask: string[], deny: string[], excluded: string[], autoAllow: boolean }} Regels */
+/** @typedef {{ allow: string[], ask: string[], deny: string[], excluded: string[], autoAllow: boolean }} Lines */
 
 const SETTINGS = '.claude/settings.json';
-const BEREIK = [
+const RANGE = [
   /^docs\/framework\.md$/,
   /^docs\/ENVIRONMENT\.md$/,
   /^docs\/operations\/.+\.md$/,
@@ -21,171 +21,171 @@ const BEREIK = [
 ];
 const ADR = /^docs\/(?:template\/)?adr\//;
 // An ADR that is proposed or accepted, in Dutch or English (spec english-conversion-expand/AC-8).
-const ADR_GELDIG = new Set(['voorgesteld', 'geaccepteerd']);
+const ADR_VALID = new Set(['voorgesteld', 'geaccepteerd']);
 /**
  * The Dutch word of `noPrompt` and its English word as a regex group source, any run of whitespace between the words
  * (spec english-conversion-expand, deel J: the claim words come from the shared word table).
  * @param {string} dutch
  */
-const woorden = (dutch) =>
+const words = (dutch) =>
   `(?:${readWords('noPrompt')
-    .filter((woord) => canonical('noPrompt', woord) === dutch)
-    .map((woord) => woord.split(' ').map(escape).join('\\s+'))
+    .filter((word) => canonical('noPrompt', word) === dutch)
+    .map((word) => word.split(' ').map(escape).join('\\s+'))
     .join('|')})`;
-const CLAIM = new RegExp(`(?<![\\p{L}\\p{N}_-])${woorden('zonder prompt')}(?![\\p{L}\\p{N}_-])`, 'giu');
-const HOOKZIN = new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${woorden('rolhek')}|hooks?)(?![\\p{L}\\p{N}_-])`, 'iu');
-const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n/g;
+const CLAIM = new RegExp(`(?<![\\p{L}\\p{N}_-])${words('zonder prompt')}(?![\\p{L}\\p{N}_-])`, 'giu');
+const HOOK_SENTENCE = new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${words('rolhek')}|hooks?)(?![\\p{L}\\p{N}_-])`, 'iu');
+const SENTENCE_BOUNDARY = /;|[.!?](?=\s)|\n[ \t]*\n/g;
 // Separator inside an enumeration: comma, "en", "of" and whitespace, but no blank line (that ends the paragraph).
-const SCHEIDING = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${woorden('en')}\\b|\\b${woorden('of')}\\b)*$`);
-const COMMANDO = /^[a-z]\S*\s+\S/;
+const SEPARATOR = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${words('en')}\\b|\\b${words('of')}\\b)*$`);
+const COMMAND = /^[a-z]\S*\s+\S/;
 
-/** @param {unknown} waarde @returns {string[]} */
-function teksten(waarde) {
-  return Array.isArray(waarde) ? waarde.filter((x) => typeof x === 'string') : [];
+/** @param {unknown} value @returns {string[]} */
+function texts(value) {
+  return Array.isArray(value) ? value.filter((x) => typeof x === 'string') : [];
 }
 
-/** @param {string[]} regels @returns {string[]} the patterns inside `Bash(…)` */
-function bash(regels) {
-  return regels.flatMap((regel) => (regel.startsWith('Bash(') && regel.endsWith(')') ? [regel.slice(5, -1)] : []));
+/** @param {string[]} lines @returns {string[]} the patterns inside `Bash(…)` */
+function bash(lines) {
+  return lines.flatMap((line) => (line.startsWith('Bash(') && line.endsWith(')') ? [line.slice(5, -1)] : []));
 }
 
-/** @param {string} tekst @returns {Regels | null} */
-function leesRegels(tekst) {
+/** @param {string} text @returns {Lines | null} */
+function readLines(text) {
   /** @type {unknown} */
   let data;
   try {
-    data = JSON.parse(tekst);
+    data = JSON.parse(text);
   } catch {
     return null;
   }
-  const permissies = veld(data, 'permissions');
-  const sandbox = veld(data, 'sandbox');
+  const permissions = fieldOf(data, 'permissions');
+  const sandbox = fieldOf(data, 'sandbox');
   return {
-    allow: bash(teksten(veld(permissies, 'allow'))),
-    ask: bash(teksten(veld(permissies, 'ask'))),
-    deny: bash(teksten(veld(permissies, 'deny'))),
-    excluded: teksten(veld(sandbox, 'excludedCommands')),
-    autoAllow: veld(sandbox, 'autoAllowBashIfSandboxed') === true,
+    allow: bash(texts(fieldOf(permissions, 'allow'))),
+    ask: bash(texts(fieldOf(permissions, 'ask'))),
+    deny: bash(texts(fieldOf(permissions, 'deny'))),
+    excluded: texts(fieldOf(sandbox, 'excludedCommands')),
+    autoAllow: fieldOf(sandbox, 'autoAllowBashIfSandboxed') === true,
   };
 }
 
 /**
  * Whether a permission pattern covers the command, as in Claude Code: `*` is any text, a closing ` *` also covers the
  * bare command. The command is tested literally.
- * @param {string} patroon @param {string} commando
+ * @param {string} pattern @param {string} command
  */
-export function dekt(patroon, commando) {
-  const kaal = patroon.endsWith(' *') ? patroon.slice(0, -2) : patroon;
-  const bron = kaal
+export function covers(pattern, command) {
+  const bare = pattern.endsWith(' *') ? pattern.slice(0, -2) : pattern;
+  const source = bare
     .split('*')
-    .map((deel) => deel.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
     .join('.*');
-  return new RegExp(`^${bron}${patroon.endsWith(' *') ? '(?: .*)?' : ''}$`, 's').test(commando);
+  return new RegExp(`^${source}${pattern.endsWith(' *') ? '(?: .*)?' : ''}$`, 's').test(command);
 }
 
-/** @param {Regels} regels @param {string} commando @returns {string | null} the reason, or null when the claim holds */
-function reden(regels, commando) {
-  for (const lijst of /** @type {const} */ (['deny', 'ask'])) {
-    if (regels[lijst].some((p) => dekt(p, commando))) return `is in permissions.${lijst}`;
+/** @param {Lines} lines @param {string} command @returns {string | null} the reason, or null when the claim holds */
+function reason(lines, command) {
+  for (const list of /** @type {const} */ (['deny', 'ask'])) {
+    if (lines[list].some((p) => covers(p, command))) return `is in permissions.${list}`;
   }
-  const buiten = !regels.autoAllow || regels.excluded.some((p) => dekt(p, commando));
-  return buiten && !regels.allow.some((p) => dekt(p, commando)) ? 'is not in permissions.allow' : null;
+  const outside = !lines.autoAllow || lines.excluded.some((p) => covers(p, command));
+  return outside && !lines.allow.some((p) => covers(p, command)) ? 'is not in permissions.allow' : null;
 }
 
-/** Code blocks between fences become empty lines; the line numbers stay the same. @param {string} tekst */
-function zonderBlokken(tekst) {
+/** Code blocks between fences become empty lines; the line numbers stay the same. @param {string} text */
+function withoutBlocks(text) {
   /** @type {string | null} */
   let open = null;
-  return tekst
+  return text
     .split('\n')
-    .map((regel) => {
+    .map((line) => {
       if (open === null) {
-        open = HEK.exec(regel)?.[1] ?? null;
-        return open === null ? regel : '';
+        open = FENCE.exec(line)?.[1] ?? null;
+        return open === null ? line : '';
       }
-      if (sluitHek(regel, open)) open = null;
+      if (closingFence(line, open)) open = null;
       return '';
     })
     .join('\n');
 }
 
-/** @param {{ start: number, eind: number }[]} spans @param {number} index */
+/** @param {{ start: number, end: number }[]} spans @param {number} index */
 function inSpan(spans, index) {
-  return spans.some((span) => index >= span.start && index < span.eind);
+  return spans.some((span) => index >= span.start && index < span.end);
 }
 
-/** The sentence around `index`, with code spans left out. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
-function zinRond(tekst, spans, index) {
+/** The sentence around `index`, with code spans left out. @param {string} text @param {{ start: number, end: number }[]} spans @param {number} index */
+function sentenceAround(text, spans, index) {
   let begin = 0;
-  let eind = tekst.length;
-  for (const m of tekst.matchAll(ZINSGRENS)) {
+  let end = text.length;
+  for (const m of text.matchAll(SENTENCE_BOUNDARY)) {
     if (inSpan(spans, m.index)) continue;
     if (m.index < index) begin = m.index + m[0].length;
     else if (m.index > index) {
-      eind = m.index;
+      end = m.index;
       break;
     }
   }
   return spans.reduce(
-    (zin, span) =>
-      span.start >= begin && span.eind <= eind ? zin.replace(tekst.slice(span.start, span.eind), ' ') : zin,
-    tekst.slice(begin, eind),
+    (sentence, span) =>
+      span.start >= begin && span.end <= end ? sentence.replace(text.slice(span.start, span.end), ' ') : sentence,
+    text.slice(begin, end),
   );
 }
 
-/** The commands in the enumeration right before `index`. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
-function opsomming(tekst, spans, index) {
+/** The commands in the enumeration right before `index`. @param {string} text @param {{ start: number, end: number }[]} spans @param {number} index */
+function enumeration(text, spans, index) {
   /** @type {string[]} */
-  const commandos = [];
-  let positie = index;
+  const commands = [];
+  let position = index;
   for (const span of [...spans].reverse()) {
-    if (span.eind > positie) continue;
-    if (!SCHEIDING.test(tekst.slice(span.eind, positie))) break;
-    const inhoud = tekst
-      .slice(span.start, span.eind)
+    if (span.end > position) continue;
+    if (!SEPARATOR.test(text.slice(span.end, position))) break;
+    const content = text
+      .slice(span.start, span.end)
       .replace(/^`+|`+$/g, '')
       .trim();
-    if (COMMANDO.test(inhoud)) commandos.unshift(inhoud);
-    positie = span.start;
+    if (COMMAND.test(content)) commands.unshift(content);
+    position = span.start;
   }
-  return commandos;
+  return commands;
 }
 
-/** @param {string} file @param {string} ruw @param {Regels} regels @returns {Violation[]} */
-function bestandViolations(file, ruw, regels) {
-  const tekst = zonderBlokken(ruw);
-  const spans = [...tekst.matchAll(CODESPAN)].map((m) => ({ start: m.index, eind: m.index + m[0].length }));
+/** @param {string} file @param {string} raw @param {Lines} lines @returns {Violation[]} */
+function fileViolations(file, raw, lines) {
+  const text = withoutBlocks(raw);
+  const spans = [...text.matchAll(CODESPAN)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
   /** @type {Violation[]} */
-  const uit = [];
-  for (const claim of tekst.matchAll(CLAIM)) {
-    if (inSpan(spans, claim.index) || HOOKZIN.test(zinRond(tekst, spans, claim.index))) continue;
-    const regel = tekst.slice(0, claim.index).split('\n').length;
-    for (const commando of opsomming(tekst, spans, claim.index)) {
-      const waarom = reden(regels, commando);
-      if (waarom === null) continue;
-      uit.push({
-        key: `docs:zonder-prompt:${file}:${commando}`,
-        message: `${file}:${String(regel)}: \`${commando}\` is called zonder prompt, but ${waarom} of ${SETTINGS}`,
+  const out = [];
+  for (const claim of text.matchAll(CLAIM)) {
+    if (inSpan(spans, claim.index) || HOOK_SENTENCE.test(sentenceAround(text, spans, claim.index))) continue;
+    const line = text.slice(0, claim.index).split('\n').length;
+    for (const command of enumeration(text, spans, claim.index)) {
+      const why = reason(lines, command);
+      if (why === null) continue;
+      out.push({
+        key: `docs:zonder-prompt:${file}:${command}`,
+        message: `${file}:${String(line)}: \`${command}\` is called zonder prompt, but ${why} of ${SETTINGS}`,
       });
     }
   }
-  return uit;
+  return out;
 }
 
 /**
  * Spec zonder-prompt: every claim "zonder prompt" in the normative documents against .claude/settings.json.
  * @param {string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
-export function zonderPromptViolations(files, read) {
+export function withoutPromptViolations(files, read) {
   if (!files.includes(SETTINGS)) return [];
-  const regels = leesRegels(read(SETTINGS));
-  if (regels === null) return [{ key: 'docs:zonder-prompt:settings', message: `${SETTINGS}: no valid JSON` }];
-  const gezien = new Set();
+  const lines = readLines(read(SETTINGS));
+  if (lines === null) return [{ key: 'docs:zonder-prompt:settings', message: `${SETTINGS}: no valid JSON` }];
+  const seen = new Set();
   return files
-    .filter((file) => BEREIK.some((re) => re.test(file)))
+    .filter((file) => RANGE.some((re) => re.test(file)))
     .flatMap((file) => {
-      const ruw = read(file);
-      return ADR.test(file) && !ADR_GELDIG.has(adrStatus(ruw) ?? '') ? [] : bestandViolations(file, ruw, regels);
+      const raw = read(file);
+      return ADR.test(file) && !ADR_VALID.has(adrStatus(raw) ?? '') ? [] : fileViolations(file, raw, lines);
     })
-    .filter((v) => !gezien.has(v.key) && Boolean(gezien.add(v.key)));
+    .filter((v) => !seen.has(v.key) && Boolean(seen.add(v.key)));
 }

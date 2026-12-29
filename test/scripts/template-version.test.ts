@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { releasesUit } from '../../scripts/kit/template-release.mjs';
+import { releasesFrom } from '../../scripts/kit/template-release.mjs';
 import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 
 // Spec release-versie (docs/template/specs/release-versie.md), AC-1 to AC-3: the version in code equals the newest
@@ -13,7 +13,7 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
 // The newest release version from the list; throws if the headings do not have the agreed shape. One parse, shared
 // with template:release (spec template-release, AC-2).
 function latestRelease(changelog: string): string | undefined {
-  return releasesUit(changelog)[0]?.versie;
+  return releasesFrom(changelog)[0]?.version;
 }
 
 test('release-versie/AC-1: TEMPLATE_VERSION equals the latest release heading in docs/template-changelog.md', () => {
@@ -40,8 +40,8 @@ test.each([
     /first heading is not/,
   ],
   ['only "## [Unreleased]"', '# List\n\n## [Unreleased]\n', /no release heading/],
-])('release-versie/AC-1: %s fails', (_case, changelog, melding) => {
-  expect(() => latestRelease(changelog)).toThrow(melding);
+])('release-versie/AC-1: %s fails', (_case, changelog, message) => {
+  expect(() => latestRelease(changelog)).toThrow(message);
 });
 
 test('release-versie/AC-2: the changelog of the template has [Unreleased] and [0.1.0] - 2026-11-15', () => {

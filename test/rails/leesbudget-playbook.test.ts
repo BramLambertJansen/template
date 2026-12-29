@@ -21,28 +21,28 @@ function git(cwd: string, ...args: string[]) {
   expect(r.status, r.stderr).toBe(0);
 }
 
-function schrijf(dir: string, bestanden: Record<string, string>) {
-  for (const [pad, inhoud] of Object.entries(bestanden)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+function write(dir: string, files: Record<string, string>) {
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
 }
 
-/** A repo with `basis` committed as origin/main and `nu` after that in the worktree (added, not committed). */
-function repo(basis: Record<string, string>, nu: Record<string, string> = {}): string {
+/** A repo with `base` committed as origin/main and `now` after that in the worktree (added, not committed). */
+function repo(base: Record<string, string>, now: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-playbook-'));
   dirs.push(dir);
   git(dir, 'init', '-q');
-  schrijf(dir, { 'package.json': '{}\n', ...basis });
+  write(dir, { 'package.json': '{}\n', ...base });
   git(dir, 'add', '-A');
   git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  schrijf(dir, nu);
+  write(dir, now);
   git(dir, 'add', '-A');
   return dir;
 }
 
-function leespad(cwd: string, args: string[] = []) {
+function readPath(cwd: string, args: string[] = []) {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
@@ -52,8 +52,8 @@ function leespad(cwd: string, args: string[] = []) {
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
-function veld(x: unknown, ...namen: string[]): unknown {
-  for (const n of namen) x = typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(n) : undefined;
+function field(x: unknown, ...names: string[]): unknown {
+  for (const n of names) x = typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(n) : undefined;
   return x;
 }
 
@@ -64,28 +64,28 @@ describe(
   { timeout: 60_000 },
   () => {
     test('nieuwe-app-script/AC-15: --json gives the kind playbook with target value 35 KB, unit bytes and the playbook as the largest', () => {
-      const r = leespad(repo({}, { 'docs/nieuwe-app.md': bytes(40 * KB) }), ['--json']);
+      const r = readPath(repo({}, { 'docs/nieuwe-app.md': bytes(40 * KB) }), ['--json']);
       expect(r.status, r.stderr).toBe(0);
       const data: unknown = JSON.parse(r.stdout);
-      expect(veld(data, 'metingen', 'playbook')).toStrictEqual({
-        streefwaarde: 35 * KB,
-        eenheid: 'bytes',
-        aantal: 1,
-        boven: 1,
-        grootste: [{ naam: 'docs/nieuwe-app.md', waarde: 40 * KB }],
+      expect(field(data, 'measurements', 'playbook')).toStrictEqual({
+        aimValue: 35 * KB,
+        unit: 'bytes',
+        count: 1,
+        above: 1,
+        largest: [{ name: 'docs/nieuwe-app.md', value: 40 * KB }],
       });
     });
 
     test('nieuwe-app-script/AC-15: the text output shows playbook with its target value, also below the limit, without a notice', () => {
-      const r = leespad(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }));
+      const r = readPath(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }));
       expect(r.status, r.stderr).toBe(0);
-      const regels = r.stdout.split('\n');
-      expect(regels).toContain('playbook: 1, target value 35 KB');
-      expect(regels.filter((regel) => regel.startsWith('let op: playbook'))).toStrictEqual([]);
+      const lines = r.stdout.split('\n');
+      expect(lines).toContain('playbook: 1, target value 35 KB');
+      expect(lines.filter((line) => line.startsWith('let op: playbook'))).toStrictEqual([]);
     });
 
     test('nieuwe-app-script/AC-15: newly above 35 KB gives a notice and exit code 0, never red', () => {
-      const r = leespad(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }, { 'docs/nieuwe-app.md': bytes(40 * KB) }));
+      const r = readPath(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }, { 'docs/nieuwe-app.md': bytes(40 * KB) }));
       expect(r.status, r.stderr).toBe(0);
       expect(r.stdout.split('\n')).toContain(
         'let op: playbook: docs/nieuwe-app.md 40 KB, nieuw boven de streefwaarde 35 KB',
@@ -93,12 +93,12 @@ describe(
     });
 
     test('nieuwe-app-script/AC-15: only docs/nieuwe-app.md counts as playbook, no other file', () => {
-      const r = leespad(
+      const r = readPath(
         repo({}, { 'docs/app-naslag.md': bytes(40 * KB), 'docs/operations/nieuwe-app.md': bytes(40 * KB) }),
         ['--json'],
       );
       expect(r.status, r.stderr).toBe(0);
-      expect(veld(JSON.parse(r.stdout), 'metingen', 'playbook', 'aantal')).toBe(0);
+      expect(field(JSON.parse(r.stdout), 'measurements', 'playbook', 'count')).toBe(0);
     });
   },
 );

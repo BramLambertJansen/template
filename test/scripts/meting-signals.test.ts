@@ -36,7 +36,7 @@ function storeWith(withSignals: boolean): string {
   return dir;
 }
 
-function meting(dir: string, ...args: string[]): string {
+function measurement(dir: string, ...args: string[]): string {
   const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: tmp('signals-overview-cwd-'),
     encoding: 'utf8',
@@ -48,15 +48,15 @@ function meting(dir: string, ...args: string[]): string {
 
 describe('signal-answers/AC-14 pnpm meting skips a Signals line like a Refusal line', () => {
   test('signal-answers/AC-14: the text overview with and without Signals lines is equal', () => {
-    const without = meting(storeWith(false));
-    const withLines = meting(storeWith(true));
+    const without = measurement(storeWith(false));
+    const withLines = measurement(storeWith(true));
     expect(without).toContain('feat/x');
     expect(withLines).toBe(without);
   });
 
   test('signal-answers/AC-14: the --json overview with and without Signals lines is equal', () => {
-    const without = meting(storeWith(false), '--json');
-    const withLines = meting(storeWith(true), '--json');
+    const without = measurement(storeWith(false), '--json');
+    const withLines = measurement(storeWith(true), '--json');
     expect(
       Object.keys(unsafeCast<Record<string, unknown>>(JSON.parse(without), 'overview JSON')).length,
     ).toBeGreaterThan(0);
@@ -68,7 +68,7 @@ describe('signal-answers/AC-14 pnpm meting skips a Signals line like a Refusal l
       ['--branch', 'feat/x'],
       ['--sessie', 'sess-g', '--json'],
     ]) {
-      expect(meting(storeWith(true), ...args)).toBe(meting(storeWith(false), ...args));
+      expect(measurement(storeWith(true), ...args)).toBe(measurement(storeWith(false), ...args));
     }
   });
 

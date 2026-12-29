@@ -74,7 +74,7 @@ function red(): string {
   return section(ciLoop(pullRequest), /^8\. \*\*Red/m, /^9\. /m);
 }
 /** Cleanup step 7 (`7. Final report`) up to the closing sentence. */
-function stap7(): string {
+function step7(): string {
   return section(cleanup, /^7\. Final report/m, /^Close the session/m);
 }
 /** The lesson step in lessons.md, up to the next heading at the start of a line, or the end. */
@@ -90,9 +90,9 @@ function section(text: string, start: RegExp, end: RegExp): string {
   const from = text.search(start);
   if (from === -1) return '';
   const rest = text.slice(from);
-  const kop = rest.indexOf('\n') + 1;
-  const to = rest.slice(kop).search(end);
-  return to === -1 ? rest : rest.slice(0, kop + to);
+  const heading = rest.indexOf('\n') + 1;
+  const to = rest.slice(heading).search(end);
+  return to === -1 ? rest : rest.slice(0, heading + to);
 }
 
 /** Paragraphs, and each table row a unit of its own; whitespace collapsed. */
@@ -108,17 +108,17 @@ describe('leerlus: final step in deliver', () => {
   // CHANGED (leerlus/AC-3 as changed by deliver/AC-9, R-TEST-02): the question is in cleanup.md and the step in lessons.md, no longer
   // directly after each other; the question points to the answer of the step.
   test('leerlus/AC-3: the closing line stays and points to the lesson step (english-conversion-rulebook/AC-18)', () => {
-    expect(flat(stap7())).toMatch(/"[^"?]*spec template[^"?]*golden path[^"?]*check[^"?]*next feature[^"?]*\?"/);
-    expect(flat(stap7())).toMatch(/answer of the lesson step.*closing line: "What must change/);
+    expect(flat(step7())).toMatch(/"[^"?]*spec template[^"?]*golden path[^"?]*check[^"?]*next feature[^"?]*\?"/);
+    expect(flat(step7())).toMatch(/answer of the lesson step.*closing line: "What must change/);
     expect(flat(lessonStep())).toContain('closing question (the one in cleanup.md, answered here first)');
   });
 
   test('leerlus/AC-3: the final step reports only the issue number and says "no lesson" when there is nothing (english-conversion-rulebook/AC-18)', () => {
-    const stap = flat(lessonStep());
-    expect(stap).toMatch(/^Lesson \(ADR 0059\): Walk through the signal moments of this session/);
-    expect(stap).toContain('report only the issue number (#<nr>), not the text');
+    const step = flat(lessonStep());
+    expect(step).toMatch(/^Lesson \(ADR 0059\): Walk through the signal moments of this session/);
+    expect(step).toContain('report only the issue number (#<nr>), not the text');
     // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the closing sentence of the outcomes; was 'Nothing: say "no lesson".'
-    expect(stap).toContain('Close with the outcome per lesson, or "no lesson".');
+    expect(step).toContain('Close with the outcome per lesson, or "no lesson".');
   });
 
   // CHANGED (templateregime AC-9, ADR 0089 point 6): the final step and spec leerlus name the folders of the app
@@ -128,10 +128,10 @@ describe('leerlus: final step in deliver', () => {
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the lesson is filed with the kit script, which sets the label; was
   // `gh issue create` with `--label leerpunt`.
   test('leerlus/AC-3: the final step names issue:leerpunt create, template.repository and the app exception', () => {
-    const stap = flat(lessonStep());
-    expect(stap).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
-    expect(stap).toContain('template.repository');
-    expect(stap).toMatch(
+    const step = flat(lessonStep());
+    expect(step).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
+    expect(step).toContain('template.repository');
+    expect(step).toMatch(
       /Only for this app: a path rule, spec or ADR \(docs\/specs\/, docs\/adr\/\) in the app, no issue\./,
     );
   });
@@ -147,40 +147,40 @@ describe('leerlus: final step in deliver', () => {
   // GEWIJZIGD (english-conversion-rulebook/AC-18): the five signal moments in English within step 8; the parsed reviewer
   // token `Leerpunt: ja` stays as written (spec "Randgevallen", parsed protocol words).
   test('leerlus/AC-11: the final step names all five signal moments with their source', () => {
-    const stap = flat(lessonStep());
-    expect(stap.length, 'final step is missing').toBeGreaterThan(0);
-    const momenten = [
+    const step = flat(lessonStep());
+    expect(step.length, 'final step is missing').toBeGreaterThan(0);
+    const moments = [
       'closing question',
       'third CI round',
       'owner correction (pnpm meting)',
       'blocking review finding (Leerpunt: ja)',
       'second failed correction attempt',
     ];
-    expect(momenten.filter((moment) => !stap.includes(moment))).toStrictEqual([]);
+    expect(moments.filter((moment) => !step.includes(moment))).toStrictEqual([]);
   });
 });
 
 describe('leerlus: framework and ST-09 protocol', () => {
   test('leerlus/AC-9: framework §10 "Template updates to an app" names the label leerpunt with a link to ADR 0059 (english-conversion-rulebook/AC-9)', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-9): the §10 heading is translated; was /^### Template-updates naar een app/m
-    const tekst = flat(section(framework, /^### Template updates to an app/m, /^#{2,3} /m));
-    expect(tekst.length).toBeGreaterThan(0);
-    expect(tekst).toContain('leerpunt');
-    expect(tekst).toContain(ADR_0059);
+    const text = flat(section(framework, /^### Template updates to an app/m, /^#{2,3} /m));
+    expect(text.length).toBeGreaterThan(0);
+    expect(text).toContain('leerpunt');
+    expect(text).toContain(ADR_0059);
   });
 
   test('leerlus/AC-9: framework §8 (role gate rule) names the lesson rules (english-conversion-rulebook/AC-9)', () => {
-    const rijen = section(framework, /^## 8\. /m, /^## 9\. /m)
+    const rows = section(framework, /^## 8\. /m, /^## 9\. /m)
       .split('\n')
       // GEWIJZIGD (english-conversion-rulebook/AC-9): the row filter reads the English "role gate"; was /rolhek/i
       .filter((line) => (line.startsWith('|') || line.startsWith('- ')) && /role gate/i.test(line))
       .map(flat)
       .join('\n');
     // CHANGED (issue-leerpunt, Also affects: R-ROLE-07): was `gh issue create`.
-    expect(rijen).toContain('pnpm issue:leerpunt');
-    expect(rijen).toContain('leerpunt');
-    expect(rijen).toContain('onderhoud.repository');
-    expect(rijen).toContain('writing gh issue');
+    expect(rows).toContain('pnpm issue:leerpunt');
+    expect(rows).toContain('leerpunt');
+    expect(rows).toContain('onderhoud.repository');
+    expect(rows).toContain('writing gh issue');
   });
 
   test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: the protocol names the label leerpunt at %s', (id) => {
@@ -200,21 +200,21 @@ describe('leerlus: framework and ST-09 protocol', () => {
     // CHANGED (english-conversion-docs/AC-17): English key words; was /leerpunt-issue.*roadmap-item.*aanleiding.*template-PR.*merge-commit/.
     // CHANGED (roadmap-removed, ADR 0134): the roadmap step left the chain; was
     // /lesson issue.*roadmap item.*trigger.*template PR.*merge commit/.
-    const keten = /lesson issue → template PR.*merge commit/;
-    expect(units(protocol).some((unit) => unit.includes('ST09-09') && keten.test(unit))).toBe(true);
+    const chain = /lesson issue → template PR.*merge commit/;
+    expect(units(protocol).some((unit) => unit.includes('ST09-09') && chain.test(unit))).toBe(true);
   });
 
   test('leerlus/AC-10: the final report asks for total, picked up and repeats with the command and baseline count 0', () => {
     // CHANGED (english-conversion-docs/AC-17): English heading and key words; was /^### 5\. Eindrapport/m, /totaal/i,
     // /opgepakt/i, /herhaling/i and /nulmeting\D{0,30}\b(?:0|nul)\b/i.
-    const rapport = flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m));
+    const report = flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m));
     // CHANGED (issue-leerpunt/AC-8, R-TEST-02): `gh issue list` is refused; the report uses the query of the baseline count.
-    expect(rapport).toContain('"Baseline count of lessons"');
+    expect(report).toContain('"Baseline count of lessons"');
     expect(protocol).toContain('issues?state=all&labels=leerpunt');
-    expect(rapport).toMatch(/total/i);
-    expect(rapport).toMatch(/picked up/i);
-    expect(rapport).toMatch(/repeat/i);
-    expect(rapport).toMatch(/baseline count\D{0,30}\b(?:0|zero)\b/i);
+    expect(report).toMatch(/total/i);
+    expect(report).toMatch(/picked up/i);
+    expect(report).toMatch(/repeat/i);
+    expect(report).toMatch(/baseline count\D{0,30}\b(?:0|zero)\b/i);
   });
 });
 
@@ -225,9 +225,9 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
   // the refusal of `gh issue` to R-SEC-09 and the two evidence lines to the PR template.
   test('leerlus-bewijs/AC-8: the final step names the write route and the section ## Lesson', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
-    const stap = flat(lessonStep());
-    expect(stap).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
-    expect(stap).toContain('## Lesson');
+    const step = flat(lessonStep());
+    expect(step).toContain('pnpm issue:leerpunt create <title-file> <body-file>');
+    expect(step).toContain('## Lesson');
     const card = readFileSync('docs/operations/recepten.md', 'utf8').split('\n');
     const rows = card.filter((line) =>
       /^\| (Create|Comment on|Update the title and body of|Close) a lesson/.test(line),
@@ -245,20 +245,20 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
   });
 
   test('leerlus-bewijs/AC-8: the PR template has the section ## Lesson with the line form', () => {
-    const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
+    const template = readFileSync('.github/pull_request_template.md', 'utf8');
     // CHANGED (leerlus-bewijs/AC-8): the section and line form are English (spec english-conversion-strings, part Z); was /^## Leerpunt$/m and
     // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>'.
-    expect(sjabloon).toMatch(/^## Lesson$/m);
+    expect(template).toMatch(/^## Lesson$/m);
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): Skill, Padregel and AGENTS.md prove with a baseline.
-    expect(sjabloon).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
+    expect(template).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
   });
 });
 
 describe('leerlus-bewijs/AC-8 the MCP exception in the rules', () => {
   test('leerlus-bewijs/AC-8: mcpLezen holds no writing issue tool', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-    const lezen = typeof gates === 'object' && gates !== null && 'mcpLezen' in gates ? gates.mcpLezen : [];
-    expectAbsent(JSON.stringify(lezen), /issue_write|create_issue/, {
+    const read = typeof gates === 'object' && gates !== null && 'mcpLezen' in gates ? gates.mcpLezen : [];
+    expectAbsent(JSON.stringify(read), /issue_write|create_issue/, {
       recognizes: ['mcp__github__issue_write', 'mcp__github__create_issue'],
       allows: ['mcp__github__issue_read'],
     });
@@ -296,8 +296,8 @@ describe('agent-recepten/AC-8: deliver in the cloud', () => {
   });
 
   test('agent-recepten/AC-8: every gh api endpoint with {owner} is between quotes', () => {
-    const kaal = [...skill.matchAll(/gh api(?: -X \w+| --paginate)* ([^\s"'`]*\{owner\}[^\s`]*)/g)].map((m) => m[1]);
-    expect(kaal).toStrictEqual([]);
+    const bare = [...skill.matchAll(/gh api(?: -X \w+| --paginate)* ([^\s"'`]*\{owner\}[^\s`]*)/g)].map((m) => m[1]);
+    expect(bare).toStrictEqual([]);
   });
 });
 
@@ -306,10 +306,10 @@ describe('agent-recepten/AC-8: deliver in the cloud', () => {
 describe('deliver: sync main in the cloud', () => {
   test('step 1 names git merge --no-commit origin/main, git commit -F and the check on the paths that the sandbox shields', () => {
     // GEWIJZIGD (english-conversion-rulebook/AC-18): the section heading is English; was /^## CI-lus/m.
-    const stap = flat(ciLoop(pullRequest));
-    expect(stap).toContain('git merge --no-commit origin/main');
-    expect(stap).toContain('git commit -F <bestand>');
-    expect(stap).toContain(
+    const step = flat(ciLoop(pullRequest));
+    expect(step).toContain('git merge --no-commit origin/main');
+    expect(step).toContain('git commit -F <bestand>');
+    expect(step).toContain(
       'git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json',
     );
   });

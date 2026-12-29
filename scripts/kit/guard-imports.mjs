@@ -6,7 +6,7 @@
 // neither, because locally node_modules and the whole repo are there. This module walks the import graph with
 // dependency-cruiser (a parser, R-CODE-01) from all entry points. It runs itself only in the tests
 // (test/rails/guard-imports.test.ts) and is not part of that graph.
-// Known gaps: a dynamic import with a computed name (`import(naam)`) and
+// Known gaps: a dynamic import with a computed name (`import(name)`) and
 // `process.getBuiltinModule('module')` cannot be seen statically as an import.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';

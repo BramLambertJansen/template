@@ -1,19 +1,19 @@
 // Spec outside-text: the lesson bot never repeats what someone submitted.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { COMMENT_ONVOLLEDIG, commentOnvolledig, leesSjabloon, toetsBody } from '../../scripts/kit/leerpunt.mjs';
-import { stappen } from '../../scripts/kit/leerpunt-check.mjs';
+import { COMMENT_INCOMPLETE, commentIncomplete, readTemplate, checkBody } from '../../scripts/kit/leerpunt.mjs';
+import { stepsFor } from '../../scripts/kit/leerpunt-check.mjs';
 import { expectAbsent } from '../support/absence';
 
 const FORM = readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8');
-const velden = leesSjabloon(FORM);
-const DUTCH = velden.map((veld) => veld.label);
+const fields = readTemplate(FORM);
+const DUTCH = fields.map((field) => field.label);
 const ENGLISH = [...FORM.matchAll(/^ {6}label: (.+)$/gm)].map((match) => match[1] ?? '');
 
 const KIND = 'Soort';
 const PLACE = 'Voorstel voor de plek';
 
-const WAARDEN: Record<string, string> = {
+const VALUES: Record<string, string> = {
   [KIND]: 'Valkuil zonder check',
   Bron: 'PR #502, second review',
   Kosten: '1 extra review round',
@@ -22,14 +22,14 @@ const WAARDEN: Record<string, string> = {
   'Template-SHA van de app': 'a'.repeat(40),
   Eerder: '_No response_',
 };
-const body = (waarden: Record<string, string>): string =>
-  DUTCH.filter((label) => label in waarden)
-    .map((label) => `### ${label}\n\n${waarden[label] ?? ''}`)
+const body = (values: Record<string, string>): string =>
+  DUTCH.filter((label) => label in values)
+    .map((label) => `### ${label}\n\n${values[label] ?? ''}`)
     .join('\n\n');
 
 const hint = (label: string): string => {
-  const opties = velden.find((veld) => veld.label === label)?.opties ?? [];
-  const list = opties.map((optie) => `\`${optie}\``).join(', ');
+  const options = fields.find((field) => field.label === label)?.options ?? [];
+  const list = options.map((option) => `\`${option}\``).join(', ');
   return `For ${label} choose exactly one of: ${list}; put an explanation under Bron or Onderbouwing, not after the value.`;
 };
 
@@ -47,10 +47,10 @@ describe('an unknown choice value', () => {
   test.each(WRONG)('outside-text/AC-7: $what gives the field name only and one hint per field', ({ wrong }) => {
     const labels = Object.keys(wrong);
     const expected = labels.map((label) => `unknown value for ${label}`);
-    const fouten = toetsBody(body({ ...WAARDEN, ...wrong }), velden);
-    expect(fouten).toStrictEqual(expected);
-    expect(commentOnvolledig(fouten, velden)).toBe(
-      [COMMENT_ONVOLLEDIG, '', ...expected.map((fout) => `- ${fout}`), ...labels.map(hint)].join('\n'),
+    const errors = checkBody(body({ ...VALUES, ...wrong }), fields);
+    expect(errors).toStrictEqual(expected);
+    expect(commentIncomplete(errors, fields)).toBe(
+      [COMMENT_INCOMPLETE, '', ...expected.map((error) => `- ${error}`), ...labels.map(hint)].join('\n'),
     );
   });
 });
@@ -91,9 +91,9 @@ const CASES = [
 describe('submitted text and the comment', () => {
   test.each(CASES)('outside-text/AC-8: no submitted text reaches the comment ($name)', ({ says, text }) => {
     expect(ENGLISH).toHaveLength(DUTCH.length);
-    const fouten = toetsBody(text, velden, 7);
-    const comment = stappen({ fouten, oordeel: null, heropend: false, velden })[0]?.comment ?? '';
-    expect(comment).toContain(COMMENT_ONVOLLEDIG);
+    const errors = checkBody(text, fields, 7);
+    const comment = stepsFor({ errors, verdict: null, reopened: false, fields })[0]?.comment ?? '';
+    expect(comment).toContain(COMMENT_INCOMPLETE);
     // The case reached its own branch, not only the wrong kind.
     expect(comment).toContain(says);
     expectAbsent(comment, /zzmarker/i, { recognizes: [MARK, RICH] });

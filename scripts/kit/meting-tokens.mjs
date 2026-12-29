@@ -10,7 +10,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { githubText, githubTracker, resultBytes } from './github-calls.mjs';
 import { addCall, costHeading, costOf, costTable, costText, newCost, totalCost } from './token-cost.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const TOP_TOOLS = 12;
 const MIX_ROWS = 10;
@@ -96,13 +96,13 @@ function bump(map, key) {
 
 /** @param {Role} role @param {unknown} message @returns {boolean} whether a call was counted */
 function countUsage(role, message) {
-  const usage = veld(message, 'usage');
-  const input = num(veld(usage, 'input_tokens'));
-  const creation = num(veld(usage, 'cache_creation_input_tokens'));
-  const read = num(veld(usage, 'cache_read_input_tokens'));
-  const model = String(veld(message, 'model') ?? UNKNOWN_ROLE);
+  const usage = fieldOf(message, 'usage');
+  const input = num(fieldOf(usage, 'input_tokens'));
+  const creation = num(fieldOf(usage, 'cache_creation_input_tokens'));
+  const read = num(fieldOf(usage, 'cache_read_input_tokens'));
+  const model = String(fieldOf(message, 'model') ?? UNKNOWN_ROLE);
   if (model === SYNTHETIC) return false;
-  const output = num(veld(usage, 'output_tokens'));
+  const output = num(fieldOf(usage, 'output_tokens'));
   role.calls += 1;
   role.input += input;
   role.cacheCreation += creation;
@@ -156,15 +156,15 @@ function readKey(filePath, cwd) {
 
 /** Source key of a tool_use block. @param {unknown} block @param {unknown} cwd */
 function sourceKey(block, cwd) {
-  const name = String(veld(block, 'name') ?? UNKNOWN_ROLE);
-  const input = veld(block, 'input');
+  const name = String(fieldOf(block, 'name') ?? UNKNOWN_ROLE);
+  const input = fieldOf(block, 'input');
   /** @param {string} label @param {string} field */
   const labelled = (label, field) => {
-    const value = veld(input, field);
+    const value = fieldOf(input, field);
     return typeof value === 'string' && value !== '' ? `${label} ${value}` : label;
   };
-  if (name === 'Bash') return bashKey(veld(input, 'command'));
-  if (name === 'Read') return readKey(veld(input, 'file_path'), cwd);
+  if (name === 'Bash') return bashKey(fieldOf(input, 'command'));
+  if (name === 'Read') return readKey(fieldOf(input, 'file_path'), cwd);
   if (name === 'Agent' || name === 'Task') return labelled('Agent', 'subagent_type');
   if (name === 'Skill') return labelled('Skill', 'skill');
   return name;
@@ -177,16 +177,16 @@ function sourceKey(block, cwd) {
 
 /** @param {unknown} line @returns {unknown[]} */
 function blocksOf(line) {
-  const content = veld(veld(line, 'message'), 'content');
+  const content = fieldOf(fieldOf(line, 'message'), 'content');
   return Array.isArray(content) ? content : [];
 }
 
 /** Remembers the source key of every tool_use of an assistant line. @param {FileState} file @param {unknown} line */
 function recordUses(file, line) {
   for (const block of blocksOf(line)) {
-    const id = veld(block, 'id');
-    if (veld(block, 'type') === 'tool_use' && typeof id === 'string') {
-      file.uses.set(id, sourceKey(block, veld(line, 'cwd')));
+    const id = fieldOf(block, 'id');
+    if (fieldOf(block, 'type') === 'tool_use' && typeof id === 'string') {
+      file.uses.set(id, sourceKey(block, fieldOf(line, 'cwd')));
     }
   }
 }
@@ -214,14 +214,14 @@ function flushSegment(role, file) {
 /** @param {FileState} file @param {unknown} line @param {Set<string>} seen */
 function recordResults(file, line, seen) {
   for (const block of blocksOf(line)) {
-    if (veld(block, 'type') !== 'tool_result') continue;
-    const id = veld(block, 'tool_use_id');
+    if (fieldOf(block, 'type') !== 'tool_result') continue;
+    const id = fieldOf(block, 'tool_use_id');
     if (typeof id === 'string') {
       if (seen.has(`result:${id}`)) continue;
       seen.add(`result:${id}`);
     }
     const key = typeof id === 'string' ? file.uses.get(id) : undefined;
-    const bytes = resultBytes(veld(block, 'content'));
+    const bytes = resultBytes(fieldOf(block, 'content'));
     file.pending.push({ key: key ?? UNKNOWN_ROLE, bytes, at: file.calls });
     if (typeof id === 'string' && file.dispatchIds.has(id)) file.sent.push({ kind: 'reports', bytes, at: file.calls });
   }
@@ -233,14 +233,14 @@ function recordResults(file, line, seen) {
  */
 function recordDispatches(file, line, seen) {
   for (const block of blocksOf(line)) {
-    if (veld(block, 'type') !== 'tool_use' || !DISPATCH_TOOLS.has(String(veld(block, 'name')))) continue;
-    const id = veld(block, 'id');
+    if (fieldOf(block, 'type') !== 'tool_use' || !DISPATCH_TOOLS.has(String(fieldOf(block, 'name')))) continue;
+    const id = fieldOf(block, 'id');
     if (typeof id === 'string') {
       file.dispatchIds.add(id);
       if (seen.has(`dispatch:${id}`)) continue;
       seen.add(`dispatch:${id}`);
     }
-    const bytes = Buffer.byteLength(JSON.stringify(veld(block, 'input') ?? {}));
+    const bytes = Buffer.byteLength(JSON.stringify(fieldOf(block, 'input') ?? {}));
     file.sent.push({ kind: 'dispatches', bytes, at: file.calls });
   }
 }
@@ -249,7 +249,7 @@ function recordDispatches(file, line, seen) {
 function textOf(content) {
   if (typeof content === 'string') return content;
   if (!Array.isArray(content)) return '';
-  return content.map((part) => String(veld(part, 'text') ?? '')).join('');
+  return content.map((part) => String(fieldOf(part, 'text') ?? '')).join('');
 }
 
 /**
@@ -258,17 +258,17 @@ function textOf(content) {
  * @param {FileState} file @param {unknown} line @returns {unknown}
  */
 function reportContent(file, line) {
-  const type = veld(line, 'type');
-  const origin = veld(line, 'origin');
-  const content = veld(veld(line, 'message'), 'content');
-  if (type === 'user' && veld(origin, 'handback') === true) return content;
-  const attachment = veld(line, 'attachment');
+  const type = fieldOf(line, 'type');
+  const origin = fieldOf(line, 'origin');
+  const content = fieldOf(fieldOf(line, 'message'), 'content');
+  if (type === 'user' && fieldOf(origin, 'handback') === true) return content;
+  const attachment = fieldOf(line, 'attachment');
   const queued =
     type === 'attachment' &&
-    veld(attachment, 'type') === 'queued_command' &&
-    veld(attachment, 'commandMode') === 'task-notification';
-  if (!queued && !(type === 'user' && veld(origin, 'kind') === 'task-notification')) return undefined;
-  const notice = queued ? veld(attachment, 'prompt') : content;
+    fieldOf(attachment, 'type') === 'queued_command' &&
+    fieldOf(attachment, 'commandMode') === 'task-notification';
+  if (!queued && !(type === 'user' && fieldOf(origin, 'kind') === 'task-notification')) return undefined;
+  const notice = queued ? fieldOf(attachment, 'prompt') : content;
   const id = /<tool-use-id>([^<]*)<\/tool-use-id>/.exec(textOf(notice))?.[1];
   return id !== undefined && file.dispatchIds.has(id) ? notice : undefined;
 }
@@ -277,7 +277,7 @@ function reportContent(file, line) {
 function recordReport(file, line, seen) {
   const content = reportContent(file, line);
   if (content === undefined) return;
-  const uuid = veld(line, 'uuid');
+  const uuid = fieldOf(line, 'uuid');
   if (typeof uuid === 'string') {
     if (seen.has(`report:${uuid}`)) return;
     seen.add(`report:${uuid}`);
@@ -287,12 +287,12 @@ function recordReport(file, line, seen) {
 
 /** Counts one assistant line; returns whether it was a counted call. @param {Role} role @param {unknown} line @param {Set<string>} seen */
 function countAssistant(role, line, seen) {
-  const message = veld(line, 'message');
-  if (typeof veld(message, 'usage') !== 'object') return false;
+  const message = fieldOf(line, 'message');
+  if (typeof fieldOf(message, 'usage') !== 'object') return false;
   for (const block of blocksOf(line)) {
-    if (veld(block, 'type') === 'tool_use') bump(role.tools, String(veld(block, 'name') ?? UNKNOWN_ROLE));
+    if (fieldOf(block, 'type') === 'tool_use') bump(role.tools, String(fieldOf(block, 'name') ?? UNKNOWN_ROLE));
   }
-  const id = veld(message, 'id');
+  const id = fieldOf(message, 'id');
   if (typeof id === 'string') {
     if (seen.has(id)) return false;
     seen.add(id);
@@ -310,9 +310,9 @@ export function countLines(role, lines, seen = new Set()) {
   /** @type {FileState} */
   const file = { uses: new Map(), pending: [], calls: 0, dispatchIds: new Set(), sent: [] };
   for (const line of lines) {
-    const type = veld(line, 'type');
-    const main = veld(line, 'isSidechain') !== true;
-    if (type === 'system' && veld(line, 'subtype') === 'compact_boundary') flushSegment(role, file);
+    const type = fieldOf(line, 'type');
+    const main = fieldOf(line, 'isSidechain') !== true;
+    if (type === 'system' && fieldOf(line, 'subtype') === 'compact_boundary') flushSegment(role, file);
     else if (type === 'assistant') {
       if (main) recordUses(file, line);
       if (countAssistant(role, line, seen) && main) file.calls += 1;
@@ -336,7 +336,7 @@ function roleName(metaFile) {
   try {
     /** @type {unknown} */
     const meta = JSON.parse(readFileSync(metaFile, 'utf8'));
-    const type = veld(meta, 'agentType');
+    const type = fieldOf(meta, 'agentType');
     return typeof type === 'string' && type !== '' ? type : UNKNOWN_ROLE;
   } catch {
     return UNKNOWN_ROLE;

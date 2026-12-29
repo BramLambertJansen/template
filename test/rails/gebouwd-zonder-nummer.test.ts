@@ -12,9 +12,9 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { coverageOfSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import * as documentState from '../../rails/hooks/lib/document-state.mjs';
-import { beslisOvergang } from '../../rails/hooks/lib/document-state.mjs';
+import { decideTransition } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
@@ -25,17 +25,17 @@ import { ruleId } from '../support/rule-ids.ts';
 const REPO = path.resolve(import.meta.dirname, '../..');
 const SHA = 'a'.repeat(40);
 
-const tijdelijk: string[] = [];
+const temporary: string[] = [];
 afterAll(() => {
-  for (const dir of tijdelijk) rmSync(dir, { recursive: true, force: true });
+  for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
 });
 
-function lees(pad: string): string {
-  return readFileSync(path.join(REPO, pad), 'utf8');
+function read(filePath: string): string {
+  return readFileSync(path.join(REPO, filePath), 'utf8');
 }
 
 /** A spec with AC-1 and optional extra lines; `status` is the full value after `status: `. */
-function specTekst(status: string, extra: string[] = [], namespace = 'demo'): string {
+function specText(status: string, extra: string[] = [], namespace = 'demo'): string {
   return [
     '---',
     `status: ${status}`,
@@ -56,20 +56,20 @@ function specTekst(status: string, extra: string[] = [], namespace = 'demo'): st
 
 function repo(files: Record<string, string>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'gebouwd-zonder-nummer-'));
-  tijdelijk.push(root);
-  const alles = { 'package.json': JSON.stringify({ scripts: {} }), 'scripts/kit/bestaat.mjs': '', ...files };
-  for (const [bestand, inhoud] of Object.entries(alles)) {
-    mkdirSync(path.dirname(path.join(root, bestand)), { recursive: true });
-    writeFileSync(path.join(root, bestand), inhoud);
+  temporary.push(root);
+  const all = { 'package.json': JSON.stringify({ scripts: {} }), 'scripts/kit/bestaat.mjs': '', ...files };
+  for (const [file, content] of Object.entries(all)) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), content);
   }
   execFileSync('git', ['init', '-q'], { cwd: root });
   execFileSync('git', ['add', '-A'], { cwd: root });
   return root;
 }
 
-async function sleutels(files: Record<string, string>, deel: string): Promise<string[]> {
-  const meldingen = await docsViolations(repo(files));
-  return meldingen.map(({ key }) => key).filter((key) => key.includes(deel));
+async function keys(files: Record<string, string>, part: string): Promise<string[]> {
+  const messages = await docsViolations(repo(files));
+  return messages.map(({ key }) => key).filter((key) => key.includes(part));
 }
 
 const TEMPLATE_SPEC = 'docs/template/specs/demo.md';
@@ -83,18 +83,18 @@ const APP_SPEC = 'docs/specs/demo.md';
 
 // --- AC-5: which ACs are live ----------------------------------------------------------------------------------------
 
-const ADR_INHOUD = (status: string): string => `# 0095 — Demo\n\nStatus: ${status}\n\n## Decision\n\nSomething.\n`;
-const VERVALLEN_AC = '- **demo/AC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.';
+const ADR_CONTENT = (status: string): string => `# 0095 — Demo\n\nStatus: ${status}\n\n## Decision\n\nSomething.\n`;
+const LAPSED_AC = '- **demo/AC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.';
 
 /**
- * `levend` of the spec in `spec`; the AC coverage comes from `dekkingVanSpec` (ADR 0104), no longer from a finding of
+ * `living` of the spec in `spec`; the AC coverage comes from `coverageOfSpec` (ADR 0104), no longer from a finding of
  * check:docs.
  */
-function levend(spec: string, regels: string[], adrs: Record<string, string>): string[] {
-  const text = specTekst('goedgekeurd', regels);
+function living(spec: string, lines: string[], adrs: Record<string, string>): string[] {
+  const text = specText('goedgekeurd', lines);
   const files: Record<string, string> = { [spec]: text, ...adrs };
-  const boom = { bestanden: Object.keys(files), lees: (pad: string) => files[pad] ?? null };
-  return dekkingVanSpec({ file: spec, text }, boom).levend;
+  const boom = { files: Object.keys(files), read: (filePath: string) => files[filePath] ?? null };
+  return coverageOfSpec({ file: spec, text }, boom).living;
 }
 
 // CHANGED (ADR 0104, AC-16): an AC without a test is no longer a violation; the withdrawn form (AC-5) decides what is
@@ -105,28 +105,31 @@ describe('gebouwd-zonder-nummer/AC-5: a withdrawn AC skips the AC coverage when 
     ['an app', APP_SPEC, 'docs/adr/0095-demo.md'],
   ])(
     'gebouwd-zonder-nummer/AC-5: %s: ADR in the directory beside the spec directory, accepted: the AC is not live',
-    (_naam, spec, adr) => {
-      expect(levend(spec, [VERVALLEN_AC], { [adr]: ADR_INHOUD('geaccepteerd') })).toStrictEqual(['AC-1']);
+    (_name, spec, adr) => {
+      expect(living(spec, [LAPSED_AC], { [adr]: ADR_CONTENT('geaccepteerd') })).toStrictEqual(['AC-1']);
     },
   );
 
   test.each([
-    ['an unknown number', { 'docs/template/adr/0096-ander.md': ADR_INHOUD('geaccepteerd').replace('0095', '0096') }],
+    ['an unknown number', { 'docs/template/adr/0096-ander.md': ADR_CONTENT('geaccepteerd').replace('0095', '0096') }],
     ['no ADR in the directory', {}],
-    ['an ADR with status voorgesteld', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('voorgesteld') }],
-    ['an ADR with status vervallen', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('vervallen') }],
-    ['an ADR with status vervangen door NNNN', { 'docs/template/adr/0095-demo.md': ADR_INHOUD('vervangen door 0096') }],
+    ['an ADR with status voorgesteld', { 'docs/template/adr/0095-demo.md': ADR_CONTENT('voorgesteld') }],
+    ['an ADR with status vervallen', { 'docs/template/adr/0095-demo.md': ADR_CONTENT('vervallen') }],
+    [
+      'an ADR with status vervangen door NNNN',
+      { 'docs/template/adr/0095-demo.md': ADR_CONTENT('vervangen door 0096') },
+    ],
     [
       'an ADR in the wrong directory (app directory for a template spec)',
-      { 'docs/adr/0095-demo.md': ADR_INHOUD('geaccepteerd') },
+      { 'docs/adr/0095-demo.md': ADR_CONTENT('geaccepteerd') },
     ],
-  ])('gebouwd-zonder-nummer/AC-5: %s: the AC stays live', (_naam, adrs) => {
-    expect(levend(TEMPLATE_SPEC, [VERVALLEN_AC], adrs)).toStrictEqual(['AC-1', 'AC-2']);
+  ])('gebouwd-zonder-nummer/AC-5: %s: the AC stays live', (_name, adrs) => {
+    expect(living(TEMPLATE_SPEC, [LAPSED_AC], adrs)).toStrictEqual(['AC-1', 'AC-2']);
   });
 
   test('gebouwd-zonder-nummer/AC-5: an app spec with an ADR in the template directory: the AC stays live', () => {
-    const adrs = { 'docs/template/adr/0095-demo.md': ADR_INHOUD('geaccepteerd') };
-    expect(levend(APP_SPEC, [VERVALLEN_AC], adrs)).toStrictEqual(['AC-1', 'AC-2']);
+    const adrs = { 'docs/template/adr/0095-demo.md': ADR_CONTENT('geaccepteerd') };
+    expect(living(APP_SPEC, [LAPSED_AC], adrs)).toStrictEqual(['AC-1', 'AC-2']);
   });
 
   test.each([
@@ -135,9 +138,9 @@ describe('gebouwd-zonder-nummer/AC-5: a withdrawn AC skips the AC coverage when 
     ['on a continuation line', '- **demo/AC-2** — Gegeven meer, dan meer.\n  Vervallen door ADR 0095 (reden).'],
   ])(
     'gebouwd-zonder-nummer/AC-5: "Vervallen door ADR" %s (not directly after the dash): the AC stays live',
-    (_naam, regel) => {
-      const adrs = { 'docs/template/adr/0095-demo.md': ADR_INHOUD('geaccepteerd') };
-      expect(levend(TEMPLATE_SPEC, [regel], adrs)).toStrictEqual(['AC-1', 'AC-2']);
+    (_name, line) => {
+      const adrs = { 'docs/template/adr/0095-demo.md': ADR_CONTENT('geaccepteerd') };
+      expect(living(TEMPLATE_SPEC, [line], adrs)).toStrictEqual(['AC-1', 'AC-2']);
     },
   );
 });
@@ -145,13 +148,13 @@ describe('gebouwd-zonder-nummer/AC-5: a withdrawn AC skips the AC coverage when 
 // --- AC-6: the dead-path check ---------------------------------------------------------------------------------------
 
 describe('gebouwd-zonder-nummer/AC-6: the marker of a dead path may stand after whitespace with at most one line break', () => {
-  const DOOD = `docs:${TEMPLATE_SPEC}:dood-pad:scripts/kit/weg.mjs`;
+  const DEAD = `docs:${TEMPLATE_SPEC}:dood-pad:scripts/kit/weg.mjs`;
   // The spec must have a built AC (a test that names demo/AC-1), otherwise the dead-path check does not test it
   // (ADR 0104).
-  const doodPad = (regels: string[]) =>
-    sleutels(
+  const deadPath = (lines: string[]) =>
+    keys(
       {
-        [TEMPLATE_SPEC]: specTekst('goedgekeurd', ['', ...regels]),
+        [TEMPLATE_SPEC]: specText('goedgekeurd', ['', ...lines]),
         'test/demo.test.ts': "test('demo/AC-1: something', () => {});\n",
       },
       ':dood-pad:',
@@ -159,30 +162,30 @@ describe('gebouwd-zonder-nummer/AC-6: the marker of a dead path may stand after 
 
   test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])(
     'gebouwd-zonder-nummer/AC-6: %s on the next line: no finding',
-    async (merkteken) => {
-      expect(await doodPad(['See `scripts/kit/weg.mjs`', `${merkteken}.`])).toStrictEqual([]);
+    async (marker) => {
+      expect(await deadPath(['See `scripts/kit/weg.mjs`', `${marker}.`])).toStrictEqual([]);
     },
   );
 
   test('gebouwd-zonder-nummer/AC-6: the marker after a line break and indentation: no finding', async () => {
-    expect(await doodPad(['See `scripts/kit/weg.mjs`', '  (vervallen).'])).toStrictEqual([]);
+    expect(await deadPath(['See `scripts/kit/weg.mjs`', '  (vervallen).'])).toStrictEqual([]);
   });
 
   test('gebouwd-zonder-nummer/AC-6: several spaces or tabs before the marker: no finding', async () => {
-    expect(await doodPad(['See `scripts/kit/weg.mjs` \t (nieuw).'])).toStrictEqual([]);
+    expect(await deadPath(['See `scripts/kit/weg.mjs` \t (nieuw).'])).toStrictEqual([]);
   });
 
   test('gebouwd-zonder-nummer/AC-6: another word between path and marker: finding', async () => {
-    expect(await doodPad(['See `scripts/kit/weg.mjs` and (vervallen).'])).toStrictEqual([DOOD]);
-    expect(await doodPad(['See `scripts/kit/weg.mjs`', 'and (vervallen).'])).toStrictEqual([DOOD]);
+    expect(await deadPath(['See `scripts/kit/weg.mjs` and (vervallen).'])).toStrictEqual([DEAD]);
+    expect(await deadPath(['See `scripts/kit/weg.mjs`', 'and (vervallen).'])).toStrictEqual([DEAD]);
   });
 
   test('gebouwd-zonder-nummer/AC-6: an empty line between path and marker: finding', async () => {
-    expect(await doodPad(['See `scripts/kit/weg.mjs`', '', '(vervallen).'])).toStrictEqual([DOOD]);
+    expect(await deadPath(['See `scripts/kit/weg.mjs`', '', '(vervallen).'])).toStrictEqual([DEAD]);
   });
 
   test('gebouwd-zonder-nummer/AC-6: a line with only whitespace between path and marker counts as an empty line: finding', async () => {
-    expect(await doodPad(['See `scripts/kit/weg.mjs`', '   ', '(vervallen).'])).toStrictEqual([DOOD]);
+    expect(await deadPath(['See `scripts/kit/weg.mjs`', '   ', '(vervallen).'])).toStrictEqual([DEAD]);
   });
 });
 
@@ -190,25 +193,25 @@ describe('gebouwd-zonder-nummer/AC-6: the marker of a dead path may stand after 
 
 // CHANGED (roadmap-removed, ADR 0134): the half on the roadmap gate is gone with that gate; check:docs stays.
 describe('gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status line is green for check:docs', () => {
-  const KAAL = '- **demo/AC-2** — Given more, then more.';
+  const BARE = '- **demo/AC-2** — Given more, then more.';
 
   test.each(['gebouwd # #12', 'gebouwd'])(
     'gebouwd-zonder-nummer/AC-8: status %s, marker gone and test added: check:docs green',
     async (status) => {
       const files = {
-        [TEMPLATE_SPEC]: specTekst(status, [KAAL]),
+        [TEMPLATE_SPEC]: specText(status, [BARE]),
         'test/demo.test.ts': "test('demo/AC-1 and demo/AC-2: something', () => {});\n",
       };
-      expect(await sleutels(files, 'docs:ac:')).toStrictEqual([]);
+      expect(await keys(files, 'docs:ac:')).toStrictEqual([]);
     },
   );
 });
 
-// --- AC-9: beslisOvergang ---------------------------------------------------------------------------------------------------------
+// --- AC-9: decideTransition ---------------------------------------------------------------------------------------------------------
 
-describe('gebouwd-zonder-nummer/AC-9: beslisOvergang for a spec that stays gebouwd', () => {
-  const NIEUW = '- **demo/AC-3** — Given new, then new.';
-  const uitslag = (voor: string, na: string) => beslisOvergang(APP_SPEC, voor, na).uitslag;
+describe('gebouwd-zonder-nummer/AC-9: decideTransition for a spec that stays gebouwd', () => {
+  const NEW = '- **demo/AC-3** — Given new, then new.';
+  const result = (before: string, after: string) => decideTransition(APP_SPEC, before, after).result;
 
   test.each([
     ['# #130 to nothing', 'gebouwd # #130', 'gebouwd'],
@@ -220,20 +223,20 @@ describe('gebouwd-zonder-nummer/AC-9: beslisOvergang for a spec that stays gebou
     ['nothing changed, without a number', 'gebouwd', 'gebouwd'],
   ])(
     'gebouwd-zonder-nummer/AC-9: only the comment after the status differs (%s), same content: vrij',
-    (_naam, voor, na) => {
-      expect(uitslag(specTekst(voor), specTekst(na))).toBe('vrij');
+    (_name, before, after) => {
+      expect(result(specText(before), specText(after))).toBe('vrij');
     },
   );
 
   test.each(['gebouwd', 'gebouwd # #130', `gebouwd # #130; gevalideerd: ${SHA}`])(
     'gebouwd-zonder-nummer/AC-9: new content without a removed marker at status %s: besluit',
     (status) => {
-      expect(uitslag(specTekst(status), specTekst(status, [NIEUW]))).toBe('besluit');
+      expect(result(specText(status), specText(status, [NEW]))).toBe('besluit');
     },
   );
 
   test('gebouwd-zonder-nummer/AC-9: new content with another number in the status line is a besluit too', () => {
-    expect(uitslag(specTekst('gebouwd # #130'), specTekst('gebouwd # #131', [NIEUW]))).toBe('besluit');
+    expect(result(specText('gebouwd # #130'), specText('gebouwd # #131', [NEW]))).toBe('besluit');
   });
 
   // The outcome `gebouwd` (marker gone, new SHA) was withdrawn by ADR 0104 (AC-20); removed with the owner's approval
@@ -242,17 +245,16 @@ describe('gebouwd-zonder-nummer/AC-9: beslisOvergang for a spec that stays gebou
 
 // --- AC-10 and AC-11: the repo after the build -----------------------------------------------------------------------
 
-function jsonObject(pad: string): Record<string, unknown> {
-  const json: unknown = JSON.parse(lees(pad));
-  if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new Error(`${pad} is not an object`);
+function jsonObject(filePath: string): Record<string, unknown> {
+  const json: unknown = JSON.parse(read(filePath));
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) throw new Error(`${filePath} is not an object`);
   return Object.fromEntries(Object.entries(json));
 }
 
-function sub(object: Record<string, unknown>, sleutel: string): Record<string, unknown> {
-  const waarde = object[sleutel];
-  if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde))
-    throw new Error(`${sleutel} is not an object`);
-  return Object.fromEntries(Object.entries(waarde));
+function sub(object: Record<string, unknown>, key: string): Record<string, unknown> {
+  const value = object[key];
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${key} is not an object`);
+  return Object.fromEntries(Object.entries(value));
 }
 
 describe('gebouwd-zonder-nummer/AC-10: docs:status and its scripts no longer exist', () => {
@@ -261,34 +263,34 @@ describe('gebouwd-zonder-nummer/AC-10: docs:status and its scripts no longer exi
   });
 
   test('gebouwd-zonder-nummer/AC-10: the path table has no row for document-status.mjs or roadmap-item.mjs', () => {
-    const paden = Object.keys(sub(jsonObject('.claude/gates.json'), 'paden'));
-    expect(paden).not.toContain('scripts/kit/document-status.mjs');
-    expect(paden).not.toContain('scripts/kit/roadmap-item.mjs');
+    const paths = Object.keys(sub(jsonObject('.claude/gates.json'), 'paden'));
+    expect(paths).not.toContain('scripts/kit/document-status.mjs');
+    expect(paths).not.toContain('scripts/kit/roadmap-item.mjs');
   });
 
   test('gebouwd-zonder-nummer/AC-10: document-status.mjs and roadmap-item.mjs do not exist', () => {
-    const bestaand = ['scripts/kit/document-status.mjs', 'scripts/kit/roadmap-item.mjs'].filter((bestand) =>
-      existsSync(path.join(REPO, bestand)),
+    const existing = ['scripts/kit/document-status.mjs', 'scripts/kit/roadmap-item.mjs'].filter((file) =>
+      existsSync(path.join(REPO, file)),
     );
-    expect(bestaand).toStrictEqual([]);
+    expect(existing).toStrictEqual([]);
   });
 
   test('gebouwd-zonder-nummer/AC-10: document-state.mjs no longer exports changeStatus and the rest stays', () => {
     expect('changeStatus' in documentState).toBe(false);
-    for (const naam of ['documentInfo', 'builtReference', 'acIds', 'beslisOvergang'])
-      expect(typeof Reflect.get(documentState, naam), naam).toBe('function');
+    for (const name of ['documentInfo', 'builtReference', 'acIds', 'decideTransition'])
+      expect(typeof Reflect.get(documentState, name), name).toBe('function');
   });
 });
 
-function bestandenOnder(pad: string): string[] {
-  const volledig = path.join(REPO, pad);
-  if (!existsSync(volledig)) return [];
-  if (!statSync(volledig).isDirectory()) return [pad];
-  return readdirSync(volledig).flatMap((naam) => bestandenOnder(path.posix.join(pad, naam)));
+function filesUnder(filePath: string): string[] {
+  const complete = path.join(REPO, filePath);
+  if (!existsSync(complete)) return [];
+  if (!statSync(complete).isDirectory()) return [filePath];
+  return readdirSync(complete).flatMap((name) => filesUnder(path.posix.join(filePath, name)));
 }
 
 describe('gebouwd-zonder-nummer/AC-11: docs:status is no longer in the rulebooks, instructions and templates', () => {
-  const PADEN = [
+  const PATHS = [
     'docs/framework.md',
     'AGENTS.md',
     'docs/dod.md',
@@ -304,11 +306,11 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status is no longer in the rulebooks
     'scripts/kit/templates/spec.md.tmpl',
   ];
 
-  test.each(PADEN)('gebouwd-zonder-nummer/AC-11: %s does not name docs:status', (pad) => {
-    const bestanden = bestandenOnder(pad);
-    expect(bestanden.length, `${pad} exists`).toBeGreaterThan(0);
-    const treffers = bestanden.filter((bestand) => lees(bestand).includes('docs:status'));
-    expect(treffers).toStrictEqual([]);
+  test.each(PATHS)('gebouwd-zonder-nummer/AC-11: %s does not name docs:status', (filePath) => {
+    const files = filesUnder(filePath);
+    expect(files.length, `${filePath} exists`).toBeGreaterThan(0);
+    const hits = files.filter((file) => read(file).includes('docs:status'));
+    expect(hits).toStrictEqual([]);
   });
 });
 
@@ -319,45 +321,45 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebo
   // template-repo.md, so its row reads the English form `— Withdrawn by ADR 0095 … Was: `.
   // CHANGED (english-conversion-docs/AC-14): deel M translated specarchief-en-bouwvorm.md, so its two rows read the
   // English form too; the Dutch form is no longer expected in any row.
-  const EN_VORM = /^- \*\*[^*]+\*\* — Withdrawn by ADR 0095\b.* Was: /;
-  const VERVALLEN: [spec: string, ac: string, vorm: RegExp][] = [
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', EN_VORM], // CHANGED (english-conversion-docs/AC-14)
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', EN_VORM], // CHANGED (english-conversion-docs/AC-14)
-    ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_VORM], // CHANGED (english-conversion-docs/AC-15)
+  const EN_FORM = /^- \*\*[^*]+\*\* — Withdrawn by ADR 0095\b.* Was: /;
+  const LAPSED: [spec: string, ac: string, form: RegExp][] = [
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', EN_FORM], // CHANGED (english-conversion-docs/AC-14, AC text holds)
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', EN_FORM], // CHANGED (english-conversion-docs/AC-14, AC text holds)
+    ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_FORM], // CHANGED (english-conversion-docs/AC-15, AC text holds)
   ];
 
   test('gebouwd-zonder-nummer/AC-12: docs/template/specs/gebouwd-na-merge.md does not exist', () => {
     expect(existsSync(path.join(REPO, 'docs/template/specs/gebouwd-na-merge.md'))).toBe(false);
   });
 
-  test.each(VERVALLEN)('gebouwd-zonder-nummer/AC-12: %s has %s in the form of AC-5', (spec, ac, vorm) => {
-    const regel = lees(spec)
+  test.each(LAPSED)('gebouwd-zonder-nummer/AC-12: %s has %s in the form of AC-5', (spec, ac, form) => {
+    const line = read(spec)
       .split('\n')
-      .find((tekst) => tekst.startsWith(`- **${ac}** `));
-    expect(regel, `${ac} in ${spec}`).toBeDefined();
-    expect(regel).toMatch(vorm); // CHANGED (english-conversion-docs/AC-15)
+      .find((text) => text.startsWith(`- **${ac}** `));
+    expect(line, `${ac} in ${spec}`).toBeDefined();
+    expect(line).toMatch(form); // CHANGED (english-conversion-docs/AC-15, AC text holds)
   });
 
   // CHANGED (english-conversion-docs/AC-15): the English form is red on the Dutch withdrawal line and on an English line
   // without ` Was: `, so the translated row still pins the AC-5 form.
   test('gebouwd-zonder-nummer/AC-12: the English withdrawal form refuses the Dutch form and a line without Was:', () => {
     const lines = [
-      VERVALLEN_AC,
+      LAPSED_AC,
       '- **demo/AC-2** — Withdrawn by ADR 0095 (reason). Given more.',
       '- **demo/AC-2** — Withdrawn by ADR 0095 (reason). Was: Given more.',
     ];
-    expect(lines.map((line) => EN_VORM.test(line))).toStrictEqual([false, false, true]);
+    expect(lines.map((line) => EN_FORM.test(line))).toStrictEqual([false, false, true]);
   });
 
   test('gebouwd-zonder-nummer/AC-12: check:docs gives no violation outside the baseline, and no AC finding for the withdrawn ACs', async () => {
     const baseline: unknown = jsonObject('.kit/baseline.json')['check-docs'];
     if (!Array.isArray(baseline)) throw new Error('baseline without check-docs');
-    const bekend = new Set(baseline.map(String));
-    const meldingen = (await docsViolations(REPO)).map(({ key }) => key);
-    expect(meldingen.filter((key) => !bekend.has(key))).toStrictEqual([]);
-    for (const [, ac] of VERVALLEN) {
-      const [naam = '', nummer = ''] = ac.split('/');
-      expect(meldingen).not.toContain(`docs:ac:${naam}:${nummer}`);
+    const known = new Set(baseline.map(String));
+    const messages = (await docsViolations(REPO)).map(({ key }) => key);
+    expect(messages.filter((key) => !known.has(key))).toStrictEqual([]);
+    for (const [, ac] of LAPSED) {
+      const [name = '', number = ''] = ac.split('/');
+      expect(messages).not.toContain(`docs:ac:${name}:${number}`);
     }
   });
 });
@@ -365,10 +367,10 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebo
 // --- AC-27 and AC-28: the build of ADR 0104 (the status line and the marker are gone) --------------------------------
 
 /** The contiguous `//` lines at the start of a source file. */
-function kopcommentaar(pad: string): string {
-  const regels = lees(pad).split('\n');
-  const eerste = regels.findIndex((regel) => !regel.startsWith('//'));
-  return regels.slice(0, eerste === -1 ? regels.length : eerste).join('\n');
+function headerComment(filePath: string): string {
+  const lines = read(filePath).split('\n');
+  const first = lines.findIndex((line) => !line.startsWith('//'));
+  return lines.slice(0, first === -1 ? lines.length : first).join('\n');
 }
 
 describe('gebouwd-zonder-nummer/AC-27: the notice vergeten-gebouwd, rule 18 and all gebouwd lines and markers in the template are gone', () => {
@@ -378,38 +380,38 @@ describe('gebouwd-zonder-nummer/AC-27: the notice vergeten-gebouwd, rule 18 and 
   });
 
   test('gebouwd-zonder-nummer/AC-27: the header comment of scripts/kit/check-docs.mjs names no rule 18 and no vergeten-gebouwd', () => {
-    const kop = kopcommentaar('scripts/kit/check-docs.mjs');
-    expect(kop.length, 'the header comment was read').toBeGreaterThan(500);
-    expectAbsent(kop, /^\/\/\s+18\.\s/m, {
+    const heading = headerComment('scripts/kit/check-docs.mjs');
+    expect(heading.length, 'the header comment was read').toBeGreaterThan(500);
+    expectAbsent(heading, /^\/\/\s+18\.\s/m, {
       recognizes: ['//  18. Een melding, nooit een overtreding', '// 18. Een melding'],
     });
-    expect(kop).not.toContain('vergeten-gebouwd');
+    expect(heading).not.toContain('vergeten-gebouwd');
   });
 
   test('gebouwd-zonder-nummer/AC-27: no file in docs/template/specs/ has a status line that starts with status: gebouwd', () => {
-    const bestanden = bestandenOnder('docs/template/specs').filter((bestand) => bestand.endsWith('.md'));
-    expect(bestanden.length, 'the spec directory was read').toBeGreaterThan(50);
+    const files = filesUnder('docs/template/specs').filter((file) => file.endsWith('.md'));
+    expect(files.length, 'the spec directory was read').toBeGreaterThan(50);
     // CHANGED (english-conversion-docs/AC-3): bilingual status pattern (gebouwd | built), case-sensitive: spec front matter is lowercase
-    const statusGebouwd = /^status: (gebouwd|built)/m;
+    const statusBuilt = /^status: (gebouwd|built)/m;
     // CHANGED (english-conversion-docs/AC-3): the pattern is proven once on the samples first (the empty text has no hit);
     // a failure then lists every offending file by its path. AC text holds.
-    expectAbsent('', statusGebouwd, {
+    expectAbsent('', statusBuilt, {
       recognizes: ['status: gebouwd', 'status: built', 'status: built # #12'],
       allows: ['status: approved', 'status: goedgekeurd', '- status: built'],
     });
-    expect(bestanden.filter((bestand) => statusGebouwd.test(lees(bestand)))).toStrictEqual([]);
+    expect(files.filter((file) => statusBuilt.test(read(file)))).toStrictEqual([]);
   });
 
   test('gebouwd-zonder-nummer/AC-27: no AC line in docs/template/specs/ has the marker (acIds(…).gemarkeerd is empty)', () => {
-    const bestanden = bestandenOnder('docs/template/specs').filter((bestand) => bestand.endsWith('.md'));
-    expect(bestanden.length, 'the spec directory was read').toBeGreaterThan(50);
-    const gemarkeerd = bestanden.flatMap((bestand) => [...documentState.acIds(lees(bestand)).gemarkeerd]);
-    expect(gemarkeerd).toStrictEqual([]);
+    const files = filesUnder('docs/template/specs').filter((file) => file.endsWith('.md'));
+    expect(files.length, 'the spec directory was read').toBeGreaterThan(50);
+    const marked = files.flatMap((file) => [...documentState.acIds(read(file)).marked]);
+    expect(marked).toStrictEqual([]);
   });
 });
 
 describe('gebouwd-zonder-nummer/AC-28: the instructions no longer prescribe status: gebouwd', () => {
-  const GEEN = [
+  const NONE = [
     'AGENTS.md',
     'docs/dod.md',
     'docs/operations/agent-doorloop.md',
@@ -425,28 +427,28 @@ describe('gebouwd-zonder-nummer/AC-28: the instructions no longer prescribe stat
   ];
 
   test('gebouwd-zonder-nummer/AC-28: AGENTS.md, docs/dod.md, agent-doorloop, the agents, the skills and the spec templates do not hold the text status: gebouwd', () => {
-    const bestanden = GEEN.flatMap(bestandenOnder);
-    expect(bestanden.length, 'the files were read').toBeGreaterThan(10);
-    const treffers = bestanden.filter((bestand) => lees(bestand).includes('status: gebouwd'));
-    expect(treffers).toStrictEqual([]);
+    const files = NONE.flatMap(filesUnder);
+    expect(files.length, 'the files were read').toBeGreaterThan(10);
+    const hits = files.filter((file) => read(file).includes('status: gebouwd'));
+    expect(hits).toStrictEqual([]);
   });
 
   test('gebouwd-zonder-nummer/AC-28: in docs/framework.md status: gebouwd is only in R-WORK-08, as the old form that counts as goedgekeurd', () => {
-    const regels = lees('docs/framework.md')
+    const lines = read('docs/framework.md')
       .split('\n')
-      .filter((regel) => regel.includes('status: gebouwd'));
+      .filter((line) => line.includes('status: gebouwd'));
     // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
     const id = ruleId('R-WERK-08');
-    expect(regels.length, `${id} names the old form`).toBe(1);
-    expect(regels[0]).toMatch(new RegExp(`^- \\*\\*${id}\\*\\*`));
-    const regel = regels[0] ?? '';
-    const vanaf = regel.slice(regel.indexOf('status: gebouwd'));
+    expect(lines.length, `${id} names the old form`).toBe(1);
+    expect(lines[0]).toMatch(new RegExp(`^- \\*\\*${id}\\*\\*`));
+    const line = lines[0] ?? '';
+    const from = line.slice(line.indexOf('status: gebouwd'));
     // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /goedgekeurd/, now the English
     // key word approved (the code span `goedgekeurd` may stay beside it)
-    expect(vanaf.slice(0, 160), `${id} says that the old form counts as approved`).toMatch(/\bapproved\b/);
+    expect(from.slice(0, 160), `${id} says that the old form counts as approved`).toMatch(/\bapproved\b/);
     // The old instruction is gone: nobody puts gebouwd in a build PR any more.
-    expect(regel).not.toContain('in een gewone commit van de bouw-PR');
+    expect(line).not.toContain('in een gewone commit van de bouw-PR');
     // CHANGED (english-conversion-rulebook/AC-21): the English equivalent of the absence assertion above
-    expect(regel).not.toContain('in a normal commit of the build PR');
+    expect(line).not.toContain('in a normal commit of the build PR');
   });
 });

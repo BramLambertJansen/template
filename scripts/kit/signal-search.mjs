@@ -4,7 +4,7 @@
 // Runs outside the sandbox and outside the anchor check: it only reads, with both repository names from origin/main.
 import { call, git, Refusal, repository, run } from './github-rest.mjs';
 import { lessons } from './issue-leerpunt.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'signal-search';
 // 2 to 80 characters and single spaces; no leading `-` or space and no trailing space.
@@ -36,17 +36,17 @@ function search(q, name) {
     query: { q, per_page: '100', sort: 'created', order: 'desc' },
     jq: '{total_count, incomplete_results, items: [.items[] | {number, body}]}',
   });
-  const items = veld(answer, 'items');
-  const total = veld(answer, 'total_count');
+  const items = fieldOf(answer, 'items');
+  const total = fieldOf(answer, 'total_count');
   if (!Array.isArray(items) || typeof total !== 'number') throw new TypeError('no items in the answer');
   const numbers = items
-    .filter((item) => hasSignal(veld(item, 'body'), name))
+    .filter((item) => hasSignal(fieldOf(item, 'body'), name))
     .map((item) => {
-      const number = veld(item, 'number');
+      const number = fieldOf(item, 'number');
       if (typeof number !== 'number') throw new TypeError('no number in the answer');
       return number;
     });
-  const partial = veld(answer, 'incomplete_results') !== false || total > items.length;
+  const partial = fieldOf(answer, 'incomplete_results') !== false || total > items.length;
   return { numbers, returned: items.length, total, partial };
 }
 

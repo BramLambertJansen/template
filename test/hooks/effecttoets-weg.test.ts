@@ -9,14 +9,14 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // for the placeholders of `verifyWorktree` and for the Stop checks went too: sandbox-plaatshouders.test.ts (AC-4) and
 // werkstraat-script.test.ts hold the same cases.
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const lees = (rel: string): string => readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel: string): string => readFileSync(path.join(ROOT, rel), 'utf8');
 
 const FILES: Record<string, string> = {
   'package.json': JSON.stringify({ name: 'x', scripts: { lint: 'eslint .' } }, null, 2),
   'src/api/routes/a.test.ts': "test('a', () => {});\n",
   'src/core/web/ui/button.tsx': 'export {}',
 };
-const config = loadConfig(lees('.claude/gates.json'));
+const config = loadConfig(read('.claude/gates.json'));
 const ctx = {
   root: '/repo',
   cwd: '/repo',
@@ -31,10 +31,10 @@ const bash = (command: string, agent?: string) => ({
   tool_input: { command },
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
-const uitslag = (payload: unknown): 'deny' | 'ask' | 'allow' => {
-  const besluit = decide(payload, ctx);
-  if (besluit.deny.length > 0) return 'deny';
-  return besluit.ask.length > 0 ? 'ask' : 'allow';
+const result = (payload: unknown): 'deny' | 'ask' | 'allow' => {
+  const decision = decide(payload, ctx);
+  if (decision.deny.length > 0) return 'deny';
+  return decision.ask.length > 0 ? 'ask' : 'allow';
 };
 
 describe('effecttoets-weg: the role gate beforehand (decide) is unchanged at its core', () => {
@@ -53,30 +53,30 @@ describe('effecttoets-weg: the role gate beforehand (decide) is unchanged at its
     ['reviewer reads with git diff (allowed)', bash('git diff main...HEAD', 'reviewer'), 'allow'],
     ['developer runs an ordinary check (allowed)', bash('pnpm lint', 'developer'), 'allow'],
     ['main session writes ordinary code (allowed)', write('src/web/features/a/page.tsx', 'x'), 'allow'],
-  ] as const)('effecttoets-weg: %s -> %s', (_naam, payload, verwacht) => {
-    expect(uitslag(payload)).toBe(verwacht);
+  ] as const)('effecttoets-weg: %s -> %s', (_name, payload, expected) => {
+    expect(result(payload)).toBe(expected);
   });
 });
 
 // ---- checks per role ---------------------------------------------------------------------------------------------
 
-const ROLLEN = [
-  { naam: 'main session', agent: undefined },
-  { naam: 'developer', agent: 'developer' },
-  { naam: 'tester', agent: 'tester' },
-  { naam: 'reviewer', agent: 'reviewer' },
-  { naam: 'architect', agent: 'architect' },
+const ROLES = [
+  { name: 'main session', agent: undefined },
+  { name: 'developer', agent: 'developer' },
+  { name: 'tester', agent: 'tester' },
+  { name: 'reviewer', agent: 'reviewer' },
+  { name: 'architect', agent: 'architect' },
 ] as const;
 
 // The outcome of `decide` per role for two ordinary checks. `reviewer` by itself refuses every command outside the read
 // list (framework §8), with one notice.
 const CHECKS = ['pnpm pr:verify 1', 'pnpm ratchet'] as const;
 
-describe.each(ROLLEN)('effecttoets-weg: an ordinary check for $naam', ({ naam, agent }) => {
+describe.each(ROLES)('effecttoets-weg: an ordinary check for $name', ({ name, agent }) => {
   test.each(CHECKS)('%s: only the reviewer gets a deny, nobody an ask', (command) => {
-    const besluit = decide(bash(command, agent), ctx);
-    expect({ deny: besluit.deny.length, ask: besluit.ask.length }).toStrictEqual({
-      deny: naam === 'reviewer' ? 1 : 0,
+    const decision = decide(bash(command, agent), ctx);
+    expect({ deny: decision.deny.length, ask: decision.ask.length }).toStrictEqual({
+      deny: name === 'reviewer' ? 1 : 0,
       ask: 0,
     });
   });

@@ -9,11 +9,11 @@ const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const adr = (nr: string, status: string): string =>
   `# ${nr} — Title\n\nStatus: ${status}\n\n## Besluit\n\nSomething.\n`;
-const ARCHIEF = 'docs/adr/archief/0001-x.md';
-const GEWOON = 'docs/adr/0002-y.md';
+const ARCHIVE = 'docs/adr/archief/0001-x.md';
+const PLAIN = 'docs/adr/0002-y.md';
 const FILES: Record<string, string> = {
-  [ARCHIEF]: adr('0001', 'vervallen'),
-  [GEWOON]: adr('0002', 'geaccepteerd'),
+  [ARCHIVE]: adr('0001', 'vervallen'),
+  [PLAIN]: adr('0002', 'geaccepteerd'),
   'docs/adr/0001-x.md': adr('0001', 'geaccepteerd'),
 };
 const DIRS = new Set(['docs', 'docs/adr', 'docs/adr/archief']);
@@ -42,29 +42,29 @@ function verdict(command: string, agent?: string): Verdict {
   return d.context.length > 0 ? 'context' : 'allow';
 }
 
-const ROLLEN: readonly (string | undefined)[] = [undefined, 'developer', 'architect'];
-const naam = (rol: string | undefined): string => rol ?? 'main session';
+const ROLES: readonly (string | undefined)[] = [undefined, 'developer', 'architect'];
+const name = (role: string | undefined): string => role ?? 'main session';
 
 describe('archive: every Bash write or delete action is deny', () => {
-  const COMMANDOS = [
-    `echo x > ${ARCHIEF}`,
-    `cp a ${ARCHIEF}`,
-    `rm ${ARCHIEF}`,
-    `sed -i s/a/b/ ${ARCHIEF}`,
-    `mv ${ARCHIEF} /tmp/x`,
+  const COMMANDS = [
+    `echo x > ${ARCHIVE}`,
+    `cp a ${ARCHIVE}`,
+    `rm ${ARCHIVE}`,
+    `sed -i s/a/b/ ${ARCHIVE}`,
+    `mv ${ARCHIVE} /tmp/x`,
     'tee docs/adr/archief/0003-nieuw.md',
   ];
 
-  test.each(ROLLEN.flatMap((rol) => COMMANDOS.map((command) => ({ rol, command }))))(
-    '$rol: $command',
-    ({ rol, command }) => {
-      expect([naam(rol), verdict(command, rol)]).toStrictEqual([naam(rol), 'deny']);
+  test.each(ROLES.flatMap((role) => COMMANDS.map((command) => ({ role, command }))))(
+    '$role: $command',
+    ({ role, command }) => {
+      expect([name(role), verdict(command, role)]).toStrictEqual([name(role), 'deny']);
     },
   );
 });
 
 describe('archive: git mv to archief/', () => {
-  test.each([`git mv ${GEWOON} docs/adr/archief/0002-y.md`, `git mv ${GEWOON} docs/adr/archief/`])(
+  test.each([`git mv ${PLAIN} docs/adr/archief/0002-y.md`, `git mv ${PLAIN} docs/adr/archief/`])(
     'main session: %s is not deny (the same file name)',
     (command) => {
       expect(verdict(command)).not.toBe('deny');
@@ -72,7 +72,7 @@ describe('archive: git mv to archief/', () => {
   );
 
   test('main session: another target name is deny', () => {
-    expect(verdict(`git mv ${GEWOON} docs/adr/archief/0009-ander.md`)).toBe('deny');
+    expect(verdict(`git mv ${PLAIN} docs/adr/archief/0009-ander.md`)).toBe('deny');
   });
 });
 
@@ -82,12 +82,12 @@ describe('B1: the exception holds only for a target that does not exist yet and 
     'git mv -f docs/adr/0001-x.md docs/adr/archief/0001-x.md',
     'git mv docs/adr/0001-x.md docs/adr/archief/0001-x.md',
     'git mv docs/adr/0001-x.md docs/adr/archief/',
-    `git mv ${GEWOON} docs/adr/archief/0002-y.md 2>${ARCHIEF}`,
+    `git mv ${PLAIN} docs/adr/archief/0002-y.md 2>${ARCHIVE}`,
   ])('main session: %s is deny', (command) => {
     expect(verdict(command)).toBe('deny');
   });
 
-  test.each([`git mv ${GEWOON} docs/adr/archief/`, `git mv ${GEWOON} docs/adr/archief/0002-y.md`])(
+  test.each([`git mv ${PLAIN} docs/adr/archief/`, `git mv ${PLAIN} docs/adr/archief/0002-y.md`])(
     'main session: %s stays not deny (target does not exist)',
     (command) => {
       expect(verdict(command)).not.toBe('deny');
@@ -104,13 +104,13 @@ describe('B1: the exception holds only for a target that does not exist yet and 
 });
 
 describe('git restore of an archive file: only the index is not a write action', () => {
-  test(`main session: git restore --staged ${ARCHIEF} is not deny`, () => {
-    expect(verdict(`git restore --staged ${ARCHIEF}`)).not.toBe('deny');
+  test(`main session: git restore --staged ${ARCHIVE} is not deny`, () => {
+    expect(verdict(`git restore --staged ${ARCHIVE}`)).not.toBe('deny');
   });
   test.each([
-    `git restore ${ARCHIEF}`,
-    `git restore --staged --worktree ${ARCHIEF}`,
-    `git restore --staged x 2>${ARCHIEF}`,
+    `git restore ${ARCHIVE}`,
+    `git restore --staged --worktree ${ARCHIVE}`,
+    `git restore --staged x 2>${ARCHIVE}`,
   ])('main session: %s is deny', (command) => {
     expect(verdict(command)).toBe('deny');
   });

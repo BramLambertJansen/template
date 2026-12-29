@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { frictie, frictieTekst } from '../../scripts/kit/frictie.mjs';
+import { frictionOf, frictionText } from '../../scripts/kit/frictie.mjs';
 import ts from 'typescript';
 import { branch, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { envWith } from '../support/env-pairs.ts';
@@ -45,7 +45,7 @@ function store(files: Record<string, Line[]>): string {
   return dir;
 }
 
-const one = (lines: Line[]) => frictie(store({ s1: lines }), 'feat-x');
+const one = (lines: Line[]) => frictionOf(store({ s1: lines }), 'feat-x');
 
 describe('frictie/AC-1 result shape and ordering', () => {
   test('frictie/AC-1 counts refusals and sorts per rule and role by count, rule, role', () => {
@@ -72,7 +72,7 @@ describe('frictie/AC-1 result shape and ordering', () => {
       { t, e: 'PreToolUse', s: 'x', a: 'dev', k, tool: 'Bash', id },
       { t, e: 'PostToolUse', id },
     ];
-    const result = frictie(store({ b: mk('k2', 'i2'), a: [...mk('k1', 'i1'), ...mk('k0', 'i0')] }), 'feat-x');
+    const result = frictionOf(store({ b: mk('k2', 'i2'), a: [...mk('k1', 'i1'), ...mk('k0', 'i0')] }), 'feat-x');
     expect(result.candidates.map((c) => c.k)).toEqual(['k1', 'k0', 'k2']);
     const rep = (n: number, k: string, r: string): Line[] => Array.from({ length: n }, () => refusal('dev', k, r));
     const stops = one([...rep(3, 'k', 'r-b'), ...rep(3, 'k', 'r-a'), ...rep(4, 'z', 'r-z')]);
@@ -111,8 +111,8 @@ describe('frictie/AC-1 result shape and ordering', () => {
 
   test('frictie/AC-1 a missing directory or null gives zero everywhere', () => {
     const zero = { refusals: 0, perRuleRole: [], candidates: [], stopRows: [] };
-    expect(frictie(null, 'feat-x')).toEqual(zero);
-    expect(frictie(path.join(tmp(), 'missing'), 'feat-x')).toEqual(zero);
+    expect(frictionOf(null, 'feat-x')).toEqual(zero);
+    expect(frictionOf(path.join(tmp(), 'missing'), 'feat-x')).toEqual(zero);
   });
 });
 
@@ -205,7 +205,7 @@ describe('frictie/AC-2 fixture cases', () => {
       s1: [refusal('dev', 'k', 'r1')],
       s2: [other(pre('dev', 'k', 'a'), { s: 's2' }), other(post('a'), { s: 's2' })],
     });
-    expect(frictie(dir, 'feat-x').candidates).toEqual([]);
+    expect(frictionOf(dir, 'feat-x').candidates).toEqual([]);
   });
 
   test('frictie/AC-2 three refusals of one rule, role and key are a stop row, two are not', () => {
@@ -237,14 +237,14 @@ describe('frictie/AC-3 text', () => {
   const rows = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
 
   test('frictie/AC-3 without refusals the output is the single header line', () => {
-    const text = frictieTekst({ refusals: 0, perRuleRole: [], candidates: [], stopRows: [] }, 'feat-x');
+    const text = frictionText({ refusals: 0, perRuleRole: [], candidates: [], stopRows: [] }, 'feat-x');
     expect(text.trimEnd().split('\n')).toEqual([
       'frictie feat-x: 0 gate refusals (one per reason), 0 candidates, 0 stop rows',
     ]);
   });
 
   test('frictie/AC-3 prints the fixed layout with (no key)', () => {
-    const text = frictieTekst(
+    const text = frictionText(
       {
         refusals: 3,
         perRuleRole: [{ r: 'r1', a: 'dev', n: 3 }],
@@ -265,7 +265,7 @@ describe('frictie/AC-3 text', () => {
   });
 
   test('frictie/AC-3 caps at 15 lines with "… n more" per section', () => {
-    const lines = frictieTekst(
+    const lines = frictionText(
       {
         refusals: 40,
         perRuleRole: rows(7, (i) => ({ r: `r${String(i)}`, a: 'dev', n: 1 })),

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import { createVitest, startVitest } from 'vitest/node';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 
 /** @typedef {'all' | string[]} Files */
 /** @typedef {{ unit: Files, int: Files, pgtap: boolean, unlinked: string[] }} Selection */
@@ -190,9 +190,9 @@ async function run(root, project, files) {
 
 /** The changed and new paths against the comparison base; throws when git cannot tell. @param {string} root */
 function changedPaths(root) {
-  const { basis, fout } = vergelijkingsbasis(root);
-  if (basis === null) throw new Error(fout ?? 'no base: the first commit has nothing to compare with');
-  const args = ['diff', '--name-only', '--no-renames', '--diff-filter=d', '-z', basis, 'HEAD'];
+  const { baseRef, error } = comparisonBase(root);
+  if (baseRef === null) throw new Error(error ?? 'no base: the first commit has nothing to compare with');
+  const args = ['diff', '--name-only', '--no-renames', '--diff-filter=d', '-z', baseRef, 'HEAD'];
   const git = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   if (git.status !== 0) throw new Error(`git diff failed: ${git.error?.message ?? git.stderr.trim()}`);
   return git.stdout.split('\0').filter(Boolean);

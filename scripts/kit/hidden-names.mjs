@@ -3,7 +3,7 @@
 // changed, and bringing in main and pushing fail. The sandbox reopens `.env.example` in every folder; this check exempts
 // only the one in the root. It reads the names of all tracked files and fails on a path with such a segment, directory
 // or file, in any case: stricter than the refusals on Linux, and safe on a file system that ignores case.
-// Channel `strikt` of `pnpm ratchet`: never in the baseline and no exception list.
+// Channel `strict` of `pnpm ratchet`: never in the baseline and no exception list.
 import { execFileSync } from 'node:child_process';
 
 /** @typedef {{ key: string, message: string }} Violation */

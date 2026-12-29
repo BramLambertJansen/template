@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
+import { FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence';
@@ -38,8 +38,8 @@ function blockLines(text: string): string[] {
   const found: string[] = [];
   let open: string | null = null;
   for (const line of text.split('\n')) {
-    if (open === null) open = HEK.exec(line)?.[1] ?? null;
-    else if (sluitHek(line, open)) open = null;
+    if (open === null) open = FENCE.exec(line)?.[1] ?? null;
+    else if (closingFence(line, open)) open = null;
     else found.push(line.trim());
   }
   return found;
@@ -95,7 +95,7 @@ const ctx = {
   committed: () => false,
   isDir: () => false,
   branch: 'feat/x',
-  netwerkvormen: excludedCommands(),
+  networkForms: excludedCommands(),
   mergeTrusted: true,
   kitTrusted: true,
   runnerTrusted: true,
@@ -122,13 +122,13 @@ describe('skill-trial', () => {
 
   test('skill-trial/AC-2: no file below plugins/evals/ has the agent as its decider', () => {
     const made = { paden: { 'plugins/**': { besluit: 'agent' } } };
-    expect(padNiveau(`${EVALS}/x/tasks.md`, made).besluit).toBe('agent');
+    expect(pathLevel(`${EVALS}/x/tasks.md`, made).besluit).toBe('agent');
 
     const gates: unknown = JSON.parse(read('.claude/gates.json'));
     const tracked = execFileSync('git', ['ls-files', '--', `${EVALS}/`], { cwd: ROOT, encoding: 'utf8' })
       .split('\n')
       .filter((file) => file !== '');
-    const byAgent = [`${EVALS}/x/tasks.md`, ...tracked].filter((file) => padNiveau(file, gates).besluit === 'agent');
+    const byAgent = [`${EVALS}/x/tasks.md`, ...tracked].filter((file) => pathLevel(file, gates).besluit === 'agent');
 
     expect(byAgent).toStrictEqual([]);
   });

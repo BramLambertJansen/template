@@ -6,10 +6,10 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // directory gives the same verdict as the same action on the existing test file itself. Deleting is deny (`rm f`); a
 // write action with unknown content gets the verdict of `echo x > f` (now: a notice, never allow).
 const ROOT = '/repo';
-const DOEL = 'src/api/routes/a.test.ts';
+const TARGET = 'src/api/routes/a.test.ts';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {
-  [DOEL]: "test('a', () => {});\n",
+  [TARGET]: "test('a', () => {});\n",
   'test/x.test.ts': "test('x', () => {});\n",
   'src/web/routeTree.gen.ts': 'export {};\n',
   '-x.test.ts': "test('x', () => {});\n",
@@ -42,18 +42,18 @@ function verdict(command: string, agent?: string): Verdict {
 }
 
 const SUBAGENTS = ['developer', 'tester'];
-const f = DOEL;
-const SCHRIJF_REFERENTIE = `echo x > ${f}`;
+const f = TARGET;
+const WRITE_REFERENCE = `echo x > ${f}`;
 
 describe('reference: a direct action on the test file', () => {
   test.each(SUBAGENTS)('%s: rm is deny, a write action is at least a notice', (agent) => {
     expect(verdict(`rm ${f}`, agent)).toBe('deny');
-    expect(verdict(SCHRIJF_REFERENTIE, agent)).not.toBe('allow');
+    expect(verdict(WRITE_REFERENCE, agent)).not.toBe('allow');
   });
 });
 
 // The command erases the test file or the directory above it.
-const VERWIJDERT: readonly string[] = [
+const REMOVES: readonly string[] = [
   `find ${f} -delete`,
   'find test -name x.test.ts -delete',
   'find . -delete',
@@ -63,7 +63,7 @@ const VERWIJDERT: readonly string[] = [
 ];
 
 // The command writes to the test file or the directory; the content is unknown to the role gate.
-const SCHRIJFT: readonly string[] = [
+const WRITES: readonly string[] = [
   `find ${f} -fprint ${f}`,
   `find ${f} -fprint0 ${f}`,
   `find ${f} -fprintf ${f} x`,
@@ -90,20 +90,20 @@ const SCHRIJFT: readonly string[] = [
 ];
 
 describe('compacte-kennisbasis-rails/AC-11: deleting via find or a directory is deny, just like rm on the file', () => {
-  test.each(VERWIJDERT)('developer: %s', (command) => {
+  test.each(REMOVES)('developer: %s', (command) => {
     expect(verdict(command, 'developer')).toBe('deny');
   });
-  test.each(VERWIJDERT)('tester: %s', (command) => {
+  test.each(REMOVES)('tester: %s', (command) => {
     expect(verdict(command, 'tester')).toBe('deny');
   });
 });
 
 describe('compacte-kennisbasis-rails/AC-11: writing via find, awk, sort, a redirect or a directory is not free', () => {
-  test.each(SCHRIJFT)('developer: %s gives the same verdict as a direct redirect', (command) => {
-    expect(verdict(command, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
+  test.each(WRITES)('developer: %s gives the same verdict as a direct redirect', (command) => {
+    expect(verdict(command, 'developer')).toBe(verdict(WRITE_REFERENCE, 'developer'));
   });
-  test.each(SCHRIJFT)('tester: %s gives the same verdict as a direct redirect', (command) => {
-    expect(verdict(command, 'tester')).toBe(verdict(SCHRIJF_REFERENTIE, 'tester'));
+  test.each(WRITES)('tester: %s gives the same verdict as a direct redirect', (command) => {
+    expect(verdict(command, 'tester')).toBe(verdict(WRITE_REFERENCE, 'tester'));
   });
 });
 
@@ -125,13 +125,13 @@ describe('B2: a path outside the repo root that contains the repo (cwd is the ro
 describe('I2: git checkout and git restore of tests give the same verdict as a direct write action', () => {
   test.each(['git checkout HEAD -- test', 'git restore -s HEAD test'])('developer: %s', (command) => {
     expect(verdict(command, 'developer')).not.toBe('allow');
-    expect(verdict(command, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
+    expect(verdict(command, 'developer')).toBe(verdict(WRITE_REFERENCE, 'developer'));
   });
 });
 
 describe('I3: awk -i inplace with a program file', () => {
   test.each(['awk -i inplace -fprog.awk', 'awk -fprog.awk -i inplace'])('developer: %s <test file>', (begin) => {
-    expect(verdict(`${begin} ${f}`, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
+    expect(verdict(`${begin} ${f}`, 'developer')).toBe(verdict(WRITE_REFERENCE, 'developer'));
   });
 });
 
@@ -144,14 +144,14 @@ describe('awk program via -e or --source', () => {
     `gawk -e 'BEGIN {}' -e 'BEGIN {print "x" >> "${f}"}'`,
     `awk -i inplace -e '{}' ${f}`,
   ])('developer and main session: %s gives the same verdict as a direct redirect', (command) => {
-    for (const rol of [undefined, 'developer']) {
-      expect(verdict(command, rol)).not.toBe('allow');
-      expect(verdict(command, rol)).toBe(verdict(SCHRIJF_REFERENTIE, rol));
+    for (const role of [undefined, 'developer']) {
+      expect(verdict(command, role)).not.toBe('allow');
+      expect(verdict(command, role)).toBe(verdict(WRITE_REFERENCE, role));
     }
   });
   test('regression: awk -e with a reading program stays equal to cat (allow)', () => {
-    for (const rol of [undefined, 'developer'])
-      expect(verdict(`awk -e '{print}' ${f}`, rol)).toBe(verdict(`cat ${f}`, rol));
+    for (const role of [undefined, 'developer'])
+      expect(verdict(`awk -e '{print}' ${f}`, role)).toBe(verdict(`cat ${f}`, role));
   });
 });
 
@@ -161,9 +161,9 @@ describe('awk: a literal output target in parentheses', () => {
     `awk 'BEGIN {print "x" >> ( "${f}" )}'`,
     `awk --source='BEGIN {print "x" > ("${f}")}'`,
   ])('developer and main session: %s gives the same verdict as a direct redirect', (command) => {
-    for (const rol of [undefined, 'developer']) {
-      expect(verdict(command, rol)).not.toBe('allow');
-      expect(verdict(command, rol)).toBe(verdict(SCHRIJF_REFERENTIE, rol));
+    for (const role of [undefined, 'developer']) {
+      expect(verdict(command, role)).not.toBe('allow');
+      expect(verdict(command, role)).toBe(verdict(WRITE_REFERENCE, role));
     }
   });
 });
@@ -185,7 +185,7 @@ describe('K4: variants give the same verdict as the direct reference', () => {
     'cp -R x test',
     'cp --recursive x test',
   ])('developer: %s', (command) => {
-    expect(verdict(command, 'developer')).toBe(verdict(SCHRIJF_REFERENTIE, 'developer'));
+    expect(verdict(command, 'developer')).toBe(verdict(WRITE_REFERENCE, 'developer'));
   });
   test.each(['rm -r test', 'find test -delete'])('main session: %s is not allow', (command) => {
     expect(verdict(command)).not.toBe('allow');
@@ -208,9 +208,9 @@ describe('git restore --staged does not touch the worktree', () => {
   test.each(['git restore --staged --work test', 'git restore -sStable test'])(
     'developer and main session: %s gives the same verdict as git restore test, never allow',
     (command) => {
-      for (const rol of [undefined, 'developer']) {
-        expect(verdict(command, rol)).not.toBe('allow');
-        expect(verdict(command, rol)).toBe(verdict('git restore test', rol));
+      for (const role of [undefined, 'developer']) {
+        expect(verdict(command, role)).not.toBe('allow');
+        expect(verdict(command, role)).toBe(verdict('git restore test', role));
       }
     },
   );
@@ -221,9 +221,9 @@ describe('git restore --staged does not touch the worktree', () => {
     },
   );
   test('after -- a path that looks like an option is a path: -Sx test gives the same verdict as test, never allow', () => {
-    for (const rol of [undefined, 'developer']) {
-      expect(verdict('git restore -- -Sx test', rol)).not.toBe('allow');
-      expect(verdict('git restore -- -Sx test', rol)).toBe(verdict('git restore test', rol));
+    for (const role of [undefined, 'developer']) {
+      expect(verdict('git restore -- -Sx test', role)).not.toBe('allow');
+      expect(verdict('git restore -- -Sx test', role)).toBe(verdict('git restore test', role));
     }
   });
   test('git restore -- -Sx . is deny for the main session (directory rule)', () => {
@@ -236,10 +236,10 @@ describe('git restore --staged does not touch the worktree', () => {
     ]).not.toContain('deny');
   });
   test('a path that starts with - is a write target after --: -x.test.ts as an existing test', () => {
-    const referentie = verdict('git restore ./-x.test.ts', 'developer');
+    const reference = verdict('git restore ./-x.test.ts', 'developer');
 
-    expect(referentie).not.toBe('allow');
-    expect(verdict('git restore -- -x.test.ts', 'developer')).toBe(referentie);
+    expect(reference).not.toBe('allow');
+    expect(verdict('git restore -- -x.test.ts', 'developer')).toBe(reference);
   });
   test('git restore --stag . is an abbreviation of --staged and stays not deny', () => {
     expect([verdict('git restore --stag .'), verdict('git restore --stag .', 'developer')]).not.toContain('deny');
@@ -255,14 +255,14 @@ describe('git restore --staged does not touch the worktree', () => {
 describe('sort -o: an attached path with an extra o', () => {
   test.each([`src/api/routes/a.test.ts`, 'docs/framework.md'])(
     'developer and main session: sort -o<path> gives the same verdict as sort -o <path> (%s)',
-    (pad) => {
-      for (const rol of [undefined, 'developer'])
-        expect(verdict(`sort -o${pad} /dev/null`, rol)).toBe(verdict(`sort -o ${pad} /dev/null`, rol));
+    (path) => {
+      for (const role of [undefined, 'developer'])
+        expect(verdict(`sort -o${path} /dev/null`, role)).toBe(verdict(`sort -o ${path} /dev/null`, role));
     },
   );
   test('sort -to x /dev/null: -t takes o as the separator, so no write action', () => {
-    for (const rol of [undefined, 'developer'])
-      expect(verdict('sort -to x /dev/null', rol)).toBe(verdict('sort /dev/null', rol));
+    for (const role of [undefined, 'developer'])
+      expect(verdict('sort -to x /dev/null', role)).toBe(verdict('sort /dev/null', role));
   });
 });
 
@@ -279,7 +279,7 @@ describe('compacte-kennisbasis-rails/AC-12: existing refusals stay (regression)'
   });
   test.each(SUBAGENTS)('%s: a Write that removes test cases is deny', (agent) => {
     const d = decide(
-      { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${DOEL}`, content: 'x' }, agent_type: agent },
+      { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${TARGET}`, content: 'x' }, agent_type: agent },
       ctx,
     );
     expect(d.deny.length).toBeGreaterThan(0);

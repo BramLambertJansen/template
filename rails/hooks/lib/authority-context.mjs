@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { anker, vertrouwdeCommit, vertrouwdeTekst, vertrouwdeTekstOptioneel } from './objecten.mjs';
+import { anchor, trustedCommit, trustedText, trustedTextOptional } from './objecten.mjs';
 import { canonicalPath, readRegistry } from './task-authority.mjs';
 
 /** @param {string} root @param {string[]} args */
@@ -67,42 +67,42 @@ function workingText(root, file) {
  * The trusted base: inside a hook the anchor of the stub loader (ADR 0045), read with checks; outside it `base` or
  * origin/main. An anchor that is set but invalid gives null (never a fallback to origin/main, which an agent can bend).
  * `readOptional` (spec app-padtabel) tells absent (`{ afwezig: true }`) from unreadable (throws): in a hook checked with
- * `vertrouwdeTekstOptioneel`, outside it by reading the trees on the path (`gitOptioneel`). Optional in the type: a base
+ * `trustedTextOptional`, outside it by reading the trees on the path (`gitOptional`). Optional in the type: a base
  * object of an older caller or a test stub does not have it (the reader then decides itself, see rolhek-context.mjs
- * `configuratie`).
+ * `configuration`).
  * @param {string} root @param {string | undefined} base
- * @returns {{ sha: string, read: (file: string) => string | null, readOptional?: (file: string) => string | { afwezig: true } } | null}
+ * @returns {{ sha: string, read: (file: string) => string | null, readOptional?: (file: string) => string | { absent: true } } | null}
  */
 export function trustedBase(root, base) {
-  const vast = base === undefined ? anker() : null;
-  if (vast !== null)
-    return vertrouwdeCommit(root, vast)
+  const fixed = base === undefined ? anchor() : null;
+  if (fixed !== null)
+    return trustedCommit(root, fixed)
       ? {
-          sha: vast,
-          read: (file) => vertrouwdeTekst(root, vast, file),
-          readOptional: (file) => vertrouwdeTekstOptioneel(root, vast, file),
+          sha: fixed,
+          read: (file) => trustedText(root, fixed, file),
+          readOptional: (file) => trustedTextOptional(root, fixed, file),
         }
       : null;
   // The full name: a short `origin/main` can shadow a local branch `refs/heads/origin/main` (lesson #932).
   const sha = gitText(root, ['rev-parse', '--verify', `${base ?? 'refs/remotes/origin/main'}^{commit}`])?.trim() ?? '';
   if (!/^[0-9a-f]{40}$/.test(sha)) return null;
-  return { sha, read: (file) => gitText(root, ['show', `${sha}:${file}`]), readOptional: (file) => gitOptioneel(root, sha, file) };
+  return { sha, read: (file) => gitText(root, ['show', `${sha}:${file}`]), readOptional: (file) => gitOptional(root, sha, file) };
 }
 
 /** Git without a safety net: an error (missing or broken object) throws. @param {string} root @param {string[]} args */
-function gitStrikt(root, args) {
+function gitStrict(root, args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 }
 
 /**
- * The row `naam` in the tree `boom` (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
+ * The row `name` in the tree `boom` (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
  * unreadable tree throws.
- * @param {string} root @param {string} boom @param {string} naam @returns {{ mode: string, type: string, oid: string } | null}
+ * @param {string} root @param {string} boom @param {string} name @returns {{ mode: string, type: string, oid: string } | null}
  */
-function boomRij(root, boom, naam) {
-  for (const regel of gitStrikt(root, ['ls-tree', '-z', '--full-tree', boom]).split('\0')) {
-    const match = /^(\d{6}) (\w+) ([0-9a-f]+)\t(.*)$/s.exec(regel);
-    if (match?.[4] === naam) return { mode: match[1] ?? '', type: match[2] ?? '', oid: match[3] ?? '' };
+function treeRow(root, boom, name) {
+  for (const line of gitStrict(root, ['ls-tree', '-z', '--full-tree', boom]).split('\0')) {
+    const match = /^(\d{6}) (\w+) ([0-9a-f]+)\t(.*)$/s.exec(line);
+    if (match?.[4] === name) return { mode: match[1] ?? '', type: match[2] ?? '', oid: match[3] ?? '' };
   }
   return null;
 }
@@ -111,21 +111,21 @@ function boomRij(root, boom, naam) {
  * A file from commit `sha` outside a hook: `{ afwezig: true }` only if a readable tree on the path does not have the name;
  * every tree on the path is read (missing or broken throws), and the path must end in a regular blob (100644/100755) that
  * can be read. A symlink, gitlink, tree or non-tree on the way throws.
- * @param {string} root @param {string} sha @param {string} file @returns {string | { afwezig: true }}
+ * @param {string} root @param {string} sha @param {string} file @returns {string | { absent: true }}
  */
-function gitOptioneel(root, sha, file) {
-  const delen = file.split('/');
-  let boom = gitStrikt(root, ['rev-parse', '--verify', `${sha}^{tree}`]).trim();
-  for (const [index, naam] of delen.entries()) {
-    const rij = boomRij(root, boom, naam);
-    if (rij === null) return { afwezig: true };
-    if (index < delen.length - 1) {
-      if (rij.mode !== '040000') throw new Error(`${file} in ${sha}: ${naam} is not a directory (${rij.mode})`);
-      boom = rij.oid;
+function gitOptional(root, sha, file) {
+  const parts = file.split('/');
+  let boom = gitStrict(root, ['rev-parse', '--verify', `${sha}^{tree}`]).trim();
+  for (const [index, name] of parts.entries()) {
+    const row = treeRow(root, boom, name);
+    if (row === null) return { absent: true };
+    if (index < parts.length - 1) {
+      if (row.mode !== '040000') throw new Error(`${file} in ${sha}: ${name} is not a directory (${row.mode})`);
+      boom = row.oid;
       continue;
     }
-    if (!['100644', '100755'].includes(rij.mode)) throw new Error(`${file} in ${sha} is not a regular file (${rij.mode})`);
-    return gitStrikt(root, ['cat-file', 'blob', rij.oid]);
+    if (!['100644', '100755'].includes(row.mode)) throw new Error(`${file} in ${sha} is not a regular file (${row.mode})`);
+    return gitStrict(root, ['cat-file', 'blob', row.oid]);
   }
   throw new Error(`${file} is not a path`);
 }
@@ -135,16 +135,16 @@ function gitOptioneel(root, sha, file) {
  * @returns {import('./task-authority.mjs').Authority | null}
  */
 export function readAuthority(config) {
-  const basis = trustedBase(config.root, config.base);
+  const base = trustedBase(config.root, config.base);
   const repository = config.repository ?? repositoryName(gitText(config.root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
   const branch = config.branch ?? gitText(config.root, ['branch', '--show-current'])?.trim() ?? null;
-  if (basis === null || repository === null || branch === null) return null;
-  const registryText = basis.read('.claude/decisions.json');
+  if (base === null || repository === null || branch === null) return null;
+  const registryText = base.read('.claude/decisions.json');
   // Before the first template update no decisions exist yet. That grants no extra authority.
   const registry = registryText === null ? { version: 1, requiredChecks: [], decisions: [] } : readRegistry(registryText);
   return {
     registry, repository, branch,
-    trusted: (file) => canonicalPath(file) ? basis.read(file) : null,
+    trusted: (file) => canonicalPath(file) ? base.read(file) : null,
     working: (file) => workingText(config.root, file),
     safe: (file) => safeRepositoryPath(config.root, file),
   };

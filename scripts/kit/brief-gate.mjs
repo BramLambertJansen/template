@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { TEST_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { liveTitles } from './floor-tests.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 import { routeLine } from './route.mjs';
@@ -142,7 +142,7 @@ const isTestPath = (file) =>
   !file.split('/').includes('..') &&
   path.posix.normalize(file) === file &&
   /\.(?:tsx?|sql)$/.test(file) &&
-  TESTBESTAND.test(file);
+  TEST_FILE.test(file);
 
 /** A criterion or title as they are compared (AC-5). @param {string} text */
 function comparable(text) {
@@ -155,17 +155,17 @@ function comparable(text) {
  * @param {string} sql
  */
 function sqlTitles(sql) {
-  const { tokens, fout } = lexPostgres(sql);
-  if (fout !== null) return null;
-  const code = tokens.filter((token) => token.soort !== 'comment');
+  const { tokens, error } = lexPostgres(sql);
+  if (error !== null) return null;
+  const code = tokens.filter((token) => token.kind !== 'comment');
   /** @type {string[]} */
   const titles = [];
   let depth = 0; // above 0 inside the arguments of a skip or todo call
-  for (const [at, { soort, tekst }] of code.entries()) {
-    const opensSkip = depth === 0 && tekst === '(' && SKIP_CALL.test(code[at - 1]?.tekst ?? '');
-    if (opensSkip || (depth > 0 && tekst === '(')) depth += 1;
-    else if (depth > 0 && tekst === ')') depth -= 1;
-    else if (depth === 0 && soort === 'string') titles.push(tekst.slice(1, -1).replaceAll("''", "'"));
+  for (const [at, { kind, text }] of code.entries()) {
+    const opensSkip = depth === 0 && text === '(' && SKIP_CALL.test(code[at - 1]?.text ?? '');
+    if (opensSkip || (depth > 0 && text === '(')) depth += 1;
+    else if (depth > 0 && text === ')') depth -= 1;
+    else if (depth === 0 && kind === 'string') titles.push(text.slice(1, -1).replaceAll("''", "'"));
   }
   return titles;
 }

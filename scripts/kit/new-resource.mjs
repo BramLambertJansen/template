@@ -30,96 +30,96 @@ export const SPEC_STATUS_PAIRS = [
   ['vervallen', 'withdrawn'],
 ];
 /** @type {readonly [dutch: string, english: string]} */
-export const ROLLEN_FLAG = ['--rollen', '--roles'];
+export const ROLES_FLAG = ['--rollen', '--roles'];
 // Plural, kebab-case, English, without inflection (OV-5); the table name with suffixes stays under 63 characters.
-const NAAM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-const MAX_NAAM = 40;
+const NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const MAX_NAME = 40;
 // Paths under /api that core already uses.
-const GERESERVEERD = new Set(['api', 'auth', 'dev']);
+const RESERVED = new Set(['api', 'auth', 'dev']);
 const PAGE_SIZE = 25;
 
 export class NewResourceError extends Error {}
 
 /**
- * @typedef {{ naam: string, Naam: string, naamCamel: string, tabel: string, NAAM: string }} Namen
- * @typedef {{ pad: string, inhoud: string, nieuw: boolean }} Bestand
- * @typedef {{ pad: string, zoek: string, vervang: string }} GateWijziging
- * @typedef {{ fase: 'skelet' | 'bouw', bestanden: Bestand[], gates: GateWijziging[], declaratie: GateWijziging[] }} Plan
- * @typedef {{ rollen?: readonly string[] | undefined, nu?: Date }} Opties
+ * @typedef {{ name: string, Name: string, nameCamel: string, table: string, NAME: string }} Names
+ * @typedef {{ filePath: string, content: string, fresh: boolean }} File
+ * @typedef {{ filePath: string, search: string, replace: string }} GateChange
+ * @typedef {{ phase: 'skelet' | 'bouw', files: File[], gates: GateChange[], declaration: GateChange[] }} Plan
+ * @typedef {{ roles?: readonly string[] | undefined, now?: Date }} Options
  */
 
-/** @param {string} naam @returns {Namen} */
-export function namen(naam) {
-  const delen = naam.split('-');
-  const Naam = delen.map((deel) => deel.charAt(0).toUpperCase() + deel.slice(1)).join('');
-  const tabel = delen.join('_');
-  return { naam, Naam, naamCamel: Naam.charAt(0).toLowerCase() + Naam.slice(1), tabel, NAAM: tabel.toUpperCase() };
+/** @param {string} name @returns {Names} */
+export function names(name) {
+  const parts = name.split('-');
+  const Name = parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
+  const table = parts.join('_');
+  return { name, Name, nameCamel: Name.charAt(0).toLowerCase() + Name.slice(1), table, NAME: table.toUpperCase() };
 }
 
-/** @param {string} naam */
-export function controleerNaam(naam) {
-  if (!NAAM.test(naam) || naam.length > MAX_NAAM)
+/** @param {string} name */
+export function checkName(name) {
+  if (!NAME.test(name) || name.length > MAX_NAME)
     throw new NewResourceError(
-      `'${naam}' is not a valid name: plural, kebab-case, English, at most ${String(MAX_NAAM)} characters (e.g. invoices)`,
+      `'${name}' is not a valid name: plural, kebab-case, English, at most ${String(MAX_NAME)} characters (e.g. invoices)`,
     );
-  if (GERESERVEERD.has(naam)) throw new NewResourceError(`'${naam}' is reserved (/api/${naam} exists in core)`);
+  if (RESERVED.has(name)) throw new NewResourceError(`'${name}' is reserved (/api/${name} exists in core)`);
 }
 
 /**
  * Phase from the spec (OV-2). The status is only read locally; that the owner set it is proven only by check-spec-approval.
  * @param {string | null} spec
- * @param {string} naam
+ * @param {string} name
  * @returns {'skelet' | 'bouw'}
  */
-export function fase(spec, naam) {
+export function phase(spec, name) {
   if (spec === null) return 'skelet';
   const status = /^status:\s*(\S+)/m.exec(spec)?.[1];
   // An English status reads as its Dutch word (spec english-conversion-expand/AC-8); an unknown one keeps its raw word.
-  const woord = SPEC_STATUS_PAIRS.find(([dutch, english]) => status === dutch || status === english)?.[0];
-  if (woord === 'goedgekeurd') return 'bouw';
-  if (woord === 'voorstel')
+  const word = SPEC_STATUS_PAIRS.find(([dutch, english]) => status === dutch || status === english)?.[0];
+  if (word === 'goedgekeurd') return 'bouw';
+  if (word === 'voorstel')
     throw new NewResourceError(
-      `docs/specs/${naam}.md is proposed: build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08))`,
+      `docs/specs/${name}.md is proposed: build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08))`,
     );
   throw new NewResourceError(
-    `docs/specs/${naam}.md has status '${woord ?? status ?? '(none)'}'; the generator builds only when approved`,
+    `docs/specs/${name}.md has status '${word ?? status ?? '(none)'}'; the generator builds only when approved`,
   );
 }
 
 /**
- * @param {string | undefined} rollen  e.g. `user,admin`
+ * @param {string | undefined} given  e.g. `user,admin`
  * @returns {string[]}
  */
-export function parseRollen(rollen) {
-  if (rollen === undefined || rollen.trim() === '')
+export function parseRoles(given) {
+  if (given === undefined || given.trim() === '')
     throw new NewResourceError(`--rollen is required (e.g. --rollen ${roles.names.join(',')}); there is no default`);
-  const lijst = rollen.split(',').map((rol) => rol.trim());
-  const onbekend = lijst.filter((rol) => roles.parse(rol) === null);
-  if (onbekend.length > 0)
-    throw new NewResourceError(`unknown role: ${onbekend.join(', ')} (roles: ${roles.names.join(', ')})`);
-  if (new Set(lijst).size !== lijst.length) throw new NewResourceError(`--rollen names a role twice`);
+  const list = given.split(',').map((role) => role.trim());
+  const unknown = list.filter((role) => roles.parse(role) === null);
+  if (unknown.length > 0)
+    throw new NewResourceError(`unknown role: ${unknown.join(', ')} (roles: ${roles.names.join(', ')})`);
+  if (new Set(list).size !== list.length) throw new NewResourceError(`--rollen names a role twice`);
   // Order of the registry (src/shared/roles.ts), so that the permission table does not depend on the order on the command line.
-  return roles.names.filter((rol) => lijst.includes(rol));
+  return roles.names.filter((role) => list.includes(role));
 }
 
-/** @param {string} sjabloon @param {Namen} n */
-function vul(sjabloon, n) {
-  return readFileSync(path.join(TEMPLATES, sjabloon), 'utf8')
-    .replaceAll('__naamCamel__', n.naamCamel)
-    .replaceAll('__Naam__', n.Naam)
-    .replaceAll('__NAAM__', n.NAAM)
-    .replaceAll('__tabel__', n.tabel)
-    .replaceAll('__naam__', n.naam);
+/** @param {string} template @param {Names} n */
+function fill(template, n) {
+  return readFileSync(path.join(TEMPLATES, template), 'utf8')
+    .replaceAll('__naamCamel__', n.nameCamel)
+    .replaceAll('__Naam__', n.Name)
+    .replaceAll('__NAAM__', n.NAME)
+    .replaceAll('__tabel__', n.table)
+    .replaceAll('__naam__', n.name);
 }
 
-/** @param {string} root @param {string} pad */
-function lees(root, pad) {
-  return readFileSync(path.join(root, pad), 'utf8');
+/** @param {string} root @param {string} filePath */
+function read(root, filePath) {
+  return readFileSync(path.join(root, filePath), 'utf8');
 }
 
-/** @param {string} root @param {string} pad @returns {string | null} */
-function leesAls(root, pad) {
-  return existsSync(path.join(root, pad)) ? lees(root, pad) : null;
+/** @param {string} root @param {string} filePath @returns {string | null} */
+function readAs(root, filePath) {
+  return existsSync(path.join(root, filePath)) ? read(root, filePath) : null;
 }
 
 const KIT_PERMISSIONS = 'src/core/shared/permissions.ts';
@@ -131,224 +131,223 @@ const APP_FILE = 'src/shared/app.ts';
  * The names the kit has for this resource: its permissions and its text groups, in every file of src/core/web/copy
  * (tests not counted). A missing kit file or folder means none.
  * @param {string} root
- * @param {Namen} n
+ * @param {Names} n
  * @returns {string[]}
  */
-function kitNamen(root, n) {
-  const sleutel = new RegExp(`^\\s*'(${n.naam}:[^']+)'\\s*:`, 'gm');
-  const permissies = [...(leesAls(root, KIT_PERMISSIONS) ?? '').matchAll(sleutel)].map(
+function kitNames(root, n) {
+  const key = new RegExp(`^\\s*'(${n.name}:[^']+)'\\s*:`, 'gm');
+  const permissions = [...(readAs(root, KIT_PERMISSIONS) ?? '').matchAll(key)].map(
     (match) => `kit permission ${String(match[1])} (${KIT_PERMISSIONS})`,
   );
-  return [...permissies, ...kitTeksten(root, n)];
+  return [...permissions, ...kitTexts(root, n)];
 }
 
 /**
  * @param {string} root
- * @param {Namen} n
+ * @param {Names} n
  * @returns {string[]}
  */
-function kitTeksten(root, n) {
+function kitTexts(root, n) {
   if (!existsSync(path.join(root, KIT_COPY))) return [];
-  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm');
+  const group = new RegExp(`^  ${n.nameCamel}: `, 'm');
   return readdirSync(path.join(root, KIT_COPY))
     .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
     .sort()
-    .filter((file) => groep.test(lees(root, `${KIT_COPY}/${file}`)))
-    .map((file) => `kit text group copy.${n.naamCamel} (${KIT_COPY}/${file})`);
+    .filter((file) => group.test(read(root, `${KIT_COPY}/${file}`)))
+    .map((file) => `kit text group copy.${n.nameCamel} (${KIT_COPY}/${file})`);
 }
 
 /**
  * A text group of the app with this name, in ui.ts or in a language file next to it (spec ui-language).
  * @param {string} root
- * @param {Namen} n
+ * @param {Names} n
  * @returns {string[]}
  */
-function appTeksten(root, n) {
-  const groep = new RegExp(`^  ${n.naamCamel}: `, 'm');
-  const bestanden = readdirSync(path.join(root, APP_COPY)).filter(
-    (file) => file === 'ui.ts' || UI_LANGUAGES.some((taal) => file.endsWith(`.${taal}.ts`)),
+function appTexts(root, n) {
+  const group = new RegExp(`^  ${n.nameCamel}: `, 'm');
+  const files = readdirSync(path.join(root, APP_COPY)).filter(
+    (file) => file === 'ui.ts' || UI_LANGUAGES.some((language) => file.endsWith(`.${language}.ts`)),
   );
-  return bestanden.some((file) => groep.test(lees(root, `${APP_COPY}/${file}`))) ? [`teksten copy.${n.naamCamel}`] : [];
+  return files.some((file) => group.test(read(root, `${APP_COPY}/${file}`))) ? [`teksten copy.${n.nameCamel}`] : [];
 }
 
 /**
  * What already exists and clashes; empty when the name is free.
  * @param {string} root
- * @param {Namen} n
+ * @param {Names} n
  * @returns {string[]}
  */
-export function botsingen(root, n) {
+export function collisions(root, n) {
   const paden = [
-    `src/shared/contracts/${n.naam}.ts`,
-    `src/api/routes/${n.naam}.ts`,
-    `src/web/features/${n.naam}`,
-    `src/web/routes/_app/${n.naam}.tsx`,
-    `src/web/routes/_app/${n.naam}`,
-    `src/web/routes/${n.naam}.tsx`,
-  ].filter((pad) => existsSync(path.join(root, pad)));
-  const permissies = lees(root, 'src/shared/permissions.ts').includes(`'${n.naam}:`) ? [`permissie ${n.naam}:*`] : [];
-  const kit = kitNamen(root, n);
-  const tekst = appTeksten(root, n);
-  const tabel = new RegExp(`\\b(?:table|view)\\s+(?:public|app)\\.${n.tabel}\\b`, 'i');
+    `src/shared/contracts/${n.name}.ts`,
+    `src/api/routes/${n.name}.ts`,
+    `src/web/features/${n.name}`,
+    `src/web/routes/_app/${n.name}.tsx`,
+    `src/web/routes/_app/${n.name}`,
+    `src/web/routes/${n.name}.tsx`,
+  ].filter((filePath) => existsSync(path.join(root, filePath)));
+  const permissions = read(root, 'src/shared/permissions.ts').includes(`'${n.name}:`) ? [`permissie ${n.name}:*`] : [];
+  const kit = kitNames(root, n);
+  const text = appTexts(root, n);
+  const table = new RegExp(`\\b(?:table|view)\\s+(?:public|app)\\.${n.table}\\b`, 'i');
   const migraties = readdirSync(path.join(root, 'db/migrations'))
-    .filter((bestand) => tabel.test(lees(root, `db/migrations/${bestand}`)))
-    .map((bestand) => `tabel ${n.tabel} in db/migrations/${bestand}`);
-  return [...paden, ...kit, ...permissies, ...tekst, ...migraties];
+    .filter((file) => table.test(read(root, `db/migrations/${file}`)))
+    .map((file) => `tabel ${n.table} in db/migrations/${file}`);
+  return [...paden, ...kit, ...permissions, ...text, ...migraties];
 }
 
 /**
  * A timestamp after the last migration (dbmate, UTC).
  * @param {string} root
- * @param {Date} nu
+ * @param {Date} now
  */
-export function migratieVersie(root, nu) {
-  const nieuw = nu.toISOString().replace(/\D/g, '').slice(0, 14);
-  const laatste = readdirSync(path.join(root, 'db/migrations'))
-    .map((bestand) => /^(\d{14})_/.exec(bestand)?.[1])
-    .filter((versie) => versie !== undefined)
+export function migrationVersion(root, now) {
+  const fresh = now.toISOString().replace(/\D/g, '').slice(0, 14);
+  const last = readdirSync(path.join(root, 'db/migrations'))
+    .map((file) => /^(\d{14})_/.exec(file)?.[1])
+    .filter((version) => version !== undefined)
     .sort()
     .at(-1);
-  if (laatste === undefined || laatste < nieuw) return nieuw;
-  const volgende = BigInt(laatste) + 1n;
+  if (last === undefined || last < fresh) return fresh;
+  const next = BigInt(last) + 1n;
   // A version that ends in 60 to 99 is the kit's (spec kit-names): take the next round hundred.
-  return String(volgende % 100n >= 60n ? (volgende / 100n + 1n) * 100n : volgende);
+  return String(next % 100n >= 60n ? (next / 100n + 1n) * 100n : next);
 }
 
 /**
- * Insert `invoeging` before the last `anker` before `tot` (or in the whole file). With `vanaf` before the first `anker` after
+ * Insert `insertion` before the last `anchor` before `until` (or in the whole file). With `from` before the first `anchor` after
  * that declaration: so an insertion lands in that one list, also when another list follows later in the file (spec
  * resource-generator, AC-2 and AC-3).
- * @param {{ tekst: string, pad: string }} bestand
- * @param {{ anker: string, tot?: string, vanaf?: string }} plek
- * @param {string} invoeging
+ * @param {{ text: string, filePath: string }} file
+ * @param {{ anchor: string, until?: string, from?: string }} spot
+ * @param {string} insertion
  */
-function voegIn(bestand, plek, invoeging) {
-  if (plek.vanaf !== undefined) {
-    const begin = bestand.tekst.indexOf(plek.vanaf);
+function insert(file, spot, insertion) {
+  if (spot.from !== undefined) {
+    const begin = file.text.indexOf(spot.from);
     if (begin < 0)
-      throw new NewResourceError(`${bestand.pad}: '${plek.vanaf}' not found; add the resource there yourself`);
-    const eind = bestand.tekst.indexOf(plek.anker, begin);
-    if (eind < 0)
+      throw new NewResourceError(`${file.filePath}: '${spot.from}' not found; add the resource there yourself`);
+    const end = file.text.indexOf(spot.anchor, begin);
+    if (end < 0)
       throw new NewResourceError(
-        `${bestand.pad}: '${plek.anker.trim()}' after '${plek.vanaf}' not found; add the resource there yourself`,
+        `${file.filePath}: '${spot.anchor.trim()}' after '${spot.from}' not found; add the resource there yourself`,
       );
-    return bestand.tekst.slice(0, eind) + invoeging + bestand.tekst.slice(eind);
+    return file.text.slice(0, end) + insertion + file.text.slice(end);
   }
-  const grens = plek.tot === undefined ? bestand.tekst.length : bestand.tekst.indexOf(plek.tot);
-  const index = grens < 0 ? -1 : bestand.tekst.lastIndexOf(plek.anker, grens);
+  const limit = spot.until === undefined ? file.text.length : file.text.indexOf(spot.until);
+  const index = limit < 0 ? -1 : file.text.lastIndexOf(spot.anchor, limit);
   if (index < 0)
-    throw new NewResourceError(`${bestand.pad}: '${plek.anker.trim()}' not found; add the resource there yourself`);
-  return bestand.tekst.slice(0, index) + invoeging + bestand.tekst.slice(index);
+    throw new NewResourceError(`${file.filePath}: '${spot.anchor.trim()}' not found; add the resource there yourself`);
+  return file.text.slice(0, index) + insertion + file.text.slice(index);
 }
 
 /**
  * Replace the content of a list `<begin>[ … ]<eind>` with the content plus `extra`.
- * @param {{ tekst: string, pad: string }} bestand
- * @param {RegExp} lijst  with one group: the content between the brackets
+ * @param {{ text: string, filePath: string }} file
+ * @param {RegExp} list  with one group: the content between the brackets
  * @param {string} extra
  */
-function breidLijstUit(bestand, lijst, extra) {
-  const match = new RegExp(lijst, 'd').exec(bestand.tekst);
-  const plek = match?.indices?.[1];
-  if (match?.[1] === undefined || plek === undefined)
-    throw new NewResourceError(`${bestand.pad}: ${String(lijst)} not found; add the resource there yourself`);
-  const inhoud = match[1].trim().replace(/,$/, '');
-  const nieuw = inhoud === '' ? extra : `${inhoud}, ${extra}`;
+function extendList(file, list, extra) {
+  const match = new RegExp(list, 'd').exec(file.text);
+  const spot = match?.indices?.[1];
+  if (match?.[1] === undefined || spot === undefined)
+    throw new NewResourceError(`${file.filePath}: ${String(list)} not found; add the resource there yourself`);
+  const content = match[1].trim().replace(/,$/, '');
+  const fresh = content === '' ? extra : `${content}, ${extra}`;
   // By position: an empty list has no content to search for.
-  return bestand.tekst.slice(0, plek[0]) + nieuw + bestand.tekst.slice(plek[1]);
+  return file.text.slice(0, spot[0]) + fresh + file.text.slice(spot[1]);
 }
 
 /**
  * The object literal of `const <naam> = { … }`, behind a type annotation, `as const` or `satisfies`.
- * @param {{ tekst: string, pad: string }} bestand
- * @param {string} naam
+ * @param {{ text: string, filePath: string }} file
+ * @param {string} constName
  */
-function objectVan(bestand, naam) {
-  const bron = ts.createSourceFile(bestand.pad, bestand.tekst, ts.ScriptTarget.Latest, true);
-  const declaratie = bron.statements
+function objectOf(file, constName) {
+  const source = ts.createSourceFile(file.filePath, file.text, ts.ScriptTarget.Latest, true);
+  const declaration = source.statements
     .filter(ts.isVariableStatement)
     .flatMap((statement) => [...statement.declarationList.declarations])
-    .find(({ name }) => ts.isIdentifier(name) && name.text === naam);
-  let waarde = declaratie?.initializer;
-  while (waarde !== undefined && (ts.isAsExpression(waarde) || ts.isSatisfiesExpression(waarde)))
-    waarde = waarde.expression;
-  if (waarde === undefined || !ts.isObjectLiteralExpression(waarde))
-    throw new NewResourceError(`${bestand.pad}: 'const ${naam} = {' not found; add the resource there yourself`);
-  return waarde;
+    .find(({ name }) => ts.isIdentifier(name) && name.text === constName);
+  let value = declaration?.initializer;
+  while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value))) value = value.expression;
+  if (value === undefined || !ts.isObjectLiteralExpression(value))
+    throw new NewResourceError(`${file.filePath}: 'const ${constName} = {' not found; add the resource there yourself`);
+  return value;
 }
 
 /**
- * Add `regels` as the last rows between the braces of the constant `naam`, and nowhere else.
- * @param {{ tekst: string, pad: string }} bestand
- * @param {string} naam
- * @param {string} regels
+ * Add `lines` as the last rows between the braces of the constant `constName`, and nowhere else.
+ * @param {{ text: string, filePath: string }} file
+ * @param {string} constName
+ * @param {string} lines
  */
-function voegInConstante(bestand, naam, regels) {
-  const object = objectVan(bestand, naam);
-  const laatste = object.properties.at(-1);
-  const komma = laatste !== undefined && !object.properties.hasTrailingComma;
-  const sluit = object.getEnd() - 1;
-  const voor = bestand.tekst.slice(0, sluit).trimEnd();
+function insertConstant(file, constName, lines) {
+  const object = objectOf(file, constName);
+  const last = object.properties.at(-1);
+  const comma = last !== undefined && !object.properties.hasTrailingComma;
+  const close = object.getEnd() - 1;
+  const before = file.text.slice(0, close).trimEnd();
   // The comma goes right behind the last row, so never inside a comment that follows it.
-  const rijen = komma ? `${voor.slice(0, laatste.getEnd())},${voor.slice(laatste.getEnd())}` : voor;
-  return `${rijen}${regels}\n${bestand.tekst.slice(sluit)}`;
+  const rows = comma ? `${before.slice(0, last.getEnd())},${before.slice(last.getEnd())}` : before;
+  return `${rows}${lines}\n${file.text.slice(close)}`;
 }
 
-/** @param {string} tekst @param {string} pad */
-function bestand(tekst, pad) {
-  return { tekst, pad };
+/** @param {string} text @param {string} filePath */
+function file(text, filePath) {
+  return { text, filePath };
 }
 
-/** @param {string} root @param {Namen} n */
-function contractenIndex(root, n) {
-  const pad = 'src/shared/contracts/index.ts';
-  const namenLijst = ['List', 'Create', 'Update', 'Delete'].map((soort) => `${n.naamCamel}${soort}Contract`);
-  const metImport = voegIn(
-    bestand(lees(root, pad), pad),
-    { anker: '\n\n' },
-    `\nimport { ${namenLijst.join(', ')} } from './${n.naam}.ts';`,
+/** @param {string} root @param {Names} n */
+function contractsIndex(root, n) {
+  const filePath = 'src/shared/contracts/index.ts';
+  const namesList = ['List', 'Create', 'Update', 'Delete'].map((kind) => `${n.nameCamel}${kind}Contract`);
+  const withImport = insert(
+    file(read(root, filePath), filePath),
+    { anchor: '\n\n' },
+    `\nimport { ${namesList.join(', ')} } from './${n.name}.ts';`,
   );
-  return breidLijstUit(
-    bestand(metImport, pad),
+  return extendList(
+    file(withImport, filePath),
     /export const contracts = \[([^\]]*)\] as const;/,
-    namenLijst.join(', '),
+    namesList.join(', '),
   );
 }
 
-/** @param {string} root @param {Namen} n */
+/** @param {string} root @param {Names} n */
 function ids(root, n) {
-  const pad = 'src/shared/ids.ts';
-  const regels = `export const ${n.Naam}Id = brandedId('${n.Naam}Id');\nexport type ${n.Naam}Id = z.infer<typeof ${n.Naam}Id>;\n`;
-  const bestaand = leesAls(root, pad);
-  if (bestaand !== null) return `${bestaand.trimEnd()}\n\n${regels}`;
+  const filePath = 'src/shared/ids.ts';
+  const lines = `export const ${n.Name}Id = brandedId('${n.Name}Id');\nexport type ${n.Name}Id = z.infer<typeof ${n.Name}Id>;\n`;
+  const existing = readAs(root, filePath);
+  if (existing !== null) return `${existing.trimEnd()}\n\n${lines}`;
   return [
     "import type { z } from 'zod';",
     "import { brandedId } from '#core/shared/ids.ts';",
     '',
     '// Branded IDs of the app (framework §4, src/core/shared/ids.ts); the columns are in db/ids.json.',
-    regels,
+    lines,
   ].join('\n');
 }
 
-/** @param {string} root @param {Namen} n */
+/** @param {string} root @param {Names} n */
 function idsJson(root, n) {
   /** @type {{ brands: Record<string, string> }} */
-  const json = JSON.parse(lees(root, 'db/ids.json'));
-  const kolom = `public.${n.tabel}.id`;
-  if (kolom in json.brands) throw new NewResourceError(`db/ids.json: ${kolom} is already there`);
-  return `${JSON.stringify({ ...json, brands: { ...json.brands, [kolom]: `${n.Naam}Id` } }, null, 2)}\n`;
+  const json = JSON.parse(read(root, 'db/ids.json'));
+  const column = `public.${n.table}.id`;
+  if (column in json.brands) throw new NewResourceError(`db/ids.json: ${column} is already there`);
+  return `${JSON.stringify({ ...json, brands: { ...json.brands, [column]: `${n.Name}Id` } }, null, 2)}\n`;
 }
 
-/** @param {string} root @param {Namen} n */
+/** @param {string} root @param {Names} n */
 function limits(root, n) {
-  const pad = 'src/shared/limits.ts';
-  const constante = `${n.NAAM}_PAGE_SIZE`;
-  const metConstante = voegIn(
-    bestand(lees(root, pad), pad),
-    { anker: 'export const APP_LIMITS' },
-    `// ${n.naam} (pnpm new:resource): fixed page size of the list (review table pattern, B4).\nexport const ${constante} = ${String(PAGE_SIZE)};\n`,
+  const filePath = 'src/shared/limits.ts';
+  const constant = `${n.NAME}_PAGE_SIZE`;
+  const withConstant = insert(
+    file(read(root, filePath), filePath),
+    { anchor: 'export const APP_LIMITS' },
+    `// ${n.name} (pnpm new:resource): fixed page size of the list (review table pattern, B4).\nexport const ${constant} = ${String(PAGE_SIZE)};\n`,
   );
-  return breidLijstUit(bestand(metConstante, pad), /export const APP_LIMITS = \{([^}]*)\} as const;/, constante);
+  return extendList(file(withConstant, filePath), /export const APP_LIMITS = \{([^}]*)\} as const;/, constant);
 }
 
 /**
@@ -357,137 +356,134 @@ function limits(root, n) {
  * @param {string} root
  * @returns {import('../../src/core/shared/language.ts').UiLanguage}
  */
-function appTaal(root) {
-  const inhoud = leesAls(root, APP_FILE) ?? '';
-  const bron = ts.createSourceFile(APP_FILE, inhoud, ts.ScriptTarget.Latest, true);
-  const declaratie = bron.statements
+function appLanguage(root) {
+  const content = readAs(root, APP_FILE) ?? '';
+  const source = ts.createSourceFile(APP_FILE, content, ts.ScriptTarget.Latest, true);
+  const declaration = source.statements
     .filter(ts.isVariableStatement)
     .flatMap((statement) => [...statement.declarationList.declarations])
     .find(({ name }) => ts.isIdentifier(name) && name.text === 'APP_LANGUAGE');
-  if (declaratie === undefined && !/\bAPP_LANGUAGE\b/.test(inhoud)) return 'nl';
-  let waarde = declaratie?.initializer;
-  while (waarde !== undefined && (ts.isAsExpression(waarde) || ts.isSatisfiesExpression(waarde)))
-    waarde = waarde.expression;
-  const tekst = waarde !== undefined && ts.isStringLiteral(waarde) ? waarde.text : undefined;
-  const taal = UI_LANGUAGES.find((bekend) => bekend === tekst);
-  if (taal !== undefined) return taal;
+  if (declaration === undefined && !/\bAPP_LANGUAGE\b/.test(content)) return 'nl';
+  let value = declaration?.initializer;
+  while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value))) value = value.expression;
+  const text = value !== undefined && ts.isStringLiteral(value) ? value.text : undefined;
+  const language = UI_LANGUAGES.find((known) => known === text);
+  if (language !== undefined) return language;
   throw new NewResourceError(
     `${APP_FILE}: APP_LANGUAGE is not written here as 'en' or 'nl'; the generator has no texts for it, add the resource yourself`,
   );
 }
 
-/** @param {string} root @param {Namen} n */
+/** @param {string} root @param {Names} n */
 function copyUi(root, n) {
-  const pad = `${APP_COPY}/ui.ts`;
-  return voegIn(
-    bestand(lees(root, pad), pad),
-    { vanaf: 'export const copy = {', anker: '\n} as const;' },
-    `\n${vul(`copy.${appTaal(root)}.ts.tmpl`, n).trimEnd()}`,
+  const filePath = `${APP_COPY}/ui.ts`;
+  return insert(
+    file(read(root, filePath), filePath),
+    { from: 'export const copy = {', anchor: '\n} as const;' },
+    `\n${fill(`copy.${appLanguage(root)}.ts.tmpl`, n).trimEnd()}`,
   );
 }
 
 /**
  * The privacy register (spec privacy, privacy/AC-2): a line for the new table, equal to its row in app.retention from
  * migratie.sql.tmpl, before the placeholder `<app-tabel>`. Without a register (a test copy with only the source files) nothing.
- * @param {string} root @param {Namen} n
- * @returns {Record<string, { inhoud: string, nieuw: boolean }>}
+ * @param {string} root @param {Names} n
+ * @returns {Record<string, { content: string, fresh: boolean }>}
  */
-function privacyregister(root, n) {
-  const pad = 'docs/operations/privacyregister.md';
-  const tekst = leesAls(root, pad);
-  if (tekst === null) return {};
-  const inhoud = voegIn(
-    bestand(tekst, pad),
-    { anker: '| `<app-tabel>` |' },
-    `| \`public.${n.tabel}\` | — | with the account | app | ${n.naam} (pnpm new:resource; fill in the reason from the spec) |\n`,
+function privacyRegister(root, n) {
+  const filePath = 'docs/operations/privacyregister.md';
+  const text = readAs(root, filePath);
+  if (text === null) return {};
+  const content = insert(
+    file(text, filePath),
+    { anchor: '| `<app-tabel>` |' },
+    `| \`public.${n.table}\` | — | with the account | app | ${n.name} (pnpm new:resource; fill in the reason from the spec) |\n`,
   );
-  return { [pad]: { inhoud, nieuw: false } };
+  return { [filePath]: { content, fresh: false } };
 }
 
-/** @param {string} root @param {Namen} n */
+/** @param {string} root @param {Names} n */
 function nav(root, n) {
-  const pad = 'src/web/lib/nav.ts';
-  const tekst = lees(root, pad);
-  const icoon = /import \{([^}]*)\} from 'lucide-react';/;
-  const metIcoon = /\bList\b/.test(icoon.exec(tekst)?.[1] ?? '')
-    ? tekst
-    : breidLijstUit(bestand(tekst, pad), icoon, 'List');
-  return voegIn(
-    bestand(metIcoon, pad),
-    { vanaf: 'export const navItems', anker: '\n];' },
-    `\n  { label: copy.${n.naamCamel}.title, href: '/${n.naam}', permission: '${n.naam}:read', icon: List },`,
+  const filePath = 'src/web/lib/nav.ts';
+  const text = read(root, filePath);
+  const icon = /import \{([^}]*)\} from 'lucide-react';/;
+  const withIcon = /\bList\b/.test(icon.exec(text)?.[1] ?? '') ? text : extendList(file(text, filePath), icon, 'List');
+  return insert(
+    file(withIcon, filePath),
+    { from: 'export const navItems', anchor: '\n];' },
+    `\n  { label: copy.${n.nameCamel}.title, href: '/${n.name}', permission: '${n.name}:read', icon: List },`,
   );
 }
 
 /**
  * permissions.ts and app.ts, which the script writes itself (ADR 0046 point 32).
  * @param {string} root
- * @param {Namen} n
- * @param {readonly string[]} rollen
+ * @param {Names} n
+ * @param {readonly string[]} roles
  * @returns {Record<string, string>} path → new content
  */
-function permissieEnApp(root, n, rollen) {
-  const regels = `\n  // ${n.naam} (spec docs/specs/${n.naam}.md, pnpm new:resource).\n  '${n.naam}:read': { roles: [${rollen.map((rol) => `'${rol}'`).join(', ')}] },\n  '${n.naam}:write': { roles: [${rollen.map((rol) => `'${rol}'`).join(', ')}] },`;
-  const permissies = 'src/shared/permissions.ts';
+function permissionAndApp(root, n, roles) {
+  const lines = `\n  // ${n.name} (spec docs/specs/${n.name}.md, pnpm new:resource).\n  '${n.name}:read': { roles: [${roles.map((role) => `'${role}'`).join(', ')}] },\n  '${n.name}:write': { roles: [${roles.map((role) => `'${role}'`).join(', ')}] },`;
+  const permissions = 'src/shared/permissions.ts';
   return {
-    [permissies]: voegInConstante(bestand(lees(root, permissies), permissies), 'ownPermissions', regels),
+    [permissions]: insertConstant(file(read(root, permissions), permissions), 'ownPermissions', lines),
     'src/api/app.ts': app(root, n),
   };
 }
 
 /**
  * @param {string} root
- * @param {Namen} n
- * @param {readonly string[]} rollen
+ * @param {Names} n
+ * @param {readonly string[]} roles
  * @returns {Record<string, string>} path → new content
  */
-function gateInhoud(root, n, rollen) {
-  const testRegels = `\n  '${n.naam}:read': [${rollen.map((rol) => `'${rol}'`).join(', ')}],\n  '${n.naam}:write': [${rollen.map((rol) => `'${rol}'`).join(', ')}],`;
+function gateContent(root, n, roles) {
+  const testLines = `\n  '${n.name}:read': [${roles.map((role) => `'${role}'`).join(', ')}],\n  '${n.name}:write': [${roles.map((role) => `'${role}'`).join(', ')}],`;
   const test = 'src/shared/permissions.test.ts';
   return {
-    [test]: voegInConstante(bestand(lees(root, test), test), 'own', testRegels),
-    ...menuTest(root, n, rollen),
+    [test]: insertConstant(file(read(root, test), test), 'own', testLines),
+    ...menuTest(root, n, roles),
   };
 }
 
-/** @param {string} root @param {Namen} n */
+/** @param {string} root @param {Names} n */
 function app(root, n) {
-  const pad = 'src/api/app.ts';
-  const routes = ['List', 'Create', 'Update', 'Delete'].map((soort) => `${n.naamCamel}${soort}Route`);
-  const metImport = voegIn(
-    bestand(lees(root, pad), pad),
-    { anker: '\nimport type { AppServices }' },
-    `\nimport { ${routes.join(', ')} } from './routes/${n.naam}.ts';`,
+  const filePath = 'src/api/app.ts';
+  const routes = ['List', 'Create', 'Update', 'Delete'].map((kind) => `${n.nameCamel}${kind}Route`);
+  const withImport = insert(
+    file(read(root, filePath), filePath),
+    { anchor: '\nimport type { AppServices }' },
+    `\nimport { ${routes.join(', ')} } from './routes/${n.name}.ts';`,
   );
-  return breidLijstUit(bestand(metImport, pad), /export const routes = \[([^\]]*)\] as const;/, routes.join(', '));
+  return extendList(file(withImport, filePath), /export const routes = \[([^\]]*)\] as const;/, routes.join(', '));
 }
 
 /**
  * The menu test (spec accountbeheer, AC-2/AC-3) names the links per role, literally or from `copy.nav`; the new menu item is added for every
  * role from --rollen. The role of an expectation is that of the last `show(…, <rol>)` before it.
  * @param {string} root
- * @param {Namen} n
- * @param {readonly string[]} rollen
+ * @param {Names} n
+ * @param {readonly string[]} roles
  * @returns {Record<string, string>}
  */
-function menuTest(root, n, rollen) {
-  const pad = 'src/web/routes.test.tsx';
-  const tekst = leesAls(root, pad);
-  if (tekst === null) return {};
-  const nieuw = tekst.replace(/\.toStrictEqual\(\[((?:'Home'|copy\.nav\.home)[^\]]*)\]\)/g, (geheel, lijst, index) => {
-    const rol = [...tekst.slice(0, Number(index)).matchAll(/show\('[^']*', (\w+)\)/g)].at(-1)?.[1];
-    return rol !== undefined && rollen.includes(rol) ? `.toStrictEqual([${String(lijst)}, '${n.naam}'])` : geheel;
+function menuTest(root, n, roles) {
+  const filePath = 'src/web/routes.test.tsx';
+  const text = readAs(root, filePath);
+  if (text === null) return {};
+  const fresh = text.replace(/\.toStrictEqual\(\[((?:'Home'|copy\.nav\.home)[^\]]*)\]\)/g, (whole, list, index) => {
+    const role = [...text.slice(0, Number(index)).matchAll(/show\('[^']*', (\w+)\)/g)].at(-1)?.[1];
+    return role !== undefined && roles.includes(role) ? `.toStrictEqual([${String(list)}, '${n.name}'])` : whole;
   });
-  return nieuw === tekst ? {} : { [pad]: nieuw };
+  return fresh === text ? {} : { [filePath]: fresh };
 }
 
 const RESOURCES = 'test/security/app/resources.ts';
 // The routes from scripts/kit/templates/contract.ts.tmpl, with the action the suite expects with them.
-const ACTIES = [
-  { methode: 'GET', achter: '', actie: 'list' },
-  { methode: 'POST', achter: '', actie: 'create' },
-  { methode: 'PATCH', achter: '/:id', actie: 'update' },
-  { methode: 'DELETE', achter: '/:id', actie: 'delete' },
+const ACTIONS = [
+  { method: 'GET', behind: '', action: 'list' },
+  { method: 'POST', behind: '', action: 'create' },
+  { method: 'PATCH', behind: '/:id', action: 'update' },
+  { method: 'DELETE', behind: '/:id', action: 'delete' },
 ];
 
 /**
@@ -495,24 +491,24 @@ const ACTIES = [
  * APP_ROUTES and one line in APP_RESOURCES. Every structure is a separate content against the original, so that every
  * change fits the current file on its own. Empty when the file is not there.
  * @param {string} root
- * @param {Namen} n
- * @param {readonly string[]} rollen
+ * @param {Names} n
+ * @param {readonly string[]} roles
  * @returns {Record<string, string>[]} per change: path → new content
  */
-function declaratieInhoud(root, n, rollen) {
-  const tekst = leesAls(root, RESOURCES);
-  if (tekst === null) return [];
-  const rol = rollen.includes('user') ? 'user' : rollen[0];
-  if (rol === undefined) throw new NewResourceError('No test role for the security suite');
-  const routes = ACTIES.map(
-    ({ methode, achter, actie }) =>
-      `\n  '${methode} /${n.naam}${achter}': { scope: 'owner', resource: '${n.tabel}', action: '${actie}' },`,
+function declarationContent(root, n, roles) {
+  const text = readAs(root, RESOURCES);
+  if (text === null) return [];
+  const role = roles.includes('user') ? 'user' : roles[0];
+  if (role === undefined) throw new NewResourceError('No test role for the security suite');
+  const routes = ACTIONS.map(
+    ({ method, behind, action }) =>
+      `\n  '${method} /${n.name}${behind}': { scope: 'owner', resource: '${n.table}', action: '${action}' },`,
   ).join('');
-  const regel = [
-    `\n  // ${n.naam} (pnpm new:resource): the tester fills in the samples (INVULLEN), the suite is red until then.`,
-    `\n  ${n.tabel}: {`,
-    `\n    table: 'public.${n.tabel}',`,
-    `\n    role: '${rol}',`,
+  const line = [
+    `\n  // ${n.name} (pnpm new:resource): the tester fills in the samples (INVULLEN), the suite is red until then.`,
+    `\n  ${n.table}: {`,
+    `\n    table: 'public.${n.table}',`,
+    `\n    role: '${role}',`,
     '\n    sample: {',
     '\n      create: {\n        // INVULLEN: valid fields for the create route; the searched field (q) as the first text value\n      },',
     '\n      createSecond: {\n        // INVULLEN: a second, unique valid create input for pagination\n        // With q: put the search field first, without % and _ in create and with both characters in createSecond.\n      },',
@@ -520,13 +516,13 @@ function declaratieInhoud(root, n, rollen) {
     '\n      // update: only needed with an update route or an update grant on the table; otherwise it may go.',
     '\n      update: {\n        // INVULLEN: valid fields for the update route\n      },',
     '\n    },',
-    `\n    list: 'GET /${n.naam}',`,
+    `\n    list: 'GET /${n.name}',`,
     '\n  },',
   ].join('');
-  const bron = bestand(tekst, RESOURCES);
+  const source = file(text, RESOURCES);
   return [
-    { [RESOURCES]: voegInConstante(bron, 'APP_ROUTES', routes) },
-    { [RESOURCES]: voegInConstante(bron, 'APP_RESOURCES', regel) },
+    { [RESOURCES]: insertConstant(source, 'APP_ROUTES', routes) },
+    { [RESOURCES]: insertConstant(source, 'APP_RESOURCES', line) },
   ];
 }
 
@@ -536,76 +532,76 @@ const ORACLE = 'test/security/app/oracle.ts';
  * The lines for APP_ORACLE (spec suite-volgt-contract, design 2): without `<naam>:read` and `<naam>:write` in the oracle
  * security/AC-4 is red as soon as permissions.ts has them. Separate from resources.ts; empty when oracle.ts is not there.
  * @param {string} root
- * @param {Namen} n
- * @param {readonly string[]} rollen
+ * @param {Names} n
+ * @param {readonly string[]} roles
  * @returns {Record<string, string>[]} per change: path → new content
  */
-function oracleInhoud(root, n, rollen) {
-  const tekst = leesAls(root, ORACLE);
-  if (tekst === null) return [];
-  const lijst = rollen.map((rol) => `'${rol}'`).join(', ');
-  const regels = `\n  '${n.naam}:read': [${lijst}],\n  '${n.naam}:write': [${lijst}],`;
-  return [{ [ORACLE]: voegInConstante(bestand(tekst, ORACLE), 'APP_ORACLE', regels) }];
+function oracleContent(root, n, roles) {
+  const text = readAs(root, ORACLE);
+  if (text === null) return [];
+  const list = roles.map((role) => `'${role}'`).join(', ');
+  const lines = `\n  '${n.name}:read': [${list}],\n  '${n.name}:write': [${list}],`;
+  return [{ [ORACLE]: insertConstant(file(text, ORACLE), 'APP_ORACLE', lines) }];
 }
 
 /**
- * Smallest replacement of whole lines that turns `oud` into `nieuw` and occurs exactly once in `oud` (for Edit).
- * @param {string} pad
- * @param {string} oud
- * @param {string} nieuw
- * @returns {GateWijziging}
+ * Smallest replacement of whole lines that turns `old` into `nieuw` and occurs exactly once in `old` (for Edit).
+ * @param {string} filePath
+ * @param {string} old
+ * @param {string} fresh
+ * @returns {GateChange}
  */
-export function hunk(pad, oud, nieuw) {
-  const a = oud.split('\n');
-  const b = nieuw.split('\n');
+export function hunk(filePath, old, fresh) {
+  const a = old.split('\n');
+  const b = fresh.split('\n');
   let begin = 0;
   while (begin < a.length && begin < b.length && a[begin] === b[begin]) begin++;
-  let eind = 0;
-  while (eind < a.length - begin && eind < b.length - begin && a[a.length - 1 - eind] === b[b.length - 1 - eind])
-    eind++;
+  let end = 0;
+  while (end < a.length - begin && end < b.length - begin && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
   for (;;) {
-    const zoek = a.slice(begin, a.length - eind).join('\n');
-    const uniek = zoek.trim() !== '' && oud.split(zoek).length === 2;
-    if (uniek || (begin === 0 && eind === 0)) return { pad, zoek, vervang: b.slice(begin, b.length - eind).join('\n') };
+    const search = a.slice(begin, a.length - end).join('\n');
+    const unique = search.trim() !== '' && old.split(search).length === 2;
+    if (unique || (begin === 0 && end === 0))
+      return { filePath, search, replace: b.slice(begin, b.length - end).join('\n') };
     if (begin > 0) begin--;
-    if (eind > 0) eind--;
+    if (end > 0) end--;
   }
 }
 
 /**
- * @param {string} tekst
- * @param {GateWijziging} wijziging
+ * @param {string} text
+ * @param {GateChange} change
  */
-export function pasToe(tekst, wijziging) {
-  if (tekst.split(wijziging.zoek).length !== 2)
-    throw new NewResourceError(`${wijziging.pad}: the text to replace does not occur exactly once`);
-  return tekst.replace(wijziging.zoek, () => wijziging.vervang);
+export function applyIt(text, change) {
+  if (text.split(change.search).length !== 2)
+    throw new NewResourceError(`${change.filePath}: the text to replace does not occur exactly once`);
+  return text.replace(change.search, () => change.replace);
 }
 
-/** @param {string} root @param {string} pad @param {string} inhoud */
-async function opgemaakt(root, pad, inhoud) {
-  if (!/\.(?:ts|tsx|json)$/.test(pad)) return inhoud;
-  const filepath = path.join(root, pad);
+/** @param {string} root @param {string} filePath @param {string} content */
+async function formatted(root, filePath, content) {
+  if (!/\.(?:ts|tsx|json)$/.test(filePath)) return content;
+  const filepath = path.join(root, filePath);
   const config = await prettier.resolveConfig(filepath);
-  return prettier.format(inhoud, { ...config, filepath });
+  return prettier.format(content, { ...config, filepath });
 }
 
 /**
  * Which files phase 2 creates, changes and prints as a gate change (OV-3b: docs/gouden-pad.md names them all).
- * @param {Namen} n
- * @param {string} versie  timestamp of the migration
+ * @param {Names} n
+ * @param {string} version  timestamp of the migration
  */
-export function bestandsplan(n, versie) {
+export function filePlan(n, version) {
   return {
-    nieuw: [
-      `src/shared/contracts/${n.naam}.ts`,
-      `db/migrations/${versie}_${n.tabel}.sql`,
-      `src/api/routes/${n.naam}.ts`,
-      `src/web/features/${n.naam}/queries.ts`,
-      `src/web/features/${n.naam}/${n.naam}-page.tsx`,
-      `src/web/routes/_app/${n.naam}.tsx`,
+    fresh: [
+      `src/shared/contracts/${n.name}.ts`,
+      `db/migrations/${version}_${n.table}.sql`,
+      `src/api/routes/${n.name}.ts`,
+      `src/web/features/${n.name}/queries.ts`,
+      `src/web/features/${n.name}/${n.name}-page.tsx`,
+      `src/web/routes/_app/${n.name}.tsx`,
     ],
-    gewijzigd: [
+    changed: [
       'src/shared/contracts/index.ts',
       'src/shared/ids.ts',
       'src/shared/limits.ts',
@@ -617,100 +613,106 @@ export function bestandsplan(n, versie) {
       'docs/operations/privacyregister.md',
     ],
     gates: ['src/shared/permissions.test.ts', 'src/web/routes.test.tsx'],
-    declaratie: [RESOURCES, ORACLE],
+    declaration: [RESOURCES, ORACLE],
   };
 }
 
 /**
  * @param {string} root
- * @param {Namen} n
- * @param {Date} nu
- * @returns {Record<string, { inhoud: string, nieuw: boolean }>}
+ * @param {Names} n
+ * @param {Date} now
+ * @returns {Record<string, { content: string, fresh: boolean }>}
  */
-function bouwBestanden(root, n, nu) {
-  const versie = migratieVersie(root, nu);
-  /** @param {string} inhoud */
-  const nieuw = (inhoud) => ({ inhoud, nieuw: true });
-  /** @param {string} inhoud */
-  const gewijzigd = (inhoud) => ({ inhoud, nieuw: false });
+function buildFiles(root, n, now) {
+  const version = migrationVersion(root, now);
+  /** @param {string} content */
+  const fresh = (content) => ({ content, fresh: true });
+  /** @param {string} content */
+  const changed = (content) => ({ content, fresh: false });
   return {
-    [`src/shared/contracts/${n.naam}.ts`]: nieuw(vul('contract.ts.tmpl', n)),
-    'src/shared/contracts/index.ts': gewijzigd(contractenIndex(root, n)),
-    'src/shared/ids.ts': { inhoud: ids(root, n), nieuw: !existsSync(path.join(root, 'src/shared/ids.ts')) },
-    'src/shared/limits.ts': gewijzigd(limits(root, n)),
-    'db/ids.json': gewijzigd(idsJson(root, n)),
-    [`db/migrations/${versie}_${n.tabel}.sql`]: nieuw(vul('migratie.sql.tmpl', n)),
-    [`src/api/routes/${n.naam}.ts`]: nieuw(vul('route.ts.tmpl', n)),
-    [`src/web/features/${n.naam}/queries.ts`]: nieuw(vul('queries.ts.tmpl', n)),
-    [`src/web/features/${n.naam}/${n.naam}-page.tsx`]: nieuw(vul('page.tsx.tmpl', n)),
-    [`src/web/routes/_app/${n.naam}.tsx`]: nieuw(vul('web-route.tsx.tmpl', n)),
-    'src/web/copy/ui.ts': gewijzigd(copyUi(root, n)),
-    'src/web/lib/nav.ts': gewijzigd(nav(root, n)),
-    ...privacyregister(root, n),
+    [`src/shared/contracts/${n.name}.ts`]: fresh(fill('contract.ts.tmpl', n)),
+    'src/shared/contracts/index.ts': changed(contractsIndex(root, n)),
+    'src/shared/ids.ts': { content: ids(root, n), fresh: !existsSync(path.join(root, 'src/shared/ids.ts')) },
+    'src/shared/limits.ts': changed(limits(root, n)),
+    'db/ids.json': changed(idsJson(root, n)),
+    [`db/migrations/${version}_${n.table}.sql`]: fresh(fill('migratie.sql.tmpl', n)),
+    [`src/api/routes/${n.name}.ts`]: fresh(fill('route.ts.tmpl', n)),
+    [`src/web/features/${n.name}/queries.ts`]: fresh(fill('queries.ts.tmpl', n)),
+    [`src/web/features/${n.name}/${n.name}-page.tsx`]: fresh(fill('page.tsx.tmpl', n)),
+    [`src/web/routes/_app/${n.name}.tsx`]: fresh(fill('web-route.tsx.tmpl', n)),
+    'src/web/copy/ui.ts': changed(copyUi(root, n)),
+    'src/web/lib/nav.ts': changed(nav(root, n)),
+    ...privacyRegister(root, n),
   };
 }
 
 /**
  * The plan, without writing anything (also the basis of --dry-run).
  * @param {string} root
- * @param {string} naam
- * @param {Opties} [opties]
+ * @param {string} name
+ * @param {Options} [options]
  * @returns {Promise<Plan>}
  */
-export async function plan(root, naam, opties = {}) {
-  controleerNaam(naam);
-  const n = namen(naam);
-  const huidig = fase(leesAls(root, `docs/specs/${naam}.md`), naam);
-  const bezet = botsingen(root, n);
-  if (bezet.length > 0) throw new NewResourceError(`already exists, nothing was written:\n  ${bezet.join('\n  ')}`);
-  if (huidig === 'skelet') {
-    if (opties.rollen !== undefined)
+export async function plan(root, name, options = {}) {
+  checkName(name);
+  const n = names(name);
+  const current = phase(readAs(root, `docs/specs/${name}.md`), name);
+  const occupied = collisions(root, n);
+  if (occupied.length > 0)
+    throw new NewResourceError(`already exists, nothing was written:\n  ${occupied.join('\n  ')}`);
+  if (current === 'skelet') {
+    if (options.roles !== undefined)
       throw new NewResourceError('--rollen belongs to phase 2; first the spec skeleton and an approved spec');
     return {
-      fase: huidig,
-      bestanden: [{ pad: `docs/specs/${naam}.md`, inhoud: vul('spec.md.tmpl', n), nieuw: true }],
+      phase: current,
+      files: [{ filePath: `docs/specs/${name}.md`, content: fill('spec.md.tmpl', n), fresh: true }],
       gates: [],
-      declaratie: [],
+      declaration: [],
     };
   }
-  const rollen = parseRollen(opties.rollen?.join(','));
-  const extra = Object.entries(permissieEnApp(root, n, rollen)).map(([pad, inhoud]) => [pad, { inhoud, nieuw: false }]);
-  const ruw = { ...bouwBestanden(root, n, opties.nu ?? new Date()), ...Object.fromEntries(extra) };
-  const bestanden = await Promise.all(
-    Object.entries(ruw).map(async ([pad, { inhoud, nieuw }]) => ({
-      pad,
-      inhoud: await opgemaakt(root, pad, inhoud),
-      nieuw,
+  const roles = parseRoles(options.roles?.join(','));
+  const extra = Object.entries(permissionAndApp(root, n, roles)).map(([filePath, content]) => [
+    filePath,
+    { content, fresh: false },
+  ]);
+  const raw = { ...buildFiles(root, n, options.now ?? new Date()), ...Object.fromEntries(extra) };
+  const files = await Promise.all(
+    Object.entries(raw).map(async ([filePath, { content, fresh }]) => ({
+      filePath,
+      content: await formatted(root, filePath, content),
+      fresh,
     })),
   );
   const gates = await Promise.all(
-    Object.entries(gateInhoud(root, n, rollen)).map(async ([pad, inhoud]) =>
-      hunk(pad, lees(root, pad), await opgemaakt(root, pad, inhoud)),
+    Object.entries(gateContent(root, n, roles)).map(async ([filePath, content]) =>
+      hunk(filePath, read(root, filePath), await formatted(root, filePath, content)),
     ),
   );
-  const declaratie = await Promise.all(
-    [...declaratieInhoud(root, n, rollen), ...oracleInhoud(root, n, rollen)]
+  const declaration = await Promise.all(
+    [...declarationContent(root, n, roles), ...oracleContent(root, n, roles)]
       .flatMap(Object.entries)
-      .map(async ([pad, inhoud]) => hunk(pad, lees(root, pad), await opgemaakt(root, pad, inhoud))),
+      .map(async ([filePath, content]) =>
+        hunk(filePath, read(root, filePath), await formatted(root, filePath, content)),
+      ),
   );
-  return { fase: huidig, bestanden, gates, declaratie };
+  return { phase: current, files, gates, declaration };
 }
 
 /**
  * src/web/routeTree.gen.ts again, with the generator of the already installed router plugin, without Vite (OV-6). The same
  * options as in vite.config.ts; test/rails/new-resource.test.ts proves that the output equals the committed one.
  * @param {string} root
- * @param {string} [uit]
+ * @param {string} [out]
  */
-export async function routeTree(root, uit = path.join(root, 'src/web/routeTree.gen.ts')) {
+export async function routeTree(root, out = path.join(root, 'src/web/routeTree.gen.ts')) {
   // The generator writes via a temporary file and renames it; that only works within one file system.
-  const tmpDir = mkdtempSync(path.join(path.dirname(uit), '.route-tree-'));
+  const tmpDir = mkdtempSync(path.join(path.dirname(out), '.route-tree-'));
   try {
     const plugins = unpluginRouterGeneratorFactory(
       {
         target: 'react',
         routesDirectory: path.join(root, 'src/web/routes'),
-        generatedRouteTree: uit,
+        generatedRouteTree: out,
         autoCodeSplitting: true,
         tmpDir,
       },
@@ -728,53 +730,52 @@ export async function routeTree(root, uit = path.join(root, 'src/web/routeTree.g
 }
 
 /** @param {string} root @param {Plan} p */
-export async function schrijf(root, p) {
-  for (const { pad, inhoud } of p.bestanden) {
-    mkdirSync(path.dirname(path.join(root, pad)), { recursive: true });
-    writeFileSync(path.join(root, pad), inhoud);
+export async function write(root, p) {
+  for (const { filePath, content } of p.files) {
+    mkdirSync(path.dirname(path.join(root, filePath)), { recursive: true });
+    writeFileSync(path.join(root, filePath), content);
   }
-  const routes = p.bestanden
-    .map(({ pad }) => /^src\/web\/routes\/(.+)\.tsx$/.exec(pad)?.[1])
+  const routes = p.files
+    .map(({ filePath }) => /^src\/web\/routes\/(.+)\.tsx$/.exec(filePath)?.[1])
     .filter((id) => id !== undefined);
   if (routes.length === 0) return;
   await routeTree(root);
   // The generator catches its own errors (console.error); without the new route the tree is not updated.
-  const boom = lees(root, 'src/web/routeTree.gen.ts');
-  const ontbreekt = routes.filter((id) => !boom.includes(`'/${id}'`));
-  if (ontbreekt.length > 0)
-    throw new Error(`src/web/routeTree.gen.ts misses ${ontbreekt.join(', ')}; see the error above`);
+  const boom = read(root, 'src/web/routeTree.gen.ts');
+  const missing = routes.filter((id) => !boom.includes(`'/${id}'`));
+  if (missing.length > 0) throw new Error(`src/web/routeTree.gen.ts misses ${missing.join(', ')}; see the error above`);
 }
 
-/** @param {Plan} p @param {boolean} proef */
-function verslag(p, proef) {
-  const kop = proef ? 'Plan (--dry-run, nothing was written):' : 'Written:';
-  const regels = [kop, ...p.bestanden.map(({ pad, nieuw }) => `  ${nieuw ? 'new    ' : 'changed'} ${pad}`)];
-  if (p.fase === 'skelet')
+/** @param {Plan} p @param {boolean} trial */
+function report(p, trial) {
+  const heading = trial ? 'Plan (--dry-run, nothing was written):' : 'Written:';
+  const lines = [heading, ...p.files.map(({ filePath, fresh }) => `  ${fresh ? 'new    ' : 'changed'} ${filePath}`)];
+  if (p.phase === 'skelet')
     return [
-      ...regels,
+      ...lines,
       '',
       'Fill in the spec; build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08)). Then run again with --rollen.',
     ];
-  /** @param {GateWijziging} w */
-  const blok = ({ pad, zoek, vervang }) => ['', `--- ${pad}`, 'replace:', zoek, 'with:', vervang];
-  const gates = p.gates.flatMap(blok);
-  const declaratie =
-    p.declaratie.length === 0
+  /** @param {GateChange} w */
+  const block = ({ filePath, search, replace }) => ['', `--- ${filePath}`, 'replace:', search, 'with:', replace];
+  const gates = p.gates.flatMap(block);
+  const declaration =
+    p.declaration.length === 0
       ? []
       : [
           '',
           'Security suite: the tester sets this declaration with Edit and fills in the samples (INVULLEN); the lines for APP_ORACLE (test/security/app/oracle.ts) go along unchanged:',
-          ...p.declaratie.flatMap(blok),
+          ...p.declaration.flatMap(block),
         ];
   return [
-    ...regels,
-    ...(!proef && p.bestanden.some(({ pad }) => pad.startsWith('src/web/routes/'))
+    ...lines,
+    ...(!trial && p.files.some(({ filePath }) => filePath.startsWith('src/web/routes/'))
       ? ['  changed src/web/routeTree.gen.ts']
       : []),
     '',
     'Existing tests: make these changes with Edit and name them with a reason in the PR:',
     ...gates,
-    ...declaratie,
+    ...declaration,
     '',
     'Then: pnpm db:generate (runner), pnpm typecheck and pnpm lint. The tester writes the tests; the handlers return 501 until then.',
   ];
@@ -787,7 +788,7 @@ function verslag(p, proef) {
  * @returns {string[]}
  */
 export function dutchArgs(argv) {
-  const [dutch, english] = ROLLEN_FLAG;
+  const [dutch, english] = ROLES_FLAG;
   const end = argv.indexOf('--');
   const head = end === -1 ? argv : argv.slice(0, end);
   /** @param {string} arg */
@@ -799,19 +800,23 @@ export function dutchArgs(argv) {
   return [...mapped, ...(end === -1 ? [] : argv.slice(end))];
 }
 
+// The flag as it is typed: a key of `parseArgs`, not a name of this file.
+const ROLES_KEY = 'rollen';
+
 /** @param {readonly string[]} argv */
 async function main(argv) {
   const { values, positionals } = parseArgs({
     args: dutchArgs(argv),
     allowPositionals: true,
-    options: { rollen: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
+    options: { [ROLES_KEY]: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
   });
-  const [naam, ...rest] = positionals;
-  if (naam === undefined || rest.length > 0)
+  const [name, ...rest] = positionals;
+  if (name === undefined || rest.length > 0)
     throw new NewResourceError('usage: pnpm new:resource <name> [--rollen user,admin] [--dry-run]');
-  const p = await plan('.', naam, values.rollen === undefined ? {} : { rollen: values.rollen.split(',') });
-  if (!values['dry-run']) await schrijf('.', p);
-  console.log(verslag(p, values['dry-run']).join('\n'));
+  const given = values[ROLES_KEY];
+  const p = await plan('.', name, given === undefined ? {} : { roles: given.split(',') });
+  if (!values['dry-run']) await write('.', p);
+  console.log(report(p, values['dry-run']).join('\n'));
 }
 
 if (import.meta.main) {

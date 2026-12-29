@@ -9,7 +9,7 @@ const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 const CHECKLIST =
   '`unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123).';
-const DOORLOOP =
+const WALKTHROUGH =
   'Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).';
 
 /** The bullet of "Way of working" that names the Signals block, with its continuation lines. */
@@ -39,6 +39,6 @@ describe('signal-answers/AC-18: the docs name the third answer', () => {
           block.includes('Before every review the main session runs `node scripts/kit/reviewpakket.mjs`'),
         ) ?? '';
 
-    expect(paragraph).toContain(DOORLOOP);
+    expect(paragraph).toContain(WALKTHROUGH);
   });
 });

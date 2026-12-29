@@ -3,20 +3,20 @@
 // pg_policies of the migrated test database (test/datapad/policies.int.test.ts, in pnpm test:db).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { statements, zonderBodies } from './check-secdef.mjs';
+import { statements, withoutBodies } from './check-secdef.mjs';
 
 // Spec migratiepoorten, rule 10: only a string literal in a real assert counts. A statement that calls one of these
 // functions does not count (a fixed exclusion list; every other call does count).
-const GEEN_ASSERT = /\b(?:pass|skip|todo|diag)\s*\(/i;
+const NO_ASSERT = /\b(?:pass|skip|todo|diag)\s*\(/i;
 /**
  * The statements of a pgTAP source that count as an assert: without comments, without bodies, and not pass/skip/todo/diag.
- * @param {string} bron
+ * @param {string} source
  * @returns {string[]}
  */
-function assertTekst(bron) {
-  return statements(bron)
-    .map(({ tekst }) => zonderBodies(tekst))
-    .filter((tekst) => !GEEN_ASSERT.test(tekst.replace(/'(?:[^']|'')*'/g, "''")));
+function assertText(source) {
+  return statements(source)
+    .map(({ text }) => withoutBodies(text))
+    .filter((text) => !NO_ASSERT.test(text.replace(/'(?:[^']|'')*'/g, "''")));
 }
 
 /**
@@ -25,9 +25,9 @@ function assertTekst(bron) {
  * @param {readonly string[]} testSources the text of the pgTAP files
  * @returns {string[]}
  */
-export function policiesZonderTest(policies, testSources) {
-  const asserts = testSources.flatMap(assertTekst);
-  return policies.filter((name) => !asserts.some((tekst) => tekst.includes(`'${name}: `)));
+export function policiesWithoutTest(policies, testSources) {
+  const asserts = testSources.flatMap(assertText);
+  return policies.filter((name) => !asserts.some((text) => text.includes(`'${name}: `)));
 }
 
 /**
@@ -47,87 +47,87 @@ function filesBelow(dir, extension) {
  * The pgTAP files with their name: those of db/tests and every `.sql` file of the app in db/tests/app, also below it
  * (pg_prove runs them through `--recurse`).
  * @param {string} [root]
- * @returns {{ naam: string, tekst: string }[]}
+ * @returns {{ name: string, text: string }[]}
  */
-function pgTapBestanden(root = '.') {
+function pgTapFiles(root = '.') {
   const dir = path.join(root, 'db/tests');
   const own = filesBelow(path.join(dir, 'app'), '.sql').map((file) => `app/${file}`);
   return [...readdirSync(dir).filter((file) => file.endsWith('.sql')), ...own].map((file) => ({
-    naam: file,
-    tekst: readFileSync(path.join(dir, file), 'utf8'),
+    name: file,
+    text: readFileSync(path.join(dir, file), 'utf8'),
   }));
 }
 
 /** @param {string} [root] */
-export function pgTapBronnen(root = '.') {
-  return pgTapBestanden(root).map(({ tekst }) => tekst);
+export function pgTapSources(root = '.') {
+  return pgTapFiles(root).map(({ text }) => text);
 }
 
 // pgTAP form (R-TEST-05, spec proza-checks AC-10 to AC-12): after `begin;` and psql meta lines first the search_path, and
 // the plan before the first `set local role`. Only lines that start in code count (not in text, dollar quote or
 // comment); a `plan(` or role in the middle of a line (format, execute) does not count. Strict in `pnpm ratchet`: never
 // goes into the baseline.
-const PGTAP_MELDING =
+const PGTAP_MESSAGE =
   'pgTAP form (R-TEST-05): after `begin;` first `set search_path = tap, public;`, and `select plan(<n>);` before the first `set local role`; no no_plan().';
 const SEARCH_PATH = /^set\s+search_path\s*=\s*tap\s*,\s*public\s*;/i;
 const PLAN = /^select\s+plan\s*\(/i;
 const NO_PLAN = /^select\s+no_plan\s*\(/i;
-const ROL = /^set\s+local\s+role\b/i;
+const ROLE = /^set\s+local\s+role\b/i;
 
 // A small SQL scanner after the tokenization of Postgres, with state that runs on across lines: `--` comment (rest of
 // the line), `/* … */` (nested), text '…' with '', E'…' with \' and \\, a name "…" with "", and dollar quotes
 // `$tag$ … $tag$` (tag empty or an identifier; closes only with the same tag). Inside text, name, dollar quote or
 // comment everything is text. A `$` or `E` directly after an identifier character belongs to that identifier (`a$$`, `somE'`).
-/** @typedef {'code' | 'tekst' | 'etekst' | 'naam' | 'dollar' | 'blok'} ScanModus */
-/** @typedef {{ modus: ScanModus, tag: string, diepte: number }} ScanStatus */
+/** @typedef {'code' | 'tekst' | 'etekst' | 'naam' | 'dollar' | 'blok'} ScanMode */
+/** @typedef {{ mode: ScanMode, tag: string, depth: number }} ScanStatus */
 
-const IDENT_TEKEN = /[\p{L}\p{N}_$]/u;
+const IDENT_CHAR = /[\p{L}\p{N}_$]/u;
 const DOLLAR_TAG = /^\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$/u;
 
 /**
  * Whether position `i` stands apart from a preceding identifier.
- * @param {string} regel
+ * @param {string} line
  * @param {number} i
  */
-function losstaand(regel, i) {
-  return i === 0 || !IDENT_TEKEN.test(regel.charAt(i - 1));
+function standalone(line, i) {
+  return i === 0 || !IDENT_CHAR.test(line.charAt(i - 1));
 }
 
 /**
  * A step in code: opens a comment, text, name or dollar quote, or moves one character on.
- * @param {string} regel
+ * @param {string} line
  * @param {number} i
  * @param {ScanStatus} s
  * @returns {number} the next position
  */
-function stapCode(regel, i, s) {
-  const teken = regel.charAt(i);
-  if (regel.startsWith('--', i)) return regel.length;
-  if (regel.startsWith('/*', i)) {
-    s.modus = 'blok';
-    s.diepte = 1;
+function stepCode(line, i, s) {
+  const char = line.charAt(i);
+  if (line.startsWith('--', i)) return line.length;
+  if (line.startsWith('/*', i)) {
+    s.mode = 'blok';
+    s.depth = 1;
     return i + 2;
   }
-  if (teken === "'") s.modus = 'tekst';
-  else if (teken === '"') s.modus = 'naam';
-  else if ((teken === 'E' || teken === 'e') && regel.charAt(i + 1) === "'" && losstaand(regel, i)) {
-    s.modus = 'etekst';
+  if (char === "'") s.mode = 'tekst';
+  else if (char === '"') s.mode = 'naam';
+  else if ((char === 'E' || char === 'e') && line.charAt(i + 1) === "'" && standalone(line, i)) {
+    s.mode = 'etekst';
     return i + 2;
-  } else if (teken === '$' && losstaand(regel, i)) return opentDollar(regel, i, s);
+  } else if (char === '$' && standalone(line, i)) return opensDollar(line, i, s);
   return i + 1;
 }
 
 /**
  * Opens a dollar quote when a `$tag$` is at `i`.
- * @param {string} regel
+ * @param {string} line
  * @param {number} i
  * @param {ScanStatus} s
  * @returns {number}
  */
-function opentDollar(regel, i, s) {
-  const tag = DOLLAR_TAG.exec(regel.slice(i));
+function opensDollar(line, i, s) {
+  const tag = DOLLAR_TAG.exec(line.slice(i));
   if (tag === null) return i + 1;
-  s.modus = 'dollar';
+  s.mode = 'dollar';
   s.tag = tag[0];
   return i + tag[0].length;
 }
@@ -135,81 +135,81 @@ function opentDollar(regel, i, s) {
 /**
  * A step in text, E-text or name: a doubled closing character stays in, a single one closes; in E-text `\` skips the
  * next character (also a line break).
- * @param {string} regel
+ * @param {string} line
  * @param {number} i
  * @param {ScanStatus} s
  * @returns {number}
  */
-function stapQuote(regel, i, s) {
-  const sluit = s.modus === 'naam' ? '"' : "'";
-  const teken = regel.charAt(i);
-  if (s.modus === 'etekst' && teken === '\\') return i + 2;
-  if (teken !== sluit) return i + 1;
-  if (regel.charAt(i + 1) === sluit) return i + 2;
-  s.modus = 'code';
+function stepQuote(line, i, s) {
+  const close = s.mode === 'naam' ? '"' : "'";
+  const char = line.charAt(i);
+  if (s.mode === 'etekst' && char === '\\') return i + 2;
+  if (char !== close) return i + 1;
+  if (line.charAt(i + 1) === close) return i + 2;
+  s.mode = 'code';
   return i + 1;
 }
 
 /**
  * A step in a dollar quote: only the same tag closes.
- * @param {string} regel
+ * @param {string} line
  * @param {number} i
  * @param {ScanStatus} s
  * @returns {number}
  */
-function stapDollar(regel, i, s) {
-  const einde = regel.indexOf(s.tag, i);
-  if (einde === -1) return regel.length;
-  s.modus = 'code';
-  return einde + s.tag.length;
+function stepDollar(line, i, s) {
+  const end = line.indexOf(s.tag, i);
+  if (end === -1) return line.length;
+  s.mode = 'code';
+  return end + s.tag.length;
 }
 
 /**
  * A step in a `/* … *\/` comment, nested as in Postgres.
- * @param {string} regel
+ * @param {string} line
  * @param {number} i
  * @param {ScanStatus} s
  * @returns {number}
  */
-function stapBlok(regel, i, s) {
-  if (regel.startsWith('/*', i)) s.diepte += 1;
-  else if (regel.startsWith('*/', i)) s.diepte -= 1;
+function stepBlock(line, i, s) {
+  if (line.startsWith('/*', i)) s.depth += 1;
+  else if (line.startsWith('*/', i)) s.depth -= 1;
   else return i + 1;
-  if (s.diepte === 0) s.modus = 'code';
+  if (s.depth === 0) s.mode = 'code';
   return i + 2;
 }
 
-/** @type {Record<ScanModus, (regel: string, i: number, s: ScanStatus) => number>} */
-const STAPPEN = {
-  code: stapCode,
-  tekst: stapQuote,
-  etekst: stapQuote,
-  naam: stapQuote,
-  dollar: stapDollar,
-  blok: stapBlok,
+/** @type {Record<ScanMode, (line: string, i: number, s: ScanStatus) => number>} */
+const STEPS = {
+  code: stepCode,
+  tekst: stepQuote,
+  etekst: stepQuote,
+  naam: stepQuote,
+  dollar: stepDollar,
+  blok: stepBlock,
 };
 
 /**
  * Scans one line and updates the state.
- * @param {string} regel
+ * @param {string} line
  * @param {ScanStatus} s
  */
-function scanRegel(regel, s) {
+function scanLine(line, s) {
   let i = 0;
-  while (i < regel.length) i = STAPPEN[s.modus](regel, i, s);
+  while (i < line.length) i = STEPS[s.mode](line, i, s);
 }
 
 /**
  * Whether a line that starts in code counts as a statement: not empty, no comment, no psql meta line, no `begin;`.
- * @param {string} regel
+ * @param {string} line
  */
-function isStatementRegel(regel) {
+function isStatementLine(line) {
   return (
-    regel !== '' &&
-    !regel.startsWith('--') &&
-    !regel.startsWith('/*') &&
-    !regel.startsWith('\\') &&
-    !/^begin\s*;/i.test(regel)
+    line !== '' &&
+    !line.startsWith('--') &&
+    !line.startsWith('/*') &&
+    !line.startsWith('\\') &&
+    !/^begin\s*;/i.test(line)
   );
 }
 
@@ -217,36 +217,36 @@ function isStatementRegel(regel) {
  * The lines of a pgTAP file that count as a statement: lines that start (after whitespace) in code, so not in text, a
  * name, a dollar quote or a comment, without empty lines, comment lines, psql meta lines and `begin;`.
  * psql itself reads a psql meta line (`\set …`) up to the line end; the scanner skips it.
- * @param {string} tekst
+ * @param {string} text
  * @returns {string[]}
  */
-function pgTapStatements(tekst) {
+function pgTapStatements(text) {
   /** @type {string[]} */
-  const regels = [];
+  const lines = [];
   /** @type {ScanStatus} */
-  const status = { modus: 'code', tag: '', diepte: 0 };
-  for (const ruw of tekst.split('\n')) {
-    const regel = ruw.trim();
-    const inCode = status.modus === 'code';
-    if (inCode && isStatementRegel(regel)) regels.push(regel);
-    if (!(inCode && regel.startsWith('\\'))) scanRegel(regel, status);
+  const status = { mode: 'code', tag: '', depth: 0 };
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    const inCode = status.mode === 'code';
+    if (inCode && isStatementLine(line)) lines.push(line);
+    if (!(inCode && line.startsWith('\\'))) scanLine(line, status);
   }
-  return regels;
+  return lines;
 }
 
 /**
  * The first reason why a pgTAP file does not have the form of R-TEST-05, or null.
- * @param {string} tekst
+ * @param {string} text
  * @returns {string | null}
  */
-function pgTapVormReden(tekst) {
-  const regels = pgTapStatements(tekst);
-  if (!SEARCH_PATH.test(regels[0] ?? '')) return 'search_path';
-  if (regels.some((regel) => NO_PLAN.test(regel))) return 'no_plan';
-  const plan = regels.findIndex((regel) => PLAN.test(regel));
+function pgTapFormReason(text) {
+  const lines = pgTapStatements(text);
+  if (!SEARCH_PATH.test(lines[0] ?? '')) return 'search_path';
+  if (lines.some((line) => NO_PLAN.test(line))) return 'no_plan';
+  const plan = lines.findIndex((line) => PLAN.test(line));
   if (plan === -1) return 'plan ontbreekt';
-  const rol = regels.findIndex((regel) => ROL.test(regel));
-  return rol !== -1 && rol < plan ? 'plan na set local role' : null;
+  const role = lines.findIndex((line) => ROLE.test(line));
+  return role !== -1 && role < plan ? 'plan na set local role' : null;
 }
 
 /**
@@ -254,11 +254,11 @@ function pgTapVormReden(tekst) {
  * @param {string} root
  * @returns {{ key: string, message: string }[]}
  */
-export function pgTapVormViolations(root) {
+export function pgTapFormViolations(root) {
   if (!existsSync(path.join(root, 'db/tests'))) return [];
-  return pgTapBestanden(root).flatMap(({ naam, tekst }) => {
-    const reden = pgTapVormReden(tekst);
-    return reden === null ? [] : [{ key: `db/tests/${naam}: ${reden}`, message: PGTAP_MELDING }];
+  return pgTapFiles(root).flatMap(({ name, text }) => {
+    const reason = pgTapFormReason(text);
+    return reason === null ? [] : [{ key: `db/tests/${name}: ${reason}`, message: PGTAP_MESSAGE }];
   });
 }
 
@@ -269,7 +269,7 @@ export function pgTapVormViolations(root) {
 const PLAN_N = /^select\s+plan\s*\(\s*(\d+)\s*\)/i;
 // Closed names where a prefix is not pgTAP's alone: Postgres itself has set_config(), col_description() and has_table_privilege(), which are no
 // assertions. A pgTAP function that is missing here only makes the file uncertain.
-const ASSERTIE_NAAM = `(?:tap\\s*\\.\\s*)?(?:${[
+const ASSERTION_NAME = `(?:tap\\s*\\.\\s*)?(?:${[
   'ok|is|isnt|matches|imatches|doesnt_match|doesnt_imatch|alike|ialike|unalike|unialike|pass|fail|can|cannot|row_eq',
   'throws_(?:like|ilike|matching|imatching)|performs_within|results_(?:eq|ne)|(?:set|bag)_(?:eq|ne|has|hasnt)',
   'is(?:nt)?_(?:empty|superuser|member_of|definer|strict|aggregate|window|normal_function|procedure|partitioned|partition_of|clustered)',
@@ -277,84 +277,84 @@ const ASSERTIE_NAAM = `(?:tap\\s*\\.\\s*)?(?:${[
   'col_(?:not_null|is_null|has_default|hasnt_default|type_is|default_is|is_pk|isnt_pk|is_fk|isnt_fk|is_unique|has_check)',
   'index_is_(?:unique|primary|partial|type)|function_(?:returns|lang_is)|trigger_is|policy_cmd_is',
 ].join('|')})\\s*\\(`;
-const ASSERTIE = new RegExp(String.raw`^select\s+${ASSERTIE_NAAM}`, 'i');
-const ASSERTIE_OVERAL = new RegExp(String.raw`\bselect\s+${ASSERTIE_NAAM}`, 'gi');
+const ASSERTION = new RegExp(String.raw`^select\s+${ASSERTION_NAME}`, 'i');
+const ASSERTION_EVERYWHERE = new RegExp(String.raw`\bselect\s+${ASSERTION_NAME}`, 'gi');
 /** A clause outside parentheses that changes how many rows, and so how many results, an assertion gives. */
-const RIJ_CLAUSULE = /\s(?:from|where|limit|offset|except|intersect|union(?!\s+all\b))\s/i;
-const GEEFT_UITVOER = /^(?:select|with|values|table|execute|call|\()/i;
+const ROW_CLAUSE = /\s(?:from|where|limit|offset|except|intersect|union(?!\s+all\b))\s/i;
+const GIVES_OUTPUT = /^(?:select|with|values|table|execute|call|\()/i;
 const PLAN_OF_FINISH = /^select\s+(?:plan\s*\(|\*\s+from\s+(?:tap\s*\.\s*)?finish\s*\()/i;
 
 /**
  * The statements of a pgTAP file without text, names, dollar quotes, comments and everything between parentheses.
- * @param {string} tekst
+ * @param {string} text
  * @returns {string[]}
  */
-function kaleStatements(tekst) {
+function bareStatements(text) {
   /** @type {ScanStatus} */
-  const status = { modus: 'code', tag: '', diepte: 0 };
-  let kaal = '';
-  let haakjes = 0;
-  for (const regel of tekst.split('\n')) {
-    if (status.modus === 'code' && regel.trim().startsWith('\\')) continue;
+  const status = { mode: 'code', tag: '', depth: 0 };
+  let bare = '';
+  let parens = 0;
+  for (const line of text.split('\n')) {
+    if (status.mode === 'code' && line.trim().startsWith('\\')) continue;
     let i = 0;
-    while (i < regel.length) {
-      const teken = regel.charAt(i);
-      const inCode = status.modus === 'code';
-      const volgende = STAPPEN[status.modus](regel, i, status);
+    while (i < line.length) {
+      const char = line.charAt(i);
+      const inCode = status.mode === 'code';
+      const next = STEPS[status.mode](line, i, status);
       // A step of one character that starts and ends in code is code; an opening quote or a `--` comment is not.
-      const isCode = inCode && status.modus === 'code' && volgende === i + 1;
-      if (isCode && teken === ')') haakjes -= 1;
-      if (isCode && haakjes === 0) kaal += teken;
-      if (isCode && teken === '(') haakjes += 1;
-      i = volgende;
+      const isCode = inCode && status.mode === 'code' && next === i + 1;
+      if (isCode && char === ')') parens -= 1;
+      if (isCode && parens === 0) bare += char;
+      if (isCode && char === '(') parens += 1;
+      i = next;
     }
-    kaal += '\n';
+    bare += '\n';
   }
-  return kaal.split(';').map((statement) => statement.trim());
+  return bare.split(';').map((statement) => statement.trim());
 }
 
 /** psql lines that load or skip statements, so that the text does not show which assertions run. */
-const PSQL_STUURT = /^\s*\\(?:i|ir|include|include_relative|if)\b/m;
+const PSQL_SENDS = /^\s*\\(?:i|ir|include|include_relative|if)\b/m;
 
 // An `\ir` line to a row file of db/tests/app/ or db/tests/kit/ loads no assert (spec kit-and-app-parts).
 const ROW_INCLUDE = /^[ \t]*\\ir[ \t]+(?:app|kit)\/[\w-]+\.psql[ \t\r]*$/gm;
 
 /** Whether the number of results of a statement cannot be read from its text. @param {string} statement */
-function isOnzeker(statement) {
-  if (!GEEFT_UITVOER.test(statement) || PLAN_OF_FINISH.test(statement)) return false;
-  return !ASSERTIE.test(statement) || RIJ_CLAUSULE.test(statement);
+function isUncertain(statement) {
+  if (!GIVES_OUTPUT.test(statement) || PLAN_OF_FINISH.test(statement)) return false;
+  return !ASSERTION.test(statement) || ROW_CLAUSE.test(statement);
 }
 
 /**
  * The difference between the plan and the assertion count of a pgTAP file, or null.
- * @param {string} tekst
- * @returns {{ verschil: string, onzeker: boolean } | null}
+ * @param {string} text
+ * @returns {{ difference: string, uncertain: boolean } | null}
  */
-function pgTapPlanVerschil(tekst) {
-  const plan = pgTapStatements(tekst)
-    .map((regel) => PLAN_N.exec(regel))
+function pgTapPlanDifference(text) {
+  const plan = pgTapStatements(text)
+    .map((line) => PLAN_N.exec(line))
     .find((m) => m !== null);
   if (plan === undefined || plan === null) return null;
-  const statements = kaleStatements(tekst);
-  const gepland = Number(plan[1]);
-  const geteld = statements.reduce((som, statement) => som + (statement.match(ASSERTIE_OVERAL) ?? []).length, 0);
-  if (gepland === geteld) return null;
+  const statements = bareStatements(text);
+  const planned = Number(plan[1]);
+  const counted = statements.reduce((sum, statement) => sum + (statement.match(ASSERTION_EVERYWHERE) ?? []).length, 0);
+  if (planned === counted) return null;
   return {
-    verschil: `plan(${gepland}) but ${geteld} assertions counted`,
-    onzeker: PSQL_STUURT.test(tekst.replace(ROW_INCLUDE, '')) || statements.some(isOnzeker),
+    difference: `plan(${planned}) but ${counted} assertions counted`,
+    uncertain: PSQL_SENDS.test(text.replace(ROW_INCLUDE, '')) || statements.some(isUncertain),
   };
 }
 
 /**
  * The pgTAP files whose `plan(n)` differs from the counted assertions; none without that directory.
  * @param {string} root
- * @returns {{ naam: string, verschil: string, onzeker: boolean }[]}
+ * @returns {{ name: string, difference: string, uncertain: boolean }[]}
  */
-function pgTapPlanVerschillen(root) {
+function pgTapPlanDifferences(root) {
   if (!existsSync(path.join(root, 'db/tests'))) return [];
-  return pgTapBestanden(root).flatMap(({ naam, tekst }) => {
-    const verschil = pgTapPlanVerschil(tekst);
-    return verschil === null ? [] : [{ naam, ...verschil }];
+  return pgTapFiles(root).flatMap(({ name, text }) => {
+    const difference = pgTapPlanDifference(text);
+    return difference === null ? [] : [{ name, ...difference }];
   });
 }
 
@@ -364,10 +364,10 @@ function pgTapPlanVerschillen(root) {
  * @returns {{ key: string, message: string }[]}
  */
 export function pgTapPlanViolations(root) {
-  return pgTapPlanVerschillen(root)
-    .filter(({ onzeker }) => !onzeker)
-    .map(({ naam, verschil }) => ({
-      key: `db/tests/${naam}: ${verschil}`,
+  return pgTapPlanDifferences(root)
+    .filter(({ uncertain }) => !uncertain)
+    .map(({ name, difference }) => ({
+      key: `db/tests/${name}: ${difference}`,
       message: 'set the number in `select plan(n);` to the number of assertions (lesson #1100)',
     }));
 }
@@ -377,12 +377,12 @@ export function pgTapPlanViolations(root) {
  * @param {string} root
  * @returns {string[]}
  */
-export function pgTapPlanMeldingen(root) {
-  return pgTapPlanVerschillen(root)
-    .filter(({ onzeker }) => onzeker)
+export function pgTapPlanMessages(root) {
+  return pgTapPlanDifferences(root)
+    .filter(({ uncertain }) => uncertain)
     .map(
-      ({ naam, verschil }) =>
-        `db/tests/${naam}: ${verschil}; not every statement can be counted, check the number by hand`,
+      ({ name, difference }) =>
+        `db/tests/${name}: ${difference}; not every statement can be counted, check the number by hand`,
     );
 }
 
@@ -434,7 +434,7 @@ function flushCode(lexer) {
  * @returns {Token}
  */
 function quotedToken(lexer) {
-  const mark = lexer.status.modus === 'code' ? lexer.quoted.charAt(0) : '';
+  const mark = lexer.status.mode === 'code' ? lexer.quoted.charAt(0) : '';
   const inner = lexer.quoted.slice(1, -1);
   if (mark === "'") return { kind: 'string', text: inner.replaceAll("''", "'") };
   if (mark === '"') return { kind: 'name', text: inner.replaceAll('""', '"') };
@@ -449,10 +449,10 @@ function quotedToken(lexer) {
  * @returns {number} the next position
  */
 function lexStep(lexer, line, i) {
-  const before = lexer.status.modus;
+  const before = lexer.status.mode;
   if (before === 'code' && line.startsWith('--', i)) return line.length;
-  const next = STAPPEN[before](line, i, lexer.status);
-  const after = lexer.status.modus;
+  const next = STEPS[before](line, i, lexer.status);
+  const after = lexer.status.mode;
   if (before === 'blok') return next;
   if (before === 'code' && after === 'code') lexer.code += line.slice(i, next);
   else if (before === 'code' && after === 'blok') lexer.code += ' ';
@@ -474,15 +474,15 @@ function lexStep(lexer, line, i) {
  */
 function sqlStatements(text) {
   /** @type {Lexer} */
-  const lexer = { tokens: [], code: '', quoted: '', status: { modus: 'code', tag: '', diepte: 0 } };
+  const lexer = { tokens: [], code: '', quoted: '', status: { mode: 'code', tag: '', depth: 0 } };
   for (const line of text.split(/\r\n|\r|\n/)) {
     let i = 0;
     while (i < line.length) i = lexStep(lexer, line, i);
-    if (lexer.status.modus === 'code') lexer.code += '\n';
-    else if (lexer.status.modus !== 'blok') lexer.quoted += '\n';
+    if (lexer.status.mode === 'code') lexer.code += '\n';
+    else if (lexer.status.mode !== 'blok') lexer.quoted += '\n';
   }
   flushCode(lexer);
-  if (lexer.status.modus !== 'code') lexer.tokens.push({ kind: 'other', text: lexer.quoted });
+  if (lexer.status.mode !== 'code') lexer.tokens.push({ kind: 'other', text: lexer.quoted });
   /** @type {Token[][]} */
   const statements = [];
   let rest = lexer.tokens;

@@ -295,7 +295,7 @@ function bashRuns(text: string): boolean {
     mkdirSync(bin);
     writeFileSync(path.join(bin, 'm1'), `#!/bin/sh\necho ran > '${map}/ran'\n`, { mode: 0o755 });
     writeFileSync(path.join(map, 'row.sh'), `${text}\nwait\n`);
-    inKooi(`PATH='${bin}':/usr/bin:/bin bash --noprofile --norc '${map}/row.sh'`, { werkmap: map });
+    inKooi(`PATH='${bin}':/usr/bin:/bin bash --noprofile --norc '${map}/row.sh'`, { worktree: map });
     return existsSync(path.join(map, 'ran'));
   } finally {
     rmSync(map, { recursive: true, force: true });
@@ -304,7 +304,7 @@ function bashRuns(text: string): boolean {
 
 describe('guard-package-launchers/AC-4: coproc in the real bash (cage)', () => {
   test('guard-package-launchers/AC-4: without the marker in the line, nothing is seen to run', (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     expect(bashRuns('coproc true')).toBe(false);
   });
 
@@ -314,7 +314,7 @@ describe('guard-package-launchers/AC-4: coproc in the real bash (cage)', () => {
   });
 
   test.for(COPROCESSES)('guard-package-launchers/AC-4: the real bash runs m1 in %s', (text, ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     expect(bashRuns(text)).toBe(true);
   });
 });

@@ -4,7 +4,7 @@ import { answerCheck, signalsSection } from '../../rails/hooks/lib/signal-answer
 import { briefGate, briefItems } from '../../scripts/kit/brief-gate.mjs';
 import { declaresGrowth } from '../../scripts/kit/budget.mjs';
 import { declaredDrops } from '../../scripts/kit/floor-gate.mjs';
-import { leesLeerpuntSectie } from '../../scripts/kit/leerpunt.mjs';
+import { readLessonSection } from '../../scripts/kit/leerpunt.mjs';
 import { trialsLine } from '../../scripts/kit/own-skills.mjs';
 import { routeLine } from '../../scripts/kit/route.mjs';
 import { expectAbsent } from '../support/absence';
@@ -52,7 +52,7 @@ const DROP = 'Floor-drop: secrets test/a.test.ts -- a reason';
 const TRIALS = 'Trials: tdd 1: all passed';
 const ANSWER = 'guard files touched: Circumvention: none';
 const LESSONS = ['- #12: step Check; evidence test/a.test.ts', '- #34: step Type; evidence test/b.test-d.ts'];
-const ISSUES = [{ nummer: 12 }, { nummer: 34 }];
+const ISSUES = [{ number: 12 }, { number: 34 }];
 const PACKAGE = [
   '## Signals',
   '',
@@ -195,8 +195,8 @@ describe('pr-text: the readers on a filled body', () => {
     });
   });
 
-  test('pr-text/AC-8: leesLeerpuntSectie gives exactly the two issue numbers', () => {
-    expect(leesLeerpuntSectie(filled())).toStrictEqual(ISSUES);
+  test('pr-text/AC-8: readLessonSection gives exactly the two issue numbers', () => {
+    expect(readLessonSection(filled())).toStrictEqual(ISSUES);
   });
 
   test('pr-text/AC-9: declaredDrops gives exactly the drop', () => {
@@ -214,11 +214,11 @@ describe('pr-text: the readers on a filled body', () => {
     expectAnswerRead(body);
   });
 
-  test('pr-text/AC-11: with Lesson as the last section leesLeerpuntSectie gives the same', () => {
+  test('pr-text/AC-11: with Lesson as the last section readLessonSection gives the same', () => {
     const body = endingAfter(filled(), '## Lesson');
 
     expect(tail(body)).toStrictEqual(['## Lesson', '</details>']);
-    expect(leesLeerpuntSectie(body)).toStrictEqual(ISSUES);
+    expect(readLessonSection(body)).toStrictEqual(ISSUES);
   });
 
   test('pr-text/AC-13: a brief cut off right before </details> is refused by briefGate', () => {
@@ -246,8 +246,8 @@ describe('pr-text: the readers on a filled body with CRLF line ends', () => {
     expect(gate(crlf())).toStrictEqual({ errors: [], criteria: 1 });
   });
 
-  test('pr-text/AC-12: leesLeerpuntSectie gives exactly the two issue numbers', () => {
-    expect(leesLeerpuntSectie(crlf())).toStrictEqual(ISSUES);
+  test('pr-text/AC-12: readLessonSection gives exactly the two issue numbers', () => {
+    expect(readLessonSection(crlf())).toStrictEqual(ISSUES);
   });
 
   test('pr-text/AC-12: declaredDrops gives exactly the drop', () => {

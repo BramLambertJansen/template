@@ -11,42 +11,40 @@ import { pathToFileURL } from 'node:url';
 import { FRAGMENT_MAP, isTemplate } from './template-release.mjs';
 
 const BASE = 'refs/remotes/origin/main';
-const GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts', 'src/core/api/db/schema.ts']);
+const GENERATED = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts', 'src/core/api/db/schema.ts']);
 const TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
 
 /**
  * The existing warning: src/ changes without docs.
- * @param {readonly string[]} paden
+ * @param {readonly string[]} paths
  */
-function srcWaarschuwing(paden) {
-  const code = paden.filter((pad) => pad.startsWith('src/') && !TEST.test(pad) && !GEGENEREERD.has(pad));
-  const docs = paden.some((pad) => pad.startsWith('docs/') || pad === 'CHANGELOG.md');
+function srcWarning(paths) {
+  const code = paths.filter((path) => path.startsWith('src/') && !TEST.test(path) && !GENERATED.has(path));
+  const docs = paths.some((path) => path.startsWith('docs/') || path === 'CHANGELOG.md');
   if (code.length === 0 || docs) return null;
   return `src/ changes (${code.length} file${code.length === 1 ? '' : 's'}) without a change in docs/ or CHANGELOG.md; if this touches behaviour, API or conventions, update the doc in this PR`;
 }
 
 /**
  * In the template: a change outside docs/ and test/ without a changelog fragment.
- * @param {readonly string[]} paden
+ * @param {readonly string[]} paths
  */
-function fragmentWaarschuwing(paden) {
-  const merkbaar = paden.some(
-    (pad) => !pad.startsWith('docs/') && !pad.startsWith('test/') && !TEST.test(pad) && !GEGENEREERD.has(pad),
+function fragmentWarning(paths) {
+  const noticeable = paths.some(
+    (path) => !path.startsWith('docs/') && !path.startsWith('test/') && !TEST.test(path) && !GENERATED.has(path),
   );
-  if (!merkbaar || paden.some((pad) => pad.startsWith(`${FRAGMENT_MAP}/`))) return null;
+  if (!noticeable || paths.some((path) => path.startsWith(`${FRAGMENT_MAP}/`))) return null;
   return `no changelog fragment in ${FRAGMENT_MAP}/; add one if an app or a user would notice this change`;
 }
 
 /**
- * @param {readonly string[]} paden changed paths against the fork point
- * @param {{ template?: boolean }} [opties] `template`: the repo is the template itself; app behaviour by default
+ * @param {readonly string[]} paths changed paths against the fork point
+ * @param {{ template?: boolean }} [options] `template`: the repo is the template itself; app behaviour by default
  * @returns {string | null} the warning (two joined with `; `, the one about src/ first), or null when there is nothing to report
  */
-export function driftWaarschuwing(paden, { template = false } = {}) {
-  const meldingen = [srcWaarschuwing(paden), template ? fragmentWaarschuwing(paden) : null].filter(
-    (melding) => melding !== null,
-  );
-  return meldingen.length === 0 ? null : meldingen.join('; ');
+export function driftWarning(paths, { template = false } = {}) {
+  const messages = [srcWarning(paths), template ? fragmentWarning(paths) : null].filter((message) => message !== null);
+  return messages.length === 0 ? null : messages.join('; ');
 }
 
 /**
@@ -67,23 +65,21 @@ function templateOfApp(root) {
  * @param {string} [base]
  * @returns {string | null}
  */
-export function driftVanRepo(root = '.', base = BASE) {
+export function driftOfRepo(root = '.', base = BASE) {
   const template = templateOfApp(root);
   try {
     const git = (/** @type {string[]} */ args) =>
       execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-    const afsplitsing = git(['merge-base', base, 'HEAD']).trim();
-    return driftWaarschuwing(git(['diff', '--name-only', '-z', afsplitsing]).split('\0').filter(Boolean), { template });
+    const split = git(['merge-base', base, 'HEAD']).trim();
+    return driftWarning(git(['diff', '--name-only', '-z', split]).split('\0').filter(Boolean), { template });
   } catch {
     return `${base.replace(/^refs\/remotes\//, '')} cannot be read; docs-drift not checked (git fetch origin main or fetch-depth: 0)`;
   }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const waarschuwing = driftVanRepo();
-  if (waarschuwing === null) console.info('✓ check:docs-drift: docs match the change in src/');
+  const warning = driftOfRepo();
+  if (warning === null) console.info('✓ check:docs-drift: docs match the change in src/');
   else
-    console.warn(
-      process.env['GITHUB_ACTIONS'] === 'true' ? `::warning::${waarschuwing}` : `⚠ check:docs-drift: ${waarschuwing}`,
-    );
+    console.warn(process.env['GITHUB_ACTIONS'] === 'true' ? `::warning::${warning}` : `⚠ check:docs-drift: ${warning}`);
 }

@@ -8,15 +8,15 @@
 // Tested in test/scripts/signals.test.ts.
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
-import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { TEST_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { storageDir } from '../../rails/hooks/lib/meting.mjs';
 import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
-import { frictie } from './frictie.mjs';
+import { frictionOf } from './frictie.mjs';
 import { guardFilesLine } from './guard-shrink.mjs';
 import { lostTitlesLine } from './lost-titles.mjs';
 import { isMeasured } from './metrics-files.mjs';
-import { leesHernoemingen, leesOnderdrukkingen } from './onderdrukkingen.mjs';
+import { readRenames, readSuppressions } from './onderdrukkingen.mjs';
 
 /** @typedef {{ label: string, value: string, items: string[], rows: string[] }} SignalLine */
 /** @typedef {{ from: string, head: string, lines: SignalLine[] }} SignalsResult */
@@ -89,7 +89,7 @@ const counted = (label, count, items = []) => ({ label, value: String(count), it
 const plain = (label, value) => ({ label, value, items: [], rows: [] });
 
 /** Whether a path is a test file (any extension) / a test file read through the AST. @param {string} file */
-const isTest = (file) => TESTBESTAND.test(file);
+const isTest = (file) => TEST_FILE.test(file);
 /** @param {string} file */
 const isScriptTest = (file) => isTest(file) && SCRIPT_FILE.test(file);
 
@@ -190,18 +190,16 @@ function textsOf(root, range, c) {
 /** @param {Ctx} ctx @returns {SignalLine} */
 function suppressionsLine(ctx) {
   const label = 'lint suppressions added';
-  const before = leesOnderdrukkingen(show(ctx.root, ctx.range.from, SUPPRESSIONS_FILE));
-  const after = leesOnderdrukkingen(show(ctx.root, ctx.range.head, SUPPRESSIONS_FILE));
-  if (before.fouten.length > 0 || after.fouten.length > 0) return plain(label, 'unreadable');
-  const renamed = leesHernoemingen(ctx.raw);
+  const before = readSuppressions(show(ctx.root, ctx.range.from, SUPPRESSIONS_FILE));
+  const after = readSuppressions(show(ctx.root, ctx.range.head, SUPPRESSIONS_FILE));
+  if (before.errors.length > 0 || after.errors.length > 0) return plain(label, 'unreadable');
+  const renamed = readRenames(ctx.raw);
   /** @type {Map<string, number>} */
   const perRule = new Map();
-  for (const [file, rules] of after.onderdrukkingen) {
+  for (const [file, rules] of after.suppressions) {
     for (const [rule, count] of rules) {
       const was =
-        before.onderdrukkingen.get(file)?.get(rule) ??
-        before.onderdrukkingen.get(renamed.get(file) ?? '')?.get(rule) ??
-        0;
+        before.suppressions.get(file)?.get(rule) ?? before.suppressions.get(renamed.get(file) ?? '')?.get(rule) ?? 0;
       if (count > was) perRule.set(rule, (perRule.get(rule) ?? 0) + count - was);
     }
   }
@@ -310,9 +308,9 @@ function configLine(ctx) {
 function retriedLine(ctx) {
   const label = RETRIED_LABEL;
   if (ctx.range.branch === 'detached') return plain(label, 'unknown (detached HEAD)');
-  const dir = opslagmap(ctx.root, ctx.env);
+  const dir = storageDir(ctx.root, ctx.env);
   if (dir === null || !isMeasured(dir)) return plain(label, NO_MEASUREMENT);
-  const { candidates } = frictie(dir, ctx.range.branch);
+  const { candidates } = frictionOf(dir, ctx.range.branch);
   return counted(
     label,
     candidates.length,

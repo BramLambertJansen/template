@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { strikt } from '../../scripts/kit/ratchet.mjs';
+import { strict } from '../../scripts/kit/ratchet.mjs';
 
 // Lesson #1786: the sandbox hides a file under a read refusal, so bringing in main and pushing get stuck on it.
 const repoRoot = path.resolve(import.meta.dirname, '../..');
@@ -29,7 +29,7 @@ function repoWith(files: readonly string[]): string {
 
 /** What the strict channel of the ratchet reports when it runs in `root`. */
 async function violationsIn(root: string): Promise<{ key: string; message: string }[]> {
-  const check = strikt['hidden-names'];
+  const check = strict['hidden-names'];
   expect(check).toBeDefined();
   vi.spyOn(process, 'cwd').mockReturnValue(root);
   return (await check?.()) ?? [];

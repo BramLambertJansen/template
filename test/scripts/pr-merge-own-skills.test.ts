@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { beoordeelMerge, hardeRedenen, mergeVerdict, voorwaarden } from '../../scripts/kit/pr-merge.mjs';
+import { judgeMerge, hardReasons, mergeVerdict, conditions } from '../../scripts/kit/pr-merge.mjs';
 
 // Spec land-own-skills AC-3 to AC-15: `mergeVerdict` with a fake GitHub API per endpoint, as in
 // pr-merge-verdict.test.ts. Trees and blobs are built from two sets of files and carry their real git sha.
@@ -155,7 +155,7 @@ interface Scenario {
   files?: unknown[];
   comments?: unknown[];
   checks?: string;
-  doel?: Record<string, unknown>;
+  target?: Record<string, unknown>;
   edit?: (world: World) => void;
 }
 
@@ -231,23 +231,23 @@ function fakeApi(w: World, calls: string[] = []) {
 
 /** `mergeVerdict` on the scenario. */
 function run(scenario: Scenario = {}, calls: string[] = []) {
-  const doel = {
+  const target = {
     repo: REPO,
-    nummer: 7,
+    number: 7,
     head: HEAD,
     branch: 'feat-x',
-    pakketten: ['feat-x-abcdef1.md'],
+    packages: ['feat-x-abcdef1.md'],
     packageText: PACKAGE,
     verdicts: [approved()],
-    ...scenario.doel,
+    ...scenario.target,
   };
-  return mergeVerdict(fakeApi(world(scenario), calls), doel);
+  return mergeVerdict(fakeApi(world(scenario), calls), target);
 }
 
-const refused = (...redenen: string[]) => ({ redenen, notities: [] });
+const refused = (...reasons: string[]) => ({ reasons, notes: [] });
 const landed = (paths: string, trials: string) => ({
-  redenen: [],
-  notities: [
+  reasons: [],
+  notes: [
     `OWN SKILLS (ADR 0129), landing without the owner: ${paths}. NOT PROVEN: this script saw only the form of this line, the reviewer judges the runs: ${trials}`,
   ],
 });
@@ -287,7 +287,7 @@ describe('land-own-skills/AC-3: text of listed skills lands', () => {
     const unmeasured = PACKAGE.replace('tests changed: 0', 'refused then retried: unknown (no measurement data)');
     const result = run({
       body: prBody(TRIALS, '## Signals\n\nrefused then retried: not measured'),
-      doel: { packageText: unmeasured, verdicts: [approved(unmeasured)] },
+      target: { packageText: unmeasured, verdicts: [approved(unmeasured)] },
     });
 
     expect(result).toStrictEqual(
@@ -313,19 +313,19 @@ describe('land-own-skills/AC-4: every other condition still refuses', () => {
     ['Route: ultra', { body: `Route: ultra: x\n\n${TRIALS}\n` }, 'the route of the PR is ultra: the owner lands it'],
     [
       'an ultra minimum in the package',
-      { doel: { packageText: ULTRA_PACKAGE, verdicts: [approved(ULTRA_PACKAGE)] } },
+      { target: { packageText: ULTRA_PACKAGE, verdicts: [approved(ULTRA_PACKAGE)] } },
       'the minimum route is ultra: the owner lands it',
     ],
-    ['no recorded verdict', { doel: { verdicts: [] } }, NONE],
-    ['no verdict folder', { doel: { verdicts: null } }, NONE],
+    ['no recorded verdict', { target: { verdicts: [] } }, NONE],
+    ['no verdict folder', { target: { verdicts: null } }, NONE],
     [
       'a blocked verdict',
-      { doel: { verdicts: [{ verdict: 'blocked', package: sha256(PACKAGE) }] } },
+      { target: { verdicts: [{ verdict: 'blocked', package: sha256(PACKAGE) }] } },
       'a reviewer blocked the head abcdef1: fix it and have the new head reviewed, or send your answer to that same reviewer',
     ],
     [
       'no package of the head',
-      { doel: { pakketten: [], packageText: null } },
+      { target: { packages: [], packageText: null } },
       'no review package for the head abcdef1 on feat-x: review this head first (#1517)',
     ],
     ['a red required check', { checks: 'failure' }, expect.stringMatching(/^required checks not green: /)],
@@ -336,7 +336,7 @@ describe('land-own-skills/AC-4: every other condition still refuses', () => {
     ],
     ['mode eigenaar', { gates: { merge: 'eigenaar' } }, 'the mode on main is not "niet-kritiek": the owner lands it'],
   ])('land-own-skills/AC-4: %s gives only its own reason', (_name, scenario, reason) => {
-    expect(run(scenario)).toStrictEqual({ redenen: [reason], notities: [] });
+    expect(run(scenario)).toStrictEqual({ reasons: [reason], notes: [] });
   });
 });
 
@@ -767,13 +767,13 @@ describe('land-own-skills/AC-14: without a listed file nothing is read and nothi
 
 // The third argument comes with this spec; the cast keeps the file compiling before it exists.
 const hard = unsafeCast<(files: unknown[], floor: unknown, excused?: ReadonlySet<string>) => string[]>(
-  hardeRedenen,
+  hardReasons,
   'signature of spec land-own-skills',
 );
 const modified = (filename: string) => ({ filename, status: 'modified' });
 
 describe('land-own-skills/AC-15: what the excused paths lift', () => {
-  test('land-own-skills/AC-15: hardeRedenen leaves an excused path out of the settings reason only', () => {
+  test('land-own-skills/AC-15: hardReasons leaves an excused path out of the settings reason only', () => {
     const excused = new Set([DEBUG]);
 
     expect(hard([modified(DEBUG)], FLOOR, excused)).toStrictEqual([]);
@@ -799,13 +799,13 @@ describe('land-own-skills/AC-15: what the excused paths lift', () => {
     ]);
   });
 
-  test('land-own-skills/AC-15: beoordeelMerge and voorwaarden refuse a listed skill without excused paths', () => {
-    const doel = { repo: REPO, nummer: 7, head: HEAD };
+  test('land-own-skills/AC-15: judgeMerge and voorwaarden refuse a listed skill without excused paths', () => {
+    const target = { repo: REPO, number: 7, head: HEAD };
     const api = fakeApi(world({}));
-    const excused = { ...doel, excused: new Set([DEBUG]) };
+    const excused = { ...target, excused: new Set([DEBUG]) };
 
-    expect(beoordeelMerge(api, doel).redenen).toStrictEqual([protectedPath(DEBUG)]);
-    expect(voorwaarden(api, doel)).toStrictEqual([protectedPath(DEBUG)]);
-    expect(beoordeelMerge(api, excused).redenen).toStrictEqual([]);
+    expect(judgeMerge(api, target).reasons).toStrictEqual([protectedPath(DEBUG)]);
+    expect(conditions(api, target)).toStrictEqual([protectedPath(DEBUG)]);
+    expect(judgeMerge(api, excused).reasons).toStrictEqual([]);
   });
 });

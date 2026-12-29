@@ -11,7 +11,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';
-import { geenBasisTekst, vergelijkingsbasis } from './basis.mjs';
+import { noBaseText, comparisonBase } from './basis.mjs';
 import { dutchNames } from './check-language-names.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';
 import { literalSpans } from './invariance-literals.mjs';
@@ -291,7 +291,7 @@ function trackedFiles(root, ref) {
  */
 export function countsPerDirectory(root, options = {}) {
   const ref = options.ref ?? 'HEAD';
-  const base = options.base === undefined ? vergelijkingsbasis(root).basis : options.base;
+  const base = options.base === undefined ? comparisonBase(root).baseRef : options.base;
   const readBlob = options.readBlob ?? gitReader(root);
   const keywords = readParserKeywords(root);
   const baseFiles = new Set(base === null ? [] : trackedFiles(root, base));
@@ -448,9 +448,9 @@ function newDutch(root) {
   const none = { findings: [], names: [], files: 0, app: false, error: null };
   try {
     if (!inTemplate(root)) return { ...none, app: true };
-    const { basis, fout } = vergelijkingsbasis(root);
-    if (basis === null) return { ...none, error: fout ?? geenBasisTekst() };
-    const changes = changedPaths(root, basis);
+    const { baseRef, error } = comparisonBase(root);
+    if (baseRef === null) return { ...none, error: error ?? noBaseText() };
+    const changes = changedPaths(root, baseRef);
     return { ...none, files: changes.length, ...findingsIn(root, changes) };
   } catch (error) {
     return { ...none, error: error instanceof Error ? error.message : String(error) };

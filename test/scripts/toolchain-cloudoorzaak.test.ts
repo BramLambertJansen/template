@@ -3,20 +3,20 @@ import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, w
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { toolchainProbleem, toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
+import { toolchainProblem, toolchainProblemIn } from '../../scripts/kit/toolchain.mjs';
 
-// Spec cloud-toolchain-zelfherstel, AC-11. Expected (still to be built): `toolchainProbleem(feiten)` gets the optional
-// fact `cloud: boolean` (default false) and `toolchainProbleemIn(root, { pnpmTimeoutMs?, cloud? })` the option `cloud`.
+// Spec cloud-toolchain-zelfherstel, AC-11. Expected (still to be built): `toolchainProblem(feiten)` gets the optional
+// fact `cloud: boolean` (default false) and `toolchainProblemIn(root, { pnpmTimeoutMs?, cloud? })` the option `cloud`.
 // `scripts/kit/feiten.mjs` passes `cloud: true` only when `CLAUDE_CODE_REMOTE=true`.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
 // Lesson #1087: the tail also names the route for a pin bump on the branch itself (`mise exec --`).
-const CLOUD_STAART =
+const CLOUD_TAIL =
   '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
-const NODE_REDEN = 'Node v22.22.0, expected 26.11.1 or newer within the same major (mise.toml)';
-const MODULES_REDEN = 'node_modules is missing or incomplete';
-const OUD = (...redenen: string[]) =>
-  `✗ toolchain missing: ${redenen.map((reden) => `${reden} → run \`scripts/bootstrap.sh\``).join('; ')}, in the cloud \`bash scripts/cloud-setup.sh\`, see docs/ENVIRONMENT.md`;
+const NODE_REASON = 'Node v22.22.0, expected 26.11.1 or newer within the same major (mise.toml)';
+const MODULES_REASON = 'node_modules is missing or incomplete';
+const OLD = (...reasons: string[]) =>
+  `✗ toolchain missing: ${reasons.map((reason) => `${reason} → run \`scripts/bootstrap.sh\``).join('; ')}, in the cloud \`bash scripts/cloud-setup.sh\`, see docs/ENVIRONMENT.md`;
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -30,23 +30,23 @@ function tmp(prefix: string): string {
   return dir;
 }
 
-const feiten = (node: string, nodeModules: boolean, cloud?: boolean) => ({
+const facts = (node: string, nodeModules: boolean, cloud?: boolean) => ({
   node,
   miseToml: MISE,
   nodeModules,
   ...(cloud === undefined ? {} : { cloud }),
 });
 
-/** A project dir with pin pnpm@11.28.2, a pnpm stub that returns `versie` and (optionally) node_modules markers. */
-function projectmap(pnpmVersie: string, metModules: boolean): string {
+/** A project dir with pin pnpm@11.28.2, a pnpm stub that returns `version` and (optionally) node_modules markers. */
+function projectDir(pnpmVersion: string, withModules: boolean): string {
   const root = tmp('cloudoorzaak-');
   mkdirSync(path.join(root, '.git'));
   mkdirSync(path.join(root, 'bin'));
   writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.2' }));
   writeFileSync(path.join(root, 'mise.toml'), `[tools]\nnode = "${process.version.replace(/^v/, '')}"\n`);
-  writeFileSync(path.join(root, 'bin/pnpm'), `#!/bin/sh\nprintf '%s\\n' '${pnpmVersie}'\n`);
+  writeFileSync(path.join(root, 'bin/pnpm'), `#!/bin/sh\nprintf '%s\\n' '${pnpmVersion}'\n`);
   chmodSync(path.join(root, 'bin/pnpm'), 0o755);
-  if (metModules) {
+  if (withModules) {
     mkdirSync(path.join(root, 'node_modules/typescript'), { recursive: true });
     writeFileSync(path.join(root, 'node_modules/.modules.yaml'), '{}');
     writeFileSync(path.join(root, 'node_modules/typescript/package.json'), '{}');
@@ -55,93 +55,93 @@ function projectmap(pnpmVersie: string, metModules: boolean): string {
   return root;
 }
 
-describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
+describe('cloud-toolchain-zelfherstel/AC-11 toolchainProblem', () => {
   test.each([
-    { naam: 'different Node', node: 'v22.22.0', nm: true, tekst: OUD(NODE_REDEN) },
-    { naam: 'only node_modules gone', node: 'v26.11.1', nm: false, tekst: OUD(MODULES_REDEN) },
-    { naam: 'both', node: 'v22.22.0', nm: false, tekst: OUD(NODE_REDEN, MODULES_REDEN) },
-  ])('cloud-toolchain-zelfherstel/AC-11 without (or with cloud: false) the text from before the spec: $naam', (g) => {
-    expect(toolchainProbleem(feiten(g.node, g.nm))).toBe(g.tekst);
-    expect(toolchainProbleem(feiten(g.node, g.nm, false))).toBe(g.tekst);
+    { name: 'different Node', node: 'v22.22.0', nm: true, text: OLD(NODE_REASON) },
+    { name: 'only node_modules gone', node: 'v26.11.1', nm: false, text: OLD(MODULES_REASON) },
+    { name: 'both', node: 'v22.22.0', nm: false, text: OLD(NODE_REASON, MODULES_REASON) },
+  ])('cloud-toolchain-zelfherstel/AC-11 without (or with cloud: false) the text from before the spec: $name', (g) => {
+    expect(toolchainProblem(facts(g.node, g.nm))).toBe(g.text);
+    expect(toolchainProblem(facts(g.node, g.nm, false))).toBe(g.text);
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true with a different Node ends on the cloud cause, without another repair route', () => {
-    const regel = toolchainProbleem(feiten('v22.22.0', true, true));
+    const line = toolchainProblem(facts('v22.22.0', true, true));
 
-    expect(regel).toBe(`✗ toolchain missing: ${NODE_REDEN} ${CLOUD_STAART}`);
-    expect(regel).not.toContain('scripts/bootstrap.sh');
-    expect(regel).not.toContain('bash scripts/cloud-setup.sh');
+    expect(line).toBe(`✗ toolchain missing: ${NODE_REASON} ${CLOUD_TAIL}`);
+    expect(line).not.toContain('scripts/bootstrap.sh');
+    expect(line).not.toContain('bash scripts/cloud-setup.sh');
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true with Node and node_modules: both reasons, one repair route', () => {
-    const regel = toolchainProbleem(feiten('v22.22.0', false, true)) ?? '';
+    const line = toolchainProblem(facts('v22.22.0', false, true)) ?? '';
 
-    expect(regel).toBe(`✗ toolchain missing: ${NODE_REDEN}; ${MODULES_REDEN} ${CLOUD_STAART}`);
-    expect(regel.split('→')).toHaveLength(2);
+    expect(line).toBe(`✗ toolchain missing: ${NODE_REASON}; ${MODULES_REASON} ${CLOUD_TAIL}`);
+    expect(line.split('→')).toHaveLength(2);
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true and only node_modules is missing: equal to the text without cloud', () => {
-    expect(toolchainProbleem(feiten('v26.11.1', false, true))).toBe(toolchainProbleem(feiten('v26.11.1', false)));
-    expect(toolchainProbleem(feiten('v26.11.1', false, true))).toBe(OUD(MODULES_REDEN));
+    expect(toolchainProblem(facts('v26.11.1', false, true))).toBe(toolchainProblem(facts('v26.11.1', false)));
+    expect(toolchainProblem(facts('v26.11.1', false, true))).toBe(OLD(MODULES_REASON));
   });
 });
 
 describe('lesson #1087: cloud message names the route for a pin bump on the branch', () => {
   test.each([
-    { naam: 'Node', regel: () => toolchainProbleem(feiten('v26.11.0', true, true)) },
+    { name: 'Node', line: () => toolchainProblem(facts('v26.11.0', true, true)) },
     {
-      naam: 'pnpm',
-      regel: () => toolchainProbleemIn(projectmap('11.28.1', true), { cloud: true, pnpmTimeoutMs: 20_000 }),
+      name: 'pnpm',
+      line: () => toolchainProblemIn(projectDir('11.28.1', true), { cloud: true, pnpmTimeoutMs: 20_000 }),
     },
-  ])('lesson #1087 a too old $naam in the cloud names mise exec next to the new session', ({ regel }) => {
-    const tekst = regel() ?? '';
+  ])('lesson #1087 a too old $name in the cloud names mise exec next to the new session', ({ line }) => {
+    const text = line() ?? '';
 
-    expect(tekst).toContain('pin bump), a new session does not help: run `mise exec -- <commando>`');
-    expect(tekst).toContain('start a new session');
+    expect(text).toContain('pin bump), a new session does not help: run `mise exec -- <commando>`');
+    expect(text).toContain('start a new session');
   });
 
   test('lesson #1087 outside the cloud no mise exec route', () => {
-    expect(toolchainProbleem(feiten('v26.11.0', true))).not.toContain('mise exec');
+    expect(toolchainProblem(facts('v26.11.0', true))).not.toContain('mise exec');
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
+describe('cloud-toolchain-zelfherstel/AC-11 toolchainProblemIn', () => {
   test('cloud-toolchain-zelfherstel/AC-11 different pnpm with cloud: true: cause of the cache and no other route', () => {
-    const root = projectmap('11.28.5', true);
-    const opties = { cloud: true, pnpmTimeoutMs: 20_000 };
+    const root = projectDir('11.28.5', true);
+    const options = { cloud: true, pnpmTimeoutMs: 20_000 };
 
-    const regel = toolchainProbleemIn(root, opties);
+    const line = toolchainProblemIn(root, options);
 
-    expect(regel).toBe(`✗ toolchain missing: pnpm 11.28.5, expected exactly 11.28.2 (packageManager) ${CLOUD_STAART}`);
+    expect(line).toBe(`✗ toolchain missing: pnpm 11.28.5, expected exactly 11.28.2 (packageManager) ${CLOUD_TAIL}`);
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 without the option the old repair route stays', () => {
-    const root = projectmap('11.28.5', true);
+    const root = projectDir('11.28.5', true);
 
-    const regel = toolchainProbleemIn(root);
+    const line = toolchainProblemIn(root);
 
-    expect(regel).toContain('scripts/bootstrap.sh');
-    expect(regel).toContain('bash scripts/cloud-setup.sh');
-    expect(regel).not.toContain('pin bump');
+    expect(line).toContain('scripts/bootstrap.sh');
+    expect(line).toContain('bash scripts/cloud-setup.sh');
+    expect(line).not.toContain('pin bump');
   });
 
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true and only node_modules is missing: equal to the text without cloud', () => {
-    const root = projectmap('11.28.2', false);
-    const opties = { cloud: true, pnpmTimeoutMs: 20_000 };
+    const root = projectDir('11.28.2', false);
+    const options = { cloud: true, pnpmTimeoutMs: 20_000 };
 
-    expect(toolchainProbleemIn(root, opties)).toBe(toolchainProbleemIn(root));
+    expect(toolchainProblemIn(root, options)).toBe(toolchainProblemIn(root));
   });
 });
 
 describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs passes cloud from CLAUDE_CODE_REMOTE', () => {
   /** The ✗ line feiten.mjs gives in a dir with Node pin 99.0.0, `remote` as CLAUDE_CODE_REMOTE (undefined: unset). */
-  function feitenRegel(remote: string | undefined): string {
+  function factsLine(remote: string | undefined): string {
     const root = tmp('feiten-cloud-');
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
-    for (const naam of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(naam))
-        copyFileSync(path.join(REPO, 'scripts/kit', naam), path.join(kit, naam));
+    for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
+      if (/^(feiten|toolchain|gates|catalogus|woordtabel)\.mjs$|^catalogus-.*\.ts$/.test(name))
+        copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     writeFileSync(path.join(root, 'mise.toml'), '[tools]\nnode = "99.0.0"\n');
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.2' }));
     mkdirSync(path.join(root, 'bin'));
@@ -161,20 +161,20 @@ describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs passes cloud from CLAUDE_
   }
 
   test('cloud-toolchain-zelfherstel/AC-11 CLAUDE_CODE_REMOTE=true: the cloud cause', () => {
-    const regel = feitenRegel('true');
+    const line = factsLine('true');
 
-    expect(regel).toContain('Node ');
-    expect(regel.endsWith(CLOUD_STAART)).toBe(true);
-    expect(regel).not.toContain('bash scripts/cloud-setup.sh');
+    expect(line).toContain('Node ');
+    expect(line.endsWith(CLOUD_TAIL)).toBe(true);
+    expect(line).not.toContain('bash scripts/cloud-setup.sh');
   });
 
   test.each([undefined, 'false', '', '1'])(
     'cloud-toolchain-zelfherstel/AC-11 CLAUDE_CODE_REMOTE=%s: the old text',
     (remote) => {
-      const regel = feitenRegel(remote);
+      const line = factsLine(remote);
 
-      expect(regel).toContain('bash scripts/cloud-setup.sh');
-      expect(regel).not.toContain('pin bump');
+      expect(line).toContain('bash scripts/cloud-setup.sh');
+      expect(line).not.toContain('pin bump');
     },
   );
 });

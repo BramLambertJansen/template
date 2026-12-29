@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { afgeleid } from '../../rails/hooks/lib/padtabel.mjs';
+import { derived } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // ADR 0045 point 8 and 9 (contract B4): the Edit rules in `permissions.ask` of .claude/settings.json are exactly
@@ -11,7 +11,7 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 // `onderhoud` has exactly the shape `{ "repository": "<owner>/<repo>" }`. The keys of the reports are not fixed; the
 // tests search for the path and for the name of the key (`altijdVragen`, `onderhoud`) in the key or text of the report.
 
-interface Opzet {
+interface Setup {
   gates: string[];
   voorReview: string[];
   ask: string[];
@@ -19,20 +19,20 @@ interface Opzet {
   onderhoud?: unknown;
 }
 
-function repo(opzet: Opzet): string {
+function repo(setup: Setup): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-onderhoud-'));
   const gates: Record<string, unknown> = {
-    gates: opzet.gates,
-    voorReview: opzet.voorReview,
+    gates: setup.gates,
+    voorReview: setup.voorReview,
     jsonGates: { 'package.json': ['scripts'] },
-    ...(opzet.altijdVragen === undefined ? {} : { altijdVragen: opzet.altijdVragen }),
-    ...('onderhoud' in opzet ? { onderhoud: opzet.onderhoud } : {}),
+    ...(setup.altijdVragen === undefined ? {} : { altijdVragen: setup.altijdVragen }),
+    ...('onderhoud' in setup ? { onderhoud: setup.onderhoud } : {}),
   };
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
     '.github/CODEOWNERS':
-      [...opzet.gates, 'package.json'].map((entry) => `/${entry.replace(/\/\*\*$/, '/')} @eigenaar`).join('\n') + '\n',
-    '.claude/settings.json': JSON.stringify({ permissions: { ask: opzet.ask } }),
+      [...setup.gates, 'package.json'].map((entry) => `/${entry.replace(/\/\*\*$/, '/')} @eigenaar`).join('\n') + '\n',
+    '.claude/settings.json': JSON.stringify({ permissions: { ask: setup.ask } }),
     '.claude/gates.json': JSON.stringify(gates),
   };
   for (const [file, content] of Object.entries(files)) {
@@ -44,15 +44,15 @@ function repo(opzet: Opzet): string {
   return root;
 }
 
-type Melding = { key: string; message: string };
+type Message = { key: string; message: string };
 
-async function meldingen(root: string): Promise<Melding[]> {
+async function messages(root: string): Promise<Message[]> {
   return (await docsViolations(root)).map(({ key, message }) => ({ key, message }));
 }
 
-const noemt = (lijst: Melding[], ...woorden: RegExp[]) =>
-  lijst.filter(({ key, message }) => woorden.every((woord) => woord.test(`${key} ${message}`)));
-const spiegel = (lijst: Melding[]) => lijst.filter(({ key }) => key.startsWith('docs:spiegel'));
+const names = (list: Message[], ...words: RegExp[]) =>
+  list.filter(({ key, message }) => words.every((word) => word.test(`${key} ${message}`)));
+const mirror = (list: Message[]) => list.filter(({ key }) => key.startsWith('docs:spiegel'));
 
 const GATES = ['scripts/**', 'docs/adr/**', '.github/**'];
 
@@ -64,7 +64,7 @@ test('B4: with altijdVragen the Edit rules in ask are exactly altijdVragen; voor
     ask: ['Edit(.github/**)', 'Edit(package.json)', 'Bash(pnpm add *)'],
   });
 
-  expect(spiegel(await meldingen(root))).toStrictEqual([]);
+  expect(mirror(await messages(root))).toStrictEqual([]);
 });
 
 test('B4: with altijdVragen an Edit rule for a voorReview path outside altijdVragen is a report', async () => {
@@ -75,7 +75,7 @@ test('B4: with altijdVragen an Edit rule for a voorReview path outside altijdVra
     ask: ['Edit(.github/**)', 'Edit(scripts/**)'],
   });
 
-  expect(noemt(await meldingen(root), /scripts\/\*\*/, /altijdVragen/)).not.toStrictEqual([]);
+  expect(names(await messages(root), /scripts\/\*\*/, /altijdVragen/)).not.toStrictEqual([]);
 });
 
 test('B4: with altijdVragen an altijdVragen path without an Edit rule in ask is a report', async () => {
@@ -86,7 +86,7 @@ test('B4: with altijdVragen an altijdVragen path without an Edit rule in ask is 
     ask: ['Edit(.github/**)'],
   });
 
-  expect(noemt(await meldingen(root), /scripts\/\*\*/, /altijdVragen/)).not.toStrictEqual([]);
+  expect(names(await messages(root), /scripts\/\*\*/, /altijdVragen/)).not.toStrictEqual([]);
 });
 
 // CHANGED (spec padtabel, How it works 6, OV-1 ii): the rule altijdVragen ⊆ voorReview is dropped; in the path table
@@ -100,7 +100,7 @@ test('B4: altijdVragen outside voorReview: no report any more (padtabel)', async
     ask: ['Edit(scripts/**)', 'Edit(.github/**)'],
   });
 
-  expect(noemt(await meldingen(root), /\.github\/\*\*/, /altijdVragen/)).toStrictEqual([]);
+  expect(names(await messages(root), /\.github\/\*\*/, /altijdVragen/)).toStrictEqual([]);
 });
 
 test('B4: altijdVragen falls within voorReview also when a voorReview glob covers the path (.claude/hooks/** under .claude/**)', async () => {
@@ -111,8 +111,8 @@ test('B4: altijdVragen falls within voorReview also when a voorReview glob cover
     ask: ['Edit(.claude/hooks/**)'],
   });
 
-  expect(noemt(await meldingen(root), /altijdVragen/)).toStrictEqual([]);
-  expect(spiegel(await meldingen(root))).toStrictEqual([]);
+  expect(names(await messages(root), /altijdVragen/)).toStrictEqual([]);
+  expect(mirror(await messages(root))).toStrictEqual([]);
 });
 
 test('B4: altijdVragen within voorReview and ask = altijdVragen: no report about altijdVragen', async () => {
@@ -123,19 +123,19 @@ test('B4: altijdVragen within voorReview and ask = altijdVragen: no report about
     ask: ['Edit(.github/**)'],
   });
 
-  expect(noemt(await meldingen(root), /altijdVragen/)).toStrictEqual([]);
+  expect(names(await messages(root), /altijdVragen/)).toStrictEqual([]);
 });
 
 test('B4: without altijdVragen ask stays exactly voorReview (as before): a voorReview path without an Edit rule is a report', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**', '.github/**'], ask: ['Edit(.github/**)'] });
 
-  expect(spiegel(await meldingen(root)).map(({ key }) => key)).toStrictEqual(['docs:spiegel:ask:scripts/**']);
+  expect(mirror(await messages(root)).map(({ key }) => key)).toStrictEqual(['docs:spiegel:ask:scripts/**']);
 });
 
 test('B4: without altijdVragen ask = voorReview is clean', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'] });
 
-  expect(spiegel(await meldingen(root))).toStrictEqual([]);
+  expect(mirror(await messages(root))).toStrictEqual([]);
 });
 
 test('B4: onderhoud with exactly { repository: "<owner>/<repo>" } is valid, also together with altijdVragen', async () => {
@@ -147,37 +147,37 @@ test('B4: onderhoud with exactly { repository: "<owner>/<repo>" } is valid, also
     onderhoud: { repository: 'BramLambertJansen/template' },
   });
 
-  expect(noemt(await meldingen(root), /onderhoud/i)).toStrictEqual([]);
+  expect(names(await messages(root), /onderhoud/i)).toStrictEqual([]);
 });
 
 test('B4: without onderhoud there is no report about onderhoud', async () => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'] });
 
-  expect(noemt(await meldingen(root), /onderhoud/i)).toStrictEqual([]);
+  expect(names(await messages(root), /onderhoud/i)).toStrictEqual([]);
 });
 
 test.each([
-  { naam: 'a text', onderhoud: 'BramLambertJansen/template' },
-  { naam: 'a list', onderhoud: ['BramLambertJansen/template'] },
-  { naam: 'null', onderhoud: null },
-  { naam: 'an empty object', onderhoud: {} },
-  { naam: 'repository no text', onderhoud: { repository: 1 } },
-  { naam: 'repository without owner', onderhoud: { repository: 'template' } },
-  { naam: 'repository with an extra segment', onderhoud: { repository: 'a/b/c' } },
-  { naam: 'repository with a space', onderhoud: { repository: 'a b/c' } },
-  { naam: 'repository empty', onderhoud: { repository: '' } },
-  { naam: 'extra keys', onderhoud: { repository: 'BramLambertJansen/template', extra: true } },
-])('B4: onderhoud as $naam is a report', async ({ onderhoud }) => {
+  { name: 'a text', onderhoud: 'BramLambertJansen/template' },
+  { name: 'a list', onderhoud: ['BramLambertJansen/template'] },
+  { name: 'null', onderhoud: null },
+  { name: 'an empty object', onderhoud: {} },
+  { name: 'repository no text', onderhoud: { repository: 1 } },
+  { name: 'repository without owner', onderhoud: { repository: 'template' } },
+  { name: 'repository with an extra segment', onderhoud: { repository: 'a/b/c' } },
+  { name: 'repository with a space', onderhoud: { repository: 'a b/c' } },
+  { name: 'repository empty', onderhoud: { repository: '' } },
+  { name: 'extra keys', onderhoud: { repository: 'BramLambertJansen/template', extra: true } },
+])('B4: onderhoud as $name is a report', async ({ onderhoud }) => {
   const root = repo({ gates: GATES, voorReview: ['scripts/**'], ask: ['Edit(scripts/**)'], onderhoud });
 
-  expect(noemt(await meldingen(root), /onderhoud/i)).not.toStrictEqual([]);
+  expect(names(await messages(root), /onderhoud/i)).not.toStrictEqual([]);
 });
 
 // ---------- the real repo ----------
 
 // CHANGED (spec app-padtabel, floor; R-TEST-02): `.claude/gates.app.json` is altijdVragen and so has an Edit rule in
 // `ask`.
-const ECHTE_ALTIJD_VRAGEN = [
+const REAL_ALWAYS_ASK = [
   '.github/**',
   '.claude/hooks/**',
   '.claude/settings.json',
@@ -188,54 +188,56 @@ const ECHTE_ALTIJD_VRAGEN = [
   'pnpm-lock.yaml',
 ];
 
-function lees(file: string): Record<string, unknown> {
+function read(file: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 }
 
 test('B4: onderhoud belongs to the template, not to a renamed app', () => {
   const expected =
-    lees('package.json')['name'] === 'app-template' ? { repository: 'BramLambertJansen/template' } : undefined;
-  expect(lees('.claude/gates.json')['onderhoud']).toStrictEqual(expected);
+    read('package.json')['name'] === 'app-template' ? { repository: 'BramLambertJansen/template' } : undefined;
+  expect(read('.claude/gates.json')['onderhoud']).toStrictEqual(expected);
 });
 
 // The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.
-const ECHT = afgeleid(lees('.claude/gates.json'));
+const REAL = derived(read('.claude/gates.json'));
 
 test('B4: the real .claude/gates.json: altijdVragen is exactly the list from ADR 0045 point 9', () => {
-  const altijdVragen = ECHT.altijdVragen;
+  const altijdVragen = REAL.altijdVragen;
 
   expect(Array.isArray(altijdVragen) ? altijdVragen.map(String).sort() : altijdVragen).toStrictEqual(
-    [...ECHTE_ALTIJD_VRAGEN].sort(),
+    [...REAL_ALWAYS_ASK].sort(),
   );
 });
 
 test('B4: the real altijdVragen falls within the real voorReview', () => {
-  const voorReview = ECHT.voorReview;
-  const altijdVragen = ECHT.altijdVragen;
+  const voorReview = REAL.voorReview;
+  const altijdVragen = REAL.altijdVragen;
   const globs = Array.isArray(voorReview) ? voorReview.map(String) : [];
   // Covered: equal to a voorReview glob, or under a `<map>/**` glob (`.claude/hooks/**` falls under `.claude/**`).
-  const gedekt = (pad: string) =>
-    globs.some((glob) => glob === pad || (glob.endsWith('/**') && pad.startsWith(glob.slice(0, -2))));
+  const covered = (path: string) =>
+    globs.some((glob) => glob === path || (glob.endsWith('/**') && path.startsWith(glob.slice(0, -2))));
 
-  expect(Array.isArray(altijdVragen) ? altijdVragen.map(String).filter((pad) => !gedekt(pad)) : null).toStrictEqual([]);
+  expect(Array.isArray(altijdVragen) ? altijdVragen.map(String).filter((path) => !covered(path)) : null).toStrictEqual(
+    [],
+  );
 });
 
 test('B4: the real repo: the Edit rules in permissions.ask are exactly altijdVragen, and the real reports about onderhoud and spiegel are clean', async () => {
-  const permissions = lees('.claude/settings.json')['permissions'];
+  const permissions = read('.claude/settings.json')['permissions'];
   const ask =
     typeof permissions === 'object' && permissions !== null && 'ask' in permissions && Array.isArray(permissions.ask)
       ? permissions.ask.map(String)
       : [];
-  const edits = ask.flatMap((regel) => /^Edit\((.+)\)$/.exec(regel)?.[1] ?? []);
-  const lijst = await meldingen('.');
+  const edits = ask.flatMap((line) => /^Edit\((.+)\)$/.exec(line)?.[1] ?? []);
+  const list = await messages('.');
 
-  expect([...edits].sort()).toStrictEqual([...ECHTE_ALTIJD_VRAGEN].sort());
-  expect(spiegel(lijst)).toStrictEqual([]);
+  expect([...edits].sort()).toStrictEqual([...REAL_ALWAYS_ASK].sort());
+  expect(mirror(list)).toStrictEqual([]);
   // Budget keys (AC-9, compacte-kennisbasis-rails) contain file names and fall outside this search rule.
   expect(
-    noemt(
-      lijst.filter(({ key }) => !/:(?:budget|regels):/.test(key)),
+    names(
+      list.filter(({ key }) => !/:(?:budget|regels):/.test(key)),
       /onderhoud|altijdVragen/i,
     ),
   ).toStrictEqual([]);

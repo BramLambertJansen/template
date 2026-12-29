@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { driftWaarschuwing } from '../../scripts/kit/check-docs-drift.mjs';
+import { driftWarning } from '../../scripts/kit/check-docs-drift.mjs';
 import { docsDrift, postEdit, stop } from '../../rails/hooks/lib/werkstraat.mjs';
 
 // Developer conveniences 3 and 4: the Stop hook reminds of docs drift once (same rule as check:docs-drift), and an
@@ -35,7 +35,7 @@ function blocked(result: { stdout?: string }): string | null {
     : null;
 }
 
-const GEVALLEN: readonly (readonly string[])[] = [
+const CASES: readonly (readonly string[])[] = [
   ['src/a.ts'],
   ['src/a.ts', 'docs/b.md'],
   ['src/a.ts', 'CHANGELOG.md'],
@@ -51,10 +51,10 @@ const GEVALLEN: readonly (readonly string[])[] = [
 
 describe('docsDrift', () => {
   test('src/ without docs: text names docs-drift and docs/ or CHANGELOG.md', () => {
-    const tekst = docsDrift(['src/a.ts']);
+    const text = docsDrift(['src/a.ts']);
 
-    expect(tekst).toContain('docs-drift');
-    expect(tekst).toContain('docs/ or CHANGELOG.md');
+    expect(text).toContain('docs-drift');
+    expect(text).toContain('docs/ or CHANGELOG.md');
   });
 
   test.each(
@@ -73,14 +73,14 @@ describe('docsDrift', () => {
     expect(docsDrift(files)).toBeNull();
   });
 
-  test.each(GEVALLEN.map((files) => [files]))('same rule as check:docs-drift: %j', (files) => {
-    expect(docsDrift(files) === null).toBe(driftWaarschuwing(files) === null);
+  test.each(CASES.map((files) => [files]))('same rule as check:docs-drift: %j', (files) => {
+    expect(docsDrift(files) === null).toBe(driftWarning(files) === null);
   });
 
   test.each([[['src/a.ts']], [['src/a.ts', 'src/b.ts']]])(
     'same line as check:docs-drift, not only the same rule: %j',
     (files) => {
-      expect(docsDrift(files)).toBe(`docs-drift: ${driftWaarschuwing(files) ?? ''}`);
+      expect(docsDrift(files)).toBe(`docs-drift: ${driftWarning(files) ?? ''}`);
     },
   );
 });
@@ -134,9 +134,9 @@ describe('post-edit: migration', () => {
     expect(result.exit).toBeUndefined();
     expect(result.stderr).toBeUndefined();
     const parsed: unknown = JSON.parse(result.stdout ?? 'null');
-    const specifiek = isRecord(parsed) ? parsed['hookSpecificOutput'] : undefined;
-    expect(isRecord(specifiek) ? specifiek['hookEventName'] : undefined).toBe('PostToolUse');
-    const context = isRecord(specifiek) ? specifiek['additionalContext'] : undefined;
+    const specific = isRecord(parsed) ? parsed['hookSpecificOutput'] : undefined;
+    expect(isRecord(specific) ? specific['hookEventName'] : undefined).toBe('PostToolUse');
+    const context = isRecord(specific) ? specific['additionalContext'] : undefined;
     expect(typeof context).toBe('string');
     expect(context).toContain('pnpm db:generate');
     expect(context).toContain('db/schema.snapshot.sql');

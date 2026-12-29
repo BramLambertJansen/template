@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
@@ -25,7 +25,7 @@ function run(command: string, agent = '') {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
       cloud: false,
     },
   );
@@ -283,7 +283,7 @@ describe('gh-endpoint-form/AC-12: the closed lists do not widen', () => {
     vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
     try {
       const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-      const decision = decide(payload, rolhekContext(projectRoot(root), root));
+      const decision = decide(payload, roleGateContext(projectRoot(root), root));
       return { allow: decision.allow === true, deny: decision.deny };
     } finally {
       vi.unstubAllEnvs();

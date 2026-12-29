@@ -5,132 +5,132 @@
     "reason": "moved to ask (spec starter-guard-gaps, row #32): naming a path does not save files never committed"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff-tree --output=out.txt HEAD",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff-index --output=out.txt HEAD",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff-files --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git range-diff --output=out.txt a...b",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git whatchanged --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git format-patch -o out HEAD~1",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git format-patch -oout HEAD~1",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git format-patch -ko out -1",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git reflog show --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git stash show -p --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git format-patch --output-directory out HEAD~1",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git format-patch --output=x.patch HEAD~1",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff --output out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff --outp=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff --outpu out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git diff HEAD --output=/tmp/x.patch",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git log --output out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git log -p --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git log --outp=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git show --output out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git show HEAD --output=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "git show --outp=out.txt",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "pnpm format",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "pnpm run format",
     "reason": "the role docs is gone (spec shared-agents, OV-4); the same row runs for the architect"
   },
   {
-    "corpus": "PADCORPUS",
+    "corpus": "PATH_CORPUS",
     "row": "sed -i 's/a/b/' docs/roadmap.md",
     "reason": "the roadmap is gone (spec roadmap-removed, ADR 0134); the same row runs for docs/nieuwe-app.md, same level"
   },

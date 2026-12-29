@@ -21,7 +21,7 @@
 //     avoid term in an added line     `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`
 //                                     <dutch> and <english> are the trimmed cells of the row, as written (backticks kept).
 //                                     Lines are the lines added by `git diff -M <basis>` (working tree against the
-//                                     comparison base of `vergelijkingsbasis`, new line numbers), in any file except
+//                                     comparison base of `comparisonBase`, new line numbers), in any file except
 //                                     docs/glossary.md; a renamed file keeps its unchanged lines. Inline code spans
 //                                     (CODESPAN of scripts/kit/markdown.mjs) are removed from the line first; a term
 //                                     matches as a whole word. One violation per term per line.
@@ -37,7 +37,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { strikt } from '../../scripts/kit/ratchet.mjs';
+import { strict } from '../../scripts/kit/ratchet.mjs';
 import { GATES_APP, GATES_TEMPLATE, git } from '../rails/repo-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -72,7 +72,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-interface Opzet {
+interface Setup {
   gates?: string;
   /** Files of the base commit (origin/main); `docs/glossary.md` and `.kit/rename-map.json` get defaults. */
   base?: Record<string, string>;
@@ -81,34 +81,34 @@ interface Opzet {
   /** `[from, to]` renames done before the head files are written. */
   rename?: [string, string];
   /** Delete docs/glossary.md from both commits. */
-  zonderGlossary?: boolean;
-  zonderOrigin?: boolean;
+  withoutGlossary?: boolean;
+  withoutOrigin?: boolean;
 }
 
 function write(dir: string, files: Record<string, string>): void {
-  for (const [pad, inhoud] of Object.entries(files)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
 }
 
 /** A repo with a base commit (origin/main) and a head commit on top of it. */
-function repo(opzet: Opzet = {}): string {
+function repo(setup: Setup = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'glossary-'));
   dirs.push(dir);
   const files: Record<string, string> = {
-    '.claude/gates.json': opzet.gates ?? GATES_TEMPLATE,
+    '.claude/gates.json': setup.gates ?? GATES_TEMPLATE,
     '.kit/rename-map.json': EMPTY_MAP,
-    ...(opzet.zonderGlossary === true ? {} : { [GLOSSARY]: fixture('valid.md') }),
-    ...opzet.base,
+    ...(setup.withoutGlossary === true ? {} : { [GLOSSARY]: fixture('valid.md') }),
+    ...setup.base,
   };
   write(dir, files);
   git(dir, undefined, 'init', '-q');
   git(dir, '2026-10-01T12:00:00Z', 'add', '-A');
   git(dir, '2026-10-01T12:00:00Z', 'commit', '-qm', 'base');
-  if (opzet.zonderOrigin !== true) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  if (opzet.rename !== undefined) renameSync(path.join(dir, opzet.rename[0]), path.join(dir, opzet.rename[1]));
-  write(dir, opzet.head ?? {});
+  if (setup.withoutOrigin !== true) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  if (setup.rename !== undefined) renameSync(path.join(dir, setup.rename[0]), path.join(dir, setup.rename[1]));
+  write(dir, setup.head ?? {});
   git(dir, '2026-10-02T12:00:00Z', 'add', '-A');
   git(dir, '2026-10-02T12:00:00Z', 'commit', '-q', '--allow-empty', '-m', 'head');
   return dir;
@@ -172,17 +172,17 @@ describe('english-conversion-tools/AC-16: glossary consistency', () => {
   });
 
   test('english-conversion-tools/AC-16: a template without docs/glossary.md is red, never silent', async () => {
-    expect(messages(await run(repo({ zonderGlossary: true })))).toEqual(['glossary: docs/glossary.md missing']);
+    expect(messages(await run(repo({ withoutGlossary: true })))).toEqual(['glossary: docs/glossary.md missing']);
   });
 
   test('english-conversion-tools/AC-16: glossary is a strict channel of the ratchet', () => {
-    expect(Object.keys(strikt)).toContain('glossary');
+    expect(Object.keys(strict)).toContain('glossary');
   });
 
   describe.each([
     ['a missing rename map', undefined],
     ['a rename map that is not valid JSON', '{ "version": 1, "entries": [ '],
-  ])('with %s next to a P4 conflict and an avoid hit', (_naam, map) => {
+  ])('with %s next to a P4 conflict and an avoid hit', (_name, map) => {
     test('english-conversion-tools/AC-16: no token violation, no throw, P4 and avoid still reported', async () => {
       const dir = repo({
         base: {
@@ -392,7 +392,7 @@ describe('english-conversion-tools/AC-17: avoid terms in added lines', () => {
   });
 
   test('english-conversion-tools/AC-17: without a comparison base the channel is red, not skipped', async () => {
-    const dir = repo({ base: { [GLOSSARY]: fixture('avoid.md') }, zonderOrigin: true });
+    const dir = repo({ base: { [GLOSSARY]: fixture('avoid.md') }, withoutOrigin: true });
     const violations = await run(dir);
     expect(violations.length).toBeGreaterThan(0);
     for (const violation of violations) expect(violation.message).toMatch(/^glossary: /);
@@ -475,7 +475,7 @@ describe('english-conversion-tools/AC-27: not the template', () => {
   });
 
   test('english-conversion-tools/AC-27: an app without docs/glossary.md gives no hit and does not throw', async () => {
-    const dir = repo({ gates: GATES_APP, zonderGlossary: true });
+    const dir = repo({ gates: GATES_APP, withoutGlossary: true });
     expect(existsSync(path.join(dir, GLOSSARY))).toBe(false);
     await expect(Promise.resolve().then(() => run(dir))).resolves.toEqual([]);
   });
@@ -492,7 +492,7 @@ describe('english-conversion-tools/AC-27: not the template', () => {
   });
 
   test('english-conversion-tools/AC-27: an app without a comparison base gives no hit', async () => {
-    const dir = repo({ gates: GATES_APP, base: { [GLOSSARY]: fixture('avoid.md') }, zonderOrigin: true });
+    const dir = repo({ gates: GATES_APP, base: { [GLOSSARY]: fixture('avoid.md') }, withoutOrigin: true });
     await expect(Promise.resolve().then(() => run(dir))).resolves.toEqual([]);
   });
 

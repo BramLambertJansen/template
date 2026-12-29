@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
-import { botsingen, namen, NewResourceError, plan } from '../../scripts/kit/new-resource.mjs';
+import { collisions, names, NewResourceError, plan } from '../../scripts/kit/new-resource.mjs';
 
 // Spec ui-language (D5, part B1): pnpm new:resource writes the texts of the new screen in the language of
 // APP_LANGUAGE, Dutch in an app from before that constant, and its page formats with the language of the app.
@@ -44,8 +44,8 @@ function repo(app: string | null): string {
 }
 
 async function generated(app: string | null): Promise<Record<string, string>> {
-  const built = await plan(repo(app), 'kit-probe-notes', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
-  return Object.fromEntries(built.bestanden.map(({ pad, inhoud }) => [pad, inhoud]));
+  const built = await plan(repo(app), 'kit-probe-notes', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
+  return Object.fromEntries(built.files.map(({ filePath, content }) => [filePath, content]));
 }
 
 /** The texts of the new block, by key; a function is called with a sample. */
@@ -131,13 +131,13 @@ describe('ui-language: a text group in a language file of the app is taken', () 
     const root = repo(null);
     write(root, `src/web/copy/${file}`, "export const texts = {\n  kitProbeNotes: { title: 'x' },\n} as const;\n");
 
-    expect(botsingen(root, namen('kit-probe-notes'))).toStrictEqual(['teksten copy.kitProbeNotes']);
+    expect(collisions(root, names('kit-probe-notes'))).toStrictEqual(['teksten copy.kitProbeNotes']);
   });
 
   test('a name in no file is free', () => {
     const root = repo(null);
     write(root, 'src/web/copy/ui.en.ts', "export const texts = {\n  other: { title: 'x' },\n} as const;\n");
 
-    expect(botsingen(root, namen('kit-probe-notes'))).toStrictEqual([]);
+    expect(collisions(root, names('kit-probe-notes'))).toStrictEqual([]);
   });
 });

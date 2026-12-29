@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
+import { firstApprover } from '../../scripts/kit/codeowners.mjs';
 import { mergeVerdict, recordedVerdicts, verdictReasons } from '../../scripts/kit/pr-merge.mjs';
-import { nieuw } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit';
 
 // Spec reviewer-verdict AC-12 to AC-15: the verdict reasons of `pnpm pr:merge`. A fake GitHub API per endpoint, as in
 // pr-merge-route.test.ts.
@@ -16,7 +16,7 @@ const REPO = 'BramLambertJansen/template';
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
 const MAIN = 'b'.repeat(40);
 const BOT = 999;
-const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
+const APPROVER = firstApprover(fresh()) ?? 'owner';
 const REQUIRED = ['gate:fast', 'check-core'];
 const PULL = `repos/${REPO}/pulls/7`;
 const FLOOR: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/floor.json'), 'utf8'));
@@ -110,7 +110,7 @@ function world({
   return {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: content({
-      ...nieuw(),
+      ...fresh(),
       leerpunt: { accounts: [{ id: 282014853, login: 'BramLambertJansen' }] },
     }),
     [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: content({ requiredChecks: REQUIRED }),
@@ -125,23 +125,23 @@ function world({
   };
 }
 
-const DOEL = {
+const TARGET = {
   repo: REPO,
-  nummer: 7,
+  number: 7,
   head: HEAD,
   branch: 'feat-x',
-  pakketten: ['feat-x-abcdef1.md'],
+  packages: ['feat-x-abcdef1.md'],
   packageText: PACKAGE,
 };
 
 /** `mergeVerdict` with the extra key `verdicts`, which `extra` may leave out. */
 function land(options: Options, extra: Record<string, unknown>) {
-  const doel = { ...DOEL, ...extra };
-  return mergeVerdict(fakeApi(world(options)), doel);
+  const target = { ...TARGET, ...extra };
+  return mergeVerdict(fakeApi(world(options)), target);
 }
 
 const protectedPath = (file: string) => `touches a protected path (${file}): the owner lands it`;
-const refusal = (...redenen: string[]) => ({ redenen, notities: [] });
+const refusal = (...reasons: string[]) => ({ reasons, notes: [] });
 
 const openThread = {
   id: 1,
@@ -162,9 +162,9 @@ describe('reviewer-verdict/AC-13: mergeVerdict adds the verdict reason', () => {
   });
 
   test('reviewer-verdict/AC-13: after the route reason and before the thread reason', () => {
-    const { redenen } = land({ body: 'Route: ultra: x', comments: [openThread] }, { verdicts: [blocked()] });
+    const { reasons } = land({ body: 'Route: ultra: x', comments: [openThread] }, { verdicts: [blocked()] });
 
-    expect(redenen).toStrictEqual([
+    expect(reasons).toStrictEqual([
       'the route of the PR is ultra: the owner lands it',
       BLOCKED,
       expect.stringMatching(/^review threads open: 1,/),
@@ -293,7 +293,7 @@ describe('reviewer-verdict/AC-15: the relief for a docs-only PR without hooks', 
   const NOT_MEASURED_REASON = 'not measured (refused then retried) counts only on a docs-only PR: the owner lands it';
 
   test('reviewer-verdict/AC-15: no reason and the two notices in order', () => {
-    expect(land(docs, without)).toStrictEqual({ redenen: [], notities: [NOT_MEASURED_NOTICE, NOT_PROVEN] });
+    expect(land(docs, without)).toStrictEqual({ reasons: [], notes: [NOT_MEASURED_NOTICE, NOT_PROVEN] });
   });
 
   test('reviewer-verdict/AC-15: a verdict folder without a record of the head ends the relief', () => {
@@ -324,7 +324,7 @@ describe('reviewer-verdict/AC-15: the relief for a docs-only PR without hooks', 
       { filename: 'docs/template/specs/a.md', status: 'modified', patch: '-status: proposed\n+status: approved' },
     ];
 
-    expect(mergeVerdict(fakeApi(w), { ...DOEL, ...without })).toStrictEqual(
+    expect(mergeVerdict(fakeApi(w), { ...TARGET, ...without })).toStrictEqual(
       refusal(
         protectedPath('docs/template/specs/a.md'),
         'changes the status line of a spec (docs/template/specs/a.md): the owner lands it',

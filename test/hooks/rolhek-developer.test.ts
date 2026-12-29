@@ -13,37 +13,37 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
 
-const spec = (status: string, tekst = 'Existing kit.'): string =>
-  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n`;
+const spec = (status: string, text = 'Existing kit.'): string =>
+  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${text}\n`;
 const SPEC = 'docs/specs/demo.md';
-const SPEC_NIEUW = 'docs/specs/nieuw.md';
+const SPEC_NEW = 'docs/specs/nieuw.md';
 const TEST = 'test/rails/demo.test.ts';
-const TEST_NIEUW = 'test/rails/nieuw.test.ts';
-const TEST_TEKST = "import { test } from 'vitest';\n\ntest('a', () => {\n  expect(1).toBe(1);\n});\n";
+const TEST_NEW = 'test/rails/nieuw.test.ts';
+const TEST_TEXT = "import { test } from 'vitest';\n\ntest('a', () => {\n  expect(1).toBe(1);\n});\n";
 
-const FILES: Record<string, string> = { [SPEC]: spec('voorstel'), [TEST]: TEST_TEKST };
+const FILES: Record<string, string> = { [SPEC]: spec('voorstel'), [TEST]: TEST_TEXT };
 
-function authority(werkmap: Record<string, string> = FILES): Authority {
+function authority(worktree: Record<string, string> = FILES): Authority {
   return {
     registry: { version: 1, requiredChecks: ['gate:fast'], decisions: [] },
     repository: 'BramLambertJansen/template',
     branch: 'feat/x',
     trusted: (file) => FILES[file] ?? null,
-    working: (file) => werkmap[file] ?? null,
+    working: (file) => worktree[file] ?? null,
     safe: () => true,
   };
 }
 
-function ctx(werkmap: Record<string, string> = FILES): Ctx {
+function ctx(worktree: Record<string, string> = FILES): Ctx {
   return {
     root: ROOT,
     cwd: ROOT,
     config,
-    read: (rel: string) => werkmap[rel] ?? null,
+    read: (rel: string) => worktree[rel] ?? null,
     committed: (rel: string) => rel in FILES,
     isDir: () => false,
     branch: 'feat/x',
-    authority: authority(werkmap),
+    authority: authority(worktree),
   };
 }
 
@@ -58,97 +58,97 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) =>
 
 describe('samenhang-checks-rollen/AC-4: the developer writes no spec', () => {
   test.each([
-    ['a new spec', () => write(SPEC_NIEUW, spec('voorstel'), 'developer')],
+    ['a new spec', () => write(SPEC_NEW, spec('voorstel'), 'developer')],
     ['content of a proposal', () => edit(SPEC, ['Existing kit.', 'Other kit.'], 'developer')],
-  ])('samenhang-checks-rollen/AC-4 %s: refused, with a pointer to the architect', (_naam, maak) => {
-    expect(maak().deny.join('\n')).toContain('the architect does that');
+  ])('samenhang-checks-rollen/AC-4 %s: refused, with a pointer to the architect', (_name, make) => {
+    expect(make().deny.join('\n')).toContain('the architect does that');
   });
 
   test('samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused', () => {
-    const werkmap = { [SPEC]: spec('goedgekeurd') };
-    const zonderBasis: Ctx = { ...ctx(werkmap), authority: null };
-    const besluit = decide(
+    const worktree = { [SPEC]: spec('goedgekeurd') };
+    const withoutBase: Ctx = { ...ctx(worktree), authority: null };
+    const decision = decide(
       {
         tool_name: 'Edit',
         tool_input: { file_path: `${ROOT}/${SPEC}`, old_string: 'status: goedgekeurd', new_string: 'status: voorstel' },
         agent_type: 'developer',
       },
-      zonderBasis,
+      withoutBase,
     );
-    expect(besluit.deny).not.toHaveLength(0);
+    expect(decision.deny).not.toHaveLength(0);
   });
 
   test('samenhang-checks-rollen/AC-4 restoring exactly the text on main: allowed', () => {
-    const gewijzigd = { ...FILES, [SPEC]: spec('voorstel', 'Changed locally.') };
-    const besluit = decide(
+    const changed = { ...FILES, [SPEC]: spec('voorstel', 'Changed locally.') };
+    const decision = decide(
       {
         tool_name: 'Write',
         tool_input: { file_path: `${ROOT}/${SPEC}`, content: spec('voorstel') },
         agent_type: 'developer',
       },
-      ctx(gewijzigd),
+      ctx(changed),
     );
-    expect([besluit.deny, besluit.ask]).toStrictEqual([[], []]);
+    expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
   });
 
   test.each([
     ['architect', 'architect'],
     ['hoofdsessie', undefined],
-  ])('samenhang-checks-rollen/AC-4 %s: writing a spec stays allowed', (_rol, agent) => {
-    expect(write(SPEC_NIEUW, spec('voorstel'), agent).deny).toStrictEqual([]);
+  ])('samenhang-checks-rollen/AC-4 %s: writing a spec stays allowed', (_role, agent) => {
+    expect(write(SPEC_NEW, spec('voorstel'), agent).deny).toStrictEqual([]);
     expect(edit(SPEC, ['Existing kit.', 'Other kit.'], agent).deny).toStrictEqual([]);
   });
 });
 
 describe('samenhang-checks-rollen/AC-4: the developer changes no existing test', () => {
   test('samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester', () => {
-    const tekst = edit(TEST, ['toBe(1)', 'toBe(2)'], 'developer').deny.join('\n');
-    expect(tekst).toContain('the main session does that');
-    expect(tekst).toContain('the tester');
+    const text = edit(TEST, ['toBe(1)', 'toBe(2)'], 'developer').deny.join('\n');
+    expect(text).toContain('the main session does that');
+    expect(text).toContain('the tester');
   });
 
   test('samenhang-checks-rollen/AC-4 developer adds a new test: allowed', () => {
-    expect(write(TEST_NIEUW, TEST_TEKST, 'developer').deny).toStrictEqual([]);
+    expect(write(TEST_NEW, TEST_TEXT, 'developer').deny).toStrictEqual([]);
   });
 
   test.each([
     ['hoofdsessie', undefined],
     ['tester', 'tester'],
-  ])('samenhang-checks-rollen/AC-4 %s changes an existing test: no refusal', (_rol, agent) => {
-    const besluit = edit(TEST, ['toBe(1)', 'toBe(2)'], agent);
-    expect(besluit.deny).toStrictEqual([]);
+  ])('samenhang-checks-rollen/AC-4 %s changes an existing test: no refusal', (_role, agent) => {
+    const decision = edit(TEST, ['toBe(1)', 'toBe(2)'], agent);
+    expect(decision.deny).toStrictEqual([]);
   });
 });
 
 // Evidence file of lesson #960 (spec rolhek-leerpunten/AC-9): the refusal of cherry-pick, apply, format-patch or merge
 // points the developer to the route `git checkout <sha> -- <paden>`. The ctx is a wider type than `Ctx` (no new fields
 // needed).
-const OVERNAME =
+const TAKEOVER =
   'taking over from a commit works with git checkout <sha> -- <paths> (explicit paths), otherwise the main session does it (spec rolhek-leerpunten/AC-9)';
-const OVERNAME_AANHANGSEL = `; ${OVERNAME}`;
+const TAKEOVER_APPENDIX = `; ${TAKEOVER}`;
 
-function bash(command: string, agent: string | undefined, bestaand: boolean = false) {
+function bash(command: string, agent: string | undefined, existing: boolean = false) {
   const ctxBash = {
     root: ROOT,
     cwd: ROOT,
     config,
     read: (rel: string) => (rel.endsWith('.test.ts') ? 'x' : null),
     committed: () => false,
-    bestaand: (rel: string) => bestaand && rel === 'test/bestaand.test.ts',
+    existing: (rel: string) => existing && rel === 'test/bestaand.test.ts',
     isDir: () => false,
     branch: 'feat/x',
     mergeTrusted: true,
     kitTrusted: true,
-    netwerkvormen: ['git commit *', 'git push origin HEAD'],
+    networkForms: ['git commit *', 'git push origin HEAD'],
   };
-  const besluit = decide({ tool_name: 'Bash', tool_input: { command }, ...as(agent) }, ctxBash);
-  return { deny: besluit.deny, ask: besluit.ask, context: besluit.context };
+  const decision = decide({ tool_name: 'Bash', tool_input: { command }, ...as(agent) }, ctxBash);
+  return { deny: decision.deny, ask: decision.ask, context: decision.context };
 }
 
-const alles = (b: ReturnType<typeof bash>): string => [...b.deny, ...b.ask, ...b.context].join('\n');
-const keren = (tekst: string, deel: string): number => tekst.split(deel).length - 1;
+const all = (b: ReturnType<typeof bash>): string => [...b.deny, ...b.ask, ...b.context].join('\n');
+const times = (text: string, part: string): number => text.split(part).length - 1;
 
-const OVERNAME_COMMANDOS = [
+const TAKEOVER_COMMANDS = [
   'git cherry-pick abc1234',
   'git apply p.patch',
   'git merge feat/y',
@@ -156,21 +156,21 @@ const OVERNAME_COMMANDOS = [
 ];
 
 describe('rolhek-leerpunten/AC-9 the developer gets the take-over route with every refusal of cherry-pick, apply, format-patch and merge', () => {
-  test.each(OVERNAME_COMMANDOS)(
+  test.each(TAKEOVER_COMMANDS)(
     'rolhek-leerpunten/AC-9 developer: %s ends a refusal with the take-over text, once',
     (command) => {
-      const uitslag = bash(command, 'developer');
-      expect(uitslag.deny.length).toBeGreaterThan(0);
-      expect(uitslag.deny.some((reden) => reden.includes(OVERNAME_AANHANGSEL))).toBe(true);
-      expect(keren(uitslag.deny.join('\n'), OVERNAME)).toBe(1);
+      const result = bash(command, 'developer');
+      expect(result.deny.length).toBeGreaterThan(0);
+      expect(result.deny.some((reason) => reason.includes(TAKEOVER_APPENDIX))).toBe(true);
+      expect(times(result.deny.join('\n'), TAKEOVER)).toBe(1);
     },
   );
 
-  test.each(OVERNAME_COMMANDOS)(
+  test.each(TAKEOVER_COMMANDS)(
     'rolhek-leerpunten/AC-9 regression: the take-over text appears nowhere for tester, reviewer and main session: %s',
     (command) => {
       for (const agent of ['tester', 'reviewer', undefined]) {
-        expect(alles(bash(command, agent))).not.toContain('taking over from a commit works');
+        expect(all(bash(command, agent))).not.toContain('taking over from a commit works');
       }
     },
   );
@@ -183,26 +183,26 @@ describe('rolhek-leerpunten/AC-9 the developer gets the take-over route with eve
   });
 
   test('rolhek-leerpunten/AC-9 regression: git format-patch -1 abc1234 goes through for the developer', () => {
-    const uitslag = bash('git format-patch -1 abc1234', 'developer');
-    expect([uitslag.deny, uitslag.ask]).toStrictEqual([[], []]);
+    const result = bash('git format-patch -1 abc1234', 'developer');
+    expect([result.deny, result.ask]).toStrictEqual([[], []]);
   });
 
   test('rolhek-leerpunten/AC-9 regression: git checkout <sha> -- explicit paths goes through for the developer', () => {
-    const uitslag = bash('git checkout abc1234 -- src/a.ts test/a.test.ts', 'developer');
-    expect([uitslag.deny, uitslag.ask]).toStrictEqual([[], []]);
+    const result = bash('git checkout abc1234 -- src/a.ts test/a.test.ts', 'developer');
+    expect([result.deny, result.ask]).toStrictEqual([[], []]);
   });
 
   test('rolhek-leerpunten/AC-9 regression: counter row, an existing test stays refused with git checkout <sha> --', () => {
-    const uitslag = bash('git checkout abc1234 -- test/bestaand.test.ts', 'developer', true);
-    expect(uitslag.deny.join('\n')).toContain('is an existing test');
-    expect(uitslag.deny.join('\n')).not.toContain('taking over from a commit works');
+    const result = bash('git checkout abc1234 -- test/bestaand.test.ts', 'developer', true);
+    expect(result.deny.join('\n')).toContain('is an existing test');
+    expect(result.deny.join('\n')).not.toContain('taking over from a commit works');
   });
 
   test.each(['.claude/settings.json', 'lefthook.yml'])(
     'rolhek-leerpunten/AC-9 regression: git checkout <sha> -- %s (self-loading) stays refused',
-    (pad) => {
-      const uitslag = bash(`git checkout abc1234 -- ${pad}`, 'developer');
-      expect(uitslag.deny.length).toBeGreaterThan(0);
+    (path) => {
+      const result = bash(`git checkout abc1234 -- ${path}`, 'developer');
+      expect(result.deny.length).toBeGreaterThan(0);
     },
   );
 });

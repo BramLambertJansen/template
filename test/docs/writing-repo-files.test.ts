@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { SCHRIJVEN } from '../../rails/hooks/lib/padtabel.mjs';
+import { WRITING } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { draai } from '../scripts/app-padtabel-fixture';
+import { run } from '../scripts/app-padtabel-fixture';
 
 // Spec writing-repo-files: how the main session writes repo files, checked against what the role gate does with Edit.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -49,8 +49,8 @@ function edit(file: string, maintenance: boolean, change: { from: string; to: st
 
 /** The write level that `feiten.mjs pad` prints for a path. */
 function level(file: string): string {
-  const { stdout, stderr } = draai(ROOT, [process.execPath, 'scripts/kit/feiten.mjs', 'pad', file]);
-  return SCHRIJVEN.find((word) => stdout.startsWith(`${file}: schrijven ${word} `)) ?? `no level: ${stdout}${stderr}`;
+  const { stdout, stderr } = run(ROOT, [process.execPath, 'scripts/kit/feiten.mjs', 'pad', file]);
+  return WRITING.find((word) => stdout.startsWith(`${file}: schrijven ${word} `)) ?? `no level: ${stdout}${stderr}`;
 }
 
 const TOUCH = { from: '\n', to: '\n\n' };
@@ -79,13 +79,13 @@ describe('writing-repo-files: the item in CLAUDE.md', () => {
   ])('writing-repo-files/AC-2: the levels in the item are the ones where Edit asks, on %s', (file) => {
     if (!inTemplate(ROOT)) return;
 
-    const named = (text: string) => SCHRIJVEN.filter((word) => text.includes(`\`${word}\``));
+    const named = (text: string) => WRITING.filter((word) => text.includes(`\`${word}\``));
     const inside = named(excluded().split('outside the template')[0] ?? '');
     const anywhere = named(excluded());
     const printed = level(file);
 
     expect(anywhere, 'levels named in the item').not.toHaveLength(0);
-    expect(SCHRIJVEN).toContain(printed);
+    expect(WRITING).toContain(printed);
     expect(edit(file, true, TOUCH)).toStrictEqual({ asks: inside.some((word) => word === printed), refused: false });
     expect(edit(file, false, TOUCH)).toStrictEqual({ asks: anywhere.some((word) => word === printed), refused: false });
   });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { beoordeelMerge } from '../../scripts/kit/pr-merge.mjs';
-import { OUD, nieuw } from '../rails/padtabel-kit';
+import { judgeMerge } from '../../scripts/kit/pr-merge.mjs';
+import { OLD, fresh } from '../rails/padtabel-kit';
 
 // padtabel/AC-5: `pr:merge` reads the `gates.json` of main in the new form (a) and the old form of 30cc352 (b).
 // Fake API like test/scripts/pr-merge.test.ts.
@@ -13,11 +13,11 @@ const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
-const VEREIST = ['gate:fast', 'check-core'];
+const REQUIRED = ['gate:fast', 'check-core'];
 const GATES = `repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`;
-const b64 = (waarde: unknown) => Buffer.from(JSON.stringify(waarde)).toString('base64');
+const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64');
 
-type Wereld = Record<string, unknown>;
+type World = Record<string, unknown>;
 
 const check = (name: string, sha: string) => ({
   id: 1,
@@ -28,11 +28,11 @@ const check = (name: string, sha: string) => ({
   app: { id: ACTIONS },
 });
 
-function wereld(gates: unknown): Wereld {
+function world(gates: unknown): World {
   return {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [GATES]: { content: b64(gates) },
-    [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: { content: b64({ requiredChecks: VEREIST }) },
+    [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: { content: b64({ requiredChecks: REQUIRED }) },
     [`repos/${REPO}/pulls/7`]: {
       state: 'open',
       draft: false,
@@ -44,42 +44,42 @@ function wereld(gates: unknown): Wereld {
     // AC-14) are gone.
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
     [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],
-    [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((n) => check(n, HEAD)) },
+    [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: REQUIRED.map((n) => check(n, HEAD)) },
     [`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`]: { check_runs: [check('gate:fast', MAIN)] },
   };
 }
 
-function api(w: Wereld) {
+function api(w: World) {
   return (endpoint: string) => {
-    const sleutel = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
-    if (!(sleutel in w)) throw new Error(`unknown endpoint ${sleutel}`);
-    const antwoord = w[sleutel];
-    if (antwoord instanceof Error) throw antwoord;
-    return antwoord;
+    const key = endpoint.replace(/[?&]per_page=100&page=\d+$/, '');
+    if (!(key in w)) throw new Error(`unknown endpoint ${key}`);
+    const answer = w[key];
+    if (answer instanceof Error) throw answer;
+    return answer;
   };
 }
 
-const redenen = (w: Wereld) => beoordeelMerge(api(w), { repo: REPO, nummer: 7, head: HEAD }).redenen;
+const reasons = (w: World) => judgeMerge(api(w), { repo: REPO, number: 7, head: HEAD }).reasons;
 
-const VORMEN: [string, Record<string, unknown>][] = [
-  ['(a) new form', nieuw()],
-  ['(b) old form of 30cc352', OUD.ruw],
+const FORMS: [string, Record<string, unknown>][] = [
+  ['(a) new form', fresh()],
+  ['(b) old form of 30cc352', OLD.raw],
 ];
 
 // CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): the script reads the path table again. In the new form (a) a
 // valid PR still merges; in the old form (b) without `paden` the path table cannot be read and the script refuses.
 describe('padtabel/AC-5 pr:merge reads the mode from main in both forms', () => {
-  test('(a) new form: beoordeelMerge merges a valid PR (padtabel/AC-5)', () => {
-    expect(redenen(wereld(nieuw()))).toEqual([]);
+  test('(a) new form: judgeMerge merges a valid PR (padtabel/AC-5)', () => {
+    expect(reasons(world(fresh()))).toEqual([]);
   });
 
-  test('(b) old form of 30cc352: the path table cannot be read, beoordeelMerge does not merge (padtabel/AC-5)', () => {
-    expect(redenen(wereld(OUD.ruw))).toEqual([
+  test('(b) old form of 30cc352: the path table cannot be read, judgeMerge does not merge (padtabel/AC-5)', () => {
+    expect(reasons(world(OLD.raw))).toEqual([
       'the files of the PR or the path table on main cannot be read: the owner lands it',
     ]);
   });
 
-  test.each(VORMEN)('%s: without mode non-critical beoordeelMerge does not merge (padtabel/AC-5)', (_n, ruw) => {
-    expect(redenen(wereld({ ...ruw, merge: 'eigenaar' })).join('\n')).toMatch(/mode/);
+  test.each(FORMS)('%s: without mode non-critical judgeMerge does not merge (padtabel/AC-5)', (_n, raw) => {
+    expect(reasons(world({ ...raw, merge: 'eigenaar' })).join('\n')).toMatch(/mode/);
   });
 });

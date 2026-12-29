@@ -8,17 +8,17 @@
 
 /** @typedef {{ key: string, message: string }} Violation */
 
-const REGELBOEK = 'docs/framework.md';
-const DEFINITIE = '- **R-ARCH-10**';
+const RULEBOOK = 'docs/framework.md';
+const DEFINITION = '- **R-ARCH-10**';
 
 /** The layers the check covers; `modules`: also single `.ts` files directly in the layer. */
-export const LAGEN = [
-  { laag: 'src/core/api', modules: true },
-  { laag: 'src/core/web', modules: false },
-  { laag: 'src/core/shared', modules: true },
-  { laag: 'src/web', modules: false },
-  { laag: 'src/api', modules: true },
-  { laag: 'src/shared', modules: true },
+export const LAYERS = [
+  { layer: 'src/core/api', modules: true },
+  { layer: 'src/core/web', modules: false },
+  { layer: 'src/core/shared', modules: true },
+  { layer: 'src/web', modules: false },
+  { layer: 'src/api', modules: true },
+  { layer: 'src/shared', modules: true },
 ];
 
 const TEST = /\.test(?:-d)?\.tsx?$/;
@@ -26,86 +26,86 @@ const TEST = /\.test(?:-d)?\.tsx?$/;
 /**
  * The names per layer from the rule R-ARCH-10: after `` `<laag>/` `` a comma list up to the next `;`; an explanation in
  * brackets after a name is dropped. No definition found: null.
- * @param {string} tekst @returns {Map<string, Set<string>> | null}
+ * @param {string} text @returns {Map<string, Set<string>> | null}
  */
-export function lijstUitRegelboek(tekst) {
-  const regel = tekst.split('\n').find((r) => r.startsWith(DEFINITIE));
-  if (regel === undefined) return null;
+export function listFromRulebook(text) {
+  const line = text.split('\n').find((r) => r.startsWith(DEFINITION));
+  if (line === undefined) return null;
   /** @type {Map<string, Set<string>>} */
-  const lijst = new Map();
-  for (const { laag } of LAGEN) {
-    const begin = regel.indexOf(`\`${laag}/\``);
+  const list = new Map();
+  for (const { layer } of LAYERS) {
+    const begin = line.indexOf(`\`${layer}/\``);
     if (begin < 0) continue;
-    const rest = regel.slice(begin + laag.length + 3);
-    const deel = rest.split(';')[0] ?? '';
-    const namen = deel
+    const rest = line.slice(begin + layer.length + 3);
+    const part = rest.split(';')[0] ?? '';
+    const names = part
       .replace(/\([^)]*\)/g, '')
       .split(',')
-      .map((naam) => naam.trim())
+      .map((name) => name.trim())
       .filter(Boolean);
-    lijst.set(laag, new Set(namen));
+    list.set(layer, new Set(names));
   }
-  return lijst;
+  return list;
 }
 
 /**
  * The names at the first level of a layer in the tracked files.
- * @param {readonly string[]} files @param {{ laag: string, modules: boolean }} laag @returns {Set<string>}
+ * @param {readonly string[]} files @param {{ layer: string, modules: boolean }} layer @returns {Set<string>}
  */
-export function namenOpSchijf(files, { laag, modules }) {
+export function namesOnDisk(files, { layer, modules }) {
   /** @type {Set<string>} */
-  const namen = new Set();
+  const names = new Set();
   for (const file of files) {
-    if (!file.startsWith(`${laag}/`)) continue;
-    const rest = file.slice(laag.length + 1);
+    if (!file.startsWith(`${layer}/`)) continue;
+    const rest = file.slice(layer.length + 1);
     const slash = rest.indexOf('/');
-    if (slash > 0) namen.add(rest.slice(0, slash));
-    else if (modules && rest.endsWith('.ts') && !TEST.test(rest)) namen.add(rest.slice(0, -'.ts'.length));
+    if (slash > 0) names.add(rest.slice(0, slash));
+    else if (modules && rest.endsWith('.ts') && !TEST.test(rest)) names.add(rest.slice(0, -'.ts'.length));
   }
-  return namen;
+  return names;
 }
 
 /**
  * @param {readonly string[]} files @param {(file: string) => string} read @param {boolean} inTemplate
  * @returns {Violation[]}
  */
-export function mapindelingViolations(files, read, inTemplate) {
-  if (!inTemplate || !files.includes(REGELBOEK)) return [];
-  const lijst = lijstUitRegelboek(read(REGELBOEK));
-  if (lijst === null) {
+export function dirLayoutViolations(files, read, inTemplate) {
+  if (!inTemplate || !files.includes(RULEBOOK)) return [];
+  const list = listFromRulebook(read(RULEBOOK));
+  if (list === null) {
     return [
       {
         key: 'docs:mapindeling:regel',
-        message: `${REGELBOEK}: R-ARCH-10 is missing; the directory layout cannot be checked`,
+        message: `${RULEBOOK}: R-ARCH-10 is missing; the directory layout cannot be checked`,
       },
     ];
   }
   /** @type {Violation[]} */
-  const fouten = [];
-  for (const laag of LAGEN) {
-    const genoemd = lijst.get(laag.laag);
-    if (genoemd === undefined) {
-      fouten.push({
-        key: `docs:mapindeling:${laag.laag}`,
-        message: `${REGELBOEK}: R-ARCH-10 does not name \`${laag.laag}/\` as a layer of its own with a list`,
+  const errors = [];
+  for (const layer of LAYERS) {
+    const named = list.get(layer.layer);
+    if (named === undefined) {
+      errors.push({
+        key: `docs:mapindeling:${layer.layer}`,
+        message: `${RULEBOOK}: R-ARCH-10 does not name \`${layer.layer}/\` as a layer of its own with a list`,
       });
       continue;
     }
-    const opSchijf = namenOpSchijf(files, laag);
-    for (const naam of [...opSchijf].sort()) {
-      if (!genoemd.has(naam))
-        fouten.push({
-          key: `docs:mapindeling:${laag.laag}:${naam}`,
-          message: `${laag.laag}/${naam} is not in R-ARCH-10 (${REGELBOEK}); name it there or move it (R-ARCH-08)`,
+    const onDisk = namesOnDisk(files, layer);
+    for (const name of [...onDisk].sort()) {
+      if (!named.has(name))
+        errors.push({
+          key: `docs:mapindeling:${layer.layer}:${name}`,
+          message: `${layer.layer}/${name} is not in R-ARCH-10 (${RULEBOOK}); name it there or move it (R-ARCH-08)`,
         });
     }
-    for (const naam of [...genoemd].sort()) {
-      if (!opSchijf.has(naam))
-        fouten.push({
-          key: `docs:mapindeling:${laag.laag}:${naam}`,
-          message: `R-ARCH-10 (${REGELBOEK}) names ${laag.laag}/${naam}, but it does not exist; remove it from the list`,
+    for (const name of [...named].sort()) {
+      if (!onDisk.has(name))
+        errors.push({
+          key: `docs:mapindeling:${layer.layer}:${name}`,
+          message: `R-ARCH-10 (${RULEBOOK}) names ${layer.layer}/${name}, but it does not exist; remove it from the list`,
         });
     }
   }
-  return fouten;
+  return errors;
 }

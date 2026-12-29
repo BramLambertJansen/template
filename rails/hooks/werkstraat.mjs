@@ -7,16 +7,16 @@
 // cloud-toolchain-zelfherstel/AC-13).
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { bestand } from './lib/meting.mjs';
+import { metricsFile } from './lib/meting.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
 import { branchFrom, PACKAGE_DIR, readHeadPackage } from './lib/signal-answers.mjs';
 import { gitText, trustedBase } from './lib/authority-context.mjs';
 import { verdictsDir, writeVerdict } from './lib/review-verdict.mjs';
 import { worktreeChanges } from './lib/worktree-changes.mjs';
-import { rolhekContext } from './lib/rolhek-context.mjs';
+import { roleGateContext } from './lib/rolhek-context.mjs';
 import { createRun } from './lib/run.mjs';
 import { completeHistory } from './lib/git-history.mjs';
-import { toolchainHerstel } from './lib/toolchain-herstel.mjs';
+import { toolchainRepair } from './lib/toolchain-herstel.mjs';
 import { changedFiles, postEdit, sessionStart, stop, subagentStop } from './lib/werkstraat.mjs';
 
 const event = process.argv[2] ?? '';
@@ -48,7 +48,7 @@ function reviewPackage(root) {
  */
 function record(payload, line) {
   try {
-    const file = bestand(payload, process.env);
+    const file = metricsFile(payload, process.env);
     if (file === null) return;
     mkdirSync(path.dirname(file), { recursive: true });
     appendFileSync(file, `${JSON.stringify(line)}\n`);
@@ -101,12 +101,12 @@ function makeDeps(root, payload) {
         return null;
       }
     },
-    onthoud: (/** @type {string} */ sleutel) => onthoud(run, root, sleutel),
+    remember: (/** @type {string} */ key) => remember(run, root, key),
     // Spec cloud-netwerkvorm/AC-10: the Cloud line of session-start reads `CLAUDE_CODE_REMOTE` from this environment.
     env: process.env,
     // Spec rolhek-leerpunten/AC-7: only session-start reads this, so only on use.
-    get netwerkvormen() {
-      return netwerkvormen(root);
+    get networkForms() {
+      return networkForms(root);
     },
     // Spec rolhek-weigerroute ("Ontwerp" point 4): only the tester stop reads this, so only on use.
     root,
@@ -123,7 +123,7 @@ function makeDeps(root, payload) {
  */
 function testpaden(root) {
   try {
-    return rolhekContext(root, root).config.testpaden;
+    return roleGateContext(root, root).config.testpaden;
   } catch {
     return undefined;
   }
@@ -134,10 +134,10 @@ function testpaden(root) {
  * reading the anchor fails, no comparison and no notice.
  * @param {string} root
  */
-function netwerkvormen(root) {
+function networkForms(root) {
   try {
-    const ctx = rolhekContext(root, root);
-    return { anker: ctx.netwerkvormen, lokaal: ctx.lokaleNetwerkvormen };
+    const ctx = roleGateContext(root, root);
+    return { anchor: ctx.networkForms, local: ctx.localNetworkForms };
   } catch {
     return undefined;
   }
@@ -148,17 +148,17 @@ function netwerkvormen(root) {
  * Fail-open: if it fails, the key counts as new.
  * @param {(command: string, args: readonly string[]) => { code: number, output: string }} run
  * @param {string} root
- * @param {string} sleutel
+ * @param {string} key
  */
-function onthoud(run, root, sleutel) {
+function remember(run, root, key) {
   try {
     const common = run('git', ['rev-parse', '--git-common-dir']);
     if (common.code !== 0) return true;
     const map = path.resolve(root, common.output.trim(), 'werkstraat');
-    const bestand = path.join(map, sleutel.replace(/[^\w-]/g, '_'));
+    const file = path.join(map, key.replace(/[^\w-]/g, '_'));
     mkdirSync(map, { recursive: true });
     // 'wx': create and check in one step (no race between existing and writing).
-    writeFileSync(bestand, '', { flag: 'wx' });
+    writeFileSync(file, '', { flag: 'wx' });
     return true;
   } catch (error) {
     return !(error instanceof Error && 'code' in error && error.code === 'EEXIST');
@@ -192,29 +192,29 @@ function handle(payload) {
 }
 
 /** SessionStart `toolchain-herstel`: async; a toolchain line and a history line at most, every error too, with exit 0. */
-async function toolchainHerstelEntry() {
+async function toolchainRepairEntry() {
   // Outside the cloud never any output, not even with a broken payload (spec cloud-toolchain-zelfherstel/AC-1).
   if (process.env['CLAUDE_CODE_REMOTE'] !== 'true') process.exit(0);
-  let tekst;
+  let text;
   let history = '';
   try {
     const payload = readPayload();
     const root = projectRoot(payloadCwd(payload), process.cwd());
     const deps = { root, env: process.env };
     // Also after a failed toolchain part (spec cloud-toolchain-zelfherstel/AC-14).
-    const toolchain = await toolchainHerstel(payload, deps).finally(() => {
+    const toolchain = await toolchainRepair(payload, deps).finally(() => {
       history = completeHistory(payload, deps);
     });
-    tekst = toolchain.stdout ?? '';
+    text = toolchain.stdout ?? '';
   } catch (error) {
-    const melding = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim();
-    tekst = `✗ toolchain-herstel failed: ${melding} (report this; the session starts as usual)\n`;
+    const message = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim();
+    text = `✗ toolchain-herstel failed: ${message} (report this; the session starts as usual)\n`;
   }
-  await new Promise((klaar) => process.stdout.write(tekst + history, klaar));
+  await new Promise((done) => process.stdout.write(text + history, done));
   process.exit(0);
 }
 
-if (event === 'toolchain-herstel') await toolchainHerstelEntry();
+if (event === 'toolchain-herstel') await toolchainRepairEntry();
 
 try {
   const result = handle(readPayload());

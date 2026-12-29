@@ -5,31 +5,31 @@ import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
-import * as geheugen from '../../scripts/kit/geheugen.mjs';
+import * as memory from '../../scripts/kit/geheugen.mjs';
 import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
 const root = path.join(import.meta.dirname, '../..');
 
-function workers(opties: { beperkt: boolean; cpus: number }): number {
+function workers(options: { limited: boolean; cpus: number }): number {
   // First an assertion: so the test fails on the base, where the export is still missing, not on loading
   // (leerlus-bewijs AC-3).
-  expect(geheugen).toHaveProperty('vitestWorkers');
-  return geheugen.vitestWorkers(opties);
+  expect(memory).toHaveProperty('vitestWorkers');
+  return memory.vitestWorkers(options);
 }
 
 test.each([
-  { beperkt: true, cpus: 8, verwacht: 2 },
-  { beperkt: true, cpus: 1, verwacht: 1 },
-  { beperkt: false, cpus: 8, verwacht: 4 },
-  { beperkt: false, cpus: 2, verwacht: 2 },
-])('vitestWorkers beperkt=$beperkt cpus=$cpus gives $verwacht', ({ beperkt, cpus, verwacht }) => {
-  expect(workers({ beperkt, cpus })).toBe(verwacht);
+  { limited: true, cpus: 8, expected: 2 },
+  { limited: true, cpus: 1, expected: 1 },
+  { limited: false, cpus: 8, expected: 4 },
+  { limited: false, cpus: 2, expected: 2 },
+])('vitestWorkers beperkt=$limited cpus=$cpus gives $expected', ({ limited, cpus, expected }) => {
+  expect(workers({ limited, cpus })).toBe(expected);
 });
 
-test.each([{ beperkt: true }, { beperkt: false }])(
-  "vitestWorkers beperkt=$beperkt with 0 cpu's gives at least 1 (lower bound)",
-  ({ beperkt }) => {
-    expect(workers({ beperkt, cpus: 0 })).toBe(1);
+test.each([{ limited: true }, { limited: false }])(
+  "vitestWorkers beperkt=$limited with 0 cpu's gives at least 1 (lower bound)",
+  ({ limited }) => {
+    expect(workers({ limited, cpus: 0 })).toBe(1);
   },
 );
 

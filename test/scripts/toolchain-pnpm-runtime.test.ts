@@ -2,7 +2,7 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
-import { PNPM_TIMEOUT_MS, toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
+import { PNPM_TIMEOUT_MS, toolchainProblemIn } from '../../scripts/kit/toolchain.mjs';
 
 // claude-sandbox-werkstraat/AC-2 (fixture part): the synchronous preflight checks the found CLI and the exact pin.
 // Only the external pnpm CLI is a fixture; no API/database or private helper is replaced.
@@ -35,7 +35,7 @@ function cli(root: string, body: string) {
 }
 
 function expectDiagnosis(root: string, versions: string[]) {
-  const result = toolchainProbleemIn(root);
+  const result = toolchainProblemIn(root);
   expect(result).not.toBeNull();
   expect(result).toMatch(/^✗ toolchain missing:/);
   expect(result).not.toContain('\n');
@@ -48,7 +48,7 @@ function expectDiagnosis(root: string, versions: string[]) {
 test.each(['11.28.2', '12.3.4'])('exact CLI %s with the same packageManager pin: passes', (version) => {
   const root = fixture(`pnpm@${version}`);
   cli(root, `printf '%s\\n' '${version}'`);
-  expect(toolchainProbleemIn(root)).toBeNull();
+  expect(toolchainProblemIn(root)).toBeNull();
 });
 
 test('wrong CLI with exit 0: diagnosis names expected and found', () => {
@@ -99,7 +99,7 @@ test('pnpm slower than the limit: own timeout diagnosis with expected version, n
   const root = fixture();
   // Absolute path: in the fixture PATH holds only the fake pnpm.
   cli(root, 'exec /bin/sleep 3');
-  const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 1000 });
+  const result = toolchainProblemIn(root, { pnpmTimeoutMs: 1000 });
   expect(result).not.toBeNull();
   expect(result).toMatch(/^✗ toolchain missing:/);
   expect(result).not.toContain('\n');
@@ -116,12 +116,12 @@ test('pnpm slower than the limit: own timeout diagnosis with expected version, n
 test('pnpm that needs 6 s and then prints the right version: passes with the default limit (failed after 5 s)', () => {
   const root = fixture();
   cli(root, "/bin/sleep 6 || exit 1\nprintf '%s\\n' '11.28.2'");
-  expect(toolchainProbleemIn(root)).toBeNull();
+  expect(toolchainProblemIn(root)).toBeNull();
 }, 30_000);
 
 test('CLI is missing with a short limit: still "is missing or does not start", no timeout message', () => {
   const root = fixture();
-  const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 1000 });
+  const result = toolchainProblemIn(root, { pnpmTimeoutMs: 1000 });
   expect(result).not.toBeNull();
   expect(result).toContain('is missing or does not start');
   expect(result).toContain('11.28.2');
@@ -132,7 +132,7 @@ test('CLI fails directly with exit 7 and a short limit: no timeout message', () 
   const root = fixture();
   cli(root, 'exit 7');
   // Generous limit: the test is about the exit code, not the limit, and may not itself time out under a full suite.
-  const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 10_000 });
+  const result = toolchainProblemIn(root, { pnpmTimeoutMs: 10_000 });
   expect(result).toContain('is missing or does not start');
   expect(result).not.toContain('does not respond within');
 });

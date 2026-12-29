@@ -76,12 +76,12 @@ afterEach(() => {
 // Full with a running stack and --machine otherwise pass everywhere, so that only the Claude check decides the exit
 // code.
 const MODI = [
-  { modus: 'full', args: [], stack: true },
-  { modus: '--machine', args: ['--machine'], stack: false },
+  { mode: 'full', args: [], stack: true },
+  { mode: '--machine', args: ['--machine'], stack: false },
 ];
 
 describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
-  test.each(MODI)('rolhek-dicht/AC-3: $modus fails at 2.1.294 with the too-old message', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $mode fails at 2.1.294 with the too-old message', ({ args, stack }) => {
     const result = run(args, { stack, claude: '2.1.294 (Claude Code)' });
     const i = result.lines.indexOf('✗ Claude Code 2.1.294 is too old: the minimum is 2.1.314');
 
@@ -91,11 +91,11 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     expect(result.calls).toContain('claude');
   });
 
-  test.each(MODI.flatMap((modus) => ['2.1.40', '2.1.295', '2.1.313'].map((versie) => ({ ...modus, versie }))))(
-    'rolhek-dicht/AC-3: $modus refuses $versie, below the minimum',
-    ({ args, stack, versie }) => {
-      const result = run(args, { stack, claude: `${versie} (Claude Code)` });
-      const i = result.lines.indexOf(`✗ Claude Code ${versie} is too old: the minimum is 2.1.314`);
+  test.each(MODI.flatMap((mode) => ['2.1.40', '2.1.295', '2.1.313'].map((version) => ({ ...mode, version }))))(
+    'rolhek-dicht/AC-3: $mode refuses $version, below the minimum',
+    ({ args, stack, version }) => {
+      const result = run(args, { stack, claude: `${version} (Claude Code)` });
+      const i = result.lines.indexOf(`✗ Claude Code ${version} is too old: the minimum is 2.1.314`);
 
       expect(i, result.stdout).toBeGreaterThanOrEqual(0);
       expect(result.lines[i + 1]).toBe('  → update Claude Code');
@@ -103,7 +103,7 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     },
   );
 
-  test.each(MODI)('rolhek-dicht/AC-3: $modus fails on unreadable output', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $mode fails on unreadable output', ({ args, stack }) => {
     const result = run(args, { stack, claude: 'banana' });
     const i = result.lines.indexOf('✗ Claude Code version unreadable: the minimum is 2.1.314');
 
@@ -112,22 +112,22 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
     expect(result.status).toBe(1);
   });
 
-  test.each(MODI.flatMap((modus) => ['2.1.314', '2.1.317', '2.1.1000'].map((versie) => ({ ...modus, versie }))))(
-    'rolhek-dicht/AC-3: $modus passes at $versie with a ✓ line',
-    ({ args, stack, versie }) => {
-      const result = run(args, { stack, claude: `${versie} (Claude Code)` });
+  test.each(MODI.flatMap((mode) => ['2.1.314', '2.1.317', '2.1.1000'].map((version) => ({ ...mode, version }))))(
+    'rolhek-dicht/AC-3: $mode passes at $version with a ✓ line',
+    ({ args, stack, version }) => {
+      const result = run(args, { stack, claude: `${version} (Claude Code)` });
 
-      expect(result.lines, result.stdout).toContain(`✓ Claude Code ${versie}`);
-      expect(result.lines.filter((regel) => regel.startsWith('✗'))).toStrictEqual([]);
+      expect(result.lines, result.stdout).toContain(`✓ Claude Code ${version}`);
+      expect(result.lines.filter((line) => line.startsWith('✗'))).toStrictEqual([]);
       expect(result.status).toBe(0);
     },
   );
 
-  test.each(MODI)('rolhek-dicht/AC-3: $modus without claude on the path skips the check', ({ args, stack }) => {
+  test.each(MODI)('rolhek-dicht/AC-3: $mode without claude on the path skips the check', ({ args, stack }) => {
     const result = run(args, { stack, claude: null });
 
     expect(result.lines, result.stdout).toContain('· Claude Code not found: version check skipped');
-    expect(result.lines.filter((regel) => regel.startsWith('✗') && regel.includes('Claude'))).toStrictEqual([]);
+    expect(result.lines.filter((line) => line.startsWith('✗') && line.includes('Claude'))).toStrictEqual([]);
     expect(result.status).toBe(0);
   });
 
@@ -140,12 +140,12 @@ describe('rolhek-dicht/AC-3: doctor checks the Claude Code version', () => {
   });
 
   // Loaded dynamically: that way the process tests above do not depend on the JS module.
-  test('rolhek-dicht/AC-3: the minimum version in doctor.sh equals MIN_CLAUDE_VERSIE', async () => {
-    const { MIN_CLAUDE_VERSIE } = await import('../../rails/hooks/lib/claude-versie.mjs');
+  test('rolhek-dicht/AC-3: the minimum version in doctor.sh equals MIN_CLAUDE_VERSION', async () => {
+    const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-versie.mjs');
     const doctor = readFileSync(path.join(ROOT, 'scripts/doctor.sh'), 'utf8');
 
-    expect(MIN_CLAUDE_VERSIE).toBe('2.1.314');
+    expect(MIN_CLAUDE_VERSION).toBe('2.1.314');
     // A whole line: a mention in a comment or a message is not the limit the script compares with.
-    expect(doctor.split('\n')).toContain(`min_claude=${MIN_CLAUDE_VERSIE}`);
+    expect(doctor.split('\n')).toContain(`min_claude=${MIN_CLAUDE_VERSION}`);
   });
 });

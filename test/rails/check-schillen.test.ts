@@ -2,15 +2,15 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { receptFouten, schillenFouten } from '../../scripts/kit/check-schillen.mjs';
+import { recipeErrors, shellsErrors } from '../../scripts/kit/check-schillen.mjs';
 
-// Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (schillenFouten) and the
-// test of the recipe "Een tweede schil" in docs/gouden-pad.md (receptFouten). The fixture repos are in a temporary
+// Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (shellsErrors) and the
+// test of the recipe "Een tweede schil" in docs/gouden-pad.md (recipeErrors). The fixture repos are in a temporary
 // directory under TMPDIR (test/setup/tmp-root.ts cleans up), as .tsx text, so that no fixtures end up in typecheck,
 // lint or depcruise.
 
 const repo = path.join(import.meta.dirname, '../..');
-const VERWIJZING = 'Een tweede schil';
+const REFERENCE = 'Een tweede schil';
 
 function emptyRoot(): string {
   return mkdtempSync(path.join(tmpdir(), 'check-schillen-'));
@@ -22,9 +22,9 @@ function put(root: string, rel: string, text: string): void {
   writeFileSync(file, text);
 }
 
-// --- Fixtures for schillenFouten -------------------------------------------------------------------------------------
+// --- Fixtures for shellsErrors -------------------------------------------------------------------------------------
 const frameImport = "import { ShellFrame } from '#core/web/ui/shell-frame.tsx';\n";
-const schilSource = (name: string) =>
+const shellSource = (name: string) =>
   `${frameImport}export function ${name}({ children }) {\n  return <ShellFrame header={null} nav={null}>{children}</ShellFrame>;\n}\n`;
 const suiteSource = (name: string, file: string) =>
   `import { shellContract } from '#core/web/ui/testing.tsx';\nimport { ${name} } from './${file}';\nshellContract(${name}, { props: {} });\n`;
@@ -33,51 +33,51 @@ const routeSource = (id: string, component: string, from: string) =>
 const layoutWith = (component: string, body: string) =>
   `import { Outlet } from '@tanstack/react-router';\nexport function ${component}() {\n  return ${body};\n}\n`;
 
-function meldingenVoor(errors: readonly string[], ...bestanden: string[]): string[] {
-  return errors.filter((fout) => bestanden.some((bestand) => fout.includes(bestand)));
+function messagesFor(errors: readonly string[], ...files: string[]): string[] {
+  return errors.filter((error) => files.some((file) => error.includes(file)));
 }
 
 describe('schillen/AC-11: a shell without a contract test', () => {
   test('schillen/AC-11: ShellFrame in src/web/ui/ without a test file with shellContract fails with file and reference', () => {
     const root = emptyRoot();
-    put(root, 'src/web/ui/mijn-schil.tsx', schilSource('MijnSchil'));
+    put(root, 'src/web/ui/mijn-schil.tsx', shellSource('MijnSchil'));
 
-    const errors = schillenFouten(root);
+    const errors = shellsErrors(root);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('src/web/ui/mijn-schil.tsx');
-    expect(errors[0]).toContain(VERWIJZING);
+    expect(errors[0]).toContain(REFERENCE);
   });
 
   test('schillen/AC-11: a suite on another shell does not count for this shell', () => {
     const root = emptyRoot();
-    put(root, 'src/web/ui/mijn-schil.tsx', schilSource('MijnSchil'));
-    put(root, 'src/web/ui/andere-schil.tsx', schilSource('AndereSchil'));
+    put(root, 'src/web/ui/mijn-schil.tsx', shellSource('MijnSchil'));
+    put(root, 'src/web/ui/andere-schil.tsx', shellSource('AndereSchil'));
     put(root, 'src/web/ui/mijn-schil.test.tsx', suiteSource('AndereSchil', 'andere-schil.tsx'));
 
-    const errors = schillenFouten(root);
+    const errors = shellsErrors(root);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('src/web/ui/mijn-schil.tsx');
-    expect(errors[0]).toContain(VERWIJZING);
+    expect(errors[0]).toContain(REFERENCE);
   });
 
   test('schillen/AC-11: the same shell in src/core/web/ui/ without a suite fails too', () => {
     const root = emptyRoot();
-    put(root, 'src/core/web/ui/kern-schil.tsx', schilSource('KernSchil'));
+    put(root, 'src/core/web/ui/kern-schil.tsx', shellSource('KernSchil'));
 
-    const errors = schillenFouten(root);
+    const errors = shellsErrors(root);
 
-    expect(meldingenVoor(errors, 'src/core/web/ui/kern-schil.tsx')).toHaveLength(1);
-    expect(errors.join('\n')).toContain(VERWIJZING);
+    expect(messagesFor(errors, 'src/core/web/ui/kern-schil.tsx')).toHaveLength(1);
+    expect(errors.join('\n')).toContain(REFERENCE);
   });
 
   test('schillen/AC-11: a shell with a suite that runs shellContract on it gives []', () => {
     const root = emptyRoot();
-    put(root, 'src/web/ui/mijn-schil.tsx', schilSource('MijnSchil'));
+    put(root, 'src/web/ui/mijn-schil.tsx', shellSource('MijnSchil'));
     put(root, 'src/web/ui/mijn-schil.test.tsx', suiteSource('MijnSchil', 'mijn-schil.tsx'));
 
-    expect(schillenFouten(root)).toStrictEqual([]);
+    expect(shellsErrors(root)).toStrictEqual([]);
   });
 });
 
@@ -91,11 +91,11 @@ describe('schillen/AC-11: a layout route without a registered shell', () => {
     );
     put(root, 'src/web/features/layout/portaal-layout.tsx', layoutWith('PortaalLayout', '<main><Outlet /></main>'));
 
-    const errors = schillenFouten(root);
+    const errors = shellsErrors(root);
 
     expect(errors).toHaveLength(1);
-    expect(meldingenVoor(errors, 'portaal-layout.tsx', '_portaal.tsx')).toHaveLength(1);
-    expect(errors[0]).toContain(VERWIJZING);
+    expect(messagesFor(errors, 'portaal-layout.tsx', '_portaal.tsx')).toHaveLength(1);
+    expect(errors[0]).toContain(REFERENCE);
   });
 
   test('schillen/AC-11: a layout route with a relative import of a layout with a raw main fails too', () => {
@@ -107,7 +107,7 @@ describe('schillen/AC-11: a layout route without a registered shell', () => {
     );
     put(root, 'src/web/features/layout/portaal-layout.tsx', layoutWith('PortaalLayout', '<main><Outlet /></main>'));
 
-    expect(meldingenVoor(schillenFouten(root), 'portaal-layout.tsx', '_portaal.tsx')).toHaveLength(1);
+    expect(messagesFor(shellsErrors(root), 'portaal-layout.tsx', '_portaal.tsx')).toHaveLength(1);
   });
 
   test('schillen/AC-11: the existing shape gives []: _app with SidebarShell and child routes under /_app', () => {
@@ -133,11 +133,11 @@ describe('schillen/AC-11: a layout route without a registered shell', () => {
     );
     put(root, 'src/web/features/layout/stap-layout.tsx', layoutWith('StapLayout', '<main><Outlet /></main>'));
 
-    expect(schillenFouten(root)).toStrictEqual([]);
+    expect(shellsErrors(root)).toStrictEqual([]);
   });
 
   test('schillen/AC-11: TopbarShell and AppShell count as a registered shell', () => {
-    for (const schil of ['TopbarShell', 'AppShell']) {
+    for (const shell of ['TopbarShell', 'AppShell']) {
       const root = emptyRoot();
       put(
         root,
@@ -147,16 +147,16 @@ describe('schillen/AC-11: a layout route without a registered shell', () => {
       put(
         root,
         'src/web/features/layout/portaal-layout.tsx',
-        layoutWith('PortaalLayout', `<${schil} nav={[]} userName="x" menuItems={[]}><Outlet /></${schil}>`),
+        layoutWith('PortaalLayout', `<${shell} nav={[]} userName="x" menuItems={[]}><Outlet /></${shell}>`),
       );
 
-      expect(schillenFouten(root), schil).toStrictEqual([]);
+      expect(shellsErrors(root), shell).toStrictEqual([]);
     }
   });
 
   test('schillen/AC-11: an own shell with a suite in a layout route gives []', () => {
     const root = emptyRoot();
-    put(root, 'src/web/ui/mijn-schil.tsx', schilSource('MijnSchil'));
+    put(root, 'src/web/ui/mijn-schil.tsx', shellSource('MijnSchil'));
     put(root, 'src/web/ui/mijn-schil.test.tsx', suiteSource('MijnSchil', 'mijn-schil.tsx'));
     put(
       root,
@@ -169,12 +169,12 @@ describe('schillen/AC-11: a layout route without a registered shell', () => {
       layoutWith('PortaalLayout', '<MijnSchil><Outlet /></MijnSchil>'),
     );
 
-    expect(schillenFouten(root)).toStrictEqual([]);
+    expect(shellsErrors(root)).toStrictEqual([]);
   });
 
   test('schillen/AC-11: an own shell without a suite is no registered shell for the layout route', () => {
     const root = emptyRoot();
-    put(root, 'src/web/ui/mijn-schil.tsx', schilSource('MijnSchil'));
+    put(root, 'src/web/ui/mijn-schil.tsx', shellSource('MijnSchil'));
     put(
       root,
       'src/web/routes/_portaal.tsx',
@@ -186,41 +186,41 @@ describe('schillen/AC-11: a layout route without a registered shell', () => {
       layoutWith('PortaalLayout', '<MijnSchil><Outlet /></MijnSchil>'),
     );
 
-    const errors = schillenFouten(root);
+    const errors = shellsErrors(root);
 
-    expect(meldingenVoor(errors, 'src/web/ui/mijn-schil.tsx')).toHaveLength(1);
-    expect(meldingenVoor(errors, 'portaal-layout.tsx', '_portaal.tsx')).toHaveLength(1);
+    expect(messagesFor(errors, 'src/web/ui/mijn-schil.tsx')).toHaveLength(1);
+    expect(messagesFor(errors, 'portaal-layout.tsx', '_portaal.tsx')).toHaveLength(1);
   });
 
   test('schillen/AC-11: the real repo gives []', () => {
-    expect(schillenFouten(repo)).toStrictEqual([]);
+    expect(shellsErrors(repo)).toStrictEqual([]);
   });
 });
 
 describe('schillen/AC-14: ShellFrame outside the shell directories', () => {
   test('schillen/AC-14: <ShellFrame in a feature fails with that path and the reference', () => {
     const root = emptyRoot();
-    put(root, 'src/web/features/x/scherm.tsx', schilSource('Scherm'));
+    put(root, 'src/web/features/x/scherm.tsx', shellSource('Scherm'));
 
-    const errors = schillenFouten(root);
+    const errors = shellsErrors(root);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('src/web/features/x/scherm.tsx');
-    expect(errors[0]).toContain(VERWIJZING);
+    expect(errors[0]).toContain(REFERENCE);
   });
 
   test('schillen/AC-14: the same in a test file does not fail', () => {
     const root = emptyRoot();
-    put(root, 'src/web/features/x/scherm.test.tsx', schilSource('Scherm'));
+    put(root, 'src/web/features/x/scherm.test.tsx', shellSource('Scherm'));
 
-    expect(schillenFouten(root)).toStrictEqual([]);
+    expect(shellsErrors(root)).toStrictEqual([]);
   });
 });
 
-// --- Fixtures for receptFouten ---------------------------------------------------------------------------------------
-const GOUDEN_PAD = 'docs/gouden-pad.md';
+// --- Fixtures for recipeErrors ---------------------------------------------------------------------------------------
+const GOLDEN_PATH = 'docs/gouden-pad.md';
 const SKILL = '.claude/skills/new-screen/SKILL.md';
-const VEREIST = [
+const REQUIRED = [
   'ShellFrame',
   'shellContract',
   'src/shared/permissions.ts',
@@ -228,80 +228,80 @@ const VEREIST = [
   'e2e/shell.spec.ts',
   'src/web/features/layout/twee-schillen.test.tsx',
 ] as const;
-const BESTANDEN = [
+const FILES = [
   'src/shared/permissions.ts',
   'src/web/lib/nav.ts',
   'e2e/shell.spec.ts',
   'src/web/features/layout/twee-schillen.test.tsx',
 ];
-const goedeSkill = 'A new layout route: follow `docs/gouden-pad.md`, section "Een tweede schil".\n';
+const goodSkill = 'A new layout route: follow `docs/gouden-pad.md`, section "Een tweede schil".\n';
 
-interface ReceptOptions {
-  readonly weg?: string;
+interface RecipeOptions {
+  readonly gone?: string;
   readonly extra?: string;
   readonly skill?: string;
-  readonly zonderSectie?: boolean;
+  readonly withoutSection?: boolean;
 }
 
 // A root with all files from the recipe and a section that names the required references (each in backticks).
-function receptRoot({ weg, extra, skill = goedeSkill, zonderSectie = false }: ReceptOptions = {}): string {
+function recipeRoot({ gone, extra, skill = goodSkill, withoutSection = false }: RecipeOptions = {}): string {
   const root = emptyRoot();
-  for (const file of BESTANDEN) put(root, file, '// fixture\n');
-  const regels = VEREIST.filter((ref) => ref !== weg).map((ref) => `- \`${ref}\``);
-  regels.push('- A route: `src/web/routes/_<naam>.tsx`, with line `docs/gouden-pad.md:3`.');
-  if (extra !== undefined) regels.push(`- ${extra}`);
-  const sectie = zonderSectie ? '' : `## ${VERWIJZING}\n\n${regels.join('\n')}\n\n`;
+  for (const file of FILES) put(root, file, '// fixture\n');
+  const lines = REQUIRED.filter((ref) => ref !== gone).map((ref) => `- \`${ref}\``);
+  lines.push('- A route: `src/web/routes/_<naam>.tsx`, with line `docs/gouden-pad.md:3`.');
+  if (extra !== undefined) lines.push(`- ${extra}`);
+  const section = withoutSection ? '' : `## ${REFERENCE}\n\n${lines.join('\n')}\n\n`;
   // A path outside the section does not count.
-  put(root, GOUDEN_PAD, `# Golden path\n\n${sectie}## Next section\n\n\`src/bestaat/niet.ts\`\n`);
+  put(root, GOLDEN_PATH, `# Golden path\n\n${section}## Next section\n\n\`src/bestaat/niet.ts\`\n`);
   put(root, SKILL, skill);
   return root;
 }
 
 describe('schillen/AC-13: the recipe "Een tweede schil" in the golden path', () => {
   test('schillen/AC-13: the real repo gives []', () => {
-    expect(receptFouten(repo)).toStrictEqual([]);
+    expect(recipeErrors(repo)).toStrictEqual([]);
   });
 
   test('schillen/AC-13: a complete fixture gives [] (a path with <, a line suffix and a path outside the section do not count)', () => {
-    expect(receptFouten(receptRoot())).toStrictEqual([]);
+    expect(recipeErrors(recipeRoot())).toStrictEqual([]);
   });
 
   test('schillen/AC-13: without the section the test fails and the message names the section', () => {
-    const errors = receptFouten(receptRoot({ zonderSectie: true }));
+    const errors = recipeErrors(recipeRoot({ withoutSection: true }));
 
     expect(errors.length).toBeGreaterThan(0);
-    expect(errors.join('\n')).toContain(VERWIJZING);
+    expect(errors.join('\n')).toContain(REFERENCE);
   });
 
-  test.each(VEREIST)('schillen/AC-13: without a reference to %s the test fails with that reference', (ref) => {
-    const errors = receptFouten(receptRoot({ weg: ref }));
+  test.each(REQUIRED)('schillen/AC-13: without a reference to %s the test fails with that reference', (ref) => {
+    const errors = recipeErrors(recipeRoot({ gone: ref }));
 
     expect(errors.length).toBeGreaterThan(0);
     expect(errors.join('\n')).toContain(ref);
   });
 
   test('schillen/AC-13: a path in backticks that does not exist fails with that path', () => {
-    const errors = receptFouten(receptRoot({ extra: '`src/web/features/layout/bestaat-niet.tsx`' }));
+    const errors = recipeErrors(recipeRoot({ extra: '`src/web/features/layout/bestaat-niet.tsx`' }));
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('src/web/features/layout/bestaat-niet.tsx');
   });
 
   test('schillen/AC-13: a path with < is skipped', () => {
-    expect(receptFouten(receptRoot({ extra: '`src/web/routes/_<naam>/index.tsx`' }))).toStrictEqual([]);
+    expect(recipeErrors(recipeRoot({ extra: '`src/web/routes/_<naam>/index.tsx`' }))).toStrictEqual([]);
   });
 
   test('schillen/AC-13: a skill without a reference to the golden path fails with that reference', () => {
-    const errors = receptFouten(receptRoot({ skill: 'Follow section "Een tweede schil".\n' }));
+    const errors = recipeErrors(recipeRoot({ skill: 'Follow section "Een tweede schil".\n' }));
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain(GOUDEN_PAD);
+    expect(errors[0]).toContain(GOLDEN_PATH);
   });
 
   test('schillen/AC-13: a skill without a reference to the section fails with that reference', () => {
-    const errors = receptFouten(receptRoot({ skill: 'Follow `docs/gouden-pad.md`.\n' }));
+    const errors = recipeErrors(recipeRoot({ skill: 'Follow `docs/gouden-pad.md`.\n' }));
 
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain(VERWIJZING);
+    expect(errors[0]).toContain(REFERENCE);
   });
 });

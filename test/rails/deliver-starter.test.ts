@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
-import { CODESPAN, HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
-import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { CODESPAN, FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { decide } from '../../starter/hooks/guard.mjs';
@@ -42,9 +42,9 @@ function code(text: string): { spans: string[]; lines: string[] } {
   let open: string | null = null;
   for (const line of text.split('\n')) {
     if (open === null) {
-      open = HEK.exec(line)?.[1] ?? null;
+      open = FENCE.exec(line)?.[1] ?? null;
       if (open === null) outside.push(line);
-    } else if (sluitHek(line, open)) open = null;
+    } else if (closingFence(line, open)) open = null;
     else lines.push(line.trim());
   }
   const spans = [...outside.join('\n').matchAll(CODESPAN)].map(([span]) => flat(span.replace(/^`+|`+$/g, '')));
@@ -202,7 +202,7 @@ describe('deliver: checks and names', () => {
     const report = (file: string) => {
       const sources = ['.claude/gates.json', '.claude/settings.json', file];
       const textOf = (name: string) => (name === file ? `Run \`${command}\`.` : read(name));
-      return receptRolhekViolations(sources, textOf).map(({ key }) => key);
+      return recipeRoleGateViolations(sources, textOf).map(({ key }) => key);
     };
     const skill = '.claude/skills/x/SKILL.md';
     const detail = '.claude/skills/x/landing.md';
@@ -217,8 +217,8 @@ describe('deliver: checks and names', () => {
     const files = [...TEMPLATE_FILES, ...APP_FILES];
 
     expect(files).toHaveLength(9);
-    expect(files.filter((file) => padNiveau(file, open).besluit !== 'agent')).toStrictEqual([]);
-    expect(files.filter((file) => padNiveau(file, gates).besluit === 'agent')).toStrictEqual([]);
+    expect(files.filter((file) => pathLevel(file, open).besluit !== 'agent')).toStrictEqual([]);
+    expect(files.filter((file) => pathLevel(file, gates).besluit === 'agent')).toStrictEqual([]);
   });
 
   test('deliver/AC-21: the skill list of the starter and the repo file name "deliver"', () => {

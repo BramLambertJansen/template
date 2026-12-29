@@ -49,13 +49,13 @@ test.each([{ changed: [] }, { changed: ['docs/example.md'] }])(
 );
 
 // Git as a fake: the worktree (`status`, porcelain) and what the branch has committed since origin/main (`diff -z`).
-function gitRun(committed: string[], opties: { mergeBase?: number; diff?: number; status?: string } = {}) {
+function gitRun(committed: string[], options: { mergeBase?: number; diff?: number; status?: string } = {}) {
   return (command: string, args: readonly string[]) => {
     const line = [command, ...args].join(' ');
-    if (command === 'git' && args.includes('status')) return { code: 0, output: opties.status ?? '' };
-    if (line.startsWith('git merge-base')) return { code: opties.mergeBase ?? 0, output: 'abc123\n' };
+    if (command === 'git' && args.includes('status')) return { code: 0, output: options.status ?? '' };
+    if (line.startsWith('git merge-base')) return { code: options.mergeBase ?? 0, output: 'abc123\n' };
     if (line.startsWith('git diff'))
-      return { code: opties.diff ?? 0, output: committed.map((file) => `${file}\0`).join('') };
+      return { code: options.diff ?? 0, output: committed.map((file) => `${file}\0`).join('') };
     return { code: line.includes('tsc') ? 1 : 0, output: `${line}: error TS2322` };
   };
 }

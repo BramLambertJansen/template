@@ -3,76 +3,76 @@
 // the GitHub API; workflow `.github/workflows/dependency-achterstand.yml`. Only `node:` and relative imports, no install.
 // An update PR with a red check run on its head counts too, whatever its age (AC-9).
 // Exit codes: 0 green, 1 findings, 2 error (never green without data that was read, AC-7).
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
-const DAG = 86_400_000;
-const PER_PAGINA = 100;
-const MAX_PAGINAS = 10;
+const DAY = 86_400_000;
+const PER_PAGE = 100;
+const MAX_PAGES = 10;
 const RENOVATE = 'renovate[bot]';
 /** Dashboard headings that list an update which is not (yet) a PR or failed (AC-5), in lower case. */
-const DASHBOARD_KOPPEN = ['errored', 'rate-limited', 'pending approval', 'repository problems'];
+const DASHBOARD_HEADINGS = ['errored', 'rate-limited', 'pending approval', 'repository problems'];
 /** Conclusions of a check run that count as red CI (AC-9); passed, skipped, neutral or running do not. */
-const ROOD = ['failure', 'timed_out', 'cancelled', 'action_required'];
+const RED = ['failure', 'timed_out', 'cancelled', 'action_required'];
 
-/** @typedef {{ nummer: number, titel: string, branch: string, sha: string, repo: string, aangemaakt: string, labels: string[] }} Pr */
-/** @typedef {{ naam: string, conclusie: string }} CheckRun */
-/** @typedef {{ nummer: number, titel: string, auteur: string, body: string }} Issue */
-/** @typedef {{ code: 0 | 1 | 2, tekst: string }} Uitslag */
+/** @typedef {{ number: number, title: string, branch: string, sha: string, repo: string, created: string, labels: string[] }} Pr */
+/** @typedef {{ name: string, conclusion: string }} CheckRun */
+/** @typedef {{ number: number, title: string, author: string, body: string }} Issue */
+/** @typedef {{ code: 0 | 1 | 2, text: string }} Result */
 
-export class ApiFout extends Error {}
+export class ApiError extends Error {}
 
 /** @param {unknown} pr @returns {Pr} */
-export function leesPr(pr) {
-  const head = veld(pr, 'head');
+export function readPr(pr) {
+  const head = fieldOf(pr, 'head');
   return {
-    nummer: Number(veld(pr, 'number')),
-    titel: String(veld(pr, 'title') ?? ''),
-    branch: String(veld(head, 'ref') ?? ''),
-    sha: String(veld(head, 'sha') ?? ''),
-    repo: String(veld(veld(head, 'repo'), 'full_name') ?? ''),
-    aangemaakt: String(veld(pr, 'created_at') ?? ''),
-    labels: labelNamen(veld(pr, 'labels')),
+    number: Number(fieldOf(pr, 'number')),
+    title: String(fieldOf(pr, 'title') ?? ''),
+    branch: String(fieldOf(head, 'ref') ?? ''),
+    sha: String(fieldOf(head, 'sha') ?? ''),
+    repo: String(fieldOf(fieldOf(head, 'repo'), 'full_name') ?? ''),
+    created: String(fieldOf(pr, 'created_at') ?? ''),
+    labels: labelNames(fieldOf(pr, 'labels')),
   };
 }
 
 /** @param {unknown} issue @returns {Issue} */
-export function leesIssue(issue) {
+export function readIssue(issue) {
   return {
-    nummer: Number(veld(issue, 'number')),
-    titel: String(veld(issue, 'title') ?? ''),
-    auteur: String(veld(veld(issue, 'user'), 'login') ?? ''),
-    body: String(veld(issue, 'body') ?? ''),
+    number: Number(fieldOf(issue, 'number')),
+    title: String(fieldOf(issue, 'title') ?? ''),
+    author: String(fieldOf(fieldOf(issue, 'user'), 'login') ?? ''),
+    body: String(fieldOf(issue, 'body') ?? ''),
   };
 }
 
 /** @param {unknown} run @returns {CheckRun} */
-export function leesCheckRun(run) {
-  return { naam: String(veld(run, 'name') ?? ''), conclusie: String(veld(run, 'conclusion') ?? '') };
+export function readCheckRun(run) {
+  return { name: String(fieldOf(run, 'name') ?? ''), conclusion: String(fieldOf(run, 'conclusion') ?? '') };
 }
 
 /** The alphabetically first red check (AC-9), or `undefined`. @param {CheckRun[]} runs */
-export function rodeCheck(runs) {
+export function redCheck(runs) {
   return runs
-    .filter((run) => ROOD.includes(run.conclusie))
-    .map((run) => run.naam)
+    .filter((run) => RED.includes(run.conclusion))
+    .map((run) => run.name)
     .toSorted()[0];
 }
 
 /** @param {unknown} labels @returns {string[]} */
-function labelNamen(labels) {
-  return Array.isArray(labels) ? labels.map((label) => String(veld(label, 'name') ?? '')) : [];
+function labelNames(labels) {
+  return Array.isArray(labels) ? labels.map((label) => String(fieldOf(label, 'name') ?? '')) : [];
 }
 
 /** Limit in days per kind; security goes before major (AC-2). @param {string[]} labels */
-export function grens(labels) {
-  if (labels.includes('security')) return { soort: 'security', dagen: 7 };
-  if (labels.includes('major')) return { soort: 'major', dagen: 60 };
-  return { soort: 'non-major', dagen: 14 };
+export function limit(labels) {
+  if (labels.includes('security')) return { kind: 'security', days: 7 };
+  if (labels.includes('major')) return { kind: 'major', days: 60 };
+  return { kind: 'non-major', days: 14 };
 }
 
-/** Whole days since `aangemaakt`, UTC. @param {string} aangemaakt @param {number} nu */
-export function leeftijd(aangemaakt, nu) {
-  return Math.floor((nu - Date.parse(aangemaakt)) / DAG);
+/** Whole days since `created`, UTC. @param {string} created @param {number} now */
+export function age(created, now) {
+  return Math.floor((now - Date.parse(created)) / DAY);
 }
 
 /** Open Renovate PRs from this repo itself, no fork (AC-6). @param {Pr[]} prs @param {string} repo */
@@ -82,151 +82,151 @@ export function updatePrs(prs, repo) {
 
 /**
  * The reported headings of the Dependency Dashboard with the number of list lines under each (`- [ ] …`, `- WARN: …`; AC-5).
- * @param {string} body @returns {{ kop: string, regels: number }[]}
+ * @param {string} body @returns {{ heading: string, lines: number }[]}
  */
-export function dashboardKoppen(body) {
-  /** @type {{ kop: string, regels: number }[]} */
-  const koppen = [];
-  /** @type {{ kop: string, regels: number } | null} */
-  let huidig = null;
-  for (const regel of body.split(/\r?\n/)) {
-    const kop = /^## +(.+?)\s*$/.exec(regel)?.[1];
-    if (kop !== undefined) {
-      huidig = DASHBOARD_KOPPEN.includes(kop.toLowerCase()) ? { kop, regels: 0 } : null;
-      if (huidig !== null) koppen.push(huidig);
-    } else if (huidig !== null && /^\s*- /.test(regel)) huidig.regels++;
+export function dashboardHeadings(body) {
+  /** @type {{ heading: string, lines: number }[]} */
+  const headings = [];
+  /** @type {{ heading: string, lines: number } | null} */
+  let current = null;
+  for (const line of body.split(/\r?\n/)) {
+    const heading = /^## +(.+?)\s*$/.exec(line)?.[1];
+    if (heading !== undefined) {
+      current = DASHBOARD_HEADINGS.includes(heading.toLowerCase()) ? { heading, lines: 0 } : null;
+      if (current !== null) headings.push(current);
+    } else if (current !== null && /^\s*- /.test(line)) current.lines++;
   }
-  return koppen;
+  return headings;
 }
 
 /** Findings from the Renovate issues (AC-4, AC-5). @param {Issue[]} issues @returns {string[]} */
-function issueBevindingen(issues) {
+function issueFindings(issues) {
   return issues
-    .filter((issue) => issue.auteur === RENOVATE)
+    .filter((issue) => issue.author === RENOVATE)
     .flatMap((issue) => {
-      if (issue.titel.startsWith('Action Required'))
-        return [`Renovate meldt een fout: ${issue.titel} (#${String(issue.nummer)})`];
-      if (issue.titel !== 'Dependency Dashboard') return [];
-      return dashboardKoppen(issue.body).map(
-        ({ kop, regels }) =>
-          `Dependency Dashboard (#${String(issue.nummer)}): section ${kop} (${String(regels)} line(s))`,
+      if (issue.title.startsWith('Action Required'))
+        return [`Renovate meldt een fout: ${issue.title} (#${String(issue.number)})`];
+      if (issue.title !== 'Dependency Dashboard') return [];
+      return dashboardHeadings(issue.body).map(
+        ({ heading, lines }) =>
+          `Dependency Dashboard (#${String(issue.number)}): section ${heading} (${String(lines)} line(s))`,
       );
     });
 }
 
 /**
  * The findings of one update PR: an age over the limit, and besides that red CI on the head (AC-9).
- * @param {Pr} pr @param {CheckRun[]} runs @param {number} nu @returns {string[]}
+ * @param {Pr} pr @param {CheckRun[]} runs @param {number} now @returns {string[]}
  */
-function prBevindingen(pr, runs, nu) {
-  const { soort, dagen } = grens(pr.labels);
-  const oud = leeftijd(pr.aangemaakt, nu);
-  const rood = rodeCheck(runs);
+function prFindings(pr, runs, now) {
+  const { kind, days } = limit(pr.labels);
+  const old = age(pr.created, now);
+  const red = redCheck(runs);
   return [
-    ...(oud > dagen
-      ? [`#${String(pr.nummer)} ${pr.titel}: ${String(oud)} days open, limit ${String(dagen)} (${soort})`]
+    ...(old > days
+      ? [`#${String(pr.number)} ${pr.title}: ${String(old)} days open, limit ${String(days)} (${kind})`]
       : []),
-    ...(rood === undefined ? [] : [`#${String(pr.nummer)} ${pr.titel}: CI rood (${rood})`]),
+    ...(red === undefined ? [] : [`#${String(pr.number)} ${pr.title}: CI rood (${red})`]),
   ];
 }
 
 /**
  * The assessment (pure): findings and the number of update PRs. `checks` gives the check runs on the head per PR number.
- * @param {{ prs: Pr[], issues: Issue[], repo: string, nu: number, checks?: Record<number, CheckRun[]> }} invoer
+ * @param {{ prs: Pr[], issues: Issue[], repo: string, now: number, checks?: Record<number, CheckRun[]> }} input
  */
-export function beoordeel({ prs, issues, repo, nu, checks = {} }) {
+export function judge({ prs, issues, repo, now, checks = {} }) {
   const updates = updatePrs(prs, repo);
-  const bevindingen = updates.flatMap((pr) => prBevindingen(pr, checks[pr.nummer] ?? [], nu));
-  return { bevindingen: [...bevindingen, ...issueBevindingen(issues)], aantal: updates.length };
+  const findings = updates.flatMap((pr) => prFindings(pr, checks[pr.number] ?? [], now));
+  return { findings: [...findings, ...issueFindings(issues)], count: updates.length };
 }
 
-/** @param {{ bevindingen: string[], aantal: number }} oordeel @returns {Uitslag} */
-export function rapport({ bevindingen, aantal }) {
-  if (bevindingen.length === 0)
-    return { code: 0, tekst: `No backlog: ${String(aantal)} open update PR(s), all within the limit.` };
-  const slot = `Backlog in dependency updates: ${String(bevindingen.length)} finding(s). Merge, repair or close the PR with a reason.`;
-  return { code: 1, tekst: [...bevindingen, slot].join('\n') };
+/** @param {{ findings: string[], count: number }} verdict @returns {Result} */
+export function report({ findings, count }) {
+  if (findings.length === 0)
+    return { code: 0, text: `No backlog: ${String(count)} open update PR(s), all within the limit.` };
+  const slot = `Backlog in dependency updates: ${String(findings.length)} finding(s). Merge, repair or close the PR with a reason.`;
+  return { code: 1, text: [...findings, slot].join('\n') };
 }
 
 /**
- * All elements of a list endpoint, in pages of 100, at most 10 pages (AC-7). With `lijstVeld` the list is in that field
+ * All elements of a list endpoint, in pages of 100, at most 10 pages (AC-7). With `listField` the list is in that field
  * of the response (`check_runs`, AC-9).
- * @param {string} pad @param {{ token: string, fetch: typeof globalThis.fetch }} bron @param {string} [lijstVeld]
+ * @param {string} path @param {{ token: string, fetch: typeof globalThis.fetch }} source @param {string} [listField]
  * @returns {Promise<unknown[]>}
  */
-export async function haalAlles(pad, bron, lijstVeld) {
+export async function fetchAll(path, source, listField) {
   /** @type {unknown[]} */
-  const alle = [];
-  for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
-    const deel = await haalPagina(
-      `${pad}${pad.includes('?') ? '&' : '?'}per_page=${String(PER_PAGINA)}&page=${String(pagina)}`,
-      bron,
-      lijstVeld,
+  const all = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const part = await fetchPage(
+      `${path}${path.includes('?') ? '&' : '?'}per_page=${String(PER_PAGE)}&page=${String(page)}`,
+      source,
+      listField,
     );
-    alle.push(...deel);
-    if (deel.length < PER_PAGINA) return alle;
+    all.push(...part);
+    if (part.length < PER_PAGE) return all;
   }
-  throw new ApiFout(`GitHub-API: ${pad}: more than ${String(MAX_PAGINAS)} pages`);
+  throw new ApiError(`GitHub-API: ${path}: more than ${String(MAX_PAGES)} pages`);
 }
 
 /**
- * @param {string} pad @param {{ token: string, fetch: typeof globalThis.fetch }} bron @param {string} [lijstVeld]
+ * @param {string} path @param {{ token: string, fetch: typeof globalThis.fetch }} source @param {string} [listField]
  * @returns {Promise<unknown[]>}
  */
-async function haalPagina(pad, { token, fetch }, lijstVeld) {
+async function fetchPage(path, { token, fetch }, listField) {
   /** @type {Response} */
-  let antwoord;
+  let answer;
   /** @type {unknown} */
   let data;
   try {
-    antwoord = await fetch(`https://api.github.com/${pad}`, {
+    answer = await fetch(`https://api.github.com/${path}`, {
       method: 'GET',
       headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
     });
-    if (!antwoord.ok) throw new ApiFout(`GitHub-API: ${pad}: HTTP ${String(antwoord.status)}`);
-    data = await antwoord.json();
-  } catch (fout) {
-    if (fout instanceof ApiFout) throw fout;
-    throw new ApiFout(`GitHub-API: ${pad}: ${fout instanceof Error ? fout.message : String(fout)}`);
+    if (!answer.ok) throw new ApiError(`GitHub-API: ${path}: HTTP ${String(answer.status)}`);
+    data = await answer.json();
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(`GitHub-API: ${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
-  const lijst = lijstVeld === undefined ? data : veld(data, lijstVeld);
-  if (!Array.isArray(lijst)) throw new ApiFout(`GitHub-API: ${pad}: response is not a list`);
-  return lijst;
+  const list = listField === undefined ? data : fieldOf(data, listField);
+  if (!Array.isArray(list)) throw new ApiError(`GitHub-API: ${path}: response is not a list`);
+  return list;
 }
 
 /**
  * The whole check: read the env, fetch, assess. An error becomes exit code 2 (AC-7).
- * @param {{ env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, nu: number }} omgeving
- * @returns {Promise<Uitslag>}
+ * @param {{ env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, now: number }} env
+ * @returns {Promise<Result>}
  */
-export async function draai({ env, fetch, nu }) {
-  for (const naam of ['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])
-    if ((env[naam] ?? '') === '') return { code: 2, tekst: `${naam} is missing` };
+export async function runCheck({ env, fetch, now }) {
+  for (const name of ['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])
+    if ((env[name] ?? '') === '') return { code: 2, text: `${name} is missing` };
   const token = env['GITHUB_TOKEN'] ?? '';
   const repo = env['GITHUB_REPOSITORY'] ?? '';
   try {
-    const prs = (await haalAlles(`repos/${repo}/pulls?state=open`, { token, fetch })).map(leesPr);
-    const issues = (await haalAlles(`repos/${repo}/issues?state=open`, { token, fetch }))
-      .filter((issue) => veld(issue, 'pull_request') === undefined)
-      .map(leesIssue);
+    const prs = (await fetchAll(`repos/${repo}/pulls?state=open`, { token, fetch })).map(readPr);
+    const issues = (await fetchAll(`repos/${repo}/issues?state=open`, { token, fetch }))
+      .filter((issue) => fieldOf(issue, 'pull_request') === undefined)
+      .map(readIssue);
     /** @type {Record<number, CheckRun[]>} */
     const checks = {};
     for (const pr of updatePrs(prs, repo))
-      checks[pr.nummer] = (
-        await haalAlles(`repos/${repo}/commits/${pr.sha}/check-runs`, { token, fetch }, 'check_runs')
-      ).map(leesCheckRun);
-    return rapport(beoordeel({ prs, issues, repo, nu, checks }));
-  } catch (fout) {
+      checks[pr.number] = (
+        await fetchAll(`repos/${repo}/commits/${pr.sha}/check-runs`, { token, fetch }, 'check_runs')
+      ).map(readCheckRun);
+    return report(judge({ prs, issues, repo, now, checks }));
+  } catch (error) {
     // Every error is exit code 2, an unexpected one too: never green and never mistaken for findings (AC-7).
-    return { code: 2, tekst: fout instanceof Error ? fout.message : String(fout) };
+    return { code: 2, text: error instanceof Error ? error.message : String(error) };
   }
 }
 
 async function main() {
-  const uitslag = await draai({ env: process.env, fetch: globalThis.fetch, nu: Date.now() });
-  if (uitslag.code === 0) console.log(uitslag.tekst);
-  else console.error(uitslag.tekst);
-  process.exitCode = uitslag.code;
+  const result = await runCheck({ env: process.env, fetch: globalThis.fetch, now: Date.now() });
+  if (result.code === 0) console.log(result.text);
+  else console.error(result.text);
+  process.exitCode = result.code;
 }
 
 if (import.meta.main) await main();

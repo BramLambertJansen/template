@@ -21,7 +21,7 @@ function section(text: string, heading: string): string {
 
 // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the headings are
 // "## Spec review mode" and "## UX mode", the checklist terms English.
-const modusUx = section(reviewer, '## UX mode');
+const modeUx = section(reviewer, '## UX mode');
 const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(reviewer)?.[1] ?? '';
 
 describe('reviewer: section UX mode', () => {
@@ -43,8 +43,8 @@ describe('reviewer: section UX mode', () => {
   );
 
   test.each([
-    ['docs/ontwerp/', modusUx],
-    ['.claude/review/ux.md', modusUx],
+    ['docs/ontwerp/', modeUx],
+    ['.claude/review/ux.md', modeUx],
     ['375', uxChecklist],
     ['1280', uxChecklist],
     ['UX zonder screenshots: alleen op code getoetst', uxChecklist],
@@ -55,6 +55,6 @@ describe('reviewer: section UX mode', () => {
   test('ontwerp-overnemen/AC-12: tools stay Read, Grep, Glob, Bash and the report is under "## Bevindingen"', () => {
     expect(frontmatter).toMatch(/^tools: Read, Grep, Glob, Bash$/m);
     expect(reviewer).toContain('## Bevindingen');
-    expect(modusUx.length, 'section UX mode exists').toBeGreaterThan(0);
+    expect(modeUx.length, 'section UX mode exists').toBeGreaterThan(0);
   });
 });

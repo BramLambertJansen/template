@@ -217,7 +217,7 @@ async function firstLink() {
   const fresh = uniqueEmail('new');
   expect((await requestChange(account.browser, fresh)).status).toBe(200);
   const token = confirmTokenFrom((await waitForMail(account.email, SUBJECT_OLD)).text);
-  return { ...account, nieuw: fresh, token };
+  return { ...account, fresh, token };
 }
 
 // Is this link (of this user) claimed? Read as app_migrator (member of app_definer, the only role with a policy). The
@@ -253,7 +253,7 @@ function withPayload(token: string, change: (payload: Record<string, unknown>) =
 
 describe('email link: a link works once', () => {
   test('inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2', async () => {
-    const { browser, nieuw: fresh, token } = await firstLink();
+    const { browser, fresh, token } = await firstLink();
     expect(otherSpelling(token)).not.toBe(token);
     expect((await confirm(browser, token)).status).toBe(200);
 
@@ -264,7 +264,7 @@ describe('email link: a link works once', () => {
   });
 
   test('inloggat-dichten/AC-7: two confirmations at the same time: one { step: old }, the other 409, and one mail 2', async () => {
-    const { browser, nieuw: fresh, token } = await firstLink();
+    const { browser, fresh, token } = await firstLink();
 
     const responses = await Promise.all([confirm(browser, token), confirm(browser, token)]);
     const bodies = await Promise.all(responses.map(json));
@@ -276,7 +276,7 @@ describe('email link: a link works once', () => {
   });
 
   test('inloggat-dichten/AC-12: the link of A in the session of B: 409 for B, and afterwards it still works for A', async () => {
-    const { browser, userId, nieuw: fresh, token } = await firstLink();
+    const { browser, userId, fresh, token } = await firstLink();
     const intruder = await t.account('user');
 
     const theirs = await confirm(intruder.browser, token);
@@ -311,7 +311,7 @@ describe('email link: a link works once', () => {
   });
 
   test('inloggat-dichten/AC-15: a truncated link: 409 without a claim, afterwards the full link works', async () => {
-    const { browser, userId, nieuw: fresh, token } = await firstLink();
+    const { browser, userId, fresh, token } = await firstLink();
 
     const truncated = await confirm(browser, token.slice(0, -1));
 

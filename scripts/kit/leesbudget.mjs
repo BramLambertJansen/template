@@ -11,86 +11,86 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { bestandOpBasis, leesGit, vergelijkingsbasis } from './basis.mjs';
-import { LIJST, REGELBOEK, bindend, normMeldingen, normViolations } from './normen.mjs';
+import { fileAtBase, readGit, comparisonBase } from './basis.mjs';
+import { LIST, RULEBOOK, binding, normMessages, normViolations } from './normen.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {(file: string) => string | null} Lezer null: the file does not exist */
+/** @typedef {(file: string) => string | null} Reader null: the file does not exist */
 
 // Passed on to check-docs and ac-dekking.
-export { bestandOpBasis, leesGit };
+export { fileAtBase, readGit };
 
 export const KB = 1024;
 
-/** @type {readonly { file: string, eenheid: 'bytes' | 'regels', grens: number }[]} */
-export const GRENZEN = [
-  { file: 'AGENTS.md', eenheid: 'bytes', grens: 9 * KB },
-  { file: 'AGENTS.md', eenheid: 'regels', grens: 100 },
-  { file: 'CLAUDE.md', eenheid: 'regels', grens: 50 },
+/** @type {readonly { file: string, unit: 'bytes' | 'regels', limit: number }[]} */
+export const LIMITS = [
+  { file: 'AGENTS.md', unit: 'bytes', limit: 9 * KB },
+  { file: 'AGENTS.md', unit: 'regels', limit: 100 },
+  { file: 'CLAUDE.md', unit: 'regels', limit: 50 },
 ];
 
-/** Number of lines; a closing line break opens no new line. @param {string} tekst */
-export function aantalRegels(tekst) {
-  return tekst.split('\n').length - (tekst.endsWith('\n') ? 1 : 0);
+/** Number of lines; a closing line break opens no new line. @param {string} text */
+export function countLines(text) {
+  return text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 }
 
-/** The measured values per limit, only for files that exist. @param {Lezer} lees */
-function gemeten(lees) {
-  return GRENZEN.flatMap((g) => {
-    const tekst = lees(g.file);
-    if (tekst === null) return [];
-    return [{ ...g, waarde: g.eenheid === 'bytes' ? Buffer.byteLength(tekst) : aantalRegels(tekst) }];
+/** The measured values per limit, only for files that exist. @param {Reader} read */
+function measured(read) {
+  return LIMITS.flatMap((g) => {
+    const text = read(g.file);
+    if (text === null) return [];
+    return [{ ...g, value: g.unit === 'bytes' ? Buffer.byteLength(text) : countLines(text) }];
   });
 }
 
 /**
  * Violations of the hard limits (ADR 0065 point 1).
- * @param {Lezer} lees
+ * @param {Reader} read
  * @returns {Violation[]}
  */
-export function grensViolations(lees) {
-  return gemeten(lees)
-    .filter(({ waarde, grens }) => waarde > grens)
-    .map(({ file, eenheid, grens, waarde }) => ({
-      key: `docs:${file}:${eenheid === 'bytes' ? 'budget' : 'regels'}:${String(waarde)}`,
-      message: `${file}: ${String(waarde)} ${eenheid}, grens ${String(grens)} (ADR 0065)`,
+export function limitViolations(read) {
+  return measured(read)
+    .filter(({ value, limit }) => value > limit)
+    .map(({ file, unit, limit, value }) => ({
+      key: `docs:${file}:${unit === 'bytes' ? 'budget' : 'regels'}:${String(value)}`,
+      message: `${file}: ${String(value)} ${unit}, grens ${String(limit)} (ADR 0065)`,
     }));
 }
 
 /**
  * Notices from ceil(0,85 × limit) (leesbudget/AC-2); no violation.
- * @param {Lezer} lees
+ * @param {Reader} read
  * @returns {string[]}
  */
-export function grensMeldingen(lees) {
-  return gemeten(lees)
-    .filter(({ waarde, grens }) => waarde >= Math.ceil(0.85 * grens))
+export function limitMessages(read) {
+  return measured(read)
+    .filter(({ value, limit }) => value >= Math.ceil(0.85 * limit))
     .map(
-      ({ file, eenheid, grens, waarde }) =>
-        `let op: ${file}: ${String(waarde)} of ${String(grens)} ${eenheid}, at ${String(Math.floor((100 * waarde) / grens))} % of the limit; move to a lower layer (ADR 0065)`,
+      ({ file, unit, limit, value }) =>
+        `let op: ${file}: ${String(value)} of ${String(limit)} ${unit}, at ${String(Math.floor((100 * value) / limit))} % of the limit; move to a lower layer (ADR 0065)`,
     );
 }
 
 /**
  * `AGENTS.md` may not be larger in bytes than on the base: what is added goes out of it net (R-DOC-06). Without a base
- * `zonderBasis` reports. @param {string} root @returns {Violation[]}
+ * `withoutBase` reports. @param {string} root @returns {Violation[]}
  */
-export function groeiViolations(root) {
-  const basis = basisVan(root);
-  if (basis === null) return [];
+export function growthViolations(root) {
+  const base = baseOf(root);
+  if (base === null) return [];
   const file = 'AGENTS.md';
-  const oud = bestandOpBasis(root, basis, file);
-  if (oud.fout !== null) {
-    const message = `${file}: the growth check cannot read the merge-base; ${oud.fout}`;
+  const old = fileAtBase(root, base, file);
+  if (old.error !== null) {
+    const message = `${file}: the growth check cannot read the merge-base; ${old.error}`;
     return [{ key: `docs:${file}:growth:unreadable-base`, message }];
   }
-  const tekst = nu(root, file);
-  if (oud.tekst === null || tekst === null) return [];
-  const was = Buffer.byteLength(oud.tekst);
-  const is = Buffer.byteLength(tekst);
+  const text = now(root, file);
+  if (old.text === null || text === null) return [];
+  const was = Buffer.byteLength(old.text);
+  const is = Buffer.byteLength(text);
   if (is <= was) return [];
-  const uitweg = 'take out at least as much, or put it in a lower layer (type, check, golden path, path rules)';
-  const message = `${file}: ${String(is)} bytes, ${String(was)} on the merge-base; it may not grow (R-DOC-06): ${uitweg}`;
+  const wayOut = 'take out at least as much, or put it in a lower layer (type, check, golden path, path rules)';
+  const message = `${file}: ${String(is)} bytes, ${String(was)} on the merge-base; it may not grow (R-DOC-06): ${wayOut}`;
   return [{ key: `docs:${file}:growth:${String(is)}`, message }];
 }
 
@@ -103,21 +103,21 @@ function git(root, args) {
 /**
  * Bytes per binding document in `ref`. `ls-tree -l` exits 0 with the size `BAD` for a blob it cannot read.
  * @param {string} root @param {string} ref
- * @returns {{ grootte: Record<string, number>, fout: string | null }}
+ * @returns {{ size: Record<string, number>, error: string | null }}
  */
-function grootteIn(root, ref) {
+function sizeIn(root, ref) {
   const args = ['ls-tree', '-r', '-l', '-z', ref];
-  const { uit, fout } = leesGit(root, args);
+  const { out, error } = readGit(root, args);
   /** @type {Record<string, number>} */
-  const grootte = {};
-  for (const regel of (uit ?? '').split('\0')) {
-    const [kop = '', file = ''] = regel.split('\t');
-    if (!bindend(file)) continue;
-    const bytes = Number(kop.trim().split(/\s+/)[3]);
-    if (!Number.isFinite(bytes)) return { grootte, fout: `git ${args.join(' ')} failed: no size for ${file}` };
-    grootte[file] = bytes;
+  const size = {};
+  for (const line of (out ?? '').split('\0')) {
+    const [heading = '', file = ''] = line.split('\t');
+    if (!binding(file)) continue;
+    const bytes = Number(heading.trim().split(/\s+/)[3]);
+    if (!Number.isFinite(bytes)) return { size, error: `git ${args.join(' ')} failed: no size for ${file}` };
+    size[file] = bytes;
   }
-  return { grootte, fout };
+  return { size, error };
 }
 
 /**
@@ -125,12 +125,12 @@ function grootteIn(root, ref) {
  * (also for the AC coverage, scripts/kit/ac-dekking.mjs, and check-docs).
  * @param {string} root
  */
-export function basisVan(root) {
-  return vergelijkingsbasis(root).basis;
+export function baseOf(root) {
+  return comparisonBase(root).baseRef;
 }
 
 /** @param {string} root @param {string} file */
-function nu(root, file) {
+function now(root, file) {
   return existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), 'utf8') : null;
 }
 
@@ -140,11 +140,11 @@ function nu(root, file) {
  * krimp-op-normen/AC-5, gebouwd-zonder-nummer/AC-26).
  * @param {string} root @returns {Violation[]}
  */
-export function zonderBasis(root) {
-  const { fout } = vergelijkingsbasis(root);
-  if (fout === null) return [];
-  const wat = 'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
-  return [{ key: 'docs:normen:geen-basis', message: `${wat}: ${fout} (ADR 0067)` }];
+export function withoutBase(root) {
+  const { error } = comparisonBase(root);
+  if (error === null) return [];
+  const what = 'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
+  return [{ key: 'docs:normen:geen-basis', message: `${what}: ${error} (ADR 0067)` }];
 }
 
 /**
@@ -152,37 +152,37 @@ export function zonderBasis(root) {
  * AC-4); never in the baseline. A failed read of the base is a violation of its own (lesson #1171).
  * @param {string} root @returns {Violation[]}
  */
-export function normenUitGit(root) {
-  const basis = basisVan(root);
-  if (basis === null) return zonderVergelijking(root);
-  const boek = bestandOpBasis(root, basis, REGELBOEK);
-  const lijst = bestandOpBasis(root, basis, LIJST);
-  const oud = grootteIn(root, basis);
-  const fout = boek.fout ?? lijst.fout ?? oud.fout;
-  if (fout !== null) {
-    const message = `shrink check: the merge-base cannot be read; ${fout}`;
-    return [{ key: 'docs:normen:unreadable-base', message }, ...zonderVergelijking(root)];
+export function normsFromGit(root) {
+  const base = baseOf(root);
+  if (base === null) return withoutComparison(root);
+  const book = fileAtBase(root, base, RULEBOOK);
+  const list = fileAtBase(root, base, LIST);
+  const old = sizeIn(root, base);
+  const error = book.error ?? list.error ?? old.error;
+  if (error !== null) {
+    const message = `shrink check: the merge-base cannot be read; ${error}`;
+    return [{ key: 'docs:normen:unreadable-base', message }, ...withoutComparison(root)];
   }
-  const getrackt = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((f) => bindend(f) && nu(root, f) !== null);
-  const nieuw = Object.fromEntries(getrackt.map((f) => [f, statSync(path.join(root, f)).size]));
+  const tracked = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((f) => binding(f) && now(root, f) !== null);
+  const fresh = Object.fromEntries(tracked.map((f) => [f, statSync(path.join(root, f)).size]));
   return normViolations({
-    boek: { oud: boek.tekst, nieuw: nu(root, REGELBOEK) },
-    lijst: { oud: lijst.tekst, nieuw: nu(root, LIJST) },
-    bytes: { oud: oud.grootte, nieuw },
+    book: { old: book.text, fresh: now(root, RULEBOOK) },
+    list: { old: list.text, fresh: now(root, LIST) },
+    bytes: { old: old.size, fresh },
   });
 }
 
 /** Without a readable base only what needs no comparison: the shape of definitions and list (AC-1, AC-4). @param {string} root */
-function zonderVergelijking(root) {
-  const boek = nu(root, REGELBOEK);
-  const bytes = { oud: {}, nieuw: {} };
-  return normViolations({ boek: { oud: boek, nieuw: boek }, lijst: { oud: null, nieuw: nu(root, LIJST) }, bytes });
+function withoutComparison(root) {
+  const book = now(root, RULEBOOK);
+  const bytes = { old: {}, fresh: {} };
+  return normViolations({ book: { old: book, fresh: book }, list: { old: null, fresh: now(root, LIST) }, bytes });
 }
 
 /** The notices of krimp-op-normen/AC-6. @param {string} root @returns {string[]} */
-export function normenMeldingenUitGit(root) {
-  const basis = basisVan(root);
-  if (basis === null) return [];
-  // An unreadable rulebook is reported by `normenUitGit`; here it only means no notice.
-  return normMeldingen({ oud: bestandOpBasis(root, basis, REGELBOEK).tekst, nieuw: nu(root, REGELBOEK) });
+export function normMessagesFromGit(root) {
+  const base = baseOf(root);
+  if (base === null) return [];
+  // An unreadable rulebook is reported by `normsFromGit`; here it only means no notice.
+  return normMessages({ old: fileAtBase(root, base, RULEBOOK).text, fresh: now(root, RULEBOOK) });
 }

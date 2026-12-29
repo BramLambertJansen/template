@@ -7,15 +7,15 @@ import { z } from 'zod';
 import {
   ROOT,
   UPGRADE,
-  checkLijst,
-  endpointsVoor,
-  faal,
-  goedeAntwoorden,
+  checkList,
+  endpointsFor,
+  fail,
+  goodAnswers,
   parameters,
   requiredChecks,
-  ruimGhStubOp,
-  zetGhStub,
-  type Antwoorden,
+  cleanGhStubUp,
+  putGhStub,
+  type Answers,
   type Endpoints,
 } from './helpers/gh-stub.ts';
 
@@ -50,11 +50,11 @@ const dirs: string[] = [];
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
-  ruimGhStubOp();
+  cleanGhStubUp();
 });
 
 interface Setup {
-  change?: (a: Antwoorden) => void;
+  change?: (a: Answers) => void;
   extra?: Endpoints;
   /** `null`: no remote at all. */
   origin?: string | null;
@@ -98,9 +98,9 @@ function setup(options: Setup = {}): Fixture {
     mkdirSync(path.join(repo, '.claude'), { recursive: true });
     writeFileSync(path.join(repo, '.claude/decisions.json'), decisions);
   }
-  const answers = goedeAntwoorden();
+  const answers = goodAnswers();
   options.change?.(answers);
-  zetGhStub({ bin, stub }, endpointsVoor(REPO, answers, options.extra));
+  putGhStub({ bin, stub }, endpointsFor(REPO, answers, options.extra));
   symlinkSync(findCommand('git'), path.join(bin, 'git'));
   git(repo, env, 'init', '-q', '-b', 'main');
   const origin = options.origin === undefined ? ORIGIN : options.origin;
@@ -240,7 +240,7 @@ const settingCase = (name: string, options: Setup, finding: Finding): Case => ({
 });
 
 const CASES: Case[] = [
-  rulesetCase('a private repo without Pro', { extra: { [LIST_PATH]: faal(UPGRADE) } }, NOT_AVAILABLE),
+  rulesetCase('a private repo without Pro', { extra: { [LIST_PATH]: fail(UPGRADE) } }, NOT_AVAILABLE),
   rulesetCase(
     'a private repo without Pro, said on stdout',
     { extra: { [LIST_PATH]: { stdout: UPGRADE, stderr: '', exit: 1 } } },
@@ -250,7 +250,7 @@ const CASES: Case[] = [
     'no ruleset main',
     {
       change: (a) => {
-        a.lijst = [];
+        a.list = [];
       },
     },
     NO_RULESET,
@@ -287,7 +287,7 @@ const CASES: Case[] = [
     {
       change: (a) => {
         parameters(a, 'required_status_checks')['required_status_checks'] = [
-          ...checkLijst(a),
+          ...checkList(a),
           { context: 'extra-check', integration_id: 15368 },
         ];
       },
@@ -301,7 +301,7 @@ const CASES: Case[] = [
   ),
   rulesetCase(
     'an unreadable ruleset',
-    { extra: { [DETAIL_PATH]: faal('gh: Not Found (HTTP 404)') } },
+    { extra: { [DETAIL_PATH]: fail('gh: Not Found (HTTP 404)') } },
     rulesetUnreadable(DETAIL_PATH),
   ),
   settingCase(
@@ -352,7 +352,7 @@ const CASES: Case[] = [
   ),
   settingCase(
     'a failing actions/permissions',
-    { extra: { [ACTIONS_PATH]: faal('gh: boom (HTTP 500)') } },
+    { extra: { [ACTIONS_PATH]: fail('gh: boom (HTTP 500)') } },
     settingsUnreadable(ACTIONS_PATH),
   ),
   {
@@ -364,7 +364,7 @@ const CASES: Case[] = [
         Reflect.deleteProperty(a.detail, 'target');
         parameters(a, 'pull_request')['require_code_owner_review'] = true;
         parameters(a, 'required_status_checks')['required_status_checks'] = [
-          ...checkLijst(a),
+          ...checkList(a),
           { context: 'extra-check', integration_id: 15368 },
         ];
         a.repo['allow_rebase_merge'] = true;
@@ -434,7 +434,7 @@ describe('old-app-route-removed/AC-9: every finding is reported with its repair'
   test('old-app-route-removed/AC-9 a failing ruleset list does not stop the check of the settings', () => {
     const r = run(
       setup({
-        extra: { [LIST_PATH]: faal('gh: boom (HTTP 500)') },
+        extra: { [LIST_PATH]: fail('gh: boom (HTTP 500)') },
         change: (a) => {
           a.repo['allow_rebase_merge'] = true;
         },

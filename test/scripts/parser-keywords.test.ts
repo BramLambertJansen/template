@@ -30,7 +30,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { strikt } from '../../scripts/kit/ratchet.mjs';
+import { strict } from '../../scripts/kit/ratchet.mjs';
 import { GATES_APP, GATES_TEMPLATE } from '../rails/repo-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -70,7 +70,7 @@ afterEach(() => {
 
 const fixture = (name: string): string => readFileSync(path.join(FIXTURES, name), 'utf8');
 
-interface Opzet {
+interface Setup {
   gates?: string;
   /** Published path to fixture name; the fixture is copied there. */
   files?: Record<string, string>;
@@ -78,16 +78,16 @@ interface Opzet {
   keywords?: { fixture: string } | { text: string } | null;
 }
 
-function repo(opzet: Opzet = {}): string {
+function repo(setup: Setup = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'parser-keywords-'));
   dirs.push(dir);
   mkdirSync(path.join(dir, '.claude'), { recursive: true });
-  writeFileSync(path.join(dir, '.claude/gates.json'), opzet.gates ?? GATES_TEMPLATE);
-  for (const [pad, naam] of Object.entries(opzet.files ?? {})) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), fixture(naam));
+  writeFileSync(path.join(dir, '.claude/gates.json'), setup.gates ?? GATES_TEMPLATE);
+  for (const [filePath, name] of Object.entries(setup.files ?? {})) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), fixture(name));
   }
-  const keywords = opzet.keywords ?? null;
+  const keywords = setup.keywords ?? null;
   if (keywords !== null) {
     mkdirSync(path.join(dir, '.kit'), { recursive: true });
     writeFileSync(path.join(dir, KEYWORDS), 'fixture' in keywords ? fixture(keywords.fixture) : keywords.text);
@@ -232,7 +232,7 @@ describe('english-conversion-tools/AC-18: parser-keywords strict channel', () =>
   }, 60_000);
 
   test('english-conversion-tools/AC-18: parser-keywords is a strict channel of the ratchet', () => {
-    expect(Object.keys(strikt)).toContain('parser-keywords');
+    expect(Object.keys(strict)).toContain('parser-keywords');
   });
 });
 

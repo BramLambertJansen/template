@@ -1,25 +1,25 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { dekt } from '../../scripts/kit/zonder-prompt.mjs';
+import { covers } from '../../scripts/kit/zonder-prompt.mjs';
 
 // Spec agent-recepten/AC-9: the gh api deny rules name the endpoint or mutation, not a bare word, so a PR title with
 // "statuses" or a read filter like --jq .merge_commit_sha is not refused. The role gate stays the primary defence.
 const SETTINGS_PATH = path.resolve(import.meta.dirname, '../../.claude/settings.json');
 
-function denyPatronen(): string[] {
+function denyPatterns(): string[] {
   const data: unknown = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
   const permissions: unknown = typeof data === 'object' && data !== null ? Reflect.get(data, 'permissions') : undefined;
   const deny: unknown =
     typeof permissions === 'object' && permissions !== null ? Reflect.get(permissions, 'deny') : undefined;
   if (!Array.isArray(deny)) throw new Error('permissions.deny missing');
-  return deny.flatMap((regel: unknown) =>
-    typeof regel === 'string' && regel.startsWith('Bash(') && regel.endsWith(')') ? [regel.slice(5, -1)] : [],
+  return deny.flatMap((line: unknown) =>
+    typeof line === 'string' && line.startsWith('Bash(') && line.endsWith(')') ? [line.slice(5, -1)] : [],
   );
 }
 
-function dekkendeRegels(commando: string): string[] {
-  return denyPatronen().filter((patroon) => dekt(patroon, commando));
+function coveringRules(command: string): string[] {
+  return denyPatterns().filter((pattern) => covers(pattern, command));
 }
 
 const GRAPHQL_MUTATIONS = ['mergePullRequest', 'enablePullRequestAutoMerge', 'mergeBranch', 'enqueuePullRequest'];
@@ -67,11 +67,11 @@ const NOT_COVERED: string[] = [
 ];
 
 describe('gh api deny rules (agent-recepten/AC-9)', () => {
-  test.each(COVERED)('agent-recepten/AC-9: covered by a deny rule: %s', (commando) => {
-    expect(dekkendeRegels(commando).length).toBeGreaterThan(0);
+  test.each(COVERED)('agent-recepten/AC-9: covered by a deny rule: %s', (command) => {
+    expect(coveringRules(command).length).toBeGreaterThan(0);
   });
 
-  test.each(NOT_COVERED)('agent-recepten/AC-9: not covered by any deny rule: %s', (commando) => {
-    expect(dekkendeRegels(commando)).toEqual([]);
+  test.each(NOT_COVERED)('agent-recepten/AC-9: not covered by any deny rule: %s', (command) => {
+    expect(coveringRules(command)).toEqual([]);
   });
 });

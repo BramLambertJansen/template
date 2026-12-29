@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { BASE, bestandOpBasis, vergelijkingsbasis } from '../../scripts/kit/basis.mjs';
+import { BASE, fileAtBase, comparisonBase } from '../../scripts/kit/basis.mjs';
 
 // Spec app-extensions, "The adopted additions": the list of additions the kit took over only grows.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -48,12 +48,12 @@ function dropped(base: string, head: string): string[] {
 
 /** What `head` lost since the merge base with `ref`. No file there: nothing to compare. No readable base: red. */
 function lostSince(ref: string, file: string, head: string): string[] {
-  const { basis, fout } = vergelijkingsbasis(ROOT, ref);
-  if (fout !== null) return [fout];
-  if (basis === null) return [];
-  const base = bestandOpBasis(ROOT, basis, file);
-  if (base.fout !== null) return [base.fout];
-  return base.tekst === null ? [] : dropped(base.tekst, head);
+  const { baseRef, error } = comparisonBase(ROOT, ref);
+  if (error !== null) return [error];
+  if (baseRef === null) return [];
+  const base = fileAtBase(ROOT, baseRef, file);
+  if (base.error !== null) return [base.error];
+  return base.text === null ? [] : dropped(base.text, head);
 }
 
 const hash = (digit: string) => digit.repeat(64);

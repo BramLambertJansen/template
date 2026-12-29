@@ -2,22 +2,22 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 // Types only, erased from the build: adds the `configureVitest` hook to Vite's `Plugin`.
 import type {} from 'vitest/config';
-import { componenten } from './catalogus.mjs';
+import { components } from './catalogus.mjs';
 import { isUiFile, relativeFile } from './catalogus-source.ts';
 
 // The fields of ComponentMetadata (src/web/ui/component-metadata.ts); the generator keeps its own until it is renamed.
 function componentMetadata(root: string) {
-  return componenten(root).map(({ naam, bron, publiek, varianten, importnamen }) => ({
-    name: naam,
-    source: bron,
-    public: publiek,
-    importNames: importnamen,
-    variants: varianten,
+  return components(root).map(({ name, source, isPublic, variants, importNames }) => ({
+    name,
+    source,
+    public: isPublic,
+    importNames,
+    variants,
   }));
 }
 
 // Build time: the browser gets exclusively the compact index, never TypeScript or scripts/ bundled along.
-export function catalogusIndex(root: string): Plugin {
+export function catalogueIndex(root: string): Plugin {
   const source = path.join(root, 'src/web/ui/component-metadata.ts');
   const isSource = (id: string): boolean => path.resolve(id.split('?')[0] ?? id) === source;
   return {

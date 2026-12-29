@@ -339,7 +339,7 @@ interface WhoOutcome {
   readonly requests: WhoRequest[];
 }
 
-// Like `opnemend`, but also records who made the list request (the existing helper stays unchanged).
+// Like `recording`, but also records who made the list request (the existing helper stays unchanged).
 function recordingWithWho<O extends OwnerSetup>(setup: O): { readonly setup: O; readonly requests: WhoRequest[] } {
   const requests: WhoRequest[] = [];
   const send: Sender = (who, call) => {

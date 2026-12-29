@@ -14,9 +14,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { checkEnv } from '../../rails/hooks/lib/check-env.mjs';
-import { meldingOpdracht } from '../../rails/hooks/lib/melding.mjs';
-import { anker } from '../../rails/hooks/lib/objecten.mjs';
-import { toolchainHerstel } from '../../rails/hooks/lib/toolchain-herstel.mjs';
+import { messageCommand } from '../../rails/hooks/lib/melding.mjs';
+import { anchor } from '../../rails/hooks/lib/objecten.mjs';
+import { toolchainRepair } from '../../rails/hooks/lib/toolchain-herstel.mjs';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 import { envWith, envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
@@ -159,7 +159,7 @@ describe('english-conversion-expand/AC-24: reviewer report at stop', () => {
 
 // --- AC-25: metrics records ---------------------------------------------------------------------------------------------
 
-const METING_DIR_ENV = { METING_GH: 'false' };
+const MEASUREMENT_DIR_ENV = { METING_GH: 'false' };
 
 function store(kind: 'dutch' | 'english'): string {
   const dir = tmp('expand-metrics-');
@@ -175,12 +175,12 @@ function store(kind: 'dutch' | 'english'): string {
   return dir;
 }
 
-function meting(dir: string, ...args: string[]): string {
+function measurement(dir: string, ...args: string[]): string {
   const cwd = tmp('expand-metrics-cwd-');
   const result = spawnSync('node', [path.join(REPO, 'scripts/kit/meting.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: dir, ...METING_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METING_DIR: dir, ...MEASUREMENT_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
   });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout;
@@ -189,11 +189,11 @@ function meting(dir: string, ...args: string[]): string {
 describe('english-conversion-expand/AC-25: metrics records', () => {
   // CHANGED (spec schaduwmodus-weg): the "Shadow" record part of this case went with shadow mode.
   test('english-conversion-expand/AC-25: scripts/kit/meting.mjs reads "main-session" like "hoofdsessie"', () => {
-    const dutch = meting(store('dutch'), '--json');
-    const english = meting(store('english'), '--json');
+    const dutch = measurement(store('dutch'), '--json');
+    const english = measurement(store('english'), '--json');
 
     expect(english).toBe(dutch);
-    const sessions = unsafeCast<Record<string, { weigeringen?: number }>>(
+    const sessions = unsafeCast<Record<string, { refusals?: number }>>(
       JSON.parse(english),
       'meting --json maps a session to its counts',
     );
@@ -201,7 +201,7 @@ describe('english-conversion-expand/AC-25: metrics records', () => {
   });
 
   test('english-conversion-expand/AC-25: the text overview gives the same result for both', () => {
-    expect(meting(store('english'))).toBe(meting(store('dutch')));
+    expect(measurement(store('english'))).toBe(measurement(store('dutch')));
   });
 
   // REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the cases for `--schaduw`, `schaduwRegel` and the
@@ -210,18 +210,18 @@ describe('english-conversion-expand/AC-25: metrics records', () => {
 
 describe('english-conversion-expand/AC-25: KIT_NOTIFY beside KIT_MELDING', () => {
   const listener = (): boolean => true;
-  const options = (env: Record<string, string>) => ({ env, heeft: listener });
+  const options = (env: Record<string, string>) => ({ env, has: listener });
   const payload = { title: 'Title', message: 'Waiting' };
 
   test('english-conversion-expand/AC-25: the notification is sent when neither name is set (the negative control)', () => {
-    expect(meldingOpdracht(payload, options({}))?.command).toBe('notify-send');
+    expect(messageCommand(payload, options({}))?.command).toBe('notify-send');
   });
 
   test('english-conversion-expand/AC-25: each name with its off value sends no notification, also under WSL', () => {
     for (const { name, value } of ENV_NAMES.notify) {
-      expect(meldingOpdracht(payload, options({ [name]: value })), `${name}=${value}`).toBeNull();
+      expect(messageCommand(payload, options({ [name]: value })), `${name}=${value}`).toBeNull();
       expect(
-        meldingOpdracht(payload, options({ [name]: value, WSL_DISTRO_NAME: 'Ubuntu' })),
+        messageCommand(payload, options({ [name]: value, WSL_DISTRO_NAME: 'Ubuntu' })),
         `${name}=${value} on WSL`,
       ).toBeNull();
     }
@@ -229,7 +229,7 @@ describe('english-conversion-expand/AC-25: KIT_NOTIFY beside KIT_MELDING', () =>
 
   test('english-conversion-expand/AC-25: any other value of either name does not switch the notification off', () => {
     for (const { name } of ENV_NAMES.notify)
-      expect(meldingOpdracht(payload, options({ [name]: 'on' })), `${name}=on`).not.toBeNull();
+      expect(messageCommand(payload, options({ [name]: 'on' })), `${name}=on`).not.toBeNull();
   });
 });
 
@@ -250,17 +250,17 @@ describe('english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   }
 
-  test('english-conversion-expand/AC-25: meldingOpdracht returns no command for every pair of values set under both names', () => {
-    const options = { env: {}, heeft: () => true };
-    for (const [melding, notify] of bothSet)
+  test('english-conversion-expand/AC-25: messageCommand returns no command for every pair of values set under both names', () => {
+    const options = { env: {}, has: () => true };
+    for (const [message, notify] of bothSet)
       expect(
-        meldingOpdracht(payload, { ...options, env: { KIT_MELDING: melding, KIT_NOTIFY: notify } }),
-        `KIT_MELDING=${melding} KIT_NOTIFY=${notify}`,
+        messageCommand(payload, { ...options, env: { KIT_MELDING: message, KIT_NOTIFY: notify } }),
+        `KIT_MELDING=${message} KIT_NOTIFY=${notify}`,
       ).toBeNull();
   });
 
   test('english-conversion-expand/AC-25: the hook writes exactly the D23 error to stderr and sends nothing, for equal, different and off/on values', async () => {
-    for (const [melding, notify] of bothSet) {
+    for (const [message, notify] of bothSet) {
       const dir = tmp('expand-melding-');
       const log = path.join(dir, 'log');
       const stub = path.join(dir, 'notify-send');
@@ -269,12 +269,12 @@ describe('english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (
 
       const result = entry({
         PATH: `${dir}${path.delimiter}${process.env['PATH'] ?? ''}`,
-        KIT_MELDING: melding,
+        KIT_MELDING: message,
         KIT_NOTIFY: notify,
       });
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      const label = `KIT_MELDING=${melding} KIT_NOTIFY=${notify}`;
+      const label = `KIT_MELDING=${message} KIT_NOTIFY=${notify}`;
       expect(result.stderr.replace(/\n$/, ''), label).toBe(MESSAGE);
       expect(result.status, `${label}: fail-open`).toBe(0);
       expect(result.stdout, label).toBe('');
@@ -309,19 +309,19 @@ describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside R
   test('english-conversion-expand/AC-25: rails/hooks/lib/objecten.mjs anker() reads only RAILS_ANKER (D25)', () => {
     vi.stubEnv(dutchName, SHA);
     vi.stubEnv(englishName, '');
-    expect(anker(), dutchName).toBe(SHA);
+    expect(anchor(), dutchName).toBe(SHA);
     vi.stubEnv(dutchName, '');
-    expect(anker(), 'neither name').toBeNull();
+    expect(anchor(), 'neither name').toBeNull();
   });
 
   test('english-conversion-expand/AC-25: a set RAILS_ANCHOR changes nothing for anker(), alone or next to RAILS_ANKER', () => {
     vi.stubEnv(dutchName, '');
     vi.stubEnv(englishName, SHA);
-    expect(anker(), `${englishName} alone`).toBeNull();
+    expect(anchor(), `${englishName} alone`).toBeNull();
     for (const other of [SHA, 'b'.repeat(40)]) {
       vi.stubEnv(dutchName, SHA);
       vi.stubEnv(englishName, other);
-      expect(anker(), `${englishName}=${other.slice(0, 1)} beside ${dutchName}`).toBe(SHA);
+      expect(anchor(), `${englishName}=${other.slice(0, 1)} beside ${dutchName}`).toBe(SHA);
     }
   });
 
@@ -380,7 +380,7 @@ describe('english-conversion-expand/AC-25: RAILS_ANCHOR changes nothing beside R
   }
 
   async function recover(env: Record<string, string | undefined>, root: string): Promise<string> {
-    const result = await toolchainHerstel({ source: 'startup', cwd: root }, { root, env });
+    const result = await toolchainRepair({ source: 'startup', cwd: root }, { root, env });
     expect(result.exit ?? 0).toBe(0);
     return result.stdout ?? '';
   }

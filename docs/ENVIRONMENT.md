@@ -248,7 +248,7 @@ the session started (`CLAUDE_PROJECT_DIR`), not from the worktree in which you w
 `main` (the anchor). If that project directory lags behind `main` (a main checkout with old settings while you work in a worktree),
 then the demanded form also runs in the sandbox. Session-start reports that drift ("differs from main in
 sandbox.excludedCommands"), and a network form refusal names the missing patterns (spec rolhek-leerpunten/AC-6, AC-7;
-`lokaleNetwerkvormen` in `rails/hooks/lib/rolhek-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
+`localNetworkForms` in `rails/hooks/lib/rolhek-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
 managed settings; if the pattern is only there, the message is false. Without `CLAUDE_PROJECT_DIR`
 (no Claude Code session) no message appears. The solution is an owner step: update the main checkout to `main`.
 

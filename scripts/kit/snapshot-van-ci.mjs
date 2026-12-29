@@ -12,12 +12,12 @@ import { createHash } from 'node:crypto';
 import { closeSync, constants, lstatSync, mkdirSync, openSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gitText, repositoryName } from '../../rails/hooks/lib/authority-context.mjs';
-import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
-import { maakApi } from './pr-log.mjs';
-import { veld } from './veld.mjs';
+import { logLines, parsePullRequest, WITHOUT_BIN } from './github-evidence.mjs';
+import { makeApi } from './pr-log.mjs';
+import { fieldOf } from './veld.mjs';
 
 /** The only paths this script writes, in the order of check-snapshot.sh. */
-export const GEGENEREERD = /** @type {const} */ ([
+export const GENERATED = /** @type {const} */ ([
   'db/schema.snapshot.sql',
   'src/api/db/schema.ts',
   'src/core/api/db/schema.ts',
@@ -26,171 +26,175 @@ export const GEGENEREERD = /** @type {const} */ ([
 export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
 const BEGIN = /^>>> snapshot-van-ci begin (\S+) sha256=([0-9a-f]{64})$/;
-const EIND = '<<< snapshot-van-ci eind ';
+const END = '<<< snapshot-van-ci eind ';
 const B64 = 'snapshot-van-ci b64';
-const LOG_ZIEN = 'read the cause in the job log (main session: pnpm pr:log <nr>)';
+const SEE_LOG = 'read the cause in the job log (main session: pnpm pr:log <nr>)';
 
 /** @typedef {import('./pr-log.mjs').Api} Api */
-/** @typedef {Record<string, string>} Bestanden */
+/** @typedef {Record<string, string>} Files */
 
-/** The PR number, or an error with the usage line. @param {readonly string[]} args @param {string} [gebruik] */
-export function argumenten(args, gebruik = 'pnpm db:generate --van-pr <nummer>') {
-  const [nummer] = args;
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? '')) throw new Error(`Usage: ${gebruik}`);
-  return Number(nummer);
+/** The PR number, or an error with the usage line. @param {readonly string[]} args @param {string} [usage] */
+export function parseSnapshotArgs(args, usage = 'pnpm db:generate --van-pr <nummer>') {
+  const [number] = args;
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error(`Usage: ${usage}`);
+  return Number(number);
 }
 
-/** @param {string} tekst */
-const sha256 = (tekst) => createHash('sha256').update(tekst).digest('hex');
+/** @param {string} text */
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /**
  * The possible contents of a block. With numbered base64 lines (`snapshot-van-ci b64 <pad> <n> <base64>`) only those lines
  * count, in order of number: foreign lines that the Actions log interleaves (stderr, `##[…]`) cannot corrupt it. Without them
  * (a log from before this format) the plain lines, with and without the final newline.
- * @param {readonly string[]} binnen @param {string} pad @returns {string[]}
+ * @param {readonly string[]} inside @param {string} filePath @returns {string[]}
  */
-function kandidaten(binnen, pad) {
-  const voorvoegsel = `${B64} ${pad} `;
-  const delen = binnen
-    .filter((regel) => regel.startsWith(voorvoegsel))
-    .map((regel) => regel.slice(voorvoegsel.length).split(' '));
-  if (delen.length > 0) {
-    const gesorteerd = delen.sort((x, y) => Number(x[0]) - Number(y[0]));
-    if (!gesorteerd.every(([nummer, tekst], index) => Number(nummer) === index && tekst !== undefined))
+function candidates(inside, filePath) {
+  const prefix = `${B64} ${filePath} `;
+  const parts = inside.filter((line) => line.startsWith(prefix)).map((line) => line.slice(prefix.length).split(' '));
+  if (parts.length > 0) {
+    const sorted = parts.sort((x, y) => Number(x[0]) - Number(y[0]));
+    if (!sorted.every(([number, text], index) => Number(number) === index && text !== undefined))
       throw new Error(
-        `The base64 lines of ${pad} in the job log have a gap or a duplicate: nothing written; ${LOG_ZIEN}`,
+        `The base64 lines of ${filePath} in the job log have a gap or a duplicate: nothing written; ${SEE_LOG}`,
       );
-    return [Buffer.from(gesorteerd.map(([, tekst]) => tekst).join(''), 'base64').toString('utf8')];
+    return [Buffer.from(sorted.map(([, text]) => text).join(''), 'base64').toString('utf8')];
   }
-  const kaal = binnen.join('\n');
-  return [`${kaal}\n`, kaal];
+  const bare = inside.join('\n');
+  return [`${bare}\n`, bare];
 }
 
 /**
  * One block from the begin line: the content checked against the sha256 (base64 lines, or in an older log the plain lines with
- * and without a final newline). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
- * @returns {{ inhoud: string, eind: number }}
+ * and without a final newline). @param {readonly string[]} lines @param {number} begin @param {{ filePath: string, hash: string }} heading
+ * @returns {{ content: string, end: number }}
  */
-function blokVanaf(regels, begin, kop) {
-  const eind = regels.indexOf(`${EIND}${kop.pad}`, begin + 1);
-  if (eind === -1) throw new Error(`No end marker for ${kop.pad} in the job log; ${LOG_ZIEN}`);
-  const inhoud = kandidaten(regels.slice(begin + 1, eind), kop.pad).find((kandidaat) => sha256(kandidaat) === kop.hash);
-  if (inhoud === undefined)
-    throw new Error(`The sha256 of ${kop.pad} does not match the job log: nothing written; ${LOG_ZIEN}`);
-  return { inhoud, eind };
+function blockFrom(lines, begin, heading) {
+  const end = lines.indexOf(`${END}${heading.filePath}`, begin + 1);
+  if (end === -1) throw new Error(`No end marker for ${heading.filePath} in the job log; ${SEE_LOG}`);
+  const content = candidates(lines.slice(begin + 1, end), heading.filePath).find(
+    (candidate) => sha256(candidate) === heading.hash,
+  );
+  if (content === undefined)
+    throw new Error(`The sha256 of ${heading.filePath} does not match the job log: nothing written; ${SEE_LOG}`);
+  return { content, end };
 }
 
 /**
  * The files between the markers of check-snapshot.sh in a job log. An unknown path, a missing end marker or a
- * sha256 that does not match throws; without markers the result is empty. @param {string} log @returns {Bestanden}
+ * sha256 that does not match throws; without markers the result is empty. @param {string} log @returns {Files}
  */
-export function snapshotBlokken(log) {
-  const regels = logLines(log);
-  /** @type {Bestanden} */
-  const bestanden = {};
-  for (let index = 0; index < regels.length; index += 1) {
-    const match = BEGIN.exec(regels[index] ?? '');
+export function snapshotBlocks(log) {
+  const lines = logLines(log);
+  /** @type {Files} */
+  const files = {};
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = BEGIN.exec(lines[index] ?? '');
     if (match === null) continue;
-    const [, pad = '', hash = ''] = match;
-    if (!GEGENEREERD.some((toegestaan) => toegestaan === pad))
-      throw new Error(`The job log names ${pad}; only ${GEGENEREERD.join(', ')} are written`);
-    const blok = blokVanaf(regels, index, { pad, hash });
-    bestanden[pad] = blok.inhoud;
-    index = blok.eind;
+    const [, filePath = '', hash = ''] = match;
+    if (!GENERATED.some((permitted) => permitted === filePath))
+      throw new Error(`The job log names ${filePath}; only ${GENERATED.join(', ')} are written`);
+    const block = blockFrom(lines, index, { filePath, hash });
+    files[filePath] = block.content;
+    index = block.end;
   }
-  return bestanden;
+  return files;
 }
 
 /**
  * The check:snapshot job in the newest ci.yml run on the SHA, or an error with the reason.
- * @param {Api} api @param {string} basis @param {string} sha @returns {{ id: number, status: unknown, conclusion: unknown }}
+ * @param {Api} api @param {string} base @param {string} sha @returns {{ id: number, status: unknown, conclusion: unknown }}
  */
-function snapshotJob(api, basis, sha) {
-  const runs = veld(api.json(`${basis}/actions/runs?head_sha=${sha}&per_page=100`), 'workflow_runs');
+function snapshotJob(api, base, sha) {
+  const runs = fieldOf(api.json(`${base}/actions/runs?head_sha=${sha}&per_page=100`), 'workflow_runs');
   const ci = (Array.isArray(runs) ? runs : [])
-    .filter((run) => veld(run, 'path') === WORKFLOW && typeof veld(run, 'id') === 'number')
-    .map((run) => Number(veld(run, 'id')))
+    .filter((run) => fieldOf(run, 'path') === WORKFLOW && typeof fieldOf(run, 'id') === 'number')
+    .map((run) => Number(fieldOf(run, 'id')))
     .sort((a, b) => b - a);
   for (const id of ci) {
-    const jobs = veld(api.json(`${basis}/actions/runs/${String(id)}/jobs?per_page=100`), 'jobs');
-    const job = (Array.isArray(jobs) ? jobs : []).find((kandidaat) => veld(kandidaat, 'name') === JOB);
-    const jobId = veld(job, 'id');
+    const jobs = fieldOf(api.json(`${base}/actions/runs/${String(id)}/jobs?per_page=100`), 'jobs');
+    const job = (Array.isArray(jobs) ? jobs : []).find((candidate) => fieldOf(candidate, 'name') === JOB);
+    const jobId = fieldOf(job, 'id');
     if (typeof jobId === 'number')
-      return { id: jobId, status: veld(job, 'status'), conclusion: veld(job, 'conclusion') };
+      return { id: jobId, status: fieldOf(job, 'status'), conclusion: fieldOf(job, 'conclusion') };
   }
   throw new Error(`No job ${JOB} in ${WORKFLOW} on ${sha}: push the migration first and wait for CI`);
 }
 
 /** @param {{ status: unknown, conclusion: unknown }} job @param {string} sha */
-function eisRood(job, sha) {
+function requireRed(job, sha) {
   if (job.status !== 'completed') throw new Error(`${JOB} is still running on ${sha}: wait until it is done`);
   if (job.conclusion === 'success')
     throw new Error(`${JOB} is green on ${sha}: the generated files already match, there is nothing to fetch`);
-  if (job.conclusion !== 'failure') throw new Error(`${JOB} ended as ${String(job.conclusion)} on ${sha}; ${LOG_ZIEN}`);
+  if (job.conclusion !== 'failure') throw new Error(`${JOB} ended as ${String(job.conclusion)} on ${sha}; ${SEE_LOG}`);
 }
 
 /**
  * Reads PR → runs → the red check:snapshot job → its log, and returns the generated files. The PR head must be the local
  * HEAD: otherwise the files belong to other migrations.
- * @param {Api} api @param {{ repository: string, nummer: number, head: string }} doel @returns {Bestanden}
+ * @param {Api} api @param {{ repository: string, number: number, head: string }} target @returns {Files}
  */
-export function haalSnapshot(api, { repository, nummer, head }) {
-  const basis = `repos/${repository}`;
-  const sha = parsePullRequest(api.json(`${basis}/pulls/${String(nummer)}`)).headSha;
+export function fetchSnapshot(api, { repository, number, head }) {
+  const base = `repos/${repository}`;
+  const sha = parsePullRequest(api.json(`${base}/pulls/${String(number)}`)).headSha;
   if (sha !== head)
     throw new Error(
-      `The head of PR #${String(nummer)} (${sha}) is not your HEAD (${head}): push first, or fetch the branch`,
+      `The head of PR #${String(number)} (${sha}) is not your HEAD (${head}): push first, or fetch the branch`,
     );
-  const job = snapshotJob(api, basis, sha);
-  eisRood(job, sha);
-  const bestanden = snapshotBlokken(api.tekst(`${basis}/actions/jobs/${String(job.id)}/logs`));
-  if (Object.keys(bestanden).length === 0)
+  const job = snapshotJob(api, base, sha);
+  requireRed(job, sha);
+  const files = snapshotBlocks(api.text(`${base}/actions/jobs/${String(job.id)}/logs`));
+  if (Object.keys(files).length === 0)
     throw new Error(
-      `${JOB} is red but the log holds no snapshot blocks: the cause is not an outdated snapshot; ${LOG_ZIEN}`,
+      `${JOB} is red but the log holds no snapshot blocks: the cause is not an outdated snapshot; ${SEE_LOG}`,
     );
-  const mist = GEGENEREERD.filter((pad) => !(pad in bestanden));
-  if (mist.length > 0) throw new Error(`The job log misses ${mist.join(' and ')}: nothing written; ${LOG_ZIEN}`);
-  return bestanden;
+  const mist = GENERATED.filter((filePath) => !(filePath in files));
+  if (mist.length > 0) throw new Error(`The job log misses ${mist.join(' and ')}: nothing written; ${SEE_LOG}`);
+  return files;
 }
 
 /**
- * Every segment of `pad` below `root` must be a real directory (the last one a regular file); a symlink or another type is
+ * Every segment of `filePath` below `root` must be a real directory (the last one a regular file); a symlink or another type is
  * refused, a missing segment is fine. Runs outside the sandbox without a prompt, so a symlink must not redirect the write.
- * @param {string} root @param {string} pad
+ * @param {string} root @param {string} filePath
  */
-function eisGeenSymlink(root, pad) {
-  const delen = pad.split('/');
-  for (let index = 1; index <= delen.length; index += 1) {
-    const deel = delen.slice(0, index).join('/');
+function requireNoSymlink(root, filePath) {
+  const parts = filePath.split('/');
+  for (let index = 1; index <= parts.length; index += 1) {
+    const part = parts.slice(0, index).join('/');
     let info;
     try {
-      info = lstatSync(path.join(root, deel));
+      info = lstatSync(path.join(root, part));
     } catch {
       return;
     }
-    const goed = index === delen.length ? info.isFile() : info.isDirectory();
-    if (!goed)
+    const good = index === parts.length ? info.isFile() : info.isDirectory();
+    if (!good)
       throw new Error(
-        `${deel} is a symlink or not a regular ${index === delen.length ? 'file' : 'directory'}: nothing written`,
+        `${part} is a symlink or not a regular ${index === parts.length ? 'file' : 'directory'}: nothing written`,
       );
   }
 }
 
-/** Writes the generated files, only on the three fixed paths, never through a symlink. @param {string} root @param {Bestanden} bestanden */
-export function schrijfSnapshot(root, bestanden) {
-  for (const pad of GEGENEREERD) eisGeenSymlink(root, pad);
-  const echteRoot = realpathSync(root);
-  for (const pad of GEGENEREERD) {
-    const inhoud = bestanden[pad];
-    if (inhoud === undefined) continue;
-    mkdirSync(path.dirname(path.join(root, pad)), { recursive: true });
-    eisGeenSymlink(root, pad);
-    const doel = path.join(echteRoot, pad);
-    if (path.relative(echteRoot, realpathSync(path.dirname(doel))).startsWith('..'))
-      throw new Error(`${pad} resolves outside the working tree: nothing written`);
-    const fd = openSync(doel, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o644);
+/** Writes the generated files, only on the three fixed paths, never through a symlink. @param {string} root @param {Files} files */
+export function writeSnapshot(root, files) {
+  for (const filePath of GENERATED) requireNoSymlink(root, filePath);
+  const realRoot = realpathSync(root);
+  for (const filePath of GENERATED) {
+    const content = files[filePath];
+    if (content === undefined) continue;
+    mkdirSync(path.dirname(path.join(root, filePath)), { recursive: true });
+    requireNoSymlink(root, filePath);
+    const target = path.join(realRoot, filePath);
+    if (path.relative(realRoot, realpathSync(path.dirname(target))).startsWith('..'))
+      throw new Error(`${filePath} resolves outside the working tree: nothing written`);
+    const fd = openSync(
+      target,
+      constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,
+      0o644,
+    );
     try {
-      writeFileSync(fd, inhoud);
+      writeFileSync(fd, content);
     } finally {
       closeSync(fd);
     }
@@ -202,13 +206,13 @@ function ghExec(endpoint) {
   return execFileSync('gh', ['api', endpoint], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
-    env: ZONDER_BIN,
+    env: WITHOUT_BIN,
     maxBuffer: 64 * 1024 * 1024,
   });
 }
 
-/** Fetches the generated files for the PR from CI and writes them in the working directory (shared by db:generate --van-pr and pr:snapshot). @param {number} nummer */
-export function haalEnSchrijf(nummer) {
+/** Fetches the generated files for the PR from CI and writes them in the working directory (shared by db:generate --van-pr and pr:snapshot). @param {number} number */
+export function fetchAndWrite(number) {
   const root = process.cwd();
   const repository = repositoryName(gitText(root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim();
@@ -216,16 +220,16 @@ export function haalEnSchrijf(nummer) {
     throw new Error('No GitHub remote origin or no HEAD in this working tree');
   if ((gitText(root, ['status', '--porcelain', '--', 'db/migrations'])?.trim() ?? '') !== '')
     throw new Error('db/migrations has uncommitted changes: commit and push them first, then wait for CI');
-  schrijfSnapshot(root, haalSnapshot(maakApi(ghExec), { repository, nummer, head }));
+  writeSnapshot(root, fetchSnapshot(makeApi(ghExec), { repository, number, head }));
   console.log(
-    `✓ ${GEGENEREERD.join(', ')} updated from CI (PR #${String(nummer)}); commit and push them: ` +
+    `✓ ${GENERATED.join(', ')} updated from CI (PR #${String(number)}); commit and push them: ` +
       'check:snapshot in the next CI round is the evidence.',
   );
 }
 
 if (import.meta.main)
   try {
-    haalEnSchrijf(argumenten(process.argv.slice(2)));
+    fetchAndWrite(parseSnapshotArgs(process.argv.slice(2)));
   } catch (error) {
     console.error(`✗ db:generate --van-pr: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

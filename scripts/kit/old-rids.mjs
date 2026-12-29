@@ -8,7 +8,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 import { addedLinesSince } from './glossary.mjs';
 import { activeRidPrefixes, otherRid, readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
@@ -44,10 +44,10 @@ export function oldRidsViolations(root) {
   if (!inTemplate(root)) return [];
   const old = activeRidPrefixes(root);
   if (old === undefined || old.length === 0) return [];
-  const { basis, fout } = vergelijkingsbasis(root);
-  if (fout !== null) return [violation('no-base', 'old-rids: no merge-base, cannot compare')];
-  if (basis === null) return [];
-  const result = addedLinesSince(root, basis);
+  const { baseRef, error } = comparisonBase(root);
+  if (error !== null) return [violation('no-base', 'old-rids: no merge-base, cannot compare')];
+  if (baseRef === null) return [];
+  const result = addedLinesSince(root, baseRef);
   if ('error' in result) return [violation('git-diff', `old-rids: git diff failed (${result.error})`)];
   const isOld = new Set(old.map((entry) => entry.old));
   return result.lines

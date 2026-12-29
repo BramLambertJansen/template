@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { afgeleid } from '../../rails/hooks/lib/padtabel.mjs';
+import { derived } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { eersteGoedkeurder, eigenaarVan } from '../../scripts/kit/codeowners.mjs';
+import { firstApprover, ownerOf } from '../../scripts/kit/codeowners.mjs';
 
 // ADR 0046 point 27, 28 and 32 (step 7): `voorReview` in .claude/gates.json is a subset of gates + jsonGates and the
 // `Edit(...)` rules in permissions.ask of .claude/settings.json are exactly equal to it. CODEOWNERS follows the
@@ -15,7 +15,7 @@ import { eersteGoedkeurder, eigenaarVan } from '../../scripts/kit/codeowners.mjs
 
 // CHANGED (templateregime, ADR 0089 point 3): `gatesJson` replaces the gates.json in the old shape with one in the new
 // shape.
-type Opzet = {
+type Setup = {
   gates: string[];
   voorReview: string[];
   ask: string[];
@@ -23,17 +23,17 @@ type Opzet = {
   gatesJson?: Record<string, unknown>;
 };
 
-function repo(opzet: Opzet): string {
+function repo(setup: Setup): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-voorreview-'));
-  const owners = opzet.owners ?? [...opzet.gates, 'package.json'];
+  const owners = setup.owners ?? [...setup.gates, 'package.json'];
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
     '.github/CODEOWNERS': owners.map((entry) => `/${entry.replace(/\/\*\*$/, '/')} @eigenaar`).join('\n') + '\n',
-    '.claude/settings.json': JSON.stringify({ permissions: { ask: opzet.ask } }),
+    '.claude/settings.json': JSON.stringify({ permissions: { ask: setup.ask } }),
     '.claude/gates.json': JSON.stringify(
-      opzet.gatesJson ?? {
-        gates: opzet.gates,
-        voorReview: opzet.voorReview,
+      setup.gatesJson ?? {
+        gates: setup.gates,
+        voorReview: setup.voorReview,
         jsonGates: { 'package.json': ['scripts'] },
       },
     ),
@@ -112,7 +112,7 @@ test('an Edit rule in ask that is not in voorReview (even though it is a gate): 
 // path table; the fixture is in the new shape and a gate outside the Edit ask (src/core/**) that is missing from
 // CODEOWNERS gives `docs:spiegel:codeowners` instead of `docs:spiegel:codeowners-gates:src/core/**`.
 test('CODEOWNERS follows the path table: a gate outside the Edit ask must be in it', async () => {
-  const STRENG = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
+  const STRICT = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
   const root = repo({
     gates: GATES,
     voorReview: ['scripts/**'],
@@ -120,8 +120,8 @@ test('CODEOWNERS follows the path table: a gate outside the Edit ask must be in 
     owners: ['scripts/**', 'docs/adr/**', 'package.json'],
     gatesJson: {
       paden: {
-        'scripts/**': STRENG,
-        'package.json': STRENG,
+        'scripts/**': STRICT,
+        'package.json': STRICT,
         'docs/adr/**': { schrijven: 'gate', besluit: 'besluit-pr' },
         'src/core/**': { schrijven: 'gate' },
       },
@@ -134,7 +134,7 @@ test('CODEOWNERS follows the path table: a gate outside the Edit ask must be in 
 
 // The real list, literally from the list in ADR 0046 point 27, plus `rails/**` (ADR 0045 point 3: the hook source code)
 // and `docs/normen-vervallen.md` (ADR 0067, krimp-op-normen/AC-4).
-const VOOR_REVIEW = [
+const BEFORE_REVIEW = [
   'AGENTS.md',
   'CLAUDE.md',
   'docs/framework.md',
@@ -172,23 +172,23 @@ const VOOR_REVIEW = [
   '.env.example',
 ];
 
-function lees(file: string): Record<string, unknown> {
+function read(file: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 }
 
 // The real lists are derived from the path table (ADR 0079); the expected lists are unchanged.
-const ECHT = afgeleid(lees('.claude/gates.json'));
+const REAL = derived(read('.claude/gates.json'));
 
 test('the real .claude/gates.json: voorReview is exactly the list from ADR 0046 point 27', () => {
-  const voorReview = ECHT.voorReview;
+  const voorReview = REAL.voorReview;
 
   // CHANGED (spec padtabel AC-10, ADR 0079, owner approval 2026-11-04): the floor gives four `.claude/` paths a row of
   // their own; they already fell under `.claude/**`, so the level does not change, but they are now also in the derived
   // list.
   // CHANGED (spec app-padtabel, floor; R-TEST-02): `.claude/gates.app.json` is the eighth floor row and also falls
   // under `.claude/**`.
-  const VLOERRIJEN = [
+  const FLOOR_ROWS = [
     '.claude/hooks/**',
     '.claude/settings.json',
     '.claude/gates.json',
@@ -196,7 +196,7 @@ test('the real .claude/gates.json: voorReview is exactly the list from ADR 0046 
     '.claude/decisions.json',
   ];
   expect(Array.isArray(voorReview) ? voorReview.map(String).sort() : voorReview).toStrictEqual(
-    [...VOOR_REVIEW, ...VLOERRIJEN].sort(),
+    [...BEFORE_REVIEW, ...FLOOR_ROWS].sort(),
   );
 });
 
@@ -217,24 +217,24 @@ test.each([
   'e2e/**',
   'db/tests/**',
   'test/**',
-])('the real voorReview does not contain %s', (pad) => {
-  const voorReview = ECHT.voorReview;
+])('the real voorReview does not contain %s', (path) => {
+  const voorReview = REAL.voorReview;
 
-  expect(Array.isArray(voorReview) ? voorReview : null).not.toContain(pad);
+  expect(Array.isArray(voorReview) ? voorReview : null).not.toContain(path);
 });
 
 // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS follows the decision column of the path table; these two paths
-// are still not in gates, but (decision `eigenaar`) now do have the owner in CODEOWNERS (`eigenaarVan`, last pattern
+// are still not in gates, but (decision `eigenaar`) now do have the owner in CODEOWNERS (`ownerOf`, last pattern
 // wins).
 test.each(['src/api/app.ts', 'src/shared/permissions.ts'])(
   'point 18: %s is not in gates but has the owner in CODEOWNERS',
-  (pad) => {
-    const gates = ECHT.gates;
-    const eigenaar = eersteGoedkeurder(lees('.claude/gates.json'));
+  (path) => {
+    const gates = REAL.gates;
+    const owner = firstApprover(read('.claude/gates.json'));
 
-    expect(Array.isArray(gates) ? gates : null).not.toContain(pad);
-    expect(eigenaar).not.toBeNull();
-    expect(eigenaarVan(readFileSync('.github/CODEOWNERS', 'utf8'), pad)).toBe(`@${eigenaar ?? ''}`);
+    expect(Array.isArray(gates) ? gates : null).not.toContain(path);
+    expect(owner).not.toBeNull();
+    expect(ownerOf(readFileSync('.github/CODEOWNERS', 'utf8'), path)).toBe(`@${owner ?? ''}`);
   },
 );
 
@@ -242,7 +242,7 @@ test.each(['src/api/app.ts', 'src/shared/permissions.ts'])(
 // altijdVragen ask stays = voorReview (fixtures above). The real altijdVragen list is in check-docs-onderhoud.test.ts.
 // CHANGED (spec app-padtabel, floor; R-TEST-02): `.claude/gates.app.json` is altijdVragen and so has an Edit rule in
 // `ask`.
-const ALTIJD_VRAGEN = [
+const ALWAYS_ASK = [
   '.github/**',
   '.claude/hooks/**',
   '.claude/settings.json',
@@ -254,14 +254,14 @@ const ALTIJD_VRAGEN = [
 ];
 
 test('the real repo: the Edit rules in permissions.ask equal altijdVragen and the mirror is clean', async () => {
-  const settings = lees('.claude/settings.json');
+  const settings = read('.claude/settings.json');
   const permissions = settings['permissions'];
   const ask =
     typeof permissions === 'object' && permissions !== null && 'ask' in permissions && Array.isArray(permissions.ask)
       ? permissions.ask.map(String)
       : [];
-  const edits = ask.flatMap((regel) => /^Edit\((.+)\)$/.exec(regel)?.[1] ?? []);
+  const edits = ask.flatMap((line) => /^Edit\((.+)\)$/.exec(line)?.[1] ?? []);
 
-  expect([...edits].sort()).toStrictEqual([...ALTIJD_VRAGEN].sort());
+  expect([...edits].sort()).toStrictEqual([...ALWAYS_ASK].sort());
   expect(await keys('.')).toStrictEqual([]);
 });

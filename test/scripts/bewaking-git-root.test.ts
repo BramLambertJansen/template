@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { branch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
+import { branch, storageDir, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 
 const fixtures: string[] = [];
 const symbolicHead = 'ref: refs/heads/main\n';
@@ -27,7 +27,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     const cwd = temporaryDirectory();
     mkdirSync(path.join(cwd, '.git'));
 
-    expect(opslagmap(cwd, {})).toBeNull();
+    expect(storageDir(cwd, {})).toBeNull();
   });
 
   test('an invalid .git file does not count, also when a HEAD lies next to it', () => {
@@ -35,14 +35,14 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     writeFixture(path.join(cwd, '.git'), 'no gitdir reference\n');
     writeFixture(path.join(cwd, 'HEAD'), symbolicHead);
 
-    expect(opslagmap(cwd, {})).toBeNull();
+    expect(storageDir(cwd, {})).toBeNull();
   });
 
   test('a gitdir reference to a missing directory yields no storage directory', () => {
     const cwd = temporaryDirectory();
     writeFixture(path.join(cwd, '.git'), 'gitdir: missing\n');
 
-    expect(opslagmap(cwd, {})).toBeNull();
+    expect(storageDir(cwd, {})).toBeNull();
   });
 
   test.each([
@@ -57,7 +57,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     writeFixture(path.join(cwd, '.git'), 'gitdir: gitdata\n');
     if (head !== undefined) writeFixture(path.join(target, 'HEAD'), head);
 
-    expect(opslagmap(cwd, {})).toBeNull();
+    expect(storageDir(cwd, {})).toBeNull();
   });
 
   test('a gitdir reference with a directory as HEAD yields no storage directory', () => {
@@ -65,7 +65,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     mkdirSync(path.join(cwd, 'gitdata', 'HEAD'), { recursive: true });
     writeFixture(path.join(cwd, '.git'), 'gitdir: gitdata\n');
 
-    expect(opslagmap(cwd, {})).toBeNull();
+    expect(storageDir(cwd, {})).toBeNull();
   });
 
   test('searches upward past invalid .git markers to the valid checkout', () => {
@@ -77,7 +77,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     mkdirSync(path.join(cwd, '.git'), { recursive: true });
 
     expect(repoRoot(cwd)).toBe(root);
-    expect(opslagmap(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
+    expect(storageDir(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
   test.each(['refs/heads/foo..bar', 'refs/heads//main', 'refs/heads/release/.private', 'refs/heads/archive.lock/main'])(
@@ -89,7 +89,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
       writeFixture(path.join(nested, '.git', 'HEAD'), `ref: ${ref}\n`);
 
       expect(repoRoot(nested)).toBe(root);
-      expect(opslagmap(nested, {})).toBe(path.join(root, '.git', 'agent-meting'));
+      expect(storageDir(nested, {})).toBe(path.join(root, '.git', 'agent-meting'));
     },
   );
 
@@ -100,7 +100,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     writeFixture(path.join(root, '.git', 'HEAD'), symbolicHead);
 
     expect(repoRoot(cwd)).toBe(root);
-    expect(opslagmap(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
+    expect(storageDir(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
   test('recognizes a checkout with a valid HEAD ref with several components', () => {
@@ -110,7 +110,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
 
     expect(repoRoot(root)).toBe(root);
     expect(branch(root)).toBe(name);
-    expect(opslagmap(root, {})).toBe(path.join(root, '.git', 'agent-meting'));
+    expect(storageDir(root, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
   test('recognizes a checkout and keeps non-breaking spaces in the branch name', () => {
@@ -118,7 +118,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     const name = 'feature\u00a0branch\u00a0';
     writeFixture(path.join(root, '.git', 'HEAD'), `ref: refs/heads/${name}\n`);
 
-    expect({ root: repoRoot(root), branch: branch(root), storage: opslagmap(root, {}) }).toEqual({
+    expect({ root: repoRoot(root), branch: branch(root), storage: storageDir(root, {}) }).toEqual({
       root,
       branch: name,
       storage: path.join(root, '.git', 'agent-meting'),
@@ -137,7 +137,7 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
 
     expect(repoRoot(worktree)).toBe(worktree);
     expect(branch(worktree)).toBe('detached');
-    expect(opslagmap(worktree, {})).toBe(path.join(common, 'agent-meting'));
+    expect(storageDir(worktree, {})).toBe(path.join(common, 'agent-meting'));
   });
 
   test('an explicit METING_DIR takes precedence over the storage directory of the checkout', () => {
@@ -145,6 +145,6 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     const explicit = path.join(cwd, 'custom');
     writeFixture(path.join(cwd, '.git', 'HEAD'), symbolicHead);
 
-    expect(opslagmap(cwd, { METING_DIR: explicit })).toBe(explicit);
+    expect(storageDir(cwd, { METING_DIR: explicit })).toBe(explicit);
   });
 });

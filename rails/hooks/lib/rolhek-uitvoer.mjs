@@ -5,7 +5,7 @@
  * @param {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} decision
  * @returns {{ exitCode: 0 | 2, stdout: string, stderr: string }}
  */
-export function uitvoer(decision) {
+export function output(decision) {
   if (decision.deny.length > 0) return { exitCode: 2, stdout: '', stderr: `rolhek: ${decision.deny.join('\nrolhek: ')}\n` };
   const output = {
     hookEventName: 'PreToolUse',

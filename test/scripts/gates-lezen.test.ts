@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { nederlandseGates, onderhoudVan, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, maintenanceOf, templateFromGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { isTemplateGates, templateUrl } from '../../scripts/kit/gates-lezen.mjs';
 
 // scripts/kit/gates-lezen.mjs is the import-free copy that check-migrations uses on the starter; it must read gates.json
 // the way the padtabel parsers do.
-function viaPadtabel(tekst: string): boolean {
+function viaPathTable(text: string): boolean {
   try {
-    const ruw: unknown = nederlandseGates(JSON.parse(tekst));
-    const onderhoud = typeof ruw === 'object' && ruw !== null && 'onderhoud' in ruw ? ruw.onderhoud : undefined;
+    const raw: unknown = dutchGates(JSON.parse(text));
+    const onderhoud = typeof raw === 'object' && raw !== null && 'onderhoud' in raw ? raw.onderhoud : undefined;
     return (
       typeof onderhoud === 'object' &&
       onderhoud !== null &&
@@ -33,21 +33,21 @@ const GATES = [
 ];
 
 describe('gates-lezen', () => {
-  test.each(GATES)('isTemplateGates equals the padtabel reading for %s', (tekst) => {
-    expect(isTemplateGates(tekst, ['onderhoud', 'maintenance'])).toBe(viaPadtabel(tekst));
+  test.each(GATES)('isTemplateGates equals the padtabel reading for %s', (text) => {
+    expect(isTemplateGates(text, ['onderhoud', 'maintenance'])).toBe(viaPathTable(text));
   });
 
   test.each(['{"paden":{},"paths":{}}', '{"onderhoud":{"repository":"a/b"},"paden":{},"paths":{}}'])(
     'intended difference: both names of another key are not unreadable for the reader (%s)',
-    (tekst) => {
-      expect(viaPadtabel(tekst)).toBe(true);
-      const verwacht = tekst.includes('onderhoud');
-      expect(isTemplateGates(tekst, ['onderhoud', 'maintenance'])).toBe(verwacht);
+    (text) => {
+      expect(viaPathTable(text)).toBe(true);
+      const expected = text.includes('onderhoud');
+      expect(isTemplateGates(text, ['onderhoud', 'maintenance'])).toBe(expected);
     },
   );
 
-  test('onderhoudVan stays the form the reader accepts', () => {
-    expect(onderhoudVan({ repository: 'a/b' })).toStrictEqual({ repository: 'a/b' });
+  test('maintenanceOf stays the form the reader accepts', () => {
+    expect(maintenanceOf({ repository: 'a/b' })).toStrictEqual({ repository: 'a/b' });
   });
 
   test.each([
@@ -56,22 +56,22 @@ describe('gates-lezen', () => {
     '{"template":{"x":"a/b"}}',
     '{}',
     '[]',
-  ])('templateUrl equals the padtabel reading for %s', (tekst) => {
-    let verwacht: string | Error;
+  ])('templateUrl equals the padtabel reading for %s', (text) => {
+    let expected: string | Error;
     try {
-      const template = templateUitGates(tekst);
+      const template = templateFromGates(text);
       if (template === undefined) throw new Error('.claude/gates.json: template is missing');
-      verwacht = `https://github.com/${template.repository}.git`;
+      expected = `https://github.com/${template.repository}.git`;
     } catch (error) {
-      verwacht = error instanceof Error ? error : new Error(String(error));
+      expected = error instanceof Error ? error : new Error(String(error));
     }
-    let uit: string | Error;
+    let out: string | Error;
     try {
-      uit = templateUrl(tekst);
+      out = templateUrl(text);
     } catch (error) {
-      uit = error instanceof Error ? error : new Error(String(error));
+      out = error instanceof Error ? error : new Error(String(error));
     }
-    if (typeof verwacht === 'string') expect(uit).toBe(verwacht);
-    else expect(uit instanceof Error ? uit.message : uit).toBe(verwacht.message);
+    if (typeof expected === 'string') expect(out).toBe(expected);
+    else expect(out instanceof Error ? out.message : out).toBe(expected.message);
   });
 });

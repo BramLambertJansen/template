@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from './absence.ts';
 
-// Lesson #402: `expect(tekst).not.toMatch(/mandat/i)` stayed green while the source mentioned "taakmandaat", because "mandaat"
+// Lesson #402: `expect(text).not.toMatch(/mandat/i)` stayed green while the source mentioned "taakmandaat", because "mandaat"
 // does not contain "mandat". expectAbsent first proves that the pattern recognizes the given forms, and only then the absence.
 describe('expectAbsent', () => {
   test('passes when the pattern recognizes the examples and the text has no match', () => {

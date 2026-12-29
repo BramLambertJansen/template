@@ -1,7 +1,7 @@
 // Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm leespad [--json] [--ref <git-ref>] [--basis <git-ref>]`.
 // Without --ref from the worktree, with --ref via `git show <ref>:<pad>`. A file that is not there counts 0 and is listed
-// in `ontbreekt`.
-// Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`hoofdstukTekst`,
+// in `missing`.
+// Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`chapterText`,
 // like `feiten.mjs hoofdstuk 8`); without §8 the whole file. Per scenario the facts output that the scenario files
 // prescribe (leespad-feiten.mjs) counts too and, for `nieuwe-feature`, the path rules of an app feature (meting-stuurt/AC-4).
 // "Let op" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
@@ -19,10 +19,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
-import { aantalRegels, grensMeldingen, KB } from './leesbudget.mjs';
-import { naarSamenvatting } from './samenvatting.mjs';
+import { countLines, limitMessages, KB } from './leesbudget.mjs';
+import { toSummary } from './samenvatting.mjs';
 
-const REGELBOEK = 'docs/framework.md';
+const RULEBOOK = 'docs/framework.md';
 
 export const SCENARIOS = {
   'nieuwe-feature': [
@@ -40,7 +40,7 @@ export const SCENARIOS = {
 };
 
 /** Path rules that Claude Code loads as soon as an agent reads in that path; for an app feature (meting-stuurt/AC-4). */
-export const PADREGELS = {
+export const PATH_RULES = {
   'nieuwe-feature': ['.claude/rules/api.md', '.claude/rules/web.md', '.claude/rules/database.md'],
 };
 
@@ -48,26 +48,26 @@ export const PADREGELS = {
  * Warning threshold and target per scenario, in bytes (ADR 0064 point 1), recalibrated on the honest measurement with
  * facts output and path rules (ADR 0070 point 4; on 3 November 2026: 72, 18 and 27 KB). Threshold: the measurement plus
  * about 20 %, as in 0064; target: the 25 KB of 0064 plus what counts now (~25 KB facts output and path rules).
- * @type {Record<string, { drempel: number, streefdoel?: number }>}
+ * @type {Record<string, { threshold: number, aimTarget?: number }>}
  */
-export const DOELEN = {
-  'nieuwe-feature': { drempel: 88 * KB, streefdoel: 50 * KB },
-  'lichte-fix': { drempel: 22 * KB },
-  review: { drempel: 34 * KB },
+export const TARGETS = {
+  'nieuwe-feature': { threshold: 88 * KB, aimTarget: 50 * KB },
+  'lichte-fix': { threshold: 22 * KB },
+  review: { threshold: 34 * KB },
 };
 
-/** The text before the first `## ` heading and the pieces from every `## ` heading to the next. @param {string} tekst */
-function stukken(tekst) {
-  const koppen = [...tekst.matchAll(/^## /gm)].map((m) => m.index);
+/** The text before the first `## ` heading and the pieces from every `## ` heading to the next. @param {string} text */
+function pieces(text) {
+  const headings = [...text.matchAll(/^## /gm)].map((m) => m.index);
   return {
-    voor: tekst.slice(0, koppen[0] ?? tekst.length),
-    delen: koppen.map((start, i) => tekst.slice(start, koppen[i + 1] ?? tekst.length)),
+    before: text.slice(0, headings[0] ?? text.length),
+    parts: headings.map((start, i) => text.slice(start, headings[i + 1] ?? text.length)),
   };
 }
 
-/** The number of a chapter heading (`## 8a. …` → `8a`), or undefined. @param {string} deel */
-function nummer(deel) {
-  return /^## (\d+[a-z]?)\./.exec(deel)?.[1];
+/** The number of a chapter heading (`## 8a. …` → `8a`), or undefined. @param {string} part */
+function number(part) {
+  return /^## (\d+[a-z]?)\./.exec(part)?.[1];
 }
 
 /**
@@ -75,255 +75,253 @@ function nummer(deel) {
  * without a letter (`8`) also the letter subchapters (`8a`, `8b`). Unknown: null.
  * @param {string} framework @param {string} n
  */
-export function hoofdstukTekst(framework, n) {
+export function chapterText(framework, n) {
   if (!/^\d+[a-z]?$/.test(n)) return null;
-  const { voor, delen } = stukken(framework);
-  const gekozen = delen.filter((deel) => {
-    const nr = nummer(deel);
+  const { before, parts } = pieces(framework);
+  const chosen = parts.filter((part) => {
+    const nr = number(part);
     return nr === n || (/^\d+$/.test(n) && nr !== undefined && nr.replace(/[a-z]$/, '') === n);
   });
-  return gekozen.length === 0 ? null : voor + gekozen.join('');
+  return chosen.length === 0 ? null : before + chosen.join('');
 }
 
-/** What of a file counts in the reading path. @param {string} pad @param {string | Buffer} inhoud */
-function telbaar(pad, inhoud) {
-  if (pad !== REGELBOEK) return inhoud;
-  const tekst = inhoud.toString();
-  return hoofdstukTekst(tekst, '8') ?? tekst;
+/** What of a file counts in the reading path. @param {string} filePath @param {string | Buffer} content */
+function countable(filePath, content) {
+  if (filePath !== RULEBOOK) return content;
+  const text = content.toString();
+  return chapterText(text, '8') ?? text;
 }
 
 /**
- * @param {(pad: string) => string | Buffer | null} lees null: the file does not exist
+ * @param {(filePath: string) => string | Buffer | null} read null: the file does not exist
  * @param {Record<string, readonly string[]>} scenarios
  */
-export function leespad(lees, scenarios) {
-  /** @type {Record<string, { bytes: number, ontbreekt: string[] }>} */
-  const uit = {};
-  for (const [naam, paden] of Object.entries(scenarios)) {
-    const telling = { bytes: 0, ontbreekt: /** @type {string[]} */ ([]) };
-    for (const pad of paden) {
-      const inhoud = lees(pad);
-      if (inhoud === null) telling.ontbreekt.push(pad);
-      else telling.bytes += Buffer.byteLength(telbaar(pad, inhoud));
+export function readPath(read, scenarios) {
+  /** @type {Record<string, { bytes: number, missing: string[] }>} */
+  const out = {};
+  for (const [name, paths] of Object.entries(scenarios)) {
+    const telling = { bytes: 0, missing: /** @type {string[]} */ ([]) };
+    for (const filePath of paths) {
+      const content = read(filePath);
+      if (content === null) telling.missing.push(filePath);
+      else telling.bytes += Buffer.byteLength(countable(filePath, content));
     }
-    uit[naam] = telling;
+    out[name] = telling;
   }
-  return uit;
+  return out;
 }
 
-/** @typedef {{ naam: string, waarde: number }} Eenheid */
-/** @typedef {{ streefwaarde: number | null, eenheid: 'bytes' | 'regels', aantal: number, boven: number, grootste: Eenheid[] }} Meting */
+/** @typedef {{ name: string, value: number }} Unit */
+/** @typedef {{ aimValue: number | null, unit: 'bytes' | 'regels', count: number, above: number, largest: Unit[] }} Measurement */
 
 /**
  * Target value, unit and which paths count per kind (ADR 0065 point 2); operations without a target value. `app` is
  * `docs/app.md`, the facts of the app that CLAUDE.md imports (spec app-agentregels, R-DOC-01). `playbook` is the
  * setup playbook `docs/nieuwe-app.md` (spec nieuwe-app-script, OV-5).
  */
-const SOORTEN = /** @type {const} */ ({
-  hoofdstukken: { streefwaarde: 12 * KB, eenheid: 'bytes', pad: null },
-  regelboek: { streefwaarde: 40 * KB, eenheid: 'bytes', pad: /^docs\/framework\.md$/ },
-  specs: { streefwaarde: 10 * KB, eenheid: 'bytes', pad: /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/ },
-  adrs: { streefwaarde: 6 * KB, eenheid: 'bytes', pad: /^docs\/(?:template\/)?adr\/\d{4}-[^/]+\.md$/ },
-  rules: { streefwaarde: 60, eenheid: 'regels', pad: /^\.claude\/rules\/.+\.md$/ },
-  app: { streefwaarde: 60, eenheid: 'regels', pad: /^docs\/app\.md$/ },
-  skills: { streefwaarde: 200, eenheid: 'regels', pad: /^\.claude\/skills\/[^/]+\/SKILL\.md$/ },
-  operations: { streefwaarde: null, eenheid: 'bytes', pad: /^docs\/operations\/.+\.md$/ },
-  playbook: { streefwaarde: 35 * KB, eenheid: 'bytes', pad: /^docs\/nieuwe-app\.md$/ },
+const KINDS = /** @type {const} */ ({
+  chapters: { aimValue: 12 * KB, unit: 'bytes', filePath: null },
+  rulebook: { aimValue: 40 * KB, unit: 'bytes', filePath: /^docs\/framework\.md$/ },
+  specs: { aimValue: 10 * KB, unit: 'bytes', filePath: /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/ },
+  adrs: { aimValue: 6 * KB, unit: 'bytes', filePath: /^docs\/(?:template\/)?adr\/\d{4}-[^/]+\.md$/ },
+  rules: { aimValue: 60, unit: 'regels', filePath: /^\.claude\/rules\/.+\.md$/ },
+  app: { aimValue: 60, unit: 'regels', filePath: /^docs\/app\.md$/ },
+  skills: { aimValue: 200, unit: 'regels', filePath: /^\.claude\/skills\/[^/]+\/SKILL\.md$/ },
+  operations: { aimValue: null, unit: 'bytes', filePath: /^docs\/operations\/.+\.md$/ },
+  playbook: { aimValue: 35 * KB, unit: 'bytes', filePath: /^docs\/nieuwe-app\.md$/ },
 });
 
 /**
  * The units of a kind. Chapters come from the rulebook: every `## <n>.` heading (§13 and §8a too) is a unit.
- * @param {{ eenheid: 'bytes' | 'regels', pad: RegExp | null }} soort @param {readonly string[]} paden
- * @param {(pad: string) => string | Buffer | null} lees
- * @returns {Eenheid[]}
+ * @param {{ unit: 'bytes' | 'regels', filePath: RegExp | null }} kind @param {readonly string[]} paths
+ * @param {(filePath: string) => string | Buffer | null} read
+ * @returns {Unit[]}
  */
-function eenheden({ eenheid, pad }, paden, lees) {
-  if (pad === null) {
-    const boek = paden.includes(REGELBOEK) ? lees(REGELBOEK) : null;
-    if (boek === null) return [];
-    return stukken(boek.toString()).delen.flatMap((deel) => {
-      const nr = nummer(deel);
-      return nr === undefined ? [] : [{ naam: `${REGELBOEK} §${nr}`, waarde: Buffer.byteLength(deel) }];
+function units({ unit, filePath }, paths, read) {
+  if (filePath === null) {
+    const book = paths.includes(RULEBOOK) ? read(RULEBOOK) : null;
+    if (book === null) return [];
+    return pieces(book.toString()).parts.flatMap((part) => {
+      const nr = number(part);
+      return nr === undefined ? [] : [{ name: `${RULEBOOK} §${nr}`, value: Buffer.byteLength(part) }];
     });
   }
-  return paden
-    .filter((p) => pad.test(p))
+  return paths
+    .filter((p) => filePath.test(p))
     .flatMap((p) => {
-      const inhoud = lees(p);
-      if (inhoud === null) return [];
-      return [{ naam: p, waarde: eenheid === 'bytes' ? Buffer.byteLength(inhoud) : aantalRegels(inhoud.toString()) }];
+      const content = read(p);
+      if (content === null) return [];
+      return [{ name: p, value: unit === 'bytes' ? Buffer.byteLength(content) : countLines(content.toString()) }];
     });
 }
 
 /**
  * All units per kind, descending (also for the comparison with the base).
- * @param {readonly string[]} paden @param {(pad: string) => string | Buffer | null} lees
- * @returns {Record<string, Eenheid[]>}
+ * @param {readonly string[]} paths @param {(filePath: string) => string | Buffer | null} read
+ * @returns {Record<string, Unit[]>}
  */
-export function eenhedenPerSoort(paden, lees) {
+export function unitsPerKind(paths, read) {
   return Object.fromEntries(
-    Object.entries(SOORTEN).map(([soort, definitie]) => [
-      soort,
-      eenheden(definitie, paden, lees).sort((a, b) => b.waarde - a.waarde),
+    Object.entries(KINDS).map(([kind, definition]) => [
+      kind,
+      units(definition, paths, read).sort((a, b) => b.value - a.value),
     ]),
   );
 }
 
 /**
  * Measurements per kind against their target value (leesbudget/AC-3): count, count above it and the five largest.
- * @param {readonly string[]} paden @param {(pad: string) => string | Buffer | null} lees
- * @returns {Record<string, Meting>}
+ * @param {readonly string[]} paths @param {(filePath: string) => string | Buffer | null} read
+ * @returns {Record<string, Measurement>}
  */
-export function metingen(paden, lees) {
-  return metingenUit(eenhedenPerSoort(paden, lees));
+export function measurements(paths, read) {
+  return measurementsFrom(unitsPerKind(paths, read));
 }
 
-/** The measurements from units already computed. @param {Record<string, readonly Eenheid[]>} perSoort @returns {Record<string, Meting>} */
-function metingenUit(perSoort) {
+/** The measurements from units already computed. @param {Record<string, readonly Unit[]>} perKind @returns {Record<string, Measurement>} */
+function measurementsFrom(perKind) {
   return Object.fromEntries(
-    Object.entries(SOORTEN).map(([soort, { streefwaarde, eenheid }]) => {
-      const lijst = perSoort[soort] ?? [];
-      const boven = streefwaarde === null ? 0 : lijst.filter(({ waarde }) => waarde > streefwaarde).length;
-      return [soort, { streefwaarde, eenheid, aantal: lijst.length, boven, grootste: lijst.slice(0, 5) }];
+    Object.entries(KINDS).map(([kind, { aimValue, unit }]) => {
+      const list = perKind[kind] ?? [];
+      const above = aimValue === null ? 0 : list.filter(({ value }) => value > aimValue).length;
+      return [kind, { aimValue, unit, count: list.length, above, largest: list.slice(0, 5) }];
     }),
   );
 }
 
-/** @param {number} waarde @param {'bytes' | 'regels'} eenheid */
-function maat(waarde, eenheid) {
-  return eenheid === 'bytes' ? `${String(Math.round(waarde / KB))} KB` : `${String(waarde)} regels`;
+/** @param {number} value @param {'bytes' | 'regels'} unit */
+function size(value, unit) {
+  return unit === 'bytes' ? `${String(Math.round(value / KB))} KB` : `${String(value)} regels`;
 }
 
-/** Minimum growth for "let op" (ADR 0070 point 1). @param {'bytes' | 'regels'} eenheid */
-function stap(eenheid) {
-  return eenheid === 'bytes' ? KB : 5;
+/** Minimum growth for "let op" (ADR 0070 point 1). @param {'bytes' | 'regels'} unit */
+function step(unit) {
+  return unit === 'bytes' ? KB : 5;
 }
 
 /**
  * "Let op" per unit against the base (meting-stuurt/AC-1): newly above the target value, or grown above it by at least
  * 1 KB (5 lines); compared by name.
- * @param {Record<string, readonly Eenheid[]>} nu @param {Record<string, readonly Eenheid[]>} basis
+ * @param {Record<string, readonly Unit[]>} now @param {Record<string, readonly Unit[]>} base
  * @returns {string[]}
  */
-export function eenheidMeldingen(nu, basis) {
-  return Object.entries(SOORTEN).flatMap(([soort, { streefwaarde, eenheid }]) => {
-    if (streefwaarde === null) return [];
-    const was = new Map((basis[soort] ?? []).map(({ naam, waarde }) => [naam, waarde]));
-    return (nu[soort] ?? []).flatMap(({ naam, waarde }) => {
-      if (waarde <= streefwaarde) return [];
-      const oud = was.get(naam);
-      const kop = `let op: ${soort}: ${naam} ${maat(waarde, eenheid)}`;
-      if (oud === undefined || oud <= streefwaarde)
-        return [`${kop}, nieuw boven de streefwaarde ${maat(streefwaarde, eenheid)}`];
-      return waarde - oud >= stap(eenheid)
-        ? [`${kop}, boven de streefwaarde gegroeid (was ${maat(oud, eenheid)})`]
-        : [];
+export function unitMessages(now, base) {
+  return Object.entries(KINDS).flatMap(([kind, { aimValue, unit }]) => {
+    if (aimValue === null) return [];
+    const was = new Map((base[kind] ?? []).map(({ name, value }) => [name, value]));
+    return (now[kind] ?? []).flatMap(({ name, value }) => {
+      if (value <= aimValue) return [];
+      const old = was.get(name);
+      const heading = `let op: ${kind}: ${name} ${size(value, unit)}`;
+      if (old === undefined || old <= aimValue)
+        return [`${heading}, nieuw boven de streefwaarde ${size(aimValue, unit)}`];
+      return value - old >= step(unit) ? [`${heading}, boven de streefwaarde gegroeid (was ${size(old, unit)})`] : [];
     });
   });
 }
 
-/** @param {ReturnType<typeof metingen>} m */
-function metingTekst(m) {
-  const regels = ['Measurements against their target value (ADR 0065; a measurement, never red):'];
-  for (const [soort, { streefwaarde, eenheid, aantal, boven, grootste }] of Object.entries(m)) {
-    const streef = streefwaarde === null ? 'no target value' : `target value ${maat(streefwaarde, eenheid)}`;
-    regels.push(`${soort}: ${String(aantal)}, ${streef}${boven > 0 ? `, ${String(boven)} above it` : ''}`);
-    if (grootste.length > 0)
-      regels.push(`  largest: ${grootste.map(({ naam, waarde }) => `${naam} ${maat(waarde, eenheid)}`).join(', ')}`);
+/** @param {ReturnType<typeof measurements>} m */
+function measurementText(m) {
+  const lines = ['Measurements against their target value (ADR 0065; a measurement, never red):'];
+  for (const [kind, { aimValue, unit, count, above, largest }] of Object.entries(m)) {
+    const aim = aimValue === null ? 'no target value' : `target value ${size(aimValue, unit)}`;
+    lines.push(`${kind}: ${String(count)}, ${aim}${above > 0 ? `, ${String(above)} above it` : ''}`);
+    if (largest.length > 0)
+      lines.push(`  largest: ${largest.map(({ name, value }) => `${name} ${size(value, unit)}`).join(', ')}`);
   }
-  return regels;
+  return lines;
 }
 
-/** @typedef {{ bytes: number } | { bytes: null, reden: string }} FeitenUitslag */
-/** @typedef {{ bytes: number, ontbreekt: string[], feiten: FeitenUitslag & { secties: string[], alle: boolean }, padregels: { bytes: number, ontbreekt: string[] }, totaal: number | null }} Scenario */
-/** @typedef {{ lees: (pad: string) => string | Buffer | null, lezer: import('./feiten-secties.mjs').Lezer }} Lezing */
+/** @typedef {{ bytes: number } | { bytes: null, reason: string }} FactsResult */
+/** @typedef {{ bytes: number, missing: string[], facts: FactsResult & { sections: string[], all: boolean }, pathRules: { bytes: number, missing: string[] }, total: number | null }} Scenario */
+/** @typedef {{ read: (filePath: string) => string | Buffer | null, reader: import('./feiten-secties.mjs').Reader }} Reading */
 
 /**
- * Files, facts output and path rules per scenario; `totaal` is null when the facts are unknown.
- * @param {Lezing} lezing @param {ReturnType<import('./leespad-feiten.mjs').werkmapCode>} code
+ * Files, facts output and path rules per scenario; `total` is null when the facts are unknown.
+ * @param {Reading} reading @param {ReturnType<import('./leespad-feiten.mjs').worktreeCode>} code
  * @returns {Promise<Record<string, Scenario>>}
  */
-async function meetScenarios(lezing, code) {
-  const { feitenBytes, scenarioFeiten } = await import('./leespad-feiten.mjs');
-  const bestanden = leespad(lezing.lees, SCENARIOS);
-  const regels = leespad(lezing.lees, PADREGELS);
+async function meetScenarios(reading, code) {
+  const { factsBytes, scenarioFacts } = await import('./leespad-feiten.mjs');
+  const files = readPath(reading.read, SCENARIOS);
+  const lines = readPath(reading.read, PATH_RULES);
   /** @type {Record<string, Scenario>} */
-  const uit = {};
-  for (const [naam, scenarioPaden] of Object.entries(SCENARIOS)) {
-    const { zonder, ...aanroep } = scenarioFeiten(scenarioPaden, lezing.lees);
-    /** @type {FeitenUitslag} */
-    const feiten =
-      zonder.length > 0
-        ? { bytes: null, reden: `line without a recognised feiten call: ${zonder.join(', ')}` }
-        : await feitenBytes(aanroep, lezing.lezer, code);
-    const eigen = bestanden[naam] ?? { bytes: 0, ontbreekt: [] };
-    const padregels = regels[naam] ?? { bytes: 0, ontbreekt: [] };
-    const totaal = feiten.bytes === null ? null : eigen.bytes + feiten.bytes + padregels.bytes;
-    uit[naam] = { ...eigen, feiten: { ...aanroep, ...feiten }, padregels, totaal };
+  const out = {};
+  for (const [name, scenarioPaths] of Object.entries(SCENARIOS)) {
+    const { without, ...call } = scenarioFacts(scenarioPaths, reading.read);
+    /** @type {FactsResult} */
+    const facts =
+      without.length > 0
+        ? { bytes: null, reason: `line without a recognised feiten call: ${without.join(', ')}` }
+        : await factsBytes(call, reading.reader, code);
+    const own = files[name] ?? { bytes: 0, missing: [] };
+    const pathRules = lines[name] ?? { bytes: 0, missing: [] };
+    const total = facts.bytes === null ? null : own.bytes + facts.bytes + pathRules.bytes;
+    out[name] = { ...own, facts: { ...call, ...facts }, pathRules, total };
   }
-  return uit;
+  return out;
 }
 
 /**
  * The comparison of one scenario with the base, as the tail of the scenario line.
- * @param {Scenario} nu @param {Scenario | undefined} basis @param {number} drempel
+ * @param {Scenario} now @param {Scenario | undefined} base @param {number} threshold
  */
-function vergelijking(nu, basis, drempel) {
-  if (basis === undefined) return '';
-  if (nu.totaal === null || basis.totaal === null) return '; no comparison: facts unknown';
-  const groei = nu.totaal - basis.totaal;
-  if (groei >= KB) return `; let op: ${String(groei)} bytes grown against the base (was ${String(basis.totaal)})`;
-  const boven = nu.totaal > drempel ? 'above the threshold, ' : '';
-  return groei === 0 ? `; ${boven}equal to the base` : `; ${boven}was ${String(basis.totaal)}`;
+function comparison(now, base, threshold) {
+  if (base === undefined) return '';
+  if (now.total === null || base.total === null) return '; no comparison: facts unknown';
+  const growth = now.total - base.total;
+  if (growth >= KB) return `; let op: ${String(growth)} bytes grown against the base (was ${String(base.total)})`;
+  const above = now.total > threshold ? 'above the threshold, ' : '';
+  return growth === 0 ? `; ${above}equal to the base` : `; ${above}was ${String(base.total)}`;
 }
 
-/** @param {Record<string, Scenario>} nu @param {Record<string, Scenario> | null} basis */
-function scenarioTekst(nu, basis) {
-  return Object.entries(nu).map(([naam, t]) => {
-    const doel = DOELEN[naam] ?? { drempel: Number.POSITIVE_INFINITY };
-    const mist = [...t.ontbreekt, ...t.padregels.ontbreekt];
-    const feiten = t.feiten.bytes === null ? `unknown (${t.feiten.reden})` : String(t.feiten.bytes);
-    const totaal = t.totaal === null ? `${String(t.bytes)}+ bytes` : `${String(t.totaal)} bytes`;
-    const delen = `files ${String(t.bytes)}, facts ${feiten}, path rules ${String(t.padregels.bytes)}`;
-    const streef = doel.streefdoel === undefined ? '' : `target ${String(doel.streefdoel / KB)} KB, `;
-    const grens = Number.isFinite(doel.drempel) ? `; ${streef}threshold ${String(doel.drempel / KB)} KB` : '';
-    const ontbreekt = mist.length === 0 ? '' : ` (missing: ${mist.join(', ')})`;
-    return `${naam}: ${totaal} (${delen}${grens})${ontbreekt}${vergelijking(t, basis?.[naam], doel.drempel)}`;
+/** @param {Record<string, Scenario>} now @param {Record<string, Scenario> | null} base */
+function scenarioText(now, base) {
+  return Object.entries(now).map(([name, t]) => {
+    const target = TARGETS[name] ?? { threshold: Number.POSITIVE_INFINITY };
+    const mist = [...t.missing, ...t.pathRules.missing];
+    const facts = t.facts.bytes === null ? `unknown (${t.facts.reason})` : String(t.facts.bytes);
+    const total = t.total === null ? `${String(t.bytes)}+ bytes` : `${String(t.total)} bytes`;
+    const parts = `files ${String(t.bytes)}, facts ${facts}, path rules ${String(t.pathRules.bytes)}`;
+    const aim = target.aimTarget === undefined ? '' : `target ${String(target.aimTarget / KB)} KB, `;
+    const limit = Number.isFinite(target.threshold) ? `; ${aim}threshold ${String(target.threshold / KB)} KB` : '';
+    const missing = mist.length === 0 ? '' : ` (missing: ${mist.join(', ')})`;
+    return `${name}: ${total} (${parts}${limit})${missing}${comparison(t, base?.[name], target.threshold)}`;
   });
 }
 
 /** Tracked paths in the worktree or in `ref`; empty without git. @param {string} cwd @param {string | undefined} ref */
-function paden(cwd, ref) {
+function paths(cwd, ref) {
   const args = ref === undefined ? ['ls-files', '-z'] : ['ls-tree', '-r', '--name-only', '-z', ref];
   try {
-    const uit = execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    return uit.split('\0').filter(Boolean);
+    const out = execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return out.split('\0').filter(Boolean);
   } catch {
     return [];
   }
 }
 
-/** The value of `--<naam> <waarde>` or `--<naam>=<waarde>`. @param {readonly string[]} args @param {string} naam */
-function optie(args, naam) {
-  const i = args.findIndex((a) => a === naam || a.startsWith(`${naam}=`));
+/** The value of `--<naam> <waarde>` or `--<naam>=<waarde>`. @param {readonly string[]} args @param {string} name */
+function option(args, name) {
+  const i = args.findIndex((a) => a === name || a.startsWith(`${name}=`));
   if (i === -1) return undefined;
   const arg = args[i] ?? '';
-  return arg.startsWith(`${naam}=`) ? arg.slice(naam.length + 1) : (args[i + 1] ?? '');
+  return arg.startsWith(`${name}=`) ? arg.slice(name.length + 1) : (args[i + 1] ?? '');
 }
 
 /** @param {string} ref @param {string} cwd */
-function gitLezer(ref, cwd) {
+function gitReader(ref, cwd) {
   if (ref === '' || ref.startsWith('-')) throw new Error(`ongeldige ref: ${ref}`);
   /** @type {import('node:child_process').ExecFileSyncOptionsWithStringEncoding} */
-  const opties = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
+  const options = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
   try {
-    execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], opties);
+    execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], options);
   } catch {
     throw new Error(`onbekende ref: ${ref}`);
   }
-  return (/** @type {string} */ pad) => {
+  return (/** @type {string} */ filePath) => {
     try {
-      return execFileSync('git', ['show', `${ref}:${pad}`], { ...opties, maxBuffer: 16 * 1024 * 1024 });
+      return execFileSync('git', ['show', `${ref}:${filePath}`], { ...options, maxBuffer: 16 * 1024 * 1024 });
     } catch {
       return null;
     }
@@ -333,95 +331,100 @@ function gitLezer(ref, cwd) {
 /**
  * File reader and facts reader for the worktree or a ref. The facts reader of the worktree is the one of feiten.mjs
  * itself, so the measurement equals what an agent sees; for a ref the directories come from `git ls-tree`.
- * @param {string} cwd @param {string | undefined} ref @param {readonly string[]} bestanden
- * @returns {Promise<Lezing>}
+ * @param {string} cwd @param {string | undefined} ref @param {readonly string[]} files
+ * @returns {Promise<Reading>}
  */
-async function lezing(cwd, ref, bestanden) {
+async function reading(cwd, ref, files) {
   if (ref === undefined) {
-    const { werkmap } = await import('./feiten-secties.mjs');
-    /** @param {string} pad */
-    const lees = (pad) => {
+    const { worktree } = await import('./feiten-secties.mjs');
+    /** @param {string} filePath */
+    const read = (filePath) => {
       try {
-        return readFileSync(path.join(cwd, pad));
+        return readFileSync(path.join(cwd, filePath));
       } catch {
         return null;
       }
     };
-    return { lees, lezer: werkmap };
+    return { read, reader: worktree };
   }
-  const lees = gitLezer(ref, cwd);
+  const read = gitReader(ref, cwd);
   /** @param {string} map */
-  const lijst = (map) =>
-    bestanden
+  const list = (map) =>
+    files
       .filter((p) => p.startsWith(`${map}/`))
       .map((p) => p.slice(map.length + 1))
-      .filter((naam) => !naam.includes('/'));
+      .filter((name) => !name.includes('/'));
   // The tree for the AC coverage of `feiten specs` (ADR 0104): test files, specs and ADRs in one `git cat-file --batch`.
-  const { boomOpBasis } = await import('./ac-dekking.mjs');
+  const { treeAtBase } = await import('./ac-dekking.mjs');
   return {
-    lees,
-    lezer: { lees: (pad) => lees(pad)?.toString() ?? null, lijst, boom: () => boomOpBasis(cwd, ref) },
+    read,
+    reader: { read: (filePath) => read(filePath)?.toString() ?? null, list, boom: () => treeAtBase(cwd, ref) },
   };
 }
 
 /**
  * The base: `--basis <ref>`, otherwise `git merge-base origin/main <ref|HEAD>`; when it cannot be determined, a reason.
  * @param {readonly string[]} argv @param {string} cwd @param {string | undefined} ref
- * @returns {{ ref: string } | { reden: string }}
+ * @returns {{ ref: string } | { reason: string }}
  */
-function basisVan(argv, cwd, ref) {
-  const expliciet = optie(argv, '--basis');
-  if (expliciet !== undefined) return { ref: expliciet };
+function baseOf(argv, cwd, ref) {
+  const explicit = option(argv, '--basis');
+  if (explicit !== undefined) return { ref: explicit };
   try {
     /** @type {import('node:child_process').ExecFileSyncOptionsWithStringEncoding} */
-    const opties = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
-    return { ref: execFileSync('git', ['merge-base', 'refs/remotes/origin/main', ref ?? 'HEAD'], opties).trim() };
+    const options = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
+    return { ref: execFileSync('git', ['merge-base', 'refs/remotes/origin/main', ref ?? 'HEAD'], options).trim() };
   } catch {
-    return { reden: 'base cannot be measured (no origin/main or merge-base); measurement without comparison' };
+    return { reason: 'base cannot be measured (no origin/main or merge-base); measurement without comparison' };
   }
 }
 
 /**
  * Measures one side: scenarios, measurements and units.
- * @param {string} cwd @param {string | undefined} ref @param {ReturnType<import('./leespad-feiten.mjs').werkmapCode>} code
+ * @param {string} cwd @param {string | undefined} ref @param {ReturnType<import('./leespad-feiten.mjs').worktreeCode>} code
  */
 async function meet(cwd, ref, code) {
-  const bestanden = paden(cwd, ref);
-  const lees = await lezing(cwd, ref, bestanden);
-  const eenheden = eenhedenPerSoort(bestanden, lees.lees);
-  return { lees: lees.lees, scenarios: await meetScenarios(lees, code), eenheden, metingen: metingenUit(eenheden) };
+  const files = paths(cwd, ref);
+  const read = await reading(cwd, ref, files);
+  const units = unitsPerKind(files, read.read);
+  return {
+    read: read.read,
+    scenarios: await meetScenarios(read, code),
+    units,
+    measurements: measurementsFrom(units),
+  };
 }
 
-/** @param {readonly string[]} ruw */
-async function main(ruw) {
+/** @param {readonly string[]} raw */
+async function main(raw) {
   const cwd = process.cwd();
   try {
     // `--base` reads as `--basis` (D2, english-conversion-expand/AC-19); both at once is an error (AC-35).
-    const argv = dutchFlags('leespad.mjs', ruw, ['readingPathFlags']);
-    const ref = optie(argv, '--ref');
-    const { werkmapCode } = await import('./leespad-feiten.mjs');
-    const code = werkmapCode();
-    const nu = await meet(cwd, ref, code);
-    const basisRef = basisVan(argv, cwd, ref);
-    const basis = 'ref' in basisRef ? await meet(cwd, basisRef.ref, code) : null;
+    const argv = dutchFlags('leespad.mjs', raw, ['readingPathFlags']);
+    const ref = option(argv, '--ref');
+    const { worktreeCode } = await import('./leespad-feiten.mjs');
+    const code = worktreeCode();
+    const now = await meet(cwd, ref, code);
+    const baseRef = baseOf(argv, cwd, ref);
+    const base = 'ref' in baseRef ? await meet(cwd, baseRef.ref, code) : null;
     const scenarios = Object.fromEntries(
-      Object.entries(nu.scenarios).map(([naam, t]) => [naam, { ...t, ...DOELEN[naam] }]),
+      Object.entries(now.scenarios).map(([name, t]) => [name, { ...t, ...TARGETS[name] }]),
     );
-    const meldingen = grensMeldingen((pad) => nu.lees(pad)?.toString() ?? null);
-    const letOp = basis === null ? [] : eenheidMeldingen(nu.eenheden, basis.eenheden);
+    const messages = limitMessages((filePath) => now.read(filePath)?.toString() ?? null);
+    const letOp = base === null ? [] : unitMessages(now.units, base.units);
     if (argv.includes('--json')) {
-      const basisJson = 'ref' in basisRef ? { ref: basisRef.ref, scenarios: basis?.scenarios } : basisRef;
-      const json = { scenarios, basis: basisJson, meldingen, letOp, metingen: nu.metingen };
+      const baseJson = 'ref' in baseRef ? { ref: baseRef.ref, scenarios: base?.scenarios } : baseRef;
+      const json = { scenarios, base: baseJson, messages, letOp, measurements: now.measurements };
       process.stdout.write(`${JSON.stringify(json, null, 2)}\n`);
       return;
     }
-    const kop = 'ref' in basisRef ? [`basis: ${basisRef.ref}`] : [basisRef.reden];
-    const regels = [...kop, ...scenarioTekst(nu.scenarios, basis?.scenarios ?? null), ...meldingen, ...letOp];
-    const tekst = `${[...regels, '', ...metingTekst(nu.metingen)].join('\n')}\n`;
-    process.stdout.write(tekst);
-    naarSamenvatting('pnpm leespad (against the base)', regels);
-  } catch (fout) {
-    process.stderr.write(`leespad: ${fout instanceof Error ? fout.message : String(fout)}\n`);
+    const heading = 'ref' in baseRef ? [`basis: ${baseRef.ref}`] : [baseRef.reason];
+    const lines = [...heading, ...scenarioText(now.scenarios, base?.scenarios ?? null), ...messages, ...letOp];
+    const text = `${[...lines, '', ...measurementText(now.measurements)].join('\n')}\n`;
+    process.stdout.write(text);
+    toSummary('pnpm leespad (against the base)', lines);
+  } catch (error) {
+    process.stderr.write(`leespad: ${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;
   }
 }

@@ -8,50 +8,50 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect } from 'vitest';
-import { onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 export const ROOT = path.join(import.meta.dirname, '../..');
 export const RELEASE_SCRIPT = path.join(ROOT, 'scripts/kit/template-release.mjs');
 export const REPOSITORY = 'acme/template';
-export const UNRELEASED_ZIN = 'Changes not yet released are kept as fragments in `docs/template-changelog.d/`.';
-export const VERSIE_BESTAND = 'src/core/shared/template-version.ts';
+export const UNRELEASED_SENTENCE = 'Changes not yet released are kept as fragments in `docs/template-changelog.d/`.';
+export const VERSION_FILE = 'src/core/shared/template-version.ts';
 export const CHANGELOG = 'docs/template-changelog.md';
-export const FRAGMENTEN = 'docs/template-changelog.d';
+export const FRAGMENTS = 'docs/template-changelog.d';
 
-/** The message with which `onderhoudVan` (rails/hooks/lib/padtabel.mjs) refuses an invalid shape of `onderhoud`. */
-export function onderhoudMelding(waarde: unknown): string {
+/** The message with which `maintenanceOf` (rails/hooks/lib/padtabel.mjs) refuses an invalid shape of `onderhoud`. */
+export function maintenanceMessage(value: unknown): string {
   try {
-    onderhoudVan(waarde);
+    maintenanceOf(value);
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
-  return expect.fail('onderhoudVan does not throw on an invalid shape');
+  return expect.fail('maintenanceOf does not throw on an invalid shape');
 }
 
 // --- temporary directories and files ---------------------------------------------------------------------------------
 
 const dirs: string[] = [];
 
-export function tijdelijkeMap(prefix: string): string {
+export function temporaryDir(prefix: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), `${prefix}-`));
   dirs.push(dir);
   return dir;
 }
 
 /** For `afterEach`. */
-export function ruimOp(): void {
+export function cleanUp(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
-export function schrijf(root: string, bestanden: Record<string, string>): void {
-  for (const [file, inhoud] of Object.entries(bestanden)) {
+export function write(root: string, files: Record<string, string>): void {
+  for (const [file, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    writeFileSync(path.join(root, file), inhoud);
+    writeFileSync(path.join(root, file), content);
   }
 }
 
-export function lees(root: string, file: string): string {
+export function read(root: string, file: string): string {
   return readFileSync(path.join(root, file), 'utf8');
 }
 
@@ -60,85 +60,85 @@ export function git(cwd: string, ...args: string[]): string {
 }
 
 /** All files under `root` (without `.git`), relative path to content. */
-function bestandenOnder(root: string, rel = ''): Record<string, string> {
-  const uit: Record<string, string> = {};
+function filesUnder(root: string, rel = ''): Record<string, string> {
+  const out: Record<string, string> = {};
   for (const entry of readdirSync(path.join(root, rel), { withFileTypes: true })) {
-    const pad = path.join(rel, entry.name);
+    const filePath = path.join(rel, entry.name);
     if (rel === '' && entry.name === '.git') continue;
-    if (entry.isDirectory()) Object.assign(uit, bestandenOnder(root, pad));
-    else uit[pad] = readFileSync(path.join(root, pad), 'utf8');
+    if (entry.isDirectory()) Object.assign(out, filesUnder(root, filePath));
+    else out[filePath] = readFileSync(path.join(root, filePath), 'utf8');
   }
-  return uit;
+  return out;
 }
 
 /** The complete state of a directory without git: names and content. */
-export function mapInhoud(root: string): Record<string, string> {
-  return bestandenOnder(root);
+export function dirContent(root: string): Record<string, string> {
+  return filesUnder(root);
 }
 
 // --- running a script ------------------------------------------------------------------------------------------------
 
-export interface Uitkomst {
+export interface Outcome {
   status: number | null;
   stdout: string;
   stderr: string;
   /** stdout and stderr together; the spec leaves open which stream a line uses. */
-  uit: string;
+  out: string;
 }
 
 /** Runs a script of the developer in `cwd`; a missing script is a failed assertion. */
-export function draai(script: string, args: string[], opties: { cwd: string }): Uitkomst {
-  const naam = path.relative(ROOT, script);
+export function run(script: string, args: string[], options: { cwd: string }): Outcome {
+  const name = path.relative(ROOT, script);
   if (!existsSync(script))
-    return expect.fail(`${naam} does not exist: the developer builds it (spec template-release)`);
+    return expect.fail(`${name} does not exist: the developer builds it (spec template-release)`);
   const env = { ...process.env };
   Reflect.deleteProperty(env, 'GITHUB_ACTIONS');
-  const resultaat = spawnSync('node', [script, ...args], { cwd: opties.cwd, env, encoding: 'utf8' });
+  const result = spawnSync('node', [script, ...args], { cwd: options.cwd, env, encoding: 'utf8' });
   return {
-    status: resultaat.status,
-    stdout: resultaat.stdout,
-    stderr: resultaat.stderr,
-    uit: `${resultaat.stdout}${resultaat.stderr}`,
+    status: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    out: `${result.stdout}${result.stderr}`,
   };
 }
 
 /** Imports a script in its own node process with `cwd` as working directory: a script acting on import changes it. */
-export function importeer(script: string, cwd: string): Uitkomst {
-  const naam = path.relative(ROOT, script);
+export function importModule(script: string, cwd: string): Outcome {
+  const name = path.relative(ROOT, script);
   if (!existsSync(script))
-    return expect.fail(`${naam} does not exist: the developer builds it (spec template-release)`);
+    return expect.fail(`${name} does not exist: the developer builds it (spec template-release)`);
   const env = { ...process.env };
   Reflect.deleteProperty(env, 'GITHUB_ACTIONS');
   const code = `await import(${JSON.stringify(pathToFileURL(script).href)});`;
-  const resultaat = spawnSync('node', ['--input-type=module', '-e', code], { cwd, env, encoding: 'utf8' });
+  const result = spawnSync('node', ['--input-type=module', '-e', code], { cwd, env, encoding: 'utf8' });
   return {
-    status: resultaat.status,
-    stdout: resultaat.stdout,
-    stderr: resultaat.stderr,
-    uit: `${resultaat.stdout}${resultaat.stderr}`,
+    status: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    out: `${result.stdout}${result.stderr}`,
   };
 }
 
 /** Imports a module of the developer; if it is missing, every call gets a failed assertion. */
-export async function laadModule<T extends object>(script: string, leeg: T): Promise<T> {
+export async function loadModule<T extends object>(script: string, empty: T): Promise<T> {
   if (existsSync(script))
     return unsafeCast<T>(await import(pathToFileURL(script).href), 'dynamic import; the shape is in T');
-  return leeg;
+  return empty;
 }
 
 // --- the changelog of the template ---------------------------------------------------------------------------------
 
 export interface Release {
-  versie: string;
-  datum: string;
-  notities: string[];
+  version: string;
+  date: string;
+  notes: string[];
 }
 
 /** A changelog with an empty `[Unreleased]` and the releases, newest first. */
-export function changelogTekst(releases: readonly Release[]): string {
-  const secties = releases.map(({ versie, datum, notities }) => {
-    const update = notities.length === 0 ? [] : ['### When updating', '', ...notities.map((n) => `- ${n}`), ''];
-    return [`## [${versie}] - ${datum}`, '', '### Added', '', `- Change in ${versie}.`, '', ...update];
+export function changelogText(releases: readonly Release[]): string {
+  const sections = releases.map(({ version, date, notes }) => {
+    const update = notes.length === 0 ? [] : ['### When updating', '', ...notes.map((n) => `- ${n}`), ''];
+    return [`## [${version}] - ${date}`, '', '### Added', '', `- Change in ${version}.`, '', ...update];
   });
   return [
     '# Changes of the template',
@@ -147,14 +147,14 @@ export function changelogTekst(releases: readonly Release[]): string {
     '',
     '## [Unreleased]',
     '',
-    UNRELEASED_ZIN,
+    UNRELEASED_SENTENCE,
     '',
-    ...secties.flat(),
+    ...sections.flat(),
   ].join('\n');
 }
 
-export function versieTekst(versie: string): string {
-  return `// The version of the template.\nexport const TEMPLATE_VERSION = '${versie}';\n`;
+export function versionText(version: string): string {
+  return `// The version of the template.\nexport const TEMPLATE_VERSION = '${version}';\n`;
 }
 
 export const GATES_TEMPLATE = JSON.stringify({

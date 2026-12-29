@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { beslisOvergang, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
+import { decideTransition, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
 // docs/specs/specarchief-en-bouwvorm.md (ADR 0080), additional cases from the review of the build PR: a removed marker
@@ -10,9 +10,9 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 const SPEC = 'docs/specs/demo.md';
 const AC1 = '- **demo/AC-1** — Given something, then something.';
 const AC2 = '- **demo/AC-2** — Given more, then more.';
-const AC2_GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
+const AC2_MARKED = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
 
-function spec(status: string, acs: string[] = [AC1], proza = 'Existing kit.'): string {
+function spec(status: string, acs: string[] = [AC1], prose = 'Existing kit.'): string {
   return [
     '---',
     `status: ${status}`,
@@ -23,7 +23,7 @@ function spec(status: string, acs: string[] = [AC1], proza = 'Existing kit.'): s
     '',
     '## Hergebruik en UX',
     '',
-    proza,
+    prose,
     '',
     '## Acceptatiecriteria',
     '',
@@ -32,24 +32,24 @@ function spec(status: string, acs: string[] = [AC1], proza = 'Existing kit.'): s
   ].join('\n');
 }
 
-// CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` no longer has a result `gebouwd`; removing the
+// CHANGED (gebouwd-zonder-nummer/AC-20, AC text holds, ADR 0104): `decideTransition` no longer has a result `gebouwd`; removing the
 // marker is not build evidence but a free change (the marker does not count in the digest).
 describe('specarchief-en-bouwvorm/AC-7: removing the marker no longer gives new build evidence', () => {
   test('specarchief-en-bouwvorm/AC-7 marker gone, reference equal: vrij (no build evidence any more)', () => {
-    const uitslag = beslisOvergang(
+    const result = decideTransition(
       SPEC,
-      spec('gebouwd # #120', [AC1, AC2_GEMARKEERD]),
+      spec('gebouwd # #120', [AC1, AC2_MARKED]),
       spec('gebouwd # #120', [AC1, AC2]),
     );
-    expect(uitslag.uitslag).toBe('vrij');
+    expect(result.result).toBe('vrij');
   });
 });
 
 describe('specarchief-en-bouwvorm/AC-7: the marker drops out of the digest only for a spec', () => {
   test('specarchief-en-bouwvorm/AC-7 an ADR with and without a marker has another digest', () => {
-    const adr = (regel: string) => `# 0001 — Demo\n\nStatus: geaccepteerd\n\n${regel}\n`;
+    const adr = (line: string) => `# 0001 — Demo\n\nStatus: geaccepteerd\n\n${line}\n`;
     const file = 'docs/adr/0001-demo.md';
-    expect(documentInfo(file, adr(AC2_GEMARKEERD))?.digest).not.toBe(documentInfo(file, adr(AC2))?.digest);
+    expect(documentInfo(file, adr(AC2_MARKED))?.digest).not.toBe(documentInfo(file, adr(AC2))?.digest);
   });
 });
 
@@ -58,7 +58,7 @@ describe('specarchief-en-bouwvorm/AC-7: the marker drops out of the digest only 
 
 describe('specarchief-en-bouwvorm/AC-3: the role gate looks at every path under docs/specs/archief/', () => {
   const ROOT = '/repo';
-  const MELDING = 'the archive is immutable; via Bash only';
+  const MESSAGE = 'the archive is immutable; via Bash only';
   const ctx: Parameters<typeof decide>[1] = {
     root: ROOT,
     cwd: ROOT,
@@ -72,9 +72,9 @@ describe('specarchief-en-bouwvorm/AC-3: the role gate looks at every path under 
 
   test.each(['docs/specs/archief/_a.md', 'docs/specs/archief/x/a.md'])(
     'specarchief-en-bouwvorm/AC-3 echo x > %s is deny with the message',
-    (pad) => {
-      const besluit = decide({ tool_name: 'Bash', tool_input: { command: `echo x > ${pad}` } }, ctx);
-      expect(besluit.deny.join('\n')).toContain(MELDING);
+    (path) => {
+      const decision = decide({ tool_name: 'Bash', tool_input: { command: `echo x > ${path}` } }, ctx);
+      expect(decision.deny.join('\n')).toContain(MESSAGE);
     },
   );
 });

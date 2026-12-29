@@ -13,28 +13,28 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
-import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { storageDir } from '../../rails/hooks/lib/meting.mjs';
 import { runsArgs } from './ci-runs.mjs';
 import { sessionFiles } from './metrics-files.mjs';
-import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
+import { prsFromGh, trend, trendText } from './meting-trend.mjs';
 
 /**
  * @typedef {{ e: string, s: string, b: string, a: string, k: string, tool: string, m: string, id: string | undefined,
- *   t: number | undefined, tc: number | undefined, opdracht?: boolean }} Regel
+ *   t: number | undefined, tc: number | undefined, command?: boolean }} Line
  */
-/** @typedef {{ runs: number, toolcalls: number, zonderTelling: number }} Runs */
+/** @typedef {{ runs: number, toolcalls: number, withoutCount: number }} Runs */
 /**
- * @typedef {{ prompts: number, promptsPerSleutel: Map<string, number>, promptsPerModus: Map<string, number>, weigeringen: number,
- *   weigeringenPerSleutel: Map<string, number>, weigeringenPerRol: Map<string, number>, subagentsPerRol: Map<string, Runs>,
- *   beurten: number, eigenaarberichten: number, pushes: number }} Telling
+ * @typedef {{ prompts: number, promptsPerKey: Map<string, number>, promptsPerMode: Map<string, number>, refusals: number,
+ *   refusalsPerKey: Map<string, number>, refusalsPerRole: Map<string, number>, subagentsPerRole: Map<string, Runs>,
+ *   turns: number, ownerMessages: number, pushes: number }} Telling
  */
 /** @typedef {number | 'onbekend'} Ci */
-/** @typedef {{ van: number, tot: number } | null} Venster */
-/** @typedef {(branch: string, venster: Venster) => Ci} CiVoor */
-/** @typedef {{ t: number | undefined, sha: string | undefined, conclusie?: unknown, runAttempt?: unknown }} CiRun */
+/** @typedef {{ from: number, until: number } | null} Window */
+/** @typedef {(branch: string, window: Window) => Ci} CiFor */
+/** @typedef {{ t: number | undefined, sha: string | undefined, conclusion?: unknown, runAttempt?: unknown }} CiRun */
 
-const UUR = 60 * 60 * 1000;
-/** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Regel} r */
+const HOUR = 60 * 60 * 1000;
+/** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Line} r */
 const subagent = (r) => r.tool === 'Agent' || r.tool === 'Task';
 
 const HELP = `Usage: pnpm meting [--json] [--sessie <id>] [--branch <naam>] [--pr-tabel] [--trend] [--help]
@@ -80,12 +80,12 @@ More explanation: docs/operations/agent-doorloop.md, "Metingen lezen".
 `;
 
 /** @param {unknown} value @param {string} fallback */
-function tekst(value, fallback) {
+function text(value, fallback) {
   return typeof value === 'string' ? value : fallback;
 }
 
 /** Time in ms, or undefined. @param {unknown} value */
-function tijd(value) {
+function time(value) {
   const ms = typeof value === 'string' ? Date.parse(value) : Number.NaN;
   return Number.isNaN(ms) ? undefined : ms;
 }
@@ -93,13 +93,13 @@ function tijd(value) {
 /** The actor of a record, `main-session` read as `hoofdsessie` (D2, AC-25). @param {string} a */
 const actor = (a) => canonical('actorValue', a) ?? a;
 
-/** @param {string} lijn @param {string} sessie */
-function parse(lijn, sessie) {
+/** @param {string} line @param {string} session */
+function parse(line, session) {
   try {
     /** @type {unknown} */
-    const waarde = JSON.parse(lijn);
-    if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) return null;
-    const r = new Map(Object.entries(waarde));
+    const value = JSON.parse(line);
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+    const r = new Map(Object.entries(value));
     const e = r.get('e');
     if (typeof e !== 'string') return null;
     // A `Refusal` line (rule id per refusal of the role gate, spec refusal-rule-id) is no hook event either: it counts nowhere.
@@ -109,17 +109,17 @@ function parse(lijn, sessie) {
     const id = r.get('id');
     const m = r.get('m');
     const tc = r.get('tc');
-    /** @type {Regel} */
+    /** @type {Line} */
     return {
       e,
-      s: tekst(r.get('s'), sessie),
-      b: tekst(r.get('b'), 'onbekend'),
-      a: actor(tekst(r.get('a'), 'onbekend')),
-      k: tekst(r.get('k'), ''),
-      tool: tekst(r.get('tool'), ''),
+      s: text(r.get('s'), session),
+      b: text(r.get('b'), 'onbekend'),
+      a: actor(text(r.get('a'), 'onbekend')),
+      k: text(r.get('k'), ''),
+      tool: text(r.get('tool'), ''),
       m: typeof m === 'string' && /^[a-zA-Z]+$/.test(m) ? m : 'onbekend',
       id: typeof id === 'string' ? id : undefined,
-      t: tijd(r.get('t')),
+      t: time(r.get('t')),
       tc: typeof tc === 'number' && Number.isInteger(tc) && tc >= 0 ? tc : undefined,
     };
   } catch {
@@ -128,187 +128,187 @@ function parse(lijn, sessie) {
 }
 
 /** All records per session, in file order; none without a directory and not those without a session id. @param {string | null} dir */
-function lees(dir) {
-  /** @type {Map<string, Regel[]>} */
-  const perSessie = new Map();
-  if (dir === null) return perSessie;
-  for (const naam of sessionFiles(dir)) {
-    const regels = readFileSync(path.join(dir, naam), 'utf8')
+function read(dir) {
+  /** @type {Map<string, Line[]>} */
+  const perSession = new Map();
+  if (dir === null) return perSession;
+  for (const name of sessionFiles(dir)) {
+    const lines = readFileSync(path.join(dir, name), 'utf8')
       .split('\n')
-      .map((lijn) => parse(lijn, naam.slice(0, -'.jsonl'.length)))
+      .map((line) => parse(line, name.slice(0, -'.jsonl'.length)))
       .filter((r) => r !== null);
-    for (const r of regels) voegToe(perSessie, r.s, r);
+    for (const r of lines) add(perSession, r.s, r);
   }
-  return perSessie;
+  return perSession;
 }
 
 /** Appends `r` to the list of `k`, without copying the list (linear with many events). @template T @param {Map<string, T[]>} map @param {string} k @param {T} r */
-function voegToe(map, k, r) {
-  const lijst = map.get(k);
-  if (lijst === undefined) map.set(k, [r]);
-  else lijst.push(r);
+function add(map, k, r) {
+  const list = map.get(k);
+  if (list === undefined) map.set(k, [r]);
+  else list.push(r);
 }
 
-/** Smallest and largest time, without spread (the argument limit of the runtime caps no event count); null without times. @param {readonly (number | undefined)[]} tijden */
-function bereik(tijden) {
+/** Smallest and largest time, without spread (the argument limit of the runtime caps no event count); null without times. @param {readonly (number | undefined)[]} times */
+function range(times) {
   /** @type {{ min: number, max: number } | null} */
-  let uit = null;
-  for (const t of tijden) {
+  let out = null;
+  for (const t of times) {
     if (t === undefined) continue;
-    uit = uit === null ? { min: t, max: t } : { min: Math.min(uit.min, t), max: Math.max(uit.max, t) };
+    out = out === null ? { min: t, max: t } : { min: Math.min(out.min, t), max: Math.max(out.max, t) };
   }
-  return uit;
+  return out;
 }
 
 /** @returns {Telling} */
-function leeg() {
+function empty() {
   return {
     prompts: 0,
-    promptsPerSleutel: new Map(),
-    promptsPerModus: new Map(),
-    weigeringen: 0,
-    weigeringenPerSleutel: new Map(),
-    weigeringenPerRol: new Map(),
-    subagentsPerRol: new Map(),
-    beurten: 0,
-    eigenaarberichten: 0,
+    promptsPerKey: new Map(),
+    promptsPerMode: new Map(),
+    refusals: 0,
+    refusalsPerKey: new Map(),
+    refusalsPerRole: new Map(),
+    subagentsPerRole: new Map(),
+    turns: 0,
+    ownerMessages: 0,
     pushes: 0,
   };
 }
 
-/** @param {Map<string, number>} teller @param {string} k */
-function plus(teller, k) {
-  teller.set(k, (teller.get(k) ?? 0) + 1);
+/** @param {Map<string, number>} counter @param {string} k */
+function plus(counter, k) {
+  counter.set(k, (counter.get(k) ?? 0) + 1);
 }
 
 /**
  * A refusal: a PermissionDenied, or a PreToolUse without Post(Failure) with the same id (role gate, the owner said no).
  * An id with both counts once.
- * @param {readonly Regel[]} regels
+ * @param {readonly Line[]} lines
  */
-function weigeringen(regels) {
-  const afgerond = new Set(regels.filter((r) => r.e.startsWith('PostToolUse')).map((r) => r.id));
-  const geweigerd = regels.filter((r) => r.e === 'PermissionDenied');
-  const ids = new Set(geweigerd.map((r) => r.id).filter((id) => id !== undefined));
-  const zonderPost = regels.filter(
-    (r) => r.e === 'PreToolUse' && r.id !== undefined && !afgerond.has(r.id) && !ids.has(r.id) && !subagent(r),
+function refusals(lines) {
+  const completed = new Set(lines.filter((r) => r.e.startsWith('PostToolUse')).map((r) => r.id));
+  const refused = lines.filter((r) => r.e === 'PermissionDenied');
+  const ids = new Set(refused.map((r) => r.id).filter((id) => id !== undefined));
+  const withoutPost = lines.filter(
+    (r) => r.e === 'PreToolUse' && r.id !== undefined && !completed.has(r.id) && !ids.has(r.id) && !subagent(r),
   );
-  return new Set([...geweigerd, ...zonderPost]);
+  return new Set([...refused, ...withoutPost]);
 }
 
 /**
  * A finished subagent run (Post or PostFailure of Agent/Task) counts for its role: runs, the sum of the present `tc`,
- * and a run without `tc` as zonderTelling (not zero). @param {Map<string, Runs>} teller @param {Regel} r
+ * and a run without `tc` as withoutCount (not zero). @param {Map<string, Runs>} counter @param {Line} r
  */
-function telRun(teller, r) {
+function telRun(counter, r) {
   if ((r.e !== 'PostToolUse' && r.e !== 'PostToolUseFailure') || !subagent(r) || !/^agent( |$)/.test(r.k)) return;
-  const rol = r.k === 'agent' ? 'onbekend' : r.k.slice('agent '.length);
-  const oud = teller.get(rol) ?? { runs: 0, toolcalls: 0, zonderTelling: 0 };
-  teller.set(rol, {
-    runs: oud.runs + 1,
-    toolcalls: oud.toolcalls + (r.tc ?? 0),
-    zonderTelling: oud.zonderTelling + (r.tc === undefined ? 1 : 0),
+  const role = r.k === 'agent' ? 'onbekend' : r.k.slice('agent '.length);
+  const old = counter.get(role) ?? { runs: 0, toolcalls: 0, withoutCount: 0 };
+  counter.set(role, {
+    runs: old.runs + 1,
+    toolcalls: old.toolcalls + (r.tc ?? 0),
+    withoutCount: old.withoutCount + (r.tc === undefined ? 1 : 0),
   });
 }
 
-/** @param {Telling} t @param {Regel} r @param {boolean} geweigerd */
-function tel(t, r, geweigerd) {
+/** @param {Telling} t @param {Line} r @param {boolean} refused */
+function tel(t, r, refused) {
   if (r.e === 'PermissionRequest') {
     t.prompts += 1;
-    plus(t.promptsPerSleutel, r.k);
-    plus(t.promptsPerModus, r.m);
+    plus(t.promptsPerKey, r.k);
+    plus(t.promptsPerMode, r.m);
   }
-  if (geweigerd) {
-    t.weigeringen += 1;
-    plus(t.weigeringenPerSleutel, r.k);
-    plus(t.weigeringenPerRol, r.a);
+  if (refused) {
+    t.refusals += 1;
+    plus(t.refusalsPerKey, r.k);
+    plus(t.refusalsPerRole, r.a);
   }
-  telRun(t.subagentsPerRol, r);
-  if (r.e === 'Stop') t.beurten += 1;
-  if (r.e === 'UserPromptSubmit' && r.opdracht !== true) t.eigenaarberichten += 1;
+  telRun(t.subagentsPerRole, r);
+  if (r.e === 'Stop') t.turns += 1;
+  if (r.e === 'UserPromptSubmit' && r.command !== true) t.ownerMessages += 1;
   if (r.e === 'PostToolUse' && r.k === 'git push') t.pushes += 1;
 }
 
-/** The first message of the session is the task, not a correction. @param {readonly Regel[]} regels */
-function markeerOpdracht(regels) {
-  const eerste = regels.findIndex((r) => r.e === 'UserPromptSubmit');
-  return regels.map((r, i) => (i === eerste ? { ...r, opdracht: true } : r));
+/** The first message of the session is the task, not a correction. @param {readonly Line[]} lines */
+function markCommand(lines) {
+  const first = lines.findIndex((r) => r.e === 'UserPromptSubmit');
+  return lines.map((r, i) => (i === first ? { ...r, command: true } : r));
 }
 
-/** First `t` to last `t` + 60 minutes; null without times. @param {readonly Regel[]} regels @returns {Venster} */
-function venster(regels) {
-  const b = bereik(regels.map((r) => r.t));
-  return b === null ? null : { van: b.min, tot: b.max + UUR };
+/** First `t` to last `t` + 60 minutes; null without times. @param {readonly Line[]} lines @returns {Window} */
+function window(lines) {
+  const b = range(lines.map((r) => r.t));
+  return b === null ? null : { from: b.min, until: b.max + HOUR };
 }
 
-/** @param {readonly Regel[]} alle @param {string | undefined} filterBranch @param {CiVoor} ciVoor */
-function sessieTelling(alle, filterBranch, ciVoor) {
-  const gemarkeerd = markeerOpdracht(alle);
-  const geweigerd = weigeringen(gemarkeerd);
-  const regels = gemarkeerd.filter((r) => filterBranch === undefined || r.b === filterBranch);
-  const totaal = leeg();
-  /** @type {Map<string, Regel[]>} */
+/** @param {readonly Line[]} all @param {string | undefined} filterBranch @param {CiFor} ciFor */
+function sessionCount(all, filterBranch, ciFor) {
+  const marked = markCommand(all);
+  const refused = refusals(marked);
+  const lines = marked.filter((r) => filterBranch === undefined || r.b === filterBranch);
+  const total = empty();
+  /** @type {Map<string, Line[]>} */
   const perBranch = new Map();
-  for (const r of regels) {
-    tel(totaal, r, geweigerd.has(r));
-    voegToe(perBranch, r.b, r);
+  for (const r of lines) {
+    tel(total, r, refused.has(r));
+    add(perBranch, r.b, r);
   }
-  /** @type {Map<string, Telling & { ciRondes: Ci }>} */
+  /** @type {Map<string, Telling & { ciRounds: Ci }>} */
   const branches = new Map();
-  for (const [naam, lijst] of perBranch) {
-    const t = leeg();
-    for (const r of lijst) tel(t, r, geweigerd.has(r));
-    branches.set(naam, { ...t, ciRondes: ciVoor(naam, venster(lijst)) });
+  for (const [name, list] of perBranch) {
+    const t = empty();
+    for (const r of list) tel(t, r, refused.has(r));
+    branches.set(name, { ...t, ciRounds: ciFor(name, window(list)) });
   }
-  return { ...totaal, ciRondes: som([...branches.values()].map((t) => t.ciRondes)), branches };
+  return { ...total, ciRounds: sum([...branches.values()].map((t) => t.ciRounds)), branches };
 }
 
-/** The sum, or "onbekend" as soon as one branch is unknown. @param {readonly Ci[]} waarden @returns {Ci} */
-function som(waarden) {
-  let totaal = 0;
-  for (const waarde of waarden) {
-    if (waarde === 'onbekend') return 'onbekend';
-    totaal += waarde;
+/** The sum, or "onbekend" as soon as one branch is unknown. @param {readonly Ci[]} values @returns {Ci} */
+function sum(values) {
+  let total = 0;
+  for (const value of values) {
+    if (value === 'onbekend') return 'onbekend';
+    total += value;
   }
-  return totaal;
+  return total;
 }
 
-/** At most 200 runs: a second page only after a full first one. @param {{ gh: string, timeout: number }} opties @param {string} branch */
-function runPaginas({ gh, timeout }, branch) {
+/** At most 200 runs: a second page only after a full first one. @param {{ gh: string, timeout: number }} options @param {string} branch */
+function runPages({ gh, timeout }, branch) {
   /** @type {unknown[]} */
-  const alle = [];
-  for (const pagina of [1, 2]) {
-    const args = runsArgs(branch, pagina);
-    const uit = execFileSync(gh, args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'ignore'] });
+  const all = [];
+  for (const page of [1, 2]) {
+    const args = runsArgs(branch, page);
+    const out = execFileSync(gh, args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'ignore'] });
     /** @type {unknown} */
-    const lijst = JSON.parse(uit);
-    if (!Array.isArray(lijst)) return null;
-    alle.push(...lijst);
-    if (lijst.length < 100) break;
+    const list = JSON.parse(out);
+    if (!Array.isArray(list)) return null;
+    all.push(...list);
+    if (list.length < 100) break;
   }
-  return alle;
+  return all;
 }
 
 /**
  * The CI runs of a branch via `<gh> api` REST (without a shell, with a timeout per call) as `{ t, conclusie, sha,
  * runAttempt }`; null on an error.
- * @param {{ gh: string, timeout: number }} opties
+ * @param {{ gh: string, timeout: number }} options
  * @param {string} branch
  * @returns {CiRun[] | null}
  */
-function runs(opties, branch) {
+function runs(options, branch) {
   if (branch === 'onbekend' || branch === 'detached' || branch.startsWith('-')) return null;
   try {
-    const lijst = runPaginas(opties, branch);
-    if (lijst === null) return null;
-    return lijst.map((run) => {
-      const velden = typeof run === 'object' && run !== null ? new Map(Object.entries(run)) : new Map();
-      const sha = velden.get('headSha');
+    const list = runPages(options, branch);
+    if (list === null) return null;
+    return list.map((run) => {
+      const fields = typeof run === 'object' && run !== null ? new Map(Object.entries(run)) : new Map();
+      const sha = fields.get('headSha');
       return {
-        t: tijd(velden.get('createdAt')),
-        conclusie: velden.get('conclusion'),
+        t: time(fields.get('createdAt')),
+        conclusion: fields.get('conclusion'),
         sha: typeof sha === 'string' && sha !== '' ? sha : undefined,
-        runAttempt: velden.get('runAttempt'),
+        runAttempt: fields.get('runAttempt'),
       };
     });
   } catch {
@@ -320,7 +320,7 @@ function runs(opties, branch) {
  * The value under the Dutch or English name (AC-44); `main` has refused a clash already, so an error reads as unset.
  * @param {string} dutch @param {Record<string, string | undefined>} env
  */
-function omgeving(dutch, env) {
+function metricsEnv(dutch, env) {
   const read = envValue('metricsEnv', dutch, env);
   return 'error' in read ? undefined : read.value;
 }
@@ -329,7 +329,7 @@ function omgeving(dutch, env) {
  * The D23 errors of the metrics environment names (AC-44), one per pair set under both names.
  * @param {Record<string, string | undefined>} env @returns {string[]}
  */
-export function omgevingFouten(env) {
+export function envErrors(env) {
   return conceptOf('metricsEnv').pairs.flatMap(([dutch]) => {
     const read = envValue('metricsEnv', dutch, env);
     return 'error' in read ? [read.error] : [];
@@ -337,9 +337,9 @@ export function omgevingFouten(env) {
 }
 
 /** @param {Record<string, string | undefined>} env */
-function ghOpties(env) {
-  const ms = Number(omgeving('METING_GH_TIMEOUT_MS', env));
-  const gh = omgeving('METING_GH', env);
+function ghOptions(env) {
+  const ms = Number(metricsEnv('METING_GH_TIMEOUT_MS', env));
+  const gh = metricsEnv('METING_GH', env);
   return {
     gh: gh === undefined ? 'gh' : gh,
     timeout: Number.isFinite(ms) && ms > 0 ? ms : 10_000,
@@ -349,153 +349,152 @@ function ghOpties(env) {
 /**
  * The CI rounds of the runs inside at least one window: one round per head SHA (one push starts several workflow runs); a
  * run without a head SHA counts as its own round, a run without a time not at all.
- * @param {readonly CiRun[]} lijst @param {readonly { van: number, tot: number }[]} vensters
+ * @param {readonly CiRun[]} list @param {readonly { from: number, until: number }[]} windows
  */
-export function ciRondes(lijst, vensters) {
-  const rondes = new Set();
-  let zonderSha = 0;
-  for (const { t, sha } of lijst) {
-    if (t === undefined || !vensters.some((v) => t >= v.van && t <= v.tot)) continue;
-    if (sha === undefined) zonderSha += 1;
-    else rondes.add(sha);
+export function countCiRounds(list, windows) {
+  const rounds = new Set();
+  let withoutSha = 0;
+  for (const { t, sha } of list) {
+    if (t === undefined || !windows.some((v) => t >= v.from && t <= v.until)) continue;
+    if (sha === undefined) withoutSha += 1;
+    else rounds.add(sha);
   }
-  return rondes.size + zonderSha;
+  return rounds.size + withoutSha;
 }
 
 /**
- * CI rounds of a branch within the session window (`ciRondes`); one gh call per branch.
+ * CI rounds of a branch within the session window (`ciRounds`); one gh call per branch.
  * @param {Record<string, string | undefined>} env
- * @returns {CiVoor}
+ * @returns {CiFor}
  */
 export function ghCi(env) {
-  const runsVan = ghRuns(env);
-  return (branch, tijdvak) => {
-    const lijst = runsVan(branch);
-    return lijst === null || tijdvak === null ? 'onbekend' : ciRondes(lijst, [tijdvak]);
+  const runsOf = ghRuns(env);
+  return (branch, period) => {
+    const list = runsOf(branch);
+    return list === null || period === null ? 'onbekend' : countCiRounds(list, [period]);
   };
 }
 
-/** @param {string | null} dir @param {{ sessie?: string, branch?: string }} filter @param {CiVoor} ciVoor */
-export function overzicht(dir, filter, ciVoor) {
-  const perSessie = lees(dir);
-  /** @type {Map<string, ReturnType<typeof sessieTelling>>} */
-  const sessies = new Map();
-  for (const sessie of [...perSessie.keys()].sort()) {
-    if (filter.sessie !== undefined && sessie !== filter.sessie) continue;
-    const regels = perSessie.get(sessie) ?? [];
-    if (filter.branch !== undefined && !regels.some((r) => r.b === filter.branch)) continue;
-    sessies.set(sessie, sessieTelling(regels, filter.branch, ciVoor));
+/** @param {string | null} dir @param {{ session?: string, branch?: string }} filter @param {CiFor} ciFor */
+export function overview(dir, filter, ciFor) {
+  const perSession = read(dir);
+  /** @type {Map<string, ReturnType<typeof sessionCount>>} */
+  const sessions = new Map();
+  for (const session of [...perSession.keys()].sort()) {
+    if (filter.session !== undefined && session !== filter.session) continue;
+    const lines = perSession.get(session) ?? [];
+    if (filter.branch !== undefined && !lines.some((r) => r.b === filter.branch)) continue;
+    sessions.set(session, sessionCount(lines, filter.branch, ciFor));
   }
-  return sessies;
+  return sessions;
 }
 
 /**
  * A Map as a JSON object without a prototype: a key such as `__proto__` stays an ordinary key.
  * @template T, U
  * @param {Map<string, T>} map
- * @param {(waarde: T) => U} [omzetten]
+ * @param {(value: T) => U} [convert]
  * @returns {Record<string, T | U>}
  */
-function object(map, omzetten) {
+function object(map, convert) {
   /** @type {Record<string, T | U>} */
-  const uit = Object.create(null);
-  for (const [k, v] of map) uit[k] = omzetten === undefined ? v : omzetten(v);
-  return uit;
+  const out = Object.create(null);
+  for (const [k, v] of map) out[k] = convert === undefined ? v : convert(v);
+  return out;
 }
 
-/** @param {Telling & { ciRondes: Ci }} t */
+/** @param {Telling & { ciRounds: Ci }} t */
 function tellingJson(t) {
   return {
     ...t,
-    promptsPerSleutel: object(t.promptsPerSleutel),
-    promptsPerModus: object(t.promptsPerModus),
-    weigeringenPerSleutel: object(t.weigeringenPerSleutel),
-    weigeringenPerRol: object(t.weigeringenPerRol),
-    subagentsPerRol: object(t.subagentsPerRol),
+    promptsPerKey: object(t.promptsPerKey),
+    promptsPerMode: object(t.promptsPerMode),
+    refusalsPerKey: object(t.refusalsPerKey),
+    refusalsPerRole: object(t.refusalsPerRole),
+    subagentsPerRole: object(t.subagentsPerRole),
   };
 }
 
-/** @param {ReturnType<typeof overzicht>} sessies */
-export function alsJson(sessies) {
-  const uit = object(sessies, (s) => ({ ...tellingJson(s), branches: object(s.branches, tellingJson) }));
-  return `${JSON.stringify({ sessies: uit }, null, 2)}\n`;
+/** @param {ReturnType<typeof overview>} sessions */
+export function asJson(sessions) {
+  const out = object(sessions, (s) => ({ ...tellingJson(s), branches: object(s.branches, tellingJson) }));
+  return `${JSON.stringify({ sessions: out }, null, 2)}\n`;
 }
 
-/** @param {Map<string, number>} teller */
-function perSleutel(teller) {
-  const delen = [...teller].sort(([, a], [, b]) => b - a).map(([k, n]) => `${k === '' ? '(none)' : k} ${String(n)}`);
-  return delen.length === 0 ? '' : ` (${delen.join(', ')})`;
+/** @param {Map<string, number>} counter */
+function perKey(counter) {
+  const parts = [...counter].sort(([, a], [, b]) => b - a).map(([k, n]) => `${k === '' ? '(none)' : k} ${String(n)}`);
+  return parts.length === 0 ? '' : ` (${parts.join(', ')})`;
 }
 
-/** Descending by count, then by name. @template T @param {Map<string, T>} teller @param {(waarde: T) => number} aantal */
-function gesorteerd(teller, aantal) {
-  return [...teller].sort(([ka, a], [kb, b]) => aantal(b) - aantal(a) || (ka < kb ? -1 : ka > kb ? 1 : 0));
+/** Descending by count, then by name. @template T @param {Map<string, T>} counter @param {(value: T) => number} count */
+function sorted(counter, count) {
+  return [...counter].sort(([ka, a], [kb, b]) => count(b) - count(a) || (ka < kb ? -1 : ka > kb ? 1 : 0));
 }
 
-/** `<rol> <n>` per role. @param {Map<string, number>} teller */
-function rolDelen(teller) {
-  return gesorteerd(teller, (n) => n).map(([rol, n]) => `${rol} ${String(n)}`);
+/** `<rol> <n>` per role. @param {Map<string, number>} counter */
+function roleParts(counter) {
+  return sorted(counter, (n) => n).map(([role, n]) => `${role} ${String(n)}`);
 }
 
-/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `metZonder`. @param {Map<string, Runs>} teller @param {boolean} metZonder */
-function runDelen(teller, metZonder) {
-  return gesorteerd(teller, (w) => w.runs).map(([rol, w]) => {
-    const zonder = metZonder && w.zonderTelling > 0 ? ` (${String(w.zonderTelling)} without a count)` : '';
-    return `${rol} ${String(w.runs)} runs, ${String(w.toolcalls)} toolcalls${zonder}`;
+/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `withWithout`. @param {Map<string, Runs>} counter @param {boolean} withWithout */
+function runParts(counter, withWithout) {
+  return sorted(counter, (w) => w.runs).map(([role, w]) => {
+    const without = withWithout && w.withoutCount > 0 ? ` (${String(w.withoutCount)} without a count)` : '';
+    return `${role} ${String(w.runs)} runs, ${String(w.toolcalls)} toolcalls${without}`;
   });
 }
 
-/** The lines per role under the refusals, only when there is something to count. @param {Telling} t @param {string} inspring */
-function rolRegels(t, inspring) {
-  const uit = [];
-  if (t.weigeringenPerRol.size > 0)
-    uit.push(`${inspring}weigeringen per rol: ${rolDelen(t.weigeringenPerRol).join(', ')}`);
-  if (t.subagentsPerRol.size > 0) uit.push(`${inspring}subagents: ${runDelen(t.subagentsPerRol, true).join('; ')}`);
-  return uit;
+/** The lines per role under the refusals, only when there is something to count. @param {Telling} t @param {string} indent */
+function roleLines(t, indent) {
+  const out = [];
+  if (t.refusalsPerRole.size > 0) out.push(`${indent}weigeringen per rol: ${roleParts(t.refusalsPerRole).join(', ')}`);
+  if (t.subagentsPerRole.size > 0) out.push(`${indent}subagents: ${runParts(t.subagentsPerRole, true).join('; ')}`);
+  return out;
 }
 
-/** @param {Telling & { ciRondes: Ci }} t */
-function regelTekst(t) {
-  const ci = `pushes ${String(t.pushes)} · ci-rondes ${String(t.ciRondes)}`;
-  return `beurten ${String(t.beurten)} · eigenaarberichten ${String(t.eigenaarberichten)} · ${ci}`;
+/** @param {Telling & { ciRounds: Ci }} t */
+function lineText(t) {
+  const ci = `pushes ${String(t.pushes)} · ci-rondes ${String(t.ciRounds)}`;
+  return `beurten ${String(t.turns)} · eigenaarberichten ${String(t.ownerMessages)} · ${ci}`;
 }
 
-/** @param {string} naam @param {Telling & { ciRondes: Ci }} b */
-function branchTekst(naam, b) {
+/** @param {string} name @param {Telling & { ciRounds: Ci }} b */
+function branchText(name, b) {
   return [
-    `  branch ${naam}: permissievragen ${String(b.prompts)}${perSleutel(b.promptsPerSleutel)}`,
-    `    permissievragen per modus${perSleutel(b.promptsPerModus)}`,
-    `    weigeringen ${String(b.weigeringen)}${perSleutel(b.weigeringenPerSleutel)} · ${regelTekst(b)}`,
-    ...rolRegels(b, '    '),
+    `  branch ${name}: permissievragen ${String(b.prompts)}${perKey(b.promptsPerKey)}`,
+    `    permissievragen per modus${perKey(b.promptsPerMode)}`,
+    `    weigeringen ${String(b.refusals)}${perKey(b.refusalsPerKey)} · ${lineText(b)}`,
+    ...roleLines(b, '    '),
   ];
 }
 
-/** @param {ReturnType<typeof overzicht>} sessies @param {string | null} dir */
-export function alsTekst(sessies, dir) {
-  if (sessies.size === 0) return `No measurements in ${dir ?? '(no git repo and no METING_DIR or METRICS_DIR)'}.\n`;
-  const regels = [];
-  for (const [sessie, t] of sessies) {
-    regels.push(`sessie ${sessie}`, `  permissievragen ${String(t.prompts)}${perSleutel(t.promptsPerSleutel)}`);
-    regels.push(`  permissievragen per modus${perSleutel(t.promptsPerModus)}`);
-    regels.push(`  weigeringen ${String(t.weigeringen)}${perSleutel(t.weigeringenPerSleutel)}`, ...rolRegels(t, '  '));
-    regels.push(`  ${regelTekst(t)}`);
-    for (const [naam, b] of t.branches) regels.push(...branchTekst(naam, b));
+/** @param {ReturnType<typeof overview>} sessions @param {string | null} dir */
+export function asText(sessions, dir) {
+  if (sessions.size === 0) return `No measurements in ${dir ?? '(no git repo and no METING_DIR or METRICS_DIR)'}.\n`;
+  const lines = [];
+  for (const [session, t] of sessions) {
+    lines.push(`sessie ${session}`, `  permissievragen ${String(t.prompts)}${perKey(t.promptsPerKey)}`);
+    lines.push(`  permissievragen per modus${perKey(t.promptsPerMode)}`);
+    lines.push(`  weigeringen ${String(t.refusals)}${perKey(t.refusalsPerKey)}`, ...roleLines(t, '  '));
+    lines.push(`  ${lineText(t)}`);
+    for (const [name, b] of t.branches) lines.push(...branchText(name, b));
   }
-  return `${regels.join('\n')}\n`;
+  return `${lines.join('\n')}\n`;
 }
 
-/** @param {number} seconden */
-function duur(seconden) {
-  const uren = Math.floor(seconden / 3600);
-  const m = Math.floor((seconden % 3600) / 60);
-  const s = String(seconden % 60).padStart(2, '0');
-  return uren === 0 ? `${String(m)}:${s}` : `${String(uren)}:${String(m).padStart(2, '0')}:${s}`;
+/** @param {number} seconds */
+function duration(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return hours === 0 ? `${String(m)}:${s}` : `${String(hours)}:${String(m).padStart(2, '0')}:${s}`;
 }
 
-/** Calls of `agent reviewer`, deduplicated by ID. @param {readonly Regel[]} regels */
-function reviewIds(regels) {
+/** Calls of `agent reviewer`, deduplicated by ID. @param {readonly Line[]} lines */
+function reviewIds(lines) {
   return new Set(
-    regels.filter((r) => r.e === 'PreToolUse' && subagent(r) && r.k === 'agent reviewer').map((r) => r.id ?? ''),
+    lines.filter((r) => r.e === 'PreToolUse' && subagent(r) && r.k === 'agent reviewer').map((r) => r.id ?? ''),
   );
 }
 
@@ -504,34 +503,34 @@ function reviewIds(regels) {
  * @param {string | null} dir
  * @returns {(branch: string) => number | 'onbekend'}
  */
-function reviewrondesPerBranch(dir) {
-  /** @type {Map<string, Regel[]>} */
+function reviewRoundsPerBranch(dir) {
+  /** @type {Map<string, Line[]>} */
   const perBranch = new Map();
-  for (const r of [...lees(dir).values()].flat()) voegToe(perBranch, r.b, r);
+  for (const r of [...read(dir).values()].flat()) add(perBranch, r.b, r);
   return (branch) => {
-    const regels = perBranch.get(branch);
-    return regels === undefined ? 'onbekend' : reviewIds(regels).size;
+    const lines = perBranch.get(branch);
+    return lines === undefined ? 'onbekend' : reviewIds(lines).size;
   };
 }
 
-/** The counts per role of all sessions together. @param {readonly Telling[]} sessies */
-function perRolSamen(sessies) {
+/** The counts per role of all sessions together. @param {readonly Telling[]} sessions */
+function perRoleTogether(sessions) {
   /** @type {Map<string, number>} */
-  const weigeringenPerRol = new Map();
+  const refusalsPerRole = new Map();
   /** @type {Map<string, Runs>} */
-  const subagentsPerRol = new Map();
-  for (const t of sessies) {
-    for (const [rol, n] of t.weigeringenPerRol) weigeringenPerRol.set(rol, (weigeringenPerRol.get(rol) ?? 0) + n);
-    for (const [rol, w] of t.subagentsPerRol) {
-      const oud = subagentsPerRol.get(rol) ?? { runs: 0, toolcalls: 0, zonderTelling: 0 };
-      subagentsPerRol.set(rol, {
-        runs: oud.runs + w.runs,
-        toolcalls: oud.toolcalls + w.toolcalls,
-        zonderTelling: oud.zonderTelling + w.zonderTelling,
+  const subagentsPerRole = new Map();
+  for (const t of sessions) {
+    for (const [role, n] of t.refusalsPerRole) refusalsPerRole.set(role, (refusalsPerRole.get(role) ?? 0) + n);
+    for (const [role, w] of t.subagentsPerRole) {
+      const old = subagentsPerRole.get(role) ?? { runs: 0, toolcalls: 0, withoutCount: 0 };
+      subagentsPerRole.set(role, {
+        runs: old.runs + w.runs,
+        toolcalls: old.toolcalls + w.toolcalls,
+        withoutCount: old.withoutCount + w.withoutCount,
       });
     }
   }
-  return { weigeringenPerRol: object(weigeringenPerRol), subagentsPerRol: object(subagentsPerRol) };
+  return { refusalsPerRole: object(refusalsPerRole), subagentsPerRole: object(subagentsPerRole) };
 }
 
 /**
@@ -541,52 +540,52 @@ function perRolSamen(sessies) {
  * @param {string} branch
  * @param {Record<string, string | undefined>} env
  */
-export function prTabel(dir, branch, env) {
-  const regels = [...lees(dir).values()].flat().filter((r) => r.b === branch);
-  const tijden = bereik(regels.map((r) => r.t));
-  const lijst = runs(ghOpties(env), branch);
-  const reviews = reviewIds(regels);
-  const sessies = [...overzicht(dir, { branch }, () => 'onbekend').values()];
+export function prTable(dir, branch, env) {
+  const lines = [...read(dir).values()].flat().filter((r) => r.b === branch);
+  const times = range(lines.map((r) => r.t));
+  const list = runs(ghOptions(env), branch);
+  const reviews = reviewIds(lines);
+  const sessions = [...overview(dir, { branch }, () => 'onbekend').values()];
   /** @type {number | 'onbekend'} */
-  const doorlooptijd = tijden === null ? 'onbekend' : Math.round((tijden.max - tijden.min) / 1000);
+  const leadTime = times === null ? 'onbekend' : Math.round((times.max - times.min) / 1000);
   return {
-    leespad: 'see pnpm leespad',
-    doorlooptijd,
-    reviewrondes: reviews.size,
-    ciRood: lijst === null ? 'onbekend' : lijst.filter((r) => r.conclusie === 'failure').length,
-    weigeringen: sessies.reduce((n, t) => n + t.weigeringen, 0),
-    ...perRolSamen(sessies),
+    readPath: 'see pnpm leespad',
+    leadTime,
+    reviewRounds: reviews.size,
+    ciRed: list === null ? 'onbekend' : list.filter((r) => r.conclusion === 'failure').length,
+    refusals: sessions.reduce((n, t) => n + t.refusals, 0),
+    ...perRoleTogether(sessions),
   };
 }
 
-/** @param {ReturnType<typeof prTabel>} t */
-function prTabelTekst(t) {
-  const doorloop = t.doorlooptijd === 'onbekend' ? 'onbekend' : duur(t.doorlooptijd);
-  const rijen = [
-    ['Leespad (bytes)', t.leespad],
-    ['Doorlooptijd', doorloop],
-    ['Reviewrondes', String(t.reviewrondes)],
-    ['CI-rood', String(t.ciRood)],
-    ['Weigeringen (bovengrens)', String(t.weigeringen)],
-    ['Weigeringen per rol', rolDelen(new Map(Object.entries(t.weigeringenPerRol))).join(' · ') || '0'],
-    ['Subagents per rol', runDelen(new Map(Object.entries(t.subagentsPerRol)), false).join(' · ') || '0'],
+/** @param {ReturnType<typeof prTable>} t */
+function prTableText(t) {
+  const walkthrough = t.leadTime === 'onbekend' ? 'onbekend' : duration(t.leadTime);
+  const rows = [
+    ['Leespad (bytes)', t.readPath],
+    ['Doorlooptijd', walkthrough],
+    ['Reviewrondes', String(t.reviewRounds)],
+    ['CI-rood', String(t.ciRed)],
+    ['Weigeringen (bovengrens)', String(t.refusals)],
+    ['Weigeringen per rol', roleParts(new Map(Object.entries(t.refusalsPerRole))).join(' · ') || '0'],
+    ['Subagents per rol', runParts(new Map(Object.entries(t.subagentsPerRole)), false).join(' · ') || '0'],
   ];
-  const lijnen = ['| Kerncijfer | Waarde |', '|---|---|', ...rijen.map(([naam, waarde]) => `| ${naam} | ${waarde} |`)];
-  return `${lijnen.join('\n')}\n`;
+  const lines = ['| Kerncijfer | Waarde |', '|---|---|', ...rows.map(([name, value]) => `| ${name} | ${value} |`)];
+  return `${lines.join('\n')}\n`;
 }
 
 /** @param {readonly string[]} args */
-function opties(args) {
-  /** @type {(naam: string) => string | undefined} */
-  const waarde = (naam) => {
-    const i = args.indexOf(naam);
+function options(args) {
+  /** @type {(name: string) => string | undefined} */
+  const value = (name) => {
+    const i = args.indexOf(name);
     return i === -1 ? undefined : args[i + 1];
   };
   return {
     json: args.includes('--json'),
-    prTabel: args.includes('--pr-tabel'),
-    sessie: waarde('--sessie'),
-    branch: waarde('--branch'),
+    prTable: args.includes('--pr-tabel'),
+    session: value('--sessie'),
+    branch: value('--branch'),
   };
 }
 
@@ -596,36 +595,36 @@ function main(argv) {
     process.stdout.write(HELP);
     return;
   }
-  const fouten = omgevingFouten(process.env);
-  if (fouten.length > 0) {
-    process.stderr.write(fouten.map((fout) => `${fout}\n`).join(''));
+  const errors = envErrors(process.env);
+  if (errors.length > 0) {
+    process.stderr.write(errors.map((error) => `${error}\n`).join(''));
     process.exitCode = 1;
     return;
   }
-  const args = opties(argv);
-  const dir = opslagmap(process.cwd(), process.env);
+  const args = options(argv);
+  const dir = storageDir(process.cwd(), process.env);
   if (argv.includes('--trend')) {
-    const prs = prsUitGh(ghOpties(process.env), reviewrondesPerBranch(dir));
+    const prs = prsFromGh(ghOptions(process.env), reviewRoundsPerBranch(dir));
     const t = prs === null ? null : trend(prs);
-    process.stdout.write(args.json ? `${JSON.stringify({ trend: t }, null, 2)}\n` : trendTekst(t));
+    process.stdout.write(args.json ? `${JSON.stringify({ trend: t }, null, 2)}\n` : trendText(t));
     return;
   }
-  if (args.prTabel) {
+  if (args.prTable) {
     if (args.branch === undefined || args.branch === '' || args.branch.startsWith('-')) {
       process.stderr.write('meting: --pr-tabel needs --branch <naam>\n');
       process.exitCode = 1;
       return;
     }
-    const tabel = prTabel(dir, args.branch, process.env);
-    process.stdout.write(args.json ? `${JSON.stringify({ prTabel: tabel }, null, 2)}\n` : prTabelTekst(tabel));
+    const table = prTable(dir, args.branch, process.env);
+    process.stdout.write(args.json ? `${JSON.stringify({ prTable: table }, null, 2)}\n` : prTableText(table));
     return;
   }
   const filter = {
-    ...(args.sessie === undefined ? {} : { sessie: args.sessie }),
+    ...(args.session === undefined ? {} : { session: args.session }),
     ...(args.branch === undefined ? {} : { branch: args.branch }),
   };
-  const data = overzicht(dir, filter, ghCi(process.env));
-  process.stdout.write(args.json ? alsJson(data) : alsTekst(data, dir));
+  const data = overview(dir, filter, ghCi(process.env));
+  process.stdout.write(args.json ? asJson(data) : asText(data, dir));
 }
 
 /** The arguments with the English flags in their Dutch form (AC-19); both names of one flag is a usage error (AC-35). */
@@ -647,17 +646,17 @@ if (import.meta.main) {
 /**
  * The branch sessions of `branch` with their window (first `t` on the branch to the last `t` + 60 minutes; null without
  * a time), in code-unit order of the session id. A session counts when `parse` reads at least one line of it on the branch.
- * @param {string | null} dir @param {string} branch @returns {Map<string, Venster>}
+ * @param {string | null} dir @param {string} branch @returns {Map<string, Window>}
  */
-export function sessieVensters(dir, branch) {
-  /** @type {Map<string, Venster>} */
-  const vensters = new Map();
-  const perSessie = lees(dir);
-  for (const sessie of [...perSessie.keys()].sort()) {
-    const lijst = (perSessie.get(sessie) ?? []).filter((r) => r.b === branch);
-    if (lijst.length > 0) vensters.set(sessie, venster(lijst));
+export function sessionWindows(dir, branch) {
+  /** @type {Map<string, Window>} */
+  const windows = new Map();
+  const perSession = read(dir);
+  for (const session of [...perSession.keys()].sort()) {
+    const list = (perSession.get(session) ?? []).filter((r) => r.b === branch);
+    if (list.length > 0) windows.set(session, window(list));
   }
-  return vensters;
+  return windows;
 }
 
 /**
@@ -667,11 +666,11 @@ export function sessieVensters(dir, branch) {
  * @returns {(branch: string) => CiRun[] | null}
  */
 export function ghRuns(env) {
-  const opties = ghOpties(env);
+  const options = ghOptions(env);
   /** @type {Map<string, CiRun[] | null>} */
   const cache = new Map();
   return (branch) => {
-    if (!cache.has(branch)) cache.set(branch, runs(opties, branch));
+    if (!cache.has(branch)) cache.set(branch, runs(options, branch));
     return cache.get(branch) ?? null;
   };
 }

@@ -9,9 +9,9 @@ import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 import { manifestRules, matchesManifest } from './starter-assemble.mjs';
-import { naarSamenvatting } from './samenvatting.mjs';
+import { toSummary } from './samenvatting.mjs';
 import { inTemplate } from './template-release.mjs';
 
 const PREFIX = 'check:budget: ';
@@ -343,10 +343,10 @@ function commitSide(root, commit, label) {
  * @returns {Result | null}
  */
 export function factoryGrowth(root, head) {
-  const { basis, fout } = vergelijkingsbasis(root);
-  if (fout !== null) throw new Error(fout);
-  if (basis === null) return null;
-  const before = commitSide(root, basis, 'base');
+  const { baseRef, error } = comparisonBase(root);
+  if (error !== null) throw new Error(error);
+  if (baseRef === null) return null;
+  const before = commitSide(root, baseRef, 'base');
   const after =
     head === 'commit'
       ? commitSide(root, 'HEAD', 'head')
@@ -424,7 +424,7 @@ function check(root, env) {
     const declared = declaresGrowth(env['PR_BODY'] ?? null);
     const lines = report(result, { strict, app: !blocks, declared }).map((line) => `${PREFIX}${line}`);
     process.stdout.write(`${lines.join('\n')}\n`);
-    naarSamenvatting('pnpm check:budget (factory growth)', lines);
+    toSummary('pnpm check:budget (factory growth)', lines);
     if (!blocks || result === null) return;
     if (result.unknown.length > 0 || (strict && growthRefused(result, blocks, declared))) process.exitCode = 1;
   } catch (error) {

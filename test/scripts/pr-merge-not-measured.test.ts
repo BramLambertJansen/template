@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
-import { nieuw } from '../rails/padtabel-kit';
+import { firstApprover } from '../../scripts/kit/codeowners.mjs';
+import { fresh } from '../rails/padtabel-kit';
 
 // Spec signal-answers AC-16 (signalReasons with `docsOnly`) and AC-17 (signalOutcomeFrom, landVerdict) on a fake GitHub API
 // per endpoint, ADR 0123. The module is loaded dynamically, so that a missing export
@@ -13,7 +13,7 @@ const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
 const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
 const REQUIRED = ['gate:fast', 'check-core'];
-const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
+const APPROVER = firstApprover(fresh()) ?? 'owner';
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64');
 const FLOOR: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/floor.json'), 'utf8'));
 const RETRIED = 'refused then retried';
@@ -118,7 +118,7 @@ describe('signal-answers/AC-16: signalReasons and docsOnly', () => {
   );
 });
 
-// AC-17: a fake API per endpoint; pages of 100 as `alle` in pr-merge.mjs asks them.
+// AC-17: a fake API per endpoint; pages of 100 as `all` in pr-merge.mjs asks them.
 type World = Record<string, unknown>;
 type File = Record<string, unknown>;
 const file = (filename: string, extra: File = {}): File => ({ filename, status: 'modified', ...extra });
@@ -130,7 +130,7 @@ const FILES = `repos/${REPO}/pulls/7/files`;
 function world(files: unknown = [file(PLAN)], body: unknown = BODY, reviews: unknown[] = []): World {
   return {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
-    [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: { content: b64(nieuw()) },
+    [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: { content: b64(fresh()) },
     [`repos/${REPO}/pulls/7`]: { state: 'open', body },
     [`repos/${REPO}/pulls/7/reviews`]: reviews,
     [FILES]: files,
@@ -164,12 +164,12 @@ interface Ask {
 function outcome(w: World, ask: Ask = {}) {
   const { packageText = PACKAGE, calls = [] } = ask;
   const relief = 'reliefAllowed' in ask ? { reliefAllowed: ask.reliefAllowed } : { reliefAllowed: true };
-  return call('signalOutcomeFrom', fakeApi(w, calls), { repo: REPO, nummer: 7, head: HEAD, packageText, ...relief });
+  return call('signalOutcomeFrom', fakeApi(w, calls), { repo: REPO, number: 7, head: HEAD, packageText, ...relief });
 }
 
-const ACCEPTED = { redenen: [], notities: [NOTICE] };
-const REFUSED = { redenen: [NOT_MEASURED], notities: [] };
-const UNREADABLE = { redenen: [READ_ERROR], notities: [] };
+const ACCEPTED = { reasons: [], notes: [NOTICE] };
+const REFUSED = { reasons: [NOT_MEASURED], notes: [] };
+const UNREADABLE = { reasons: [READ_ERROR], notes: [] };
 
 describe('signal-answers/AC-17: signalOutcomeFrom, which PRs are docs-only', () => {
   test('signal-answers/AC-17: only docs/plans/a.md gives no reason and the one notice line', () => {
@@ -264,7 +264,7 @@ describe('signal-answers/AC-17: signalOutcomeFrom, when the files are read', () 
 
     const result = call('signalOutcomeFrom', fakeApi(world(), calls), {
       repo: REPO,
-      nummer: 7,
+      number: 7,
       head: HEAD,
       packageText: PACKAGE,
     });
@@ -297,7 +297,7 @@ describe('signal-answers/AC-17: signalOutcomeFrom, when the files are read', () 
 
       const result = outcome(world(new Error('must not be read'), body), { packageText, calls });
 
-      expect(result).toEqual({ redenen: expected, notities: [] });
+      expect(result).toEqual({ reasons: expected, notes: [] });
       expect(fileCalls(calls)).toEqual([]);
     },
   );
@@ -316,11 +316,11 @@ describe('signal-answers/AC-17: signalOutcomeFrom, when the files are read', () 
     const body = section('tests changed: signal src/a.ts:1', NOT_ANSWERED);
     const w = world([file(PLAN)], body, [review('COMMENTED')]);
 
-    expect(outcome(w)).toEqual({ redenen: [NEEDS_APPROVAL('tests changed src/a.ts:1')], notities: [] });
+    expect(outcome(w)).toEqual({ reasons: [NEEDS_APPROVAL('tests changed src/a.ts:1')], notes: [] });
   });
 
   test('signal-answers/AC-17: another unanswered label still refuses a docs-only PR', () => {
-    expect(outcome(world(), { packageText: THREE })).toEqual({ redenen: [UNANSWERED('tests deleted')], notities: [] });
+    expect(outcome(world(), { packageText: THREE })).toEqual({ reasons: [UNANSWERED('tests deleted')], notes: [] });
   });
 
   test('signal-answers/AC-17: signalReasonsFrom returns the reasons without relief and reads no files', () => {
@@ -328,7 +328,7 @@ describe('signal-answers/AC-17: signalOutcomeFrom, when the files are read', () 
 
     const result = call('signalReasonsFrom', fakeApi(world(), calls), {
       repo: REPO,
-      nummer: 7,
+      number: 7,
       head: HEAD,
       packageText: PACKAGE,
     });
@@ -379,20 +379,20 @@ interface Land {
   readonly calls?: string[];
 }
 
-function verdict(w: World, land: Land = {}): { redenen: unknown; notities: unknown } {
+function verdict(w: World, land: Land = {}): { reasons: unknown; notes: unknown } {
   const { packages = ['feat-x-abcdef1.md'], calls = [] } = land;
   const packageText = 'packageText' in land ? land.packageText : PACKAGE;
   const result = call('landVerdict', fakeApi(w, calls), {
     repo: REPO,
-    nummer: 7,
+    number: 7,
     head: HEAD,
     branch: 'feat-x',
-    pakketten: packages,
+    packages,
     packageText,
   });
   return isRecord(result)
-    ? { redenen: result['redenen'], notities: result['notities'] }
-    : { redenen: undefined, notities: undefined };
+    ? { reasons: result['reasons'], notes: result['notes'] }
+    : { reasons: undefined, notes: undefined };
 }
 
 const OWNER_DOC = 'docs/template/adr/x.md';
@@ -403,13 +403,13 @@ const PROTECTED = protectedPath(OWNER_DOC);
 
 describe('signal-answers/AC-17: landVerdict', () => {
   test('signal-answers/AC-17: docs/plans/a.md lands with the one notice line', () => {
-    expect(verdict(landWorld())).toEqual({ redenen: [], notities: [NOTICE] });
+    expect(verdict(landWorld())).toEqual({ reasons: [], notes: [NOTICE] });
   });
 
   test('signal-answers/AC-17: an owner-path document gets only the reason of the path check', () => {
     const w = landWorld({ files: [file(OWNER_DOC)] });
 
-    expect(verdict(w)).toEqual({ redenen: [PROTECTED], notities: [] });
+    expect(verdict(w)).toEqual({ reasons: [PROTECTED], notes: [] });
   });
 
   test('signal-answers/AC-17: a page in docs/operations is no document: the path check, then the reason of AC-16', () => {
@@ -420,8 +420,8 @@ describe('signal-answers/AC-17: landVerdict', () => {
     w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64(JSON.parse(table)) };
 
     expect(verdict(w)).toEqual({
-      redenen: [protectedPath(page), NOT_MEASURED],
-      notities: [],
+      reasons: [protectedPath(page), NOT_MEASURED],
+      notes: [],
     });
   });
 
@@ -429,8 +429,8 @@ describe('signal-answers/AC-17: landVerdict', () => {
     const w = landWorld({ files: [file(SPEC, { changes: 2, patch: PATCH_STATUS })] });
 
     expect(verdict(w)).toEqual({
-      redenen: [protectedPath(SPEC), `changes the status line of a spec (${SPEC}): the owner lands it`],
-      notities: [],
+      reasons: [protectedPath(SPEC), `changes the status line of a spec (${SPEC}): the owner lands it`],
+      notes: [],
     });
   });
 
@@ -439,37 +439,37 @@ describe('signal-answers/AC-17: landVerdict', () => {
     // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): the retried line is measured here.
     const packageText = withRetried('1 (r-x a k)');
 
-    expect(verdict(w, { packageText })).toEqual({ redenen: [PROTECTED], notities: [] });
+    expect(verdict(w, { packageText })).toEqual({ reasons: [PROTECTED], notes: [] });
   });
 
   test('signal-answers/AC-17: a PR with code is refused with the reason of AC-16', () => {
     const w = landWorld({ files: [file(PLAN), file('src/web/x.tsx')] });
 
-    expect(verdict(w)).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+    expect(verdict(w)).toEqual({ reasons: [NOT_MEASURED], notes: [] });
   });
 
-  test('signal-answers/AC-17: the reasons of landRedenen come first, and any reason clears the notices', () => {
+  test('signal-answers/AC-17: the reasons of landReasons come first, and any reason clears the notices', () => {
     const w = landWorld({ draft: true, body: section(NOT_ANSWERED) });
 
-    expect(verdict(w)).toEqual({ redenen: ['the PR is a draft', UNANSWERED('tests changed')], notities: [] });
+    expect(verdict(w)).toEqual({ reasons: ['the PR is a draft', UNANSWERED('tests changed')], notes: [] });
   });
 
   test('signal-answers/AC-17: a refused docs-only PR prints no not-measured line', () => {
     const w = landWorld({ draft: true });
 
-    expect(verdict(w)).toEqual({ redenen: ['the PR is a draft'], notities: [] });
+    expect(verdict(w)).toEqual({ reasons: ['the PR is a draft'], notes: [] });
   });
 
   test('signal-answers/AC-17: packageText undefined gives the unreadable reason of AC-10', () => {
-    expect(verdict(landWorld(), { packageText: undefined })).toEqual({ redenen: [READ_ERROR], notities: [] });
+    expect(verdict(landWorld(), { packageText: undefined })).toEqual({ reasons: [READ_ERROR], notes: [] });
   });
 
   test('signal-answers/AC-17: without a head package the head check refuses and Signals adds nothing', () => {
     const result = verdict(landWorld(), { packageText: null, packages: [] });
 
     expect(result).toEqual({
-      redenen: ['no review package for the head abcdef1 on feat-x: review this head first (#1517)'],
-      notities: [],
+      reasons: ['no review package for the head abcdef1 on feat-x: review this head first (#1517)'],
+      notes: [],
     });
   });
 
@@ -479,7 +479,7 @@ describe('signal-answers/AC-17: landVerdict', () => {
       reviews: [review('COMMENTED')],
     });
 
-    expect(verdict(w)).toEqual({ redenen: [NEEDS_APPROVAL('tests changed src/a.ts:1')], notities: [] });
+    expect(verdict(w)).toEqual({ reasons: [NEEDS_APPROVAL('tests changed src/a.ts:1')], notes: [] });
   });
 
   test('signal-answers/AC-17: the files are read once more than without a not-measured label, and only then', () => {
@@ -524,17 +524,17 @@ describe.each(['Circumvention: none', 'Omzeiling: geen'])(
     });
 
     test('signal-answers/AC-17: landVerdict lands a docs-only PR with the notice', () => {
-      expect(verdict(landWorld({ body }))).toEqual({ redenen: [], notities: [NOTICE] });
+      expect(verdict(landWorld({ body }))).toEqual({ reasons: [], notes: [NOTICE] });
     });
 
     test('signal-answers/AC-17: landVerdict refuses a PR with code', () => {
-      expect(verdict(landWorld({ files: code, body }))).toEqual({ redenen: [NOT_MEASURED], notities: [] });
+      expect(verdict(landWorld({ files: code, body }))).toEqual({ reasons: [NOT_MEASURED], notes: [] });
     });
 
     test('signal-answers/AC-17: landVerdict refuses an owner path', () => {
       const w = landWorld({ files: [file(OWNER_DOC)], body });
 
-      expect(verdict(w)).toEqual({ redenen: [PROTECTED], notities: [] });
+      expect(verdict(w)).toEqual({ reasons: [PROTECTED], notes: [] });
     });
 
     test.each(['1 (r-x a k)', 'unknown (detached HEAD)'])(
@@ -544,7 +544,7 @@ describe.each(['Circumvention: none', 'Omzeiling: geen'])(
 
         const result = outcome(world(new Error('must not be read'), body), { packageText: withRetried(value), calls });
 
-        expect(result).toEqual({ redenen: [], notities: [] });
+        expect(result).toEqual({ reasons: [], notes: [] });
         expect(reasons(body, {}, withRetried(value))).toEqual([]);
         expect(fileCalls(calls)).toEqual([]);
       },

@@ -2,45 +2,45 @@
 // rendering.
 // No file access, so test/scripts/feiten.test.ts can test them with input as text.
 
-/** @typedef {{ nummer: string, titel: string, status: string }} Adr */
+/** @typedef {{ number: string, title: string, status: string }} Adr */
 /** @typedef {{ spec: string, status: string }} Spec */
 
 /** @param {string} status */
-function isHistorisch(status) {
+function isHistorical(status) {
   return status === 'vervallen' || status.startsWith('vervangen door');
 }
 
 /**
  * The next free number of one ADR directory, over the full list (superseded and withdrawn ADRs and duplicate numbers too).
  * Numbers count per directory (ADR 0089 point 6).
- * @param {readonly { nummer: string }[]} list
+ * @param {readonly { number: string }[]} list
  */
 export function nextAdr(list) {
-  return String(Math.max(0, ...list.map((adr) => Number(adr.nummer))) + 1).padStart(4, '0');
+  return String(Math.max(0, ...list.map((adr) => Number(adr.number))) + 1).padStart(4, '0');
 }
 
-const ADR_GETOOND = 10;
+const ADR_SHOWN = 10;
 const SPEC_OPEN = ['voorstel', 'goedgekeurd'];
 
 /**
- * By default the proposed (and unknown) ADRs and the ten accepted ones with the highest number, plus one count line; `alle`
+ * By default the proposed (and unknown) ADRs and the ten accepted ones with the highest number, plus one count line; `all`
  * shows the full list (meting-stuurt/AC-5). So the output does not grow with every new ADR (R-DOC-09).
- * The list is of one directory; `volgende` is the free number of that directory.
+ * The list is of one directory; `next` is the free number of that directory.
  * @param {readonly Adr[]} list
- * @param {boolean} alle
- * @param {readonly string[]} [gereserveerd]
+ * @param {boolean} all
+ * @param {readonly string[]} [reserved]
  */
-export function adrOverzicht(list, alle, gereserveerd = []) {
-  const volgende = nextAdr([...list, ...gereserveerd.map((nummer) => ({ nummer }))]);
-  if (alle) return { lijst: list, volgende };
-  const geaccepteerd = list.filter((adr) => adr.status === 'geaccepteerd');
-  const nieuwste = new Set([...geaccepteerd].sort((a, b) => Number(b.nummer) - Number(a.nummer)).slice(0, ADR_GETOOND));
-  const historisch = list.filter((adr) => isHistorisch(adr.status)).length;
-  const ouder = geaccepteerd.length - nieuwste.size;
+export function adrOverview(list, all, reserved = []) {
+  const next = nextAdr([...list, ...reserved.map((number) => ({ number }))]);
+  if (all) return { list, next };
+  const accepted = list.filter((adr) => adr.status === 'geaccepteerd');
+  const newest = new Set([...accepted].sort((a, b) => Number(b.number) - Number(a.number)).slice(0, ADR_SHOWN));
+  const historical = list.filter((adr) => isHistorical(adr.status)).length;
+  const parent = accepted.length - newest.size;
   return {
-    lijst: list.filter((adr) => nieuwste.has(adr) || (adr.status !== 'geaccepteerd' && !isHistorisch(adr.status))),
-    overig: `${String(ouder)} older geaccepteerd, ${String(historisch)} superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)`,
-    volgende,
+    list: list.filter((adr) => newest.has(adr) || (adr.status !== 'geaccepteerd' && !isHistorical(adr.status))),
+    rest: `${String(parent)} older geaccepteerd, ${String(historical)} superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)`,
+    next,
   };
 }
 
@@ -49,78 +49,77 @@ const isOpen = (status) => SPEC_OPEN.includes(status) || status.startsWith('deel
 
 /**
  * By default only specs on `voorstel`, `goedgekeurd` and partly built, plus one line with the count per other status (the
- * state `gebouwd` and `vervallen`); `alle` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
+ * state `gebouwd` and `vervallen`); `all` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
  * @param {readonly Spec[]} list
- * @param {boolean} alle
+ * @param {boolean} all
  * @param {string} [map] the directory of this list, for the count line
  */
-export function specsOverzicht(list, alle, map = 'docs/specs/') {
-  if (alle) return list;
+export function specsOverview(list, all, map = 'docs/specs/') {
+  if (all) return list;
   /** @type {Map<string, number>} */
-  const anders = new Map();
-  for (const { status } of list) if (!isOpen(status)) anders.set(status, (anders.get(status) ?? 0) + 1);
-  const telling = [...anders].map(([status, aantal]) => `${String(aantal)} ${status}`).join(', ');
+  const otherwise = new Map();
+  for (const { status } of list) if (!isOpen(status)) otherwise.set(status, (otherwise.get(status) ?? 0) + 1);
+  const telling = [...otherwise].map(([status, count]) => `${String(count)} ${status}`).join(', ');
   return {
-    lijst: list.filter(({ status }) => isOpen(status)),
-    overig: `${telling === '' ? 'no others' : telling} (feiten specs --alle or ${map})`,
+    list: list.filter(({ status }) => isOpen(status)),
+    rest: `${telling === '' ? 'no others' : telling} (feiten specs --alle or ${map})`,
   };
 }
 
 /**
  * One row in the text form: name and status column.
- * @param {unknown} rij @returns {unknown}
+ * @param {unknown} row @returns {unknown}
  */
-function specsRij(rij) {
-  if (typeof rij !== 'object' || rij === null || !('spec' in rij) || !('status' in rij)) return rij;
-  const { spec, status } = rij;
+function specsRow(row) {
+  if (typeof row !== 'object' || row === null || !('spec' in row) || !('status' in row)) return row;
+  const { spec, status } = row;
   return { spec, status };
 }
 
 /**
- * The text form of the section `specs`: per spec only name and status column; `stand`, `gebouwd` and `levend` are only in
+ * The text form of the section `specs`: per spec only name and status column; `stand`, `built` and `living` are only in
  * `--json` (gebouwd-zonder-nummer/AC-25), so the text does not grow with the AC coverage.
- * @param {unknown} sectie the output of `lezerSecties(…).specs()`
+ * @param {unknown} section the output of `readerSections(…).specs()`
  * @returns {unknown}
  */
-export function specsTekst(sectie) {
-  if (typeof sectie !== 'object' || sectie === null) return sectie;
+export function specsText(section) {
+  if (typeof section !== 'object' || section === null) return section;
   return Object.fromEntries(
-    Object.entries(sectie).map(([sleutel, waarde]) => [sleutel, Array.isArray(waarde) ? waarde.map(specsRij) : waarde]),
+    Object.entries(section).map(([key, value]) => [key, Array.isArray(value) ? value.map(specsRow) : value]),
   );
 }
 
 /**
  * One section with a heading per directory (templateregime/AC-11): the list under the directory name, the count line under
- * `overig <map>`. So every list stays a list of its own in the text rendering.
- * @param {readonly { map: string, overzicht: unknown }[]} delen
+ * `rest <map>`. So every list stays a list of its own in the text rendering.
+ * @param {readonly { map: string, overview: unknown }[]} parts
  * @returns {Record<string, unknown>}
  */
-export function perMap(delen) {
+export function perMap(parts) {
   /** @type {Record<string, unknown>} */
-  const uit = {};
-  for (const { map, overzicht } of delen) {
-    if (Array.isArray(overzicht)) uit[map] = overzicht;
-    else if (typeof overzicht === 'object' && overzicht !== null)
-      for (const [sleutel, waarde] of Object.entries(overzicht))
-        uit[sleutel === 'lijst' ? map : `${sleutel} ${map}`] = waarde;
+  const out = {};
+  for (const { map, overview } of parts) {
+    if (Array.isArray(overview)) out[map] = overview;
+    else if (typeof overview === 'object' && overview !== null)
+      for (const [key, value] of Object.entries(overview)) out[key === 'list' ? map : `${key} ${map}`] = value;
   }
-  return uit;
+  return out;
 }
 
 /**
  * Components as text: variants as `prop=a|b`, `publiek`/`intern` as a label, the import name only when it differs.
- * @param {readonly { naam: string, bron: string, publiek: boolean, varianten: Record<string, readonly string[]>, importnamen: readonly string[] }[]} list
+ * @param {readonly { name: string, source: string, isPublic: boolean, variants: Record<string, readonly string[]>, importNames: readonly string[] }[]} list
  */
-export function componentenTekst(list) {
-  return list.map(({ naam, bron, publiek, varianten, importnamen }) => {
-    const props = Object.entries(varianten).map(([prop, values]) => `${prop}=${values.join('|')}`);
-    const eigenNaam = importnamen.length === 0 || (importnamen.length === 1 && importnamen[0] === naam);
+export function componentsText(list) {
+  return list.map(({ name, source, isPublic, variants, importNames }) => {
+    const props = Object.entries(variants).map(([prop, values]) => `${prop}=${values.join('|')}`);
+    const ownName = importNames.length === 0 || (importNames.length === 1 && importNames[0] === name);
     return [
-      naam,
-      publiek ? 'publiek' : 'intern',
-      bron,
+      name,
+      isPublic ? 'publiek' : 'intern',
+      source,
       ...props,
-      ...(eigenNaam ? [] : [`import ${importnamen.join(', ')}`]),
+      ...(ownName ? [] : [`import ${importNames.join(', ')}`]),
     ].join(' · ');
   });
 }
@@ -129,15 +128,14 @@ export function componentenTekst(list) {
  * The section `fase`: how the reviewer chooses the phase, and the headings of the DoD (roadmap-removed/AC-1 and AC-2).
  * @param {string | null} dod the text of docs/dod.md
  */
-export function faseOverzicht(dod) {
-  const kopjes = (dod ?? '')
+export function phaseOverview(dod) {
+  const headings = (dod ?? '')
     .split('\n')
     .filter((line) => line.startsWith('## '))
     .map((line) => line.slice(3));
   return {
-    regel:
-      'choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)',
-    dod: kopjes.length > 0 ? kopjes.join(' · ') : 'unknown → read docs/dod.md',
+    line: 'choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)',
+    dod: headings.length > 0 ? headings.join(' · ') : 'unknown → read docs/dod.md',
   };
 }
 
@@ -173,11 +171,13 @@ function render(value) {
 }
 
 /**
- * @param {readonly { naam: string, kop?: string, inhoud: unknown }[]} sections
+ * @param {readonly { name: string, heading?: string, content: unknown }[]} sections
  */
 export function toText(sections) {
   return sections
-    .map(({ naam, kop, inhoud }) => `## ${naam}${kop === undefined ? '' : ` (${kop})`}\n${render(inhoud)}`)
+    .map(
+      ({ name, heading, content }) => `## ${name}${heading === undefined ? '' : ` (${heading})`}\n${render(content)}`,
+    )
     .join('\n\n');
 }
 
@@ -185,36 +185,36 @@ export function toText(sections) {
 // catalogue comes from core (integrationTraitCatalog), so no second list here.
 
 const REGISTER = 'src/api/integrations/index.ts';
-const KENMERKEN = /** @type {const} */ (['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source']);
+const TRAITS = /** @type {const} */ (['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source']);
 
 /** @param {readonly string[]} values */
-const opsomming = (values) => (values.length === 0 ? '(none)' : values.join(', '));
+const enumeration = (values) => (values.length === 0 ? '(none)' : values.join(', '));
 
 /**
  * @param {readonly import('../../src/core/api/integrations/index.ts').IntegrationDef[]} defs
- * @param {readonly import('../../src/core/api/integrations/index.ts').IntegrationTraitInfo[]} catalogus
- * @returns {{ json: { register: string, geregistreerd: { naam: string, hosts: string[], kenmerken: import('../../src/core/api/integrations/index.ts').IntegrationTraits }[], kenmerken: { kenmerk: string, lijst: boolean, gebouwd: string[], ontbreekt: string[] }[] }, kop: string, inhoud: { geregistreerd: string[], kenmerken: string[] } }}
+ * @param {readonly import('../../src/core/api/integrations/index.ts').IntegrationTraitInfo[]} catalogue
+ * @returns {{ json: { register: string, registered: { name: string, hosts: string[], traits: import('../../src/core/api/integrations/index.ts').IntegrationTraits }[], traits: { trait: string, list: boolean, built: string[], missing: string[] }[] }, heading: string, content: { registered: string[], traits: string[] } }}
  */
-export function koppelingenOverzicht(defs, catalogus) {
-  const kenmerken = catalogus.map((info) => ({
-    kenmerk: info.trait,
-    lijst: info.list,
-    gebouwd: info.values.filter(({ built }) => built).map(({ value }) => value),
-    ontbreekt: info.values.filter(({ built }) => !built).map(({ value }) => value),
+export function integrationsOverview(defs, catalogue) {
+  const traits = catalogue.map((info) => ({
+    trait: info.trait,
+    list: info.list,
+    built: info.values.filter(({ built }) => built).map(({ value }) => value),
+    missing: info.values.filter(({ built }) => !built).map(({ value }) => value),
   }));
-  const geregistreerd = defs.map((def) => ({ naam: def.name, hosts: [...def.hosts], kenmerken: def.traits }));
-  const waarde = (/** @type {string | readonly string[]} */ v) => (typeof v === 'string' ? v : v.join('|'));
+  const registered = defs.map((def) => ({ name: def.name, hosts: [...def.hosts], traits: def.traits }));
+  const value = (/** @type {string | readonly string[]} */ v) => (typeof v === 'string' ? v : v.join('|'));
   return {
-    json: { register: REGISTER, geregistreerd, kenmerken },
-    kop: `register ${REGISTER}; ontbreekt = no building block: stop, skill new-integration`,
-    inhoud: {
-      geregistreerd: geregistreerd.map(
-        ({ naam, hosts, kenmerken: k }) =>
-          `${naam} · hosts: ${hosts.join(', ')} · ${KENMERKEN.map((key) => `${key}=${waarde(k[key])}`).join(' ')}`,
+    json: { register: REGISTER, registered, traits },
+    heading: `register ${REGISTER}; ontbreekt = no building block: stop, skill new-integration`,
+    content: {
+      registered: registered.map(
+        ({ name, hosts, traits: k }) =>
+          `${name} · hosts: ${hosts.join(', ')} · ${TRAITS.map((key) => `${key}=${value(k[key])}`).join(' ')}`,
       ),
-      kenmerken: kenmerken.map(
-        ({ kenmerk, lijst, gebouwd, ontbreekt }) =>
-          `${kenmerk}${lijst ? ' (list)' : ''} · gebouwd: ${opsomming(gebouwd)} · ontbreekt: ${opsomming(ontbreekt)}`,
+      traits: traits.map(
+        ({ trait, list, built, missing }) =>
+          `${trait}${list ? ' (list)' : ''} · gebouwd: ${enumeration(built)} · ontbreekt: ${enumeration(missing)}`,
       ),
     },
   };

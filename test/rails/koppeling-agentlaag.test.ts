@@ -10,13 +10,13 @@ import { integrationTraitCatalog } from '../../src/core/api/integrations/index.t
 
 // CHANGED (build-skills, "Also affects"): the skill has its English name and is shared with the starter.
 const SKILL = '.claude/skills/new-integration/SKILL.md';
-const lees = (pad: string): string => (existsSync(pad) ? readFileSync(pad, 'utf8') : '');
-const skill = lees(SKILL);
-const sjabloon = lees('docs/specs/_template.md');
-const specSjabloon = lees('scripts/kit/templates/spec.md.tmpl');
-const goudenPad = lees('docs/gouden-pad.md');
+const read = (path: string): string => (existsSync(path) ? readFileSync(path, 'utf8') : '');
+const skill = read(SKILL);
+const template = read('docs/specs/_template.md');
+const specTemplate = read('scripts/kit/templates/spec.md.tmpl');
+const goldenPath = read('docs/gouden-pad.md');
 // CHANGED (english-conversion-docs/AC-22): the golden path is English; its integration section has this heading.
-const HOOFDSTUK = 'Integration with an external service';
+const CHAPTER = 'Integration with an external service';
 
 const SPECS = [
   'koppelingsregister',
@@ -39,31 +39,31 @@ function frontmatter(text: string): Record<string, string> {
   );
 }
 
-function koppen(tekst: string): string[] {
-  return [...tekst.matchAll(/^## (.+?)\s*$/gm)].map((match) => match[1] ?? '');
+function headings(text: string): string[] {
+  return [...text.matchAll(/^## (.+?)\s*$/gm)].map((match) => match[1] ?? '');
 }
 
 // The text of a `## ` section up to the next `## ` heading; empty if the heading is missing.
-function sectie(tekst: string, kop: string): string {
-  const start = new RegExp(`^## ${kop}\\s*$`, 'm').exec(tekst);
+function section(text: string, heading: string): string {
+  const start = new RegExp(`^## ${heading}\\s*$`, 'm').exec(text);
   if (start === null) return '';
-  const rest = tekst.slice(start.index + start[0].length);
-  const einde = /^## /m.exec(rest);
-  return einde === null ? rest : rest.slice(0, einde.index);
+  const rest = text.slice(start.index + start[0].length);
+  const end = /^## /m.exec(rest);
+  return end === null ? rest : rest.slice(0, end.index);
 }
 
 // Lines with the word "stop" (also "Stop", not "Stoppen").
-const stopregels = skill.split('\n').filter((regel) => /\bstop\b/i.test(regel));
-const catalogus = integrationTraitCatalog();
-const waarden = (built: boolean): string[] =>
-  catalogus.flatMap((info) => info.values.filter((item) => item.built === built).map(({ value }) => value));
+const stopRules = skill.split('\n').filter((line) => /\bstop\b/i.test(line));
+const catalogue = integrationTraitCatalog();
+const values = (built: boolean): string[] =>
+  catalogue.flatMap((info) => info.values.filter((item) => item.built === built).map(({ value }) => value));
 
 // CHANGED (build-skills, "Also affects"): AC-7 is now a shared skill (spec shared-skills) that points to "Facts" in the
 // repo file; it has no allowed-tools and no facts line, and that heading of the template names `koppelingen`.
 describe('koppeling-agentlaag/AC-7: a shared skill that points to the facts of the repo file', () => {
   test('koppeling-agentlaag/AC-7: the skill exists with name and description and is a shared skill', () => {
     const meta = frontmatter(skill);
-    const trees = manifestRules(JSON.parse(lees('.kit/starter.json'))).trees.map((tree) => String(tree.dir));
+    const trees = manifestRules(JSON.parse(read('.kit/starter.json'))).trees.map((tree) => String(tree.dir));
 
     expect(meta['name']).toBe('new-integration');
     expect(meta['description']).toMatch(/\S/);
@@ -75,7 +75,7 @@ describe('koppeling-agentlaag/AC-7: a shared skill that points to the facts of t
 
   test('koppeling-agentlaag/AC-7: the skill points to "Facts" in the repo file, which names koppelingen', () => {
     expect(skill.replace(/\s+/g, ' ')).toContain('"Facts" in the repo file');
-    expect(sectie(lees('.claude/repo.md'), 'Facts')).toContain('`koppelingen`');
+    expect(section(read('.claude/repo.md'), 'Facts')).toContain('`koppelingen`');
   });
 
   test('koppeling-agentlaag/AC-7: the skill is at most 120 lines', () => {
@@ -86,16 +86,16 @@ describe('koppeling-agentlaag/AC-7: a shared skill that points to the facts of t
 
 describe('koppeling-agentlaag/AC-8: stop lines follow the catalog', () => {
   test('koppeling-agentlaag/AC-8: the catalog has values with and without a building block', () => {
-    expect(waarden(false).length).toBeGreaterThan(0);
-    expect(waarden(true).length).toBeGreaterThan(0);
+    expect(values(false).length).toBeGreaterThan(0);
+    expect(values(true).length).toBeGreaterThan(0);
   });
 
-  test.each(waarden(false))('koppeling-agentlaag/AC-8: `%s` (built: false) is on a stop line', (value) => {
-    expect(stopregels.filter((regel) => regel.includes(`\`${value}\``))).not.toHaveLength(0);
+  test.each(values(false))('koppeling-agentlaag/AC-8: `%s` (built: false) is on a stop line', (value) => {
+    expect(stopRules.filter((line) => line.includes(`\`${value}\``))).not.toHaveLength(0);
   });
 
-  test.each(waarden(true))('koppeling-agentlaag/AC-8: `%s` (built: true) is on no stop line', (value) => {
-    expect(stopregels.filter((regel) => regel.includes(`\`${value}\``))).toStrictEqual([]);
+  test.each(values(true))('koppeling-agentlaag/AC-8: `%s` (built: true) is on no stop line', (value) => {
+    expect(stopRules.filter((line) => line.includes(`\`${value}\``))).toStrictEqual([]);
   });
 });
 
@@ -103,22 +103,22 @@ describe('koppeling-agentlaag/AC-8: stop lines follow the catalog', () => {
 // the skill sends the reader there.
 describe('koppeling-agentlaag/AC-9: the way to the six specs and the switch script', () => {
   test('koppeling-agentlaag/AC-9: the skill sends to the chapter in docs/gouden-pad.md and names the switch script', () => {
-    const tekst = skill.replace(/\s+/g, ' ');
+    const text = skill.replace(/\s+/g, ' ');
 
-    expect(tekst).toContain(`"${HOOFDSTUK}"`);
-    expect(tekst).toContain('docs/gouden-pad.md');
-    expect(tekst).toContain('pnpm integration:switch');
+    expect(text).toContain(`"${CHAPTER}"`);
+    expect(text).toContain('docs/gouden-pad.md');
+    expect(text).toContain('pnpm integration:switch');
   });
 
   test.each(SPECS)(
     'koppeling-agentlaag/AC-9: the chapter links to docs/template/specs/%s.md, and the target exists',
     (spec) => {
-      const links = [...sectie(goudenPad, HOOFDSTUK).matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1] ?? '');
-      const naarSpec = links.filter((link) => link.endsWith(`template/specs/${spec}.md`));
+      const links = [...section(goldenPath, CHAPTER).matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1] ?? '');
+      const toSpec = links.filter((link) => link.endsWith(`template/specs/${spec}.md`));
 
-      expect(skill).toContain(HOOFDSTUK);
-      expect(naarSpec).not.toHaveLength(0);
-      for (const link of naarSpec) expect(existsSync(path.join('docs', link))).toBe(true);
+      expect(skill).toContain(CHAPTER);
+      expect(toSpec).not.toHaveLength(0);
+      for (const link of toSpec) expect(existsSync(path.join('docs', link))).toBe(true);
     },
   );
 });
@@ -128,14 +128,14 @@ describe('koppeling-agentlaag/AC-10: no URL in skill, template and golden path',
     ['the skill', skill],
     // CHANGED (koppeling-agentlaag/AC-10, english-conversion-strings/AC-31): the template section is now headed
     // "Integration". AC text holds: "Integration" is the pair of "Koppeling" in the shared word table (specHeading).
-    ['the section "Integration" of _template.md', sectie(sjabloon, 'Integration')],
+    ['the section "Integration" of _template.md', section(template, 'Integration')],
     [
       'the chapter "Integration with an external service" in the golden path',
-      sectie(goudenPad, HOOFDSTUK), // CHANGED (english-conversion-docs/AC-22)
+      section(goldenPath, CHAPTER), // CHANGED (english-conversion-docs/AC-22, AC text holds)
     ],
-  ])('koppeling-agentlaag/AC-10: %s holds no http://, https:// or www.', (_label, tekst) => {
-    expect(tekst.trim()).not.toBe('');
-    for (const verboden of ['http://', 'https://', 'www.']) expect(tekst).not.toContain(verboden);
+  ])('koppeling-agentlaag/AC-10: %s holds no http://, https:// or www.', (_label, text) => {
+    expect(text.trim()).not.toBe('');
+    for (const forbidden of ['http://', 'https://', 'www.']) expect(text).not.toContain(forbidden);
   });
 });
 
@@ -143,75 +143,75 @@ describe('koppeling-agentlaag/AC-10: no URL in skill, template and golden path',
 // every pin below is the translated form of the same span. AC text holds: the reader reads the heading pair
 // Koppeling/Integration and Routes en foutcodes/Routes and error codes and the pair n.v.t./n/a of the shared word table.
 describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template', () => {
-  const koppeling = sectie(sjabloon, 'Integration');
+  const integration = section(template, 'Integration');
 
   // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): English heading pair. AC text holds: the
   // headings are the pairs of `## Koppeling` and `## Routes en foutcodes` in the shared word table.
   test('koppeling-agentlaag/AC-11: ## Integration directly follows ## Routes and error codes', () => {
-    const lijst = koppen(sjabloon);
+    const list = headings(template);
 
-    expect(lijst).toContain('Integration');
-    expect(lijst.indexOf('Integration')).toBe(lijst.indexOf('Routes and error codes') + 1);
+    expect(list).toContain('Integration');
+    expect(list.indexOf('Integration')).toBe(list.indexOf('Routes and error codes') + 1);
   });
 
   // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the six trait names, "n/a" and "app ADR" in
   // English. AC text holds: the six traits are the same six, "n/a" is the pair of "n.v.t.", and the section still names
   // the app ADR.
   test('koppeling-agentlaag/AC-11: the six trait names, "n/a" and the app ADR', () => {
-    for (const naam of ['authorization', 'direction', 'cadence', 'sensitivity', 'cost and quotas', 'source of truth']) {
-      expect(koppeling.toLowerCase()).toContain(naam);
+    for (const name of ['authorization', 'direction', 'cadence', 'sensitivity', 'cost and quotas', 'source of truth']) {
+      expect(integration.toLowerCase()).toContain(name);
     }
-    expect(koppeling).toContain('n/a');
+    expect(integration).toContain('n/a');
     // CHANGED (templateregime AC-11, ADR 0089 point 1 and 6): the series 0100+ is withdrawn; the section names the
     // app ADR.
-    expect(koppeling).toContain('app ADR');
+    expect(integration).toContain('app ADR');
   });
 
   // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the six columns in English. AC text holds:
   // the table still has exactly six columns per call, each the translation of the Dutch one.
   test('koppeling-agentlaag/AC-11: a table with exactly the six columns per call', () => {
-    const kopregel = koppeling.split('\n').find((regel) => regel.trim().startsWith('| Method'));
-    const kolommen = (kopregel ?? '')
+    const headerLine = integration.split('\n').find((line) => line.trim().startsWith('| Method'));
+    const columns = (headerLine ?? '')
       .split('|')
-      .map((cel) => cel.trim())
-      .filter((cel) => cel !== '');
+      .map((cell) => cell.trim())
+      .filter((cell) => cell !== '');
 
-    expect(kolommen).toStrictEqual(['Method', 'Path template', 'Timeout', 'Retryable', 'Schema', 'Error code']);
+    expect(columns).toStrictEqual(['Method', 'Path template', 'Timeout', 'Retryable', 'Schema', 'Error code']);
   });
 
   // OV-3: the skeleton of `pnpm new:resource` follows the same headings (new-resource-spec-vorm stays green).
   // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the skeleton is English since part Y.
   // AC text holds: the headings are the word-table pairs and "n/a — no external service." translates the same sentence.
   test('koppeling-agentlaag/AC-11: spec.md.tmpl has ## Integration directly after ## Routes and error codes, with "n/a — no external service."', () => {
-    const lijst = koppen(specSjabloon);
+    const list = headings(specTemplate);
 
-    expect(lijst.indexOf('Integration')).toBe(lijst.indexOf('Routes and error codes') + 1);
-    expect(sectie(specSjabloon, 'Integration')).toContain('n/a — no external service.');
+    expect(list.indexOf('Integration')).toBe(list.indexOf('Routes and error codes') + 1);
+    expect(section(specTemplate, 'Integration')).toContain('n/a — no external service.');
   });
 });
 
 describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
-  const hoofdstuk = sectie(goudenPad, HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
+  const chapter = section(goldenPath, CHAPTER); // CHANGED (english-conversion-docs/AC-22, AC text holds)
 
   test('koppeling-agentlaag/AC-12: ## Integration with an external service exists and names the skill', () => {
-    expect(koppen(goudenPad)).toContain(HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
-    expect(koppen(goudenPad)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22)
-    expect(hoofdstuk).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
+    expect(headings(goldenPath)).toContain(CHAPTER); // CHANGED (english-conversion-docs/AC-22, AC text holds)
+    expect(headings(goldenPath)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22, AC text holds)
+    expect(chapter).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
   });
 
   test.each(SPECS)('koppeling-agentlaag/AC-12: the chapter links to the spec %s', (spec) => {
-    expect(hoofdstuk).toMatch(new RegExp(`\\]\\((?:\\./)?template/specs/${spec}\\.md\\)`));
+    expect(chapter).toMatch(new RegExp(`\\]\\((?:\\./)?template/specs/${spec}\\.md\\)`));
   });
 });
 
 describe('koppeling-agentlaag/AC-13: closing checks of architect and reviewer', () => {
   test.each(['.claude/agents/architect.md', '.claude/agents/reviewer.md'])(
     'koppeling-agentlaag/AC-13: %s names new-integration and feiten.mjs koppelingen',
-    (pad) => {
-      const tekst = lees(pad);
+    (path) => {
+      const text = read(path);
 
-      expect(tekst).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
-      expect(tekst).toContain('feiten.mjs koppelingen');
+      expect(text).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
+      expect(text).toContain('feiten.mjs koppelingen');
     },
   );
 });

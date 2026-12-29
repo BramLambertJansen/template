@@ -8,7 +8,7 @@ import { expectAbsent } from '../support/absence.ts';
 // (scripts/tokens.mjs, no factory imports); `feiten.mjs tokens` is a thin view on the same module, so there is one source.
 const REPO = path.join(import.meta.dirname, '../..');
 const TOKENS = path.join(REPO, 'scripts/tokens.mjs');
-const FEITEN = path.join(REPO, 'scripts/kit/feiten.mjs');
+const FACTS = path.join(REPO, 'scripts/kit/feiten.mjs');
 const read = (file: string) => readFileSync(file, 'utf8');
 const run = (script: string, ...args: string[]) =>
   spawnSync(process.execPath, [script, ...args], { cwd: REPO, encoding: 'utf8' });
@@ -21,23 +21,23 @@ describe('repo split: scripts/tokens.mjs', () => {
 
   test('feiten-secties.mjs takes the token code from scripts/tokens.mjs, not its own copy', () => {
     expect(read(path.join(REPO, 'scripts/kit/feiten-secties.mjs'))).toMatch(/from '\.\.\/tokens\.mjs'/);
-    expectAbsent(read(path.join(REPO, 'scripts/kit/feiten-tekst.mjs')), /function tokenOverzicht\(/, {
-      recognizes: ['export function tokenOverzicht(css, paden) {', 'function tokenOverzicht(css, paden) {'],
+    expectAbsent(read(path.join(REPO, 'scripts/kit/feiten-tekst.mjs')), /function tokenOverview\(/, {
+      recognizes: ['export function tokenOverview(css, paden) {', 'function tokenOverview(css, paden) {'],
     });
   });
 
   test('--json gives the same groups as `feiten.mjs tokens --json`', () => {
-    const eigen = run(TOKENS, '--json');
-    const feiten = run(FEITEN, 'tokens', '--json');
-    expect(eigen.status, eigen.stderr).toBe(0);
-    expect(feiten.status, feiten.stderr).toBe(0);
-    expect(JSON.parse(eigen.stdout)).toStrictEqual(JSON.parse(feiten.stdout));
+    const own = run(TOKENS, '--json');
+    const facts = run(FACTS, 'tokens', '--json');
+    expect(own.status, own.stderr).toBe(0);
+    expect(facts.status, facts.stderr).toBe(0);
+    expect(JSON.parse(own.stdout)).toStrictEqual(JSON.parse(facts.stdout));
   });
 
   test('the text form shows a semantic and a component token', () => {
-    const eigen = run(TOKENS);
-    expect(eigen.status, eigen.stderr).toBe(0);
-    expect(eigen.stdout).toContain('--button-radius');
-    expect(eigen.stdout).toContain('--primary');
+    const own = run(TOKENS);
+    expect(own.status, own.stderr).toBe(0);
+    expect(own.stdout).toContain('--button-radius');
+    expect(own.stdout).toContain('--primary');
   });
 });

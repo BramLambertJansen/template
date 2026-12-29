@@ -2,12 +2,12 @@ import { appendFileSync, cpSync, mkdtempSync, readdirSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { pgTapPlanViolations, pgTapRowFileViolations, pgTapVormViolations } from '../../scripts/kit/check-policies.mjs';
+import { pgTapPlanViolations, pgTapRowFileViolations, pgTapFormViolations } from '../../scripts/kit/check-policies.mjs';
 
 // Spec kit-app-parts, PR 2: an app has no ratchet, so the text checks of db/tests run on the repo itself, in the kit and
 // in an app.
 const REPO = path.join(import.meta.dirname, '../..');
-const checks = [pgTapVormViolations, pgTapPlanViolations, pgTapRowFileViolations];
+const checks = [pgTapFormViolations, pgTapPlanViolations, pgTapRowFileViolations];
 const found = (root: string) => checks.flatMap((check) => check(root)).map(({ key }) => key);
 
 test('kit-app-parts/AC-57: the checks on form, plan and row files give nothing on this repo', () => {

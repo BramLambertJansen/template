@@ -777,11 +777,6 @@
       "class": "document"
     },
     {
-      "literal": "regel",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "toolchain-herstel-",
       "file": "rails/hooks/lib/toolchain-herstel.mjs",
       "class": "document"
@@ -1257,11 +1252,6 @@
       "class": "document"
     },
     {
-      "literal": "lijst",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
       "literal": "voorstel",
       "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
@@ -1315,11 +1305,6 @@
       "literal": "scripts\\/kit\\/(gate-fast|gate-push|format-check|basis)\\.mjs$",
       "file": "scripts/kit/gate-push.mjs",
       "class": "config"
-    },
-    {
-      "literal": "naam",
-      "file": "scripts/kit/gate-fast.mjs",
-      "class": "document"
     },
     {
       "literal": "GATE_WEINIG_GEHEUGEN",
@@ -1428,11 +1413,6 @@
     },
     {
       "literal": "hoofdstuk",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "volgende:",
       "file": "scripts/kit/leespad-feiten.mjs",
       "class": "document"
     },
@@ -1742,11 +1722,6 @@
       "class": "cli"
     },
     {
-      "literal": "fout",
-      "file": "scripts/kit/pnpm-installeer.mjs",
-      "class": "document"
-    },
-    {
       "literal": "leerpunt",
       "file": "scripts/kit/pr-merge.mjs",
       "class": "document"
@@ -1814,11 +1789,6 @@
     {
       "literal": "sinds",
       "file": "scripts/kit/reviewpakket.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "bevindingen",
-      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     },
     {
@@ -2052,16 +2022,6 @@
       "class": "document"
     },
     {
-      "literal": "soort",
-      "file": "rails/hooks/lib/testteller.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "soort",
-      "file": "rails/hooks/lib/testvoorwaarde.mjs",
-      "class": "github"
-    },
-    {
       "literal": "voorReview",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
@@ -2129,11 +2089,6 @@
     {
       "literal": "onbekend",
       "file": "scripts/kit/meting-trend.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "klopt",
-      "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
     {
@@ -3257,11 +3212,6 @@
       "class": "document"
     },
     {
-      "literal": "    refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);\n",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
       "literal": "(docs/ENVIRONMENT.md, Terugval)",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
@@ -3297,11 +3247,6 @@
       "class": "document"
     },
     {
-      "literal": "const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);",
-      "file": "scripts/kit/starter-overlays.mjs",
-      "class": "document"
-    },
-    {
       "literal": "\n  (`node scripts/kit/feiten.mjs componenten`)",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
@@ -3328,6 +3273,16 @@
     },
     {
       "literal": "scripts/db-generate.sh",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "    refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);\n",
+      "file": "scripts/kit/starter-overlays.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);",
       "file": "scripts/kit/starter-overlays.mjs",
       "class": "document"
     },

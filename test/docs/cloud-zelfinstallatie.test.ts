@@ -4,75 +4,75 @@ import { type AbsenceExamples, expectAbsent } from '../support/absence.ts';
 
 // Spec cloud-zelfinstallatie, AC-7: the documentation of the cloud environment says what was measured (F1, F5) and names the
 // environment file as the content of the field "Setup script".
-const lees = (pad: string) => readFileSync(new URL(`../../${pad}`, import.meta.url), 'utf8');
-const environment = lees('docs/ENVIRONMENT.md');
-const readme = lees('README.md');
-const setup = lees('scripts/cloud-setup.sh');
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const environment = read('docs/ENVIRONMENT.md');
+const readme = read('README.md');
+const setup = read('scripts/cloud-setup.sh');
 
 // The text of a ## section up to the next ## heading.
-function sectie(tekst: string, kop: string): string {
-  const deel = tekst.split(new RegExp(`^## ${kop}$`, 'm'))[1];
-  if (deel === undefined) throw new Error(`section "## ${kop}" is missing`);
-  return deel.split(/^## /m)[0] ?? '';
+function section(text: string, heading: string): string {
+  const part = text.split(new RegExp(`^## ${heading}$`, 'm'))[1];
+  if (part === undefined) throw new Error(`section "## ${heading}" is missing`);
+  return part.split(/^## /m)[0] ?? '';
 }
 
 // `bash scripts/cloud-setup.sh` as text for the field; running it by hand in a session remains a valid repair.
-const VELD_OUD = /bash scripts\/cloud-setup\.sh/;
-const VELD_VOORBEELDEN: AbsenceExamples = {
+const FIELD_OLD = /bash scripts\/cloud-setup\.sh/;
+const FIELD_EXAMPLES: AbsenceExamples = {
   recognizes: ['bash scripts/cloud-setup.sh'],
   allows: ['scripts/cloud-omgeving.sh'],
 };
 
 describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
   test('cloud-zelfinstallatie/AC-7: Opzetten names scripts/cloud-omgeving.sh and one environment for all repos', () => {
-    const opzetten = sectie(environment, 'Opzetten');
+    const setUp = section(environment, 'Opzetten');
 
-    expect(opzetten).toContain('scripts/cloud-omgeving.sh');
+    expect(setUp).toContain('scripts/cloud-omgeving.sh');
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the opening sentence reads in English
-    expect(opzetten).toMatch(/One environment for all repos from the template/);
-    expectAbsent(opzetten, VELD_OUD, VELD_VOORBEELDEN);
+    expect(setUp).toMatch(/One environment for all repos from the template/);
+    expectAbsent(setUp, FIELD_OLD, FIELD_EXAMPLES);
   });
 
   test('cloud-zelfinstallatie/AC-7: the table "What the script does" names the three routes to PATH', () => {
     // CHANGED (english-conversion-docs/AC-23): the heading "Wat het script doet" became "What the script does"
-    const tabel = sectie(environment, 'What the script does');
+    const table = section(environment, 'What the script does');
 
-    expect(tabel).toContain('`~/.local/bin/node`');
-    expect(tabel).toContain('`CLAUDE_ENV_FILE`');
-    expect(tabel).toContain('`~/.bashrc`');
-    expect(tabel).toContain('mise which');
+    expect(table).toContain('`~/.local/bin/node`');
+    expect(table).toContain('`CLAUDE_ENV_FILE`');
+    expect(table).toContain('`~/.bashrc`');
+    expect(table).toContain('mise which');
   });
 
   test('cloud-zelfinstallatie/AC-7: no "Sandbox required but unavailable" anymore; the startup message from F5 instead', () => {
-    const oud = /Sandbox required but unavailable/i;
-    const voorbeelden: AbsenceExamples = { recognizes: ['Sandbox required but unavailable'] };
+    const old = /Sandbox required but unavailable/i;
+    const examples: AbsenceExamples = { recognizes: ['Sandbox required but unavailable'] };
 
-    expectAbsent(environment, oud, voorbeelden);
-    expectAbsent(setup, oud, voorbeelden);
+    expectAbsent(environment, old, examples);
+    expectAbsent(setup, old, examples);
     expect(environment).toContain(
       "sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox",
     );
   });
 
   test('cloud-zelfinstallatie/AC-7: Problemen names exit 127 with the cause: the script starts in the directory above the clone', () => {
-    const problemen = sectie(environment, 'Problemen');
+    const problems = section(environment, 'Problemen');
 
-    expect(problemen).toContain('exit 127');
-    expect(problemen).toContain('No such file or directory');
+    expect(problems).toContain('exit 127');
+    expect(problems).toContain('No such file or directory');
     // CHANGED (english-conversion-docs/AC-23): "map boven de clone" became "directory above the clone"
-    expect(problemen).toMatch(/directory above the clone/);
+    expect(problems).toMatch(/directory above the clone/);
   });
 
   test('cloud-zelfinstallatie/AC-7: README (Cloud) and the header comment of scripts/cloud-setup.sh say the same', () => {
-    const cloud = sectie(readme, 'Cloud');
-    const kop = setup.split(/^set -euo pipefail$/m)[0] ?? '';
+    const cloud = section(readme, 'Cloud');
+    const heading = setup.split(/^set -euo pipefail$/m)[0] ?? '';
 
     expect(cloud).toContain('scripts/cloud-omgeving.sh');
     // CHANGED (english-conversion-docs/AC-24): README.md is English; the matcher was the Dutch form of this phrase.
     expect(cloud).toMatch(/[Oo]ne environment for all repos from the template/);
-    expectAbsent(cloud, VELD_OUD, VELD_VOORBEELDEN);
-    expect(kop).toContain('scripts/cloud-omgeving.sh');
-    expect(kop).toContain('~/.local/bin');
+    expectAbsent(cloud, FIELD_OLD, FIELD_EXAMPLES);
+    expect(heading).toContain('scripts/cloud-omgeving.sh');
+    expect(heading).toContain('~/.local/bin');
   });
 
   // ADR 0110: without XDG_RUNTIME_DIR, pnpm 12 puts its store lock in /tmp, which the sandbox may not write.

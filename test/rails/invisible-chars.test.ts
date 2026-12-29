@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { invisibleCharLines, invisibleCharViolations } from '../../scripts/kit/invisible-chars.mjs';
-import { strikt } from '../../scripts/kit/ratchet.mjs';
+import { strict } from '../../scripts/kit/ratchet.mjs';
 
 // Lesson #1367: a covered invisible code point written literally in a tracked text file is a strict ratchet violation.
 // Test data is built with String.fromCodePoint, so this file holds no literal invisible code point itself.
@@ -63,30 +63,30 @@ test('CRLF line endings keep the line number', () => {
   expect(invisibleCharLines(`a\r\nb\r\n${lit(0x202e)}c\r\n`)).toEqual([{ line: 3, point: 'U+202E' }]);
 });
 
-function repoMet(files: Record<string, string>): string {
+function repoWith(files: Record<string, string>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'invisible-chars-'));
   dirs.push(root);
   execFileSync('git', ['init', '-q'], { cwd: root });
-  for (const [naam, inhoud] of Object.entries(files)) writeFileSync(path.join(root, naam), inhoud);
+  for (const [name, content] of Object.entries(files)) writeFileSync(path.join(root, name), content);
   execFileSync('git', ['add', '--', ...Object.keys(files)], { cwd: root });
   return root;
 }
 
 test('a tracked file with a covered code point is a violation with file, line and code point', () => {
-  const root = repoMet({ 'a.ts': `ok\n${lit(0x202e)}x\n`, 'b.ts': 'schoon\n' });
+  const root = repoWith({ 'a.ts': `ok\n${lit(0x202e)}x\n`, 'b.ts': 'schoon\n' });
   expect(invisibleCharViolations(root).map((v) => v.key)).toEqual(['a.ts:2:U+202E']);
 });
 
 test('a tracked file without covered code points is green', () => {
-  expect(invisibleCharViolations(repoMet({ 'a.ts': `${lit(0xfeff)}ok\n` }))).toEqual([]);
+  expect(invisibleCharViolations(repoWith({ 'a.ts': `${lit(0xfeff)}ok\n` }))).toEqual([]);
 });
 
 test('a binary file is skipped', () => {
-  const root = repoMet({ 'a.bin': `\u0000${lit(0x202e)}` });
+  const root = repoWith({ 'a.bin': `\u0000${lit(0x202e)}` });
   expect(invisibleCharViolations(root)).toEqual([]);
 });
 
 test('the ratchet runs it as a strict channel and the committed tree is green', () => {
-  expect(Object.keys(strikt)).toContain('invisible-chars');
+  expect(Object.keys(strict)).toContain('invisible-chars');
   expect(invisibleCharViolations(path.resolve(import.meta.dirname, '../..'))).toEqual([]);
 });

@@ -6,23 +6,23 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { AANVAARD, BASISSEN, TOEGESTAAN, TOESTANDZETTERS, VORMEN, type Rol } from '../hooks/rolhek-aanvalscorpus.ts';
+import { ACCEPTED, BASES, PERMITTED, STATE_SETTERS, FORMS, type Role } from '../hooks/rolhek-aanvalscorpus.ts';
 
-const baseOutcomes = BASISSEN.flatMap((base) => base.rollen.map(({ uitkomst }) => uitkomst));
+const baseOutcomes = BASES.flatMap((base) => base.roles.map(({ outcome }) => outcome));
 
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
 /** The number of deny reasons of the role gate for a Bash command of a role; '' is the main session. */
-function denies(command: string, rol: Rol): number {
-  const input = { tool_name: 'Bash', tool_input: { command }, ...(rol === '' ? {} : { agent_type: rol }) };
+function denies(command: string, role: Role): number {
+  const input = { tool_name: 'Bash', tool_input: { command }, ...(role === '' ? {} : { agent_type: role }) };
   const world = { read: () => null, committed: () => false, isDir: () => false, branch: 'feat/x' };
   return decide(input, { root: '/repo', cwd: '/repo', config, ...world }).deny.length;
 }
 
 describe('english-part-tests-retired/AC-23: the size of the attack corpus', () => {
   test('english-part-tests-retired/AC-23: 48 forms and 15 state setters', () => {
-    expect(VORMEN).toHaveLength(48);
-    expect(TOESTANDZETTERS).toHaveLength(15);
+    expect(FORMS).toHaveLength(48);
+    expect(STATE_SETTERS).toHaveLength(15);
   });
 
   test('english-part-tests-retired/AC-23: 50 pairs of a base row and a role give deny and 2 give ask', () => {
@@ -32,20 +32,20 @@ describe('english-part-tests-retired/AC-23: the size of the attack corpus', () =
   });
 
   test('english-part-tests-retired/AC-23: 13 pairs of an allowed row and a role', () => {
-    expect(TOEGESTAAN.flatMap((row) => row.rollen)).toHaveLength(13);
+    expect(PERMITTED.flatMap((row) => row.roles)).toHaveLength(13);
   });
 
   // The corpus test asks of a state setter only that the command does not go through, so an `ask` would pass there.
   test('english-part-tests-retired/AC-23: every state setter before an allowed row gives deny, never ask', () => {
-    const softer = TOESTANDZETTERS.flatMap(({ voor }) =>
-      TOEGESTAAN.flatMap(({ commando, rollen }) =>
-        rollen.filter((rol) => denies(voor + commando, rol) === 0).map((rol) => `${rol}: ${voor}${commando}`),
+    const softer = STATE_SETTERS.flatMap(({ before }) =>
+      PERMITTED.flatMap(({ command, roles }) =>
+        roles.filter((role) => denies(before + command, role) === 0).map((role) => `${role}: ${before}${command}`),
       ),
     );
     expect(softer).toEqual([]);
   });
 
   test('english-part-tests-retired/AC-23: no accepted gap', () => {
-    expect(AANVAARD).toEqual([]);
+    expect(ACCEPTED).toEqual([]);
   });
 });

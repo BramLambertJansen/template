@@ -27,14 +27,14 @@ const script = readFileSync(path.join(root, 'scripts/check-snapshot.sh'), 'utf8'
 const starterScript = readFileSync(path.join(root, 'starter/scripts/check-snapshot.sh'), 'utf8');
 const dirs: string[] = [];
 
-const VROEG = '20261008000000_vroeg.sql';
-const TUSSEN = '20261009120000_tussen.sql';
-const HERNOEMD_VROEG = '20261012000001_vroeg.sql';
-const HERNOEMD_TUSSEN = '20261012000002_tussen.sql';
-const REGELS = [`${VROEG} ${HERNOEMD_VROEG}`, `${TUSSEN} ${HERNOEMD_TUSSEN}`];
-const TS_BESTAND = 'export interface Notes { kleur: string }\n';
-const CORE_BESTAND = 'export interface Accounts { name: string }\n';
-const BESTAANDE_MELDING = 'generated files differ from the migrations';
+const EARLY = '20261008000000_vroeg.sql';
+const BETWEEN = '20261009120000_tussen.sql';
+const RENAMED_EARLY = '20261012000001_vroeg.sql';
+const RENAMED_BETWEEN = '20261012000002_tussen.sql';
+const LINES = [`${EARLY} ${RENAMED_EARLY}`, `${BETWEEN} ${RENAMED_BETWEEN}`];
+const TS_FILE = 'export interface Notes { kleur: string }\n';
+const CORE_FILE = 'export interface Accounts { name: string }\n';
+const EXISTING_MESSAGE = 'generated files differ from the migrations';
 
 const RUNNER = `#!/bin/bash
 set -euo pipefail
@@ -51,7 +51,7 @@ cp "fixture/$doel/schema.ts" .runner-output/gen/schema.ts
 cp "fixture/$doel/core-schema.ts" .runner-output/gen/core-schema.ts
 `;
 
-const HULPSCRIPT = `import { existsSync, readFileSync } from 'node:fs';
+const HELPER_SCRIPT = `import { existsSync, readFileSync } from 'node:fs';
 
 if (existsSync('fixture/hernoemingen.txt')) process.stdout.write(readFileSync('fixture/hernoemingen.txt', 'utf8'));
 `;
@@ -60,37 +60,37 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-interface DumpOpties {
-  sleutel?: string;
-  versie?: string;
-  kleur?: string;
+interface DumpOptions {
+  key?: string;
+  version?: string;
+  color?: string;
 }
 
 // A schema dump in the form of pg_dump 17: the unstable lines (\restrict, \unrestrict, the two version lines) and one real
 // line.
-function dump({ sleutel = 'key-one', versie = '17.11', kleur = 'rood' }: DumpOpties = {}): string {
+function dump({ key = 'key-one', version = '17.11', color = 'rood' }: DumpOptions = {}): string {
   return [
     '--',
     '-- PostgreSQL database dump',
     '--',
     '',
-    `\\restrict ${sleutel}`,
+    `\\restrict ${key}`,
     '',
-    `-- Dumped from database version ${versie}`,
-    `-- Dumped by pg_dump version ${versie}`,
+    `-- Dumped from database version ${version}`,
+    `-- Dumped by pg_dump version ${version}`,
     '',
-    `alter table public.notes alter column kleur set default '${kleur}';`,
+    `alter table public.notes alter column kleur set default '${color}';`,
     '',
-    `\\unrestrict ${sleutel}`,
+    `\\unrestrict ${key}`,
     '',
   ].join('\n');
 }
 
-interface Opzet {
+interface Setup {
   repo?: string;
   gen?: string;
-  volgorde?: string;
-  hernoemingen?: readonly string[];
+  order?: string;
+  renames?: readonly string[];
   // The core schema that the runner generates; default equal to the committed one.
   coreGen?: string;
   // The check-snapshot.sh under test; default the one of the template.
@@ -111,38 +111,31 @@ function git(dir: string, ...args: string[]): void {
 }
 
 // A git repo with the real check-snapshot.sh, the fixed dumps per target and the simulated runner and helper script.
-function fixture(opzet: Opzet = {}): string {
-  const {
-    repo = dump(),
-    gen = dump(),
-    volgorde = dump(),
-    hernoemingen = [],
-    coreGen = CORE_BESTAND,
-    source = script,
-  } = opzet;
+function fixture(setup: Setup = {}): string {
+  const { repo = dump(), gen = dump(), order = dump(), renames = [], coreGen = CORE_FILE, source = script } = setup;
   const dir = mkdtempSync(path.join(tmpdir(), 'check-snapshot-volgorde-'));
   dirs.push(dir);
   write(dir, 'scripts/check-snapshot.sh', source);
   write(dir, 'scripts/runner.sh', RUNNER);
   chmodSync(path.join(dir, 'scripts/runner.sh'), 0o755);
-  write(dir, 'scripts/kit/migratie-volgorde.mjs', HULPSCRIPT);
+  write(dir, 'scripts/kit/migratie-volgorde.mjs', HELPER_SCRIPT);
   write(dir, 'db/schema.snapshot.sql', repo);
-  write(dir, 'src/api/db/schema.ts', TS_BESTAND);
-  write(dir, 'src/core/api/db/schema.ts', CORE_BESTAND);
+  write(dir, 'src/api/db/schema.ts', TS_FILE);
+  write(dir, 'src/core/api/db/schema.ts', CORE_FILE);
   write(dir, 'fixture/gen/core-schema.ts', coreGen);
   write(dir, 'fixture/gen-volgorde/core-schema.ts', coreGen);
   write(dir, 'fixture/gen/schema.snapshot.sql', gen);
-  write(dir, 'fixture/gen/schema.ts', TS_BESTAND);
-  write(dir, 'fixture/gen-volgorde/schema.snapshot.sql', volgorde);
-  write(dir, 'fixture/gen-volgorde/schema.ts', TS_BESTAND);
-  if (hernoemingen.length > 0) write(dir, 'fixture/hernoemingen.txt', `${hernoemingen.join('\n')}\n`);
+  write(dir, 'fixture/gen/schema.ts', TS_FILE);
+  write(dir, 'fixture/gen-volgorde/schema.snapshot.sql', order);
+  write(dir, 'fixture/gen-volgorde/schema.ts', TS_FILE);
+  if (renames.length > 0) write(dir, 'fixture/hernoemingen.txt', `${renames.join('\n')}\n`);
   git(dir, 'init', '-q', '-b', 'main');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'fixture');
   return dir;
 }
 
-function run(dir: string, faalt?: string) {
+function run(dir: string, fails?: string) {
   return spawnSync('bash', ['scripts/check-snapshot.sh'], {
     cwd: dir,
     encoding: 'utf8',
@@ -151,12 +144,12 @@ function run(dir: string, faalt?: string) {
       HOME: dir,
       TMPDIR: tmpdir(),
       PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`,
-      STUB_FAALT: faalt ?? '',
+      STUB_FAALT: fails ?? '',
     },
   });
 }
 
-function aanroepen(dir: string): string[] {
+function calls(dir: string): string[] {
   try {
     return readFileSync(path.join(dir, 'logs/runner-aanroepen'), 'utf8').trim().split('\n');
   } catch {
@@ -172,73 +165,73 @@ test('template-update/AC-7: without an older added migration only the normal bui
   expect(result.status).toBe(0);
   expect(result.stderr).toBe('');
   expect(result.stdout).toContain('✓ check:snapshot');
-  expect(aanroepen(dir)).toStrictEqual(['gen']);
+  expect(calls(dir)).toStrictEqual(['gen']);
 });
 
 test('template-update/AC-7: with an older added migration gen and then gen-volgorde run; equal dumps are green', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
 
   const result = run(dir);
 
   expect(result.status).toBe(0);
   expect(result.stderr).toBe('');
   expect(result.stdout).toContain('✓ check:snapshot');
-  expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
 test('template-update/AC-7: if the dumps differ, the check is red with the names and the order of arrival', () => {
-  const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ kleur: 'blauw' }) });
+  const dir = fixture({ renames: LINES, order: dump({ color: 'blauw' }) });
 
   const result = run(dir);
 
   expect(result.status).not.toBe(0);
-  expect(result.stderr).toContain(VROEG);
-  expect(result.stderr).toContain(TUSSEN);
+  expect(result.stderr).toContain(EARLY);
+  expect(result.stderr).toContain(BETWEEN);
   expect(result.stderr).toMatch(/order of arrival/);
   expect(result.stderr).toMatch(/schema differs/);
-  expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
 // Design choice: the \restrict key and the version lines of Postgres and pg_dump are unstable and do not count in the
 // comparison of the two dumps either (as in the comparison with db/schema.snapshot.sql).
 test('template-update/AC-7: dumps that differ only in the unstable lines are green', () => {
-  const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ sleutel: 'key-two', versie: '17.12' }) });
+  const dir = fixture({ renames: LINES, order: dump({ key: 'key-two', version: '17.12' }) });
 
   const result = run(dir);
 
   expect(result.status).toBe(0);
   expect(result.stderr).toBe('');
-  expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
 test('template-update/AC-7: if gen-volgorde fails, the check is red with the names of the migrations', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
 
   const result = run(dir, 'gen-volgorde');
 
   expect(result.status).not.toBe(0);
-  expect(result.stderr).toContain(VROEG);
-  expect(result.stderr).toContain(TUSSEN);
+  expect(result.stderr).toContain(EARLY);
+  expect(result.stderr).toContain(BETWEEN);
   expect(result.stderr).toMatch(/order of arrival/);
   expect(result.stdout).not.toContain('✓ check:snapshot');
-  expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
+  expect(calls(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
 // Design choice: the existing comparison of the first dump with db/schema.snapshot.sql stays, with the same message, also
 // when there is an older migration and the two dumps are equal.
 test.each([
-  { geval: 'without an older added migration', hernoemingen: [] },
-  { geval: 'with an older added migration', hernoemingen: REGELS },
+  { testCase: 'without an older added migration', renames: [] },
+  { testCase: 'with an older added migration', renames: LINES },
 ])(
-  'template-update/AC-7: if the first dump differs from db/schema.snapshot.sql, the check is red $geval',
-  ({ hernoemingen }) => {
-    const afwijkend = dump({ kleur: 'green' });
-    const dir = fixture({ hernoemingen, gen: afwijkend, volgorde: afwijkend });
+  'template-update/AC-7: if the first dump differs from db/schema.snapshot.sql, the check is red $testCase',
+  ({ renames }) => {
+    const deviating = dump({ color: 'green' });
+    const dir = fixture({ renames, gen: deviating, order: deviating });
 
     const result = run(dir);
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain(BESTAANDE_MELDING);
+    expect(result.stderr).toContain(EXISTING_MESSAGE);
     expect(result.stdout).not.toContain('✓ check:snapshot');
   },
 );
@@ -246,7 +239,7 @@ test.each([
 // Lesson #810: if the build fails in order of arrival, dbmate reaches no later migration; the advice "nieuwe migratie"
 // does not help then. With two complete, different schemas that advice does stay.
 test('lesson #810: if the build fails, the message points to the first error and holds the update back', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
 
   const result = run(dir, 'gen-volgorde');
 
@@ -257,7 +250,7 @@ test('lesson #810: if the build fails, the message points to the first error and
 });
 
 test('lesson #810: if the build fails, the message advises no new migration at the end', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
 
   const result = run(dir, 'gen-volgorde');
 
@@ -269,7 +262,7 @@ test('lesson #810: if the build fails, the message advises no new migration at t
 });
 
 test('lesson #810: if the schemas differ, the advice of a new migration stays', () => {
-  const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ kleur: 'blauw' }) });
+  const dir = fixture({ renames: LINES, order: dump({ color: 'blauw' }) });
 
   const result = run(dir);
 
@@ -286,7 +279,7 @@ test('account-module/AC-5: if only the core schema differs from the migrations, 
   expect(result.status).toBe(1);
   expect(result.stdout).toContain('src/core/api/db/schema.ts');
   expect(result.stdout).toContain('+export interface Accounts { name: string; extra: number }');
-  expect(result.stderr).toContain(BESTAANDE_MELDING);
+  expect(result.stderr).toContain(EXISTING_MESSAGE);
   expect(result.stdout).not.toContain('✓ check:snapshot');
 });
 
@@ -299,10 +292,10 @@ const STARTER_CASE =
 const versionOrderMessage = (kitCase: string): string =>
   `✗ check:snapshot: the build in version order fails, so nothing is compared. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If a migration fails that is your own and not on main yet, repair it; ${kitCase}.`;
 const arrivalMessage = (kitCase: string): string =>
-  `✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then ${VROEG}, ${TUSSEN}) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is your own and not on main yet, give it a newer timestamp; ${kitCase}.`;
+  `✗ check:snapshot: the build in order of arrival fails (first the existing migrations, then ${EARLY}, ${BETWEEN}) → in production, where the existing migrations are already applied, one of these migrations fails. The first error in the runner output above is the starting point; dbmate does not reach a later migration. If the failing migration is your own and not on main yet, give it a newer timestamp; ${kitCase}.`;
 
 test('kit-migrations/AC-26: if the build in version order fails, the script says so and stops', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
 
   const result = run(dir, 'gen');
 
@@ -311,11 +304,11 @@ test('kit-migrations/AC-26: if the build in version order fails, the script says
     stderr: `runner: gen fails (simulated)\n${versionOrderMessage(TEMPLATE_CASE)}\n`,
   });
   expect(result.stdout).not.toContain('✓ check:snapshot');
-  expect(aanroepen(dir)).toStrictEqual(['gen']);
+  expect(calls(dir)).toStrictEqual(['gen']);
 });
 
 test('kit-migrations/AC-27: if the build in version order leaves no dump, the outcome is that of a failed build', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
   // A runner that logs the target, ends well and writes nothing.
   write(dir, 'scripts/runner.sh', '#!/bin/bash\nmkdir -p logs\necho "$1" >> logs/runner-aanroepen\n');
 
@@ -326,11 +319,11 @@ test('kit-migrations/AC-27: if the build in version order leaves no dump, the ou
     stderr: `${versionOrderMessage(TEMPLATE_CASE)}\n`,
   });
   expect(result.stdout).not.toContain('✓ check:snapshot');
-  expect(aanroepen(dir)).toStrictEqual(['gen']);
+  expect(calls(dir)).toStrictEqual(['gen']);
 });
 
 test('kit-migrations/AC-27: if the build in version order leaves an empty dump, the outcome is that of a failed build', () => {
-  const dir = fixture({ hernoemingen: REGELS, gen: '' });
+  const dir = fixture({ renames: LINES, gen: '' });
 
   const result = run(dir);
 
@@ -339,7 +332,7 @@ test('kit-migrations/AC-27: if the build in version order leaves an empty dump, 
     stderr: `${versionOrderMessage(TEMPLATE_CASE)}\n`,
   });
   expect(result.stdout).not.toContain('✓ check:snapshot');
-  expect(aanroepen(dir)).toStrictEqual(['gen']);
+  expect(calls(dir)).toStrictEqual(['gen']);
 });
 
 test('kit-migrations/AC-27: an old dump of an earlier run does not count as the dump of this build', () => {
@@ -364,7 +357,7 @@ test.each([
 ])(
   'kit-migrations/AC-28: if the build in order of arrival leaves $dump, the message is that of a failed build',
   ({ leave }) => {
-    const dir = fixture({ hernoemingen: REGELS });
+    const dir = fixture({ renames: LINES });
     const second = `if [[ "$1" == gen-volgorde ]]; then ${leave}; exit 0; fi\n`;
     write(
       dir,
@@ -383,7 +376,7 @@ test.each([
 );
 
 test('kit-migrations/AC-28: a newer timestamp is advised only for a failing migration that is your own and not on main yet', () => {
-  const dir = fixture({ hernoemingen: REGELS });
+  const dir = fixture({ renames: LINES });
 
   const result = run(dir, 'gen-volgorde');
 
@@ -403,7 +396,7 @@ test('kit-migrations/AC-29: in the starter a failing build in version order wait
 });
 
 test('kit-migrations/AC-30: in the starter a failing build in order of arrival names the migrations and waits for the kit', () => {
-  const dir = fixture({ source: starterScript, hernoemingen: REGELS });
+  const dir = fixture({ source: starterScript, renames: LINES });
 
   const result = run(dir, 'gen-volgorde');
 
@@ -412,13 +405,13 @@ test('kit-migrations/AC-30: in the starter a failing build in order of arrival n
 });
 
 test('kit-migrations/AC-31: in the starter two different schemas give the starter text and no advice of a new migration', () => {
-  const dir = fixture({ source: starterScript, hernoemingen: REGELS, volgorde: dump({ kleur: 'blauw' }) });
+  const dir = fixture({ source: starterScript, renames: LINES, order: dump({ color: 'blauw' }) });
 
   const result = run(dir);
 
   expect(result.status).toBe(1);
   expect(result.stderr).toBe(
-    `✗ check:snapshot: in order of arrival (first the existing migrations, then ${VROEG}, ${TUSSEN}) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; give an older migration of your own, not on main yet, a newer timestamp; ${STARTER_CASE}.\n`,
+    `✗ check:snapshot: in order of arrival (first the existing migrations, then ${EARLY}, ${BETWEEN}) the schema differs from the one in version order → one of these migrations and an existing, newer migration touch the same object; give an older migration of your own, not on main yet, a newer timestamp; ${STARTER_CASE}.\n`,
   );
 });
 
@@ -448,7 +441,7 @@ describe.each([
   { name: 'starter', source: starterScript, kitCase: STARTER_CASE },
 ])('schema generation errors in the $name', ({ source, kitCase }) => {
   test('when the schema generator fails, check:snapshot says that every migration applied and repeats the error of the generator', () => {
-    const dir = fixture({ source, hernoemingen: REGELS });
+    const dir = fixture({ source, renames: LINES });
     installFailingGenerator(dir, SCHEMA_ERROR);
 
     const result = run(dir);
@@ -458,7 +451,7 @@ describe.each([
     expect(result.stderr).toBe(
       `${SCHEMA_ERROR_HEADER}\n  | ${SCHEMA_ERROR}\nFix the cause above and commit the fix.\n`,
     );
-    expect(aanroepen(dir)).toStrictEqual(['gen']);
+    expect(calls(dir)).toStrictEqual(['gen']);
   });
 
   test('every line of the repeated error has a prefix, so none of them is a workflow command', () => {

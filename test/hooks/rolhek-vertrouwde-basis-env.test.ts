@@ -6,7 +6,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // variables or a fetch with destination origin/main either. Addition to rolhek-vertrouwde-basis.test.ts.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const ROLLEN = [undefined, 'developer', 'tester', 'reviewer', 'architect'] as const;
+const ROLES = [undefined, 'developer', 'tester', 'reviewer', 'architect'] as const;
 
 function verdict(command: string, agent?: string): 'allow' | 'ask' | 'deny' {
   const decision = decide(
@@ -38,7 +38,7 @@ describe('trusted base: environment variables and fetch destination', () => {
     { name: 'git config include.path', command: 'git config include.path x' },
     { name: 'git config includeIf.*.path', command: 'git config includeIf.gitdir:/x.path y' },
   ])('forbidden for every role: $name', ({ command }) => {
-    expect(ROLLEN.map((rol) => verdict(command, rol))).toStrictEqual(ROLLEN.map(() => 'deny'));
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(ROLES.map(() => 'deny'));
   });
 
   test('git replace --list (reading) stays allowed for main session and developer', () => {

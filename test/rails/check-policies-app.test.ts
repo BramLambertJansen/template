@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import * as policies from '../../scripts/kit/check-policies.mjs';
-import { checks, strikt } from '../../scripts/kit/ratchet.mjs';
+import { checks, strict } from '../../scripts/kit/ratchet.mjs';
 
 // Spec kit-app-parts, PR 2: the text checks on the app part of db/tests. Each case is a small fixture repo.
 type Violation = { key: string; message: string };
@@ -68,10 +68,10 @@ test('kit-app-parts/AC-28: .sql files in db/tests/app and below count for polici
     'db/tests/app/deep/wrong-plan.sql': pgtap(2, "select ok(true, 'x');"),
   });
 
-  expect(policies.policiesZonderTest(['p_app', 'p_deep', 'p_none'], policies.pgTapBronnen(root))).toStrictEqual([
+  expect(policies.policiesWithoutTest(['p_app', 'p_deep', 'p_none'], policies.pgTapSources(root))).toStrictEqual([
     'p_none',
   ]);
-  expect(policies.pgTapVormViolations(root).map(({ key }) => key)).toStrictEqual([
+  expect(policies.pgTapFormViolations(root).map(({ key }) => key)).toStrictEqual([
     'db/tests/app/no-form.sql: search_path',
   ]);
   expect(policies.pgTapPlanViolations(root).map(({ key }) => key)).toStrictEqual([
@@ -290,12 +290,12 @@ describe('kit-app-parts/AC-56: pgtap-rows in pnpm ratchet', () => {
 
   test('kit-app-parts/AC-56: it is a strict check that gives the violations of pgTapRowFileViolations', async () => {
     const root = repo({ [KIT_FILE]: KIT_TABLES, [app('functions')]: 'select 1;\n' });
-    expect(Object.keys(strikt)).toContain('pgtap-rows');
+    expect(Object.keys(strict)).toContain('pgtap-rows');
     expect(Object.keys(checks)).not.toContain('pgtap-rows');
     const expected = rowViolations(root);
     vi.spyOn(process, 'cwd').mockReturnValue(root);
 
-    const found = await strikt['pgtap-rows']?.();
+    const found = await strict['pgtap-rows']?.();
 
     expect(expected).not.toStrictEqual([]);
     expect(found).toStrictEqual(expected);
@@ -312,7 +312,7 @@ test('kit-app-parts/AC-49: a wrong plan in a kit file with \\ir lines to .psql f
   expect(policies.pgTapPlanViolations(root).map(({ key }) => key)).toStrictEqual([
     'db/tests/functies.sql: plan(2) but 1 assertions counted',
   ]);
-  expect(policies.pgTapPlanMeldingen(root)).toStrictEqual([]);
+  expect(policies.pgTapPlanMessages(root)).toStrictEqual([]);
   expect(policies.pgTapPlanViolations(repo({ 'db/tests/functies.sql': include(APP_AND_KIT, 1) }))).toStrictEqual([]);
 });
 
@@ -322,7 +322,7 @@ test.each(['\\ir helpers/asserts.psql', '\\ir app/asserts.sql', '\\i app/functio
     const root = repo({ 'db/tests/functies.sql': include(`${APP_AND_KIT}\n${line}`, 2) });
 
     expect(policies.pgTapPlanViolations(root)).toStrictEqual([]);
-    expect(policies.pgTapPlanMeldingen(root)).toStrictEqual([expect.stringContaining('db/tests/functies.sql')]);
+    expect(policies.pgTapPlanMessages(root)).toStrictEqual([expect.stringContaining('db/tests/functies.sql')]);
   },
 );
 

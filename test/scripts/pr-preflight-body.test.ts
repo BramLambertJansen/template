@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { GIT_ENV } from '../support/git-env.ts';
-import { git, nieuweMap, ROOT, schrijf } from './app-padtabel-fixture';
+import { git, newDir, ROOT, write } from './app-padtabel-fixture';
 
 // Spec pr-body-preflight: `pnpm pr:preflight <route> <body-file>` in a real temporary repository (cwd), as template
 // (with `onderhoud`) and as app. Every run gets an explicit environment: CI sets PR_BODY and GITHUB_EVENT_NAME itself.
@@ -29,7 +29,7 @@ function gatesText(app: boolean): string {
 }
 
 type Files = Record<string, string>;
-type Setup = { app?: boolean; basis?: Files; manifest?: Files };
+type Setup = { app?: boolean; base?: Files; manifest?: Files };
 
 const EMPTY_MANIFEST = { '.kit/starter.json': '{"files":[],"rootFiles":[],"trees":[]}' };
 
@@ -39,17 +39,17 @@ function commit(dir: string) {
 }
 
 /** A repo on branch `werk` with `origin/main` on the base commit. */
-function repo({ app = false, basis = {}, manifest = EMPTY_MANIFEST }: Setup = {}): string {
-  const dir = nieuweMap('pr-preflight-body-', dirs);
+function repo({ app = false, base = {}, manifest = EMPTY_MANIFEST }: Setup = {}): string {
+  const dir = newDir('pr-preflight-body-', dirs);
   git(dir, 'init', '-q', '-b', 'werk');
-  schrijf(dir, { '.claude/gates.json': gatesText(app), '.kit/floor.json': FLOOR, ...manifest, ...basis });
+  write(dir, { '.claude/gates.json': gatesText(app), '.kit/floor.json': FLOOR, ...manifest, ...base });
   commit(dir);
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   return dir;
 }
 
 function change(dir: string, files: Files): string {
-  schrijf(dir, files);
+  write(dir, files);
   commit(dir);
   return dir;
 }
@@ -68,7 +68,7 @@ const preflight = (dir: string, args: string[], env: Files = {}) => run(dir, [PR
 
 /** Preflight on `route` with `body` as an untracked body file. */
 function judge(dir: string, body: string, route = 'full') {
-  schrijf(dir, { [BODY_FILE]: body });
+  write(dir, { [BODY_FILE]: body });
   return preflight(dir, [route, BODY_FILE]);
 }
 
@@ -93,7 +93,7 @@ const grownLines = (mark: '' | 'notice: ', tail: string) => [
 ];
 
 const agentFile = (model: string) => ({ '.claude/agents/quartz.md': `---\nmodel: ${model}\neffort: low\n---\n` });
-const raisedAgent = () => change(repo({ basis: agentFile('sonnet') }), agentFile('opus'));
+const raisedAgent = () => change(repo({ base: agentFile('sonnet') }), agentFile('opus'));
 const raisedLines = (mark: '' | 'notice: ', tail: string) => [
   `check:budget: ${mark}an agent is raised; ${tail}`,
   `check:budget: ${mark}quartz: model sonnet -> opus`,
@@ -107,7 +107,7 @@ const skill = (words: number) => `---\nname: x\ndescription: one\n---\n${'w '.re
 /** `a` grows, `b` shrinks; both are in the manifest, so the factory does not grow. */
 function growingSkill(): string {
   const manifest = { '.kit/starter.json': JSON.stringify({ files: [SKILL_A, SKILL_B], rootFiles: [], trees: [] }) };
-  const dir = repo({ manifest, basis: { [SKILL_A]: skill(10), [SKILL_B]: skill(10) } });
+  const dir = repo({ manifest, base: { [SKILL_A]: skill(10), [SKILL_B]: skill(10) } });
   return change(dir, { [SKILL_A]: skill(30), [SKILL_B]: skill(5) });
 }
 const skillRowLines = (mark: '' | 'notice: ', tail: string) => [
@@ -317,7 +317,7 @@ describe('pr-body-preflight: the brief', () => {
   test('pr-body-preflight/AC-9: a test that exists only in the working tree does not exist', () => {
     const dir = change(repo(), { 'docs/x.md': 'text\n' });
     // Staged and not committed: neither the file on disk nor the index may count.
-    schrijf(dir, GOOD_FILE);
+    write(dir, GOOD_FILE);
     git(dir, 'add', 'test/x.test.ts');
 
     const missing = 'check:brief: "shows x": test/x.test.ts does not exist';
@@ -337,7 +337,7 @@ describe('pr-body-preflight: the brief', () => {
   test('pr-body-preflight/AC-10: a named spec that is not committed is refused', () => {
     const dir = change(repo(), { 'docs/x.md': 'text\n' });
     mkdirSync(path.join(dir, 'docs/specs'), { recursive: true });
-    schrijf(dir, { [SPEC]: '# Thing\n' });
+    write(dir, { [SPEC]: '# Thing\n' });
     const needsSpec =
       'check:brief: Route: full needs a brief ("Goal:", "Done when:") or an existing spec in backticks under ## Spec';
 
@@ -417,7 +417,7 @@ describe('pr-body-preflight: growth and brief together', () => {
   });
 
   test('pr-body-preflight/AC-19: an unknown agent model is printed and exits 0 with a good brief', () => {
-    const dir = change(repo({ basis: agentFile('sonnet') }), { ...agentFile('zzz'), ...GOOD_FILE });
+    const dir = change(repo({ base: agentFile('sonnet') }), { ...agentFile('zzz'), ...GOOD_FILE });
     const expected = text([...landing(dir), 'check:budget: quartz: unknown model "zzz"', ONE_PROVEN]);
 
     expect(judge(dir, brief(GOOD_BRIEF))).toStrictEqual({ status: 0, stdout: expected, stderr: '' });
@@ -450,7 +450,7 @@ describe('pr-body-preflight: an unreadable body file', () => {
 /** The repository of AC-12 without a body file, in an environment like CI with a bad brief in PR_BODY. */
 function withoutBodyFile(args: string[]) {
   const dir = factoryGrows();
-  schrijf(dir, { [BODY_FILE]: brief(BAD_BRIEF) });
+  write(dir, { [BODY_FILE]: brief(BAD_BRIEF) });
   return preflight(dir, args, { GITHUB_EVENT_NAME: 'pull_request', PR_BODY: brief(BAD_BRIEF) });
 }
 
@@ -496,7 +496,7 @@ function unsureTemplate(): string {
   const raw: unknown = JSON.parse(gatesText(true));
   if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
   const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'merge'));
-  const dir = repo({ basis: { '.claude/gates.json': JSON.stringify({ ...rest, onderhoud: {} }) } });
+  const dir = repo({ base: { '.claude/gates.json': JSON.stringify({ ...rest, onderhoud: {} }) } });
   return change(dir, { ...TEN, ...GOOD_FILE });
 }
 

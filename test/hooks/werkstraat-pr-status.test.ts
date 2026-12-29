@@ -5,12 +5,12 @@ import { prStatus, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 // of the reads into one line; sessionStart asks gh only outside main/HEAD and is silent when gh fails (fail-open).
 // CHANGED (github-route/AC-20): the reads are `gh api` REST (the PR, its check runs, its statuses), not `gh pr view`.
 
-function pr(velden: Record<string, unknown>): string {
-  return JSON.stringify({ number: 12, state: 'OPEN', isDraft: false, reviewDecision: '', ...velden });
+function pr(fields: Record<string, unknown>): string {
+  return JSON.stringify({ number: 12, state: 'OPEN', isDraft: false, reviewDecision: '', ...fields });
 }
 
 const run = (name: string, status: string, conclusion: string | null) => ({ name, status, conclusion });
-const context = (naam: string, state: string) => ({ context: naam, state });
+const context = (name: string, state: string) => ({ context: name, state });
 
 describe('prStatus', () => {
   test.each([
@@ -21,8 +21,8 @@ describe('prStatus', () => {
     '"PR"',
     JSON.stringify({ number: '12', state: 'OPEN' }),
     JSON.stringify({ state: 'OPEN' }),
-  ])('unreadable or without a numeric number: empty text (%s)', (uitvoer) => {
-    expect(prStatus(uitvoer)).toBe('');
+  ])('unreadable or without a numeric number: empty text (%s)', (output) => {
+    expect(prStatus(output)).toBe('');
   });
 
   test('open PR without checks and without a review decision', () => {
@@ -36,7 +36,7 @@ describe('prStatus', () => {
   });
 
   test('draft with green, red and running checks (CheckRun and StatusContext) and requested changes', () => {
-    const uitvoer = pr({
+    const output = pr({
       number: 7,
       isDraft: true,
       reviewDecision: 'CHANGES_REQUESTED',
@@ -52,7 +52,7 @@ describe('prStatus', () => {
       ],
     });
 
-    expect(prStatus(uitvoer)).toBe(
+    expect(prStatus(output)).toBe(
       'PR #7 (open, draft): checks 4 green, 2 red (lint, ci/external), 2 running; review: changes requested',
     );
   });
@@ -73,7 +73,7 @@ describe('prStatus', () => {
   });
 
   test('queued, in progress and EXPECTED count as running; without red ones it shows 0 red', () => {
-    const uitvoer = pr({
+    const output = pr({
       statusCheckRollup: [
         run('a', 'QUEUED', null),
         run('b', 'IN_PROGRESS', null),
@@ -82,18 +82,18 @@ describe('prStatus', () => {
       ],
     });
 
-    expect(prStatus(uitvoer)).toBe('PR #12 (open): checks 1 green, 0 red, 3 running');
+    expect(prStatus(output)).toBe('PR #12 (open): checks 1 green, 0 red, 3 running');
   });
 
   test('merged and approved: with the hint to start new work from a fresh origin/main', () => {
-    const uitvoer = pr({
+    const output = pr({
       number: 3,
       state: 'MERGED',
       reviewDecision: 'APPROVED',
       statusCheckRollup: [run('build', 'COMPLETED', 'SUCCESS')],
     });
 
-    expect(prStatus(uitvoer)).toBe(
+    expect(prStatus(output)).toBe(
       'PR #3 (merged): checks 1 green, 0 red, 0 running; review: approved — merged: start new work from a fresh origin/main',
     );
   });
@@ -110,7 +110,7 @@ interface RunOptions {
   readonly env?: Record<string, string>;
 }
 
-function prDeps(opties: { branch: string; ghCode?: number; ghOutput?: string }) {
+function prDeps(options: { branch: string; ghCode?: number; ghOutput?: string }) {
   const calls: string[] = [];
   const ghOptions: RunOptions[] = [];
   return {
@@ -123,9 +123,9 @@ function prDeps(opties: { branch: string; ghCode?: number; ghOutput?: string }) 
         if (command === 'gh') {
           ghOptions.push(runOptions);
           const checks = /\/commits\/abc\/(?:check-runs|status)\?/.test(line);
-          return { code: opties.ghCode ?? 0, output: checks ? '[]' : (opties.ghOutput ?? '') };
+          return { code: options.ghCode ?? 0, output: checks ? '[]' : (options.ghOutput ?? '') };
         }
-        if (line.startsWith('git rev-parse')) return { code: 0, output: `${opties.branch}\n` };
+        if (line.startsWith('git rev-parse')) return { code: 0, output: `${options.branch}\n` };
         if (line.startsWith('git rev-list')) return { code: 0, output: '0\t0' };
         return { code: 0, output: 'x' };
       },

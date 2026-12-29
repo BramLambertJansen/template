@@ -3,8 +3,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
-import { echteGates, templateRepositoryVan } from '../rails/template-repo-kit';
+import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { realGates, templateRepositoryOf } from '../rails/template-repo-kit';
 import { onlyReplacedIssue, withoutReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec english-conversion-expand, deel G, PR 1 (the role gate), AC-20: a command the role gate refuses or limits gets the
@@ -71,7 +71,7 @@ const english = (command: string, concept: string): string => swap(command, conc
 
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const REPO = String(templateRepositoryVan(echteGates()));
+const REPO = String(templateRepositoryOf(realGates()));
 
 interface Answer {
   deny: string[];
@@ -347,7 +347,7 @@ describe('english-conversion-expand/AC-20: scripts/kit/recept-rolhek.mjs runs do
   const gates = readFileSync('.claude/gates.json', 'utf8');
   const settings = readFileSync('.claude/settings.json', 'utf8');
   const violations = (command: string) =>
-    receptRolhekViolations(files, (file) =>
+    recipeRoleGateViolations(files, (file) =>
       file === '.claude/gates.json'
         ? gates
         : file === '.claude/settings.json'

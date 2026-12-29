@@ -38,8 +38,8 @@ describe('skill security-review: frontmatter', () => {
 
 describe('skill security-review: checkpoints', () => {
   test('keeps the seven existing points', () => {
-    for (const nummer of [1, 2, 3, 4, 5, 6, 7]) {
-      expect(skill).toMatch(new RegExp(`^${String(nummer)}\\. `, 'm'));
+    for (const number of [1, 2, 3, 4, 5, 6, 7]) {
+      expect(skill).toMatch(new RegExp(`^${String(number)}\\. `, 'm'));
     }
   });
 
@@ -49,18 +49,18 @@ describe('skill security-review: checkpoints', () => {
     ['audit (point 10)', ['ctx.audit', 'app.audit_account_action']],
     ['rate limits (point 11)', ['duur']],
     ['token flows (point 12)', ['EMAIL_CHANGE_TTL_SECONDS', 'limits.ts']],
-  ])('names %s', (_onderwerp, termen) => {
-    for (const term of termen) {
+  ])('names %s', (_subject, terms) => {
+    for (const term of terms) {
       expect(skill).toContain(term);
     }
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
   test('english-conversion-rulebook/AC-16: one-time is with invitation or reset, not with the email change', () => {
-    const eenmalig = parts.filter((part) => /one-time/i.test(part));
+    const once = parts.filter((part) => /one-time/i.test(part));
 
-    expect(eenmalig.length).toBeGreaterThan(0);
-    for (const part of eenmalig) {
+    expect(once.length).toBeGreaterThan(0);
+    for (const part of once) {
       expect(part).toMatch(/invitation|reset/i);
       expect(part).not.toMatch(/e-?mail change/i);
     }
@@ -68,9 +68,9 @@ describe('skill security-review: checkpoints', () => {
 
   // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
   test('english-conversion-rulebook/AC-16: the email change is named as reusable within the TTL', () => {
-    const regel = parts.find((part) => /e-?mail change/i.test(part)) ?? '';
+    const line = parts.find((part) => /e-?mail change/i.test(part)) ?? '';
 
-    expect(regel).toMatch(/reusable/i);
+    expect(line).toMatch(/reusable/i);
   });
 });
 

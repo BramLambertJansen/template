@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
-import { nieuw } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel, Design "Readers": a base object without `readOptional` (older callers, test stubs) counts outside
@@ -13,18 +13,18 @@ import { GIT_ENV } from '../support/git-env.ts';
 // `geen gecontroleerde .claude/gates.app.json in het anker (ADR 0045)`.
 // Here `trustedBase` delivers a base object without `readOptional`.
 vi.mock('../../rails/hooks/lib/authority-context.mjs', async (importOriginal) => {
-  const echt = await importOriginal<typeof import('../../rails/hooks/lib/authority-context.mjs')>();
+  const real = await importOriginal<typeof import('../../rails/hooks/lib/authority-context.mjs')>();
   return {
-    ...echt,
+    ...real,
     trustedBase: (root: string, base: string | undefined) => {
-      const basis = echt.trustedBase(root, base);
-      return basis === null ? null : { sha: basis.sha, read: basis.read };
+      const baseRef = real.trustedBase(root, base);
+      return baseRef === null ? null : { sha: baseRef.sha, read: baseRef.read };
     },
   };
 });
 
 const APP = '.claude/gates.app.json';
-const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
+const GATES_TEXT = `${JSON.stringify(fresh())}\n`;
 const dirs: string[] = [];
 
 function git(cwd: string, ...args: string[]): string {
@@ -34,16 +34,16 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 /** A repo with origin/main on the first commit (gates.json and an app file), github url and branch feat/x. */
-function repoMetApp(): { dir: string; sha: string } {
+function repoWithApp(): { dir: string; sha: string } {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'app-padtabel-stub-')));
   dirs.push(dir);
   git(dir, 'init', '-q', '-b', 'main');
-  for (const [rel, inhoud] of Object.entries({
-    '.claude/gates.json': GATES_TEKST,
+  for (const [rel, content] of Object.entries({
+    '.claude/gates.json': GATES_TEXT,
     [APP]: JSON.stringify(APP_PAYMENTS),
   })) {
     mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    writeFileSync(path.join(dir, rel), inhoud);
+    writeFileSync(path.join(dir, rel), content);
   }
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'base');
@@ -65,18 +65,18 @@ afterEach(() => {
 
 describe('app-padtabel/AC-8 a base object without readOptional', () => {
   test('app-padtabel/AC-8: in a hook the role gate fails closed with the message about the anchor', () => {
-    const { dir, sha } = repoMetApp();
+    const { dir, sha } = repoWithApp();
     vi.stubEnv('RAILS_ANKER', sha);
 
-    expect(() => rolhekContext(dir, dir)).toThrow(/no checked \.claude\/gates\.app\.json in the anchor \(ADR 0045\)/);
+    expect(() => roleGateContext(dir, dir)).toThrow(/no checked \.claude\/gates\.app\.json in the anchor \(ADR 0045\)/);
   });
 
   test('app-padtabel/AC-8: outside a hook the app file counts as absent (no throw, no app rows)', () => {
-    const { dir } = repoMetApp();
+    const { dir } = repoWithApp();
 
-    const lijst = rolhekContext(dir, dir).config.voorReview ?? [];
+    const list = roleGateContext(dir, dir).config.voorReview ?? [];
 
-    expect(lijst).toContain('.claude/**');
-    expect(lijst).not.toContain('payments/**');
+    expect(list).toContain('.claude/**');
+    expect(list).not.toContain('payments/**');
   });
 });

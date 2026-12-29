@@ -2,22 +2,22 @@
 // so does a fixed one that is still in the baseline, until `pnpm ratchet:update` removes it. So debt only goes down.
 // Letting the baseline grow is a gate change (.kit/ is protected). ESLint has its own ratchet:
 // eslint-suppressions.json with `pnpm lint:prune`, in which no pair (file, lint rule) may rise (strict,
-// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `meldingen` ("let op",
-// stdout and the summary of the CI job, never another exit code) and `strikt` (always red, never goes into the baseline, not even with --update).
+// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `messages` ("let op",
+// stdout and the summary of the CI job, never another exit code) and `strict` (always red, never goes into the baseline, not even with --update).
 // Strict are among others the shrink check, the suppressions ratchet and `ac-toets` (a new or changed AC names
 // its test file after `Toets:`). The green line also names the strict modules. Without a comparison base
 // (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/basis.mjs, spec gate-basis).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
-import { ongetracktMelding } from './ac-dekking.mjs';
-import { acToetsUitGit } from './ac-toets.mjs';
+import { untrackedMessage } from './ac-dekking.mjs';
+import { acChecksFromGit } from './ac-toets.mjs';
 import { blameIgnoreViolations } from './blame-ignore-revs.mjs';
-import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
+import { docsShrink, docsMessages, docsViolations } from './check-docs.mjs';
 import {
-  pgTapPlanMeldingen,
+  pgTapPlanMessages,
   pgTapPlanViolations,
   pgTapRowFileViolations,
-  pgTapVormViolations,
+  pgTapFormViolations,
 } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
@@ -27,10 +27,10 @@ import { docRefsViolations } from './doc-refs.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
 import { oldRidsViolations, oldSkillsViolations } from './old-rids.mjs';
-import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
+import { suppressionMessagesFromGit, suppressionsFromGit } from './onderdrukkingen.mjs';
 import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
-import { naarSamenvatting } from './samenvatting.mjs';
+import { toSummary } from './samenvatting.mjs';
 
 const BASELINE = '.kit/baseline.json';
 
@@ -43,11 +43,11 @@ export const checks = {
 };
 
 /** Violations that never go into the baseline (leesbudget/AC-6). @type {Record<string, () => Promise<Violation[]>>} */
-export const strikt = {
-  'check-docs (krimp)': () => docsKrimp(process.cwd()),
+export const strict = {
+  'check-docs (krimp)': () => docsShrink(process.cwd()),
   // No suppression in eslint-suppressions.json rises (spec onderdrukkingen-ratchet).
   'eslint-onderdrukkingen': () =>
-    Promise.resolve(onderdrukkingenUitGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
+    Promise.resolve(suppressionsFromGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
   // No conflict marker in a tracked text file (lesson #495).
   conflictmarkers: () => Promise.resolve(conflictMarkerViolations(process.cwd())),
   // No literal invisible code point in a tracked text file (lesson #1367).
@@ -55,13 +55,13 @@ export const strikt = {
   // No tracked name that the sandbox hides (lesson #1786).
   'hidden-names': () => Promise.resolve(hiddenNameViolations(process.cwd())),
   // pgTAP files in the shape of R-TEST-05 (spec proza-checks).
-  'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
+  'pgtap-vorm': () => Promise.resolve(pgTapFormViolations(process.cwd())),
   // plan(n) equals the counted pgTAP assertions (lesson #1100).
   'pgtap-plan': () => Promise.resolve(pgTapPlanViolations(process.cwd())),
   // The row files of an app in db/tests/app hold rows only (spec kit-and-app-parts).
   'pgtap-rows': () => Promise.resolve(pgTapRowFileViolations(process.cwd())),
   // A new or changed AC names its test file (spec ac-toets).
-  'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd())),
+  'ac-toets': () => Promise.resolve(acChecksFromGit(process.cwd())),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
   // Each SHA in .git-blame-ignore-revs is full, single, commented and on main (spec english-conversion-tools, deel D).
@@ -84,12 +84,12 @@ export const strikt = {
 };
 
 /** Notices without a violation (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */
-export const meldingen = {
-  'check-docs': () => docsMeldingen(process.cwd()),
-  'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
-  ongetrackt: () => Promise.resolve([ongetracktMelding(process.cwd())].filter((m) => m !== null)),
+export const messages = {
+  'check-docs': () => docsMessages(process.cwd()),
+  'eslint-onderdrukkingen': () => Promise.resolve(suppressionMessagesFromGit(process.cwd())),
+  untracked: () => Promise.resolve([untrackedMessage(process.cwd())].filter((m) => m !== null)),
   // The same difference in a file with a statement that cannot be counted.
-  'pgtap-plan': () => Promise.resolve(pgTapPlanMeldingen(process.cwd())),
+  'pgtap-plan': () => Promise.resolve(pgTapPlanMessages(process.cwd())),
 };
 
 /**
@@ -100,8 +100,8 @@ export function compare(baseline, current) {
   const known = new Set(baseline);
   const found = new Set(current.map((violation) => violation.key));
   return {
-    nieuw: current.filter((violation) => !known.has(violation.key)),
-    opgelost: baseline.filter((key) => !found.has(key)),
+    fresh: current.filter((violation) => !known.has(violation.key)),
+    resolved: baseline.filter((key) => !found.has(key)),
   };
 }
 
@@ -132,41 +132,41 @@ async function update() {
 }
 
 /** Prints the notices on stdout and in the summary of the CI job (meting-stuurt/AC-3); the exit code stays. */
-async function meld() {
+async function report() {
   /** @type {string[]} */
-  const regels = [];
-  for (const [name, run] of Object.entries(meldingen))
-    for (const melding of await run()) regels.push(`${name}: ${melding}`);
-  for (const regel of regels) console.info(regel);
-  naarSamenvatting('ratchet: notices', regels);
+  const lines = [];
+  for (const [name, run] of Object.entries(messages))
+    for (const message of await run()) lines.push(`${name}: ${message}`);
+  for (const line of lines) console.info(line);
+  toSummary('ratchet: notices', lines);
 }
 
 /** Strict violations; true when there is one. */
-async function striktRood() {
-  let rood = false;
-  for (const [name, run] of Object.entries(strikt))
+async function strictRed() {
+  let red = false;
+  for (const [name, run] of Object.entries(strict))
     for (const violation of await run()) {
       console.error(`✗ ${name}: ${violation.key}\n  ${violation.message}\n  Never goes into ${BASELINE}.`);
-      rood = true;
+      red = true;
     }
-  return rood;
+  return red;
 }
 
 async function check() {
   const baseline = readBaseline();
-  await meld();
-  let failed = await striktRood();
+  await report();
+  let failed = await strictRed();
   for (const [name, run] of Object.entries(checks)) {
-    const { nieuw, opgelost } = compare(baseline[name] ?? [], await run());
-    for (const violation of nieuw) console.error(`✗ ${name}: ${violation.key}\n  ${violation.message}`);
-    for (const key of opgelost) console.error(`✗ ${name}: fixed but still in ${BASELINE}: ${key}`);
-    if (opgelost.length > 0) console.error('  Remove fixed violations with `pnpm ratchet:update`.');
-    failed ||= nieuw.length > 0 || opgelost.length > 0;
+    const { fresh, resolved } = compare(baseline[name] ?? [], await run());
+    for (const violation of fresh) console.error(`✗ ${name}: ${violation.key}\n  ${violation.message}`);
+    for (const key of resolved) console.error(`✗ ${name}: fixed but still in ${BASELINE}: ${key}`);
+    if (resolved.length > 0) console.error('  Remove fixed violations with `pnpm ratchet:update`.');
+    failed ||= fresh.length > 0 || resolved.length > 0;
   }
   if (failed) process.exitCode = 1;
   else
     console.info(
-      `✓ ratchet: no new or fixed violations (${Object.keys(checks).join(', ')}); strict: ${Object.keys(strikt).join(', ')}`,
+      `✓ ratchet: no new or fixed violations (${Object.keys(checks).join(', ')}); strict: ${Object.keys(strict).join(', ')}`,
     );
 }
 

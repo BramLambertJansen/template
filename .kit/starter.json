@@ -297,12 +297,12 @@
     },
     {
       "file": "scripts/kit/new-resource.mjs",
-      "import": "scripts/kit/${n.naam}.ts",
+      "import": "scripts/kit/${n.name}.ts",
       "reason": "Generated text, not an import: a string the generator writes into the new resource (its own contract index import)."
     },
     {
       "file": "scripts/kit/new-resource.mjs",
-      "import": "scripts/kit/routes/${n.naam}.ts",
+      "import": "scripts/kit/routes/${n.name}.ts",
       "reason": "Generated text, not an import: a string the generator writes into src/api/app.ts."
     },
     {

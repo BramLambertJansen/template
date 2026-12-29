@@ -7,10 +7,10 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 // role gate uses no network; the `&&` makes sure a failed fetch creates no branch.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const STARTVORM = 'git fetch origin main && git switch --no-track -c';
-const ROLLEN = ['main session', 'developer'] as const;
+const START_FORM = 'git fetch origin main && git switch --no-track -c';
+const ROLES = ['main session', 'developer'] as const;
 
-function decision(command: string, role: (typeof ROLLEN)[number]) {
+function decision(command: string, role: (typeof ROLES)[number]) {
   return decide(
     { tool_name: 'Bash', tool_input: { command }, ...(role === 'developer' ? { agent_type: role } : {}) },
     {
@@ -25,7 +25,7 @@ function decision(command: string, role: (typeof ROLLEN)[number]) {
   );
 }
 
-function verdict(command: string, role: (typeof ROLLEN)[number]): 'allow' | 'ask' | 'deny' {
+function verdict(command: string, role: (typeof ROLES)[number]): 'allow' | 'ask' | 'deny' {
   const result = decision(command, role);
   if (result.deny.length > 0) return 'deny';
   return result.ask.length > 0 ? 'ask' : 'allow';
@@ -45,7 +45,7 @@ describe('fresh main: a new branch starts from a just-fetched origin/main', () =
       command: 'git fetch origin main && git worktree add -b feat/x ../x origin/main',
     },
   ])('allowed: $name', ({ command }) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
   });
 
   test.each([
@@ -74,7 +74,7 @@ describe('fresh main: a new branch starts from a just-fetched origin/main', () =
     { name: 'branch --track with local main', command: 'git fetch origin main && git branch --track feat/x main' },
     { name: 'worktree add -B without fetch', command: 'git worktree add -B feat/x ../x origin/main' },
   ])('refused: $name', ({ command }) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
   });
 
   test.each([
@@ -84,8 +84,8 @@ describe('fresh main: a new branch starts from a just-fetched origin/main', () =
     'git branch feat/x',
     'git worktree add -b feat/x ../x',
   ])('the refusal names the right start form: %s', (command) => {
-    for (const role of ROLLEN) {
-      expect(decision(command, role).deny.join('\n')).toContain(STARTVORM);
+    for (const role of ROLES) {
+      expect(decision(command, role).deny.join('\n')).toContain(START_FORM);
     }
   });
 
@@ -104,7 +104,7 @@ describe('fresh main: a new branch starts from a just-fetched origin/main', () =
     'git branch --show-current',
     'git worktree add --detach path origin/main',
   ])('stays allowed (creates no branch): %s', (command) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
   });
 });
 
@@ -133,7 +133,7 @@ describe('fresh main: forms from the review', () => {
     { name: 'switch --force- (abbreviation of --force-create)', command: 'git switch --force- feat/x' },
     { name: 'checkout --orp (abbreviation of --orphan)', command: 'git checkout --orp feat/x' },
   ])('refused: $name', ({ command }) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
   });
 
   test.each([
@@ -154,18 +154,18 @@ describe('fresh main: forms from the review', () => {
       command: 'git fetch origin main && git branch --force feat/x origin/main',
     },
   ])('allowed: $name', ({ command }) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
   });
 });
 
 describe('fresh main: timeout behind an assignment', () => {
   test('allowed: fetch with GIT_TERMINAL_PROMPT=0 timeout', () => {
     const command = 'GIT_TERMINAL_PROMPT=0 timeout 60 git fetch origin main && git switch -c feat/x origin/main';
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
   });
 
   test('refused: branch behind A=1 timeout', () => {
-    expect(ROLLEN.map((role) => verdict('A=1 timeout 9 git switch -c feat/x feat/y', role))).toStrictEqual([
+    expect(ROLES.map((role) => verdict('A=1 timeout 9 git switch -c feat/x feat/y', role))).toStrictEqual([
       'deny',
       'deny',
     ]);
@@ -188,14 +188,14 @@ describe('fresh main: forms from the review of the fresh-main rule', () => {
     { name: 'branch --column creates a branch', command: 'git branch --column feat/x' },
     { name: 'branch -i creates a branch', command: 'git branch -i feat/x' },
   ])('refused: $name', ({ command }) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
   });
 
   test.each([
     { name: '&& followed by a line break', command: 'git fetch origin main &&\n  git switch -c feat/x origin/main' },
     { name: '&& followed by a subshell', command: 'git fetch origin main && (git switch -c feat/x origin/main)' },
   ])('allowed: $name', ({ command }) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
   });
 });
 
@@ -205,7 +205,7 @@ describe('fresh main: keywords before the command', () => {
     '! git switch -c feat/x feat/y',
     'if git switch -c feat/x feat/y; then :; fi',
   ])('refused: %s', (command) => {
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['deny', 'deny']);
   });
 });
 
@@ -214,16 +214,16 @@ describe('rolhek-vooraf/AC-6: fresh main: the form with --no-track', () => {
   test('allowed: switch --no-track -c after fetch origin main', () => {
     const command = 'git fetch origin main && git switch --no-track -c x origin/main';
 
-    expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+    expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
   });
 
   test('the refusal no longer names the variants (checkout -b, git branch, worktree add -b), the role gate does allow them', () => {
-    for (const role of ROLLEN) {
-      const melding = decision('git switch -c feat/x', role).deny.join('\n');
+    for (const role of ROLES) {
+      const message = decision('git switch -c feat/x', role).deny.join('\n');
 
-      expect(melding).not.toContain('checkout -b');
-      expect(melding).not.toContain('git branch');
-      expect(melding).not.toContain('worktree add');
+      expect(message).not.toContain('checkout -b');
+      expect(message).not.toContain('git branch');
+      expect(message).not.toContain('worktree add');
     }
     expect(verdict('git fetch origin main && git checkout -b feat/x origin/main', 'developer')).toBe('allow');
   });
@@ -235,7 +235,7 @@ describe('gate-launchers/AC-13: fresh main reads the same launchers', () => {
     (launcher) => {
       const command = `${launcher} git switch -c feat/x origin/main`;
 
-      for (const role of ROLLEN) expect(decision(command, role).deny.join('\n'), role).toContain(STARTVORM);
+      for (const role of ROLES) expect(decision(command, role).deny.join('\n'), role).toContain(START_FORM);
     },
   );
 
@@ -244,14 +244,14 @@ describe('gate-launchers/AC-13: fresh main reads the same launchers', () => {
     (launcher) => {
       const command = `${launcher} git fetch origin main && git switch -c feat/x origin/main`;
 
-      expect(ROLLEN.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
+      expect(ROLES.map((role) => verdict(command, role))).toStrictEqual(['allow', 'allow']);
     },
   );
 
   test('gate-launchers/AC-13 refused: a fetch behind env -C ../x does not count', () => {
     const command = 'env -C ../x git fetch origin main && git switch -c feat/x origin/main';
 
-    for (const role of ROLLEN) expect(decision(command, role).deny.join('\n'), role).toContain(STARTVORM);
+    for (const role of ROLES) expect(decision(command, role).deny.join('\n'), role).toContain(START_FORM);
   });
 
   test.each(['setsid', 'setsid -w', '/usr/bin/setsid', 'nice -n 5 setsid'])(
@@ -259,7 +259,7 @@ describe('gate-launchers/AC-13: fresh main reads the same launchers', () => {
     (launcher) => {
       const command = `${launcher} git fetch origin main && git switch -c feat/x origin/main`;
 
-      for (const role of ROLLEN) expect(decision(command, role).deny.join('\n'), role).toContain(STARTVORM);
+      for (const role of ROLES) expect(decision(command, role).deny.join('\n'), role).toContain(START_FORM);
     },
   );
 });

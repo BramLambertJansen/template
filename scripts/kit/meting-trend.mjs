@@ -1,35 +1,35 @@
 // Quality trend over the last twenty merged PRs (ADR 0065 point 4, leesbudget/AC-7): `pnpm meting --trend`.
 // Per measure the average over the newest ten against the ten before; only a real step is "let op: <maat> steeg"
-// (`echteStap`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
+// (`realStep`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
 // CI red (the runs of the head branch from the opening of the PR to its merge, via `gh api`, conclusion failure) and
 // review rounds (local metrics data; without data "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
 // Fewer than twenty PRs: "too little data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
 import { runsArgs } from './ci-runs.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
-const AANTAL = 20;
-const HELFT = 10;
+const COUNT = 20;
+const HALF = 10;
 
-/** @typedef {number | 'onbekend'} Waarde */
-/** @typedef {{ nummer: number, ciRood: Waarde, reviewrondes: Waarde }} Pr */
-/** @typedef {{ gh: string, timeout: number }} GhOpties */
+/** @typedef {number | 'onbekend'} Value */
+/** @typedef {{ number: number, ciRed: Value, reviewRounds: Value }} Pr */
+/** @typedef {{ gh: string, timeout: number }} GhOptions */
 
-/** @type {readonly { sleutel: 'ciRood' | 'reviewrondes', naam: string }[]} */
-const MATEN = [
-  { sleutel: 'ciRood', naam: 'CI-rood' },
-  { sleutel: 'reviewrondes', naam: 'reviewrondes' },
+/** @type {readonly { key: 'ciRed' | 'reviewRounds', name: string }[]} */
+const SIZES = [
+  { key: 'ciRed', name: 'CI-rood' },
+  { key: 'reviewRounds', name: 'reviewrondes' },
 ];
 
-/** Average of the known values; without a known value "onbekend". @param {readonly Waarde[]} waarden @returns {Waarde} */
-function gemiddelde(waarden) {
-  const bekend = waarden.filter((w) => typeof w === 'number');
-  return bekend.length === 0 ? 'onbekend' : bekend.reduce((a, b) => a + b, 0) / bekend.length;
+/** Average of the known values; without a known value "onbekend". @param {readonly Value[]} values @returns {Value} */
+function average(values) {
+  const known = values.filter((w) => typeof w === 'number');
+  return known.length === 0 ? 'onbekend' : known.reduce((a, b) => a + b, 0) / known.length;
 }
 
-/** @param {Waarde} w */
-function getal(w) {
+/** @param {Value} w */
+function number(w) {
   return typeof w === 'number' ? String(Math.round(w * 100) / 100) : w;
 }
 
@@ -37,12 +37,12 @@ function getal(w) {
  * A real step up (meting-stuurt/AC-2): rounded to two decimals and compared in hundredths at least 0,5 higher and, with
  * a previous average above 0, also at least 25 % higher. Absolute and relative together ignore noise for small and large
  * averages.
- * @param {number} laatste @param {number} vorige
+ * @param {number} last @param {number} previous
  */
-export function echteStap(laatste, vorige) {
-  const nu = Math.round(laatste * 100);
-  const was = Math.round(vorige * 100);
-  return nu - was >= 50 && (was <= 0 || nu * 4 >= was * 5);
+export function realStep(last, previous) {
+  const now = Math.round(last * 100);
+  const was = Math.round(previous * 100);
+  return now - was >= 50 && (was <= 0 || now * 4 >= was * 5);
 }
 
 /**
@@ -50,30 +50,30 @@ export function echteStap(laatste, vorige) {
  * @param {readonly Pr[]} prs
  */
 export function trend(prs) {
-  const lijst = prs.slice(0, AANTAL);
-  const teWeinigData = lijst.length < AANTAL;
-  const maten = Object.fromEntries(
-    MATEN.map(({ sleutel }) => {
-      const laatste = gemiddelde(lijst.slice(0, HELFT).map((p) => p[sleutel]));
-      const vorige = gemiddelde(lijst.slice(HELFT).map((p) => p[sleutel]));
-      const steeg =
-        !teWeinigData && typeof laatste === 'number' && typeof vorige === 'number' && echteStap(laatste, vorige);
-      return [sleutel, { laatste, vorige, steeg }];
+  const list = prs.slice(0, COUNT);
+  const tooLittleData = list.length < COUNT;
+  const sizes = Object.fromEntries(
+    SIZES.map(({ key }) => {
+      const last = average(list.slice(0, HALF).map((p) => p[key]));
+      const previous = average(list.slice(HALF).map((p) => p[key]));
+      const rose =
+        !tooLittleData && typeof last === 'number' && typeof previous === 'number' && realStep(last, previous);
+      return [key, { last, previous, rose }];
     }),
   );
-  const meldingen = MATEN.filter(({ sleutel }) => maten[sleutel]?.steeg === true).map(
-    ({ sleutel, naam }) =>
-      `let op: ${naam} rose: on average ${getal(maten[sleutel]?.laatste ?? 'onbekend')} over the last ten merged PRs, ${getal(maten[sleutel]?.vorige ?? 'onbekend')} over the ten before`,
+  const messages = SIZES.filter(({ key }) => sizes[key]?.rose === true).map(
+    ({ key, name }) =>
+      `let op: ${name} rose: on average ${number(sizes[key]?.last ?? 'onbekend')} over the last ten merged PRs, ${number(sizes[key]?.previous ?? 'onbekend')} over the ten before`,
   );
-  return { aantal: lijst.length, teWeinigData, maten, meldingen };
+  return { count: list.length, tooLittleData, sizes, messages };
 }
 
-/** JSON output of `<gh> <args>` (without a shell, with a timeout), or null on an error. @param {GhOpties} opties @param {readonly string[]} args */
+/** JSON output of `<gh> <args>` (without a shell, with a timeout), or null on an error. @param {GhOptions} options @param {readonly string[]} args */
 function gh({ gh: bin, timeout }, args) {
   try {
     /** @type {unknown} */
-    const uit = JSON.parse(execFileSync(bin, args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'ignore'] }));
-    return uit;
+    const out = JSON.parse(execFileSync(bin, args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'ignore'] }));
+    return out;
   } catch {
     return null;
   }
@@ -81,12 +81,12 @@ function gh({ gh: bin, timeout }, args) {
 
 /**
  * Red runs of a PR: those on its branch from its opening to its merge, over the newest hundred.
- * @param {GhOpties} opties @param {string} branch @param {{ from: string, to: string }} period @returns {Waarde}
+ * @param {GhOptions} options @param {string} branch @param {{ from: string, to: string }} period @returns {Value}
  */
-function ciRood(opties, branch, period) {
+function ciRed(options, branch, period) {
   if (branch === '' || branch.startsWith('-') || period.from === '') return 'onbekend';
-  const runs = gh(opties, runsArgs(branch, 1, period));
-  return Array.isArray(runs) ? runs.filter((r) => veld(r, 'conclusion') === 'failure').length : 'onbekend';
+  const runs = gh(options, runsArgs(branch, 1, period));
+  return Array.isArray(runs) ? runs.filter((r) => fieldOf(r, 'conclusion') === 'failure').length : 'onbekend';
 }
 
 /**
@@ -96,43 +96,43 @@ function ciRood(opties, branch, period) {
  * those the twenty newest merges count, sorted by `merged_at`. A merge updates `updated_at`; only when more than eighty
  * other closed PRs were updated after the twentieth merge (bulk labels, bots) do merges fall outside the window. With
  * fewer than twenty no further gh calls follow.
- * @param {GhOpties} opties
- * @param {(branch: string) => Waarde} reviewrondes
+ * @param {GhOptions} options
+ * @param {(branch: string) => Value} reviewRounds
  * @returns {Pr[] | null}
  */
-export function prsUitGh(opties, reviewrondes) {
-  const lijst = gh(opties, [
+export function prsFromGh(options, reviewRounds) {
+  const list = gh(options, [
     'api',
     'repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100',
     '--jq',
     '[.[] | {number, head: {ref: .head.ref}, created_at, merged_at}]',
   ]);
-  if (!Array.isArray(lijst)) return null;
-  const prs = lijst
+  if (!Array.isArray(list)) return null;
+  const prs = list
     .map((p) => ({
-      nummer: Number(veld(p, 'number')),
-      branch: String(veld(veld(p, 'head'), 'ref') ?? ''),
-      van: String(veld(p, 'created_at') ?? ''),
-      t: veld(p, 'merged_at'),
+      number: Number(fieldOf(p, 'number')),
+      branch: String(fieldOf(fieldOf(p, 'head'), 'ref') ?? ''),
+      from: String(fieldOf(p, 'created_at') ?? ''),
+      t: fieldOf(p, 'merged_at'),
     }))
     .filter(({ t }) => typeof t === 'string')
     .sort((a, b) => String(b.t).localeCompare(String(a.t)))
-    .slice(0, AANTAL);
-  if (prs.length < AANTAL) return prs.map(({ nummer }) => ({ nummer, ciRood: 'onbekend', reviewrondes: 'onbekend' }));
-  return prs.map(({ nummer, branch, van, t }) => ({
-    nummer,
-    ciRood: ciRood(opties, branch, { from: van, to: String(t) }),
-    reviewrondes: reviewrondes(branch),
+    .slice(0, COUNT);
+  if (prs.length < COUNT) return prs.map(({ number }) => ({ number, ciRed: 'onbekend', reviewRounds: 'onbekend' }));
+  return prs.map(({ number, branch, from, t }) => ({
+    number,
+    ciRed: ciRed(options, branch, { from, to: String(t) }),
+    reviewRounds: reviewRounds(branch),
   }));
 }
 
 /** @param {ReturnType<typeof trend> | null} t */
-export function trendTekst(t) {
+export function trendText(t) {
   if (t === null) return 'meting --trend: the PR list via gh api gave no usable output; trend unknown\n';
-  if (t.teWeinigData) return `too little data: ${String(t.aantal)} merged PRs, the trend needs ${String(AANTAL)}\n`;
-  const regels = MATEN.map(({ sleutel, naam }) => {
-    const m = t.maten[sleutel];
-    return `${naam}: last ten ${getal(m?.laatste ?? 'onbekend')}, ten before ${getal(m?.vorige ?? 'onbekend')}`;
+  if (t.tooLittleData) return `too little data: ${String(t.count)} merged PRs, the trend needs ${String(COUNT)}\n`;
+  const lines = SIZES.map(({ key, name }) => {
+    const m = t.sizes[key];
+    return `${name}: last ten ${number(m?.last ?? 'onbekend')}, ten before ${number(m?.previous ?? 'onbekend')}`;
   });
-  return `${[`Trend over ${String(AANTAL)} merged PRs (average per PR):`, ...regels, ...t.meldingen].join('\n')}\n`;
+  return `${[`Trend over ${String(COUNT)} merged PRs (average per PR):`, ...lines, ...t.messages].join('\n')}\n`;
 }

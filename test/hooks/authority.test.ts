@@ -97,8 +97,8 @@ describe('documentInfo: separate content and derived status', () => {
     ['goedgekeurd', 'goedgekeurd'],
     ['gebouwd', 'goedgekeurd'],
     ['vervallen', 'vervallen'],
-  ])('spec status %s is valid', (status, gelezen) => {
-    expect(documentInfo(SPEC, PROPOSED.replace('status: voorstel', `status: ${status}`))?.status).toBe(gelezen);
+  ])('spec status %s is valid', (status, parsed) => {
+    expect(documentInfo(SPEC, PROPOSED.replace('status: voorstel', `status: ${status}`))?.status).toBe(parsed);
   });
 
   test.each(['voorgesteld', 'geaccepteerd', 'vervangen door 0028', 'vervallen'])('ADR status %s is valid', (status) => {
@@ -234,11 +234,11 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
 
   // CHANGED (AC-15, review): the base is now TRUE (main has the same status and digest, no record); each row changes
   // exactly one condition and must therefore become false. Before, each row was false because of the missing record.
-  const geldig = (change: Partial<Authority> = {}) =>
+  const valid = (change: Partial<Authority> = {}) =>
     authority({ trusted: (file) => (file === SPEC ? APPROVED : null), registry: registry([]), ...change });
 
   test('the base is true: main has the same approved status and digest', () => {
-    expect(canRecordStatus({ file: SPEC, text: APPROVED }, geldig())).toBe(true);
+    expect(canRecordStatus({ file: SPEC, text: APPROVED }, valid())).toBe(true);
   });
 
   test.each([
@@ -251,19 +251,17 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
       change: { trusted: () => APPROVED.replace('Exact scope.', 'More scope.') },
     },
   ])('$name grants no status right', ({ change }) => {
-    expect(canRecordStatus({ file: SPEC, text: APPROVED }, geldig(change))).toBe(false);
+    expect(canRecordStatus({ file: SPEC, text: APPROVED }, valid(change))).toBe(false);
   });
 
   test('a target status or content other than main grants no status right', () => {
-    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('goedgekeurd', 'vervallen') }, geldig())).toBe(false);
-    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('Exact scope.', 'More scope.') }, geldig())).toBe(
-      false,
-    );
+    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('goedgekeurd', 'vervallen') }, valid())).toBe(false);
+    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('Exact scope.', 'More scope.') }, valid())).toBe(false);
   });
 
   test('a matching record on a proposal in main still gives no status right', () => {
     expect(
-      canRecordStatus({ file: SPEC, text: APPROVED }, geldig({ trusted: () => PROPOSED, registry: registry() })),
+      canRecordStatus({ file: SPEC, text: APPROVED }, valid({ trusted: () => PROPOSED, registry: registry() })),
     ).toBe(false);
   });
 
@@ -319,7 +317,7 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
     [PROPOSED, false],
     [APPROVED, false],
     [BUILT, true],
-  ])('a gebouwd line that differs from the trusted base is not allowed by status bookkeeping', (trusted, verwacht) => {
-    expect(canRecordStatus({ file: SPEC, text: BUILT }, authority({ trusted: () => trusted }))).toBe(verwacht);
+  ])('a gebouwd line that differs from the trusted base is not allowed by status bookkeeping', (trusted, expected) => {
+    expect(canRecordStatus({ file: SPEC, text: BUILT }, authority({ trusted: () => trusted }))).toBe(expected);
   });
 });

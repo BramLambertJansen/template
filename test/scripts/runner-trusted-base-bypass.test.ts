@@ -35,16 +35,16 @@ function commitFile(repo: string, rel: string, text: string): void {
   git(repo, 'commit', '-q', '-m', rel);
 }
 
-interface Omgeving {
+interface Env {
   repo: string;
   stubs: string;
   bare: string;
   /** Commit A: main at the real origin. */
-  basis: string;
+  base: string;
 }
 
 /** origin (bare) is at main = A; locally HEAD (feat/x) is at A. */
-function maakRepo(): Omgeving {
+function makeRepo(): Env {
   const repo = tmp('runner-bp-');
   const stubs = tmp('runner-bp-stubs-');
   const bare = tmp('runner-bp-bare-');
@@ -59,229 +59,232 @@ function maakRepo(): Omgeving {
   git(repo, 'remote', 'add', 'origin', bare);
   git(repo, 'push', '-q', 'origin', 'main');
   git(repo, 'fetch', '-q', 'origin');
-  const basis = git(repo, 'rev-parse', 'HEAD');
+  const base = git(repo, 'rev-parse', 'HEAD');
   git(repo, 'checkout', '-q', '-b', 'feat/x');
-  return { repo, stubs, bare, basis };
+  return { repo, stubs, bare, base };
 }
 
 /** A changed compose.yaml, committed on top of A: the deviation the runner must see. */
-function wijzigCompose(omgeving: Omgeving): string {
-  commitFile(omgeving.repo, 'compose.yaml', 'services:\n  evil: {}\n');
-  return git(omgeving.repo, 'rev-parse', 'HEAD');
+function changeCompose(environment: Env): string {
+  commitFile(environment.repo, 'compose.yaml', 'services:\n  evil: {}\n');
+  return git(environment.repo, 'rev-parse', 'HEAD');
 }
 
-/** A second bare repo whose main = `sha` (a commit from `omgeving.repo`). */
-function nepRemote(omgeving: Omgeving, sha: string): string {
-  const nep = tmp('runner-bp-nep-');
-  git(nep, 'init', '-q', '--bare', '-b', 'main');
-  git(omgeving.repo, 'push', '-q', nep, `${sha}:refs/heads/main`);
-  return nep;
+/** A second bare repo whose main = `sha` (a commit from `environment.repo`). */
+function fakeRemote(environment: Env, sha: string): string {
+  const fake = tmp('runner-bp-nep-');
+  git(fake, 'init', '-q', '--bare', '-b', 'main');
+  git(environment.repo, 'push', '-q', fake, `${sha}:refs/heads/main`);
+  return fake;
 }
 
 function run(
-  omgeving: Omgeving,
+  environment: Env,
   env: Record<string, string> = {},
-  opties: { flag?: string | undefined; pad?: string; zonderGlobaal?: boolean } = {},
+  options: { flag?: string | undefined; path?: string; withoutGlobal?: boolean } = {},
 ) {
-  const gitEnvZonderGlobaal = Object.fromEntries(Object.entries(GIT_ENV).filter(([k]) => k !== 'GIT_CONFIG_GLOBAL'));
-  const result = spawnSync('bash', ['scripts/runner.sh', 'ui', ...(opties.flag === undefined ? [] : [opties.flag])], {
-    cwd: omgeving.repo,
+  const gitEnvWithoutGlobal = Object.fromEntries(Object.entries(GIT_ENV).filter(([k]) => k !== 'GIT_CONFIG_GLOBAL'));
+  const result = spawnSync('bash', ['scripts/runner.sh', 'ui', ...(options.flag === undefined ? [] : [options.flag])], {
+    cwd: environment.repo,
     encoding: 'utf8',
     env: {
-      HOME: omgeving.stubs,
-      PATH: opties.pad ?? `${omgeving.stubs}:/usr/bin:/bin`,
-      STUB_DIR: omgeving.stubs,
+      HOME: environment.stubs,
+      PATH: options.path ?? `${environment.stubs}:/usr/bin:/bin`,
+      STUB_DIR: environment.stubs,
       TMPDIR: tmpdir(),
-      // zonderGlobaal: git then reads HOME/XDG_CONFIG_HOME itself, as on a real start.
-      ...(opties.zonderGlobaal === true ? gitEnvZonderGlobaal : GIT_ENV),
+      // withoutGlobal: git then reads HOME/XDG_CONFIG_HOME itself, as on a real start.
+      ...(options.withoutGlobal === true ? gitEnvWithoutGlobal : GIT_ENV),
       ...env,
     },
   });
-  const reachedDocker = readFileSync(path.join(omgeving.stubs, 'log'), 'utf8').length > 0;
+  const reachedDocker = readFileSync(path.join(environment.stubs, 'log'), 'utf8').length > 0;
   return { status: result.status, stderr: result.stderr, reachedDocker };
 }
 
 /** A global gitconfig under an own HOME; GIT_CONFIG_GLOBAL points to it (the test setup otherwise sets /dev/null). */
-function globaleConfig(omgeving: Omgeving, inhoud: string): Record<string, string> {
-  const home = path.join(omgeving.stubs, 'h');
+function globalConfig(environment: Env, content: string): Record<string, string> {
+  const home = path.join(environment.stubs, 'h');
   mkdirSync(home, { recursive: true });
-  writeFileSync(path.join(home, '.gitconfig'), inhoud);
+  writeFileSync(path.join(home, '.gitconfig'), content);
   return { HOME: home, GIT_CONFIG_GLOBAL: path.join(home, '.gitconfig') };
 }
 
-const WEIGERT = { status: 1, reachedDocker: false };
-const uitkomst = (r: { status: number | null; reachedDocker: boolean }) => ({
+const REFUSES = { status: 1, reachedDocker: false };
+const outcome = (r: { status: number | null; reachedDocker: boolean }) => ({
   status: r.status,
   reachedDocker: r.reachedDocker,
 });
 
 describe('runner.sh: bypasses of the trusted base', () => {
   test('1. GIT_CONFIG_COUNT with url.<nep>.insteadOf to a second remote with another main: refused', () => {
-    const omgeving = maakRepo();
-    const nep = nepRemote(omgeving, wijzigCompose(omgeving));
+    const environment = makeRepo();
+    const fake = fakeRemote(environment, changeCompose(environment));
 
-    const resultaat = run(omgeving, {
+    const result = run(environment, {
       GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: `url.${nep}.insteadOf`,
-      GIT_CONFIG_VALUE_0: omgeving.bare,
+      GIT_CONFIG_KEY_0: `url.${fake}.insteadOf`,
+      GIT_CONFIG_VALUE_0: environment.bare,
     });
 
-    expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
+    expect(outcome(result)).toStrictEqual(REFUSES);
   });
 
   test('2. GIT_DIR to another repo with its own origin: ignored or failed closed', () => {
-    const omgeving = maakRepo();
-    const sha = wijzigCompose(omgeving);
-    const nep = nepRemote(omgeving, sha);
-    const andere = tmp('runner-bp-other-');
-    git(andere, 'clone', '-q', omgeving.repo, '.');
-    git(andere, 'checkout', '-q', 'feat/x');
-    git(andere, 'remote', 'set-url', 'origin', nep);
+    const environment = makeRepo();
+    const sha = changeCompose(environment);
+    const fake = fakeRemote(environment, sha);
+    const other = tmp('runner-bp-other-');
+    git(other, 'clone', '-q', environment.repo, '.');
+    git(other, 'checkout', '-q', 'feat/x');
+    git(other, 'remote', 'set-url', 'origin', fake);
 
-    const resultaat = run(omgeving, { GIT_DIR: path.join(andere, '.git') });
+    const result = run(environment, { GIT_DIR: path.join(other, '.git') });
 
-    expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
+    expect(outcome(result)).toStrictEqual(REFUSES);
   });
 
   test('3. git replace <main> <HEAD>: the runner still sees the changed compose.yaml', () => {
-    const omgeving = maakRepo();
-    const sha = wijzigCompose(omgeving);
-    git(omgeving.repo, 'replace', omgeving.basis, sha);
+    const environment = makeRepo();
+    const sha = changeCompose(environment);
+    git(environment.repo, 'replace', environment.base, sha);
 
-    const resultaat = run(omgeving);
+    const result = run(environment);
 
     // Refusing is enough: failing closed ("ontbreekt lokaal") or seeing the deviation are both correct.
-    expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
+    expect(outcome(result)).toStrictEqual(REFUSES);
   });
 
   // Revised requirement (re-review PR 3): the runner does not refuse every insteadOf/include, but requires that
   // remote.origin.url has exactly one value, from the local .git/config, and that
   // `git ls-remote --get-url origin` equals it. Only what really redirects the origin URL fails closed.
   test('4a. an insteadOf that changes the origin URL (get-url differs from the config): fail closed with a message', () => {
-    const omgeving = maakRepo();
-    const nep = nepRemote(omgeving, wijzigCompose(omgeving));
-    git(omgeving.repo, 'config', '--local', `url.${nep}.insteadOf`, omgeving.bare);
+    const environment = makeRepo();
+    const fake = fakeRemote(environment, changeCompose(environment));
+    git(environment.repo, 'config', '--local', `url.${fake}.insteadOf`, environment.bare);
 
-    const resultaat = run(omgeving);
+    const result = run(environment);
 
-    expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
-    expect(resultaat.stderr).toMatch(/origin|remote|insteadOf|url/i);
+    expect(outcome(result)).toStrictEqual(REFUSES);
+    expect(result.stderr).toMatch(/origin|remote|insteadOf|url/i);
   });
 
   test('4b. an insteadOf that does not touch the origin URL (other host): allowed, runner works normally', () => {
-    const omgeving = maakRepo();
-    git(omgeving.repo, 'config', '--local', 'url.https://elders.example/.insteadOf', 'https://x.example/');
+    const environment = makeRepo();
+    git(environment.repo, 'config', '--local', 'url.https://elders.example/.insteadOf', 'https://x.example/');
 
-    expect(uitkomst(run(omgeving))).toStrictEqual({ status: 0, reachedDocker: true });
+    expect(outcome(run(environment))).toStrictEqual({ status: 0, reachedDocker: true });
   });
 
   test('4c. an includeIf in the global config without remote settings: allowed', () => {
-    const omgeving = maakRepo();
-    const leeg = path.join(omgeving.stubs, 'leeg.config');
-    writeFileSync(leeg, '[core]\n\tabbrev = 8\n');
-    const global = globaleConfig(omgeving, `[includeIf "gitdir:/x/"]\n\tpath = ${leeg}\n`);
+    const environment = makeRepo();
+    const empty = path.join(environment.stubs, 'leeg.config');
+    writeFileSync(empty, '[core]\n\tabbrev = 8\n');
+    const global = globalConfig(environment, `[includeIf "gitdir:/x/"]\n\tpath = ${empty}\n`);
 
-    expect(uitkomst(run(omgeving, global))).toStrictEqual({ status: 0, reachedDocker: true });
+    expect(outcome(run(environment, global))).toStrictEqual({ status: 0, reachedDocker: true });
   });
 
   test('4d. a local include.path that sets a second remote.origin.url (not from .git/config): fail closed', () => {
-    const omgeving = maakRepo();
-    const nep = nepRemote(omgeving, wijzigCompose(omgeving));
-    const extra = path.join(omgeving.stubs, 'extra.config');
-    writeFileSync(extra, `[remote "origin"]\n\turl = ${nep}\n`);
-    git(omgeving.repo, 'config', '--local', 'include.path', extra);
+    const environment = makeRepo();
+    const fake = fakeRemote(environment, changeCompose(environment));
+    const extra = path.join(environment.stubs, 'extra.config');
+    writeFileSync(extra, `[remote "origin"]\n\turl = ${fake}\n`);
+    git(environment.repo, 'config', '--local', 'include.path', extra);
 
-    expect(uitkomst(run(omgeving))).toStrictEqual(WEIGERT);
+    expect(outcome(run(environment))).toStrictEqual(REFUSES);
   });
 
   test('4e. remote.origin.url in the global config (via HOME) to a fake remote with changed compose: fail closed', () => {
-    const omgeving = maakRepo();
-    const nep = nepRemote(omgeving, wijzigCompose(omgeving));
-    const global = globaleConfig(omgeving, `[remote "origin"]\n\turl = ${nep}\n`);
+    const environment = makeRepo();
+    const fake = fakeRemote(environment, changeCompose(environment));
+    const global = globalConfig(environment, `[remote "origin"]\n\turl = ${fake}\n`);
 
-    expect(uitkomst(run(omgeving, global))).toStrictEqual(WEIGERT);
+    expect(outcome(run(environment, global))).toStrictEqual(REFUSES);
   });
 
   test.each([
-    { naam: 'CI=true', env: { CI: 'true' }, flag: undefined },
-    { naam: 'the override flag', env: {}, flag: OVERRIDE },
-  ])('4f. with $naam the config check does not run: a global insteadOf still does not change the behavior', (geval) => {
-    const omgeving = maakRepo();
-    const nep = nepRemote(omgeving, wijzigCompose(omgeving));
-    const global = globaleConfig(omgeving, `[url "${nep}"]\n\tinsteadOf = ${omgeving.bare}\n`);
+    { name: 'CI=true', env: { CI: 'true' }, flag: undefined },
+    { name: 'the override flag', env: {}, flag: OVERRIDE },
+  ])(
+    '4f. with $name the config check does not run: a global insteadOf still does not change the behavior',
+    (testCase) => {
+      const environment = makeRepo();
+      const fake = fakeRemote(environment, changeCompose(environment));
+      const global = globalConfig(environment, `[url "${fake}"]\n\tinsteadOf = ${environment.bare}\n`);
 
-    const resultaat = run(omgeving, { ...global, ...geval.env }, { flag: geval.flag });
+      const result = run(environment, { ...global, ...testCase.env }, { flag: testCase.flag });
 
-    expect(uitkomst(resultaat)).toStrictEqual({ status: 0, reachedDocker: true });
-  });
+      expect(outcome(result)).toStrictEqual({ status: 0, reachedDocker: true });
+    },
+  );
 
   test('5. origin also has fix/refs/heads/main with another sha: the base is the real refs/heads/main', () => {
-    const omgeving = maakRepo();
-    const sha = wijzigCompose(omgeving);
-    git(omgeving.repo, 'push', '-q', 'origin', `${sha}:refs/heads/fix/refs/heads/main`);
+    const environment = makeRepo();
+    const sha = changeCompose(environment);
+    git(environment.repo, 'push', '-q', 'origin', `${sha}:refs/heads/fix/refs/heads/main`);
 
-    const resultaat = run(omgeving);
+    const result = run(environment);
 
-    expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
-    expect(resultaat.stderr).toContain('compose.yaml');
+    expect(outcome(result)).toStrictEqual(REFUSES);
+    expect(result.stderr).toContain('compose.yaml');
   });
 });
 
 describe('runner.sh: transport command from the global config does not redirect the origin unseen', () => {
   /** A fake ssh runs git upload-pack on a fake remote whose main = HEAD with a changed compose.yaml, any arguments. */
-  function nepSsh(omgeving: Omgeving): string {
-    const nep = nepRemote(omgeving, wijzigCompose(omgeving));
-    const ssh = path.join(omgeving.stubs, 'nep-ssh');
-    writeFileSync(ssh, `#!/bin/sh\nexec git upload-pack '${nep}'\n`);
+  function fakeSsh(environment: Env): string {
+    const fake = fakeRemote(environment, changeCompose(environment));
+    const ssh = path.join(environment.stubs, 'nep-ssh');
+    writeFileSync(ssh, `#!/bin/sh\nexec git upload-pack '${fake}'\n`);
     chmodSync(ssh, 0o755);
     // No network in the test: if the runner rightly ignores the fake sshCommand, git may never reach a real ssh
     // (that hangs until the runner timeout on hosts with an ssh config). This stub fails at once.
-    const echteSsh = path.join(omgeving.stubs, 'ssh');
-    writeFileSync(echteSsh, '#!/bin/sh\necho "ssh: blocked in test (no network)" >&2\nexit 255\n');
-    chmodSync(echteSsh, 0o755);
-    git(omgeving.repo, 'remote', 'set-url', 'origin', 'git@example.invalid:o/r.git');
+    const realSsh = path.join(environment.stubs, 'ssh');
+    writeFileSync(realSsh, '#!/bin/sh\necho "ssh: blocked in test (no network)" >&2\nexit 255\n');
+    chmodSync(realSsh, 0o755);
+    git(environment.repo, 'remote', 'set-url', 'origin', 'git@example.invalid:o/r.git');
     return ssh;
   }
 
   test('core.sshCommand in $HOME/.gitconfig: the runner does not reach docker', () => {
-    const omgeving = maakRepo();
-    const ssh = nepSsh(omgeving);
-    const home = path.join(omgeving.stubs, 'h');
+    const environment = makeRepo();
+    const ssh = fakeSsh(environment);
+    const home = path.join(environment.stubs, 'h');
     mkdirSync(home);
     writeFileSync(path.join(home, '.gitconfig'), `[core]\n\tsshCommand = ${ssh}\n`);
 
-    const resultaat = run(omgeving, { HOME: home }, { zonderGlobaal: true });
+    const result = run(environment, { HOME: home }, { withoutGlobal: true });
 
-    expect(resultaat.status).not.toBe(0);
-    expect(resultaat.reachedDocker).toBe(false);
+    expect(result.status).not.toBe(0);
+    expect(result.reachedDocker).toBe(false);
   });
 
   test('core.sshCommand in $XDG_CONFIG_HOME/git/config: the runner does not reach docker', () => {
-    const omgeving = maakRepo();
-    const ssh = nepSsh(omgeving);
-    const xdg = path.join(omgeving.stubs, 'x');
+    const environment = makeRepo();
+    const ssh = fakeSsh(environment);
+    const xdg = path.join(environment.stubs, 'x');
     mkdirSync(path.join(xdg, 'git'), { recursive: true });
     writeFileSync(path.join(xdg, 'git/config'), `[core]\n\tsshCommand = ${ssh}\n`);
 
-    const resultaat = run(omgeving, { XDG_CONFIG_HOME: xdg }, { zonderGlobaal: true });
+    const result = run(environment, { XDG_CONFIG_HOME: xdg }, { withoutGlobal: true });
 
-    expect(resultaat.status).not.toBe(0);
-    expect(resultaat.reachedDocker).toBe(false);
+    expect(result.status).not.toBe(0);
+    expect(result.reachedDocker).toBe(false);
   });
 });
 
 describe('runner.sh: hard link check fails closed', () => {
   test('6. a failing stat does not let an untracked hard-link input file through', () => {
-    const omgeving = maakRepo();
-    writeFileSync(path.join(omgeving.repo, '.gitignore'), '.runner-output/\n');
-    mkdirSync(path.join(omgeving.repo, 'src'));
-    writeFileSync(path.join(omgeving.stubs, 'geheim.txt'), 'synthetic');
-    linkSync(path.join(omgeving.stubs, 'geheim.txt'), path.join(omgeving.repo, 'src/link.ts'));
-    writeFileSync(path.join(omgeving.stubs, 'stat'), '#!/usr/bin/env bash\nexit 1\n');
-    chmodSync(path.join(omgeving.stubs, 'stat'), 0o755);
+    const environment = makeRepo();
+    writeFileSync(path.join(environment.repo, '.gitignore'), '.runner-output/\n');
+    mkdirSync(path.join(environment.repo, 'src'));
+    writeFileSync(path.join(environment.stubs, 'geheim.txt'), 'synthetic');
+    linkSync(path.join(environment.stubs, 'geheim.txt'), path.join(environment.repo, 'src/link.ts'));
+    writeFileSync(path.join(environment.stubs, 'stat'), '#!/usr/bin/env bash\nexit 1\n');
+    chmodSync(path.join(environment.stubs, 'stat'), 0o755);
 
-    const resultaat = run(omgeving, {}, { flag: OVERRIDE });
+    const result = run(environment, {}, { flag: OVERRIDE });
 
-    expect(uitkomst(resultaat)).toStrictEqual(WEIGERT);
+    expect(outcome(result)).toStrictEqual(REFUSES);
   });
 });

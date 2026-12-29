@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, test } from 'vitest';
 import { jobLines } from '../../scripts/kit/ci-cause.mjs';
-import { foutUittreksel, leesPr } from '../../scripts/kit/pr-log.mjs';
+import { errorExcerpt, readPr } from '../../scripts/kit/pr-log.mjs';
 import { HEAD, cli, project, removeProjects } from './early-tests-project.ts';
 
 // Spec ci-log point 10: the cause of a red CI job. The fixtures are shortened real job logs.
@@ -14,12 +14,12 @@ const EXIT = '##[error]Process completed with exit code 1.';
 /** `jobLines` over `lines`; a throw becomes a line, so that the test fails on its assertion and shows the message. */
 function causes(lines: readonly string[]): string[] {
   try {
-    return jobLines(lines.join('\n'), foutUittreksel);
+    return jobLines(lines.join('\n'), errorExcerpt);
   } catch (error) {
     return [`threw: ${String(error)}`];
   }
 }
-const excerptOf = (lines: readonly string[]): string[] => foutUittreksel(lines.join('\n'));
+const excerptOf = (lines: readonly string[]): string[] => errorExcerpt(lines.join('\n'));
 const plain = (line: string): string => line.replace(STAMP, '').replace(ANSI, '');
 
 function fixture(name: string): string[] {
@@ -722,7 +722,7 @@ function fakeApi(answers: Readonly<Record<string, unknown>>, log: string) {
       asked.push(endpoint);
       return answers[endpoint];
     },
-    tekst: (endpoint: string): string => {
+    text: (endpoint: string): string => {
       asked.push(endpoint);
       return log;
     },
@@ -739,7 +739,7 @@ describe('ci-log/AC-15: pr:log prints the cause', () => {
       },
     };
     const api = fakeApi(answers, fixture('new-resource-typecheck').join('\n'));
-    expect(leesPr(api, { repository: REPO, nummer: 12 })).toBe(
+    expect(readPr(api, { repository: REPO, number: 12 })).toBe(
       [`PR #12 · ${SHA}`, '', '## ci / check:new-resource (failure)', ...TSC].join('\n'),
     );
   });
@@ -753,7 +753,7 @@ describe('ci-log/AC-15: pr:log prints the cause', () => {
         [runsOf(OLD)]: { workflow_runs: [run(1, conclusion)] },
       };
       const api = fakeApi(answers, '');
-      expect(leesPr(api, { repository: REPO, nummer: 12 })).toBe(`PR #12 · ${SHA}\nNo red jobs on ${SHA}.`);
+      expect(readPr(api, { repository: REPO, number: 12 })).toBe(`PR #12 · ${SHA}\nNo red jobs on ${SHA}.`);
       expect(api.asked).toStrictEqual([PULL, runsOf(SHA)]);
     },
   );

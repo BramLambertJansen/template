@@ -2,22 +2,22 @@
 // `docs/template/adr/` (of the template) each count separately; no separate historical register.
 
 /** The ADR directories, app first. */
-export const ADR_MAPPEN = /** @type {const} */ (['docs/adr/', 'docs/template/adr/']);
+export const ADR_DIRS = /** @type {const} */ (['docs/adr/', 'docs/template/adr/']);
 
-const ADR_BESTAND = /^docs\/(?:(template\/adr)|adr(?:\/archief)?)\/(\d{4})-[^/]+\.md$/;
+const ADR_FILE = /^docs\/(?:(template\/adr)|adr(?:\/archief)?)\/(\d{4})-[^/]+\.md$/;
 
 /** @param {string} file */
 export function adrNumber(file) {
-  return ADR_BESTAND.exec(file)?.[2];
+  return ADR_FILE.exec(file)?.[2];
 }
 
 /**
  * The directory in which the number of an ADR counts (`docs/adr/archief/` counts in `docs/adr/`), or undefined for
  * another path.
- * @param {string} file @returns {(typeof ADR_MAPPEN)[number] | undefined}
+ * @param {string} file @returns {(typeof ADR_DIRS)[number] | undefined}
  */
 export function adrMap(file) {
-  const match = ADR_BESTAND.exec(file);
+  const match = ADR_FILE.exec(file);
   if (match === null) return undefined;
   return match[1] === undefined ? 'docs/adr/' : 'docs/template/adr/';
 }
@@ -44,16 +44,16 @@ export function invalidAdrNames(files) {
  * The number in the heading (`# NNNN — titel`) is the number of the file (ADR 0089 point 4).
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {{ key: string, message: string }[]}
  */
-export function adrKopViolations(files, read) {
+export function adrHeadingViolations(files, read) {
   return files.flatMap((file) => {
-    const nummer = adrNumber(file);
-    if (nummer === undefined) return [];
-    const kop = /^# (.*)$/m.exec(read(file))?.[1];
-    if (kop?.startsWith(`${nummer} `) === true) return [];
+    const number = adrNumber(file);
+    if (number === undefined) return [];
+    const heading = /^# (.*)$/m.exec(read(file))?.[1];
+    if (heading?.startsWith(`${number} `) === true) return [];
     return [
       {
         key: `docs:${file}:adr-kop`,
-        message: `${file}: the heading does not start with the file number; write "# ${nummer} — <title>"`,
+        message: `${file}: the heading does not start with the file number; write "# ${number} — <title>"`,
       },
     ];
   });
@@ -70,13 +70,13 @@ export function duplicateAdrNumbers(files) {
   const groups = new Map();
   for (const file of files) {
     const number = adrNumber(file);
-    const groep = `${adrMap(file) ?? ''}:${number ?? ''}`;
-    if (number !== undefined) groups.set(groep, [...(groups.get(groep) ?? []), file]);
+    const group = `${adrMap(file) ?? ''}:${number ?? ''}`;
+    if (number !== undefined) groups.set(group, [...(groups.get(group) ?? []), file]);
   }
   return [...groups]
     .filter(([, paths]) => paths.length > 1)
-    .map(([groep, paths]) => {
-      const [map = '', number = ''] = groep.split(':');
+    .map(([group, paths]) => {
+      const [map = '', number = ''] = group.split(':');
       const names = paths.map((file) => file.replace('docs/adr/archief/', 'docs/adr/')).sort();
       const legacy =
         names.join('\n') ===

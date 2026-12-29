@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { migratieOordeel, migratieRegels, migratieVormRegels } from '../../scripts/kit/check-migrations.mjs';
-import { secdefRegels, viewRegels } from '../../scripts/kit/check-secdef.mjs';
+import { migrationVerdict, migrationLines, migrationFormLines } from '../../scripts/kit/check-migrations.mjs';
+import { secdefLines, viewLines } from '../../scripts/kit/check-secdef.mjs';
 import { oneLine } from '../../scripts/kit/kit-card.mjs';
 import { migrationSafetyLines } from '../../scripts/kit/migration-safety.mjs';
 import { errorLine } from './migration-safety-kit';
@@ -44,7 +44,7 @@ const plainFolder: Named = { file: 'plain', safe: 'plain' };
 type Lines = [string[], string[]];
 
 const changedOrDeleted = (status: 'M' | 'D', { file, safe }: Named): Lines => [
-  migratieRegels([{ status, pad: at(file) }], []),
+  migrationLines([{ status, filePath: at(file) }], []),
   [`${at(safe)}: ${status === 'D' ? 'deleted' : 'changed'}; make a new migration instead (expand/contract)`],
 ];
 
@@ -84,11 +84,11 @@ const cardOf = (kitFiles: Record<string, string>) => `${JSON.stringify({ tag: nu
 const STARTER = { '.claude/settings.json': '{}\n', [CARD]: cardOf({}) };
 
 /** The findings on an added migration in `db/migrations/<folder>/` that is older than the newest one. */
-function orderLines(main: Record<string, string>, { file }: Named, card?: (pad: string) => string): string[] {
-  const pad = at(`${file}/${OLDER}`);
-  const root = repo(main, { [pad]: '-- migrate:up\ncreate table old ();\n' });
-  if (card !== undefined) write(root, { [CARD]: card(pad) });
-  return migratieOordeel(root, 'origin/main', TEMPLATE_REF).fouten;
+function orderLines(main: Record<string, string>, { file }: Named, card?: (path: string) => string): string[] {
+  const path = at(`${file}/${OLDER}`);
+  const root = repo(main, { [path]: '-- migrate:up\ncreate table old ();\n' });
+  if (card !== undefined) write(root, { [CARD]: card(path) });
+  return migrationVerdict(root, 'origin/main', TEMPLATE_REF).errors;
 }
 
 const older = ({ safe }: Named) => at(`${safe}/${OLDER}`);
@@ -117,20 +117,20 @@ const notOnCard = (named: Named): Lines => [
   ],
 ];
 const otherOnCard = (named: Named): Lines => [
-  orderLines(STARTER, named, (pad) => cardOf({ [pad]: `sha256:${'0'.repeat(64)}` })),
+  orderLines(STARTER, named, (path) => cardOf({ [path]: `sha256:${'0'.repeat(64)}` })),
   [
     `${older(named)}: the version is ${notLater}, and this migration of the kit is not as the birth card (${CARD}) has it; put the file and the card back as the kit release has them, nobody edits a migration of the kit or gives it a new timestamp`,
   ],
 ];
 
 const formLine = ({ file, safe }: Named): Lines => [
-  migratieVormRegels([{ naam: file, sql: '-- migrate:up\ncreate table a ();\n-- migrate:down\ndrop table a;\n' }]),
+  migrationFormLines([{ name: file, sql: '-- migrate:up\ncreate table a ();\n-- migrate:down\ndrop table a;\n' }]),
   [
     `${at(safe)}:4: SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)`,
   ],
 ];
 const safetyLine = ({ file, safe }: Named): Lines => [
-  migrationSafetyLines([{ naam: file, sql: '-- migrate:up\ntruncate app.t;\n' }]),
+  migrationSafetyLines([{ name: file, sql: '-- migrate:up\ntruncate app.t;\n' }]),
   [errorLine(safe, ['empty-table', 2])],
 ];
 
@@ -138,8 +138,8 @@ const definer = (name: string, searchPath = "''") =>
   `create function ${name}() returns int language sql security definer set search_path = ${searchPath} as 'select 1';`;
 const owner = (name: string, role = 'app_definer') => `alter function ${name}() owner to ${role};`;
 const sqlOf = (...statements: string[]) => ['-- migrate:up', ...statements].join('\n');
-const secdefOf = (file: string, ...statements: string[]) => secdefRegels([{ naam: file, sql: sqlOf(...statements) }]);
-const viewsOf = (file: string, ...statements: string[]) => viewRegels([{ naam: file, sql: sqlOf(...statements) }]);
+const secdefOf = (file: string, ...statements: string[]) => secdefLines([{ name: file, sql: sqlOf(...statements) }]);
+const viewsOf = (file: string, ...statements: string[]) => viewLines([{ name: file, sql: sqlOf(...statements) }]);
 const noOwner = (name: string) =>
   `${name} is security definer without owner app_definer; put \`alter function ${name}(…) owner to app_definer\` in the same migration`;
 const viewOwner = (name: string) =>
@@ -190,7 +190,7 @@ test.each([
 });
 
 test('kit-script-input/AC-13: the line about a strange name is safe', () => {
-  expect(migratieRegels([], [strangeFile.file])).toStrictEqual([
+  expect(migrationLines([], [strangeFile.file])).toStrictEqual([
     `${at(strangeFile.safe)}: name is not <14 digits>_<name>.sql (dbmate new <name>)`,
   ]);
 });
@@ -204,12 +204,12 @@ test('kit-script-input/AC-15: without a readable template ref the line that name
 });
 
 test('kit-script-input/AC-30: a strange migration that is unchanged from the template gives no line', SLOW, () => {
-  const pad = at(`${strangeFolder.file}/${OLDER}`);
-  const root = repo(APP, { [pad]: '-- migrate:up\ncreate table old ();\n' });
-  expect(migratieOordeel(root, 'origin/main', TEMPLATE_REF).fouten).toHaveLength(1);
+  const path = at(`${strangeFolder.file}/${OLDER}`);
+  const root = repo(APP, { [path]: '-- migrate:up\ncreate table old ();\n' });
+  expect(migrationVerdict(root, 'origin/main', TEMPLATE_REF).errors).toHaveLength(1);
   // The work commit stands in for the template: it holds the same file with the same content.
   git(root, 'update-ref', TEMPLATE_REF, 'HEAD');
-  expect(migratieOordeel(root, 'origin/main', TEMPLATE_REF).fouten).toStrictEqual([]);
+  expect(migrationVerdict(root, 'origin/main', TEMPLATE_REF).errors).toStrictEqual([]);
 });
 
 test('kit-script-input/AC-16: without a readable birth card the line that names it is safe', SLOW, () => {
@@ -358,5 +358,5 @@ test.each([
   },
   { which: 'whole at exactly 200', file: `${'c'.repeat(182)}.sql`, wanted: `db/migrations/${'c'.repeat(182)}.sql` },
 ])('kit-script-input/AC-28: a long path in the name line is $which', ({ file, wanted }) => {
-  expect(migratieRegels([], [file])).toStrictEqual([`${wanted}: ${NAME_RULE}`]);
+  expect(migrationLines([], [file])).toStrictEqual([`${wanted}: ${NAME_RULE}`]);
 });

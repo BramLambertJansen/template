@@ -25,16 +25,16 @@ describe.each([
   'doc-refs',
   // CHANGED (lesson #1786): new strict channel hidden-names.
   'hidden-names',
-])('%s run on its own', (naam) => {
+])('%s run on its own', (name) => {
   test('gives no green but refers to pnpm ratchet', () => {
-    const result = spawnSync(process.execPath, [`scripts/kit/${naam}.mjs`], { cwd: root, encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [`scripts/kit/${name}.mjs`], { cwd: root, encoding: 'utf8' });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('pnpm ratchet');
   });
 
   test('names its own name in the message', () => {
-    const result = spawnSync(process.execPath, [`scripts/kit/${naam}.mjs`], { cwd: root, encoding: 'utf8' });
-    expect(result.stderr).toContain(naam);
+    const result = spawnSync(process.execPath, [`scripts/kit/${name}.mjs`], { cwd: root, encoding: 'utf8' });
+    expect(result.stderr).toContain(name);
   });
 });
 
@@ -50,13 +50,13 @@ test('check-language run on its own gives no green but refers to its own gate', 
 // The exports stay the same and importing gives no message or exit code (the ratchet imports them).
 describe('importing by the ratchet', () => {
   test.each([
-    ['conflictmarkers', ['markerRegels', 'conflictMarkerViolations']],
+    ['conflictmarkers', ['markerLines', 'conflictMarkerViolations']],
     ['depcruise', ['dependencyViolations']],
-    ['onderdrukkingen', ['onderdrukkingViolations', 'onderdrukkingMeldingen', 'onderdrukkingenUitGit']],
+    ['onderdrukkingen', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
     // CHANGED (gate-basis/AC-5): `acToetsMeldingen` is withdrawn (no "let op" lines without a base); new: the module
     // basis.mjs.
-    ['ac-toets', ['acItems', 'geldigeToets', 'acToetsUitGit']],
-    ['basis', ['vergelijkingsbasis']],
+    ['ac-toets', ['acItems', 'validCheck', 'acChecksFromGit']],
+    ['basis', ['comparisonBase']],
     // CHANGED (english-conversion-tools/AC-1, AC-2): the spec adds this module to the list.
     ['rename-map', ['renameMapViolations', 'aliasLines']],
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],
@@ -77,8 +77,8 @@ describe('importing by the ratchet', () => {
     // CHANGED (lesson #1786): new strict channel hidden-names.
     ['hidden-names', ['hiddenNameViolations']],
     // CHANGED (spec schaduwmodus-weg): the 'schaduw' row went with scripts/kit/schaduw.mjs.
-  ])('importing %s stays silent with exit 0 and keeps its exports', (naam, exports) => {
-    const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;
+  ])('importing %s stays silent with exit 0 and keeps its exports', (name, exports) => {
+    const script = `const m = await import('./scripts/kit/${name}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8' });
     expect(result.status).toBe(0);
     expect(result.stderr).toBe('');
@@ -86,12 +86,12 @@ describe('importing by the ratchet', () => {
   });
 });
 
-// CHANGED (english-conversion-rulebook/AC-7): doc-refs is a strict channel: listed in `strikt`, never in `checks`
+// CHANGED (english-conversion-rulebook/AC-7, AC text holds): doc-refs is a strict channel: listed in `strict`, never in `checks`
 // (a baseline channel), so it can never be put in .kit/baseline.json.
 describe('english-conversion-rulebook/AC-7: doc-refs is a strict channel of the ratchet', () => {
   test('english-conversion-rulebook/AC-7: the modules list has doc-refs under strikt and not under checks', async () => {
-    const { checks, strikt } = await import('../../scripts/kit/ratchet.mjs');
-    expect(Object.keys(strikt)).toContain('doc-refs');
+    const { checks, strict } = await import('../../scripts/kit/ratchet.mjs');
+    expect(Object.keys(strict)).toContain('doc-refs');
     expect(Object.keys(checks)).not.toContain('doc-refs');
   });
 });

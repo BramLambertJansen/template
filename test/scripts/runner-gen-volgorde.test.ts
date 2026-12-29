@@ -22,9 +22,9 @@ const root = path.join(import.meta.dirname, '../..');
 const script = readFileSync(path.join(root, 'scripts/runner.sh'), 'utf8');
 const dirs: string[] = [];
 
-const BASIS = '20261009000000_baseline.sql';
-const VROEG = '20261008000000_vroeg.sql';
-const HERNOEMD = '20261009000001_vroeg.sql';
+const BASE = '20261009000000_baseline.sql';
+const EARLY = '20261008000000_vroeg.sql';
+const RENAMED = '20261009000001_vroeg.sql';
 
 const DOCKER = `#!/bin/bash
 if [[ "$*" == *" run --rm --build "* ]]; then
@@ -33,7 +33,7 @@ if [[ "$*" == *" run --rm --build "* ]]; then
 fi
 `;
 
-const HULPSCRIPT = `import { existsSync, readFileSync } from 'node:fs';
+const HELPER_SCRIPT = `import { existsSync, readFileSync } from 'node:fs';
 
 if (process.env.NODE_OPTIONS !== undefined) process.stdout.write('NODE_OPTIONS reaches the helper script\\n');
 if (existsSync('fixture/faalt')) process.exit(3);
@@ -50,17 +50,17 @@ function write(dir: string, name: string, content: string): void {
   writeFileSync(file, content);
 }
 
-function fixture(regels?: string): string {
+function fixture(lines?: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'runner-gen-volgorde-'));
   dirs.push(dir);
   write(dir, 'scripts/runner.sh', script);
-  write(dir, 'scripts/kit/migratie-volgorde.mjs', HULPSCRIPT);
+  write(dir, 'scripts/kit/migratie-volgorde.mjs', HELPER_SCRIPT);
   write(dir, 'package.json', '{}');
   write(dir, '.gitignore', 'node_modules/\n.runner-output/\nstubs/\nfixture/\n');
-  write(dir, `db/migrations/${BASIS}`, '-- baseline\n');
-  write(dir, `db/migrations/${VROEG}`, '-- vroeg\n');
+  write(dir, `db/migrations/${BASE}`, '-- baseline\n');
+  write(dir, `db/migrations/${EARLY}`, '-- vroeg\n');
   mkdirSync(path.join(dir, 'node_modules'));
-  if (regels !== undefined) write(dir, 'fixture/regels.txt', regels);
+  if (lines !== undefined) write(dir, 'fixture/regels.txt', lines);
   const git = spawnSync('git', ['init', '-q'], { cwd: dir, encoding: 'utf8' });
   if (git.status !== 0) throw new Error(git.stderr);
   const add = spawnSync('git', ['add', '.'], { cwd: dir, encoding: 'utf8' });
@@ -70,9 +70,9 @@ function fixture(regels?: string): string {
   return dir;
 }
 
-function run(dir: string, doel: string, extra: Readonly<Record<string, string>> = {}) {
+function run(dir: string, target: string, extra: Readonly<Record<string, string>> = {}) {
   // Only fixture code and a Docker stub: no real runner override or Docker call.
-  return spawnSync('bash', ['scripts/runner.sh', doel, '--sta-wijzigingen-toe'], {
+  return spawnSync('bash', ['scripts/runner.sh', target, '--sta-wijzigingen-toe'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,
@@ -92,67 +92,67 @@ function inContainer(dir: string): string[] | undefined {
   return existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').toSorted() : undefined;
 }
 
-function inWerkmap(dir: string): string[] {
+function inWorktree(dir: string): string[] {
   return readdirSync(path.join(dir, 'db/migrations')).toSorted();
 }
 
 test('template-update/AC-7: gen-volgorde renames the named migration in the input directory and leaves the worktree alone', () => {
-  const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
+  const dir = fixture(`${EARLY} ${RENAMED}\n`);
 
   const result = run(dir, 'gen-volgorde');
 
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
-  expect(inContainer(dir)).toStrictEqual([BASIS, HERNOEMD]);
-  expect(inWerkmap(dir)).toStrictEqual([VROEG, BASIS]);
+  expect(inContainer(dir)).toStrictEqual([BASE, RENAMED]);
+  expect(inWorktree(dir)).toStrictEqual([EARLY, BASE]);
   // The worktree does not differ from the index: the rename happened only in the copy.
   expect(spawnSync('git', ['diff', '--name-only', '--', 'db'], { cwd: dir, encoding: 'utf8' }).stdout).toBe('');
 });
 
 test('template-update/AC-7: gen renames nothing, even if the helper script would give lines', () => {
-  const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
+  const dir = fixture(`${EARLY} ${RENAMED}\n`);
 
   const result = run(dir, 'gen');
 
   expect(result.status).toBe(0);
-  expect(inContainer(dir)).toStrictEqual([VROEG, BASIS]);
+  expect(inContainer(dir)).toStrictEqual([EARLY, BASE]);
 });
 
 test('template-update/AC-7: gen-volgorde does not pass the environment of the caller to the helper script', () => {
-  const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
+  const dir = fixture(`${EARLY} ${RENAMED}\n`);
 
   const result = run(dir, 'gen-volgorde', { NODE_OPTIONS: '--no-warnings' });
 
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
-  expect(inContainer(dir)).toStrictEqual([BASIS, HERNOEMD]);
+  expect(inContainer(dir)).toStrictEqual([BASE, RENAMED]);
 });
 
 test.each([
-  { geval: 'a path as source', regels: `../${VROEG} ${HERNOEMD}\n` },
-  { geval: 'a path as target', regels: `${VROEG} ../${HERNOEMD}\n` },
-  { geval: 'an absolute path as target', regels: `${VROEG} /tmp/${HERNOEMD}\n` },
-  { geval: 'a third word', regels: `${VROEG} ${HERNOEMD} extra\n` },
-  { geval: 'an option as source', regels: `--help ${HERNOEMD}\n` },
-  { geval: 'another extension', regels: `${VROEG} 20261009000001_vroeg.sh\n` },
-  { geval: 'an empty line between valid lines', regels: `\n${VROEG} ${HERNOEMD}\n` },
-  { geval: 'a source that is not in the input directory', regels: `20261007000000_weg.sql ${HERNOEMD}\n` },
-  { geval: 'a target that already exists', regels: `${VROEG} ${BASIS}\n` },
-  { geval: 'the same source twice', regels: `${VROEG} ${HERNOEMD}\n${VROEG} 20261009000002_vroeg.sql\n` },
-  { geval: 'no lines', regels: '' },
-])('template-update/AC-7: gen-volgorde stops at $geval, before the container', ({ regels }) => {
-  const dir = fixture(regels);
+  { testCase: 'a path as source', lines: `../${EARLY} ${RENAMED}\n` },
+  { testCase: 'a path as target', lines: `${EARLY} ../${RENAMED}\n` },
+  { testCase: 'an absolute path as target', lines: `${EARLY} /tmp/${RENAMED}\n` },
+  { testCase: 'a third word', lines: `${EARLY} ${RENAMED} extra\n` },
+  { testCase: 'an option as source', lines: `--help ${RENAMED}\n` },
+  { testCase: 'another extension', lines: `${EARLY} 20261009000001_vroeg.sh\n` },
+  { testCase: 'an empty line between valid lines', lines: `\n${EARLY} ${RENAMED}\n` },
+  { testCase: 'a source that is not in the input directory', lines: `20261007000000_weg.sql ${RENAMED}\n` },
+  { testCase: 'a target that already exists', lines: `${EARLY} ${BASE}\n` },
+  { testCase: 'the same source twice', lines: `${EARLY} ${RENAMED}\n${EARLY} 20261009000002_vroeg.sql\n` },
+  { testCase: 'no lines', lines: '' },
+])('template-update/AC-7: gen-volgorde stops at $testCase, before the container', ({ lines }) => {
+  const dir = fixture(lines);
 
   const result = run(dir, 'gen-volgorde');
 
   expect(result.status).toBe(1);
   expect(result.stderr).toContain('gen-volgorde');
   expect(inContainer(dir)).toBeUndefined();
-  expect(inWerkmap(dir)).toStrictEqual([VROEG, BASIS]);
+  expect(inWorktree(dir)).toStrictEqual([EARLY, BASE]);
 });
 
 test('template-update/AC-7: gen-volgorde stops when the helper script fails, before the container', () => {
-  const dir = fixture(`${VROEG} ${HERNOEMD}\n`);
+  const dir = fixture(`${EARLY} ${RENAMED}\n`);
   write(dir, 'fixture/faalt', '');
 
   const result = run(dir, 'gen-volgorde');

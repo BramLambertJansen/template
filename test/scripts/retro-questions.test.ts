@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
+import { retro, retroText } from '../../scripts/kit/retro.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
 /** Backticks removed and whitespace collapsed (line breaks in markdown). */
@@ -20,7 +20,7 @@ const DROPPED_EXAMPLES = {
 function block(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'retro-questions-'));
   try {
-    return retroTekst(retro({ metingDir: dir, transcriptDir: dir, branch: 'feat-x', runs: () => null }), 'feat-x');
+    return retroText(retro({ measurementDir: dir, transcriptDir: dir, branch: 'feat-x', runs: () => null }), 'feat-x');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

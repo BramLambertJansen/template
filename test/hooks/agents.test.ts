@@ -120,7 +120,7 @@ describe('skills', () => {
 // that agents and skills use (one `sleutel: waarde` per line).
 const INDICATOR = /^[-?:,[\]{}#&*!|>%@`]/;
 
-function yamlFouten(file: string, text: string): string[] {
+function yamlErrors(file: string, text: string): string[] {
   const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1];
   if (block === undefined) return [`${file}: no frontmatter`];
   return block.split('\n').flatMap((line, index) => {
@@ -148,21 +148,21 @@ describe('frontmatter is strict YAML (takeover plan 1a)', () => {
   ];
 
   test.each(files)('agents-leveren/AC-6 %s', (file) => {
-    expect(yamlFouten(file, readFileSync(file, 'utf8'))).toStrictEqual([]);
+    expect(yamlErrors(file, readFileSync(file, 'utf8'))).toStrictEqual([]);
   });
 
   test('agents-leveren/AC-5 the check is red on an unquoted description with ": "', () => {
-    expect(yamlFouten('x.md', '---\nname: x\ndescription: Does something: and more\n---\n')).toStrictEqual([
+    expect(yamlErrors('x.md', '---\nname: x\ndescription: Does something: and more\n---\n')).toStrictEqual([
       "x.md:3: plain scalar with ': ' or ' #', quote the value",
     ]);
   });
 
   test('agents-leveren/AC-5 the check is green on the same description between double quotes', () => {
-    expect(yamlFouten('x.md', '---\nname: x\ndescription: "Does something: and more"\n---\n')).toStrictEqual([]);
+    expect(yamlErrors('x.md', '---\nname: x\ndescription: "Does something: and more"\n---\n')).toStrictEqual([]);
   });
 
   test('agents-leveren/AC-5 the check is red on an unclosed quote, an indicator and " #"', () => {
-    expect(yamlFouten('x.md', '---\na: "open\nb: *alias\nc: text #comment\n---\n')).toStrictEqual([
+    expect(yamlErrors('x.md', '---\na: "open\nb: *alias\nc: text #comment\n---\n')).toStrictEqual([
       'x.md:2: quote not closed',
       'x.md:3: starts with a YAML indicator, quote the value',
       "x.md:4: plain scalar with ': ' or ' #', quote the value",

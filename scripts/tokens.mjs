@@ -9,73 +9,73 @@ import { fileURLToPath } from 'node:url';
 // assignments in `@theme inline` (index.css), the default from semantic.css or components.css, the app value from
 // theme.css.
 
-/** @typedef {{ selector: string, naam: string, waarde: string, regel: number }} Declaratie */
-/** @typedef {{ token: string, klassen: string[], licht: string, donker?: string, app?: string, bron: string, laag?: string, component?: string, standaard?: string }} TokenItem */
+/** @typedef {{ selector: string, name: string, value: string, line: number }} Declaration */
+/** @typedef {{ token: string, classes: string[], light: string, dark?: string, app?: string, source: string, layer?: string, component?: string, standard?: string }} TokenItem */
 
-const TOKEN_GROEPEN = ['kleur', 'typografie', 'dichtheid', 'lagen', 'beweging'];
+const TOKEN_GROUPS = ['kleur', 'typografie', 'dichtheid', 'lagen', 'beweging'];
 const DARK = "[data-theme='dark']";
 
 // Component tokens (spec app-thema, part A): the fixed list of component names; `focus-ring`, `layer` and `qr` are base groups.
-const COMPONENTEN = ['button', 'control', 'card', 'dialog', 'table', 'badge', 'tabs', 'notice', 'toast', 'shell'];
-const BASISGROEPEN = ['focus-ring', 'layer', 'qr'];
+const COMPONENTS = ['button', 'control', 'card', 'dialog', 'table', 'badge', 'tabs', 'notice', 'toast', 'shell'];
+const BASE_GROUPS = ['focus-ring', 'layer', 'qr'];
 // A component token of the first set gets its own classes; `--control-h` keeps pointing to `--density-control`.
-const EIGEN_KLASSE = new RegExp(`^--(${COMPONENTEN.join('|')})-`);
+const OWN_CLASS = new RegExp(`^--(${COMPONENTS.join('|')})-`);
 
 /** @param {string} token */
-function componentVan(token) {
+function componentOf(token) {
   return (
-    [...COMPONENTEN, ...BASISGROEPEN]
-      .filter((naam) => token.startsWith(`--${naam}-`))
+    [...COMPONENTS, ...BASE_GROUPS]
+      .filter((name) => token.startsWith(`--${name}-`))
       .sort((a, b) => b.length - a.length)[0] ?? '(onbekend)'
   );
 }
 
 /** @param {string} selector */
-const isRootBlok = (selector) => selector === ':root' || selector === '[data-app-theme]';
+const isRootBlock = (selector) => selector === ':root' || selector === '[data-app-theme]';
 
 // Order counts: the longest namespace first (`--font-weight-` before `--font-`).
-/** @type {readonly { prefix: RegExp, groep: string, klassen: (naam: string) => string[] }[]} */
+/** @type {readonly { prefix: RegExp, group: string, classes: (name: string) => string[] }[]} */
 const NAMESPACES = [
-  { prefix: /^--color-(.+)$/, groep: 'kleur', klassen: (n) => [`bg-${n}`, `text-${n}`, `border-${n}`] },
-  { prefix: /^--font-weight-(.+)$/, groep: 'typografie', klassen: (n) => [`font-${n}`] },
-  { prefix: /^--font-(sans|mono)$/, groep: 'typografie', klassen: (n) => [`font-${n}`] },
-  { prefix: /^--text-(\w+?)(?:--line-height)?$/, groep: 'typografie', klassen: (n) => [`text-${n}`] },
-  { prefix: /^--spacing$/, groep: 'dichtheid', klassen: () => ['p-*', 'm-*', 'gap-*'] },
-  { prefix: /^--spacing-(.+)$/, groep: 'dichtheid', klassen: (n) => [`min-h-${n}`, `h-${n}`] },
-  { prefix: /^--z-index-(.+)$/, groep: 'lagen', klassen: (n) => [`z-${n}`] },
-  { prefix: /^--transition-duration-(.+)$/, groep: 'beweging', klassen: (n) => [`duration-${n}`] },
-  { prefix: /^--ease-(.+)$/, groep: 'beweging', klassen: (n) => [`ease-${n}`] },
+  { prefix: /^--color-(.+)$/, group: 'kleur', classes: (n) => [`bg-${n}`, `text-${n}`, `border-${n}`] },
+  { prefix: /^--font-weight-(.+)$/, group: 'typografie', classes: (n) => [`font-${n}`] },
+  { prefix: /^--font-(sans|mono)$/, group: 'typografie', classes: (n) => [`font-${n}`] },
+  { prefix: /^--text-(\w+?)(?:--line-height)?$/, group: 'typografie', classes: (n) => [`text-${n}`] },
+  { prefix: /^--spacing$/, group: 'dichtheid', classes: () => ['p-*', 'm-*', 'gap-*'] },
+  { prefix: /^--spacing-(.+)$/, group: 'dichtheid', classes: (n) => [`min-h-${n}`, `h-${n}`] },
+  { prefix: /^--z-index-(.+)$/, group: 'lagen', classes: (n) => [`z-${n}`] },
+  { prefix: /^--transition-duration-(.+)$/, group: 'beweging', classes: (n) => [`duration-${n}`] },
+  { prefix: /^--ease-(.+)$/, group: 'beweging', classes: (n) => [`ease-${n}`] },
 ];
 
 /**
  * Declarations of custom properties with the innermost block as selector; a value over several lines is joined.
  * @param {string} text
- * @returns {Declaratie[]}
+ * @returns {Declaration[]}
  */
-export function cssDeclaraties(text) {
+export function cssDeclarations(text) {
   /** @type {string[]} */
   const stack = [];
-  /** @type {Declaratie[]} */
+  /** @type {Declaration[]} */
   const out = [];
-  /** @type {Declaratie | null} */
+  /** @type {Declaration | null} */
   let open = null;
   text
     .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
     .split('\n')
     .forEach((line, index) => {
       if (open !== null) {
-        open.waarde = `${open.waarde} ${line.trim()}`.trim();
+        open.value = `${open.value} ${line.trim()}`.trim();
       } else {
         const block = /^\s*([^{}]+?)\s*\{\s*$/.exec(line);
         if (block !== null) stack.push(block[1] ?? '');
         if (/^\s*\}\s*$/.test(line)) stack.pop();
         const decl = /^\s*(--[\w-]+)\s*:\s*(.*)$/.exec(line);
         if (decl === null) return;
-        open = { selector: stack.at(-1) ?? '', naam: decl[1] ?? '', waarde: (decl[2] ?? '').trim(), regel: index + 1 };
+        open = { selector: stack.at(-1) ?? '', name: decl[1] ?? '', value: (decl[2] ?? '').trim(), line: index + 1 };
         out.push(open);
       }
-      if (open?.waarde.endsWith(';')) {
-        open.waarde = open.waarde.slice(0, -1).trim();
+      if (open?.value.endsWith(';')) {
+        open.value = open.value.slice(0, -1).trim();
         open = null;
       }
     });
@@ -85,134 +85,134 @@ export function cssDeclaraties(text) {
 /**
  * Group and classes per token from `@theme inline`; a reference via a component token
  * (`--spacing-control: var(--control-h)` → `--density-control`) follows one step.
- * @param {readonly Declaratie[]} theme
- * @param {readonly Declaratie[]} components
+ * @param {readonly Declaration[]} theme
+ * @param {readonly Declaration[]} components
  */
-function themaKoppelingen(theme, components) {
-  /** @type {Map<string, { groep: string, klassen: string[] }>} */
-  const koppeling = new Map();
-  for (const { naam, waarde } of theme) {
-    const ns = NAMESPACES.map((space) => ({ space, match: space.prefix.exec(naam) })).find(({ match }) => match);
-    const doel = /^var\((--[\w-]+)\)$/.exec(waarde)?.[1];
-    if (ns === undefined || ns.match === null || doel === undefined) continue;
-    const via = components.find((decl) => decl.naam === doel);
-    const volg = via !== undefined && (doel === '--control-h' || !EIGEN_KLASSE.test(doel));
-    const token = volg ? (/var\((--[\w-]+)\)/.exec(via.waarde)?.[1] ?? doel) : doel;
-    const klassen = [...(koppeling.get(token)?.klassen ?? []), ...ns.space.klassen(ns.match[1] ?? '')];
-    koppeling.set(token, { groep: ns.space.groep, klassen: [...new Set(klassen)] });
+function themeLinks(theme, components) {
+  /** @type {Map<string, { group: string, classes: string[] }>} */
+  const integration = new Map();
+  for (const { name, value } of theme) {
+    const ns = NAMESPACES.map((space) => ({ space, match: space.prefix.exec(name) })).find(({ match }) => match);
+    const target = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+    if (ns === undefined || ns.match === null || target === undefined) continue;
+    const via = components.find((decl) => decl.name === target);
+    const follow = via !== undefined && (target === '--control-h' || !OWN_CLASS.test(target));
+    const token = follow ? (/var\((--[\w-]+)\)/.exec(via.value)?.[1] ?? target) : target;
+    const classes = [...(integration.get(token)?.classes ?? []), ...ns.space.classes(ns.match[1] ?? '')];
+    integration.set(token, { group: ns.space.group, classes: [...new Set(classes)] });
   }
-  return koppeling;
+  return integration;
 }
 
 /**
- * @param {readonly Declaratie[]} decls
+ * @param {readonly Declaration[]} decls
  * @param {string} token
  * @param {string} selector
  */
-function waardeVan(decls, token, selector) {
-  return decls.find((decl) => decl.naam === token && decl.selector === selector);
+function valueFor(decls, token, selector) {
+  return decls.find((decl) => decl.name === token && decl.selector === selector);
 }
 
 /**
  * The app value(s) from theme.css as text, or undefined.
- * @param {readonly Declaratie[]} app
+ * @param {readonly Declaration[]} app
  * @param {string} token
- * @param {string} pad
+ * @param {string} path
  */
-function appWaarde(app, token, pad) {
+function appValue(app, token, path) {
   // Light is on `:root` or on `:root, [data-app-theme]` (component tokens, spec app-thema).
-  const licht = app.find((decl) => decl.naam === token && isRootBlok(decl.selector));
-  const donker = waardeVan(app, token, DARK);
-  const delen = [
-    ...(licht === undefined ? [] : [`${licht.waarde} (${pad}:${String(licht.regel)})`]),
-    ...(donker === undefined ? [] : [`donker ${donker.waarde} (${pad}:${String(donker.regel)})`]),
+  const light = app.find((decl) => decl.name === token && isRootBlock(decl.selector));
+  const dark = valueFor(app, token, DARK);
+  const parts = [
+    ...(light === undefined ? [] : [`${light.value} (${path}:${String(light.line)})`]),
+    ...(dark === undefined ? [] : [`donker ${dark.value} (${path}:${String(dark.line)})`]),
   ];
-  return delen.length === 0 ? undefined : delen.join('; ');
+  return parts.length === 0 ? undefined : parts.join('; ');
 }
 
 /**
  * Tokens per group with class, default (light/dark), app value and source; an app override of a known token without a
  * group under `overig`, theme.css names that are not in semantic.css under `onbekend`.
  * @param {{ semantic: string, components: string, index: string, theme: string | null }} css
- * @param {{ semantic: string, components: string, theme: string }} paden
+ * @param {{ semantic: string, components: string, theme: string }} paths
  * @returns {Record<string, TokenItem[]>}
  */
-export function tokenOverzicht(css, paden) {
-  const semantic = cssDeclaraties(css.semantic);
-  const components = cssDeclaraties(css.components);
-  const theme = cssDeclaraties(css.index).filter((decl) => decl.selector === '@theme inline');
-  const app = css.theme === null ? [] : cssDeclaraties(css.theme);
-  const koppeling = themaKoppelingen(theme, components);
+export function tokenOverview(css, paths) {
+  const semantic = cssDeclarations(css.semantic);
+  const components = cssDeclarations(css.components);
+  const theme = cssDeclarations(css.index).filter((decl) => decl.selector === '@theme inline');
+  const app = css.theme === null ? [] : cssDeclarations(css.theme);
+  const integration = themeLinks(theme, components);
   /** @type {Record<string, TokenItem[]>} */
-  const groepen = Object.fromEntries([...TOKEN_GROEPEN, 'overig'].map((groep) => [groep, []]));
-  const bronnen = [
-    { decls: semantic, pad: paden.semantic, semantisch: true },
-    { decls: components, pad: paden.components, semantisch: false },
+  const groups = Object.fromEntries([...TOKEN_GROUPS, 'overig'].map((group) => [group, []]));
+  const sources = [
+    { decls: semantic, path: paths.semantic, semantisch: true },
+    { decls: components, path: paths.components, semantisch: false },
   ];
-  for (const { decls, pad, semantisch } of bronnen) {
+  for (const { decls, path, semantisch } of sources) {
     for (const decl of decls.filter((item) => item.selector === ':root')) {
-      const gekoppeld = koppeling.get(decl.naam);
-      const eigen = semantisch ? appWaarde(app, decl.naam, paden.theme) : undefined;
+      const linked = integration.get(decl.name);
+      const own = semantisch ? appValue(app, decl.name, paths.theme) : undefined;
       // Known but without a group (`--radius`): only visible when the app overrides it.
-      const groep = gekoppeld?.groep ?? (eigen === undefined ? undefined : 'overig');
-      if (groep === undefined) continue;
-      const donker = semantisch ? waardeVan(semantic, decl.naam, DARK) : undefined;
-      groepen[groep]?.push({
-        token: decl.naam,
-        klassen: gekoppeld?.klassen ?? [],
-        licht: decl.waarde,
-        ...(donker === undefined ? {} : { donker: donker.waarde }),
-        ...(eigen === undefined ? {} : { app: eigen }),
-        bron: `${pad}:${String(decl.regel)}`,
+      const group = linked?.group ?? (own === undefined ? undefined : 'overig');
+      if (group === undefined) continue;
+      const dark = semantisch ? valueFor(semantic, decl.name, DARK) : undefined;
+      groups[group]?.push({
+        token: decl.name,
+        classes: linked?.classes ?? [],
+        light: decl.value,
+        ...(dark === undefined ? {} : { dark: dark.value }),
+        ...(own === undefined ? {} : { app: own }),
+        source: `${path}:${String(decl.line)}`,
       });
     }
   }
-  groepen['componenten'] = components
-    .filter((decl) => isRootBlok(decl.selector) && !decl.naam.startsWith('--layer-'))
+  groups['componenten'] = components
+    .filter((decl) => isRootBlock(decl.selector) && !decl.name.startsWith('--layer-'))
     .map((decl) => {
-      const eigen = appWaarde(app, decl.naam, paden.theme);
+      const own = appValue(app, decl.name, paths.theme);
       return {
-        token: decl.naam,
-        laag: 'component',
-        component: componentVan(decl.naam),
-        standaard: decl.waarde,
-        klassen: koppeling.get(decl.naam)?.klassen ?? [],
-        licht: decl.waarde,
-        ...(eigen === undefined ? {} : { app: eigen }),
-        bron: `${paden.components}:${String(decl.regel)}`,
+        token: decl.name,
+        layer: 'component',
+        component: componentOf(decl.name),
+        standard: decl.value,
+        classes: integration.get(decl.name)?.classes ?? [],
+        light: decl.value,
+        ...(own === undefined ? {} : { app: own }),
+        source: `${paths.components}:${String(decl.line)}`,
       };
     });
   // An override of a component token in theme.css is no typo.
-  const bekend = new Set([...semantic, ...components].map((decl) => decl.naam));
-  groepen['onbekend'] = app
-    .filter((decl) => !bekend.has(decl.naam))
+  const known = new Set([...semantic, ...components].map((decl) => decl.name));
+  groups['onbekend'] = app
+    .filter((decl) => !known.has(decl.name))
     .map((decl) => ({
-      token: decl.naam,
-      klassen: [],
-      licht: decl.waarde,
-      bron: `${paden.theme}:${String(decl.regel)}`,
+      token: decl.name,
+      classes: [],
+      light: decl.value,
+      source: `${paths.theme}:${String(decl.line)}`,
     }));
-  return groepen;
+  return groups;
 }
 
 /**
  * Text form: one line per token with labelled fields.
- * @param {Record<string, readonly TokenItem[]>} groepen
+ * @param {Record<string, readonly TokenItem[]>} groups
  */
-export function tokensTekst(groepen) {
+export function tokensText(groups) {
   return Object.fromEntries(
-    Object.entries(groepen).map(([groep, items]) => [
-      groep,
-      items.map(({ token, klassen, licht, donker, app, bron, laag, component }) =>
+    Object.entries(groups).map(([group, items]) => [
+      group,
+      items.map(({ token, classes, light, dark, app, source, layer, component }) =>
         [
           token,
-          ...(laag === undefined ? [] : [`laag ${laag}`]),
+          ...(layer === undefined ? [] : [`laag ${layer}`]),
           ...(component === undefined ? [] : [`component ${component}`]),
-          `klasse ${klassen.length === 0 ? '(none)' : klassen.join(', ')}`,
-          `standaard ${licht}`,
-          ...(donker === undefined ? [] : [`donker ${donker}`]),
+          `klasse ${classes.length === 0 ? '(none)' : classes.join(', ')}`,
+          `standaard ${light}`,
+          ...(dark === undefined ? [] : [`donker ${dark}`]),
           ...(app === undefined ? [] : [`app ${app}`]),
-          bron,
+          source,
         ].join(' · '),
       ),
     ]),
@@ -223,32 +223,55 @@ const STYLES = 'src/core/web/styles';
 const THEME = 'src/web/styles/theme.css';
 
 /** Tokens only from the CSS (spec semantische-tokens, 3c), read from the worktree (cwd = repo root). */
-export function leesTokens() {
-  const paden = { semantic: `${STYLES}/semantic.css`, components: `${STYLES}/components.css`, theme: THEME };
+export function readTokens() {
+  const paths = { semantic: `${STYLES}/semantic.css`, components: `${STYLES}/components.css`, theme: THEME };
   const css = {
-    semantic: readFileSync(paden.semantic, 'utf8'),
-    components: readFileSync(paden.components, 'utf8'),
+    semantic: readFileSync(paths.semantic, 'utf8'),
+    components: readFileSync(paths.components, 'utf8'),
     index: readFileSync(`${STYLES}/index.css`, 'utf8'),
     theme: existsSync(THEME) ? readFileSync(THEME, 'utf8') : null,
   };
-  return tokenOverzicht(css, paden);
+  return tokenOverview(css, paths);
 }
 
-/** The text form of one section: the lines per group. @param {Record<string, readonly string[]>} tekst */
-function tekstVorm(tekst) {
-  return Object.entries(tekst)
+/**
+ * The items as `--json` prints them, here and in `feiten.mjs tokens`. The fields keep their Dutch names until the last phase of the English conversion:
+ * the script is in every app, so code there may read them.
+ * @param {Record<string, readonly TokenItem[]>} groups
+ */
+export function jsonForm(groups) {
+  return Object.fromEntries(
+    Object.entries(groups).map(([group, items]) => [
+      group,
+      items.map(({ token, classes, light, dark, app, source, layer, component, standard }) => ({
+        token,
+        klassen: classes,
+        licht: light,
+        donker: dark,
+        app,
+        bron: source,
+        laag: layer,
+        component,
+        standaard: standard,
+      })),
+    ]),
+  );
+}
+
+/** The text form of one section: the lines per group. @param {Record<string, readonly string[]>} text */
+function textForm(text) {
+  return Object.entries(text)
     .map(
-      ([groep, regels]) =>
-        `${groep}:\n${regels.length === 0 ? '(none)' : regels.map((regel) => `- ${regel}`).join('\n')}`,
+      ([group, lines]) => `${group}:\n${lines.length === 0 ? '(none)' : lines.map((line) => `- ${line}`).join('\n')}`,
     )
     .join('\n');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const groepen = leesTokens();
+  const groups = readTokens();
   process.stdout.write(
     process.argv.includes('--json')
-      ? `${JSON.stringify({ tokens: groepen }, null, 2)}\n`
-      : `## tokens\n${tekstVorm(tokensTekst(groepen))}\n`,
+      ? `${JSON.stringify({ tokens: jsonForm(groups) }, null, 2)}\n`
+      : `## tokens\n${textForm(tokensText(groups))}\n`,
   );
 }

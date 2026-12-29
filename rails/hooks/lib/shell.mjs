@@ -9,28 +9,28 @@ import { DEEP, hereBody, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARA
 /** @typedef {import('./shell-exact.mjs').HereText} HereText */
 /** @typedef {import('./shell-exact.mjs').Token} Token */
 /**
- * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], ruim?: boolean,
- *   inputs?: string[], kopieen?: string[], scheiding?: string, here?: HereText[], group?: HereText[] }} Command
+ * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], clean?: boolean,
+ *   inputs?: string[], copies?: string[], separator?: string, here?: HereText[], group?: HereText[] }} Command
  * `here`: the here-strings and the bodies of the here-documents of the segment; `group`: those behind the groups around it.
  * `redirects`: output targets (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<bestand>`, `<>`, also with an fd number).
  * `inputs`: input targets (`<`, `<<<`, `<&`, and the delimiter of a heredoc after `<<`); spec rolhek-lezen/AC-12.
- * `kopieen`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
- * `scheiding`: the operator after the segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), empty at the end.
+ * `copies`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
+ * `separator`: the operator after the segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), empty at the end.
  * `raws`: per word of `words` (same index) the raw text as in the command, with quotes and escapes.
  * `expanded`: words in which the shell still expands (`$` or a backtick outside single quotes, also `$'…'`); so their
  * value here is not what the program gets.
  * `patterns`: per word of `words` (same index) the form in which glob, brace and tilde characters between quotes or
  * after a backslash are `QUOTED`; bash does not expand them there (spec rolhek-vooraf AC-2 (b)).
- * `ruim`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
- * then reads broadly (`globTekstRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
+ * `clean`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
+ * then reads broadly (`globTextRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
  */
 /**
- * A heredoc body: `start` to `end` (the closing line is outside it). `letterlijk`: bash runs nothing in it, because the
+ * A heredoc body: `start` to `end` (the closing line is outside it). `literal`: bash runs nothing in it, because the
  * delimiter is quoted, the body is closed and no `((` or `[[` stands before the operator (ADR 0086). `unsure`: why bash
  * can end the body elsewhere (`hiddenLines`).
- * @typedef {{ start: number, end: number, letterlijk: boolean, unsure?: string | undefined }} HeredocBody
+ * @typedef {{ start: number, end: number, literal: boolean, unsure?: string | undefined }} HeredocBody
  */
-/** @typedef {{ delimiter: string, strip: boolean, quoted: boolean, letterlijk: boolean, unsure?: string | undefined, token: Token }} Heredoc */
+/** @typedef {{ delimiter: string, strip: boolean, quoted: boolean, literal: boolean, unsure?: string | undefined, token: Token }} Heredoc */
 
 // Bash joins the lines before it reads `$(`, an operator or a here-document: a continuation there hides what follows.
 const SPLIT_OPERATOR = /[$<>]\\\n|<<-?[ \t]+\\\n|[&|;()](?:\\\n)+[&|;()<>]/;
@@ -56,40 +56,40 @@ export { DEEP, QUOTED, readExactly };
 // reader does not fully know makes the whole command uncertain: `#` (comment), `${`, `$'` (ANSI-C), `$(`, `((`
 // (arithmetic, review R4-1), backtick, `\` and a newline (heredoc, several lines). A wrong quote boundary would read
 // real unquoted text as quoted (reviews B1, R2-B1); then `patterns` neutralizes nothing, also not in a substitution
-// inside it (`onzeker` of the caller). A quote without a closing character need not be included: bash does not run
+// inside it (`uncertain` of the caller). A quote without a closing character need not be included: bash does not run
 // such a command.
-export const ONZEKERE_TEKST = /[#`\\\n]|\$[{'(]|\(\(/;
+export const UNCERTAIN_TEXT = /[#`\\\n]|\$[{'(]|\(\(/;
 // Review B3 (#622, owner decision 7 November 2026): the tokenizer removes escapes and quotes before the glob conversion;
-// with one of these characters in the command the class boundary in a word value is no longer certain (`Command.ruim`).
-const KLASSE_ONZEKER = /[\\'"]/;
+// with one of these characters in the command the class boundary in a word value is no longer certain (`Command.clean`).
+const CLASS_UNCERTAIN = /[\\'"]/;
 // A command substitution `$(`, not an arithmetic `$((`.
-const SUBSTITUTIE = /\$\((?!\()/;
+const SUBSTITUTION = /\$\((?!\()/;
 // Characters where the reading of spec rolhek-herstel and the old reading can differ (`parseCommands`).
-const VERSCHIL = /[#`]|\$[{[]|\(\(/;
+const DIFFERENCE = /[#`]|\$[{[]|\(\(/;
 
 /**
  * @param {string} script
- * @param {boolean} [onzeker] true: `patterns` equal to `words`, also when `script` itself has no `ONZEKERE_TEKST`
+ * @param {boolean} [uncertain] true: `patterns` equal to `words`, also when `script` itself has no `UNCERTAIN_TEXT`
  * @returns {Command[]}
  */
-export function parseCommands(script, onzeker = false) {
-  const segmenten = parseLezing(script, { onzeker, oud: false });
+export function parseCommands(script, uncertain = false) {
+  const segments = parseReading(script, { uncertain, old: false });
   // Spec gate-launchers/AC-29: the reading that follows nested quotes as bash does; equal to the first for most commands.
-  const exact = parseLezing(script, { onzeker, oud: false, tokens: readExactly(script).tokens });
+  const exact = parseReading(script, { uncertain, old: false, tokens: readExactly(script).tokens });
   // Spec rolhek-herstel/AC-4: where the readings can differ, the union of the segments (rather too many). The comment
   // boundary and the word groups of `${…}`, `$[…]`, backticks and `((…))` follow bash as well as possible; the old
   // reading (`#` only after whitespace, no word groups) is added, so that an error in those new states never shows less
   // than before (review B1, B2).
-  if (!VERSCHIL.test(script)) return uniekeLezingen([segmenten, exact]).flat();
-  const lezingen = [segmenten, exact, parseLezing(script, { onzeker: true, oud: true })];
+  if (!DIFFERENCE.test(script)) return uniqueReadings([segments, exact]).flat();
+  const readings = [segments, exact, parseReading(script, { uncertain: true, old: true })];
   // With `#` inside `$(…)` bash can close the substitution differently from `findParen` (a comment swallows the `)`),
   // and inside backticks bash runs the content as a command (differential against bash, AC-5): then also the reading
   // with the content as a subshell. `$((` is arithmetic: in it `#` is no comment.
-  if (script.includes('#') && (SUBSTITUTIE.test(script) || script.includes('`'))) {
-    const subshell = script.replace(new RegExp(SUBSTITUTIE.source, 'g'), ' (').replace(/`([^`]*)`?/g, ' ($1) ');
-    lezingen.push(parseLezing(subshell, { onzeker: true, oud: false }));
+  if (script.includes('#') && (SUBSTITUTION.test(script) || script.includes('`'))) {
+    const subshell = script.replace(new RegExp(SUBSTITUTION.source, 'g'), ' (').replace(/`([^`]*)`?/g, ' ($1) ');
+    readings.push(parseReading(subshell, { uncertain: true, old: false }));
   }
-  return uniekeLezingen(lezingen).flat();
+  return uniqueReadings(readings).flat();
 }
 
 /**
@@ -98,9 +98,9 @@ export function parseCommands(script, onzeker = false) {
  * @param {string} script
  * @returns {Token[]}
  */
-export function tokensBeide(script) {
+export function tokensBoth(script) {
   const tokens = [...tokenize(script), ...readExactly(script).tokens];
-  return VERSCHIL.test(script) ? [...tokens, ...tokenize(script, [], true)] : tokens;
+  return DIFFERENCE.test(script) ? [...tokens, ...tokenize(script, [], true)] : tokens;
 }
 
 /**
@@ -108,15 +108,15 @@ export function tokensBeide(script) {
  * @param {string} script
  * @returns {[HeredocBody[], HeredocBody[]]}
  */
-export function heredocsBeide(script) {
+export function heredocsBoth(script) {
   /** @type {HeredocBody[]} */
-  const nieuw = [];
-  tokenize(script, nieuw);
-  if (!VERSCHIL.test(script)) return [nieuw, nieuw];
+  const fresh = [];
+  tokenize(script, fresh);
+  if (!DIFFERENCE.test(script)) return [fresh, fresh];
   /** @type {HeredocBody[]} */
-  const oud = [];
-  tokenize(script, oud, true);
-  return [nieuw, oud];
+  const old = [];
+  tokenize(script, old, true);
+  return [fresh, old];
 }
 
 /**
@@ -124,16 +124,16 @@ export function heredocsBeide(script) {
  * every segment stays, also a repeated one (`cd .. && cd ..`): the working-directory state follows the segments in
  * order (PR review P1). Every reading ends with an empty separator, so the next starts in every directory the command
  * could have had up to then.
- * @param {Command[][]} lezingen
+ * @param {Command[][]} readings
  */
-function uniekeLezingen(lezingen) {
+function uniqueReadings(readings) {
   /** @param {Command} segment */
-  const sleutel = ({ words, redirects, inputs = [], kopieen = [], patterns = [], here = [], scheiding }) => [words, redirects, inputs, kopieen, patterns, here, scheiding];
-  const gezien = new Set();
-  return lezingen.filter((lezing) => {
-    const tekst = JSON.stringify(lezing.map(sleutel));
-    if (gezien.has(tekst)) return false;
-    gezien.add(tekst);
+  const key = ({ words, redirects, inputs = [], copies = [], patterns = [], here = [], separator }) => [words, redirects, inputs, copies, patterns, here, separator];
+  const seen = new Set();
+  return readings.filter((reading) => {
+    const text = JSON.stringify(reading.map(key));
+    if (seen.has(text)) return false;
+    seen.add(text);
     return true;
   });
 }
@@ -141,37 +141,37 @@ function uniekeLezingen(lezingen) {
 /**
  * One reading of `script` (see `parseCommands`).
  * @param {string} script
- * @param {{ onzeker: boolean, oud: boolean, tokens?: Token[] }} opties `oud`: the reader from before spec rolhek-herstel
+ * @param {{ uncertain: boolean, old: boolean, tokens?: Token[] }} options `old`: the reader from before spec rolhek-herstel
  *   (see `tokenize`); `tokens`: of another reader
  * @returns {Command[]}
  */
-function parseLezing(script, { onzeker, oud, tokens = tokenize(script, [], oud) }) {
-  const neutraal = onzeker || ONZEKERE_TEKST.test(script);
-  const ruim = onzeker || KLASSE_ONZEKER.test(script);
+function parseReading(script, { uncertain, old, tokens = tokenize(script, [], old) }) {
+  const neutral = uncertain || UNCERTAIN_TEXT.test(script);
+  const clean = uncertain || CLASS_UNCERTAIN.test(script);
   /** @type {Command[]} */
   const commands = [];
   /** @returns {Command} */
-  const leeg = () => ({ words: [],redirects: [], expanded: [], patterns: [], raws: [], ruim, inputs: [], kopieen: [], here: [], scheiding: '' });
+  const empty = () => ({ words: [],redirects: [], expanded: [], patterns: [], raws: [], clean, inputs: [], copies: [], here: [], separator: '' });
   /** @type {Command} */
-  let current = leeg();
+  let current = empty();
   /** @type {'redirect' | 'dup' | 'invoer' | null} */
   let expect = null;
   let operator = '';
   for (const token of tokens) {
     if (token.kind === 'op' && SEPARATORS.has(token.value)) {
-      if (heeftInhoud(current)) commands.push({ ...current, scheiding: token.value });
-      current = leeg();
+      if (hasContent(current)) commands.push({ ...current, separator: token.value });
+      current = empty();
       expect = null;
     } else if (token.kind === 'op') {
       operator = token.value;
-      expect = redirectSoort(operator);
+      expect = redirectKind(operator);
     } else {
-      voegWoordToe(current, { token, expect, neutraal, operator });
+      addWord(current, { token, expect, neutral, operator });
       expect = null;
     }
   }
-  if (heeftInhoud(current)) commands.push(current);
-  return metGroep(commands);
+  if (hasContent(current)) commands.push(current);
+  return withGroup(commands);
 }
 
 // A segment that starts with one of these ends a group; behind `)`, a separator, only redirects are left (no word).
@@ -182,7 +182,7 @@ const GROUP_END = new Set([undefined, '}', 'fi', 'done', 'esac']);
  * segment in front gets it (rather too many).
  * @param {Command[]} commands
  */
-function metGroep(commands) {
+function withGroup(commands) {
   /** @type {HereText[]} */
   let group = [];
   for (const command of commands.toReversed()) {
@@ -193,8 +193,8 @@ function metGroep(commands) {
 }
 
 /** @param {Command} command */
-function heeftInhoud({ words, redirects, inputs = [], kopieen = [] }) {
-  return words.length + redirects.length + inputs.length + kopieen.length > 0;
+function hasContent({ words, redirects, inputs = [], copies = [] }) {
+  return words.length + redirects.length + inputs.length + copies.length > 0;
 }
 
 /**
@@ -202,7 +202,7 @@ function heeftInhoud({ words, redirects, inputs = [], kopieen = [] }) {
  * (with a file name) a write target; `<`, `<<`, `<<<` and `<&` read (spec rolhek-lezen/AC-12 and AC-17).
  * @param {string} op @returns {'redirect' | 'dup' | 'invoer'}
  */
-function redirectSoort(op) {
+function redirectKind(op) {
   if (op === '>&') return 'dup';
   return op.startsWith('<') && op !== '<>' ? 'invoer' : 'redirect';
 }
@@ -211,7 +211,7 @@ function redirectSoort(op) {
  * The here-string, or the body that hangs on the delimiter of a here-document.
  * @param {Command} current @param {Token} token @param {string} operator
  */
-function voegHereToe(current, token, operator) {
+function addHere(current, token, operator) {
   if (operator === '<<<') current.here?.push({ text: token.value, sure: token.expands !== true });
   else if (token.body) current.here?.push(token.body);
 }
@@ -219,16 +219,16 @@ function voegHereToe(current, token, operator) {
 /**
  * Adds one word to the command: as a redirect, copy or input target after an operator, otherwise as a word.
  * @param {Command} current
- * @param {{ token: Token, expect: 'redirect' | 'dup' | 'invoer' | null, neutraal: boolean, operator: string }} woord
+ * @param {{ token: Token, expect: 'redirect' | 'dup' | 'invoer' | null, neutral: boolean, operator: string }} word
  */
-function voegWoordToe(current, { token, expect, neutraal, operator }) {
-  if (expect === 'invoer') voegHereToe(current, token, operator);
-  const soort = expect === 'dup' ? (/^(?:\d+|-)$/.test(token.value) ? 'kopie' : 'redirect') : expect;
-  const doelen = { redirect: current.redirects, kopie: current.kopieen, invoer: current.inputs };
-  if (soort !== null) doelen[soort]?.push(token.value);
+function addWord(current, { token, expect, neutral, operator }) {
+  if (expect === 'invoer') addHere(current, token, operator);
+  const kind = expect === 'dup' ? (/^(?:\d+|-)$/.test(token.value) ? 'kopie' : 'redirect') : expect;
+  const targets = { redirect: current.redirects, kopie: current.copies, invoer: current.inputs };
+  if (kind !== null) targets[kind]?.push(token.value);
   else {
     current.words.push(token.value);
-    current.patterns?.push(neutraal ? token.value : (token.pattern ?? token.value));
+    current.patterns?.push(neutral ? token.value : (token.pattern ?? token.value));
     current.raws?.push(token.raw ?? token.value);
   }
   if (token.expands === true) current.expanded?.push(token.value);
@@ -236,112 +236,112 @@ function voegWoordToe(current, { token, expect, neutraal, operator }) {
 
 // `$TMPDIR/`, `"$TMPDIR/` or `"$TMPDIR"/` at the start of a word (spec rolhek-vooraf AC-2 (d)), or a word that is
 // exactly `$TMPDIR`, `${TMPDIR}` or `"$TMPDIR"` (spec rolhek-vooraf AC-2 (a), owner decision 6 November 2026).
-const TMPDIR_VOORAAN = /(?<=^|[ \t\n;&|()<>])(?:"?\$TMPDIR"?\/|(?:\$TMPDIR|\$\{TMPDIR\}|"\$TMPDIR")(?=$|[ \t\n;&|()<>]))/g;
+const TMPDIR_FIRST = /(?<=^|[ \t\n;&|()<>])(?:"?\$TMPDIR"?\/|(?:\$TMPDIR|\$\{TMPDIR\}|"\$TMPDIR")(?=$|[ \t\n;&|()<>]))/g;
 
 /**
  * Whether `$TMPDIR` (bare or with `/…`) counts literally in this command: only when the command names `TMPDIR` nowhere
  * else (no `TMPDIR=…`, `export TMPDIR`, `${TMPDIR:-…}`, `$TMPDIRX`). Pass the whole command, also for a substitution.
  * Fail closed on a name that is `TMPDIR` only after removing quotes or escapes (`declare T\MPDIR=x`), and on every
- * builtin that takes a variable name (`NAAM_BUILTINS`, `printf -v`): it can set TMPDIR without naming it literally
+ * builtin that takes a variable name (`NAME_BUILTINS`, `printf -v`): it can set TMPDIR without naming it literally
  * (review B2).
  * @param {string} script
  */
-export function tmpdirLetterlijk(script) {
-  const genoemd = script.match(/TMPDIR/g)?.length ?? 0;
-  if (genoemd === 0 || genoemd !== (script.match(TMPDIR_VOORAAN)?.length ?? 0)) return false;
-  const woorden = tokensBeide(script).filter((token) => token.kind === 'word').map((token) => token.value);
-  if (woorden.some((woord) => woord.includes('TMPDIR') && !tmpdirWoord(woord))) return false;
-  return !parseCommands(script).some(({ words }) => zetVariabele(splitCommand(words).argv));
+export function tmpdirLiteral(script) {
+  const named = script.match(/TMPDIR/g)?.length ?? 0;
+  if (named === 0 || named !== (script.match(TMPDIR_FIRST)?.length ?? 0)) return false;
+  const words = tokensBoth(script).filter((token) => token.kind === 'word').map((token) => token.value);
+  if (words.some((word) => word.includes('TMPDIR') && !tmpdirWord(word))) return false;
+  return !parseCommands(script).some(({ words }) => setVariable(splitCommand(words).argv));
 }
 
 // Builtins that take a variable name as a word or run text as shell, and so can set or unset TMPDIR; `builtin` and
 // `source`/`.` because they can start such a builtin or a script.
-const NAAM_BUILTINS = new Set(['declare', 'typeset', 'local', 'export', 'readonly', 'read', 'unset', 'mapfile', 'readarray',
+const NAME_BUILTINS = new Set(['declare', 'typeset', 'local', 'export', 'readonly', 'read', 'unset', 'mapfile', 'readarray',
   'getopts', 'eval', 'builtin', 'source', '.']);
 
-/** Whether this command can set or unset a variable (`NAAM_BUILTINS`, `printf -v`). @param {readonly string[]} argv */
-export function zetVariabele(argv) {
-  const [woord = '', ...args] = argv;
-  return NAAM_BUILTINS.has(woord) || (woord === 'printf' && args.some((arg) => arg.startsWith('-v')));
+/** Whether this command can set or unset a variable (`NAME_BUILTINS`, `printf -v`). @param {readonly string[]} argv */
+export function setVariable(argv) {
+  const [word = '', ...args] = argv;
+  return NAME_BUILTINS.has(word) || (word === 'printf' && args.some((arg) => arg.startsWith('-v')));
 }
 
 /**
  * One character as a literal part of a regular class (without flag `u`): a word character stays, every other character
  * gets a backslash. So a `-`, `]`, `^` or `\` never becomes syntax of the class.
- * @param {string} teken
+ * @param {string} char
  */
-function klasseTeken(teken) {
-  return /\w/.test(teken) ? teken : `\\${teken}`;
+function classChar(char) {
+  return /\w/.test(char) ? char : `\\${char}`;
 }
 
 // POSIX classes as ASCII content of a regular class (already escaped). `upper` and `lower` are separate: the callers
 // use flag `i`, and `[[:upper:]]` does not match `l` in bash (spec rolhek-vooraf AC-3, #618).
 /** @type {Readonly<Record<string, string>>} */
-const POSIX_KLASSE = {
+const POSIX_CLASS = {
   alpha: 'A-Za-z', digit: '0-9', alnum: 'A-Za-z0-9', space: ' \\t\\n\\r\\f\\v', blank: ' \\t',
   punct: '!-\\/:-@\\[-`{-~', print: ' -~', graph: '!-~', cntrl: '\\x00-\\x1f\\x7f', xdigit: '0-9A-Fa-f', word: 'A-Za-z0-9_',
 };
 /** @type {Readonly<Record<string, string>>} */
-const POSIX_HOOFDLETTER = { upper: 'A-Z', lower: 'a-z' };
+const POSIX_UPPER_CASE = { upper: 'A-Z', lower: 'a-z' };
 
 /**
- * `vast`: content of a regular class, already escaped; `hoofd`: upper and lower (case-sensitive); `elk`: the class
+ * `fixed`: content of a regular class, already escaped; `main`: upper and lower (case-sensitive); `elk`: the class
  * matches any character; `escape`: the class contains a `\x`.
- * @typedef {{ vast: string, hoofd: string, elk: boolean, escape: boolean }} KlasseDelen
+ * @typedef {{ fixed: string, main: string, each: boolean, escape: boolean }} ClassParts
  */
 
 /**
  * One atom of the class content. `teken`: a literal character (plain, from `\x` or from `[.x.]`); only this atom can
  * bound a range. `gelijk`: the character from `[=x=]`; `posix`: the name from `[:naam:]`; `elk`: a multi-letter
- * `[.naam.]` or `[=naam=]`. `escape`: the atom came from `\x`.
- * @typedef {{ soort: 'teken' | 'gelijk' | 'posix' | 'elk', waarde: string, escape: boolean }} KlasseAtoom
+ * `[.name.]` or `[=naam=]`. `escape`: the atom came from `\x`.
+ * @typedef {{ kind: 'teken' | 'gelijk' | 'posix' | 'elk', value: string, escape: boolean }} ClassAtom
  */
 
 /**
- * The atom for a closed part `[:naam:]`, `[=x=]` or `[.x.]` (`soort` is `:`, `=` or `.`). A multi-letter name with `=`
+ * The atom for a closed part `[:naam:]`, `[=x=]` or `[.x.]` (`kind` is `:`, `=` or `.`). A multi-letter name with `=`
  * or `.` becomes `elk`: bash knows names such as `[.hyphen.]`, and more hits is a stricter safety net (spec
  * rolhek-vooraf AC-3, #622).
- * @param {string} soort @param {string} naam
- * @returns {KlasseAtoom}
+ * @param {string} kind @param {string} name
+ * @returns {ClassAtom}
  */
-function deelAtoom(soort, naam) {
-  if (soort === ':') return { soort: 'posix', waarde: naam, escape: false };
-  if (naam.length !== 1) return { soort: 'elk', waarde: '', escape: false };
-  return { soort: soort === '.' ? 'teken' : 'gelijk', waarde: naam, escape: false };
+function partAtom(kind, name) {
+  if (kind === ':') return { kind: 'posix', value: name, escape: false };
+  if (name.length !== 1) return { kind: 'elk', value: '', escape: false };
+  return { kind: kind === '.' ? 'teken' : 'gelijk', value: name, escape: false };
 }
 
 /**
- * Reads one atom from `positie`, as bash does in a class: `\x` is the character x (so a `\]` does not close the class).
+ * Reads one atom from `position`, as bash does in a class: `\x` is the character x (so a `\]` does not close the class).
  * A part `[:naam:]`, `[=x=]` or `[.x.]` only counts when it is closed, otherwise the `[` is a plain character; a `]`
  * inside such a part does not close the class.
- * @param {string} tekst @param {number} positie
- * @returns {{ atoom: KlasseAtoom, na: number }}
+ * @param {string} text @param {number} position
+ * @returns {{ atom: ClassAtom, after: number }}
  */
-function klasseAtoom(tekst, positie) {
-  const teken = tekst[positie] ?? '';
-  const volgende = tekst[positie + 1] ?? '';
-  if (teken === '\\' && volgende !== '') return { atoom: { soort: 'teken', waarde: volgende, escape: true }, na: positie + 2 };
-  const sluit = teken === '[' && /[:=.]/.test(volgende) ? tekst.indexOf(`${volgende}]`, positie + 2) : -1;
-  if (sluit === -1) return { atoom: { soort: 'teken', waarde: teken, escape: false }, na: positie + 1 };
-  return { atoom: deelAtoom(volgende, tekst.slice(positie + 2, sluit)), na: sluit + 2 };
+function classAtom(text, position) {
+  const char = text[position] ?? '';
+  const next = text[position + 1] ?? '';
+  if (char === '\\' && next !== '') return { atom: { kind: 'teken', value: next, escape: true }, after: position + 2 };
+  const close = char === '[' && /[:=.]/.test(next) ? text.indexOf(`${next}]`, position + 2) : -1;
+  if (close === -1) return { atom: { kind: 'teken', value: char, escape: false }, after: position + 1 };
+  return { atom: partAtom(next, text.slice(position + 2, close)), after: close + 2 };
 }
 
 /**
- * A single atom as content of the class; an atom from `\x` sets `escape` (see `klasseUit`). With an unknown POSIX name
+ * A single atom as content of the class; an atom from `\x` sets `escape` (see `classFrom`). With an unknown POSIX name
  * the whole class, also negated, matches any character (spec rolhek-vooraf AC-3, #618).
- * @param {KlasseAtoom} atoom @param {KlasseDelen} delen
+ * @param {ClassAtom} atom @param {ClassParts} parts
  */
-function voegAtoomToe(atoom, delen) {
-  delen.escape ||= atoom.escape;
-  if (atoom.soort === 'elk') delen.elk = true;
-  else if (atoom.soort !== 'posix') delen.vast += klasseTeken(atoom.waarde);
-  else if (Object.hasOwn(POSIX_HOOFDLETTER, atoom.waarde)) delen.hoofd += POSIX_HOOFDLETTER[atoom.waarde] ?? '';
-  else if (Object.hasOwn(POSIX_KLASSE, atoom.waarde)) delen.vast += POSIX_KLASSE[atoom.waarde] ?? '';
-  else delen.elk = true;
+function addAtom(atom, parts) {
+  parts.escape ||= atom.escape;
+  if (atom.kind === 'elk') parts.each = true;
+  else if (atom.kind !== 'posix') parts.fixed += classChar(atom.value);
+  else if (Object.hasOwn(POSIX_UPPER_CASE, atom.value)) parts.main += POSIX_UPPER_CASE[atom.value] ?? '';
+  else if (Object.hasOwn(POSIX_CLASS, atom.value)) parts.fixed += POSIX_CLASS[atom.value] ?? '';
+  else parts.each = true;
 }
 
 /**
- * Reads one atom or one range from `positie` and adds it; returns the position after it. A range only comes into being
+ * Reads one atom or one range from `position` and adds it; returns the position after it. A range only comes into being
  * at atom level: an atom `teken` (also `[.x.]` or `\x`), then a real `-` that does not stand right before `]`, then an
  * atom `teken` (or `elk`) as end. So a `[.-.]` is never the range `-`. Next to `[=x=]` or `[:naam:]` a `-` is literal
  * (`[a-[:digit:]]` is {a, -, 0-9}): bash reads the `[` there as end character and closes the class earlier, but that
@@ -349,52 +349,52 @@ function voegAtoomToe(atoom, delen) {
  * out: in bash it matches nothing, and a regular expression refuses it. So `[z-a]` is no internal error and `g[z-ah]`
  * still matches gh through `h` (spec rolhek-vooraf AC-3 and AC-2 (c), #622). Every character is escaped, so that pieces
  * glued together never form a new range.
- * @param {string} tekst @param {number} positie @param {KlasseDelen} delen
+ * @param {string} text @param {number} position @param {ClassParts} parts
  */
-function klasseStuk(tekst, positie, delen) {
-  const begin = klasseAtoom(tekst, positie);
-  const streep = begin.na;
-  const bereik = begin.atoom.soort === 'teken' && tekst[streep] === '-' && (tekst[streep + 1] ?? ']') !== ']';
-  const eind = bereik ? klasseAtoom(tekst, streep + 1) : null;
-  if (eind === null || eind.atoom.soort === 'gelijk' || eind.atoom.soort === 'posix') {
-    voegAtoomToe(begin.atoom, delen);
-    return begin.na;
+function classPiece(text, position, parts) {
+  const begin = classAtom(text, position);
+  const dash = begin.after;
+  const range = begin.atom.kind === 'teken' && text[dash] === '-' && (text[dash + 1] ?? ']') !== ']';
+  const end = range ? classAtom(text, dash + 1) : null;
+  if (end === null || end.atom.kind === 'gelijk' || end.atom.kind === 'posix') {
+    addAtom(begin.atom, parts);
+    return begin.after;
   }
-  const van = begin.atoom;
-  const tot = eind.atoom;
-  delen.escape ||= van.escape || tot.escape;
-  if (tot.soort === 'elk') delen.elk = true;
-  else if (van.waarde <= tot.waarde) delen.vast += `${klasseTeken(van.waarde)}-${klasseTeken(tot.waarde)}`;
-  return eind.na;
+  const from = begin.atom;
+  const until = end.atom;
+  parts.escape ||= from.escape || until.escape;
+  if (until.kind === 'elk') parts.each = true;
+  else if (from.value <= until.value) parts.fixed += `${classChar(from.value)}-${classChar(until.value)}`;
+  return end.after;
 }
 
 /**
  * The regular expression for the parts of a class. An empty class matches nothing; an empty negation any character,
- * like `[!z-a]` in bash (a reversed range matches nothing). A negation and `hoofd` stand in `(?-i:…)`: bash counts case
+ * like `[!z-a]` in bash (a reversed range matches nothing). A negation and `main` stand in `(?-i:…)`: bash counts case
  * there (`[!L]` matches `l`, `[[:upper:]]` does not), and flag `i` may not change that. A positive plain class stays
  * under `i`: it then matches more, a stricter safety net. With a `\x` a positive class also takes in `\` itself: whether
  * the tokenizer leaves a raw `\` is not certain, and this way the class matches x and `\` (stricter is allowed, narrower
  * not). A negation does not exclude `\` extra: that would make it narrower than bash.
- * @param {KlasseDelen} delen @param {boolean} negatie
+ * @param {ClassParts} parts @param {boolean} negation
  */
-function klasseUit(delen, negatie) {
-  const gewoon = delen.vast;
-  if (delen.elk) return '[\\s\\S]';
-  if (negatie) return gewoon + delen.hoofd === '' ? '[\\s\\S]' : `(?-i:[^${gewoon}${delen.hoofd}])`;
-  const positief = delen.escape ? gewoon + klasseTeken('\\') : gewoon;
-  const hoofd = delen.hoofd === '' ? '' : `(?-i:[${delen.hoofd}])`;
-  const delenUit = [positief === '' ? '' : `[${positief}]`, hoofd].filter((deel) => deel !== '');
-  if (delenUit.length === 0) return '(?!)';
-  return delenUit.length === 1 ? (delenUit[0] ?? '') : `(?:${delenUit.join('|')})`;
+function classFrom(parts, negation) {
+  const plain = parts.fixed;
+  if (parts.each) return '[\\s\\S]';
+  if (negation) return plain + parts.main === '' ? '[\\s\\S]' : `(?-i:[^${plain}${parts.main}])`;
+  const positive = parts.escape ? plain + classChar('\\') : plain;
+  const main = parts.main === '' ? '' : `(?-i:[${parts.main}])`;
+  const partsFrom = [positive === '' ? '' : `[${positive}]`, main].filter((part) => part !== '');
+  if (partsFrom.length === 0) return '(?!)';
+  return partsFrom.length === 1 ? (partsFrom[0] ?? '') : `(?:${partsFrom.join('|')})`;
 }
 
 /**
- * `klasseUit`, checked: when the result is unexpectedly no valid regular expression, the class matches any character.
+ * `classFrom`, checked: when the result is unexpectedly no valid regular expression, the class matches any character.
  * Failing closed here means more hits, so that a strange class becomes no internal error or bypass (#622).
- * @param {KlasseDelen} delen @param {boolean} negatie
+ * @param {ClassParts} parts @param {boolean} negation
  */
-function geldigeKlasse(delen, negatie) {
-  const regex = klasseUit(delen, negatie);
+function validClass(parts, negation) {
+  const regex = classFrom(parts, negation);
   try {
     new RegExp(regex, 'i');
     return regex;
@@ -406,139 +406,139 @@ function geldigeKlasse(delen, negatie) {
 /**
  * A bash glob class from the `[` at `index` as a regular expression (without flag `u`, fit for flag `i`), or null when
  * there is no closing `]`: then the `[` is literal (`g[!]`, `[^]h`). After `[` a `!` or `^` (negation) may stand; a `]`
- * right after it belongs to the class. The content is read as atoms (`klasseStuk`): literal characters, `\x`,
+ * right after it belongs to the class. The content is read as atoms (`classPiece`): literal characters, `\x`,
  * `[:naam:]`, `[=x=]` and `[.x.]` (spec rolhek-vooraf AC-3 and AC-2 (c), lessons #618 and #622). Used by
- * `globTekstRegex`, and through that function by `globForGh` (rolhek.mjs) and `stukRegex` (zelfladend.mjs).
- * @param {string} tekst @param {number} index
- * @returns {{ regex: string, eind: number } | null} `eind`: the index of the closing `]`
+ * `globTextRegex`, and through that function by `globForGh` (rolhek.mjs) and `pieceRegex` (zelfladend.mjs).
+ * @param {string} text @param {number} index
+ * @returns {{ regex: string, end: number } | null} `end`: the index of the closing `]`
  */
-export function globKlasseRegex(tekst, index) {
-  const negatie = /[!^]/.test(tekst[index + 1] ?? '');
-  const begin = index + (negatie ? 2 : 1);
-  let positie = begin;
-  /** @type {KlasseDelen} */
-  const delen = { vast: '', hoofd: '', elk: false, escape: false };
+export function globClassRegex(text, index) {
+  const negation = /[!^]/.test(text[index + 1] ?? '');
+  const begin = index + (negation ? 2 : 1);
+  let position = begin;
+  /** @type {ClassParts} */
+  const parts = { fixed: '', main: '', each: false, escape: false };
   // The first atom always belongs to the class, also a `]`; after that a `]` outside an atom closes the class.
-  let eerste = true;
-  while (positie < tekst.length && (eerste || tekst[positie] !== ']')) {
-    positie = klasseStuk(tekst, positie, delen);
-    eerste = false;
+  let first = true;
+  while (position < text.length && (first || text[position] !== ']')) {
+    position = classPiece(text, position, parts);
+    first = false;
   }
-  if (positie >= tekst.length) return null;
-  return { regex: geldigeKlasse(delen, negatie), eind: positie };
+  if (position >= text.length) return null;
+  return { regex: validClass(parts, negation), end: position };
 }
 
 /**
- * @typedef {{ teken: (teken: string) => string, elk: string, alles: string, ruim: boolean }} GlobOpties
- * `teken`: a character outside a class as regex (`*`, `?`, literal); `elk`: one arbitrary character; `alles`: the whole
- * text when it has too many readings; `ruim`: see `globTekstRegex`.
- * @typedef {GlobOpties & { memo: Map<number, string>, glob: boolean }} GlobStand
+ * @typedef {{ char: (char: string) => string, each: string, wildcard: string, clean: boolean }} GlobOptions
+ * `teken`: a character outside a class as regex (`*`, `?`, literal); `elk`: one arbitrary character; `wildcard`: the whole
+ * text when it has too many readings; `clean`: see `globTextRegex`.
+ * @typedef {GlobOptions & { memo: Map<number, string>, glob: boolean }} GlobStand
  */
 
-// Upper bound for the number of extra readings of a text: per `[` that is read broadly (`ruimeKlasse`) the number of
+// Upper bound for the number of extra readings of a text: per `[` that is read broadly (`broadClass`) the number of
 // later `]`; above it the whole text matches everything (closed). Every continuation is in the memo once per start
 // index, so the regex grows at most by this number times the text length and so stays bounded in practice (review N1).
-const RUIM_MAX = 16;
+const CLEAN_MAX = 16;
 
 /**
- * A glob text (a word value without quotes and escapes) as a regular expression, with classes per `globKlasseRegex`.
- * `ruim` (review B3, #622, spec rolhek-vooraf AC-3 and AC-2 (c), owner decision 7 November 2026): the command had a
+ * A glob text (a word value without quotes and escapes) as a regular expression, with classes per `globClassRegex`.
+ * `clean` (review B3, #622, spec rolhek-vooraf AC-3 and AC-2 (c), owner decision 7 November 2026): the command had a
  * `\`, `'` or `"`, which the tokenizer already removed; which `[` opens a class and which `]` closes it can then no
  * longer be seen (`.g[\!i]t`, `.gi[a\]t]`, `.gi[t']']`). Then every `[` with a `]` after it counts in three ways
- * (`ruimeKlasse`): literally, as a bash class and as one arbitrary character up to every later `]`. So the regex is
+ * (`broadClass`): literally, as a bash class and as one arbitrary character up to every later `]`. So the regex is
  * never narrower than bash; without `[` nothing changes. When the text contains `[=`, `[:` or `[.` anywhere, it also
- * reads that way without `ruim`, per whole text: bash 5.2 and 5.3 read a class with a named part differently, a
+ * reads that way without `clean`, per whole text: bash 5.2 and 5.3 read a class with a named part differently, a
  * malformed part can swallow the closing `]` (`.gi[t[=][x=]`), and the reader does not rebuild a bash version (owner
  * decision 7 November 2026, #622).
  * `glob`: the text contains a `*`, `?` or class.
- * @param {string} tekst @param {GlobOpties} opties
+ * @param {string} text @param {GlobOptions} options
  * @returns {{ regex: string, glob: boolean }}
  */
-export function globTekstRegex(tekst, opties) {
-  const ruim = opties.ruim || /\[[=:.]/.test(tekst);
-  if (ruimeLezingen(tekst, ruim) > RUIM_MAX) return { regex: opties.alles, glob: true };
+export function globTextRegex(text, options) {
+  const clean = options.clean || /\[[=:.]/.test(text);
+  if (broadReadings(text, clean) > CLEAN_MAX) return { regex: options.wildcard, glob: true };
   /** @type {GlobStand} */
-  const stand = { ...opties, ruim, memo: new Map(), glob: false };
-  const regex = regexVanaf(tekst, 0, stand);
+  const stand = { ...options, clean, memo: new Map(), glob: false };
+  const regex = regexStarting(text, 0, stand);
   return { regex, glob: stand.glob };
 }
 
 /**
- * The number of extra readings for `RUIM_MAX`: with `ruim` per `[` the number of later `]`, otherwise zero. A `[`
+ * The number of extra readings for `CLEAN_MAX`: with `clean` per `[` the number of later `]`, otherwise zero. A `[`
  * inside a class counts too; at most that counts too many (closed).
- * @param {string} tekst @param {boolean} ruim
+ * @param {string} text @param {boolean} clean
  */
-function ruimeLezingen(tekst, ruim) {
-  let aantal = 0;
-  if (!ruim) return aantal;
-  for (let index = tekst.indexOf('['); index !== -1; index = tekst.indexOf('[', index + 1))
-    aantal += tekst.slice(index + 1).split(']').length - 1;
-  return aantal;
+function broadReadings(text, clean) {
+  let count = 0;
+  if (!clean) return count;
+  for (let index = text.indexOf('['); index !== -1; index = text.indexOf('[', index + 1))
+    count += text.slice(index + 1).split(']').length - 1;
+  return count;
 }
 
 /**
  * The regex of the text from the start index on, once per start index in the memo.
- * @param {string} tekst @param {number} start @param {GlobStand} stand
+ * @param {string} text @param {number} start @param {GlobStand} stand
  */
-function regexVanaf(tekst, start, stand) {
-  const bekend = stand.memo.get(start);
-  if (bekend !== undefined) return bekend;
-  let uit = '';
+function regexStarting(text, start, stand) {
+  const known = stand.memo.get(start);
+  if (known !== undefined) return known;
+  let out = '';
   let index = start;
-  while (index < tekst.length) {
-    const teken = tekst[index] ?? '';
-    if (teken === '[' && stand.ruim && tekst.includes(']', index + 1)) {
-      uit += ruimeKlasse(tekst, index, stand);
+  while (index < text.length) {
+    const char = text[index] ?? '';
+    if (char === '[' && stand.clean && text.includes(']', index + 1)) {
+      out += broadClass(text, index, stand);
       break;
     }
-    const klasse = teken === '[' ? globKlasseRegex(tekst, index) : null;
-    stand.glob ||= klasse !== null || teken === '*' || teken === '?';
-    uit += klasse === null ? stand.teken(teken) : klasse.regex;
-    index = klasse === null ? index + 1 : klasse.eind + 1;
+    const className = char === '[' ? globClassRegex(text, index) : null;
+    stand.glob ||= className !== null || char === '*' || char === '?';
+    out += className === null ? stand.char(char) : className.regex;
+    index = className === null ? index + 1 : className.end + 1;
   }
-  stand.memo.set(start, uit);
-  return uit;
+  stand.memo.set(start, out);
+  return out;
 }
 
 /**
- * The readings of a `[` that is read broadly (`globTekstRegex`): literally, as a bash class and as one arbitrary
+ * The readings of a `[` that is read broadly (`globTextRegex`): literally, as a bash class and as one arbitrary
  * character up to every `]` after it.
- * @param {string} tekst @param {number} index @param {GlobStand} stand
+ * @param {string} text @param {number} index @param {GlobStand} stand
  */
-function ruimeKlasse(tekst, index, stand) {
+function broadClass(text, index, stand) {
   stand.glob = true;
-  const lezingen = [stand.teken('[') + regexVanaf(tekst, index + 1, stand)];
-  const klasse = globKlasseRegex(tekst, index);
-  if (klasse !== null) lezingen.push(klasse.regex + regexVanaf(tekst, klasse.eind + 1, stand));
-  for (let sluit = tekst.indexOf(']', index + 1); sluit !== -1; sluit = tekst.indexOf(']', sluit + 1))
-    lezingen.push(stand.elk + regexVanaf(tekst, sluit + 1, stand));
-  return `(?:${lezingen.join('|')})`;
+  const readings = [stand.char('[') + regexStarting(text, index + 1, stand)];
+  const className = globClassRegex(text, index);
+  if (className !== null) readings.push(className.regex + regexStarting(text, className.end + 1, stand));
+  for (let close = text.indexOf(']', index + 1); close !== -1; close = text.indexOf(']', close + 1))
+    readings.push(stand.each + regexStarting(text, close + 1, stand));
+  return `(?:${readings.join('|')})`;
 }
 
 /**
  * A word (value from `Command.words`) that is `$TMPDIR` or `${TMPDIR}`, or starts with `$TMPDIR/` and expands nothing
- * after that. Counts only together with `tmpdirLetterlijk`.
+ * after that. Counts only together with `tmpdirLiteral`.
  * @param {string} word
  */
-export function tmpdirWoord(word) {
+export function tmpdirWord(word) {
   return /^(?:\$TMPDIR|\$\{TMPDIR\})$|^\$TMPDIR\/[^$`]*$/.test(word);
 }
 
 /**
  * @param {string} script
  * @param {HeredocBody[]} [bodies] receives the body ranges of the heredocs the reader skips (ADR 0086)
- * @param {boolean} [oud] the reader from before spec rolhek-herstel: `#` only after whitespace, no word groups for
+ * @param {boolean} [old] the reader from before spec rolhek-herstel: `#` only after whitespace, no word groups for
  *   `${…}`, `$[…]` and backticks; `parseCommands` takes it into the union (review B1, B2)
  * @returns {Token[]}
  */
-export function tokenize(script, bodies = [], oud = false) {
+export function tokenize(script, bodies = [], old = false) {
   /** @type {Token[]} */
   const tokens = [];
   /** @type {Heredoc[]} */
   const heredocs = [];
   let index = 0;
   // Inside an arithmetic command `(( … ))` `#` is no comment (spec rolhek-herstel/AC-4).
-  let reken = false;
+  let compute = false;
   while (index < script.length) {
     const char = script[index] ?? '';
     if (char === ' ' || char === '\t') {
@@ -546,11 +546,11 @@ export function tokenize(script, bodies = [], oud = false) {
     } else if (char === '\\' && script[index + 1] === '\n') {
       // A continuation between words is no (empty) word; so `argv[0]` stays the real command word (review R4-2).
       index += 2;
-    } else if (commentaarBegint(script, index, { oud, reken })) {
+    } else if (commentStarts(script, index, { old, compute })) {
       while (index < script.length && script[index] !== '\n') index += 1;
     } else {
-      reken = rekenNa(script, index, { oud, reken });
-      index = nextToken(script, index, { tokens, heredocs, bodies, oud });
+      compute = computeAfter(script, index, { old, compute });
+      index = nextToken(script, index, { tokens, heredocs, bodies, old });
     }
   }
   return tokens;
@@ -561,27 +561,27 @@ export function tokenize(script, bodies = [], oud = false) {
  * whitespace or an operator; `a#b` is read by `readWord` as a whole), and is then for bash a comment up to the line
  * end, also right after `;`, `&&`, `(` or a redirect (lesson #617, spec rolhek-herstel/AC-4), except inside
  * `(( … ))`. Old reading: only after whitespace.
- * @param {string} script @param {number} index @param {{ oud: boolean, reken: boolean }} toestand
+ * @param {string} script @param {number} index @param {{ old: boolean, compute: boolean }} condition
  */
-function commentaarBegint(script, index, { oud, reken }) {
+function commentStarts(script, index, { old, compute }) {
   if (script[index] !== '#') return false;
-  return oud ? index === 0 || /[ \t\n]/.test(script[index - 1] ?? '') : !reken;
+  return old ? index === 0 || /[ \t\n]/.test(script[index - 1] ?? '') : !compute;
 }
 
 /**
  * Whether the reader after the token at `index` stands inside an arithmetic command `(( … ))` (only the new reading).
- * @param {string} script @param {number} index @param {{ oud: boolean, reken: boolean }} toestand
+ * @param {string} script @param {number} index @param {{ old: boolean, compute: boolean }} condition
  */
-function rekenNa(script, index, { oud, reken }) {
-  if (!oud && script.startsWith('((', index)) return true;
-  return reken && !script.startsWith('))', index);
+function computeAfter(script, index, { old, compute }) {
+  if (!old && script.startsWith('((', index)) return true;
+  return compute && !script.startsWith('))', index);
 }
 
 // A quoted delimiter: quotes or backslash, and no `$` or backtick. `$'…'` fails closed: the reader decodes no ANSI-C
 // escapes (it reads `$'E'` as `$E`), bash does.
-const DELIMITER_AANGEHAALD = /^[^$`\n]*['"\\][^$`\n]*$/;
+const DELIMITER_QUOTED = /^[^$`\n]*['"\\][^$`\n]*$/;
 // Arithmetic brackets and `[[`: a `<<` in them is a shift or a pattern, no heredoc (ADR 0086).
-const REKEN_CONTEXT = /\(\(|\[\[|\$\[/;
+const COMPUTE_CONTEXT = /\(\(|\[\[|\$\[/;
 
 // A bracket in quotes is text for bash; counted with and without them, so that a misread quote hides no `((`.
 const QUOTED_TEXT = /\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"/g;
@@ -600,13 +600,13 @@ function insideArithmetic(before) {
  * Reads the token at `index`, adds it and returns the position after it. After a line end it skips open heredocs.
  * @param {string} script
  * @param {number} index
- * @param {{ tokens: Token[], heredocs: Heredoc[], bodies: HeredocBody[], oud: boolean }} state
+ * @param {{ tokens: Token[], heredocs: Heredoc[], bodies: HeredocBody[], old: boolean }} state
  */
-function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
+function nextToken(script, index, { tokens, heredocs, bodies, old }) {
   const descriptor = /^\d+(?=[<>])/.exec(script.slice(index))?.[0] ?? '';
   const op = OPERATORS.find((candidate) => script.startsWith(candidate, index + descriptor.length));
   if (op === undefined) {
-    const word = readWord(script, index, oud);
+    const word = readWord(script, index, old);
     const previous = tokens.at(-1);
     const raw = script.slice(index, word.end);
     /** @type {Token} */
@@ -616,7 +616,7 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
         delimiter: word.value,
         strip: previous.value === '<<-',
         quoted: /['"\\]/.test(raw),
-        letterlijk: DELIMITER_AANGEHAALD.test(raw) && !REKEN_CONTEXT.test(script.slice(0, index)),
+        literal: DELIMITER_QUOTED.test(raw) && !COMPUTE_CONTEXT.test(script.slice(0, index)),
         unsure: insideArithmetic(script.slice(0, index)) || insideArithmetic(script.slice(0, index).replace(QUOTED_TEXT, '')) ? '`<<` inside `((`' : PLAIN_DELIMITER.test(raw) ? undefined : 'a here-document delimiter that is no plain name',
         token,
       });
@@ -637,28 +637,28 @@ function nextToken(script, index, { tokens, heredocs, bodies, oud }) {
  */
 function skipHeredocBodies(script, from, { heredocs, bodies }) {
   let index = from;
-  for (const { delimiter, strip, quoted, letterlijk, unsure, token } of heredocs) {
+  for (const { delimiter, strip, quoted, literal, unsure, token } of heredocs) {
     const start = index;
-    let bodyEinde = script.length;
-    let gesloten = false;
+    let bodyEnd = script.length;
+    let closed = false;
     while (index < script.length) {
-      const lijnStart = index;
+      const lineStart = index;
       const end = script.indexOf('\n', index);
       const line = script.slice(index, end === -1 ? script.length : end);
       index = end === -1 ? script.length : end + 1;
       if ((strip ? line.replace(/^\t+/, '') : line) === delimiter) {
-        bodyEinde = lijnStart;
-        gesloten = true;
+        bodyEnd = lineStart;
+        closed = true;
         break;
       }
     }
-    token.body = hereBody(script.slice(start, bodyEinde), { strip, quoted });
+    token.body = hereBody(script.slice(start, bodyEnd), { strip, quoted });
     // Without quotes bash joins the lines first, so a delimiter after a `\` does not end the body.
-    const joined = !quoted && script.slice(start, bodyEinde).includes('\\\n');
+    const joined = !quoted && script.slice(start, bodyEnd).includes('\\\n');
     bodies.push({
       start,
-      end: bodyEinde,
-      letterlijk: letterlijk && gesloten,
+      end: bodyEnd,
+      literal: literal && closed,
       unsure: unsure ?? (joined ? 'a line continuation in a here-document without quotes around its delimiter' : undefined),
     });
   }
@@ -667,12 +667,12 @@ function skipHeredocBodies(script, from, { heredocs, bodies }) {
 
 /**
  * Reads one word; removes quotes and escapes. `$(…)` stays literal in the word. `pattern`: the value with quoted glob,
- * brace and tilde characters as `QUOTED`; `parseCommands` uses that form only without `ONZEKERE_TEKST`.
+ * brace and tilde characters as `QUOTED`; `parseCommands` uses that form only without `UNCERTAIN_TEXT`.
  * @param {string} script
  * @param {number} start
- * @param {boolean} oud see `tokenize`
+ * @param {boolean} old see `tokenize`
  */
-function readWord(script, start, oud) {
+function readWord(script, start, old) {
   let value = '';
   let pattern = '';
   let expands = false;
@@ -681,7 +681,7 @@ function readWord(script, start, oud) {
     const char = script[index] ?? '';
     // Bash splits words only on space, tab, newline and metacharacters; other whitespace (`\r`, `\v`, U+00A0, U+2028) belongs to the word (#604).
     if (/[ \t\n;&|<>()]/.test(char)) break;
-    const part = wordPart(script, index, { char, oud });
+    const part = wordPart(script, index, { char, old });
     // Outside single quotes the shell expands `$` and backticks; inside double quotes too, unless escaped.
     if (char === '$' || char === '`' || (char === '"' && /[$`]/.test(script.slice(index + 1, part.end - 1).replace(/\\./g, ''))))
       expands = true;
@@ -695,10 +695,10 @@ function readWord(script, start, oud) {
 /**
  * @param {string} script
  * @param {number} index
- * @param {{ char: string, oud: boolean }} teken the character at `index`; `oud`: see `tokenize`
+ * @param {{ char: string, old: boolean }} char the character at `index`; `old`: see `tokenize`
  * @returns {{ text: string, end: number }}
  */
-function wordPart(script, index, { char, oud }) {
+function wordPart(script, index, { char, old }) {
   // `\` + line end is a continuation: bash removes both and joins the lines (`g\⏎[h]` is `g[h]`).
   if (char === '\\' && script[index + 1] === '\n') return { text: '', end: index + 2 };
   if (char === '\\') return { text: script[index + 1] ?? '', end: index + 2 };
@@ -713,10 +713,10 @@ function wordPart(script, index, { char, oud }) {
   }
   // `${…}`, `$[…]` and backticks belong to the word with their content: bash does not break on whitespace or a
   // metacharacter inside them, and `#` in them is no comment (lesson #617, spec rolhek-herstel/AC-4).
-  if (oud) return { text: char, end: index + 1 };
-  const paar = char === '$' ? { '{': '}', '[': ']' }[script[index + 1] ?? ''] : undefined;
-  if (paar !== undefined) {
-    const close = findPaar(script, index + 2, paar);
+  if (old) return { text: char, end: index + 1 };
+  const pair = char === '$' ? { '{': '}', '[': ']' }[script[index + 1] ?? ''] : undefined;
+  if (pair !== undefined) {
+    const close = findPair(script, index + 2, pair);
     return { text: script.slice(index, close + 1), end: close + 1 };
   }
   if (char === '`') {
@@ -728,9 +728,9 @@ function wordPart(script, index, { char, oud }) {
 
 /**
  * The closer of `${` or `$[` (the opener stands right before `from`), with nesting of the same opener.
- * @param {string} script @param {number} from @param {string} sluit
+ * @param {string} script @param {number} from @param {string} close
  */
-function findPaar(script, from, sluit) {
+function findPair(script, from, close) {
   const open = script[from - 1];
   let depth = 1;
   for (let index = from; index < script.length; index += 1) {
@@ -740,7 +740,7 @@ function findPaar(script, from, sluit) {
     else if (char === "'" || char === '"' || char === '`') index = findClose(script, index + 1, char);
     else if (char === '$' && script[index + 1] === '(') index = findParen(script, index + 2);
     else if (char === open) depth += 1;
-    else if (char === sluit && (depth -= 1) === 0) return index;
+    else if (char === close && (depth -= 1) === 0) return index;
   }
   return script.length;
 }
@@ -790,7 +790,7 @@ export function programName(word) {
  * `parseCommands` already splits on the brackets, so that `{ b` is a segment of its own. A function body counts as if
  * it runs (R-ROLE-11).
  */
-const SLEUTELWOORDEN = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until']);
+const KEYWORDS = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until']);
 
 /**
  * The options of one launcher, each list separated by spaces. `values` and `dirs` take a value (`dirs`: the directory
@@ -981,7 +981,7 @@ export function splitCommand(words, from = null) {
     const word = words[index] ?? '';
     // `function NAAM`: the name drops out too; the body (`{ b`) follows in the same segment.
     if (launcher !== '' && word.startsWith('-')) found.unknown = { launcher, option: word };
-    else if (SLEUTELWOORDEN.has(word)) index += 1;
+    else if (KEYWORDS.has(word)) index += 1;
     else if (word === 'function') index += 2;
     else if (ASSIGNMENT.test(word) || namesVariable(launcher, word)) {
       found.assignments.push(word);
@@ -1013,11 +1013,11 @@ export function writeTargets(command, from = null) {
   const [word = '', ...args] = argv;
   const targets = fileTargets(programName(word), args);
   // The command's own targets count from the directory the launcher sets; the shell opens redirects before it.
-  const vanaf = (/** @type {string[]} */ paden) => paden.map((pad) => joinDir(chdir, pad));
+  const fromDir = (/** @type {string[]} */ paden) => paden.map((path) => joinDir(chdir, path));
   return {
-    writes: [...command.redirects, ...locks, ...vanaf(targets.writes)],
-    deletes: vanaf(targets.deletes),
-    trees: vanaf(targets.trees ?? []),
+    writes: [...command.redirects, ...locks, ...fromDir(targets.writes)],
+    deletes: fromDir(targets.deletes),
+    trees: fromDir(targets.trees ?? []),
     ...(targets.indexOnly === true ? { indexOnly: true } : {}),
   };
 }
@@ -1131,8 +1131,8 @@ function awkTargets(args) {
     if (AWK_VALUE_OPTIONS.has(arg) || ['-f', '-E', '--file', '-e', '--source'].includes(arg)) index += 1;
     else if (!arg.startsWith('-') || arg === '-') operands.push(arg);
   }
-  const positioneel = !programFile && sources.length === 0;
-  const [program = '', ...files] = positioneel ? operands : ['', ...operands];
+  const positional = !programFile && sources.length === 0;
+  const [program = '', ...files] = positional ? operands : ['', ...operands];
   const redirects = [program, ...sources].flatMap((text) => [...text.matchAll(/>>?\s*(?:\(\s*)?"([^"]+)"/g)].map((match) => match[1] ?? ''));
   return [...redirects, ...(inplace ? files : [])];
 }
@@ -1247,10 +1247,10 @@ function gitTargets(args) {
       // `--staged`/`-S` without `--worktree`/`-W` touches only the index, not the worktree. A short cluster counts up to
       // the `s` (it takes a ref as value: `-sStable`); long options also as abbreviation (`--stag`, `--work`). Doubt =
       // worktree. After `--` only paths follow, also when they start with `-`.
-      const opties = rest.includes('--') ? rest.slice(0, rest.indexOf('--')) : rest;
-      const alleenIndex = opties.some((arg) => longOption(arg, '--staged', 4) || /^-[a-rt-zA-Z]*S/.test(arg)) &&
-        !opties.some((arg) => longOption(arg, '--worktree', 3) || /^-[a-rt-zA-Z]*W/.test(arg));
-      return { writes, deletes: [], trees: alleenIndex ? [] : writes, ...(alleenIndex ? { indexOnly: true } : {}) };
+      const options = rest.includes('--') ? rest.slice(0, rest.indexOf('--')) : rest;
+      const onlyIndex = options.some((arg) => longOption(arg, '--staged', 4) || /^-[a-rt-zA-Z]*S/.test(arg)) &&
+        !options.some((arg) => longOption(arg, '--worktree', 3) || /^-[a-rt-zA-Z]*W/.test(arg));
+      return { writes, deletes: [], trees: onlyIndex ? [] : writes, ...(onlyIndex ? { indexOnly: true } : {}) };
     }
     case 'rm':
       return { writes: [], deletes: operands };
@@ -1275,9 +1275,9 @@ function longOption(arg, option, min) {
  */
 function withoutSource(rest) {
   const dashdash = rest.indexOf('--');
-  const opties = dashdash === -1 ? rest : rest.slice(0, dashdash);
+  const options = dashdash === -1 ? rest : rest.slice(0, dashdash);
   const paden = dashdash === -1 ? [] : rest.slice(dashdash + 1);
-  return [...opties.filter((arg, index) => !arg.startsWith('-') && opties[index - 1] !== '-s' && opties[index - 1] !== '--source'), ...paden];
+  return [...options.filter((arg, index) => !arg.startsWith('-') && options[index - 1] !== '-s' && options[index - 1] !== '--source'), ...paden];
 }
 
 export const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--config-env', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--attr-source', '--shallow-file', '--super-prefix']);
@@ -1300,44 +1300,44 @@ export function gitSubcommand(args) {
   return { subcommand: args[index] ?? '', rest: args.slice(index + 1), config };
 }
 
-/** @typedef {'deny' | 'ask' | 'context' | 'allow'} Uitslag */
+/** @typedef {'deny' | 'ask' | 'context' | 'allow'} Result */
 
-/** @type {Readonly<Record<Uitslag, number>>} */
-const RANG = { deny: 3, ask: 2, context: 1, allow: 0 };
+/** @type {Readonly<Record<Result, number>>} */
+const RANK = { deny: 3, ask: 2, context: 1, allow: 0 };
 
 /**
  * Differential guard of the role gate (spec rolhek-leerpunten/AC-1, AC-3): every key where the new verdict is less
  * strict than the old (deny > ask > context > allow), or missing. A key that is only in `nieuw` does not count.
- * @param {ReadonlyMap<string, Uitslag>} oud
- * @param {ReadonlyMap<string, Uitslag>} nieuw
- * @returns {{ sleutel: string, oud: Uitslag, nieuw: Uitslag | undefined }[]}
+ * @param {ReadonlyMap<string, Result>} old
+ * @param {ReadonlyMap<string, Result>} fresh
+ * @returns {{ key: string, old: Result, fresh: Result | undefined }[]}
  */
-export function vergelijkUitslagen(oud, nieuw) {
+export function compareResults(old, fresh) {
   /**
    * The keys that became less strict.
-   * @type {{ sleutel: string, oud: Uitslag, nieuw: Uitslag | undefined }[]}
+   * @type {{ key: string, old: Result, fresh: Result | undefined }[]}
    */
-  const bevindingen = [];
-  for (const [sleutel, vroeger] of oud) {
-    const nu = nieuw.get(sleutel);
-    if (nu === undefined || RANG[nu] < RANG[vroeger]) bevindingen.push({ sleutel, oud: vroeger, nieuw: nu });
+  const findings = [];
+  for (const [key, earlier] of old) {
+    const now = fresh.get(key);
+    if (now === undefined || RANK[now] < RANK[earlier]) findings.push({ key, old: earlier, fresh: now });
   }
-  return bevindingen;
+  return findings;
 }
 
 /**
  * Per word the highest number of times it occurs in one reading.
- * @param {readonly (readonly string[])[]} lezingen
+ * @param {readonly (readonly string[])[]} readings
  */
-function maximaPerWoord(lezingen) {
+function maximaPerWord(readings) {
   /** @type {Map<string, number>} */
   const maxima = new Map();
-  for (const lezing of lezingen) {
+  for (const reading of readings) {
     /** @type {Map<string, number>} */
-    const tellen = new Map();
+    const counts = new Map();
     // An empty first word counts too: a segment with only a redirect (`> lefthook.yml`) is a segment.
-    for (const woord of lezing) tellen.set(woord, (tellen.get(woord) ?? 0) + 1);
-    for (const [woord, aantal] of tellen) maxima.set(woord, Math.max(maxima.get(woord) ?? 0, aantal));
+    for (const word of reading) counts.set(word, (counts.get(word) ?? 0) + 1);
+    for (const [word, count] of counts) maxima.set(word, Math.max(maxima.get(word) ?? 0, count));
   }
   return maxima;
 }
@@ -1346,22 +1346,22 @@ function maximaPerWoord(lezingen) {
  * Differential guard of the reader (spec rolhek-leerpunten/AC-2, AC-3): per key every first word that the new readings
  * see less often than the old, as maximum over the readings. When the key is missing in `nieuw`, every word is a
  * finding with `nieuw: undefined`.
- * @param {ReadonlyMap<string, readonly (readonly string[])[]>} oud
- * @param {ReadonlyMap<string, readonly (readonly string[])[]>} nieuw
- * @returns {{ sleutel: string, woord: string, oud: number, nieuw: number | undefined }[]}
+ * @param {ReadonlyMap<string, readonly (readonly string[])[]>} old
+ * @param {ReadonlyMap<string, readonly (readonly string[])[]>} fresh
+ * @returns {{ key: string, word: string, old: number, fresh: number | undefined }[]}
  */
-export function vergelijkWoorden(oud, nieuw) {
-  /** @type {{ sleutel: string, woord: string, oud: number, nieuw: number | undefined }[]} */
-  const bevindingen = [];
-  for (const [sleutel, lezingen] of oud) {
-    const nu = nieuw.get(sleutel);
-    const nuMaxima = nu === undefined ? undefined : maximaPerWoord(nu);
-    for (const [woord, aantal] of maximaPerWoord(lezingen)) {
-      const nieuwAantal = nuMaxima === undefined ? undefined : (nuMaxima.get(woord) ?? 0);
-      if (nieuwAantal === undefined || nieuwAantal < aantal) bevindingen.push({ sleutel, woord, oud: aantal, nieuw: nieuwAantal });
+export function compareWords(old, fresh) {
+  /** @type {{ key: string, word: string, old: number, fresh: number | undefined }[]} */
+  const findings = [];
+  for (const [key, readings] of old) {
+    const now = fresh.get(key);
+    const nowMaxima = now === undefined ? undefined : maximaPerWord(now);
+    for (const [word, count] of maximaPerWord(readings)) {
+      const newCount = nowMaxima === undefined ? undefined : (nowMaxima.get(word) ?? 0);
+      if (newCount === undefined || newCount < count) findings.push({ key, word, old: count, fresh: newCount });
     }
   }
-  return bevindingen;
+  return findings;
 }
 
 export const PNPM_OPTIONS_WITH_VALUE = new Set(['-C', '--dir', '-F', '--filter', '--filter-prod', '--reporter', '--loglevel', '--workspace-concurrency', '--test-pattern', '--changed-files-ignore-pattern']);
@@ -1521,7 +1521,7 @@ function launcherAt(words, from, chdir) {
   const name = programName(words[at] ?? '').replace(/(?<=.)@.*$/s, '');
   if (name === 'coproc') {
     // With a name, the command starts at the keyword behind it; a name is no keyword itself.
-    const named = !SLEUTELWOORDEN.has(words[at + 1] ?? '') && SLEUTELWOORDEN.has(words[at + 2] ?? '');
+    const named = !KEYWORDS.has(words[at + 1] ?? '') && KEYWORDS.has(words[at + 2] ?? '');
     const start = at + (named ? 2 : 1);
     return start < words.length ? [{ start: true, at: start, outer: split.chdir }] : [];
   }

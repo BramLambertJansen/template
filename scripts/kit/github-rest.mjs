@@ -7,7 +7,7 @@ import path from 'node:path';
 import { TextDecoder } from 'node:util';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { isPinned } from '../../rails/hooks/lib/runner-authority.mjs';
-import { ZONDER_BIN } from './github-evidence.mjs';
+import { WITHOUT_BIN } from './github-evidence.mjs';
 
 const TIMEOUT_MS = 30_000;
 const LINE_BYTES = 512;
@@ -35,7 +35,7 @@ export class GitHubError extends Error {
 export function git(root, args) {
   return execFileSync('git', [...GIT_CONFIG, ...args], {
     cwd: root,
-    env: ZONDER_BIN,
+    env: WITHOUT_BIN,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: 64 * 1024 * 1024,
@@ -82,7 +82,7 @@ export function call({ method, template, params, jq, query = {}, body, timeoutMs
   const args = ['api', endpoint(template, params), '-X', method, ...fields, ...input, '--jq', jq];
   try {
     const out = execFileSync('gh', args, {
-      env: ZONDER_BIN,
+      env: WITHOUT_BIN,
       input: body === undefined ? '' : JSON.stringify(body),
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe'],

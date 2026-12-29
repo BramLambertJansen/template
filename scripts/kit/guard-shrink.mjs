@@ -2,7 +2,7 @@
 // table rows before and after, with DROP at a drop. It counts and marks; it judges nothing and blocks nothing. Pure: the
 // caller reads the texts. Tested in test/scripts/guard-shrink.test.ts.
 import ts from 'typescript';
-import { VLOER_EIGEN } from './floor.mjs';
+import { FLOOR_OWN } from './floor.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
 /** @typedef {{ label: string, value: string, items: string[], rows: string[] }} SignalLine */
@@ -104,15 +104,15 @@ function scriptCounts(text, file) {
 
 /** Whether a statement is `select <name>(` with an unqualified name that asserts. @param {Token[]} statement */
 function isSqlAssertion([select, name, open]) {
-  if (select?.tekst.toLowerCase() !== 'select' || name?.soort !== 'word' || open?.tekst !== '(') return false;
-  return !NO_ASSERTION.has(name.tekst.toLowerCase());
+  if (select?.text.toLowerCase() !== 'select' || name?.kind !== 'word' || open?.text !== '(') return false;
+  return !NO_ASSERTION.has(name.text.toLowerCase());
 }
 
 /** The index after the `)` that closes the `(` at `start`. @param {Token[]} tokens @param {number} start */
 function groupEnd(tokens, start) {
   let depth = 0;
   for (let i = start; i < tokens.length; i += 1) {
-    const text = tokens[i]?.tekst;
+    const text = tokens[i]?.text;
     if (text === '(') depth += 1;
     else if (text === ')') depth -= 1;
     if (depth === 0) return i + 1;
@@ -124,10 +124,10 @@ function groupEnd(tokens, start) {
 function valueGroups(tokens, start) {
   let groups = 0;
   let i = start;
-  while (tokens[i]?.tekst === '(') {
+  while (tokens[i]?.text === '(') {
     groups += 1;
     i = groupEnd(tokens, i);
-    if (tokens[i]?.tekst !== ',') break;
+    if (tokens[i]?.text !== ',') break;
     i += 1;
   }
   return groups;
@@ -136,13 +136,13 @@ function valueGroups(tokens, start) {
 /** @param {string} sql @returns {Counts | null} null: the lexer cannot read it */
 function sqlCounts(sql) {
   const lexed = lexPostgres(sql);
-  if (lexed.fout !== null) return null;
-  const tokens = lexed.tokens.filter((token) => token.soort !== 'comment');
+  if (lexed.error !== null) return null;
+  const tokens = lexed.tokens.filter((token) => token.kind !== 'comment');
   const counts = { assertions: 0, rows: 0 };
   let start = 0;
   for (const [i, token] of tokens.entries()) {
-    if (token.soort === 'word' && token.tekst.toLowerCase() === 'values') counts.rows += valueGroups(tokens, i + 1);
-    if (token.tekst === ';') start = i + 1;
+    if (token.kind === 'word' && token.text.toLowerCase() === 'values') counts.rows += valueGroups(tokens, i + 1);
+    if (token.text === ';') start = i + 1;
     else if (i === start && isSqlAssertion(tokens.slice(i, i + 3))) counts.assertions += 1;
   }
   return counts;
@@ -169,13 +169,16 @@ function listedFiles(text) {
   return { files, readable: files.length === entries.length && arrays.every((value) => Array.isArray(value)) };
 }
 
-/** The initializer of `VLOER_EIGEN` without `Object.freeze(…)`. @param {string} text */
+// `VLOER_EIGEN` is the name on a base from before the English names (spec english-conversion-identifiers).
+const OWN_NAMES = new Set(['FLOOR_OWN', 'VLOER_EIGEN']);
+
+/** The initializer of `FLOOR_OWN` without `Object.freeze(…)`. @param {string} text */
 function ownValue(text) {
   const declaration = parse(text, FLOOR_SCRIPT)
     .statements.flatMap((statement) =>
       ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [],
     )
-    .find((d) => ts.isIdentifier(d.name) && d.name.text === 'VLOER_EIGEN');
+    .find((d) => ts.isIdentifier(d.name) && OWN_NAMES.has(d.name.text));
   if (declaration?.initializer === undefined) return null;
   const value = inner(declaration.initializer);
   const frozen = ts.isCallExpression(value) && value.expression.getText() === 'Object.freeze';
@@ -198,7 +201,7 @@ function floorFiles(read) {
   const own = ownFiles(read('base', FLOOR_SCRIPT));
   const atHead = listedFiles(read('head', FLOOR_LIST));
   const unreadable = [...(atBase.readable && own.readable ? [] : ['the base']), ...(atHead.readable ? [] : ['HEAD'])];
-  return { known: new Set([...VLOER_EIGEN, ...atBase.files, ...own.files, ...atHead.files]), unreadable };
+  return { known: new Set([...FLOOR_OWN, ...atBase.files, ...own.files, ...atHead.files]), unreadable };
 }
 
 /** @param {string} file @param {Counts} before @param {Counts} after */

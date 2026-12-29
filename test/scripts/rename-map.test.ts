@@ -13,7 +13,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { strikt } from '../../scripts/kit/ratchet.mjs';
+import { strict } from '../../scripts/kit/ratchet.mjs';
 import { GATES_APP, GATES_TEMPLATE } from '../rails/repo-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -315,7 +315,7 @@ describe('english-conversion-tools/AC-1: namespace rule', () => {
 
 describe('english-conversion-tools/AC-1: wiring', () => {
   test('english-conversion-tools/AC-1: rename-map is a strict channel of the ratchet', () => {
-    expect(Object.keys(strikt)).toContain('rename-map');
+    expect(Object.keys(strict)).toContain('rename-map');
   });
 });
 

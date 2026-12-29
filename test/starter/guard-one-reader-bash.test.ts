@@ -112,7 +112,7 @@ function bashMakes(rows: readonly Row[]): ReturnType<typeof outcome>[] {
       writeFileSync(path.join(folder, 'work', 'in'), '');
       writeFileSync(path.join(folder, 'script.sh'), `${rows[index]?.text ?? ''}\n`);
     }
-    inKooi(driver(dir), { werkmap: dir, timeout: 60_000 });
+    inKooi(driver(dir), { worktree: dir, timeout: 60_000 });
     return folders.map(outcome);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -123,7 +123,7 @@ describe('guard-one-reader/AC-9 against real bash (cage)', () => {
   // Why the guard refuses such a target: bash 5.2 takes the quotes off and expands it once more, bash 5.3 does not, and the
   // guard does not know which one runs. So the name of the file depends on the version.
   test(`guard-one-reader/AC-9 the file behind >& depends on the version of bash (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const [made] = bashMakes([row("x >&'a\\b'", ['x'])]);
 
@@ -134,7 +134,7 @@ describe('guard-one-reader/AC-9 against real bash (cage)', () => {
   }, 90_000);
 
   test(`guard-one-reader/AC-9 bash hands over the words and makes the files that the guard reads (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const made = bashMakes(ROWS);
 

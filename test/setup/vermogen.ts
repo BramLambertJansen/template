@@ -1,11 +1,11 @@
 import { inject, TestRunner } from 'vitest';
-import { proefOordeel } from '../../scripts/kit/kooi.mjs';
+import { trialVerdict } from '../../scripts/kit/kooi.mjs';
 
 // Spec tests-naar-vermogen (ADR 0088): one capability, `kooi`. The global setup runs the probe once per test run, for the
 // projects unit and web, and passes the result on with `provide`; a test reads it with `vermogen('kooi')` and skips only
 // when the cage cannot start here. In CI nothing skips: if the cage is missing there, the setup fails. No variable
 // switches skipping on; the probe measures the environment. Tested in test/setup/vermogen.test.ts.
-export type Kooi = { soort: 'goed' | 'start-niet' | 'schermt-niet-af'; melding: string };
+export type Kooi = { kind: 'goed' | 'start-niet' | 'schermt-niet-af'; message: string };
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -23,28 +23,25 @@ export function isCi(env: NodeJS.ProcessEnv = process.env): boolean {
 
 export default function setup(
   project: { provide: (key: 'kooi', value: Kooi) => void },
-  trial: () => Kooi = proefOordeel,
+  trial: () => Kooi = trialVerdict,
 ): void {
   const kooi = trial();
-  if (kooi.soort === 'start-niet' && isCi())
-    throw new Error(`✗ cage missing in CI (${kooi.melding}); in CI no test is skipped (ADR 0088)`);
+  if (kooi.kind === 'start-niet' && isCi())
+    throw new Error(`✗ cage missing in CI (${kooi.message}); in CI no test is skipped (ADR 0088)`);
   project.provide('kooi', kooi);
 }
 
 function isKooi(value: unknown): value is Kooi {
   if (typeof value !== 'object' || value === null) return false;
-  const soort: unknown = Reflect.get(value, 'soort');
-  return typeof soort === 'string' && typeof Reflect.get(value, 'melding') === 'string';
+  const kind: unknown = Reflect.get(value, 'kind');
+  return typeof kind === 'string' && typeof Reflect.get(value, 'message') === 'string';
 }
 
 /**
- * The result of the probe for a test: `ontbreekt` only when the cage cannot start here. If the setup provides nothing
+ * The result of the probe for a test: `missing` only when the cage cannot start here. If the setup provides nothing
  * (a project without this global setup), this throws: fail closed, never skip silently (AC-2).
  */
-export function vermogen(
-  name: 'kooi',
-  read: (key: 'kooi') => unknown = inject,
-): { ontbreekt: boolean; melding: string } {
+export function vermogen(name: 'kooi', read: (key: 'kooi') => unknown = inject): { missing: boolean; message: string } {
   const kooi = read(name);
   if (!isKooi(kooi)) {
     const project = TestRunner.getCurrentTest()?.file.projectName ?? 'unknown';
@@ -52,5 +49,5 @@ export function vermogen(
       `✗ vermogen ${name}: the global setup test/setup/vermogen.ts provided nothing in project ${project}; add it to that project in vitest.config.ts`,
     );
   }
-  return { ontbreekt: kooi.soort === 'start-niet', melding: kooi.melding };
+  return { missing: kooi.kind === 'start-niet', message: kooi.message };
 }

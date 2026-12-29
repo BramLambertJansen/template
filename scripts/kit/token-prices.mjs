@@ -1,6 +1,6 @@
 // List prices of Claude models and the cost of one call (spec tokens-per-model, "Cost at list price").
 // A price change or a new model: read PRICES_SOURCE again, then change the table and PRICES_DATE together.
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 export const PRICES_SOURCE = 'https://platform.claude.com/docs/en/about-claude/pricing';
 /** The day the table was copied from PRICES_SOURCE. */
@@ -39,7 +39,7 @@ export const LONG_PROMPT_PRICES = new Map([['claude-haiku-5-5', [0.5, 0.625, 1, 
 
 /** @param {unknown} usage @param {string} key */
 function tokens(usage, key) {
-  const value = veld(usage, key);
+  const value = fieldOf(usage, key);
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
@@ -49,7 +49,7 @@ function tokens(usage, key) {
  * @returns {CallCost | null}
  */
 export function callCost(model, usage) {
-  if (veld(usage, 'speed') === 'fast' || veld(usage, 'inference_geo') === 'us') return null;
+  if (fieldOf(usage, 'speed') === 'fast' || fieldOf(usage, 'inference_geo') === 'us') return null;
   const name = model.replace(/-\d{8}$/, '');
   const input = tokens(usage, 'input_tokens');
   const write = tokens(usage, 'cache_creation_input_tokens');
@@ -58,7 +58,7 @@ export function callCost(model, usage) {
   const prices = long ?? PRICES.get(name);
   if (prices === undefined) return null;
   const [inputPrice, write5m, write1h, readPrice, outputPrice] = prices;
-  const oneHour = tokens(veld(usage, 'cache_creation'), 'ephemeral_1h_input_tokens');
+  const oneHour = tokens(fieldOf(usage, 'cache_creation'), 'ephemeral_1h_input_tokens');
   return {
     input: (input * inputPrice) / MILLION,
     cacheWrite: ((write - oneHour) * write5m + oneHour * write1h) / MILLION,

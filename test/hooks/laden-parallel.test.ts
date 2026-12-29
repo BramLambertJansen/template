@@ -39,10 +39,10 @@ function git(cwd: string, ...args: string[]): string {
   return r.stdout.trim();
 }
 
-const scriptVan = (versie: string) =>
+const scriptOf = (version: string) =>
   [
     'for await (const _ of process.stdin);',
-    `process.stdout.write('output:' + process.argv.slice(2).join(' ') + ':${versie}\\n');`,
+    `process.stdout.write('output:' + process.argv.slice(2).join(' ') + ':${version}\\n');`,
     'process.exit(7);',
     '',
   ].join('\n');
@@ -53,14 +53,14 @@ interface Repo {
   cache: string;
 }
 
-function makeRepo(versie = 'v1', metRemote = true, bron?: string): Repo {
+function makeRepo(version = 'v1', withRemote = true, source?: string): Repo {
   const root = tmp('lp-repo-');
   git(root, 'init', '-q', '-b', 'main');
   mkdirSync(path.join(root, '.claude/hooks'), { recursive: true });
-  for (const naam of ['laden.mjs', 'werkstraat.mjs'])
-    copyFileSync(path.join(STUB_SOURCE, naam), path.join(root, '.claude/hooks', naam));
+  for (const name of ['laden.mjs', 'werkstraat.mjs'])
+    copyFileSync(path.join(STUB_SOURCE, name), path.join(root, '.claude/hooks', name));
   mkdirSync(path.join(root, 'rails/hooks'), { recursive: true });
-  writeFileSync(path.join(root, 'rails/hooks/werkstraat.mjs'), bron ?? scriptVan(versie));
+  writeFileSync(path.join(root, 'rails/hooks/werkstraat.mjs'), source ?? scriptOf(version));
   writeFileSync(path.join(root, '.gitignore'), '.claude/hooks/.cache/\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'init');
@@ -68,24 +68,24 @@ function makeRepo(versie = 'v1', metRemote = true, bron?: string): Repo {
   git(bare, 'init', '-q', '--bare', '-b', 'main');
   git(root, 'remote', 'add', 'origin', bare);
   git(root, 'push', '-q', 'origin', 'main');
-  if (!metRemote) git(root, 'remote', 'remove', 'origin');
+  if (!withRemote) git(root, 'remote', 'remove', 'origin');
   return { root, bare, cache: path.join(root, '.claude/hooks/.cache') };
 }
 
 /** Puts a new version of the script on the remote main. */
-function adviseer(repo: Repo, versie: string) {
-  writeFileSync(path.join(repo.root, 'rails/hooks/werkstraat.mjs'), scriptVan(versie));
-  git(repo.root, 'commit', '-q', '-am', `to ${versie}`);
+function advise(repo: Repo, version: string) {
+  writeFileSync(path.join(repo.root, 'rails/hooks/werkstraat.mjs'), scriptOf(version));
+  git(repo.root, 'commit', '-q', '-am', `to ${version}`);
   git(repo.root, 'push', '-q', 'origin', 'main');
 }
 
-interface Uitkomst {
+interface Outcome {
   status: number | null;
   stdout: string;
   stderr: string;
 }
 
-function draai(repo: Repo, args: string[], extra: Record<string, string | undefined> = {}): Promise<Uitkomst> {
+function run(repo: Repo, args: string[], extra: Record<string, string | undefined> = {}): Promise<Outcome> {
   const cloud = 'CLAUDE_CODE_REMOTE' in extra ? extra : { CLAUDE_CODE_REMOTE: 'true', ...extra };
   return new Promise((resolve) => {
     const kind = spawn(process.execPath, [path.join(repo.root, '.claude/hooks/werkstraat.mjs'), ...args], {
@@ -109,7 +109,7 @@ function draai(repo: Repo, args: string[], extra: Record<string, string | undefi
 }
 
 const boomOid = (repo: Repo) => git(repo.root, 'rev-parse', 'HEAD:rails/hooks');
-const anker = (repo: Repo) => readFileSync(path.join(repo.cache, 'main'), 'utf8').trim();
+const anchor = (repo: Repo) => readFileSync(path.join(repo.cache, 'main'), 'utf8').trim();
 
 describe('cloud-toolchain-zelfherstel/AC-10 loader', () => {
   test('cloud-toolchain-zelfherstel/AC-10a two parallel runs on an empty cache, twenty times: output and exit code of the script, directory intact', async () => {
@@ -117,138 +117,138 @@ describe('cloud-toolchain-zelfherstel/AC-10 loader', () => {
     for (let i = 0; i < 20; i++) {
       rmSync(repo.cache, { recursive: true, force: true });
 
-      const [herstel, start] = await Promise.all([draai(repo, ['toolchain-herstel']), draai(repo, ['session-start'])]);
+      const [repair, start] = await Promise.all([run(repo, ['toolchain-herstel']), run(repo, ['session-start'])]);
 
-      expect([herstel.status, herstel.stdout]).toStrictEqual([7, 'output:toolchain-herstel:v1\n']);
+      expect([repair.status, repair.stdout]).toStrictEqual([7, 'output:toolchain-herstel:v1\n']);
       expect([start.status, start.stdout]).toStrictEqual([7, 'output:session-start:v1\n']);
       const map = path.join(repo.cache, boomOid(repo));
-      expect(readFileSync(path.join(map, 'werkstraat.mjs'), 'utf8')).toBe(scriptVan('v1'));
+      expect(readFileSync(path.join(map, 'werkstraat.mjs'), 'utf8')).toBe(scriptOf('v1'));
       expect(readdirSync(map).sort()).toStrictEqual(['.compleet', 'werkstraat.mjs']);
     }
   }, 120_000);
 
   test('cloud-toolchain-zelfherstel/AC-10b an already intact target directory is not removed or rewritten', async () => {
     const repo = makeRepo();
-    await draai(repo, ['toolchain-herstel']);
-    const bestand = path.join(repo.cache, boomOid(repo), 'werkstraat.mjs');
-    const eerder = statSync(bestand);
+    await run(repo, ['toolchain-herstel']);
+    const file = path.join(repo.cache, boomOid(repo), 'werkstraat.mjs');
+    const earlier = statSync(file);
 
-    const tweede = await draai(repo, ['toolchain-herstel']);
+    const second = await run(repo, ['toolchain-herstel']);
 
-    expect(tweede.status).toBe(7);
-    expect(statSync(bestand).ino).toBe(eerder.ino);
-    expect(statSync(bestand).mtimeMs).toBe(eerder.mtimeMs);
+    expect(second.status).toBe(7);
+    expect(statSync(file).ino).toBe(earlier.ino);
+    expect(statSync(file).mtimeMs).toBe(earlier.mtimeMs);
   });
 
   test('cloud-toolchain-zelfherstel/AC-10b a non-intact target directory stays under <tree-oid>.tmp-<pid>-<tijd>, next to an intact new version', async () => {
     const repo = makeRepo();
-    await draai(repo, ['toolchain-herstel']);
+    await run(repo, ['toolchain-herstel']);
     const oid = boomOid(repo);
-    const kapot = path.join(repo.cache, oid, 'werkstraat.mjs');
-    writeFileSync(kapot, 'FORGED\n');
+    const broken = path.join(repo.cache, oid, 'werkstraat.mjs');
+    writeFileSync(broken, 'FORGED\n');
 
-    const uitkomst = await draai(repo, ['toolchain-herstel']);
+    const outcome = await run(repo, ['toolchain-herstel']);
 
-    expect([uitkomst.status, uitkomst.stdout]).toStrictEqual([7, 'output:toolchain-herstel:v1\n']);
-    expect(readFileSync(kapot, 'utf8')).toBe(scriptVan('v1'));
-    const weg = readdirSync(repo.cache).filter((naam) => new RegExp(`^${oid}\\.tmp-\\d+-\\d+$`).test(naam));
-    expect(weg).toHaveLength(1);
-    expect(readFileSync(path.join(repo.cache, weg[0] ?? '', 'werkstraat.mjs'), 'utf8')).toBe('FORGED\n');
+    expect([outcome.status, outcome.stdout]).toStrictEqual([7, 'output:toolchain-herstel:v1\n']);
+    expect(readFileSync(broken, 'utf8')).toBe(scriptOf('v1'));
+    const gone = readdirSync(repo.cache).filter((name) => new RegExp(`^${oid}\\.tmp-\\d+-\\d+$`).test(name));
+    expect(gone).toHaveLength(1);
+    expect(readFileSync(path.join(repo.cache, gone[0] ?? '', 'werkstraat.mjs'), 'utf8')).toBe('FORGED\n');
   });
 
   test('cloud-toolchain-zelfherstel/AC-10c with a stale anchor toolchain-herstel refreshes the anchor and runs the script of the new main', async () => {
     const repo = makeRepo('v1');
-    await draai(repo, ['session-start']);
-    const oud = anker(repo);
-    adviseer(repo, 'v2');
+    await run(repo, ['session-start']);
+    const old = anchor(repo);
+    advise(repo, 'v2');
 
-    const uitkomst = await draai(repo, ['toolchain-herstel']);
+    const outcome = await run(repo, ['toolchain-herstel']);
 
-    expect(uitkomst.stdout).toBe('output:toolchain-herstel:v2\n');
-    expect(anker(repo)).not.toBe(oud);
-    expect(anker(repo)).toBe(git(repo.root, 'rev-parse', 'HEAD'));
+    expect(outcome.stdout).toBe('output:toolchain-herstel:v2\n');
+    expect(anchor(repo)).not.toBe(old);
+    expect(anchor(repo)).toBe(git(repo.root, 'rev-parse', 'HEAD'));
   });
 
   test('cloud-toolchain-zelfherstel/AC-10c without an anchor toolchain-herstel records the anchor', async () => {
     const repo = makeRepo();
 
-    const uitkomst = await draai(repo, ['toolchain-herstel']);
+    const outcome = await run(repo, ['toolchain-herstel']);
 
-    expect(uitkomst.stdout).toBe('output:toolchain-herstel:v1\n');
-    expect(anker(repo)).toBe(git(repo.root, 'rev-parse', 'HEAD'));
+    expect(outcome.stdout).toBe('output:toolchain-herstel:v1\n');
+    expect(anchor(repo)).toBe(git(repo.root, 'rev-parse', 'HEAD'));
   });
 
   test('cloud-toolchain-zelfherstel/AC-10c ruimOp runs after session-start, not after toolchain-herstel', async () => {
     const repo = makeRepo();
-    await draai(repo, ['session-start']);
-    const oud = path.join(repo.cache, 'b'.repeat(40));
-    mkdirSync(oud);
-    const tweeDagen = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
-    utimesSync(oud, tweeDagen, tweeDagen);
+    await run(repo, ['session-start']);
+    const old = path.join(repo.cache, 'b'.repeat(40));
+    mkdirSync(old);
+    const twoDays = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    utimesSync(old, twoDays, twoDays);
 
-    await draai(repo, ['toolchain-herstel']);
-    const naHerstel = existsSync(oud);
-    await draai(repo, ['session-start']);
+    await run(repo, ['toolchain-herstel']);
+    const afterRepair = existsSync(old);
+    await run(repo, ['session-start']);
 
-    expect(naHerstel).toBe(true);
-    expect(existsSync(oud)).toBe(false);
+    expect(afterRepair).toBe(true);
+    expect(existsSync(old)).toBe(false);
   });
 
   test('cloud-toolchain-zelfherstel/AC-10d a loader error in toolchain-herstel gives exit 0 and the ! line on stdout, without "fails closed"', async () => {
     const repo = makeRepo('v1', false);
 
-    const uitkomst = await draai(repo, ['toolchain-herstel']);
+    const outcome = await run(repo, ['toolchain-herstel']);
 
-    expect(uitkomst.status).toBe(0);
-    expect(uitkomst.stdout).toContain('! toolchain-herstel not started (ADR 0045):');
-    expect(uitkomst.stdout + uitkomst.stderr).not.toContain('fails closed');
+    expect(outcome.status).toBe(0);
+    expect(outcome.stdout).toContain('! toolchain-herstel not started (ADR 0045):');
+    expect(outcome.stdout + outcome.stderr).not.toContain('fails closed');
   });
 
   test('cloud-toolchain-zelfherstel/AC-10e a planted .git/commondir: exit 0 and the message on stdout, like session-start', async () => {
     const repo = makeRepo();
     writeFileSync(path.join(repo.root, '.git/commondir'), '../../elders\n');
 
-    const uitkomst = await draai(repo, ['toolchain-herstel']);
+    const outcome = await run(repo, ['toolchain-herstel']);
 
-    expect(uitkomst.status).toBe(0);
-    expect(uitkomst.stdout).toMatch(/commondir\.geplant-\d+/);
+    expect(outcome.status).toBe(0);
+    expect(outcome.stdout).toMatch(/commondir\.geplant-\d+/);
     expect(existsSync(path.join(repo.root, '.git/commondir'))).toBe(false);
   });
 
   test('cloud-toolchain-zelfherstel/AC-10 K3 a script from main that crashes before its own try: exit 0 and one ! line on stdout in toolchain-herstel', async () => {
     const repo = makeRepo('v1', true, "throw new Error('boom while loading');\n");
 
-    const uitkomst = await draai(repo, ['toolchain-herstel']);
+    const outcome = await run(repo, ['toolchain-herstel']);
 
-    const lijst = uitkomst.stdout.split('\n').filter((regel) => regel !== '');
-    expect(uitkomst.status).toBe(0);
-    expect(lijst).toHaveLength(1);
-    expect(lijst[0]).toMatch(/^! /);
+    const list = outcome.stdout.split('\n').filter((line) => line !== '');
+    expect(outcome.status).toBe(0);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatch(/^! /);
   });
 
   test('cloud-toolchain-zelfherstel/AC-10 K2 local (CLAUDE_CODE_REMOTE not true) toolchain-herstel does not refresh the anchor: no ls-remote or fetch', async () => {
     const repo = makeRepo('v1');
-    await draai(repo, ['session-start']);
-    adviseer(repo, 'v2');
+    await run(repo, ['session-start']);
+    advise(repo, 'v2');
     const stubs = tmp('lp-stubs-');
     const log = path.join(stubs, 'git.log');
-    const echt = (process.env['PATH'] ?? '')
+    const real = (process.env['PATH'] ?? '')
       .split(path.delimiter)
       .map((dir) => path.join(dir, 'git'))
-      .find((kandidaat) => existsSync(kandidaat));
-    writeFileSync(path.join(stubs, 'git'), `#!/bin/sh\necho "$@" >> "${log}"\nexec ${echt ?? 'git'} "$@"\n`, {
+      .find((candidate) => existsSync(candidate));
+    writeFileSync(path.join(stubs, 'git'), `#!/bin/sh\necho "$@" >> "${log}"\nexec ${real ?? 'git'} "$@"\n`, {
       mode: 0o755,
     });
-    const pad = { PATH: `${stubs}${path.delimiter}${process.env['PATH'] ?? ''}` };
-    const gebruikt = () => (existsSync(log) ? readFileSync(log, 'utf8') : '');
+    const filePath = { PATH: `${stubs}${path.delimiter}${process.env['PATH'] ?? ''}` };
+    const used = () => (existsSync(log) ? readFileSync(log, 'utf8') : '');
 
-    const lokaal = await draai(repo, ['toolchain-herstel'], { ...pad, CLAUDE_CODE_REMOTE: undefined });
-    const lokaalLog = gebruikt();
-    const cloud = await draai(repo, ['toolchain-herstel'], { ...pad, CLAUDE_CODE_REMOTE: 'true' });
+    const local = await run(repo, ['toolchain-herstel'], { ...filePath, CLAUDE_CODE_REMOTE: undefined });
+    const localLog = used();
+    const cloud = await run(repo, ['toolchain-herstel'], { ...filePath, CLAUDE_CODE_REMOTE: 'true' });
 
-    expect(['ls-remote', 'fetch'].filter((woord) => lokaalLog.includes(woord))).toStrictEqual([]);
-    expect(lokaal.stdout).toBe('output:toolchain-herstel:v1\n');
-    expect(gebruikt()).toContain('ls-remote');
+    expect(['ls-remote', 'fetch'].filter((word) => localLog.includes(word))).toStrictEqual([]);
+    expect(local.stdout).toBe('output:toolchain-herstel:v1\n');
+    expect(used()).toContain('ls-remote');
     expect(cloud.stdout).toBe('output:toolchain-herstel:v2\n');
   });
 });

@@ -76,30 +76,30 @@ describe('tester SubagentStop without a report (lesson #817)', () => {
     blocked(subagentStop({ agent_type: 'tester' }, fakeDeps({ changed: ['src/a.test.ts'], failing, output })));
 
   test('lesson #817: "no output from vitest" also names the process output', () => {
-    const reden = tester('vitest aborted after 120000 ms');
+    const reason = tester('vitest aborted after 120000 ms');
 
-    expect(reden).toContain('no output from vitest');
-    expect(reden).toContain('aborted after 120000 ms');
+    expect(reason).toContain('no output from vitest');
+    expect(reason).toContain('aborted after 120000 ms');
   });
 
   test('lesson #817: "unreadable output from vitest" also names the process output', () => {
-    const reden = tester('{ broken json, process stopped: ENOSPC');
+    const reason = tester('{ broken json, process stopped: ENOSPC');
 
-    expect(reden).toContain('unreadable output from vitest');
-    expect(reden).toContain('process stopped: ENOSPC');
+    expect(reason).toContain('unreadable output from vitest');
+    expect(reason).toContain('process stopped: ENOSPC');
   });
 
   test('lesson #817: a valid report gives the same as now', () => {
-    const rapport = (bericht: string) =>
+    const report = (notice: string) =>
       JSON.stringify({
         testResults: [
-          { name: 'src/a.test.ts', assertionResults: [{ title: 't', status: 'failed', failureMessages: [bericht] }] },
+          { name: 'src/a.test.ts', assertionResults: [{ title: 't', status: 'failed', failureMessages: [notice] }] },
         ],
       });
 
-    expect(tester(rapport('AssertionError: expected 1 to be 2'))).toBe('');
-    const reden = tester(rapport('TypeError: x is not a function'));
-    expect(reden).toContain('not fail on an assertion');
-    expect(reden).toContain('TypeError: x is not a function');
+    expect(tester(report('AssertionError: expected 1 to be 2'))).toBe('');
+    const reason = tester(report('TypeError: x is not a function'));
+    expect(reason).toContain('not fail on an assertion');
+    expect(reason).toContain('TypeError: x is not a function');
   });
 });

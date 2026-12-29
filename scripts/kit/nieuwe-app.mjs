@@ -24,15 +24,15 @@ import { homedir, networkInterfaces, release, type } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-const GEBRUIK = 'Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
+const USAGE = 'Usage: node scripts/kit/nieuwe-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]';
 const SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 50;
 const MIN_INOTIFY = 524288;
 
-export const STANDAARD_POORTEN = Object.freeze({ pg: 54322, mailUi: 54324, smtp: 54325, api: 8787, web: 5173 });
+export const DEFAULT_PORTS = Object.freeze({ pg: 54322, mailUi: 54324, smtp: 54325, api: 8787, web: 5173 });
 
 /** The keys that `poorten --env` changes in the copy of `.env.example` (spec, behaviour 6). */
-export const ENV_SLEUTELS = Object.freeze([
+export const ENV_KEYS = Object.freeze([
   'PG_PORT',
   'MAIL_UI_PORT',
   'SMTP_PORT',
@@ -48,7 +48,7 @@ export const ENV_SLEUTELS = Object.freeze([
 ]);
 
 /** Which port the port in a URL key belongs to. @type {ReadonlyMap<string, 'pg' | 'smtp' | 'web'>} */
-const URL_BIJ = new Map([
+const URL_AT = new Map([
   ['DATABASE_URL', 'pg'],
   ['AUTH_DATABASE_URL', 'pg'],
   ['JOBS_DATABASE_URL', 'pg'],
@@ -58,69 +58,69 @@ const URL_BIJ = new Map([
   ['AUTH_BASE_URL', 'web'],
 ]);
 // Everything up to and including the colon before the port (protocol, user, password, host), then the port.
-const URL_POORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
+const URL_PORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
 
 /**
- * @typedef {{ pg: number, mailUi: number, smtp: number, api: number, web: number, origin: string }} Poortenset
- * @typedef {(poort: number, host: string) => Promise<boolean>} Bind true: listen succeeded (and was released again)
- * @typedef {{ bind?: Bind, ipv6?: boolean }} VrijOpties
- * @typedef {{ id: string, status: 'ok' | 'fout' | 'overgeslagen', melding: string, herstel: string | null }} Stap
- * @typedef {{ ok: boolean, stdout: string, stderr: string }} Uitvoer
- * @typedef {(...args: string[]) => Uitvoer} Programma
- * @typedef {{ cwd: string, gitRoot: string | null, root: string, map: string, waarden: Record<string, unknown> }} Context
+ * @typedef {{ pg: number, mailUi: number, smtp: number, api: number, web: number, origin: string }} PortSet
+ * @typedef {(port: number, host: string) => Promise<boolean>} Bind true: listen succeeded (and was released again)
+ * @typedef {{ bind?: Bind, ipv6?: boolean }} FreeOptions
+ * @typedef {{ id: string, status: 'ok' | 'fout' | 'overgeslagen', melding: string, herstel: string | null }} Step
+ * @typedef {{ ok: boolean, stdout: string, stderr: string }} Output
+ * @typedef {(...args: string[]) => Output} Program
+ * @typedef {{ cwd: string, gitRoot: string | null, root: string, map: string, values: Record<string, unknown> }} Context
  */
 
 // --- helpers ---------------------------------------------------------------------------------------------------------
 
-// Own copy of the shared `veld` (./veld.mjs): this script runs alone in ~/setup before the clone, so it imports only
+// Own copy of the shared `field` (./veld.mjs): this script runs alone in ~/setup before the clone, so it imports only
 // `node:` modules (nieuwe-app-script/AC-1).
-/** @param {unknown} waarde @param {string} naam @returns {unknown} */
-function veld(waarde, naam) {
-  if (typeof waarde !== 'object' || waarde === null) return undefined;
-  return Object.entries(waarde).find(([sleutel]) => sleutel === naam)?.[1];
+/** @param {unknown} value @param {string} name @returns {unknown} */
+function fieldOf(value, name) {
+  if (typeof value !== 'object' || value === null) return undefined;
+  return Object.entries(value).find(([key]) => key === name)?.[1];
 }
 
-/** @param {unknown} fout @param {string} naam */
-function tekstVeld(fout, naam) {
-  const waarde = veld(fout, naam);
-  return typeof waarde === 'string' ? waarde : '';
+/** @param {unknown} error @param {string} name */
+function textField(error, name) {
+  const value = fieldOf(error, name);
+  return typeof value === 'string' ? value : '';
 }
 
 /**
  * Starts a program with an argument list, without a shell and without input.
  * @param {string} commando @param {readonly string[]} args @param {string} cwd
- * @returns {Uitvoer}
+ * @returns {Output}
  */
-function voer(commando, args, cwd) {
+function run(commando, args, cwd) {
   try {
     const stdout = execFileSync(commando, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     return { ok: true, stdout, stderr: '' };
-  } catch (fout) {
-    const stderr = tekstVeld(fout, 'stderr') || (fout instanceof Error ? fout.message : String(fout));
-    return { ok: false, stdout: tekstVeld(fout, 'stdout'), stderr };
+  } catch (error) {
+    const stderr = textField(error, 'stderr') || (error instanceof Error ? error.message : String(error));
+    return { ok: false, stdout: textField(error, 'stdout'), stderr };
   }
 }
 
-/** @param {string} tekst */
-function eersteRegel(tekst) {
-  return tekst.trim().split('\n')[0] ?? '';
+/** @param {string} text */
+function firstLine(text) {
+  return text.trim().split('\n')[0] ?? '';
 }
 
-/** @param {string} bestand @returns {string | null} null: not readable */
-function leesTekst(bestand) {
+/** @param {string} file @returns {string | null} null: not readable */
+function readText(file) {
   try {
-    return readFileSync(bestand, 'utf8');
+    return readFileSync(file, 'utf8');
   } catch {
     return null;
   }
 }
 
-/** @param {string} bestand @returns {unknown} */
-function leesJson(bestand) {
-  const tekst = leesTekst(bestand);
-  if (tekst === null) return undefined;
+/** @param {string} file @returns {unknown} */
+function readJson(file) {
+  const text = readText(file);
+  if (text === null) return undefined;
   try {
-    return JSON.parse(tekst);
+    return JSON.parse(text);
   } catch {
     return undefined;
   }
@@ -129,126 +129,126 @@ function leesJson(bestand) {
 /** `template.repository` from the repo's `.claude/gates.json`, or undefined. @param {string | null} gitRoot */
 function templateRepo(gitRoot) {
   if (gitRoot === null) return undefined;
-  const repo = veld(veld(leesJson(path.join(gitRoot, '.claude/gates.json')), 'template'), 'repository');
+  const repo = fieldOf(fieldOf(readJson(path.join(gitRoot, '.claude/gates.json')), 'template'), 'repository');
   return typeof repo === 'string' && /^[\w.-]+\/[\w.-]+$/.test(repo) ? repo : undefined;
 }
 
 /** The sha of HEAD, or null outside a repo or without a commit. @param {string | null} gitRoot @returns {string | null} */
-function huidigeHead(gitRoot) {
+function currentHead(gitRoot) {
   if (gitRoot === null) return null;
-  const head = voer('git', ['rev-parse', 'HEAD'], gitRoot);
+  const head = run('git', ['rev-parse', 'HEAD'], gitRoot);
   return head.ok ? head.stdout.trim() : null;
 }
 
-/** @param {Record<string, unknown>} waarden @param {string} naam */
-function tekstOptie(waarden, naam) {
-  const waarde = waarden[naam];
-  return typeof waarde === 'string' ? waarde : undefined;
+/** @param {Record<string, unknown>} values @param {string} name */
+function textOption(values, name) {
+  const value = values[name];
+  return typeof value === 'string' ? value : undefined;
 }
 
 // --- output per step and the result file -----------------------------------------------------------------------------
 
-class Verloop {
+class Trend {
   /** @param {string} commando @param {boolean} dryRun */
   constructor(commando, dryRun) {
     this.commando = commando;
     this.dryRun = dryRun;
-    /** @type {Stap[]} */
+    /** @type {Step[]} */
     this.stappen = [];
     /** @type {Record<string, unknown>} */
     this.gegevens = {};
   }
 
-  /** @param {Stap} stap @param {boolean} schrijvend */
-  meld(stap, schrijvend) {
-    const voor = this.dryRun && schrijvend ? '(dry-run) ' : '';
-    const teken = stap.status === 'ok' ? '✓' : stap.status === 'fout' ? '✗' : '·';
-    const staart = stap.status === 'overgeslagen' ? ' (skipped)' : '';
-    process.stdout.write(`${voor}${teken} ${stap.melding}${staart}\n`);
-    if (stap.herstel !== null) process.stdout.write(`${voor}  → ${stap.herstel}\n`);
-    this.stappen.push(stap);
+  /** @param {Step} step @param {boolean} writing */
+  report(step, writing) {
+    const before = this.dryRun && writing ? '(dry-run) ' : '';
+    const char = step.status === 'ok' ? '✓' : step.status === 'fout' ? '✗' : '·';
+    const tail = step.status === 'overgeslagen' ? ' (skipped)' : '';
+    process.stdout.write(`${before}${char} ${step.melding}${tail}\n`);
+    if (step.herstel !== null) process.stdout.write(`${before}  → ${step.herstel}\n`);
+    this.stappen.push(step);
   }
 
-  /** @param {string} id @param {string} melding @param {boolean} [schrijvend] a step that writes (without --dry-run) */
-  ok(id, melding, schrijvend = false) {
-    this.meld({ id, status: 'ok', melding, herstel: null }, schrijvend);
+  /** @param {string} id @param {string} melding @param {boolean} [writing] a step that writes (without --dry-run) */
+  ok(id, melding, writing = false) {
+    this.report({ id, status: 'ok', melding, herstel: null }, writing);
     return true;
   }
 
   /** @param {string} id @param {string} melding */
-  sla(id, melding) {
-    this.meld({ id, status: 'overgeslagen', melding, herstel: null }, false);
+  store(id, melding) {
+    this.report({ id, status: 'overgeslagen', melding, herstel: null }, false);
     return true;
   }
 
   /** @param {string} id @param {string} melding @param {string} herstel */
-  fout(id, melding, herstel) {
-    this.meld({ id, status: 'fout', melding, herstel }, false);
+  error(id, melding, herstel) {
+    this.report({ id, status: 'fout', melding, herstel }, false);
     return false;
   }
 
-  /** Writes the result file and the closing line; returns the exit code. @param {string} bestand @param {string | null} gitRoot */
-  sluit(bestand, gitRoot) {
-    const fouten = this.stappen.filter((stap) => stap.status === 'fout').length;
-    const resultaat = {
+  /** Writes the result file and the closing line; returns the exit code. @param {string} file @param {string | null} gitRoot */
+  close(file, gitRoot) {
+    const errors = this.stappen.filter((step) => step.status === 'fout').length;
+    const result = {
       schema: 1,
       commando: this.commando,
       tijd: new Date().toISOString(),
-      head: huidigeHead(gitRoot),
+      head: currentHead(gitRoot),
       dryRun: this.dryRun,
-      uitslag: fouten === 0 ? 'ok' : 'fout',
+      uitslag: errors === 0 ? 'ok' : 'fout',
       stappen: this.stappen,
       gegevens: this.gegevens,
     };
-    mkdirSync(path.dirname(bestand), { recursive: true });
-    writeFileSync(bestand, `${JSON.stringify(resultaat, null, 2)}\n`);
-    const naam = `nieuwe-app-${this.commando}.json`;
-    const waar = gitRoot === null ? `~/setup/.template/${naam}` : `.template/${naam}`;
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+    const name = `nieuwe-app-${this.commando}.json`;
+    const where = gitRoot === null ? `~/setup/.template/${name}` : `.template/${name}`;
     const slot =
-      fouten === 0
+      errors === 0
         ? `nieuwe-app ${this.commando}: ok (${String(this.stappen.length)} steps)`
-        : `✗ nieuwe-app ${this.commando}: ${String(fouten)} error(s)`;
-    process.stdout.write(`${slot} → ${waar}\n`);
-    return fouten === 0 ? 0 : 1;
+        : `✗ nieuwe-app ${this.commando}: ${String(errors)} error(s)`;
+    process.stdout.write(`${slot} → ${where}\n`);
+    return errors === 0 ? 0 : 1;
   }
 }
 
 // --- poorten: the definition of a free port, the choice and .env.local -----------------------------------------------
 
 /** @type {Bind} */
-function echteBind(poort, host) {
-  return new Promise((klaar) => {
+function realBind(port, host) {
+  return new Promise((done) => {
     const server = createServer();
     server.once('error', () => {
-      klaar(false);
+      done(false);
     });
-    server.listen({ port: poort, host, exclusive: true }, () => {
+    server.listen({ port, host, exclusive: true }, () => {
       server.close(() => {
-        klaar(true);
+        done(true);
       });
     });
   });
 }
 
-function heeftIpv6() {
-  return Object.values(networkInterfaces()).some((lijst) => (lijst ?? []).some((adres) => adres.address === '::1'));
+function hasIpv6() {
+  return Object.values(networkInterfaces()).some((list) => (list ?? []).some((address) => address.address === '::1'));
 }
 
 /**
  * Free is: listen succeeds on 127.0.0.1 and 0.0.0.0, and when the machine has IPv6 also on ::1 and :: (Vite binds to localhost,
  * often ::1).
- * @param {number} poort @param {VrijOpties} [opties]
+ * @param {number} port @param {FreeOptions} [options]
  */
-export async function isVrij(poort, opties = {}) {
-  const bind = opties.bind ?? echteBind;
-  const hosts = ['127.0.0.1', '0.0.0.0', ...((opties.ipv6 ?? heeftIpv6()) ? ['::1', '::'] : [])];
-  for (const host of hosts) if (!(await bind(poort, host))) return false;
+export async function isFree(port, options = {}) {
+  const bind = options.bind ?? realBind;
+  const hosts = ['127.0.0.1', '0.0.0.0', ...((options.ipv6 ?? hasIpv6()) ? ['::1', '::'] : [])];
+  for (const host of hosts) if (!(await bind(port, host))) return false;
   return true;
 }
 
-/** @param {number} plus @returns {Poortenset} */
-function poortenset(plus) {
-  const p = STANDAARD_POORTEN;
+/** @param {number} plus @returns {PortSet} */
+function portSet(plus) {
+  const p = DEFAULT_PORTS;
   const web = p.web + plus;
   return {
     pg: p.pg + plus,
@@ -260,26 +260,26 @@ function poortenset(plus) {
   };
 }
 
-/** @param {Poortenset} set */
-function vijf(set) {
+/** @param {PortSet} set */
+function five(set) {
   return [set.pg, set.mailUi, set.smtp, set.api, set.web];
 }
 
-/** The occupied ports of a set. @param {Poortenset} set @param {VrijOpties} opties */
-async function bezette(set, opties) {
-  const bezet = [];
-  for (const poort of vijf(set)) if (!(await isVrij(poort, opties))) bezet.push(poort);
-  return bezet;
+/** The occupied ports of a set. @param {PortSet} set @param {FreeOptions} options */
+async function occupied(set, options) {
+  const busyPorts = [];
+  for (const port of five(set)) if (!(await isFree(port, options))) busyPorts.push(port);
+  return busyPorts;
 }
 
 /**
  * The first k in 0..9 for which all five ports base + 10·k are free; otherwise null.
- * @param {VrijOpties} [opties] @returns {Promise<Poortenset | null>}
+ * @param {FreeOptions} [options] @returns {Promise<PortSet | null>}
  */
-export async function kiesPoortenset(opties = {}) {
+export async function choosePortSet(options = {}) {
   for (let k = 0; k < 10; k++) {
-    const set = poortenset(10 * k);
-    if ((await bezette(set, opties)).length === 0) return set;
+    const set = portSet(10 * k);
+    if ((await occupied(set, options)).length === 0) return set;
   }
   return null;
 }
@@ -288,121 +288,120 @@ export async function kiesPoortenset(opties = {}) {
  * Only for tests: NIEUWE_APP_BEZETTE_POORTEN (commas, empty = nothing occupied) replaces the real bind, so that the port choice
  * does not depend on what runs on the host, such as its own local stack (#856). Not set: the real bind.
  * scripts/dev.mjs uses it too, so that its port check in tests does not race with other tests that occupy ports.
- * @returns {VrijOpties}
+ * @returns {FreeOptions}
  */
 export function testBind() {
-  const lijst = process.env['NIEUWE_APP_BEZETTE_POORTEN'];
-  if (lijst === undefined) return {};
-  const bezet = new Set(
-    lijst
+  const list = process.env['NIEUWE_APP_BEZETTE_POORTEN'];
+  if (list === undefined) return {};
+  const occupied = new Set(
+    list
       .split(',')
-      .filter((deel) => deel.trim() !== '')
+      .filter((part) => part.trim() !== '')
       .map(Number),
   );
-  return { bind: (poort) => Promise.resolve(!bezet.has(poort)), ipv6: false };
+  return { bind: (port) => Promise.resolve(!occupied.has(port)), ipv6: false };
 }
 
 /**
- * The copy of `.env.example` for a port set: only the lines of ENV_SLEUTELS change; URLs keep protocol,
+ * The copy of `.env.example` for a port set: only the lines of ENV_KEYS change; URLs keep protocol,
  * host, user, password and path.
- * @param {string} voorbeeld @param {Poortenset} poorten
+ * @param {string} example @param {PortSet} ports
  */
-export function maakEnvLocal(voorbeeld, poorten) {
-  const vast = new Map([
-    ['PG_PORT', String(poorten.pg)],
-    ['MAIL_UI_PORT', String(poorten.mailUi)],
-    ['SMTP_PORT', String(poorten.smtp)],
-    ['API_PORT', String(poorten.api)],
-    ['WEB_PORT', String(poorten.web)],
-    ['APP_ORIGIN', poorten.origin],
-    ['AUTH_BASE_URL', poorten.origin],
+export function makeEnvLocal(example, ports) {
+  const fixed = new Map([
+    ['PG_PORT', String(ports.pg)],
+    ['MAIL_UI_PORT', String(ports.mailUi)],
+    ['SMTP_PORT', String(ports.smtp)],
+    ['API_PORT', String(ports.api)],
+    ['WEB_PORT', String(ports.web)],
+    ['APP_ORIGIN', ports.origin],
+    ['AUTH_BASE_URL', ports.origin],
   ]);
-  return voorbeeld
+  return example
     .split('\n')
-    .map((regel) => {
-      const is = regel.indexOf('=');
-      const sleutel = is < 1 ? '' : regel.slice(0, is);
-      const waarde = vast.get(sleutel);
-      if (waarde !== undefined) return `${sleutel}=${waarde}`;
-      const soort = URL_BIJ.get(sleutel);
-      if (soort === undefined) return regel;
-      return `${sleutel}=${metPoort(regel.slice(is + 1), poorten[soort])}`;
+    .map((line) => {
+      const is = line.indexOf('=');
+      const key = is < 1 ? '' : line.slice(0, is);
+      const value = fixed.get(key);
+      if (value !== undefined) return `${key}=${value}`;
+      const kind = URL_AT.get(key);
+      if (kind === undefined) return line;
+      return `${key}=${withPort(line.slice(is + 1), ports[kind])}`;
     })
     .join('\n');
 }
 
-/** @param {string} url @param {number} poort */
-function metPoort(url, poort) {
-  return url.replace(URL_POORT, (_alles, /** @type {string} */ voor) => `${voor}${String(poort)}`);
+/** @param {string} url @param {number} port */
+function withPort(url, port) {
+  return url.replace(URL_PORT, (_everything, /** @type {string} */ before) => `${before}${String(port)}`);
 }
 
-/** The last value of a key, as an env file counts it. @param {string} tekst @param {string} sleutel */
-function envWaarde(tekst, sleutel) {
-  let waarde;
-  for (const regel of tekst.split('\n'))
-    if (regel.startsWith(`${sleutel}=`)) waarde = regel.slice(sleutel.length + 1).trim();
-  return waarde;
+/** The last value of a key, as an env file counts it. @param {string} text @param {string} key */
+function envValue(text, key) {
+  let value;
+  for (const line of text.split('\n')) if (line.startsWith(`${key}=`)) value = line.slice(key.length + 1).trim();
+  return value;
 }
 
-/** A port key, like `port()` in scripts/doctor.sh: only a line with digits counts. @param {string} tekst @param {string} sleutel */
-function envPoort(tekst, sleutel) {
-  let poort;
-  for (const regel of tekst.split('\n')) {
-    const m = regel.startsWith(`${sleutel}=`) ? /^[0-9]+$/.exec(regel.slice(sleutel.length + 1).trim()) : null;
-    if (m !== null) poort = Number(m[0]);
+/** A port key, like `port()` in scripts/doctor.sh: only a line with digits counts. @param {string} text @param {string} key */
+function envPort(text, key) {
+  let port;
+  for (const line of text.split('\n')) {
+    const m = line.startsWith(`${key}=`) ? /^[0-9]+$/.exec(line.slice(key.length + 1).trim()) : null;
+    if (m !== null) port = Number(m[0]);
   }
-  return poort;
+  return port;
 }
 
 /** @param {string | undefined} url */
-function urlPoort(url) {
-  const m = url === undefined ? null : URL_POORT.exec(url);
+function urlPort(url) {
+  const m = url === undefined ? null : URL_PORT.exec(url);
   return m === null ? undefined : Number(m[2]);
 }
 
 /**
  * The ports from an existing `.env.local`. A missing API_PORT or WEB_PORT gets the default value; a missing
- * or unreadable PG_PORT, MAIL_UI_PORT or SMTP_PORT goes into `ontbreekt` (no fallback: the sandbox can mask the file).
- * @param {string | null} tekst
- * @returns {{ ontbreekt: string[] } | { ontbreekt: [], set: Poortenset, kloptNiet: string[] }}
+ * or unreadable PG_PORT, MAIL_UI_PORT or SMTP_PORT goes into `missing` (no fallback: the sandbox can mask the file).
+ * @param {string | null} text
+ * @returns {{ missing: string[] } | { missing: [], set: PortSet, incorrect: string[] }}
  */
-function leesEnvLocal(tekst) {
-  const verplicht = ['PG_PORT', 'MAIL_UI_PORT', 'SMTP_PORT'];
-  const inhoud = tekst ?? '';
-  const [pg, mailUi, smtp] = verplicht.map((sleutel) => envPoort(inhoud, sleutel));
+function readEnvLocal(text) {
+  const mandatory = ['PG_PORT', 'MAIL_UI_PORT', 'SMTP_PORT'];
+  const content = text ?? '';
+  const [pg, mailUi, smtp] = mandatory.map((key) => envPort(content, key));
   if (pg === undefined || mailUi === undefined || smtp === undefined)
-    return { ontbreekt: verplicht.filter((sleutel) => envPoort(inhoud, sleutel) === undefined) };
-  const api = envPoort(inhoud, 'API_PORT') ?? STANDAARD_POORTEN.api;
-  const web = envPoort(inhoud, 'WEB_PORT') ?? STANDAARD_POORTEN.web;
+    return { missing: mandatory.filter((key) => envPort(content, key) === undefined) };
+  const api = envPort(content, 'API_PORT') ?? DEFAULT_PORTS.api;
+  const web = envPort(content, 'WEB_PORT') ?? DEFAULT_PORTS.web;
   const set = { pg, mailUi, smtp, api, web, origin: `http://localhost:${String(web)}` };
   // A URL key that is not there cannot deviate; a URL without a port or with another port can.
-  const kloptNiet = [...URL_BIJ].flatMap(([sleutel, soort]) => {
-    const waarde = envWaarde(inhoud, sleutel);
-    return waarde === undefined || urlPoort(waarde) === set[soort] ? [] : [sleutel];
+  const incorrect = [...URL_AT].flatMap(([key, kind]) => {
+    const value = envValue(content, key);
+    return value === undefined || urlPort(value) === set[kind] ? [] : [key];
   });
-  return { ontbreekt: [], set, kloptNiet };
+  return { missing: [], set, incorrect };
 }
 
-/** An existing `.env.local`: choose nothing, write nothing, only take over the ports. @param {Verloop} v @param {string} bestand */
-function neemOver(v, bestand) {
-  const gelezen = leesEnvLocal(leesTekst(bestand));
-  if (!('set' in gelezen)) {
-    v.fout(
+/** An existing `.env.local`: choose nothing, write nothing, only take over the ports. @param {Trend} v @param {string} file */
+function takeOver(v, file) {
+  const parsed = readEnvLocal(readText(file));
+  if (!('set' in parsed)) {
+    v.error(
       'env-bestaand',
-      `.env.local not readable or without ${gelezen.ontbreekt.join(', ')}`,
+      `.env.local not readable or without ${parsed.missing.join(', ')}`,
       'run poorten outside the sandbox, or pass db-bewijs --pg <port> from the handover of the owner',
     );
     return;
   }
-  if (gelezen.kloptNiet.length > 0) {
-    v.fout(
+  if (parsed.incorrect.length > 0) {
+    v.error(
       'env-bestaand',
-      `.env.local exists with ports that do not match: ${gelezen.kloptNiet.join(', ')}`,
+      `.env.local exists with ports that do not match: ${parsed.incorrect.join(', ')}`,
       'not overwritten; ask the owner for the port change',
     );
     return;
   }
-  const { set } = gelezen;
+  const { set } = parsed;
   v.gegevens = { ...set };
   v.ok('env-bestaand', `.env.local exists; ports taken over (pg ${String(set.pg)}, web ${String(set.web)})`);
 }
@@ -410,27 +409,27 @@ function neemOver(v, bestand) {
 /**
  * `true` only when the path does not exist (ENOENT); an unreadable or masked file counts as present. A read attempt instead
  * of a separate existence check: then there is no window between checking and writing (the write uses `wx`).
- * @param {string} bestand
+ * @param {string} file
  */
-function ontbreekt(bestand) {
+function missing(file) {
   try {
-    readFileSync(bestand);
+    readFileSync(file);
     return false;
   } catch (error) {
     return error instanceof Error && 'code' in error && error.code === 'ENOENT';
   }
 }
 
-/** @param {Verloop} v @param {Context} ctx */
-async function poorten(v, ctx) {
-  const bestand = path.join(ctx.root, '.env.local');
-  if (!ontbreekt(bestand)) {
-    neemOver(v, bestand);
+/** @param {Trend} v @param {Context} ctx */
+async function ports(v, ctx) {
+  const file = path.join(ctx.root, '.env.local');
+  if (!missing(file)) {
+    takeOver(v, file);
     return;
   }
-  const set = await kiesPoortenset(testBind());
+  const set = await choosePortSet(testBind());
   if (set === null) {
-    v.fout(
+    v.error(
       'keuze',
       'no free port set between +0 and +90',
       'stop an old stack of this slug or ask the owner (docs/nieuwe-app.md, Fout → oorzaak)',
@@ -438,80 +437,80 @@ async function poorten(v, ctx) {
     return;
   }
   v.gegevens = { ...set };
-  const plus = set.pg - STANDAARD_POORTEN.pg;
-  const [pg, mailUi, smtp, api, web] = vijf(set).map(String);
+  const plus = set.pg - DEFAULT_PORTS.pg;
+  const [pg, mailUi, smtp, api, web] = five(set).map(String);
   v.ok('keuze', `ports free (+${String(plus)}): pg ${pg}, mail-UI ${mailUi}, smtp ${smtp}, api ${api}, web ${web}`);
-  if (ctx.waarden['env'] !== true) return;
-  const voorbeeld = leesTekst(path.join(ctx.root, '.env.example'));
-  if (voorbeeld === null) {
-    v.fout('env', '.env.example not found', 'run from the app directory (~/code/<slug>)');
+  if (ctx.values['env'] !== true) return;
+  const example = readText(path.join(ctx.root, '.env.example'));
+  if (example === null) {
+    v.error('env', '.env.example not found', 'run from the app directory (~/code/<slug>)');
     return;
   }
   // `wx`: never overwrite an existing file, not even when it appeared between the check and here.
-  if (!v.dryRun) writeFileSync(bestand, maakEnvLocal(voorbeeld, set), { flag: 'wx' });
+  if (!v.dryRun) writeFileSync(file, makeEnvLocal(example, set), { flag: 'wx' });
   v.ok('env', '.env.local from .env.example with the chosen ports', true);
 }
 
 // --- db-bewijs (playbook 8) ------------------------------------------------------------------------------------------
 
-const HERSTEL_BEVINDING =
+const REPAIR_FINDING =
   'a deviation is a finding about the template: do not repair, note it for the handover (docs/nieuwe-app.md, Fase 8)';
-const ROL = 'set local role app_authenticated';
-const COMMANDOTAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
+const ROLE = 'set local role app_authenticated';
+const COMMAND_TAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
 
 /**
- * @typedef {{ id: string, wie: 'migrator' | 'api', sql: string[], melding: string, klopt: (waarde: string, r: Uitvoer) => boolean }} Bewering
+ * @typedef {{ id: string, who: 'migrator' | 'api', sql: string[], melding: string, matches: (value: string, r: Output) => boolean }} Claim
  */
 
-/** The six assertions from playbook 8. @param {number} migraties @param {string} apiGebruiker @returns {Bewering[]} */
-function beweringen(migraties, apiGebruiker) {
-  const n = String(migraties);
-  /** @param {string} verwacht @returns {Bewering['klopt']} */
-  const gelijk = (verwacht) => (waarde, r) => r.ok && waarde === verwacht;
+/** The six assertions from playbook 8. @param {number} migrations @param {string} apiUser @returns {Claim[]} */
+function claims(migrations, apiUser) {
+  const n = String(migrations);
+  /** @param {string} expected @returns {Claim['matches']} */
+  const equal = (expected) => (value, r) => r.ok && value === expected;
   return [
     {
       id: 'migraties',
-      wie: 'migrator',
+      who: 'migrator',
       sql: ['select count(*) from schema_migrations'],
       melding: `all ${n} migrations from db/migrations applied`,
-      klopt: gelijk(n),
+      matches: equal(n),
     },
     {
       id: 'schemas',
-      wie: 'migrator',
+      who: 'migrator',
       sql: [
         "select string_agg(nspname, ',' order by nspname) from pg_namespace where nspname in ('app','better_auth','tap')",
       ],
       melding: 'the schemas app, better_auth and tap exist',
-      klopt: gelijk('app,better_auth,tap'),
+      matches: equal('app,better_auth,tap'),
     },
     {
       id: 'geen-superuser',
-      wie: 'migrator',
+      who: 'migrator',
       sql: ['select rolsuper from pg_roles where rolname = current_user'],
       melding: 'the migrator is no superuser (RLS applies to it too)',
-      klopt: gelijk('f'),
+      matches: equal('f'),
     },
     {
       id: 'api-zonder-rol',
-      wie: 'api',
+      who: 'api',
       sql: ['select app.current_user_id()'],
-      melding: `${apiGebruiker} sees nothing without a role switch (permission denied for schema app)`,
-      klopt: (_waarde, r) => !r.ok && r.stderr.includes('permission denied for schema app'),
+      melding: `${apiUser} sees nothing without a role switch (permission denied for schema app)`,
+      matches: (_value, r) => !r.ok && r.stderr.includes('permission denied for schema app'),
     },
     {
       id: 'rol-zonder-gebruiker',
-      wie: 'api',
-      sql: ['begin', ROL, "select coalesce(app.current_user_id(), '<null>')", 'rollback'],
+      who: 'api',
+      sql: ['begin', ROLE, "select coalesce(app.current_user_id(), '<null>')", 'rollback'],
       melding: 'with SET LOCAL ROLE the schema works, without a user (<null>)',
-      klopt: gelijk('<null>'),
+      matches: equal('<null>'),
     },
     {
       id: 'rolwissel-lokaal',
-      wie: 'api',
-      sql: ['begin', ROL, 'commit', 'select current_user'],
-      melding: `the role switch does not persist (current_user is ${apiGebruiker})`,
-      klopt: gelijk(apiGebruiker),
+      who: 'api',
+      sql: ['begin', ROLE, 'commit', 'select current_user'],
+      melding: `the role switch does not persist (current_user is ${apiUser})`,
+      matches: equal(apiUser),
     },
   ];
 }
@@ -521,53 +520,53 @@ function beweringen(migraties, apiGebruiker) {
  * outcome ok, no dry run and the same head as now (both null outside a repo).
  * @param {Context} ctx
  */
-function pgPoort(ctx) {
-  const optie = tekstOptie(ctx.waarden, 'pg');
-  if (optie !== undefined) return Number(optie);
-  const resultaat = leesJson(path.join(ctx.map, '.template', 'nieuwe-app-poorten.json'));
-  if (veld(resultaat, 'uitslag') !== 'ok' || veld(resultaat, 'dryRun') !== false) return undefined;
-  if (veld(resultaat, 'head') !== huidigeHead(ctx.gitRoot)) return undefined;
-  const pg = veld(veld(resultaat, 'gegevens'), 'pg');
+function pgPort(ctx) {
+  const option = textOption(ctx.values, 'pg');
+  if (option !== undefined) return Number(option);
+  const result = readJson(path.join(ctx.map, '.template', 'nieuwe-app-poorten.json'));
+  if (fieldOf(result, 'uitslag') !== 'ok' || fieldOf(result, 'dryRun') !== false) return undefined;
+  if (fieldOf(result, 'head') !== currentHead(ctx.gitRoot)) return undefined;
+  const pg = fieldOf(fieldOf(result, 'gegevens'), 'pg');
   return typeof pg === 'number' && Number.isInteger(pg) ? pg : undefined;
 }
 
 /** Users and passwords from `.env.example` (local demo values), with the PG port in them. @param {string} root @param {number} pg */
 function databaseUrls(root, pg) {
-  const voorbeeld = leesTekst(path.join(root, '.env.example')) ?? '';
-  const [migrator, api] = ['MIGRATOR_DATABASE_URL', 'DATABASE_URL'].map((sleutel) => envWaarde(voorbeeld, sleutel));
-  if (urlPoort(migrator) === undefined || urlPoort(api) === undefined) return null;
+  const example = readText(path.join(root, '.env.example')) ?? '';
+  const [migrator, api] = ['MIGRATOR_DATABASE_URL', 'DATABASE_URL'].map((key) => envValue(example, key));
+  if (urlPort(migrator) === undefined || urlPort(api) === undefined) return null;
   if (migrator === undefined || api === undefined) return null;
-  const gebruiker = /^[a-z]+:\/\/([^:@/]*)/i.exec(api)?.[1] ?? '';
-  return { migrator: metPoort(migrator, pg), api: metPoort(api, pg), gebruiker };
+  const user = /^[a-z]+:\/\/([^:@/]*)/i.exec(api)?.[1] ?? '';
+  return { migrator: withPort(migrator, pg), api: withPort(api, pg), gebruiker: user };
 }
 
-/** @param {Verloop} v @param {Context} ctx */
-function dbBewijs(v, ctx) {
-  const pg = pgPoort(ctx);
-  if (pg === undefined) return v.fout('pg-poort', 'PG port unknown', 'first poorten, or pass --pg <port>');
+/** @param {Trend} v @param {Context} ctx */
+function dbEvidence(v, ctx) {
+  const pg = pgPort(ctx);
+  if (pg === undefined) return v.error('pg-poort', 'PG port unknown', 'first poorten, or pass --pg <port>');
   const urls = databaseUrls(ctx.root, pg);
   if (urls === null)
-    return v.fout(
+    return v.error(
       'env-example',
       '.env.example without MIGRATOR_DATABASE_URL or DATABASE_URL',
       'run from the app directory (~/code/<slug>)',
     );
-  let migraties = 0;
+  let migrations = 0;
   try {
-    migraties = readdirSync(path.join(ctx.root, 'db/migrations')).filter((naam) => naam.endsWith('.sql')).length;
+    migrations = readdirSync(path.join(ctx.root, 'db/migrations')).filter((name) => name.endsWith('.sql')).length;
   } catch {
     // no directory: zero migrations expected, the comparison reports the difference
   }
-  for (const bewering of beweringen(migraties, urls.gebruiker)) {
-    const url = bewering.wie === 'migrator' ? urls.migrator : urls.api;
-    const sql = bewering.sql.flatMap((regel) => ['-c', regel]);
-    const r = voer('psql', [url, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', ...sql], ctx.root);
-    const regels = r.stdout.split('\n').map((regel) => regel.trim());
-    const waarde = regels.filter((regel) => regel !== '' && !COMMANDOTAGS.has(regel)).at(-1) ?? '';
-    if (bewering.klopt(waarde, r)) v.ok(bewering.id, bewering.melding);
+  for (const claim of claims(migrations, urls.gebruiker)) {
+    const url = claim.who === 'migrator' ? urls.migrator : urls.api;
+    const sql = claim.sql.flatMap((line) => ['-c', line]);
+    const r = run('psql', [url, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', ...sql], ctx.root);
+    const lines = r.stdout.split('\n').map((line) => line.trim());
+    const value = lines.filter((line) => line !== '' && !COMMAND_TAGS.has(line)).at(-1) ?? '';
+    if (claim.matches(value, r)) v.ok(claim.id, claim.melding);
     else {
-      const kreeg = r.ok ? `output "${waarde}"` : eersteRegel(r.stderr);
-      v.fout(bewering.id, `not proven on port ${String(pg)}: ${bewering.melding}; ${kreeg}`, HERSTEL_BEVINDING);
+      const got = r.ok ? `output "${value}"` : firstLine(r.stderr);
+      v.error(claim.id, `not proven on port ${String(pg)}: ${claim.melding}; ${got}`, REPAIR_FINDING);
     }
   }
   return true;
@@ -575,76 +574,76 @@ function dbBewijs(v, ctx) {
 
 // --- preflight (read-only) -------------------------------------------------------------------------------------------
 
-/** @param {string} bestand */
-function uitvoerbaar(bestand) {
+/** @param {string} file */
+function executable(file) {
   try {
-    accessSync(bestand, constants.X_OK);
-    return statSync(bestand).isFile();
+    accessSync(file, constants.X_OK);
+    return statSync(file).isFile();
   } catch {
     return false;
   }
 }
 
-/** @param {string} naam */
-function opPad(naam) {
-  const mappen = (process.env['PATH'] ?? '').split(path.delimiter);
-  return mappen.some((map) => map !== '' && uitvoerbaar(path.join(map, naam)));
+/** @param {string} name */
+function onPath(name) {
+  const dirs = (process.env['PATH'] ?? '').split(path.delimiter);
+  return dirs.some((map) => map !== '' && executable(path.join(map, name)));
 }
 
-/** A field from os-release, without quotes. @param {string} tekst @param {string} naam */
-function osVeld(tekst, naam) {
-  return new RegExp(`^${naam}=["']?([^"'\\n]*)["']?$`, 'm').exec(tekst)?.[1];
+/** A field from os-release, without quotes. @param {string} text @param {string} name */
+function osField(text, name) {
+  return new RegExp(`^${name}=["']?([^"'\\n]*)["']?$`, 'm').exec(text)?.[1];
 }
 
-/** @param {Verloop} v */
-function stapOs(v) {
-  const tekst = leesTekst(process.env['NIEUWE_APP_OS_RELEASE'] ?? '/etc/os-release');
-  const versie = tekst === null ? undefined : osVeld(tekst, 'VERSION_ID');
-  if (tekst !== null && osVeld(tekst, 'ID') === 'ubuntu' && (versie === '24.04' || versie === '26.04'))
-    return v.ok('os', `Ubuntu ${versie}`);
-  const naam =
-    tekst === null
+/** @param {Trend} v */
+function stepOs(v) {
+  const text = readText(process.env['NIEUWE_APP_OS_RELEASE'] ?? '/etc/os-release');
+  const version = text === null ? undefined : osField(text, 'VERSION_ID');
+  if (text !== null && osField(text, 'ID') === 'ubuntu' && (version === '24.04' || version === '26.04'))
+    return v.ok('os', `Ubuntu ${version}`);
+  const name =
+    text === null
       ? `${type()} ${release()}`
-      : `${osVeld(tekst, 'NAME') ?? osVeld(tekst, 'ID') ?? 'unknown'} ${versie ?? 'unknown'}`;
-  return v.fout(
+      : `${osField(text, 'NAME') ?? osField(text, 'ID') ?? 'unknown'} ${version ?? 'unknown'}`;
+  return v.error(
     'os',
-    `operating system not supported: ${naam}`,
+    `operating system not supported: ${name}`,
     'this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)',
   );
 }
 
-/** @param {Verloop} v @param {Context} ctx */
-function stapMachine(v, ctx) {
-  const werkmap = process.env['NIEUWE_APP_WERKMAP'] ?? ctx.cwd;
-  if (/^\/mnt\/[a-zA-Z](?:\/|$)/.test(werkmap))
-    v.fout(
+/** @param {Trend} v @param {Context} ctx */
+function stepMachine(v, ctx) {
+  const worktree = process.env['NIEUWE_APP_WERKMAP'] ?? ctx.cwd;
+  if (/^\/mnt\/[a-zA-Z](?:\/|$)/.test(worktree))
+    v.error(
       'pad',
-      `the working directory is on a Windows drive (${werkmap})`,
+      `the working directory is on a Windows drive (${worktree})`,
       'work on ext4: ~/setup or ~/code/<slug> (docs/nieuwe-app.md, Harde regels)',
     );
   else v.ok('pad', 'the working directory is not on a Windows drive');
 
-  const pid1 = (leesTekst(process.env['NIEUWE_APP_PID1_COMM'] ?? '/proc/1/comm') ?? '').trim();
-  if (process.env['WSL_DISTRO_NAME'] === undefined) v.sla('systemd', 'no WSL: PID 1 not checked');
+  const pid1 = (readText(process.env['NIEUWE_APP_PID1_COMM'] ?? '/proc/1/comm') ?? '').trim();
+  if (process.env['WSL_DISTRO_NAME'] === undefined) v.store('systemd', 'no WSL: PID 1 not checked');
   else if (pid1 === 'systemd') v.ok('systemd', 'systemd is PID 1');
   else
-    v.fout(
+    v.error(
       'systemd',
       `systemd is not PID 1 (${pid1 || 'unknown'})`,
       'turn systemd on in /etc/wsl.conf and restart WSL (docs/nieuwe-app.md, Fase 3)',
     );
 
-  const mist = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((naam) => !opPad(naam));
-  if (!uitvoerbaar(path.join(homedir(), '.local/bin/mise'))) mist.push('mise (~/.local/bin/mise)');
+  const mist = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((name) => !onPath(name));
+  if (!executable(path.join(homedir(), '.local/bin/mise'))) mist.push('mise (~/.local/bin/mise)');
   if (mist.length > 0)
-    v.fout('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/nieuwe-app.md, Fase 3)');
+    v.error('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/nieuwe-app.md, Fase 3)');
   else v.ok('tools', 'git, gh, jq, bwrap, socat, psql and mise present');
 
-  const bestand = process.env['NIEUWE_APP_INOTIFY_WATCHES'] ?? '/proc/sys/fs/inotify/max_user_watches';
-  const watches = Number((leesTekst(bestand) ?? '').trim() || '0');
+  const file = process.env['NIEUWE_APP_INOTIFY_WATCHES'] ?? '/proc/sys/fs/inotify/max_user_watches';
+  const watches = Number((readText(file) ?? '').trim() || '0');
   if (watches >= MIN_INOTIFY) v.ok('inotify', `inotify max_user_watches ${String(watches)}`);
   else
-    v.fout(
+    v.error(
       'inotify',
       `inotify max_user_watches ${String(watches)}, expected at least ${String(MIN_INOTIFY)}`,
       'fs.inotify.max_user_watches=524288 (docs/nieuwe-app.md, Fase 3)',
@@ -656,19 +655,19 @@ function stapMachine(v, ctx) {
  * new application from [<owner>/<repo>]", next to this script or in ~/setup (step 6 puts both there). Not the repo of the
  * download links: those fetch the guide from the template. No literal repo here: a fork only adjusts that page.
  */
-function starterUitStart() {
+function starterOutputStart() {
   for (const map of [import.meta.dirname, path.join(homedir(), 'setup')]) {
-    const tekst = leesTekst(path.join(map, 'START-NIEUWE-APP.md')) ?? '';
-    const repo = /^You start a new application from \[([\w.-]+\/[\w.-]+)\]/m.exec(tekst)?.[1];
+    const text = readText(path.join(map, 'START-NIEUWE-APP.md')) ?? '';
+    const repo = /^You start a new application from \[([\w.-]+\/[\w.-]+)\]/m.exec(text)?.[1];
     if (repo !== undefined) return repo;
   }
   return undefined;
 }
 
-/** @param {Verloop} v @param {Programma} gh @param {string | undefined} repo */
-function stapTemplate(v, gh, repo) {
+/** @param {Trend} v @param {Program} gh @param {string | undefined} repo */
+function stepTemplate(v, gh, repo) {
   if (repo === undefined)
-    return v.fout(
+    return v.error(
       'template',
       'starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter',
       'run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo',
@@ -676,45 +675,45 @@ function stapTemplate(v, gh, repo) {
   const template = gh('api', `repos/${repo}`, '--jq', '.is_template');
   if (template.ok && template.stdout.trim() === 'true') return v.ok('template', `${repo} is a template repo`);
   if (template.ok)
-    return v.fout(
+    return v.error(
       'template',
       `${repo} is not a template repo`,
       'handover: turn on Settings → Template repository (docs/nieuwe-app.md, 4.2)',
     );
-  return v.fout(
+  return v.error(
     'template',
-    `${repo} cannot be read: ${eersteRegel(template.stderr)}`,
+    `${repo} cannot be read: ${firstLine(template.stderr)}`,
     'check gh auth status and the network; run preflight again',
   );
 }
 
-/** @param {Verloop} v @param {Programma} gh @param {Context} ctx */
-function stapGithub(v, gh, ctx) {
+/** @param {Trend} v @param {Program} gh @param {Context} ctx */
+function stepGithub(v, gh, ctx) {
   const status = gh('auth', 'status');
-  const inlog =
+  const login =
     'handover: gh auth login --hostname github.com --git-protocol https --web --scopes workflow (docs/nieuwe-app.md, 4.1)';
-  if (!status.ok) v.fout('gh-login', 'gh is not logged in', inlog);
+  if (!status.ok) v.error('gh-login', 'gh is not logged in', login);
   else if (!/Token scopes:.*\bworkflow\b/.test(`${status.stdout}\n${status.stderr}`))
-    v.fout('gh-login', 'the gh login lacks the scope workflow', inlog);
+    v.error('gh-login', 'the gh login lacks the scope workflow', login);
   else v.ok('gh-login', 'gh logged in with scope workflow');
 
-  stapTemplate(v, gh, templateRepo(ctx.gitRoot) ?? starterUitStart());
+  stepTemplate(v, gh, templateRepo(ctx.gitRoot) ?? starterOutputStart());
 
-  if (tekstOptie(ctx.waarden, 'zichtbaarheid') !== 'private') {
-    v.sla('plan', 'visibility public: the plan does not count');
+  if (textOption(ctx.values, 'zichtbaarheid') !== 'private') {
+    v.store('plan', 'visibility public: the plan does not count');
     return;
   }
   const plan = gh('api', 'user', '--jq', '.plan.name');
-  const naam = plan.ok ? plan.stdout.trim() : '';
-  if (naam === '' || naam === 'null')
-    v.fout(
+  const name = plan.ok ? plan.stdout.trim() : '';
+  if (name === '' || name === 'null')
+    v.error(
       'plan',
       'plan unknown',
       'the owner reads the plan at https://github.com/settings/billing (docs/nieuwe-app.md, 4.1)',
     );
   else {
-    v.gegevens['plan'] = naam;
-    v.ok('plan', `plan ${naam} (free: no ruleset on a private repo; docs/nieuwe-app.md, 4.1)`);
+    v.gegevens['plan'] = name;
+    v.ok('plan', `plan ${name} (free: no ruleset on a private repo; docs/nieuwe-app.md, 4.1)`);
   }
 }
 
@@ -723,73 +722,73 @@ function githubRepo(url) {
   return /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url.trim())?.[1]?.toLowerCase();
 }
 
-/** @param {Verloop} v @param {Programma} gh @param {string | undefined} slug */
-function stapSlug(v, gh, slug) {
-  const overschrijf =
+/** @param {Trend} v @param {Program} gh @param {string | undefined} slug */
+function stepSlug(v, gh, slug) {
+  const overwrite =
     'stop and ask the owner; never overwrite a directory or repo (docs/nieuwe-app.md, Standaardwaarden)';
-  if (slug === undefined) return v.sla('slug', 'no --slug given');
+  if (slug === undefined) return v.store('slug', 'no --slug given');
   if (!SLUG.test(slug) || slug.length > MAX_SLUG)
-    return v.fout(
+    return v.error(
       'slug',
       `slug "${slug}" invalid: lower case letters, digits and hyphens, starts with a letter, at most ${String(MAX_SLUG)} characters`,
       'choose a valid slug (docs/nieuwe-app.md, Standaardwaarden)',
     );
-  const gebruiker = gh('api', 'user', '--jq', '.login');
-  const login = gebruiker.ok ? gebruiker.stdout.trim() : '';
-  if (login === '') return v.fout('slug', 'the gh login cannot be read', 'check gh auth status; run preflight again');
+  const user = gh('api', 'user', '--jq', '.login');
+  const login = user.ok ? user.stdout.trim() : '';
+  if (login === '') return v.error('slug', 'the gh login cannot be read', 'check gh auth status; run preflight again');
   v.gegevens['login'] = login;
   const map = path.join(homedir(), 'code', slug);
   if (existsSync(map)) {
-    const origin = githubRepo(voer('git', ['config', '--get', 'remote.origin.url'], map).stdout);
-    if (origin === `${login}/${slug}`.toLowerCase()) return v.sla('slug', 'resuming: check SETUP-PROGRESS.md');
-    return v.fout('slug', `~/code/${slug} exists with another origin`, overschrijf);
+    const origin = githubRepo(run('git', ['config', '--get', 'remote.origin.url'], map).stdout);
+    if (origin === `${login}/${slug}`.toLowerCase()) return v.store('slug', 'resuming: check SETUP-PROGRESS.md');
+    return v.error('slug', `~/code/${slug} exists with another origin`, overwrite);
   }
   const repo = gh('api', `repos/${login}/${slug}`, '--jq', '.full_name');
-  if (repo.ok) return v.fout('slug', `${login}/${slug} already exists on GitHub`, overschrijf);
+  if (repo.ok) return v.error('slug', `${login}/${slug} already exists on GitHub`, overwrite);
   if (!repo.stderr.includes('404'))
-    return v.fout(
+    return v.error(
       'slug',
-      `${login}/${slug} cannot be checked: ${eersteRegel(repo.stderr)}`,
+      `${login}/${slug} cannot be checked: ${firstLine(repo.stderr)}`,
       'check gh auth status and the network; run preflight again',
     );
   return v.ok('slug', `slug ${slug} is free: ~/code/${slug} and ${login}/${slug} do not exist`);
 }
 
-/** @param {Verloop} v @param {Context} ctx */
+/** @param {Trend} v @param {Context} ctx */
 async function preflight(v, ctx) {
-  /** @type {Programma} */
-  const gh = (...args) => voer('gh', args, ctx.cwd);
-  stapOs(v);
-  stapMachine(v, ctx);
-  stapGithub(v, gh, ctx);
-  stapSlug(v, gh, tekstOptie(ctx.waarden, 'slug'));
-  const bezet = await bezette(poortenset(0), {});
-  if (bezet.length === 0) v.ok('poorten', 'the five default ports are free');
-  else v.sla('poorten', `default port taken (${bezet.join(', ')}): poorten moves to a free set`);
+  /** @type {Program} */
+  const gh = (...args) => run('gh', args, ctx.cwd);
+  stepOs(v);
+  stepMachine(v, ctx);
+  stepGithub(v, gh, ctx);
+  stepSlug(v, gh, textOption(ctx.values, 'slug'));
+  const busyPorts = await occupied(portSet(0), {});
+  if (busyPorts.length === 0) v.ok('poorten', 'the five default ports are free');
+  else v.store('poorten', `default port taken (${busyPorts.join(', ')}): poorten moves to a free set`);
 }
 
 // --- entry point -----------------------------------------------------------------------------------------------------
 
 /**
- * @typedef {{ opties: Record<string, { type: 'string' | 'boolean' }>, voer: (v: Verloop, ctx: Context) => unknown }} Deelcommando
+ * @typedef {{ options: Record<string, { type: 'string' | 'boolean' }>, run: (v: Trend, ctx: Context) => unknown }} Subcommand
  */
-/** @type {ReadonlyMap<string, Deelcommando>} */
-const DEELCOMMANDOS = new Map([
-  ['preflight', { opties: { slug: { type: 'string' }, zichtbaarheid: { type: 'string' } }, voer: preflight }],
-  ['poorten', { opties: { env: { type: 'boolean' } }, voer: poorten }],
-  ['db-bewijs', { opties: { pg: { type: 'string' } }, voer: dbBewijs }],
+/** @type {ReadonlyMap<string, Subcommand>} */
+const SUBCOMMANDS = new Map([
+  ['preflight', { options: { slug: { type: 'string' }, zichtbaarheid: { type: 'string' } }, run: preflight }],
+  ['poorten', { options: { env: { type: 'boolean' } }, run: ports }],
+  ['db-bewijs', { options: { pg: { type: 'string' } }, run: dbEvidence }],
 ]);
 
 // English names (spec english-conversion-expand, AC-19, AC-35): the Dutch word stays canonical (D2), so the
 // result file, `commando` and notices stay Dutch. This file works on its own in ~/setup and does not import the table;
 // the pairs are a part of `newAppSubcommands` and `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
 /** @type {ReadonlyMap<string, string>} English subcommand → Dutch */
-const ENGELSE_DEELCOMMANDOS = new Map([
+const ENGLISH_SUBCOMMANDS = new Map([
   ['ports', 'poorten'],
   ['db-proof', 'db-bewijs'],
 ]);
 /** @type {ReadonlyArray<readonly [string, string]>} [Dutch, English]; every flag here takes a value */
-const ENGELSE_VLAGGEN = [
+const ENGLISH_FLAGS = [
   // One pair per line: test/scripts/expand-cli.test.ts reads this literal.
   ['--zichtbaarheid', '--visibility'],
 ];
@@ -798,74 +797,74 @@ const ENGELSE_VLAGGEN = [
  * The arguments with every English flag (also `--vlag=waarde`) as a Dutch one, up to a bare `--`. A flag under both
  * names is a usage error (D23). @param {string[]} args @returns {string[] | string} a text on wrong usage
  */
-function nederlandseVlaggen(args) {
-  const einde = args.indexOf('--');
-  const kop = einde === -1 ? args : args.slice(0, einde);
-  const vlaggen = kop.map((arg) => arg.split('=')[0] ?? arg);
-  for (const [nl, en] of ENGELSE_VLAGGEN)
-    if (vlaggen.includes(nl) && vlaggen.includes(en)) return `nieuwe-app.mjs: flag "${nl}" and "${en}" both given`;
-  const vertaald = kop.map((arg, i) => {
-    const nl = ENGELSE_VLAGGEN.find(([, en]) => en === vlaggen[i])?.[0];
-    return nl === undefined ? arg : `${nl}${arg.slice(vlaggen[i]?.length ?? 0)}`;
+function dutchFlags(args) {
+  const end = args.indexOf('--');
+  const heading = end === -1 ? args : args.slice(0, end);
+  const flags = heading.map((arg) => arg.split('=')[0] ?? arg);
+  for (const [nl, en] of ENGLISH_FLAGS)
+    if (flags.includes(nl) && flags.includes(en)) return `nieuwe-app.mjs: flag "${nl}" and "${en}" both given`;
+  const translated = heading.map((arg, i) => {
+    const nl = ENGLISH_FLAGS.find(([, en]) => en === flags[i])?.[0];
+    return nl === undefined ? arg : `${nl}${arg.slice(flags[i]?.length ?? 0)}`;
   });
-  return einde === -1 ? vertaald : [...vertaald, ...args.slice(einde)];
+  return end === -1 ? translated : [...translated, ...args.slice(end)];
 }
 
-/** @param {string | null} reden @returns {2} */
-function gebruik(reden) {
-  if (reden !== null) process.stderr.write(`✗ nieuwe-app: ${reden}\n`);
-  process.stderr.write(`${GEBRUIK}\n`);
+/** @param {string | null} reason @returns {2} */
+function usage(reason) {
+  if (reason !== null) process.stderr.write(`✗ nieuwe-app: ${reason}\n`);
+  process.stderr.write(`${USAGE}\n`);
   return 2;
 }
 
 /**
  * The options of a subcommand; a text on wrong usage.
- * @param {Deelcommando} deelcommando @param {string[]} ruweArgs
+ * @param {Subcommand} subcommand @param {string[]} rawArgs
  * @returns {Record<string, unknown> | string}
  */
-function leesOpties(deelcommando, ruweArgs) {
-  const args = nederlandseVlaggen(ruweArgs);
+function readOptions(subcommand, rawArgs) {
+  const args = dutchFlags(rawArgs);
   if (typeof args === 'string') return args;
   /** @type {Record<string, unknown>} */
-  let waarden;
+  let values;
   try {
-    const options = { ...deelcommando.opties, 'dry-run': { type: /** @type {const} */ ('boolean') } };
-    waarden = parseArgs({ args, options, strict: true, allowPositionals: false }).values;
-  } catch (fout) {
-    return fout instanceof Error ? fout.message : String(fout);
+    const options = { ...subcommand.options, 'dry-run': { type: /** @type {const} */ ('boolean') } };
+    values = parseArgs({ args, options, strict: true, allowPositionals: false }).values;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
   }
-  const pg = tekstOptie(waarden, 'pg');
+  const pg = textOption(values, 'pg');
   if (pg !== undefined && !(/^[0-9]{1,5}$/.test(pg) && Number(pg) >= 1 && Number(pg) <= 65535))
     return `--pg ${pg}: no port (1 to 65535 inclusive)`;
-  const zichtbaarheid = tekstOptie(waarden, 'zichtbaarheid');
-  if (zichtbaarheid !== undefined && zichtbaarheid !== 'public' && zichtbaarheid !== 'private')
-    return `--zichtbaarheid ${zichtbaarheid}: choose public or private`;
-  return waarden;
+  const visibility = textOption(values, 'zichtbaarheid');
+  if (visibility !== undefined && visibility !== 'public' && visibility !== 'private')
+    return `--zichtbaarheid ${visibility}: choose public or private`;
+  return values;
 }
 
 /** @param {string[]} argv @returns {Promise<number>} the exit code */
 async function main(argv) {
-  const [gegeven = '', ...rest] = argv;
-  const naam = ENGELSE_DEELCOMMANDOS.get(gegeven) ?? gegeven;
-  const deelcommando = DEELCOMMANDOS.get(naam);
-  if (deelcommando === undefined) return gebruik(null);
+  const [given = '', ...rest] = argv;
+  const name = ENGLISH_SUBCOMMANDS.get(given) ?? given;
+  const subcommand = SUBCOMMANDS.get(name);
+  if (subcommand === undefined) return usage(null);
   const cwd = process.cwd();
-  const top = voer('git', ['rev-parse', '--show-toplevel'], cwd);
+  const top = run('git', ['rev-parse', '--show-toplevel'], cwd);
   const gitRoot = top.ok && top.stdout.trim() !== '' ? top.stdout.trim() : null;
   const map = gitRoot ?? path.join(homedir(), 'setup');
-  const bestand = path.join(map, '.template', `nieuwe-app-${naam}.json`);
+  const file = path.join(map, '.template', `nieuwe-app-${name}.json`);
   // First remove our own old result: an aborted run or wrong usage leaves no old file behind.
-  rmSync(bestand, { force: true });
-  const waarden = leesOpties(deelcommando, rest);
-  if (typeof waarden === 'string') return gebruik(waarden);
-  const v = new Verloop(naam, waarden['dry-run'] === true);
+  rmSync(file, { force: true });
+  const values = readOptions(subcommand, rest);
+  if (typeof values === 'string') return usage(values);
+  const v = new Trend(name, values['dry-run'] === true);
   try {
-    await deelcommando.voer(v, { cwd, gitRoot, root: gitRoot ?? cwd, map, waarden });
-  } catch (fout) {
-    const melding = fout instanceof Error ? fout.message : String(fout);
-    v.fout('onverwacht', `unexpected error: ${melding}`, 'read the notice; if it persists, stop and ask the owner');
+    await subcommand.run(v, { cwd, gitRoot, root: gitRoot ?? cwd, map, values });
+  } catch (error) {
+    const melding = error instanceof Error ? error.message : String(error);
+    v.error('onverwacht', `unexpected error: ${melding}`, 'read the notice; if it persists, stop and ask the owner');
   }
-  return v.sluit(bestand, gitRoot);
+  return v.close(file, gitRoot);
 }
 
 if (import.meta.main) process.exitCode = await main(process.argv.slice(2));

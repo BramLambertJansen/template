@@ -11,39 +11,39 @@
 import { lstatSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { installeer, omgevingZonder, pnpmInstallCommando } from './pnpm-installeer.mjs';
+import { install, envWithout, pnpmInstallCommand } from './pnpm-installeer.mjs';
 
 // Files that decide what pnpm installs and runs (lockfile, manifest, workspace, registry and hook configuration).
-const BEHEERD = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
+const MANAGED = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
 
 /**
- * @typedef {{ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', gewijzigd: string[], cloud?: boolean }} InstallFeiten
- * @typedef {{ actie: 'installeren' } | { actie: 'weigeren', melding: string }} InstallBesluit
+ * @typedef {{ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', changed: string[], cloud?: boolean }} InstallFacts
+ * @typedef {{ action: 'installeren' } | { action: 'weigeren', message: string }} InstallDecision
  */
 
 /**
- * @param {string} reden
- * @returns {InstallBesluit}
+ * @param {string} reason
+ * @returns {InstallDecision}
  */
-function weiger(reden) {
-  return { actie: 'weigeren', melding: `✗ worktree-install refused: ${reden}` };
+function refuse(reason) {
+  return { action: 'weigeren', message: `✗ worktree-install refused: ${reason}` };
 }
 
 /**
  * Pure core: may it install?
- * @param {InstallFeiten} feiten
- * @returns {InstallBesluit}
+ * @param {InstallFacts} facts
+ * @returns {InstallDecision}
  */
-export function worktreeInstallBesluit({ worktree, nodeModules, gewijzigd, cloud = false }) {
+export function worktreeInstallDecision({ worktree, nodeModules, changed, cloud = false }) {
   if (!worktree && !cloud)
-    return weiger('this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)');
+    return refuse('this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)');
   if (nodeModules === 'symlink')
-    return weiger('node_modules is a symlink; remove the symlink and run the script again');
-  if (gewijzigd.length > 0)
-    return weiger(
-      `${gewijzigd.join(', ')} differs from HEAD (changed, deleted or untracked); commit or restore this first, or ask the owner, because the installation follows only the committed files`,
+    return refuse('node_modules is a symlink; remove the symlink and run the script again');
+  if (changed.length > 0)
+    return refuse(
+      `${changed.join(', ')} differs from HEAD (changed, deleted or untracked); commit or restore this first, or ask the owner, because the installation follows only the committed files`,
     );
-  return { actie: 'installeren' };
+  return { action: 'installeren' };
 }
 
 /**
@@ -52,14 +52,14 @@ export function worktreeInstallBesluit({ worktree, nodeModules, gewijzigd, cloud
  * @param {string} tmp
  * @param {boolean} [cloud] cloud session
  */
-export function worktreeInstallCommando(tmp, cloud = false) {
-  return pnpmInstallCommando(tmp, { modus: 'werkmap', cloud });
+export function worktreeInstallCommand(tmp, cloud = false) {
+  return pnpmInstallCommand(tmp, { mode: 'werkmap', cloud });
 }
 
-/** @param {string} pad */
-function lstatOfNull(pad) {
+/** @param {string} path */
+function lstatOfNull(path) {
   try {
-    return lstatSync(pad);
+    return lstatSync(path);
   } catch {
     return null;
   }
@@ -70,14 +70,14 @@ function lstatOfNull(pad) {
  * A non-zero status outside `toegestaan` is an error with a short notice, without a stack trace.
  * @param {string} root
  * @param {string[]} args
- * @param {number[]} [toegestaan] extra status codes that are no error
+ * @param {number[]} [permitted] extra status codes that are no error
  * @returns {{ status: number, stdout: string }}
  */
-function git(root, args, toegestaan = []) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: omgevingZonder(/^GIT_/i) });
-  if (r.error !== undefined || r.status === null || (r.status !== 0 && !toegestaan.includes(r.status))) {
-    const reden = (r.error?.message ?? r.stderr).trim().replace(/\s+/g, ' ');
-    throw new Error(`git ${args[0] ?? ''} fails: ${reden}`);
+function git(root, args, permitted = []) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: envWithout(/^GIT_/i) });
+  if (r.error !== undefined || r.status === null || (r.status !== 0 && !permitted.includes(r.status))) {
+    const reason = (r.error?.message ?? r.stderr).trim().replace(/\s+/g, ' ');
+    throw new Error(`git ${args[0] ?? ''} fails: ${reason}`);
   }
   return { status: r.status, stdout: r.stdout.trim() };
 }
@@ -86,25 +86,25 @@ function git(root, args, toegestaan = []) {
  * Content hash of a managed file in the worktree: null when it is missing, 'symlink' when it is a symlink (never equal
  * to a hash in HEAD).
  * @param {string} root
- * @param {string} naam
+ * @param {string} name
  * @returns {string | null}
  */
-function werkmapHash(root, naam) {
-  const stat = lstatOfNull(path.join(root, naam));
+function worktreeHash(root, name) {
+  const stat = lstatOfNull(path.join(root, name));
   if (stat === null) return null;
   if (stat.isSymbolicLink()) return 'symlink';
-  return git(root, ['hash-object', '--', naam]).stdout;
+  return git(root, ['hash-object', '--', name]).stdout;
 }
 
 /**
  * Hash of the file in a commit (`HEAD` or `MERGE_HEAD`): null when it is not in it (status 1 with -q).
  * @param {string} root
  * @param {string} ref
- * @param {string} naam
+ * @param {string} name
  * @returns {string | null}
  */
-function refHash(root, ref, naam) {
-  const r = git(root, ['rev-parse', '--verify', '-q', `${ref}:${naam}`], [1]);
+function refHash(root, ref, name) {
+  const r = git(root, ['rev-parse', '--verify', '-q', `${ref}:${name}`], [1]);
   return r.status === 0 ? r.stdout : null;
 }
 
@@ -113,7 +113,7 @@ function refHash(root, ref, naam) {
  * @param {string} root
  * @returns {boolean}
  */
-function lopendeMerge(root) {
+function runningMerge(root) {
   return git(root, ['rev-parse', '--verify', '-q', 'MERGE_HEAD'], [1]).status === 0;
 }
 
@@ -126,14 +126,14 @@ function lopendeMerge(root) {
  * @param {boolean} cloud
  * @returns {string[]}
  */
-function gewijzigdeBestanden(root, cloud) {
+function changedFiles(root, cloud) {
   // Also as a health check of the repository: fails on a broken index.
-  const untracked = git(root, ['ls-files', '--others', '--', ...BEHEERD]).stdout.split('\n');
-  const merge = cloud && lopendeMerge(root);
-  return BEHEERD.filter((naam) => {
-    const hash = werkmapHash(root, naam);
-    if (merge && hash === refHash(root, 'MERGE_HEAD', naam)) return false;
-    return untracked.includes(naam) || hash !== refHash(root, 'HEAD', naam);
+  const untracked = git(root, ['ls-files', '--others', '--', ...MANAGED]).stdout.split('\n');
+  const merge = cloud && runningMerge(root);
+  return MANAGED.filter((name) => {
+    const hash = worktreeHash(root, name);
+    if (merge && hash === refHash(root, 'MERGE_HEAD', name)) return false;
+    return untracked.includes(name) || hash !== refHash(root, 'HEAD', name);
   });
 }
 
@@ -144,17 +144,17 @@ function gewijzigdeBestanden(root, cloud) {
  * equals `MERGE_HEAD` does not count as changed (spec cloud-werkmap-herstel AC-9); outside the cloud only HEAD.
  * @param {string} root
  * @param {boolean} [cloud] cloud session
- * @returns {InstallFeiten}
+ * @returns {InstallFacts}
  */
-export function worktreeInstallFeiten(root, cloud = false) {
+export function worktreeInstallFacts(root, cloud = false) {
   const nm = lstatOfNull(path.join(root, 'node_modules'));
   const nodeModules = nm === null ? 'afwezig' : nm.isSymbolicLink() ? 'symlink' : 'map';
   const worktree = lstatOfNull(path.join(root, '.git'))?.isFile() === true;
-  return { worktree, nodeModules, gewijzigd: worktree || cloud ? gewijzigdeBestanden(root, cloud) : [] };
+  return { worktree, nodeModules, changed: worktree || cloud ? changedFiles(root, cloud) : [] };
 }
 
 /** @returns {Promise<number>} */
-async function uitvoeren() {
+async function execute() {
   // The check runs on the worktree root: in a subdirectory there is no `.git`, and then "hoofdcheckout" is a misleading notice.
   if (lstatOfNull(path.join(process.cwd(), '.git')) === null) {
     console.error('✗ worktree-install refused: there is no .git here; run it from the worktree root');
@@ -162,16 +162,16 @@ async function uitvoeren() {
   }
   const cloud = process.env['CLAUDE_CODE_REMOTE'] === 'true';
   try {
-    const besluit = worktreeInstallBesluit({ ...worktreeInstallFeiten(process.cwd(), cloud), cloud });
-    if (besluit.actie === 'weigeren') {
-      console.error(besluit.melding);
+    const decision = worktreeInstallDecision({ ...worktreeInstallFacts(process.cwd(), cloud), cloud });
+    if (decision.action === 'weigeren') {
+      console.error(decision.message);
       return 1;
     }
-    return await installeer({ modus: 'werkmap', cloud });
-  } catch (fout) {
-    console.error(`✗ worktree-install: ${fout instanceof Error ? fout.message : String(fout)}`);
+    return await install({ mode: 'werkmap', cloud });
+  } catch (error) {
+    console.error(`✗ worktree-install: ${error instanceof Error ? error.message : String(error)}`);
     return 1;
   }
 }
 
-if (import.meta.main) process.exitCode = await uitvoeren();
+if (import.meta.main) process.exitCode = await execute();

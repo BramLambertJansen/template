@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { STANDAARD_POORTEN, isVrij } from '../../scripts/poorten.mjs';
-import { ENV_EXAMPLE, ROOT, SCRIPT, luister, ruimOp, tijdelijk, vrijePoort } from './nieuwe-app-kit.ts';
+import { DEFAULT_PORTS, isFree } from '../../scripts/poorten.mjs';
+import { ENV_EXAMPLE, ROOT, SCRIPT, listen, cleanUp, temporary, freePort } from './nieuwe-app-kit.ts';
 
 // Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
 // `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the
@@ -11,18 +11,18 @@ import { ENV_EXAMPLE, ROOT, SCRIPT, luister, ruimOp, tijdelijk, vrijePoort } fro
 // also with an injected bind function (poorten.mjs).
 // We test the default ports of the stack with NIEUWE_APP_BEZETTE_POORTEN: real listeners on them race with other
 // test files that briefly occupy the same ports (lesson #856).
-afterEach(ruimOp);
+afterEach(cleanUp);
 const DEV = path.join(ROOT, 'scripts/dev.mjs');
-const POORTEN = path.join(ROOT, 'scripts/poorten.mjs');
+const PORTS = path.join(ROOT, 'scripts/poorten.mjs');
 const GUARD = path.join(ROOT, 'scripts/db/database-guard.mjs');
 
 function fixture(envLocal: string | null): { root: string; log: string } {
-  expect(existsSync(POORTEN), 'scripts/poorten.mjs exists: dev.mjs imports its isVrij function').toBe(true);
-  const root = tijdelijk('dev-');
+  expect(existsSync(PORTS), 'scripts/poorten.mjs exists: dev.mjs imports its isFree function').toBe(true);
+  const root = temporary('dev-');
   mkdirSync(path.join(root, 'scripts/db'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
   cpSync(DEV, path.join(root, 'scripts/dev.mjs'));
-  cpSync(POORTEN, path.join(root, 'scripts/poorten.mjs'));
+  cpSync(PORTS, path.join(root, 'scripts/poorten.mjs'));
   cpSync(GUARD, path.join(root, 'scripts/db/database-guard.mjs'));
   writeFileSync(path.join(root, '.env.example'), ENV_EXAMPLE);
   if (envLocal !== null) writeFileSync(path.join(root, '.env.local'), envLocal);
@@ -37,21 +37,21 @@ function fixture(envLocal: string | null): { root: string; log: string } {
 }
 
 /**
- * `bezet`: sets NIEUWE_APP_BEZETTE_POORTEN, so that dev.mjs sees only those ports as occupied and not what runs on the
+ * `occupied`: sets NIEUWE_APP_BEZETTE_POORTEN, so that dev.mjs sees only those ports as occupied and not what runs on the
  * host (another stack, the database of check:new-resource in CI, or a parallel test that briefly holds a default port).
  */
-function draai(root: string, log: string, bezet?: number[]) {
-  const testBind = bezet === undefined ? {} : { NIEUWE_APP_BEZETTE_POORTEN: bezet.join(',') };
+function run(root: string, log: string, occupied?: number[]) {
+  const testBind = occupied === undefined ? {} : { NIEUWE_APP_BEZETTE_POORTEN: occupied.join(',') };
   const r = spawnSync(process.execPath, ['scripts/dev.mjs'], {
     cwd: root,
     encoding: 'utf8',
     timeout: 20_000,
     env: { PATH: path.join(root, 'bin'), HOME: root, STUB_LOG: log, ...testBind },
   });
-  return { status: r.status, uit: `${r.stdout}\n${r.stderr}`, docker: readFileSync(log, 'utf8') };
+  return { status: r.status, out: `${r.stdout}\n${r.stderr}`, docker: readFileSync(log, 'utf8') };
 }
 
-function envMet(api: number, web: number): string {
+function envWith(api: number, web: number): string {
   return ENV_EXAMPLE.replace(/^API_PORT=.*$/m, `API_PORT=${String(api)}`).replace(
     /^WEB_PORT=.*$/m,
     `WEB_PORT=${String(web)}`,
@@ -60,18 +60,18 @@ function envMet(api: number, web: number): string {
 
 describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before docker compose', () => {
   test.each([
-    { sleutel: 'WEB_PORT', bezet: 'web' },
-    { sleutel: 'API_PORT', bezet: 'api' },
+    { key: 'WEB_PORT', occupied: 'web' },
+    { key: 'API_PORT', occupied: 'api' },
   ])(
-    'nieuwe-app-script/AC-14 an occupied $sleutel stops with exit 1 and the message, before docker compose',
-    async ({ sleutel, bezet }) => {
-      const [bezettePoort, vrij] = [await vrijePoort(), await vrijePoort()];
-      expect(await luister(bezettePoort, '127.0.0.1')).toBe(true);
-      const { root, log } = fixture(bezet === 'web' ? envMet(vrij, bezettePoort) : envMet(bezettePoort, vrij));
-      const r = draai(root, log);
-      expect(r.status, r.uit).toBe(1);
-      expect(r.uit).toContain(`✗ port ${String(bezettePoort)} (${sleutel}) is in use`);
-      expect(r.uit).toContain(
+    'nieuwe-app-script/AC-14 an occupied $key stops with exit 1 and the message, before docker compose',
+    async ({ key, occupied }) => {
+      const [occupiedPort, free] = [await freePort(), await freePort()];
+      expect(await listen(occupiedPort, '127.0.0.1')).toBe(true);
+      const { root, log } = fixture(occupied === 'web' ? envWith(free, occupiedPort) : envWith(occupiedPort, free));
+      const r = run(root, log);
+      expect(r.status, r.out).toBe(1);
+      expect(r.out).toContain(`✗ port ${String(occupiedPort)} (${key}) is in use`);
+      expect(r.out).toContain(
         '→ stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten',
       );
       expect(r.docker, 'no docker compose call').not.toContain('compose');
@@ -79,40 +79,40 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   );
 
   test('nieuwe-app-script/AC-14 a listener only on [::1] counts as occupied (if the machine has IPv6)', async () => {
-    const poort = await vrijePoort();
-    const metIpv6 = await luister(poort, '::1');
-    if (!metIpv6) {
+    const port = await freePort();
+    const withIpv6 = await listen(port, '::1');
+    if (!withIpv6) {
       // No IPv6 on this machine: then the injected bind function proves the same rule of the free function in poorten.mjs.
-      const bind = (p: number, host: string): Promise<boolean> => Promise.resolve(!(p === poort && host === '::1'));
-      expect(await isVrij(poort, { bind, ipv6: true })).toBe(false);
+      const bind = (p: number, host: string): Promise<boolean> => Promise.resolve(!(p === port && host === '::1'));
+      expect(await isFree(port, { bind, ipv6: true })).toBe(false);
       return;
     }
-    const { root, log } = fixture(envMet(await vrijePoort(), poort));
-    const r = draai(root, log);
-    expect(r.status, r.uit).toBe(1);
-    expect(r.uit).toContain(`✗ port ${String(poort)} (WEB_PORT) is in use`);
+    const { root, log } = fixture(envWith(await freePort(), port));
+    const r = run(root, log);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain(`✗ port ${String(port)} (WEB_PORT) is in use`);
     expect(r.docker).not.toContain('compose');
   });
 
   test('nieuwe-app-script/AC-14 WEB_PORT in .env.local on a free port does not stop at the port check, even if 5173 is occupied', async () => {
-    await luister(5173, '127.0.0.1');
-    const { root, log } = fixture(envMet(await vrijePoort(), await vrijePoort()));
-    const r = draai(root, log);
-    expect(r.uit, 'the port check uses WEB_PORT from .env.local, not 5173').not.toContain('is in use');
+    await listen(5173, '127.0.0.1');
+    const { root, log } = fixture(envWith(await freePort(), await freePort()));
+    const r = run(root, log);
+    expect(r.out, 'the port check uses WEB_PORT from .env.local, not 5173').not.toContain('is in use');
     expect(r.docker, 'it reaches docker compose').toContain('compose');
   });
 
   test('nieuwe-app-script/AC-14 dev.mjs reads only API_PORT and WEB_PORT from .env.local and falls back to 8787 and 5173', async () => {
-    const zonderApi = envMet(8787, await vrijePoort())
+    const withoutApi = envWith(8787, await freePort())
       .split('\n')
-      .filter((regel) => !regel.startsWith('API_PORT='))
+      .filter((line) => !line.startsWith('API_PORT='))
       .join('\n');
     // Whether the listener succeeds or 8787 was already occupied: afterwards 8787 is occupied.
-    await luister(8787, '127.0.0.1');
-    const { root, log } = fixture(zonderApi);
-    const r = draai(root, log);
-    expect(r.status, r.uit).toBe(1);
-    expect(r.uit).toContain('✗ port 8787 (API_PORT) is in use');
+    await listen(8787, '127.0.0.1');
+    const { root, log } = fixture(withoutApi);
+    const r = run(root, log);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('✗ port 8787 (API_PORT) is in use');
     expect(r.docker, 'no docker compose call').not.toContain('compose');
   });
 
@@ -123,7 +123,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   // poorten --env` (the repair line of the message) can choose another set instead of recording the occupied ports.
   test('nieuwe-app-script/AC-14 a missing .env.local is made from .env.example if the default ports are free', () => {
     const { root, log } = fixture(null);
-    const r = draai(root, log, []);
+    const r = run(root, log, []);
     expect(readFileSync(path.join(root, '.env.local'), 'utf8')).toBe(ENV_EXAMPLE);
     expect(r.docker).toContain('compose');
   });
@@ -131,9 +131,9 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   test('nieuwe-app-script/AC-14 without .env.local and with an occupied default port dev.mjs stops and does not create .env.local', () => {
     const { root, log } = fixture(null);
     // Only 5173 occupied: a real listener here would make an own pnpm dev on 8787 report first (#856).
-    const r = draai(root, log, [5173]);
-    expect(r.status, r.uit).toBe(1);
-    expect(r.uit).toContain('✗ port 5173 (WEB_PORT) is in use');
+    const r = run(root, log, [5173]);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain('✗ port 5173 (WEB_PORT) is in use');
     expect(r.docker, 'no docker compose call').not.toContain('compose');
     expect(existsSync(path.join(root, '.env.local')), 'the occupied ports are not recorded in .env.local').toBe(false);
   });
@@ -141,33 +141,33 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   // Without .env.local dev.mjs also checks the default ports of the stack (Postgres, Mailpit): the stack of another app
   // keeps running after its pnpm dev, and a copy of .env.example would record its ports.
   test.for([
-    { sleutel: 'PG_PORT', veld: 'pg' },
-    { sleutel: 'MAIL_UI_PORT', veld: 'mailUi' },
-    { sleutel: 'SMTP_PORT', veld: 'smtp' },
+    { key: 'PG_PORT', field: 'pg' },
+    { key: 'MAIL_UI_PORT', field: 'mailUi' },
+    { key: 'SMTP_PORT', field: 'smtp' },
   ] as const)(
-    'nieuwe-app-script/AC-14 without .env.local and with an occupied $sleutel default port dev.mjs stops with message and repair line',
-    ({ sleutel, veld }) => {
-      const poort = STANDAARD_POORTEN[veld];
+    'nieuwe-app-script/AC-14 without .env.local and with an occupied $key default port dev.mjs stops with message and repair line',
+    ({ key, field }) => {
+      const port = DEFAULT_PORTS[field];
       const { root, log } = fixture(null);
-      const r = draai(root, log, [poort]);
-      expect(r.status, r.uit).toBe(1);
-      expect(r.uit).toContain(`✗ port ${String(poort)} (${sleutel}) is in use and .env.local is missing`);
-      expect(r.uit).toContain('poorten --env');
+      const r = run(root, log, [port]);
+      expect(r.status, r.out).toBe(1);
+      expect(r.out).toContain(`✗ port ${String(port)} (${key}) is in use and .env.local is missing`);
+      expect(r.out).toContain('poorten --env');
       expect(r.docker, 'no docker compose call').not.toContain('compose');
       expect(readdirSync(root), 'the occupied port is not recorded in .env.local').not.toContain('.env.local');
     },
   );
 
-  test('nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from poorten.mjs and has no listener of its own', () => {
-    const bron = readFileSync(DEV, 'utf8');
-    expect(bron).toMatch(/import\s*\{[^}]*\bisVrij\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
-    expect(bron).not.toContain('.listen(');
-    expect(bron).not.toContain('createServer');
+  test('nieuwe-app-script/AC-14 dev.mjs imports the isFree function from poorten.mjs and has no listener of its own', () => {
+    const source = readFileSync(DEV, 'utf8');
+    expect(source).toMatch(/import\s*\{[^}]*\bisFree\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
+    expect(source).not.toContain('.listen(');
+    expect(source).not.toContain('createServer');
   });
 
   test('nieuwe-app-script/AC-14 importing nieuwe-app.mjs does not start the CLI and writes nothing', () => {
     expect(existsSync(SCRIPT), 'scripts/kit/nieuwe-app.mjs exists').toBe(true);
-    const root = tijdelijk('dev-import-');
+    const root = temporary('dev-import-');
     const r = spawnSync(
       process.execPath,
       ['--input-type=module', '-e', `await import(${JSON.stringify(SCRIPT)}); console.log('done')`],

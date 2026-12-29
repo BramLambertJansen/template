@@ -16,15 +16,15 @@ import { deflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { trustedRunner } from '../../rails/hooks/lib/runner-authority.mjs';
-import { OUDE_GATES_TEKST } from '../rails/padtabel-kit';
+import { OLD_GATES_TEXT } from '../rails/padtabel-kit';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045 point 3 (condition for points 8 and 9): the hooks read their trusted base from the anchor (the SHA the stub loader
 // passes as RAILS_ANKER), checked against the hash of every object, and not from a local origin/main that an agent can
 // redirect. Contract points A1 to A5. Remotes are local bare repos; the real network never takes part.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
-const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
-const OBJECTEN = '../../rails/hooks/lib/objecten.mjs';
+const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const OBJECTS = '../../rails/hooks/lib/objecten.mjs';
 const dirs: string[] = [];
 
 function tmp(prefix: string): string {
@@ -97,8 +97,8 @@ function forgeLoose(dir: string, oid: string, object: { type: string; body: Buff
 
 function mktree(dir: string, entries: Entry[]): string {
   const lines = entries.map(([mode, name, oid]) => {
-    const soort = mode === '40000' ? 'tree' : 'blob';
-    return `${mode.padStart(6, '0')} ${soort} ${oid}\t${name}\n`;
+    const kind = mode === '40000' ? 'tree' : 'blob';
+    return `${mode.padStart(6, '0')} ${kind} ${oid}\t${name}\n`;
   });
   return gitIn(dir, lines.join(''), 'mktree');
 }
@@ -109,20 +109,20 @@ function hashObject(dir: string, text: string): string {
   return git(dir, 'hash-object', '-w', file);
 }
 
-// ---------- A1: vertrouwdeTekst ----------
+// ---------- A1: trustedText ----------
 
-type Lezer = (root: string, sha: string, pad: string) => string | null;
-const isLezer = (value: unknown): value is Lezer => typeof value === 'function';
-const ONTBREEKT = '<rails/hooks/lib/objecten.mjs is missing or does not export vertrouwdeTekst>';
+type Reader = (root: string, sha: string, path: string) => string | null;
+const isReader = (value: unknown): value is Reader => typeof value === 'function';
+const MISSING = '<rails/hooks/lib/objecten.mjs is missing or does not export trustedText>';
 
-/** Loads vertrouwdeTekst dynamically, so a missing module shows as a failing assertion and not as an import error. */
-async function vertrouwdeTekst(root: string, sha: string, pad: string): Promise<string | null> {
-  const loaded: unknown = await import(OBJECTEN).catch(() => null);
+/** Loads trustedText dynamically, so a missing module shows as a failing assertion and not as an import error. */
+async function trustedText(root: string, sha: string, path: string): Promise<string | null> {
+  const loaded: unknown = await import(OBJECTS).catch(() => null);
   const found =
     typeof loaded === 'object' && loaded !== null
-      ? Object.entries(loaded).find(([n]) => n === 'vertrouwdeTekst')
+      ? Object.entries(loaded).find(([n]) => n === 'trustedText')
       : undefined;
-  return isLezer(found?.[1]) ? found[1](root, sha, pad) : ONTBREEKT;
+  return isReader(found?.[1]) ? found[1](root, sha, path) : MISSING;
 }
 
 function a1Repo() {
@@ -140,28 +140,28 @@ function a1Repo() {
   return { dir, sha: git(dir, 'rev-parse', 'HEAD') };
 }
 
-describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
+describe('A1: trustedText(root, sha, pad)', () => {
   test('A1: returns the utf8 content of a regular file, also deep in a tree and executable', async () => {
     const { dir, sha } = a1Repo();
 
     expect([
-      await vertrouwdeTekst(dir, sha, '.claude/gates.json'),
-      await vertrouwdeTekst(dir, sha, 'diep/in/map/bestand.txt'),
-      await vertrouwdeTekst(dir, sha, 'script.sh'),
+      await trustedText(dir, sha, '.claude/gates.json'),
+      await trustedText(dir, sha, 'diep/in/map/bestand.txt'),
+      await trustedText(dir, sha, 'script.sh'),
     ]).toStrictEqual(['{"echt":true}\n', 'diep ë\n', '#!/bin/sh\n']);
   });
 
   test.each([
-    { naam: 'a missing path', pad: 'bestaat/niet.txt' },
-    { naam: 'a missing file in an existing directory', pad: '.claude/bestaat-niet.json' },
-    { naam: 'a tree', pad: 'diep/in' },
-    { naam: 'a symlink (120000)', pad: 'link' },
-    { naam: 'a submodule (160000)', pad: 'submodule' },
-    { naam: 'a path through a file', pad: 'script.sh/inside' },
-  ])('A1: $naam returns null', async ({ pad }) => {
+    { name: 'a missing path', path: 'bestaat/niet.txt' },
+    { name: 'a missing file in an existing directory', path: '.claude/bestaat-niet.json' },
+    { name: 'a tree', path: 'diep/in' },
+    { name: 'a symlink (120000)', path: 'link' },
+    { name: 'a submodule (160000)', path: 'submodule' },
+    { name: 'a path through a file', path: 'script.sh/inside' },
+  ])('A1: $name returns null', async ({ path }) => {
     const { dir, sha } = a1Repo();
 
-    expect(await vertrouwdeTekst(dir, sha, pad)).toBeNull();
+    expect(await trustedText(dir, sha, path)).toBeNull();
   });
 
   test('A1: an unknown commit (valid form, does not exist) and a tree oid as commit return null', async () => {
@@ -169,8 +169,8 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     const tree = git(dir, 'rev-parse', `${sha}^{tree}`);
 
     expect([
-      await vertrouwdeTekst(dir, 'a'.repeat(40), '.claude/gates.json'),
-      await vertrouwdeTekst(dir, tree, '.claude/gates.json'),
+      await trustedText(dir, 'a'.repeat(40), '.claude/gates.json'),
+      await trustedText(dir, tree, '.claude/gates.json'),
     ]).toStrictEqual([null, null]);
   });
 
@@ -180,8 +180,8 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     forgeLoose(dir, blob, { type: 'blob', body: Buffer.from('{"vervalst":true}\n') });
     expect(git(dir, 'cat-file', 'blob', blob)).toContain('vervalst');
 
-    expect(await vertrouwdeTekst(dir, sha, '.claude/gates.json')).toBeNull();
-    expect(await vertrouwdeTekst(dir, sha, 'diep/in/map/bestand.txt')).toBe('diep ë\n');
+    expect(await trustedText(dir, sha, '.claude/gates.json')).toBeNull();
+    expect(await trustedText(dir, sha, 'diep/in/map/bestand.txt')).toBe('diep ë\n');
   });
 
   test('A1: a loose forged tree object on the path returns null', async () => {
@@ -191,7 +191,7 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     forgeLoose(dir, claude, { type: 'tree', body: treeBody([['100644', 'gates.json', evil]]) });
     expect(git(dir, 'show', `${sha}:.claude/gates.json`)).toContain('vervalst');
 
-    expect(await vertrouwdeTekst(dir, sha, '.claude/gates.json')).toBeNull();
+    expect(await trustedText(dir, sha, '.claude/gates.json')).toBeNull();
   });
 
   test('A1: a loose forged commit object returns null', async () => {
@@ -206,7 +206,7 @@ describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
     });
     expect(git(dir, 'show', `${sha}:.claude/gates.json`)).toContain('vervalst');
 
-    expect(await vertrouwdeTekst(dir, sha, '.claude/gates.json')).toBeNull();
+    expect(await trustedText(dir, sha, '.claude/gates.json')).toBeNull();
   });
 });
 
@@ -216,7 +216,7 @@ const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
 const ECHO_SCRIPT = [
   'const chunks = [];',
   'for await (const chunk of process.stdin) chunks.push(chunk);',
-  'process.stdout.write(JSON.stringify({ anker: process.env.RAILS_ANKER ?? null }));',
+  'process.stdout.write(JSON.stringify({ anchor: process.env.RAILS_ANKER ?? null }));',
   'process.exit(0);',
   '',
 ].join('\n');
@@ -227,7 +227,7 @@ function stubRepo() {
   for (const file of ['rolhek.mjs', 'werkstraat.mjs', 'meting.mjs', 'laden.mjs'])
     copyFileSync(path.join(STUB_SOURCE, file), path.join(dir, '.claude/hooks', file));
   write(dir, { '.gitignore': '.claude/hooks/.cache/\n' });
-  for (const naam of NAMES) write(dir, { [`rails/hooks/${naam}.mjs`]: ECHO_SCRIPT });
+  for (const name of NAMES) write(dir, { [`rails/hooks/${name}.mjs`]: ECHO_SCRIPT });
   commit(dir, { 'README.md': 'x\n' });
   const bare = tmp('anchor-bare-');
   git(bare, 'init', '-q', '--bare', '-b', 'main');
@@ -237,8 +237,8 @@ function stubRepo() {
   return dir;
 }
 
-function runStub(dir: string, naam: string, extra: { args?: string[]; env?: Record<string, string> } = {}) {
-  const result = spawnSync(process.execPath, [path.join(dir, '.claude/hooks', `${naam}.mjs`), ...(extra.args ?? [])], {
+function runStub(dir: string, name: string, extra: { args?: string[]; env?: Record<string, string> } = {}) {
+  const result = spawnSync(process.execPath, [path.join(dir, '.claude/hooks', `${name}.mjs`), ...(extra.args ?? [])], {
     input: '',
     cwd: dir,
     encoding: 'utf8',
@@ -248,32 +248,32 @@ function runStub(dir: string, naam: string, extra: { args?: string[]; env?: Reco
 }
 
 describe('A2: the stub loader sets RAILS_ANKER to the anchor SHA', () => {
-  test.each(NAMES)('A2: %s gets the SHA from .claude/hooks/.cache/main as RAILS_ANKER', (naam) => {
+  test.each(NAMES)('A2: %s gets the SHA from .claude/hooks/.cache/main as RAILS_ANKER', (name) => {
     const dir = stubRepo();
     runStub(dir, 'werkstraat', { args: ['session-start'] });
-    const anker = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
+    const anchor = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
 
-    const result = runStub(dir, naam);
+    const result = runStub(dir, name);
 
-    expect(anker).toBe(git(dir, 'rev-parse', 'origin/main'));
-    expect(result.stdout).toBe(JSON.stringify({ anker }));
+    expect(anchor).toBe(git(dir, 'rev-parse', 'origin/main'));
+    expect(result.stdout).toBe(JSON.stringify({ anchor }));
   });
 
   test('A2: a RAILS_ANKER from the environment of the caller is overwritten by the anchor', () => {
     const dir = stubRepo();
     runStub(dir, 'werkstraat', { args: ['session-start'] });
-    const anker = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
+    const anchor = readFileSync(path.join(dir, '.claude/hooks/.cache/main'), 'utf8').trim();
 
     const result = runStub(dir, 'rolhek', { env: { RAILS_ANKER: 'f'.repeat(40) } });
 
-    expect(result.stdout).toBe(JSON.stringify({ anker }));
+    expect(result.stdout).toBe(JSON.stringify({ anchor }));
   });
 });
 
 // ---------- A3: readAuthority ----------
 
 const REGISTRY = (check: string) => JSON.stringify({ version: 1, requiredChecks: [check], decisions: [] });
-const GEEN_REGISTER = { version: 1, requiredChecks: [], decisions: [] };
+const NO_REGISTER = { version: 1, requiredChecks: [], decisions: [] };
 
 /** Two commits: the anchor (A) and an advanced origin/main (B) with other content. */
 function twoBases() {
@@ -292,14 +292,14 @@ function twoBases() {
   return { dir, a, b };
 }
 
-const lokaal = { repository: 'acme/app', branch: 'feat/x' };
+const local = { repository: 'acme/app', branch: 'feat/x' };
 
 describe('A3: readAuthority without base with RAILS_ANKER', () => {
   test('A3: a valid anchor is the trusted base: trusted and the registry come from that anchor, not from origin/main', () => {
     const { dir, a } = twoBases();
     vi.stubEnv('RAILS_ANKER', a);
 
-    const authority = readAuthority({ root: dir, ...lokaal });
+    const authority = readAuthority({ root: dir, ...local });
 
     expect(authority?.trusted('.claude/gates.json')).toBe('anchor-gates\n');
     expect(authority?.registry.requiredChecks).toStrictEqual(['anchor-check']);
@@ -312,7 +312,7 @@ describe('A3: readAuthority without base with RAILS_ANKER', () => {
     git(dir, 'update-ref', 'refs/remotes/origin/main', evil);
     vi.stubEnv('RAILS_ANKER', a);
 
-    expect(readAuthority({ root: dir, ...lokaal })?.trusted('.claude/gates.json')).toBe('anchor-gates\n');
+    expect(readAuthority({ root: dir, ...local })?.trusted('.claude/gates.json')).toBe('anchor-gates\n');
   });
 
   test('A3: a forged blob object under the anchor returns null for that file, the rest stays readable', () => {
@@ -323,7 +323,7 @@ describe('A3: readAuthority without base with RAILS_ANKER', () => {
     });
     vi.stubEnv('RAILS_ANKER', a);
 
-    const authority = readAuthority({ root: dir, ...lokaal });
+    const authority = readAuthority({ root: dir, ...local });
 
     expect(authority?.trusted('.claude/gates.json')).toBeNull();
     expect(authority?.registry.requiredChecks).toStrictEqual(['anchor-check']);
@@ -337,31 +337,31 @@ describe('A3: readAuthority without base with RAILS_ANKER', () => {
     });
     vi.stubEnv('RAILS_ANKER', a);
 
-    expect(readAuthority({ root: dir, ...lokaal })?.registry).toStrictEqual(GEEN_REGISTER);
+    expect(readAuthority({ root: dir, ...local })?.registry).toStrictEqual(NO_REGISTER);
   });
 
   test.each([
-    { naam: 'no oid', waarde: 'no-oid' },
-    { naam: 'too short', waarde: 'abc123' },
-    { naam: 'valid form but unknown object', waarde: 'a'.repeat(40) },
-  ])('A3: a set but invalid or unreadable anchor ($naam) returns null, no fallback to origin/main', ({ waarde }) => {
+    { name: 'no oid', value: 'no-oid' },
+    { name: 'too short', value: 'abc123' },
+    { name: 'valid form but unknown object', value: 'a'.repeat(40) },
+  ])('A3: a set but invalid or unreadable anchor ($name) returns null, no fallback to origin/main', ({ value }) => {
     const { dir } = twoBases();
-    vi.stubEnv('RAILS_ANKER', waarde);
+    vi.stubEnv('RAILS_ANKER', value);
 
-    expect(readAuthority({ root: dir, ...lokaal })).toBeNull();
+    expect(readAuthority({ root: dir, ...local })).toBeNull();
   });
 
   test('A3: an anchor that is a tree oid (not a commit) returns null', () => {
     const { dir, a } = twoBases();
     vi.stubEnv('RAILS_ANKER', git(dir, 'rev-parse', `${a}^{tree}`));
 
-    expect(readAuthority({ root: dir, ...lokaal })).toBeNull();
+    expect(readAuthority({ root: dir, ...local })).toBeNull();
   });
 
   test('A3: without RAILS_ANKER unchanged: origin/main is the base', () => {
     const { dir } = twoBases();
 
-    const authority = readAuthority({ root: dir, ...lokaal });
+    const authority = readAuthority({ root: dir, ...local });
 
     expect(authority?.trusted('.claude/gates.json')).toBe('origin-gates\n');
     expect(authority?.registry.requiredChecks).toStrictEqual(['origin-check']);
@@ -371,7 +371,7 @@ describe('A3: readAuthority without base with RAILS_ANKER', () => {
     const { dir, a, b } = twoBases();
     vi.stubEnv('RAILS_ANKER', a);
 
-    const authority = readAuthority({ root: dir, base: b, ...lokaal });
+    const authority = readAuthority({ root: dir, base: b, ...local });
 
     expect(authority?.trusted('.claude/gates.json')).toBe('origin-gates\n');
     expect(authority?.registry.requiredChecks).toStrictEqual(['origin-check']);
@@ -380,14 +380,14 @@ describe('A3: readAuthority without base with RAILS_ANKER', () => {
 
 // ---------- A4: trustedRunner ----------
 
-const GATES_RUNNER = (aan: boolean) => JSON.stringify({ autoRunner: aan });
+const GATES_RUNNER = (on: boolean) => JSON.stringify({ autoRunner: on });
 
-/** Anchor C1 with `anker`, on it a main commit C2 with `origin` as a redirected/advanced origin/main; HEAD is on a branch of C1. */
-function runnerRepo(config: { anker: boolean; origin: boolean }) {
+/** Anchor C1 with `anchor`, on it a main commit C2 with `origin` as a redirected/advanced origin/main; HEAD is on a branch of C1. */
+function runnerRepo(config: { anchor: boolean; origin: boolean }) {
   const dir = newRepo();
   const c1 = commit(
     dir,
-    { '.claude/gates.json': GATES_RUNNER(config.anker), 'package.json': '{}\n', 'test/x.test.ts': 'x\n' },
+    { '.claude/gates.json': GATES_RUNNER(config.anchor), 'package.json': '{}\n', 'test/x.test.ts': 'x\n' },
     'c1',
   );
   const c2 = commit(dir, { '.claude/gates.json': GATES_RUNNER(config.origin) }, 'c2');
@@ -398,14 +398,14 @@ function runnerRepo(config: { anker: boolean; origin: boolean }) {
 
 describe('A4: trustedRunner(root) with RAILS_ANKER', () => {
   test('A4: autoRunner true on the anchor, false on a redirected origin/main: true', () => {
-    const { dir, c1 } = runnerRepo({ anker: true, origin: false });
+    const { dir, c1 } = runnerRepo({ anchor: true, origin: false });
     vi.stubEnv('RAILS_ANKER', c1);
 
     expect(trustedRunner(dir)).toBe(true);
   });
 
   test('A4: autoRunner false on the anchor, true on a redirected origin/main: false', () => {
-    const { dir, c1 } = runnerRepo({ anker: false, origin: true });
+    const { dir, c1 } = runnerRepo({ anchor: false, origin: true });
     vi.stubEnv('RAILS_ANKER', c1);
 
     expect(trustedRunner(dir)).toBe(false);
@@ -424,7 +424,7 @@ describe('A4: trustedRunner(root) with RAILS_ANKER', () => {
   });
 
   test('A4: a forged gates.json object under the anchor returns false (verified read)', () => {
-    const { dir, c1 } = runnerRepo({ anker: false, origin: false });
+    const { dir, c1 } = runnerRepo({ anchor: false, origin: false });
     forgeLoose(dir, git(dir, 'rev-parse', `${c1}:.claude/gates.json`), {
       type: 'blob',
       body: Buffer.from(GATES_RUNNER(true)),
@@ -436,17 +436,17 @@ describe('A4: trustedRunner(root) with RAILS_ANKER', () => {
   });
 
   test('A4: a set but unreadable anchor returns false, even when origin/main has autoRunner true', () => {
-    const { dir } = runnerRepo({ anker: true, origin: true });
+    const { dir } = runnerRepo({ anchor: true, origin: true });
     vi.stubEnv('RAILS_ANKER', 'a'.repeat(40));
 
     expect(trustedRunner(dir)).toBe(false);
   });
 
   test('A4: without RAILS_ANKER unchanged: origin/main decides', () => {
-    const aan = runnerRepo({ anker: false, origin: true });
-    const uit = runnerRepo({ anker: true, origin: false });
+    const on = runnerRepo({ anchor: false, origin: true });
+    const out = runnerRepo({ anchor: true, origin: false });
 
-    expect([trustedRunner(aan.dir), trustedRunner(uit.dir)]).toStrictEqual([true, false]);
+    expect([trustedRunner(on.dir), trustedRunner(out.dir)]).toStrictEqual([true, false]);
   });
 });
 
@@ -454,25 +454,25 @@ describe('A4: trustedRunner(root) with RAILS_ANKER', () => {
 
 // `voorReview` as a separate list exists only in the old form: the base is the gates.json of 30cc352 (padtabel-kit), which
 // the role gate still accepts (ADR 0079, spec padtabel AC-11).
-const echteConfig = (): Record<string, unknown> => {
-  const parsed: unknown = JSON.parse(OUDE_GATES_TEKST);
+const realConfig = (): Record<string, unknown> => {
+  const parsed: unknown = JSON.parse(OLD_GATES_TEXT);
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 };
-const VOOR = (voorReview: string[]) => JSON.stringify({ ...echteConfig(), voorReview }, null, 2);
+const BEFORE = (voorReview: string[]) => JSON.stringify({ ...realConfig(), voorReview }, null, 2);
 
-interface Opzet {
+interface Setup {
   /** gates.json on origin/main (the local, redirectable ref) */
   origin: string;
   /** gates.json of the anchor; missing: the anchor holds no .claude/gates.json */
-  anker: string | null;
+  anchor: string | null;
   /** gates.json in the worktree (uncommitted) */
-  werk?: string;
+  work?: string;
 }
 
 /** Repo with origin/main (first commit, GitHub URL without network), the anchor as second commit and a worktree. */
-function scriptRepo(opzet: Opzet) {
+function scriptRepo(setup: Setup) {
   const dir = newRepo();
-  commit(dir, { '.claude/gates.json': opzet.origin, 'README.md': 'x\n' }, 'origin');
+  commit(dir, { '.claude/gates.json': setup.origin, 'README.md': 'x\n' }, 'origin');
   const bare = tmp('anchor-bare-');
   git(bare, 'init', '-q', '--bare', '-b', 'main');
   git(dir, 'remote', 'add', 'origin', bare);
@@ -480,20 +480,20 @@ function scriptRepo(opzet: Opzet) {
   git(dir, 'fetch', '-q', 'origin');
   git(dir, 'remote', 'set-url', 'origin', 'https://github.com/acme/app.git');
   git(dir, 'switch', '-q', '-c', 'feat/x');
-  if (opzet.anker === null) {
+  if (setup.anchor === null) {
     git(dir, 'rm', '-q', '.claude/gates.json');
     git(dir, 'commit', '-q', '--allow-empty', '-m', 'anchor without gates');
-  } else commit(dir, { '.claude/gates.json': opzet.anker }, 'anchor');
-  const anker = git(dir, 'rev-parse', 'HEAD');
-  if (opzet.werk !== undefined) write(dir, { '.claude/gates.json': opzet.werk });
-  return { dir, anker };
+  } else commit(dir, { '.claude/gates.json': setup.anchor }, 'anchor');
+  const anchor = git(dir, 'rev-parse', 'HEAD');
+  if (setup.work !== undefined) write(dir, { '.claude/gates.json': setup.work });
+  return { dir, anchor };
 }
 
-function runRolhek(dir: string, env: Record<string, string>) {
+function runRoleGate(dir: string, env: Record<string, string>) {
   const payload = { tool_name: 'Write', tool_input: { file_path: `${dir}/scripts/x.ts`, content: 'x\n' }, cwd: dir };
   const base: Record<string, string | undefined> = { ...process.env, ...GIT_ENV, CLAUDE_PROJECT_DIR: dir };
   delete base['RAILS_ANKER'];
-  const result = spawnSync('node', [ROLHEK_SCRIPT], {
+  const result = spawnSync('node', [ROLE_GATE_SCRIPT], {
     input: JSON.stringify(payload),
     encoding: 'utf8',
     env: { ...base, ...env },
@@ -505,75 +505,83 @@ const asks = (stdout: string) => stdout.includes('"permissionDecision":"ask"');
 
 describe('A5: role gate script with RAILS_ANKER: configuration from the anchor, never from the worktree', () => {
   test('A5: gates.json of the anchor decides voorReview: scripts/** in the anchor but not in origin/main or worktree: ask', () => {
-    const { dir, anker } = scriptRepo({
-      origin: VOOR(['AGENTS.md']),
-      anker: VOOR(['scripts/**']),
-      werk: VOOR(['AGENTS.md']),
+    const { dir, anchor } = scriptRepo({
+      origin: BEFORE(['AGENTS.md']),
+      anchor: BEFORE(['scripts/**']),
+      work: BEFORE(['AGENTS.md']),
     });
 
-    const result = runRolhek(dir, { RAILS_ANKER: anker });
+    const result = runRoleGate(dir, { RAILS_ANKER: anchor });
 
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, true]);
   });
 
   test('A5: the other way around: scripts/** in origin/main and worktree but not in the anchor: no ask', () => {
-    const { dir, anker } = scriptRepo({
-      origin: VOOR(['scripts/**']),
-      anker: VOOR(['AGENTS.md']),
-      werk: VOOR(['scripts/**']),
+    const { dir, anchor } = scriptRepo({
+      origin: BEFORE(['scripts/**']),
+      anchor: BEFORE(['AGENTS.md']),
+      work: BEFORE(['scripts/**']),
     });
 
-    const result = runRolhek(dir, { RAILS_ANKER: anker });
+    const result = runRoleGate(dir, { RAILS_ANKER: anchor });
 
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, false]);
     expect(result.stdout).toContain('gate path');
   });
 
   test.each([
-    { naam: 'a missing object', waarde: (): string => 'a'.repeat(40) },
-    { naam: 'no oid', waarde: (): string => 'no-oid' },
-  ])('A5: a set but $naam anchor: exit 2 and no fallback to the valid gates.json in the worktree', ({ waarde }) => {
+    { name: 'a missing object', value: (): string => 'a'.repeat(40) },
+    { name: 'no oid', value: (): string => 'no-oid' },
+  ])('A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree', ({ value }) => {
     const { dir } = scriptRepo({
-      origin: VOOR(['scripts/**']),
-      anker: VOOR(['scripts/**']),
-      werk: VOOR(['scripts/**']),
+      origin: BEFORE(['scripts/**']),
+      anchor: BEFORE(['scripts/**']),
+      work: BEFORE(['scripts/**']),
     });
 
-    const result = runRolhek(dir, { RAILS_ANKER: waarde() });
+    const result = runRoleGate(dir, { RAILS_ANKER: value() });
 
     expect(result.status).toBe(2);
     expect(result.stderr.trim()).not.toBe('');
   });
 
   test('A5: an anchor without .claude/gates.json: exit 2, no fallback to worktree or origin/main', () => {
-    const { dir, anker } = scriptRepo({ origin: VOOR(['scripts/**']), anker: null, werk: VOOR(['scripts/**']) });
+    const { dir, anchor } = scriptRepo({
+      origin: BEFORE(['scripts/**']),
+      anchor: null,
+      work: BEFORE(['scripts/**']),
+    });
 
-    expect(runRolhek(dir, { RAILS_ANKER: anker }).status).toBe(2);
+    expect(runRoleGate(dir, { RAILS_ANKER: anchor }).status).toBe(2);
   });
 
   test('A5: a forged gates.json object under the anchor: exit 2', () => {
-    const { dir, anker } = scriptRepo({ origin: VOOR(['scripts/**']), anker: VOOR(['scripts/**']) });
-    forgeLoose(dir, git(dir, 'rev-parse', `${anker}:.claude/gates.json`), {
+    const { dir, anchor } = scriptRepo({ origin: BEFORE(['scripts/**']), anchor: BEFORE(['scripts/**']) });
+    forgeLoose(dir, git(dir, 'rev-parse', `${anchor}:.claude/gates.json`), {
       type: 'blob',
-      body: Buffer.from(VOOR([])),
+      body: Buffer.from(BEFORE([])),
     });
 
-    expect(runRolhek(dir, { RAILS_ANKER: anker }).status).toBe(2);
+    expect(runRoleGate(dir, { RAILS_ANKER: anchor }).status).toBe(2);
   });
 
   test('A5: without RAILS_ANKER unchanged: the configuration comes from origin/main, not from the worktree', () => {
-    const { dir } = scriptRepo({ origin: VOOR(['scripts/**']), anker: VOOR(['AGENTS.md']), werk: VOOR(['AGENTS.md']) });
+    const { dir } = scriptRepo({
+      origin: BEFORE(['scripts/**']),
+      anchor: BEFORE(['AGENTS.md']),
+      work: BEFORE(['AGENTS.md']),
+    });
 
-    const result = runRolhek(dir, {});
+    const result = runRoleGate(dir, {});
 
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, true]);
   });
 
   test('A5: without RAILS_ANKER and without a usable origin/main unchanged: the worktree gates.json counts', () => {
     const dir = newRepo();
-    write(dir, { '.claude/gates.json': VOOR(['scripts/**']) });
+    write(dir, { '.claude/gates.json': BEFORE(['scripts/**']) });
 
-    const result = runRolhek(dir, {});
+    const result = runRoleGate(dir, {});
 
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, true]);
     expect(existsSync(path.join(dir, '.claude/gates.json'))).toBe(true);

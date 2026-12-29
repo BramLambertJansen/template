@@ -3,10 +3,10 @@
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { TextDecoder } from 'node:util';
-import { nederlandseGates, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
 import { HIDDEN, visibleLines } from './route.mjs';
-import { FRAGMENT_MAP, FRAGMENT_NAAM } from './template-release.mjs';
-import { veld } from './veld.mjs';
+import { FRAGMENT_MAP, FRAGMENT_NAME } from './template-release.mjs';
+import { fieldOf } from './veld.mjs';
 
 /** @typedef {(endpoint: string) => unknown} Api */
 /** @typedef {'encoding' | 'frontmatter' | 'description' | 'command'} SkillFault reasons 5 to 8 of the spec, in that order */
@@ -21,29 +21,29 @@ const IGNORABLE = /\p{Default_Ignorable_Code_Point}/u;
 const LOOKS_LIKE_TRIALS = /^[\s>#*_+\-\d.)]*trials[\s*_]*:/i;
 const SKILL_PATH = /^\.claude\/skills\/([a-z0-9][a-z0-9-]*)\/SKILL\.md$/;
 
-/** @param {unknown} waarde */
-const tekst = (waarde) => (typeof waarde === 'string' ? waarde : '');
+/** @param {unknown} value */
+const text = (value) => (typeof value === 'string' ? value : '');
 
-/** A list over pages; `sleutel` when the items are under a field. @param {Api} api @param {string} endpoint @param {string} [sleutel] */
-export function alle(api, endpoint, sleutel) {
+/** A list over pages; `key` when the items are under a field. @param {Api} api @param {string} endpoint @param {string} [key] */
+export function all(api, endpoint, key) {
   /** @type {unknown[]} */
   const items = [];
-  for (let pagina = 1; pagina <= 10; pagina += 1) {
-    const scheiding = endpoint.includes('?') ? '&' : '?';
-    const antwoord = api(`${endpoint}${scheiding}per_page=100&page=${String(pagina)}`);
-    const deel = sleutel === undefined ? antwoord : veld(antwoord, sleutel);
-    if (!Array.isArray(deel)) throw new Error(`GitHub answer is no list: ${endpoint}`);
-    items.push(...deel);
-    if (deel.length < 100) return items;
+  for (let page = 1; page <= 10; page += 1) {
+    const separator = endpoint.includes('?') ? '&' : '?';
+    const answer = api(`${endpoint}${separator}per_page=100&page=${String(page)}`);
+    const part = key === undefined ? answer : fieldOf(answer, key);
+    if (!Array.isArray(part)) throw new Error(`GitHub answer is no list: ${endpoint}`);
+    items.push(...part);
+    if (part.length < 100) return items;
   }
   throw new Error(`Too many items: ${endpoint}`);
 }
 
-/** A file on a commit of main, via the contents API. @param {Api} api @param {{ repo: string, sha: string, bestand: string }} doel */
-export function bestandOp(api, { repo, sha, bestand }) {
+/** A file on a commit of main, via the contents API. @param {Api} api @param {{ repo: string, sha: string, file: string }} target */
+export function fileAt(api, { repo, sha, file }) {
   try {
-    const inhoud = tekst(veld(api(`repos/${repo}/contents/${bestand}?ref=${sha}`), 'content'));
-    return JSON.parse(Buffer.from(inhoud, 'base64').toString('utf8'));
+    const content = text(fieldOf(api(`repos/${repo}/contents/${file}?ref=${sha}`), 'content'));
+    return JSON.parse(Buffer.from(content, 'base64').toString('utf8'));
   } catch {
     return null;
   }
@@ -69,9 +69,9 @@ const TRIALS =
  */
 export function ownSkillList(gates, repo) {
   try {
-    const tabel = nederlandseGates(gates);
-    const home = onderhoudVan(veld(tabel, 'onderhoud'))?.repository;
-    const listed = veld(tabel, 'ownSkills');
+    const table = dutchGates(gates);
+    const home = maintenanceOf(fieldOf(table, 'onderhoud'))?.repository;
+    const listed = fieldOf(table, 'ownSkills');
     if (home?.toLowerCase() !== repo.toLowerCase() || !Array.isArray(listed)) return new Set();
     const paths = listed.filter((entry) => typeof entry === 'string' && SKILL_PATH.test(entry));
     const unique = new Set(paths);
@@ -144,12 +144,12 @@ export function skillFault(before, after) {
 /** The entries of a commit's tree without its folders, by path; throws when it is not the whole tree. */
 function treeOf(/** @type {Api} */ api, /** @type {string} */ repo, /** @type {string} */ sha) {
   const answer = api(`repos/${repo}/git/trees/${sha}?recursive=1`);
-  const entries = veld(answer, 'tree');
-  if (veld(answer, 'truncated') !== false || !Array.isArray(entries)) throw new Error('tree not whole');
+  const entries = fieldOf(answer, 'tree');
+  if (fieldOf(answer, 'truncated') !== false || !Array.isArray(entries)) throw new Error('tree not whole');
   /** @type {Map<string, Entry>} */
   const files = new Map();
   for (const item of entries) {
-    const [path, mode, type, blob] = ['path', 'mode', 'type', 'sha'].map((key) => tekst(veld(item, key)));
+    const [path, mode, type, blob] = ['path', 'mode', 'type', 'sha'].map((key) => text(fieldOf(item, key)));
     if (!path || !mode || !type || !blob) throw new Error('tree entry unreadable');
     if (type !== 'tree') files.set(path, { mode, type, sha: blob });
   }
@@ -160,7 +160,7 @@ function treeOf(/** @type {Api} */ api, /** @type {string} */ repo, /** @type {s
 function changedPaths(/** @type {Api} */ api, /** @type {{ repo: string, main: string, head: string }} */ target) {
   const { repo, main, head } = target;
   const compared = api(`repos/${repo}/compare/${main}...${head}`);
-  const base = tekst(veld(veld(compared, 'merge_base_commit'), 'sha'));
+  const base = text(fieldOf(fieldOf(compared, 'merge_base_commit'), 'sha'));
   if (!SHA.test(base)) throw new Error('no merge base');
   const [old, next] = [treeOf(api, repo, base), treeOf(api, repo, head)];
   const paths = [...new Set([...old.keys(), ...next.keys()])].toSorted();
@@ -176,7 +176,7 @@ const isPlainFile = (entry) => entry?.mode === '100644' && entry.type === 'blob'
 
 /** A path in the fragment folder whose name is that of a fragment. @param {string} path */
 const isFragment = (path) =>
-  path.startsWith(`${FRAGMENT_MAP}/`) && FRAGMENT_NAAM.test(path.slice(FRAGMENT_MAP.length + 1));
+  path.startsWith(`${FRAGMENT_MAP}/`) && FRAGMENT_NAME.test(path.slice(FRAGMENT_MAP.length + 1));
 
 /** Reasons 2 to 4: which files the PR changes, or null. */
 function shapeFault(/** @type {Changed[]} */ changes, /** @type {ReadonlySet<string>} */ list) {
@@ -198,8 +198,8 @@ function shapeFault(/** @type {Changed[]} */ changes, /** @type {ReadonlySet<str
 /** The bytes of a blob; throws when they do not have its sha. */
 function blobOf(/** @type {Api} */ api, /** @type {string} */ repo, /** @type {string} */ sha) {
   const answer = api(`repos/${repo}/git/blobs/${sha}`);
-  if (veld(answer, 'encoding') !== 'base64') throw new Error('blob unreadable');
-  const bytes = Buffer.from(tekst(veld(answer, 'content')), 'base64');
+  if (fieldOf(answer, 'encoding') !== 'base64') throw new Error('blob unreadable');
+  const bytes = Buffer.from(text(fieldOf(answer, 'content')), 'base64');
   const found = createHash('sha1')
     .update(`blob ${String(bytes.length)}\0`)
     .update(bytes)
@@ -226,13 +226,13 @@ const refused = (reason) => ({ excused: new Set(), reasons: [`own skills: ${reas
 
 /**
  * Spec points 2 to 4 for a PR that touches a listed file; throws on a read that fails.
- * @param {Api} api @param {{ repo: string, nummer: number, head: string, main: string, list: ReadonlySet<string> }} target
+ * @param {Api} api @param {{ repo: string, number: number, head: string, main: string, list: ReadonlySet<string> }} target
  * @returns {OwnSkillsOutcome}
  */
 function judged(api, target) {
-  const { repo, nummer, list } = target;
-  const pull = api(`repos/${repo}/pulls/${String(nummer)}`);
-  const body = veld(pull, 'body');
+  const { repo, number, list } = target;
+  const pull = api(`repos/${repo}/pulls/${String(number)}`);
+  const body = fieldOf(pull, 'body');
   if (body !== null && typeof body !== 'string') return refused(UNREADABLE);
   const changes = changedPaths(api, target);
   const skills = changes.filter(({ path }) => list.has(path));
@@ -249,14 +249,14 @@ function judged(api, target) {
 }
 
 /** The tip of main, its list, and whether the file list of the PR names a listed file; null when not, or unreadable. */
-function touchedList(/** @type {Api} */ api, /** @type {{ repo: string, nummer: number }} */ { repo, nummer }) {
+function touchedList(/** @type {Api} */ api, /** @type {{ repo: string, number: number }} */ { repo, number }) {
   try {
-    const main = tekst(veld(veld(api(`repos/${repo}/branches/main`), 'commit'), 'sha'));
+    const main = text(fieldOf(fieldOf(api(`repos/${repo}/branches/main`), 'commit'), 'sha'));
     if (!SHA.test(main)) return null;
-    const list = ownSkillList(bestandOp(api, { repo, sha: main, bestand: '.claude/gates.json' }), repo);
+    const list = ownSkillList(fileAt(api, { repo, sha: main, file: '.claude/gates.json' }), repo);
     if (list.size === 0) return null;
-    const files = alle(api, `repos/${repo}/pulls/${String(nummer)}/files`);
-    const names = files.flatMap((item) => [veld(item, 'filename'), veld(item, 'previous_filename')]);
+    const files = all(api, `repos/${repo}/pulls/${String(number)}/files`);
+    const names = files.flatMap((item) => [fieldOf(item, 'filename'), fieldOf(item, 'previous_filename')]);
     return names.some((name) => typeof name === 'string' && list.has(name)) ? { main, list } : null;
   } catch {
     return null;
@@ -266,7 +266,7 @@ function touchedList(/** @type {Api} */ api, /** @type {{ repo: string, nummer: 
 /**
  * What `pr:merge` asks (spec points 2 to 5): the paths that drop out of the two reasons, or the one `own skills:` reason,
  * or the notice. Reads the tip of main itself. Never throws.
- * @param {Api} api @param {{ repo: string, nummer: number, head: string }} target
+ * @param {Api} api @param {{ repo: string, number: number, head: string }} target
  * @returns {OwnSkillsOutcome}
  */
 export function ownSkillsOutcome(api, target) {

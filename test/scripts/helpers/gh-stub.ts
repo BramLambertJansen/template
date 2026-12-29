@@ -16,13 +16,13 @@ const SCRIPT = path.join(ROOT, 'scripts/github-ruleset.sh');
 const dirs: string[] = [];
 
 /** Remove all temporary directories of this helper; call in afterEach. */
-export function ruimGhStubOp(): void {
+export function cleanGhStubUp(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
 // --- 1. scripts/github-ruleset.sh with a gh stub --------------------------------------------------------------------
 
-export type Uitvoer = { status: number | null; stdout: string; stderr: string; aanroepen: string[]; payload: unknown };
+export type Output = { status: number | null; stdout: string; stderr: string; calls: string[]; payload: unknown };
 
 // CHANGED (templateregime, ADR 0089 point 3): after the ruleset the script requests `codeowners/errors`; the stub
 // answers it with an empty list, so that the existing cases keep passing.
@@ -38,7 +38,7 @@ if [[ " $* " == *" --input - "* ]]; then cat > "$STUB_DIR/payload.json"; echo '{
 if [[ "$GH_MODE" == bestaat ]]; then echo 42; fi
 `;
 
-export function draaiRulesetScript(args: string[], mode = ''): Uitvoer {
+export function runRulesetScript(args: string[], mode = ''): Output {
   const dir = mkdtempSync(path.join(tmpdir(), 'github-ruleset-'));
   dirs.push(dir);
   writeFileSync(path.join(dir, 'gh'), `#!/usr/bin/env bash\n${GH}`);
@@ -54,51 +54,51 @@ export function draaiRulesetScript(args: string[], mode = ''): Uitvoer {
   } catch {
     payload = null;
   }
-  const aanroepen = readFileSync(path.join(dir, 'log'), 'utf8').split('\n').filter(Boolean);
-  return { status: result.status, stdout: result.stdout, stderr: result.stderr, aanroepen, payload };
+  const calls = readFileSync(path.join(dir, 'log'), 'utf8').split('\n').filter(Boolean);
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr, calls, payload };
 }
 
 // ADR 0068 point 1: `requiredChecks` in .claude/decisions.json is the only list; ruleset and workflows follow it.
 export function requiredChecks(): string[] {
   const register: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/decisions.json'), 'utf8'));
-  const lijst =
+  const list =
     typeof register === 'object' && register !== null && 'requiredChecks' in register ? register.requiredChecks : [];
-  return Array.isArray(lijst) ? lijst.map(String) : [];
+  return Array.isArray(list) ? list.map(String) : [];
 }
 
 // --- 2. the payload the script really writes ------------------------------------------------------------------------
 
 export type Json = Record<string, unknown>;
 
-export function isJson(waarde: unknown): waarde is Json {
-  return typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde);
+export function isJson(value: unknown): value is Json {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** An object from an answer; the test fails (with a clear error) if it is not there. */
-export function obj(waarde: unknown): Json {
-  if (!isJson(waarde)) throw new Error('expected an object in the answer');
-  return waarde;
+export function obj(value: unknown): Json {
+  if (!isJson(value)) throw new Error('expected an object in the answer');
+  return value;
 }
 
 /** A list from an answer; the test fails (with a clear error) if it is not there. */
-export function lijst(waarde: unknown): unknown[] {
-  if (!Array.isArray(waarde)) throw new Error('expected a list in the answer');
-  return waarde;
+export function list(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error('expected a list in the answer');
+  return value;
 }
 
-let gelezen: Json | undefined;
+let parsed: Json | undefined;
 
 /** The payload of `scripts/github-ruleset.sh` (without `--zonder-codeql`), copied fresh; no second list in tests. */
 export function rulesetPayload(): Json {
-  gelezen ??= obj(draaiRulesetScript(['eigenaar/app']).payload);
-  return structuredClone(gelezen);
+  parsed ??= obj(runRulesetScript(['eigenaar/app']).payload);
+  return structuredClone(parsed);
 }
 
 // --- 4. answers of a healthy repo -----------------------------------------------------------------------------------
 
-export interface Antwoorden {
+export interface Answers {
   /** `repos/<repo>/rulesets`: the list with items. */
-  lijst: Json[];
+  list: Json[];
   /** `repos/<repo>/rulesets/<id>`: the payload plus `id`, `source_type` and `current_user_can_bypass` `never`. */
   detail: Json;
   /** `repos/<repo>`. */
@@ -112,9 +112,9 @@ export interface Antwoorden {
 export const RULESET_ID = 42;
 
 /** Ruleset equal to the payload of the script (completed, as AC-19) and settings equal to docs/app-naslag.md. */
-export function goedeAntwoorden(): Antwoorden {
+export function goodAnswers(): Answers {
   return {
-    lijst: [{ id: RULESET_ID, name: 'main', source_type: 'Repository', enforcement: 'active' }],
+    list: [{ id: RULESET_ID, name: 'main', source_type: 'Repository', enforcement: 'active' }],
     detail: {
       ...rulesetPayload(),
       id: RULESET_ID,
@@ -134,66 +134,66 @@ export function goedeAntwoorden(): Antwoorden {
 }
 
 /** The rule of a type from the payload of a ruleset answer. */
-export function regel(a: Antwoorden, type: string): Json {
-  const gevonden = lijst(a.detail['rules'])
+export function line(a: Answers, type: string): Json {
+  const found = list(a.detail['rules'])
     .map(obj)
-    .find((kandidaat) => kandidaat['type'] === type);
-  if (gevonden === undefined) throw new Error(`rule ${type} is missing from the payload`);
-  return gevonden;
+    .find((candidate) => candidate['type'] === type);
+  if (found === undefined) throw new Error(`rule ${type} is missing from the payload`);
+  return found;
 }
 
-export function parameters(a: Antwoorden, type: string): Json {
-  return obj(regel(a, type)['parameters']);
+export function parameters(a: Answers, type: string): Json {
+  return obj(line(a, type)['parameters']);
 }
 
-export function checkLijst(a: Antwoorden): Json[] {
-  return lijst(parameters(a, 'required_status_checks')['required_status_checks']).map(obj);
+export function checkList(a: Answers): Json[] {
+  return list(parameters(a, 'required_status_checks')['required_status_checks']).map(obj);
 }
 
 // --- 3. a gh stub per endpoint --------------------------------------------------------------------------------------
 
 /** What `gh api <endpoint>` returns: stdout, stderr and exit code. An endpoint without an answer gives 404 (exit 1). */
-export interface Antwoord {
+export interface Answer {
   stdout: string;
   stderr: string;
   exit: number;
 }
-export type Endpoints = Record<string, Antwoord>;
+export type Endpoints = Record<string, Answer>;
 
-export const json = (waarde: unknown): Antwoord => ({ stdout: JSON.stringify(waarde), stderr: '', exit: 0 });
-export const tekst = (stdout: string): Antwoord => ({ stdout, stderr: '', exit: 0 });
-export const faal = (stderr: string, exit = 1): Antwoord => ({ stdout: '', stderr, exit });
+export const json = (value: unknown): Answer => ({ stdout: JSON.stringify(value), stderr: '', exit: 0 });
+export const text = (stdout: string): Answer => ({ stdout, stderr: '', exit: 0 });
+export const fail = (stderr: string, exit = 1): Answer => ({ stdout: '', stderr, exit });
 export const UPGRADE = 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)';
 
 /** The endpoints of a repo from the answers. An extra answer (for example the shape of `main`) goes in `extra`. */
-export function endpointsVoor(repo: string, a: Antwoorden, extra: Endpoints = {}): Endpoints {
+export function endpointsFor(repo: string, a: Answers, extra: Endpoints = {}): Endpoints {
   const id = String(RULESET_ID);
   return {
     [`repos/${repo}`]: json(a.repo),
     [`repos/${repo}/actions/permissions/workflow`]: json(a.workflow),
     [`repos/${repo}/actions/permissions`]: json(a.actions),
-    [`repos/${repo}/rulesets`]: json(a.lijst),
+    [`repos/${repo}/rulesets`]: json(a.list),
     [`repos/${repo}/rulesets/${id}`]: json(a.detail),
     ...extra,
   };
 }
 
-export type GhUitvoer = { ok: boolean; stdout: string; stderr: string };
-export type GhFunctie = (args: string[]) => GhUitvoer;
+export type GhOutput = { ok: boolean; stdout: string; stderr: string };
+export type GhFunction = (args: string[]) => GhOutput;
 
-/** An injected `gh` (the shape of `voer()`): answers per endpoint and logs every call in `log`. */
-export function ghFunctie(endpoints: Endpoints, log: string[][] = []): GhFunctie {
+/** An injected `gh` (the shape of `run()`): answers per endpoint and logs every call in `log`. */
+export function ghFunction(endpoints: Endpoints, log: string[][] = []): GhFunction {
   return (args) => {
     log.push(args);
-    const eindpunt = args[0] === 'api' ? (args[1] ?? '') : '';
-    const antwoord = endpoints[eindpunt.replace(/^\/+/, '')];
-    if (antwoord === undefined) return { ok: false, stdout: '', stderr: 'gh: Not Found (HTTP 404)' };
-    return { ok: antwoord.exit === 0, stdout: antwoord.stdout, stderr: antwoord.stderr };
+    const endPoint = args[0] === 'api' ? (args[1] ?? '') : '';
+    const answer = endpoints[endPoint.replace(/^\/+/, '')];
+    if (answer === undefined) return { ok: false, stdout: '', stderr: 'gh: Not Found (HTTP 404)' };
+    return { ok: answer.exit === 0, stdout: answer.stdout, stderr: answer.stderr };
   };
 }
 
 // The stub on PATH. Logs every call as a JSON line with the arguments in $STUB_DIR/gh.log (same shape as the stub of
-// nieuwe-app-kit.ts, so `ghLog` and `schrijvendeGhAanroepen` of that kit work on it). `gh api <endpoint>` reads
+// nieuwe-app-kit.ts, so `ghLog` and `writingGhCalls` of that kit work on it). `gh api <endpoint>` reads
 // $STUB_DIR/endpoints.json (key: the endpoint, without leading slash or query); without `--jq` the output is the full
 // answer. `--jq`/`-q` knows only a dot path (`.parents`, `.sha`) and `| length` (`.parents | length`); nothing more.
 // A writing call (`-X PUT|POST|PATCH|DELETE` or `--input`) and `gh repo edit` give `{}` and exit code 0, unless the
@@ -266,11 +266,11 @@ process.exit(0);
 `;
 
 /** Puts the stub as `gh` in `bin` and the endpoints in `stub` (the STUB_DIR directory of the env); empties the log. */
-export function zetGhStub(plaats: { bin: string; stub: string }, endpoints: Endpoints): void {
-  mkdirSync(plaats.bin, { recursive: true });
-  mkdirSync(plaats.stub, { recursive: true });
-  writeFileSync(path.join(plaats.bin, 'gh'), `#!${process.execPath}\n${NODE_STUB}\n`);
-  chmodSync(path.join(plaats.bin, 'gh'), 0o755);
-  writeFileSync(path.join(plaats.stub, 'endpoints.json'), JSON.stringify(endpoints));
-  writeFileSync(path.join(plaats.stub, 'gh.log'), '');
+export function putGhStub(place: { bin: string; stub: string }, endpoints: Endpoints): void {
+  mkdirSync(place.bin, { recursive: true });
+  mkdirSync(place.stub, { recursive: true });
+  writeFileSync(path.join(place.bin, 'gh'), `#!${process.execPath}\n${NODE_STUB}\n`);
+  chmodSync(path.join(place.bin, 'gh'), 0o755);
+  writeFileSync(path.join(place.stub, 'endpoints.json'), JSON.stringify(endpoints));
+  writeFileSync(path.join(place.stub, 'gh.log'), '');
 }

@@ -17,47 +17,47 @@ function job(id: string): string {
   const begin = CI.indexOf(`\n  ${id}:\n`);
   expect(begin, `job ${id} in ci.yml`).toBeGreaterThan(-1);
   const rest = CI.slice(begin + 1);
-  const volgende = rest.slice(1).search(/\n {2}[a-z][\w-]*:\n/);
-  return volgende === -1 ? rest : rest.slice(0, volgende + 1);
+  const next = rest.slice(1).search(/\n {2}[a-z][\w-]*:\n/);
+  return next === -1 ? rest : rest.slice(0, next + 1);
 }
 
 /** The steps of a job, each from its `      - ` line; a comment before a step belongs to the step before it. */
-function stappen(blok: string): string[] {
-  return blok.split(/\n(?= {6}- )/).slice(1);
+function steps(block: string): string[] {
+  return block.split(/\n(?= {6}- )/).slice(1);
 }
 
 describe('kooi/AC-7: the cage in the job gate:fast', () => {
-  const blok = job('gate-fast-part');
-  const alle = stappen(blok);
-  const kooi = alle.find((stap) => stap.includes(INSTALL)) ?? '';
+  const block = job('gate-fast-part');
+  const all = steps(block);
+  const cage = all.find((step) => step.includes(INSTALL)) ?? '';
 
   test('kooi/AC-7: gate-fast-part runs under the name gate:fast', () => {
-    expect(blok).toMatch(/^ {4}name: gate:fast \(/m);
+    expect(block).toMatch(/^ {4}name: gate:fast \(/m);
   });
 
   test('kooi/AC-7: one step installs bubblewrap, always (without if:)', () => {
-    expect(kooi).toContain(INSTALL);
-    expectAbsent(kooi, /^ {6}- if:|^ {8}if:/m, {
+    expect(cage).toContain(INSTALL);
+    expectAbsent(cage, /^ {6}- if:|^ {8}if:/m, {
       recognizes: ["      - if: matrix.deel == 'checks'", "        if: github.event_name == 'push'"],
       allows: ['      - run: |', `          ${INSTALL}`],
     });
   });
 
   test('kooi/AC-7: the AppArmor profile gives only /usr/bin/bwrap a user namespace and is loaded', () => {
-    expect(kooi).toContain('profile bwrap /usr/bin/bwrap flags=(unconfined)');
-    expect(kooi).toContain('userns,');
-    expect(kooi).toContain('sudo apparmor_parser -r /etc/apparmor.d/bwrap');
+    expect(cage).toContain('profile bwrap /usr/bin/bwrap flags=(unconfined)');
+    expect(cage).toContain('userns,');
+    expect(cage).toContain('sudo apparmor_parser -r /etc/apparmor.d/bwrap');
   });
 
   test('kooi/AC-7: the cage step comes before pnpm gate:fast', () => {
-    const kooiIndex = alle.indexOf(kooi);
-    const gateIndex = alle.findIndex((stap) => stap.includes('run: pnpm gate:fast'));
+    const kooiIndex = all.indexOf(cage);
+    const gateIndex = all.findIndex((step) => step.includes('run: pnpm gate:fast'));
     expect(kooiIndex).toBeGreaterThan(-1);
     expect(gateIndex).toBeGreaterThan(kooiIndex);
   });
 });
 
 test('kooi/AC-7: docs/ENVIRONMENT.md names bubblewrap as a requirement for gate:fast', () => {
-  const regels = ENVIRONMENT.split('\n').filter((regel) => regel.includes('bubblewrap') && regel.includes('gate:fast'));
-  expect(regels.length).toBeGreaterThan(0);
+  const lines = ENVIRONMENT.split('\n').filter((line) => line.includes('bubblewrap') && line.includes('gate:fast'));
+  expect(lines.length).toBeGreaterThan(0);
 });

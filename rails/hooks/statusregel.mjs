@@ -17,26 +17,26 @@ function git(cwd, args) {
   }
 }
 
-/** @param {number} poort @returns {Promise<boolean>} */
-function luistert(poort) {
+/** @param {number} port @returns {Promise<boolean>} */
+function listens(port) {
   return new Promise((resolve) => {
-    const socket = net.connect({ host: '127.0.0.1', port: poort });
-    const klaar = (/** @type {boolean} */ open) => {
+    const socket = net.connect({ host: '127.0.0.1', port });
+    const done = (/** @type {boolean} */ open) => {
       socket.destroy();
       resolve(open);
     };
-    socket.setTimeout(TIMEOUT_MS, () => klaar(false));
-    socket.once('connect', () => klaar(true));
-    socket.once('error', () => klaar(false));
+    socket.setTimeout(TIMEOUT_MS, () => done(false));
+    socket.once('connect', () => done(true));
+    socket.once('error', () => done(false));
   });
 }
 
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null ? Object.entries(waarde).find(([naam]) => naam === sleutel)?.[1] : undefined;
+/** @param {unknown} value @param {string} key @returns {unknown} */
+function field(value, key) {
+  return typeof value === 'object' && value !== null ? Object.entries(value).find(([name]) => name === key)?.[1] : undefined;
 }
 
-function leesPayload() {
+function readPayload() {
   try {
     /** @type {unknown} */
     const payload = JSON.parse(readFileSync(0, 'utf8'));
@@ -47,7 +47,7 @@ function leesPayload() {
 }
 
 /** @param {string} root */
-function leesEnvLocal(root) {
+function readEnvLocal(root) {
   try {
     return readFileSync(path.join(root, '.env.local'), 'utf8');
   } catch {
@@ -57,26 +57,26 @@ function leesEnvLocal(root) {
 
 async function main() {
   // Dynamic, inside the caller's try: a lib that does not load gives an empty line and exit 0.
-  const { poorten, statusregel } = await import('./lib/statusregel.mjs');
-  const payload = leesPayload();
-  const cwdVeld = veld(payload, 'cwd');
-  const cwd = typeof cwdVeld === 'string' ? cwdVeld : process.cwd();
+  const { ports, statusLine } = await import('./lib/statusregel.mjs');
+  const payload = readPayload();
+  const cwdField = field(payload, 'cwd');
+  const cwd = typeof cwdField === 'string' ? cwdField : process.cwd();
   const root = git(cwd, ['rev-parse', '--show-toplevel']) ?? cwd;
-  const achter = Number(git(root, ['rev-list', '--count', 'HEAD..refs/remotes/origin/main']) ?? Number.NaN);
+  const behind = Number(git(root, ['rev-list', '--count', 'HEAD..refs/remotes/origin/main']) ?? Number.NaN);
   const status = git(root, ['status', '--porcelain', '--untracked-files=all']) ?? '';
-  const stack = poorten(leesEnvLocal(root));
-  const open = await Promise.all(stack.map(({ poort }) => luistert(poort)));
-  const model = veld(veld(payload, 'model'), 'display_name');
-  const context = veld(veld(payload, 'context_window'), 'used_percentage');
-  const regel = statusregel({
+  const stack = ports(readEnvLocal(root));
+  const open = await Promise.all(stack.map(({ port }) => listens(port)));
+  const model = field(field(payload, 'model'), 'display_name');
+  const context = field(field(payload, 'context_window'), 'used_percentage');
+  const line = statusLine({
     branch: git(root, ['rev-parse', '--abbrev-ref', 'HEAD']) ?? '?',
-    achter: Number.isFinite(achter) ? achter : null,
-    gewijzigd: status === '' ? 0 : status.split('\n').length,
-    uit: stack.filter((_, index) => open[index] !== true).map(({ naam }) => naam),
+    behind: Number.isFinite(behind) ? behind : null,
+    changed: status === '' ? 0 : status.split('\n').length,
+    out: stack.filter((_, index) => open[index] !== true).map(({ name }) => name),
     ...(typeof context === 'number' ? { context } : {}),
     ...(typeof model === 'string' && model !== '' ? { model } : {}),
   });
-  process.stdout.write(`${regel}\n`);
+  process.stdout.write(`${line}\n`);
 }
 
 try {

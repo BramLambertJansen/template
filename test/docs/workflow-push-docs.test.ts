@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 // old text found via expectAbsent also counts as an assertion since lesson #875.
 // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; the two whole Dutch sentences became structure
 // assertions (the section or numbered point, its code spans and a few English key words, D15).
-const nieuweApp = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
+const newApp = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
 // CHANGED (old-app-route-removed, ADR 0133): step 8 of the update procedure left with the page of the old route;
 // ADR 0093 and 4.1 hold its rule.
 
@@ -25,7 +25,7 @@ function section(text: string, heading: string): string {
 describe('workflow push in docs/nieuwe-app.md follows ADR 0093 (lesson #816)', () => {
   test('4.1: the scope workflow is needed because the agent pushes under the login of the owner', () => {
     // CHANGED (english-conversion-docs/AC-24): was the whole Dutch sentence of 4.1.
-    const login = section(nieuweApp, '### 4.1 Logging in');
+    const login = section(newApp, '### 4.1 Logging in');
     const sentence = login.split('\n').find((line) => line.includes('`workflow` is needed')) ?? '';
     expect(sentence, '4.1 says why `workflow` is needed').not.toBe('');
     for (const word of ['agent', 'login', '`.github/workflows/`']) expect(sentence, word).toContain(word);

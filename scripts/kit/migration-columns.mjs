@@ -22,7 +22,7 @@ const LONG_TYPES = [
 ];
 
 /** @param {Token | undefined} token */
-const isString = (token) => token !== undefined && STRINGS.has(token.soort);
+const isString = (token) => token !== undefined && STRINGS.has(token.kind);
 
 /**
  * The position after a type: a name with a schema, a length and `[]`; or -1.
@@ -36,7 +36,7 @@ function typeEnd(code, i) {
   let j = long ?? name.end;
   if (isChar(code[j], '(')) {
     j += 1;
-    while (code[j]?.soort === 'number' || isChar(code[j], ',')) j += 1;
+    while (code[j]?.kind === 'number' || isChar(code[j], ',')) j += 1;
     if (!isChar(code[j], ')')) return -1;
     j += 1;
   }
@@ -49,7 +49,7 @@ function plainEnd(code, i) {
   if (CONSTANTS.has(word(code[i])) || isString(code[i])) return i + 1;
   let j = isChar(code[i], '-') || isChar(code[i], '+') ? i + 1 : i;
   if (isChar(code[j], '.')) j += 1;
-  return code[j]?.soort === 'number' ? j + 1 : -1;
+  return code[j]?.kind === 'number' ? j + 1 : -1;
 }
 
 /**

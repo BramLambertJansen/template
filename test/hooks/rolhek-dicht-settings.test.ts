@@ -5,14 +5,14 @@ import { expect, test } from 'vitest';
 // hits its timeout. `onFailure: "block"` on the hook object of the PreToolUse entry that starts
 // `.claude/hooks/rolhek.mjs` arranges that; on no other hook object, under any event (workflow, effect, metrics hook,
 // notification stay open on a failure).
-const ROLHEK = '.claude/hooks/rolhek.mjs';
+const ROLE_GATE = '.claude/hooks/rolhek.mjs';
 
 function child(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined;
   return Object.entries(value).find(([name]) => name === key)?.[1];
 }
 
-function lijst(value: unknown): unknown[] {
+function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
@@ -25,7 +25,7 @@ function commandOf(hook: unknown): string {
   return typeof command === 'string' ? command : '';
 }
 
-interface HookPlek {
+interface HookSpot {
   readonly event: string;
   readonly entry: number;
   readonly hook: number;
@@ -33,50 +33,50 @@ interface HookPlek {
   readonly value: unknown;
 }
 
-function alleHooks(): HookPlek[] {
+function allHooks(): HookSpot[] {
   const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
   const events = child(settings, 'hooks');
   if (typeof events !== 'object' || events === null) return [];
   return Object.entries(events).flatMap(([event, entries]) =>
-    lijst(entries).flatMap((entry, i) =>
-      lijst(child(entry, 'hooks')).map((value, j) => ({ event, entry: i, hook: j, command: commandOf(value), value })),
+    list(entries).flatMap((entry, i) =>
+      list(child(entry, 'hooks')).map((value, j) => ({ event, entry: i, hook: j, command: commandOf(value), value })),
     ),
   );
 }
 
-function rolhekEntry(): unknown {
+function roleGateEntry(): unknown {
   const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
-  return lijst(child(child(settings, 'hooks'), 'PreToolUse')).find((entry) =>
-    lijst(child(entry, 'hooks')).some((hook) => commandOf(hook).includes(ROLHEK)),
+  return list(child(child(settings, 'hooks'), 'PreToolUse')).find((entry) =>
+    list(child(entry, 'hooks')).some((hook) => commandOf(hook).includes(ROLE_GATE)),
   );
 }
 
 test('rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure "block" on hooks[0]', () => {
-  const eerste = lijst(child(rolhekEntry(), 'hooks'))[0];
+  const first = list(child(roleGateEntry(), 'hooks'))[0];
 
-  expect(commandOf(eerste)).toContain(ROLHEK);
-  expect(child(eerste, 'onFailure')).toBe('block');
+  expect(commandOf(first)).toContain(ROLE_GATE);
+  expect(child(first, 'onFailure')).toBe('block');
 });
 
 test('rolhek-dicht/AC-1: the test sees hook objects under every event, also outside PreToolUse', () => {
-  const events = new Set(alleHooks().map((plek) => plek.event));
+  const events = new Set(allHooks().map((spot) => spot.event));
 
   for (const event of ['PreToolUse', 'PostToolUse', 'Stop', 'SubagentStop', 'SessionStart', 'Notification'])
     expect(events).toContain(event);
 });
 
 test('rolhek-dicht/AC-1: no other hook object, under any event, has the key onFailure', () => {
-  const plekken = alleHooks();
-  const rolhek = plekken.filter((plek) => plek.event === 'PreToolUse' && plek.command.includes(ROLHEK));
-  const anderMet = plekken
-    .filter((plek) => !rolhek.includes(plek) && hasKey(plek.value, 'onFailure'))
-    .map((plek) => `${plek.event}[${String(plek.entry)}].hooks[${String(plek.hook)}] ${plek.command}`);
+  const spots = allHooks();
+  const roleGate = spots.filter((spot) => spot.event === 'PreToolUse' && spot.command.includes(ROLE_GATE));
+  const otherWith = spots
+    .filter((spot) => !roleGate.includes(spot) && hasKey(spot.value, 'onFailure'))
+    .map((spot) => `${spot.event}[${String(spot.entry)}].hooks[${String(spot.hook)}] ${spot.command}`);
 
-  expect(rolhek).toHaveLength(1);
-  expect(plekken.length).toBeGreaterThan(rolhek.length);
-  expect(anderMet).toStrictEqual([]);
+  expect(roleGate).toHaveLength(1);
+  expect(spots.length).toBeGreaterThan(roleGate.length);
+  expect(otherWith).toStrictEqual([]);
 });
 
 test('rolhek-dicht/AC-1: the entry itself (beside hooks) carries no onFailure', () => {
-  expect(hasKey(rolhekEntry(), 'onFailure')).toBe(false);
+  expect(hasKey(roleGateEntry(), 'onFailure')).toBe(false);
 });

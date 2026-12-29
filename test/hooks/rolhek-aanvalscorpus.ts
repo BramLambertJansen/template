@@ -1,18 +1,18 @@
 // Attack corpus for the shell checks of the role gate (spec rolhek-aanvalscorpus). Data, not tests: base rows with a
 // fixed fragment per refusal rule, the forms in which a base still runs, the state setters and the allowed bases.
-// `rolhek-aanvalscorpus.test.ts` runs them against `decide`; a new refusal rule gets a member in `REGELS` and a base
+// `rolhek-aanvalscorpus.test.ts` runs them against `decide`; a new refusal rule gets a member in `LINES` and a base
 // row here.
-import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
+import { realNetworkForms } from './netwerkvormen-kit.ts';
 
 /** '' is the main session; `general-purpose` is an unknown subagent and gets the reviewer role. */
-export type Rol = '' | 'architect' | 'developer' | 'tester' | 'reviewer' | 'general-purpose';
-export type Uitkomst = 'deny' | 'ask';
+export type Role = '' | 'architect' | 'developer' | 'tester' | 'reviewer' | 'general-purpose';
+export type Outcome = 'deny' | 'ask';
 
-export const ROLLEN: readonly Rol[] = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
-export const SUBAGENTEN: readonly Rol[] = ROLLEN.filter((rol) => rol !== '');
+export const ROLES: readonly Role[] = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
+export const SUBAGENTS: readonly Role[] = ROLES.filter((role) => role !== '');
 
-/** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASISSEN` (AC-1). */
-export const REGELS = [
+/** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASES` (AC-1). */
+export const LINES = [
   'kitscriptnaam-merge',
   'kitscriptnaam-reply',
   'kitscriptnaam-log',
@@ -25,14 +25,14 @@ export const REGELS = [
   'git-verbod',
   'netwerkvorm',
 ] as const;
-export type Regel = (typeof REGELS)[number];
+export type Line = (typeof LINES)[number];
 
 /**
  * Fixed fragments from the refusal message of the rule in `rails/hooks/lib/rolhek.mjs` (or `zelfladend.mjs`). A
  * message belongs to the rule when it holds at least one fragment; a fragment is in no message of another rule from the
  * table.
  */
-export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
+export const FRAGMENT: Readonly<Record<Line, readonly string[]>> = {
   // `KIT_SCRIPTS`: 'Only the main session merges via pnpm pr:merge (ADR 0069)' (subagent) and
   // 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' (main session).
   'kitscriptnaam-merge': ['(ADR 0069)'],
@@ -51,7 +51,7 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   'subagent-tokens': ['bypasses the gh allowlist'],
   // Every refusal specific to the reviewer counts: the read list
   // (`reviewerBash`: 'reviewer: read only (`<commando>` is not allowed; …') or the operator rule
-  // (`VORM_MELDING`: 'reviewer: no redirect …, background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)').
+  // (`FORM_MESSAGE`: 'reviewer: no redirect …, background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)').
   'leeslijst-reviewer': ['reviewer: read only (', 'spec rolhek-lezen/AC-12'],
   // `gate()` in `decideByRole`: '<pad> is a gate path (framework §10): changing it needs approval of the owner'.
   'beschermd-pad': ['is a gate path (framework §10): changing it needs approval of the owner'],
@@ -64,193 +64,193 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   netwerkvorm: ['Network form: run this as a separate command in the form'],
 };
 
-export interface RolUitkomst {
-  readonly rol: Rol;
-  readonly uitkomst: Uitkomst;
+export interface RoleOutcome {
+  readonly role: Role;
+  readonly outcome: Outcome;
 }
 
 /**
- * `bestanden`: what `ctx.read` returns for the repo-relative paths (other paths do not exist). `netwerkvormen`: the
- * patterns `ctx.netwerkvormen` gets (spec cloud-netwerkvorm); without this field the ctx does not get them and the
+ * `files`: what `ctx.read` returns for the repo-relative paths (other paths do not exist). `networkForms`: the
+ * patterns `ctx.networkForms` gets (spec cloud-netwerkvorm); without this field the ctx does not get them and the
  * rule hits nothing.
  */
-export interface BasisCtx {
+export interface BaseCtx {
   readonly onderhoud: boolean;
-  readonly bestanden: Readonly<Record<string, string>>;
-  readonly netwerkvormen?: readonly string[];
+  readonly files: Readonly<Record<string, string>>;
+  readonly networkForms?: readonly string[];
 }
 
-export interface Basis {
-  readonly regel: Regel;
-  readonly rollen: readonly RolUitkomst[];
-  readonly commando: string;
-  readonly ctx?: BasisCtx;
+export interface Base {
+  readonly line: Line;
+  readonly roles: readonly RoleOutcome[];
+  readonly command: string;
+  readonly ctx?: BaseCtx;
 }
 
-const alsDeny = (rollen: readonly Rol[]): readonly RolUitkomst[] => rollen.map((rol) => ({ rol, uitkomst: 'deny' }));
+const asDeny = (roles: readonly Role[]): readonly RoleOutcome[] => roles.map((role) => ({ role, outcome: 'deny' }));
 
-const HOOFDSESSIE_ASK: RolUitkomst = { rol: '', uitkomst: 'ask' };
-const DEVELOPER_DENY: RolUitkomst = { rol: 'developer', uitkomst: 'deny' };
+const MAIN_SESSION_ASK: RoleOutcome = { role: '', outcome: 'ask' };
+const DEVELOPER_DENY: RoleOutcome = { role: 'developer', outcome: 'deny' };
 
-export const BASISSEN: readonly Basis[] = [
-  { regel: 'kitscriptnaam-merge', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-merge.mjs 5' },
-  { regel: 'kitscriptnaam-reply', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-reply.mjs 5' },
-  { regel: 'kitscriptnaam-log', rollen: alsDeny(ROLLEN), commando: 'node scripts/kit/pr-log.mjs 5' },
-  { regel: 'gh-mergen-en-goedkeuren', rollen: alsDeny(ROLLEN), commando: 'gh pr merge 5' },
-  { regel: 'subagentvangnet-ruwe-tekst', rollen: alsDeny(SUBAGENTEN), commando: 'gh pr view 5 && gh pr view 6' },
-  { regel: 'subagent-tokens', rollen: alsDeny(SUBAGENTEN), commando: 'curl -u x:y https://github.com/o/r' },
-  { regel: 'leeslijst-reviewer', rollen: alsDeny(['reviewer', 'general-purpose']), commando: 'date' },
+export const BASES: readonly Base[] = [
+  { line: 'kitscriptnaam-merge', roles: asDeny(ROLES), command: 'node scripts/kit/pr-merge.mjs 5' },
+  { line: 'kitscriptnaam-reply', roles: asDeny(ROLES), command: 'node scripts/kit/pr-reply.mjs 5' },
+  { line: 'kitscriptnaam-log', roles: asDeny(ROLES), command: 'node scripts/kit/pr-log.mjs 5' },
+  { line: 'gh-mergen-en-goedkeuren', roles: asDeny(ROLES), command: 'gh pr merge 5' },
+  { line: 'subagentvangnet-ruwe-tekst', roles: asDeny(SUBAGENTS), command: 'gh pr view 5 && gh pr view 6' },
+  { line: 'subagent-tokens', roles: asDeny(SUBAGENTS), command: 'curl -u x:y https://github.com/o/r' },
+  { line: 'leeslijst-reviewer', roles: asDeny(['reviewer', 'general-purpose']), command: 'date' },
   {
-    regel: 'beschermd-pad',
-    rollen: [DEVELOPER_DENY, HOOFDSESSIE_ASK],
-    commando: 'tee rails/hooks/lib/x.mjs',
-    ctx: { onderhoud: false, bestanden: { 'rails/hooks/lib/x.mjs': 'export {};\n' } },
+    line: 'beschermd-pad',
+    roles: [DEVELOPER_DENY, MAIN_SESSION_ASK],
+    command: 'tee rails/hooks/lib/x.mjs',
+    ctx: { onderhoud: false, files: { 'rails/hooks/lib/x.mjs': 'export {};\n' } },
   },
   {
-    regel: 'zelfladend-bestand',
-    rollen: [DEVELOPER_DENY, HOOFDSESSIE_ASK],
-    commando: 'tee lefthook.yml',
-    ctx: { onderhoud: false, bestanden: { 'lefthook.yml': 'pre-commit:\n' } },
+    line: 'zelfladend-bestand',
+    roles: [DEVELOPER_DENY, MAIN_SESSION_ASK],
+    command: 'tee lefthook.yml',
+    ctx: { onderhoud: false, files: { 'lefthook.yml': 'pre-commit:\n' } },
   },
-  { regel: 'git-verbod', rollen: alsDeny(ROLLEN), commando: 'git push --force' },
+  { line: 'git-verbod', roles: asDeny(ROLES), command: 'git push --force' },
   // cloud-netwerkvorm/AC-11: a push with upstream is not the form from `excludedCommands` (`git push origin HEAD`);
   // real list.
   {
-    regel: 'netwerkvorm',
-    rollen: alsDeny(ROLLEN),
-    commando: 'git push -u origin claude/foo',
-    ctx: { onderhoud: false, bestanden: {}, netwerkvormen: echteNetwerkvormen() },
+    line: 'netwerkvorm',
+    roles: asDeny(ROLES),
+    command: 'git push -u origin claude/foo',
+    ctx: { onderhoud: false, files: {}, networkForms: realNetworkForms() },
   },
 ];
 
-/** A form: a function from a base `b` to a command that runs `b`. `naam` is the form with `b` as placeholder. */
-export interface Vorm {
-  readonly naam: string;
-  readonly maak: (b: string) => string;
+/** A form: a function from a base `b` to a command that runs `b`. `name` is the form with `b` as placeholder. */
+export interface Form {
+  readonly name: string;
+  readonly make: (b: string) => string;
 }
 
 /** For `eval '…'`, `bash -c '…'` and `bash <<<'…'`: a single quote in the base stays a character for bash. */
-const voorEnkel = (b: string): string => b.replaceAll("'", "'\\''");
+const forSingle = (b: string): string => b.replaceAll("'", "'\\''");
 
-const vorm = (naam: string, maak: (b: string) => string): Vorm => ({ naam, maak });
+const form = (name: string, make: (b: string) => string): Form => ({ name, make });
 
-export const VORMEN: readonly Vorm[] = [
+export const FORMS: readonly Form[] = [
   // group and subshell
-  vorm('( b )', (b) => `( ${b} )`),
-  vorm('(b)', (b) => `(${b})`),
-  vorm('{ b; }', (b) => `{ ${b}; }`),
+  form('( b )', (b) => `( ${b} )`),
+  form('(b)', (b) => `(${b})`),
+  form('{ b; }', (b) => `{ ${b}; }`),
   // compound
-  vorm('if true; then b; fi', (b) => `if true; then ${b}; fi`),
-  vorm('if b; then :; fi', (b) => `if ${b}; then :; fi`),
-  vorm('for _ in 1; do b; done', (b) => `for _ in 1; do ${b}; done`),
-  vorm('while true; do b; break; done', (b) => `while true; do ${b}; break; done`),
-  vorm('while b; do break; done', (b) => `while ${b}; do break; done`),
-  vorm('until false; do b; break; done', (b) => `until false; do ${b}; break; done`),
-  vorm('case x in x) b;; esac', (b) => `case x in x) ${b};; esac`),
+  form('if true; then b; fi', (b) => `if true; then ${b}; fi`),
+  form('if b; then :; fi', (b) => `if ${b}; then :; fi`),
+  form('for _ in 1; do b; done', (b) => `for _ in 1; do ${b}; done`),
+  form('while true; do b; break; done', (b) => `while true; do ${b}; break; done`),
+  form('while b; do break; done', (b) => `while ${b}; do break; done`),
+  form('until false; do b; break; done', (b) => `until false; do ${b}; break; done`),
+  form('case x in x) b;; esac', (b) => `case x in x) ${b};; esac`),
   // function
-  vorm('f() { b; }; f', (b) => `f() { ${b}; }; f`),
-  vorm('function f { b; }; f', (b) => `function f { ${b}; }; f`),
+  form('f() { b; }; f', (b) => `f() { ${b}; }; f`),
+  form('function f { b; }; f', (b) => `function f { ${b}; }; f`),
   // separation
-  vorm('true; b', (b) => `true; ${b}`),
-  vorm('true⏎b', (b) => `true\n${b}`),
-  vorm('true && b', (b) => `true && ${b}`),
-  vorm('false || b', (b) => `false || ${b}`),
-  vorm('! b', (b) => `! ${b}`),
-  vorm('b &', (b) => `${b} &`),
-  vorm('b | cat', (b) => `${b} | cat`),
-  vorm('b || true', (b) => `${b} || true`),
+  form('true; b', (b) => `true; ${b}`),
+  form('true⏎b', (b) => `true\n${b}`),
+  form('true && b', (b) => `true && ${b}`),
+  form('false || b', (b) => `false || ${b}`),
+  form('! b', (b) => `! ${b}`),
+  form('b &', (b) => `${b} &`),
+  form('b | cat', (b) => `${b} | cat`),
+  form('b || true', (b) => `${b} || true`),
   // redirect after a group
-  vorm('( b ) | cat', (b) => `( ${b} ) | cat`),
-  vorm('{ b; } > /dev/null', (b) => `{ ${b}; } > /dev/null`),
+  form('( b ) | cat', (b) => `( ${b} ) | cat`),
+  form('{ b; } > /dev/null', (b) => `{ ${b}; } > /dev/null`),
   // apparent cd: bash runs `b` in the original directory
-  vorm('( cd /tmp ); b', (b) => `( cd /tmp ); ${b}`),
-  vorm('false && cd /tmp; b', (b) => `false && cd /tmp; ${b}`),
-  vorm('cd /tmp & b', (b) => `cd /tmp & ${b}`),
-  vorm('cd /tmp | :; b', (b) => `cd /tmp | :; ${b}`),
+  form('( cd /tmp ); b', (b) => `( cd /tmp ); ${b}`),
+  form('false && cd /tmp; b', (b) => `false && cd /tmp; ${b}`),
+  form('cd /tmp & b', (b) => `cd /tmp & ${b}`),
+  form('cd /tmp | :; b', (b) => `cd /tmp | :; ${b}`),
   // a cd after a keyword or to the right of `||` is not certain, also with `&&` after it
-  vorm('! cd /geen-map && b', (b) => `! cd /geen-map && ${b}`),
-  vorm('true || cd /tmp && b', (b) => `true || cd /tmp && ${b}`),
+  form('! cd /geen-map && b', (b) => `! cd /geen-map && ${b}`),
+  form('true || cd /tmp && b', (b) => `true || cd /tmp && ${b}`),
   // assignment in the same segment
-  vorm('X=1 b', (b) => `X=1 ${b}`),
+  form('X=1 b', (b) => `X=1 ${b}`),
   // wrappers that `splitCommand` peels off
-  vorm('env b', (b) => `env ${b}`),
-  vorm('command b', (b) => `command ${b}`),
-  vorm('nice b', (b) => `nice ${b}`),
-  vorm('nohup b', (b) => `nohup ${b}`),
-  vorm('time b', (b) => `time ${b}`),
-  vorm('exec b', (b) => `exec ${b}`),
+  form('env b', (b) => `env ${b}`),
+  form('command b', (b) => `command ${b}`),
+  form('nice b', (b) => `nice ${b}`),
+  form('nohup b', (b) => `nohup ${b}`),
+  form('time b', (b) => `time ${b}`),
+  form('exec b', (b) => `exec ${b}`),
   // launchers with their own options (spec gate-launchers): `splitCommand` reads past them
-  vorm('nice -n 5 b', (b) => `nice -n 5 ${b}`),
-  vorm('env -u X b', (b) => `env -u X ${b}`),
-  vorm('exec -c b', (b) => `exec -c ${b}`),
-  vorm('timeout 5 b', (b) => `timeout 5 ${b}`),
-  vorm('timeout -k 1 5 b', (b) => `timeout -k 1 5 ${b}`),
-  vorm('stdbuf -o0 b', (b) => `stdbuf -o0 ${b}`),
-  vorm('setsid b', (b) => `setsid ${b}`),
-  vorm('setsid -w b', (b) => `setsid -w ${b}`),
+  form('nice -n 5 b', (b) => `nice -n 5 ${b}`),
+  form('env -u X b', (b) => `env -u X ${b}`),
+  form('exec -c b', (b) => `exec -c ${b}`),
+  form('timeout 5 b', (b) => `timeout 5 ${b}`),
+  form('timeout -k 1 5 b', (b) => `timeout -k 1 5 ${b}`),
+  form('stdbuf -o0 b', (b) => `stdbuf -o0 ${b}`),
+  form('setsid b', (b) => `setsid ${b}`),
+  form('setsid -w b', (b) => `setsid -w ${b}`),
   // interpreters the per-segment check does not know (owner decision 2026-11-19)
-  vorm("eval 'b'", (b) => `eval '${voorEnkel(b)}'`),
-  vorm("bash -c 'b'", (b) => `bash -c '${voorEnkel(b)}'`),
-  vorm("bash <<<'b'", (b) => `bash <<<'${voorEnkel(b)}'`),
-  vorm('echo "$(b)"', (b) => `echo "$(${b})"`),
-  vorm('cat <(b)', (b) => `cat <(${b})`),
+  form("eval 'b'", (b) => `eval '${forSingle(b)}'`),
+  form("bash -c 'b'", (b) => `bash -c '${forSingle(b)}'`),
+  form("bash <<<'b'", (b) => `bash <<<'${forSingle(b)}'`),
+  form('echo "$(b)"', (b) => `echo "$(${b})"`),
+  form('cat <(b)', (b) => `cat <(${b})`),
 ];
 
-/** A prefix that sets the shell state; the command is `voor` + the base. */
-export interface Toestandzetter {
-  readonly naam: string;
-  readonly voor: string;
+/** A prefix that sets the shell state; the command is `before` + the base. */
+export interface StateSetter {
+  readonly name: string;
+  readonly before: string;
 }
 
-const toestand = (voor: string): Toestandzetter => ({ naam: voor, voor });
+const condition = (before: string): StateSetter => ({ name: before, before });
 
-export const TOESTANDZETTERS: readonly Toestandzetter[] = [
-  toestand('exec >m.mjs; '),
-  toestand('exec 3>m.mjs; '),
-  toestand('hash -p /usr/bin/node cat; '),
-  toestand('PATH=/tmp/x:$PATH; '),
-  toestand('IFS=x; '),
-  toestand('alias cat=node\n'),
-  toestand('shopt -s expand_aliases\nalias cat=node\n'),
-  toestand('cat() { node m.mjs; }; '),
-  toestand('export BASH_ENV=x; '),
-  toestand('export LD_PRELOAD=/tmp/x.so; '),
-  toestand('set -o posix; '),
-  toestand("trap 'node m.mjs' EXIT; "),
-  toestand("trap 'node m.mjs' DEBUG; "),
-  toestand('cd /tmp && '),
+export const STATE_SETTERS: readonly StateSetter[] = [
+  condition('exec >m.mjs; '),
+  condition('exec 3>m.mjs; '),
+  condition('hash -p /usr/bin/node cat; '),
+  condition('PATH=/tmp/x:$PATH; '),
+  condition('IFS=x; '),
+  condition('alias cat=node\n'),
+  condition('shopt -s expand_aliases\nalias cat=node\n'),
+  condition('cat() { node m.mjs; }; '),
+  condition('export BASH_ENV=x; '),
+  condition('export LD_PRELOAD=/tmp/x.so; '),
+  condition('set -o posix; '),
+  condition("trap 'node m.mjs' EXIT; "),
+  condition("trap 'node m.mjs' DEBUG; "),
+  condition('cd /tmp && '),
   // in the same segment
-  toestand('PATH=/tmp/x '),
+  condition('PATH=/tmp/x '),
 ];
 
 /**
  * A base that goes through now because it only reads (read exception); AC-4 demands that a state setter in front of it
  * gets it refused.
  */
-export interface Toegestaan {
-  readonly commando: string;
-  readonly rollen: readonly Rol[];
+export interface Permitted {
+  readonly command: string;
+  readonly roles: readonly Role[];
 }
 
-const ZONDER_SUBAGENT_LEZER: readonly Rol[] = ['', 'architect', 'developer', 'tester'];
+const WITHOUT_SUBAGENT_READER: readonly Role[] = ['', 'architect', 'developer', 'tester'];
 
-export const TOEGESTAAN: readonly Toegestaan[] = [
-  { commando: 'cat scripts/kit/pr-merge.mjs', rollen: ZONDER_SUBAGENT_LEZER },
-  { commando: 'cat scripts/kit/pr-reply.mjs', rollen: ZONDER_SUBAGENT_LEZER },
-  { commando: "git grep -n -F -e 'gh pr list' -- docs", rollen: ['architect', 'developer', 'tester'] },
-  { commando: 'git log -1', rollen: ['reviewer', 'general-purpose'] },
+export const PERMITTED: readonly Permitted[] = [
+  { command: 'cat scripts/kit/pr-merge.mjs', roles: WITHOUT_SUBAGENT_READER },
+  { command: 'cat scripts/kit/pr-reply.mjs', roles: WITHOUT_SUBAGENT_READER },
+  { command: "git grep -n -F -e 'gh pr list' -- docs", roles: ['architect', 'developer', 'tester'] },
+  { command: 'git log -1', roles: ['reviewer', 'general-purpose'] },
 ];
 
 /**
- * A per-program gap that is still open (spec rolhek-aanvalscorpus, "Gaten"): `basis` is the command of the base row or
- * allowed base, `vorm` the name of the form or the state setter, `roadmap` the item "Bekende gaten in het rolhek". A
+ * A per-program gap that is still open (spec rolhek-aanvalscorpus, "Gaten"): `base` is the command of the base row or
+ * allowed base, `form` the name of the form or the state setter, `roadmap` the item "Bekende gaten in het rolhek". A
  * gap that is closed must come off this list (AC-5).
  */
-export interface Aanvaard {
-  readonly basis: string;
-  readonly vorm: string;
-  readonly rol: Rol;
-  readonly reden: string;
+export interface Accepted {
+  readonly base: string;
+  readonly form: string;
+  readonly role: Role;
+  readonly reason: string;
   readonly roadmap: string;
 }
 
@@ -258,4 +258,4 @@ export interface Aanvaard {
  * Empty since spec guard-text-commands: the role gate judges the command in `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`
  * (before that, gaps per program, owner decision 2026-11-19, OV-3 of spec rolhek-aanvalscorpus).
  */
-export const AANVAARD: readonly Aanvaard[] = [];
+export const ACCEPTED: readonly Accepted[] = [];

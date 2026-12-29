@@ -46,12 +46,12 @@ function run(extra: Record<string, string>) {
     encoding: 'utf8',
     env: { HOME: home, TMPDIR: tmpdir(), PATH: `${stubs}:/usr/bin:/bin`, STUB_LOG: log, ...extra },
   });
-  const aanroepen = readFileSync(log, 'utf8').trim().split('\n').filter(Boolean);
+  const calls = readFileSync(log, 'utf8').trim().split('\n').filter(Boolean);
   return {
     status: result.status,
     stderr: result.stderr,
-    git: aanroepen.filter((regel) => regel.startsWith('git ')),
-    aanroepen,
+    git: calls.filter((line) => line.startsWith('git ')),
+    calls,
   };
 }
 
@@ -72,22 +72,22 @@ describe('cloud-setup/unshallow', () => {
     const { status, git } = run({ GIT_SHALLOW: 'false' });
 
     expect(status).toBe(0);
-    expect(git.filter((regel) => regel.startsWith('git fetch'))).toStrictEqual([]);
+    expect(git.filter((line) => line.startsWith('git fetch'))).toStrictEqual([]);
   });
 
   test('cloud-setup/unshallow: a failing fetch gives a ! notice naming the command and the script continues', () => {
-    const { status, stderr, aanroepen } = run({ GIT_SHALLOW: 'true', GIT_FETCH_FAIL: '1' });
+    const { status, stderr, calls } = run({ GIT_SHALLOW: 'true', GIT_FETCH_FAIL: '1' });
 
     expect(status).toBe(0);
     expect(stderr).toContain('! ');
     expect(stderr).toContain(HINT);
-    expect(aanroepen).toContain('mise install');
+    expect(calls).toContain('mise install');
   });
 
   test('cloud-setup/unshallow: the unshallow happens before the toolchain steps', () => {
-    const { aanroepen } = run({ GIT_SHALLOW: 'true' });
+    const { calls } = run({ GIT_SHALLOW: 'true' });
 
-    expect(aanroepen.indexOf(FETCH)).toBeGreaterThanOrEqual(0);
-    expect(aanroepen.indexOf(FETCH)).toBeLessThan(aanroepen.indexOf('mise trust'));
+    expect(calls.indexOf(FETCH)).toBeGreaterThanOrEqual(0);
+    expect(calls.indexOf(FETCH)).toBeLessThan(calls.indexOf('mise trust'));
   });
 });

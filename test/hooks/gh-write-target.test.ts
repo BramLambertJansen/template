@@ -20,7 +20,7 @@ function deny(command: string, agent = '') {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
       cloud: false,
     },
   ).deny;

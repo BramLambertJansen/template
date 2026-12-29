@@ -1,17 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
+import { realNetworkForms } from './netwerkvormen-kit.ts';
 
 // ADR 0046: the cleanup after the merge uses only these git forms. Characterization tests of existing role gate
 // behaviour; refusing `git branch -D main` is new behaviour (ADR 0046).
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 // cloud-netwerkvorm (OV-5, OV-7): the ctx has the real patterns from `excludedCommands`, as the hook gets them.
-const netwerkvormen = echteNetwerkvormen();
+const networkForms = realNetworkForms();
 
 function exitCode(command: string, agent?: string): 0 | 2 {
-  // A variable, not a literal: the field `netwerkvormen` only enters the type `Ctx` with the build.
+  // A variable, not a literal: the field `networkForms` only enters the type `Ctx` with the build.
   const ctx = {
     root: ROOT,
     cwd: ROOT,
@@ -20,7 +20,7 @@ function exitCode(command: string, agent?: string): 0 | 2 {
     committed: () => false,
     isDir: () => false,
     branch: 'feat/x',
-    netwerkvormen,
+    networkForms,
   };
   const decision = decide(
     { tool_name: 'Bash', tool_input: { command }, ...(agent === undefined ? {} : { agent_type: agent }) },

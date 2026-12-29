@@ -6,14 +6,14 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 try {
-  const { bestand, regel } = await import('./lib/meting.mjs');
+  const { metricsFile, line } = await import('./lib/meting.mjs');
   /** @type {unknown} */
   const payload = JSON.parse(readFileSync(0, 'utf8'));
-  const uit = regel(payload, new Date());
-  const doel = bestand(payload, process.env);
-  if (uit !== null && doel !== null) {
-    mkdirSync(path.dirname(doel), { recursive: true });
-    appendFileSync(doel, `${JSON.stringify(uit)}\n`);
+  const out = line(payload, new Date());
+  const target = metricsFile(payload, process.env);
+  if (out !== null && target !== null) {
+    mkdirSync(path.dirname(target), { recursive: true });
+    appendFileSync(target, `${JSON.stringify(out)}\n`);
   }
 } catch {
   // Fail-open: measuring may never hinder the work.

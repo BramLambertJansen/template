@@ -69,11 +69,11 @@ test('werkmapNegeer: a tracked file under an ignored directory fails', async () 
 
 test.each(['src/', 'scripts/x.mjs', '.mcp.json', 'docs/', '../outside', '.claudeX/y', '.claude'])(
   'werkmapNegeer: path %s does not fall under .claude/ and fails',
-  async (pad) => {
-    const violations = await found([pad]);
+  async (path) => {
+    const violations = await found([path]);
 
     expect(violations.length).toBeGreaterThan(0);
-    expect(violations.some((violation) => violation.message.includes(pad))).toBe(true);
+    expect(violations.some((violation) => violation.message.includes(path))).toBe(true);
   },
 );
 
@@ -81,6 +81,6 @@ test('werkmapNegeer: a path with ../ that escapes through .claude/ fails', async
   expect((await found(['.claude/../src/'])).length).toBeGreaterThan(0);
 });
 
-test.each([['broken'], [[1]], [{ a: 1 }]])('werkmapNegeer: invalid form %j fails', async (waarde) => {
-  expect((await found(waarde)).length).toBeGreaterThan(0);
+test.each([['broken'], [[1]], [{ a: 1 }]])('werkmapNegeer: invalid form %j fails', async (value) => {
+  expect((await found(value)).length).toBeGreaterThan(0);
 });

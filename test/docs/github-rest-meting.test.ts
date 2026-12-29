@@ -8,20 +8,20 @@ import { describe, expect, test } from 'vitest';
 const DOC = 'docs/operations/github-rest-meting.md';
 
 /** The section under `## <kop>` up to the next level-2 heading. */
-function sectie(tekst: string, kop: string): string {
-  const start = tekst.indexOf(`\n## ${kop}\n`);
-  if (start === -1) throw new Error(`heading "## ${kop}" is missing`);
-  const einde = tekst.indexOf('\n## ', start + 1);
-  return tekst.slice(start, einde === -1 ? undefined : einde);
+function section(text: string, heading: string): string {
+  const start = text.indexOf(`\n## ${heading}\n`);
+  if (start === -1) throw new Error(`heading "## ${heading}" is missing`);
+  const end = text.indexOf('\n## ', start + 1);
+  return text.slice(start, end === -1 ? undefined : end);
 }
 
-const tekst = readFileSync(DOC, 'utf8');
-const rijen = sectie(tekst, 'Results')
+const text = readFileSync(DOC, 'utf8');
+const rows = section(text, 'Results')
   .split('\n')
-  .filter((regel) => regel.startsWith('| ') && !regel.startsWith('| Step') && !regel.startsWith('|---'))
-  .map((regel) => regel.split('|').slice(1, -1).map((cel) => cel.trim()));
+  .filter((line) => line.startsWith('| ') && !line.startsWith('| Step') && !line.startsWith('|---'))
+  .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
 
-const STAPPEN = [
+const STEPS = [
   'POST `pulls`',
   'line 2',
   'line 3',
@@ -41,52 +41,52 @@ const STAPPEN = [
 
 describe('github-route/AC-1: measurement record', () => {
   test('github-route/AC-1: the recipe has one gh api call per step, bodies via --input', () => {
-    const recept = sectie(tekst, 'Recipe');
+    const recipe = section(text, 'Recipe');
 
-    expect(recept).toContain('gh api -X POST "repos/{repo}/pulls" --input');
-    expect(recept).toContain('gh api -X POST "repos/{repo}/pulls/<n>/comments" --input');
-    expect(recept).toContain('/replies" --input');
-    expect(recept).toContain('actions/jobs/<id>/logs');
-    expect(recept).toContain('"state_reason":"duplicate"');
-    expect(recept).toContain('gh api -X PATCH "repos/{repo}/pulls/<n>" --input');
-    expect(recept).toContain("--jq 'env.TMPDIR'");
-    expect(recept).toContain('gh api -X POST "repos/{repo}/issues" --input');
-    expect(recept).toContain('issues/<dup>/comments');
-    expect(recept).toContain('commits/<sha>/check-runs');
+    expect(recipe).toContain('gh api -X POST "repos/{repo}/pulls" --input');
+    expect(recipe).toContain('gh api -X POST "repos/{repo}/pulls/<n>/comments" --input');
+    expect(recipe).toContain('/replies" --input');
+    expect(recipe).toContain('actions/jobs/<id>/logs');
+    expect(recipe).toContain('"state_reason":"duplicate"');
+    expect(recipe).toContain('gh api -X PATCH "repos/{repo}/pulls/<n>" --input');
+    expect(recipe).toContain("--jq 'env.TMPDIR'");
+    expect(recipe).toContain('gh api -X POST "repos/{repo}/issues" --input');
+    expect(recipe).toContain('issues/<dup>/comments');
+    expect(recipe).toContain('commits/<sha>/check-runs');
   });
 
   test('github-route/AC-1: every step has a row with a local and a cloud result', () => {
-    for (const stap of STAPPEN) {
-      const rij = rijen.find((cellen) => cellen[1]?.includes(stap));
-      expect(rij, `row for ${stap}`).toBeDefined();
-      expect(rij?.[2], `local result of ${stap}`).not.toBe('');
-      expect(rij?.[3], `cloud result of ${stap}`).not.toBe('');
+    for (const step of STEPS) {
+      const row = rows.find((cells) => cells[1]?.includes(step));
+      expect(row, `row for ${step}`).toBeDefined();
+      expect(row?.[2], `local result of ${step}`).not.toBe('');
+      expect(row?.[3], `cloud result of ${step}`).not.toBe('');
     }
   });
 
   test('github-route/AC-1: one conclusion line, build follows or stop, agreeing with the cloud rows', () => {
-    const conclusie = sectie(tekst, 'Conclusion')
+    const conclusion = section(text, 'Conclusion')
       .split('\n')
-      .map((regel) => regel.trim())
-      .filter((regel) => regel === 'build follows' || regel === 'stop');
+      .map((line) => line.trim())
+      .filter((line) => line === 'build follows' || line === 'stop');
 
-    expect(conclusie).toHaveLength(1);
+    expect(conclusion).toHaveLength(1);
 
     // The TMPDIR comparison is recorded, not judged (github-route/AC-1 after the 2026-12-18 revision): a difference there is a finding.
-    const afwijking = rijen
-      .filter((cellen) => !(cellen[1] ?? '').includes('`env.TMPDIR`'))
-      .some((cellen) => /\b(fail|differs|refused)\b/i.test(cellen[3] ?? ''));
-    if (afwijking) expect(conclusie[0]).toBe('stop');
+    const deviation = rows
+      .filter((cells) => !(cells[1] ?? '').includes('`env.TMPDIR`'))
+      .some((cells) => /\b(fail|differs|refused)\b/i.test(cells[3] ?? ''));
+    if (deviation) expect(conclusion[0]).toBe('stop');
   });
 
   test('github-route/AC-1: the local column keeps exactly the deviations ADR 0120 answered', () => {
-    const deviating = rijen.filter((cellen) => /^(?:\*\*(?:fail|differs)|not measured)/.test(cellen[2] ?? ''));
-    expect(deviating.map((cellen) => cellen[0])).toEqual(['4', '6', '7']);
+    const deviating = rows.filter((cells) => /^(?:\*\*(?:fail|differs)|not measured)/.test(cells[2] ?? ''));
+    expect(deviating.map((cells) => cells[0])).toEqual(['4', '6', '7']);
   });
 
   test('github-route/AC-1: not measured cloud cells are allowed only under a stop conclusion', () => {
-    const open = rijen.some((cellen) => (cellen[3] ?? '').startsWith('not measured'));
-    const stop = /\nstop\n/.test(sectie(tekst, 'Conclusion'));
+    const open = rows.some((cells) => (cells[3] ?? '').startsWith('not measured'));
+    const stop = /\nstop\n/.test(section(text, 'Conclusion'));
 
     if (open) expect(stop).toBe(true);
   });

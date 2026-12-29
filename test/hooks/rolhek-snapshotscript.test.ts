@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { padNiveau, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel, combined } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as runner from '../../rails/hooks/lib/runner-authority.mjs';
 import { gitFixtureEnv } from '../support/git-env.ts';
@@ -12,73 +12,73 @@ import { gitFixtureEnv } from '../support/git-env.ts';
 // generated schema files from the job log. Same rules as `pnpm pr:log <nr>`, mirrored from rolhek-logscript.test.ts.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
-interface Opties {
+interface Options {
   agent?: string;
   kitTrusted?: boolean;
   mergeTrusted?: boolean;
   cwd?: string;
 }
 
-function beslis(command: string, opties: Opties = {}, netwerkvormen: string[] = []) {
+function verdictOf(command: string, options: Options = {}, networkForms: string[] = []) {
   return decide(
-    { tool_name: 'Bash', tool_input: { command }, agent_type: opties.agent ?? '' },
+    { tool_name: 'Bash', tool_input: { command }, agent_type: options.agent ?? '' },
     {
       root: '/repo',
-      cwd: opties.cwd ?? '/repo',
+      cwd: options.cwd ?? '/repo',
       config,
       read: () => null,
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      mergeTrusted: opties.mergeTrusted ?? true,
-      kitTrusted: opties.kitTrusted ?? true,
-      netwerkvormen,
+      mergeTrusted: options.mergeTrusted ?? true,
+      kitTrusted: options.kitTrusted ?? true,
+      networkForms,
     },
   );
 }
 
-function verdict(command: string, opties: Opties = {}) {
-  const decision = beslis(command, opties);
-  if (decision.deny.length > 0) return { uitslag: 'deny', reden: decision.deny.join('; ') };
-  if (decision.ask.length > 0) return { uitslag: 'ask', reden: decision.ask.join('; ') };
-  return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
+function verdict(command: string, options: Options = {}) {
+  const decision = verdictOf(command, options);
+  if (decision.deny.length > 0) return { result: 'deny', reason: decision.deny.join('; ') };
+  if (decision.ask.length > 0) return { result: 'ask', reason: decision.ask.join('; ') };
+  return { result: decision.allow === true ? 'allow' : 'context', reason: '' };
 }
 
-const REDEN_BASIS =
+const REASON_BASE =
   'pnpm pr:snapshot only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0119)';
-const REDEN_SUBAGENT = 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)';
-const REDEN_VORM = 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)';
+const REASON_SUBAGENT = 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)';
+const REASON_FORM = 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)';
 
 describe('role gate on pnpm pr:snapshot', () => {
   test.each(['pnpm pr:snapshot 12', '  pnpm  pr:snapshot 7 '])(
     'main session, kitTrusted true, from the repo root: allow (%s)',
     (command) => {
-      expect(verdict(command).uitslag).toBe('allow');
+      expect(verdict(command).result).toBe('allow');
     },
   );
 
   test('kitTrusted true and mergeTrusted false: still allow', () => {
-    expect(verdict('pnpm pr:snapshot 12', { kitTrusted: true, mergeTrusted: false }).uitslag).toBe('allow');
+    expect(verdict('pnpm pr:snapshot 12', { kitTrusted: true, mergeTrusted: false }).result).toBe('allow');
   });
 
   test('main session, kitTrusted false (scripts differ from the anchor): deny with the base message', () => {
-    const uitslag = verdict('pnpm pr:snapshot 12', { kitTrusted: false });
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_BASIS);
+    const result = verdict('pnpm pr:snapshot 12', { kitTrusted: false });
+    expect(result.result).toBe('deny');
+    expect(result.reason).toContain(REASON_BASE);
   });
 
   test('outside the repo root: deny with the base message', () => {
-    const uitslag = verdict('pnpm pr:snapshot 12', { cwd: '/repo/src' });
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_BASIS);
+    const result = verdict('pnpm pr:snapshot 12', { cwd: '/repo/src' });
+    expect(result.result).toBe('deny');
+    expect(result.reason).toContain(REASON_BASE);
   });
 
   test.each(['developer', 'tester', 'architect', 'reviewer', 'unknown'])(
     'subagent %s: deny with the subagent message',
     (agent) => {
-      const uitslag = verdict('pnpm pr:snapshot 12', { agent });
-      expect(uitslag.uitslag).toBe('deny');
-      expect(uitslag.reden).toContain(REDEN_SUBAGENT);
+      const result = verdict('pnpm pr:snapshot 12', { agent });
+      expect(result.result).toBe('deny');
+      expect(result.reason).toContain(REASON_SUBAGENT);
     },
   );
 
@@ -90,21 +90,21 @@ describe('role gate on pnpm pr:snapshot', () => {
     'node scripts/kit/pr-snapshot.mjs 12',
     'pnpm run pr:snapshot 12',
   ])('other form: deny with the form message (%s)', (command) => {
-    const uitslag = verdict(command);
-    expect(uitslag.uitslag).toBe('deny');
-    expect(uitslag.reden).toContain(REDEN_VORM);
+    const result = verdict(command);
+    expect(result.result).toBe('deny');
+    expect(result.reason).toContain(REASON_FORM);
   });
 
   test.each(['cat scripts/kit/pr-snapshot.mjs', 'git add test/scripts/pr-snapshots.ts'])(
     'reading and another file name stay free (%s)',
     (command) => {
-      expect(verdict(command).uitslag).not.toBe('deny');
+      expect(verdict(command).result).not.toBe('deny');
     },
   );
 
   test('with the network form pnpm pr:snapshot * only the own rule refuses, once', () => {
-    const decision = beslis('pnpm pr:snapshot 12 --x', {}, ['pnpm pr:snapshot *']);
-    expect(decision.deny).toStrictEqual([REDEN_VORM]);
+    const decision = verdictOf('pnpm pr:snapshot 12 --x', {}, ['pnpm pr:snapshot *']);
+    expect(decision.deny).toStrictEqual([REASON_FORM]);
   });
 });
 
@@ -116,7 +116,7 @@ describe('configuration', () => {
 
   test('.claude/gates.json gives scripts/kit/pr-snapshot.mjs besluit besluit-pr, like pr-log', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-    expect(padNiveau('scripts/kit/pr-snapshot.mjs', samengevoegd(gates, null)).besluit).toBe('besluit-pr');
+    expect(pathLevel('scripts/kit/pr-snapshot.mjs', combined(gates, null)).besluit).toBe('besluit-pr');
   });
 });
 
@@ -147,9 +147,9 @@ function git(root: string, args: string[]): string {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } }).trim();
 }
 
-function schrijf(root: string, bestand: string, tekst: string): void {
-  mkdirSync(path.dirname(path.join(root, bestand)), { recursive: true });
-  writeFileSync(path.join(root, bestand), tekst);
+function write(root: string, file: string, text: string): void {
+  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  writeFileSync(path.join(root, file), text);
 }
 
 function fixture() {
@@ -157,23 +157,23 @@ function fixture() {
   ROOTS.push(root);
   git(root, ['init', '-q', '-b', 'main']);
   const gates = JSON.stringify({ merge: 'eigenaar' });
-  schrijf(root, '.claude/gates.json', gates);
-  schrijf(root, 'package.json', '{"scripts":{"pr:snapshot":"node scripts/kit/pr-snapshot.mjs"}}\n');
-  schrijf(root, 'scripts/kit/pr-snapshot.mjs', '// fixture; never run\n');
-  schrijf(root, 'rails/hooks/lib/x.mjs', '// fixture\n');
+  write(root, '.claude/gates.json', gates);
+  write(root, 'package.json', '{"scripts":{"pr:snapshot":"node scripts/kit/pr-snapshot.mjs"}}\n');
+  write(root, 'scripts/kit/pr-snapshot.mjs', '// fixture; never run\n');
+  write(root, 'rails/hooks/lib/x.mjs', '// fixture\n');
   git(root, ['add', '.']);
   git(root, ['commit', '-q', '-m', 'test: fixture']);
   const sha = git(root, ['rev-parse', 'HEAD']);
   git(root, ['switch', '-q', '-c', 'feat/x']);
-  return { root, basis: { sha, read: (rel: string) => (rel === '.claude/gates.json' ? gates : null) } };
+  return { root, base: { sha, read: (rel: string) => (rel === '.claude/gates.json' ? gates : null) } };
 }
 
 describe('anchor check on a real git fixture', () => {
   test('unchanged: trusted; a changed script: not trusted', () => {
-    const schoon = fixture();
-    expect(runner.trustedKitScript(schoon.root, schoon.basis)).toBe(true);
-    const gewijzigd = fixture();
-    schrijf(gewijzigd.root, 'scripts/kit/pr-snapshot.mjs', '// changed\n');
-    expect(runner.trustedKitScript(gewijzigd.root, gewijzigd.basis)).toBe(false);
+    const clean = fixture();
+    expect(runner.trustedKitScript(clean.root, clean.base)).toBe(true);
+    const changed = fixture();
+    write(changed.root, 'scripts/kit/pr-snapshot.mjs', '// changed\n');
+    expect(runner.trustedKitScript(changed.root, changed.base)).toBe(false);
   });
 });

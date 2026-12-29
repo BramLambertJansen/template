@@ -3,9 +3,9 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { frictie, frictieTekst } from '../../scripts/kit/frictie.mjs';
-import { type CiRun, ghCi, ghRuns, omgevingFouten, overzicht, sessieVensters } from '../../scripts/kit/meting.mjs';
-import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
+import { frictionOf, frictionText } from '../../scripts/kit/frictie.mjs';
+import { type CiRun, ghCi, ghRuns, envErrors, overview, sessionWindows } from '../../scripts/kit/meting.mjs';
+import { retro, retroText } from '../../scripts/kit/retro.mjs';
 import { PRICES_DATE, PRICES_SOURCE } from '../../scripts/kit/token-prices.mjs';
 import ts from 'typescript';
 import { envWith } from '../support/env-pairs.ts';
@@ -94,15 +94,15 @@ const noRuns = (): null => null;
 const ciRun = (t: number | undefined, sha?: string): CiRun => ({ t, sha });
 
 describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
-  test('retro/AC-1 sessieVensters gives the branch sessions in code-unit order with their window', () => {
-    const vensters = sessieVensters(metricsDir(), B);
-    expect([...vensters.keys()]).toEqual(['S9', 's1', 's4']);
-    expect(vensters.get('S9')).toEqual({ van: ms(10, 30), tot: ms(11, 30) });
-    expect(vensters.get('s1')).toEqual({ van: ms(10, 0), tot: ms(11, 0) });
+  test('retro/AC-1 sessionWindows gives the branch sessions in code-unit order with their window', () => {
+    const windows = sessionWindows(metricsDir(), B);
+    expect([...windows.keys()]).toEqual(['S9', 's1', 's4']);
+    expect(windows.get('S9')).toEqual({ from: ms(10, 30), until: ms(11, 30) });
+    expect(windows.get('s1')).toEqual({ from: ms(10, 0), until: ms(11, 0) });
   });
 
   test('retro/AC-1 retro counts whole sessions with subagents, a repeated message once, nothing of other sessions', () => {
-    const result = retro({ metingDir: metricsDir(), transcriptDir: transcripts(), branch: B, runs: noRuns });
+    const result = retro({ measurementDir: metricsDir(), transcriptDir: transcripts(), branch: B, runs: noRuns });
     expect([...result.sessions.keys()]).toEqual(['S9', 's1', 's4']);
     expect(result.report.total.tokens).toBe(16_318_000);
     expect(result.report.roles.map((r) => [r.role, r.calls])).toEqual([
@@ -110,11 +110,11 @@ describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
       ['main', 2],
     ]);
     expect(result.friction.refusals).toBe(1);
-    expect(result.friction).toEqual(frictie(metricsDir(), B));
+    expect(result.friction).toEqual(frictionOf(metricsDir(), B));
   });
 
   test('retro/AC-1 a missing transcript directory adds no tokens', () => {
-    const result = retro({ metingDir: metricsDir(), transcriptDir: '/does/not/exist', branch: B, runs: noRuns });
+    const result = retro({ measurementDir: metricsDir(), transcriptDir: '/does/not/exist', branch: B, runs: noRuns });
     expect(result.sessions.size).toBe(3);
     expect(result.report.total.tokens).toBe(0);
   });
@@ -123,7 +123,7 @@ describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
 describe('retro/AC-2 CI rounds', () => {
   const two = [event('s1', B, at(10, 0)), event('s2', B, at(10, 30))];
   const rounds = (lines: Record<string, unknown>[], runs: CiRun[] | null) =>
-    retro({ metingDir: metricsDir(lines), transcriptDir: tmp(), branch: B, runs: () => runs }).ciRounds;
+    retro({ measurementDir: metricsDir(lines), transcriptDir: tmp(), branch: B, runs: () => runs }).ciRounds;
 
   test('retro/AC-2 counts each run once over overlapping windows and none outside', () => {
     // windows 10:00-11:00 and 10:30-11:30: 10:45 is in both, 11:20 in one, 12:30 in none.
@@ -145,8 +145,8 @@ describe('retro/AC-2 CI rounds', () => {
       METING_GH_TIMEOUT_MS: undefined,
     };
     const dir = metricsDir([event('s1', B, at(10, 0))]);
-    const window = sessieVensters(dir, B).get('s1') ?? null;
-    const result = retro({ metingDir: dir, transcriptDir: tmp(), branch: B, runs: ghRuns(env) });
+    const window = sessionWindows(dir, B).get('s1') ?? null;
+    const result = retro({ measurementDir: dir, transcriptDir: tmp(), branch: B, runs: ghRuns(env) });
     expect(result.ciRounds).toBe(2);
     expect(ghCi(env)(B, window)).toBe(2);
   });
@@ -154,7 +154,7 @@ describe('retro/AC-2 CI rounds', () => {
   test('retro/AC-2 passes the branch to runs', () => {
     const seen: string[] = [];
     retro({
-      metingDir: metricsDir(two),
+      measurementDir: metricsDir(two),
       transcriptDir: tmp(),
       branch: B,
       runs: (name: string) => {
@@ -252,34 +252,34 @@ describe('retro/AC-7 events without a session id', () => {
 
   test('retro/AC-7 they change nothing in the retro block', () => {
     const input = { transcriptDir: tmp(), branch: B, runs: () => [ciRun(ms(9, 30), 'a'), ciRun(ms(10, 15), 'b')] };
-    const without = retro({ metingDir: metricsDir(), ...input });
-    expect(retro({ metingDir: both(), ...input })).toEqual(without);
+    const without = retro({ measurementDir: metricsDir(), ...input });
+    expect(retro({ measurementDir: both(), ...input })).toEqual(without);
     expect(without.ciRounds).toBe(1);
     expect(without.friction.refusals).toBe(1);
   });
 
   test('retro/AC-7 pnpm meting shows no session for them', () => {
-    expect([...overzicht(both(), { branch: B }, () => 0).keys()]).toEqual(['S9', 's1', 's4']);
+    expect([...overview(both(), { branch: B }, () => 0).keys()]).toEqual(['S9', 's1', 's4']);
   });
 });
 
 describe('retro/AC-3 the block', () => {
   test('retro/AC-3 prints the exact block in the exact order', () => {
     const result = retro({
-      metingDir: metricsDir(),
+      measurementDir: metricsDir(),
       transcriptDir: transcripts(),
       branch: B,
       runs: () => [ciRun(ms(10, 15), 'a'), ciRun(ms(10, 16), 'a'), ciRun(ms(20, 0), 'b')],
     });
-    const friction = frictieTekst(result.friction, B).replace(/\n$/, '');
-    const text = retroTekst(result, B);
+    const friction = frictionText(result.friction, B).replace(/\n$/, '');
+    const text = retroText(result, B);
     expect(text).toBe(fixtureBlock(friction));
   });
 
   test('retro/AC-3 shows the cost at list price per kind of token', () => {
     const dir = tmp();
     write(path.join(dir, 's1.jsonl'), [call('m1', 'claude-opus-5-6', [1_000_000, 1_000_000, 5_000_000, 100_000])]);
-    const text = retroTekst(retro({ metingDir: metricsDir(), transcriptDir: dir, branch: B, runs: noRuns }), B);
+    const text = retroText(retro({ measurementDir: metricsDir(), transcriptDir: dir, branch: B, runs: noRuns }), B);
     expect(text).toContain('| main | claude-opus-5-6 | $4.00 | $5.00 | $1.00 | $2.00 | $12.00 |\n');
     expect(text).toContain('\nTotal tokens 7.10M; cost $12.00 at list price\n');
   });
@@ -287,12 +287,12 @@ describe('retro/AC-3 the block', () => {
   // CHANGED (retro/AC-10, ticket 69): what was not measured says so instead of empty tables and `$0.00`. Title kept.
   test('retro/AC-3 without a branch session: 0 sessions, only the table header, unknown CI rounds', () => {
     const result = retro({
-      metingDir: metricsDir([event('s3', 'other', at(10, 0))]),
+      measurementDir: metricsDir([event('s3', 'other', at(10, 0))]),
       transcriptDir: transcripts(),
       branch: B,
       runs: () => [ciRun(ms(10, 15), 'a')],
     });
-    expect(retroTekst(result, B)).toBe(`## Retro
+    expect(retroText(result, B)).toBe(`## Retro
 
 From \`node scripts/kit/retro.mjs --branch ${B}\`: local measurement data, 0 sessions on the branch (whole sessions with their subagents).
 
@@ -310,16 +310,16 @@ const NO_ANSWERS = 'Not measured: reviewer answers and role-gate refusals.';
 
 describe('retro/AC-9 green on the first CI run', () => {
   const lines = [event('s1', B, at(10, 0))];
-  const run = (sha: string | undefined, conclusie: unknown, extra: Partial<CiRun> = {}): CiRun => ({
+  const run = (sha: string | undefined, conclusion: unknown, extra: Partial<CiRun> = {}): CiRun => ({
     t: ms(10, 5),
     sha,
-    conclusie,
+    conclusion,
     runAttempt: 1,
     ...extra,
   });
   const green = (runs: CiRun[] | null, metrics: Record<string, unknown>[] = lines): string | undefined => {
-    const input = { metingDir: metricsDir(metrics), transcriptDir: tmp(), branch: B, runs: () => runs };
-    return /^- Green on the first CI run of the branch: (.*)$/m.exec(retroTekst(retro(input), B))?.[1];
+    const input = { measurementDir: metricsDir(metrics), transcriptDir: tmp(), branch: B, runs: () => runs };
+    return /^- Green on the first CI run of the branch: (.*)$/m.exec(retroText(retro(input), B))?.[1];
   };
 
   test.each<[string, CiRun[], string]>([
@@ -333,7 +333,7 @@ describe('retro/AC-9 green on the first CI run', () => {
     ['a cancelled run', [run('a', 'cancelled')], '[fill in]'],
     ['a rerun after a success', [run('a', 'success', { runAttempt: 2 })], '[fill in]'],
     ['a failure next to a rerun', [run('a', 'failure'), run('a', 'success', { runAttempt: 2 })], '[fill in]'],
-    ['a missing run_attempt', [{ t: ms(10, 5), sha: 'a', conclusie: 'success' }], '[fill in]'],
+    ['a missing run_attempt', [{ t: ms(10, 5), sha: 'a', conclusion: 'success' }], '[fill in]'],
     ['no head SHA', [run(undefined, 'success')], '[fill in]'],
     ['no run in a window', [run('a', 'success', { t: ms(8, 0) })], '[fill in]'],
     ['an earlier run outside every window', [run('b', 'success'), run('a', 'failure', { t: ms(8, 0) })], '[fill in]'],
@@ -352,14 +352,14 @@ describe('retro/AC-9 green on the first CI run', () => {
     writeFileSync(file, `#!/usr/bin/env node\nprocess.stdout.write(${JSON.stringify(out)});\n`);
     chmodSync(file, 0o755);
     const runs = ghRuns({ METING_GH: file })(B);
-    expect(runs).toEqual([{ t: ms(10, 5), conclusie: 'success', sha: 'a', runAttempt: 1 }]);
+    expect(runs).toEqual([{ t: ms(10, 5), conclusion: 'success', sha: 'a', runAttempt: 1 }]);
   });
 });
 
 describe('retro/AC-10 what was not measured says so', () => {
   const text = (metrics: Record<string, unknown>[], transcriptDir = tmp()): string =>
-    retroTekst(
-      retro({ metingDir: metricsDir(metrics), transcriptDir, branch: B, runs: () => [ciRun(ms(10, 15), 'a')] }),
+    retroText(
+      retro({ measurementDir: metricsDir(metrics), transcriptDir, branch: B, runs: () => [ciRun(ms(10, 15), 'a')] }),
       B,
     );
   const refusal = { e: 'Refusal', s: 's5', b: B, a: 'main', k: 'git push', r: 'r-x', t: at(10, 10) };
@@ -416,7 +416,7 @@ describe('retro/AC-4 the command', () => {
       METING_GH: fakeGh([at(10, 15), at(10, 16), at(20, 0)], ['a', 'a', 'b']),
     });
     expect(result.status).toBe(0);
-    const friction = frictieTekst(frictie(metricsDir(), B), B).replace(/\n$/, '');
+    const friction = frictionText(frictionOf(metricsDir(), B), B).replace(/\n$/, '');
     expect(result.stdout).toBe(fixtureBlock(friction));
   });
 
@@ -453,7 +453,7 @@ describe('retro/AC-4 the command', () => {
     expect(result.stdout).toBe('');
   });
 
-  test('retro/AC-4 a metrics variable under both names exits 1 with the error of omgevingFouten', () => {
+  test('retro/AC-4 a metrics variable under both names exits 1 with the error of envErrors', () => {
     const env = { METING_DIR: metricsDir(), METRICS_DIR: metricsDir() };
     const result = spawnSync('node', [script, '--branch', B], {
       cwd: root,
@@ -461,9 +461,9 @@ describe('retro/AC-4 the command', () => {
       env: { ...envWith(process.env, { METING_DIR: undefined }), ...env },
     });
     expect(result.status).toBe(1);
-    const fouten = omgevingFouten(env);
-    expect(fouten.length).toBeGreaterThan(0);
-    expect(result.stderr).toBe(fouten.map((f) => `${f}\n`).join(''));
+    const errors = envErrors(env);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(result.stderr).toBe(errors.map((f) => `${f}\n`).join(''));
   });
 
   test('retro/AC-4 --help explains the numbers and the scope', () => {

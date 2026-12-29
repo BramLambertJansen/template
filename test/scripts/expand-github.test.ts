@@ -2,19 +2,19 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
-import { TITEL, issueBody, schrijfIssue } from '../../scripts/kit/check-toolchain.mjs';
+import { TITLE, issueBody, writeIssue } from '../../scripts/kit/check-toolchain.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import {
-  beoordeelOpgelost,
-  beoordeelSluiting,
-  duplicaatDoelen,
-  isLeerpuntDoel,
-  leesGebeurtenis,
-  leesOpgelost,
-  stappen,
-  teToetsen,
+  judgeResolved,
+  judgeClosing,
+  duplicateTargets,
+  isLessonTarget,
+  readEvent,
+  readResolved,
+  stepsFor,
+  toCheck,
 } from '../../scripts/kit/leerpunt-check.mjs';
-import { leesLeerpuntSectie, leesSjabloon, sluitOordeel, toetsBody } from '../../scripts/kit/leerpunt.mjs';
+import { readLessonSection, readTemplate, closingVerdict, checkBody } from '../../scripts/kit/leerpunt.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec english-conversion-expand, deel H (GitHub text): AC-21 PR body section, AC-22 issue form, owner comments, labels and
@@ -48,7 +48,7 @@ type Language = 'nl' | 'en' | 'mixed';
 const heading = (language: Language): string => (language === 'nl' ? SECTION.headings.nl : SECTION.headings.en);
 const sectionBody = (language: Language, rows: readonly Row[], extra: readonly string[] = []): string =>
   ['Summary', '', heading(language), ...rows.map((row) => row[language]), '', ...extra].join('\n');
-const parsed = (body: string) => leesLeerpuntSectie(body);
+const parsed = (body: string) => readLessonSection(body);
 
 // --- AC-21: the PR body section -------------------------------------------------------------------------------------------
 
@@ -92,7 +92,7 @@ interface IssueForm {
   shrinkValues: Record<string, string>;
 }
 const FORM = unsafeCast<IssueForm>(json('issue-form.json'), SHAPE);
-const FIELDS = leesSjabloon(
+const FIELDS = readTemplate(
   readFileSync(path.resolve(import.meta.dirname, '../../.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'),
 );
 
@@ -116,14 +116,14 @@ describe('english-conversion-expand/AC-22: the issue form', () => {
   });
 
   test('english-conversion-expand/AC-22: an issue body with the English headings and kind options is complete', () => {
-    expect(toetsBody(issueBodyOf('nl'), FIELDS)).toEqual([]);
-    expect(toetsBody(issueBodyOf('en'), FIELDS)).toEqual([]);
+    expect(checkBody(issueBodyOf('nl'), FIELDS)).toEqual([]);
+    expect(checkBody(issueBodyOf('en'), FIELDS)).toEqual([]);
   });
 
   test('english-conversion-expand/AC-22: every English kind option is accepted like its Dutch option', () => {
     for (const [nl, en] of FORM.kinds) {
-      expect(toetsBody(issueBodyOf('nl', { Soort: nl }), FIELDS)).toEqual([]);
-      expect(toetsBody(issueBodyOf('en', { Soort: nl }), FIELDS)).toEqual([]);
+      expect(checkBody(issueBodyOf('nl', { Soort: nl }), FIELDS)).toEqual([]);
+      expect(checkBody(issueBodyOf('en', { Soort: nl }), FIELDS)).toEqual([]);
       expect(en).not.toBe(nl);
     }
   });
@@ -133,15 +133,15 @@ describe('english-conversion-expand/AC-22: the issue form', () => {
     ['an empty required value', { Kosten: '' }],
     ['an unknown kind', { Soort: FORM.unknownKind }],
   ] as const)('english-conversion-expand/AC-22: %s gives the same errors in English as in Dutch', (_name, change) => {
-    const dutch = toetsBody(issueBodyOf('nl', change), FIELDS);
+    const dutch = checkBody(issueBodyOf('nl', change), FIELDS);
     expect(dutch.length).toBeGreaterThan(0);
-    expect(toetsBody(issueBodyOf('en', change), FIELDS)).toEqual(dutch);
+    expect(checkBody(issueBodyOf('en', change), FIELDS)).toEqual(dutch);
   });
 
   test('english-conversion-expand/AC-22: the rationale heading carries the parts check for the shrink place', () => {
-    const dutch = toetsBody(issueBodyOf('nl', { ...FORM.shrinkValues, Onderbouwing: 'x' }), FIELDS);
+    const dutch = checkBody(issueBodyOf('nl', { ...FORM.shrinkValues, Onderbouwing: 'x' }), FIELDS);
     expect(dutch.length).toBeGreaterThan(0);
-    expect(toetsBody(issueBodyOf('en', { ...FORM.shrinkValues, Onderbouwing: 'x' }), FIELDS)).toEqual(dutch);
+    expect(checkBody(issueBodyOf('en', { ...FORM.shrinkValues, Onderbouwing: 'x' }), FIELDS)).toEqual(dutch);
   });
 
   const bothPresent = (nl: string, en: string): string =>
@@ -150,7 +150,7 @@ describe('english-conversion-expand/AC-22: the issue form', () => {
 
   test('english-conversion-expand/AC-22: a heading in both its Dutch and English form is an error for the issue number (D23)', () => {
     const extra = FORM.bothPresent.flatMap(([, en, value]) => ['', `### ${en}`, '', value]);
-    const errors = toetsBody([issueBodyOf('nl'), ...extra].join('\n'), FIELDS, FORM.issueNumber);
+    const errors = checkBody([issueBodyOf('nl'), ...extra].join('\n'), FIELDS, FORM.issueNumber);
     expect(both(errors)).toEqual(FORM.bothPresent.map(([nl, en]) => bothPresent(nl, en)));
     expect(errors).toContain(bothPresent('Soort', 'Kind'));
     expect(errors).toContain(bothPresent('Onderbouwing', 'Rationale'));
@@ -158,11 +158,11 @@ describe('english-conversion-expand/AC-22: the issue form', () => {
 
   test('english-conversion-expand/AC-22: the same Dutch heading twice gives no both-present error', () => {
     const body = [issueBodyOf('nl'), '### Soort', '', 'Doorgeglipte fout'].join('\n');
-    expect(both(toetsBody(body, FIELDS, FORM.issueNumber))).toEqual([]);
+    expect(both(checkBody(body, FIELDS, FORM.issueNumber))).toEqual([]);
   });
 
   test('english-conversion-expand/AC-22: a body with only English headings gives no both-present error', () => {
-    expect(both(toetsBody(issueBodyOf('en'), FIELDS, FORM.issueNumber))).toEqual([]);
+    expect(both(checkBody(issueBodyOf('en'), FIELDS, FORM.issueNumber))).toEqual([]);
   });
 });
 
@@ -178,7 +178,7 @@ interface OwnerComments {
 const OWNER = unsafeCast<OwnerComments>(json('owner-comments.json'), SHAPE);
 const comment = (body: string, id: number = OWNER.ownerId) => ({ body, association: 'NONE', id });
 const verdictOf = (body: string, id?: number) =>
-  sluitOordeel(OWNER.issueNumber, { prs: [], comments: [comment(body, id)], accounts: OWNER.accounts });
+  closingVerdict(OWNER.issueNumber, { prs: [], comments: [comment(body, id)], accounts: OWNER.accounts });
 
 describe('english-conversion-expand/AC-22: owner comments', () => {
   test('english-conversion-expand/AC-22: "outdated:" counts like "achterhaald:" for an owner account', () => {
@@ -198,7 +198,7 @@ describe('english-conversion-expand/AC-22: owner comments', () => {
   });
 
   test('english-conversion-expand/AC-22: "duplicate of #<n>" gives the same targets as "duplicaat van #<n>"', () => {
-    const targets = (body: string) => duplicaatDoelen(OWNER.issueNumber, [comment(body)], OWNER.accounts);
+    const targets = (body: string) => duplicateTargets(OWNER.issueNumber, [comment(body)], OWNER.accounts);
     expect(targets(OWNER.duplicate.nl)).toEqual([7]);
     expect(targets(OWNER.duplicate.en)).toEqual([7]);
     expect(targets(OWNER.duplicate.enCapital)).toEqual(targets(OWNER.duplicate.nl.replace('d', 'D')));
@@ -207,19 +207,19 @@ describe('english-conversion-expand/AC-22: owner comments', () => {
   });
 
   test('english-conversion-expand/AC-22: "duplicate of #<n>" of an account that is not an owner has no target', () => {
-    expect(duplicaatDoelen(OWNER.issueNumber, [comment(OWNER.duplicate.nl, OWNER.otherId)], OWNER.accounts)).toEqual(
+    expect(duplicateTargets(OWNER.issueNumber, [comment(OWNER.duplicate.nl, OWNER.otherId)], OWNER.accounts)).toEqual(
       [],
     );
-    expect(duplicaatDoelen(OWNER.issueNumber, [comment(OWNER.duplicate.en, OWNER.otherId)], OWNER.accounts)).toEqual(
+    expect(duplicateTargets(OWNER.issueNumber, [comment(OWNER.duplicate.en, OWNER.otherId)], OWNER.accounts)).toEqual(
       [],
     );
   });
 
   test('english-conversion-expand/AC-22: a closed duplicate with an English comment is a duplicate', async () => {
     const judge = (body: string) =>
-      beoordeelSluiting(
+      judgeClosing(
         OWNER.issueNumber,
-        { prs: [], comments: [comment(body)], reden: 'duplicate', accounts: OWNER.accounts },
+        { prs: [], comments: [comment(body)], reason: 'duplicate', accounts: OWNER.accounts },
         () => Promise.resolve({ number: 7, labels: [{ name: 'leerpunt' }] }),
       );
     expect(await judge(OWNER.duplicate.nl)).toBe('duplicaat');
@@ -227,22 +227,22 @@ describe('english-conversion-expand/AC-22: owner comments', () => {
   });
 
   test('english-conversion-expand/AC-22: "resolved:" reads the same references as "opgelost:"', () => {
-    const dutch = leesOpgelost(OWNER.resolved.nl);
+    const dutch = readResolved(OWNER.resolved.nl);
     expect(dutch).toEqual([
-      { soort: 'pr', waarde: '834' },
-      { soort: 'commit', waarde: 'abc1234' },
-      { soort: 'adr', waarde: '0100' },
+      { kind: 'pr', value: '834' },
+      { kind: 'commit', value: 'abc1234' },
+      { kind: 'adr', value: '0100' },
     ]);
-    expect(leesOpgelost(OWNER.resolved.en)).toEqual(dutch);
-    expect(leesOpgelost(OWNER.resolved.enEmpty)).toBeNull();
-    expect(leesOpgelost(OWNER.resolved.enBadItem)).toBeNull();
+    expect(readResolved(OWNER.resolved.en)).toEqual(dutch);
+    expect(readResolved(OWNER.resolved.enEmpty)).toBeNull();
+    expect(readResolved(OWNER.resolved.enBadItem)).toBeNull();
   });
 
   test('english-conversion-expand/AC-22: a closed issue with an English "resolved:" comment counts as resolved', async () => {
     const judge = (body: string) =>
-      beoordeelOpgelost(
+      judgeResolved(
         OWNER.issueNumber,
-        { reden: 'completed', comments: [comment(body)], standaardBranch: 'main', accounts: OWNER.accounts },
+        { reason: 'completed', comments: [comment(body)], defaultBranch: 'main', accounts: OWNER.accounts },
         () => Promise.resolve({ merged: true, base: { ref: 'main' } }),
       );
     expect(await judge(OWNER.resolved.nlPrOnly)).toBe('opgelost');
@@ -251,26 +251,26 @@ describe('english-conversion-expand/AC-22: owner comments', () => {
 });
 
 describe('english-conversion-expand/AC-22: the lesson labels', () => {
-  const gebeurtenis = (label: string) =>
-    leesGebeurtenis(
+  const event = (label: string) =>
+    readEvent(
       { action: 'closed', issue: { number: 3, state: 'closed', body: '', labels: [{ name: label }] } },
       'issues',
     );
 
   test('english-conversion-expand/AC-22: the label "lesson" stays Dutch-only (D20): it does not select an issue like "leerpunt"', () => {
-    expect(teToetsen(gebeurtenis('leerpunt')).sluiten).toBe(true);
-    expect(teToetsen(gebeurtenis('lesson'))).toEqual(teToetsen(gebeurtenis('bug')));
-    expect(teToetsen(gebeurtenis('lesson'))).not.toEqual(teToetsen(gebeurtenis('leerpunt')));
+    expect(toCheck(event('leerpunt')).close).toBe(true);
+    expect(toCheck(event('lesson'))).toEqual(toCheck(event('bug')));
+    expect(toCheck(event('lesson'))).not.toEqual(toCheck(event('leerpunt')));
   });
 
   test('english-conversion-expand/AC-22: a closing target with the label "lesson" stays Dutch-only (D20)', () => {
-    expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'leerpunt' }] })).toBe(true);
-    expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'lesson' }] })).toBe(false);
-    expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
+    expect(isLessonTarget({ number: 7, labels: [{ name: 'leerpunt' }] })).toBe(true);
+    expect(isLessonTarget({ number: 7, labels: [{ name: 'lesson' }] })).toBe(false);
+    expect(isLessonTarget({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
   });
 
   test('english-conversion-expand/AC-22: the check keeps writing the Dutch labels, whatever labels the issue has', () => {
-    const steps = stappen({ fouten: ['x'], oordeel: 'zonder-bewijs', heropend: false });
+    const steps = stepsFor({ errors: ['x'], verdict: 'zonder-bewijs', reopened: false });
     expect(steps.map((step) => step.label)).toEqual(['leerpunt-onvolledig', 'leerpunt-zonder-bewijs']);
   });
 });
@@ -317,7 +317,7 @@ const writes = (calls: Call[]) => calls.filter((call) => call.method !== 'GET');
 
 describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
   test('english-conversion-expand/AC-22: the Dutch title is still the one the script matches and writes', () => {
-    expect(TITEL).toBe(TOOLCHAIN.nl);
+    expect(TITLE).toBe(TOOLCHAIN.nl);
   });
 
   test.each([
@@ -329,7 +329,7 @@ describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
       const { github, calls } = toolchainGithub([
         { title, login: TOOLCHAIN.botLogin, body: issueBody(TOOLCHAIN.messages, TOOLCHAIN.day) },
       ]);
-      const line = await schrijfIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
+      const line = await writeIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
       expect(line).toBe(`Issue #${String(TOOLCHAIN.issueNumber)} unchanged.`);
       expect(writes(calls)).toEqual([]);
     },
@@ -342,7 +342,7 @@ describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
     'english-conversion-expand/AC-22: an open issue with %s is closed when the messages are gone',
     async (_name, title) => {
       const { github, calls } = toolchainGithub([{ title, login: TOOLCHAIN.botLogin, body: 'old' }]);
-      const line = await schrijfIssue([], TOOLCHAIN.day, github);
+      const line = await writeIssue([], TOOLCHAIN.day, github);
       expect(line).toBe(`Issue #${String(TOOLCHAIN.issueNumber)} closed.`);
       expect(writes(calls).map((call) => call.body['state'])).toContain('closed');
     },
@@ -350,13 +350,13 @@ describe('english-conversion-expand/AC-22: the toolchain issue title', () => {
 
   test('english-conversion-expand/AC-22: an issue with the English title of another author is not the workflow issue', async () => {
     const { github } = toolchainGithub([{ title: TOOLCHAIN.en, login: TOOLCHAIN.otherLogin, body: 'old' }]);
-    const line = await schrijfIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
+    const line = await writeIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
     expect(line).toBe('Issue #42 created.');
   });
 
   test('english-conversion-expand/AC-22: a new issue is still written with the Dutch title', async () => {
     const { github, calls } = toolchainGithub([]);
-    await schrijfIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
+    await writeIssue(TOOLCHAIN.messages, TOOLCHAIN.day, github);
     expect(writes(calls).map((call) => call.body['title'])).toEqual([TOOLCHAIN.nl]);
   });
 });
@@ -406,9 +406,9 @@ describe('english-conversion-expand/AC-23: frozen GitHub texts', () => {
       expect(copyOf(body ?? '')).not.toBe(body);
     }
     const verdict = (text: string) =>
-      sluitOordeel(OWNER.issueNumber, { prs: [], comments: [comment(text)], accounts: OWNER.accounts });
-    const targets = (text: string) => duplicaatDoelen(OWNER.issueNumber, [comment(text)], OWNER.accounts);
-    const references = (text: string) => leesOpgelost(text);
+      closingVerdict(OWNER.issueNumber, { prs: [], comments: [comment(text)], accounts: OWNER.accounts });
+    const targets = (text: string) => duplicateTargets(OWNER.issueNumber, [comment(text)], OWNER.accounts);
+    const references = (text: string) => readResolved(text);
     for (const text of frozen.outdated) {
       expect(verdict(text)).toBe('achterhaald');
       expect(verdict(copyOf(text))).toBe(verdict(text));

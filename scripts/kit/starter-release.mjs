@@ -5,13 +5,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { nederlandseGates, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
-import { ZONDER_BIN } from './github-evidence.mjs';
+import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
+import { WITHOUT_BIN } from './github-evidence.mjs';
 import { call, git as ask, GitHubError, Refusal, run } from './github-rest.mjs';
 import { CUT, fenced, list } from './kit-pr-text.mjs';
 import { AssembleError, assemble } from './starter-assemble.mjs';
-import { releaseTeksten, vergelijkVersies, VERSIE_BESTAND, versieUit } from './template-release.mjs';
-import { veld } from './veld.mjs';
+import { releaseTexts, compareVersions, VERSION_FILE, versionFrom } from './template-release.mjs';
+import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'starter:release';
 const STARTER = 'BramLambertJansen/app-starter';
@@ -24,7 +24,7 @@ const PR_LIMIT = 60_000;
 const CODE = path.join(import.meta.dirname, '../..');
 // The kit: `template.repository` of the code that runs.
 const gatesOfTheCode = JSON.parse(readFileSync(path.join(CODE, '.claude/gates.json'), 'utf8'));
-const KIT = String(veld(veld(gatesOfTheCode, 'template'), 'repository'));
+const KIT = String(fieldOf(fieldOf(gatesOfTheCode, 'template'), 'repository'));
 
 /** The files that make the assembly: `starter-assemble.mjs` and everything it imports, repo-relative. @type {readonly string[]} */
 export const ASSEMBLER_FILES = [
@@ -129,9 +129,9 @@ function parse(args) {
 function kitOrigin() {
   const root = ask(process.cwd(), ['rev-parse', '--show-toplevel']).trim();
   const authority = readAuthority({ root, base: 'refs/remotes/origin/main' });
-  const gates = nederlandseGates(JSON.parse(authority?.trusted('.claude/gates.json') ?? '{}'));
+  const gates = dutchGates(JSON.parse(authority?.trusted('.claude/gates.json') ?? '{}'));
   const { onderhoud } = Object(gates);
-  const named = onderhoudVan(onderhoud)?.repository;
+  const named = maintenanceOf(onderhoud)?.repository;
   const kit = KIT.toLowerCase();
   if (named?.toLowerCase() !== kit || authority?.repository.toLowerCase() !== kit)
     throw refusal('only in the kit, with its own origin');
@@ -140,7 +140,7 @@ function kitOrigin() {
 
 /** `git` on the temporary repository, without anything of the caller. @param {string} dir @param {readonly string[]} args */
 function git(dir, args, env = {}) {
-  const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !name.startsWith('GIT_'));
+  const inherited = Object.entries(WITHOUT_BIN).filter(([name]) => !name.startsWith('GIT_'));
   return execFileSync('git', [...LOCAL_CONFIG, ...args], {
     cwd: dir,
     env: {
@@ -165,7 +165,7 @@ function git(dir, args, env = {}) {
  * @param {Box} box @param {readonly string[]} args @param {'pipe' | 'ignore'} stderr
  */
 function network(box, args, stderr = 'ignore') {
-  const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !REPOSITORY_VARIABLES.has(name));
+  const inherited = Object.entries(WITHOUT_BIN).filter(([name]) => !REPOSITORY_VARIABLES.has(name));
   execFileSync('git', [...NETWORK_CONFIG, ...args], {
     cwd: box.source,
     env: { ...Object.fromEntries(inherited), GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
@@ -210,7 +210,7 @@ function inHistory(box, commit, of) {
     return true;
   } catch (error) {
     // Only status 1 means no; anything else could not tell.
-    if (veld(error, 'status') === 1) return false;
+    if (fieldOf(error, 'status') === 1) return false;
     throw error;
   }
 }
@@ -230,7 +230,7 @@ const treeOf = (/** @type {Box} */ box, /** @type {string} */ commit) =>
 /** The version in the version file of a commit, or undefined. @param {Box} box @param {string} commit */
 function versionAt(box, commit) {
   try {
-    return versieUit(content(box, commit, VERSIE_BESTAND) ?? '');
+    return versionFrom(content(box, commit, VERSION_FILE) ?? '');
   } catch {
     return undefined;
   }
@@ -267,7 +267,7 @@ function fetchCommit(box, sha) {
     network(box, ['fetch', '-q', '--no-tags', '--no-recurse-submodules', box.origin, sha], 'pipe');
   } catch (error) {
     // git gives one exit code for both, so its text tells them apart. It can hold credentials: never printed or kept.
-    if (!NOT_THERE.test(String(veld(error, 'stderr')))) throw refusal(`cannot read ${KIT}`);
+    if (!NOT_THERE.test(String(fieldOf(error, 'stderr')))) throw refusal(`cannot read ${KIT}`);
   }
 }
 
@@ -283,7 +283,7 @@ function trialCommit(box, sha) {
 function requireRelease(box, commit, tag) {
   const version = TAG.exec(tag)?.[1];
   const file = versionAt(box, commit) ?? 'unreadable';
-  const changelog = releaseTeksten(content(box, commit, 'docs/template-changelog.md') ?? '');
+  const changelog = releaseTexts(content(box, commit, 'docs/template-changelog.md') ?? '');
   const newest = changelog.keys().next().value ?? 'unreadable';
   if (file !== version || newest !== version)
     throw refusal(
@@ -396,7 +396,7 @@ function standing(box, tag, release) {
   }
   const found = versionAt(box, main);
   const wanted = TAG.exec(tag)?.[1] ?? '';
-  const order = found === undefined ? 1 : vergelijkVersies(found, wanted);
+  const order = found === undefined ? 1 : compareVersions(found, wanted);
   if (order > 0)
     throw refusal(`main of the starter has version ${found ?? 'unreadable'}; an older release does not go over it`);
   if (order === 0) {
@@ -412,7 +412,10 @@ function standing(box, tag, release) {
 function branchSha(branch) {
   try {
     const template = 'repos/{repo}/git/ref/heads/{branch}';
-    return veld(call({ method: 'GET', template, params: { repo: STARTER, branch }, jq: '{sha: .object.sha}' }), 'sha');
+    return fieldOf(
+      call({ method: 'GET', template, params: { repo: STARTER, branch }, jq: '{sha: .object.sha}' }),
+      'sha',
+    );
   } catch (error) {
     if (error instanceof GitHubError && error.status === 404) return undefined;
     throw error;
@@ -438,7 +441,7 @@ function pushBranch(box, commit, branch) {
 
 /** @param {unknown} pull @returns {string} the output line */
 function prLine(pull) {
-  const [number, url] = [veld(pull, 'number'), veld(pull, 'html_url')];
+  const [number, url] = [fieldOf(pull, 'number'), fieldOf(pull, 'html_url')];
   if (typeof number !== 'number' || typeof url !== 'string') throw new TypeError('no PR in the answer');
   return `PR #${String(number)} ${url}`;
 }
@@ -467,7 +470,7 @@ function releaseTag(box, tag) {
   const done = standing(box, tag, release);
   if (done !== undefined) return done;
   pushBranch(box, release, `release/${tag}`);
-  const changelog = releaseTeksten(content(box, commit, 'docs/template-changelog.md') ?? '');
+  const changelog = releaseTexts(content(box, commit, 'docs/template-changelog.md') ?? '');
   const notes = changelog.get(TAG.exec(tag)?.[1] ?? '') ?? '';
   return pullRequest(tag, () => prText({ tag, sha: commit, notes, ...changes(box, main, release) }));
 }

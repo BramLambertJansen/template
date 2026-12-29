@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 import { CODESPAN } from './markdown.mjs';
 import { readRenameMap, RENAME_MAP } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
@@ -123,10 +123,10 @@ export function parseAdded(diff) {
  * The lines added between the base and the working tree, or why git could not give them. A failed or cut-off diff is
  * red, never an empty diff. Shared with the `old-rids` channel, so both read the same diff.
  * @param {string} root
- * @param {string} basis
+ * @param {string} baseRef
  * @returns {{ lines: Added[] } | { error: string }}
  */
-export function addedLinesSince(root, basis) {
+export function addedLinesSince(root, baseRef) {
   const r = spawnSync(
     'git',
     // --inter-hunk-context=0: a configured diff.interHunkContext would put context lines in a hunk, which parseAdded
@@ -143,7 +143,7 @@ export function addedLinesSince(root, basis) {
       '--dst-prefix=b/',
       '--no-color',
       '--no-ext-diff',
-      basis,
+      baseRef,
       '--',
     ],
     { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
@@ -157,9 +157,9 @@ export function addedLinesSince(root, basis) {
 function avoidViolations(root, rows) {
   const avoiding = rows.flatMap((row) => row.avoid.map((term) => ({ row, term, pattern: wholeWord(term) })));
   if (avoiding.length === 0) return [];
-  const { basis } = vergelijkingsbasis(root);
-  if (basis === null) return [violation('no-base', 'glossary: no comparison base (git fetch origin main)')];
-  const added = addedLinesSince(root, basis);
+  const { baseRef } = comparisonBase(root);
+  if (baseRef === null) return [violation('no-base', 'glossary: no comparison base (git fetch origin main)')];
+  const added = addedLinesSince(root, baseRef);
   if ('error' in added) return [violation('git-diff', `glossary: git diff failed (${added.error})`)];
   return added.lines
     .filter(({ file }) => file !== GLOSSARY)

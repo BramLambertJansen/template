@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
+import { retro, retroText } from '../../scripts/kit/retro.mjs';
 
-// Spec signal-answers AC-8: signalCounts(metingDir, branch) sums the valid `Signals` metrics lines of a branch, retro()
-// returns it as `signals` and retroTekst prints the Signals line between the CI rounds line and the friction block. The
+// Spec signal-answers AC-8: signalCounts(measurementDir, branch) sums the valid `Signals` metrics lines of a branch, retro()
+// returns it as `signals` and retroText prints the Signals line between the CI rounds line and the friction block. The
 // existing retro.test.ts keeps the whole-block fixtures; this file holds the new sums. `signalCounts` is loaded
 // dynamically (it does not exist yet), so that a missing export fails an assertion, not the import.
 const MODULE = path.join(import.meta.dirname, '../../scripts/kit/retro.mjs');
@@ -24,7 +24,7 @@ function tmp(): string {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-async function signalCounts(metingDir: string | null, branch: string): Promise<unknown> {
+async function signalCounts(measurementDir: string | null, branch: string): Promise<unknown> {
   let exported: unknown;
   try {
     const loaded: unknown = await import(MODULE);
@@ -34,7 +34,7 @@ async function signalCounts(metingDir: string | null, branch: string): Promise<u
   }
   expect(typeof exported, 'retro.mjs exports signalCounts').toBe('function');
   if (typeof exported !== 'function') return undefined;
-  const result: unknown = Reflect.apply(exported, undefined, [metingDir, branch]);
+  const result: unknown = Reflect.apply(exported, undefined, [measurementDir, branch]);
   return result;
 }
 
@@ -122,7 +122,8 @@ describe('signal-answers/AC-8: signalCounts', () => {
 });
 
 describe('signal-answers/AC-8: retro() and the block', () => {
-  const run = (metingDir: string | null) => retro({ metingDir, transcriptDir: tmp(), branch: B, runs: () => [] });
+  const run = (measurementDir: string | null) =>
+    retro({ measurementDir, transcriptDir: tmp(), branch: B, runs: () => [] });
   const SIGNALS = ([a, n, o, stops, without]: readonly number[]): string =>
     `Signals: ${String(a)} of ${String(n)} non-zero lines answered, ${String(o)} as a circumvention, summed over ${String(stops)} reviewer stops; ${String(without)} stops without a package`;
 
@@ -133,18 +134,18 @@ describe('signal-answers/AC-8: retro() and the block', () => {
   }
 
   test('signal-answers/AC-8: retro() returns the sums as signals', () => {
-    const signalsOf = (metingDir: string | null): unknown =>
-      Object.entries(run(metingDir)).find(([key]) => key === 'signals')?.[1];
+    const signalsOf = (measurementDir: string | null): unknown =>
+      Object.entries(run(measurementDir)).find(([key]) => key === 'signals')?.[1];
 
     expect(signalsOf(fixtureDir())).toEqual({ stops: 3, n: 11, a: 7, o: 2, withoutPackage: 2 });
     expect(signalsOf(null)).toEqual(ZERO);
   });
 
-  test('signal-answers/AC-8: retroTekst prints the Signals line between the CI rounds line and the friction block', () => {
+  test('signal-answers/AC-8: retroText prints the Signals line between the CI rounds line and the friction block', () => {
     // CHANGED (retro/AC-10, ticket 69): the CI rounds line needs a branch session, so the block is a measured one.
     const dir = fixtureDir();
     write(dir, 's3.jsonl', [{ e: 'UserPromptSubmit', s: 's3', b: B, t: '2026-12-20T10:00:00.000Z' }]);
-    const lines = afterRounds(retroTekst(run(dir), B));
+    const lines = afterRounds(retroText(run(dir), B));
 
     expect(lines[0]).toMatch(/^CI rounds: /);
     expect(lines.slice(1, 5)).toEqual(['', SIGNALS([7, 11, 2, 3, 2]), '', '```text']);
@@ -155,13 +156,13 @@ describe('signal-answers/AC-8: retro() and the block', () => {
   test('signal-answers/AC-8: with no data the line is the zero line', () => {
     const dir = tmp();
     write(dir, 's1.jsonl', [{ e: 'UserPromptSubmit', s: 's1', b: B, t: '2026-12-20T10:00:00.000Z' }]);
-    const lines = afterRounds(retroTekst(run(dir), B));
+    const lines = afterRounds(retroText(run(dir), B));
 
     expect(lines.slice(1, 5)).toEqual(['', SIGNALS([0, 0, 0, 0, 0]), '', '```text']);
   });
 
   test('retro/AC-10: without a session, refusals and signals both lines say not measured', () => {
-    const text = retroTekst(run(null), B);
+    const text = retroText(run(null), B);
 
     expect(text).toContain('\n\nNot measured: reviewer answers and role-gate refusals.\n\n');
     expect(text).not.toContain('Signals: 0 of 0');

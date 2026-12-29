@@ -21,135 +21,142 @@ import { afterEach, describe, expect, test } from 'vitest';
 const REPO = path.resolve(import.meta.dirname, '../..');
 const DIRS: string[] = [];
 // A hook runs with GIT_DIR and the like set; those would point the fixture at this repository.
-const ENV = Object.fromEntries(Object.entries(process.env).filter(([naam]) => !naam.startsWith('GIT_')));
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 
 afterEach(() => {
   for (const dir of DIRS.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function programma(bestand: string, regels: readonly string[]) {
-  writeFileSync(bestand, `${['#!/bin/sh', ...regels].join('\n')}\n`);
-  chmodSync(bestand, 0o755);
+function program(file: string, lines: readonly string[]) {
+  writeFileSync(file, `${['#!/bin/sh', ...lines].join('\n')}\n`);
+  chmodSync(file, 0o755);
 }
 
-function opzet() {
+function setup() {
   const dir = mkdtempSync(path.join(tmpdir(), 'push-drift-'));
   DIRS.push(dir);
-  const werk = path.join(dir, 'werk');
+  const work = path.join(dir, 'werk');
   const bin = path.join(dir, 'bin');
-  const poort = path.join(dir, 'gate-ran');
-  mkdirSync(path.join(werk, 'scripts/kit'), { recursive: true });
+  const port = path.join(dir, 'gate-ran');
+  mkdirSync(path.join(work, 'scripts/kit'), { recursive: true });
   mkdirSync(bin);
-  programma(path.join(bin, 'mise'), ['while [ "$1" != "--" ]; do shift; done', 'shift', 'exec "$@"']);
-  programma(path.join(bin, 'pnpm'), [`exec "${process.execPath}" "${path.join(REPO, 'scripts/kit/gate-push.mjs')}"`]);
+  program(path.join(bin, 'mise'), ['while [ "$1" != "--" ]; do shift; done', 'shift', 'exec "$@"']);
+  program(path.join(bin, 'pnpm'), [`exec "${process.execPath}" "${path.join(REPO, 'scripts/kit/gate-push.mjs')}"`]);
   const env = {
     ...ENV,
     PATH: `${bin}:${process.env['PATH'] ?? ''}`,
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_NOSYSTEM: '1',
   };
-  const probeer = (...args: string[]) => {
+  const attemptQuery = (...args: string[]) => {
     const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args], {
-      cwd: werk,
+      cwd: work,
       env,
       encoding: 'utf8',
     });
-    return { status: r.status, uit: `${r.stdout}${r.stderr}` };
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
   };
   const git = (...args: string[]) => {
-    const { status, uit } = probeer(...args);
-    if (status !== 0) throw new Error(`git ${args.join(' ')}: ${uit}`);
-    return uit.trim();
+    const { status, out } = attemptQuery(...args);
+    if (status !== 0) throw new Error(`git ${args.join(' ')}: ${out}`);
+    return out.trim();
   };
   git('init', '-q', '--bare', path.join(dir, 'remote.git'));
   git('init', '-q', '-b', 'feat/a');
   git('remote', 'add', 'origin', path.join(dir, 'remote.git'));
-  copyFileSync(path.join(REPO, 'lefthook.yml'), path.join(werk, 'lefthook.yml'));
+  copyFileSync(path.join(REPO, 'lefthook.yml'), path.join(work, 'lefthook.yml'));
   git('add', 'lefthook.yml');
   git('commit', '-qm', 'base');
-  programma(path.join(werk, '.git/hooks/pre-push'), [
+  program(path.join(work, '.git/hooks/pre-push'), [
     `exec "${path.join(REPO, 'node_modules/.bin/lefthook')}" run pre-push --no-tty --no-auto-install "$@"`,
   ]);
   /** What happens in the checkout while the gate runs. */
-  const tijdensDePoort = (...opdrachten: string[][]) => {
-    const vast = ['-c', 'user.name=t', '-c', 'user.email=t@example.test'];
+  const duringTheGate = (...statements: string[][]) => {
+    const fixed = ['-c', 'user.name=t', '-c', 'user.email=t@example.test'];
     writeFileSync(
-      path.join(werk, 'scripts/kit/gate-fast.mjs'),
+      path.join(work, 'scripts/kit/gate-fast.mjs'),
       [
         "import { execFileSync } from 'node:child_process';",
         "import { writeFileSync } from 'node:fs';",
-        `writeFileSync(${JSON.stringify(poort)}, '');`,
-        ...opdrachten.map((args) => `execFileSync('git', ${JSON.stringify([...vast, ...args])});`),
+        `writeFileSync(${JSON.stringify(port)}, '');`,
+        ...statements.map((args) => `execFileSync('git', ${JSON.stringify([...fixed, ...args])});`),
       ].join('\n'),
     );
   };
-  tijdensDePoort();
+  duringTheGate();
   /** gate-push.mjs as the hook starts it, with this stdin; null is a directory, on which a read fails. */
-  const hook = (invoer: string | null) => {
-    const map = invoer === null ? openSync(werk, 'r') : null;
+  const hook = (input: string | null) => {
+    const map = input === null ? openSync(work, 'r') : null;
     const r = spawnSync(process.execPath, [path.join(REPO, 'scripts/kit/gate-push.mjs')], {
-      cwd: werk,
+      cwd: work,
       env: { ...env, GATE_PUSH_REFS: '1' },
       encoding: 'utf8',
-      ...(map === null ? { input: invoer ?? '' } : { stdio: [map, 'pipe', 'pipe'] }),
+      ...(map === null ? { input: input ?? '' } : { stdio: [map, 'pipe', 'pipe'] }),
     });
     if (map !== null) closeSync(map);
-    return { status: r.status, uit: `${r.stdout}${r.stderr}` };
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
   };
   const opRemote = () => git('ls-remote', '--heads', 'origin').split('\n').filter(Boolean);
-  return { git, probeer, hook, tijdensDePoort, opRemote, poortLiep: () => existsSync(poort) };
+  return {
+    git,
+    attemptQuery,
+    hook,
+    duringTheGate,
+    opRemote,
+    poortLiep: () => existsSync(port),
+  };
 }
 
 describe('push-drift (lesson #1517): a push whose checkout moved during the gate', () => {
   test('an unchanged checkout pushes the checked commit', () => {
-    const { git, probeer, opRemote, poortLiep } = opzet();
-    const { status, uit } = probeer('push', 'origin', 'HEAD');
-    expect({ status, uit }).toMatchObject({ status: 0 });
+    const { git, attemptQuery, opRemote, poortLiep } = setup();
+    const { status, out } = attemptQuery('push', 'origin', 'HEAD');
+    expect({ status, out }).toMatchObject({ status: 0 });
     expect(poortLiep()).toBe(true);
     expect(opRemote()).toEqual([`${git('rev-parse', 'HEAD')}\trefs/heads/feat/a`]);
   });
 
   test('another branch at the same commit: refused, the remote stays as it was', () => {
-    const { probeer, tijdensDePoort, opRemote } = opzet();
-    tijdensDePoort(['switch', '-q', '-c', 'feat/b']);
-    const { status, uit } = probeer('push', 'origin', 'HEAD');
+    const { attemptQuery, duringTheGate, opRemote } = setup();
+    duringTheGate(['switch', '-q', '-c', 'feat/b']);
+    const { status, out } = attemptQuery('push', 'origin', 'HEAD');
     expect(opRemote()).toEqual([]);
     expect(status).not.toBe(0);
-    expect(uit).toMatch(/refs\/heads\/feat\/a.*refs\/heads\/feat\/b/);
+    expect(out).toMatch(/refs\/heads\/feat\/a.*refs\/heads\/feat\/b/);
   });
 
   test('a new commit on the same branch: refused, the remote stays as it was', () => {
-    const { probeer, tijdensDePoort, opRemote } = opzet();
-    tijdensDePoort(['commit', '-q', '--allow-empty', '-m', 'from another session']);
-    const { status, uit } = probeer('push', 'origin', 'HEAD');
+    const { attemptQuery, duringTheGate, opRemote } = setup();
+    duringTheGate(['commit', '-q', '--allow-empty', '-m', 'from another session']);
+    const { status, out } = attemptQuery('push', 'origin', 'HEAD');
     expect(opRemote()).toEqual([]);
     expect(status).not.toBe(0);
-    expect(uit).toContain('moved during the check');
+    expect(out).toContain('moved during the check');
   });
 
   test('the pushed branch moves while HEAD points elsewhere at the same commit: refused', () => {
-    const { git, probeer, tijdensDePoort, opRemote } = opzet();
+    const { git, attemptQuery, duringTheGate, opRemote } = setup();
     git('switch', '-q', '-c', 'feat/b');
-    const ander = git('commit-tree', '-m', 'other', 'HEAD^{tree}');
-    tijdensDePoort(['update-ref', 'refs/heads/feat/a', ander]);
-    const { status } = probeer('push', 'origin', 'feat/a');
+    const other = git('commit-tree', '-m', 'other', 'HEAD^{tree}');
+    duringTheGate(['update-ref', 'refs/heads/feat/a', other]);
+    const { status } = attemptQuery('push', 'origin', 'feat/a');
     expect(opRemote()).toEqual([]);
     expect(status).not.toBe(0);
   });
 
   test('a branch that is not the checked commit: refused before the slow work', () => {
-    const { git, probeer, opRemote, poortLiep } = opzet();
+    const { git, attemptQuery, opRemote, poortLiep } = setup();
     git('switch', '-q', '-c', 'feat/b');
     git('commit', '-q', '--allow-empty', '-m', 'only on b');
-    const { status, uit } = probeer('push', 'origin', 'feat/a');
+    const { status, out } = attemptQuery('push', 'origin', 'feat/a');
     expect(opRemote()).toEqual([]);
     expect(status).not.toBe(0);
-    expect(uit).toContain('refs/heads/feat/a');
+    expect(out).toContain('refs/heads/feat/a');
     expect(poortLiep()).toBe(false);
   });
 
   test('the same while the checkout equals origin/main, so lefthook sees no files to push: refused', () => {
-    const { git, probeer, opRemote, poortLiep } = opzet();
+    const { git, attemptQuery, opRemote, poortLiep } = setup();
     // origin/main with an upstream and origin/HEAD, as in a clone: without them lefthook finds no push base.
     git('update-ref', 'refs/remotes/origin/main', 'HEAD');
     git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
@@ -158,60 +165,60 @@ describe('push-drift (lesson #1517): a push whose checkout moved during the gate
     git('switch', '-q', 'feat/a');
     git('commit', '-q', '--allow-empty', '-m', 'only on a');
     git('switch', '-q', 'feat/b');
-    const { status, uit } = probeer('push', 'origin', 'feat/a');
-    expect(opRemote(), uit).toEqual([]);
+    const { status, out } = attemptQuery('push', 'origin', 'feat/a');
+    expect(opRemote(), out).toEqual([]);
     expect(status).not.toBe(0);
-    expect(uit).toContain('push refused');
+    expect(out).toContain('push refused');
     expect(poortLiep()).toBe(false);
   });
 
   test('a HEAD that cannot be read after the gate: refused', () => {
-    const { probeer, tijdensDePoort, opRemote } = opzet();
-    tijdensDePoort(['symbolic-ref', 'HEAD', 'refs/heads/gone']);
-    const { status, uit } = probeer('push', 'origin', 'HEAD');
+    const { attemptQuery, duringTheGate, opRemote } = setup();
+    duringTheGate(['symbolic-ref', 'HEAD', 'refs/heads/gone']);
+    const { status, out } = attemptQuery('push', 'origin', 'HEAD');
     expect(opRemote()).toEqual([]);
     expect(status).not.toBe(0);
-    expect(uit).toContain('cannot be read');
+    expect(out).toContain('cannot be read');
   });
 
   /** A refusal on this stdin, before the gate started. */
-  const geweigerdVooraf = (invoer: string | null, tekst: string) => {
-    const { hook, poortLiep } = opzet();
-    const { status, uit } = hook(invoer);
-    expect({ status, uit }).toMatchObject({ status: 1 });
-    expect(uit).toContain(tekst);
+  const refusedBeforehand = (input: string | null, text: string) => {
+    const { hook, poortLiep } = setup();
+    const { status, out } = hook(input);
+    expect({ status, out }).toMatchObject({ status: 1 });
+    expect(out).toContain(text);
     expect(poortLiep()).toBe(false);
   };
 
   test('a line that is not in the form git writes: refused without running the gate', () => {
-    geweigerdVooraf('refs/heads/feat/a only\n', 'the outgoing refs from git cannot be read');
+    refusedBeforehand('refs/heads/feat/a only\n', 'the outgoing refs from git cannot be read');
   });
 
   test('an outgoing ref that does not exist: refused without running the gate', () => {
-    const regel = `refs/heads/gone ${'a'.repeat(40)} refs/heads/gone ${'0'.repeat(40)}\n`;
-    geweigerdVooraf(regel, 'HEAD or an outgoing ref cannot be read');
+    const line = `refs/heads/gone ${'a'.repeat(40)} refs/heads/gone ${'0'.repeat(40)}\n`;
+    refusedBeforehand(line, 'HEAD or an outgoing ref cannot be read');
   });
 
   test('a stdin that fails on reading: refused without running the gate', () => {
-    geweigerdVooraf(null, 'the outgoing refs from git cannot be read');
+    refusedBeforehand(null, 'the outgoing refs from git cannot be read');
   });
 
   test('no outgoing refs (git has nothing to push): the gate runs and HEAD stays guarded', () => {
-    const { hook, tijdensDePoort, poortLiep } = opzet();
+    const { hook, duringTheGate, poortLiep } = setup();
     expect(hook('')).toMatchObject({ status: 0 });
     expect(poortLiep()).toBe(true);
-    tijdensDePoort(['switch', '-q', '-c', 'feat/b']);
+    duringTheGate(['switch', '-q', '-c', 'feat/b']);
     expect(hook('')).toMatchObject({ status: 1 });
   });
 
   test('a detached HEAD, a tag on an older commit and a deleted remote branch still go through', () => {
-    const { git, probeer, opRemote } = opzet();
+    const { git, attemptQuery, opRemote } = setup();
     git('tag', '-a', 'v1', '-m', 'v1');
     git('commit', '-q', '--allow-empty', '-m', 'second');
     git('switch', '-q', '--detach');
-    expect(probeer('push', 'origin', 'HEAD:refs/heads/feat/c')).toMatchObject({ status: 0 });
-    expect(probeer('push', 'origin', 'v1')).toMatchObject({ status: 0 });
-    expect(probeer('push', 'origin', ':feat/c')).toMatchObject({ status: 0 });
+    expect(attemptQuery('push', 'origin', 'HEAD:refs/heads/feat/c')).toMatchObject({ status: 0 });
+    expect(attemptQuery('push', 'origin', 'v1')).toMatchObject({ status: 0 });
+    expect(attemptQuery('push', 'origin', ':feat/c')).toMatchObject({ status: 0 });
     expect(opRemote()).toEqual([]);
   });
 });

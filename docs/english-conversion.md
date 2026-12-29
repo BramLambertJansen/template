@@ -388,10 +388,10 @@ with the docs and tests that quote the message. The same part checks the prose t
 
 ### Phase 7 — identifiers
 
-Spec: `docs/template/specs/english-conversion-identifiers.md` (part A to G, one PR each, in this order: first the tools,
+Spec: `docs/template/specs/english-conversion-identifiers.md` (part A, part B, then C to G in one PR, in this order: first the tools,
 then what apps receive, then the factory). The proof is read from the diff, without entries in the rename map (ADR 0135).
 
-- [ ] Identifiers per area (A5).
+- [x] Identifiers per area (A5).
 
 Each PR ticks its own line with its PR number; part G also ticks the phase box. A part gets no part test: its proof is
 `check:invariance`, typecheck, `check:language` and the reviewer (ADR 0132, ADR 0135).
@@ -400,19 +400,24 @@ Each PR ticks its own line with its PR number; part G also ticks the phase box. 
       (`test/scripts/rename-identifiers.test.ts`, `test/scripts/invariance-rename.test.ts`,
       `test/scripts/check-language.test.ts`). #1931
 - [x] Part B, apps: `src`, `e2e`, `test/security`, `test/api`, `test/setup` and the other `test/` trees of
-      `.kit/starter.json`, with the fields an app writes in `test/security/app/resources.ts`.
-- [ ] Part C, apps: the files of `.kit/starter.json` in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the
+      `.kit/starter.json`, with the fields an app writes in `test/security/app/resources.ts`. #1944
+- [x] Part C, apps: the files of `.kit/starter.json` in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the
       root, `starter/`, and the template files that `scripts/kit/starter-overlays.mjs` copies to it. One release with part B.
-- [ ] Part D, factory: `rails/hooks` (A6) and `test/hooks`.
-- [ ] Part E, factory: the rest of `scripts/kit`, `src`, `e2e` and the root.
-- [ ] Part F, factory: the rest of `test/rails`, with its fixtures, `test/docs`, `test/starter` and `test/security`.
-- [ ] Part G, factory: the rest of `test/scripts`.
+- [x] Part D, factory: `rails/hooks` (A6) and `test/hooks`.
+- [x] Part E, factory: the rest of `scripts/kit`, `src`, `e2e` and the root.
+- [x] Part F, factory: the rest of `test/rails`, with its fixtures, `test/docs`, `test/starter` and `test/security`.
+- [x] Part G, factory: the rest of `test/scripts`.
+
+Parts C to G landed as one PR (#1954). What `check:language --count` still counts as a Dutch name is a key of
+`.claude/gates.json`, a field of an output, a name in `.claude/hooks/` or a placeholder of a template (spec, D8 and D10).
 
 ### Phase 8 — names
 
 - [x] The build skills: `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`
       (ticket 84, spec build-skills).
 - [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
+- [ ] The old code names in the text of `docs/template/specs/` (443 names in 110 files), together with the old file names
+      there: the same lines, so one pass (spec english-conversion-identifiers, D8).
 - [ ] The names inside `.claude/hooks/`, in a commit of their own (moved here from phase 7; owner approval per change).
 - [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
       goes (moved here from phase 2: nothing is renamed before phase 8).

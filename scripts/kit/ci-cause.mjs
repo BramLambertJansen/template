@@ -335,7 +335,7 @@ function segments(lines) {
 
 /**
  * @param {string} log the job log
- * @param {(log: string) => string[]} excerpt the fallback (`foutUittreksel`)
+ * @param {(log: string) => string[]} excerpt the fallback (`errorExcerpt`)
  * @returns {string[]}
  */
 export function jobLines(log, excerpt) {

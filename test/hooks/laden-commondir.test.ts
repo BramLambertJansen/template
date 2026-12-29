@@ -22,10 +22,10 @@ import { GIT_ENV } from '../support/git-env.ts';
 // A fake `git` at the front of PATH proves "no git call": it writes a marker file and returns exit 0.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const STUBS = ['rolhek', 'effect', 'werkstraat', 'meting', 'melding', 'statusregel', 'laden'];
-const GEPLANT = /^commondir\.geplant-\d+$/;
+const PLANTED = /^commondir\.geplant-\d+$/;
 const IS_ROOT = process.getuid?.() === 0;
 const dirs: string[] = [];
-const hersteld: string[] = [];
+const repaired: string[] = [];
 
 function tmp(prefix: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
@@ -38,23 +38,23 @@ function git(cwd: string, ...args: string[]): void {
   if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
 }
 
-function kopieerStubs(root: string): void {
+function copyStubs(root: string): void {
   mkdirSync(path.join(root, '.claude/hooks'), { recursive: true });
-  for (const naam of STUBS)
-    copyFileSync(path.join(STUB_SOURCE, `${naam}.mjs`), path.join(root, '.claude/hooks', `${naam}.mjs`));
+  for (const name of STUBS)
+    copyFileSync(path.join(STUB_SOURCE, `${name}.mjs`), path.join(root, '.claude/hooks', `${name}.mjs`));
 }
 
 /** An anchor (any valid oid) so every hook, also the role gate and the status line, reaches git without network. */
-function zetAnker(root: string): void {
+function setAnchor(root: string): void {
   mkdirSync(path.join(root, '.claude/hooks/.cache'), { recursive: true });
   writeFileSync(path.join(root, '.claude/hooks/.cache/main'), 'a'.repeat(40) + '\n');
 }
 
-function nieuweRepo(): string {
+function newRepo(): string {
   const root = tmp('laden-cd-');
   git(root, 'init', '-q', '-b', 'main');
-  kopieerStubs(root);
-  zetAnker(root);
+  copyStubs(root);
+  setAnchor(root);
   return root;
 }
 
@@ -65,16 +65,16 @@ function shim(): string {
   return dir;
 }
 
-interface Uitkomst {
+interface Outcome {
   status: number | null;
   stdout: string;
   stderr: string;
   marker: string;
 }
 
-function draai(root: string, naam: string, args: string[] = []): Uitkomst {
+function run(root: string, name: string, args: string[] = []): Outcome {
   const marker = path.join(tmp('laden-cd-marker-'), 'git-called');
-  const result = spawnSync(process.execPath, [path.join(root, '.claude/hooks', `${naam}.mjs`), ...args], {
+  const result = spawnSync(process.execPath, [path.join(root, '.claude/hooks', `${name}.mjs`), ...args], {
     cwd: root,
     input: '',
     encoding: 'utf8',
@@ -89,13 +89,13 @@ function draai(root: string, naam: string, args: string[] = []): Uitkomst {
 }
 
 const gitDir = (root: string) => path.join(root, '.git');
-const geplant = (root: string) => readdirSync(gitDir(root)).filter((naam) => GEPLANT.test(naam));
+const planted = (root: string) => readdirSync(gitDir(root)).filter((name) => PLANTED.test(name));
 const plant = (root: string) => {
   writeFileSync(path.join(gitDir(root), 'commondir'), '../../elders\n');
 };
-const bestaat = (pad: string) => {
+const exists = (path: string) => {
   try {
-    lstatSync(pad);
+    lstatSync(path);
     return true;
   } catch {
     return false;
@@ -103,9 +103,9 @@ const bestaat = (pad: string) => {
 };
 
 afterEach(() => {
-  for (const pad of hersteld.splice(0)) {
+  for (const path of repaired.splice(0)) {
     try {
-      chmodSync(pad, 0o755);
+      chmodSync(path, 0o755);
     } catch {
       // already cleaned up
     }
@@ -113,164 +113,164 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-type Soort = 'blokkeert' | 'meldt' | 'zwijgt';
-const EVENTS: { naam: string; args: string[]; soort: Soort }[] = [
-  { naam: 'rolhek', args: [], soort: 'blokkeert' },
-  { naam: 'rolhek', args: ['arbitrary'], soort: 'blokkeert' },
-  { naam: 'effect', args: ['pre'], soort: 'blokkeert' },
-  { naam: 'effect', args: ['post'], soort: 'blokkeert' },
-  { naam: 'effect', args: ['edit-post'], soort: 'blokkeert' },
-  { naam: 'effect', args: ['stop'], soort: 'blokkeert' },
-  { naam: 'effect', args: ['subagent-stop'], soort: 'blokkeert' },
-  { naam: 'werkstraat', args: ['post-edit'], soort: 'blokkeert' },
-  { naam: 'werkstraat', args: ['stop'], soort: 'blokkeert' },
-  { naam: 'werkstraat', args: ['subagent-stop'], soort: 'blokkeert' },
-  { naam: 'werkstraat', args: ['session-start'], soort: 'meldt' },
-  { naam: 'melding', args: [], soort: 'meldt' },
-  { naam: 'effect', args: ['subagent-start'], soort: 'meldt' },
-  { naam: 'effect', args: ['post-failure'], soort: 'meldt' },
-  { naam: 'meting', args: [], soort: 'zwijgt' },
-  { naam: 'statusregel', args: [], soort: 'zwijgt' },
+type Kind = 'blokkeert' | 'meldt' | 'zwijgt';
+const EVENTS: { name: string; args: string[]; kind: Kind }[] = [
+  { name: 'rolhek', args: [], kind: 'blokkeert' },
+  { name: 'rolhek', args: ['arbitrary'], kind: 'blokkeert' },
+  { name: 'effect', args: ['pre'], kind: 'blokkeert' },
+  { name: 'effect', args: ['post'], kind: 'blokkeert' },
+  { name: 'effect', args: ['edit-post'], kind: 'blokkeert' },
+  { name: 'effect', args: ['stop'], kind: 'blokkeert' },
+  { name: 'effect', args: ['subagent-stop'], kind: 'blokkeert' },
+  { name: 'werkstraat', args: ['post-edit'], kind: 'blokkeert' },
+  { name: 'werkstraat', args: ['stop'], kind: 'blokkeert' },
+  { name: 'werkstraat', args: ['subagent-stop'], kind: 'blokkeert' },
+  { name: 'werkstraat', args: ['session-start'], kind: 'meldt' },
+  { name: 'melding', args: [], kind: 'meldt' },
+  { name: 'effect', args: ['subagent-start'], kind: 'meldt' },
+  { name: 'effect', args: ['post-failure'], kind: 'meldt' },
+  { name: 'meting', args: [], kind: 'zwijgt' },
+  { name: 'statusregel', args: [], kind: 'zwijgt' },
 ];
 
 /** Checks the outcome of one event on a planted commondir that could be renamed. */
-function verwachtHernoemd(root: string, uitkomst: Uitkomst, soort: Soort): void {
-  const nieuw = geplant(root);
+function expectedRenamed(root: string, outcome: Outcome, kind: Kind): void {
+  const fresh = planted(root);
 
-  expect(existsSync(uitkomst.marker)).toBe(false);
-  expect(bestaat(path.join(gitDir(root), 'commondir'))).toBe(false);
-  expect(nieuw).toHaveLength(1);
-  const [naam = ''] = nieuw;
-  if (soort === 'blokkeert') {
-    expect(uitkomst.status).toBe(2);
-    expect(uitkomst.stderr).toContain(naam);
-  } else if (soort === 'meldt') {
-    expect(uitkomst.status).toBe(0);
-    expect(uitkomst.stdout).toContain(naam);
+  expect(existsSync(outcome.marker)).toBe(false);
+  expect(exists(path.join(gitDir(root), 'commondir'))).toBe(false);
+  expect(fresh).toHaveLength(1);
+  const [name = ''] = fresh;
+  if (kind === 'blokkeert') {
+    expect(outcome.status).toBe(2);
+    expect(outcome.stderr).toContain(name);
+  } else if (kind === 'meldt') {
+    expect(outcome.status).toBe(0);
+    expect(outcome.stdout).toContain(name);
   } else {
-    expect([uitkomst.status, uitkomst.stdout, uitkomst.stderr]).toStrictEqual([0, '', '']);
+    expect([outcome.status, outcome.stdout, outcome.stderr]).toStrictEqual([0, '', '']);
   }
 }
 
 describe('rolhek-vooraf/AC-5: laden: a planted .git/commondir is renamed, without a git call', () => {
-  test.each(EVENTS)('plain file: $naam $args -> $soort', ({ naam, args, soort }) => {
-    const root = nieuweRepo();
+  test.each(EVENTS)('plain file: $name $args -> $kind', ({ name, args, kind }) => {
+    const root = newRepo();
     plant(root);
 
-    verwachtHernoemd(root, draai(root, naam, args), soort);
+    expectedRenamed(root, run(root, name, args), kind);
   });
 
   test('symlink as .git/commondir fails closed (rolhek and session-start)', () => {
-    for (const { naam, args, soort } of EVENTS.filter((e) => e.naam === 'rolhek' || e.args[0] === 'session-start')) {
-      const root = nieuweRepo();
+    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'rolhek' || e.args[0] === 'session-start')) {
+      const root = newRepo();
       writeFileSync(path.join(root, 'target'), 'x\n');
       symlinkSync(path.join(root, 'target'), path.join(gitDir(root), 'commondir'));
 
-      verwachtHernoemd(root, draai(root, naam, args), soort);
+      expectedRenamed(root, run(root, name, args), kind);
     }
   });
 
   test('directory as .git/commondir fails closed (rolhek and session-start)', () => {
-    for (const { naam, args, soort } of EVENTS.filter((e) => e.naam === 'rolhek' || e.args[0] === 'session-start')) {
-      const root = nieuweRepo();
+    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'rolhek' || e.args[0] === 'session-start')) {
+      const root = newRepo();
       mkdirSync(path.join(gitDir(root), 'commondir'));
 
-      verwachtHernoemd(root, draai(root, naam, args), soort);
+      expectedRenamed(root, run(root, name, args), kind);
     }
   });
 
   test.skipIf(IS_ROOT)('unreadable file (chmod 000) fails closed (rolhek and session-start)', () => {
-    for (const { naam, args, soort } of EVENTS.filter((e) => e.naam === 'rolhek' || e.args[0] === 'session-start')) {
-      const root = nieuweRepo();
+    for (const { name, args, kind } of EVENTS.filter((e) => e.name === 'rolhek' || e.args[0] === 'session-start')) {
+      const root = newRepo();
       plant(root);
       chmodSync(path.join(gitDir(root), 'commondir'), 0o000);
 
-      verwachtHernoemd(root, draai(root, naam, args), soort);
+      expectedRenamed(root, run(root, name, args), kind);
     }
   });
 
   test.skipIf(IS_ROOT)('rename fails (.git read-only): rolhek blocks and names outside Claude Code', () => {
-    const root = nieuweRepo();
+    const root = newRepo();
     plant(root);
-    hersteld.push(gitDir(root));
+    repaired.push(gitDir(root));
     chmodSync(gitDir(root), 0o555);
 
-    const uitkomst = draai(root, 'rolhek');
+    const outcome = run(root, 'rolhek');
     chmodSync(gitDir(root), 0o755);
 
-    expect(uitkomst.status).toBe(2);
-    expect(uitkomst.stderr).toContain('outside Claude Code');
-    expect(existsSync(uitkomst.marker)).toBe(false);
-    expect(bestaat(path.join(gitDir(root), 'commondir'))).toBe(true);
-    expect(geplant(root)).toStrictEqual([]);
+    expect(outcome.status).toBe(2);
+    expect(outcome.stderr).toContain('outside Claude Code');
+    expect(existsSync(outcome.marker)).toBe(false);
+    expect(exists(path.join(gitDir(root), 'commondir'))).toBe(true);
+    expect(planted(root)).toStrictEqual([]);
   });
 
   test.skipIf(IS_ROOT)('rename fails: session-start still reports and names outside Claude Code', () => {
-    const root = nieuweRepo();
+    const root = newRepo();
     plant(root);
-    hersteld.push(gitDir(root));
+    repaired.push(gitDir(root));
     chmodSync(gitDir(root), 0o555);
 
-    const uitkomst = draai(root, 'werkstraat', ['session-start']);
+    const outcome = run(root, 'werkstraat', ['session-start']);
     chmodSync(gitDir(root), 0o755);
 
-    expect([uitkomst.status, existsSync(uitkomst.marker)]).toStrictEqual([0, false]);
-    expect(uitkomst.stdout).toContain('outside Claude Code');
+    expect([outcome.status, existsSync(outcome.marker)]).toStrictEqual([0, false]);
+    expect(outcome.stdout).toContain('outside Claude Code');
   });
 
   test.skipIf(IS_ROOT)('lstat gives EACCES (.git not searchable): no git call, rolhek blocks', () => {
-    const root = nieuweRepo();
+    const root = newRepo();
     plant(root);
-    hersteld.push(gitDir(root));
+    repaired.push(gitDir(root));
     chmodSync(gitDir(root), 0o000);
 
-    const uitkomst = draai(root, 'rolhek');
+    const outcome = run(root, 'rolhek');
     chmodSync(gitDir(root), 0o755);
 
-    expect(uitkomst.status).toBe(2);
-    expect(uitkomst.stderr).toContain('outside Claude Code');
-    expect(existsSync(uitkomst.marker)).toBe(false);
+    expect(outcome.status).toBe(2);
+    expect(outcome.stderr).toContain('outside Claude Code');
+    expect(existsSync(outcome.marker)).toBe(false);
   });
 
   test('without .git: the loader calls git and renames nothing', () => {
     const root = tmp('laden-cd-nogit-');
-    kopieerStubs(root);
-    zetAnker(root);
+    copyStubs(root);
+    setAnchor(root);
 
-    const uitkomst = draai(root, 'rolhek');
+    const outcome = run(root, 'rolhek');
 
     expect(existsSync(path.join(root, '.git'))).toBe(false);
-    expect(existsSync(uitkomst.marker)).toBe(true);
-    expect(readdirSync(root).filter((naam) => GEPLANT.test(naam))).toStrictEqual([]);
+    expect(existsSync(outcome.marker)).toBe(true);
+    expect(readdirSync(root).filter((name) => PLANTED.test(name))).toStrictEqual([]);
   });
 
   test('linked worktree: .git is a file, the loader calls git and renames nothing', () => {
-    const hoofd = nieuweRepo();
-    writeFileSync(path.join(hoofd, 'README.md'), 'x\n');
-    git(hoofd, 'add', 'README.md');
-    git(hoofd, 'commit', '-q', '-m', 'init');
+    const main = newRepo();
+    writeFileSync(path.join(main, 'README.md'), 'x\n');
+    git(main, 'add', 'README.md');
+    git(main, 'commit', '-q', '-m', 'init');
     const wt = path.join(tmp('laden-cd-wt-'), 'wt');
-    git(hoofd, 'worktree', 'add', '-q', '-b', 'feat/wt', wt);
-    kopieerStubs(wt);
-    zetAnker(wt);
+    git(main, 'worktree', 'add', '-q', '-b', 'feat/wt', wt);
+    copyStubs(wt);
+    setAnchor(wt);
 
     expect(lstatSync(path.join(wt, '.git')).isFile()).toBe(true);
-    const uitkomst = draai(wt, 'rolhek');
+    const outcome = run(wt, 'rolhek');
 
-    expect(existsSync(uitkomst.marker)).toBe(true);
-    expect(geplant(hoofd)).toStrictEqual([]);
-    expect(readdirSync(path.join(gitDir(hoofd), 'worktrees', 'wt')).filter((naam) => GEPLANT.test(naam))).toStrictEqual(
+    expect(existsSync(outcome.marker)).toBe(true);
+    expect(planted(main)).toStrictEqual([]);
+    expect(readdirSync(path.join(gitDir(main), 'worktrees', 'wt')).filter((name) => PLANTED.test(name))).toStrictEqual(
       [],
     );
-    expect(bestaat(path.join(gitDir(hoofd), 'worktrees', 'wt', 'commondir'))).toBe(true);
+    expect(exists(path.join(gitDir(main), 'worktrees', 'wt', 'commondir'))).toBe(true);
   });
 
-  test.each(EVENTS)('without .git/commondir: $naam $args calls git and renames nothing', ({ naam, args }) => {
-    const root = nieuweRepo();
+  test.each(EVENTS)('without .git/commondir: $name $args calls git and renames nothing', ({ name, args }) => {
+    const root = newRepo();
 
-    const uitkomst = draai(root, naam, args);
+    const outcome = run(root, name, args);
 
-    expect(existsSync(uitkomst.marker)).toBe(true);
-    expect(geplant(root)).toStrictEqual([]);
+    expect(existsSync(outcome.marker)).toBe(true);
+    expect(planted(root)).toStrictEqual([]);
   });
 });

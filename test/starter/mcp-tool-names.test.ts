@@ -31,7 +31,7 @@ function gate(tool: string, agent: string) {
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      netwerkvormen: [],
+      networkForms: [],
       cloud: true,
     },
   );

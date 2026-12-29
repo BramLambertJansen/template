@@ -20,7 +20,7 @@ function run(command: string, agent = '', cloud = false) {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
       cloud,
     },
   );

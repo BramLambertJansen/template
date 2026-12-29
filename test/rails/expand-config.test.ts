@@ -6,29 +6,29 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import {
-  BESLUIT,
-  PADEN_NAAST_OUD,
-  SCHRIJVEN,
-  afgeleid,
-  padNiveau,
-  padenVan,
-  rijFouten,
-  samengevoegd,
+  DECISION,
+  PATHS_BESIDES_OLD,
+  WRITING,
+  derived,
+  pathLevel,
+  pathsOf,
+  rowErrors,
+  combined,
 } from '../../rails/hooks/lib/padtabel.mjs';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { trustedMerge } from '../../rails/hooks/lib/runner-authority.mjs';
-import { migratieOordeel } from '../../scripts/kit/check-migrations.mjs';
+import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
 import { isTemplateRepo } from '../../scripts/kit/check-core.mjs';
-import { driftVanRepo } from '../../scripts/kit/check-docs-drift.mjs';
+import { driftOfRepo } from '../../scripts/kit/check-docs-drift.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { codeownersTekst, eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
-import { onderhoudRepo } from '../../scripts/kit/leerpunt-check.mjs';
-import { beschermdPad, mergeDoor } from '../../scripts/kit/merge-door.mjs';
-import { leesModus, padRedenen } from '../../scripts/kit/pr-merge.mjs';
+import { codeownersText, firstApprover } from '../../scripts/kit/codeowners.mjs';
+import { maintenanceRepo } from '../../scripts/kit/leerpunt-check.mjs';
+import { protectedPath, mergedBy } from '../../scripts/kit/merge-door.mjs';
+import { readMode, pathReasons } from '../../scripts/kit/pr-merge.mjs';
 import { werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
 import { inTemplate, isTemplate } from '../../scripts/kit/template-release.mjs';
-import { git, maakRepo, ruimOp } from './repo-kit';
+import { git, makeGateRepo, cleanUpRepos } from './repo-kit';
 
 // Spec english-conversion-expand, deel F (config keys and values): AC-16 the readers of .claude/gates.json accept the English
 // names, AC-17 both names of one key in one file or row is an error, AC-18 the inlined pairs of padtabel.mjs.
@@ -39,14 +39,14 @@ import { git, maakRepo, ruimOp } from './repo-kit';
 //
 // API ASSUMED HERE (all existing exports, they must accept the English names; nothing new is imported):
 //   loadConfig(text, appText) and decide(payload, ctx)            rails/hooks/lib/rolhek.mjs
-//   afgeleid, padNiveau, padenVan, samengevoegd, rijFouten        rails/hooks/lib/padtabel.mjs
-//   rolhekContext(root, cwd).config                               rails/hooks/lib/rolhek-context.mjs (also the source of werkstraat testpaden)
+//   afgeleid, pathLevel, pathsOf, samengevoegd, rowErrors        rails/hooks/lib/padtabel.mjs
+//   roleGateContext(root, cwd).config                               rails/hooks/lib/rolhek-context.mjs (also the source of werkstraat testpaden)
 //   trustedMerge(root, { sha, read })                             rails/hooks/lib/runner-authority.mjs
 //   isTemplate(root), inTemplate(root)                            scripts/kit/template-release.mjs
-//   isTemplateRepo, driftVanRepo, docsViolations, onderhoudRepo, beschermdPad, mergeDoor, leesModus, padRedenen, werkmapNegeer,
-//   codeownersTekst, eersteGoedkeurder, migratieOordeel           the check-* and pr-* modules of scripts/kit
+//   isTemplateRepo, driftOfRepo, docsViolations, maintenanceRepo, protectedPath, mergedBy, readMode, pathReasons, werkmapNegeer,
+//   codeownersText, firstApprover, migrationVerdict           the check-* and pr-* modules of scripts/kit
 // Readers that only go through the shared loader (loadConfig) are reached through it: recept-rolhek, werkstraat (its testpaden
-// getter reads rolhekContext), zelfladend, the pr:merge mode (leesModus). draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
+// getter reads roleGateContext), zelfladend, the pr:merge mode (readMode). draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
 // without a new seam; see the report of the tester.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const FIXTURES = path.join(ROOT, 'test/scripts/fixtures/english-conversion/expand/deel-f');
@@ -158,7 +158,7 @@ function settle<T>(run: () => T): Outcome<T> {
 
 const dirs: string[] = [];
 afterEach(() => {
-  ruimOp();
+  cleanUpRepos();
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
@@ -278,22 +278,22 @@ describe('english-conversion-expand/AC-16: loadConfig reads the English names', 
 // --- AC-16: the path table -----------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-16: padtabel reads the English path table', () => {
-  const dutchLists = settle(() => afgeleid(DUTCH));
+  const dutchLists = settle(() => derived(DUTCH));
   const englishGates = english(DUTCH);
 
   test('english-conversion-expand/AC-16: the derived lists equal the Dutch ones', () => {
-    expect(settle(() => afgeleid(englishGates))).toStrictEqual(dutchLists);
+    expect(settle(() => derived(englishGates))).toStrictEqual(dutchLists);
   });
 
   test.each(CASES.protectPaths)('english-conversion-expand/AC-16: the level of %s equals the Dutch level', (file) => {
-    const dutch = settle(() => padNiveau(file, DUTCH));
+    const dutch = settle(() => pathLevel(file, DUTCH));
     expect(dutch).toHaveProperty('value');
-    expect(settle(() => padNiveau(file, englishGates))).toStrictEqual(dutch);
+    expect(settle(() => pathLevel(file, englishGates))).toStrictEqual(dutch);
   });
 
-  test('english-conversion-expand/AC-16: padenVan finds the table under its English name', () => {
-    expect(settle(() => Object.keys(padenVan(englishGates) ?? {}))).toStrictEqual(
-      settle(() => Object.keys(padenVan(DUTCH) ?? {})),
+  test('english-conversion-expand/AC-16: pathsOf finds the table under its English name', () => {
+    expect(settle(() => Object.keys(pathsOf(englishGates) ?? {}))).toStrictEqual(
+      settle(() => Object.keys(pathsOf(DUTCH) ?? {})),
     );
   });
 
@@ -304,10 +304,10 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
         'src/core/**': { schrijven: 'altijdVragen' },
       },
     };
-    const dutch = settle(() => afgeleid(samengevoegd(DUTCH, app)));
+    const dutch = settle(() => derived(combined(DUTCH, app)));
     expect(dutch).toHaveProperty('value');
-    expect(settle(() => afgeleid(samengevoegd(englishGates, english(app))))).toStrictEqual(dutch);
-    expect(settle(() => afgeleid(samengevoegd(DUTCH, english(app))))).toStrictEqual(dutch);
+    expect(settle(() => derived(combined(englishGates, english(app))))).toStrictEqual(dutch);
+    expect(settle(() => derived(combined(DUTCH, english(app))))).toStrictEqual(dutch);
   });
 
   test.each([
@@ -320,8 +320,8 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
   ])(
     'english-conversion-expand/AC-16: a row with %s has no errors, as the Dutch row has none',
     (_name, row, dutchRow) => {
-      expect(rijFouten(dutchRow)).toStrictEqual([]);
-      expect(rijFouten(row)).toStrictEqual([]);
+      expect(rowErrors(dutchRow)).toStrictEqual([]);
+      expect(rowErrors(row)).toStrictEqual([]);
     },
   );
 
@@ -331,16 +331,16 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
     ['free', { write: 'free' }, 'free'],
     ['vrij under the English key', { write: 'vrij' }, 'vrij'],
   ])('english-conversion-expand/AC-16: a row with write value %s is an unknown value', (_name, row, raw) => {
-    expect(rijFouten({ schrijven: raw }), 'the Dutch control').toStrictEqual([`unknown value ${raw}`]);
-    expect(settle(() => rijFouten(row))).toStrictEqual({ value: [`unknown value ${raw}`] });
-    expect(rijFouten({ schrijven: 'free' })).toStrictEqual(['unknown value free']);
+    expect(rowErrors({ schrijven: raw }), 'the Dutch control').toStrictEqual([`unknown value ${raw}`]);
+    expect(settle(() => rowErrors(row))).toStrictEqual({ value: [`unknown value ${raw}`] });
+    expect(rowErrors({ schrijven: 'free' })).toStrictEqual(['unknown value free']);
   });
 
   // The old list keys stay refused by check-docs; alwaysAsk and beforeReview are values only (no English list key exists).
   test('english-conversion-expand/AC-16: check-docs still refuses the old list key voorReview beside the English path table', async () => {
     const gates = { ...english(DUTCH), voorReview: ['docs/x.md'] };
-    const violations = await docsViolations(maakRepo({ gates: text(gates) }));
-    expect(violations.map((violation) => violation.message)).toContain(PADEN_NAAST_OUD);
+    const violations = await docsViolations(makeGateRepo({ gates: text(gates) }));
+    expect(violations.map((violation) => violation.message)).toContain(PATHS_BESIDES_OLD);
   });
 });
 
@@ -360,21 +360,21 @@ describe('english-conversion-expand/AC-18: the inlined pairs of padtabel.mjs equ
   });
   const dutchRow = (key: string, value: string): Json => ({ paden: { 'a/**': { [key]: value } } });
 
-  test.each(SCHRIJVEN.filter((value) => value !== 'vrij'))(
+  test.each(WRITING.filter((value) => value !== 'vrij'))(
     'english-conversion-expand/AC-18: padtabel reads the table spelling of the write value %s',
     (value) => {
-      const dutch = settle(() => padNiveau('a/x.ts', dutchRow('schrijven', value)));
+      const dutch = settle(() => pathLevel('a/x.ts', dutchRow('schrijven', value)));
       expect(dutch).toHaveProperty('value');
-      expect(settle(() => padNiveau('a/x.ts', rowWith('schrijven', tableWord(value))))).toStrictEqual(dutch);
+      expect(settle(() => pathLevel('a/x.ts', rowWith('schrijven', tableWord(value))))).toStrictEqual(dutch);
     },
   );
 
-  test.each(BESLUIT)(
+  test.each(DECISION)(
     'english-conversion-expand/AC-18: padtabel reads the table spelling of the decision value %s',
     (value) => {
-      const dutch = settle(() => padNiveau('a/x.ts', dutchRow('besluit', value)));
+      const dutch = settle(() => pathLevel('a/x.ts', dutchRow('besluit', value)));
       expect(dutch).toHaveProperty('value');
-      expect(settle(() => padNiveau('a/x.ts', rowWith('besluit', tableWord(value))))).toStrictEqual(dutch);
+      expect(settle(() => pathLevel('a/x.ts', rowWith('besluit', tableWord(value))))).toStrictEqual(dutch);
     },
   );
 
@@ -386,13 +386,13 @@ describe('english-conversion-expand/AC-18: the inlined pairs of padtabel.mjs equ
   });
 
   test('english-conversion-expand/AC-18: padtabel reads no English word that the table does not pair', () => {
-    expect(rijFouten({ write: 'gate' }), 'the paired English row is read').toStrictEqual([]);
+    expect(rowErrors({ write: 'gate' }), 'the paired English row is read').toStrictEqual([]);
     for (const [name, row] of [
-      ['an unpaired key', { schrijf: 'gate' }],
+      ['an unpaired key', { column: 'gate' }],
       ['an unpaired value', { write: 'review-first' }],
     ] as const)
       expect(
-        settle(() => rijFouten(row)),
+        settle(() => rowErrors(row)),
         name,
       ).not.toStrictEqual({ value: [] });
   });
@@ -473,14 +473,14 @@ describe('english-conversion-expand/AC-16: an English-only maintenance key keeps
   });
 
   test('english-conversion-expand/AC-16: the lesson check reads the maintenance repository', () => {
-    expect(onderhoudRepo(dutchGates)).toBe(CASES.templateRepository);
-    expect(onderhoudRepo(englishOnly)).toBe(CASES.templateRepository);
+    expect(maintenanceRepo(dutchGates)).toBe(CASES.templateRepository);
+    expect(maintenanceRepo(englishOnly)).toBe(CASES.templateRepository);
   });
 
   test('english-conversion-expand/AC-16: docs-drift warns about a missing changelog fragment in the English-only template', () => {
     const changed = { 'package.json': '{"scripts":{"a":"b"}}\n' };
     const warning = (gates: string) =>
-      settle(() => driftVanRepo(repoWith({ '.claude/gates.json': gates, 'package.json': '{}\n' }, changed)));
+      settle(() => driftOfRepo(repoWith({ '.claude/gates.json': gates, 'package.json': '{}\n' }, changed)));
     const control = warning(dutchGates);
     expect('value' in control ? control.value : null, 'the Dutch template warns').toContain(
       'docs/template-changelog.d/',
@@ -496,21 +496,21 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
 
   test.each(CASES.merge)('english-conversion-expand/AC-16: merge-door protects %s as for the Dutch table', (file) => {
     for (const repository of [CASES.templateRepository, CASES.appRepository]) {
-      const dutch = settle(() => beschermdPad(file, DUTCH, repository));
+      const dutch = settle(() => protectedPath(file, DUTCH, repository));
       expect(dutch).toHaveProperty('value');
       expect(
-        settle(() => beschermdPad(file, englishGates, repository)),
+        settle(() => protectedPath(file, englishGates, repository)),
         repository,
       ).toStrictEqual(dutch);
     }
   });
 
   test('english-conversion-expand/AC-16: codeowners derives the first approver and the CODEOWNERS text', () => {
-    expect(eersteGoedkeurder(DUTCH)).toBe(CASES.approver);
-    expect(eersteGoedkeurder(englishGates)).toBe(CASES.approver);
-    const dutch = settle(() => codeownersTekst(DUTCH, CASES.approver));
+    expect(firstApprover(DUTCH)).toBe(CASES.approver);
+    expect(firstApprover(englishGates)).toBe(CASES.approver);
+    const dutch = settle(() => codeownersText(DUTCH, CASES.approver));
     expect(dutch).toHaveProperty('value');
-    expect(settle(() => codeownersTekst(englishGates, CASES.approver))).toStrictEqual(dutch);
+    expect(settle(() => codeownersText(englishGates, CASES.approver))).toStrictEqual(dutch);
   });
 
   test('english-conversion-expand/AC-16: pr:verify reads the worktree-ignore list from the base', () => {
@@ -523,7 +523,7 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
 
   test('english-conversion-expand/AC-16: the review package leaves a generated file of the English list out of the diff', () => {
     const generated = 'src/gen.ts';
-    const pakket = (gates: Json) => {
+    const packageName = (gates: Json) => {
       const dir = repoWith({ '.claude/gates.json': text(gates), [generated]: 'export const a = 1;\n' }, {});
       git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
       writeFileSync(path.join(dir, generated), 'export const a = 2;\n');
@@ -536,9 +536,9 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
       });
       return run.status === 0 ? readFileSync(path.join(dir, run.stdout.trim()), 'utf8') : `exit ${String(run.status)}`;
     };
-    const dutch = pakket({ ...DUTCH, gegenereerd: [generated] });
+    const dutch = packageName({ ...DUTCH, gegenereerd: [generated] });
     expect(dutch).toContain(`Left out (generated, listed in Stat): ${generated}`);
-    expect(pakket(english({ ...DUTCH, gegenereerd: [generated] }))).toContain(
+    expect(packageName(english({ ...DUTCH, gegenereerd: [generated] }))).toContain(
       `Left out (generated, listed in Stat): ${generated}`,
     );
   });
@@ -550,9 +550,9 @@ describe('english-conversion-expand/AC-16: check-docs reads the English file as 
   const keys = async (gates: Json, withSettings = false) =>
     (
       await docsViolations(
-        maakRepo({
+        makeGateRepo({
           gates: text(gates),
-          extraBestanden: withSettings ? { '.claude/settings.json': '{}\n' } : {},
+          extraFiles: withSettings ? { '.claude/settings.json': '{}\n' } : {},
         }),
       )
     )
@@ -599,10 +599,10 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
     'english-conversion-expand/AC-16: merge-door names who merges as for the Dutch table with merge mode %s',
     (mode) => {
       for (const file of CASES.merge) {
-        const dutch = settle(() => mergeDoor(file, { ...DUTCH, merge: mode }));
+        const dutch = settle(() => mergedBy(file, { ...DUTCH, merge: mode }));
         expect(dutch, file).toHaveProperty('value');
         expect(
-          settle(() => mergeDoor(file, english({ ...DUTCH, merge: mode }))),
+          settle(() => mergedBy(file, english({ ...DUTCH, merge: mode }))),
           file,
         ).toStrictEqual(dutch);
       }
@@ -610,9 +610,9 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
   );
 
   test('english-conversion-expand/AC-16: pr:merge and pr:resolve read the merge mode owner and non-critical', () => {
-    expect(leesModus({ merge: KEYMAP.mergeValues['niet-kritiek'] })).toBe(leesModus({ merge: 'niet-kritiek' }));
-    expect(leesModus({ merge: KEYMAP.mergeValues['eigenaar'] })).toBe(leesModus({ merge: 'eigenaar' }));
-    expect(leesModus({ merge: 'non-critical' }), 'the modes differ').not.toBe(leesModus({ merge: 'owner' }));
+    expect(readMode({ merge: KEYMAP.mergeValues['niet-kritiek'] })).toBe(readMode({ merge: 'niet-kritiek' }));
+    expect(readMode({ merge: KEYMAP.mergeValues['eigenaar'] })).toBe(readMode({ merge: 'eigenaar' }));
+    expect(readMode({ merge: 'non-critical' }), 'the modes differ').not.toBe(readMode({ merge: 'owner' }));
   });
 
   test.each([CASES.templateRepository, CASES.appRepository])(
@@ -626,7 +626,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
           throw new Error(`unexpected endpoint ${endpoint}`);
         };
       const reasons = (gates: Json) =>
-        settle(() => padRedenen(api(CASES.merge), { repo, nummer: 1, mainSha: 'a'.repeat(40), gates }));
+        settle(() => pathReasons(api(CASES.merge), { repo, number: 1, mainSha: 'a'.repeat(40), gates }));
       const dutch = reasons(DUTCH);
       expect(JSON.stringify(dutch), 'the Dutch control names a protected path').toContain('touches a protected path');
       expect(reasons(englishGates)).toStrictEqual(dutch);
@@ -636,23 +636,23 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
   test('english-conversion-expand/AC-16: a merge without a prompt needs the mode non-critical, as the Dutch mode niet-kritiek', () => {
     const trust = (gates: Json) => {
       const root = repoWith({ '.claude/gates.json': text(gates) }, {});
-      const basis = unsafeCast<Parameters<typeof trustedMerge>[1]>(
+      const base = unsafeCast<Parameters<typeof trustedMerge>[1]>(
         { sha: headSha(root), read: () => text(gates) },
         'a trusted base is a sha and a reader of the anchor files',
       );
-      return settle(() => trustedMerge(root, basis));
+      return settle(() => trustedMerge(root, base));
     };
     expect(trust({ ...DUTCH, merge: 'niet-kritiek' }), 'the Dutch control trusts').toStrictEqual({ value: true });
     expect(trust(english({ ...DUTCH, merge: 'niet-kritiek' }))).toStrictEqual({ value: true });
     expect(trust(english({ ...DUTCH, merge: 'eigenaar' }))).toStrictEqual({ value: false });
   });
 
-  test('english-conversion-expand/AC-16: rolhekContext loads the same config from the English files', () => {
+  test('english-conversion-expand/AC-16: roleGateContext loads the same config from the English files', () => {
     const app = { paden: { 'app/**': { schrijven: 'voorReview', besluit: 'besluit-pr' } } };
     const config = (gates: Json, appRows: Json) =>
       settle(() => {
         const root = repoWith({ '.claude/gates.json': text(gates), '.claude/gates.app.json': text(appRows) }, {});
-        return rolhekContext(root, root).config;
+        return roleGateContext(root, root).config;
       });
     const dutch = config(DUTCH, app);
     expect(dutch).toHaveProperty('value');
@@ -663,7 +663,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
     const testPaths = (gates: Json) =>
       settle(() => {
         const root = repoWith({ '.claude/gates.json': text(gates) }, {});
-        return rolhekContext(root, root).config.testpaden;
+        return roleGateContext(root, root).config.testpaden;
       });
     expect(testPaths(DUTCH)).toStrictEqual({ value: DUTCH['testpaden'] });
     expect(testPaths(englishGates)).toStrictEqual({ value: DUTCH['testpaden'] });
@@ -675,7 +675,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
     const added = { 'db/migrations/20260101000000_b.sql': 'select 2;\n' };
     const errors = (gates: string) =>
       settle(() =>
-        migratieOordeel(
+        migrationVerdict(
           repoWith({ ...files, '.claude/gates.json': gates }, added),
           'refs/remotes/origin/main',
           'refs/remotes/template/main',
@@ -710,7 +710,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
 /** Every message a reader gives for a gates file: the violations of check-docs, or the error it threw. */
 async function docsMessages(gates: Json): Promise<string[]> {
   try {
-    return (await docsViolations(maakRepo({ gates: text(gates) }))).map((violation) => violation.message);
+    return (await docsViolations(makeGateRepo({ gates: text(gates) }))).map((violation) => violation.message);
   } catch (error) {
     return [error instanceof Error ? error.message : String(error)];
   }
@@ -797,9 +797,9 @@ describe('english-conversion-expand/AC-17: both names of one key is an error nam
   );
 
   test.each(Object.entries(KEYMAP.rowKeys))(
-    'english-conversion-expand/AC-17: rijFouten names both keys of a row with %s beside %s',
+    'english-conversion-expand/AC-17: rowErrors names both keys of a row with %s beside %s',
     (dutch, englishName) => {
-      expect(rijFouten({ [dutch]: 'gate', [englishName]: 'gate' })).toContain(both(dutch, englishName));
+      expect(rowErrors({ [dutch]: 'gate', [englishName]: 'gate' })).toContain(both(dutch, englishName));
     },
   );
 });

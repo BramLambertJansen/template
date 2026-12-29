@@ -8,7 +8,7 @@
 // whole sentence; only a flag emoji of a region (England, Scotland, Wales) may hold them. Not covered, because they have
 // honest uses in text and test data: BOM (U+FEFF), zero width joiner and non-joiner (U+200D, U+200C), soft hyphen
 // (U+00AD), the marks of Mongolian and Hebrew text (U+180B to U+180F, U+034F) and the selectors for text and emoji display (U+FE0E, U+FE0F). Write a covered code
-// point as an escape (`\u200B`) in code, or name it in prose. Channel `strikt` of `pnpm ratchet`: never in the baseline
+// point as an escape (`\u200B`) in code, or name it in prose. Channel `strict` of `pnpm ratchet`: never in the baseline
 // and no exception list.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -16,14 +16,14 @@ import path from 'node:path';
 
 /** @typedef {{ key: string, message: string }} Violation */
 
-const ONZICHTBAAR =
+const INVISIBLE =
   /[\u061C\u115F\u1160\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\u3164\uFFA0\uFFF9-\uFFFB\u{E0000}-\u{E007F}]|[\uFE00-\uFE0D]|[\u{E0100}-\u{E01EF}]/u;
 
 /** A flag of a region: the black flag, two to six tag letters or digits and the end tag. */
-const REGIOVLAG = /\u{1F3F4}[\u{E0030}-\u{E0039}\u{E0061}-\u{E007A}]{2,6}\u{E007F}/gu;
+const REGION_FLAG = /\u{1F3F4}[\u{E0030}-\u{E0039}\u{E0061}-\u{E007A}]{2,6}\u{E007F}/gu;
 
 /** Bytes git also uses to recognize binary: a NUL at the start. */
-const BINAIR_PROEF = 8000;
+const BINARY_TRIAL = 8000;
 
 /**
  * Line numbers (from 1) and code points of covered invisible characters.
@@ -31,11 +31,11 @@ const BINAIR_PROEF = 8000;
  * @returns {{ line: number, point: string }[]}
  */
 export function invisibleCharLines(text) {
-  return text.split(/\r?\n/).flatMap((regel, index) => {
-    const treffer = ONZICHTBAAR.exec(regel.replace(REGIOVLAG, ''));
-    if (treffer === null) return [];
-    const punt = treffer[0].codePointAt(0) ?? 0;
-    return [{ line: index + 1, point: `U+${punt.toString(16).toUpperCase().padStart(4, '0')}` }];
+  return text.split(/\r?\n/).flatMap((line, index) => {
+    const hit = INVISIBLE.exec(line.replace(REGION_FLAG, ''));
+    if (hit === null) return [];
+    const point = hit[0].codePointAt(0) ?? 0;
+    return [{ line: index + 1, point: `U+${point.toString(16).toUpperCase().padStart(4, '0')}` }];
   });
 }
 
@@ -54,16 +54,16 @@ export function invisibleCharViolations(root) {
     .filter(Boolean);
   return files.flatMap((file) => {
     /** @type {Buffer} */
-    let inhoud;
+    let content;
     try {
-      inhoud = readFileSync(path.join(root, file));
+      content = readFileSync(path.join(root, file));
     } catch (error) {
       // Only: deleted in the worktree but still tracked, or a directory. Every other read error aborts the check.
       if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'EISDIR')) return [];
       throw error;
     }
-    if (inhoud.subarray(0, BINAIR_PROEF).includes(0)) return [];
-    return invisibleCharLines(inhoud.toString('utf8')).map(({ line, point }) => ({
+    if (content.subarray(0, BINARY_TRIAL).includes(0)) return [];
+    return invisibleCharLines(content.toString('utf8')).map(({ line, point }) => ({
       key: `${file}:${String(line)}:${point}`,
       message: `invisible code point ${point} written literally; use the escape (\\uXXXX or \\u{XXXXX}; in JSON a surrogate pair) in code (lesson #1367)`,
     }));

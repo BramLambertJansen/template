@@ -2,13 +2,13 @@
 
 /** A code span closes with a run of backticks of the same length (CommonMark), also across lines. */
 export const CODESPAN = /(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
-export const HEK = /^ {0,3}(`{3,}|~{3,})/;
+export const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
 /**
  * A fence closes only with the same character, at least as long and without text after it (CommonMark).
  * @param {string} line @param {string} open
  */
-export function sluitHek(line, open) {
-  const hek = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line)?.[1] ?? '';
-  return hek[0] === open[0] && hek.length >= open.length;
+export function closingFence(line, open) {
+  const fence = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line)?.[1] ?? '';
+  return fence[0] === open[0] && fence.length >= open.length;
 }

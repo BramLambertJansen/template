@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
+import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
@@ -51,7 +51,7 @@ function repo(agents: string | null, gates = TEMPLATE, withOrigin = true): strin
 }
 
 async function growth(root: string) {
-  const all = await docsKrimp(root);
+  const all = await docsShrink(root);
   return all.filter(({ key }) => key.startsWith(PREFIX));
 }
 

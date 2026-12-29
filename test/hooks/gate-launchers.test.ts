@@ -4,8 +4,8 @@ import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { parseCommands, writeTargets } from '../../rails/hooks/lib/shell.mjs';
 import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
-import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
-import { ROLLEN, type Rol } from './rolhek-aanvalscorpus.ts';
+import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { ROLES, type Role } from './rolhek-aanvalscorpus.ts';
 
 // Spec gate-launchers (docs/template/specs/gate-launchers.md): a command behind a launcher with its own options gets
 // at least the verdict of the command without it. Every command here is data for `decide`; nothing is executed.
@@ -24,29 +24,29 @@ const env = {
   isDir: (rel: string) => DIRS.has(rel),
   files: (rel: string) => Object.keys(FILES).filter((file) => rel === '' || file.startsWith(`${rel}/`)),
   branch: 'feat/x',
-  netwerkvormen: [...echteNetwerkvormen()],
+  networkForms: [...realNetworkForms()],
 };
 
 type Verdict = 'allow' | 'ask' | 'deny';
 const RANK: Readonly<Record<Verdict, number>> = { allow: 0, ask: 1, deny: 2 };
 
-const payload = (command: string, role: Rol) => ({
+const payload = (command: string, role: Role) => ({
   tool_name: 'Bash',
   tool_input: { command },
   ...(role === '' ? {} : { agent_type: role }),
 });
 
-function decision(command: string, role: Rol, context = env) {
+function decision(command: string, role: Role, context = env) {
   const found = decide(payload(command, role), context);
   const verdict: Verdict = found.deny.length > 0 ? 'deny' : found.ask.length > 0 ? 'ask' : 'allow';
   const ids = ruleIdsOf(found);
   return { verdict, deny: found.deny, ask: found.ask, reasons: [...found.deny, ...found.ask], ids };
 }
 
-const name = (role: Rol): string => (role === '' ? 'main session' : role);
+const name = (role: Role): string => (role === '' ? 'main session' : role);
 
 /** What makes `command` weaker than `base` for one role: a lower verdict, or a reason of `base` that is missing. */
-function weaker(command: string, base: string, role: Rol): string[] {
+function weaker(command: string, base: string, role: Role): string[] {
   const expected = decision(base, role);
   const found = decision(command, role);
   if (RANK[found.verdict] < RANK[expected.verdict])
@@ -108,7 +108,7 @@ const BASES: readonly { kind: string; command: string }[] = [
 
 describe('gate-launchers/AC-1 every launcher form keeps the refusal', () => {
   test('gate-launchers/AC-1 every base is refused or asked for at least one role', () => {
-    const passing = BASES.filter(({ command }) => ROLLEN.every((role) => decision(command, role).verdict === 'allow'));
+    const passing = BASES.filter(({ command }) => ROLES.every((role) => decision(command, role).verdict === 'allow'));
 
     expect(passing).toStrictEqual([]);
   });
@@ -116,7 +116,7 @@ describe('gate-launchers/AC-1 every launcher form keeps the refusal', () => {
   let cases = 0;
   test.each(LAUNCHER_FORMS)('gate-launchers/AC-1 %s', (form) => {
     const failures = BASES.flatMap(({ command }) =>
-      ROLLEN.flatMap((role) => {
+      ROLES.flatMap((role) => {
         cases += 1;
         return weaker(around(form, command), command, role);
       }),
@@ -126,7 +126,7 @@ describe('gate-launchers/AC-1 every launcher form keeps the refusal', () => {
   });
 
   test('gate-launchers/AC-1 the number of cases equals forms × bases × roles', () => {
-    expect(cases).toBe(LAUNCHER_FORMS.length * BASES.length * ROLLEN.length);
+    expect(cases).toBe(LAUNCHER_FORMS.length * BASES.length * ROLES.length);
     expect(cases).toBeGreaterThan(0);
   });
 });
@@ -139,7 +139,7 @@ describe('gate-launchers/AC-2 an assignment after the options counts', () => {
   test.each(['env -u X LEFTHOOK=0 git commit -m x', 'sudo -E LEFTHOOK=0 git commit -m x'])(
     'gate-launchers/AC-2 %s',
     (command) => {
-      const failures = ROLLEN.filter((role) => !decision(command, role).deny.includes(HOOK_REASON));
+      const failures = ROLES.filter((role) => !decision(command, role).deny.includes(HOOK_REASON));
 
       expect(decision('LEFTHOOK=0 git commit -m x', '').deny).toContain(HOOK_REASON);
       expect(failures).toStrictEqual([]);
@@ -168,14 +168,14 @@ const UNKNOWN: readonly { command: string; launcher: string; option: string }[] 
 ];
 
 /** The refusal text is among the denials, with the rule id `hidden-command`. */
-function refusedAs(command: string, role: Rol, text: string): boolean {
+function refusedAs(command: string, role: Role, text: string): boolean {
   const { deny, ids } = decision(command, role);
   return deny.includes(text) && ids[deny.indexOf(text)] === 'hidden-command';
 }
 
 describe('gate-launchers/AC-4 an unknown option is refused for every role', () => {
   test.each(UNKNOWN)('gate-launchers/AC-4 $command', ({ command, launcher, option }) => {
-    const failures = ROLLEN.filter((role) => !refusedAs(command, role, unknownText(option, launcher))).map(name);
+    const failures = ROLES.filter((role) => !refusedAs(command, role, unknownText(option, launcher))).map(name);
 
     expect(failures).toStrictEqual([]);
   });
@@ -188,12 +188,12 @@ describe('gate-launchers/AC-5 env -S keeps its own refusal', () => {
   test.each(["env -S'ls'", "env -u X -vS'ls'", 'env --split-string=ls'])(
     'gate-launchers/AC-5 %s gives exactly one hidden-command reason',
     (command) => {
-      const found = ROLLEN.map((role) => {
+      const found = ROLES.map((role) => {
         const { deny, ids } = decision(command, role);
         return deny.filter((_, index) => ids[index] === 'hidden-command');
       });
 
-      expect(found).toStrictEqual(ROLLEN.map(() => [SPLIT_TEXT]));
+      expect(found).toStrictEqual(ROLES.map(() => [SPLIT_TEXT]));
     },
   );
 });
@@ -201,13 +201,13 @@ describe('gate-launchers/AC-5 env -S keeps its own refusal', () => {
 // ---------- AC-7 to AC-9: directories, redirects and lock files ----------
 
 /** The roles for which `command` gets a lower verdict than `base`. */
-const lower = (command: string, base: string, roles: readonly Rol[]): string[] =>
+const lower = (command: string, base: string, roles: readonly Role[]): string[] =>
   roles
     .filter((role) => RANK[decision(command, role).verdict] < RANK[decision(base, role).verdict])
     .map((role) => `${name(role)}: ${command} is weaker than ${base}`);
 
 const notDenied = (command: string): string[] =>
-  ROLLEN.filter((role) => decision(command, role).verdict !== 'deny').map((role) => `${name(role)}: ${command}`);
+  ROLES.filter((role) => decision(command, role).verdict !== 'deny').map((role) => `${name(role)}: ${command}`);
 
 describe('gate-launchers/AC-7 a target counts from the directory of the launcher', () => {
   test.each([
@@ -240,7 +240,7 @@ describe('gate-launchers/AC-9 the lock file of flock is a write target', () => {
   test.each(['flock lefthook.yml ls', 'flock lefthook.yml env -C /tmp ls'])(
     'gate-launchers/AC-9 %s gets at least the verdict of tee lefthook.yml',
     (command) => {
-      expect(lower(command, 'tee lefthook.yml', ROLLEN)).toStrictEqual([]);
+      expect(lower(command, 'tee lefthook.yml', ROLES)).toStrictEqual([]);
     },
   );
 
@@ -317,7 +317,7 @@ describe('gate-launchers/AC-11 a release stays closed behind a launcher', () => 
   });
 });
 
-const READERS: readonly Rol[] = ['reviewer', 'general-purpose'];
+const READERS: readonly Role[] = ['reviewer', 'general-purpose'];
 
 describe('gate-launchers/AC-12 the reviewer gets no launcher', () => {
   test.each([
@@ -345,7 +345,7 @@ describe('gate-launchers/AC-12 the reviewer gets no launcher', () => {
 const starterEnv = { root: '/repo', cwd: '/repo', tmp: '/tmp/t', migrations: () => [], branch: () => 'feat/x' };
 
 const starterAllows = (command: string): boolean =>
-  ROLLEN.some((role) => {
+  ROLES.some((role) => {
     const out = starterDecide(payload(command, role), starterEnv);
     return out.deny.length + out.ask.length === 0;
   });
@@ -376,7 +376,7 @@ describe('gate-launchers/AC-15 the starter guard allows none of the forms around
 // ---------- AC-18, AC-19: network form and literal words ----------
 
 describe('gate-launchers/AC-18 the network form reads past the options', () => {
-  const context = { ...env, netwerkvormen: ['pnpm test:db *'] };
+  const context = { ...env, networkForms: ['pnpm test:db *'] };
   const networkReasons = (command: string): string[] => {
     const { deny, ids } = decision(command, '', context);
     return deny.filter((_, index) => ids[index] === 'network-form');
@@ -414,7 +414,7 @@ const TABLE: readonly string[] = [
 describe('gate-launchers/AC-19 every word behind a launcher has to be literal', () => {
   test.each(TABLE)('gate-launchers/AC-19 %s ls *.md is refused for every role', (launcher) => {
     const text = 'a command word that is not literal (`*.md`) is forbidden, for every role';
-    const failures = ROLLEN.filter((role) => !refusedAs(`${launcher} ls *.md`, role, text)).map(name);
+    const failures = ROLES.filter((role) => !refusedAs(`${launcher} ls *.md`, role, text)).map(name);
 
     expect(failures).toStrictEqual([]);
   });
@@ -428,8 +428,8 @@ describe('gate-launchers/AC-20 a redirect and a lock file count from the directo
     (command) => {
       const base = 'cd .claude && tee settings.json';
       expect(decision(base, '').verdict).toBe('ask');
-      const expected = ROLLEN.map((role) => RANK[decision(base, role).verdict]);
-      const found = ROLLEN.map((role) => RANK[decision(`cd .claude && ${command}`, role).verdict]);
+      const expected = ROLES.map((role) => RANK[decision(base, role).verdict]);
+      const found = ROLES.map((role) => RANK[decision(`cd .claude && ${command}`, role).verdict]);
       expect(found.every((rank, at) => rank >= (expected[at] ?? 0))).toBe(true);
     },
   );
@@ -475,7 +475,7 @@ const ASSIGNMENT_FORMS: readonly string[] = [
 describe('gate-launchers/AC-21 a word with = before the command is an assignment', () => {
   test.each(ASSIGNMENT_FORMS)('gate-launchers/AC-21 %s', (form) => {
     const failures = BASES.flatMap(({ command }) =>
-      ROLLEN.flatMap((role) => weaker(around(form, command), command, role)),
+      ROLES.flatMap((role) => weaker(around(form, command), command, role)),
     );
 
     expect(failures).toStrictEqual([]);
@@ -499,7 +499,7 @@ describe('gate-launchers/AC-22 every word after the head of a function has to be
   test.each(['git status', 'git push origin main', 'nice -n 5 git status'])(
     'gate-launchers/AC-22 a function around %s keeps its verdict',
     (command) => {
-      const writers = ROLLEN.filter((role) => !READERS.includes(role));
+      const writers = ROLES.filter((role) => !READERS.includes(role));
       const verdicts = (line: string): Verdict[] => writers.map((role) => decision(line, role).verdict);
 
       expect(verdicts(`function f { ${command}; }; f`)).toStrictEqual(verdicts(command));
@@ -545,7 +545,7 @@ describe('gate-launchers/AC-28 a text that bash ends elsewhere is refused', () =
     const text =
       `${reason}: the role gate does not see where the text ends, so not what runs; forbidden, for every role. ` +
       "Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line";
-    expect(ROLLEN.filter((role) => !refusedAs(command, role, text)).map(name)).toStrictEqual([]);
+    expect(ROLES.filter((role) => !refusedAs(command, role, text)).map(name)).toStrictEqual([]);
   });
 
   test.each([
@@ -591,7 +591,7 @@ const NESTED: readonly { kind: string; command: string }[] = [
 
 describe('gate-launchers/AC-29 a forbidden command after or inside a nested form is refused', () => {
   test.each(NESTED)('gate-launchers/AC-29 $kind', ({ command }) => {
-    const failures = ROLLEN.flatMap((role) => {
+    const failures = ROLES.flatMap((role) => {
       const expected = decision(PUSH, role).ids;
       const found = decision(command, role);
       const missing = expected.filter((id) => !found.ids.includes(id));
@@ -600,7 +600,7 @@ describe('gate-launchers/AC-29 a forbidden command after or inside a nested form
         : [`${name(role)}: ${found.verdict}, missing ids: ${missing.join(' ')}`];
     });
 
-    expect(ROLLEN.map((role) => decision(PUSH, role).verdict)).toStrictEqual(ROLLEN.map(() => 'deny'));
+    expect(ROLES.map((role) => decision(PUSH, role).verdict)).toStrictEqual(ROLES.map(() => 'deny'));
     expect(failures).toStrictEqual([]);
   });
 });
@@ -652,22 +652,22 @@ const UNFOLLOWED: readonly { command: string; reason: string }[] = [
 ];
 
 /** The hidden-command denials of this reader, whatever their reason. */
-function unfollowed(command: string, role: Rol): string[] {
+function unfollowed(command: string, role: Role): string[] {
   const { deny, ids } = decision(command, role);
   return deny.filter((text, at) => ids[at] === 'hidden-command' && text.endsWith(UNFOLLOWED_TAIL));
 }
 
 describe('gate-launchers/AC-30 a text that the reader cannot follow is refused with its reason', () => {
   test.each(UNFOLLOWED)('gate-launchers/AC-30 $command', ({ command, reason }) => {
-    const found = ROLLEN.map((role) => unfollowed(command, role));
+    const found = ROLES.map((role) => unfollowed(command, role));
 
-    expect(found).toStrictEqual(ROLLEN.map(() => [`${reason}${UNFOLLOWED_TAIL}`]));
+    expect(found).toStrictEqual(ROLES.map(() => [`${reason}${UNFOLLOWED_TAIL}`]));
   });
 
   test.each(['ls 2>&1', 'ls >&-', 'ls >&out.txt', "ls >&'out.txt'", 'ls >&$X', "ls >'a b'", "ls '>&' 'a*'"])(
     'gate-launchers/AC-30 a plain target of `>&` is followed: %s',
     (command) => {
-      expect(ROLLEN.map((role) => unfollowed(command, role))).toStrictEqual(ROLLEN.map(() => []));
+      expect(ROLES.map((role) => unfollowed(command, role))).toStrictEqual(ROLES.map(() => []));
     },
   );
 
@@ -678,12 +678,12 @@ describe('gate-launchers/AC-30 a text that the reader cannot follow is refused w
     const text =
       `${reason}: the role gate does not see where the text ends, so not what runs; forbidden, for every role. ` +
       "Route: put quotes around the delimiter (<<'EOF'), or write the operator on one line";
-    const found = ROLLEN.map((role) => {
+    const found = ROLES.map((role) => {
       const { deny, ids } = decision(command, role);
       return deny.filter((_, at) => ids[at] === 'hidden-command');
     });
 
-    expect(found).toStrictEqual(ROLLEN.map(() => [text]));
+    expect(found).toStrictEqual(ROLES.map(() => [text]));
   });
 });
 
@@ -706,13 +706,13 @@ describe('gate-launchers/AC-32 `decide` answers within a second on very deep nes
   // Below a text that is refused for its nesting nothing is judged, so the refusal itself has to stand.
   test('gate-launchers/AC-32 a push below a text that is refused for its nesting is denied, for every role', () => {
     const command = `echo '${'echo "$('.repeat(22)}git push origin main${')"'.repeat(22)}'`;
-    const found = ROLLEN.map((role) => ({
+    const found = ROLES.map((role) => ({
       verdict: decision(command, role).verdict,
       reasons: unfollowed(command, role),
     }));
 
     expect(found).toStrictEqual(
-      ROLLEN.map(() => ({ verdict: 'deny', reasons: [`more than 20 substitutions in each other${UNFOLLOWED_TAIL}`] })),
+      ROLES.map(() => ({ verdict: 'deny', reasons: [`more than 20 substitutions in each other${UNFOLLOWED_TAIL}`] })),
     );
   });
 
@@ -727,7 +727,7 @@ describe('gate-launchers/AC-32 `decide` answers within a second on very deep nes
 // ---------- AC-31: ordinary commands ----------
 
 /**
- * `verdicts`: one per role, in the order of `ROLLEN`. `ids`: the refusal ids of the main session, of each other writing
+ * `verdicts`: one per role, in the order of `ROLES`. `ids`: the refusal ids of the main session, of each other writing
  * role and of each reader (`READERS`), each id once and sorted: how often and in what order a rule speaks is no part of
  * the verdict. Both as measured on `main`. CHANGED (shared-agents/AC-13): the role docs is gone, so each row has one
  * verdict fewer.
@@ -823,22 +823,22 @@ const KEPT: readonly { command: string; verdicts: string; ids: readonly [string,
 describe('gate-launchers/AC-31 an ordinary command keeps its verdict', () => {
   test.each(KEPT)('gate-launchers/AC-31 $command', ({ command, verdicts, ids }) => {
     const [main, writer, reader] = ids;
-    const expected = ROLLEN.map((role) => (role === '' ? main : READERS.includes(role) ? reader : writer));
+    const expected = ROLES.map((role) => (role === '' ? main : READERS.includes(role) ? reader : writer));
 
-    expect(ROLLEN.map((role) => [...new Set(decision(command, role).ids)].sort().join(','))).toStrictEqual(expected);
-    expect(ROLLEN.map((role) => decision(command, role).verdict).join(' ')).toBe(verdicts);
-    expect(ROLLEN.flatMap((role) => unfollowed(command, role))).toStrictEqual([]);
+    expect(ROLES.map((role) => [...new Set(decision(command, role).ids)].sort().join(','))).toStrictEqual(expected);
+    expect(ROLES.map((role) => decision(command, role).verdict).join(' ')).toBe(verdicts);
+    expect(ROLES.flatMap((role) => unfollowed(command, role))).toStrictEqual([]);
   });
 
   test('gate-launchers/AC-31 a pattern without `#` or `<<` is not refused by the reader', () => {
-    expect(ROLLEN.flatMap((role) => unfollowed('[[ "$x" =~ ((\\.js)|a) ]]', role))).toStrictEqual([]);
+    expect(ROLES.flatMap((role) => unfollowed('[[ "$x" =~ ((\\.js)|a) ]]', role))).toStrictEqual([]);
   });
 });
 
 // ---------- AC-34: the network form ----------
 
 describe('gate-launchers/AC-34 the network form reads the inner texts', () => {
-  const context = { ...env, netwerkvormen: ['pnpm test:db *'] };
+  const context = { ...env, networkForms: ['pnpm test:db *'] };
   const networkReasons = (command: string): string[] => {
     const { deny, ids } = decision(command, '', context);
     return deny.filter((_, index) => ids[index] === 'network-form');
@@ -887,7 +887,7 @@ describe('gate-launchers/AC-36 an in-place edit with an attached or long script 
   ])('gate-launchers/AC-36 %s', (command) => {
     expect(decision(base, 'developer').verdict).toBe('deny');
     expect(writesOf(command)).toStrictEqual(['lefthook.yml']);
-    expect(lower(command, base, ROLLEN)).toStrictEqual([]);
+    expect(lower(command, base, ROLES)).toStrictEqual([]);
   });
 
   test.each([

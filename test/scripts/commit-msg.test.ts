@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { commitFout } from '../../scripts/kit/commit-msg.mjs';
+import { commitError } from '../../scripts/kit/commit-msg.mjs';
 
 // Developer convenience 6: the commit-msg hook enforces conventional commits (AGENTS.md, Repo and boundaries).
 
-describe('commitFout', () => {
+describe('commitError', () => {
   test.each([
     'fix(hooks): x',
     'docs(st-09): x',
@@ -29,8 +29,8 @@ describe('commitFout', () => {
     'amend! fix: y',
     '# comment from git\n\nfix(hooks): subject after comment\n\nwith body',
     '\n\nchore: empty lines before it\n',
-  ])('valid: %j', (bericht) => {
-    expect(commitFout(bericht)).toBeNull();
+  ])('valid: %j', (notice) => {
+    expect(commitError(notice)).toBeNull();
   });
 
   test.each([
@@ -44,11 +44,11 @@ describe('commitFout', () => {
     '',
     '# only a comment\n',
     'fixup!feat: x',
-  ])('invalid: %j', (bericht) => {
-    const fout = commitFout(bericht);
+  ])('invalid: %j', (notice) => {
+    const error = commitError(notice);
 
-    expect(fout).toContain('conventional commits');
-    expect(fout).toContain('fix(hooks): ');
+    expect(error).toContain('conventional commits');
+    expect(error).toContain('fix(hooks): ');
   });
 });
 
@@ -58,12 +58,12 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function script(bericht: string) {
+function script(notice: string) {
   const dir = mkdtempSync(path.join(tmpdir(), 'commit-msg-'));
   dirs.push(dir);
-  const bestand = path.join(dir, 'COMMIT_EDITMSG');
-  writeFileSync(bestand, bericht);
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/commit-msg.mjs'), bestand], {
+  const file = path.join(dir, 'COMMIT_EDITMSG');
+  writeFileSync(file, notice);
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/commit-msg.mjs'), file], {
     cwd: root,
     encoding: 'utf8',
   });

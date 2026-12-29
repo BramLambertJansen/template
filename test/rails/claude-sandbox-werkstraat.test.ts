@@ -82,7 +82,7 @@ const RUNNER = [
 ];
 // CHANGED (lesson #899, owner decision, R-TEST-02): `pnpm meting *` is added, so the trend reaches `gh`.
 // CHANGED (spec retro, AC-13 and OV-4, R-TEST-02): the signal search and the retro are added.
-const CLOUDROUTE = [
+const CLOUD_ROUTE = [
   'git commit *',
   'git push origin HEAD',
   'gh api *',
@@ -94,7 +94,7 @@ const CLOUDROUTE = [
 
 test('runner exceptions and the cloud route, equal to the recorded boundary', () => {
   expect(sandbox['excludedCommands']).toEqual(boundaries['excludedCommands']);
-  expect(boundaries['excludedCommands']).toEqual([...RUNNER, ...CLOUDROUTE]);
+  expect(boundaries['excludedCommands']).toEqual([...RUNNER, ...CLOUD_ROUTE]);
 });
 
 // retro/AC-13 (OV-4): the signal search and the retro run outside the sandbox, and nothing broader of `node` does.
@@ -114,8 +114,8 @@ test('retro/AC-13: they are the only node patterns, and neither is in allow', ()
 
 // cloud-pr-route/AC-2: regression guard, no generic pnpm, Git or gh exclusion.
 test('no generic pnpm, Git or gh exclusion', () => {
-  const generiek = ['git *', 'git push *', 'gh *', 'pnpm *', 'pnpm run *'];
-  expect(strings(sandbox['excludedCommands']).filter((rule) => generiek.includes(rule))).toEqual([]);
+  const generic = ['git *', 'git push *', 'gh *', 'pnpm *', 'pnpm run *'];
+  expect(strings(sandbox['excludedCommands']).filter((rule) => generic.includes(rule))).toEqual([]);
 });
 
 test('network and read boundary stay equal; only the proven gh cache may additionally become writable', () => {
@@ -135,11 +135,11 @@ test('the worktree install script is literally in allow', () => {
 
 // The full set of pnpm forms that change dependencies. Every form must be on ask (a lower bound, so the list cannot
 // shrink); besides that the set is derived from ask itself, so a form added later is guarded too.
-const INSTALL_VERBEN = ['add', 'install', 'i', 'update', 'up', 'upgrade', 'remove', 'rm', 'uninstall', 'un'];
-const INSTALL_REGEL = new RegExp(`^Bash\\(pnpm (${INSTALL_VERBEN.join('|')})[ )]`);
-const askInstallRegels = ask.filter((rule) => INSTALL_REGEL.test(rule));
+const INSTALL_VERBS = ['add', 'install', 'i', 'update', 'up', 'upgrade', 'remove', 'rm', 'uninstall', 'un'];
+const INSTALL_RULE = new RegExp(`^Bash\\(pnpm (${INSTALL_VERBS.join('|')})[ )]`);
+const askInstallLines = ask.filter((rule) => INSTALL_RULE.test(rule));
 
-test.each(INSTALL_VERBEN.map((verb) => `Bash(pnpm ${verb} *)`))(
+test.each(INSTALL_VERBS.map((verb) => `Bash(pnpm ${verb} *)`))(
   'install form stays on ask and does not enter allow: %s',
   (rule) => {
     expect(ask).toContain(rule);
@@ -148,12 +148,12 @@ test.each(INSTALL_VERBEN.map((verb) => `Bash(pnpm ${verb} *)`))(
 );
 
 test('every install rule on ask (derived from settings.json) is missing from allow', () => {
-  expect(askInstallRegels.length).toBeGreaterThanOrEqual(INSTALL_VERBEN.length);
-  expect(allow.filter((rule) => askInstallRegels.includes(rule))).toEqual([]);
+  expect(askInstallLines.length).toBeGreaterThanOrEqual(INSTALL_VERBS.length);
+  expect(allow.filter((rule) => askInstallLines.includes(rule))).toEqual([]);
 });
 
 test('allow holds no pnpm install form and no broad node or pnpm rule', () => {
-  expect(allow.filter((rule) => INSTALL_REGEL.test(rule))).toEqual([]);
+  expect(allow.filter((rule) => INSTALL_RULE.test(rule))).toEqual([]);
   expect(allow).not.toContain('Bash(node *)');
   expect(allow).not.toContain('Bash(node scripts/kit/*)');
   expect(allow).not.toContain('Bash(pnpm *)');
@@ -180,8 +180,10 @@ test('no gh api rule in allow', () => {
 });
 
 test('no global pnpm directory made writable or readable in sandbox.filesystem', () => {
-  const paden = [...strings(filesystem['allowWrite']), ...strings(filesystem['allowRead'])];
-  expect(paden.filter((pad) => /pnpm|\.local\/(share|state)|\.cache/i.test(pad) && pad !== '~/.cache/gh')).toEqual([]);
+  const paths = [...strings(filesystem['allowWrite']), ...strings(filesystem['allowRead'])];
+  expect(paths.filter((path) => /pnpm|\.local\/(share|state)|\.cache/i.test(path) && path !== '~/.cache/gh')).toEqual(
+    [],
+  );
 });
 
 // claude-sandbox-werkstraat/AC-8 (config part): supplychain and verifyDepsBeforeRun stay set.

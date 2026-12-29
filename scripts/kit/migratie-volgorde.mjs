@@ -11,52 +11,55 @@
 // cannot be read, the script fails: unreadable counts as an error.
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import { BASE, baseOnleesbaar, DIR, NAAM, ouderToegevoegd, vergelijkingspunt } from './check-migrations.mjs';
+import { BASE, baseUnreadable, DIR, NAME, addedOlder, comparisonPoint } from './check-migrations.mjs';
 
-const HOOGSTE = 99_999_999_999_999;
+const HIGHEST = 99_999_999_999_999;
 
-/** @typedef {{ van: string, naar: string }} Hernoeming file names in db/migrations, not paths */
+/** @typedef {{ from: string, to: string }} Rename file names in db/migrations, not paths */
 
 /**
- * @param {string} naam
+ * @param {string} name
  * @returns {number | undefined} the version of a migration name, undefined when the name does not have the fixed form
  */
-function versie(naam) {
-  const gevonden = NAAM.exec(naam)?.[1];
-  return gevonden === undefined ? undefined : Number(gevonden);
+function version(name) {
+  const found = NAME.exec(name)?.[1];
+  return found === undefined ? undefined : Number(found);
 }
 
 /**
- * A third argument (the template ref, as with `migratieFouten`) may be passed and is ignored.
+ * A third argument (the template ref, as with `migrationErrors`) may be passed and is ignored.
  * @param {string} [root]
  * @param {string} [base]
- * @returns {Hernoeming[]} every added migration, in version order; empty when none of them is older than an existing one
+ * @returns {Rename[]} every added migration, in version order; empty when none of them is older than an existing one
  */
-export function volgordeHernoemingen(root = '.', base = BASE) {
-  const punt = vergelijkingspunt(root, base);
-  if (punt === undefined) throw new Error(baseOnleesbaar(base));
-  if (punt.bestaand === undefined) return [];
+export function orderRenames(root = '.', base = BASE) {
+  const point = comparisonPoint(root, base);
+  if (point === undefined) throw new Error(baseUnreadable(base));
+  if (point.existing === undefined) return [];
   // Only files directly in db/migrations with the fixed name form: dbmate reads no subdirectories.
-  const namen = (/** @type {readonly string[]} */ paden) =>
-    paden
-      .filter((pad) => path.posix.dirname(pad) === DIR)
-      .map((pad) => path.posix.basename(pad))
-      .filter((naam) => NAAM.test(naam))
+  const names = (/** @type {readonly string[]} */ paths) =>
+    paths
+      .filter((filePath) => path.posix.dirname(filePath) === DIR)
+      .map((filePath) => path.posix.basename(filePath))
+      .filter((name) => NAME.test(name))
       .toSorted();
-  const selectie = ouderToegevoegd(root, punt.bestaand);
-  if (namen(selectie.ouder).length === 0) return [];
-  const ouder = namen(selectie.toegevoegd);
-  const versies = readdirSync(path.join(root, DIR))
-    .map(versie)
-    .filter((getal) => getal !== undefined);
-  const hoogste = Math.max(...versies);
-  if (hoogste + ouder.length > HOOGSTE) throw new Error(`no version free after ${String(hoogste)} in ${DIR}`);
-  return ouder.map((van, i) => ({ van, naar: `${String(hoogste + i + 1).padStart(14, '0')}${van.slice(14)}` }));
+  const selection = addedOlder(root, point.existing);
+  if (names(selection.older).length === 0) return [];
+  const parent = names(selection.added);
+  const versions = readdirSync(path.join(root, DIR))
+    .map(version)
+    .filter((number) => number !== undefined);
+  const highest = Math.max(...versions);
+  if (highest + parent.length > HIGHEST) throw new Error(`no version free after ${String(highest)} in ${DIR}`);
+  return parent.map((from, i) => ({
+    from,
+    to: `${String(highest + i + 1).padStart(14, '0')}${from.slice(14)}`,
+  }));
 }
 
 function main() {
   try {
-    for (const { van, naar } of volgordeHernoemingen()) process.stdout.write(`${van} ${naar}\n`);
+    for (const { from, to } of orderRenames()) process.stdout.write(`${from} ${to}\n`);
   } catch (error) {
     console.error(`✗ migratie-volgorde: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

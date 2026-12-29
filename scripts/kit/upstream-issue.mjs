@@ -1,7 +1,7 @@
 // The issue of the weekly upstream check (spec skill-upstream, "Issue text"): text of other repositories made harmless,
 // the body within its limit, the digest and the one issue. Used by `upstream.mjs`; only `node:` and relative imports.
 import { createHash } from 'node:crypto';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 export const TITLE = 'Upstream: a source skill changed';
 export const BODY_LIMIT = 60_000;
@@ -172,12 +172,12 @@ async function ownIssues(github) {
     all.push(...part);
     if (part.length < PER_PAGE)
       return all
-        .filter((issue) => veld(issue, 'pull_request') === undefined && veld(issue, 'title') === TITLE)
-        .filter((issue) => veld(veld(issue, 'user'), 'login') === BOT)
+        .filter((issue) => fieldOf(issue, 'pull_request') === undefined && fieldOf(issue, 'title') === TITLE)
+        .filter((issue) => fieldOf(fieldOf(issue, 'user'), 'login') === BOT)
         .map((issue) => ({
-          number: Number(veld(issue, 'number')),
-          open: veld(issue, 'state') === 'open',
-          digest: digestIn(String(veld(issue, 'body') ?? '')),
+          number: Number(fieldOf(issue, 'number')),
+          open: fieldOf(issue, 'state') === 'open',
+          digest: digestIn(String(fieldOf(issue, 'body') ?? '')),
         }))
         .toSorted((a, b) => a.number - b.number);
   }
@@ -189,7 +189,7 @@ async function createIssue(found, github) {
   const path = `repos/${github.repo}/issues`;
   const body = { title: TITLE, body: issueBody(found), labels: [LABEL] };
   const created = await api(path, github, { method: 'POST', body });
-  const number = veld(created, 'number');
+  const number = fieldOf(created, 'number');
   if (typeof number !== 'number') throw new UpstreamError(`GitHub-API: ${path}: number is missing`);
   return `Issue #${String(number)} created.`;
 }

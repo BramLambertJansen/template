@@ -5,29 +5,29 @@
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { jobLines } from './ci-cause.mjs';
-import { jobLog, logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
-import { veld } from './veld.mjs';
+import { jobLog, logLines, parsePullRequest, WITHOUT_BIN } from './github-evidence.mjs';
+import { fieldOf } from './veld.mjs';
 
-const VOOR = 15;
+const BEFORE = 15;
 const MAX = 120;
-const STAART = 30;
-const ROOD = new Set(['failure', 'timed_out']);
+const TAIL = 30;
+const RED = new Set(['failure', 'timed_out']);
 // Spec ci-bewijs point 3: a line that names a failing test (vitest FAIL/×, Playwright ✘ or `1) [chromium] › `, TAP).
-const MARKERING = /^\s*(?:FAIL\s|×\s|✘\s|not ok \d|\d+\) \[[^\]]+\] › )/;
+const MARKING = /^\s*(?:FAIL\s|×\s|✘\s|not ok \d|\d+\) \[[^\]]+\] › )/;
 // ANSI colour codes (`/\x1b\[[0-9;]*m/g`), stripped only for matching; the escape as a character, not as a control regex.
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
-const MAX_MARKERINGEN = 20;
+const MAX_MARKINGS = 20;
 
 /** @typedef {{ id: number, name: string, conclusion: string }} Job */
 /** @typedef {{ id: number, name: string }} Run */
-/** @typedef {{ run: string, job: string, conclusion: string, regels: string[] }} RodeJob */
-/** @typedef {{ json: (endpoint: string) => unknown, tekst: (endpoint: string) => string }} Api */
+/** @typedef {{ run: string, job: string, conclusion: string, lines: string[] }} RedJob */
+/** @typedef {{ json: (endpoint: string) => unknown, text: (endpoint: string) => string }} Api */
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
-export function argumenten(args) {
-  const [nummer] = args;
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? '')) throw new Error('Usage: pnpm pr:log <nummer>');
-  return Number(nummer);
+export function parseLogArgs(args) {
+  const [number] = args;
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error('Usage: pnpm pr:log <nummer>');
+  return Number(number);
 }
 
 /** The arguments for `gh`: only `api` and the endpoint, never a writing option. @param {string} endpoint */
@@ -35,13 +35,13 @@ export function ghArgs(endpoint) {
   return ['api', endpoint];
 }
 
-/** The red jobs (failure, timed_out) from a jobs response. @param {unknown} antwoord @returns {Job[]} */
-export function rodeJobs(antwoord) {
-  const jobs = veld(antwoord, 'jobs');
+/** The red jobs (failure, timed_out) from a jobs response. @param {unknown} answer @returns {Job[]} */
+export function redJobs(answer) {
+  const jobs = fieldOf(answer, 'jobs');
   if (!Array.isArray(jobs)) throw new Error('GitHub jobs cannot be read');
   return jobs.flatMap((job) => {
-    const [id, name, conclusion] = [veld(job, 'id'), veld(job, 'name'), veld(job, 'conclusion')];
-    return typeof id === 'number' && typeof name === 'string' && typeof conclusion === 'string' && ROOD.has(conclusion)
+    const [id, name, conclusion] = [fieldOf(job, 'id'), fieldOf(job, 'name'), fieldOf(job, 'conclusion')];
+    return typeof id === 'number' && typeof name === 'string' && typeof conclusion === 'string' && RED.has(conclusion)
       ? [{ id, name, conclusion }]
       : [];
   });
@@ -49,45 +49,45 @@ export function rodeJobs(antwoord) {
 
 /**
  * The runs to look into (red, or still running: such a run can already have a red job) and the count still running.
- * @param {unknown} antwoord @returns {{ runs: Run[], bezig: number }}
+ * @param {unknown} answer @returns {{ runs: Run[], running: number }}
  */
-export function rodeRuns(antwoord) {
-  const lijst = veld(antwoord, 'workflow_runs');
-  if (!Array.isArray(lijst)) throw new Error('GitHub runs cannot be read');
-  const bezig = lijst.filter((run) => veld(run, 'status') !== 'completed');
-  const runs = lijst.flatMap((run) => {
-    const [id, name] = [veld(run, 'id'), veld(run, 'name')];
-    const kijken = ROOD.has(String(veld(run, 'conclusion'))) || veld(run, 'status') !== 'completed';
-    return kijken && typeof id === 'number' && typeof name === 'string' ? [{ id, name }] : [];
+export function redRuns(answer) {
+  const list = fieldOf(answer, 'workflow_runs');
+  if (!Array.isArray(list)) throw new Error('GitHub runs cannot be read');
+  const running = list.filter((run) => fieldOf(run, 'status') !== 'completed');
+  const runs = list.flatMap((run) => {
+    const [id, name] = [fieldOf(run, 'id'), fieldOf(run, 'name')];
+    const look = RED.has(String(fieldOf(run, 'conclusion'))) || fieldOf(run, 'status') !== 'completed';
+    return look && typeof id === 'number' && typeof name === 'string' ? [{ id, name }] : [];
   });
-  return { runs, bezig: bezig.length };
+  return { runs, running: running.length };
 }
 
-/** Windows around each error, joined when they overlap or touch. @param {number[]} fouten @returns {[number, number][]} */
-function vensters(fouten) {
+/** Windows around each error, joined when they overlap or touch. @param {number[]} errors @returns {[number, number][]} */
+function windows(errors) {
   /** @type {[number, number][]} */
-  const uit = [];
-  for (const fout of fouten) {
-    const laatste = uit.at(-1);
-    const begin = Math.max(0, fout - VOOR);
-    if (laatste !== undefined && begin <= laatste[1] + 1) laatste[1] = fout;
-    else uit.push([begin, fout]);
+  const out = [];
+  for (const error of errors) {
+    const last = out.at(-1);
+    const begin = Math.max(0, error - BEFORE);
+    if (last !== undefined && begin <= last[1] + 1) last[1] = error;
+    else out.push([begin, error]);
   }
-  return uit;
+  return out;
 }
 
 /**
  * The error markers (vitest, Playwright, TAP) outside the shown ranges, in log order, at most 20 (spec ci-bewijs
  * point 3). ANSI codes are ignored for matching only; the line itself keeps them.
- * @param {readonly string[]} regels @param {readonly [number, number][]} bereiken
+ * @param {readonly string[]} lines @param {readonly [number, number][]} ranges
  */
-function markeringen(regels, bereiken) {
-  return regels
-    .filter((regel, index) => {
-      if (bereiken.some(([begin, eind]) => index >= begin && index <= eind)) return false;
-      return MARKERING.test(regel.replace(ANSI, ''));
+function markings(lines, ranges) {
+  return lines
+    .filter((line, index) => {
+      if (ranges.some(([begin, end]) => index >= begin && index <= end)) return false;
+      return MARKING.test(line.replace(ANSI, ''));
     })
-    .slice(0, MAX_MARKERINGEN);
+    .slice(0, MAX_MARKINGS);
 }
 
 /**
@@ -96,71 +96,71 @@ function markeringen(regels, bereiken) {
  * (spec ci-bewijs/AC-5, AC-6). The whole is at most 120 lines plus a count line.
  * @param {string} log @returns {string[]}
  */
-export function foutUittreksel(log) {
-  const regels = logLines(log);
-  const fouten = regels.flatMap((regel, index) => (regel.includes('##[error]') ? [index] : []));
+export function errorExcerpt(log) {
+  const lines = logLines(log);
+  const errors = lines.flatMap((line, index) => (line.includes('##[error]') ? [index] : []));
   /** @type {[number, number][]} */
-  const bereiken = fouten.length === 0 ? [[Math.max(0, regels.length - STAART), regels.length - 1]] : vensters(fouten);
-  const uittreksel = bereiken.flatMap(([begin, eind], index) => [
+  const ranges = errors.length === 0 ? [[Math.max(0, lines.length - TAIL), lines.length - 1]] : windows(errors);
+  const excerpt = ranges.flatMap(([begin, end], index) => [
     ...(index === 0 ? [] : ['…']),
-    ...regels.slice(begin, eind + 1),
+    ...lines.slice(begin, end + 1),
   ]);
-  const voor = markeringen(regels, bereiken);
-  const volledig = voor.length === 0 ? uittreksel : [...voor, '…', ...uittreksel];
-  return volledig.length <= MAX
-    ? volledig
-    : [...volledig.slice(0, MAX), `… (${String(volledig.length - MAX)} lines left out)`];
+  const before = markings(lines, ranges);
+  const complete = before.length === 0 ? excerpt : [...before, '…', ...excerpt];
+  return complete.length <= MAX
+    ? complete
+    : [...complete.slice(0, MAX), `… (${String(complete.length - MAX)} lines left out)`];
 }
 
-/** The output. @param {{ nummer: number, sha: string, jobs: RodeJob[], bezig: number }} uitslag */
-export function verslag({ nummer, sha, jobs, bezig }) {
-  const regels = [`PR #${String(nummer)} · ${sha}`];
-  if (jobs.length === 0) regels.push(`No red jobs on ${sha}.`);
-  for (const job of jobs) regels.push('', `## ${job.run} / ${job.job} (${job.conclusion})`, ...job.regels);
-  if (bezig > 0) regels.push(`Still running: ${String(bezig)} run(s)`);
-  return regels.join('\n');
+/** The output. @param {{ number: number, sha: string, jobs: RedJob[], running: number }} result */
+export function report({ number, sha, jobs, running }) {
+  const lines = [`PR #${String(number)} · ${sha}`];
+  if (jobs.length === 0) lines.push(`No red jobs on ${sha}.`);
+  for (const job of jobs) lines.push('', `## ${job.run} / ${job.job} (${job.conclusion})`, ...job.lines);
+  if (running > 0) lines.push(`Still running: ${String(running)} run(s)`);
+  return lines.join('\n');
 }
 
 /**
  * Reads the PR, its runs, the red jobs and their log via `api`, and returns the report.
- * @param {Api} api @param {{ repository: string, nummer: number }} doel
+ * @param {Api} api @param {{ repository: string, number: number }} target
  */
-export function leesPr(api, { repository, nummer }) {
-  const basis = `repos/${repository}`;
-  const sha = parsePullRequest(api.json(`${basis}/pulls/${String(nummer)}`)).headSha;
-  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`GitHub cannot be read: ${basis}/pulls/${String(nummer)}`);
-  const runsEndpoint = `${basis}/actions/runs?head_sha=${sha}&per_page=100`;
-  const { runs, bezig } = metEndpoint(runsEndpoint, () => rodeRuns(api.json(runsEndpoint)));
-  /** @type {RodeJob[]} */
+export function readPr(api, { repository, number }) {
+  const base = `repos/${repository}`;
+  const sha = parsePullRequest(api.json(`${base}/pulls/${String(number)}`)).headSha;
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`GitHub cannot be read: ${base}/pulls/${String(number)}`);
+  const runsEndpoint = `${base}/actions/runs?head_sha=${sha}&per_page=100`;
+  const { runs, running } = withEndpoint(runsEndpoint, () => redRuns(api.json(runsEndpoint)));
+  /** @type {RedJob[]} */
   const jobs = runs.flatMap((run) =>
-    jobsVan(api, `${basis}/actions/runs/${String(run.id)}/jobs?per_page=100`).map((job) => ({
+    jobsOf(api, `${base}/actions/runs/${String(run.id)}/jobs?per_page=100`).map((job) => ({
       run: run.name,
       job: job.name,
       conclusion: job.conclusion,
-      regels: jobLines(api.tekst(`${basis}/actions/jobs/${String(job.id)}/logs`), foutUittreksel),
+      lines: jobLines(api.text(`${base}/actions/jobs/${String(job.id)}/logs`), errorExcerpt),
     })),
   );
-  return verslag({ nummer, sha, jobs, bezig });
+  return report({ number, sha, jobs, running });
 }
 
 /**
  * A response with a wrong shape gives the same notice as an unreadable response, with the endpoint (spec point 9).
- * @template T @param {string} endpoint @param {() => T} lees @returns {T}
+ * @template T @param {string} endpoint @param {() => T} read @returns {T}
  */
-function metEndpoint(endpoint, lees) {
+function withEndpoint(endpoint, read) {
   try {
-    return lees();
-  } catch (fout) {
-    const tekst = fout instanceof Error ? fout.message : String(fout);
-    throw new Error(tekst.startsWith('GitHub cannot be read') ? tekst : `GitHub cannot be read: ${endpoint}`, {
-      cause: fout,
+    return read();
+  } catch (error) {
+    const text = error instanceof Error ? error.message : String(error);
+    throw new Error(text.startsWith('GitHub cannot be read') ? text : `GitHub cannot be read: ${endpoint}`, {
+      cause: error,
     });
   }
 }
 
 /** @param {Api} api @param {string} endpoint */
-function jobsVan(api, endpoint) {
-  return metEndpoint(endpoint, () => rodeJobs(api.json(endpoint)));
+function jobsOf(api, endpoint) {
+  return withEndpoint(endpoint, () => redJobs(api.json(endpoint)));
 }
 
 /**
@@ -168,13 +168,13 @@ function jobsVan(api, endpoint) {
  * `GitHub is niet leesbaar: <endpoint>`.
  * @param {(endpoint: string) => string} exec @returns {Api}
  */
-export function maakApi(exec) {
-  const tekst = (/** @type {string} */ endpoint) => metEndpoint(endpoint, () => exec(endpoint));
+export function makeApi(exec) {
+  const text = (/** @type {string} */ endpoint) => withEndpoint(endpoint, () => exec(endpoint));
   return {
-    tekst,
+    text,
     json: (endpoint) => {
-      const ruw = tekst(endpoint);
-      return metEndpoint(endpoint, () => JSON.parse(ruw));
+      const raw = text(endpoint);
+      return withEndpoint(endpoint, () => JSON.parse(raw));
     },
   };
 }
@@ -189,18 +189,18 @@ function ghExec(endpoint) {
   return execFileSync('gh', ghArgs(endpoint), {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
-    env: ZONDER_BIN,
+    env: WITHOUT_BIN,
     maxBuffer: 64 * 1024 * 1024,
   });
 }
 
 function main() {
   const root = process.cwd();
-  const nummer = argumenten(process.argv.slice(2));
+  const number = parseLogArgs(process.argv.slice(2));
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
   if (authority === null) throw new Error('No readable trusted base');
-  console.log(leesPr(maakApi(ghExec), { repository: authority.repository, nummer }));
+  console.log(readPr(makeApi(ghExec), { repository: authority.repository, number }));
 }
 
 if (import.meta.main)

@@ -73,7 +73,7 @@ function dockerScripts(scripts: Record<string, string>, shellDir: string): strin
 // The cloud route (spec cloud-pr-route, ADR 0061 point 5): three exceptions that are not a pnpm script. Exactly these
 // three; every other pattern without a pnpm script stays a finding. Changed by that spec (R-TEST-02).
 // CHANGED (spec retro, AC-13 and OV-4, R-TEST-02): exactly the two read-only `node` commands of the retro are added.
-const GEEN_SCRIPT = new Set([
+const NO_SCRIPT = new Set([
   'git commit *',
   'git push origin HEAD',
   'gh api *',
@@ -83,7 +83,7 @@ const GEEN_SCRIPT = new Set([
 
 function problems(config: Config, shellDir: string): string[] {
   const missing = config.excluded.flatMap((pattern) => {
-    if (GEEN_SCRIPT.has(pattern)) return [];
+    if (NO_SCRIPT.has(pattern)) return [];
     const name = /^pnpm ([\w:-]+) \*$/.exec(pattern)?.[1];
     return name !== undefined && name in config.scripts
       ? []

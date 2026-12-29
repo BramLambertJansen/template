@@ -13,7 +13,7 @@ const DATABASE =
 // partner.
 // web/account/testing.tsx: the account module registered for a component test.
 const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\.ts|web/(ui|account)/testing\\.tsx)$';
-const TESTING_VAN = `\\.test\\.tsx?$|${TESTING}`;
+const TESTING_OF = `\\.test\\.tsx?$|${TESTING}`;
 
 /** @satisfies {import('dependency-cruiser').IConfiguration} */
 const config = {
@@ -98,7 +98,7 @@ const config = {
       comment:
         'src/core/api/auth/testing.ts (cheap password hash, spec test-password-hashing), src/core/api/db/testing.ts (own pools, injected transactions), src/core/api/outbound/testing.ts (fake partner, R-EXC-07), src/core/api/integrations/testing.ts (contract test factory with vitest and test reading, spec koppelingsvorm) and src/core/web/ui/testing.tsx (contract test of a shell with vitest and Testing Library, spec schillen) only from test files or from each other. This rule keeps vitest and the test reading out of production code; deploy/ is outside the cruise.',
       severity: 'error',
-      from: { path: '^src/', pathNot: TESTING_VAN },
+      from: { path: '^src/', pathNot: TESTING_OF },
       to: { path: TESTING },
     },
     {

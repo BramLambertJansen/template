@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import type { CacheKeyIdGenerator } from 'vitest/node';
 import { afterEach, describe, expect, test } from 'vitest';
-import { catalogusIndex } from '../../scripts/kit/catalogus-index.ts';
+import { catalogueIndex } from '../../scripts/kit/catalogus-index.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec push-gate-by-path, rule 5: Vitest's module cache may not keep a stale component list.
@@ -26,9 +26,9 @@ function generators(plugin: Plugin): CacheKeyIdGenerator[] {
   return registered;
 }
 
-describe('catalogusIndex and the module cache', () => {
+describe('catalogueIndex and the module cache', () => {
   test('push-gate-by-path/AC-16: the generator excludes the component list from the cache, and only that', () => {
-    const registered = generators(catalogusIndex(REPO));
+    const registered = generators(catalogueIndex(REPO));
     expect(registered).toHaveLength(1);
     const keyOf = (file: string) =>
       registered[0]?.(
@@ -52,8 +52,8 @@ function project(): string {
   const files: Record<string, string> = {
     'package.json': '{ "private": true, "type": "module" }\n',
     'vitest.config.ts': [
-      `import { catalogusIndex } from ${plugin};`,
-      "export default { cacheDir: '.cache/vite', plugins: [catalogusIndex(import.meta.dirname)],",
+      `import { catalogueIndex } from ${plugin};`,
+      "export default { cacheDir: '.cache/vite', plugins: [catalogueIndex(import.meta.dirname)],",
       "  test: { include: ['test/list.test.ts'] } };",
     ].join('\n'),
     [METADATA]: 'export const components: { name: string }[] = [];\n',
@@ -84,7 +84,7 @@ function namesSeen(dir: string): unknown {
   return JSON.parse(readFileSync(path.join(dir, 'names.json'), 'utf8'));
 }
 
-describe('catalogusIndex in a real Vitest run', () => {
+describe('catalogueIndex in a real Vitest run', () => {
   test('push-gate-by-path/AC-17: a component added after the cache was filled is seen by the next run', () => {
     const dir = project();
     expect(namesSeen(dir)).toStrictEqual(['Alpha']);

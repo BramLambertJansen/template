@@ -27,15 +27,15 @@ const kitVersionLine = (file: string, renameTo: string) =>
 
 /** The result of the rules for these migrations, the lines of each file sorted. */
 function judge(side: Side, files: Record<string, string>, onDisk: readonly string[] = []) {
-  const migrations = Object.entries(files).map(([naam, sql]) => ({ naam, sql }));
-  const versions = [...onDisk, ...migrations.map(({ naam }) => naam.slice(0, 14))];
-  return reservedLines(side, migrations, { onMain: false, versions }).map(({ naam, lines }) => ({
-    naam,
+  const migrations = Object.entries(files).map(([fileName, sql]) => ({ fileName, sql }));
+  const versions = [...onDisk, ...migrations.map(({ fileName }) => fileName.slice(0, 14))];
+  return reservedLines(side, migrations, { onMain: false, versions }).map(({ fileName, lines }) => ({
+    fileName,
     lines: lines.toSorted(),
   }));
 }
 
-const ofFile = (naam: string, ...lines: string[]) => ({ naam, lines: lines.toSorted() });
+const ofFile = (fileName: string, ...lines: string[]) => ({ fileName, lines: lines.toSorted() });
 /** One app migration with these lines of SQL; the first is line 4. */
 const app = (...body: string[]) => judge('app', { [APP_FILE]: up(...body) });
 const kit = (...body: string[]) => judge('kit', { [KIT_FILE]: up(...body) });
@@ -411,7 +411,7 @@ describe('kit-names/AC-29: the version the line advises', () => {
     // Given in the other order, so the order of the list says nothing.
     const result = judge('kit', { [late]: sql, [early]: sql }, one.onDisk);
 
-    expect(result.toSorted((a, b) => a.naam.localeCompare(b.naam))).toStrictEqual([
+    expect(result.toSorted((a, b) => a.fileName.localeCompare(b.fileName))).toStrictEqual([
       ofFile(early, kitVersionLine(early, file(one.first, 'a'))),
       ofFile(late, kitVersionLine(late, file(one.second, 'b'))),
     ]);

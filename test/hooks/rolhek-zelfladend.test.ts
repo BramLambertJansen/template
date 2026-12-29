@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { zelfladendPatroon } from '../../rails/hooks/lib/zelfladend.mjs';
+import { selfLoadingPattern } from '../../rails/hooks/lib/zelfladend.mjs';
 
 // Spec rolhek-vooraf AC-3 (ADR 0071 point 2): what git, Claude Code or pnpm loads by itself, the role gate checks
 // beforehand on every word of the command. `.git/**` is deny for every role; the other self-loading paths deny for a
@@ -30,7 +30,7 @@ function verdict(command: string, agent?: string): Verdict {
   return d.context.length > 0 ? 'context' : 'allow';
 }
 
-function redenen(command: string, agent?: string): string {
+function reasons(command: string, agent?: string): string {
   const d = decide(
     { tool_name: 'Bash', tool_input: { command }, ...(agent === undefined ? {} : { agent_type: agent }) },
     ctx,
@@ -40,7 +40,7 @@ function redenen(command: string, agent?: string): string {
 
 describe('rolhek-vooraf/AC-3: the fixed list in .claude/gates.json', () => {
   test('the list from the spec, with .cache as the exception', () => {
-    expect(config.zelfladend).toStrictEqual([
+    expect(config.selfLoading).toStrictEqual([
       '.git/**',
       '.claude/hooks/**',
       '!.claude/hooks/.cache/**',
@@ -61,8 +61,8 @@ describe('rolhek-vooraf/AC-3: the fixed list in .claude/gates.json', () => {
     ['.gi[t]/hooks/x', '.git/**'],
     ['.g?t/config', '.git/**'],
     ['*.yml', 'lefthook.yml'],
-  ])('%s points to %s', (rel, patroon) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(patroon);
+  ])('%s points to %s', (rel, pattern) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(pattern);
   });
 
   test.each([
@@ -73,7 +73,7 @@ describe('rolhek-vooraf/AC-3: the fixed list in .claude/gates.json', () => {
     '*.json',
     '?git/config',
   ])('%s points to nothing', (rel) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBeNull();
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBeNull();
   });
 });
 
@@ -173,7 +173,7 @@ describe('rolhek-vooraf/AC-3: evidence for the developer', () => {
   test.each(['git --work-tree=/tmp/w checkout main -- src/x.ts', 'git --git-dir=.git --work-tree=. restore src/x.ts'])(
     '%s is refused for the worktree that is written',
     (command) => {
-      expect(redenen(command, 'developer')).toContain('the role gate does not see which worktree is written');
+      expect(reasons(command, 'developer')).toContain('the role gate does not see which worktree is written');
     },
   );
 
@@ -214,7 +214,7 @@ describe('rolhek-vooraf/AC-3: evidence for the developer', () => {
     'git mv src/a.ts src/b.ts',
     'cp -t src /tmp/a.ts',
   ])('%s does not touch the self-loading rule', (command) => {
-    expect(redenen(command, 'developer')).not.toContain('self-loading');
+    expect(reasons(command, 'developer')).not.toContain('self-loading');
   });
 });
 
@@ -243,7 +243,7 @@ describe('rolhek-vooraf/AC-3: the main session', () => {
     'git stash pop',
     'git checkout feat/y',
   ])('%s passes', (command) => {
-    expect(redenen(command)).not.toContain('self-loading');
+    expect(reasons(command)).not.toContain('self-loading');
   });
 });
 
@@ -256,19 +256,19 @@ describe('rolhek-vooraf/AC-2 (c): character class with ] as the first character'
     ['.git/confi[]g]', '.git/**'],
     ['lefthook.ym[^x]', 'lefthook.yml'],
     ['lefthook.ym[!x]', 'lefthook.yml'],
-  ])('%s points to %s', (rel, patroon) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(patroon);
+  ])('%s points to %s', (rel, pattern) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(pattern);
   });
 
   test('[]x(] is not a valid class: no throw, no match', () => {
-    expect(() => zelfladendPatroon('[]x(]', config.zelfladend ?? [])).not.toThrow();
-    expect(zelfladendPatroon('[]x(]', config.zelfladend ?? [])).toBeNull();
+    expect(() => selfLoadingPattern('[]x(]', config.selfLoading ?? [])).not.toThrow();
+    expect(selfLoadingPattern('[]x(]', config.selfLoading ?? [])).toBeNull();
   });
 
   test('echo x > lefthook.ym[]l] is deny for the developer, like echo x > lefthook.yml', () => {
     expect(verdict('echo x > lefthook.yml', 'developer')).toBe('deny');
     expect(verdict('echo x > lefthook.ym[]l]', 'developer')).toBe('deny');
-    expect(redenen('echo x > lefthook.ym[]l]', 'developer')).toContain('self-loading');
+    expect(reasons('echo x > lefthook.ym[]l]', 'developer')).toContain('self-loading');
   });
 });
 
@@ -283,8 +283,8 @@ describe('rolhek-vooraf/AC-3: POSIX classes in a glob', () => {
     ['lefthook.ym[[.l.]]', 'lefthook.yml'],
     ['.gi[[:alpha:]]/config', '.git/**'],
     ['.git/confi[[:alpha:]]', '.git/**'],
-  ])('%s points to %s', (rel, patroon) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(patroon);
+  ])('%s points to %s', (rel, pattern) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(pattern);
   });
 
   // Owner decision 7 November 2026: a class with a named part fails closed (bash 5.2 and 5.3 read it differently). So a
@@ -292,7 +292,7 @@ describe('rolhek-vooraf/AC-3: POSIX classes in a glob', () => {
   test.each(['lefthook.ym[[:digit:]]', 'lefthook.ym[[:upper:]]', 'lefthook.ym[![:alpha:]]', 'lefthook.ym[[=x=]]'])(
     '%s: stricter than bash, the class fails closed and points to lefthook.yml',
     (rel) => {
-      expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe('lefthook.yml');
+      expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe('lefthook.yml');
     },
   );
 
@@ -300,19 +300,19 @@ describe('rolhek-vooraf/AC-3: POSIX classes in a glob', () => {
   test.each(['lefthook.yz[[:digit:]]', 'lefthook.ym[[:digit:]]x', 'lefthook.y[[:upper:]]', 'lefthook.ym[![:alpha:]]x'])(
     '%s does not match a self-loading path even after failing closed',
     (rel) => {
-      expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBeNull();
+      expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBeNull();
     },
   );
 
   test('[ without a closing ] is literal: lefthook.ym[!] does not touch lefthook.yml', () => {
-    expect(zelfladendPatroon('lefthook.ym[!]', config.zelfladend ?? [])).toBeNull();
-    expect(zelfladendPatroon('lefthook.ym[^]', config.zelfladend ?? [])).toBeNull();
+    expect(selfLoadingPattern('lefthook.ym[!]', config.selfLoading ?? [])).toBeNull();
+    expect(selfLoadingPattern('lefthook.ym[^]', config.selfLoading ?? [])).toBeNull();
   });
 
   test('echo x > lefthook.ym[[:lower:]] is deny for the developer, like echo x > lefthook.yml', () => {
     expect(verdict('echo x > lefthook.yml', 'developer')).toBe('deny');
     expect(verdict('echo x > lefthook.ym[[:lower:]]', 'developer')).toBe('deny');
-    expect(redenen('echo x > lefthook.ym[[:lower:]]', 'developer')).toContain('self-loading');
+    expect(reasons('echo x > lefthook.ym[[:lower:]]', 'developer')).toContain('self-loading');
     expect(verdict('echo x > lefthook.ym[[=l=]]', 'developer')).toBe('deny');
   });
 
@@ -324,11 +324,11 @@ describe('rolhek-vooraf/AC-3: POSIX classes in a glob', () => {
 
   // Was: does not hit the rule. Now stricter than bash (owner decision 7 November 2026: a named class fails closed).
   test('a POSIX class that does not match in bash fails closed: stricter than bash, self-loading for the developer', () => {
-    expect(redenen('echo x > lefthook.ym[[:digit:]]', 'developer')).toContain('self-loading');
+    expect(reasons('echo x > lefthook.ym[[:digit:]]', 'developer')).toContain('self-loading');
   });
 
   test('a POSIX class that no one-character reading matches does not touch the rule', () => {
-    expect(redenen('echo x > lefthook.ym[[:digit:]]x', 'developer')).not.toContain('self-loading');
+    expect(reasons('echo x > lefthook.ym[[:digit:]]x', 'developer')).not.toContain('self-loading');
   });
 });
 
@@ -337,28 +337,28 @@ describe('rolhek-vooraf/AC-3: POSIX classes in a glob', () => {
 // bash (bash does not match `lefthook.ym[a-[:digit:]l]` on `lefthook.yml`); stricter is allowed, never narrower.
 describe('rolhek-vooraf/AC-2 (c): a range followed by a POSIX class gives no internal error', () => {
   test.each(['foo[a-[:digit:]]', 'foo[a-[:alpha:]]', 'foo[!a-[:punct:]]'])(
-    '%s: no throw in zelfladendPatroon',
+    '%s: no throw in selfLoadingPattern',
     (rel) => {
-      expect(() => zelfladendPatroon(rel, config.zelfladend ?? [])).not.toThrow();
-      expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBeNull();
+      expect(() => selfLoadingPattern(rel, config.selfLoading ?? [])).not.toThrow();
+      expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBeNull();
     },
   );
 
   test.each(['foo[a-[:digit:]]', 'foo[a-[:alpha:]]', 'foo[!a-[:punct:]]'])(
     'echo x > %s: no internal error and no self-loading reason for main session and developer',
-    (pad) => {
+    (path) => {
       for (const agent of [undefined, 'developer']) {
-        const command = `echo x > ${pad}`;
-        expect(() => redenen(command, agent)).not.toThrow();
-        const tekst = redenen(command, agent);
-        expect({ agent, interneFout: /internal error/i.test(tekst) }).toEqual({ agent, interneFout: false });
-        expect({ agent, zelfladend: /self-loading/i.test(tekst) }).toEqual({ agent, zelfladend: false });
+        const command = `echo x > ${path}`;
+        expect(() => reasons(command, agent)).not.toThrow();
+        const text = reasons(command, agent);
+        expect({ agent, interneFout: /internal error/i.test(text) }).toEqual({ agent, interneFout: false });
+        expect({ agent, selfLoading: /self-loading/i.test(text) }).toEqual({ agent, selfLoading: false });
       }
     },
   );
 
   test('lefthook.ym[a-[:digit:]l] points to lefthook.yml (stricter than bash: class {a, -, 0-9, l})', () => {
-    expect(zelfladendPatroon('lefthook.ym[a-[:digit:]l]', config.zelfladend ?? [])).toBe('lefthook.yml');
+    expect(selfLoadingPattern('lefthook.ym[a-[:digit:]l]', config.selfLoading ?? [])).toBe('lefthook.yml');
   });
 });
 
@@ -370,8 +370,8 @@ describe('rolhek-vooraf/AC-3: [=-=] and [.-.] in a class', () => {
     ['.gi[t[.-.]a]/packed-refs', '.git/**'],
     ['lefthook.y[m[=-=]a]l', 'lefthook.yml'],
     ['lefthook.y[m[.-.]a]l', 'lefthook.yml'],
-  ])('%s points to %s', (rel, patroon) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(patroon);
+  ])('%s points to %s', (rel, pattern) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(pattern);
   });
 
   test('echo x > .gi[t[=-=]a]/packed-refs is deny for main session and developer', () => {
@@ -385,7 +385,7 @@ describe('rolhek-vooraf/AC-3: [=-=] and [.-.] in a class', () => {
 // Lesson #618/#622, rolhek-vooraf/AC-3: a negation counts case-sensitively (bash): `[!L]` does not exclude `l`.
 describe('rolhek-vooraf/AC-3: negation with an upper-case letter', () => {
   test('lefthook.ym[!L] points to lefthook.yml', () => {
-    expect(zelfladendPatroon('lefthook.ym[!L]', config.zelfladend ?? [])).toBe('lefthook.yml');
+    expect(selfLoadingPattern('lefthook.ym[!L]', config.selfLoading ?? [])).toBe('lefthook.yml');
   });
 
   test('echo x > lefthook.ym[!L] is deny for the developer and ask for the main session', () => {
@@ -413,15 +413,15 @@ describe('rolhek-vooraf/AC-3 (B2): collating symbol as range start or end', () =
     ['.gi[a-[.z.]]/config', '.git/**'],
     ['.gi[[.a.]-z]/config', '.git/**'],
     ['lefthook.y[a-[.z.]]l', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s', (rel, verwacht) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(verwacht);
+  ])('selfLoadingPattern(%s) is %s', (rel, expected) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
   test.each(['.gi[a-[.z.]]/config', '.gi[[.a.]-z]/config'])(
     'echo x > %s is deny for the main session and the developer',
-    (pad) => {
-      expect(verdict(`echo x > ${pad}`)).toBe('deny');
-      expect(verdict(`echo x > ${pad}`, 'developer')).toBe('deny');
+    (path) => {
+      expect(verdict(`echo x > ${path}`)).toBe('deny');
+      expect(verdict(`echo x > ${path}`, 'developer')).toBe('deny');
     },
   );
 });
@@ -464,8 +464,8 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
   test.each([
     ['.gi[[=t=]]x]/config', '.git/**'],
     ['lefthook.y[[=m=]]q]l', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s', (rel, verwacht) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(verwacht);
+  ])('selfLoadingPattern(%s) is %s', (rel, expected) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
   test('echo x > .gi[[=t=]]x]/config is deny for the main session and the developer', () => {
@@ -484,8 +484,8 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
   test.each([
     ['.g[[=i=][=z=][t]/config', '.git/**'],
     ['lefthook.y[[=m=][=z=][l]', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s (the skipped character is the [ of a following part)', (rel, verwacht) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(verwacht);
+  ])('selfLoadingPattern(%s) is %s (the skipped character is the [ of a following part)', (rel, expected) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
   test('echo x > .g[[=i=][=z=][t]/config is deny for the main session and the developer', () => {
@@ -501,29 +501,29 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
   // Was: points nowhere. Now stricter than bash (owner decision 7 November 2026: a named class fails closed): `ym` plus
   // one arbitrary character up to a later `]` is `lefthook.yml`.
   test.each(['lefthook.ym[[:digit:]]', 'lefthook.ym[[=x=]]', 'lefthook.ym[[=x=]]]'])(
-    'zelfladendPatroon(%s): stricter than bash, points to lefthook.yml',
+    'selfLoadingPattern(%s): stricter than bash, points to lefthook.yml',
     (rel) => {
-      expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe('lefthook.yml');
+      expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe('lefthook.yml');
     },
   );
 
   // Precision guard: where no one-character reading matches the name, a named part points nowhere.
   test.each(['lefthook.ym[[:digit:]]x', 'lefthook.ym[[=x=]]x', 'lefthook.yz[[=x=]]'])(
-    'zelfladendPatroon(%s) points to nothing',
+    'selfLoadingPattern(%s) points to nothing',
     (rel) => {
-      expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBeNull();
+      expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBeNull();
     },
   );
 
   // Review: after a named part more text before the closing `]`; every reading of the class counts.
   test('echo x > lefthook.ym[[=x=]]l] is ask for the main session and deny for the developer', () => {
-    expect(zelfladendPatroon('lefthook.ym[[=x=]]l]', config.zelfladend ?? [])).toBe('lefthook.yml');
+    expect(selfLoadingPattern('lefthook.ym[[=x=]]l]', config.selfLoading ?? [])).toBe('lefthook.yml');
     expect(verdict('echo x > lefthook.ym[[=x=]]l]')).toBe('ask');
     expect(verdict('echo x > lefthook.ym[[=x=]]l]', 'developer')).toBe('deny');
   });
 
   test('echo x > .gi[![=x=]]q]/config is deny for the main session and the developer', () => {
-    expect(zelfladendPatroon('.gi[![=x=]]q]/config', config.zelfladend ?? [])).toBe('.git/**');
+    expect(selfLoadingPattern('.gi[![=x=]]q]/config', config.selfLoading ?? [])).toBe('.git/**');
     expect(verdict('echo x > .gi[![=x=]]q]/config')).toBe('deny');
     expect(verdict('echo x > .gi[![=x=]]q]/config', 'developer')).toBe('deny');
   });
@@ -538,8 +538,8 @@ describe('rolhek-vooraf/AC-3: a malformed named part that swallows the closing ]
     ['.gi[t[:][x:]/config', '.git/**'],
     ['.gi[t[.][x.]/config', '.git/**'],
     ['lefthook.ym[l[=][x=]', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s', (rel, verwacht) => {
-    expect(zelfladendPatroon(rel, config.zelfladend ?? [])).toBe(verwacht);
+  ])('selfLoadingPattern(%s) is %s', (rel, expected) => {
+    expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
   test('echo x > .gi[t[=][x=]/config is deny for the main session and the developer', () => {

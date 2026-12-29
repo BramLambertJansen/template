@@ -22,7 +22,7 @@ function run(tool: string, input: Record<string, string>, agent: string) {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
       cloud: false,
     },
   );

@@ -27,12 +27,12 @@ import { GIT_ENV } from '../support/git-env.ts';
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const STUB_FILES = ['rolhek.mjs', 'werkstraat.mjs', 'meting.mjs', 'laden.mjs'];
 const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
-type Naam = (typeof NAMES)[number];
+type Name = (typeof NAMES)[number];
 const dirs: string[] = [];
 
 /** Default exit code of the script from main: the role gate uses 2, the other hooks 7. */
-function defaultExit(naam: Naam): string {
-  return naam === 'rolhek' ? '2' : '7';
+function defaultExit(name: Name): string {
+  return name === 'rolhek' ? '2' : '7';
 }
 
 function tmp(prefix: string): string {
@@ -76,9 +76,9 @@ function scriptSource(version: string): string {
   ].join('\n');
 }
 
-function hookFiles(version: string, names: readonly Naam[] = NAMES): Record<string, string> {
+function hookFiles(version: string, names: readonly Name[] = NAMES): Record<string, string> {
   const files: Record<string, string> = { 'rails/hooks/lib/helper.mjs': "export const helper = 'helper-ok';\n" };
-  for (const naam of names) files[`rails/hooks/${naam}.mjs`] = scriptSource(version);
+  for (const name of names) files[`rails/hooks/${name}.mjs`] = scriptSource(version);
   return files;
 }
 
@@ -148,25 +148,25 @@ interface RunOptions {
   env?: Record<string, string>;
 }
 
-function run(repo: Repo, naam: Naam, options: RunOptions = {}) {
-  const stub = path.join(repo.dir, '.claude/hooks', `${naam}.mjs`);
+function run(repo: Repo, name: Name, options: RunOptions = {}) {
+  const stub = path.join(repo.dir, '.claude/hooks', `${name}.mjs`);
   const result = spawnSync(process.execPath, [stub, ...(options.args ?? [])], {
     input: options.input ?? '',
     cwd: options.cwd ?? repo.dir,
     encoding: 'utf8',
-    env: { ...process.env, ...GIT_ENV, HOOK_EXIT: defaultExit(naam), ...options.env },
+    env: { ...process.env, ...GIT_ENV, HOOK_EXIT: defaultExit(name), ...options.env },
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
 /** `werkstraat session-start` records the anchor; only werkstraat and meting use the network, the role gate never. */
-function anker(repo: Repo) {
+function anchor(repo: Repo) {
   run(repo, 'werkstraat', { args: ['session-start'] });
 }
 
 function makeAnchored(files: Record<string, string>): Repo {
   const repo = makeRepo(files);
-  anker(repo);
+  anchor(repo);
   return repo;
 }
 
@@ -183,7 +183,7 @@ const treeMap = (repo: Repo, sha: string) =>
 const cacheMaps = (repo: Repo) =>
   existsSync(cacheDir(repo)) ? readdirSync(cacheDir(repo)).filter((entry) => /^[0-9a-f]{40}$/.test(entry)) : [];
 
-function wisCache(repo: Repo) {
+function wipeCache(repo: Repo) {
   for (const map of cacheMaps(repo)) rmSync(path.join(cacheDir(repo), map), { recursive: true, force: true });
 }
 
@@ -194,12 +194,12 @@ afterEach(() => {
 describe('point 1: the stub runs rails/hooks/<naam>.mjs from main, transparently', () => {
   test.each(NAMES)(
     '1: %s passes args, stdin, env and cwd on and leaves stdout, stderr and exit code unchanged',
-    (naam) => {
+    (name) => {
       const repo = makeAnchored(hookFiles('main-version'));
       const sub = path.join(repo.dir, 'sub');
       mkdirSync(sub);
 
-      const result = run(repo, naam, {
+      const result = run(repo, name, {
         args: ['--a', 'b c'],
         input: 'stdin-content',
         cwd: sub,
@@ -207,7 +207,7 @@ describe('point 1: the stub runs rails/hooks/<naam>.mjs from main, transparently
       });
 
       expect(result).toStrictEqual({
-        status: Number(defaultExit(naam)),
+        status: Number(defaultExit(name)),
         stdout: expected('main-version', {
           args: ['--a', 'b c'],
           stdin: 'stdin-content',
@@ -221,13 +221,13 @@ describe('point 1: the stub runs rails/hooks/<naam>.mjs from main, transparently
 
   test('1: the repo follows from the directory of the stub, not from the cwd', () => {
     const repo = makeAnchored(hookFiles('main-version'));
-    const elders = tmp('hvm-elsewhere-');
+    const elsewhere = tmp('hvm-elsewhere-');
 
-    const result = run(repo, 'rolhek', { cwd: elders, env: { HOOK_ENV: 'e' } });
+    const result = run(repo, 'rolhek', { cwd: elsewhere, env: { HOOK_ENV: 'e' } });
 
     expect([result.status, result.stdout]).toStrictEqual([
       2,
-      expected('main-version', { args: [], stdin: '', cwd: realpathSync(elders), env: 'e' }),
+      expected('main-version', { args: [], stdin: '', cwd: realpathSync(elsewhere), env: 'e' }),
     ]);
   });
 });
@@ -262,13 +262,13 @@ describe('point 1/E: exit codes of the script', () => {
 
   test.each(['werkstraat', 'meting'] as const)(
     'E: %s passes the exit code of the script on unchanged (7 and 0)',
-    (naam) => {
+    (name) => {
       const repo = makeAnchored(hookFiles('main-version'));
 
-      const zeven = run(repo, naam, { env: { HOOK_EXIT: '7' } });
-      const nul = run(repo, naam, { env: { HOOK_EXIT: '0' } });
+      const seven = run(repo, name, { env: { HOOK_EXIT: '7' } });
+      const nul = run(repo, name, { env: { HOOK_EXIT: '0' } });
 
-      expect([zeven.status, nul.status]).toStrictEqual([7, 0]);
+      expect([seven.status, nul.status]).toStrictEqual([7, 0]);
     },
   );
 
@@ -279,14 +279,14 @@ describe('point 1/E: exit codes of the script', () => {
       const repo = makeAnchored(hookFiles('main-version'));
       const args = [event];
 
-      const zeven = run(repo, 'werkstraat', { args, env: { HOOK_EXIT: '7' } });
+      const seven = run(repo, 'werkstraat', { args, env: { HOOK_EXIT: '7' } });
       const crash = run(repo, 'werkstraat', { args, env: { HOOK_CRASH: '1' } });
       const nul = run(repo, 'werkstraat', { args, env: { HOOK_EXIT: '0' } });
-      const twee = run(repo, 'werkstraat', { args, env: { HOOK_EXIT: '2' } });
+      const two = run(repo, 'werkstraat', { args, env: { HOOK_EXIT: '2' } });
 
-      expect([zeven.status, crash.status, nul.status, twee.status]).toStrictEqual([2, 2, 0, 2]);
-      expect(zeven.stdout).toContain('"marker":"main-version"');
-      expect(zeven.stderr).toContain('rails/hooks/werkstraat.mjs gave exit code 7; the hook fails closed');
+      expect([seven.status, crash.status, nul.status, two.status]).toStrictEqual([2, 2, 0, 2]);
+      expect(seven.stdout).toContain('"marker":"main-version"');
+      expect(seven.stderr).toContain('rails/hooks/werkstraat.mjs gave exit code 7; the hook fails closed');
       expect(crash.stderr).toContain('crash-from-main');
     },
   );
@@ -306,9 +306,9 @@ describe('point 1/E: exit codes of the script', () => {
   test('E: werkstraat session-start passes another exit code on unchanged (lets through on purpose)', () => {
     const repo = makeAnchored(hookFiles('main-version'));
 
-    const zeven = run(repo, 'werkstraat', { args: ['session-start'], env: { HOOK_EXIT: '7' } });
+    const seven = run(repo, 'werkstraat', { args: ['session-start'], env: { HOOK_EXIT: '7' } });
 
-    expect(zeven.status).toBe(7);
+    expect(seven.status).toBe(7);
   });
 });
 
@@ -338,7 +338,7 @@ describe('point A: anchor from the remote, not from the local origin/main', () =
     git(repo.dir, 'commit', '-q', '-m', 'local');
     git(repo.dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     git(repo.dir, 'checkout', '-q', 'main');
-    anker(repo);
+    anchor(repo);
 
     const result = run(repo, 'rolhek');
 
@@ -356,26 +356,26 @@ describe('point A: anchor from the remote, not from the local origin/main', () =
     const repo = makeAnchored(hookFiles('main-version'));
     advanceRemote(repo, hookFiles('main-version-2'));
 
-    const gewoon = run(repo, 'rolhek');
-    anker(repo);
-    const ververst = readAnchor(repo);
-    const daarna = run(repo, 'rolhek');
+    const plain = run(repo, 'rolhek');
+    anchor(repo);
+    const refreshed = readAnchor(repo);
+    const afterwards = run(repo, 'rolhek');
 
-    expect(gewoon.stdout).toContain('"marker":"main-version"');
-    expect(ververst).toBe(remoteSha(repo));
-    expect(daarna.stdout).toContain('"marker":"main-version-2"');
+    expect(plain.stdout).toContain('"marker":"main-version"');
+    expect(refreshed).toBe(remoteSha(repo));
+    expect(afterwards.stdout).toContain('"marker":"main-version-2"');
   });
 
   test('A: if the refresh fails and an anchor exists, the old anchor stays in force', () => {
     const repo = makeAnchored(hookFiles('main-version'));
-    const oud = readAnchor(repo);
+    const old = readAnchor(repo);
     advanceRemote(repo, hookFiles('main-version-2'));
     breakRemote(repo);
 
-    anker(repo);
+    anchor(repo);
     const result = run(repo, 'rolhek');
 
-    expect(readAnchor(repo)).toBe(oud);
+    expect(readAnchor(repo)).toBe(old);
     expect(result.stdout).toContain('"marker":"main-version"');
     expect(result.stdout).not.toContain('main-version-2');
   });
@@ -397,13 +397,13 @@ describe('point B: cache next to the stub, by tree oid of the anchor', () => {
     const map = treeMap(repo, remoteSha(repo));
 
     run(repo, 'rolhek');
-    const eerste = statSync(path.join(map, 'rolhek.mjs'));
-    const tweede = run(repo, 'rolhek');
-    const na = statSync(path.join(map, 'rolhek.mjs'));
+    const first = statSync(path.join(map, 'rolhek.mjs'));
+    const second = run(repo, 'rolhek');
+    const after = statSync(path.join(map, 'rolhek.mjs'));
 
-    expect(tweede.stdout).toContain('"marker":"main-version"');
+    expect(second.stdout).toContain('"marker":"main-version"');
     expect(cacheMaps(repo)).toStrictEqual([path.basename(map)]);
-    expect([na.ino, na.mtimeMs]).toStrictEqual([eerste.ino, eerste.mtimeMs]);
+    expect([after.ino, after.mtimeMs]).toStrictEqual([first.ino, first.mtimeMs]);
     expect(existsSync(path.join(repo.dir, '.git/rails-hooks'))).toBe(false);
   });
 
@@ -411,7 +411,7 @@ describe('point B: cache next to the stub, by tree oid of the anchor', () => {
     const repo = makeAnchored(hookFiles('main-version'));
     run(repo, 'rolhek');
     advanceRemote(repo, hookFiles('main-version-2'));
-    anker(repo);
+    anchor(repo);
 
     const result = run(repo, 'rolhek');
 
@@ -421,87 +421,87 @@ describe('point B: cache next to the stub, by tree oid of the anchor', () => {
 });
 
 describe('cleanup: werkstraat session-start removes old versions from the cache', () => {
-  const OUD = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+  const OLD = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 
   /** Repo with two unpacked versions; the first is no longer the current one. */
-  function metOudeVersie() {
+  function withOldVersion() {
     const repo = makeAnchored(hookFiles('main-version'));
-    const oud = treeMap(repo, remoteSha(repo));
+    const old = treeMap(repo, remoteSha(repo));
     advanceRemote(repo, hookFiles('main-version-2'));
-    anker(repo);
-    return { repo, oud, huidig: treeMap(repo, remoteSha(repo)) };
+    anchor(repo);
+    return { repo, old, current: treeMap(repo, remoteSha(repo)) };
   }
 
   test('an old version and a leftover temporary directory older than a day disappear; current and anchor stay', () => {
-    const { repo, oud, huidig } = metOudeVersie();
-    const tijdelijk = `${oud}.tmp-1-1`;
-    mkdirSync(tijdelijk);
-    utimesSync(oud, OUD, OUD);
-    utimesSync(tijdelijk, OUD, OUD);
+    const { repo, old, current } = withOldVersion();
+    const temporary = `${old}.tmp-1-1`;
+    mkdirSync(temporary);
+    utimesSync(old, OLD, OLD);
+    utimesSync(temporary, OLD, OLD);
 
     const start = run(repo, 'werkstraat', { args: ['session-start'] });
-    const daarna = run(repo, 'rolhek');
+    const afterwards = run(repo, 'rolhek');
 
     expect(start.status).toBe(7);
-    expect([existsSync(oud), existsSync(tijdelijk)]).toStrictEqual([false, false]);
-    expect(cacheMaps(repo)).toStrictEqual([path.basename(huidig)]);
+    expect([existsSync(old), existsSync(temporary)]).toStrictEqual([false, false]);
+    expect(cacheMaps(repo)).toStrictEqual([path.basename(current)]);
     expect(readAnchor(repo)).toBe(remoteSha(repo));
-    expect(daarna.stdout).toContain('"marker":"main-version-2"');
+    expect(afterwards.stdout).toContain('"marker":"main-version-2"');
   });
 
   test('an old version that changed less than a day ago stays', () => {
-    const { repo, oud } = metOudeVersie();
+    const { repo, old } = withOldVersion();
 
     run(repo, 'werkstraat', { args: ['session-start'] });
 
-    expect(existsSync(oud)).toBe(true);
+    expect(existsSync(old)).toBe(true);
   });
 
   test('the current version stays, even when its directory is older than a day', () => {
-    const { repo, huidig } = metOudeVersie();
+    const { repo, current } = withOldVersion();
 
     const start = run(repo, 'werkstraat', { args: ['session-start'], env: { HOOK_VEROUDER: '1' } });
 
-    expect(Date.now() - statSync(huidig).mtimeMs).toBeGreaterThan(24 * 60 * 60 * 1000);
-    expect([start.status, existsSync(huidig)]).toStrictEqual([7, true]);
+    expect(Date.now() - statSync(current).mtimeMs).toBeGreaterThan(24 * 60 * 60 * 1000);
+    expect([start.status, existsSync(current)]).toStrictEqual([7, true]);
   });
 
   test('a version another session used in the last day stays, however old the unpacking is', () => {
     const repo = makeAnchored(hookFiles('main-version'));
-    const oud = treeMap(repo, remoteSha(repo));
-    utimesSync(oud, OUD, OUD);
+    const old = treeMap(repo, remoteSha(repo));
+    utimesSync(old, OLD, OLD);
     run(repo, 'rolhek');
     advanceRemote(repo, hookFiles('main-version-2'));
 
     run(repo, 'werkstraat', { args: ['session-start'] });
 
-    expect(existsSync(oud)).toBe(true);
+    expect(existsSync(old)).toBe(true);
   });
 
   test('a plain call cleans up nothing', () => {
-    const { repo, oud } = metOudeVersie();
-    utimesSync(oud, OUD, OUD);
+    const { repo, old } = withOldVersion();
+    utimesSync(old, OLD, OLD);
 
     run(repo, 'rolhek');
     run(repo, 'werkstraat', { args: ['post-edit'] });
 
-    expect(existsSync(oud)).toBe(true);
+    expect(existsSync(old)).toBe(true);
   });
 
   test('a symlink with an oid name and a directory with another name stay, even when they are old', () => {
-    const { repo } = metOudeVersie();
-    const buiten = tmp('hvm-outside-');
-    writeFileSync(path.join(buiten, 'bewaar.txt'), 'x');
+    const { repo } = withOldVersion();
+    const outside = tmp('hvm-outside-');
+    writeFileSync(path.join(outside, 'bewaar.txt'), 'x');
     const link = path.join(cacheDir(repo), 'a'.repeat(40));
-    symlinkSync(buiten, link);
-    lutimesSync(link, OUD, OUD);
-    const anders = path.join(cacheDir(repo), 'notes');
-    mkdirSync(anders);
-    utimesSync(anders, OUD, OUD);
+    symlinkSync(outside, link);
+    lutimesSync(link, OLD, OLD);
+    const otherwise = path.join(cacheDir(repo), 'notes');
+    mkdirSync(otherwise);
+    utimesSync(otherwise, OLD, OLD);
 
     run(repo, 'werkstraat', { args: ['session-start'] });
 
-    expect([existsSync(link), existsSync(path.join(buiten, 'bewaar.txt')), existsSync(anders)]).toStrictEqual([
+    expect([existsSync(link), existsSync(path.join(outside, 'bewaar.txt')), existsSync(otherwise)]).toStrictEqual([
       true,
       true,
       true,
@@ -513,18 +513,18 @@ describe('cleanup: werkstraat session-start removes old versions from the cache'
   test.skipIf(process.getuid?.() === 0)(
     'a directory that cannot be removed does not change the outcome of the hook',
     () => {
-      const { repo, oud } = metOudeVersie();
-      const vast = path.join(oud, 'lib');
-      chmodSync(vast, 0o500);
-      utimesSync(oud, OUD, OUD);
+      const { repo, old } = withOldVersion();
+      const fixed = path.join(old, 'lib');
+      chmodSync(fixed, 0o500);
+      utimesSync(old, OLD, OLD);
 
       try {
         const start = run(repo, 'werkstraat', { args: ['session-start'] });
 
-        expect([start.status, start.stderr, existsSync(vast)]).toStrictEqual([7, 'stderr-from-main', true]);
+        expect([start.status, start.stderr, existsSync(fixed)]).toStrictEqual([7, 'stderr-from-main', true]);
         expect(start.stdout).toContain('"marker":"main-version-2"');
       } finally {
-        chmodSync(vast, 0o700);
+        chmodSync(fixed, 0o700);
       }
     },
   );
@@ -543,11 +543,11 @@ describe('point C: integrity of an existing cache directory', () => {
     },
   };
 
-  test.each(Object.keys(tampers))('C: %s: the loader unpacks again and runs the real version from main', (naam) => {
+  test.each(Object.keys(tampers))('C: %s: the loader unpacks again and runs the real version from main', (name) => {
     const repo = makeAnchored(hookFiles('main-version'));
     const map = treeMap(repo, remoteSha(repo));
     run(repo, 'rolhek');
-    tampers[naam]?.(map);
+    tampers[name]?.(map);
 
     const result = run(repo, 'rolhek');
 
@@ -561,12 +561,12 @@ describe('point C: integrity of an existing cache directory', () => {
 describe('point D: replace objects do not count', () => {
   test('D: git replace on the blob of rolhek.mjs does not change what runs (empty cache)', () => {
     const repo = makeRepo(hookFiles('main-version'));
-    const nep = path.join(tmp('hvm-fake-'), 'nep.mjs');
-    writeFileSync(nep, scriptSource('replaced-version'));
-    const echt = git(repo.dir, 'rev-parse', 'origin/main:rails/hooks/rolhek.mjs');
-    git(repo.dir, 'replace', echt, git(repo.dir, 'hash-object', '-w', nep));
-    anker(repo);
-    wisCache(repo);
+    const fake = path.join(tmp('hvm-fake-'), 'nep.mjs');
+    writeFileSync(fake, scriptSource('replaced-version'));
+    const real = git(repo.dir, 'rev-parse', 'origin/main:rails/hooks/rolhek.mjs');
+    git(repo.dir, 'replace', real, git(repo.dir, 'hash-object', '-w', fake));
+    anchor(repo);
+    wipeCache(repo);
 
     const result = run(repo, 'rolhek');
 
@@ -587,60 +587,60 @@ describe('point 4: relative imports', () => {
 });
 
 describe('point E: failure behavior (rolhek and werkstraat closed, meting open)', () => {
-  const uitkomst = (naam: Naam) => (naam === 'meting' ? 0 : 2);
+  const outcome = (name: Name) => (name === 'meting' ? 0 : 2);
 
-  function verwacht(naam: Naam, ran: string, result: ReturnType<typeof run>) {
-    expect([result.status, existsSync(ran)]).toStrictEqual([uitkomst(naam), false]);
-    if (naam !== 'meting') expect(result.stderr.trim()).not.toBe('');
+  function expected(name: Name, ran: string, result: ReturnType<typeof run>) {
+    expect([result.status, existsSync(ran)]).toStrictEqual([outcome(name), false]);
+    if (name !== 'meting') expect(result.stderr.trim()).not.toBe('');
   }
 
-  test.each(NAMES)('E: %s without an anchor and with an unreachable remote', (naam) => {
+  test.each(NAMES)('E: %s without an anchor and with an unreachable remote', (name) => {
     const ran = path.join(tmp('hvm-ran-'), 'ran');
     const repo = makeRepo(hookFiles('main-version'));
     breakRemote(repo);
 
-    verwacht(naam, ran, run(repo, naam, { env: { RAN_FILE: ran } }));
+    expected(name, ran, run(repo, name, { env: { RAN_FILE: ran } }));
   });
 
-  test.each(NAMES)('E: %s when its script is not on main (also after a refresh)', (naam) => {
+  test.each(NAMES)('E: %s when its script is not on main (also after a refresh)', (name) => {
     const ran = path.join(tmp('hvm-ran-'), 'ran');
     const repo = makeRepo(
       hookFiles(
         'main-version',
-        NAMES.filter((andere) => andere !== naam),
+        NAMES.filter((other) => other !== name),
       ),
     );
 
-    verwacht(naam, ran, run(repo, naam, { env: { RAN_FILE: ran } }));
+    expected(name, ran, run(repo, name, { env: { RAN_FILE: ran } }));
   });
 
-  test.each(NAMES)('E: %s when main holds a symlink under rails/hooks', (naam) => {
+  test.each(NAMES)('E: %s when main holds a symlink under rails/hooks', (name) => {
     const ran = path.join(tmp('hvm-ran-'), 'ran');
     const repo = makeRepo(hookFiles('main-version'));
     pushSymlink(repo);
 
-    verwacht(naam, ran, run(repo, naam, { env: { RAN_FILE: ran } }));
+    expected(name, ran, run(repo, name, { env: { RAN_FILE: ran } }));
   });
 
   test('E: rolhek with an anchor whose main meanwhile holds a symlink under rails/hooks', () => {
     const ran = path.join(tmp('hvm-ran-'), 'ran');
     const repo = makeAnchored(hookFiles('main-version'));
     pushSymlink(repo);
-    anker(repo);
+    anchor(repo);
 
-    verwacht('rolhek', ran, run(repo, 'rolhek', { env: { RAN_FILE: ran } }));
+    expected('rolhek', ran, run(repo, 'rolhek', { env: { RAN_FILE: ran } }));
   });
 });
 
 describe('point F: the role gate never uses the network', () => {
   test.each(['werkstraat', 'meting'] as const)(
     'F: %s fetches main when there is no anchor and the local origin/main lacks rails/hooks, and runs the main version',
-    (naam) => {
+    (name) => {
       const repo = makeRepo({});
       expect(() => git(repo.dir, 'rev-parse', 'origin/main:rails/hooks')).toThrow();
       advanceRemote(repo, hookFiles('main-version'));
 
-      const result = run(repo, naam);
+      const result = run(repo, name);
 
       expect(result.status).toBe(7);
       expect(result.stdout).toContain('"marker":"main-version"');
@@ -650,7 +650,7 @@ describe('point F: the role gate never uses the network', () => {
   test('F: rolhek without an anchor gives exit 2 at once with a reason, without refreshing or running', () => {
     const repo = makeRepo({});
     advanceRemote(repo, hookFiles('main-version'));
-    const lokaal = git(repo.dir, 'rev-parse', 'refs/remotes/origin/main');
+    const local = git(repo.dir, 'rev-parse', 'refs/remotes/origin/main');
 
     const result = run(repo, 'rolhek');
 
@@ -658,12 +658,12 @@ describe('point F: the role gate never uses the network', () => {
     expect(result.stderr.trim()).not.toBe('');
     expect(result.stdout).not.toContain('main-version');
     expect(existsSync(anchorFile(repo))).toBe(false);
-    expect(git(repo.dir, 'rev-parse', 'refs/remotes/origin/main')).toBe(lokaal);
+    expect(git(repo.dir, 'rev-parse', 'refs/remotes/origin/main')).toBe(local);
   });
 
   test('F: if rolhek is not in the anchor, it is exit 2 at once and the anchor stays unchanged', () => {
     const repo = makeAnchored(hookFiles('main-version', ['werkstraat']));
-    const oud = readAnchor(repo);
+    const old = readAnchor(repo);
     advanceRemote(repo, hookFiles('main-version-2'));
 
     const result = run(repo, 'rolhek');
@@ -671,14 +671,14 @@ describe('point F: the role gate never uses the network', () => {
     expect(result.status).toBe(2);
     expect(result.stderr.trim()).not.toBe('');
     expect(result.stdout).not.toContain('main-version');
-    expect(readAnchor(repo)).toBe(oud);
+    expect(readAnchor(repo)).toBe(old);
   });
 
   test('F: after a werkstraat session-start (which records the anchor) rolhek runs the main version', () => {
     const repo = makeRepo({});
     advanceRemote(repo, hookFiles('main-version'));
 
-    anker(repo);
+    anchor(repo);
     const result = run(repo, 'rolhek');
 
     expect(result.status).toBe(2);
@@ -687,7 +687,7 @@ describe('point F: the role gate never uses the network', () => {
 });
 
 describe('point G: forged object under the anchor', () => {
-  type Soort = 'commit' | 'tree';
+  type Kind = 'commit' | 'tree';
   type Entry = [mode: string, name: string, oid: string];
 
   function treeBody(entries: Entry[]): Buffer {
@@ -709,25 +709,25 @@ describe('point G: forged object under the anchor', () => {
 
   function mktree(repo: Repo, entries: Entry[]): string {
     const lines = entries.map(([mode, name, oid]) => {
-      const soort = mode === '40000' ? 'tree' : 'blob';
-      return `${mode.padStart(6, '0')} ${soort} ${oid}\t${name}\n`;
+      const kind = mode === '40000' ? 'tree' : 'blob';
+      return `${mode.padStart(6, '0')} ${kind} ${oid}\t${name}\n`;
     });
     return gitIn(repo.dir, lines.join(''), 'mktree');
   }
 
   /** Overwrites the commit or hooks tree object the anchor rests on with a loose object with other content. */
-  function forge(repo: Repo, welk: Soort) {
+  function forge(repo: Repo, which: Kind) {
     const sha = readAnchor(repo);
     const evil = path.join(tmp('hvm-evil-'), 'evil.mjs');
     writeFileSync(evil, scriptSource('malicious'));
     const blob = git(repo.dir, 'hash-object', '-w', evil);
     const hooks: Entry[] = [
       ['40000', 'lib', git(repo.dir, 'rev-parse', `${sha}:rails/hooks/lib`)],
-      ...NAMES.map((naam): Entry => ['100644', `${naam}.mjs`, blob]),
+      ...NAMES.map((name): Entry => ['100644', `${name}.mjs`, blob]),
     ];
-    const echteHooks = git(repo.dir, 'rev-parse', `${sha}:rails/hooks`);
-    if (welk === 'tree') {
-      forgeLoose(repo, echteHooks, { type: 'tree', body: treeBody(hooks) });
+    const realHooks = git(repo.dir, 'rev-parse', `${sha}:rails/hooks`);
+    if (which === 'tree') {
+      forgeLoose(repo, realHooks, { type: 'tree', body: treeBody(hooks) });
       return;
     }
     const rails = mktree(repo, [['40000', 'hooks', mktree(repo, hooks)]]);
@@ -738,21 +738,21 @@ describe('point G: forged object under the anchor', () => {
     expect(git(repo.dir, 'cat-file', 'commit', sha)).toContain(`tree ${root}`);
   }
 
-  for (const welk of ['commit', 'tree'] as const) {
-    test.each(NAMES)(`G: %s runs no code from a forged ${welk} object under the anchor`, (naam) => {
+  for (const which of ['commit', 'tree'] as const) {
+    test.each(NAMES)(`G: %s runs no code from a forged ${which} object under the anchor`, (name) => {
       const ran = path.join(tmp('hvm-ran-'), 'ran');
       const repo = makeAnchored(hookFiles('main-version'));
-      forge(repo, welk);
-      wisCache(repo);
+      forge(repo, which);
+      wipeCache(repo);
 
-      const result = run(repo, naam, { env: { RAN_FILE: ran } });
+      const result = run(repo, name, { env: { RAN_FILE: ran } });
 
       expect([result.status, existsSync(ran), result.stdout.includes('malicious')]).toStrictEqual([
-        naam === 'meting' ? 0 : 2,
+        name === 'meting' ? 0 : 2,
         false,
         false,
       ]);
-      if (naam !== 'meting') expect(result.stderr.trim()).not.toBe('');
+      if (name !== 'meting') expect(result.stderr.trim()).not.toBe('');
     });
   }
 });
@@ -762,7 +762,7 @@ describe('status line: never the network, not in the loader either', () => {
     const repo = makeAnchored(hookFiles('main-version', ['werkstraat']));
     advanceRemote(repo, { 'rails/hooks/statusregel.mjs': scriptSource('main-version-2') });
     copyFileSync(path.join(STUB_SOURCE, 'statusregel.mjs'), path.join(repo.dir, '.claude/hooks/statusregel.mjs'));
-    const oud = readAnchor(repo);
+    const old = readAnchor(repo);
 
     const result = spawnSync(process.execPath, [path.join(repo.dir, '.claude/hooks/statusregel.mjs')], {
       input: '{}',
@@ -772,6 +772,6 @@ describe('status line: never the network, not in the loader either', () => {
     });
 
     expect([result.status, result.stdout]).toStrictEqual([0, '']);
-    expect(readAnchor(repo)).toBe(oud);
+    expect(readAnchor(repo)).toBe(old);
   });
 });

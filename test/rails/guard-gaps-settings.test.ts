@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { dekt } from '../../scripts/kit/zonder-prompt.mjs';
+import { covers } from '../../scripts/kit/zonder-prompt.mjs';
 
 // Spec guard-gaps-followup, parts A and B: permission rules of the template. A deny refuses a gh command that sends a
 // secret file; an ask comes before git throws away work that was never committed. A convenience, not a boundary.
@@ -19,7 +19,7 @@ function rows(list: List): string[] {
 }
 
 function coveringRows(list: List, command: string): string[] {
-  return rows(list).filter((row) => row.startsWith('Bash(') && row.endsWith(')') && dekt(row.slice(5, -1), command));
+  return rows(list).filter((row) => row.startsWith('Bash(') && row.endsWith(')') && covers(row.slice(5, -1), command));
 }
 
 const DENY_COMMANDS: string[] = [
@@ -177,7 +177,7 @@ describe('guard-gaps-followup: permission rules of the template', () => {
     'guard-gaps-followup/AC-4: stands in permissions.$list and covers a command: $row',
     ({ list, row, commands }) => {
       expect(rows(list)).toContain(row);
-      expect(commands.filter((command) => dekt(row.slice(5, -1), command))).not.toEqual([]);
+      expect(commands.filter((command) => covers(row.slice(5, -1), command))).not.toEqual([]);
     },
   );
 });

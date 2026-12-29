@@ -11,15 +11,15 @@ describe('ratchet: .kit/baseline.json', () => {
   const violation = (key: string) => ({ key, message: '' });
 
   test('equal to the baseline: nothing', () => {
-    expect(compare(['a'], [violation('a')])).toStrictEqual({ nieuw: [], opgelost: [] });
+    expect(compare(['a'], [violation('a')])).toStrictEqual({ fresh: [], resolved: [] });
   });
 
   test('a new violation fails', () => {
-    expect(compare(['a'], [violation('a'), violation('b')]).nieuw).toStrictEqual([violation('b')]);
+    expect(compare(['a'], [violation('a'), violation('b')]).fresh).toStrictEqual([violation('b')]);
   });
 
   test('a fixed violation that is still in the baseline fails', () => {
-    expect(compare(['a', 'b'], [violation('a')]).opgelost).toStrictEqual(['b']);
+    expect(compare(['a', 'b'], [violation('a')]).resolved).toStrictEqual(['b']);
   });
 });
 

@@ -6,7 +6,7 @@
  * device 1,3. The list only grows with owner approval. `.env` and `.env.local` (lesson #642): only these full paths from
  * the root, no base name or pattern.
  */
-export const SANDBOX_LEEG = Object.freeze([
+export const SANDBOX_EMPTY = Object.freeze([
   '.bash_profile',
   '.bashrc',
   '.profile',
@@ -35,4 +35,4 @@ const RDEV_NUL = 1 * 256 + 3;
  * A character device with major 1 and minor 3 (`/dev/null`).
  * @param {{ rdev: number, isCharacterDevice: () => boolean }} stat
  */
-export const isNulApparaat = (stat) => stat.isCharacterDevice() && stat.rdev === RDEV_NUL;
+export const isNullDevice = (stat) => stat.isCharacterDevice() && stat.rdev === RDEV_NUL;

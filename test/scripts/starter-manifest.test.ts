@@ -13,24 +13,24 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 // An exception names the file, the import and the reason.
 const REPO = path.join(import.meta.dirname, '../..');
 const MANIFEST = '.kit/starter.json';
-const FABRIEK = [/^rails\//, /^scripts\/kit\//, /^\.claude\//, /^\.kit\//, /^test\/(hooks|docs|rails|scripts)\//];
+const FACTORY = [/^rails\//, /^scripts\/kit\//, /^\.claude\//, /^\.kit\//, /^test\/(hooks|docs|rails|scripts)\//];
 const S4 = ['scripts/kit/check-policies.mjs', 'scripts/kit/check-secdef.mjs', 'scripts/kit/kooi.mjs'];
 
-type Uitzondering = { file: string; import: string; reason: string };
-// `alle` is every file of the manifest: `files`, `rootFiles` and the expanded `trees` (absent in the check's own fixtures).
-type Manifest = { files: string[]; exceptions: Uitzondering[]; alle?: string[] };
-type Lezer = (file: string) => string | null;
+type Exception = { file: string; import: string; reason: string };
+// `all` is every file of the manifest: `files`, `rootFiles` and the expanded `trees` (absent in the check's own fixtures).
+type Manifest = { files: string[]; exceptions: Exception[]; all?: string[] };
+type Reader = (file: string) => string | null;
 
-function leesManifest(): Manifest {
+function readManifest(): Manifest {
   const manifest = unsafeCast<Manifest>(
     JSON.parse(readFileSync(path.join(REPO, MANIFEST), 'utf8')),
     '.kit/starter.json has files and exceptions',
   );
-  return { ...manifest, alle: manifestFiles(REPO) };
+  return { ...manifest, all: manifestFiles(REPO) };
 }
 
 // One read, no exists check first: a missing file or a directory (ENOENT, EISDIR) reads as null.
-const lees: Lezer = (file) => {
+const read: Reader = (file) => {
   try {
     return readFileSync(path.join(REPO, file), 'utf8');
   } catch {
@@ -39,25 +39,25 @@ const lees: Lezer = (file) => {
 };
 
 /** The module specifiers of a source: `from`, `import '…'`, `import(…)` and `require(…)` with a literal path. */
-function specifiers(bron: string): string[] {
-  return [...bron.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"`])([^'"`]+)\1/g)].map(
+function specifiers(source: string): string[] {
+  return [...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"`])([^'"`]+)\1/g)].map(
     (m) => m[2] ?? '',
   );
 }
 
 /** The repo-relative targets of the relative imports of `file`. */
-function doelen(file: string, bron: string): string[] {
-  return specifiers(bron)
+function targets(file: string, source: string): string[] {
+  return specifiers(source)
     .filter((spec) => spec.startsWith('.'))
     .map((spec) => path.posix.normalize(path.posix.join(path.posix.dirname(file), spec)));
 }
 
 // The manifest itself goes to the starter with the files it lists, so reading it is no factory import.
-function isFabriek(doel: string, manifest: Manifest): boolean {
+function isFactory(target: string, manifest: Manifest): boolean {
   return (
-    doel !== MANIFEST &&
-    FABRIEK.some((patroon) => patroon.test(doel)) &&
-    !(manifest.alle ?? manifest.files).includes(doel)
+    target !== MANIFEST &&
+    FACTORY.some((pattern) => pattern.test(target)) &&
+    !(manifest.all ?? manifest.files).includes(target)
   );
 }
 
@@ -66,26 +66,26 @@ function isFabriek(doel: string, manifest: Manifest): boolean {
  * that cannot be read as written (no extension, a directory, missing) is not followed. An exception only covers a
  * listed file, so a factory import inside an unlisted helper always counts.
  */
-function fabrieksImports(file: string, manifest: Manifest, lezer: Lezer = lees): string[] {
-  const gevonden: string[] = [];
-  const gezien = new Set([file]);
-  const rij = [file];
-  for (let huidig = rij.shift(); huidig !== undefined; huidig = rij.shift()) {
-    for (const doel of doelen(huidig, lezer(huidig) ?? '')) {
-      const uitgezonderd = manifest.exceptions.some((u) => u.file === huidig && u.import === doel);
-      if (isFabriek(doel, manifest)) {
-        gevonden.push(...(uitgezonderd ? [] : [`${huidig} → ${doel}`]));
-      } else if (!doel.startsWith('src/') && !gezien.has(doel) && lezer(doel) !== null) {
-        gezien.add(doel);
-        rij.push(doel);
+function factoryImports(file: string, manifest: Manifest, reader: Reader = read): string[] {
+  const found: string[] = [];
+  const seen = new Set([file]);
+  const row = [file];
+  for (let current = row.shift(); current !== undefined; current = row.shift()) {
+    for (const target of targets(current, reader(current) ?? '')) {
+      const excepted = manifest.exceptions.some((u) => u.file === current && u.import === target);
+      if (isFactory(target, manifest)) {
+        found.push(...(excepted ? [] : [`${current} → ${target}`]));
+      } else if (!target.startsWith('src/') && !seen.has(target) && reader(target) !== null) {
+        seen.add(target);
+        row.push(target);
       }
     }
   }
-  return gevonden;
+  return found;
 }
 
 describe('starter manifest (repo split, S4)', () => {
-  const manifest = leesManifest();
+  const manifest = readManifest();
 
   test('the list is not empty and holds the three files of S4', () => {
     expect(manifest.files).toStrictEqual(expect.arrayContaining(S4));
@@ -99,23 +99,23 @@ describe('starter manifest (repo split, S4)', () => {
   test('every exception names a listed file, an import it really has, and a reason', () => {
     for (const u of manifest.exceptions) {
       expect(manifest.files, u.file).toContain(u.file);
-      expect(doelen(u.file, lees(u.file) ?? ''), `${u.file} imports ${u.import}`).toContain(u.import);
+      expect(targets(u.file, read(u.file) ?? ''), `${u.file} imports ${u.import}`).toContain(u.import);
       expect(u.reason.trim(), `${u.file}: reason`).not.toBe('');
     }
   });
 
-  test.each(leesManifest().files)('%s reaches no factory code', (file) => {
-    expect(fabrieksImports(file, manifest)).toStrictEqual([]);
+  test.each(readManifest().files)('%s reaches no factory code', (file) => {
+    expect(factoryImports(file, manifest)).toStrictEqual([]);
   });
 
   test('the files of trees and rootFiles are all scanned for factory code', () => {
-    const alle = manifest.alle ?? [];
-    expect(alle.length).toBeGreaterThan(manifest.files.length);
-    for (const file of manifest.files) expect(alle, file).toContain(file);
-    const gevonden = alle
+    const all = manifest.all ?? [];
+    expect(all.length).toBeGreaterThan(manifest.files.length);
+    for (const file of manifest.files) expect(all, file).toContain(file);
+    const found = all
       .filter((file) => /\.(ts|tsx|mjs|js|cjs|mts)$/.test(file))
-      .flatMap((file) => fabrieksImports(file, manifest));
-    expect(gevonden).toStrictEqual([]);
+      .flatMap((file) => factoryImports(file, manifest));
+    expect(found).toStrictEqual([]);
   });
 });
 
@@ -131,18 +131,18 @@ function starterCode(): Map<string, string> {
 }
 
 describe('starter overlays reach no factory code', () => {
-  const manifest = leesManifest();
+  const manifest = readManifest();
   const code = starterCode();
-  const metOverlays: Manifest = { ...manifest, alle: [...(manifest.alle ?? []), ...code.keys()] };
+  const withOverlays: Manifest = { ...manifest, all: [...(manifest.all ?? []), ...code.keys()] };
   // Relative imports of an overlay resolve from the path it gets in the assembled starter.
-  const lezer: Lezer = (file) => lees(code.get(file) ?? file);
+  const reader: Reader = (file) => read(code.get(file) ?? file);
 
   test('the overlay code files are found', () => {
     expect([...code.keys()]).toStrictEqual(expect.arrayContaining(['eslint.config.js', 'scripts/kit/kooi.mjs']));
   });
 
   test.each([...code.keys()])('%s', (file) => {
-    expect(fabrieksImports(file, metOverlays, lezer)).toStrictEqual([]);
+    expect(factoryImports(file, withOverlays, reader)).toStrictEqual([]);
   });
 });
 
@@ -156,14 +156,14 @@ test('kit-names/AC-37: the module and the list of reserved names are in the asse
 });
 
 describe('starter manifest: the check itself', () => {
-  const leeg: Manifest = { files: ['scripts/a.mjs'], exceptions: [] };
-  const bronnen =
-    (map: Record<string, string>): Lezer =>
+  const empty: Manifest = { files: ['scripts/a.mjs'], exceptions: [] };
+  const sources =
+    (map: Record<string, string>): Reader =>
     (file) =>
       map[file] ?? null;
 
   test('it sees every import form with a literal path, in any quote', () => {
-    const bron = [
+    const source = [
       "import { x } from './kit/a.mjs';",
       "export { y } from './kit/b.mjs';",
       "export * from './kit/c.mjs';",
@@ -176,7 +176,7 @@ describe('starter manifest: the check itself', () => {
       "import path from 'node:path';",
       "import { z } from './poorten.mjs';",
     ].join('\n');
-    expect(fabrieksImports('scripts/a.mjs', leeg, bronnen({ 'scripts/a.mjs': bron }))).toStrictEqual([
+    expect(factoryImports('scripts/a.mjs', empty, sources({ 'scripts/a.mjs': source }))).toStrictEqual([
       'scripts/a.mjs → scripts/kit/a.mjs',
       'scripts/a.mjs → scripts/kit/b.mjs',
       'scripts/a.mjs → scripts/kit/c.mjs',
@@ -189,11 +189,11 @@ describe('starter manifest: the check itself', () => {
   });
 
   test('it follows a house helper outside src/ to a factory import behind it', () => {
-    const lezer = bronnen({
+    const reader = sources({
       'test/x/a.test.ts': "import { h } from '../support/helper.ts';",
       'test/support/helper.ts': "import { k } from '../../scripts/kit/feiten.mjs';",
     });
-    expect(fabrieksImports('test/x/a.test.ts', leeg, lezer)).toStrictEqual([
+    expect(factoryImports('test/x/a.test.ts', empty, reader)).toStrictEqual([
       'test/support/helper.ts → scripts/kit/feiten.mjs',
     ]);
   });
@@ -203,7 +203,7 @@ describe('starter manifest: the check itself', () => {
       files: ['scripts/a.mjs', 'scripts/kit/kooi.mjs'],
       exceptions: [{ file: 'scripts/a.mjs', import: 'rails/hooks/lib/bilingual.mjs', reason: 'example' }],
     };
-    const lezer = bronnen({
+    const reader = sources({
       'scripts/a.mjs': [
         "import { a } from './kit/kooi.mjs';",
         "const b = await import('../rails/hooks/lib/bilingual.mjs');",
@@ -212,6 +212,6 @@ describe('starter manifest: the check itself', () => {
       'src/x.ts': "import { d } from '../scripts/kit/feiten.mjs';",
       'scripts/kit/kooi.mjs': '',
     });
-    expect(fabrieksImports('scripts/a.mjs', manifest, lezer)).toStrictEqual([]);
+    expect(factoryImports('scripts/a.mjs', manifest, reader)).toStrictEqual([]);
   });
 });

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { catalogusFouten, componenten } from '../../scripts/kit/catalogus.mjs';
+import { catalogueErrors, components } from '../../scripts/kit/catalogus.mjs';
 
 function fixture(component: string, page: string, barrel = '') {
   const root = mkdtempSync(path.join(tmpdir(), 'catalogus-coverage-'));
@@ -23,9 +23,9 @@ const IMPORT = "import { Badge } from '../../../core/web/ui/badge.tsx';\n";
 
 test('a UI component without a barrel export is still discovered', () => {
   const root = fixture(BADGE, 'export function DesignSystemPage() { return <div />; }');
-  expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('Badge:'));
-  expect(componenten(root)).toMatchObject([
-    { naam: 'Badge', bron: 'src/core/web/ui/badge.tsx', publiek: true, importnamen: [] },
+  expect(catalogueErrors(root)).toContainEqual(expect.stringContaining('Badge:'));
+  expect(components(root)).toMatchObject([
+    { name: 'Badge', source: 'src/core/web/ui/badge.tsx', isPublic: true, importNames: [] },
   ]);
 });
 
@@ -39,7 +39,7 @@ test.each([
   'export function DesignSystemPage() { return <div>{false && <Badge />}</div>; }',
 ])('a title, comment, string or unreachable example does not count: %s', (page) => {
   const root = fixture(BADGE, IMPORT + page, "export { Badge } from '#core/web/ui/badge.tsx';");
-  expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('Badge:'));
+  expect(catalogueErrors(root)).toContainEqual(expect.stringContaining('Badge:'));
 });
 
 test('a reachable example with an import alias and passed JSX counts', () => {
@@ -48,7 +48,7 @@ test('a reachable example with an import alias and passed JSX counts', () => {
     "import { Badge as Example } from '../../../core/web/ui/badge.tsx'; function Demo() { return <Example />; } export function DesignSystemPage() { const preview = <Demo />; return <div>{preview}</div>; }",
     "export * from '#core/web/ui/badge.tsx';",
   );
-  expect(catalogusFouten(root)).toStrictEqual([]);
+  expect(catalogueErrors(root)).toStrictEqual([]);
 });
 
 test.each([
@@ -59,7 +59,7 @@ test.each([
   'export class Badge { render() { return <span>Badge</span>; } }',
 ])('function and arrow exports are indexed automatically: %s', (component) => {
   const root = fixture(component, 'export function DesignSystemPage() { return <div />; }');
-  expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('Badge:'));
+  expect(catalogueErrors(root)).toContainEqual(expect.stringContaining('Badge:'));
 });
 
 test('a new variant field is recognized without a field name known in advance', () => {
@@ -68,10 +68,10 @@ test('a new variant field is recognized without a field name known in advance', 
     IMPORT + 'export function DesignSystemPage() { return <Badge />; }',
     "export { Badge as ReusableBadge } from '#core/web/ui/badge.tsx';",
   );
-  expect(componenten(root)).toMatchObject([
-    { naam: 'Badge', varianten: { emphasis: ['quiet', 'strong'] }, importnamen: ['ReusableBadge'] },
+  expect(components(root)).toMatchObject([
+    { name: 'Badge', variants: { emphasis: ['quiet', 'strong'] }, importNames: ['ReusableBadge'] },
   ]);
-  expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('emphasis="strong"'));
+  expect(catalogueErrors(root)).toContainEqual(expect.stringContaining('emphasis="strong"'));
 });
 
 test('public UI hook methods require a reachable usage example', () => {
@@ -82,7 +82,7 @@ test('public UI hook methods require a reachable usage example', () => {
       "import { useNotification } from '../../../core/web/ui/badge.tsx'; export function DesignSystemPage() { const notice = useNotification(); return <Badge onClick={() => notice.success()} />; }",
     "export { Badge, useNotification } from '#core/web/ui/badge.tsx';",
   );
-  expect(catalogusFouten(root)).toStrictEqual(['useNotification: reachable example for .error() missing']);
+  expect(catalogueErrors(root)).toStrictEqual(['useNotification: reachable example for .error() missing']);
 });
 
 test('all variants in real examples make the rail green', () => {
@@ -91,7 +91,7 @@ test('all variants in real examples make the rail green', () => {
     IMPORT + 'export function DesignSystemPage() { return <div><Badge /><Badge tone="error" /></div>; }',
     "export { Badge } from '#core/web/ui/badge.tsx';",
   );
-  expect(catalogusFouten(root)).toStrictEqual([]);
+  expect(catalogueErrors(root)).toStrictEqual([]);
 });
 
 test('namespaced UI elements are indexed with their real import path', () => {
@@ -100,8 +100,8 @@ test('namespaced UI elements are indexed with their real import path', () => {
     IMPORT + 'export function DesignSystemPage() { return <Badge.Label />; }',
     "export { Badge } from '#core/web/ui/badge.tsx';",
   );
-  expect(componenten(root)).toMatchObject([{ naam: 'Badge.Label', importnamen: ['Badge.Label'] }]);
-  expect(catalogusFouten(root)).toStrictEqual([]);
+  expect(components(root)).toMatchObject([{ name: 'Badge.Label', importNames: ['Badge.Label'] }]);
+  expect(catalogueErrors(root)).toStrictEqual([]);
 });
 
 test('an unused class method does not mask a missing example', () => {
@@ -110,7 +110,7 @@ test('an unused class method does not mask a missing example', () => {
     "import { Display } from '../../../core/web/ui/badge.tsx'; export function DesignSystemPage() { return <Display />; }",
     "export { Badge, Display } from '#core/web/ui/badge.tsx';",
   );
-  expect(catalogusFouten(root)).toStrictEqual([
+  expect(catalogueErrors(root)).toStrictEqual([
     'Badge: no reachable example on /design-system (src/core/web/ui/badge.tsx)',
   ]);
 });
@@ -121,5 +121,5 @@ test('a new component variant requires an actual example', () => {
     IMPORT + 'export function DesignSystemPage() { return <Badge />; }',
     "export { Badge } from '#core/web/ui/badge.tsx';",
   );
-  expect(catalogusFouten(root)).toContainEqual(expect.stringContaining('tone="error"'));
+  expect(catalogueErrors(root)).toContainEqual(expect.stringContaining('tone="error"'));
 });

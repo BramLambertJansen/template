@@ -8,18 +8,18 @@ const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
  * error throws.
  * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
  */
-export async function woordtabel() {
+export async function wordTable() {
   try {
     return await import('../../rails/hooks/lib/bilingual.mjs');
-  } catch (fout) {
+  } catch (error) {
     // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
     if (
-      fout instanceof Error &&
-      'code' in fout &&
-      fout.code === 'ERR_MODULE_NOT_FOUND' &&
-      TABLE_MISSING.test(fout.message)
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ERR_MODULE_NOT_FOUND' &&
+      TABLE_MISSING.test(error.message)
     )
       return null;
-    throw fout;
+    throw error;
   }
 }

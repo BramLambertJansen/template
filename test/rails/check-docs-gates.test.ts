@@ -32,7 +32,7 @@ function repo(gates: Record<string, unknown>): string {
 // these tests keep testing what they are about (CODEOWNERS and the old shape) and not `docs:gates:template`.
 // CHANGED (spec padtabel AC-11, OV-1 ii): the fixtures are in the old shape; check-docs reports it as well (ADR 0079
 // point 6).
-const OUDE_VORM = {
+const OLD_FORM = {
   key: 'docs:paden:oude-vorm',
   message: '.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)',
 };
@@ -40,7 +40,7 @@ const OUDE_VORM = {
 test('equal: no violations, except the old form', async () => {
   const root = repo({ gates: ['src/core/**', '**/*.test.*'], jsonGates: { 'package.json': ['scripts'] } });
 
-  expect(await docsViolations(root)).toStrictEqual([OUDE_VORM]);
+  expect(await docsViolations(root)).toStrictEqual([OLD_FORM]);
 });
 
 // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer mirrored per gate but must equal the derivation
@@ -54,8 +54,8 @@ test('a gate that CODEOWNERS lacks, and a CODEOWNERS line that is no gate', asyn
     jsonGates: { 'package.json': ['scripts'] },
   });
 
-  const spiegel = (await docsViolations(root)).filter((violation) =>
+  const mirror = (await docsViolations(root)).filter((violation) =>
     violation.key.startsWith('docs:spiegel:codeowners'),
   );
-  expect(spiegel.map((violation) => violation.key)).toStrictEqual(['docs:spiegel:codeowners']);
+  expect(mirror.map((violation) => violation.key)).toStrictEqual(['docs:spiegel:codeowners']);
 });

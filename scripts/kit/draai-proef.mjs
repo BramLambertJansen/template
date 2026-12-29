@@ -1,27 +1,27 @@
 // The trial of check:new-resource (docs/template/specs/old-app-route-removed.md, ADR 0133): a temporary copy that is the
-// assembled starter, then (with `genereer`) the generator, and after that the fast checks once. So a test that passes only
+// assembled starter, then (with `generate`) the generator, and after that the fast checks once. So a test that passes only
 // in the template (lesson #334) or generated code that fails a check turns the template CI red instead of the first app.
-// `check:new-resource` calls `draaiProef` with the real generator; this module itself has no CLI (ADR 0073). No pnpm,
+// `check:new-resource` calls `runTrial` with the real generator; this module itself has no CLI (ADR 0073). No pnpm,
 // no network, no Docker.
 import { existsSync, mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { bijSignaal, git, ruimOp, script } from './proef-kopie.mjs';
+import { onSignal, git, cleanUp, script } from './proef-kopie.mjs';
 import { assemble, AssembleError } from './starter-assemble.mjs';
 
 /**
- * @typedef {object} Opties
- * @property {boolean} [bewaar] do not clean up the copy
- * @property {(root: string) => Promise<void>} genereer the generator step
- * @property {string} [naam] the name of the check in the messages
- * @property {string} [onderwerp] what passes the checks, in the closing line
- * @property {string} [deel] the part of the suite (ADR 0076), for the closing line
+ * @typedef {object} Options
+ * @property {boolean} [keep] do not clean up the copy
+ * @property {(root: string) => Promise<void>} generate the generator step
+ * @property {string} [name] the name of the check in the messages
+ * @property {string} [subject] what passes the checks, in the closing line
+ * @property {string} [part] the part of the suite (ADR 0076), for the closing line
  * @property {Readonly<Record<string, readonly string[]>>} [args] extra arguments per script, such as `--shard=1/2`
  */
 
 /**
- * @typedef {{ naam: string, onderwerp: string, wat: string, genereer: Opties['genereer'],
- *   args: Readonly<Record<string, readonly string[]>> }} Vorm
+ * @typedef {{ name: string, subject: string, what: string, generate: Options['generate'],
+ *   args: Readonly<Record<string, readonly string[]>> }} Form
  */
 
 /** The only prefix of the copy (spec een-proefkopie AC-8). */
@@ -29,72 +29,72 @@ const PREFIX = 'new-resource-';
 
 /**
  * Name and messages.
- * @param {Opties} opties
- * @returns {Vorm}
+ * @param {Options} options
+ * @returns {Form}
  */
-function vorm(opties) {
+function form(options) {
   return {
-    naam: opties.naam ?? 'check:new-resource',
-    onderwerp: opties.onderwerp ?? 'time-entries',
-    wat: opties.deel === undefined ? 'the fast checks' : `part ${opties.deel} of the fast checks`,
-    genereer: opties.genereer,
-    args: opties.args ?? {},
+    name: options.name ?? 'check:new-resource',
+    subject: options.subject ?? 'time-entries',
+    what: options.part === undefined ? 'the fast checks' : `part ${options.part} of the fast checks`,
+    generate: options.generate,
+    args: options.args ?? {},
   };
 }
 
 /**
  * Fills the empty directory with the assembled starter as a git repo. It reads the files on disk, so uncommitted work
  * takes part. check:migrations compares with origin/main: the copy before the generator is that base.
- * @param {string} bron
- * @param {string} doel
- * @param {string} naam
+ * @param {string} source
+ * @param {string} target
+ * @param {string} name
  * @returns {boolean} false when the starter cannot be assembled
  */
-function vul(bron, doel, naam) {
+function fill(source, target, name) {
   try {
-    assemble(doel, { trial: true, repo: bron });
+    assemble(target, { trial: true, repo: source });
   } catch (error) {
     if (!(error instanceof AssembleError)) throw error;
-    console.error(`✗ ${naam}: the starter cannot be assembled: ${error.message}`);
+    console.error(`✗ ${name}: the starter cannot be assembled: ${error.message}`);
     return false;
   }
-  symlinkSync(path.resolve(bron, 'node_modules'), path.join(doel, 'node_modules'), 'dir');
-  git(doel, ['init', '-q', '-b', 'main']);
-  git(doel, ['add', '-A']);
-  git(doel, ['commit', '-q', '-m', 'basis']);
-  git(doel, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+  symlinkSync(path.resolve(source, 'node_modules'), path.join(target, 'node_modules'), 'dir');
+  git(target, ['init', '-q', '-b', 'main']);
+  git(target, ['add', '-A']);
+  git(target, ['commit', '-q', '-m', 'basis']);
+  git(target, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
   return true;
 }
 
 /**
- * @param {string} doel
- * @param {Vorm} v
+ * @param {string} target
+ * @param {Form} v
  * @returns {Promise<boolean>}
  */
-async function genereerIn(doel, v) {
+async function generateIn(target, v) {
   try {
-    await v.genereer(doel);
+    await v.generate(target);
     return true;
   } catch (error) {
-    console.error(`✗ ${v.naam}: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`✗ ${v.name}: ${error instanceof Error ? error.message : String(error)}`);
     return false;
   }
 }
 
 /**
- * @param {string} doel
+ * @param {string} target
  * @param {readonly string[]} scripts
- * @param {Vorm} v
+ * @param {Form} v
  * @returns {Promise<number>}
  */
-async function proefIn(doel, scripts, v) {
-  if (!(await genereerIn(doel, v))) return 1;
-  for (const naam of scripts) {
+async function trialIn(target, scripts, v) {
+  if (!(await generateIn(target, v))) return 1;
+  for (const name of scripts) {
     try {
-      await script(doel, naam, v.args[naam] ?? []);
+      await script(target, name, v.args[name] ?? []);
     } catch (error) {
       if (error instanceof Error) console.error(error.message);
-      console.error(`✗ ${v.naam}: ${naam} fails after new:resource in the starter`);
+      console.error(`✗ ${v.name}: ${name} fails after new:resource in the starter`);
       return 1;
     }
   }
@@ -102,34 +102,34 @@ async function proefIn(doel, scripts, v) {
 }
 
 /**
- * @param {string} bron
+ * @param {string} source
  * @param {readonly string[]} scripts the scripts of the starter's package.json that run after the generator
- * @param {Opties} opties
+ * @param {Options} options
  * @returns {Promise<number>} exit code
  */
-export async function draaiProef(bron, scripts, opties) {
-  const v = vorm(opties);
-  if (!existsSync(path.join(bron, 'node_modules'))) {
-    console.error(`✗ ${v.naam}: node_modules is missing; run pnpm install first`);
+export async function runTrial(source, scripts, options) {
+  const v = form(options);
+  if (!existsSync(path.join(source, 'node_modules'))) {
+    console.error(`✗ ${v.name}: node_modules is missing; run pnpm install first`);
     return 1;
   }
-  let bewaar = opties.bewaar === true;
-  const signaal = bijSignaal(PREFIX, bewaar);
+  let keep = options.keep === true;
+  const signal = onSignal(PREFIX, keep);
   /** @type {string | undefined} */
-  let doel;
+  let target;
   let code = 1;
   try {
-    doel = mkdtempSync(path.join(tmpdir(), PREFIX));
-    signaal.zet(doel);
-    if (vul(bron, doel, v.naam)) code = await proefIn(doel, scripts, v);
+    target = mkdtempSync(path.join(tmpdir(), PREFIX));
+    signal.put(target);
+    if (fill(source, target, v.name)) code = await trialIn(target, scripts, v);
     // Half a copy is nothing to look into: it goes, also with --bewaar.
-    else bewaar = false;
+    else keep = false;
   } finally {
-    signaal.ontkoppel();
-    if (doel !== undefined && bewaar) console.log(`${v.naam}: kopie bewaard in ${doel}`);
-    else if (doel !== undefined) ruimOp(doel, PREFIX);
+    signal.unlink();
+    if (target !== undefined && keep) console.log(`${v.name}: kopie bewaard in ${target}`);
+    else if (target !== undefined) cleanUp(target, PREFIX);
   }
   // Last, so a truncated or kept run still ends on the verdict.
-  if (code === 0) console.log(`${v.naam}: ${v.onderwerp} passes ${v.wat} of the starter`);
+  if (code === 0) console.log(`${v.name}: ${v.subject} passes ${v.what} of the starter`);
   return code;
 }

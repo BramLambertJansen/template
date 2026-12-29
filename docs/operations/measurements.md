@@ -57,7 +57,7 @@ in it: ask for `node scripts/kit/feiten.mjs gates specs fase` and `scripts/docto
 `prompts` counts received `PermissionRequest` events (permission requests; that is what the text output calls them), not tasks or
 messages from the owner.
 `UserPromptSubmit` counts for `eigenaarberichten`, where the first message of the session is the task and does not count.
-`promptsPerModus` only distributes those permission requests over their supplied `permission_mode`; if that is missing, the
+`promptsPerMode` only distributes those permission requests over their supplied `permission_mode`; if that is missing, the
 mode is `onbekend`. Zero prompts and an empty mode distribution prove no permission mode, nor that there were no
 owner messages. A classifier decision in auto mode is no evidence of a click by the owner.
 
@@ -85,10 +85,10 @@ The default directory follows the worktree root; for sessions started elsewhere 
 When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
 
 - **Against the base.** `pnpm leespad` also measures the base, by default `git merge-base origin/main HEAD`
-  (`scripts/kit/leespad.mjs:basisVan`), with the current code on the files of the base (`git show`). A scenario gets
+  (`scripts/kit/leespad.mjs:baseOf`), with the current code on the files of the base (`git show`). A scenario gets
   "let op" at 1 KB growth or more, a unit (spec, ADR, chapter, rule, skill) when it newly comes above its target value
-  or grows 1 KB (5 lines) above it (`eenheidMeldingen`). Otherwise it says "equal to the base" or "was M".
-- **Real step in the trend.** "let op: <maat> rose" only at 0.5 or more and 25 % higher (`meting-trend.mjs:echteStap`).
+  or grows 1 KB (5 lines) above it (`unitMessages`). Otherwise it says "equal to the base" or "was M".
+- **Real step in the trend.** "let op: <maat> rose" only at 0.5 or more and 25 % higher (`meting-trend.mjs:realStep`).
 - **Derived facts calls.** Per scenario, the output of the `feiten.mjs` calls that the scenario files
   prescribe counts: injections and the step "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); for `nieuwe-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.
@@ -106,11 +106,11 @@ subagent call therefore counts only via a `PermissionDenied`, so for subagents t
 So compare the same session and branch at the same completed measuring moment and keep the snapshot with its time;
 comparisons during and after a call are not equal observations.
 
-Per role (spec `agents-leveren`, PR-1): `weigeringenPerRol` distributes the same refusals over the role (`a`) of the
-refused event; an old metrics record without `a` counts as `onbekend`. `subagentsPerRol` counts per subagent type the completed
+Per role (spec `agents-leveren`, PR-1): `refusalsPerRole` distributes the same refusals over the role (`a`) of the
+refused event; an old metrics record without `a` counts as `onbekend`. `subagentsPerRole` counts per subagent type the completed
 runs (`PostToolUse` or `PostToolUseFailure` of `Agent` or `Task`) and their tool calls: the sum of `tc`, which the metrics hook
 takes only from `totalToolUseCount` of the `tool_response` (`rails/hooks/lib/meting.mjs:112`). A run without `tc` (in
-the background, an error) counts as `zonderTelling`, not as zero (`scripts/kit/meting.mjs:198`). Both appear in the
+the background, an error) counts as `withoutCount`, not as zero (`scripts/kit/meting.mjs:198`). Both appear in the
 text output (only when there is something to count), in `--json` per session and per branch and as rows in `--pr-tabel`
 (`scripts/kit/meting.mjs:461`). Tokens per role are still missing: `totalTokens` counts only the last request of a
 subagent and is not stored; that measurement follows in its own decision PR (OV-2).

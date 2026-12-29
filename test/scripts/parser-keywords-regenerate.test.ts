@@ -46,9 +46,9 @@ function repo(files: Record<string, string>, entries: Entry[] | null): string {
   dirs.push(dir);
   mkdirSync(path.join(dir, '.claude'), { recursive: true });
   writeFileSync(path.join(dir, '.claude/gates.json'), GATES_TEMPLATE);
-  for (const [pad, inhoud] of Object.entries(files)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
   if (entries !== null) {
     mkdirSync(path.join(dir, '.kit'), { recursive: true });
@@ -94,15 +94,15 @@ describe('english-conversion-tools/AC-18: isDutchLiteral', () => {
 
 describe('english-conversion-tools/AC-18: the covered-by-words rule', () => {
   const parser = 'scripts/kit/parser.mjs';
-  const toets = [{ literal: 'Toets:', file: parser, class: 'document' }];
+  const check = [{ literal: 'Toets:', file: parser, class: 'document' }];
 
   test('english-conversion-tools/AC-18: a larger regex with only listed Dutch words is covered', async () => {
-    const dir = repo({ [parser]: 'export const T = /^Toets:\\s*(\\S+)/;\n' }, toets);
+    const dir = repo({ [parser]: 'export const T = /^Toets:\\s*(\\S+)/;\n' }, check);
     expect((await load()).parserKeywordsViolations(dir)).toEqual([]);
   });
 
   test('english-conversion-tools/AC-18: a new Dutch word beside a listed one is not covered', async () => {
-    const dir = repo({ [parser]: 'export const T = /^Toets:\\s*(voorstel)/;\n' }, toets);
+    const dir = repo({ [parser]: 'export const T = /^Toets:\\s*(voorstel)/;\n' }, check);
     const violations = (await load()).parserKeywordsViolations(dir);
     expect(violations.map((v) => v.message)).toEqual([
       `${parser}: Dutch parser literal "Toets:\\s*(voorstel)" is not in ${KEYWORDS}`,

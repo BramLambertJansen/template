@@ -1,6 +1,6 @@
 // Shared helpers for the deel B tests of docs/template/specs/english-conversion-tools.md (language-detector.test.ts and
 // check-language.test.ts); not a test itself. The modules are built after these tests, so they are loaded dynamically: a
-// missing module or export is a failed assertion with a clear message, not an import error (pattern of `laad()` in
+// missing module or export is a failed assertion with a clear message, not an import error (pattern of `load()` in
 // test/rails/repo-kit.ts).
 //
 // API PINNED HERE (all .mjs, ES modules, synchronous unless stated; `line` is 1-based, 0 for a path unit)

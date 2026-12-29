@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { echteGates, gatesMet, templateRepositoryVan } from '../rails/template-repo-kit';
+import { realGates, gatesWith, templateRepositoryOf } from '../rails/template-repo-kit';
 import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 
 // Spec leerlus-bewijs AC-11, ADR 0101 point 5: the main session may run `gh issue comment|edit|close` on the template
@@ -13,7 +13,7 @@ import { onlyReplacedIssue } from '../support/replaced-issue.ts';
 // role. Every case stays as proof that no variant of it gets through.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const REPO = String(templateRepositoryVan(echteGates()));
+const REPO = String(templateRepositoryOf(realGates()));
 
 function ctx(cfg = config) {
   return {
@@ -58,29 +58,29 @@ test('leerlus-bewijs/AC-11: gates.json has a template.repository (<owner>/<repo>
 
 describe('main session: the former lesson forms → refused', () => {
   test.each([
-    { naam: 'comment --repo, --body-file', command: `gh issue comment --repo ${REPO} 5 --body-file f.md` },
-    { naam: 'comment number before --repo, -F', command: `gh issue comment 5 --repo ${REPO} -F f.md` },
-    { naam: 'comment -R', command: `gh issue comment -R ${REPO} 5 -F f.md` },
-    { naam: 'comment --repo=<repo> and --body-file=', command: `gh issue comment --repo=${REPO} 5 --body-file=f.md` },
-    { naam: 'comment repo in capitals', command: `gh issue comment --repo ${REPO.toUpperCase()} 5 -F f.md` },
-    { naam: 'comment clustered -Ff.md', command: `gh issue comment --repo ${REPO} 5 -Ff.md` },
-    { naam: 'comment -R<repo> clustered', command: `gh issue comment -R${REPO} 5 -F f.md` },
-    { naam: 'comment options before issue (--repo)', command: `gh --repo ${REPO} issue comment 5 -F f.md` },
-    { naam: 'comment options before issue (-R)', command: `gh -R ${REPO} issue comment 5 -F f.md` },
-    { naam: 'comment options between issue and action', command: `gh issue -R ${REPO} comment 5 -F f.md` },
-    { naam: 'edit only --title', command: `gh issue edit --repo ${REPO} 5 --title "New title"` },
-    { naam: 'edit only --body-file', command: `gh issue edit --repo ${REPO} 5 --body-file f.md` },
-    { naam: 'edit -t and -F', command: `gh issue edit --repo ${REPO} 5 -t Title -F f.md` },
-    { naam: 'edit clustered -tTitle', command: `gh issue edit --repo ${REPO} 5 -tTitle` },
-    { naam: 'edit --title=… --body-file=…', command: `gh issue edit -R ${REPO} 5 --title=Title --body-file=f.md` },
-    { naam: 'edit repo in capitals', command: `gh issue edit --repo ${REPO.toUpperCase()} 5 -F f.md` },
-    { naam: 'edit options before issue', command: `gh -R ${REPO} issue edit 5 -F f.md` },
-    { naam: 'close --duplicate-of', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
-    { naam: 'close number before --repo', command: `gh issue close 5 --repo ${REPO} --duplicate-of 3` },
-    { naam: 'close --duplicate-of=3', command: `gh issue close -R ${REPO} 5 --duplicate-of=3` },
-    { naam: 'close repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --duplicate-of 3` },
-    { naam: 'close options before issue', command: `gh --repo ${REPO} issue close 5 --duplicate-of 3` },
-  ])('leerlus-bewijs/AC-11: $naam', ({ command }) => {
+    { name: 'comment --repo, --body-file', command: `gh issue comment --repo ${REPO} 5 --body-file f.md` },
+    { name: 'comment number before --repo, -F', command: `gh issue comment 5 --repo ${REPO} -F f.md` },
+    { name: 'comment -R', command: `gh issue comment -R ${REPO} 5 -F f.md` },
+    { name: 'comment --repo=<repo> and --body-file=', command: `gh issue comment --repo=${REPO} 5 --body-file=f.md` },
+    { name: 'comment repo in capitals', command: `gh issue comment --repo ${REPO.toUpperCase()} 5 -F f.md` },
+    { name: 'comment clustered -Ff.md', command: `gh issue comment --repo ${REPO} 5 -Ff.md` },
+    { name: 'comment -R<repo> clustered', command: `gh issue comment -R${REPO} 5 -F f.md` },
+    { name: 'comment options before issue (--repo)', command: `gh --repo ${REPO} issue comment 5 -F f.md` },
+    { name: 'comment options before issue (-R)', command: `gh -R ${REPO} issue comment 5 -F f.md` },
+    { name: 'comment options between issue and action', command: `gh issue -R ${REPO} comment 5 -F f.md` },
+    { name: 'edit only --title', command: `gh issue edit --repo ${REPO} 5 --title "New title"` },
+    { name: 'edit only --body-file', command: `gh issue edit --repo ${REPO} 5 --body-file f.md` },
+    { name: 'edit -t and -F', command: `gh issue edit --repo ${REPO} 5 -t Title -F f.md` },
+    { name: 'edit clustered -tTitle', command: `gh issue edit --repo ${REPO} 5 -tTitle` },
+    { name: 'edit --title=… --body-file=…', command: `gh issue edit -R ${REPO} 5 --title=Title --body-file=f.md` },
+    { name: 'edit repo in capitals', command: `gh issue edit --repo ${REPO.toUpperCase()} 5 -F f.md` },
+    { name: 'edit options before issue', command: `gh -R ${REPO} issue edit 5 -F f.md` },
+    { name: 'close --duplicate-of', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
+    { name: 'close number before --repo', command: `gh issue close 5 --repo ${REPO} --duplicate-of 3` },
+    { name: 'close --duplicate-of=3', command: `gh issue close -R ${REPO} 5 --duplicate-of=3` },
+    { name: 'close repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --duplicate-of 3` },
+    { name: 'close options before issue', command: `gh --repo ${REPO} issue close 5 --duplicate-of 3` },
+  ])('leerlus-bewijs/AC-11: $name', ({ command }) => {
     expect(onlyReplacedIssue(decide(bash(command), ctx()).deny)).toBe(true);
     expect(decide(bash(command), ctx()).ask).toStrictEqual([]);
   });
@@ -91,72 +91,72 @@ describe('main session: every other form → refused too', () => {
   const E = `gh issue edit --repo ${REPO} 5`;
   const X = `gh issue close --repo ${REPO} 5`;
   test.each([
-    { naam: 'comment: other repo', command: 'gh issue comment --repo someone/else 5 -F f.md' },
-    { naam: 'comment: no repo', command: 'gh issue comment 5 -F f.md' },
-    { naam: 'comment: repo as URL', command: `gh issue comment --repo https://github.com/${REPO} 5 -F f.md` },
-    { naam: 'comment: repo twice', command: `gh issue comment --repo ${REPO} -R ${REPO} 5 -F f.md` },
-    { naam: 'edit: other repo', command: 'gh issue edit --repo someone/else 5 -F f.md' },
-    { naam: 'edit: no repo', command: 'gh issue edit 5 -F f.md' },
-    { naam: 'close: other repo', command: 'gh issue close --repo someone/else 5 --duplicate-of 3' },
-    { naam: 'close: no repo', command: 'gh issue close 5 --duplicate-of 3' },
-    { naam: 'GH_REPO= in the command', command: `GH_REPO=someone/else ${C} -F f.md` },
-    { naam: 'GH_HOST= in the command', command: `GH_HOST=example.com ${C} -F f.md` },
-    { naam: 'export GH_REPO', command: `export GH_REPO=someone/else && ${C} -F f.md` },
-    { naam: 'comment: --body', command: `${C} --body "text"` },
-    { naam: 'comment: -b', command: `${C} -b text` },
-    { naam: 'comment: --body next to --body-file', command: `${C} -F f.md --body text` },
-    { naam: 'comment: --editor', command: `${C} --editor` },
-    { naam: 'comment: -e', command: `${C} -e` },
-    { naam: 'comment: --web', command: `${C} --web` },
-    { naam: 'comment: -w', command: `${C} -w` },
-    { naam: 'comment: --edit-last', command: `${C} --edit-last -F f.md` },
-    { naam: 'comment: --delete-last', command: `${C} --delete-last` },
-    { naam: 'comment: --create-if-none', command: `${C} --edit-last --create-if-none -F f.md` },
-    { naam: 'comment: without a text source', command: C },
-    { naam: 'comment: --body-file - (stdin)', command: `${C} --body-file -` },
-    { naam: 'comment: -F - (stdin)', command: `${C} -F -` },
-    { naam: 'edit: --body', command: `${E} --body text` },
-    { naam: 'edit: -b', command: `${E} -b text` },
-    { naam: 'edit: --editor', command: `${E} -e` },
-    { naam: 'edit: --web', command: `${E} --web` },
-    { naam: 'edit: --body-file - (stdin)', command: `${E} --body-file -` },
-    { naam: 'edit: without --title or --body-file', command: E },
-    { naam: 'edit: unknown option', command: `${E} -F f.md --milestone v1` },
-    { naam: 'close: zonder --duplicate-of', command: X },
-    { naam: 'close: --reason', command: `${X} --reason "not planned"` },
+    { name: 'comment: other repo', command: 'gh issue comment --repo someone/else 5 -F f.md' },
+    { name: 'comment: no repo', command: 'gh issue comment 5 -F f.md' },
+    { name: 'comment: repo as URL', command: `gh issue comment --repo https://github.com/${REPO} 5 -F f.md` },
+    { name: 'comment: repo twice', command: `gh issue comment --repo ${REPO} -R ${REPO} 5 -F f.md` },
+    { name: 'edit: other repo', command: 'gh issue edit --repo someone/else 5 -F f.md' },
+    { name: 'edit: no repo', command: 'gh issue edit 5 -F f.md' },
+    { name: 'close: other repo', command: 'gh issue close --repo someone/else 5 --duplicate-of 3' },
+    { name: 'close: no repo', command: 'gh issue close 5 --duplicate-of 3' },
+    { name: 'GH_REPO= in the command', command: `GH_REPO=someone/else ${C} -F f.md` },
+    { name: 'GH_HOST= in the command', command: `GH_HOST=example.com ${C} -F f.md` },
+    { name: 'export GH_REPO', command: `export GH_REPO=someone/else && ${C} -F f.md` },
+    { name: 'comment: --body', command: `${C} --body "text"` },
+    { name: 'comment: -b', command: `${C} -b text` },
+    { name: 'comment: --body next to --body-file', command: `${C} -F f.md --body text` },
+    { name: 'comment: --editor', command: `${C} --editor` },
+    { name: 'comment: -e', command: `${C} -e` },
+    { name: 'comment: --web', command: `${C} --web` },
+    { name: 'comment: -w', command: `${C} -w` },
+    { name: 'comment: --edit-last', command: `${C} --edit-last -F f.md` },
+    { name: 'comment: --delete-last', command: `${C} --delete-last` },
+    { name: 'comment: --create-if-none', command: `${C} --edit-last --create-if-none -F f.md` },
+    { name: 'comment: without a text source', command: C },
+    { name: 'comment: --body-file - (stdin)', command: `${C} --body-file -` },
+    { name: 'comment: -F - (stdin)', command: `${C} -F -` },
+    { name: 'edit: --body', command: `${E} --body text` },
+    { name: 'edit: -b', command: `${E} -b text` },
+    { name: 'edit: --editor', command: `${E} -e` },
+    { name: 'edit: --web', command: `${E} --web` },
+    { name: 'edit: --body-file - (stdin)', command: `${E} --body-file -` },
+    { name: 'edit: without --title or --body-file', command: E },
+    { name: 'edit: unknown option', command: `${E} -F f.md --milestone v1` },
+    { name: 'close: zonder --duplicate-of', command: X },
+    { name: 'close: --reason', command: `${X} --reason "not planned"` },
     // CHANGED (leerlus-bewijs/AC-16, ADR 0109): the row `close: -r` (`-r completed`) was ask; `--reason completed` in
     // all spellings is now a valid form (see "sluiten als opgelost" below). Another value with -r stays ask.
-    { naam: 'close: -r with another value', command: `${X} -r wontfix` },
-    { naam: 'close: --comment', command: `${X} --comment x --duplicate-of 3` },
-    { naam: 'close: -c', command: `${X} -c x --duplicate-of 3` },
+    { name: 'close: -r with another value', command: `${X} -r wontfix` },
+    { name: 'close: --comment', command: `${X} --comment x --duplicate-of 3` },
+    { name: 'close: -c', command: `${X} -c x --duplicate-of 3` },
     {
-      naam: 'close: --duplicate-of with URL',
+      name: 'close: --duplicate-of with URL',
       command: `${X} --duplicate-of https://github.com/iemand/anders/issues/3`,
     },
-    { naam: 'close: --duplicate-of with a non-number', command: `${X} --duplicate-of abc` },
-    { naam: 'close: --duplicate-of with #number', command: `${X} --duplicate-of '#3'` },
-    { naam: 'close: --duplicate-of without a value', command: `${X} --duplicate-of` },
+    { name: 'close: --duplicate-of with a non-number', command: `${X} --duplicate-of abc` },
+    { name: 'close: --duplicate-of with #number', command: `${X} --duplicate-of '#3'` },
+    { name: 'close: --duplicate-of without a value', command: `${X} --duplicate-of` },
     {
-      naam: 'number as URL (comment)',
+      name: 'number as URL (comment)',
       command: `gh issue comment --repo ${REPO} https://github.com/iemand/anders/issues/5 -F f.md`,
     },
     {
-      naam: 'number as URL (edit)',
+      name: 'number as URL (edit)',
       command: `gh issue edit --repo ${REPO} https://github.com/iemand/anders/issues/5 -F f.md`,
     },
     {
-      naam: 'number as URL (close)',
+      name: 'number as URL (close)',
       command: `gh issue close --repo ${REPO} https://github.com/iemand/anders/issues/5 --duplicate-of 3`,
     },
-    { naam: '-- (end of the options)', command: `${C} -F f.md -- 6` },
-    { naam: 'no number (comment)', command: `gh issue comment --repo ${REPO} -F f.md` },
-    { naam: 'no number (edit)', command: `gh issue edit --repo ${REPO} -F f.md` },
-    { naam: 'no number (close)', command: `gh issue close --repo ${REPO} --duplicate-of 3` },
-    { naam: 'two numbers (comment)', command: `${C} 6 -F f.md` },
-    { naam: 'two numbers (close)', command: `${X} 6 --duplicate-of 3` },
-    { naam: 'unknown option (comment)', command: `${C} -F f.md --foo` },
-    { naam: 'unknown short option (close)', command: `${X} --duplicate-of 3 -z` },
-  ])('leerlus-bewijs/AC-11: $naam', ({ command }) => {
+    { name: '-- (end of the options)', command: `${C} -F f.md -- 6` },
+    { name: 'no number (comment)', command: `gh issue comment --repo ${REPO} -F f.md` },
+    { name: 'no number (edit)', command: `gh issue edit --repo ${REPO} -F f.md` },
+    { name: 'no number (close)', command: `gh issue close --repo ${REPO} --duplicate-of 3` },
+    { name: 'two numbers (comment)', command: `${C} 6 -F f.md` },
+    { name: 'two numbers (close)', command: `${X} 6 --duplicate-of 3` },
+    { name: 'unknown option (comment)', command: `${C} -F f.md --foo` },
+    { name: 'unknown short option (close)', command: `${X} --duplicate-of 3 -z` },
+  ])('leerlus-bewijs/AC-11: $name', ({ command }) => {
     expectReplaced(command);
   });
 
@@ -164,24 +164,24 @@ describe('main session: every other form → refused too', () => {
   // subcommand with deny (owner choice 2026-10-27, test/hooks/rolhek-leerpunt.test.ts). Both are "no free passage": the
   // test only requires that the valid form with substitution never becomes no-ask-no-deny.
   test.each([
-    { naam: '$( ) in the value', command: `${C} --body-file "$(mktemp)"` },
-    { naam: 'backticks in the value', command: `${C} --body-file \`mktemp\`` },
-  ])('leerlus-bewijs/AC-11: command substitution, $naam → ask or deny, never allow', ({ command }) => {
+    { name: '$( ) in the value', command: `${C} --body-file "$(mktemp)"` },
+    { name: 'backticks in the value', command: `${C} --body-file \`mktemp\`` },
+  ])('leerlus-bewijs/AC-11: command substitution, $name → ask or deny, never allow', ({ command }) => {
     expect(['ask', 'deny']).toContain(verdict(bash(command)));
   });
 
   test('leerlus-bewijs/AC-11: if template.repository is missing, the refusal stays', () => {
-    const zonderRepo = loadConfig(gatesMet({ template: undefined }));
+    const withoutRepo = loadConfig(gatesWith({ template: undefined }));
     for (const command of [
       `gh issue comment --repo ${REPO} 5 -F f.md`,
       `gh issue edit --repo ${REPO} 5 -F f.md`,
       `gh issue close --repo ${REPO} 5 --duplicate-of 3`,
     ])
-      expectReplaced(command, zonderRepo);
+      expectReplaced(command, withoutRepo);
   });
 
   test('leerlus-bewijs/AC-11: another template.repository does not reopen a form', () => {
-    const fork = loadConfig(gatesMet({ template: { repository: 'someone/fork' } }));
+    const fork = loadConfig(gatesWith({ template: { repository: 'someone/fork' } }));
     expectReplaced('gh issue comment --repo someone/fork 5 -F f.md', fork);
     expectReplaced(`gh issue comment --repo ${REPO} 5 -F f.md`, fork);
   });
@@ -190,9 +190,9 @@ describe('main session: every other form → refused too', () => {
 describe('main session: other write actions on an issue → ask', () => {
   test.each(['reopen', 'delete', 'transfer', 'lock', 'unlock', 'pin', 'unpin', 'develop'])(
     'leerlus-bewijs/AC-11: gh issue %s → ask, also with the right repo and a number',
-    (actie) => {
-      expect(verdict(bash(`gh issue ${actie} --repo ${REPO} 5`))).toBe('ask');
-      expect(verdict(bash(`gh issue ${actie} 5`))).toBe('ask');
+    (action) => {
+      expect(verdict(bash(`gh issue ${action} --repo ${REPO} 5`))).toBe('ask');
+      expect(verdict(bash(`gh issue ${action} 5`))).toBe('ask');
     },
   );
 });
@@ -216,7 +216,7 @@ describe('label option with edit → deny for every role', () => {
 });
 
 describe('subagent: writing gh issue stays deny', () => {
-  const GELDIG = [
+  const VALID = [
     `gh issue comment --repo ${REPO} 5 -F f.md`,
     `gh issue comment -R ${REPO} 5 --body-file f.md`,
     `gh issue edit --repo ${REPO} 5 --title Title`,
@@ -226,7 +226,7 @@ describe('subagent: writing gh issue stays deny', () => {
   ];
 
   test.each(SUBAGENTS)('leerlus-bewijs/AC-11: %s → deny on the three valid forms', (agent) => {
-    expect(GELDIG.map((command) => verdict(bash(command, agent)))).toStrictEqual(GELDIG.map(() => 'deny'));
+    expect(VALID.map((command) => verdict(bash(command, agent)))).toStrictEqual(VALID.map(() => 'deny'));
   });
 });
 
@@ -234,18 +234,18 @@ describe('subagent: writing gh issue stays deny', () => {
 // `--reason completed` instead of `--duplicate-of`; `-r` counts as `--reason` (GH_KORT).
 describe('leerlus-bewijs/AC-16 close as resolved: the former forms → refused', () => {
   test.each([
-    { naam: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
-    { naam: '--reason=completed', command: `gh issue close --repo ${REPO} 5 --reason=completed` },
-    { naam: '-r completed', command: `gh issue close --repo ${REPO} 5 -r completed` },
-    { naam: '-rcompleted', command: `gh issue close --repo ${REPO} 5 -rcompleted` },
-    { naam: '-r=completed', command: `gh issue close --repo ${REPO} 5 -r=completed` },
-    { naam: 'number before --repo', command: `gh issue close 5 --repo ${REPO} --reason completed` },
-    { naam: '-R', command: `gh issue close -R ${REPO} 5 --reason completed` },
-    { naam: '--repo=<repo>', command: `gh issue close --repo=${REPO} 5 --reason completed` },
-    { naam: 'repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --reason completed` },
-    { naam: 'options before issue', command: `gh --repo ${REPO} issue close 5 --reason completed` },
-    { naam: 'options between issue and action', command: `gh issue -R ${REPO} close 5 --reason completed` },
-  ])('leerlus-bewijs/AC-16: $naam', ({ command }) => {
+    { name: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
+    { name: '--reason=completed', command: `gh issue close --repo ${REPO} 5 --reason=completed` },
+    { name: '-r completed', command: `gh issue close --repo ${REPO} 5 -r completed` },
+    { name: '-rcompleted', command: `gh issue close --repo ${REPO} 5 -rcompleted` },
+    { name: '-r=completed', command: `gh issue close --repo ${REPO} 5 -r=completed` },
+    { name: 'number before --repo', command: `gh issue close 5 --repo ${REPO} --reason completed` },
+    { name: '-R', command: `gh issue close -R ${REPO} 5 --reason completed` },
+    { name: '--repo=<repo>', command: `gh issue close --repo=${REPO} 5 --reason completed` },
+    { name: 'repo in capitals', command: `gh issue close --repo ${REPO.toUpperCase()} 5 --reason completed` },
+    { name: 'options before issue', command: `gh --repo ${REPO} issue close 5 --reason completed` },
+    { name: 'options between issue and action', command: `gh issue -R ${REPO} close 5 --reason completed` },
+  ])('leerlus-bewijs/AC-16: $name', ({ command }) => {
     expect(onlyReplacedIssue(decide(bash(command), ctx()).deny)).toBe(true);
     expect(decide(bash(command), ctx()).ask).toStrictEqual([]);
   });
@@ -254,33 +254,33 @@ describe('leerlus-bewijs/AC-16 close as resolved: the former forms → refused',
 describe('leerlus-bewijs/AC-16 close as resolved: every deviation → refused too', () => {
   const X = `gh issue close --repo ${REPO} 5`;
   test.each([
-    { naam: '--reason "not planned"', command: `${X} --reason "not planned"` },
-    { naam: '--reason not_planned', command: `${X} --reason not_planned` },
-    { naam: '--reason Completed (capital)', command: `${X} --reason Completed` },
-    { naam: '--reason empty', command: `${X} --reason ""` },
-    { naam: '--reason without a value', command: `${X} --reason` },
-    { naam: '-r not_planned', command: `${X} -r not_planned` },
-    { naam: '--reason twice', command: `${X} --reason completed --reason completed` },
-    { naam: '--reason and -r', command: `${X} --reason completed -r completed` },
-    { naam: '--reason together with --duplicate-of', command: `${X} --reason completed --duplicate-of 3` },
-    { naam: '--comment next to --reason completed', command: `${X} --reason completed --comment done` },
-    { naam: '-c next to --reason completed', command: `${X} --reason completed -c done` },
+    { name: '--reason "not planned"', command: `${X} --reason "not planned"` },
+    { name: '--reason not_planned', command: `${X} --reason not_planned` },
+    { name: '--reason Completed (capital)', command: `${X} --reason Completed` },
+    { name: '--reason empty', command: `${X} --reason ""` },
+    { name: '--reason without a value', command: `${X} --reason` },
+    { name: '-r not_planned', command: `${X} -r not_planned` },
+    { name: '--reason twice', command: `${X} --reason completed --reason completed` },
+    { name: '--reason and -r', command: `${X} --reason completed -r completed` },
+    { name: '--reason together with --duplicate-of', command: `${X} --reason completed --duplicate-of 3` },
+    { name: '--comment next to --reason completed', command: `${X} --reason completed --comment done` },
+    { name: '-c next to --reason completed', command: `${X} --reason completed -c done` },
     {
-      naam: 'URL as number',
+      name: 'URL as number',
       command: `gh issue close --repo ${REPO} https://github.com/iemand/anders/issues/5 --reason completed`,
     },
-    { naam: 'second number', command: `${X} 6 --reason completed` },
-    { naam: 'no number', command: `gh issue close --repo ${REPO} --reason completed` },
-    { naam: 'other repo', command: 'gh issue close --repo someone/else 5 --reason completed' },
-    { naam: 'no repo', command: 'gh issue close 5 --reason completed' },
-    { naam: 'repo twice', command: `${X} -R ${REPO} --reason completed` },
-    { naam: 'GH_REPO= in the command', command: `GH_REPO=someone/else ${X} --reason completed` },
-    { naam: 'GH_HOST= in the command', command: `GH_HOST=example.com ${X} --reason completed` },
-    { naam: 'another option added', command: `${X} --reason completed --foo` },
-    { naam: 'unknown short option', command: `${X} --reason completed -z` },
-    { naam: '-- (end of the options)', command: `${X} --reason completed -- 6` },
-    { naam: 'without --reason and without --duplicate-of', command: X },
-  ])('leerlus-bewijs/AC-16: $naam', ({ command }) => {
+    { name: 'second number', command: `${X} 6 --reason completed` },
+    { name: 'no number', command: `gh issue close --repo ${REPO} --reason completed` },
+    { name: 'other repo', command: 'gh issue close --repo someone/else 5 --reason completed' },
+    { name: 'no repo', command: 'gh issue close 5 --reason completed' },
+    { name: 'repo twice', command: `${X} -R ${REPO} --reason completed` },
+    { name: 'GH_REPO= in the command', command: `GH_REPO=someone/else ${X} --reason completed` },
+    { name: 'GH_HOST= in the command', command: `GH_HOST=example.com ${X} --reason completed` },
+    { name: 'another option added', command: `${X} --reason completed --foo` },
+    { name: 'unknown short option', command: `${X} --reason completed -z` },
+    { name: '-- (end of the options)', command: `${X} --reason completed -- 6` },
+    { name: 'without --reason and without --duplicate-of', command: X },
+  ])('leerlus-bewijs/AC-16: $name', ({ command }) => {
     expectReplaced(command);
   });
 
@@ -289,27 +289,27 @@ describe('leerlus-bewijs/AC-16 close as resolved: every deviation → refused to
   });
 
   test.each([
-    { naam: '$( ) in the value', command: `${X} --reason "$(echo completed)"` },
-    { naam: 'backticks in the value', command: `${X} --reason \`echo completed\`` },
-  ])('leerlus-bewijs/AC-16: command substitution, $naam → ask or deny, never allow', ({ command }) => {
+    { name: '$( ) in the value', command: `${X} --reason "$(echo completed)"` },
+    { name: 'backticks in the value', command: `${X} --reason \`echo completed\`` },
+  ])('leerlus-bewijs/AC-16: command substitution, $name → ask or deny, never allow', ({ command }) => {
     expect(['ask', 'deny']).toContain(verdict(bash(command)));
   });
 
   test('leerlus-bewijs/AC-16: without or with another template.repository the refusal stays', () => {
-    const zonderRepo = loadConfig(gatesMet({ template: undefined }));
-    const fork = loadConfig(gatesMet({ template: { repository: 'someone/fork' } }));
-    expectReplaced(`gh issue close --repo ${REPO} 5 --reason completed`, zonderRepo);
+    const withoutRepo = loadConfig(gatesWith({ template: undefined }));
+    const fork = loadConfig(gatesWith({ template: { repository: 'someone/fork' } }));
+    expectReplaced(`gh issue close --repo ${REPO} 5 --reason completed`, withoutRepo);
     expectReplaced('gh issue close --repo someone/fork 5 --reason completed', fork);
     expectReplaced(`gh issue close --repo ${REPO} 5 --reason completed`, fork);
   });
 
   test.each(SUBAGENTS)('leerlus-bewijs/AC-16: %s → deny on every form of close as resolved', (agent) => {
-    const vormen = [
+    const forms = [
       `gh issue close --repo ${REPO} 5 --reason completed`,
       `gh issue close -R ${REPO} 5 -r completed`,
       `gh -R ${REPO} issue close 5 --reason=completed`,
     ];
-    expect(vormen.map((command) => verdict(bash(command, agent)))).toStrictEqual(vormen.map(() => 'deny'));
+    expect(forms.map((command) => verdict(bash(command, agent)))).toStrictEqual(forms.map(() => 'deny'));
   });
 });
 
@@ -321,7 +321,7 @@ describe('leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every ro
     tool_input: input,
     ...(agent === undefined ? {} : { agent_type: agent }),
   });
-  const SCHRIJF: [string, unknown][] = [
+  const WRITE: [string, unknown][] = [
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'completed' }],
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'duplicate' }],
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'not_planned' }],
@@ -329,13 +329,13 @@ describe('leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every ro
     ['mcp__github__add_issue_comment', { issue_number: 5, body: 'opgelost: #834' }],
   ];
 
-  test.each(SCHRIJF)('leerlus-bewijs/AC-17: main session, %s → refused', (tool, input) => {
+  test.each(WRITE)('leerlus-bewijs/AC-17: main session, %s → refused', (tool, input) => {
     expect(verdict(mcp(tool, input))).toBe('deny');
     expect(decide(mcp(tool, input), ctx()).deny.join('\n')).toContain('pnpm issue:leerpunt');
   });
 
   test.each(SUBAGENTS)('leerlus-bewijs/AC-17: %s → deny on the MCP issue tool', (agent) => {
-    expect(SCHRIJF.map(([tool, input]) => verdict(mcp(tool, input, agent)))).toStrictEqual(SCHRIJF.map(() => 'deny'));
+    expect(WRITE.map(([tool, input]) => verdict(mcp(tool, input, agent)))).toStrictEqual(WRITE.map(() => 'deny'));
   });
 
   test('leerlus-bewijs/AC-17: mcpLezen does not contain the MCP write tools for issues', () => {

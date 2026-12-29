@@ -30,14 +30,14 @@ function verdict(command: string, role?: string) {
   return d.ask.length > 0 ? 'ask' : 'allow';
 }
 
-const ROLLEN = [
-  { rol: 'main session', agent: undefined },
-  { rol: 'developer', agent: 'developer' },
-  { rol: 'tester', agent: 'tester' },
-  { rol: 'reviewer', agent: 'reviewer' },
-  { rol: 'unknown', agent: 'unknown-role' },
+const ROLES = [
+  { role: 'main session', agent: undefined },
+  { role: 'developer', agent: 'developer' },
+  { role: 'tester', agent: 'tester' },
+  { role: 'reviewer', agent: 'reviewer' },
+  { role: 'unknown', agent: 'unknown-role' },
 ];
-const VLAGGEN = [
+const FLAGS = [
   '-l bug',
   '--label bug',
   '--label=bug',
@@ -46,18 +46,18 @@ const VLAGGEN = [
   '--remove-label bug',
   '--remove-label=bug',
 ];
-const COMMANDOS = ['gh pr create --title t --body b', 'gh pr edit 1'];
+const COMMANDS = ['gh pr create --title t --body b', 'gh pr edit 1'];
 
 describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => {
-  const gevallen = ROLLEN.flatMap(({ rol, agent }) =>
-    COMMANDOS.flatMap((basis) => VLAGGEN.map((vlag) => ({ rol, agent, command: `${basis} ${vlag}` }))),
+  const testCases = ROLES.flatMap(({ role, agent }) =>
+    COMMANDS.flatMap((base) => FLAGS.map((flag) => ({ role, agent, command: `${base} ${flag}` }))),
   );
 
-  test.each(gevallen)('compacte-kennisbasis-rails/AC-17 $rol: $command → deny', ({ agent, command }) => {
+  test.each(testCases)('compacte-kennisbasis-rails/AC-17 $role: $command → deny', ({ agent, command }) => {
     expect(verdict(command, agent)).toBe('deny');
   });
 
-  const OMWEGEN = [
+  const DETOURS = [
     'gh pr --add-label bug edit 1',
     'gh pr -l bug create --title t --body b',
     'gh pr --label=bug create --title t --body b',
@@ -79,9 +79,9 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     'gh pr --body -R merge 1',
     'gh pr --title -R create -l bug --body b',
   ];
-  const omwegGevallen = ROLLEN.flatMap(({ rol, agent }) => OMWEGEN.map((command) => ({ rol, agent, command })));
+  const detourCases = ROLES.flatMap(({ role, agent }) => DETOURS.map((command) => ({ role, agent, command })));
 
-  test.each(omwegGevallen)('compacte-kennisbasis-rails/AC-17 detour $rol: $command → deny', ({ agent, command }) => {
+  test.each(detourCases)('compacte-kennisbasis-rails/AC-17 detour $role: $command → deny', ({ agent, command }) => {
     expect(verdict(command, agent)).toBe('deny');
   });
 
@@ -93,7 +93,7 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     expect(verdict('gh pr edit 1 --title t')).toBe('allow');
   });
 
-  test.each(ROLLEN)('compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused', ({ agent }) => {
+  test.each(ROLES)('compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused', ({ agent }) => {
     expect(verdict('gh pr review 1 --approve', agent)).toBe('deny');
     expect(verdict('gh api repos/o/r/issues/1/labels -f labels[]=bug', agent)).toBe('deny');
     expect(verdict('gh api repos/o/r/pulls/1/reviews -f event=APPROVE', agent)).toBe('deny');
@@ -133,8 +133,8 @@ describe('compacte-kennisbasis-rails/AC-17: no role sets labels on a PR', () => 
     [['pr', '--body', '-R', 'review', '1', '--comment'], 'gh pr review'],
   ])(
     'compacte-kennisbasis-rails/AC-17 ghForbidden reads the pr action as cobra does: %j (lesson #399)',
-    (args, melding) => {
-      expect(ghForbidden(args).join(' ')).toContain(melding);
+    (args, message) => {
+      expect(ghForbidden(args).join(' ')).toContain(message);
     },
   );
 });

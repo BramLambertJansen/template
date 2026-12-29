@@ -13,7 +13,7 @@ import { ruleId } from '../support/rule-ids.ts';
 // proza-checks/AC-6, proza-checks/AC-7, proza-checks/AC-8, proza-checks/AC-9.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
-async function meldingen(filePath: string, code: string): Promise<{ ruleId: string; message: string }[]> {
+async function messages(filePath: string, code: string): Promise<{ ruleId: string; message: string }[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? [])
     .map((message) => ({ ruleId: message.ruleId ?? 'parse-error', message: message.message }))
@@ -21,7 +21,7 @@ async function meldingen(filePath: string, code: string): Promise<{ ruleId: stri
 }
 
 async function railsIn(filePath: string, code: string): Promise<string[]> {
-  return [...new Set((await meldingen(filePath, code)).map(({ ruleId }) => ruleId))];
+  return [...new Set((await messages(filePath, code)).map(({ ruleId }) => ruleId))];
 }
 
 interface Fixture {
@@ -34,12 +34,12 @@ interface Fixture {
 const ROUTE = 'src/web/routes/_app/x.tsx';
 const IMPORTS =
   "import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '#web/lib/session.ts';\n";
-const route = (opties: string) => `${IMPORTS}export const Route = createFileRoute('/_app/x')(${opties});\n`;
-const MET_GUARD = "{ beforeLoad: guard('accounts:read'), component: X }";
+const route = (options: string) => `${IMPORTS}export const Route = createFileRoute('/_app/x')(${options});\n`;
+const WITH_GUARD = "{ beforeLoad: guard('accounts:read'), component: X }";
 
 // The routes themselves, as they are now (AC-13: every file under src/web/routes complies).
 const REPO = path.resolve(import.meta.dirname, '../..');
-const lees = (bestand: string) => readFileSync(path.join(REPO, bestand), 'utf8');
+const read = (file: string) => readFileSync(path.join(REPO, file), 'utf8');
 
 // A made-up public route without a guard.
 const PUBLIC_ROUTE = [
@@ -112,7 +112,7 @@ const AC1: Fixture[] = [
   {
     name: 'AC-1 the options as a variable',
     file: ROUTE,
-    code: `${IMPORTS}const opts = ${MET_GUARD};\nexport const Route = createFileRoute('/_app/x')(opts);\n`,
+    code: `${IMPORTS}const opts = ${WITH_GUARD};\nexport const Route = createFileRoute('/_app/x')(opts);\n`,
     rule: 'rails/route-guard',
   },
   {
@@ -129,36 +129,36 @@ const AC1: Fixture[] = [
   },
 ];
 
-const OPTIES_GOED = "createFileRoute('/_app/x')({ beforeLoad: guard('a'), component: X })";
+const OPTIONS_GOOD = "createFileRoute('/_app/x')({ beforeLoad: guard('a'), component: X })";
 const AC2: Fixture[] = [
   {
     name: 'AC-2 own guard as const',
     file: ROUTE,
-    code: `import { createFileRoute } from '@tanstack/react-router';\nconst guard = (p: string) => async () => {};\nexport const Route = ${OPTIES_GOED};\n`,
+    code: `import { createFileRoute } from '@tanstack/react-router';\nconst guard = (p: string) => async () => {};\nexport const Route = ${OPTIONS_GOOD};\n`,
     rule: 'rails/route-guard',
   },
   {
     name: 'AC-2 own guard as function',
     file: ROUTE,
-    code: `import { createFileRoute } from '@tanstack/react-router';\nfunction guard() {}\nexport const Route = ${OPTIES_GOED};\n`,
+    code: `import { createFileRoute } from '@tanstack/react-router';\nfunction guard() {}\nexport const Route = ${OPTIONS_GOOD};\n`,
     rule: 'rails/route-guard',
   },
   {
     name: "AC-2 guard from '#web/lib/other.ts'",
     file: ROUTE,
-    code: `import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '#web/lib/other.ts';\nexport const Route = ${OPTIES_GOED};\n`,
+    code: `import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '#web/lib/other.ts';\nexport const Route = ${OPTIONS_GOOD};\n`,
     rule: 'rails/route-guard',
   },
   {
     name: "AC-2 guard from '../../lib/session.ts' (relative)",
     file: ROUTE,
-    code: `import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '../../lib/session.ts';\nexport const Route = ${OPTIES_GOED};\n`,
+    code: `import { createFileRoute } from '@tanstack/react-router';\nimport { guard } from '../../lib/session.ts';\nexport const Route = ${OPTIONS_GOOD};\n`,
     rule: 'rails/route-guard',
   },
   {
     name: "AC-2 another export as guard (`other as guard`) from '#web/lib/session.ts'",
     file: ROUTE,
-    code: `import { createFileRoute } from '@tanstack/react-router';\nimport { other as guard } from '#web/lib/session.ts';\nexport const Route = ${OPTIES_GOED};\n`,
+    code: `import { createFileRoute } from '@tanstack/react-router';\nimport { other as guard } from '#web/lib/session.ts';\nexport const Route = ${OPTIONS_GOOD};\n`,
     rule: 'rails/route-guard',
   },
 ];
@@ -192,7 +192,7 @@ const AC3: Fixture[] = [
   {
     name: 'AC-3 allowed: __root.tsx as it is now',
     file: 'src/web/routes/__root.tsx',
-    code: lees('src/web/routes/__root.tsx'),
+    code: read('src/web/routes/__root.tsx'),
     rule: null,
   },
   {
@@ -204,7 +204,7 @@ const AC3: Fixture[] = [
 ];
 
 const AC4: Fixture[] = [
-  { name: 'AC-4 allowed: guard with a text literal from session.ts', file: ROUTE, code: route(MET_GUARD), rule: null },
+  { name: 'AC-4 allowed: guard with a text literal from session.ts', file: ROUTE, code: route(WITH_GUARD), rule: null },
   {
     name: 'AC-4 allowed: with validateSearch and loaderDeps added',
     file: ROUTE,
@@ -234,16 +234,16 @@ const AC5: Fixture[] = [
     code: "import { createRouter } from '@tanstack/react-router';\nexport const r = createRouter(opts);\n",
     rule: 'rails/router',
   },
-  ...['false', 'null', 'undefined'].map((waarde): Fixture => ({
-    name: `AC-5 a route with errorComponent: ${waarde}`,
+  ...['false', 'null', 'undefined'].map((value): Fixture => ({
+    name: `AC-5 a route with errorComponent: ${value}`,
     file: ROUTE,
-    code: route(`{ beforeLoad: guard('accounts:read'), errorComponent: ${waarde}, component: X }`),
+    code: route(`{ beforeLoad: guard('accounts:read'), errorComponent: ${value}, component: X }`),
     rule: 'rails/router',
   })),
   {
     name: 'AC-5 allowed: src/web/lib/router.ts as it is now',
     file: 'src/web/lib/router.ts',
-    code: lees('src/web/lib/router.ts'),
+    code: read('src/web/lib/router.ts'),
     rule: null,
   },
   {
@@ -255,17 +255,17 @@ const AC5: Fixture[] = [
 ];
 
 const AC6: Fixture[] = [
-  ...['createRoute', 'createLazyRoute', 'createLazyFileRoute'].flatMap((naam) => [
+  ...['createRoute', 'createLazyRoute', 'createLazyFileRoute'].flatMap((name) => [
     {
-      name: `AC-6 ${naam} in a feature`,
+      name: `AC-6 ${name} in a feature`,
       file: 'src/web/features/a/x.tsx',
-      code: `import { ${naam} } from '@tanstack/react-router';\nexport const r = ${naam}('/x');\n`,
+      code: `import { ${name} } from '@tanstack/react-router';\nexport const r = ${name}('/x');\n`,
       rule: 'rails/router' as const,
     },
     {
-      name: `AC-6 ${naam} in core-web`,
+      name: `AC-6 ${name} in core-web`,
       file: 'src/core/web/ui/x.tsx',
-      code: `import { ${naam} } from '@tanstack/react-router';\nexport const r = ${naam}('/x');\n`,
+      code: `import { ${name} } from '@tanstack/react-router';\nexport const r = ${name}('/x');\n`,
       rule: 'rails/router' as const,
     },
   ]),
@@ -284,7 +284,7 @@ const AC6: Fixture[] = [
 ];
 
 // AC-7: device detection, in a screen, in core-web and in a test (the rule applies to all of WEB, tests too).
-const DETECTIE = [
+const DETECTION = [
   "export const v = window.matchMedia('(min-width: 1px)');",
   "export const v = matchMedia('x');",
   "export const v = window['matchMedia']('(min-width: 1px)');",
@@ -297,9 +297,9 @@ const DETECTIE = [
   'export const v = useIsMobile();',
   'export const v = { isMobileDevice: 1 };',
 ];
-const DETECTIE_PADEN = ['src/web/features/a/x.tsx', 'src/core/web/ui/x.tsx', 'src/web/features/a/x.test.tsx'];
-const AC7: Fixture[] = DETECTIE_PADEN.flatMap((file) =>
-  DETECTIE.map((code) => ({
+const DETECTION_PATHS = ['src/web/features/a/x.tsx', 'src/core/web/ui/x.tsx', 'src/web/features/a/x.test.tsx'];
+const AC7: Fixture[] = DETECTION_PATHS.flatMap((file) =>
+  DETECTION.map((code) => ({
     name: `AC-7 ${file}: ${code.split('\n')[0] ?? ''}`,
     file,
     code: `${code}\n`,
@@ -326,10 +326,10 @@ const STORES = [
   '@tanstack/react-store',
 ];
 const AC8: Fixture[] = [
-  ...STORES.map((bron): Fixture => ({
-    name: `AC-8 import from ${bron}`,
+  ...STORES.map((source): Fixture => ({
+    name: `AC-8 import from ${source}`,
     file: 'src/web/features/a/x.tsx',
-    code: `import { s } from '${bron}';\nexport const v = s;\n`,
+    code: `import { s } from '${source}';\nexport const v = s;\n`,
     rule: 'rails/web-globaal',
   })),
   {
@@ -417,28 +417,28 @@ test.each([
     message: `No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, server data via queries.ts (${ruleId('R-WEB-01')}).`,
   },
 ])('proza-checks/$name', async ({ file, code, rule, message }) => {
-  const gevonden = await meldingen(file, code);
+  const found = await messages(file, code);
 
-  expect([...new Set(gevonden.map((m) => `${m.ruleId}: ${m.message}`))]).toStrictEqual([`${rule}: ${message}`]);
+  expect([...new Set(found.map((m) => `${m.ruleId}: ${m.message}`))]).toStrictEqual([`${rule}: ${message}`]);
 });
 
-function bestandenOnder(map: string): string[] {
+function filesUnder(map: string): string[] {
   return readdirSync(path.join(REPO, map), { withFileTypes: true }).flatMap((entry) => {
-    const pad = `${map}/${entry.name}`;
-    if (entry.isDirectory()) return bestandenOnder(pad);
-    return /\.(ts|tsx)$/.test(entry.name) ? [pad] : [];
+    const path = `${map}/${entry.name}`;
+    if (entry.isDirectory()) return filesUnder(path);
+    return /\.(ts|tsx)$/.test(entry.name) ? [path] : [];
   });
 }
 
 test('proza-checks/AC-13 every route under src/web/routes complies with the three rules', async () => {
-  const bestanden = bestandenOnder('src/web/routes').filter((pad) => !pad.endsWith('routeTree.gen.ts'));
-  expect(bestanden.length).toBeGreaterThan(0);
+  const files = filesUnder('src/web/routes').filter((path) => !path.endsWith('routeTree.gen.ts'));
+  expect(files.length).toBeGreaterThan(0);
 
-  const meldingenPerBestand = await Promise.all(
-    bestanden.map(async (pad) => ({ pad, regels: await railsIn(pad, lees(pad)) })),
+  const messagesPerFile = await Promise.all(
+    files.map(async (path) => ({ path, lines: await railsIn(path, read(path)) })),
   );
 
-  expect(meldingenPerBestand.filter(({ regels }) => regels.length > 0)).toStrictEqual([]);
+  expect(messagesPerFile.filter(({ lines }) => lines.length > 0)).toStrictEqual([]);
 });
 
 // Spec account-module: the thin route file of a module screen. Its guard is in accountRoutes, so the file holds exactly

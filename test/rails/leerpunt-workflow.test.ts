@@ -10,29 +10,29 @@ const CHECK = readFileSync('.github/workflows/leerpunt.yml', 'utf8');
 // workflow; the cases for leerpunt.yml that named AC-3 now name AC-7.
 
 /** The block under a key at a given indentation, up to the next line with that or less indentation. */
-function blok(tekst: string, sleutel: string, inspring: number): string {
-  const regels = tekst.split('\n');
-  const start = regels.findIndex((r) => r === `${' '.repeat(inspring)}${sleutel}:`);
+function block(text: string, key: string, indent: number): string {
+  const lines = text.split('\n');
+  const start = lines.findIndex((r) => r === `${' '.repeat(indent)}${key}:`);
   if (start === -1) return '';
-  const rest = regels.slice(start + 1);
-  const einde = rest.findIndex((r) => r.trim() !== '' && r.length - r.trimStart().length <= inspring);
-  return (einde === -1 ? rest : rest.slice(0, einde)).join('\n');
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((r) => r.trim() !== '' && r.length - r.trimStart().length <= indent);
+  return (end === -1 ? rest : rest.slice(0, end)).join('\n');
 }
 
-const rechten = (tekst: string) =>
-  blok(tekst, 'permissions', 0)
+const rights = (text: string) =>
+  block(text, 'permissions', 0)
     .split('\n')
     .map((r) => r.trim())
     .filter((r) => r !== '');
 
 /** The steps of the only job, each as a text block. */
-function stappen(tekst: string): string[] {
-  return tekst.split(/\n(?= {6}- )/).slice(1);
+function steps(text: string): string[] {
+  return text.split(/\n(?= {6}- )/).slice(1);
 }
 
 describe('leerlus-bewijs/AC-7 permissions', () => {
   test('leerlus-bewijs/AC-7: issue-check: issues write, plus pull-requests read for closedByPullRequestsReferences', () => {
-    expect(rechten(CHECK)).toEqual(['issues: write', 'pull-requests: read']);
+    expect(rights(CHECK)).toEqual(['issues: write', 'pull-requests: read']);
   });
 
   test('leerlus-bewijs/AC-7: leerpunt.yml: no permissions per job', () => {
@@ -56,15 +56,15 @@ describe('leerlus-bewijs/AC-7 nothing closes, reopens or edits', () => {
     expectAbsent(script, /method: '(PUT|PATCH)', body: \{ (title|state|labels)/, {
       recognizes: ["method: 'PATCH', body: { state", "method: 'PUT', body: { labels", "method: 'PATCH', body: { title"],
     });
-    const schrijf = [...script.matchAll(/api\(\s*(`[^`]*`|'[^']*'),\s*\{\s*method: '(POST|PATCH|PUT|DELETE)'/g)].map(
+    const write = [...script.matchAll(/api\(\s*(`[^`]*`|'[^']*'),\s*\{\s*method: '(POST|PATCH|PUT|DELETE)'/g)].map(
       (m) => `${m[2] ?? ''} ${m[1] ?? ''}`,
     );
-    expect(schrijf).toEqual([
+    expect(write).toEqual([
       "POST 'graphql'",
       'POST `${issue}/labels`',
-      'DELETE `${issue}/labels/${encodeURIComponent(stap.label)}`',
+      'DELETE `${issue}/labels/${encodeURIComponent(step.label)}`',
       'POST `${issue}/comments`',
-      "PATCH `repos/${repo}/issues/comments/${String(veld(bestaand, 'id'))}`",
+      "PATCH `repos/${repo}/issues/comments/${String(fieldOf(existing, 'id'))}`",
     ]);
     expectAbsent(CHECK, /gh issue (close|reopen|edit)/, {
       recognizes: ['gh issue close 9', 'gh issue reopen', 'gh issue edit'],
@@ -78,7 +78,7 @@ describe('leerlus-bewijs/AC-7 no token in the environment or the checkout', () =
   });
 
   test('leerlus-bewijs/AC-7: leerpunt.yml: checkout without a token and with persist-credentials false', () => {
-    const checkouts = stappen(CHECK).filter((s) => s.includes('actions/checkout@'));
+    const checkouts = steps(CHECK).filter((s) => s.includes('actions/checkout@'));
     expect(checkouts.length).toBeGreaterThan(0);
     for (const s of checkouts) {
       expect(s).toContain('persist-credentials: false');
@@ -89,12 +89,12 @@ describe('leerlus-bewijs/AC-7 no token in the environment or the checkout', () =
 
 describe('leerlus-bewijs/AC-7 no event text in a shell line', () => {
   test('leerlus-bewijs/AC-7: leerpunt.yml', () => {
-    const shell = stappen(CHECK)
+    const shell = steps(CHECK)
       .map((s) => s.split(/\n {8}run: /)[1] ?? '')
       .filter((r) => r !== '');
     expect(shell.length).toBeGreaterThan(0);
-    for (const regel of shell)
-      expectAbsent(regel, /\$\{\{/, {
+    for (const line of shell)
+      expectAbsent(line, /\$\{\{/, {
         recognizes: ['${{ github.event.issue.body }}', 'echo "${{ x }}"'],
         allows: ['"$RUNNER_TEMP"'],
       });

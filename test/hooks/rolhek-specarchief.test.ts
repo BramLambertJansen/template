@@ -10,14 +10,14 @@ const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 
-const MELDING =
+const MESSAGE =
   'the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
 
 const spec = (status: string): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Reuse and UX\n\nKit.\n`;
-const ARCHIEF = 'docs/specs/archief/a.md';
-const VERVALLEN = 'docs/specs/b.md';
-const FILES: Record<string, string> = { [ARCHIEF]: spec('withdrawn'), [VERVALLEN]: spec('withdrawn') };
+const ARCHIVE = 'docs/specs/archief/a.md';
+const LAPSED = 'docs/specs/b.md';
+const FILES: Record<string, string> = { [ARCHIVE]: spec('withdrawn'), [LAPSED]: spec('withdrawn') };
 const DIRS = new Set(['docs', 'docs/specs', 'docs/specs/archief']);
 
 const ctx: Ctx = {
@@ -39,34 +39,34 @@ const ctx: Ctx = {
   },
 };
 
-const ROLLEN: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer'];
-const naam = (rol: string | undefined): string => rol ?? 'main session';
-const als = (rol: string | undefined) => (rol === undefined ? {} : { agent_type: rol });
+const ROLES: readonly (string | undefined)[] = [undefined, 'architect', 'developer', 'tester', 'reviewer'];
+const name = (role: string | undefined): string => role ?? 'main session';
+const as = (role: string | undefined) => (role === undefined ? {} : { agent_type: role });
 
-function deny(payload: { tool_name: string; tool_input: Record<string, string> }, rol: string | undefined): string[] {
-  return decide({ ...payload, ...als(rol) }, ctx).deny;
+function deny(payload: { tool_name: string; tool_input: Record<string, string> }, role: string | undefined): string[] {
+  return decide({ ...payload, ...as(role) }, ctx).deny;
 }
 
-const bash = (command: string, rol?: string): string[] => deny({ tool_name: 'Bash', tool_input: { command } }, rol);
+const bash = (command: string, role?: string): string[] => deny({ tool_name: 'Bash', tool_input: { command } }, role);
 
 describe('specarchief-en-bouwvorm/AC-3: every Bash write action in docs/specs/archief/ is deny with the message', () => {
-  const SCHRIJVEN = [
-    `echo x > ${ARCHIEF}`,
-    `cp a ${ARCHIEF}`,
-    `sed -i s/a/b/ ${ARCHIEF}`,
+  const WRITING = [
+    `echo x > ${ARCHIVE}`,
+    `cp a ${ARCHIVE}`,
+    `sed -i s/a/b/ ${ARCHIVE}`,
     'tee docs/specs/archief/nieuw.md',
-    `cp ${VERVALLEN} docs/specs/archief/`,
+    `cp ${LAPSED} docs/specs/archief/`,
   ];
-  test.each(ROLLEN.flatMap((rol) => SCHRIJVEN.map((command) => ({ rol: naam(rol), agent: rol, command }))))(
-    'specarchief-en-bouwvorm/AC-3 $rol: $command',
+  test.each(ROLES.flatMap((role) => WRITING.map((command) => ({ role: name(role), agent: role, command }))))(
+    'specarchief-en-bouwvorm/AC-3 $role: $command',
     ({ agent, command }) => {
-      expect(bash(command, agent).join('\n')).toContain(MELDING);
+      expect(bash(command, agent).join('\n')).toContain(MESSAGE);
     },
   );
 
-  const WEG = [`rm ${ARCHIEF}`, `git rm -q ${ARCHIEF}`, `mv ${ARCHIEF} /tmp/x`, `unlink ${ARCHIEF}`];
-  test.each(ROLLEN.flatMap((rol) => WEG.map((command) => ({ rol: naam(rol), agent: rol, command }))))(
-    'specarchief-en-bouwvorm/AC-3 $rol deletes: $command is deny',
+  const GONE = [`rm ${ARCHIVE}`, `git rm -q ${ARCHIVE}`, `mv ${ARCHIVE} /tmp/x`, `unlink ${ARCHIVE}`];
+  test.each(ROLES.flatMap((role) => GONE.map((command) => ({ role: name(role), agent: role, command }))))(
+    'specarchief-en-bouwvorm/AC-3 $role deletes: $command is deny',
     ({ agent, command }) => {
       expect(bash(command, agent)).not.toStrictEqual([]);
     },
@@ -74,7 +74,7 @@ describe('specarchief-en-bouwvorm/AC-3: every Bash write action in docs/specs/ar
 });
 
 describe('specarchief-en-bouwvorm/AC-3: git mv to docs/specs/archief/ with the same name', () => {
-  test.each([`git mv ${VERVALLEN} docs/specs/archief/`, `git mv ${VERVALLEN} docs/specs/archief/b.md`])(
+  test.each([`git mv ${LAPSED} docs/specs/archief/`, `git mv ${LAPSED} docs/specs/archief/b.md`])(
     'specarchief-en-bouwvorm/AC-3 main session: %s is not deny',
     (command) => {
       expect(bash(command)).toStrictEqual([]);
@@ -82,26 +82,29 @@ describe('specarchief-en-bouwvorm/AC-3: git mv to docs/specs/archief/ with the s
   );
 
   test.each([
-    `git mv ${VERVALLEN} docs/specs/archief/ander.md`,
-    `git mv -f docs/specs/a.md ${ARCHIEF}`,
-    `git mv ${VERVALLEN} docs/specs/archief/b.md 2>${ARCHIEF}`,
+    `git mv ${LAPSED} docs/specs/archief/ander.md`,
+    `git mv -f docs/specs/a.md ${ARCHIVE}`,
+    `git mv ${LAPSED} docs/specs/archief/b.md 2>${ARCHIVE}`,
   ])('specarchief-en-bouwvorm/AC-3 main session: %s is deny with the message', (command) => {
-    expect(bash(command).join('\n')).toContain(MELDING);
+    expect(bash(command).join('\n')).toContain(MESSAGE);
   });
 });
 
 describe('specarchief-en-bouwvorm/AC-3: Write and Edit in docs/specs/archief/ are deny for every role', () => {
-  test.each(ROLLEN.map((rol) => [naam(rol), rol] as const))(
+  test.each(ROLES.map((role) => [name(role), role] as const))(
     'specarchief-en-bouwvorm/AC-3 %s: Write with other content and a new file',
-    (_naam, rol) => {
+    (_name, role) => {
       const write = (file: string) =>
-        deny({ tool_name: 'Write', tool_input: { file_path: `${ROOT}/${file}`, content: spec('proposed') } }, rol);
-      expect([write(ARCHIEF).length > 0, write('docs/specs/archief/nieuw.md').length > 0]).toStrictEqual([true, true]);
+        deny({ tool_name: 'Write', tool_input: { file_path: `${ROOT}/${file}`, content: spec('proposed') } }, role);
+      expect([write(ARCHIVE).length > 0, write('docs/specs/archief/nieuw.md').length > 0]).toStrictEqual([true, true]);
     },
   );
 
-  test.each(ROLLEN.map((rol) => [naam(rol), rol] as const))('specarchief-en-bouwvorm/AC-3 %s: Edit', (_naam, rol) => {
-    const input = { file_path: `${ROOT}/${ARCHIEF}`, old_string: 'Kit.', new_string: 'Other kit.' };
-    expect(deny({ tool_name: 'Edit', tool_input: input }, rol)).not.toStrictEqual([]);
-  });
+  test.each(ROLES.map((role) => [name(role), role] as const))(
+    'specarchief-en-bouwvorm/AC-3 %s: Edit',
+    (_name, role) => {
+      const input = { file_path: `${ROOT}/${ARCHIVE}`, old_string: 'Kit.', new_string: 'Other kit.' };
+      expect(deny({ tool_name: 'Edit', tool_input: input }, role)).not.toStrictEqual([]);
+    },
+  );
 });

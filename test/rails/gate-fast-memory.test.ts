@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import { fastGates } from '../../scripts/kit/gate-fast.mjs';
 import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
 /** Wide window: on a slow host the second heavy gate reports well within this time; run serially it never comes. */
@@ -65,11 +65,11 @@ test('low memory: lint and tests do not overlap; all fast gates run once', () =>
   const result = run(1);
   expect(result.status).toBe(0);
   expect(result.overlap).toBe(false);
-  expect(result.calls.toSorted()).toStrictEqual(snelleGates().toSorted());
+  expect(result.calls.toSorted()).toStrictEqual(fastGates().toSorted());
 }, 30_000);
 
 test('enough memory: the existing parallel heavy lanes stay available', () => {
-  // Memory and load fixed in the hook, no override: the real decision of weinigGeheugen is tested.
+  // Memory and load fixed in the hook, no override: the real decision of littleMemory is tested.
   const result = run(64);
   expect(result.status).toBe(0);
   expect(result.overlap).toBe(true);
@@ -79,6 +79,6 @@ test('with low memory too, a failed test stays red and the other checks run', ()
   const result = run(1, 'test:unit');
   expect(result.status).toBe(1);
   expect(result.overlap).toBe(false);
-  expect(result.calls.toSorted()).toStrictEqual(snelleGates().toSorted());
+  expect(result.calls.toSorted()).toStrictEqual(fastGates().toSorted());
   expect(result.stdout).toContain('gate:fast red: test:unit');
 }, 30_000);

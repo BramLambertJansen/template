@@ -12,15 +12,15 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, templateFromGates } from '../../rails/hooks/lib/padtabel.mjs';
 
-/** @typedef {{ pad: string, naam: string }} Zone `naam` is in the message about an older version. */
+/** @typedef {{ path: string, name: string }} Zone `name` is in the message about an older version. */
 /** @type {readonly Zone[]} */
 const ZONES = [
-  { pad: 'src/core', naam: 'core' },
-  { pad: 'docs/template', naam: 'template documentation' },
+  { path: 'src/core', name: 'core' },
+  { path: 'docs/template', name: 'template documentation' },
 ];
-const ZONE_PADEN = ZONES.map((zone) => `${zone.pad}/`).join(' and ');
+const ZONE_PATHS = ZONES.map((zone) => `${zone.path}/`).join(' and ');
 const TEMPLATE_REF = 'refs/guard/template';
 
 /**
@@ -28,7 +28,7 @@ const TEMPLATE_REF = 'refs/guard/template';
  * @param {string} gatesJson
  */
 export function templateUrl(gatesJson) {
-  const template = templateUitGates(gatesJson);
+  const template = templateFromGates(gatesJson);
   if (template === undefined) throw new Error('.claude/gates.json: template is missing');
   return `https://github.com/${template.repository}.git`;
 }
@@ -49,7 +49,7 @@ function git(root, args) {
  */
 function coreTree(root, commit, zone) {
   try {
-    return git(root, ['rev-parse', `${commit}:${zone.pad}`]);
+    return git(root, ['rev-parse', `${commit}:${zone.path}`]);
   } catch {
     return '';
   }
@@ -57,12 +57,12 @@ function coreTree(root, commit, zone) {
 
 /**
  * @param {string} root
- * @param {string} voorouder
+ * @param {string} ancestor
  * @param {string} commit
  */
-function isVoorouder(root, voorouder, commit) {
+function isAncestor(root, ancestor, commit) {
   try {
-    git(root, ['merge-base', '--is-ancestor', voorouder, commit]);
+    git(root, ['merge-base', '--is-ancestor', ancestor, commit]);
     return true;
   } catch {
     return false;
@@ -81,20 +81,20 @@ function templateBases(root, parent, template) {
 }
 
 /** @param {string} root @param {string} base @param {Zone} zone */
-function coreBron(root, base, zone) {
-  const bron = git(root, ['rev-list', '--topo-order', '-1', base, '--', zone.pad]) || base;
-  if (coreTree(root, bron, zone) !== coreTree(root, base, zone))
-    throw new Error(`No unambiguous version of ${zone.pad}/ in template history`);
-  return bron;
+function coreSource(root, base, zone) {
+  const source = git(root, ['rev-list', '--topo-order', '-1', base, '--', zone.path]) || base;
+  if (coreTree(root, source, zone) !== coreTree(root, base, zone))
+    throw new Error(`No unambiguous version of ${zone.path}/ in template history`);
+  return source;
 }
 
 /** A chosen zone version must include all already imported template versions; no new version register. @param {string} root @param {{ parents: string[], template: string, tree: string, zone: Zone }} merge */
-function oudereCore(root, merge) {
+function olderCore(root, merge) {
   // Side branches that do not touch the zone carry no new version. Compare the last real change of the zone, not their tip.
-  const gedeeld = merge.parents.flatMap((parent) => templateBases(root, parent, merge.template));
-  const bases = [...new Set(gedeeld.map((base) => coreBron(root, base, merge.zone)))];
-  const bronnen = bases.filter((base) => coreTree(root, base, merge.zone) === merge.tree);
-  return bases.length > 0 && !bronnen.some((bron) => bases.every((base) => isVoorouder(root, base, bron)));
+  const shared = merge.parents.flatMap((parent) => templateBases(root, parent, merge.template));
+  const bases = [...new Set(shared.map((base) => coreSource(root, base, merge.zone)))];
+  const sources = bases.filter((base) => coreTree(root, base, merge.zone) === merge.tree);
+  return bases.length > 0 && !sources.some((source) => bases.every((base) => isAncestor(root, base, source)));
 }
 
 /**
@@ -105,8 +105,8 @@ function oudereCore(root, merge) {
  */
 export function isTemplateRepo(gatesJson, repository) {
   /** @type {unknown} */
-  const ruw = nederlandseGates(JSON.parse(gatesJson));
-  const onderhoud = typeof ruw === 'object' && ruw !== null && 'onderhoud' in ruw ? ruw.onderhoud : undefined;
+  const raw = dutchGates(JSON.parse(gatesJson));
+  const onderhoud = typeof raw === 'object' && raw !== null && 'onderhoud' in raw ? raw.onderhoud : undefined;
   const repo =
     typeof onderhoud === 'object' && onderhoud !== null && 'repository' in onderhoud ? onderhoud.repository : undefined;
   return typeof repo === 'string' && repo.toLowerCase() === repository.toLowerCase();
@@ -117,27 +117,27 @@ export function isTemplateRepo(gatesJson, repository) {
  * zone in it).
  * @param {string} root
  * @param {{ base: string, template: string }} refs
- * @param {{ commit: string, ouders: string[], zone: Zone }} geval
+ * @param {{ commit: string, parents: string[], zone: Zone }} testCase
  * @returns {string | undefined}
  */
-function zoneFout(root, refs, { commit, ouders, zone }) {
-  const eigen = coreTree(root, commit, zone);
-  const [eerste = '', tweede] = ouders;
-  const kort = commit.slice(0, 12);
-  const map = `${zone.pad}/`;
-  const verschilt = ouders.some((parent) => coreTree(root, parent, zone) !== eigen);
-  if (ouders.length > 2 && verschilt) return `${kort} changes ${map} outside a template merge (octopus)`;
-  if (eigen !== coreTree(root, eerste, zone)) {
-    if (tweede === undefined || ouders.length > 2) return `${kort} changes ${map} outside a template merge`;
-    const vertrouwd = isVoorouder(root, tweede, refs.template) || isVoorouder(root, tweede, refs.base);
-    if (!vertrouwd)
-      return `${kort}: merge of ${tweede.slice(0, 12)}, which is not in template/main or main, changes ${map}`;
-    if (eigen !== coreTree(root, tweede, zone))
-      return `${kort}: the merge changes ${map} itself (differs from ${tweede.slice(0, 12)})`;
+function zoneError(root, refs, { commit, parents, zone }) {
+  const own = coreTree(root, commit, zone);
+  const [first = '', second] = parents;
+  const short = commit.slice(0, 12);
+  const map = `${zone.path}/`;
+  const differs = parents.some((parent) => coreTree(root, parent, zone) !== own);
+  if (parents.length > 2 && differs) return `${short} changes ${map} outside a template merge (octopus)`;
+  if (own !== coreTree(root, first, zone)) {
+    if (second === undefined || parents.length > 2) return `${short} changes ${map} outside a template merge`;
+    const trusted = isAncestor(root, second, refs.template) || isAncestor(root, second, refs.base);
+    if (!trusted)
+      return `${short}: merge of ${second.slice(0, 12)}, which is not in template/main or main, changes ${map}`;
+    if (own !== coreTree(root, second, zone))
+      return `${short}: the merge changes ${map} itself (differs from ${second.slice(0, 12)})`;
   }
-  const merge = { parents: ouders, template: refs.template, tree: eigen, zone };
-  if (tweede !== undefined && verschilt && oudereCore(root, merge))
-    return `${kort}: the merge picks an older ${zone.naam} (${map}) than an already imported template version`;
+  const merge = { parents, template: refs.template, tree: own, zone };
+  if (second !== undefined && differs && olderCore(root, merge))
+    return `${short}: the merge picks an older ${zone.name} (${map}) than an already imported template version`;
   return undefined;
 }
 
@@ -148,12 +148,12 @@ function zoneFout(root, refs, { commit, ouders, zone }) {
  * @param {string} commit
  * @returns {string[]}
  */
-function commitFout(root, refs, commit) {
-  const ouders = git(root, ['rev-list', '--parents', '-n', '1', commit]).split(' ').slice(1);
+function commitError(root, refs, commit) {
+  const parents = git(root, ['rev-list', '--parents', '-n', '1', commit]).split(' ').slice(1);
   // A root commit (orphan) in the PR has no parent to compare with; it never belongs in an app PR.
-  if (ouders.length === 0)
-    return [`${commit.slice(0, 12)} is a commit without a parent (orphan); it can replace ${ZONE_PADEN} unseen`];
-  return ZONES.map((zone) => zoneFout(root, refs, { commit, ouders, zone })).filter((fout) => fout !== undefined);
+  if (parents.length === 0)
+    return [`${commit.slice(0, 12)} is a commit without a parent (orphan); it can replace ${ZONE_PATHS} unseen`];
+  return ZONES.map((zone) => zoneError(root, refs, { commit, parents, zone })).filter((error) => error !== undefined);
 }
 
 /**
@@ -161,7 +161,7 @@ function commitFout(root, refs, commit) {
  * @param {{ base: string, head: string, template: string }} refs base and head of the PR, template = template/main
  * @returns {string[]}
  */
-export function coreFouten(root, refs) {
+export function coreErrors(root, refs) {
   try {
     for (const ref of [refs.base, refs.head, refs.template]) git(root, ['rev-parse', '--verify', `${ref}^{commit}`]);
   } catch {
@@ -172,42 +172,42 @@ export function coreFouten(root, refs) {
   const commits = git(root, ['rev-list', '--reverse', refs.head, `^${refs.base}`, `^${refs.template}`])
     .split('\n')
     .filter(Boolean);
-  return commits.flatMap((commit) => commitFout(root, refs, commit));
+  return commits.flatMap((commit) => commitError(root, refs, commit));
 }
 
-/** @param {string} naam */
-function env(naam) {
-  const waarde = process.env[naam];
-  if (waarde === undefined || waarde === '') throw new Error(`${naam} is missing`);
-  return waarde;
+/** @param {string} name */
+function env(name) {
+  const value = process.env[name];
+  if (value === undefined || value === '') throw new Error(`${name} is missing`);
+  return value;
 }
 
-/** @param {string} tekst */
-function meld(tekst) {
-  console.log(tekst);
+/** @param {string} text */
+function report(text) {
+  console.log(text);
   const summary = process.env['GITHUB_STEP_SUMMARY'];
-  if (summary !== undefined) appendFileSync(summary, `${tekst}\n`);
+  if (summary !== undefined) appendFileSync(summary, `${text}\n`);
 }
 
 /** The template URL, or `null` after a red message (spec template-repo AC-7). @param {string} gates */
-function urlOfFout(gates) {
+function urlOrError(gates) {
   try {
     return templateUrl(gates);
   } catch {
-    meld('✗ check-core: template.repository is missing or invalid in .claude/gates.json');
+    report('✗ check-core: template.repository is missing or invalid in .claude/gates.json');
     console.log('::error title=check-core::template.repository is missing or invalid');
     return null;
   }
 }
 
 /** @param {string} url */
-function haalTemplate(url) {
+function fetchTemplate(url) {
   try {
     git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${TEMPLATE_REF}`]);
     return true;
   } catch {
     // Fails closed: without template/main no merge can be judged. The template must be fetchable without credentials.
-    meld(`✗ check-core: ${url} cannot be fetched (private or unreachable); without template/main the check fails`);
+    report(`✗ check-core: ${url} cannot be fetched (private or unreachable); without template/main the check fails`);
     console.log(`::error title=check-core::${url} cannot be fetched`);
     return false;
   }
@@ -216,24 +216,24 @@ function haalTemplate(url) {
 function main() {
   const gates = readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
   if (isTemplateRepo(gates, env('REPO'))) {
-    meld('check-core: off in the template itself (onderhoud.repository, ADR 0040)');
+    report('check-core: off in the template itself (onderhoud.repository, ADR 0040)');
     return;
   }
-  const url = urlOfFout(gates);
-  if (url === null || !haalTemplate(url)) {
+  const url = urlOrError(gates);
+  if (url === null || !fetchTemplate(url)) {
     process.exitCode = 1;
     return;
   }
   // The workflow fetches the PR and main as refs/guard/{head,base} and checks them (guard.yml).
-  const fouten = coreFouten('.', { base: 'refs/guard/base', head: 'refs/guard/head', template: TEMPLATE_REF });
-  if (fouten.length === 0) {
-    meld(`✓ check-core: ${ZONE_PADEN} changed only through template merges`);
+  const errors = coreErrors('.', { base: 'refs/guard/base', head: 'refs/guard/head', template: TEMPLATE_REF });
+  if (errors.length === 0) {
+    report(`✓ check-core: ${ZONE_PATHS} changed only through template merges`);
     return;
   }
-  meld(
-    `✗ check-core: an app does not change ${ZONE_PADEN} (ADR 0040, ADR 0089)\n${fouten.map((fout) => `  - ${fout}`).join('\n')}`,
+  report(
+    `✗ check-core: an app does not change ${ZONE_PATHS} (ADR 0040, ADR 0089)\n${errors.map((error) => `  - ${error}`).join('\n')}`,
   );
-  console.log(`::error title=check-core::${fouten.join('; ')}`);
+  console.log(`::error title=check-core::${errors.join('; ')}`);
   process.exitCode = 1;
 }
 

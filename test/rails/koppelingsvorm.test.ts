@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { koppelingsmappen, koppelingsvormFouten } from '../../scripts/kit/check-koppelingsvorm.mjs';
+import { integrationDirs, integrationFormErrors } from '../../scripts/kit/check-koppelingsvorm.mjs';
 import { integrations } from '../../src/api/integrations/index.ts';
 
 // Spec koppelingsvorm, AC-1 to AC-4: the check on the fixed shape per integration. The fixture directories are in a
@@ -40,7 +40,7 @@ function goodMap(root: string, name: string): string {
 }
 
 function errorsFor(root: string, names: readonly string[]): string[] {
-  return koppelingsvormFouten({ items: koppelingsmappen(root), names });
+  return integrationFormErrors({ items: integrationDirs(root), names });
 }
 
 describe('koppelingsvorm/AC-1: a directory in the fixed shape', () => {
@@ -142,7 +142,7 @@ describe('koppelingsvorm/AC-2: deviations in registry and content', () => {
   });
 
   test('koppelingsvorm/AC-2: on the repo itself the check gives []', () => {
-    expect(koppelingsvormFouten({ items: koppelingsmappen(repo), names: integrations.names })).toStrictEqual([]);
+    expect(integrationFormErrors({ items: integrationDirs(repo), names: integrations.names })).toStrictEqual([]);
   });
 });
 
@@ -245,7 +245,7 @@ describe('koppelingsvorm/AC-4: hidden names, subdirectories and an app without i
   test('koppelingsvorm/AC-4: without src/api/integrations the check gives [] without an exception', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'koppelingsvorm-empty-'));
 
-    expect(koppelingsmappen(root)).toStrictEqual([]);
-    expect(koppelingsvormFouten({ items: koppelingsmappen(root), names: [] })).toStrictEqual([]);
+    expect(integrationDirs(root)).toStrictEqual([]);
+    expect(integrationFormErrors({ items: integrationDirs(root), names: [] })).toStrictEqual([]);
   });
 });

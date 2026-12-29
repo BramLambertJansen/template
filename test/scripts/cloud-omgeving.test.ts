@@ -17,11 +17,11 @@ function map(): string {
   return root;
 }
 
-function setupScript(dir: string, naam: string) {
+function setupScript(dir: string, name: string) {
   const scripts = path.join(dir, 'scripts');
   mkdirSync(scripts, { recursive: true });
   const file = path.join(scripts, 'cloud-setup.sh');
-  writeFileSync(file, `#!/usr/bin/env bash\necho "setup ${naam}"\nexit "\${SETUP_EXIT_${naam}:-0}"\n`);
+  writeFileSync(file, `#!/usr/bin/env bash\necho "setup ${name}"\nexit "\${SETUP_EXIT_${name}:-0}"\n`);
   chmodSync(file, 0o755);
 }
 
@@ -59,7 +59,7 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
 
   test('cloud-zelfinstallatie/AC-6: exit code of the first script that fails; the rest still runs', () => {
     const root = map();
-    for (const naam of ['a', 'b', 'c']) setupScript(path.join(root, naam), naam);
+    for (const name of ['a', 'b', 'c']) setupScript(path.join(root, name), name);
 
     const { status, stdout } = run(root, { SETUP_EXIT_b: '5', SETUP_EXIT_c: '7' });
 
@@ -88,11 +88,11 @@ describe('scripts/cloud-omgeving.sh (spec cloud-zelfinstallatie)', () => {
   });
 
   test('cloud-zelfinstallatie/AC-6: no repo name in the file and smaller than 64 KB (field "Setup script")', () => {
-    const bron = readFileSync(SCRIPT, 'utf8');
+    const source = readFileSync(SCRIPT, 'utf8');
 
     expect(statSync(SCRIPT).size).toBeLessThan(64 * 1024);
     // A fixed repo or owner would bind the file to one repo; the directory comes only from $PWD.
-    expectAbsent(bron, /template|BramLambertJansen|github\.com\/|\/home\/|\/root\//i, {
+    expectAbsent(source, /template|BramLambertJansen|github\.com\/|\/home\/|\/root\//i, {
       recognizes: ['template', 'Template', 'BramLambertJansen/template', 'https://github.com/x', '/home/u', '/root/x'],
       allows: ['scripts/cloud-setup.sh', '$PWD', 'node_modules'],
     });

@@ -4,44 +4,44 @@
 
 import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
-import { KAART, kaartRijen } from './recepten.mjs';
-import { dekt } from './zonder-prompt.mjs';
-import { veld } from './veld.mjs';
+import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
+import { CARD, cardRows } from './recepten.mjs';
+import { covers } from './zonder-prompt.mjs';
+import { fieldOf } from './veld.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/rolhek.mjs').Config} Config */
-/** @typedef {{ config: Config, netwerkvormen: string[], deny: string[] }} Regels */
+/** @typedef {{ config: Config, networkForms: string[], deny: string[] }} Lines */
 /** `span`: from a code span outside the card (only there the exception for a bare `pnpm <script>` applies). */
-/** @typedef {{ commando: string, regel: number, uitzondering: boolean, span: boolean }} Kandidaat */
+/** @typedef {{ command: string, line: number, exception: boolean, span: boolean }} Candidate */
 
 const GATES = '.claude/gates.json';
 const APP = '.claude/gates.app.json';
 const SETTINGS = '.claude/settings.json';
-const INSTRUCTIES = [
+const INSTRUCTIONS = [
   /^\.claude\/skills\/.+\.md$/,
   /^\.claude\/(?:agents|rules)\/[^/]+\.md$/,
   /^\.claude\/repo\.md$/,
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
 ];
-const PROGRAMMA = /^(?:git|gh|pnpm|node) /;
-const AFGEKORT = /[*…]|\.\.\./;
+const PROGRAM = /^(?:git|gh|pnpm|node) /;
+const SHORTENED = /[*…]|\.\.\./;
 // A refusal word in Dutch or English from the shared word table (spec english-conversion-expand, deel J).
-const AFWIJZING = new RegExp(`(?<![\\p{L}\\p{N}_-])${alternation('refusalWord')}(?![\\p{L}\\p{N}_-])`, 'iu');
+const REJECTION = new RegExp(`(?<![\\p{L}\\p{N}_-])${alternation('refusalWord')}(?![\\p{L}\\p{N}_-])`, 'iu');
 // A sentence ends at `;`, a sentence end, a blank line, a `|` without a `\` before it, or a line end before `|` or a list marker.
-const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n|(?<!\\)\||\n(?=[ \t]*(?:\||[-*][ \t]|\d+\.[ \t]))/g;
+const SENTENCE_BOUNDARY = /;|[.!?](?=\s)|\n[ \t]*\n|(?<!\\)\||\n(?=[ \t]*(?:\||[-*][ \t]|\d+\.[ \t]))/g;
 const ENDPOINT = /\{(?:owner|repo)\}/g;
 
-/** @param {unknown} waarde @returns {string[]} */
-function teksten(waarde) {
-  return Array.isArray(waarde) ? waarde.filter((x) => typeof x === 'string') : [];
+/** @param {unknown} value @returns {string[]} */
+function texts(value) {
+  return Array.isArray(value) ? value.filter((x) => typeof x === 'string') : [];
 }
 
-/** @param {string} tekst @returns {boolean} */
-function geldigeJson(tekst) {
+/** @param {string} text @returns {boolean} */
+function validJson(text) {
   try {
-    JSON.parse(tekst);
+    JSON.parse(text);
     return true;
   } catch {
     return false;
@@ -51,172 +51,179 @@ function geldigeJson(tekst) {
 /**
  * The rules from gates.json (with the app file) and settings.json, a notice on invalid JSON, or null when the role gate
  * does not load the configuration.
- * @param {string[]} files @param {(file: string) => string} read @returns {Regels | Violation | null}
+ * @param {string[]} files @param {(file: string) => string} read @returns {Lines | Violation | null}
  */
-function leesRegels(files, read) {
-  const bronnen = [GATES, SETTINGS, ...(files.includes(APP) ? [APP] : [])];
-  const kapot = bronnen.find((file) => !geldigeJson(read(file)));
-  if (kapot !== undefined) return { key: 'docs:recept-rolhek:config', message: `${kapot}: no valid JSON` };
+function readLines(files, read) {
+  const sources = [GATES, SETTINGS, ...(files.includes(APP) ? [APP] : [])];
+  const broken = sources.find((file) => !validJson(read(file)));
+  if (broken !== undefined) return { key: 'docs:recept-rolhek:config', message: `${broken}: no valid JSON` };
   /** @type {unknown} */
   const settings = JSON.parse(read(SETTINGS));
   try {
     const config = loadConfig(read(GATES), files.includes(APP) ? read(APP) : null);
-    const deny = teksten(veld(veld(settings, 'permissions'), 'deny')).flatMap((regel) =>
-      regel.startsWith('Bash(') && regel.endsWith(')') ? [regel.slice(5, -1)] : [],
+    const deny = texts(fieldOf(fieldOf(settings, 'permissions'), 'deny')).flatMap((line) =>
+      line.startsWith('Bash(') && line.endsWith(')') ? [line.slice(5, -1)] : [],
     );
-    return { config, netwerkvormen: teksten(veld(veld(settings, 'sandbox'), 'excludedCommands')), deny };
+    return { config, networkForms: texts(fieldOf(fieldOf(settings, 'sandbox'), 'excludedCommands')), deny };
   } catch {
     // A gates.json the role gate does not load: other sub-checks guard the shape (docs:paden), the role gate then fails closed.
     return null;
   }
 }
 
-/** The refusal of the role gate for the main session, or null. @param {Regels} regels @param {string} commando */
-function rolhekReden(regels, commando) {
+/** The refusal of the role gate for the main session, or null. @param {Lines} lines @param {string} command */
+function roleGateReason(lines, command) {
   const ctx = {
     root: '/repo',
     cwd: '/repo',
-    config: regels.config,
+    config: lines.config,
     read: () => null,
     committed: () => false,
     isDir: () => false,
     branch: 'feat/x',
-    netwerkvormen: regels.netwerkvormen,
+    networkForms: lines.networkForms,
     mergeTrusted: true,
     kitTrusted: true,
     runnerTrusted: true,
   };
-  return decide({ tool_name: 'Bash', tool_input: { command: commando } }, ctx).deny[0] ?? null;
+  return decide({ tool_name: 'Bash', tool_input: { command } }, ctx).deny[0] ?? null;
 }
 
-/** Whether `{owner}` or `{repo}` is anywhere outside quotes. @param {string} commando */
-function kaalEndpoint(commando) {
-  if (!/^gh\s+api\s/.test(commando)) return false;
-  for (const treffer of commando.matchAll(ENDPOINT)) {
-    const ervoor = commando.slice(0, treffer.index);
-    const enkel = (ervoor.match(/'/g) ?? []).length % 2 === 1;
-    const dubbel = (ervoor.replace(/'[^']*'/g, '').match(/"/g) ?? []).length % 2 === 1;
-    if (!enkel && !dubbel) return true;
+/** Whether `{owner}` or `{repo}` is anywhere outside quotes. @param {string} command */
+function bareEndpoint(command) {
+  if (!/^gh\s+api\s/.test(command)) return false;
+  for (const hit of command.matchAll(ENDPOINT)) {
+    const before = command.slice(0, hit.index);
+    const single = (before.match(/'/g) ?? []).length % 2 === 1;
+    const double = (before.replace(/'[^']*'/g, '').match(/"/g) ?? []).length % 2 === 1;
+    if (!single && !double) return true;
   }
   return false;
 }
 
-/** The reason of a notice, or null. @param {Regels} regels @param {string} commando */
-function reden(regels, commando) {
-  const ingevuld = commando.replace(/<[^>]+>/g, '1');
-  const rolhek = rolhekReden(regels, ingevuld);
-  if (rolhek !== null) return ` the role gate refuses it: ${rolhek}`;
-  if (regels.deny.some((patroon) => dekt(patroon, ingevuld))) return ` is in permissions.deny of ${SETTINGS}`;
-  if (kaalEndpoint(commando))
+/** The reason of a notice, or null. @param {Lines} lines @param {string} command */
+function reason(lines, command) {
+  const filledIn = command.replace(/<[^>]+>/g, '1');
+  const roleGate = roleGateReason(lines, filledIn);
+  if (roleGate !== null) return ` the role gate refuses it: ${roleGate}`;
+  if (lines.deny.some((pattern) => covers(pattern, filledIn))) return ` is in permissions.deny of ${SETTINGS}`;
+  if (bareEndpoint(command))
     return ': put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401';
   return null;
 }
 
 /** The content of a code span, when it looks like a command. @param {string} span @returns {string | null} */
-function alsCommando(span) {
-  const inhoud = span
+function asCommand(span) {
+  const content = span
     .replace(/^`+|`+$/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/\\\|/g, '|');
-  return PROGRAMMA.test(inhoud) && !AFGEKORT.test(inhoud) ? inhoud : null;
+  return PROGRAM.test(content) && !SHORTENED.test(content) ? content : null;
 }
 
-/** The lines of code blocks as candidates; the text outside them with empty lines in their place. @param {string} ruw */
-function splitsBlokken(ruw) {
-  /** @type {Kandidaat[]} */
-  const blokregels = [];
+/** The lines of code blocks as candidates; the text outside them with empty lines in their place. @param {string} raw */
+function splitBlocks(raw) {
+  /** @type {Candidate[]} */
+  const blockLines = [];
   /** @type {string | null} */
   let open = null;
-  const tekst = ruw.split('\n').map((regel, index) => {
+  const text = raw.split('\n').map((line, index) => {
     if (open === null) {
-      open = HEK.exec(regel)?.[1] ?? null;
-      return open === null ? regel : '';
+      open = FENCE.exec(line)?.[1] ?? null;
+      return open === null ? line : '';
     }
-    if (sluitHek(regel, open)) open = null;
-    else if (!regel.trimEnd().endsWith('\\')) {
-      const commando = alsCommando(regel);
-      if (commando !== null) blokregels.push({ commando, regel: index + 1, uitzondering: false, span: false });
+    if (closingFence(line, open)) open = null;
+    else if (!line.trimEnd().endsWith('\\')) {
+      const command = asCommand(line);
+      if (command !== null) blockLines.push({ command, line: index + 1, exception: false, span: false });
     }
     return '';
   });
-  return { tekst: tekst.join('\n'), blokregels };
+  return { text: text.join('\n'), blockLines };
 }
 
-/** The sentence around `index`, without code spans. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
-function zinRond(tekst, spans, index) {
-  const binnen = (/** @type {number} */ i) => spans.some((span) => i >= span.start && i < span.eind);
+/** The sentence around `index`, without code spans. @param {string} text @param {{ start: number, end: number }[]} spans @param {number} index */
+function sentenceAround(text, spans, index) {
+  const inside = (/** @type {number} */ i) => spans.some((span) => i >= span.start && i < span.end);
   let begin = 0;
-  let eind = tekst.length;
-  for (const m of tekst.matchAll(ZINSGRENS)) {
-    if (binnen(m.index)) continue;
+  let end = text.length;
+  for (const m of text.matchAll(SENTENCE_BOUNDARY)) {
+    if (inside(m.index)) continue;
     if (m.index < index) begin = m.index + m[0].length;
     else {
-      eind = m.index;
+      end = m.index;
       break;
     }
   }
   return spans
-    .filter((span) => span.start >= begin && span.eind <= eind)
+    .filter((span) => span.start >= begin && span.end <= end)
     .reduceRight(
-      (zin, span) => zin.slice(0, span.start - begin) + ' ' + zin.slice(span.eind - begin),
-      tekst.slice(begin, eind),
+      (sentence, span) => sentence.slice(0, span.start - begin) + ' ' + sentence.slice(span.end - begin),
+      text.slice(begin, end),
     );
 }
 
-/** @param {string} ruw @returns {Kandidaat[]} */
-function instructieKandidaten(ruw) {
-  const { tekst, blokregels } = splitsBlokken(ruw);
-  const spans = [...tekst.matchAll(CODESPAN)].map((m) => ({ start: m.index, eind: m.index + m[0].length }));
-  const uitSpans = spans.flatMap((span) => {
-    const commando = alsCommando(tekst.slice(span.start, span.eind));
-    if (commando === null) return [];
-    const regel = tekst.slice(0, span.start).split('\n').length;
-    return [{ commando, regel, uitzondering: AFWIJZING.test(zinRond(tekst, spans, span.start)), span: true }];
+/** @param {string} raw @returns {Candidate[]} */
+function instructionCandidates(raw) {
+  const { text, blockLines } = splitBlocks(raw);
+  const spans = [...text.matchAll(CODESPAN)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+  const fromSpans = spans.flatMap((span) => {
+    const command = asCommand(text.slice(span.start, span.end));
+    if (command === null) return [];
+    const line = text.slice(0, span.start).split('\n').length;
+    return [
+      {
+        command,
+        line,
+        exception: REJECTION.test(sentenceAround(text, spans, span.start)),
+        span: true,
+      },
+    ];
   });
-  return [...uitSpans, ...blokregels].filter(({ uitzondering }) => !uitzondering);
+  return [...fromSpans, ...blockLines].filter(({ exception }) => !exception);
 }
 
-/** @param {string} ruw @returns {Kandidaat[]} */
-function kaartKandidaten(ruw) {
-  return kaartRijen(ruw).flatMap(({ lokaal, cloud, regel }) =>
-    [...`${lokaal} ${cloud}`.matchAll(CODESPAN)].flatMap((m) => {
-      const commando = alsCommando(m[0]);
-      return commando === null ? [] : [{ commando, regel, uitzondering: false, span: false }];
+/** @param {string} raw @returns {Candidate[]} */
+function cardCandidates(raw) {
+  return cardRows(raw).flatMap(({ local, cloud, line }) =>
+    [...`${local} ${cloud}`.matchAll(CODESPAN)].flatMap((m) => {
+      const command = asCommand(m[0]);
+      return command === null ? [] : [{ command, line, exception: false, span: false }];
     }),
   );
 }
 
-/** A bare `pnpm <script>` that does pass the role gate with a number is a reference. @param {Regels} regels @param {string} commando */
-function verwijzing(regels, commando) {
-  return /^pnpm [\w:-]+$/.test(commando) && rolhekReden(regels, `${commando} 1`) === null;
+/** A bare `pnpm <script>` that does pass the role gate with a number is a reference. @param {Lines} lines @param {string} command */
+function reference(lines, command) {
+  return /^pnpm [\w:-]+$/.test(command) && roleGateReason(lines, `${command} 1`) === null;
 }
 
 /**
  * Spec agent-recepten: the prescribed commands in the agent instructions and the card.
  * @param {string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
-export function receptRolhekViolations(files, read) {
+export function recipeRoleGateViolations(files, read) {
   if (!files.includes(GATES) || !files.includes(SETTINGS)) return [];
-  const regels = leesRegels(files, read);
-  if (regels === null) return [];
-  if ('key' in regels) return [regels];
-  const gezien = new Set();
+  const lines = readLines(files, read);
+  if (lines === null) return [];
+  if ('key' in lines) return [lines];
+  const seen = new Set();
   return files
-    .filter((file) => file === KAART || INSTRUCTIES.some((re) => re.test(file)))
+    .filter((file) => file === CARD || INSTRUCTIONS.some((re) => re.test(file)))
     .flatMap((file) => {
-      const kandidaten = file === KAART ? kaartKandidaten(read(file)) : instructieKandidaten(read(file));
-      return kandidaten.flatMap(({ commando, regel, span }) => {
-        const waarom = span && verwijzing(regels, commando) ? null : reden(regels, commando);
-        return waarom === null
+      const candidates = file === CARD ? cardCandidates(read(file)) : instructionCandidates(read(file));
+      return candidates.flatMap(({ command, line, span }) => {
+        const why = span && reference(lines, command) ? null : reason(lines, command);
+        return why === null
           ? []
           : [
               {
-                key: `docs:recept-rolhek:${file}:${commando}`,
-                message: `${file}:${String(regel)}: \`${commando}\`${waarom}`,
+                key: `docs:recept-rolhek:${file}:${command}`,
+                message: `${file}:${String(line)}: \`${command}\`${why}`,
               },
             ];
       });
     })
-    .filter((v) => !gezien.has(v.key) && Boolean(gezien.add(v.key)));
+    .filter((v) => !seen.has(v.key) && Boolean(seen.add(v.key)));
 }

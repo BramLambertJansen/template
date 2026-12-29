@@ -6,9 +6,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const DIR = 'src/api/integrations';
-const NAAM = /^[a-z][a-z0-9-]*$/;
-/** @type {Readonly<Record<string, Soort>>} */
-const ONDERDELEN = {
+const NAME = /^[a-z][a-z0-9-]*$/;
+/** @type {Readonly<Record<string, Kind>>} */
+const COMPONENTS = {
   'port.ts': 'bestand',
   'adapter.ts': 'bestand',
   'schemas.ts': 'bestand',
@@ -16,55 +16,55 @@ const ONDERDELEN = {
   fixtures: 'map',
 };
 
-/** @typedef {'map' | 'bestand' | 'symlink'} Soort */
+/** @typedef {'map' | 'bestand' | 'symlink'} Kind */
 /**
  * @typedef {object} Item
- * @property {string} naam
- * @property {Soort} soort
- * @property {{ naam: string, soort: Soort }[]} onderdelen first level, without hidden names
+ * @property {string} name
+ * @property {Kind} kind
+ * @property {{ name: string, kind: Kind }[]} components first level, without hidden names
  * @property {string[]} symlinks paths (relative to the directory) of every symlink below it
  * @property {number} fixtures number of files in fixtures/, recursive, without hidden names and symlinks
  * @property {string | null} contract text of contract.test.ts, or null
  */
 
-/** @param {import('node:fs').Dirent} entry @returns {Soort} */
-const soortVan = (entry) => (entry.isSymbolicLink() ? 'symlink' : entry.isDirectory() ? 'map' : 'bestand');
+/** @param {import('node:fs').Dirent} entry @returns {Kind} */
+const kindOf = (entry) => (entry.isSymbolicLink() ? 'symlink' : entry.isDirectory() ? 'map' : 'bestand');
 
 /** @param {string} dir */
-const zichtbaar = (dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.name.startsWith('.'));
+const visible = (dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.name.startsWith('.'));
 
 /**
  * Walks a directory recursively (follows no symlinks).
- * @param {string} dir @param {string} rel @returns {{ symlinks: string[], bestanden: number }}
+ * @param {string} dir @param {string} rel @returns {{ symlinks: string[], files: number }}
  */
 function loop(dir, rel) {
-  const uitkomst = { symlinks: /** @type {string[]} */ ([]), bestanden: 0 };
-  for (const entry of zichtbaar(dir)) {
-    const pad = rel === '' ? entry.name : `${rel}/${entry.name}`;
-    const soort = soortVan(entry);
-    if (soort === 'symlink') uitkomst.symlinks.push(pad);
-    else if (soort === 'bestand') uitkomst.bestanden += 1;
+  const outcome = { symlinks: /** @type {string[]} */ ([]), files: 0 };
+  for (const entry of visible(dir)) {
+    const filePath = rel === '' ? entry.name : `${rel}/${entry.name}`;
+    const kind = kindOf(entry);
+    if (kind === 'symlink') outcome.symlinks.push(filePath);
+    else if (kind === 'bestand') outcome.files += 1;
     else {
-      const onder = loop(path.join(dir, entry.name), pad);
-      uitkomst.symlinks.push(...onder.symlinks);
-      uitkomst.bestanden += onder.bestanden;
+      const under = loop(path.join(dir, entry.name), filePath);
+      outcome.symlinks.push(...under.symlinks);
+      outcome.files += under.files;
     }
   }
-  return uitkomst;
+  return outcome;
 }
 
-/** @param {string} dir @param {string} naam @returns {Item} */
-function mapItem(dir, naam) {
-  const onderdelen = zichtbaar(dir).map((entry) => ({ naam: entry.name, soort: soortVan(entry) }));
-  const soortVanDeel = (/** @type {string} */ deel) => onderdelen.find((o) => o.naam === deel)?.soort;
-  const contractPad = path.join(dir, 'contract.test.ts');
+/** @param {string} dir @param {string} name @returns {Item} */
+function mapItem(dir, name) {
+  const components = visible(dir).map((entry) => ({ name: entry.name, kind: kindOf(entry) }));
+  const kindOfPart = (/** @type {string} */ part) => components.find((o) => o.name === part)?.kind;
+  const contractPath = path.join(dir, 'contract.test.ts');
   return {
-    naam,
-    soort: 'map',
-    onderdelen,
+    name,
+    kind: 'map',
+    components,
     symlinks: loop(dir, '').symlinks,
-    fixtures: soortVanDeel('fixtures') === 'map' ? loop(path.join(dir, 'fixtures'), 'fixtures').bestanden : 0,
-    contract: soortVanDeel('contract.test.ts') === 'bestand' ? readFileSync(contractPad, 'utf8') : null,
+    fixtures: kindOfPart('fixtures') === 'map' ? loop(path.join(dir, 'fixtures'), 'fixtures').files : 0,
+    contract: kindOfPart('contract.test.ts') === 'bestand' ? readFileSync(contractPath, 'utf8') : null,
   };
 }
 
@@ -72,49 +72,49 @@ function mapItem(dir, naam) {
  * Everything under src/api/integrations except index.ts and hidden names; when the directory is missing, [].
  * @param {string} [root] @returns {Item[]}
  */
-export function koppelingsmappen(root = '.') {
+export function integrationDirs(root = '.') {
   const dir = path.join(root, DIR);
   if (!existsSync(dir)) return [];
-  return zichtbaar(dir)
-    .filter((entry) => !(entry.name === 'index.ts' && soortVan(entry) === 'bestand'))
+  return visible(dir)
+    .filter((entry) => !(entry.name === 'index.ts' && kindOf(entry) === 'bestand'))
     .map((entry) => {
-      const soort = soortVan(entry);
-      if (soort === 'map') return mapItem(path.join(dir, entry.name), entry.name);
-      return { naam: entry.name, soort, onderdelen: [], symlinks: [], fixtures: 0, contract: null };
+      const kind = kindOf(entry);
+      if (kind === 'map') return mapItem(path.join(dir, entry.name), entry.name);
+      return { name: entry.name, kind, components: [], symlinks: [], fixtures: 0, contract: null };
     });
 }
 
 /** @param {Item} item @returns {string[]} */
-function vormFouten(item) {
-  const map = `${DIR}/${item.naam}`;
-  const fouten = item.symlinks.map((pad) => `${map}/${pad}: symlink; use a plain file or a plain directory`);
+function formErrors(item) {
+  const map = `${DIR}/${item.name}`;
+  const errors = item.symlinks.map((filePath) => `${map}/${filePath}: symlink; use a plain file or a plain directory`);
   const symlinks = new Set(item.symlinks);
-  for (const [deel, soort] of Object.entries(ONDERDELEN)) {
-    const gevonden = item.onderdelen.find((o) => o.naam === deel);
-    if (gevonden === undefined) fouten.push(`${map}: ${deel} is missing (fixed shape: spec koppelingsvorm)`);
-    else if (gevonden.soort !== soort && !symlinks.has(deel)) {
-      fouten.push(`${map}: ${deel} must be a ${soort}, not a ${gevonden.soort}`);
+  for (const [part, kind] of Object.entries(COMPONENTS)) {
+    const found = item.components.find((o) => o.name === part);
+    if (found === undefined) errors.push(`${map}: ${part} is missing (fixed shape: spec koppelingsvorm)`);
+    else if (found.kind !== kind && !symlinks.has(part)) {
+      errors.push(`${map}: ${part} must be a ${kind}, not a ${found.kind}`);
     }
   }
-  for (const onderdeel of item.onderdelen) {
-    if (!(onderdeel.naam in ONDERDELEN) && !symlinks.has(onderdeel.naam))
-      fouten.push(`${map}: ${onderdeel.naam} does not belong in the fixed shape`);
+  for (const component of item.components) {
+    if (!(component.name in COMPONENTS) && !symlinks.has(component.name))
+      errors.push(`${map}: ${component.name} does not belong in the fixed shape`);
   }
-  const fixtures = item.onderdelen.find((o) => o.naam === 'fixtures');
-  if (fixtures?.soort === 'map' && item.fixtures === 0) fouten.push(`${map}: fixtures without a file`);
-  return [...fouten, ...contractFouten(item, map)];
+  const fixtures = item.components.find((o) => o.name === 'fixtures');
+  if (fixtures?.kind === 'map' && item.fixtures === 0) errors.push(`${map}: fixtures without a file`);
+  return [...errors, ...contractErrors(item, map)];
 }
 
 /** @param {Item} item @param {string} map @returns {string[]} */
-function contractFouten(item, map) {
+function contractErrors(item, map) {
   if (item.contract === null) return [];
-  const fouten = [];
+  const errors = [];
   if (!item.contract.includes('describeContract('))
-    fouten.push(`${map}/contract.test.ts: does not call describeContract(`);
-  if (!item.contract.includes(`'${item.naam}'`) && !item.contract.includes(`"${item.naam}"`)) {
-    fouten.push(`${map}/contract.test.ts: does not name the directory name '${item.naam}' as literal text`);
+    errors.push(`${map}/contract.test.ts: does not call describeContract(`);
+  if (!item.contract.includes(`'${item.name}'`) && !item.contract.includes(`"${item.name}"`)) {
+    errors.push(`${map}/contract.test.ts: does not name the directory name '${item.name}' as literal text`);
   }
-  return fouten;
+  return errors;
 }
 
 /**
@@ -122,22 +122,23 @@ function contractFouten(item, map) {
  * @param {{ items: readonly Item[], names: readonly string[] }} input names: the registered names
  * @returns {string[]}
  */
-export function koppelingsvormFouten({ items, names }) {
-  const fouten = [];
+export function integrationFormErrors({ items, names }) {
+  const errors = [];
   for (const item of items) {
-    const pad = `${DIR}/${item.naam}`;
-    if (item.soort === 'symlink') fouten.push(`${pad}: symlink; use a plain directory`);
-    else if (item.soort === 'bestand') fouten.push(`${pad}: loose file; only index.ts and a directory per integration`);
+    const filePath = `${DIR}/${item.name}`;
+    if (item.kind === 'symlink') errors.push(`${filePath}: symlink; use a plain directory`);
+    else if (item.kind === 'bestand')
+      errors.push(`${filePath}: loose file; only index.ts and a directory per integration`);
     else {
-      if (!NAAM.test(item.naam)) fouten.push(`${pad}: directory name outside the pattern ${String(NAAM)}`);
-      if (!names.includes(item.naam)) fouten.push(`${pad}: not registered in ${DIR}/index.ts`);
-      fouten.push(...vormFouten(item));
+      if (!NAME.test(item.name)) errors.push(`${filePath}: directory name outside the pattern ${String(NAME)}`);
+      if (!names.includes(item.name)) errors.push(`${filePath}: not registered in ${DIR}/index.ts`);
+      errors.push(...formErrors(item));
     }
   }
-  const mappen = new Set(items.filter((item) => item.soort === 'map').map((item) => item.naam));
+  const dirs = new Set(items.filter((item) => item.kind === 'map').map((item) => item.name));
   for (const name of names) {
-    if (!mappen.has(name))
-      fouten.push(`${DIR}/${name}: registered but without a directory (fixed shape: spec koppelingsvorm)`);
+    if (!dirs.has(name))
+      errors.push(`${DIR}/${name}: registered but without a directory (fixed shape: spec koppelingsvorm)`);
   }
-  return fouten;
+  return errors;
 }

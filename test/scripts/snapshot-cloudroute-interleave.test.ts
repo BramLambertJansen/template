@@ -5,7 +5,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { snapshotBlokken } from '../../scripts/kit/snapshot-van-ci.mjs';
+import { snapshotBlocks } from '../../scripts/kit/snapshot-van-ci.mjs';
 
 // Root cause of "The sha256 of db/schema.snapshot.sql does not match the job log" (PR #1482, job 154943660630): the
 // Actions log interleaves stdout and stderr of a step per line, so a foreign line (there `[ELIFECYCLE] Command failed
@@ -69,42 +69,44 @@ function printed(): string {
 test('foreign lines inside the printed blocks and masked tokens do not break the round trip', () => {
   const lines = printed().split('\n');
   const begin = lines.findIndex((line) => line.startsWith('>>> snapshot-van-ci begin db/schema.snapshot.sql'));
-  const eind = lines.findIndex((line) => line.startsWith('<<< snapshot-van-ci eind db/schema.snapshot.sql'));
-  const middle = Math.floor((begin + eind) / 2);
-  lines.splice(eind, 0, '[ELIFECYCLE] Command failed with exit code 1.');
+  const end = lines.findIndex((line) => line.startsWith('<<< snapshot-van-ci eind db/schema.snapshot.sql'));
+  const middle = Math.floor((begin + end) / 2);
+  lines.splice(end, 0, '[ELIFECYCLE] Command failed with exit code 1.');
   lines.splice(middle, 0, '##[warning]interleaved');
   lines.splice(begin + 1, 0, 'stderr noise');
   const log = lines.map((line) => `2026-12-18T06:13:05.3222447Z ${line}`).join('\n');
 
-  expect(snapshotBlokken(log)).toStrictEqual({
+  expect(snapshotBlocks(log)).toStrictEqual({
     'db/schema.snapshot.sql': SNAPSHOT,
     'src/api/db/schema.ts': TS,
     'src/core/api/db/schema.ts': 'export const b = 1;\n',
   });
 });
 
-function b64Log(pad: string, text: string, order: (lines: string[]) => string[]): string {
+function b64Log(path: string, text: string, order: (lines: string[]) => string[]): string {
   const hash = createHash('sha256').update(text).digest('hex');
   const chunks = (
     Buffer.from(text)
       .toString('base64')
       .match(/.{1,16}/gu) ?? []
-  ).map((chunk, index) => `snapshot-van-ci b64 ${pad} ${String(index)} ${chunk}`);
-  return [`>>> snapshot-van-ci begin ${pad} sha256=${hash}`, ...order(chunks), `<<< snapshot-van-ci eind ${pad}`].join(
-    '\n',
-  );
+  ).map((chunk, index) => `snapshot-van-ci b64 ${path} ${String(index)} ${chunk}`);
+  return [
+    `>>> snapshot-van-ci begin ${path} sha256=${hash}`,
+    ...order(chunks),
+    `<<< snapshot-van-ci eind ${path}`,
+  ].join('\n');
 }
 
 test('shuffled base64 lines still parse', () => {
-  const pad = 'db/schema.snapshot.sql';
-  const log = b64Log(pad, SNAPSHOT, (lines) => lines.toReversed());
-  expect(snapshotBlokken(log)).toStrictEqual({ [pad]: SNAPSHOT });
+  const path = 'db/schema.snapshot.sql';
+  const log = b64Log(path, SNAPSHOT, (lines) => lines.toReversed());
+  expect(snapshotBlocks(log)).toStrictEqual({ [path]: SNAPSHOT });
 });
 
 test('a gap or a duplicate in the numbered lines is rejected with its own message', () => {
-  const pad = 'db/schema.snapshot.sql';
-  const gap = b64Log(pad, SNAPSHOT, (lines) => lines.filter((_, index) => index !== 1));
-  const duplicate = b64Log(pad, SNAPSHOT, (lines) => [...lines, lines[0] ?? '']);
-  expect(() => snapshotBlokken(gap)).toThrow(/gap or a duplicate/u);
-  expect(() => snapshotBlokken(duplicate)).toThrow(/gap or a duplicate/u);
+  const path = 'db/schema.snapshot.sql';
+  const gap = b64Log(path, SNAPSHOT, (lines) => lines.filter((_, index) => index !== 1));
+  const duplicate = b64Log(path, SNAPSHOT, (lines) => [...lines, lines[0] ?? '']);
+  expect(() => snapshotBlocks(gap)).toThrow(/gap or a duplicate/u);
+  expect(() => snapshotBlocks(duplicate)).toThrow(/gap or a duplicate/u);
 });

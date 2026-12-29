@@ -10,7 +10,7 @@
 //       missing "# #<PR> <kind>" comment             the line directly above is not `# #<digits> <word>` (a blank line
 //                                                    or another comment in between counts as missing)
 //       SHA not reachable from the comparison base   `git merge-base --is-ancestor <sha> <basis>` fails, with the basis
-//                                                    from `vergelijkingsbasis(root)` (scripts/kit/basis.mjs)
+//                                                    from `comparisonBase(root)` (scripts/kit/basis.mjs)
 //     A short SHA is reported as `short SHA` only (no reachability or duplicate message for the same line).
 //     Without a comparison base (no origin/main, shallow): at least one violation, each message starting
 //     `.git-blame-ignore-revs:`, never a skip and never an exception, when the file holds a SHA.
@@ -23,7 +23,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { strikt } from '../../scripts/kit/ratchet.mjs';
+import { strict } from '../../scripts/kit/ratchet.mjs';
 import { GATES_APP, GATES_TEMPLATE, git } from '../rails/repo-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -73,8 +73,8 @@ function revParse(dir: string, rev: string): string {
  * Commits A and B, origin/main on B, then head commit C. A and B are reachable from the comparison base (B), C and a
  * made-up SHA are not. The blame-ignore file is written to the working tree afterwards (it cannot name the commit it is in).
  */
-function repo(opts: { gates?: string; fixture?: string; zonderOrigin?: boolean } = {}): { dir: string; shas: Shas } {
-  const { gates = GATES_TEMPLATE, zonderOrigin = false } = opts;
+function repo(opts: { gates?: string; fixture?: string; withoutOrigin?: boolean } = {}): { dir: string; shas: Shas } {
+  const { gates = GATES_TEMPLATE, withoutOrigin = false } = opts;
   const dir = mkdtempSync(path.join(tmpdir(), 'blame-ignore-'));
   dirs.push(dir);
   mkdirSync(path.join(dir, '.claude'), { recursive: true });
@@ -88,7 +88,7 @@ function repo(opts: { gates?: string; fixture?: string; zonderOrigin?: boolean }
   git(dir, '2026-10-02T12:00:00Z', 'add', '-A');
   git(dir, '2026-10-02T12:00:00Z', 'commit', '-qm', 'b');
   const b = revParse(dir, 'HEAD');
-  if (!zonderOrigin) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  if (!withoutOrigin) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   writeFileSync(path.join(dir, 'c.txt'), 'c\n');
   git(dir, '2026-10-03T12:00:00Z', 'add', '-A');
   git(dir, '2026-10-03T12:00:00Z', 'commit', '-qm', 'c');
@@ -177,7 +177,7 @@ describe('english-conversion-tools/AC-15: blame-ignore-revs strict channel', () 
   });
 
   test('english-conversion-tools/AC-15: without a comparison base a file with a SHA is red, not skipped', async () => {
-    const { dir } = repo({ fixture: 'valid.txt', zonderOrigin: true });
+    const { dir } = repo({ fixture: 'valid.txt', withoutOrigin: true });
     const violations = await run(dir);
     expect(violations.length).toBeGreaterThan(0);
     for (const violation of violations) expect(violation.message).toMatch(/^\.git-blame-ignore-revs:/);
@@ -224,7 +224,7 @@ describe('english-conversion-tools/AC-15: blame-ignore-revs strict channel', () 
   });
 
   test('english-conversion-tools/AC-15: blame-ignore-revs is a strict channel of the ratchet', () => {
-    expect(Object.keys(strikt)).toContain('blame-ignore-revs');
+    expect(Object.keys(strict)).toContain('blame-ignore-revs');
   });
 });
 
@@ -249,7 +249,7 @@ describe('english-conversion-tools/AC-26: not the template', () => {
   });
 
   test('english-conversion-tools/AC-26: an app without a comparison base gives no hit', async () => {
-    const { dir } = repo({ gates: GATES_APP, fixture: 'unreachable.txt', zonderOrigin: true });
+    const { dir } = repo({ gates: GATES_APP, fixture: 'unreachable.txt', withoutOrigin: true });
     await expect(Promise.resolve().then(() => run(dir))).resolves.toEqual([]);
   });
 
@@ -265,8 +265,8 @@ describe('english-conversion-tools/AC-26: not the template', () => {
  * `repo()` plus a two-parent merge commit M of the head commit and a side commit S. When `onBase` is set origin/main is
  * moved to M, so M and its parents are reachable from the comparison base; otherwise M is not on the base.
  */
-function mergeRepo(opts: { onBase: boolean; zonderOrigin?: boolean }): { dir: string; merge: string; single: string } {
-  const { dir, shas } = repo({ zonderOrigin: opts.zonderOrigin ?? false });
+function mergeRepo(opts: { onBase: boolean; withoutOrigin?: boolean }): { dir: string; merge: string; single: string } {
+  const { dir, shas } = repo({ withoutOrigin: opts.withoutOrigin ?? false });
   git(dir, '2026-10-04T12:00:00Z', 'checkout', '-q', '--detach', shas.b);
   writeFileSync(path.join(dir, 's.txt'), 's\n');
   git(dir, '2026-10-04T12:00:00Z', 'add', '-A');
@@ -313,7 +313,7 @@ describe('english-conversion-tools/AC-38: a merge commit is not a mechanical com
   });
 
   test('english-conversion-tools/AC-38: without a comparison base a merge commit gets only the no-base message', async () => {
-    const { dir, merge } = mergeRepo({ onBase: false, zonderOrigin: true });
+    const { dir, merge } = mergeRepo({ onBase: false, withoutOrigin: true });
     writeFileSync(path.join(dir, FILE), `# #1190 rename\n${merge}\n`);
     const messages = (await run(dir)).map((v) => v.message);
     expect(messages).toEqual([at(2, 'no comparison base (git fetch origin main)')]);

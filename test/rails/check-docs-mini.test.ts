@@ -7,21 +7,23 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // ADR 0046 point 13: a mini spec (`sjabloon: mini`) has fixed headings and `check-docs` checks the front-matter field.
 // Key: `docs:<spec>:sjabloon`. The full template (`_template.md`) does not have the field and stays unchanged.
-const KOPPEN = ['Doel', 'Rollen en wie wat ziet', 'Routes en foutcodes', 'Acceptatiecriteria', 'Hergebruik en UX'];
+const HEADINGS = ['Doel', 'Rollen en wie wat ziet', 'Routes en foutcodes', 'Acceptatiecriteria', 'Hergebruik en UX'];
 
-function mini(opties: { sjabloon?: string; zonder?: string; status?: string } = {}): string {
-  const koppen = KOPPEN.filter((kop) => kop !== opties.zonder).map((kop) => `## ${kop}\n\nText.\n`);
-  const sjabloon = opties.sjabloon === undefined ? [] : [`sjabloon: ${opties.sjabloon}`];
+function mini(options: { template?: string; without?: string; status?: string } = {}): string {
+  const headings = HEADINGS.filter((heading) => heading !== options.without).map(
+    (heading) => `## ${heading}\n\nText.\n`,
+  );
+  const template = options.template === undefined ? [] : [`sjabloon: ${options.template}`];
   return [
     '---',
-    `status: ${opties.status ?? 'voorstel'}`,
+    `status: ${options.status ?? 'voorstel'}`,
     'namespace: demo',
-    ...sjabloon,
+    ...template,
     '---',
     '',
     '# Demo',
     '',
-    ...koppen,
+    ...headings,
   ].join('\n');
 }
 
@@ -37,7 +39,7 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-async function sjabloonKeys(files: Record<string, string>): Promise<string[]> {
+async function templateKeys(files: Record<string, string>): Promise<string[]> {
   const violations = await docsViolations(repo(files));
   return violations.map((violation) => violation.key).filter((key) => key.includes(':sjabloon'));
 }
@@ -45,23 +47,23 @@ async function sjabloonKeys(files: Record<string, string>): Promise<string[]> {
 const SPEC = 'docs/specs/demo.md';
 
 test('a mini spec with all headings: no violation', async () => {
-  expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'mini' }) })).toStrictEqual([]);
+  expect(await templateKeys({ [SPEC]: mini({ template: 'mini' }) })).toStrictEqual([]);
 });
 
-test.each(KOPPEN)('a mini spec without the heading "%s": violation', async (kop) => {
-  expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'mini', zonder: kop }) })).toStrictEqual([
+test.each(HEADINGS)('a mini spec without the heading "%s": violation', async (heading) => {
+  expect(await templateKeys({ [SPEC]: mini({ template: 'mini', without: heading }) })).toStrictEqual([
     `docs:${SPEC}:sjabloon`,
   ]);
 });
 
 test('an unknown value of sjabloon: violation', async () => {
-  expect(await sjabloonKeys({ [SPEC]: mini({ sjabloon: 'short' }) })).toStrictEqual([`docs:${SPEC}:sjabloon`]);
+  expect(await templateKeys({ [SPEC]: mini({ template: 'short' }) })).toStrictEqual([`docs:${SPEC}:sjabloon`]);
 });
 
 test('a spec without a sjabloon field is not checked as a mini spec', async () => {
-  expect(await sjabloonKeys({ [SPEC]: mini({ zonder: 'Doel' }) })).toStrictEqual([]);
+  expect(await templateKeys({ [SPEC]: mini({ without: 'Doel' }) })).toStrictEqual([]);
 });
 
 test('the template _mini.md itself is no spec and is not checked', async () => {
-  expect(await sjabloonKeys({ 'docs/specs/_mini.md': mini({ sjabloon: 'mini', zonder: 'Doel' }) })).toStrictEqual([]);
+  expect(await templateKeys({ 'docs/specs/_mini.md': mini({ template: 'mini', without: 'Doel' }) })).toStrictEqual([]);
 });

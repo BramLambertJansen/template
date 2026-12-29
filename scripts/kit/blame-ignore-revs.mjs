@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 import { inTemplate } from './template-release.mjs';
 
 export const BLAME_IGNORE = '.git-blame-ignore-revs';
@@ -23,9 +23,9 @@ function violation(line, reason) {
   return { key: `blame-ignore-revs:${String(line)}:${reason}`, message: `${BLAME_IGNORE}:${String(line)}: ${reason}` };
 }
 
-/** @param {string} root @param {string} sha @param {string} basis */
-function reachable(root, sha, basis) {
-  return spawnSync('git', ['merge-base', '--is-ancestor', sha, basis], { cwd: root, encoding: 'utf8' }).status === 0;
+/** @param {string} root @param {string} sha @param {string} baseRef */
+function reachable(root, sha, baseRef) {
+  return spawnSync('git', ['merge-base', '--is-ancestor', sha, baseRef], { cwd: root, encoding: 'utf8' }).status === 0;
 }
 
 /**
@@ -77,7 +77,7 @@ export function blameIgnoreViolations(root) {
   if (!existsSync(file)) return [{ key: 'blame-ignore-revs:missing', message: `${BLAME_IGNORE}: missing` }];
   const entries = shaLines(readFileSync(file, 'utf8'));
   if (entries.length === 0) return [];
-  const { basis } = vergelijkingsbasis(root);
+  const { baseRef } = comparisonBase(root);
   /** @type {Violation[]} */
   const found = [];
   /** @type {Set<string>} */
@@ -90,8 +90,8 @@ export function blameIgnoreViolations(root) {
     if (seen.has(sha)) found.push(violation(line, 'duplicate SHA'));
     seen.add(sha);
     if (!commented) found.push(violation(line, 'missing "# #<PR> <kind>" comment'));
-    if (basis === null) found.push(violation(line, 'no comparison base (git fetch origin main)'));
-    else if (!reachable(root, sha, basis)) found.push(violation(line, notReachable(root)));
+    if (baseRef === null) found.push(violation(line, 'no comparison base (git fetch origin main)'));
+    else if (!reachable(root, sha, baseRef)) found.push(violation(line, notReachable(root)));
     else if ((parentCount(root, sha) ?? 0) > 1)
       found.push(violation(line, 'merge commit: list the mechanical branch commits instead'));
   }

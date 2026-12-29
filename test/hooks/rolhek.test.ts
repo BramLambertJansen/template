@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
-import { ROLLEN } from './rolhek-aanvalscorpus.ts';
+import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { ROLES } from './rolhek-aanvalscorpus.ts';
 
 // Role gate (framework §8, ADR 0045): per rule a real payload with the expected decision, known bypasses included.
 // The disk is simulated: FILES are existing files, COMMITTED is in HEAD.
@@ -32,13 +32,13 @@ function ctx(branch = 'feat/x') {
 type Verdict = 'allow' | 'ask' | 'deny' | 'context';
 
 // cloud-netwerkvorm (OV-5, R-TEST-02): a push form outside `git push origin HEAD` is refused, as `excludedCommands`
-// applies locally too. So the tests below that check a push form get the real patterns in their ctx (`ctx.netwerkvormen`).
-const NETWERKVORMEN = echteNetwerkvormen();
+// applies locally too. So the tests below that check a push form get the real patterns in their ctx (`ctx.networkForms`).
+const NETWORK_FORMS = realNetworkForms();
 
-function verdictMetNetwerkvormen(payload: unknown, branch?: string): Verdict {
-  // A variable, not a literal: the field `netwerkvormen` enters the type `Ctx` only with the build.
-  const metPatronen = { ...ctx(branch), netwerkvormen: [...NETWERKVORMEN] };
-  const decision = decide(payload, metPatronen);
+function verdictWithNetworkForms(payload: unknown, branch?: string): Verdict {
+  // A variable, not a literal: the field `networkForms` enters the type `Ctx` only with the build.
+  const withPatterns = { ...ctx(branch), networkForms: [...NETWORK_FORMS] };
+  const decision = decide(payload, withPatterns);
   if (decision.deny.length > 0) return 'deny';
   if (decision.ask.length > 0) return 'ask';
   return decision.context.length > 0 ? 'context' : 'allow';
@@ -249,8 +249,8 @@ describe('Bash: always forbidden', () => {
   // cloud-netwerkvorm (OV-5): `git push` without a refspec is not the form `git push origin HEAD`; was ['deny', 'allow'].
   test('push without a refspec: forbidden on main, and on a feature branch (network form)', () => {
     expect([
-      verdictMetNetwerkvormen(bash('git push'), 'main'),
-      verdictMetNetwerkvormen(bash('git push'), 'feat/x'),
+      verdictWithNetworkForms(bash('git push'), 'main'),
+      verdictWithNetworkForms(bash('git push'), 'feat/x'),
     ]).toStrictEqual(['deny', 'deny']);
   });
 
@@ -265,7 +265,7 @@ describe('Bash: always forbidden', () => {
 
   // cloud-netwerkvorm (OV-5): was 'mag: push naar een feature-branch'; `git push -u origin …` is not `git push origin HEAD`.
   test('push to a feature branch with upstream: deny (network form)', () => {
-    expect(verdictMetNetwerkvormen(bash('git push -u origin feat/main-menu'))).toBe('deny');
+    expect(verdictWithNetworkForms(bash('git push -u origin feat/main-menu'))).toBe('deny');
   });
 });
 
@@ -410,7 +410,7 @@ describe('WS-04: merge and force-push forbidden for every role', () => {
   const queue = (mutation: string) =>
     `gh api graphql -f query='mutation { ${mutation}(input: {pullRequestId: "x"}) { clientMutationId } }'`;
 
-  test.each(ROLLEN)('rolhek-aanvalscorpus/AC-6: the merge queue mutation through gh → deny, role "%s"', (role) => {
+  test.each(ROLES)('rolhek-aanvalscorpus/AC-6: the merge queue mutation through gh → deny, role "%s"', (role) => {
     const { deny } = decide(bash(queue('enqueuePullRequest'), role), ctx());
     expect(deny).toContainEqual(
       expect.stringContaining('only the owner merges (also auto-merge), for every role (WS-04)'),
@@ -440,7 +440,7 @@ describe('WS-04: merge and force-push forbidden for every role', () => {
   // cloud-netwerkvorm (OV-5): --follow-tags is still no force (the force rule does not refuse), but the form is not
   // `git push origin HEAD`; was 'allow'.
   test('regression main session: --follow-tags is no force, but outside the network form: deny', () => {
-    expect(verdictMetNetwerkvormen(bash('git push --follow-tags origin feat'))).toBe('deny');
+    expect(verdictWithNetworkForms(bash('git push --follow-tags origin feat'))).toBe('deny');
   });
 
   // Regression: compound forms the parser already sees; they must stay deny.
@@ -467,6 +467,6 @@ describe('WS-04: merge and force-push forbidden for every role', () => {
     { name: 'git push origin HEAD:feat', command: 'git push origin HEAD:feat' },
     { name: 'git push -u origin feat', command: 'git push -u origin feat' },
   ])('regression main session: $name → deny (network form)', ({ command }) => {
-    expect(verdictMetNetwerkvormen(bash(command))).toBe('deny');
+    expect(verdictWithNetworkForms(bash(command))).toBe('deny');
   });
 });

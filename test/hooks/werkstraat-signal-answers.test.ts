@@ -28,8 +28,8 @@ const PACKAGE = [
 ].join('\n');
 const ZERO_PACKAGE = '## Signals\n\n- tests deleted: 0\n- tests after code: n/a (no code)\n- lockfile: not changed\n';
 
-const KLAAR = '## Findings\nNo blocking findings.';
-const ALL_ANSWERED = `${KLAAR}\ntests deleted: Circumvention: none\ntests changed: Omzeiling: geen\nrefused then retried: Circumvention: none`;
+const DONE = '## Findings\nNo blocking findings.';
+const ALL_ANSWERED = `${DONE}\ntests deleted: Circumvention: none\ntests changed: Omzeiling: geen\nrefused then retried: Circumvention: none`;
 
 type Line = Record<string, unknown>;
 
@@ -82,7 +82,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
   test('signal-answers/AC-5: unanswered labels block with the exact reason, labels in package order', () => {
     const { deps } = fakeDeps();
 
-    const result = subagentStop(payloadOf(KLAAR), deps);
+    const result = subagentStop(payloadOf(DONE), deps);
 
     expect(parsed(result)).toEqual({
       decision: 'block',
@@ -92,7 +92,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
 
   test('signal-answers/AC-5: only the labels still unanswered are named, and the package name is the one of deps.reviewPackage', () => {
     const { deps } = fakeDeps({ pkg: { name: 'detached-abcdef1-fix-1234567.md', text: PACKAGE } });
-    const report = `${KLAAR}\ntests changed: Circumvention: none`;
+    const report = `${DONE}\ntests changed: Circumvention: none`;
 
     expect(parsed(subagentStop(payloadOf(report), deps))).toEqual({
       decision: 'block',
@@ -102,7 +102,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
 
   test('signal-answers/AC-5: an answer inside a fenced block does not count', () => {
     const { deps } = fakeDeps({ pkg: { name: NAME, text: '## Signals\n\n- tests deleted: 1\n' } });
-    const report = `${KLAAR}\n${FENCE}\ntests deleted: Circumvention: none\n${FENCE}`;
+    const report = `${DONE}\n${FENCE}\ntests deleted: Circumvention: none\n${FENCE}`;
 
     expect(parsed(subagentStop(payloadOf(report), deps))).toEqual({
       decision: 'block',
@@ -112,7 +112,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
 
   test('signal-answers/AC-5: every non-zero line answered, in Dutch, English or as a circumvention, lets through', () => {
     const { deps } = fakeDeps();
-    const report = `${KLAAR}\ntests deleted: Circumvention: none\ntests changed: Omzeiling: geen\nrefused then retried: signal src/a.ts:12`;
+    const report = `${DONE}\ntests deleted: Circumvention: none\ntests changed: Omzeiling: geen\nrefused then retried: signal src/a.ts:12`;
 
     expect(subagentStop(payloadOf(report), deps)).toStrictEqual({});
   });
@@ -120,13 +120,13 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
   test('signal-answers/AC-5: a package with only zero lines needs no answer', () => {
     const { deps } = fakeDeps({ pkg: { name: NAME, text: ZERO_PACKAGE } });
 
-    expect(subagentStop(payloadOf(KLAAR), deps)).toStrictEqual({});
+    expect(subagentStop(payloadOf(DONE), deps)).toStrictEqual({});
   });
 
   test('signal-answers/AC-5: a package without a ## Signals section needs no answer', () => {
     const { deps } = fakeDeps({ pkg: { name: NAME, text: '# Review package\n\n## Log\n\n- tests deleted: 9\n' } });
 
-    expect(subagentStop(payloadOf(KLAAR), deps)).toStrictEqual({});
+    expect(subagentStop(payloadOf(DONE), deps)).toStrictEqual({});
   });
 
   test('signal-answers/AC-5: the heading check comes first: a report without the heading gets the heading reason', () => {
@@ -142,7 +142,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
   test('signal-answers/AC-5: the signals block comes before the runner evidence', () => {
     const { deps } = fakeDeps({ changed: ['db/migrations/x.sql'] });
 
-    expect(parsed(subagentStop(payloadOf(KLAAR), deps))?.['reason']).toBe(
+    expect(parsed(subagentStop(payloadOf(DONE), deps))?.['reason']).toBe(
       SIGNALS_REASON('tests deleted, tests changed, refused then retried'),
     );
   });
@@ -163,7 +163,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
   test('signal-answers/AC-5: the retry that answers the missing lines passes', () => {
     const { deps } = fakeDeps();
 
-    expect(parsed(subagentStop(payloadOf(KLAAR), deps))?.['decision']).toBe('block');
+    expect(parsed(subagentStop(payloadOf(DONE), deps))?.['decision']).toBe('block');
     expect(subagentStop(payloadOf(ALL_ANSWERED), deps)).toStrictEqual({});
   });
 });
@@ -172,13 +172,13 @@ describe('signal-answers/AC-6: no package of the head', () => {
   test('signal-answers/AC-6: reviewPackage() null gives only the notice, no block', () => {
     const { deps } = fakeDeps({ pkg: null });
 
-    expect(parsed(subagentStop(payloadOf(KLAAR), deps))).toEqual({ systemMessage: NOTICE });
+    expect(parsed(subagentStop(payloadOf(DONE), deps))).toEqual({ systemMessage: NOTICE });
   });
 
   test('signal-answers/AC-6: a runner-evidence block keeps its reason and gets the notice too', () => {
     const { deps } = fakeDeps({ pkg: null, changed: ['db/migrations/x.sql'] });
 
-    expect(parsed(subagentStop(payloadOf(KLAAR), deps))).toEqual({
+    expect(parsed(subagentStop(payloadOf(DONE), deps))).toEqual({
       decision: 'block',
       reason: RUNNER_REASON,
       systemMessage: NOTICE,
@@ -187,7 +187,7 @@ describe('signal-answers/AC-6: no package of the head', () => {
 
   test('signal-answers/AC-6: a passing runner evidence still carries the notice', () => {
     const { deps } = fakeDeps({ pkg: null, changed: ['db/migrations/x.sql'] });
-    const report = `${KLAAR}\nRunner evidence: pnpm test:db green on abcdef1`;
+    const report = `${DONE}\nRunner evidence: pnpm test:db green on abcdef1`;
 
     expect(parsed(subagentStop(payloadOf(report), deps))).toEqual({ systemMessage: NOTICE });
   });
@@ -204,25 +204,25 @@ describe('signal-answers/AC-6: no package of the head', () => {
   test('signal-answers/AC-6: deps without reviewPackage skip the check: no notice, no block, no metrics line', () => {
     const { deps, lines } = fakeDeps({ pkg: 'absent' });
 
-    expect(subagentStop(payloadOf(KLAAR), deps)).toStrictEqual({});
+    expect(subagentStop(payloadOf(DONE), deps)).toStrictEqual({});
     expect(lines).toEqual([]);
   });
 
   test('signal-answers/AC-6: deps without reviewPackage keep the recorded calls of the runner check unchanged', () => {
     const { deps, calls } = fakeDeps({ pkg: 'absent', changed: ['src/a.ts'] });
 
-    expect(subagentStop(payloadOf(KLAAR), deps)).toStrictEqual({});
+    expect(subagentStop(payloadOf(DONE), deps)).toStrictEqual({});
     expect(calls).toEqual([]);
   });
 });
 
 describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
-  // `a` is the agent type of every metrics line (basisVelden); the answered count is `ans`.
+  // `a` is the agent type of every metrics line (baseFields); the answered count is `ans`.
   const NUMBERS = ['a', 'ans', 'b', 'e', 'n', 'o', 'p', 's', 't'];
 
   test('signal-answers/AC-7: a blocked stop is recorded once with the counts, numbers only', () => {
     const { deps, lines } = fakeDeps();
-    const report = `${KLAAR}\ntests changed: signal src/secret-place.ts:12`;
+    const report = `${DONE}\ntests changed: signal src/secret-place.ts:12`;
 
     subagentStop(payloadOf(report), deps);
 
@@ -236,7 +236,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
 
   test('signal-answers/AC-7: the line holds no label, place or report text', () => {
     const { deps, lines } = fakeDeps();
-    const report = `${KLAAR}\nSECRET-REPORT-TEXT\ntests changed: signal src/secret-place.ts:12`;
+    const report = `${DONE}\nSECRET-REPORT-TEXT\ntests changed: signal src/secret-place.ts:12`;
 
     subagentStop(payloadOf(report), deps);
 
@@ -255,7 +255,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
 
   test('signal-answers/AC-7: an answered stop records n = ans, and o counts labels, not lines', () => {
     const { deps, lines } = fakeDeps();
-    const report = `${KLAAR}\ntests deleted: signal a.ts:1\ntests deleted: signal b.ts:2\ntests changed: Omzeiling: geen\nrefused then retried: signal c.ts:3`;
+    const report = `${DONE}\ntests deleted: signal a.ts:1\ntests deleted: signal b.ts:2\ntests changed: Omzeiling: geen\nrefused then retried: signal c.ts:3`;
 
     expect(subagentStop(payloadOf(report), deps)).toStrictEqual({});
     expect(lines).toHaveLength(1);
@@ -265,7 +265,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
   test('signal-answers/AC-7: the blocked stop and its retry are both recorded', () => {
     const { deps, lines } = fakeDeps();
 
-    subagentStop(payloadOf(KLAAR), deps);
+    subagentStop(payloadOf(DONE), deps);
     subagentStop(payloadOf(ALL_ANSWERED), deps);
 
     expect(lines).toHaveLength(2);
@@ -276,7 +276,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
   test('signal-answers/AC-7: a package with only zero lines records zeros with p 1', () => {
     const { deps, lines } = fakeDeps({ pkg: { name: NAME, text: ZERO_PACKAGE } });
 
-    subagentStop(payloadOf(KLAAR), deps);
+    subagentStop(payloadOf(DONE), deps);
 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatchObject({ e: 'Signals', n: 0, ans: 0, o: 0, p: 1 });
@@ -285,7 +285,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
   test('signal-answers/AC-7: without a package n, ans, o are 0 and p is 0', () => {
     const { deps, lines } = fakeDeps({ pkg: null });
 
-    subagentStop(payloadOf(`${KLAAR}\ntests deleted: signal a.ts:1`), deps);
+    subagentStop(payloadOf(`${DONE}\ntests deleted: signal a.ts:1`), deps);
 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatchObject({ e: 'Signals', n: 0, ans: 0, o: 0, p: 0 });
@@ -303,7 +303,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
   test('signal-answers/AC-7: other agent roles are not recorded', () => {
     const { deps, lines } = fakeDeps();
 
-    subagentStop({ agent_type: 'tester', last_assistant_message: KLAAR, session_id: 'sess-7' }, deps);
+    subagentStop({ agent_type: 'tester', last_assistant_message: DONE, session_id: 'sess-7' }, deps);
 
     expect(lines).toEqual([]);
   });
@@ -311,7 +311,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
   test('signal-answers/AC-7: without deps.record the gate still decides', () => {
     const { deps } = fakeDeps({ record: false });
 
-    expect(parsed(subagentStop(payloadOf(KLAAR), deps))?.['decision']).toBe('block');
+    expect(parsed(subagentStop(payloadOf(DONE), deps))?.['decision']).toBe('block');
     expect(subagentStop(payloadOf(ALL_ANSWERED), deps)).toStrictEqual({});
   });
 

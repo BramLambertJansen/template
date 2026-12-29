@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { VLOER_EIGEN } from '../../scripts/kit/floor.mjs';
+import { FLOOR_OWN } from '../../scripts/kit/floor.mjs';
 import { ownSkillList, skillFault } from '../../scripts/kit/own-skills.mjs';
-import { hardeRedenen } from '../../scripts/kit/pr-merge.mjs';
+import { hardReasons } from '../../scripts/kit/pr-merge.mjs';
 
 // Spec land-own-skills AC-1, AC-2 and AC-16, and the content rules of point 3 over the nine real skills.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -105,14 +105,14 @@ describe('land-own-skills: the nine real skills pass the content rules as they a
 const OWN_MODULE = 'scripts/kit/own-skills.mjs';
 
 describe('land-own-skills/AC-16: the module is a floor file', () => {
-  test('land-own-skills/AC-16: own-skills.mjs is in VLOER_EIGEN and every change to it is refused', () => {
+  test('land-own-skills/AC-16: own-skills.mjs is in FLOOR_OWN and every change to it is refused', () => {
     const floor = json('.kit/floor.json');
     const refusal = [`touches a floor file (${OWN_MODULE}): the owner lands it`];
 
-    expect(VLOER_EIGEN).toContain(OWN_MODULE);
+    expect(FLOOR_OWN).toContain(OWN_MODULE);
     for (const status of ['modified', 'added', 'removed'])
-      expect(hardeRedenen([{ filename: OWN_MODULE, status }], floor)).toStrictEqual(refusal);
+      expect(hardReasons([{ filename: OWN_MODULE, status }], floor)).toStrictEqual(refusal);
     const renamed = { filename: 'scripts/kit/elsewhere.mjs', previous_filename: OWN_MODULE, status: 'renamed' };
-    expect(hardeRedenen([renamed], floor)).toStrictEqual(refusal);
+    expect(hardReasons([renamed], floor)).toStrictEqual(refusal);
   });
 });

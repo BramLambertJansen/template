@@ -1,7 +1,7 @@
 // Spec github-route AC-23 (ADR 0120): the role gate on `pnpm pr:create … --draft`, on real git repositories and worktrees.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import {
@@ -23,7 +23,7 @@ afterEach(() => {
 const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 const CREATE = 'pnpm pr:create title.txt body.txt';
 
-function beslis(
+function verdictOf(
   cwd: string,
   command: string,
   { projectDir, remote = false }: { projectDir: string; remote?: boolean },
@@ -35,7 +35,7 @@ function beslis(
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: '' };
-    return decide(payload, rolhekContext(projectRoot(cwd), cwd));
+    return decide(payload, roleGateContext(projectRoot(cwd), cwd));
   } finally {
     vi.unstubAllEnvs();
   }
@@ -59,7 +59,7 @@ describe('role gate releases the draft forms', () => {
     'github-route/AC-23: main session in the $kind: allow ($command)',
     ({ kind, command }) => {
       const { dir, root } = place(kind);
-      const { allow, deny, ask } = beslis(dir, command, { projectDir: root });
+      const { allow, deny, ask } = verdictOf(dir, command, { projectDir: root });
       expect({ allow: allow === true, deny, ask }).toStrictEqual({ allow: true, deny: [], ask: [] });
     },
   );
@@ -89,7 +89,7 @@ describe('role gate: branch fallback of pr:create --draft', () => {
   test.each(HEADS)('github-route/AC-23: cloud message with draft true, $kind (<branch>:$given)', ({ kind, given }) => {
     const { dir, root, branch } = changedBranch(kind);
     const head = given === '' ? branch : given.trim();
-    const decision = beslis(dir, `${CREATE}${given} --draft`, { projectDir: root, remote: true });
+    const decision = verdictOf(dir, `${CREATE}${given} --draft`, { projectDir: root, remote: true });
     expect(flat(decision.deny)).toContain(
       `${REFUSED_HERE} Open the PR with mcp__github__create_pull_request (owner ${OWNER}, repo ${REPO}, head ${head}, ` +
         `base main, draft true), title and body the content of title.txt and body.txt; the owner confirms the ` +
@@ -104,7 +104,7 @@ describe('role gate: branch fallback of pr:create --draft', () => {
   test.each(HEADS)('github-route/AC-23: local command with --draft, $kind (<branch>:$given)', ({ kind, given }) => {
     const { dir, root, branch } = changedBranch(kind);
     const head = given === '' ? branch : given.trim();
-    const decision = beslis(dir, `${CREATE}${given} --draft`, { projectDir: root });
+    const decision = verdictOf(dir, `${CREATE}${given} --draft`, { projectDir: root });
     expect(flat(decision.deny)).toContain(
       `${REFUSED_HERE} The owner runs in ${dir}, in a terminal: gh pr create --repo ${REPOSITORY} --head ${head} ` +
         `--base main --title "$(cat 'title.txt')" --body-file 'body.txt' --draft; it prints the PR URL. The owner ` +
@@ -129,7 +129,7 @@ function stubDecide(command: string, agent = '') {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
     },
   );
 }

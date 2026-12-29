@@ -6,5 +6,5 @@
  * @returns {NodeJS.ProcessEnv}
  */
 export function checkEnv(base, extra) {
-  return { ...Object.fromEntries(Object.entries(base).filter(([naam]) => naam !== 'RAILS_ANKER')), ...extra };
+  return { ...Object.fromEntries(Object.entries(base).filter(([name]) => name !== 'RAILS_ANKER')), ...extra };
 }

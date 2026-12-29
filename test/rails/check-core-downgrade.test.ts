@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { coreFouten } from '../../scripts/kit/check-core.mjs';
+import { coreErrors } from '../../scripts/kit/check-core.mjs';
 
 const dirs: string[] = [];
 const REFS = { base: 'main', head: 'work', template: 'template' };
@@ -59,7 +59,7 @@ test('an older trusted template merge may not roll back the installed core', () 
   commit(root, 'merge old template with downgraded core');
 
   expect(readFileSync(path.join(root, 'src/web/app.ts'), 'utf8')).toContain('42');
-  expect(coreFouten(root, REFS).some((error) => error.includes('older core'))).toBe(true);
+  expect(coreErrors(root, REFS).some((error) => error.includes('older core'))).toBe(true);
 });
 
 test('swapped merge parents may not overwrite a newer core', () => {
@@ -68,14 +68,14 @@ test('swapped merge parents may not overwrite a newer core', () => {
   git(root, 'merge', '-q', '--no-edit', '--no-ff', '-s', 'ours', 'main');
   git(root, 'branch', '-f', 'work', 'HEAD');
 
-  expect(coreFouten(root, REFS).some((error) => error.includes('older core'))).toBe(true);
+  expect(coreErrors(root, REFS).some((error) => error.includes('older core'))).toBe(true);
 });
 
 test('an old template merge that keeps the newer core stays allowed', () => {
   const root = fixture();
   git(root, 'merge', '-q', '--no-edit', 'old-template');
 
-  expect(coreFouten(root, REFS)).toStrictEqual([]);
+  expect(coreErrors(root, REFS)).toStrictEqual([]);
   expect(readFileSync(path.join(root, 'src/core/version.ts'), 'utf8')).toContain('2');
   expect(readFileSync(path.join(root, 'src/web/app.ts'), 'utf8')).toContain('42');
 });
@@ -88,7 +88,7 @@ test('a real newer core update keeps app code and stays allowed', () => {
   git(root, 'switch', '-q', 'work');
   git(root, 'merge', '-q', '--no-edit', 'template');
 
-  expect(coreFouten(root, REFS)).toStrictEqual([]);
+  expect(coreErrors(root, REFS)).toStrictEqual([]);
   expect(readFileSync(path.join(root, 'src/core/version.ts'), 'utf8')).toContain('3');
   expect(readFileSync(path.join(root, 'src/web/app.ts'), 'utf8')).toContain('42');
 });
@@ -96,7 +96,7 @@ test('a real newer core update keeps app code and stays allowed', () => {
 test('an update without core changes stays allowed', () => {
   const root = fixture();
   git(root, 'merge', '-q', '--no-edit', 'template');
-  expect(coreFouten(root, REFS)).toStrictEqual([]);
+  expect(coreErrors(root, REFS)).toStrictEqual([]);
 });
 
 test('a downgrade of the branch back to an older app main is refused too', () => {
@@ -111,5 +111,5 @@ test('a downgrade of the branch back to an older app main is refused too', () =>
   const merge = git(root, 'commit-tree', oldTree, '-p', newer, '-p', 'main', '-m', 'synthetic main downgrade');
   git(root, 'branch', '-f', 'candidate', merge);
 
-  expect(coreFouten(root, { ...REFS, head: 'candidate' }).some((error) => error.includes('older core'))).toBe(true);
+  expect(coreErrors(root, { ...REFS, head: 'candidate' }).some((error) => error.includes('older core'))).toBe(true);
 });

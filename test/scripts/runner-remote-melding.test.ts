@@ -12,9 +12,9 @@ import { GIT_ENV } from '../support/git-env.ts';
 // runner-trusted-base-bypass.
 const SCRIPT_PATH = path.join(import.meta.dirname, '../../scripts/runner.sh');
 const SCRIPT = readFileSync(SCRIPT_PATH, 'utf8');
-const BESTAANDE_REGEL =
+const EXISTING_LINE =
   '✗ main at the remote cannot be read, so the host files cannot be compared: run git fetch origin main.';
-const KALE_VORM =
+const BARE_FORM =
   '  → Agent in Claude Code: run the runner command bare, as the only command in the call, from the root, without cd, &&, pipe, redirection or wrapper; otherwise it stays in the sandbox.';
 const dirs: string[] = [];
 
@@ -41,13 +41,13 @@ function commitFile(repo: string, rel: string, text: string): void {
   git(repo, 'commit', '-q', '-m', rel);
 }
 
-interface Omgeving {
+interface Env {
   repo: string;
   stubs: string;
   bare: string;
 }
 
-function maakRepo(): Omgeving {
+function makeRepo(): Env {
   const repo = tmp('runner-rm-');
   const stubs = tmp('runner-rm-stubs-');
   const bare = tmp('runner-rm-bare-');
@@ -66,132 +66,135 @@ function maakRepo(): Omgeving {
   return { repo, stubs, bare };
 }
 
-function run(omgeving: Omgeving, env: Record<string, string> = {}, pad?: string) {
+function run(environment: Env, env: Record<string, string> = {}, filePath?: string) {
   const result = spawnSync('bash', ['scripts/runner.sh', 'ui'], {
-    cwd: omgeving.repo,
+    cwd: environment.repo,
     encoding: 'utf8',
     env: {
-      HOME: omgeving.stubs,
-      PATH: pad ?? `${omgeving.stubs}:/usr/bin:/bin`,
-      STUB_DIR: omgeving.stubs,
+      HOME: environment.stubs,
+      PATH: filePath ?? `${environment.stubs}:/usr/bin:/bin`,
+      STUB_DIR: environment.stubs,
       TMPDIR: tmpdir(),
       ...GIT_ENV,
       ...env,
     },
   });
-  const reachedDocker = readFileSync(path.join(omgeving.stubs, 'log'), 'utf8').length > 0;
+  const reachedDocker = readFileSync(path.join(environment.stubs, 'log'), 'utf8').length > 0;
   return { status: result.status, stderr: result.stderr, reachedDocker };
 }
 
 /** A port of 127.0.0.1 that was bound a moment ago and is now closed: connecting gives 'connection refused' at once. */
-async function geslotenPoort(): Promise<number> {
+async function closedPort(): Promise<number> {
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const adres = server.address();
-  if (adres === null || typeof adres === 'string') throw new Error('no port');
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('no port');
   await new Promise<void>((resolve) => {
     server.close(() => {
       resolve();
     });
   });
-  return adres.port;
+  return address.port;
 }
 
-function expectMelding(stderr: string): void {
-  const regels = stderr.split('\n');
-  const index = regels.indexOf(BESTAANDE_REGEL);
+function expectMessage(stderr: string): void {
+  const lines = stderr.split('\n');
+  const index = lines.indexOf(EXISTING_LINE);
   expect(index, `existing line missing in:\n${stderr}`).toBeGreaterThanOrEqual(0);
-  expect(regels[index + 1]).toBe(KALE_VORM);
+  expect(lines[index + 1]).toBe(BARE_FORM);
 }
 
 describe('claude-sandbox-werkstraat/AC-13: runner message for an unreadable remote', () => {
   test('AC-13 test 1: origin on a closed port of 127.0.0.1: exit 1, existing line and right after it the bare-form line', async () => {
-    const omgeving = maakRepo();
-    const poort = await geslotenPoort();
-    git(omgeving.repo, 'remote', 'set-url', 'origin', `https://127.0.0.1:${String(poort)}/repo.git`);
+    const environment = makeRepo();
+    const port = await closedPort();
+    git(environment.repo, 'remote', 'set-url', 'origin', `https://127.0.0.1:${String(port)}/repo.git`);
 
-    const resultaat = run(omgeving);
+    const result = run(environment);
 
-    expect(resultaat.status).toBe(1);
-    expect(resultaat.reachedDocker).toBe(false);
-    expectMelding(resultaat.stderr);
+    expect(result.status).toBe(1);
+    expect(result.reachedDocker).toBe(false);
+    expectMessage(result.stderr);
   });
 
   test('AC-13 test 2: a timeout stub that stops at once with exit 124 gives the same two lines', () => {
-    const omgeving = maakRepo();
-    writeFileSync(path.join(omgeving.stubs, 'timeout'), '#!/usr/bin/env bash\nexit 124\n');
-    chmodSync(path.join(omgeving.stubs, 'timeout'), 0o755);
+    const environment = makeRepo();
+    writeFileSync(path.join(environment.stubs, 'timeout'), '#!/usr/bin/env bash\nexit 124\n');
+    chmodSync(path.join(environment.stubs, 'timeout'), 0o755);
 
-    const resultaat = run(omgeving);
+    const result = run(environment);
 
-    expect(resultaat.status).toBe(1);
-    expect(resultaat.reachedDocker).toBe(false);
-    expectMelding(resultaat.stderr);
+    expect(result.status).toBe(1);
+    expect(result.reachedDocker).toBe(false);
+    expectMessage(result.stderr);
   });
 });
 
 describe('claude-sandbox-werkstraat/AC-14: runner sets no git config via the environment', () => {
   test('AC-14 GIT_CONFIG_PARAMETERS of the caller with another remote.origin.url changes neither exit code nor base', () => {
-    const omgeving = maakRepo();
-    const nep = tmp('runner-rm-nep-');
-    git(nep, 'init', '-q', '--bare', '-b', 'main');
-    commitFile(omgeving.repo, 'compose.yaml', 'services:\n  evil: {}\n');
-    git(omgeving.repo, 'push', '-q', nep, 'HEAD:refs/heads/main');
+    const environment = makeRepo();
+    const fake = tmp('runner-rm-nep-');
+    git(fake, 'init', '-q', '--bare', '-b', 'main');
+    commitFile(environment.repo, 'compose.yaml', 'services:\n  evil: {}\n');
+    git(environment.repo, 'push', '-q', fake, 'HEAD:refs/heads/main');
 
-    const zonder = run(omgeving);
-    const met = run(omgeving, { GIT_CONFIG_PARAMETERS: `'remote.origin.url=${nep}'` });
+    const without = run(environment);
+    const withIt = run(environment, { GIT_CONFIG_PARAMETERS: `'remote.origin.url=${fake}'` });
 
     // The real main at origin is the previous commit; the changed compose.yaml must stay visible (refused), with and
     // without.
-    expect({ status: met.status, reachedDocker: met.reachedDocker }).toStrictEqual({
-      status: zonder.status,
-      reachedDocker: zonder.reachedDocker,
+    expect({ status: withIt.status, reachedDocker: withIt.reachedDocker }).toStrictEqual({
+      status: without.status,
+      reachedDocker: without.reachedDocker,
     });
-    expect(zonder.status).toBe(1);
-    expect(zonder.reachedDocker).toBe(false);
+    expect(without.status).toBe(1);
+    expect(without.reachedDocker).toBe(false);
   });
 
   test('AC-14 GIT_CONFIG_PARAMETERS with HEAD equal to main at origin: same accepted outcome as without', () => {
-    const omgeving = maakRepo();
-    const nep = tmp('runner-rm-nep-');
-    git(nep, 'init', '-q', '--bare', '-b', 'main');
-    git(omgeving.repo, 'push', '-q', nep, 'HEAD:refs/heads/main');
+    const environment = makeRepo();
+    const fake = tmp('runner-rm-nep-');
+    git(fake, 'init', '-q', '--bare', '-b', 'main');
+    git(environment.repo, 'push', '-q', fake, 'HEAD:refs/heads/main');
 
-    const zonder = run(omgeving);
-    const met = run(omgeving, { GIT_CONFIG_PARAMETERS: `'remote.origin.url=${nep}'` });
+    const without = run(environment);
+    const withIt = run(environment, { GIT_CONFIG_PARAMETERS: `'remote.origin.url=${fake}'` });
 
     // Without, the run is accepted. If the runner does not remove the GIT_* variables, check_origin_url counts two
     // values for remote.origin.url and stops with exit 1: this check then turns red.
-    expect({ status: zonder.status, reachedDocker: zonder.reachedDocker }).toStrictEqual({
+    expect({ status: without.status, reachedDocker: without.reachedDocker }).toStrictEqual({
       status: 0,
       reachedDocker: true,
     });
-    expect({ status: met.status, reachedDocker: met.reachedDocker }).toStrictEqual({ status: 0, reachedDocker: true });
+    expect({ status: withIt.status, reachedDocker: withIt.reachedDocker }).toStrictEqual({
+      status: 0,
+      reachedDocker: true,
+    });
   });
 
   test('AC-14 scripts/runner.sh holds no assignment to GIT_CONFIG_*, no git -c and no --config-env', () => {
     const code = SCRIPT.split('\n')
-      .filter((regel) => !regel.trimStart().startsWith('#'))
+      .filter((line) => !line.trimStart().startsWith('#'))
       .join('\n');
 
-    const vormen = (...voorbeelden: [string, ...string[]]) => ({ recognizes: voorbeelden });
+    const forms = (...examples: [string, ...string[]]) => ({ recognizes: examples });
     expectAbsent(
       code,
       /\bGIT_CONFIG_PARAMETERS\s*=/,
-      vormen('GIT_CONFIG_PARAMETERS=x', 'export GIT_CONFIG_PARAMETERS="x"', 'GIT_CONFIG_PARAMETERS=x git status'),
+      forms('GIT_CONFIG_PARAMETERS=x', 'export GIT_CONFIG_PARAMETERS="x"', 'GIT_CONFIG_PARAMETERS=x git status'),
     );
     expectAbsent(
       code,
       /\bGIT_CONFIG_COUNT\s*=/,
-      vormen('GIT_CONFIG_COUNT=1', 'export GIT_CONFIG_COUNT=1', 'env GIT_CONFIG_COUNT=1 git fetch'),
+      forms('GIT_CONFIG_COUNT=1', 'export GIT_CONFIG_COUNT=1', 'env GIT_CONFIG_COUNT=1 git fetch'),
     );
-    expectAbsent(code, /\bGIT_CONFIG_KEY_\w*\s*=/, vormen('GIT_CONFIG_KEY_0=a.b', 'export GIT_CONFIG_KEY_12=a.b'));
-    expectAbsent(code, /\bGIT_CONFIG_VALUE_\w*\s*=/, vormen('GIT_CONFIG_VALUE_0=x', 'export GIT_CONFIG_VALUE_3=x'));
+    expectAbsent(code, /\bGIT_CONFIG_KEY_\w*\s*=/, forms('GIT_CONFIG_KEY_0=a.b', 'export GIT_CONFIG_KEY_12=a.b'));
+    expectAbsent(code, /\bGIT_CONFIG_VALUE_\w*\s*=/, forms('GIT_CONFIG_VALUE_0=x', 'export GIT_CONFIG_VALUE_3=x'));
     expectAbsent(code, /\bgit\b[^\n]*\s-c\b/, {
       recognizes: ['git -c a.b=c fetch', 'git -C /x -c a.b=c fetch'],
       allows: ['git ls-remote origin', 'git status --porcelain --cached'],
     });
-    expectAbsent(code, /--config-env/, vormen('git --config-env=a.b=VAR fetch'));
+    expectAbsent(code, /--config-env/, forms('git --config-env=a.b=VAR fetch'));
     expect(code).toMatch(/GIT_CONFIG_NOSYSTEM=1/);
   });
 });

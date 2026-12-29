@@ -56,11 +56,11 @@ a name from `requiredChecks` in `.claude/decisions.json` (same order), `lokaal` 
 | `check:new-resource` | `pnpm check:new-resource` | the cage trial run |
 | `secrets`, `image`, `check-core`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-scanner` | null | the whole check |
 
-`feiten.mjs gates` stays one array (with `--json` the value under `gates`). The gate rows keep their shape (`{ script, soort, bewaakt }`, `soort` `snel` or `traag`);
-then follows per required check a row `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, with `bewijs` always
+`feiten.mjs gates` stays one array (with `--json` the value under `gates`). The gate rows keep their shape (`{ script, kind, guarded }`, `kind` `snel` or `traag`);
+then follows per required check a row `{ kind: 'vereist', check, local, onlyCi, evidence }`, with `evidence` always
 `pnpm pr:verify <nr> on the head SHA (R-CI-08)`: the CI result on the head SHA is the build evidence for every required check. The
 text comes from its own rendering per Reuse and UX (the section no longer uses `plain`); the gate rows stay
-the same in text as now. A step in `ci.yml` that never turns red (`check:docs-drift`, `leespad`) does not belong in `alleenCi`. `docs/dod.md` "Always", first item: run locally every required check with a
+the same in text as now. A step in `ci.yml` that never turns red (`check:docs-drift`, `leespad`) does not belong in `onlyCi`. `docs/dod.md` "Always", first item: run locally every required check with a
 local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on the head SHA (R-CI-08). The whole `gate:fast` is
 the exception (choice of the owner, 23 December 2026): nobody starts it by hand before the push, because the pre-push hook
 runs `pnpm gate:push` and CI the whole gate; by hand only to reproduce a red CI job. The single checks that fit the change stay.
@@ -72,16 +72,16 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
 ## Acceptance criteria
 
 - **vereiste-checks/AC-1** — Given `scripts/kit/gates.mjs`, then the list `check` of `vereisteChecks` equals
-  `requiredChecks` in `.claude/decisions.json`, in the same order; every non-null `lokaal` starts with `pnpm <script>` and
-  that script is in `package.json`; `gate:fast` has an `alleenCi` that names `pnpm build` and `kooi.mjs --proef` and
+  `requiredChecks` in `.claude/decisions.json`, in the same order; every non-null `local` starts with `pnpm <script>` and
+  that script is in `package.json`; `gate:fast` has an `onlyCi` that names `pnpm build` and `kooi.mjs --proef` and
   `check:new-resource` one that names `kooi.mjs --proef`, and `.github/workflows/ci.yml` runs both steps in the jobs
   `gate-fast-part` (`pnpm build` in the part `checks`) and, for the cage trial run, also in the job of `check:new-resource`. A required check that is missing or extra makes the
   test fail. Test: `test/rails/vereiste-checks.test.ts`
 - **vereiste-checks/AC-2** — Given `node scripts/kit/feiten.mjs gates`, then after the gates there is for every required check
   exactly one line in the shape from Reuse and UX: with a local command `lokaal: <commando>`, without one `alleen CI` and
   `pnpm pr:verify <nr>`; the line of `gate:fast` names `pnpm build`. With `--json` the output is one array: the gate rows
-  unchanged, then per required check a row with exactly `soort: 'vereist'`, `check`, `lokaal`, `alleenCi` and
-  `bewijs`. Test: `test/rails/vereiste-checks.test.ts`
+  unchanged, then per required check a row with exactly `kind: 'vereist'`, `check`, `local`, `onlyCi` and
+  `evidence`. Test: `test/rails/vereiste-checks.test.ts`
 - **vereiste-checks/AC-3** — Given `docs/dod.md`, then the first item under "Always" says that you run locally the required
   checks with a local command, refers to `node scripts/kit/feiten.mjs gates` and says that a check
   that runs only in CI is proven with `pnpm pr:verify <nr>` on the head SHA; for the whole `gate:fast` the pre-push hook is the
@@ -109,7 +109,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
 ## Also affects
 
 `scripts/kit/gates.mjs` (export, header comment: the sentence "check-docs neemt dat over" is wrong and is dropped, and the
-`bewaakt` field of `ratchet` names the script names in framework, dod, golden path and `docs/operations/`),
+`guarded` field of `ratchet` names the script names in framework, dod, golden path and `docs/operations/`),
 `docs/framework.md` R-ROLE-10 (names the dropped script as `rolhek:overnemen` without the `pnpm` form, otherwise the extended
 check is red at once; the only case today) and R-CI-04 (pre-push runs `gate:push`, scoped to the branch, without the CI-only steps
 from `feiten.mjs gates`),

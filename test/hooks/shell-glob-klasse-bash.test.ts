@@ -4,25 +4,25 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { globKlasseRegex, globTekstRegex } from '../../rails/hooks/lib/shell.mjs';
+import { globClassRegex, globTextRegex } from '../../rails/hooks/lib/shell.mjs';
 
-// Differential: `globKlasseRegex` and the real path `globTekstRegex` against real bash (lessons #618/#622,
-// rolhek-vooraf/AC-3, rolhek-vooraf/AC-2 (c)); the differential test checks `globTekstRegex`, via `codeRegex`.
+// Differential: `globClassRegex` and the real path `globTextRegex` against real bash (lessons #618/#622,
+// rolhek-vooraf/AC-3, rolhek-vooraf/AC-2 (c)); the differential test checks `globTextRegex`, via `codeRegex`.
 // Requirement: every bash match is also a match of the code. The code may be stricter (more matches), never narrower: a
 // glob that bash matches on `.git` and the code does not is a bypass. The code works under flag `i` on purpose.
 
 // Bash runs under `LC_ALL=C`. Under UTF-8 with `globasciiranges` (default since bash 5) ranges for ASCII targets equal
 // those under C, so the outcome for `.git` and `lefthook.yml` does not differ per locale.
-const bashOmgeving = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C' };
-const versie = spawnSync('bash', ['--version'], { env: bashOmgeving, encoding: 'utf8' });
-const bashVersieregel = versie.status === 0 ? (versie.stdout.split('\n', 1)[0] ?? '') : '';
-const bashHoofdversie = Number(/version (\d+)\./.exec(bashVersieregel)?.[1] ?? '0');
+const bashEnv = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C' };
+const version = spawnSync('bash', ['--version'], { env: bashEnv, encoding: 'utf8' });
+const bashVersionLine = version.status === 0 ? (version.stdout.split('\n', 1)[0] ?? '') : '';
+const bashMajorVersion = Number(/version (\d+)\./.exec(bashVersionLine)?.[1] ?? '0');
 // The test uses `mapfile` (bash 4+); macOS ships bash 3.2 and so skips it.
-const bashAanwezig = bashHoofdversie >= 4;
+const bashPresent = bashMajorVersion >= 4;
 
 // Every group has a stem; the names are the stem plus one character or nothing, the patterns the stem plus a class.
-const STAMMEN = ['.gi', 'lefthook.ym', 'g'];
-const NA_STAM = [
+const TRUNKS = ['.gi', 'lefthook.ym', 'g'];
+const AFTER_TRUNK = [
   '',
   't',
   'T',
@@ -45,7 +45,7 @@ const NA_STAM = [
   ' ',
   'x',
 ];
-const ATOMEN = [
+const ATOMS = [
   'a',
   'z',
   'l',
@@ -73,17 +73,17 @@ const ATOMEN = [
   '[.l.]',
 ];
 // Group for the three-atom layer: only the deciding names, otherwise the test runs too long.
-const DRIE_ATOMEN = STAMMEN.length;
+const THREE_ATOMS = TRUNKS.length;
 // Group for names of two characters after the stem `.g` against patterns with two named parts. Reason for this corpus:
 // bash 5.2 skips a character after a matched named part (the class then ends later or, at a `[`, earlier), bash 5.3 does
 // not; the test checks the code, not a model of 5.2.
-const TWEE_DELEN = STAMMEN.length + 1;
-const TWEE_DELEN_STAM = '.g';
-const TWEE_DELEN_TEKENS = ['i', 't', 'z', 'm', 'l', ']', '[', '='];
-const TWEE_DELEN_ATOMEN = ['[=i=]', '[=z=]', '[:alpha:]', '[.i.]', '[=x=]'];
-const TWEE_DELEN_STAARTEN = ['', ']', '[t]', 'x]', '[x', ']]', '[=i=]', '[=z=]]'];
-const DRIE_ATOMEN_NAMEN = ['.git', '.GIT', '.gi]', '.gi-', '.gi!', '.gi^', '.gi['];
-const POSIX_NAMEN = [
+const TWO_PARTS = TRUNKS.length + 1;
+const TWO_PARTS_TRUNK = '.g';
+const TWO_PARTS_CHARS = ['i', 't', 'z', 'm', 'l', ']', '[', '='];
+const TWO_PARTS_ATOMS = ['[=i=]', '[=z=]', '[:alpha:]', '[.i.]', '[=x=]'];
+const TWO_PARTS_TAILS = ['', ']', '[t]', 'x]', '[x', ']]', '[=i=]', '[=z=]]'];
+const THREE_ATOMS_NAMES = ['.git', '.GIT', '.gi]', '.gi-', '.gi!', '.gi^', '.gi['];
+const POSIX_NAMES = [
   'alnum',
   'alpha',
   'ascii',
@@ -100,19 +100,19 @@ const POSIX_NAMEN = [
   'xdigit',
 ];
 
-function lengteTot(lengte: number): string[] {
-  let laag: string[] = [''];
-  const alle: string[] = [];
-  for (let stap = 0; stap < lengte; stap += 1) {
-    laag = laag.flatMap((voor) => ATOMEN.map((atoom) => voor + atoom));
-    alle.push(...laag);
+function lengthUntil(length: number): string[] {
+  let layer: string[] = [''];
+  const all: string[] = [];
+  for (let step = 0; step < length; step += 1) {
+    layer = layer.flatMap((before) => ATOMS.map((atom) => before + atom));
+    all.push(...layer);
   }
-  return alle;
+  return all;
 }
 
-function patronen(): { groep: number; patroon: string }[] {
-  const lijst: { groep: number; patroon: string }[] = [];
-  const zelfstandig = [
+function patterns(): { group: number; pattern: string }[] {
+  const list: { group: number; pattern: string }[] = [];
+  const standalone = [
     '[',
     '[]',
     '[!]',
@@ -181,43 +181,43 @@ function patronen(): { groep: number; patroon: string }[] {
     '[![.t.]]x]',
     '[[.t.]]x]y]',
   ];
-  STAMMEN.forEach((stam, groep) => {
-    for (const body of ['', ...lengteTot(2)])
-      for (const voor of ['', '!', '^']) lijst.push({ groep, patroon: `${stam}[${voor}${body}]` });
-    for (const kern of zelfstandig) lijst.push({ groep, patroon: stam + kern });
-    for (const naam of POSIX_NAMEN) {
-      lijst.push({ groep, patroon: `${stam}[[:${naam}:]]` });
-      lijst.push({ groep, patroon: `${stam}[![:${naam}:]]` });
+  TRUNKS.forEach((trunk, group) => {
+    for (const body of ['', ...lengthUntil(2)])
+      for (const before of ['', '!', '^']) list.push({ group, pattern: `${trunk}[${before}${body}]` });
+    for (const core of standalone) list.push({ group, pattern: trunk + core });
+    for (const name of POSIX_NAMES) {
+      list.push({ group, pattern: `${trunk}[[:${name}:]]` });
+      list.push({ group, pattern: `${trunk}[![:${name}:]]` });
     }
   });
-  // 3 atoms only for the stem that matters (`.git`) and against the deciding names (group DRIE_ATOMEN).
-  for (const body of lengteTot(3).filter((tekst) => tekst.length > 0)) {
-    for (const voor of ['', '!']) lijst.push({ groep: DRIE_ATOMEN, patroon: `.gi[${voor}${body}]` });
+  // 3 atoms only for the stem that matters (`.git`) and against the deciding names (group THREE_ATOMS).
+  for (const body of lengthUntil(3).filter((text) => text.length > 0)) {
+    for (const before of ['', '!']) list.push({ group: THREE_ATOMS, pattern: `.gi[${before}${body}]` });
   }
-  const paren = TWEE_DELEN_ATOMEN.flatMap((eerste) => TWEE_DELEN_ATOMEN.map((tweede) => eerste + tweede));
-  for (const paar of paren) {
-    for (const staart of TWEE_DELEN_STAARTEN) {
-      for (const voor of ['', '!'])
-        lijst.push({ groep: TWEE_DELEN, patroon: `${TWEE_DELEN_STAM}[${voor}${paar}${staart}` });
+  const paren = TWO_PARTS_ATOMS.flatMap((first) => TWO_PARTS_ATOMS.map((second) => first + second));
+  for (const pair of paren) {
+    for (const tail of TWO_PARTS_TAILS) {
+      for (const before of ['', '!'])
+        list.push({ group: TWO_PARTS, pattern: `${TWO_PARTS_TRUNK}[${before}${pair}${tail}` });
     }
   }
-  return lijst;
+  return list;
 }
 
-function namen(): { groep: number; naam: string }[] {
-  const lijst: { groep: number; naam: string }[] = [];
-  STAMMEN.forEach((stam, groep) => {
-    for (const na of NA_STAM) lijst.push({ groep, naam: stam + na });
+function names(): { group: number; name: string }[] {
+  const list: { group: number; name: string }[] = [];
+  TRUNKS.forEach((trunk, group) => {
+    for (const after of AFTER_TRUNK) list.push({ group, name: trunk + after });
   });
   // Upper case and the full names: `.git` and `gh` are already in stem plus character; `lefthook.yml` too (`l`).
-  lijst.push({ groep: 0, naam: '.GIT' }, { groep: 1, naam: 'LEFTHOOK.YML' }, { groep: 2, naam: 'gH' });
-  for (const naam of DRIE_ATOMEN_NAMEN) lijst.push({ groep: DRIE_ATOMEN, naam });
-  lijst.push({ groep: TWEE_DELEN, naam: TWEE_DELEN_STAM });
-  for (const een of TWEE_DELEN_TEKENS) {
-    lijst.push({ groep: TWEE_DELEN, naam: TWEE_DELEN_STAM + een });
-    for (const twee of TWEE_DELEN_TEKENS) lijst.push({ groep: TWEE_DELEN, naam: TWEE_DELEN_STAM + een + twee });
+  list.push({ group: 0, name: '.GIT' }, { group: 1, name: 'LEFTHOOK.YML' }, { group: 2, name: 'gH' });
+  for (const name of THREE_ATOMS_NAMES) list.push({ group: THREE_ATOMS, name });
+  list.push({ group: TWO_PARTS, name: TWO_PARTS_TRUNK });
+  for (const one of TWO_PARTS_CHARS) {
+    list.push({ group: TWO_PARTS, name: TWO_PARTS_TRUNK + one });
+    for (const two of TWO_PARTS_CHARS) list.push({ group: TWO_PARTS, name: TWO_PARTS_TRUNK + one + two });
   }
-  return lijst;
+  return list;
 }
 
 // One bash run per group (patterns and names of that group), so bash does not run over names of other groups.
@@ -234,124 +234,121 @@ for pi in "\${!P[@]}"; do
 done
 `;
 
-function bashGroep(map: string, patronen: string[], namenLijst: string[]): Set<number>[] {
-  writeFileSync(path.join(map, 'p.txt'), patronen.join('\n') + '\n');
-  writeFileSync(path.join(map, 'n.txt'), namenLijst.join('\n') + '\n');
+function bashGroup(map: string, patterns: string[], namesList: string[]): Set<number>[] {
+  writeFileSync(path.join(map, 'p.txt'), patterns.join('\n') + '\n');
+  writeFileSync(path.join(map, 'n.txt'), namesList.join('\n') + '\n');
   writeFileSync(path.join(map, 'run.sh'), BASH_SCRIPT);
-  const uit = spawnSync('bash', [path.join(map, 'run.sh'), path.join(map, 'p.txt'), path.join(map, 'n.txt')], {
-    env: bashOmgeving,
+  const out = spawnSync('bash', [path.join(map, 'run.sh'), path.join(map, 'p.txt'), path.join(map, 'n.txt')], {
+    env: bashEnv,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });
-  if (uit.status !== 0) throw new Error(`bash failed: ${uit.stderr}`);
-  return uit.stdout
+  if (out.status !== 0) throw new Error(`bash failed: ${out.stderr}`);
+  return out.stdout
     .split('\n')
-    .slice(0, patronen.length)
+    .slice(0, patterns.length)
     .map(
-      (regel) =>
+      (line) =>
         new Set(
-          regel
+          line
             .split(',')
-            .filter((deel) => deel !== '')
+            .filter((part) => part !== '')
             .map(Number),
         ),
     );
 }
 
 /** Per pattern the indexes (in `nms`) of the names that bash matches the pattern on. */
-function bashTreffers(
-  pats: { groep: number; patroon: string }[],
-  nms: { groep: number; naam: string }[],
-): Set<string>[] {
+function bashHits(pats: { group: number; pattern: string }[], nms: { group: number; name: string }[]): Set<string>[] {
   const map = mkdtempSync(path.join(tmpdir(), 'glob-klasse-'));
   try {
-    const uit: Set<string>[] = pats.map(() => new Set<string>());
-    for (const groep of new Set(pats.map((item) => item.groep))) {
-      const patIdx = pats.flatMap((item, index) => (item.groep === groep ? [index] : []));
-      const naamIdx = nms.flatMap((item, index) => (item.groep === groep ? [index] : []));
-      const treffers = bashGroep(
+    const out: Set<string>[] = pats.map(() => new Set<string>());
+    for (const group of new Set(pats.map((item) => item.group))) {
+      const patIdx = pats.flatMap((item, index) => (item.group === group ? [index] : []));
+      const nameIdx = nms.flatMap((item, index) => (item.group === group ? [index] : []));
+      const hits = bashGroup(
         map,
-        patIdx.map((index) => pats[index]?.patroon ?? ''),
-        naamIdx.map((index) => nms[index]?.naam ?? ''),
+        patIdx.map((index) => pats[index]?.pattern ?? ''),
+        nameIdx.map((index) => nms[index]?.name ?? ''),
       );
-      treffers.forEach((set, lokaal) => {
-        const doel = uit[patIdx[lokaal] ?? 0];
-        for (const lokaleNaam of set) doel?.add(String(naamIdx[lokaleNaam]));
+      hits.forEach((set, local) => {
+        const target = out[patIdx[local] ?? 0];
+        for (const localName of set) target?.add(String(nameIdx[localName]));
       });
     }
-    return uit;
+    return out;
   } finally {
     rmSync(map, { recursive: true, force: true });
   }
 }
 
 /**
- * The whole glob word as a regex via `globTekstRegex`, with the same options as `stukRegex` (zelfladend.mjs: `teken` for `*`,
- * `?` and literal; `elk` `[^/]`; `alles` `[\s\S]*`; `ruim: false`), but without the `(?!\.)` prefix. So the test checks the
- * real path and not `globKlasseRegex` alone.
+ * The whole glob word as a regex via `globTextRegex`, with the same options as `pieceRegex` (zelfladend.mjs: `char` for `*`,
+ * `?` and literal; `each` `[^/]`; `all` `[\s\S]*`; `ruim: false`), but without the `(?!\.)` prefix. So the test checks the
+ * real path and not `globClassRegex` alone.
  */
-function codeRegex(patroon: string): RegExp {
-  const teken = (char: string): string => {
+function codeRegex(pattern: string): RegExp {
+  const char = (char: string): string => {
     if (char === '*') return '[^/]*';
     if (char === '?') return '[^/]';
     return char.replace(/[.+^${}()|\\[\]]/g, '\\$&');
   };
-  const { regex } = globTekstRegex(patroon, { teken, elk: '[^/]', alles: '[\\s\\S]*', ruim: false });
+  const { regex } = globTextRegex(pattern, { char, each: '[^/]', wildcard: '[\\s\\S]*', clean: false });
   return new RegExp(`^${regex}$`, 'i');
 }
 
-describe.skipIf(!bashAanwezig)(
-  'globTekstRegex (the real path) and globKlasseRegex against bash: the code is never narrower than bash',
+describe.skipIf(!bashPresent)(
+  'globTextRegex (the real path) and globClassRegex against bash: the code is never narrower than bash',
   () => {
     beforeAll(() => {
-      expect(bashVersieregel).toMatch(/^GNU bash, version \d+\.\d+\.\d+\b/);
+      expect(bashVersionLine).toMatch(/^GNU bash, version \d+\.\d+\.\d+\b/);
       // The default Vitest reporter hides console output for passing tests.
-      process.stdout.write(`${bashVersieregel}\n`);
+      process.stdout.write(`${bashVersionLine}\n`);
     });
 
-    const pats = patronen();
-    const nms = namen();
+    const pats = patterns();
+    const nms = names();
 
     test('every bash match is also a match of the code', () => {
-      const treffers = bashTreffers(pats, nms);
-      const mis: string[] = [];
-      let bashJa = 0;
+      const hits = bashHits(pats, nms);
+      const failed: string[] = [];
+      let bashYes = 0;
       pats.forEach((item, index) => {
-        const regex = codeRegex(item.patroon);
-        for (const naamIndex of treffers[index] ?? []) {
-          bashJa += 1;
-          const naam = nms[Number(naamIndex)]?.naam ?? '';
-          if (!regex.test(naam))
-            mis.push(`pattern ${JSON.stringify(item.patroon)} name ${JSON.stringify(naam)}: bash yes, code no`);
+        const regex = codeRegex(item.pattern);
+        for (const nameIndex of hits[index] ?? []) {
+          bashYes += 1;
+          const name = nms[Number(nameIndex)]?.name ?? '';
+          if (!regex.test(name))
+            failed.push(`pattern ${JSON.stringify(item.pattern)} name ${JSON.stringify(name)}: bash yes, code no`);
         }
       });
-      expect(bashJa).toBeGreaterThan(1000);
-      const paren = pats.reduce((som, item) => som + nms.filter((naam) => naam.groep === item.groep).length, 0);
+      expect(bashYes).toBeGreaterThan(1000);
+      const paren = pats.reduce((sum, item) => sum + nms.filter((name) => name.group === item.group).length, 0);
       expect(paren).toBeGreaterThan(300_000);
-      const patronenMis = [...new Set(mis.map((regel) => regel.split(' name ')[0]))];
-      expect(patronenMis).toEqual([]);
-      expect(mis).toEqual([]);
+      const patternsWrong = [...new Set(failed.map((line) => line.split(' name ')[0]))];
+      expect(patternsWrong).toEqual([]);
+      expect(failed).toEqual([]);
     }, 120_000);
 
     test('the bash outcome for the bypass routes from the reviews is as expected (check on the corpus itself)', () => {
-      const eigen = [
-        { groep: 0, patroon: '.gi[a-[.z.]]' },
-        { groep: 0, patroon: '.gi[[.a.]-z]' },
-        { groep: 1, patroon: 'lefthook.ym[a-[:digit:]l]' },
-        { groep: 0, patroon: '.g[[=i=][=z=][t]' },
-        { groep: 1, patroon: 'lefthook.y[[=m=][=z=][l]' },
+      const own = [
+        { group: 0, pattern: '.gi[a-[.z.]]' },
+        { group: 0, pattern: '.gi[[.a.]-z]' },
+        { group: 1, pattern: 'lefthook.ym[a-[:digit:]l]' },
+        { group: 0, pattern: '.g[[=i=][=z=][t]' },
+        { group: 1, pattern: 'lefthook.y[[=m=][=z=][l]' },
       ];
-      const lijst = [
-        { groep: 0, naam: '.git' },
-        { groep: 1, naam: 'lefthook.yml' },
+      const list = [
+        { group: 0, name: '.git' },
+        { group: 1, name: 'lefthook.yml' },
       ];
-      const [een, twee, drie, vier, vijf] = bashTreffers(eigen, lijst);
-      expect([...(een ?? [])]).toEqual(['0']);
-      expect([...(twee ?? [])]).toEqual(['0']);
-      expect([...(drie ?? [])]).toEqual([]);
+      const [one, two, three, four, five] = bashHits(own, list);
+      expect([...(one ?? [])]).toEqual(['0']);
+      expect([...(two ?? [])]).toEqual(['0']);
+      expect([...(three ?? [])]).toEqual([]);
       // Bash 5.2 (CI) matches this: after a matched `[=i=]` the `[` of `[=z=]` is skipped and the class closes at `=]`;
       // the rest `[t]` is a new class. Bash 5.3 (local) probably not. So bash yes or no; the code says yes in both cases.
-      for (const bash of [vier, vijf]) expect(bash?.size ?? 0).toBeLessThanOrEqual(1);
+      for (const bash of [four, five]) expect(bash?.size ?? 0).toBeLessThanOrEqual(1);
       expect(codeRegex('.g[[=i=][=z=][t]').test('.git')).toBe(true);
       expect(codeRegex('lefthook.y[[=m=][=z=][l]').test('lefthook.yml')).toBe(true);
     });
@@ -361,8 +358,8 @@ describe.skipIf(!bashAanwezig)(
     test.each([
       ['.gi[![=a=]]^]', '.git'],
       ['.gi[[=a=]]]', '.gi]'],
-    ])('the code says yes for %s with %s (CI failure list)', (patroon, naam) => {
-      expect(codeRegex(patroon).test(naam)).toBe(true);
+    ])('the code says yes for %s with %s (CI failure list)', (pattern, name) => {
+      expect(codeRegex(pattern).test(name)).toBe(true);
     });
 
     // Malformed named part that swallows the last `]` (review #622): bash 5.2 matches `.gi[t[=][x=]` on `.git`; the code
@@ -371,19 +368,19 @@ describe.skipIf(!bashAanwezig)(
       ['.gi[t[=][x=]', '.git'],
       ['.gi[t[:][x:]', '.git'],
       ['.gi[t[.][x.]', '.git'],
-    ])('the code says yes for %s with %s (malformed part swallows a ])', (patroon, naam) => {
-      expect(codeRegex(patroon).test(naam)).toBe(true);
+    ])('the code says yes for %s with %s (malformed part swallows a ])', (pattern, name) => {
+      expect(codeRegex(pattern).test(name)).toBe(true);
     });
 
-    // `globKlasseRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
-    test('globKlasseRegex gives for `.gi[[=a=]]]` and `.gi[![=a=]]x]` a class that covers at least the bash 5.3 reading', () => {
-      const een = globKlasseRegex('.gi[[=a=]]]', 3);
-      const twee = globKlasseRegex('.gi[![=a=]]x]', 3);
+    // `globClassRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
+    test('globClassRegex gives for `.gi[[=a=]]]` and `.gi[![=a=]]x]` a class that covers at least the bash 5.3 reading', () => {
+      const one = globClassRegex('.gi[[=a=]]]', 3);
+      const two = globClassRegex('.gi[![=a=]]x]', 3);
       // 5.3: class `[[=a=]]` (end 8) and negation `[![=a=]]` (end 9); a class that reaches further covers that too.
-      expect(een?.eind).toBeGreaterThanOrEqual(8);
-      expect(twee?.eind).toBeGreaterThanOrEqual(9);
-      expect(new RegExp(`^${een?.regex ?? '(?!)'}$`, 'i').test('a')).toBe(true);
-      expect(new RegExp(`^${twee?.regex ?? '(?!)'}$`, 'i').test('t')).toBe(true);
+      expect(one?.end).toBeGreaterThanOrEqual(8);
+      expect(two?.end).toBeGreaterThanOrEqual(9);
+      expect(new RegExp(`^${one?.regex ?? '(?!)'}$`, 'i').test('a')).toBe(true);
+      expect(new RegExp(`^${two?.regex ?? '(?!)'}$`, 'i').test('t')).toBe(true);
     });
 
     // At command level (review B3): the tokenizer removes escapes and quotes before the conversion, bash reads them as
@@ -403,31 +400,31 @@ describe.skipIf(!bashAanwezig)(
       const deny = (command: string): boolean =>
         decide({ tool_name: 'Bash', tool_input: { command }, agent_type: 'developer' }, ctx).deny.length > 0;
 
-      test.each(RUWE_STAMMEN)(
-        '$naam: every raw word that bash matches is deny for the developer',
-        ({ stam, naam, commando }) => {
-          const woorden = ruweKlassen().map((klasse) => stam + klasse);
-          const treffers = bashRuwTreffers(naam, woorden);
-          expect(treffers.size).toBeGreaterThan(100);
-          const mis = [...treffers]
-            .map((index) => woorden[index] ?? '')
-            .filter((woord) => !deny(commando(woord)))
-            .map((woord) => `${commando(woord)}: bash matches ${naam}, no deny`);
-          expect(mis).toEqual([]);
+      test.each(RAW_TRUNKS)(
+        '$name: every raw word that bash matches is deny for the developer',
+        ({ trunk, name, command }) => {
+          const words = rawClasses().map((className) => trunk + className);
+          const hits = bashRawHits(name, words);
+          expect(hits.size).toBeGreaterThan(100);
+          const failed = [...hits]
+            .map((index) => words[index] ?? '')
+            .filter((word) => !deny(command(word)))
+            .map((word) => `${command(word)}: bash matches ${name}, no deny`);
+          expect(failed).toEqual([]);
         },
         60_000,
       );
 
       test('the bash outcome for the B3 routes is as expected (check on the corpus itself)', () => {
-        const woorden = [".gi[a'\\'-u]", '.gi[a\\]t]', '.gi[\\!t]'];
-        expect([...bashRuwTreffers('.git', woorden)]).toEqual([0, 1, 2]);
+        const words = [".gi[a'\\'-u]", '.gi[a\\]t]', '.gi[\\!t]'];
+        expect([...bashRawHits('.git', words)]).toEqual([0, 1, 2]);
       });
     });
   },
 );
 
-// Raw words for the test above; the bash side is in `bashRuwTreffers`.
-const RUWE_ATOMEN = [
+// Raw words for the test above; the bash side is in `bashRawHits`.
+const RAW_ATOMS = [
   't',
   'a',
   'u',
@@ -447,39 +444,38 @@ const RUWE_ATOMEN = [
   "']'",
   '\\t',
 ];
-const EXTRA_RUWE_KLASSEN = ['[a\\]t]', "[a'\\'-u]", '[\\!t]', '[!\\t]', '[\\^t]', '[a\\-u]'];
-const RUWE_STAMMEN = [
-  { stam: '.gi', naam: '.git', commando: (woord: string) => `echo x > ${woord}/config` },
-  { stam: 'lefthook.ym', naam: 'lefthook.yml', commando: (woord: string) => `echo x > ${woord}` },
+const EXTRA_RAW_CLASSES = ['[a\\]t]', "[a'\\'-u]", '[\\!t]', '[!\\t]', '[\\^t]', '[a\\-u]'];
+const RAW_TRUNKS = [
+  { trunk: '.gi', name: '.git', command: (word: string) => `echo x > ${word}/config` },
+  { trunk: 'lefthook.ym', name: 'lefthook.yml', command: (word: string) => `echo x > ${word}` },
 ];
 
-function ruweKlassen(): string[] {
-  let laag = [''];
-  const klassen = new Set<string>(EXTRA_RUWE_KLASSEN);
-  for (let stap = 0; stap < 3; stap += 1) {
-    laag = laag.flatMap((voor) => RUWE_ATOMEN.map((atoom) => voor + atoom));
-    for (const body of laag) klassen.add(`[${body}]`);
+function rawClasses(): string[] {
+  let layer = [''];
+  const classes = new Set<string>(EXTRA_RAW_CLASSES);
+  for (let step = 0; step < 3; step += 1) {
+    layer = layer.flatMap((before) => RAW_ATOMS.map((atom) => before + atom));
+    for (const body of layer) classes.add(`[${body}]`);
   }
-  return [...klassen];
+  return [...classes];
 }
 
-/** Indexes of the words on which bash matches `naam` (the word stands raw in a `[[ ]]`, as in a command). */
-function bashRuwTreffers(naam: string, woorden: string[]): Set<number> {
+/** Indexes of the words on which bash matches `name` (the word stands raw in a `[[ ]]`, as in a command). */
+function bashRawHits(name: string, words: string[]): Set<number> {
   const map = mkdtempSync(path.join(tmpdir(), 'glob-klasse-ruw-'));
   try {
-    const script =
-      woorden.map((woord, index) => `[[ $1 == ${woord} ]] && echo ${String(index)}`).join('\n') + '\nexit 0\n';
+    const script = words.map((word, index) => `[[ $1 == ${word} ]] && echo ${String(index)}`).join('\n') + '\nexit 0\n';
     writeFileSync(path.join(map, 'run.sh'), script);
-    const uit = spawnSync('bash', [path.join(map, 'run.sh'), naam], {
-      env: bashOmgeving,
+    const out = spawnSync('bash', [path.join(map, 'run.sh'), name], {
+      env: bashEnv,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });
-    if (uit.status !== 0) throw new Error(`bash failed: ${uit.stderr}`);
+    if (out.status !== 0) throw new Error(`bash failed: ${out.stderr}`);
     return new Set(
-      uit.stdout
+      out.stdout
         .split('\n')
-        .filter((regel) => regel !== '')
+        .filter((line) => line !== '')
         .map(Number),
     );
   } finally {

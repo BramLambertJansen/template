@@ -19,7 +19,7 @@ const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8
 const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
 const allow = strings(child(child(settings, 'permissions'), 'allow'));
 const REPO = String(child(child(gates, 'template'), 'repository'));
-const ACTIES = ['comment', 'edit', 'close'] as const;
+const ACTIONS = ['comment', 'edit', 'close'] as const;
 
 /** Bash permission rule as a regex: `*` is any text, a closing `:*` is a prefix (old form). */
 function matcher(rule: string): RegExp | null {
@@ -40,36 +40,36 @@ describe('settings: no allow rules for updating and closing lessons', () => {
     expect(REPO).toMatch(/^[\w.-]+\/[\w.-]+$/);
   });
 
-  test.each(ACTIES)('leerlus-bewijs/AC-12: no allow rule for gh issue %s', (actie) => {
+  test.each(ACTIONS)('leerlus-bewijs/AC-12: no allow rule for gh issue %s', (action) => {
     expect(allow.length).toBeGreaterThan(0);
-    expect(allow.filter((rule) => rule.includes(`gh issue ${actie}`))).toStrictEqual([]);
+    expect(allow.filter((rule) => rule.includes(`gh issue ${action}`))).toStrictEqual([]);
   });
 
   test.each([
-    { naam: 'comment', command: `gh issue comment --repo ${REPO} 5 --body-file f.md` },
-    { naam: 'edit', command: `gh issue edit --repo ${REPO} 5 --title Title` },
-    { naam: 'close', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
-  ])('leerlus-bewijs/AC-12: the old lesson form of $naam falls under no allow rule', ({ command }) => {
+    { name: 'comment', command: `gh issue comment --repo ${REPO} 5 --body-file f.md` },
+    { name: 'edit', command: `gh issue edit --repo ${REPO} 5 --title Title` },
+    { name: 'close', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
+  ])('leerlus-bewijs/AC-12: the old lesson form of $name falls under no allow rule', ({ command }) => {
     expect(coveredBy(command)).toStrictEqual([]);
   });
 
   test.each(
-    ACTIES.flatMap((actie) => [
-      { naam: `${actie}: with -R instead of --repo`, command: `gh issue ${actie} -R ${REPO} 5` },
-      { naam: `${actie}: another repo`, command: `gh issue ${actie} --repo someone/else 5` },
-      { naam: `${actie}: without a repo`, command: `gh issue ${actie} 5` },
-      { naam: `${actie}: number before --repo`, command: `gh issue ${actie} 5 --repo ${REPO}` },
-      { naam: `${actie}: --repo= with an equals sign`, command: `gh issue ${actie} --repo=${REPO} 5` },
+    ACTIONS.flatMap((action) => [
+      { name: `${action}: with -R instead of --repo`, command: `gh issue ${action} -R ${REPO} 5` },
+      { name: `${action}: another repo`, command: `gh issue ${action} --repo someone/else 5` },
+      { name: `${action}: without a repo`, command: `gh issue ${action} 5` },
+      { name: `${action}: number before --repo`, command: `gh issue ${action} 5 --repo ${REPO}` },
+      { name: `${action}: --repo= with an equals sign`, command: `gh issue ${action} --repo=${REPO} 5` },
     ]),
-  )('leerlus-bewijs/AC-12: $naam falls under no allow rule at all', ({ command }) => {
+  )('leerlus-bewijs/AC-12: $name falls under no allow rule at all', ({ command }) => {
     expect(allow.length).toBeGreaterThan(0);
     expect(coveredBy(command)).toStrictEqual([]);
   });
 
   test.each(['reopen', 'delete', 'transfer', 'lock', 'unlock', 'pin', 'unpin', 'develop'])(
     'leerlus-bewijs/AC-12: gh issue %s falls under no allow rule at all, not even with the right repo',
-    (actie) => {
-      expect(coveredBy(`gh issue ${actie} --repo ${REPO} 5`)).toStrictEqual([]);
+    (action) => {
+      expect(coveredBy(`gh issue ${action} --repo ${REPO} 5`)).toStrictEqual([]);
     },
   );
 
@@ -83,9 +83,9 @@ describe('settings: no allow rules for updating and closing lessons', () => {
 // CHANGED (issue-leerpunt/AC-1, R-TEST-02): was one close rule covering `--reason completed` and `--duplicate-of`.
 describe('settings: closing as resolved (AC-19)', () => {
   test.each([
-    { naam: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
-    { naam: '--duplicate-of', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
-  ])('leerlus-bewijs/AC-19: close $naam falls under no allow rule', ({ command }) => {
+    { name: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
+    { name: '--duplicate-of', command: `gh issue close --repo ${REPO} 5 --duplicate-of 3` },
+  ])('leerlus-bewijs/AC-19: close $name falls under no allow rule', ({ command }) => {
     expect(coveredBy(command)).toStrictEqual([]);
   });
 

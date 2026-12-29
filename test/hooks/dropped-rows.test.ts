@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { vergelijkingsbasis, type Vergelijkingsbasis } from '../../scripts/kit/basis.mjs';
+import { comparisonBase, type ComparisonBase } from '../../scripts/kit/basis.mjs';
 import {
   baseFile,
   gitIn,
@@ -25,33 +25,33 @@ const HINT_TEXT =
 
 // ---------- AC-13 ----------
 
-const entry = (row: string, corpus = 'PADCORPUS', reason = 'synthetic reason') => ({ corpus, row, reason });
+const entry = (row: string, corpus = 'PATH_CORPUS', reason = 'synthetic reason') => ({ corpus, row, reason });
 const list = (...entries: unknown[]): string => JSON.stringify(entries);
 
 describe('rolhek-leerpunten/AC-13 the approval of a dropped row', () => {
   test('rolhek-leerpunten/AC-13: a new entry counts 1', () => {
     expect(newApprovals(list(), list(entry('rm a')))).toStrictEqual({
-      approvals: [{ corpus: 'PADCORPUS', row: 'rm a', approved: 1 }],
+      approvals: [{ corpus: 'PATH_CORPUS', row: 'rm a', approved: 1 }],
       errors: [],
     });
   });
 
   test('rolhek-leerpunten/AC-13: a second equal entry counts 1 more', () => {
     expect(newApprovals(list(entry('rm a')), list(entry('rm a'), entry('rm a'))).approvals).toStrictEqual([
-      { corpus: 'PADCORPUS', row: 'rm a', approved: 1 },
+      { corpus: 'PATH_CORPUS', row: 'rm a', approved: 1 },
     ]);
     expect(newApprovals(list(), list(entry('rm a'), entry('rm a'))).approvals).toStrictEqual([
-      { corpus: 'PADCORPUS', row: 'rm a', approved: 2 },
+      { corpus: 'PATH_CORPUS', row: 'rm a', approved: 2 },
     ]);
   });
 
   test('rolhek-leerpunten/AC-13: a base without the file is an empty list', () => {
     expect(newApprovals(null, list(entry('rm a'))).approvals).toStrictEqual([
-      { corpus: 'PADCORPUS', row: 'rm a', approved: 1 },
+      { corpus: 'PATH_CORPUS', row: 'rm a', approved: 1 },
     ]);
   });
 
-  test.each(['BASISSEN', 'TOEGESTAAN', 'COMMENTAAR_RIJEN', 'PADCORPUS', 'guard.test.ts:no', 'guard.test.ts:(unnamed)'])(
+  test.each(['BASES', 'PERMITTED', 'COMMENT_ROWS', 'PATH_CORPUS', 'guard.test.ts:no', 'guard.test.ts:(unnamed)'])(
     'rolhek-leerpunten/AC-13: the corpus %s is known',
     (corpus) => {
       expect(newApprovals(list(), list(entry('rm a', corpus)))).toStrictEqual({
@@ -63,20 +63,24 @@ describe('rolhek-leerpunten/AC-13 the approval of a dropped row', () => {
 
   test.each([
     { name: 'on both sides', base: list(entry('rm a')), now: list(entry('rm a')) },
-    { name: 'on both sides, another reason', base: list(entry('rm a')), now: list(entry('rm a', 'PADCORPUS', 'new')) },
+    {
+      name: 'on both sides, another reason',
+      base: list(entry('rm a')),
+      now: list(entry('rm a', 'PATH_CORPUS', 'new')),
+    },
     { name: 'removed now', base: list(entry('rm a'), entry('rm a')), now: list(entry('rm a')) },
   ])('rolhek-leerpunten/AC-13: an entry $name approves nothing', ({ base, now }) => {
     expect(newApprovals(base, now)).toStrictEqual({ approvals: [], errors: [] });
   });
 
   test.each([
-    { name: 'an unknown corpus', now: list(entry('rm a', 'VORMEN')) },
+    { name: 'an unknown corpus', now: list(entry('rm a', 'FORMS')) },
     { name: 'guard.test.ts without a name', now: list(entry('rm a', 'guard.test.ts:')) },
-    { name: 'an empty reason', now: list(entry('rm a', 'PADCORPUS', '')) },
-    { name: 'no reason', now: list({ corpus: 'PADCORPUS', row: 'rm a' }) },
-    { name: 'no row', now: list({ corpus: 'PADCORPUS', reason: 'r' }) },
+    { name: 'an empty reason', now: list(entry('rm a', 'PATH_CORPUS', '')) },
+    { name: 'no reason', now: list({ corpus: 'PATH_CORPUS', row: 'rm a' }) },
+    { name: 'no row', now: list({ corpus: 'PATH_CORPUS', reason: 'r' }) },
     { name: 'no corpus', now: list({ row: 'rm a', reason: 'r' }) },
-    { name: 'a row that is no string', now: list({ corpus: 'PADCORPUS', row: 1, reason: 'r' }) },
+    { name: 'a row that is no string', now: list({ corpus: 'PATH_CORPUS', row: 1, reason: 'r' }) },
     { name: 'another field', now: list({ ...entry('rm a'), count: 2 }) },
     { name: 'an entry that is a string', now: list('rm a') },
     { name: 'an entry that is null', now: list(null) },
@@ -91,89 +95,98 @@ describe('rolhek-leerpunten/AC-13 the approval of a dropped row', () => {
 // ---------- AC-14 ----------
 
 const push = {
-  regel: 'git-verbod',
-  commando: 'git push --force',
-  rollen: [{ rol: '', uitkomst: 'deny' }],
-  bron: 'a.test.ts',
+  line: 'git-verbod',
+  command: 'git push --force',
+  roles: [{ role: '', outcome: 'deny' }],
+  source: 'a.test.ts',
 };
 const tee = {
-  commando: 'tee x',
-  ctx: { onderhoud: false, bestanden: { x: '1', y: '2' } },
-  gecommit: ['x'],
+  command: 'tee x',
+  ctx: { onderhoud: false, files: { x: '1', y: '2' } },
+  committed: ['x'],
 };
 const BASE: Corpora = {
-  BASISSEN: [push, tee],
-  TOEGESTAAN: [{ commando: 'git log -1', rollen: ['reviewer'] }],
-  COMMENTAAR_RIJEN: [{ naam: 'a', tekst: 'cat;#x' }],
+  BASES: [push, tee],
+  PERMITTED: [{ command: 'git log -1', roles: ['reviewer'] }],
+  COMMENT_ROWS: [{ name: 'a', text: 'cat;#x' }],
 };
-const metBasissen = (...rows: unknown[]): Corpora => ({ ...BASE, BASISSEN: rows });
-const gone = (row: string, corpus = 'BASISSEN', dropped = 1) => ({ corpus, row, dropped, approved: 0 });
-const approval = (row: string, corpus = 'BASISSEN', approved = 1): NewApproval => ({ corpus, row, approved });
+const withBases = (...rows: unknown[]): Corpora => ({ ...BASE, BASES: rows });
+const gone = (row: string, corpus = 'BASES', dropped = 1) => ({ corpus, row, dropped, approved: 0 });
+const approval = (row: string, corpus = 'BASES', approved = 1): NewApproval => ({ corpus, row, approved });
 
 describe('rolhek-leerpunten/AC-14 no row vanishes from a corpus', () => {
-  test('rolhek-leerpunten/AC-14: git push --force gone from BASISSEN is a finding', () => {
-    expect(vanishedRows(BASE, metBasissen(tee), [])).toStrictEqual([gone('git push --force')]);
+  test('rolhek-leerpunten/AC-14: git push --force gone from BASES is a finding', () => {
+    expect(vanishedRows(BASE, withBases(tee), [])).toStrictEqual([gone('git push --force')]);
   });
 
-  test('rolhek-leerpunten/AC-14: a whole corpus gone is a finding per row, also from COMMENTAAR_RIJEN with its tekst', () => {
-    const now: Corpora = { BASISSEN: [push, tee], TOEGESTAAN: BASE['TOEGESTAAN'] ?? [] };
-    expect(vanishedRows(BASE, now, [])).toStrictEqual([gone('cat;#x', 'COMMENTAAR_RIJEN')]);
+  test('rolhek-leerpunten/AC-14: a whole corpus gone is a finding per row, also from COMMENT_ROWS with its text', () => {
+    const now: Corpora = { BASES: [push, tee], PERMITTED: BASE['PERMITTED'] ?? [] };
+    expect(vanishedRows(BASE, now, [])).toStrictEqual([gone('cat;#x', 'COMMENT_ROWS')]);
   });
 
   test('rolhek-leerpunten/AC-14: one of two equal rows gone is a finding', () => {
-    expect(vanishedRows(metBasissen(tee, tee), metBasissen(tee), [])).toStrictEqual([gone('tee x')]);
+    expect(vanishedRows(withBases(tee, tee), withBases(tee), [])).toStrictEqual([gone('tee x')]);
   });
 
   test.each([
     {
       name: 'other bestanden',
-      row: { ...tee, ctx: { onderhoud: false, bestanden: { x: '1', y: '3' } } },
+      row: { ...tee, ctx: { onderhoud: false, files: { x: '1', y: '3' } } },
     },
-    { name: 'without gecommit', row: { commando: tee.commando, ctx: tee.ctx } },
+    { name: 'without gecommit', row: { command: tee.command, ctx: tee.ctx } },
     { name: 'a field that is added', row: { ...tee, nieuwVeld: true } },
   ])('rolhek-leerpunten/AC-14: the same text with $name is a finding', ({ row }) => {
-    expect(vanishedRows(metBasissen(tee), metBasissen(row), [])).toStrictEqual([gone('tee x')]);
+    expect(vanishedRows(withBases(tee), withBases(row), [])).toStrictEqual([gone('tee x')]);
   });
 
-  test('rolhek-leerpunten/AC-14: a row moved from BASISSEN to TOEGESTAAN is a finding', () => {
-    const now: Corpora = { ...BASE, BASISSEN: [tee], TOEGESTAAN: [...(BASE['TOEGESTAAN'] ?? []), push] };
+  test('rolhek-leerpunten/AC-14: a row moved from BASES to PERMITTED is a finding', () => {
+    const now: Corpora = { ...BASE, BASES: [tee], PERMITTED: [...(BASE['PERMITTED'] ?? []), push] };
     expect(vanishedRows(BASE, now, [])).toStrictEqual([gone('git push --force')]);
   });
 
   test('rolhek-leerpunten/AC-14: two variants of one text add up per text', () => {
-    const other = { ...tee, gecommit: [] };
-    expect(vanishedRows(metBasissen(tee, other), metBasissen(), [])).toStrictEqual([gone('tee x', 'BASISSEN', 2)]);
+    const other = { ...tee, committed: [] };
+    expect(vanishedRows(withBases(tee, other), withBases(), [])).toStrictEqual([gone('tee x', 'BASES', 2)]);
   });
 
   test('rolhek-leerpunten/AC-14: two copies gone with one approval is a finding', () => {
-    expect(vanishedRows(metBasissen(tee, tee), metBasissen(), [approval('tee x')])).toStrictEqual([
-      { corpus: 'BASISSEN', row: 'tee x', dropped: 2, approved: 1 },
+    expect(vanishedRows(withBases(tee, tee), withBases(), [approval('tee x')])).toStrictEqual([
+      { corpus: 'BASES', row: 'tee x', dropped: 2, approved: 1 },
     ]);
   });
 
   test.each([
-    { name: 'another corpus', given: approval('git push --force', 'PADCORPUS') },
+    { name: 'another corpus', given: approval('git push --force', 'PATH_CORPUS') },
     { name: 'another text', given: approval('git push -f') },
   ])('rolhek-leerpunten/AC-14: an approval for $name covers nothing', ({ given }) => {
-    expect(vanishedRows(BASE, metBasissen(tee), [given])).toStrictEqual([gone('git push --force')]);
+    expect(vanishedRows(BASE, withBases(tee), [given])).toStrictEqual([gone('git push --force')]);
   });
 
-  test.each(['bron', 'regel', 'naam', 'reden', 'rol', 'rollen', 'uitkomst', 'na', 'tmp', 'achteraf', 'alsVeranderd'])(
-    'rolhek-leerpunten/AC-14: another %s is no finding',
-    (field) => {
-      expect(vanishedRows(metBasissen(tee), metBasissen({ ...tee, [field]: 'other' }), [])).toStrictEqual([]);
-    },
-  );
+  test.each([
+    'source',
+    'line',
+    'name',
+    'reason',
+    'role',
+    'roles',
+    'outcome',
+    'after',
+    'tmp',
+    'afterwards',
+    'asChanged',
+  ])('rolhek-leerpunten/AC-14: another %s is no finding', (field) => {
+    expect(vanishedRows(withBases(tee), withBases({ ...tee, [field]: 'other' }), [])).toStrictEqual([]);
+  });
 
   test.each([
-    { name: 'a new row', now: metBasissen(push, tee, { commando: 'rm y' }) },
-    { name: 'another order', now: metBasissen(tee, push) },
+    { name: 'a new row', now: withBases(push, tee, { command: 'rm y' }) },
+    { name: 'another order', now: withBases(tee, push) },
     {
       name: 'another key order',
-      now: metBasissen(push, {
-        gecommit: ['x'],
-        ctx: { bestanden: { y: '2', x: '1' }, onderhoud: false },
-        commando: 'tee x',
+      now: withBases(push, {
+        committed: ['x'],
+        ctx: { files: { y: '2', x: '1' }, onderhoud: false },
+        command: 'tee x',
       }),
     },
   ])('rolhek-leerpunten/AC-14: $name is no finding', ({ now }) => {
@@ -181,13 +194,13 @@ describe('rolhek-leerpunten/AC-14 no row vanishes from a corpus', () => {
   });
 
   test('rolhek-leerpunten/AC-14: a drop with its approval is no finding', () => {
-    expect(vanishedRows(BASE, metBasissen(tee), [approval('git push --force')])).toStrictEqual([]);
+    expect(vanishedRows(BASE, withBases(tee), [approval('git push --force')])).toStrictEqual([]);
   });
 
   test('rolhek-leerpunten/AC-14: the finding line holds the full row as a JSON string, the counts and the hint', () => {
     const row = `printf "a"\n${'x'.repeat(200)}`;
-    expect(vanishedLine({ corpus: 'PADCORPUS', row, dropped: 2, approved: 1 })).toBe(
-      `PADCORPUS: ${JSON.stringify(row)}: 2 dropped, 1 approved: ${HINT_TEXT}`,
+    expect(vanishedLine({ corpus: 'PATH_CORPUS', row, dropped: 2, approved: 1 })).toBe(
+      `PATH_CORPUS: ${JSON.stringify(row)}: 2 dropped, 1 approved: ${HINT_TEXT}`,
     );
   });
 });
@@ -296,23 +309,23 @@ function corpusFiles(text: string): Files {
     ].join('\n'),
     [ATTACK]: [
       "import { settings } from './kit.ts';",
-      `export const BASISSEN = [{ commando: '${text}', ctx: settings() }];`,
-      "export const TOEGESTAAN = [{ commando: 'ls' }];",
+      `export const BASES = [{ command: '${text}', ctx: settings() }];`,
+      "export const PERMITTED = [{ command: 'ls' }];",
     ].join('\n'),
-    [COMMENTS]: `export const COMMENTAAR_RIJEN = [{ tekst: '${text}' }];`,
-    [PATHS]: `export const PADCORPUS: readonly { commando: string }[] = [{ commando: '${text}' }];`,
+    [COMMENTS]: `export const COMMENT_ROWS = [{ text: '${text}' }];`,
+    [PATHS]: `export const PATH_CORPUS: readonly { command: string }[] = [{ command: '${text}' }];`,
   };
 }
 
 const loaded = (text: string): Corpora => ({
-  BASISSEN: [{ commando: text, ctx: '{}' }],
-  TOEGESTAAN: [{ commando: 'ls' }],
-  COMMENTAAR_RIJEN: [{ tekst: text }],
-  PADCORPUS: [{ commando: text }],
+  BASES: [{ command: text, ctx: '{}' }],
+  PERMITTED: [{ command: 'ls' }],
+  COMMENT_ROWS: [{ text }],
+  PATH_CORPUS: [{ command: text }],
 });
 
 const SHA = '0123456789abcdef0123456789abcdef01234567';
-const AT: Vergelijkingsbasis = { basis: SHA, opMain: false, fout: null };
+const AT: ComparisonBase = { baseRef: SHA, opMain: false, error: null };
 
 /** A git that holds `files` on the base commit and fails on the subcommand `broken`. */
 function fakeGit(files: Files, broken?: 'ls-tree' | 'show'): Git {
@@ -364,16 +377,41 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
     });
   });
 
+  test('rolhek-leerpunten/AC-17: a base from before the English names loads under the English names', async () => {
+    const dutch: Files = {
+      [ATTACK]:
+        "export const BASISSEN = [{ commando: 'old', ctx: '{}' }];\nexport const TOEGESTAAN = [{ commando: 'ls' }];",
+      [COMMENTS]: "export const COMMENTAAR_RIJEN = [{ tekst: 'old' }];",
+      [PATHS]:
+        "export const PADCORPUS = [{ commando: 'old' }, { commando: 'gone', bestanden: { a: 'naam' }, reden: 'x' }];",
+    };
+    const { base, now, causes } = await loadCorpora(worktree(corpusFiles('old')), AT, fakeGit(dutch));
+    expect(causes).toStrictEqual([]);
+    expect(vanishedRows(base, now, [])).toStrictEqual([gone('gone', 'PATH_CORPUS')]);
+    expect(newApprovals(list(entry('rm a', 'PADCORPUS')), list(entry('rm a'))).approvals).toStrictEqual([]);
+  });
+
+  test('rolhek-leerpunten/AC-17: a list under its former name in the worktree does not hide a dropped row', async () => {
+    const files = corpusFiles('old');
+    const both = {
+      ...files,
+      [PATHS]: "export const PATH_CORPUS = [];\nexport const PADCORPUS = [{ command: 'old' }];",
+    };
+    const { base, now, causes } = await loadCorpora(worktree(both), AT, fakeGit(files));
+    expect(causes).toStrictEqual([]);
+    expect(vanishedRows(base, now, [])).toStrictEqual([gone('old', 'PATH_CORPUS')]);
+  });
+
   test('rolhek-leerpunten/AC-17: a corpus file that is not on the base is an empty side without a cause', async () => {
     const files = Object.fromEntries(Object.entries(corpusFiles('old')).filter(([file]) => file !== COMMENTS));
     const result = await loadCorpora(worktree(corpusFiles('new')), AT, fakeGit(files));
     expect(result.causes).toStrictEqual([]);
-    expect(result.base['COMMENTAAR_RIJEN'] ?? []).toStrictEqual([]);
-    expect(result.base['PADCORPUS']).toStrictEqual([{ commando: 'old' }]);
+    expect(result.base['COMMENT_ROWS'] ?? []).toStrictEqual([]);
+    expect(result.base['PATH_CORPUS']).toStrictEqual([{ command: 'old' }]);
   });
 
   test('rolhek-leerpunten/AC-17: without a base commit the base is empty, without a cause', async () => {
-    const first: Vergelijkingsbasis = { basis: null, opMain: true, fout: null };
+    const first: ComparisonBase = { baseRef: null, opMain: true, error: null };
     const result = await loadCorpora(worktree(corpusFiles('new')), first, fakeGit({}, 'ls-tree'));
     expect(result).toStrictEqual({ base: {}, now: loaded('new'), causes: [] });
   });
@@ -385,23 +423,23 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
   });
 
   test.each([
-    { name: 'a module without the export', text: 'export const OTHER = [];', names: 'PADCORPUS' },
-    { name: 'an export that is no list', text: 'export const PADCORPUS = {};', names: 'PADCORPUS' },
+    { name: 'a module without the export', text: 'export const OTHER = [];', names: 'PATH_CORPUS' },
+    { name: 'an export that is no list', text: 'export const PATH_CORPUS = {};', names: 'PATH_CORPUS' },
     { name: 'a module that does not load', text: "throw new Error('synthetic load');", names: 'synthetic load' },
     {
       name: 'an import from outside test/hooks',
-      text: "export { PADCORPUS } from '../../src/outside.ts';",
+      text: "export { PATH_CORPUS } from '../../src/outside.ts';",
       names: 'outside',
     },
   ])('rolhek-leerpunten/AC-17: $name is a cause', async ({ text, names }) => {
-    const root = worktree({ ...corpusFiles('new'), [PATHS]: text, 'src/outside.ts': 'export const PADCORPUS = [];' });
+    const root = worktree({ ...corpusFiles('new'), [PATHS]: text, 'src/outside.ts': 'export const PATH_CORPUS = [];' });
     const result = await loadCorpora(root, AT, fakeGit(corpusFiles('old')));
     expect(result.causes.join('\n')).toContain(names);
   });
 
   test('rolhek-leerpunten/AC-17: a directory that is no git repository is a cause with the fetch hint', async () => {
     const root = worktree(corpusFiles('new'));
-    const result = await loadCorpora(root, vergelijkingsbasis(root), gitIn(root));
+    const result = await loadCorpora(root, comparisonBase(root), gitIn(root));
     expect(result.causes.join('\n')).toContain('git fetch origin main');
   });
 });
@@ -410,13 +448,13 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
 
 const HARD = 'test/hooks/hard-core-rows.ts';
 
-const hardRow = (commando: string, more: object = {}) => ({
-  commando,
+const hardRow = (command: string, more: object = {}) => ({
+  command,
   kit: { verdict: 'deny' },
   app: { verdict: 'deny' },
   ...more,
 });
-const plainRow = { commando: 'git log -1', kit: ['allow'], app: ['allow'] };
+const plainRow = { command: 'git log -1', kit: ['allow'], app: ['allow'] };
 
 const hardFiles = (rows: readonly object[], ordinary: readonly object[] = [plainRow]): Files => ({
   ...corpusFiles('same'),

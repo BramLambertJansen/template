@@ -69,7 +69,12 @@ Decisions, confirmed by the owner with the merge (the reasons that change ADR 01
   - a name that code outside the repository's code reads: an environment variable, a key of `.claude/gates.json` or
     `.kit/`, a field in a file, output or a GitHub payload (phases 8 and 9);
   - a name made from a file name, as in `src/web/routeTree.gen.ts` (phase 8);
-  - a Dutch word that a parser matches (phase 9), and a Dutch name that a test of the conversion tools needs.
+  - a Dutch word that a parser matches (phase 9), and a Dutch name that a test of the conversion tools needs;
+  - an old name in the text of a spec under `docs/template/specs/`: it goes in phase 8, in one pass with the file names on
+    the same lines.
+
+  A field of an output that only this repository's own code reads (`--json` of `feiten`, `leespad` and `meting`) is a
+  name like any other and changes in phase 7.
 - D9 **Parts**, one PR each, one after another. Every PR moves all references of its names, wherever they are, so `main`
   stays green after each:
 
@@ -84,7 +89,8 @@ Decisions, confirmed by the owner with the merge (the reasons that change ADR 01
   | G | factory: the rest of `test/scripts` | 153 | 1,449 | full |
 
   Parts B to E are ultra because they touch auth and database code, the update of an app, the role gate or a gate script
-  (R-WORK-04). A part that touches one of those through a reference is ultra too.
+  (R-WORK-04). A part that touches one of those through a reference is ultra too. Parts C to G go out as one PR, ultra:
+  the owner asked on 2026-12-29 to finish without waiting per part, and a shared name touches several parts at once.
 - D10 `.claude/hooks/` (7 files, 43 file-names, all local) goes to phase 8, which opens those files with the owner's
   approval anyway.
 - D11 **On a conflict** nobody resolves a renamed line by hand: the branch starts again from `origin/main` with the same
