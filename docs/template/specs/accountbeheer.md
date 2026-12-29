@@ -450,7 +450,7 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
   - `.kit/starter.json`: `test/scripts/mail-target.test.ts`, next to `test/scripts/database-guard.test.ts`; so it imports no factory test helper.
   - Changelog fragment with "Bij een update": the migration, the new refusal, and that `--reset-mfa` also ends open links.
   - No action list or screen validates audit actions: the CHECK on `action` accepts the new one (it allows no digits, hence `reset_mfa`), and
-    `GET /api/me/export` shows the row to the person with actor `systeem`.
+    `GET /api/me/export` shows the row to the person with actor `system` (spec [privacy](privacy.md), part D).
   - No ADR: ADR 0051 point 2 and ADR 0043 point 5 already cover it.
 - **TLS and sender (AC-44 to AC-46), risk work (recovery path):** `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, and in `docs/operations/eerste-admin.md` the section "The mail server check" (TLS, no
   query) and the list of environment variables (`MAIL_FROM`, the same value as the API). No existing assertion changes. The changelog fragment of create-server names that
