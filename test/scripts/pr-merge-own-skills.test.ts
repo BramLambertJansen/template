@@ -282,6 +282,18 @@ describe('land-own-skills/AC-3: text of listed skills lands', () => {
 
     expect(result).toStrictEqual(landed(`${DEBUG}, ${TDD}`, TWO_TRIALS));
   });
+
+  test('signal-answers/AC-17: a skill that lands gets no "not measured" relief', () => {
+    const unmeasured = PACKAGE.replace('tests changed: 0', 'refused then retried: unknown (no measurement data)');
+    const result = run({
+      body: prBody(TRIALS, '## Signals\n\nrefused then retried: not measured'),
+      doel: { packageText: unmeasured, verdicts: [approved(unmeasured)] },
+    });
+
+    expect(result).toStrictEqual(
+      refused('not measured (refused then retried) counts only on a docs-only PR: the owner lands it'),
+    );
+  });
 });
 
 const openThread = {
