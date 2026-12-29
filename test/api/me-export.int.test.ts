@@ -53,7 +53,7 @@ const errorBody = z.object({ code: z.string(), requestId: z.string() }).strict()
 interface Seeded {
   readonly userId: string;
   readonly email: string;
-  readonly naam: string;
+  readonly name: string;
   readonly browser: Browser;
   readonly userAgents: readonly string[];
   readonly mailAddress: string;
@@ -62,18 +62,18 @@ interface Seeded {
 // A user with an active and an expired session (with a recognisable raw user agent), two mails (one with another
 // address in recipient) and an audit row of the system about this account.
 async function seeded(label: string): Promise<Seeded> {
-  const naam = `Export ${label}`;
-  const account = await t.account('user', naam);
+  const name = `Export ${label}`;
+  const account = await t.account('user', name);
   const second = await t.signIn(account.email);
   expect(second.cookies.size).toBeGreaterThan(0);
   const sessions = await t.sessionsOf(account.userId);
   expect(sessions.length).toBeGreaterThanOrEqual(2);
   const userAgents = [`UA-${label}-actief/1.0`, `UA-${label}-verlopen/0.9`];
-  const [actief, verlopen] = sessions;
-  await t.authDb.query('update session set "userAgent" = $2 where token = $1', [actief?.token, userAgents[0]]);
+  const [active, expired] = sessions;
+  await t.authDb.query('update session set "userAgent" = $2 where token = $1', [active?.token, userAgents[0]]);
   await t.authDb.query(
     `update session set "userAgent" = $2, "expiresAt" = now() - interval '30 days' where token = $1`,
-    [verlopen?.token, userAgents[1]],
+    [expired?.token, userAgents[1]],
   );
   const mailAddress = `other-address-${label.toLowerCase()}@test.local`;
   await t.migrator.query(
@@ -88,7 +88,7 @@ async function seeded(label: string): Promise<Seeded> {
       details: { sys: `secret-system-${label}` },
     },
   ]);
-  return { ...account, naam, userAgents, mailAddress };
+  return { ...account, name, userAgents, mailAddress };
 }
 
 interface AuditSeed {
@@ -167,17 +167,17 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
 
     expect(exportContract.output.parse(JSON.parse(text))).toMatchObject({ format: 2 });
     expect(Number.isNaN(Date.parse(body.createdAt))).toBe(false);
-    expect(body.core.account).toMatchObject({ id: a.userId, name: a.naam, email: a.email, role: 'user' });
+    expect(body.core.account).toMatchObject({ id: a.userId, name: a.name, email: a.email, role: 'user' });
     expect(Number.isNaN(Date.parse(body.core.account.createdAt))).toBe(false);
-    expect(body.core.sessions.map((sessie) => sessie.userAgent).sort()).toStrictEqual([...a.userAgents].sort());
-    for (const sessie of body.core.sessions) expect(Number.isNaN(Date.parse(sessie.createdAt))).toBe(false);
+    expect(body.core.sessions.map((session) => session.userAgent).sort()).toStrictEqual([...a.userAgents].sort());
+    for (const session of body.core.sessions) expect(Number.isNaN(Date.parse(session.createdAt))).toBe(false);
   });
 
   test('privacy/AC-3: no session token, password hash, TOTP secret, backup code or recipient in the response', async () => {
     const a = await seeded('Bear');
     const totpUri = await t.enableTotp(a.browser);
     const secret = new URL(totpUri).searchParams.get('secret') ?? '';
-    const tokens = (await t.sessionsOf(a.userId)).map((sessie) => sessie.token);
+    const tokens = (await t.sessionsOf(a.userId)).map((session) => session.token);
     const stored = await t.authDb.query<{ password: string | null }>(
       `select password from account where "userId" = $1 and password is not null`,
       [a.userId],
@@ -192,16 +192,16 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
 
     const { text, body } = await exportOf(a.browser);
 
-    const verboden = [
+    const forbidden = [
       ...tokens,
       ...stored.rows.map((row) => row.password ?? ''),
       ...twoFactor.rows.flatMap((row) => [row.secret, row.backupCodes]),
       secret,
       a.mailAddress,
-    ].filter((waarde) => waarde !== '');
-    for (const waarde of verboden) expect(text).not.toContain(waarde);
-    for (const sleutel of ['token', 'password', 'secret', 'backupCodes', 'recipient', 'ipAddress']) {
-      expect(text).not.toContain(`"${sleutel}"`);
+    ].filter((value) => value !== '');
+    for (const value of forbidden) expect(text).not.toContain(value);
+    for (const key of ['token', 'password', 'secret', 'backupCodes', 'recipient', 'ipAddress']) {
+      expect(text).not.toContain(`"${key}"`);
     }
     expect(body.core.mails.map((mail) => mail.kind).sort()).toStrictEqual(['core.invitation', 'core.password_reset']);
   });
@@ -213,7 +213,7 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
 
     expect(body.core.mails).toStrictEqual([]);
     // Only the role assignment at the creation of the account (core.role.assign, without actor).
-    expect(body.core.audit.map((regel) => [regel.action, regel.actor])).toStrictEqual([['core.role.assign', 'system']]);
+    expect(body.core.audit.map((entry) => [entry.action, entry.actor])).toStrictEqual([['core.role.assign', 'system']]);
     expect(body.core.sessions.length).toBeGreaterThanOrEqual(1);
   });
 });
@@ -223,7 +223,7 @@ describe('privacy/AC-4: two users, no row of the other', () => {
     const a = await seeded('Dolphin');
     const b = await seeded('Squirrel');
     await auditAsDefiner([
-      { actor: b.userId, action: 'core.account.block', target: a.userId, details: { door: b.userId } },
+      { actor: b.userId, action: 'core.account.block', target: a.userId, details: { by: b.userId } },
       { actor: a.userId, action: 'core.account.unblock', target: b.userId, details: {} },
       { actor: null, action: 'core.account.reset_link', target: b.userId, details: { sys: 'noise-about-b' } },
     ]);
@@ -232,16 +232,16 @@ describe('privacy/AC-4: two users, no row of the other', () => {
     const exportB = await exportOf(b.browser);
 
     // The ID of B is in it only as targetId of A's own action (A unblocked B; privacy/AC-22), nowhere else.
-    const metIdVanB = exportA.body.core.audit.filter((regel) => JSON.stringify(regel).includes(b.userId));
-    expect(metIdVanB).toStrictEqual([
+    const withIdOfB = exportA.body.core.audit.filter((entry) => JSON.stringify(entry).includes(b.userId));
+    expect(withIdOfB).toStrictEqual([
       expect.objectContaining({ action: 'core.account.unblock', actor: 'self', targetId: b.userId }),
     ]);
     expect(JSON.stringify({ ...exportA.body, core: { ...exportA.body.core, audit: [] } })).not.toContain(b.userId);
-    for (const verboden of [b.email, b.naam, b.mailAddress, ...b.userAgents, 'secret-system-Squirrel']) {
-      expect(exportA.text).not.toContain(verboden);
+    for (const forbidden of [b.email, b.name, b.mailAddress, ...b.userAgents, 'secret-system-Squirrel']) {
+      expect(exportA.text).not.toContain(forbidden);
     }
-    for (const verboden of [a.email, a.naam, a.mailAddress, ...a.userAgents, 'secret-system-Dolphin']) {
-      expect(exportB.text).not.toContain(verboden);
+    for (const forbidden of [a.email, a.name, a.mailAddress, ...a.userAgents, 'secret-system-Dolphin']) {
+      expect(exportB.text).not.toContain(forbidden);
     }
     expect(exportA.body.core.account.id).toBe(a.userId);
     expect(exportB.body.core.account.id).toBe(b.userId);
@@ -253,38 +253,38 @@ describe('privacy/AC-4: two users, no row of the other', () => {
     const a = await seeded('Pheasant');
     const b = await seeded('Chamois');
     await auditAsDefiner([
-      { actor: b.userId, action: 'core.account.block', target: a.userId, details: { door: b.userId } },
+      { actor: b.userId, action: 'core.account.block', target: a.userId, details: { by: b.userId } },
       { actor: a.userId, action: 'core.account.unblock', target: b.userId, details: { why: 'own-reason' } },
     ]);
 
     const { body } = await exportOf(a.browser);
 
-    const door = body.core.audit.find((regel) => regel.action === 'core.account.block');
-    expect(door).toMatchObject({ actor: 'other', targetId: a.userId });
+    const by = body.core.audit.find((entry) => entry.action === 'core.account.block');
+    expect(by).toMatchObject({ actor: 'other', targetId: a.userId });
     // Exact: toMatchObject with an empty object accepts any details.
-    expect(door?.details).toStrictEqual({});
-    const zelf = body.core.audit.find((regel) => regel.action === 'core.account.unblock');
-    expect(zelf).toMatchObject({ actor: 'self', targetId: b.userId });
-    expect(zelf?.details).toStrictEqual({ why: 'own-reason' });
-    const systeem = body.core.audit.find((regel) => regel.action === 'core.account.reinvite');
-    expect(systeem).toMatchObject({ actor: 'system' });
-    expect(systeem?.details).toStrictEqual({});
+    expect(by?.details).toStrictEqual({});
+    const self = body.core.audit.find((entry) => entry.action === 'core.account.unblock');
+    expect(self).toMatchObject({ actor: 'self', targetId: b.userId });
+    expect(self?.details).toStrictEqual({ why: 'own-reason' });
+    const system = body.core.audit.find((entry) => entry.action === 'core.account.reinvite');
+    expect(system).toMatchObject({ actor: 'system' });
+    expect(system?.details).toStrictEqual({});
   });
 });
 
 describe('privacy/AC-8: an exporter with an output outside its schema', () => {
   // A separate app over the same auth, pool and database, with two exporters: a valid one and one that breaks its
   // schema.
-  const GEHEIM = 'SECRET-OUTPUT-OF-EXPORTER';
-  const geldig = defineExporter({
+  const SECRET = 'SECRET-OUTPUT-OF-EXPORTER';
+  const valid = defineExporter({
     name: 'geldig',
     output: z.object({ aantal: z.number() }).strict(),
     run: () => Promise.resolve({ aantal: 1 }),
   });
-  const kapot = defineExporter({
+  const broken = defineExporter({
     name: 'broken',
     output: z.object({ aantal: z.number() }).strict(),
-    run: () => Promise.resolve(JSON.parse(`{"aantal": "${GEHEIM}"}`)),
+    run: () => Promise.resolve(JSON.parse(`{"aantal": "${SECRET}"}`)),
   });
   const logged: unknown[] = [];
 
@@ -308,7 +308,7 @@ describe('privacy/AC-8: an exporter with an output outside its schema', () => {
   }
 
   test('privacy/AC-8: check of the setup: with only the valid exporter its output is under its name in app', async () => {
-    const browser = await asUser(appWith([geldig]));
+    const browser = await asUser(appWith([valid]));
 
     const response = await browser.get('/api/me/export');
 
@@ -323,16 +323,16 @@ describe('privacy/AC-8: an exporter with an output outside its schema', () => {
       vi.spyOn(console, 'log').mockImplementation(() => undefined),
       vi.spyOn(console, 'info').mockImplementation(() => undefined),
     ];
-    const browser = await asUser(appWith([geldig, kapot]));
+    const browser = await asUser(appWith([valid, broken]));
 
     const response = await browser.get('/api/me/export');
     const text = await response.text();
 
     expect(response.status).toBe(500);
     expect(errorBody.parse(JSON.parse(text))).toMatchObject({ code: 'INTERNAL_ERROR' });
-    expect(text).not.toContain(GEHEIM);
+    expect(text).not.toContain(SECRET);
     expect(text).not.toContain('geldig');
-    expect(JSON.stringify(logged)).not.toContain(GEHEIM);
-    expect(JSON.stringify(spies.flatMap((spy) => spy.mock.calls))).not.toContain(GEHEIM);
+    expect(JSON.stringify(logged)).not.toContain(SECRET);
+    expect(JSON.stringify(spies.flatMap((spy) => spy.mock.calls))).not.toContain(SECRET);
   });
 });

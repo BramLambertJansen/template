@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { leesSjabloon } from '../../scripts/kit/leerpunt.mjs';
 import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -186,7 +186,7 @@ test('github-front/AC-12: the local accounts section of the reference holds the 
     expect(accounts).toContain(value);
   }
   const secret = /otpauth:\/\/\S*[?&]secret=([A-Z2-7]+)/.exec(accounts)?.[1] ?? '';
-  expect(fromBase32(secret)).toBe(SEED_ADMIN_TOTP_SLEUTEL);
+  expect(fromBase32(secret)).toBe(SEED_ADMIN_TOTP_KEY);
 });
 
 test('github-front/AC-13: the anchors that the README links in the reference and environment docs exist', () => {

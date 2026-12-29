@@ -20,7 +20,7 @@ test('csv-export/AC-11: the example is inside #example-data-table, before the ta
   expect(exampleTarget('ExportCsvButton')).toStrictEqual({
     names: ['DataTable', 'DataTableHeading', 'ExportCsvButton'],
     id: 'example-data-table',
-    vak: 'gegevens',
+    section: 'gegevens',
     text: 'Search, filter, sort, select and load local rows; export the rows shown as CSV.',
   });
   const { container } = render(<DataDisplayExamples />);

@@ -92,8 +92,8 @@ grant execute on function app.al_job() to app_jobs;`;
 
   test.each(['client', 'intern'])(
     'kit-app-parts/AC-24: an app row for a kit function with class %s fails an assert with its name',
-    async (klasse) => {
-      const rows = `insert into app_catalogus values ('app.audit(text, text, text, jsonb)', '${klasse}', 'probe');`;
+    async (routeClass) => {
+      const rows = `insert into app_catalogus values ('app.audit(text, text, text, jsonb)', '${routeClass}', 'probe');`;
 
       expectFailingAssert(await run('functies', { rows }), 'app.audit(text, text, text, jsonb)');
     },
@@ -104,8 +104,8 @@ grant execute on function app.al_job() to app_jobs;`;
 revoke all on function app.al_open() from public;
 grant execute on function app.al_open() to app_authenticated;`;
 
-  test.each(['', '   '])('kit-app-parts/AC-61: the blank reason "%s" is no reason', async (reden) => {
-    const rows = `insert into app_catalogus values ('app.al_open()', 'client', '${reden}');`;
+  test.each(['', '   '])('kit-app-parts/AC-61: the blank reason "%s" is no reason', async (reason) => {
+    const rows = `insert into app_catalogus values ('app.al_open()', 'client', '${reason}');`;
 
     expectFailingAssert(await run('functies', { setup: OWN_CLIENT, rows }), 'app.al_open()');
   });

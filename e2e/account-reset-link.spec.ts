@@ -27,8 +27,8 @@ async function rowOf(page: Page, account: TestAccount) {
   return page.getByRole('row').filter({ hasText: account.email });
 }
 
-const actionsOf = (row: ReturnType<Page['getByRole']>, naam: string) =>
-  row.getByRole('button', { name: copy.accounts.rowActions(naam), exact: true });
+const actionsOf = (row: ReturnType<Page['getByRole']>, name: string) =>
+  row.getByRole('button', { name: copy.accounts.rowActions(name), exact: true });
 const menuItem = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true });
 const resetDialog = (page: Page) => page.getByRole('alertdialog', { name: resetLinkDialog.title, exact: true });
 

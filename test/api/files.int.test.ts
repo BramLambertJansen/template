@@ -148,9 +148,9 @@ const adminMfa = once(async () => {
   await t.enableTotp(admin.browser);
   return admin;
 });
-const adminZonderMfa = once(() => t.account('admin'));
-const zonderRol = once(() => t.actor('zonderRol', 'lezen'));
-const geenSessie = once(() => t.actor('geenSessie', 'lezen'));
+const adminWithoutMfa = once(() => t.account('admin'));
+const withoutRole = once(() => t.actor('zonderRol', 'lezen'));
+const noSession = once(() => t.actor('geenSessie', 'lezen'));
 
 // ---------------------------------------------------------------------------------------------------------------------
 describe('files/AC-7: the whole flow against the real stack', { timeout: LANG }, () => {
@@ -260,12 +260,12 @@ describe('files/AC-10, files/AC-11 and files/AC-12: complete', { timeout: LANG }
     const user = await newUser();
     const { id } = await start(user);
     await files.putObject(id, new Uint8Array(PDF_SIZE - 1).fill(1), PDF);
-    const voor = await rowOf(user, id);
+    const before = await rowOf(user, id);
 
     await expectFailure(await call(user, `POST /api/files/${id}/complete`), 409, 'FILE_UPLOAD_INCOMPLETE');
 
-    expect(voor).toMatchObject({ status: 'pending', completed_at: null });
-    expect(await rowOf(user, id)).toStrictEqual(voor);
+    expect(before).toMatchObject({ status: 'pending', completed_at: null });
+    expect(await rowOf(user, id)).toStrictEqual(before);
     expect((await listAll(user)).items).toStrictEqual([]);
   });
 
@@ -273,36 +273,36 @@ describe('files/AC-10, files/AC-11 and files/AC-12: complete', { timeout: LANG }
     const user = await newUser();
     const { id } = await start(user);
     await files.putObject(id, pdfBytes(), 'text/plain');
-    const voor = await rowOf(user, id);
+    const before = await rowOf(user, id);
 
     await expectFailure(await call(user, `POST /api/files/${id}/complete`), 409, 'FILE_UPLOAD_INCOMPLETE');
 
-    expect(await rowOf(user, id)).toStrictEqual(voor);
+    expect(await rowOf(user, id)).toStrictEqual(before);
   });
 
   test('files/AC-11: without an object under the key complete gives FILE_UPLOAD_INCOMPLETE and the row stays unchanged pending', async () => {
     const user = await newUser();
     const { id } = await start(user);
-    const voor = await rowOf(user, id);
+    const before = await rowOf(user, id);
 
     await expectFailure(await call(user, `POST /api/files/${id}/complete`), 409, 'FILE_UPLOAD_INCOMPLETE');
 
-    expect(voor).toMatchObject({ status: 'pending' });
-    expect(await rowOf(user, id)).toStrictEqual(voor);
+    expect(before).toMatchObject({ status: 'pending' });
+    expect(await rowOf(user, id)).toStrictEqual(before);
   });
 
   test('files/AC-12: complete on a ready file gives 200 with the same file every time and leaves completed_at and the rest unchanged', async () => {
     const user = await newUser();
     const { id, file } = await readyFile(user);
-    const voor = await rowOf(user, id);
-    expect(voor).toMatchObject({ status: 'ready', upload_expires_at: null });
+    const before = await rowOf(user, id);
+    expect(before).toMatchObject({ status: 'ready', upload_expires_at: null });
 
-    for (let keer = 0; keer < 2; keer += 1) {
+    for (let times = 0; times < 2; times += 1) {
       const again = await call(user, `POST /api/files/${id}/complete`);
       expect(again.status).toBe(200);
       expect(await again.json()).toStrictEqual(file);
     }
-    expect(await rowOf(user, id)).toStrictEqual(voor);
+    expect(await rowOf(user, id)).toStrictEqual(before);
   });
 
   test('files/AC-12: complete with the own id in capitals (z.uuid() accepts that) gives 200 and the same file ready, with the id in lower case', async () => {
@@ -320,16 +320,16 @@ describe('files/AC-10, files/AC-11 and files/AC-12: complete', { timeout: LANG }
   test('files/AC-12: complete twice at the same time on a ready file gives 200 twice with the same file', async () => {
     const user = await newUser();
     const { id, file } = await readyFile(user);
-    const voor = await rowOf(user, id);
+    const before = await rowOf(user, id);
 
-    const [een, twee] = await Promise.all([
+    const [one, two] = await Promise.all([
       call(user, `POST /api/files/${id}/complete`),
       call(user, `POST /api/files/${id}/complete`),
     ]);
 
-    expect([een.status, twee.status]).toStrictEqual([200, 200]);
-    expect([await een.json(), await twee.json()]).toStrictEqual([file, file]);
-    expect(await rowOf(user, id)).toStrictEqual(voor);
+    expect([one.status, two.status]).toStrictEqual([200, 200]);
+    expect([await one.json(), await two.json()]).toStrictEqual([file, file]);
+    expect(await rowOf(user, id)).toStrictEqual(before);
   });
 
   test('files/AC-12: complete twice at the same time on a pending file with an object: one sets ready, the other touches 0 rows and also gives 200 with the same file', async () => {
@@ -337,17 +337,17 @@ describe('files/AC-10, files/AC-11 and files/AC-12: complete', { timeout: LANG }
     const { id, upload } = await start(user);
     expect((await putTo(upload, pdfBytes())).status).toBe(201);
 
-    const [een, twee] = await Promise.all([
+    const [one, two] = await Promise.all([
       call(user, `POST /api/files/${id}/complete`),
       call(user, `POST /api/files/${id}/complete`),
     ]);
 
-    expect([een.status, twee.status]).toStrictEqual([200, 200]);
-    expect(await een.json()).toStrictEqual(await twee.json());
-    const na = await rowOf(user, id);
-    expect(na).toMatchObject({ status: 'ready', upload_expires_at: null });
-    expect(na?.completed_at).not.toBeNull();
-    expect(await rowOf(user, id)).toStrictEqual(na);
+    expect([one.status, two.status]).toStrictEqual([200, 200]);
+    expect(await one.json()).toStrictEqual(await two.json());
+    const after = await rowOf(user, id);
+    expect(after).toMatchObject({ status: 'ready', upload_expires_at: null });
+    expect(after?.completed_at).not.toBeNull();
+    expect(await rowOf(user, id)).toStrictEqual(after);
   });
 });
 
@@ -356,21 +356,21 @@ describe('files/AC-13 and files/AC-14: owner and visibility', { timeout: LANG },
     const [a, b] = [await newUser(), await newUser()];
     const { id } = await readyFile(a);
     const { id: pendingId } = await start(a);
-    const voorA = await rowsOf(a);
+    const forA = await rowsOf(a);
 
-    for (const [route, vreemd, onbekend] of [
+    for (const [route, foreign, unknown] of [
       ['POST', `/api/files/${id}/complete`, `/api/files/${UUID}/complete`],
       ['POST', `/api/files/${pendingId}/complete`, `/api/files/${UUID}/complete`],
       ['GET', `/api/files/${id}/download`, `/api/files/${UUID}/download`],
       ['DELETE', `/api/files/${id}`, `/api/files/${UUID}`],
     ] as const) {
-      const echt = await call(b, `${route} ${vreemd}`);
-      const leeg = await call(b, `${route} ${onbekend}`);
-      expect(await failure(echt), `${route} ${vreemd}`).toStrictEqual({ status: 404, code: 'NOT_FOUND' });
-      expect(await failure(leeg), `${route} ${onbekend}`).toStrictEqual({ status: 404, code: 'NOT_FOUND' });
+      const real = await call(b, `${route} ${foreign}`);
+      const empty = await call(b, `${route} ${unknown}`);
+      expect(await failure(real), `${route} ${foreign}`).toStrictEqual({ status: 404, code: 'NOT_FOUND' });
+      expect(await failure(empty), `${route} ${unknown}`).toStrictEqual({ status: 404, code: 'NOT_FOUND' });
     }
     expect((await listAll(b)).items).toStrictEqual([]);
-    expect(await rowsOf(a)).toStrictEqual(voorA);
+    expect(await rowsOf(a)).toStrictEqual(forA);
   });
 
   test('files/AC-13: an admin with MFA also sees and touches no files of another (NOT_FOUND, OV-10), but does an own file', async () => {
@@ -397,15 +397,15 @@ describe('files/AC-13 and files/AC-14: owner and visibility', { timeout: LANG },
 describe('files/AC-15 and files/AC-23: download URL and write-once', { timeout: LANG }, () => {
   test('files/AC-15: the download URL gives attachment with the original name and application/octet-stream, and expiresAt lies not beyond downloadUrlTtlSeconds', async () => {
     const user = await newUser();
-    const naam = 'Annual report café (final).pdf';
-    const { id } = await readyFile(user, naam, 9);
+    const name = 'Annual report café (final).pdf';
+    const { id } = await readyFile(user, name, 9);
 
-    const voor = Date.now();
+    const before = Date.now();
     const response = await call(user, `GET /api/files/${id}/download`);
     expect(response.status).toBe(200);
     const download = downloadAnswer.parse(await response.json());
     const expires = Date.parse(download.expiresAt);
-    expect(expires).toBeGreaterThan(voor);
+    expect(expires).toBeGreaterThan(before);
     expect(expires).toBeLessThanOrEqual(Date.now() + FILE_LIMITS.downloadUrlTtlSeconds * 1000);
 
     const content = await t.app.fetch(new Request(download.url));
@@ -413,7 +413,7 @@ describe('files/AC-15 and files/AC-23: download URL and write-once', { timeout: 
     const disposition = content.headers.get('content-disposition') ?? '';
     expect(disposition.toLowerCase().startsWith('attachment')).toBe(true);
     expect(disposition).toContain(
-      `filename*=UTF-8''${encodeURIComponent(naam).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`,
+      `filename*=UTF-8''${encodeURIComponent(name).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`,
     );
     expect(content.headers.get('content-type')).toBe('application/octet-stream');
     expect(content.headers.get('x-content-type-options')).toBe('nosniff');
@@ -461,16 +461,16 @@ describe('files/AC-16: the maximum number of files', { timeout: LANG }, () => {
     await seed(user, FILE_LIMITS.maxPerUser - 1);
     expect(await rowsOf(user)).toHaveLength(FILE_LIMITS.maxPerUser - 1);
 
-    const antwoorden = await Promise.all([
+    const answers = await Promise.all([
       call(user, 'POST /api/files', startBody()),
       call(user, 'POST /api/files', startBody()),
     ]);
 
-    const statussen = antwoorden.map((response) => response.status).sort();
-    expect(statussen).toStrictEqual([200, 409]);
-    const fout = antwoorden.find((response) => response.status === 409);
-    if (fout === undefined) throw new Error('no second response');
-    await expectFailure(fout, 409, 'FILE_LIMIT_REACHED');
+    const statuses = answers.map((response) => response.status).sort();
+    expect(statuses).toStrictEqual([200, 409]);
+    const error = answers.find((response) => response.status === 409);
+    if (error === undefined) throw new Error('no second response');
+    await expectFailure(error, 409, 'FILE_LIMIT_REACHED');
     expect(await rowsOf(user)).toHaveLength(FILE_LIMITS.maxPerUser);
   });
 
@@ -478,7 +478,7 @@ describe('files/AC-16: the maximum number of files', { timeout: LANG }, () => {
     const user = await newUser();
     await seed(user, FILE_LIMITS.maxPerUser);
 
-    for (let keer = 0; keer < 2; keer += 1) {
+    for (let times = 0; times < 2; times += 1) {
       await expectFailure(await call(user, 'POST /api/files', startBody()), 409, 'FILE_LIMIT_REACHED');
     }
     expect(await rowsOf(user)).toHaveLength(FILE_LIMITS.maxPerUser);
@@ -492,7 +492,7 @@ describe('files/AC-16: the maximum number of files', { timeout: LANG }, () => {
       // The key with which the file route locks per owner (hashtext(owner_id)), in the namespace of the jobs.
       await lock.query('select pg_advisory_xact_lock($1::int, hashtext($2))', [JOB_LOCK_NAMESPACE, user.userId]);
       const request = call(user, 'POST /api/files', startBody());
-      const uitkomst = await Promise.race([
+      const outcome = await Promise.race([
         request.then((response) => response.status),
         new Promise<string>((resolve) =>
           setTimeout(() => {
@@ -500,7 +500,7 @@ describe('files/AC-16: the maximum number of files', { timeout: LANG }, () => {
           }, 3000),
         ),
       ]);
-      expect(uitkomst).toBe(200);
+      expect(outcome).toBe(200);
     } finally {
       await lock.query('rollback');
       lock.release();
@@ -546,13 +546,13 @@ describe('files/AC-18: roles, MFA and session', { timeout: LANG }, () => {
     [`DELETE /api/files/${UUID}`, undefined],
   ] as const;
 
-  const verboden = [
-    { naam: 'without a session', wie: geenSessie, status: 401, code: 'UNAUTHENTICATED' },
-    { naam: 'an account without a role', wie: zonderRol, status: 403, code: 'FORBIDDEN' },
-    { naam: 'an admin without MFA', wie: adminZonderMfa, status: 403, code: 'MFA_REQUIRED' },
+  const forbidden = [
+    { name: 'without a session', wie: noSession, status: 401, code: 'UNAUTHENTICATED' },
+    { name: 'an account without a role', wie: withoutRole, status: 403, code: 'FORBIDDEN' },
+    { name: 'an admin without MFA', wie: adminWithoutMfa, status: 403, code: 'MFA_REQUIRED' },
   ] as const;
 
-  test.each(verboden)(
+  test.each(forbidden)(
     'files/AC-18: $naam: all five routes give the fixed code, also when prepare fails',
     async ({ wie, status, code }) => {
       const account = await wie();
@@ -567,18 +567,18 @@ describe('files/AC-18: roles, MFA and session', { timeout: LANG }, () => {
     },
   );
 
-  test.each(verboden)(
+  test.each(forbidden)(
     'files/AC-18: $naam: also without an adapter every route gives the fixed code, never STORAGE_UNAVAILABLE',
     async ({ wie, status, code }) => {
-      const zonder = createAccountTestApp({ files: filesWithoutAdapter() });
+      const without = createAccountTestApp({ files: filesWithoutAdapter() });
       try {
         const account = await wie();
         for (const [route, body] of routes) {
-          const response = await zonder.callWith(account.browser, route, body === undefined ? {} : { body });
+          const response = await without.callWith(account.browser, route, body === undefined ? {} : { body });
           expect(await failure(response), route).toStrictEqual({ status, code });
         }
       } finally {
-        await zonder.close();
+        await without.close();
       }
     },
   );
@@ -598,26 +598,26 @@ describe('files/AC-19 and files/AC-20: input', { timeout: LANG }, () => {
     ['status', 'ready'],
     ['id', UUID],
     ['extra', 1],
-  ])('files/AC-19: POST /api/files with an unknown field %s gives VALIDATION and no row', async (veld, waarde) => {
+  ])('files/AC-19: POST /api/files with an unknown field %s gives VALIDATION and no row', async (field, value) => {
     const user = await newUser();
-    await expectFailure(await call(user, 'POST /api/files', startBody({ [veld]: waarde })), 400, 'VALIDATION');
+    await expectFailure(await call(user, 'POST /api/files', startBody({ [field]: value })), 400, 'VALIDATION');
     expect(await rowsOf(user)).toStrictEqual([]);
   });
 
   test('files/AC-19: an unknown field in the body of complete or in the query of the list gives VALIDATION; complete changes nothing', async () => {
     const user = await newUser();
     const { id } = await start(user);
-    const voor = await rowOf(user, id);
+    const before = await rowOf(user, id);
 
     await expectFailure(await call(user, `POST /api/files/${id}/complete`, { status: 'ready' }), 400, 'VALIDATION');
     await expectFailure(await call(user, 'GET /api/files?ownerId=x'), 400, 'VALIDATION');
-    expect(await rowOf(user, id)).toStrictEqual(voor);
+    expect(await rowOf(user, id)).toStrictEqual(before);
   });
 
   test('files/AC-20: an empty name, control characters and a name above MAX_FILENAME_LENGTH give VALIDATION; exactly MAX_FILENAME_LENGTH is allowed', async () => {
     const user = await newUser();
-    const slecht = ['', 'a\u0000b.pdf', 'a\nb.pdf', 'a\tb.pdf', 'a\u007fb.pdf', 'x'.repeat(MAX_FILENAME_LENGTH + 1)];
-    for (const filename of slecht) {
+    const bad = ['', 'a\u0000b.pdf', 'a\nb.pdf', 'a\tb.pdf', 'a\u007fb.pdf', 'x'.repeat(MAX_FILENAME_LENGTH + 1)];
+    for (const filename of bad) {
       await expectFailure(await call(user, 'POST /api/files', startBody({ filename })), 400, 'VALIDATION');
     }
     expect(await rowsOf(user)).toStrictEqual([]);
@@ -642,20 +642,20 @@ describe('files/AC-19 and files/AC-20: input', { timeout: LANG }, () => {
 describe('files/AC-21: no adapter', { timeout: LANG }, () => {
   test('files/AC-21: with an app without an adapter all five routes give STORAGE_UNAVAILABLE (503), also for an id of another', async () => {
     const [a, b] = [await newUser(), await newUser()];
-    const { id: vreemd } = await readyFile(b);
-    const zonder = createAccountTestApp({ files: filesWithoutAdapter() });
+    const { id: foreign } = await readyFile(b);
+    const without = createAccountTestApp({ files: filesWithoutAdapter() });
     try {
       for (const route of [
         'POST /api/files',
-        `POST /api/files/${vreemd}/complete`,
+        `POST /api/files/${foreign}/complete`,
         `POST /api/files/${UUID}/complete`,
         'GET /api/files',
-        `GET /api/files/${vreemd}/download`,
+        `GET /api/files/${foreign}/download`,
         `GET /api/files/${UUID}/download`,
-        `DELETE /api/files/${vreemd}`,
+        `DELETE /api/files/${foreign}`,
         `DELETE /api/files/${UUID}`,
       ]) {
-        const response = await zonder.callWith(
+        const response = await without.callWith(
           a.browser,
           route,
           route === 'POST /api/files' ? { body: startBody() } : {},
@@ -665,18 +665,18 @@ describe('files/AC-21: no adapter', { timeout: LANG }, () => {
       expect(await rowsOf(a)).toStrictEqual([]);
       expect(await rowsOf(b)).toHaveLength(1);
     } finally {
-      await zonder.close();
+      await without.close();
     }
   });
 
   test('files/AC-21: an app built without files config (without extra env) gives STORAGE_UNAVAILABLE too; the own routes just work', async () => {
     const a = await newUser();
-    const kaal = createAccountTestApp();
+    const bare = createAccountTestApp();
     try {
-      await expectFailure(await kaal.callWith(a.browser, 'GET /api/files'), 503, 'STORAGE_UNAVAILABLE');
-      expect((await kaal.callWith(a.browser, 'GET /api/me')).status).toBe(200);
+      await expectFailure(await bare.callWith(a.browser, 'GET /api/files'), 503, 'STORAGE_UNAVAILABLE');
+      expect((await bare.callWith(a.browser, 'GET /api/me')).status).toBe(200);
     } finally {
-      await kaal.close();
+      await bare.close();
     }
   });
 });
@@ -689,7 +689,7 @@ describe(
       'files/AC-31: complete, download and DELETE with id %s give VALIDATION and do not call stat',
       async (id) => {
         const user = await newUser();
-        const voor = files.control.statCalls;
+        const before = files.control.statCalls;
         for (const route of [
           `POST /api/files/${id}/complete`,
           `GET /api/files/${id}/download`,
@@ -697,7 +697,7 @@ describe(
         ]) {
           await expectFailure(await call(user, route), 400, 'VALIDATION');
         }
-        expect(files.control.statCalls).toBe(voor);
+        expect(files.control.statCalls).toBe(before);
       },
     );
   },
@@ -706,21 +706,21 @@ describe(
 describe('files/AC-30 and the edge cases: a failing storage at complete', { timeout: LANG }, () => {
   test('files/AC-30: with an unreachable storage complete gives NOT_FOUND on an unknown or foreign id, 200 on a ready file and STORAGE_UNAVAILABLE on a pending file without a change', async () => {
     const [a, b] = [await newUser(), await newUser()];
-    const klaar = await readyFile(a);
+    const done = await readyFile(a);
     const { id: pending } = await start(a);
-    const voor = await rowOf(a, pending);
+    const before = await rowOf(a, pending);
 
     files.control.failStat = true;
     try {
       await expectFailure(await call(a, `POST /api/files/${UUID}/complete`), 404, 'NOT_FOUND');
-      await expectFailure(await call(b, `POST /api/files/${klaar.id}/complete`), 404, 'NOT_FOUND');
-      const again = await call(a, `POST /api/files/${klaar.id}/complete`);
+      await expectFailure(await call(b, `POST /api/files/${done.id}/complete`), 404, 'NOT_FOUND');
+      const again = await call(a, `POST /api/files/${done.id}/complete`);
       expect(again.status).toBe(200);
-      expect(await again.json()).toStrictEqual(klaar.file);
+      expect(await again.json()).toStrictEqual(done.file);
       await expectFailure(await call(a, `POST /api/files/${pending}/complete`), 503, 'STORAGE_UNAVAILABLE');
     } finally {
       files.control.failStat = false;
     }
-    expect(await rowOf(a, pending)).toStrictEqual(voor);
+    expect(await rowOf(a, pending)).toStrictEqual(before);
   });
 });

@@ -15,26 +15,26 @@ declare module 'vitest' {
 
 /** CI is `GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0` (AC-6). */
 export function isCi(env: NodeJS.ProcessEnv = process.env): boolean {
-  return ['GITHUB_ACTIONS', 'CI'].some((naam) => {
-    const waarde = env[naam];
-    return waarde !== undefined && waarde !== '' && waarde !== 'false' && waarde !== '0';
+  return ['GITHUB_ACTIONS', 'CI'].some((name) => {
+    const value = env[name];
+    return value !== undefined && value !== '' && value !== 'false' && value !== '0';
   });
 }
 
 export default function setup(
-  project: { provide: (sleutel: 'kooi', waarde: Kooi) => void },
-  proef: () => Kooi = proefOordeel,
+  project: { provide: (key: 'kooi', value: Kooi) => void },
+  trial: () => Kooi = proefOordeel,
 ): void {
-  const kooi = proef();
+  const kooi = trial();
   if (kooi.soort === 'start-niet' && isCi())
     throw new Error(`✗ cage missing in CI (${kooi.melding}); in CI no test is skipped (ADR 0088)`);
   project.provide('kooi', kooi);
 }
 
-function isKooi(waarde: unknown): waarde is Kooi {
-  if (typeof waarde !== 'object' || waarde === null) return false;
-  const soort: unknown = Reflect.get(waarde, 'soort');
-  return typeof soort === 'string' && typeof Reflect.get(waarde, 'melding') === 'string';
+function isKooi(value: unknown): value is Kooi {
+  if (typeof value !== 'object' || value === null) return false;
+  const soort: unknown = Reflect.get(value, 'soort');
+  return typeof soort === 'string' && typeof Reflect.get(value, 'melding') === 'string';
 }
 
 /**
@@ -42,14 +42,14 @@ function isKooi(waarde: unknown): waarde is Kooi {
  * (a project without this global setup), this throws: fail closed, never skip silently (AC-2).
  */
 export function vermogen(
-  naam: 'kooi',
-  lees: (sleutel: 'kooi') => unknown = inject,
+  name: 'kooi',
+  read: (key: 'kooi') => unknown = inject,
 ): { ontbreekt: boolean; melding: string } {
-  const kooi = lees(naam);
+  const kooi = read(name);
   if (!isKooi(kooi)) {
     const project = TestRunner.getCurrentTest()?.file.projectName ?? 'unknown';
     throw new Error(
-      `✗ vermogen ${naam}: the global setup test/setup/vermogen.ts provided nothing in project ${project}; add it to that project in vitest.config.ts`,
+      `✗ vermogen ${name}: the global setup test/setup/vermogen.ts provided nothing in project ${project}; add it to that project in vitest.config.ts`,
     );
   }
   return { ontbreekt: kooi.soort === 'start-niet', melding: kooi.melding };

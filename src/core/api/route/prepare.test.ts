@@ -16,7 +16,7 @@ import { defineRoute, errors, fakeDeps, notesContract } from './fixture.test-hel
 // app.consume_rate_limit; the test sets the role from user_roles.
 
 // Personal data in an error message: never in the response and never in the log.
-const GEHEIM = 'secret alice@example.com select * from users';
+const SECRET = 'secret alice@example.com select * from users';
 
 interface PoolState {
   readonly outstanding: number;
@@ -92,7 +92,7 @@ function scenario({
         seen.prepareCalls += 1;
         seen.atPrepare = db.state();
         seen.prepareCtx = ctx;
-        if (prepare === 'plain-error') return Promise.reject(new Error(GEHEIM));
+        if (prepare === 'plain-error') return Promise.reject(new Error(SECRET));
         return prepare === 'fails'
           ? Promise.reject(new AppError('STORAGE_UNAVAILABLE'))
           : Promise.resolve('from-prepare');
@@ -137,15 +137,15 @@ describe('files/AC-30: a route with prepare', () => {
   });
 
   test('files/AC-30: the rate limit counts exactly once per request, also when prepare fails or the role is missing', async () => {
-    const lopend = scenario({ role: 'user' });
-    const falend = scenario({ role: 'user', prepare: 'fails' });
-    const zonderRol = scenario({ role: null, prepare: 'fails' });
+    const running = scenario({ role: 'user' });
+    const failing = scenario({ role: 'user', prepare: 'fails' });
+    const withoutRole = scenario({ role: null, prepare: 'fails' });
 
-    for (const t of [lopend, falend, zonderRol]) await request(t.app, '/api/notes/n1');
+    for (const t of [running, failing, withoutRole]) await request(t.app, '/api/notes/n1');
 
-    expect(lopend.db.state().rateLimitCalls).toBe(1);
-    expect(falend.db.state().rateLimitCalls).toBe(1);
-    expect(zonderRol.db.state().rateLimitCalls).toBe(1);
+    expect(running.db.state().rateLimitCalls).toBe(1);
+    expect(failing.db.state().rateLimitCalls).toBe(1);
+    expect(withoutRole.db.state().rateLimitCalls).toBe(1);
   });
 
   test('files/AC-30: a blocked rate limit gives RATE_LIMITED before prepare and without a second connection', async () => {
@@ -251,7 +251,7 @@ describe('files/AC-30: an error from prepare the handler does not pick up', () =
     const response = await request(t.app, '/api/notes/n1');
 
     expect(response.status).toBe(200);
-    expect(JSON.stringify(await response.json())).not.toContain(GEHEIM);
+    expect(JSON.stringify(await response.json())).not.toContain(SECRET);
     expect(spy).toHaveBeenCalledOnce();
     const call: readonly unknown[] = spy.mock.calls[0] ?? [];
     const [first, entry, ...rest] = call;
@@ -260,7 +260,7 @@ describe('files/AC-30: an error from prepare the handler does not pick up', () =
     expect(entry).toMatchObject({ errorClass: 'Error' });
     const keys = typeof entry === 'object' && entry !== null ? Object.keys(entry) : [];
     for (const key of keys) expect(['requestId', 'route', 'errorClass', 'code', 'label']).toContain(key);
-    expect(JSON.stringify(spy.mock.calls)).not.toContain(GEHEIM);
+    expect(JSON.stringify(spy.mock.calls)).not.toContain(SECRET);
     expect(JSON.stringify(spy.mock.calls)).not.toContain('.ts:');
   });
 
@@ -281,8 +281,8 @@ describe('files/AC-30: an error from prepare the handler does not pick up', () =
     expect(response.status).toBe(500);
     const body = parseErrorBody(await response.json());
     expect(body.code).toBe('INTERNAL_ERROR');
-    expect(JSON.stringify(body)).not.toContain(GEHEIM);
-    expect(JSON.stringify(spy.mock.calls)).not.toContain(GEHEIM);
+    expect(JSON.stringify(body)).not.toContain(SECRET);
+    expect(JSON.stringify(spy.mock.calls)).not.toContain(SECRET);
   });
 });
 

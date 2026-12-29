@@ -42,12 +42,12 @@ describe('expectAbsent', () => {
   });
 
   test('fails without examples, even when the type is bypassed', () => {
-    const leeg = unsafeCast<{ recognizes: readonly [string] }>(
+    const empty = unsafeCast<{ recognizes: readonly [string] }>(
       JSON.parse('{"recognizes":[]}'),
       'test: an empty list via JSON bypasses the tuple type',
     );
     expect(() => {
-      expectAbsent('clean', /mandaat/i, leeg);
+      expectAbsent('clean', /mandaat/i, empty);
     }).toThrow(/example/);
   });
 
@@ -63,7 +63,7 @@ describe('expectAbsent', () => {
 
 // Lesson #875: a failed test proves something only if the error is an AssertionError. The
 // absence error is a substantive error; a setup error (broken pattern or examples) stays a plain Error.
-function foutnaam(run: () => void): string {
+function errorName(run: () => void): string {
   try {
     run();
   } catch (error) {
@@ -77,13 +77,13 @@ describe('expectAbsent: error kind (lesson #875)', () => {
     const run = () => {
       expectAbsent('het taakmandaat geldt', /manda+te?/i, { recognizes: ['mandaat'] });
     };
-    expect(foutnaam(run)).toBe('AssertionError');
+    expect(errorName(run)).toBe('AssertionError');
     expect(run).toThrow(/finds "mandaat"/);
   });
 
   test('a pattern that is too narrow stays a plain Error', () => {
     expect(
-      foutnaam(() => {
+      errorName(() => {
         expectAbsent('clean', /mandat/i, { recognizes: ['mandaat'] });
       }),
     ).toBe('Error');
@@ -91,20 +91,20 @@ describe('expectAbsent: error kind (lesson #875)', () => {
 
   test('a pattern that is too broad stays a plain Error', () => {
     expect(
-      foutnaam(() => {
+      errorName(() => {
         expectAbsent('clean', /manda/i, { recognizes: ['mandaat'], allows: ['mandarin'] });
       }),
     ).toBe('Error');
   });
 
   test('without examples stays a plain Error', () => {
-    const leeg = unsafeCast<{ recognizes: readonly [string] }>(
+    const empty = unsafeCast<{ recognizes: readonly [string] }>(
       JSON.parse('{"recognizes":[]}'),
       'test: an empty list via JSON bypasses the tuple type',
     );
     expect(
-      foutnaam(() => {
-        expectAbsent('clean', /mandaat/i, leeg);
+      errorName(() => {
+        expectAbsent('clean', /mandaat/i, empty);
       }),
     ).toBe('Error');
   });

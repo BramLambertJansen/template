@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   confirmEmailContract,
   exportContract,
-  exportKern,
+  exportCore,
   revokeOtherSessionsContract,
   revokeSessionContract,
   sessionsListContract,
@@ -59,7 +59,7 @@ export function createConfirmEmailRoute(defineRoute: DefineAccountRoute) {
 export function createExportRoute(defineRoute: DefineAccountRoute) {
   return defineRoute(exportContract, async ({ tx, privacy }) => {
     const result = await tx.execute<{ core: unknown }>(sql`select app.kit_export_me() as core`);
-    const core = exportKern.parse(result.rows[0]?.core);
+    const core = exportCore.parse(result.rows[0]?.core);
     const app = await privacy.exportForActor();
     return { format: 2 as const, createdAt: new Date().toISOString(), core, app };
   });

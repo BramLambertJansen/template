@@ -1,35 +1,35 @@
 import { expect, test } from 'vitest';
 import { defineRoute } from '../../src/api/kit.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
-import { eigenaarApiProblemen, type EigenaarOpzet, type Zender } from './controles.ts';
-import { EIGENAAR_ROUTES, openEigenaarProbe, openGeneratorProbe } from './probe-eigenaar.ts';
+import { ownerApiProblems, type OwnerSetup, type Sender } from './controles.ts';
+import { OWNER_ROUTES, openOwnerProbe, openGeneratorProbe } from './probe-eigenaar.ts';
 
 const LANG = 120_000;
 
-async function zoekUitkomst(opzet: EigenaarOpzet, pad: string) {
-  const zoektermen: unknown[] = [];
-  const zend: Zender = (wie, aanroep) => {
-    if (wie === 'A' && aanroep.method === 'GET' && aanroep.pad === pad) zoektermen.push(aanroep.invoer.q);
-    return opzet.zend(wie, aanroep);
+async function searchOutcome(setup: OwnerSetup, path: string) {
+  const searchTerms: unknown[] = [];
+  const send: Sender = (who, call) => {
+    if (who === 'A' && call.method === 'GET' && call.path === path) searchTerms.push(call.input.q);
+    return setup.send(who, call);
   };
-  return { problemen: await eigenaarApiProblemen({ ...opzet, zend }), zoektermen };
+  return { problems: await ownerApiProblems({ ...setup, send }), zoektermen: searchTerms };
 }
 
 test.each([
-  { naam: 'owner probe', open: openEigenaarProbe, pad: '/probes' },
+  { naam: 'owner probe', open: openOwnerProbe, pad: '/probes' },
   { naam: 'generator probe', open: openGeneratorProbe, pad: '/probes-gen' },
 ])(
   'security/AC-16: the $naam searches the list of A separately for % and _',
-  async ({ open, pad }) => {
+  async ({ open, pad: path }) => {
     const probe = await open();
     try {
-      const { problemen, zoektermen } = await zoekUitkomst(probe.opzet(), pad);
+      const { problems, zoektermen: searchTerms } = await searchOutcome(probe.setup(), path);
 
-      expect(problemen).toStrictEqual([]);
-      expect(zoektermen).toContain('%');
-      expect(zoektermen).toContain('_');
+      expect(problems).toStrictEqual([]);
+      expect(searchTerms).toContain('%');
+      expect(searchTerms).toContain('_');
     } finally {
-      await probe.sluit();
+      await probe.close();
     }
   },
   LANG,
@@ -38,20 +38,20 @@ test.each([
 test(
   'security/AC-16: a refused plain search term lets both literal searches go ahead',
   async () => {
-    const [create, lijst, ...overigeRoutes] = EIGENAAR_ROUTES;
-    const { contract } = lijst;
+    const [create, list, ...otherRoutes] = OWNER_ROUTES;
+    const { contract } = list;
     const input = contract.input.extend({ q: contract.input.shape.q.unwrap().max(3).optional() });
-    const korteZoeklijst = defineRoute(defineContract({ ...contract, input }), lijst.handler);
-    const probe = await openEigenaarProbe();
+    const shortSearchList = defineRoute(defineContract({ ...contract, input }), list.handler);
+    const probe = await openOwnerProbe();
     try {
-      const opzet = probe.opzet([create, korteZoeklijst, ...overigeRoutes]);
-      const { problemen, zoektermen } = await zoekUitkomst(opzet, contract.path);
+      const setup = probe.setup([create, shortSearchList, ...otherRoutes]);
+      const { problems, zoektermen: searchTerms } = await searchOutcome(setup, contract.path);
 
-      expect(problemen).toEqual([expect.stringMatching(/^security_probes: .*refuses in q .*sample\.create\b/)]);
-      expect(zoektermen).toContain('%');
-      expect(zoektermen).toContain('_');
+      expect(problems).toEqual([expect.stringMatching(/^security_probes: .*refuses in q .*sample\.create\b/)]);
+      expect(searchTerms).toContain('%');
+      expect(searchTerms).toContain('_');
     } finally {
-      await probe.sluit();
+      await probe.close();
     }
   },
   LANG,
@@ -60,26 +60,26 @@ test(
 test(
   'security/AC-16: a refusal of % is reported and _ and the plain search term are requested',
   async () => {
-    const [create, lijst, ...overigeRoutes] = EIGENAAR_ROUTES;
-    const { contract } = lijst;
+    const [create, list, ...otherRoutes] = OWNER_ROUTES;
+    const { contract } = list;
     const q = contract.input.shape.q.unwrap().refine((term) => term !== '%');
     const input = contract.input.extend({ q: q.optional() });
-    const lijstZonderProcentzoekterm = defineRoute(defineContract({ ...contract, input }), lijst.handler);
-    const probe = await openEigenaarProbe();
+    const listWithoutPercentTerm = defineRoute(defineContract({ ...contract, input }), list.handler);
+    const probe = await openOwnerProbe();
     try {
-      const opzet = probe.opzet([create, lijstZonderProcentzoekterm, ...overigeRoutes]);
-      const gewoneZoekterm = opzet.resources['security_probes']?.sample.create['label'];
-      if (typeof gewoneZoekterm !== 'string') throw new Error('Probe search term is missing');
-      const { problemen, zoektermen } = await zoekUitkomst(opzet, contract.path);
+      const setup = probe.setup([create, listWithoutPercentTerm, ...otherRoutes]);
+      const plainTerm = setup.resources['security_probes']?.sample.create['label'];
+      if (typeof plainTerm !== 'string') throw new Error('Probe search term is missing');
+      const { problems, zoektermen: searchTerms } = await searchOutcome(setup, contract.path);
 
-      expect(problemen).toStrictEqual([
+      expect(problems).toStrictEqual([
         `security_probes: search term '%' is refused by the list contract '${contract.method} ${contract.path}'`,
       ]);
-      expect(zoektermen).not.toContain('%');
-      expect(zoektermen).toContain('_');
-      expect(zoektermen).toContain(gewoneZoekterm);
+      expect(searchTerms).not.toContain('%');
+      expect(searchTerms).toContain('_');
+      expect(searchTerms).toContain(plainTerm);
     } finally {
-      await probe.sluit();
+      await probe.close();
     }
   },
   LANG,
@@ -89,22 +89,22 @@ test.each([
   { omschrijving: 'without % and _', label: 'securitytest-other-row' },
   { omschrijving: 'with whitespace only', label: '   ' },
 ])(
-  'security/AC-16: a second row $omschrijving gives a problem about sample.createTweede',
+  'security/AC-16: a second row $omschrijving gives a problem about sample.createSecond',
   async ({ label }) => {
-    const probe = await openEigenaarProbe();
+    const probe = await openOwnerProbe();
     try {
-      const opzet = probe.opzet();
-      const regel = opzet.resources['security_probes'];
-      if (regel === undefined) throw new Error('Probe resource is missing');
-      const createTweede = { label };
-      const problemen = await eigenaarApiProblemen({
-        ...opzet,
-        resources: { ...opzet.resources, security_probes: { ...regel, sample: { ...regel.sample, createTweede } } },
+      const setup = probe.setup();
+      const entry = setup.resources['security_probes'];
+      if (entry === undefined) throw new Error('Probe resource is missing');
+      const createSecond = { label };
+      const problems = await ownerApiProblems({
+        ...setup,
+        resources: { ...setup.resources, security_probes: { ...entry, sample: { ...entry.sample, createSecond } } },
       });
 
-      expect(problemen).toContainEqual(expect.stringMatching(/^security_probes: .*sample\.createTweede/));
+      expect(problems).toContainEqual(expect.stringMatching(/^security_probes: .*sample\.createSecond/));
     } finally {
-      await probe.sluit();
+      await probe.close();
     }
   },
   LANG,

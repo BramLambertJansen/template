@@ -138,10 +138,10 @@ describe('POST /api/accounts/:id/reset-link: permissions and input (spec account
 
   test('accounts/AC-19: admin without MFA: 403 MFA_REQUIRED and no mail', async () => {
     const target = await t.account('user', 'Target');
-    const zonderMfa = await t.account('admin', 'Without MFA');
+    const withoutMfa = await t.account('admin', 'Without MFA');
     const before = await mailCountNow(target.email, RESET_SUBJECT);
 
-    const response = await requestReset(zonderMfa.browser, target.userId);
+    const response = await requestReset(withoutMfa.browser, target.userId);
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     expect(await countMails(target.email, RESET_SUBJECT)).toBe(before);

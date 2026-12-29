@@ -364,7 +364,8 @@ function otherStatements(text: string, except: readonly string[]): string[] {
 
 const rowsOf = (text: string, name: string) => z.record(z.string(), z.unknown()).parse(constant(text, name));
 
-const route = (actie: string) => ({ scope: 'eigenaar', resource: 'kit_probe_notes', actie });
+// CHANGED (english-conversion-identifiers/AC-36): the printed rows use the fields and values of D6.
+const route = (action: string) => ({ scope: 'owner', resource: 'kit_probe_notes', action });
 const NOTES_ROUTES = {
   'GET /kit-probe-notes': route('list'),
   'POST /kit-probe-notes': route('create'),
@@ -372,10 +373,11 @@ const NOTES_ROUTES = {
   'DELETE /kit-probe-notes/:id': route('delete'),
 };
 const NOTES_RESOURCE = {
-  tabel: 'public.kit_probe_notes',
-  rol: 'user',
-  sample: { create: {}, createTweede: {}, spoof: {}, update: {} },
-  lijst: 'GET /kit-probe-notes',
+  // CHANGED (english-conversion-identifiers/AC-36)
+  table: 'public.kit_probe_notes',
+  role: 'user',
+  sample: { create: {}, createSecond: {}, spoof: {}, update: {} },
+  list: 'GET /kit-probe-notes',
 };
 
 async function securityPlan(constants: SecurityConstants) {

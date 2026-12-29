@@ -128,9 +128,9 @@ function documentNavigations(): { readonly seen: string[]; readonly stop: () => 
   };
 }
 
-async function acceptAndLand(soort: string, expected: string): Promise<void> {
-  const { router, server } = show(`?token=abc${soort}`, { paths: { login: '/aanmelden' } });
-  await titled(soort === '' ? accountTexts.invitation.title : accountTexts.invitation.resetTitle);
+async function acceptAndLand(kind: string, expected: string): Promise<void> {
+  const { router, server } = show(`?token=abc${kind}`, { paths: { login: '/aanmelden' } });
+  await titled(kind === '' ? accountTexts.invitation.title : accountTexts.invitation.resetTitle);
   const history = router.history;
   const before = history.length;
   const navigations = documentNavigations();

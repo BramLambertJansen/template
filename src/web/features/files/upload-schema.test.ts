@@ -15,8 +15,8 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 const NOT_ALLOWED = errorTexts.FILE_TYPE_NOT_ALLOWED;
 const TOO_LARGE = errorTexts.FILE_TOO_LARGE;
 
-const isSchema = (waarde: unknown): waarde is z.ZodType => waarde instanceof z.ZodType;
-const isFunction = (waarde: unknown): waarde is (file: File) => unknown => typeof waarde === 'function';
+const isSchema = (value: unknown): value is z.ZodType => value instanceof z.ZodType;
+const isFunction = (value: unknown): value is (file: File) => unknown => typeof value === 'function';
 
 async function load(): Promise<{
   schema: z.ZodType | undefined;

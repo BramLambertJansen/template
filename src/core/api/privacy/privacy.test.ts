@@ -59,7 +59,7 @@ const exportTest = defineRoute(
 
 function exporter(
   name: string,
-  value: unknown = { naam: name },
+  value: unknown = { name: name },
 ): Exporter<unknown> & { readonly run: Mock<(tx: Tx, userId: string) => Promise<unknown>> } {
   const run = vi.fn<(tx: Tx, userId: string) => Promise<unknown>>(() => Promise.resolve(value));
   return { ...defineExporter({ name, output: z.unknown(), run }), run };
@@ -80,26 +80,26 @@ const get = (app: ReturnType<typeof appWith>, headers: Record<string, string> = 
 
 describe('privacy/AC-6: exporters get the tx of the request and the ID of ctx.actor', () => {
   test('privacy/AC-6: every run gets exactly (tx, ID of ctx.actor), even if the client tries to send another ID', async () => {
-    const eerste = exporter('first');
-    const tweede = exporter('second');
-    const app = appWith([eerste, tweede]);
+    const first = exporter('first');
+    const second = exporter('second');
+    const app = appWith([first, second]);
 
     const response = await get(app, { 'x-user-id': 'someone-else', 'x-actor': 'someone-else' });
 
     expect(response.status).toBe(200);
-    expect(eerste.run).toHaveBeenCalledTimes(1);
-    expect(tweede.run).toHaveBeenCalledTimes(1);
-    expect(eerste.run).toHaveBeenCalledWith(TX, ACTOR);
-    expect(tweede.run).toHaveBeenCalledWith(TX, ACTOR);
+    expect(first.run).toHaveBeenCalledTimes(1);
+    expect(second.run).toHaveBeenCalledTimes(1);
+    expect(first.run).toHaveBeenCalledWith(TX, ACTOR);
+    expect(second.run).toHaveBeenCalledWith(TX, ACTOR);
   });
 
   test('privacy/AC-6: the output of every exporter is under its name in app', async () => {
-    const app = appWith([exporter('bestanden', [{ naam: 'a.pdf' }]), exporter('notes-2', { aantal: 3 })]);
+    const app = appWith([exporter('bestanden', [{ name: 'a.pdf' }]), exporter('notes-2', { aantal: 3 })]);
 
     const response = await get(app);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toStrictEqual({ bestanden: [{ naam: 'a.pdf' }], 'notes-2': { aantal: 3 } });
+    expect(await response.json()).toStrictEqual({ bestanden: [{ name: 'a.pdf' }], 'notes-2': { aantal: 3 } });
   });
 
   test('privacy/AC-6: without exporters app is an empty object', async () => {
@@ -111,16 +111,16 @@ describe('privacy/AC-6: exporters get the tx of the request and the ID of ctx.ac
 
   test('privacy/AC-6: an exporter that throws gives INTERNAL_ERROR with only code and requestId; the error does not leak', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const geheim = 'secret alice@example.com select * from users';
-    const goed = exporter('good');
-    const stuk = exporter('broken');
-    stuk.run.mockRejectedValue(new Error(geheim));
-    const app = appWith([goed, stuk]);
+    const secret = 'secret alice@example.com select * from users';
+    const good = exporter('good');
+    const broken = exporter('broken');
+    broken.run.mockRejectedValue(new Error(secret));
+    const app = appWith([good, broken]);
 
     const response = await get(app);
     const text = await response.text();
 
-    expect(stuk.run).toHaveBeenCalledWith(TX, ACTOR);
+    expect(broken.run).toHaveBeenCalledWith(TX, ACTOR);
     expect(response.status).toBe(500);
     expect(parseErrorBody(JSON.parse(text)).code).toBe('INTERNAL_ERROR');
     expect(text).not.toContain('alice');
@@ -130,9 +130,9 @@ describe('privacy/AC-6: exporters get the tx of the request and the ID of ctx.ac
 
 describe('privacy/AC-7: createApp refuses invalid exporter names at startup', () => {
   const start =
-    (...namen: string[]) =>
+    (...names: string[]) =>
     () =>
-      appWith(namen.map((naam) => exporter(naam)));
+      appWith(names.map((name) => exporter(name)));
 
   test('privacy/AC-7: check on the test itself: valid and distinct names start', () => {
     expect(start('files', 'notes-2', 'a', 'z9-9')).not.toThrow();
@@ -153,8 +153,8 @@ describe('privacy/AC-7: createApp refuses invalid exporter names at startup', ()
     ['dot', 'my.files'],
     ['empty', ''],
     ['path separator', 'a/b'],
-  ])('privacy/AC-7: a name outside [a-z][a-z0-9-]* (%s): createApp throws', (_geval, naam) => {
-    expect(start(naam)).toThrow();
+  ])('privacy/AC-7: a name outside [a-z][a-z0-9-]* (%s): createApp throws', (_case, name) => {
+    expect(start(name)).toThrow();
   });
 
   test('privacy/AC-7: a valid name next to an invalid one is still refused', () => {

@@ -6,7 +6,7 @@ import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
 // Open a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
-async function openVak(page: Page, label: string): Promise<void> {
+async function openSection(page: Page, label: string): Promise<void> {
   const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -85,7 +85,7 @@ for (const width of [375, 1280]) {
     test('AC-6/7/8: badge, empty action and busy recovery without double activation', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalog(page);
-      await openVak(page, 'Notices and status');
+      await openSection(page, 'Notices and status');
       const badges = page.getByRole('region', { name: 'StatusBadge' });
       await expect(badges.getByText('Active', { exact: true })).toBeVisible();
       await expect(badges.getByText('Invited', { exact: true })).toBeVisible();
@@ -93,7 +93,7 @@ for (const width of [375, 1280]) {
       const empty = page.getByRole('region', { name: 'EmptyState and AsyncView' });
       await empty.getByRole('button', { name: 'Send' }).click();
       await expect(empty.getByRole('status')).toHaveText('Active');
-      await openVak(page, 'Actions');
+      await openSection(page, 'Actions');
       const buttons = page.getByRole('region', { name: 'Button: busy' });
       const action = buttons.getByRole('button', { name: 'Send' });
       await action.click();

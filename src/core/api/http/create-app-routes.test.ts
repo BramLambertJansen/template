@@ -29,42 +29,42 @@ function start(...routes: ReturnType<typeof route>[]) {
   return () => createApp({ routes });
 }
 
-const dubbel = (nieuw: string, eerste: string) =>
-  new Error(`createApp: duplicate route ${nieuw} (same method and path as ${eerste})`);
-const botst = (methodPad: string) =>
+const duplicate = (fresh: string, first: string) =>
+  new Error(`createApp: duplicate route ${fresh} (same method and path as ${first})`);
+const clashes = (methodPath: string) =>
   new Error(
-    `createApp: route ${methodPad} clashes with a core path; the first segment may not be health, ready, auth, dev, a parameter or *`,
+    `createApp: route ${methodPath} clashes with a core path; the first segment may not be health, ready, auth, dev, a parameter or *`,
   );
 
 describe('route-valkuilen/AC-1: duplicate routes', () => {
   test('route-valkuilen/AC-1: GET /x/:id and GET /x/:slug are duplicates', () => {
-    expect(start(route('GET', '/x/:id'), route('GET', '/x/:slug'))).toThrow(dubbel('GET /x/:slug', 'GET /x/:id'));
+    expect(start(route('GET', '/x/:id'), route('GET', '/x/:slug'))).toThrow(duplicate('GET /x/:slug', 'GET /x/:id'));
   });
 
   test('route-valkuilen/AC-1: exactly the same contract path twice is a duplicate', () => {
-    expect(start(route('GET', '/x/:id'), route('GET', '/x/:id'))).toThrow(dubbel('GET /x/:id', 'GET /x/:id'));
+    expect(start(route('GET', '/x/:id'), route('GET', '/x/:id'))).toThrow(duplicate('GET /x/:id', 'GET /x/:id'));
   });
 
   test('route-valkuilen/AC-1: the same static path twice is a duplicate', () => {
-    expect(start(route('POST', '/notes'), route('POST', '/notes'))).toThrow(dubbel('POST /notes', 'POST /notes'));
+    expect(start(route('POST', '/notes'), route('POST', '/notes'))).toThrow(duplicate('POST /notes', 'POST /notes'));
   });
 
   test('route-valkuilen/AC-1: a pattern parameter /x/:id{[0-9]+} next to /x/:slug is a duplicate', () => {
     expect(start(route('GET', '/x/:slug'), route('GET', '/x/:id{[0-9]+}'))).toThrow(
-      dubbel('GET /x/:id{[0-9]+}', 'GET /x/:slug'),
+      duplicate('GET /x/:id{[0-9]+}', 'GET /x/:slug'),
     );
   });
 
   test('route-valkuilen/AC-1: GET /x/:id? next to GET /x is a duplicate (with /x/:id? Hono also catches /x)', () => {
-    expect(start(route('GET', '/x/:id?'), route('GET', '/x'))).toThrow(dubbel('GET /x', 'GET /x/:id?'));
+    expect(start(route('GET', '/x/:id?'), route('GET', '/x'))).toThrow(duplicate('GET /x', 'GET /x/:id?'));
   });
 
   test('route-valkuilen/AC-1: GET /x/:id? next to GET /x/:slug is a duplicate', () => {
-    expect(start(route('GET', '/x/:slug'), route('GET', '/x/:id?'))).toThrow(dubbel('GET /x/:id?', 'GET /x/:slug'));
+    expect(start(route('GET', '/x/:slug'), route('GET', '/x/:id?'))).toThrow(duplicate('GET /x/:id?', 'GET /x/:slug'));
   });
 
   test('route-valkuilen/AC-1: the order does not matter: GET /x before GET /x/:id? is also a duplicate', () => {
-    expect(start(route('GET', '/x'), route('GET', '/x/:id?'))).toThrow(dubbel('GET /x/:id?', 'GET /x'));
+    expect(start(route('GET', '/x'), route('GET', '/x/:id?'))).toThrow(duplicate('GET /x/:id?', 'GET /x'));
   });
 });
 
@@ -94,25 +94,25 @@ describe('route-valkuilen/AC-3: reserved first segments', () => {
     ['GET', '/dev'],
     ['DELETE', '/health/deep'],
   ])('route-valkuilen/AC-3: %s %s clashes with a core path, also without ready, devLogin and files', (method, path) => {
-    expect(start(route(method, path))).toThrow(botst(`${method} ${path}`));
+    expect(start(route(method, path))).toThrow(clashes(`${method} ${path}`));
   });
 });
 
 describe('route-valkuilen/AC-4: a parameter or * as the first segment', () => {
   test('route-valkuilen/AC-4: GET /:slug clashes with a core path', () => {
-    expect(start(route('GET', '/:slug'))).toThrow(botst('GET /:slug'));
+    expect(start(route('GET', '/:slug'))).toThrow(clashes('GET /:slug'));
   });
 
   test('route-valkuilen/AC-4: GET /:id{[0-9]+} (pattern parameter) clashes with a core path', () => {
-    expect(start(route('GET', '/:id{[0-9]+}'))).toThrow(botst('GET /:id{[0-9]+}'));
+    expect(start(route('GET', '/:id{[0-9]+}'))).toThrow(clashes('GET /:id{[0-9]+}'));
   });
 
   test('route-valkuilen/AC-4: GET /* clashes with a core path', () => {
-    expect(start(route('GET', '/*'))).toThrow(botst('GET /*'));
+    expect(start(route('GET', '/*'))).toThrow(clashes('GET /*'));
   });
 
   test('route-valkuilen/AC-4: GET /*/x clashes with a core path', () => {
-    expect(start(route('GET', '/*/x'))).toThrow(botst('GET /*/x'));
+    expect(start(route('GET', '/*/x'))).toThrow(clashes('GET /*/x'));
   });
 });
 

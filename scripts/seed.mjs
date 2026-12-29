@@ -4,7 +4,7 @@
 import pg from 'pg';
 import { createAuth } from '../src/core/api/auth/index.ts';
 import { ensureAccount } from '../src/core/api/dev/ensure-account.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from '../src/core/api/dev/seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../src/core/api/dev/seed-accounts.ts';
 import { SEED_ACCOUNTS } from '../src/api/dev/seed-accounts.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { roles } from '../src/shared/roles.ts';
@@ -48,7 +48,7 @@ try {
       email: account.email,
       name: account.name,
       password: SEED_DEMO_WACHTWOORD,
-      ...(roles.isBeheer(role) ? { totpSecret: SEED_ADMIN_TOTP_SLEUTEL } : {}),
+      ...(roles.isBeheer(role) ? { totpSecret: SEED_ADMIN_TOTP_KEY } : {}),
     });
     await migrator.query('select app.assign_role($1, $2)', [userId, role]);
     console.info(`✓ ${account.email} (${role})`);

@@ -9,13 +9,13 @@ import { signIn } from './support/eigen-account.ts';
 import { coreTexts, profileMenu } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
-async function openVak(page: Page, label: string): Promise<void> {
+async function openSection(page: Page, label: string): Promise<void> {
   const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
-const VAKKEN = [
+const SECTIONS = [
   'Basics',
   'Actions',
   'Forms',
@@ -48,17 +48,17 @@ for (const width of [375, 1280]) {
       await signInAsAdmin(page);
       await openDesignSystem(page);
 
-      for (const vak of VAKKEN) {
-        await openVak(page, vak);
+      for (const section of SECTIONS) {
+        await openSection(page, section);
         await scanAxe(page);
       }
       await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      for (const vak of VAKKEN) {
-        await openVak(page, vak);
+      for (const section of SECTIONS) {
+        await openSection(page, section);
         await scanAxe(page);
         const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
-        expect(overflow, `horizontal scrolling in ${vak}`).toBeLessThanOrEqual(0);
+        expect(overflow, `horizontal scrolling in ${section}`).toBeLessThanOrEqual(0);
       }
 
       await expect(page.getByRole('main')).toHaveCount(1);
@@ -186,7 +186,7 @@ test('design-system/AC-10: the page makes no call to /api/ other than /api/me', 
   });
   await openDesignSystem(page);
   // Spec designsystem-toolbox/AC-8: switching tabs and "Toon" make no call either.
-  for (const vak of VAKKEN) await openVak(page, vak);
+  for (const section of SECTIONS) await openSection(page, section);
   const index = page.getByRole('region', { name: 'Component index' });
   await index.getByLabel('Search components').fill('Combobox');
   await index.getByRole('button', { name: 'Show Combobox', exact: true }).click();

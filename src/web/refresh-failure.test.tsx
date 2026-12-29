@@ -66,8 +66,8 @@ async function show(path: string) {
 for (const [status, code] of failures) {
   test(`/account keeps typed input and new recovery codes when a refetch of me fails (${String(status)})`, async () => {
     const fail = await show(accountPaths.account);
-    const naam = await screen.findByRole('textbox', { name: copy.account.name.label });
-    fireEvent.change(naam, { target: { value: 'Half typed' } });
+    const name = await screen.findByRole('textbox', { name: copy.account.name.label });
+    fireEvent.change(name, { target: { value: 'Half typed' } });
     const section = screen.getByRole('button', { name: copy.account.backupCodes.submit }).closest('form');
     if (section === null) throw new Error('no recovery code form');
     fireEvent.change(within(section).getByLabelText(copy.account.backupCodes.current), {
@@ -79,8 +79,8 @@ for (const [status, code] of failures) {
     await fail(status, code, ['me']);
 
     expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
-    expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(naam);
-    expect(screen.getByDisplayValue('Half typed')).toBe(naam);
+    expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(name);
+    expect(screen.getByDisplayValue('Half typed')).toBe(name);
     expect(screen.getByText('code-two')).toBeDefined();
   });
 

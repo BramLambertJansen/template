@@ -60,17 +60,17 @@ const TRAITS = {
 
 // --- The test partner: port, schema and adapter (shape from the spec, "The fixed shape"). ---
 
-interface ProefItem {
+interface TrialItem {
   readonly id: string;
-  readonly naam: string;
+  readonly name: string;
 }
 
-interface ProefpartnerPort {
+interface TrialPartnerPort {
   // null for an unknown item (404 via expect, edge case "Adapter uses expect: [404]").
-  readonly item: (id: string) => Promise<ProefItem | null>;
+  readonly item: (id: string) => Promise<TrialItem | null>;
 }
 
-const itemSchema = z.object({ id: z.string(), naam: z.string() });
+const itemSchema = z.object({ id: z.string(), name: z.string() });
 
 // Deviations for the faulty adapters from AC-6 and AC-11; without a deviation the correct adapter.
 interface Variant {
@@ -84,9 +84,9 @@ interface Variant {
 // The requestId values the adapter received, one per case (AC-5).
 const seen = { requestIds: new Array<string>() };
 
-function proefAdapter(variant: Variant = {}): Adapter<ProefpartnerPort> {
+function trialAdapter(variant: Variant = {}): Adapter<TrialPartnerPort> {
   return (client) => (call) => {
-    const fetchItem = async (id: string): Promise<ProefItem | null> => {
+    const fetchItem = async (id: string): Promise<TrialItem | null> => {
       const reading = variant.reading?.(call.reading) ?? call.reading;
       const result = await client.call(reading, {
         requestId: variant.fixedRequestId === true ? 'fixed-request-id' : call.requestId,
@@ -97,7 +97,7 @@ function proefAdapter(variant: Variant = {}): Adapter<ProefpartnerPort> {
         expect: [404],
       });
       if (!result.ok) return null;
-      return { id: result.data.id, naam: result.data.naam };
+      return { id: result.data.id, name: result.data.name };
     };
     return {
       item: async (id) => {
@@ -107,7 +107,7 @@ function proefAdapter(variant: Variant = {}): Adapter<ProefpartnerPort> {
         try {
           return await fetchItem(id);
         } catch (error) {
-          if (error instanceof AppError) return { id, naam: 'default' };
+          if (error instanceof AppError) return { id, name: 'default' };
           throw error;
         }
       },
@@ -115,10 +115,10 @@ function proefAdapter(variant: Variant = {}): Adapter<ProefpartnerPort> {
   };
 }
 
-const OK: FakeResponse = { status: 200, json: { id: 'i-1', naam: 'Trial' } };
+const OK: FakeResponse = { status: 200, json: { id: 'i-1', name: 'Trial' } };
 
 interface ContractOptions {
-  readonly adapter?: Adapter<ProefpartnerPort>;
+  readonly adapter?: Adapter<TrialPartnerPort>;
   readonly integrations?: Integrations;
   readonly name?: string;
   readonly ok?: FakeResponse;
@@ -130,11 +130,11 @@ const appIntegrations = registerIntegrations([
   { name: 'proefpartner', hosts: ['api.proefpartner.test'], traits: TRAITS },
 ]);
 
-function proefContract(options: ContractOptions = {}): ContractDef<ProefpartnerPort> {
+function trialContract(options: ContractOptions = {}): ContractDef<TrialPartnerPort> {
   return {
     integrations: options.integrations ?? appIntegrations,
     name: options.name ?? 'proefpartner',
-    adapter: options.adapter ?? proefAdapter(),
+    adapter: options.adapter ?? trialAdapter(),
     probe: { route: 'GET /items/i-1', ok: options.ok ?? OK, run: (port) => port.item('i-1') },
     live:
       options.live ??
@@ -145,7 +145,7 @@ function proefContract(options: ContractOptions = {}): ContractDef<ProefpartnerP
 }
 
 // Own cases of the test partner (AC-5, AC-7, AC-9).
-const unknownItem: ContractCase<ProefpartnerPort> = {
+const unknownItem: ContractCase<TrialPartnerPort> = {
   name: 'unknown item gives null',
   fake: { 'GET /items/i-9': { status: 404 } },
   run: async (port, partner) => {
@@ -156,11 +156,11 @@ const unknownItem: ContractCase<ProefpartnerPort> = {
   live: true,
 };
 
-const namedItem: ContractCase<ProefpartnerPort> = {
+const namedItem: ContractCase<TrialPartnerPort> = {
   name: 'item with name, unknown field stripped',
-  fake: { 'GET /items/i-2': { status: 200, json: { id: 'i-2', naam: 'Two', onbekend: 'x' } } },
+  fake: { 'GET /items/i-2': { status: 200, json: { id: 'i-2', name: 'Two', onbekend: 'x' } } },
   run: async (port) => {
-    expect(await port.item('i-2')).toStrictEqual({ id: 'i-2', naam: 'Two' });
+    expect(await port.item('i-2')).toStrictEqual({ id: 'i-2', name: 'Two' });
   },
 };
 
@@ -196,17 +196,17 @@ beforeEach(() => {
 });
 
 // Test plan: one describeContract call for the correct test partner proves that the suite registers itself.
-describeContract(proefContract(), OWN);
+describeContract(trialContract(), OWN);
 
 describe('koppelingsvorm/AC-5: the correct test partner succeeds in fake mode', () => {
   test('koppelingsvorm/AC-5: the case names are the nine generic ones plus the own ones', () => {
-    const names = contractCases(proefContract(), OWN, 'fake').map((entry) => entry.name);
+    const names = contractCases(trialContract(), OWN, 'fake').map((entry) => entry.name);
 
     expect([...names].sort()).toStrictEqual([...GENERIC, ...OWN.map((own) => own.name)].sort());
   });
 
   test('koppelingsvorm/AC-5: all generic and own cases succeed, each with its own fake partner', async () => {
-    const list = contractCases(proefContract(), OWN, 'fake');
+    const list = contractCases(trialContract(), OWN, 'fake');
 
     for (const entry of list) {
       const { error, partners } = await runCase(list, entry.name);
@@ -216,7 +216,7 @@ describe('koppelingsvorm/AC-5: the correct test partner succeeds in fake mode', 
   });
 
   test('koppelingsvorm/AC-5: "succeeded" counts 1 call, "switched off" 0', async () => {
-    const list = contractCases(proefContract(), OWN, 'fake');
+    const list = contractCases(trialContract(), OWN, 'fake');
 
     const ok = await runCase(list, 'succeeded');
     const off = await runCase(list, 'switched off');
@@ -229,7 +229,7 @@ describe('koppelingsvorm/AC-5: the correct test partner succeeds in fake mode', 
 
   test('koppelingsvorm/AC-5: two cases never have the same requestId (contract-<n>-<random>)', async () => {
     for (let round = 0; round < 2; round += 1) {
-      const list = contractCases(proefContract(), OWN, 'fake');
+      const list = contractCases(trialContract(), OWN, 'fake');
       for (const entry of list) await entry.run();
     }
 
@@ -241,7 +241,7 @@ describe('koppelingsvorm/AC-5: the correct test partner succeeds in fake mode', 
 
 describe('koppelingsvorm/AC-6: a faulty adapter makes the named case fail with ContractError', () => {
   test('koppelingsvorm/AC-6 (a): schema with .strict() fails on "extra field"; "succeeded" succeeds', async () => {
-    const list = contractCases(proefContract({ adapter: proefAdapter({ strict: true }) }), [], 'fake');
+    const list = contractCases(trialContract({ adapter: trialAdapter({ strict: true }) }), [], 'fake');
 
     expect((await runCase(list, 'extra field')).error).toBeInstanceOf(ContractError);
     expect((await runCase(list, 'succeeded')).error).toBeNull();
@@ -250,7 +250,7 @@ describe('koppelingsvorm/AC-6: a faulty adapter makes the named case fail with C
   test.each(GENERIC.filter((name) => name !== 'succeeded' && name !== 'extra field'))(
     'koppelingsvorm/AC-6 (b): adapter that catches every AppError fails on "%s"; no partner body in the message',
     async (name) => {
-      const list = contractCases(proefContract({ adapter: proefAdapter({ swallow: true }) }), [], 'fake');
+      const list = contractCases(trialContract({ adapter: trialAdapter({ swallow: true }) }), [], 'fake');
 
       const { error } = await runCase(list, name);
 
@@ -262,19 +262,19 @@ describe('koppelingsvorm/AC-6: a faulty adapter makes the named case fail with C
   );
 
   test('koppelingsvorm/AC-6 (b): with the catching adapter "succeeded" succeeds', async () => {
-    const list = contractCases(proefContract({ adapter: proefAdapter({ swallow: true }) }), [], 'fake');
+    const list = contractCases(trialContract({ adapter: trialAdapter({ swallow: true }) }), [], 'fake');
 
     expect((await runCase(list, 'succeeded')).error).toBeNull();
   });
 
   test('koppelingsvorm/AC-6 (c): a fixed requestId fails on "succeeded"', async () => {
-    const list = contractCases(proefContract({ adapter: proefAdapter({ fixedRequestId: true }) }), [], 'fake');
+    const list = contractCases(trialContract({ adapter: trialAdapter({ fixedRequestId: true }) }), [], 'fake');
 
     expect((await runCase(list, 'succeeded')).error).toBeInstanceOf(ContractError);
   });
 
   test('koppelingsvorm/AC-6 (d): two calls of the client fail on "succeeded"', async () => {
-    const list = contractCases(proefContract({ adapter: proefAdapter({ twice: true }) }), [], 'fake');
+    const list = contractCases(trialContract({ adapter: trialAdapter({ twice: true }) }), [], 'fake');
 
     const { error, partners } = await runCase(list, 'succeeded');
 
@@ -286,20 +286,20 @@ describe('koppelingsvorm/AC-6: a faulty adapter makes the named case fail with C
 describe('koppelingsvorm/AC-7: own cases', () => {
   test('koppelingsvorm/AC-7: a failed expect in an own case makes run reject with that error', async () => {
     const thrown: unknown[] = [];
-    const wrong: ContractCase<ProefpartnerPort> = {
+    const wrong: ContractCase<TrialPartnerPort> = {
       name: 'wrong expectation',
       fake: { 'GET /items/i-1': OK },
       run: async (port) => {
         const item = await port.item('i-1');
         try {
-          expect(item).toStrictEqual({ id: 'i-1', naam: 'Other' });
+          expect(item).toStrictEqual({ id: 'i-1', name: 'Other' });
         } catch (error) {
           thrown.push(error);
           throw error;
         }
       },
     };
-    const list = contractCases(proefContract(), [wrong], 'fake');
+    const list = contractCases(trialContract(), [wrong], 'fake');
 
     const { error } = await runCase(list, 'wrong expectation');
 
@@ -309,16 +309,16 @@ describe('koppelingsvorm/AC-7: own cases', () => {
 
   test('koppelingsvorm/AC-7: an own case gets the fake partner and sees the requests of the adapter', async () => {
     const given: (FakePartner | null)[] = [];
-    const watch: ContractCase<ProefpartnerPort> = {
+    const watch: ContractCase<TrialPartnerPort> = {
       name: 'sees the requests',
-      fake: { 'GET /items/i-3': { status: 200, json: { id: 'i-3', naam: 'Three' } } },
+      fake: { 'GET /items/i-3': { status: 200, json: { id: 'i-3', name: 'Three' } } },
       run: async (port, partner) => {
         given.push(partner);
-        expect(await port.item('i-3')).toStrictEqual({ id: 'i-3', naam: 'Three' });
+        expect(await port.item('i-3')).toStrictEqual({ id: 'i-3', name: 'Three' });
         expect(partner?.requests.map((r) => `${r.method} ${r.path}`)).toStrictEqual(['GET /items/i-3']);
       },
     };
-    const list = contractCases(proefContract(), [watch], 'fake');
+    const list = contractCases(trialContract(), [watch], 'fake');
 
     const { error, partners } = await runCase(list, 'sees the requests');
 
@@ -362,7 +362,7 @@ describe('koppelingsvorm/AC-9: live mode', () => {
   async function startSecond(): Promise<FakePartner> {
     const second = await startFakePartner({
       'GET /items/i-1': OK,
-      'GET /items/i-2': { status: 200, json: { id: 'i-2', naam: 'Two' } },
+      'GET /items/i-2': { status: 200, json: { id: 'i-2', name: 'Two' } },
       'GET /items/i-9': { status: 404 },
     });
     spy.started.length = 0;
@@ -376,7 +376,7 @@ describe('koppelingsvorm/AC-9: live mode', () => {
   test('koppelingsvorm/AC-9: only cases with live: true run, against the second partner, with partner null', async () => {
     const second = await startSecond();
     const given: (FakePartner | null)[] = [];
-    const liveCase: ContractCase<ProefpartnerPort> = {
+    const liveCase: ContractCase<TrialPartnerPort> = {
       ...unknownItem,
       run: async (port, partner) => {
         given.push(partner);
@@ -384,7 +384,7 @@ describe('koppelingsvorm/AC-9: live mode', () => {
       },
     };
     try {
-      const contract = proefContract({ integrations: liveIntegrations, live: () => liveConfig(second, 'test') });
+      const contract = trialContract({ integrations: liveIntegrations, live: () => liveConfig(second, 'test') });
       const list = contractCases(contract, [liveCase, namedItem], 'live');
 
       expect(list.map((entry) => entry.name)).toStrictEqual([`live: ${liveCase.name}`]);
@@ -403,7 +403,7 @@ describe('koppelingsvorm/AC-9: live mode', () => {
     async (appEnv) => {
       const second = await startSecond();
       try {
-        const contract = proefContract({ integrations: liveIntegrations, live: () => liveConfig(second, appEnv) });
+        const contract = trialContract({ integrations: liveIntegrations, live: () => liveConfig(second, appEnv) });
 
         expect(() => contractCases(contract, OWN, 'live')).toThrow(ContractError);
         expect(second.requests).toHaveLength(0);
@@ -416,7 +416,7 @@ describe('koppelingsvorm/AC-9: live mode', () => {
   test('koppelingsvorm/AC-9: without a case with live: true live mode gives ContractError before any call', async () => {
     const second = await startSecond();
     try {
-      const contract = proefContract({ integrations: liveIntegrations, live: () => liveConfig(second, 'test') });
+      const contract = trialContract({ integrations: liveIntegrations, live: () => liveConfig(second, 'test') });
 
       expect(() => contractCases(contract, [namedItem], 'live')).toThrow(ContractError);
       expect(second.requests).toHaveLength(0);
@@ -429,7 +429,7 @@ describe('koppelingsvorm/AC-9: live mode', () => {
     const second = await startSecond();
     const live = vi.fn((): IntegrationClientConfig => liveConfig(second, 'test'));
     try {
-      const list = contractCases(proefContract({ live }), OWN, 'fake');
+      const list = contractCases(trialContract({ live }), OWN, 'fake');
       for (const entry of list) await entry.run();
 
       expect(live).toHaveBeenCalledTimes(0);
@@ -441,17 +441,17 @@ describe('koppelingsvorm/AC-9: live mode', () => {
 });
 
 describe('koppelingsvorm/AC-10: build errors give ContractError before any call', () => {
-  const duplicate: ContractCase<ProefpartnerPort> = { ...namedItem };
-  const genericName: ContractCase<ProefpartnerPort> = { ...namedItem, name: 'succeeded' };
+  const duplicate: ContractCase<TrialPartnerPort> = { ...namedItem };
+  const genericName: ContractCase<TrialPartnerPort> = { ...namedItem, name: 'succeeded' };
 
   test.each([
-    ['a name that is not in integrations', proefContract({ name: 'unknown-partner' }), OWN],
-    ['probe.ok with status 404', proefContract({ ok: { status: 404, json: { id: 'i-1', naam: 'Trial' } } }), OWN],
-    ['probe.ok.json is a text', proefContract({ ok: { status: 200, json: 'text' } }), OWN],
-    ['probe.ok.json is an empty list', proefContract({ ok: { status: 200, json: [] } }), OWN],
-    ['probe.ok.json is a list with a text', proefContract({ ok: { status: 200, json: ['text'] } }), OWN],
-    ['an own case with the name of a generic case', proefContract(), [genericName]],
-    ['a duplicate case name', proefContract(), [namedItem, duplicate]],
+    ['a name that is not in integrations', trialContract({ name: 'unknown-partner' }), OWN],
+    ['probe.ok with status 404', trialContract({ ok: { status: 404, json: { id: 'i-1', name: 'Trial' } } }), OWN],
+    ['probe.ok.json is a text', trialContract({ ok: { status: 200, json: 'text' } }), OWN],
+    ['probe.ok.json is an empty list', trialContract({ ok: { status: 200, json: [] } }), OWN],
+    ['probe.ok.json is a list with a text', trialContract({ ok: { status: 200, json: ['text'] } }), OWN],
+    ['an own case with the name of a generic case', trialContract(), [genericName]],
+    ['a duplicate case name', trialContract(), [namedItem, duplicate]],
   ] as const)('koppelingsvorm/AC-10: %s', (_label, contract, cases) => {
     expect(() => contractCases(contract, cases, 'fake')).toThrow(ContractError);
     expect(spy.started).toHaveLength(0);
@@ -460,7 +460,7 @@ describe('koppelingsvorm/AC-10: build errors give ContractError before any call'
 
 describe('koppelingsvorm/AC-11: the test reading', () => {
   // An own case that calls port.item('i-1') and returns the outcome to the test.
-  function probeCase(outcome: unknown[]): ContractCase<ProefpartnerPort> {
+  function probeCase(outcome: unknown[]): ContractCase<TrialPartnerPort> {
     return {
       name: 'reading',
       fake: { 'GET /items/i-1': OK },
@@ -472,7 +472,7 @@ describe('koppelingsvorm/AC-11: the test reading', () => {
 
   test('koppelingsvorm/AC-11: IntegrationClient.call accepts the test reading from testing.ts', async () => {
     const outcome: unknown[] = [];
-    const list = contractCases(proefContract(), [probeCase(outcome)], 'fake');
+    const list = contractCases(trialContract(), [probeCase(outcome)], 'fake');
 
     const { error, partners } = await runCase(list, 'reading');
 
@@ -492,7 +492,7 @@ describe('koppelingsvorm/AC-11: the test reading', () => {
     async (_label, forge) => {
       const outcome: unknown[] = [];
       const list = contractCases(
-        proefContract({ adapter: proefAdapter({ reading: forge }) }),
+        trialContract({ adapter: trialAdapter({ reading: forge }) }),
         [probeCase(outcome)],
         'fake',
       );

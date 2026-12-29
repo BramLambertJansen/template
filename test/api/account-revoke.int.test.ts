@@ -117,9 +117,9 @@ describe('DELETE /api/accounts/:id/invitation: permissions and input (spec accou
   test('accounts/AC-19: admin without MFA: 403 MFA_REQUIRED; the invitation stays', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);
-    const zonderMfa = await t.account('admin', 'Without MFA');
+    const withoutMfa = await t.account('admin', 'Without MFA');
 
-    const response = await t.call(zonderMfa.browser, REVOKE(target.id), {});
+    const response = await t.call(withoutMfa.browser, REVOKE(target.id), {});
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     expect((await listed(admin.browser, target.email))?.status).toBe('invited');

@@ -26,16 +26,16 @@ export const appUiTextsEn = {
     loadingMore: 'Loading more files…',
     uploaded: 'File uploaded.',
     // The upload failed after the dialog was closed.
-    uploadFailed: (naam: string, fout: string) => `Could not upload "${naam}". ${fout}`,
+    uploadFailed: (name: string, error: string) => `Could not upload "${name}". ${error}`,
     deleted: 'File deleted.',
     deleteDialog: {
       title: 'Delete file?',
-      description: (naam: string) => `"${naam}" will be permanently deleted. This cannot be undone.`,
+      description: (name: string) => `"${name}" will be permanently deleted. This cannot be undone.`,
     },
     uploadDialog: {
       title: 'Upload file',
       field: 'File',
-      help: (typen: string, grootte: string) => `Allowed: ${typen}. At most ${grootte}.`,
+      help: (types: string, size: string) => `Allowed: ${types}. At most ${size}.`,
       // The form without a chosen file.
       required: 'Choose a file.',
       submit: 'Upload',

@@ -2,39 +2,39 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { routes } from '../../src/api/app.ts';
 import {
-  ac4Gevallen,
-  ac5Gevallen,
-  appUseVerschil,
-  beheerrollenMet,
-  beheerVerschil,
+  ac4Cases,
+  ac5Cases,
+  appUseDifference,
+  adminRolesWith,
+  adminDifference,
   createSecurityFixtures,
-  foutvormProblemen,
-  heeftBody,
-  metVeld,
-  mfaDoorgangProbleem,
-  onjuisteVelden,
+  errorShapeProblems,
+  hasBody,
+  withField,
+  mfaPassageProblem,
+  wrongFields,
   openProbe,
-  oracleSleutelsVerschil,
+  oracleKeysDifference,
   routeLabel,
-  teGroteBody,
-  verplichteVelden,
-  verwachteUitkomst,
-  zonderVeld,
-  type ActorSoort,
-  type Antwoord,
+  tooLargeBody,
+  requiredFields,
+  expectedOutcome,
+  withoutField,
+  type ActorKind,
+  type Answer,
   type AppRoute,
   type Probe,
-  type Verzoek,
+  type SentRequest,
 } from './fixtures.ts';
-import { sampleVoor } from './resources.ts';
+import { sampleForRoute } from './resources.ts';
 
 // Generic security suite, part 1 (spec security-suite, AC-1 to AC-7): every route from the registry (`routes` in
 // src/api/app.ts) gets session, permission, MFA, input and error-shape tests, without anything to write per route.
 // Real stack: Better Auth sessions, Postgres with RLS, Mailpit; nothing mocked. Runs via `pnpm test:db`.
 // Only refusals are called: every request ends before the handler (401, 403, 400 or 413). One exception
-// (spec suite-volgt-contract, design 5): AC-5 calls with '<rol>Mfa' the handler of every GET of an admin role; good is
-// only 200 or 404 NOT_FOUND (mfaDoorgangProbleem). Samples come via sampleVoor, so an entry in routeSamples also holds
-// here. The actor kinds come from the role registry (design 7): AC-4 and AC-5 iterate over ac4Gevallen and ac5Gevallen.
+// (spec suite-volgt-contract, design 5): AC-5 calls with '<role>Mfa' the handler of every GET of an admin role; good is
+// only 200 or 404 NOT_FOUND (mfaPassageProblem). Samples come via sampleForRoute, so an entry in routeSamples also holds
+// here. The actor kinds come from the role registry (design 7): AC-4 and AC-5 iterate over ac4Cases and ac5Cases.
 const LANG = 120_000;
 const t = createSecurityFixtures();
 afterAll(async () => {
@@ -42,7 +42,7 @@ afterAll(async () => {
 });
 
 type Ac = 'AC-2' | 'AC-3' | 'AC-4' | 'AC-5' | 'AC-6';
-const bezocht: Record<Ac, Set<string>> = {
+const visited: Record<Ac, Set<string>> = {
   'AC-2': new Set(),
   'AC-3': new Set(),
   'AC-4': new Set(),
@@ -50,100 +50,99 @@ const bezocht: Record<Ac, Set<string>> = {
   'AC-6': new Set(),
 };
 // Every error response from AC-2 to AC-6, for the final check of AC-7.
-const grootboek: { readonly ac: Ac; readonly label: string; readonly antwoord: Antwoord }[] = [];
+const ledger: { readonly ac: Ac; readonly label: string; readonly answer: Answer }[] = [];
 
 const perRoute = routes.map((route) => [routeLabel(route), route] as const);
-const codeVan = (antwoord: Antwoord): string | undefined => {
-  const gelezen = z.object({ code: z.string() }).safeParse(antwoord.json);
-  return gelezen.success ? gelezen.data.code : undefined;
+const codeOf = (answer: Answer): string | undefined => {
+  const parsed = z.object({ code: z.string() }).safeParse(answer.json);
+  return parsed.success ? parsed.data.code : undefined;
 };
 
 // The refusal the oracle prescribes; an allowed combination is never called in this suite.
-function weigering(soort: ActorSoort, route: AppRoute): { status: number; code: string } {
-  const uitkomst = verwachteUitkomst(soort, route.contract.permission);
-  if (uitkomst.toegestaan)
-    throw new Error(`${soort} may ${routeLabel(route)} according to the oracle: that is no refusal`);
-  return { status: uitkomst.status, code: uitkomst.code };
+function refusal(kind: ActorKind, route: AppRoute): { status: number; code: string } {
+  const outcome = expectedOutcome(kind, route.contract.permission);
+  if (outcome.permitted)
+    throw new Error(`${kind} may ${routeLabel(route)} according to the oracle: that is no refusal`);
+  return { status: outcome.status, code: outcome.code };
 }
 
 // One refusal: status and code match and the error shape is { code, requestId } (AC-7), and the route counts for AC-1.
-function verwachtFout(
-  { ac, label, antwoord }: { ac: Ac; label: string; antwoord: Antwoord },
-  verwacht: { status: number; code: string },
+function expectError(
+  { ac, label, answer }: { ac: Ac; label: string; answer: Answer },
+  expected: { status: number; code: string },
 ) {
-  bezocht[ac].add(label);
-  grootboek.push({ ac, label, antwoord });
-  expect(
-    { status: antwoord.status, code: codeVan(antwoord) },
-    `${ac} ${label}: ${antwoord.tekst.slice(0, 200)}`,
-  ).toStrictEqual(verwacht);
-  expect(foutvormProblemen(antwoord), `${ac} ${label}: error shape`).toStrictEqual([]);
+  visited[ac].add(label);
+  ledger.push({ ac, label, answer });
+  expect({ status: answer.status, code: codeOf(answer) }, `${ac} ${label}: ${answer.text.slice(0, 200)}`).toStrictEqual(
+    expected,
+  );
+  expect(errorShapeProblems(answer), `${ac} ${label}: error shape`).toStrictEqual([]);
 }
 
 describe('security/AC-2: no session', { timeout: LANG }, () => {
   test.each(perRoute)(
     'security/AC-2: %s without a cookie gives 401 UNAUTHENTICATED { code, requestId }',
     async (label, route) => {
-      const antwoord = await t.stuurAls('geenSessie', route, { sample: sampleVoor(route) });
+      const answer = await t.sendAs('geenSessie', route, { sample: sampleForRoute(route) });
 
-      verwachtFout({ ac: 'AC-2', label, antwoord }, { status: 401, code: 'UNAUTHENTICATED' });
+      expectError({ ac: 'AC-2', label, answer }, { status: 401, code: 'UNAUTHENTICATED' });
     },
   );
 });
 
 describe('security/AC-3: expired session', { timeout: LANG }, () => {
-  const gevallen = routes.flatMap((route) =>
+  const testCases = routes.flatMap((route) =>
     (['absoluut', 'idle'] as const).map((variant) => [variant, routeLabel(route), route] as const),
   );
-  const zichtbaar = (staat: Awaited<ReturnType<typeof t.bijwerkingen>>) => ({
-    gebruikers: staat.gebruikers,
-    voorbeelden: staat.voorbeelden,
+  const visible = (state: Awaited<ReturnType<typeof t.sideEffects>>) => ({
+    gebruikers: state.users,
+    voorbeelden: state.examples,
   });
 
-  test.each(gevallen)(
+  test.each(testCases)(
     'security/AC-3: %s expired session on %s gives 401 UNAUTHENTICATED and changes nothing',
     async (variant, label, route) => {
-      const bron = await t.verlopenBron();
-      const browser = await t.verlopenBrowser(variant);
-      const voor = await t.bijwerkingen();
+      const source = await t.expiredSource();
+      const browser = await t.expiredBrowser(variant);
+      const before = await t.sideEffects();
 
-      const antwoord = await t.stuurMetBrowser(browser, route, { sample: sampleVoor(route) });
+      const answer = await t.sendWithBrowser(browser, route, { sample: sampleForRoute(route) });
 
-      verwachtFout({ ac: 'AC-3', label, antwoord }, { status: 401, code: 'UNAUTHENTICATED' });
-      expect(zichtbaar(await t.bijwerkingen(voor.ids))).toStrictEqual(zichtbaar(voor));
+      expectError({ ac: 'AC-3', label, answer }, { status: 401, code: 'UNAUTHENTICATED' });
+      expect(visible(await t.sideEffects(before.ids))).toStrictEqual(visible(before));
       // The valid first session of the same account is not revoked by the expired request.
-      expect((await t.call(bron.browser, 'GET /api/me')).status).toBe(200);
+      expect((await t.call(source.browser, 'GET /api/me')).status).toBe(200);
     },
   );
 });
 
 describe('security/AC-4: rights per permission and role', { timeout: LANG }, () => {
   test('security/AC-4: the permission oracle has exactly the keys of permissions.names', () => {
-    expect(oracleSleutelsVerschil()).toStrictEqual({ alleenInOracle: [], alleenInTabel: [] });
+    expect(oracleKeysDifference()).toStrictEqual({ onlyInOracle: [], onlyInTable: [] });
   });
 
-  test("security/AC-4: every role from the registry is in PERMISSIE_ORACLE['app.use'] (core gives app.use to every role)", () => {
-    const ontbreekt = appUseVerschil();
+  test("security/AC-4: every role from the registry is in PERMISSION_ORACLE['app.use'] (core gives app.use to every role)", () => {
+    const missing = appUseDifference();
 
     expect(
-      ontbreekt,
-      ontbreekt
+      missing,
+      missing
         .map(
-          (rol) =>
-            `add '${rol}' to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)`,
+          (role) =>
+            `add '${role}' to APP_ROLE_GRANTS['app.use'] and to every permission the role gets (test/security/app/oracle.ts)`,
         )
         .join('; '),
     ).toStrictEqual([]);
   });
 
-  test('security/AC-4: MFA_ROLLEN names exactly the admin roles of the registry', () => {
-    const verschil = beheerVerschil();
+  test('security/AC-4: MFA_ROLES names exactly the admin roles of the registry', () => {
+    const difference = adminDifference();
 
     expect(
-      verschil,
-      verschil
+      difference,
+      difference
         .map(
-          (rol) => `put '${rol}' in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)`,
+          (role) => `put '${role}' in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)`,
         )
         .join('; '),
     ).toStrictEqual([]);
@@ -151,75 +150,75 @@ describe('security/AC-4: rights per permission and role', { timeout: LANG }, () 
 
   // Only the combinations the oracle refuses with FORBIDDEN; an allowed call would run the handler (acceptance test of
   // the resource), an MFA_REQUIRED pair belongs to AC-5.
-  const geweigerd = ac4Gevallen(routes).map(({ soort, route }) => [soort, routeLabel(route), route] as const);
+  const refused = ac4Cases(routes).map(({ kind, route }) => [kind, routeLabel(route), route] as const);
 
-  test.each(geweigerd)(
+  test.each(refused)(
     'security/AC-4: %s on %s gives 403 FORBIDDEN and the handler did not run',
-    async (soort, label, route) => {
-      const voor = await t.bijwerkingen();
+    async (kind, label, route) => {
+      const before = await t.sideEffects();
 
-      const antwoord = await t.stuurAls(soort, route, { sample: sampleVoor(route) });
+      const answer = await t.sendAs(kind, route, { sample: sampleForRoute(route) });
 
-      verwachtFout({ ac: 'AC-4', label, antwoord }, weigering(soort, route));
-      expect(await t.bijwerkingen(voor.ids)).toStrictEqual(voor);
+      expectError({ ac: 'AC-4', label, answer }, refusal(kind, route));
+      expect(await t.sideEffects(before.ids)).toStrictEqual(before);
     },
   );
 });
 
 describe('security/AC-5: MFA for admin roles', { timeout: LANG }, () => {
-  const gevallen = ac5Gevallen(routes).map(({ soort, route }) => [soort, routeLabel(route), route] as const);
-  const isDoorgang = (soort: string, route: AppRoute): boolean =>
-    verwachteUitkomst(soort, route.contract.permission).toegestaan;
-  const zonderMfa = gevallen.filter(([soort, , route]) => !isDoorgang(soort, route));
+  const testCases = ac5Cases(routes).map(({ kind, route }) => [kind, routeLabel(route), route] as const);
+  const isPassage = (kind: string, route: AppRoute): boolean =>
+    expectedOutcome(kind, route.contract.permission).permitted;
+  const withoutMfa = testCases.filter(([kind, , route]) => !isPassage(kind, route));
 
-  test.each(zonderMfa)(
+  test.each(withoutMfa)(
     'security/AC-5: %s on %s gives 403 MFA_REQUIRED and the handler did not run',
-    async (soort, label, route) => {
-      const voor = await t.bijwerkingen();
+    async (kind, label, route) => {
+      const before = await t.sideEffects();
 
-      const antwoord = await t.stuurAls(soort, route, { sample: sampleVoor(route) });
+      const answer = await t.sendAs(kind, route, { sample: sampleForRoute(route) });
 
-      verwachtFout({ ac: 'AC-5', label, antwoord }, weigering(soort, route));
-      expect(weigering(soort, route).code).toBe('MFA_REQUIRED');
-      expect(await t.bijwerkingen(voor.ids)).toStrictEqual(voor);
+      expectError({ ac: 'AC-5', label, answer }, refusal(kind, route));
+      expect(refusal(kind, route).code).toBe('MFA_REQUIRED');
+      expect(await t.sideEffects(before.ids)).toStrictEqual(before);
     },
   );
 
-  // With MFA only on routes without side effects (GET, that is how ac5Gevallen supplies them); the positive flow of write
+  // With MFA only on routes without side effects (GET, that is how ac5Cases supplies them); the positive flow of write
   // routes is the acceptance test of the resource.
-  const doorgang = gevallen.filter(([soort, , route]) => isDoorgang(soort, route));
+  const passage = testCases.filter(([kind, , route]) => isPassage(kind, route));
 
-  test.each(doorgang)(
+  test.each(passage)(
     'security/AC-5: %s on %s gets past the MFA check (200 or 404 NOT_FOUND)',
-    async (soort, _, route) => {
+    async (kind, _, route) => {
       expect(route.contract.method).toBe('GET');
 
-      const antwoord = await t.stuurAls(soort, route, { sample: sampleVoor(route) });
+      const answer = await t.sendAs(kind, route, { sample: sampleForRoute(route) });
 
-      expect(mfaDoorgangProbleem(antwoord)).toBeUndefined();
+      expect(mfaPassageProblem(answer)).toBeUndefined();
     },
   );
 });
 
 // The invalid variants of a route: unknown field, missing mandatory field, wrong type per field, broken JSON, array body.
-function ongeldigeGevallen(route: AppRoute): { readonly omschrijving: string; readonly verzoek: Verzoek }[] {
-  const sample = sampleVoor(route);
-  const gevallen = [
-    { omschrijving: 'unknown field', verzoek: { sample: metVeld(sample, 'securitytest_unknown', 1) } },
-    ...verplichteVelden(route).map((veld) => ({
-      omschrijving: `missing field '${veld}'`,
-      verzoek: { sample: zonderVeld(sample, veld) },
+function invalidCases(route: AppRoute): { readonly description: string; readonly request: SentRequest }[] {
+  const sample = sampleForRoute(route);
+  const testCases = [
+    { description: 'unknown field', request: { sample: withField(sample, 'securitytest_unknown', 1) } },
+    ...requiredFields(route).map((field) => ({
+      description: `missing field '${field}'`,
+      request: { sample: withoutField(sample, field) },
     })),
-    ...onjuisteVelden(route).map(({ veld, waarde }) => ({
-      omschrijving: `wrong type for '${veld}'`,
-      verzoek: { sample: metVeld(sample, veld, waarde) },
+    ...wrongFields(route).map(({ field, value }) => ({
+      description: `wrong type for '${field}'`,
+      request: { sample: withField(sample, field, value) },
     })),
   ];
-  if (!heeftBody(route.contract.method)) return gevallen;
+  if (!hasBody(route.contract.method)) return testCases;
   return [
-    ...gevallen,
-    { omschrijving: 'broken JSON', verzoek: { sample, ruw: '{"broken":' } },
-    { omschrijving: 'arraybody', verzoek: { sample, ruw: '[]' } },
+    ...testCases,
+    { description: 'broken JSON', request: { sample, raw: '{"broken":' } },
+    { description: 'arraybody', request: { sample, raw: '[]' } },
   ];
 }
 
@@ -228,39 +227,39 @@ describe('security/AC-6: invalid input', { timeout: LANG }, () => {
   test.each(perRoute)(
     'security/AC-6: invalid input on %s gives 400 VALIDATION and the handler did not run',
     async (label, route) => {
-      const voor = await t.bijwerkingen();
-      const afwijkingen: string[] = [];
+      const before = await t.sideEffects();
+      const differences: string[] = [];
 
-      for (const { omschrijving, verzoek } of ongeldigeGevallen(route)) {
-        const antwoord = await t.stuurAls('user', route, verzoek);
-        grootboek.push({ ac: 'AC-6', label, antwoord });
-        if (antwoord.status !== 400 || codeVan(antwoord) !== 'VALIDATION') {
-          afwijkingen.push(
-            `${omschrijving}: expected 400 VALIDATION, got ${String(antwoord.status)} ${antwoord.tekst.slice(0, 120)}`,
+      for (const { description, request } of invalidCases(route)) {
+        const answer = await t.sendAs('user', route, request);
+        ledger.push({ ac: 'AC-6', label, answer });
+        if (answer.status !== 400 || codeOf(answer) !== 'VALIDATION') {
+          differences.push(
+            `${description}: expected 400 VALIDATION, got ${String(answer.status)} ${answer.text.slice(0, 120)}`,
           );
         }
-        afwijkingen.push(...foutvormProblemen(antwoord).map((probleem) => `${omschrijving}: ${probleem}`));
+        differences.push(...errorShapeProblems(answer).map((problem) => `${description}: ${problem}`));
       }
 
-      bezocht['AC-6'].add(label);
-      expect(afwijkingen).toStrictEqual([]);
-      expect(await t.bijwerkingen(voor.ids)).toStrictEqual(voor);
+      visited['AC-6'].add(label);
+      expect(differences).toStrictEqual([]);
+      expect(await t.sideEffects(before.ids)).toStrictEqual(before);
     },
   );
 
-  const metBody = perRoute.filter(([, route]) => route.contract.method !== 'GET');
+  const withBody = perRoute.filter(([, route]) => route.contract.method !== 'GET');
 
-  test.each(metBody)(
+  test.each(withBody)(
     'security/AC-6: a body above MAX_BODY_BYTES on %s gives 413 PAYLOAD_TOO_LARGE',
     async (label, route) => {
-      const antwoord = await t.stuurAls('user', route, { sample: sampleVoor(route), ruw: teGroteBody() });
+      const answer = await t.sendAs('user', route, { sample: sampleForRoute(route), raw: tooLargeBody() });
 
-      grootboek.push({ ac: 'AC-6', label, antwoord });
-      expect({ status: antwoord.status, code: codeVan(antwoord) }).toStrictEqual({
+      ledger.push({ ac: 'AC-6', label, answer });
+      expect({ status: answer.status, code: codeOf(answer) }).toStrictEqual({
         status: 413,
         code: 'PAYLOAD_TOO_LARGE',
       });
-      expect(foutvormProblemen(antwoord)).toStrictEqual([]);
+      expect(errorShapeProblems(answer)).toStrictEqual([]);
     },
   );
 });
@@ -271,13 +270,13 @@ describe('security/AC-7: error shape', { timeout: LANG }, () => {
     probe = await openProbe();
   }, LANG);
   afterAll(async () => {
-    await probe.sluit();
+    await probe.close();
   });
 
-  const databasepaden = [
+  const databasePaths = [
     {
       pad: '23505 (duplicate key)',
-      rol: 'user',
+      role: 'user',
       method: 'POST',
       url: '/probes/duplicate',
       status: 409,
@@ -285,7 +284,7 @@ describe('security/AC-7: error shape', { timeout: LANG }, () => {
     },
     {
       pad: '23503 (unknown target)',
-      rol: 'admin',
+      role: 'admin',
       method: 'POST',
       url: '/probes/unknown-target',
       status: 404,
@@ -293,7 +292,7 @@ describe('security/AC-7: error shape', { timeout: LANG }, () => {
     },
     {
       pad: '42501 (no privilege)',
-      rol: 'user',
+      role: 'user',
       method: 'POST',
       url: '/probes/forbidden',
       status: 403,
@@ -301,7 +300,7 @@ describe('security/AC-7: error shape', { timeout: LANG }, () => {
     },
     {
       pad: 'unexpected database error',
-      rol: 'user',
+      role: 'user',
       method: 'GET',
       url: '/probes/divide-by-zero',
       status: 500,
@@ -309,7 +308,7 @@ describe('security/AC-7: error shape', { timeout: LANG }, () => {
     },
     {
       pad: 'unexpected exception',
-      rol: 'user',
+      role: 'user',
       method: 'GET',
       url: '/probes/exception',
       status: 500,
@@ -317,59 +316,59 @@ describe('security/AC-7: error shape', { timeout: LANG }, () => {
     },
   ] as const;
 
-  test.each(databasepaden)(
+  test.each(databasePaths)(
     'security/AC-7: database error path $pad of the probe app gives exactly { code, requestId }',
-    async ({ rol, method, url, status, code }) => {
+    async ({ role, method, url, status, code }) => {
       // onError logs unexpected errors to the console; only silence it here, the error itself stays real.
-      const stil = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const silent = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       try {
-        const gebruiker = await probe.db.asUser(rol);
+        const user = await probe.db.asUser(role);
 
-        const antwoord = await probe.stuur(probe.appVoor(gebruiker), method, url);
+        const answer = await probe.send(probe.appFor(user), method, url);
 
-        expect({ status: antwoord.status, code: codeVan(antwoord) }, antwoord.tekst.slice(0, 200)).toStrictEqual({
+        expect({ status: answer.status, code: codeOf(answer) }, answer.text.slice(0, 200)).toStrictEqual({
           status,
           code,
         });
-        expect(foutvormProblemen(antwoord)).toStrictEqual([]);
+        expect(errorShapeProblems(answer)).toStrictEqual([]);
       } finally {
-        stil.mockRestore();
+        silent.mockRestore();
       }
     },
   );
 
   test('security/AC-7: every error response from AC-2 to AC-6 is exactly { code, requestId } with requestId equal to X-Request-Id', () => {
-    const problemen = grootboek.flatMap(({ ac, label, antwoord }) =>
-      foutvormProblemen(antwoord).map((probleem) => `${ac} ${label}: ${probleem}`),
+    const problems = ledger.flatMap(({ ac, label, answer }) =>
+      errorShapeProblems(answer).map((problem) => `${ac} ${label}: ${problem}`),
     );
     // Red when an earlier group recorded nothing (then nothing was checked).
-    const aantal = (ac: Ac) => grootboek.filter((regel) => regel.ac === ac).length;
+    const count = (ac: Ac) => ledger.filter((entry) => entry.ac === ac).length;
 
-    expect(problemen).toStrictEqual([]);
-    expect(aantal('AC-2')).toBeGreaterThanOrEqual(routes.length);
-    expect(aantal('AC-3')).toBeGreaterThanOrEqual(routes.length * 2);
-    expect(aantal('AC-4')).toBeGreaterThanOrEqual(routes.length);
-    expect(aantal('AC-5')).toBeGreaterThanOrEqual(
-      routes.filter((route) => beheerrollenMet(route.contract.permission).length > 0).length,
+    expect(problems).toStrictEqual([]);
+    expect(count('AC-2')).toBeGreaterThanOrEqual(routes.length);
+    expect(count('AC-3')).toBeGreaterThanOrEqual(routes.length * 2);
+    expect(count('AC-4')).toBeGreaterThanOrEqual(routes.length);
+    expect(count('AC-5')).toBeGreaterThanOrEqual(
+      routes.filter((route) => adminRolesWith(route.contract.permission).length > 0).length,
     );
-    expect(aantal('AC-6')).toBeGreaterThanOrEqual(routes.length);
+    expect(count('AC-6')).toBeGreaterThanOrEqual(routes.length);
   });
 });
 
 describe('security/AC-1: the whole route registry', () => {
   test('security/AC-1: every route from routes is iterated by AC-2 to AC-6; the number of iterations is routes.length', () => {
-    const alle = perRoute.map(([label]) => label).sort();
+    const all = perRoute.map(([label]) => label).sort();
     const beheer = routes
-      .filter((route) => beheerrollenMet(route.contract.permission).length > 0)
+      .filter((route) => adminRolesWith(route.contract.permission).length > 0)
       .map(routeLabel)
       .sort();
 
     expect(routes.length).toBeGreaterThan(0);
-    expect(new Set(alle).size).toBe(routes.length);
+    expect(new Set(all).size).toBe(routes.length);
     for (const ac of ['AC-2', 'AC-3', 'AC-4', 'AC-6'] as const) {
-      expect([...bezocht[ac]].sort(), ac).toStrictEqual(alle);
-      expect(bezocht[ac].size, ac).toBe(routes.length);
+      expect([...visited[ac]].sort(), ac).toStrictEqual(all);
+      expect(visited[ac].size, ac).toBe(routes.length);
     }
-    expect([...bezocht['AC-5']].sort()).toStrictEqual(beheer);
+    expect([...visited['AC-5']].sort()).toStrictEqual(beheer);
   });
 });

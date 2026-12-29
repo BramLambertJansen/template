@@ -117,9 +117,9 @@ function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<strin
 function limitShape(pageSize: unknown): { limit?: z.ZodDefault<z.ZodCoercedNumber> } {
   if (pageSize === undefined) return {};
   if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
-    const kreeg = typeof pageSize === 'number' ? String(pageSize) : `a ${typeof pageSize}`;
+    const got = typeof pageSize === 'number' ? String(pageSize) : `a ${typeof pageSize}`;
     throw new Error(
-      `defineListSearch: pageSize must be an integer from 1 to MAX_PAGE_SIZE (${String(MAX_PAGE_SIZE)}), got ${kreeg}`,
+      `defineListSearch: pageSize must be an integer from 1 to MAX_PAGE_SIZE (${String(MAX_PAGE_SIZE)}), got ${got}`,
     );
   }
   return { limit: z.coerce.number().int().min(1).max(pageSize).default(pageSize) };

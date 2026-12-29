@@ -57,7 +57,7 @@ function restore(name: string, value: string | undefined): void {
 
 export default function setup(_project?: unknown, metricsDir: string | null = realMetricsDir()): () => void {
   const names = ['TMPDIR', 'METING_DIR', 'METRICS_DIR'];
-  const vorige = names.map((name): [string, string | undefined] => [name, process.env[name]]);
+  const previous = names.map((name): [string, string | undefined] => [name, process.env[name]]);
   const checkMetrics = watchMetrics(metricsDir);
   const root = mkdtempSync(path.join(tmpdir(), 'vitest-run-'));
   process.env['TMPDIR'] = root;
@@ -65,7 +65,7 @@ export default function setup(_project?: unknown, metricsDir: string | null = re
   // Both names of the pair set is an error (english-conversion-expand/AC-44).
   Reflect.deleteProperty(process.env, 'METRICS_DIR');
   return () => {
-    for (const [name, value] of vorige) restore(name, value);
+    for (const [name, value] of previous) restore(name, value);
     rmSync(root, { recursive: true, force: true });
     checkMetrics();
   };

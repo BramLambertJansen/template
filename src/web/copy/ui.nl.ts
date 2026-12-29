@@ -24,16 +24,16 @@ export const appUiTextsNl = {
     more: 'Meer laden',
     loadingMore: 'Meer bestanden laden…',
     uploaded: 'Bestand geüpload.',
-    uploadFailed: (naam: string, fout: string) => `Uploaden van "${naam}" is niet gelukt. ${fout}`,
+    uploadFailed: (name: string, error: string) => `Uploaden van "${name}" is niet gelukt. ${error}`,
     deleted: 'Bestand verwijderd.',
     deleteDialog: {
       title: 'Bestand verwijderen?',
-      description: (naam: string) => `"${naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.`,
+      description: (name: string) => `"${name}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.`,
     },
     uploadDialog: {
       title: 'Bestand uploaden',
       field: 'Bestand',
-      help: (typen: string, grootte: string) => `Toegestaan: ${typen}. Maximaal ${grootte}.`,
+      help: (types: string, size: string) => `Toegestaan: ${types}. Maximaal ${size}.`,
       // No text in the spec: the form without a chosen file.
       required: 'Kies een bestand.',
       submit: 'Uploaden',

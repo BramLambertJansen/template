@@ -21,25 +21,25 @@ export const accountTextsNl = {
     invitationQueued: 'Uitgenodigd · mail in de wachtrij',
     invitationFailed: 'Uitgenodigd · mail mislukt',
     reinvite: 'Opnieuw uitnodigen',
-    rowActions: (naam: string) => `Acties voor ${naam}`,
+    rowActions: (name: string) => `Acties voor ${name}`,
     block: 'Blokkeren',
     unblock: 'Deblokkeren',
     deactivate: 'Deactiveren',
     activate: 'Activeren',
     blockDialog: {
-      title: (naam: string) => `${naam} blokkeren?`,
-      description: (naam: string) =>
-        `${naam} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert.`,
+      title: (name: string) => `${name} blokkeren?`,
+      description: (name: string) =>
+        `${name} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert.`,
     },
-    blocked: (naam: string) => `${naam} is geblokkeerd.`,
-    unblocked: (naam: string) => `${naam} is gedeblokkeerd.`,
+    blocked: (name: string) => `${name} is geblokkeerd.`,
+    unblocked: (name: string) => `${name} is gedeblokkeerd.`,
     deactivateDialog: {
-      title: (naam: string) => `${naam} deactiveren?`,
+      title: (name: string) => `${name} deactiveren?`,
       description:
         'Dit account krijgt direct geen toegang meer. De gegevens blijven bewaard. Activeren heft een eventuele blokkade niet op.',
     },
-    deactivated: (naam: string) => `${naam} is gedeactiveerd.`,
-    activated: (naam: string) => `${naam} is geactiveerd. Een eventuele blokkade blijft gelden.`,
+    deactivated: (name: string) => `${name} is gedeactiveerd.`,
+    activated: (name: string) => `${name} is geactiveerd. Een eventuele blokkade blijft gelden.`,
     revoke: 'Uitnodiging intrekken',
     revokeDialog: {
       title: 'Uitnodiging intrekken?',
@@ -51,20 +51,20 @@ export const accountTextsNl = {
     resetLink: 'Resetlink sturen',
     resetLinkDialog: {
       title: 'Resetlink sturen?',
-      description: (naam: string) =>
-        `${naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan.`,
+      description: (name: string) =>
+        `${name} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan.`,
       confirm: 'Link sturen',
       deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
     },
     resetLinkSent: (email: string) => `Resetlink voor ${email} staat klaar om te versturen.`,
     delete: 'Verwijderen',
     deleteDialog: {
-      title: (naam: string) => `Account van ${naam} verwijderen?`,
+      title: (name: string) => `Account van ${name} verwijderen?`,
       description:
         'Alle gegevens van dit account worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt. Auditregels blijven tot hun bewaartermijn verloopt.',
       confirm: 'Definitief verwijderen',
     },
-    deleted: (naam: string) => `${naam} is verwijderd.`,
+    deleted: (name: string) => `${name} is verwijderd.`,
     invite: 'Account uitnodigen',
     empty: 'Nog geen accounts.',
     more: 'Meer laden',

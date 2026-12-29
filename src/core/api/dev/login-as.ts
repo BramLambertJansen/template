@@ -1,7 +1,7 @@
 import type { Auth } from '../auth/auth.ts';
 import type { DevLogin } from '../http/create-app.ts';
 import type { Roles } from '../../shared/roles.ts';
-import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD, type SeedAccount, type SeedAccounts } from './seed-accounts.ts';
+import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD, type SeedAccount, type SeedAccounts } from './seed-accounts.ts';
 import { totpCode } from './totp.ts';
 
 // Dev login (spec accountbeheer, spec rollenregister, ADR 0043): really signs in through Better Auth as the seed
@@ -72,7 +72,7 @@ export function createDevLogin<Name extends string>(steps: DevAuthSteps, config:
     if (account === undefined) throw new Error('dev-login: the role is not in the registry of the app');
     const signedIn = await steps.signIn(account.email, SEED_DEMO_WACHTWOORD, headersWith(incoming, []));
     if (!roles.isBeheer(role)) return signedIn;
-    const verified = await steps.verifyTotp(totpCode(SEED_ADMIN_TOTP_SLEUTEL), headersWith(incoming, signedIn));
+    const verified = await steps.verifyTotp(totpCode(SEED_ADMIN_TOTP_KEY), headersWith(incoming, signedIn));
     return [...signedIn, ...verified];
   };
 }
